@@ -15,6 +15,7 @@ from marshmallow import fields
 from marshmallow import post_dump
 
 from .utils import get_revision_columns
+from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
@@ -29,6 +30,13 @@ class RevisionSchema(KadiSchema):
     timestamp = fields.DateTime(dump_only=True)
 
     user = fields.Nested(UserSchema, dump_only=True)
+
+    @post_dump
+    def _post_dump(self, data, **kwargs):
+        if "user" in data and not check_access_token_scopes("user.read"):
+            del data["user"]
+
+        return data
 
 
 class ObjectRevisionSchema(KadiSchema):

@@ -26,7 +26,7 @@ from kadi.modules.records.extras import MAX_INTEGER
 
 
 def test_extras_jsonb(dummy_record):
-    """Check if the custom JSONB type for extras works correctly."""
+    """Test if the custom JSONB type for extras works correctly."""
     dummy_record.extras = [{"type": "float", "key": "test", "value": 1e100}]
     assert isinstance(dummy_record.extras[0]["value"], float)
 

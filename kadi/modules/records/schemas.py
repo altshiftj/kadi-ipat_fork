@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from marshmallow import fields
+from marshmallow import post_dump
 from marshmallow import post_load
 from marshmallow.validate import Length
 from marshmallow.validate import OneOf
@@ -22,6 +23,7 @@ from .models import File
 from .models import Record
 from .models import RecordLink
 from .models import Upload
+from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
@@ -120,6 +122,13 @@ class RecordSchema(KadiSchema):
         self.linked_collection = linked_collection
         self.check_identifier = check_identifier
         self.is_template = is_template
+
+    @post_dump
+    def _post_dump(self, data, **kwargs):
+        if "creator" in data and not check_access_token_scopes("user.read"):
+            del data["creator"]
+
+        return data
 
     @post_load
     def _post_load(self, data, **kwargs):
@@ -276,6 +285,13 @@ class FileSchema(KadiSchema):
         self.record = record
         self.previous_file = previous_file
 
+    @post_dump
+    def _post_dump(self, data, **kwargs):
+        if "creator" in data and not check_access_token_scopes("user.read"):
+            del data["creator"]
+
+        return data
+
     @post_load
     def _post_load(self, data, **kwargs):
         name = data.get("name")
@@ -393,6 +409,13 @@ class UploadSchema(KadiSchema):
     _links = fields.Method("_generate_links")
 
     _actions = fields.Method("_generate_actions")
+
+    @post_dump
+    def _post_dump(self, data, **kwargs):
+        if "creator" in data and not check_access_token_scopes("user.read"):
+            del data["creator"]
+
+        return data
 
     def _generate_links(self, obj):
         return {

@@ -12,11 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from marshmallow import fields
+from marshmallow import post_dump
 from marshmallow import post_load
 from marshmallow.validate import Length
 from marshmallow.validate import OneOf
 
 from .models import Collection
+from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
@@ -93,6 +95,13 @@ class CollectionSchema(KadiSchema):
         super().__init__(**kwargs)
         self.previous_collection = previous_collection
         self.linked_record = linked_record
+
+    @post_dump
+    def _post_dump(self, data, **kwargs):
+        if "creator" in data and not check_access_token_scopes("user.read"):
+            del data["creator"]
+
+        return data
 
     @post_load
     def _post_load(self, data, **kwargs):

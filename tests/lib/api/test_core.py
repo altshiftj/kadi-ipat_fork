@@ -11,6 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import current_app
+
+from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.api.core import create_access_token
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
@@ -29,7 +32,7 @@ def test_create_access_token(dummy_user):
         user=dummy_user,
         expires_at=utcnow(),
         token=token,
-        scopes=["user.read", "record.read"],
+        scopes=["record.read", "collection.read"],
     )
 
     assert AccessToken.query.filter_by(name="test").one().id == access_token.id
@@ -37,7 +40,7 @@ def test_create_access_token(dummy_user):
     assert access_token.is_expired
     assert access_token.scopes.count() == 2
     assert (
-        access_token.scopes.filter(AccessTokenScope.object == "user").one().action
+        access_token.scopes.filter(AccessTokenScope.object == "record").one().action
         == "read"
     )
 
@@ -75,6 +78,75 @@ def test_json_error_response(api_client, dummy_access_token):
     assert "description" in data
 
 
+def test_check_access_token_scopes(new_access_token):
+    """Test if scopes of personal access tokens are checked correctly."""
+    full_access_token = new_access_token()
+    scoped_token = new_access_token(scopes=["record.read"])
+
+    # Test without a request context.
+    assert check_access_token_scopes("test.test")
+
+    # Test a token with full access.
+    with current_app.test_request_context(
+        headers={"Authorization": f"Bearer {full_access_token}"}
+    ):
+        assert check_access_token_scopes("test.test")
+
+    # Test a scoped token.
+    with current_app.test_request_context(
+        headers={"Authorization": f"Bearer {scoped_token}"}
+    ):
+        assert check_access_token_scopes("record.read")
+        assert check_access_token_scopes(
+            "record.read", "collection.read", operator="OR"
+        )
+        assert not check_access_token_scopes("test.test")
+        assert not check_access_token_scopes("collection.read")
+        assert not check_access_token_scopes("record.read", "collection.read")
+
+
+def test_scopes_required(
+    api_client, client, dummy_record, new_access_token, user_session
+):
+    """Test if the "scopes_required" decorator works correctly."""
+    endpoint = url_for("api.get_record", id=dummy_record.id)
+
+    # Test the session without any token.
+    with user_session():
+        response = client.get(endpoint)
+
+        check_api_response(response)
+        assert response.get_json()["creator"]
+
+    # Test a token with full access.
+    token = new_access_token()
+    response = api_client(token).get(endpoint)
+
+    check_api_response(response)
+    assert response.get_json()["creator"]
+
+    # Test a scoped token without access.
+    token = new_access_token(scopes=["collection.read"])
+    response = api_client(token).get(endpoint)
+
+    check_api_response(response, status_code=401)
+    assert "Access token has insufficient scope." in response.get_json()["description"]
+
+    # Test a scoped token with a scope to read only the record itself.
+    token = new_access_token(scopes=["record.read"])
+    response = api_client(token).get(endpoint)
+
+    check_api_response(response)
+    assert not response.get_json().get("creator")
+
+    # Test a scoped token with a scope to read the record and its creator.
+    token = new_access_token(scopes=["record.read", "user.read"])
+    response = api_client(token).get(endpoint)
+
+    check_api_response(response)
+    assert response.get_json()["creator"]
+
+
 def test_internal_endpoint(api_client, client, dummy_access_token, user_session):
     """Test if the "internal_endpoint" decorator works correctly."""
     endpoint = url_for("api.search_resources")
@@ -85,33 +157,3 @@ def test_internal_endpoint(api_client, client, dummy_access_token, user_session)
 
     response = api_client(dummy_access_token).get(endpoint)
     check_api_response(response, status_code=404)
-
-
-def test_scopes_required(api_client, client, new_access_token, user_session):
-    """Test if the "scopes_required" decorator works correctly."""
-    endpoint = url_for("api.get_users")
-
-    # Check if a token with a wrong scope does not work. Has to be done manually, as
-    # this scope is normally not valid.
-    token = new_access_token(scopes=["record.read"])
-    response = api_client(token).get(endpoint)
-
-    check_api_response(response, status_code=401)
-    assert "Access token has insufficient scope." in response.get_json()["description"]
-
-    # Check if setting the scope explicitely works.
-    token = new_access_token(scopes=["user.read"])
-
-    response = api_client(token).get(endpoint)
-    check_api_response(response)
-
-    # Check if a token with full access (i.e. without scopes) works.
-    token = new_access_token()
-
-    response = api_client(token).get(endpoint)
-    check_api_response(response)
-
-    # Check if using the session also works.
-    with user_session():
-        response = client.get(endpoint)
-        check_api_response(response)

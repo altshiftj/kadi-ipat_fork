@@ -177,8 +177,8 @@ def get_api_version():
 def get_api_access_token():
     """Get a personal access token from the current request.
 
-    :return: An access token object or ``None`` if no valid token can be found or no
-        request context currently exists.
+    :return: An access token object or ``None`` if no valid bearer token can be found or
+        no request context currently exists.
     """
     if has_request_context():
         auth_header = request.headers.get("Authorization")

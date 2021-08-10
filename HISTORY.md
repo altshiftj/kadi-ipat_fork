@@ -7,6 +7,12 @@
 * Added customization options to exclude certain information in the JSON and
   PDF exports.
 
+**Changes**
+
+* User information referring to a resource is now always excluded when using a
+  scoped personal access token without `user.read` scope, even if the
+  corresponding endpoint itself is usable.
+
 **Fixes**
 
 * Fixed markdown and CSV previews not working if a file's content was not
