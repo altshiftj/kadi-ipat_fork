@@ -39,7 +39,7 @@
     <div class="card-body">
       <resource-export resource-type="collection"
                        export-type="{{ export_type }}"
-                       endpoint="{{ url_for('api.get_collection_export', id=collection.id, export_type=export_type) }}">
+                       endpoint="{{ url_for('api.get_collection_export_internal', id=collection.id, export_type=export_type) }}">
       </resource-export>
     </div>
   </div>

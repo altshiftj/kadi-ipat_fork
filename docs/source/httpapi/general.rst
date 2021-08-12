@@ -7,8 +7,8 @@ Using the API
 -------------
 
 All API endpoints start with the ``/api`` prefix, e.g.
-``http://localhost:5000/api``. This prefix can optionally be followed by a
-version, e.g. ``/api/v1.0``. This way, an explicit API version to use can be
+``http://kadi4mat.example.edu/api``. This prefix can optionally be followed by
+a version, e.g. ``/api/v1.0``. This way, an explicit API version to use can be
 specified, which may be useful to ensure that applications or scripts that make
 use of the API do not break in case backwards incompatible changes to the API
 are introduced. When omitting the explicit version, the latest version will
@@ -24,16 +24,18 @@ endpoints (namely, all endpoints supporting ``GET`` requests), the normal web
 browser can be used as well, which is an easy way to get accustomed to the API.
 
 While using the API via the browser simply requires being logged in, using it
-from another client requires creating a personal access token (PAT) first. Such
-a token can be created via the web interface in the menu found in *Settings >
-Access tokens* and will operate with the same permissions as the user that
-created the token. Besides specifying the name of the token, which only becomes
-important when managing multiple tokens, an expiration date can be set. This
-date can optionally be used to prohibit the usage of the token beyond the
+from another client generally requires creating a personal access token (PAT)
+first. Such a token can be created via the web interface in the menu found in
+*Settings > Access tokens* and will operate with the same permissions as the
+user that created the token. Besides specifying the name of the token, which
+becomes especially useful when managing multiple tokens, an expiration date can
+be set. This date can optionally be used to prohibit using the token beyond the
 specified date. If no date is given, the token will never expire. As another
 security feature, a token can be limited to one or multiple *scopes*. Scopes
-can restrict a token's access to specific resources or actions. If no scopes
-are selected, the token will have full access by default.
+can restrict a token's access to specific resources or actions, i.e. some
+endpoints may not be usable at all or they may only return limited information
+about a resource. If no scopes are selected, the token will have full access by
+default.
 
 After the PAT has been created, it has to be included as bearer token in an
 ``Authorization`` header for each request that should use the token. In the

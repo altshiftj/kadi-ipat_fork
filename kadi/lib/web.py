@@ -269,7 +269,11 @@ def download_stream(data, download_name, as_attachment=True, mimetype=None):
     if mimetype is None:
         mimetype = guess_type(download_name)[0] or "application/octet-stream"
 
-    headers = {}
+    headers = {
+        "Cache-Control": "no-cache, max-age=0",
+        "Content-Length": data.getbuffer().nbytes,
+    }
+
     if as_attachment:
         headers["Content-Disposition"] = f'attachment; filename="{download_name}"'
     else:
@@ -278,7 +282,6 @@ def download_stream(data, download_name, as_attachment=True, mimetype=None):
     response = current_app.response_class(
         FileWrapper(data), mimetype=mimetype, headers=headers, direct_passthrough=True
     )
-
     return response
 
 

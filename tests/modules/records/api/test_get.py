@@ -25,12 +25,14 @@ from tests.utils import check_api_response
 
 
 @pytest.mark.parametrize("export_type", ["json", "pdf", "qr"])
-def test_get_record_export(export_type, client, dummy_record, user_session):
-    """Test the internal "api.get_record_export" endpoint."""
+def test_get_record_export_internal(export_type, client, dummy_record, user_session):
+    """Test the internal "api.get_record_export_internal" endpoint."""
     with user_session():
         response = client.get(
             url_for(
-                "api.get_record_export", id=dummy_record.id, export_type=export_type
+                "api.get_record_export_internal",
+                id=dummy_record.id,
+                export_type=export_type,
             )
         )
         check_api_response(response)
@@ -147,6 +149,24 @@ def test_get_record_revision(api_client, dummy_access_token, dummy_record):
         )
     )
     check_api_response(response)
+
+
+@pytest.mark.parametrize(
+    "export_type,content_type",
+    [("json", "application/json"), ("pdf", "application/pdf"), ("qr", "image/png")],
+)
+def test_get_record_export(
+    export_type, content_type, client, dummy_record, user_session
+):
+    """Test the "api.get_record_export" endpoint."""
+    with user_session():
+        response = client.get(
+            url_for(
+                "api.get_record_export", id=dummy_record.id, export_type=export_type
+            )
+        )
+        check_api_response(response, content_type=content_type)
+        response.close()
 
 
 @pytest.mark.parametrize(

@@ -18,12 +18,14 @@ from tests.utils import check_api_response
 
 
 @pytest.mark.parametrize("export_type", ["json", "qr"])
-def test_get_collection_export(export_type, client, dummy_collection, user_session):
-    """Test the internal "api.get_collection_export" endpoint."""
+def test_get_collection_export_internal(
+    export_type, client, dummy_collection, user_session
+):
+    """Test the internal "api.get_collection_export_internal" endpoint."""
     with user_session():
         response = client.get(
             url_for(
-                "api.get_collection_export",
+                "api.get_collection_export_internal",
                 id=dummy_collection.id,
                 export_type=export_type,
             )
@@ -64,6 +66,25 @@ def test_get_collection_revision(api_client, dummy_access_token, dummy_collectio
         )
     )
     check_api_response(response)
+
+
+@pytest.mark.parametrize(
+    "export_type,content_type", [("json", "application/json"), ("qr", "image/png")]
+)
+def test_get_collection_export(
+    export_type, content_type, client, dummy_collection, user_session
+):
+    """Test the "api.get_collection_export" endpoint."""
+    with user_session():
+        response = client.get(
+            url_for(
+                "api.get_collection_export",
+                id=dummy_collection.id,
+                export_type=export_type,
+            )
+        )
+        check_api_response(response, content_type=content_type)
+        response.close()
 
 
 @pytest.mark.parametrize(

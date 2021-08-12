@@ -12,11 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import abort
+from flask import current_app
 from flask_login import current_user
 from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
+from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
@@ -24,15 +26,19 @@ from kadi.lib.api.utils import status
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_boolean_string
+from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
 from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
+from kadi.lib.web import download_stream
+from kadi.lib.web import download_string
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.core import search_collections
+from kadi.modules.collections.export import get_export_data
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.permissions.core import has_permission
@@ -297,3 +303,41 @@ def get_collection_revision(collection_id, revision_id):
     )
 
     return json_response(200, schema.dump(revision))
+
+
+@bp.get("/collections/<int:id>/export/<export_type>")
+@permission_required("read", "collection", "id")
+@scopes_required("collection.read")
+@qparam(
+    "filter",
+    default=lambda: {},
+    parse=parse_json_object,
+    description="An URL-encoded JSON object to specify various filters to exclude"
+    " certain information from the returned export data. See the ``export_filter``"
+    " parameter in :func:`kadi.modules.collections.export.get_export_data` for a more"
+    " detailed description (in Python syntax).",
+)
+@status(200, "Return the exported collection data.")
+def get_collection_export(id, export_type, qparams):
+    """Export the collection specified by the given *id* using a specific *export_type*.
+
+    Currently ``json`` and ``qr`` are supported as export types.
+    """
+    collection = Collection.query.get_active_or_404(id)
+    export_types = current_app.config["EXPORT_TYPES"]["collection"]
+
+    if export_type not in export_types:
+        abort(404)
+
+    export_filter = qparams["filter"]
+
+    # Always exclude the user information if the access token scopes are insufficient.
+    if not check_access_token_scopes("user.read"):
+        export_filter["user"] = True
+
+    data = get_export_data(collection, export_type, export_filter=export_filter)
+
+    if export_type == "json":
+        return download_string(data, f"{collection.identifier}.json")
+
+    return download_stream(data, f"{collection.identifier}.png")

@@ -127,7 +127,7 @@ export default {
   },
   methods: {
     getFilterString() {
-      const filter = {extras_use_indices: true};
+      const filter = {};
 
       if (this.filter.user !== false) {
         filter.user = this.filter.user;

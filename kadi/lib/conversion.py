@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import json
 from datetime import timezone
 
 from markdown import markdown
@@ -149,16 +150,16 @@ def to_primitive_type(value):
     return value
 
 
-def parse_datetime_string(string):
+def parse_datetime_string(value):
     """Parse a datetime string.
 
-    :param string: The datetime string to parse.
+    :param value: The datetime string to parse.
     :return: A timezone aware datetime object in UTC as specified in Python's
         ``datetime`` module or ``None`` if the given string is not valid.
     """
     try:
         # Marshmallow's parsing is pretty robust, so we just make use of it here.
-        value = DateTime().deserialize(string)
+        value = DateTime().deserialize(value)
     except ValidationError:
         return None
 
@@ -172,13 +173,28 @@ def parse_boolean_string(value):
     "true", "t", "yes", "y" and "1" (case insensitive), instead of using Python's
     ``bool`` conversion. All other values are considered false.
 
-    :param value: The value to check for truthness.
-    :return: ``True`` if the given value was truthy, ``False`` otherwise.
+    :param value: The boolean string to parse.
+    :return: ``True`` if the given string is considered truthy, ``False`` otherwise.
     """
     if isinstance(value, str):
         value = value.lower()
 
     return value in {"true", "t", "yes", "y", "1"}
+
+
+def parse_json_object(value):
+    """Parse a JSON object string as a dictionary.
+
+    :param value: The JSON object string to parse.
+    :return: The parsed dictionary or an empty dictionary if the given string is not
+        valid.
+    """
+    try:
+        value = json.loads(value)
+    except:
+        return {}
+
+    return value if isinstance(value, dict) else {}
 
 
 def markdown_to_html(value):

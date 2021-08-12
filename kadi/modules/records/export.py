@@ -659,7 +659,7 @@ def get_export_data(record, export_type, export_filter=None, user=None):
                 # either be an empty dictionary, to exclude the whole extra including
                 # all of its potentially nested values, or another dictionary with the
                 # same possibilities as in the parent dictionary.
-                "extras": {"sample_str": {}, "sample_list": {"0": {}}},
+                "extras": {"sample_key": {}, "sample_list": {"0": {}}},
                 # Whether to use indices instead of keys for the extra metadata filter
                 # mask.
                 "extras_use_indices": False,

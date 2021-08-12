@@ -119,25 +119,31 @@ def test_static_url(monkeypatch):
 def test_download_stream():
     """Test if downloading binary streams works correctly."""
     data = b"test"
-    response = download_stream(BytesIO(data), "test.dat")
+    filename = "test.dat"
+    response = download_stream(BytesIO(data), filename)
     response.direct_passthrough = False
 
     assert response.status_code == 200
     assert response.data == data
+    assert response.content_length == len(data)
     assert response.mimetype == "application/octet-stream"
-    assert "Content-Disposition" in response.headers
+    assert (
+        response.headers["Content-Disposition"] == f'attachment; filename="{filename}"'
+    )
 
 
 def test_download_string():
     """Test if downloading strings works correctly."""
     data = "test"
-    response = download_string(data, "test.txt")
+    filename = "test.txt"
+    response = download_string(data, filename, as_attachment=False)
     response.direct_passthrough = False
 
     assert response.status_code == 200
     assert response.data.decode() == data
+    assert response.content_length == len(data)
     assert response.mimetype == "text/plain"
-    assert "Content-Disposition" in response.headers
+    assert response.headers["Content-Disposition"] == f'inline; filename="{filename}"'
 
 
 def test_get_locale(client):

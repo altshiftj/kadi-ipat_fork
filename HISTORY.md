@@ -6,6 +6,8 @@
 
 * Added customization options to exclude certain information in the JSON and
   PDF exports.
+* Added API endpoints to export records and collections in all existing
+  formats.
 
 **Changes**
 

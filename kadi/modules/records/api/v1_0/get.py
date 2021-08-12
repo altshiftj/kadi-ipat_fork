@@ -20,6 +20,7 @@ from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
+from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
@@ -27,6 +28,7 @@ from kadi.lib.api.utils import status
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_boolean_string
+from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
 from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
@@ -35,6 +37,8 @@ from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import compact_json
+from kadi.lib.web import download_stream
+from kadi.lib.web import download_string
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -44,6 +48,7 @@ from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.core import search_records
+from kadi.modules.records.export import get_export_data
 from kadi.modules.records.files import download_file as _download_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
@@ -78,8 +83,8 @@ def _parse_extra_search_queries(extras_str):
     "extras",
     default=lambda: [],
     parse=_parse_extra_search_queries,
-    description="An array of JSON objects to specify the search within the extra"
-    " metadata of a record.",
+    description="An URL-encoded array of JSON objects to specify the search within the"
+    " extra metadata of a record.",
 )
 @qparam("sort", default="_score", description="The order of the search results.")
 @qparam(
@@ -117,7 +122,7 @@ def _parse_extra_search_queries(extras_str):
 def get_records(page, per_page, qparams):
     """Get all records or search and filter for specific records.
 
-    See :func:`kadi.modules.records.core.search_records` for a more detailed explanation
+    See :func:`kadi.modules.records.core.search_records` for a more detailed description
     of some of the query parameters (in Python syntax).
     """
     collection_ids = []
@@ -479,6 +484,47 @@ def get_record_revision(record_id, revision_id):
     )
 
     return json_response(200, schema.dump(revision))
+
+
+@bp.get("/records/<int:id>/export/<export_type>")
+@permission_required("read", "record", "id")
+@scopes_required("record.read")
+@qparam(
+    "filter",
+    default=lambda: {},
+    parse=parse_json_object,
+    description="An URL-encoded JSON object to specify various filters to exclude"
+    " certain information from the returned export data. See the ``export_filter``"
+    " parameter in :func:`kadi.modules.records.export.get_export_data` for a more"
+    " detailed description (in Python syntax).",
+)
+@status(200, "Return the exported record data.")
+def get_record_export(id, export_type, qparams):
+    """Export the record specified by the given *id* using a specific *export_type*.
+
+    Currently ``json``, ``pdf`` and ``qr`` are supported as export types.
+    """
+    record = Record.query.get_active_or_404(id)
+    export_types = current_app.config["EXPORT_TYPES"]["record"]
+
+    if export_type not in export_types:
+        abort(404)
+
+    export_filter = qparams["filter"]
+
+    # Always exclude certain information if the access token scopes are insufficient.
+    if not check_access_token_scopes("user.read"):
+        export_filter["user"] = True
+    if not check_access_token_scopes("collection.read"):
+        export_filter["collections"] = True
+
+    data = get_export_data(record, export_type, export_filter=export_filter)
+
+    if export_type == "json":
+        return download_string(data, f"{record.identifier}.json")
+
+    file_ext = "pdf" if export_type == "pdf" else "png"
+    return download_stream(data, f"{record.identifier}.{file_ext}")
 
 
 @bp.get("/records/<int:id>/files")
