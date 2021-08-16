@@ -57,7 +57,7 @@
             <a :href="props.item._links.view" class="stretched-link">
               <span class="badge badge-primary font-weight-normal float-right">{$ props.item.type | capitalize $}</span>
               <span class="h5">
-                <strong>{$ props.item.title $}</strong>
+                <strong>{$ props.item.title | truncate(100) $}</strong>
               </span>
               <p>@{$ props.item.identifier $}</p>
               <div class="elevated">

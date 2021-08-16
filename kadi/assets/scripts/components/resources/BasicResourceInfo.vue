@@ -21,14 +21,14 @@
     </small>
     <strong :class="{'mr-2': resource.type}">{{ resource.title }}</strong>
     <span class="badge badge-primary type-badge font-weight-normal" v-if="resource.type">
-      {{ resource.type | truncate(15) }}
+      {{ resource.type | truncate(25) }}
     </span>
     <br>
     <small>@{{ resource.identifier }}</small>
     <span v-if="enableDescription">
       <br>
       <small class="text-muted" v-if="resource.plain_description">
-        {{ resource.plain_description | truncate(150) }}
+        {{ resource.plain_description | truncate(100) }}
       </small>
       <small class="text-muted" v-else>
         <em>No description.</em>

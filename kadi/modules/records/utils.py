@@ -71,7 +71,7 @@ def _append_node(nodes, record):
             "id": record.id,
             "identifier": truncate(record.identifier, 25),
             "identifier_full": record.identifier,
-            "type": truncate(record.type, 15),
+            "type": truncate(record.type, 25),
             "type_full": record.type,
             "url": url_for("records.view_record", id=record.id),
         }

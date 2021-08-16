@@ -37,9 +37,9 @@
         {% for provider in providers %}
           <div class="row align-items-center">
             <div class="col-md-8">
-              <span class="h5">{{ provider.title }}</span>
+              <span class="h5 mr-1">{{ provider.title }}</span>
               {% if provider.is_connected %}
-                <span class="badge badge-light border border-muted font-weight-normal ml-1">
+                <span class="badge badge-light border border-muted font-weight-normal">
                   {% trans %}Connected{% endtrans %}
                 </span>
               {% endif %}

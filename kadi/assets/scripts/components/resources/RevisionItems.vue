@@ -72,7 +72,7 @@
             </a>
           </div>
           <div class="col-xl-3 d-xl-flex justify-content-end">
-            <small class="text-muted ml-1">
+            <small class="text-muted">
               <from-now :timestamp="revision.revision.timestamp"></from-now>
             </small>
           </div>

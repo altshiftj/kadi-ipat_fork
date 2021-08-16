@@ -41,7 +41,7 @@
                 </div>
                 <div :class="{'col-8': props.item._links.image, 'col-12': !props.item._links.image}">
                   <span class="h5">
-                    <strong>{$ props.item.identity.displayname $}</strong>
+                    <strong>{$ props.item.identity.displayname | truncate(100) $}</strong>
                   </span>
                   <br>
                   @{$ props.item.identity.username $}

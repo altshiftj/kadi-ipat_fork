@@ -352,7 +352,7 @@ export default {
         .enter()
         .append('g');
 
-      const radius = 10;
+      const radius = 9;
       const padding = 8;
 
       legendGroup
@@ -372,6 +372,7 @@ export default {
         .attr('y', (d, i) => ((i + 1) * radius) + (i * (radius + padding)) + padding)
         .attr('dy', 5)
         .style('font-family', 'sans-serif')
+        .style('font-size', '90%')
         .style('font-style', (d) => (d === null ? 'italic' : 'normal'))
         .style('fill', (d) => this.getTypeColor(colorScale, d, true))
         .style('cursor', 'default')

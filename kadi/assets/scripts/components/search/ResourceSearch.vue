@@ -42,7 +42,7 @@
                     </small>
                     <strong :class="{'mr-2': resource.type}">{{ resource.title }}</strong>
                     <span class="badge badge-primary type-badge font-weight-normal" v-if="resource.type">
-                      {{ resource.type | truncate(20) }}
+                      {{ resource.type | truncate(25) }}
                     </span>
                     <p>@{{ resource.identifier }}</p>
                   </div>

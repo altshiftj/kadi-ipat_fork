@@ -15,10 +15,10 @@
 <small>
   <i class="fas {% if resource.visibility == 'public' %}fa-lock-open{% else %}fa-lock{% endif %} mr-1"></i>
 </small>
-<strong>{{ resource.title }}</strong>
+<strong class="mr-2">{{ resource.title }}</strong>
 
 {% if resource.__class__.__tablename__ == "record" and resource.type %}
-  <span class="badge badge-primary type-badge font-weight-normal ml-2">{{ resource.type | truncate(25) }}</span>
+  <span class="badge badge-primary type-badge font-weight-normal">{{ resource.type | truncate(25) }}</span>
 {% endif %}
 
 <br>

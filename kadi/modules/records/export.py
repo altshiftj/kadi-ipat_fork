@@ -234,7 +234,7 @@ class RecordPDF(PDF):
 
     def _set_nested_color(self, depth):
         if depth % 2 == 1:
-            self.set_fill_color(r=245, g=245, b=245)
+            self.set_fill_color(r=240, g=240, b=240)
         else:
             self.set_fill_color(r=256, g=256, b=256)
 
@@ -281,11 +281,12 @@ class RecordPDF(PDF):
             ]
         )
         cell_height = max_height + 2
+        page_break = False
 
         if self.will_page_break(cell_height):
             self.line(self.l_margin, self.y, self.w - self.r_margin, self.y)
             self.add_page()
-            self.line(self.l_margin, self.y, self.w - self.r_margin, self.y)
+            page_break = True
 
         cursor_y = self.y
 
@@ -342,6 +343,10 @@ class RecordPDF(PDF):
         self.set_text_color(r=0, g=0, b=0)
         self.set_y(cursor_y)
         self.ln(h=cell_height)
+
+        # Draw this line at the end so it is completely on top of the cells.
+        if page_break:
+            self.line(self.l_margin, cursor_y, self.w - self.r_margin, cursor_y)
 
     def print_files(self):
         """Print the files of the record."""
