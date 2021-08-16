@@ -27,7 +27,9 @@ def test_is_expired(dummy_user):
     )
     assert not access_token.is_expired
 
-    access_token = AccessToken.create(user=dummy_user, name="test", expires_at=utcnow())
+    access_token = AccessToken.create(
+        user=dummy_user, name="test", expires_at=utcnow() - timedelta(seconds=10)
+    )
     assert access_token.is_expired
 
 
