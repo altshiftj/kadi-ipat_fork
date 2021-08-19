@@ -45,7 +45,7 @@ test-py36:
     - docker
   image: python:3.6-buster
   services:
-    - postgres:11
+    - postgres:13
   script:
     - pip install tox
     - tox -e py36
@@ -60,7 +60,7 @@ test-py37:
     - docker
   image: python:3.7-buster
   services:
-    - postgres:11
+    - postgres:13
   script:
     - pip install tox
     - tox -e py37
@@ -75,7 +75,7 @@ test-py38:
     - docker
   image: python:3.8-buster
   services:
-    - postgres:11
+    - postgres:13
   script:
     - pip install tox
     - tox -e py38
@@ -90,7 +90,7 @@ test-py39:
     - docker
   image: python:3.9-buster
   services:
-    - postgres:11
+    - postgres:13
   script:
     - pip install tox
     - tox -e py39

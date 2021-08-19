@@ -17,8 +17,8 @@ necessary steps are described in much more detail, which is also recommended
 when planning to deploy a more intricate, multi-machine setup.
 
 .. note::
-    After the installation, please make sure to also check out at least the
-    :ref:`configuration <installation-configuration>` reference.
+    After the installation, please make sure to at least check out the
+    :ref:`configuration <installation-configuration>` reference as well.
 
 .. warning::
     Keep in mind that, for production deployments, there are other aspects to

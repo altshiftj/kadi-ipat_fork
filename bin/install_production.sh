@@ -280,8 +280,9 @@ echo ""
 tput bold
 tput setaf 2
 echo "Setup finished successfully!"
-tput setaf 7
+tput sgr0
 echo "Kadi4Mat should now be reachable at https://${SERVER_NAME} as long as ports 80 and 443 are accessible."
+tput bold
 echo "Please also note the following:"
 tput sgr0
 echo "The web server is currently using a self-signed certificate, which should only be used internally or for testing." \

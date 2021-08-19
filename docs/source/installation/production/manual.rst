@@ -155,7 +155,7 @@ To generate a basic configuration for uWSGI, the Kadi CLI can be used:
 
 .. code-block:: bash
 
-    kadi $ kadi utils uwsgi --out kadi.ini
+    kadi $ kadi utils uwsgi --out ${HOME}/kadi.ini
 
 The generated configuration should be rechecked as further customization may be
 necessary. Once the configuration is suitable, it can be enabled like this:
@@ -177,7 +177,7 @@ To generate a basic configuration for Apache, the Kadi CLI can be used:
 
 .. code-block:: bash
 
-    kadi $ kadi utils apache --out kadi.conf
+    kadi $ kadi utils apache --out ${HOME}/kadi.conf
 
 The command will ask, among others, for a certificate and a key file, used to
 encrypt the HTTP traffic using SSL/TLS (HTTPS). For testing or internal usage,
@@ -224,13 +224,13 @@ again:
 
 .. code-block:: bash
 
-    kadi $ kadi utils celery --out kadi-celery.service
+    kadi $ kadi utils celery --out ${HOME}/kadi-celery.service
 
 celery beat, used to execute periodic tasks, needs its own unit file as well:
 
 .. code-block:: bash
 
-    kadi $ kadi utils celerybeat --out kadi-celerybeat.service
+    kadi $ kadi utils celerybeat --out ${HOME}/kadi-celerybeat.service
 
 The generated configurations should be rechecked as further customization may
 be necessary. Once both configurations are suitable, they can be enabled like

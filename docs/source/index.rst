@@ -43,9 +43,13 @@ development installations, please refer to the :ref:`development
 <installation-development>` instructions.
 
 .. note::
-    The installation has currently only been tested under **Debian 10** and
-    **Ubuntu 20.04**, which the instructions and provided scripts are also
-    based on.
+    The installation has currently been tested under the following Debian-based
+    operating systems, which the instructions and provided scripts are also
+    based on:
+
+    * **Debian 10** (Buster)
+    * **Debian 11** (Bullseye)
+    * **Ubuntu 20.04 LTS** (Focal Fossa)
 
 .. toctree::
     :name: development
