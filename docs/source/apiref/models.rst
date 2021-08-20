@@ -4,8 +4,8 @@ Models
 ======
 
 This section lists all database models currently used in the application. Since
-`SQLAlchemy <https://www.sqlalchemy.org>`__ is used as an ORM, all database
-models have corresponding Python classes.
+`SQLAlchemy <https://www.sqlalchemy.org>`__ is used as an ORM, all database models have
+corresponding Python classes.
 
 General
 -------

@@ -3,8 +3,8 @@
 Modules
 =======
 
-This section contains all API references of the :mod:`kadi.modules` package
-that were not already listed in other sections.
+This section contains all API references of the :mod:`kadi.modules` package that were
+not already listed in other sections.
 
 Accounts
 --------

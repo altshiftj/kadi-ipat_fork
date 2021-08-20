@@ -5,16 +5,16 @@ Python and Virtualenv
 ~~~~~~~~~~~~~~~~~~~~~
 
 As the backend code of the application is based on `Flask
-<https://flask.palletsprojects.com>`__ and multiple other Python libraries,
-Python needs to be installed. Note that Python >=3.6 is required:
+<https://flask.palletsprojects.com>`__ and multiple other Python libraries, Python needs
+to be installed. Note that Python >=3.6 is required:
 
 .. code-block:: bash
 
     sudo apt install python3
 
-To create an isolated environment for the application and its dependencies, it
-is highly recommended to use `Virtualenv
-<https://virtualenv.pypa.io/en/stable>`__, which can be installed like this:
+To create an isolated environment for the application and its dependencies, it is highly
+recommended to use `Virtualenv <https://virtualenv.pypa.io/en/stable>`__, which can be
+installed like this:
 
 .. code-block:: bash
 
@@ -25,8 +25,8 @@ The rest of the documentation assumes Virtualenv is installed.
 Libraries
 ~~~~~~~~~
 
-Some external libraries and tools are required as dependencies for some Python
-packages. The following command installs all of them:
+Some external libraries and tools are required as dependencies for some Python packages.
+The following command installs all of them:
 
 .. code-block:: bash
 
@@ -35,8 +35,8 @@ packages. The following command installs all of them:
 PostgreSQL
 ~~~~~~~~~~
 
-The RDBMS used in the application is `PostgreSQL
-<https://www.postgresql.org>`__, which can be installed like this:
+The RDBMS used in the application is `PostgreSQL <https://www.postgresql.org>`__, which
+can be installed like this:
 
 .. code-block:: bash
 
@@ -45,9 +45,9 @@ The RDBMS used in the application is `PostgreSQL
 Elasticsearch
 ~~~~~~~~~~~~~
 
-`Elasticsearch <https://www.elastic.co/elasticsearch>`__ is the full-text
-search engine used in the application. Currently, only version 7 is supported,
-which can be installed like this:
+`Elasticsearch <https://www.elastic.co/elasticsearch>`__ is the full-text search engine
+used in the application. Currently, only version 7 is supported, which can be installed
+like this:
 
 .. code-block:: bash
 
@@ -56,18 +56,17 @@ which can be installed like this:
     echo "deb https://artifacts.elastic.co/packages/7.x/apt stable main" | sudo tee -a /etc/apt/sources.list.d/elastic-7.x.list
     sudo apt update && sudo apt install elasticsearch
 
-Some configuration values have to be set manually after installation by using
-the following command. These settings configure Elasticsearch to use a
-single-node cluster and disable the basic security features included in free
-Elasticsearch installations, which are not necessarily needed in this simple
-setup.
+Some configuration values have to be set manually after installation by using the
+following command. These settings configure Elasticsearch to use a single-node cluster
+and disable the basic security features included in free Elasticsearch installations,
+which are not necessarily needed in this simple setup.
 
 .. code-block:: bash
 
     echo -e "discovery.type: single-node\nxpack.security.enabled: false" | sudo tee -a /etc/elasticsearch/elasticsearch.yml
 
-To start Elasticsearch and also configure it to start automatically when the
-system boots, the following commands can be used:
+To start Elasticsearch and also configure it to start automatically when the system
+boots, the following commands can be used:
 
 .. code-block:: bash
 
@@ -75,8 +74,8 @@ system boots, the following commands can be used:
     sudo systemctl start elasticsearch.service
 
 .. note::
-    If the Elasticsearch service has trouble starting in time, try increasing
-    the start timeout from 90 seconds to 180 seconds:
+    If the Elasticsearch service has trouble starting in time, try increasing the start
+    timeout from 90 seconds to 180 seconds:
 
     .. code-block:: bash
 
@@ -88,11 +87,11 @@ system boots, the following commands can be used:
 Redis
 ~~~~~
 
-`Redis <https://redis.io>`__ is an in-memory data structure that can be used
-for different purposes. Currently it is used as cache for rate limits and as a
-message broker for running asynchronous tasks with `celery
-<https://docs.celeryproject.org/en/stable>`__, a distributed task queue. It can
-be installed like this:
+`Redis <https://redis.io>`__ is an in-memory data structure that can be used for
+different purposes. Currently it is used as cache for rate limits and as a message
+broker for running asynchronous tasks with `celery
+<https://docs.celeryproject.org/en/stable>`__, a distributed task queue. It can be
+installed like this:
 
 .. code-block:: bash
 
