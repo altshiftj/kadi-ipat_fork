@@ -61,19 +61,6 @@ def _initialize_db():
 
 
 @db.command()
-def init():
-    """Initialize the database.
-
-    Will also initialize the licenses stored in the database.
-    """
-    upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision="head")
-    _initialize_db()
-
-    database.session.commit()
-    success("Initialization completed successfully.")
-
-
-@db.command()
 @click.argument("revision", default="head")
 def upgrade(revision):
     """Upgrade the database schema to a specified revision.
@@ -114,6 +101,19 @@ def downgrade(revision, i_am_sure):
 
     database.session.commit()
     success("Downgrade completed successfully.")
+
+
+@db.command()
+def init():
+    """Initialize the database.
+
+    Will also initialize the licenses stored in the database.
+    """
+    upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision="head")
+    _initialize_db()
+
+    database.session.commit()
+    success("Initialization completed successfully.")
 
 
 @db.command()

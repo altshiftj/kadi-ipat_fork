@@ -17,7 +17,7 @@ set -e
 cd "$(dirname $(readlink -f $0))/.."
 
 # Make sure the application is installed and all packages are up to date.
-pip3 install -e .[dev]
+pip install -e .[dev]
 
 # Build the assets and translations.
 kadi assets build
@@ -29,7 +29,7 @@ rm -rf dist
 rm -rf kadi.egg-info
 
 # Build the wheel.
-python3 -m build --wheel
+python -m build --wheel
 
 # Rebuild the assets for development.
 kadi assets dev

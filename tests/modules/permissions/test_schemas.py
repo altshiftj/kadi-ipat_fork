@@ -19,7 +19,7 @@ from kadi.modules.permissions.utils import get_user_roles
 
 
 def test_user_role_schema_dump_from_iterable(dummy_record):
-    """Test if dumping user roles with the the "UserRoleSchema" works correctly."""
+    """Test if dumping user roles with the "UserRoleSchema" works correctly."""
     user_roles = UserRoleSchema(obj=dummy_record).dump_from_iterable(
         get_user_roles("record")
     )

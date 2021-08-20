@@ -142,10 +142,11 @@ def api_client(_app):
 
 @pytest.fixture(scope="session")
 def _db(_app):
+    # pylint: disable=unspecified-encoding
     migrations_path = _app.config["MIGRATIONS_PATH"]
 
     with _app.app_context():
-        with open(os.devnull, "w") as f:
+        with open(os.devnull, mode="w") as f:
             with redirect_stderr(f):
                 upgrade(directory=migrations_path, revision="head")
 
@@ -160,7 +161,7 @@ def _db(_app):
         # Close the session explicitely, otherwise the database can hang.
         database.session.close()
 
-        with open(os.devnull, "w") as f:
+        with open(os.devnull, mode="w") as f:
             with redirect_stderr(f):
                 downgrade(directory=migrations_path, revision="base")
 

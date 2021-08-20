@@ -119,6 +119,7 @@ class LocalStorage(BaseStorage):
         else:
             current_size = 0
 
+        # pylint: disable=unspecified-encoding
         with open(dst, mode=f"{mode}b") as f:
             buf = file.read(self.buffer_size)
 

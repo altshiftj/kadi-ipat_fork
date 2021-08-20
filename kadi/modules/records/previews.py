@@ -198,7 +198,7 @@ def _get_builtin_preview_data(file):
         if thumbnail is not None:
             return "image", thumbnail
 
-    # Allow all text-based mimetypes as base.
+    # Allow all text-based MIME types as base.
     if file.magic_mimetype.startswith("text/") and file.mimetype == "text/markdown":
         encoding = _get_encoding(file)
 
