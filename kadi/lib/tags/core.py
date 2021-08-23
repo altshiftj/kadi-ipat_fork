@@ -28,6 +28,8 @@ class TaggingMixin:
         database and add it to the relationship. Existing tags from the relationship
         that are not in the given list are removed.
 
+        Note that this function may issue one or more database flushes.
+
         :param names: A list of tag names.
         """
         for tag in self.tags:

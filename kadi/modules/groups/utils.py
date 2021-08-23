@@ -51,6 +51,7 @@ def save_group_image(group, file_object):
     :param file_object: The image file.
     """
     group.image_name = uuid4()
+
     if not save_as_thumbnail(str(group.image_name), file_object):
         delete_group_image(group)
 

@@ -59,10 +59,9 @@ from kadi.modules.records.tasks import start_purge_record_task
 def new_record(schema):
     """Create a new record."""
     record = create_record(**schema.load_or_400())
+
     if not record:
         return json_error_response(409, description="Error creating record.")
-
-    db.session.commit()
 
     return json_response(201, RecordSchema().dump(record))
 

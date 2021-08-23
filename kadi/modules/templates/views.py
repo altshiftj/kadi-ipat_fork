@@ -100,8 +100,6 @@ def _new_record_template(template):
             )
 
             if template:
-                db.session.commit()
-
                 flash(_("Template created successfully."), "success")
                 return redirect(url_for("templates.view_template", id=template.id))
 
@@ -130,8 +128,6 @@ def _new_extras_template(template, record):
             )
 
             if template:
-                db.session.commit()
-
                 flash(_("Template created successfully."), "success")
                 return redirect(url_for("templates.view_template", id=template.id))
 
@@ -183,7 +179,6 @@ def _edit_record_template(template, qparams):
                 description=form.description.data,
                 data=data,
             ):
-                db.session.commit()
                 flash(_("Changes saved successfully."), "success")
 
                 if form.submit_quit.data:
@@ -217,7 +212,6 @@ def _edit_extras_template(template, qparams):
                 description=form.description.data,
                 data=form.extras.data,
             ):
-                db.session.commit()
                 flash(_("Changes saved successfully."), "success")
 
                 if form.submit_quit.data:

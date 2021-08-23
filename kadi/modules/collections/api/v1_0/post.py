@@ -49,10 +49,9 @@ from kadi.modules.records.schemas import RecordSchema
 def new_collection(schema):
     """Create a new collection."""
     collection = create_collection(**schema.load_or_400())
+
     if not collection:
         return json_error_response(409, description="Error creating collection.")
-
-    db.session.commit()
 
     return json_response(201, CollectionSchema().dump(collection))
 

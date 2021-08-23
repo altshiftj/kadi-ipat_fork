@@ -116,7 +116,6 @@ def edit_collection(id):
                 visibility=form.visibility.data,
                 tags=form.tags.data,
             ):
-                db.session.commit()
                 flash(_("Changes saved successfully."), "success")
 
                 if form.submit_quit.data:

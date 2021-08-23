@@ -100,13 +100,16 @@ class LDAPProvider(AuthProviderBase):
         If an identity with the given ``username`` already exists, that identity will be
         updated with the given ``email``.
 
+        Note that this function may issue one or more database flushes or rollbacks.
+
         :param username: The user's unique name.
         :param email: The user's email address.
         :param displayname: The users's display name.
         :param system_role: (optional) The user's system role. Defaults to ``"member"``.
         :return: A new :class:`.LDAPIdentity` object linked with a new user or an
-            existing, updated :class:`.LDAPIdentity`. Returns ``None`` if this provider
-            is not registered in the application.
+            existing, updated :class:`.LDAPIdentity`. Returns ``None`` if the identity
+            could not be created or if this provider is not registered in the
+            application.
         """
         # pylint: disable=arguments-differ
         if not cls.is_registered():

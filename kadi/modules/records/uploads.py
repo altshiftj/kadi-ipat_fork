@@ -125,7 +125,7 @@ def merge_chunks(upload, task=None):
     """Merge the chunks of an upload.
 
     Note that this function may aquire a lock on the given file and may issue one or
-    more database commits.
+    more database commits or rollbacks.
 
     :param upload: The :class:`.Upload` the chunks belong to.
     :param task: (optional) A :class:`.Task` object that can be provided if this

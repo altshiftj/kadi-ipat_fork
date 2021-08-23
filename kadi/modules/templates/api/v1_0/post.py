@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
@@ -40,10 +39,9 @@ from kadi.modules.templates.schemas import TemplateSchema
 def new_template(schema):
     """Create a new template."""
     template = create_template(**schema.load_or_400())
+
     if not template:
         return json_error_response(409, description="Error creating template.")
-
-    db.session.commit()
 
     return json_response(201, schema.dump(template))
 

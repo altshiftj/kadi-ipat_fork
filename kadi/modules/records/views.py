@@ -169,7 +169,6 @@ def edit_record(id, qparams):
                 tags=form.tags.data,
                 extras=form.extras.data,
             ):
-                db.session.commit()
                 flash(_("Changes saved successfully."), "success")
 
                 if form.submit_quit.data:

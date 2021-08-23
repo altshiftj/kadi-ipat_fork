@@ -61,7 +61,7 @@ def update_file(file, **kwargs):
     r"""Update an existing file.
 
     Note that this function may aquire a lock on the given file and may issue one or
-    more database commits.
+    more database commits or rollbacks.
 
     :param file: The file to update.
     :param \**kwargs: Keyword arguments that will be passed to

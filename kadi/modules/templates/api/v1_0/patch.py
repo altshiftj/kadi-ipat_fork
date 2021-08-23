@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
@@ -50,8 +49,6 @@ def edit_template(id):
 
     if not update_template(template, **data):
         return json_error_response(409, description="Error updating template.")
-
-    db.session.commit()
 
     return json_response(200, TemplateSchema().dump(template))
 

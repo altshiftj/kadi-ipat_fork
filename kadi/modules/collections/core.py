@@ -43,6 +43,8 @@ def create_collection(
 
     This will also create all default permissions of the collection.
 
+    Note that this function may issue one or more database commits or rollbacks.
+
     :param identifier: See :attr:`.Collection.identifier`.
     :param title: See :attr:`.Collection.title`.
     :param creator: (optional) The user that created the collection. Defaults to the
@@ -66,25 +68,28 @@ def create_collection(
         visibility=visibility,
     )
 
-    if tags is not None:
-        collection.set_tags(tags)
-
     try:
         db.session.flush()
     except IntegrityError:
         db.session.rollback()
         return None
 
+    if tags is not None:
+        collection.set_tags(tags)
+
     setup_permissions("collection", collection.id)
     add_role(creator, "collection", collection.id, "admin")
 
     create_revision(collection, user=creator)
 
+    db.session.commit()
     return collection
 
 
 def update_collection(collection, tags=None, **kwargs):
     r"""Update an existing collection.
+
+    Note that this function may issue one or more database commits or rollbacks.
 
     :param collection: The collection to update.
     :param tags: (optional) A list of tag names to tag the collection with. See also
@@ -101,17 +106,18 @@ def update_collection(collection, tags=None, **kwargs):
 
     update_object(collection, **kwargs)
 
-    if tags is not None:
-        collection.set_tags(tags)
-
     try:
         db.session.flush()
     except IntegrityError:
         db.session.rollback()
         return False
 
+    if tags is not None:
+        collection.set_tags(tags)
+
     create_revision(collection)
 
+    db.session.commit()
     return True
 
 

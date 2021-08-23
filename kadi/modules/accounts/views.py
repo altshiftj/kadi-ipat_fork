@@ -123,6 +123,7 @@ def _login_ldap(form, next_url):
             if identity:
                 login_user(identity)
                 db.session.commit()
+
                 return redirect(next_url)
 
             flash(_("Error registering user."), "danger")
@@ -159,6 +160,7 @@ def _login_shib(form, next_url):
                 if identity:
                     login_user(identity)
                     db.session.commit()
+
                     return redirect(next_url)
 
                 flash(_("Error registering user."), "danger")

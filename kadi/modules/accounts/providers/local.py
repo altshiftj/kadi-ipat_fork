@@ -69,13 +69,16 @@ class LocalProvider(AuthProviderBase):
     ):
         """Register a new local user.
 
+        Note that this function may issue one or more database flushes or rollbacks.
+
         :param username: The user's unique name.
         :param email: The user's email address.
         :param displayname: The users's display name.
         :param password: The users's password.
         :param system_role: (optional) The user's system role. Defaults to ``"member"``.
         :return: A new :class:`.LocalIdentity` object linked with a new user or ``None``
-            if this provider is not registered in the application.
+            if the identity could not be created or if this provider is not registered
+            in the application.
         """
         # pylint: disable=arguments-differ
         if not cls.is_registered():

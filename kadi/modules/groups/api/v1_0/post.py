@@ -42,10 +42,9 @@ from kadi.modules.permissions.utils import permission_required
 def new_group(schema):
     """Create a new group."""
     group = create_group(**schema.load_or_400())
+
     if not group:
         return json_error_response(409, description="Error creating group.")
-
-    db.session.commit()
 
     return json_response(201, GroupSchema().dump(group))
 

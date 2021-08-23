@@ -123,8 +123,6 @@ def new_record(db, dummy_user):
             title=f"Record {count}",
             **kwargs,
         )
-        db.session.commit()
-
         return record
 
     return _new_record
@@ -136,8 +134,6 @@ def dummy_record(db, dummy_user):
     record = create_record(
         creator=dummy_user, identifier="dummy-record", title="Dummy record"
     )
-    db.session.commit()
-
     return record
 
 
@@ -270,8 +266,6 @@ def new_collection(db, dummy_user):
             title=f"Collection {count}",
             **kwargs,
         )
-        db.session.commit()
-
         return collection
 
     return _new_collection
@@ -283,8 +277,6 @@ def dummy_collection(db, dummy_user):
     collection = create_collection(
         creator=dummy_user, identifier="dummy-collection", title="Dummy collection"
     )
-    db.session.commit()
-
     return collection
 
 
@@ -305,8 +297,6 @@ def new_group(db, dummy_user):
             title=f"Group {count}",
             **kwargs,
         )
-        db.session.commit()
-
         return group
 
     return _new_group
@@ -318,8 +308,6 @@ def dummy_group(db, dummy_user):
     group = create_group(
         creator=dummy_user, identifier="dummy-group", title="Dummy group"
     )
-    db.session.commit()
-
     return group
 
 
@@ -342,8 +330,6 @@ def new_template(db, dummy_user):
             data=data if data is not None else {},
             **kwargs,
         )
-        db.session.commit()
-
         return template
 
     return _new_template
@@ -359,8 +345,6 @@ def dummy_template(db, dummy_user):
         type="record",
         data={"title": "test"},
     )
-    db.session.commit()
-
     return template
 
 

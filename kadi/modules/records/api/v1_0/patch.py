@@ -13,7 +13,6 @@
 # limitations under the License.
 from flask import abort
 
-from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
@@ -52,8 +51,6 @@ def edit_record(id):
 
     if not update_record(record, **data):
         return json_error_response(409, description="Error updating record.")
-
-    db.session.commit()
 
     return json_response(200, RecordSchema().dump(record))
 

@@ -54,6 +54,8 @@ def create_record(
 
     This will also create all default permissions of the record.
 
+    Note that this function may issue one or more database commits or rollbacks.
+
     :param identifier: See :attr:`.Record.identifier`.
     :param title: See :attr:`.Record.title`.
     :param creator: (optional) The user that created the record. Defaults to the
@@ -85,25 +87,28 @@ def create_record(
         visibility=visibility,
     )
 
-    if tags is not None:
-        record.set_tags(tags)
-
     try:
         db.session.flush()
     except IntegrityError:
         db.session.rollback()
         return None
 
+    if tags is not None:
+        record.set_tags(tags)
+
     setup_permissions("record", record.id)
     add_role(creator, "record", record.id, "admin")
 
     create_revision(record, user=creator)
 
+    db.session.commit()
     return record
 
 
 def update_record(record, tags=None, **kwargs):
     r"""Update an existing record.
+
+    Note that this function may issue one or more database commits or rollbacks.
 
     :param record: The record to update.
     :param tags: (optional) A list of tag names to tag the record with. See also
@@ -124,17 +129,18 @@ def update_record(record, tags=None, **kwargs):
 
     update_object(record, **kwargs)
 
-    if tags is not None:
-        record.set_tags(tags)
-
     try:
         db.session.flush()
     except IntegrityError:
         db.session.rollback()
         return False
 
+    if tags is not None:
+        record.set_tags(tags)
+
     create_revision(record)
 
+    db.session.commit()
     return True
 
 

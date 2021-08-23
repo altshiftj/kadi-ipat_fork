@@ -28,6 +28,8 @@ def create_template(*, identifier, title, type, data, creator=None, description=
 
     This will also create all default permissions of the template.
 
+    Note that this function may issue one or more database commits or rollbacks.
+
     :param identifier: See :attr:`.Template.identifier`.
     :param title: See :attr:`.Template.title`.
     :param type: See :attr:`.Template.type`.
@@ -64,11 +66,14 @@ def create_template(*, identifier, title, type, data, creator=None, description=
     setup_permissions("template", template.id)
     add_role(creator, "template", template.id, "admin")
 
+    db.session.commit()
     return template
 
 
 def update_template(template, **kwargs):
     r"""Update an existing template.
+
+    Note that this function may issue one or more database commits or rollbacks.
 
     :param template: The template to update.
     :param \**kwargs: Keyword arguments that will be passed to
@@ -86,6 +91,7 @@ def update_template(template, **kwargs):
         db.session.rollback()
         return False
 
+    db.session.commit()
     return True
 
 

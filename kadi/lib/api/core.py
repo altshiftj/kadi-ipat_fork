@@ -96,6 +96,8 @@ def create_access_token(*, name, user=None, expires_at=None, token=None, scopes=
     Uses :meth:`.AccessToken.create` to create the access token and also creates and
     links all given scopes.
 
+    Note that this function may issue one or more database flushes.
+
     :param user: The user the access token belongs to. Defaults to the current user.
     :param name: The name of the access token.
     :param expires_at: (optional) The expiration date of the access token.

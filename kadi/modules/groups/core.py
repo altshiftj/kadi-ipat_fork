@@ -43,6 +43,8 @@ def create_group(
 
     This will also create all default permissions of the group.
 
+    Note that this function may issue one or more database commits or rollbacks.
+
     :param identifier: See :attr:`.Group.identifier`.
     :param title: See :attr:`.Group.title`.
     :param creator: (optional) The user that created the group. Defaults to the current
@@ -75,11 +77,14 @@ def create_group(
 
     create_revision(group, user=creator)
 
+    db.session.commit()
     return group
 
 
 def update_group(group, **kwargs):
     r"""Update an existing group.
+
+    Note that this function may issue one or more database commits or rollbacks.
 
     :param group: The group to update.
     :param \**kwargs: Keyword arguments that will be passed to
@@ -102,6 +107,7 @@ def update_group(group, **kwargs):
 
     create_revision(group)
 
+    db.session.commit()
     return True
 
 
