@@ -35,7 +35,7 @@ def test_file_uniqueness(db, dummy_record, dummy_user):
 
 def test_chunk_update_or_create(dummy_upload):
     """Test if updating or creating a chunk works correctly."""
-    chunk1 = Chunk.create(upload=dummy_upload, index=0, size=0)
+    chunk1 = Chunk.update_or_create(upload=dummy_upload, index=0, size=0)
     chunk2 = Chunk.update_or_create(upload=dummy_upload, index=0, size=1)
 
     assert chunk1.id == chunk2.id

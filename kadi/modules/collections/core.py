@@ -43,7 +43,7 @@ def create_collection(
 
     This will also create all default permissions of the collection.
 
-    Note that this function may issue one or more database commits or rollbacks.
+    Note that this function issues a database commit or rollback.
 
     :param identifier: See :attr:`.Collection.identifier`.
     :param title: See :attr:`.Collection.title`.
@@ -89,7 +89,7 @@ def create_collection(
 def update_collection(collection, tags=None, **kwargs):
     r"""Update an existing collection.
 
-    Note that this function may issue one or more database commits or rollbacks.
+    Note that this function issues a database commit or rollback.
 
     :param collection: The collection to update.
     :param tags: (optional) A list of tag names to tag the collection with. See also

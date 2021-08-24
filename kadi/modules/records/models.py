@@ -762,8 +762,6 @@ class Chunk(SimpleReprMixin, db.Model):
     def update_or_create(cls, *, upload, index, size, state="inactive"):
         """Update an existing chunk or create one if it does not exist yet.
 
-        Note that this function may issue one or more database flushes.
-
         :param upload: The upload the chunk belongs to.
         :param index: The index of the chunk.
         :param size: The size of the chunk in bytes.
@@ -774,6 +772,8 @@ class Chunk(SimpleReprMixin, db.Model):
         chunk = chunk_query.first()
 
         if not chunk:
+            # Start a new savepoint, so only the latest changes are rolled back if
+            # necessary.
             db.session.begin_nested()
             chunk = cls.create(upload=upload, index=index, size=size, state=state)
 

@@ -69,7 +69,7 @@ class LocalProvider(AuthProviderBase):
     ):
         """Register a new local user.
 
-        Note that this function may issue one or more database flushes or rollbacks.
+        Note that this function may issue a database rollback.
 
         :param username: The user's unique name.
         :param email: The user's email address.

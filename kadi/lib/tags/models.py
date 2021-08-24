@@ -68,8 +68,6 @@ class Tag(SimpleReprMixin, db.Model):
     def get_or_create(cls, name):
         """Return an existing tag or create one if it does not exist yet.
 
-        Note that this function may issue one or more database flushes.
-
         :param name: The name of the tag.
         :return: The new or existing :class:`.Tag` object.
         """
@@ -77,6 +75,8 @@ class Tag(SimpleReprMixin, db.Model):
         tag = tag_query.first()
 
         if not tag:
+            # Start a new savepoint, so only the latest changes are rolled back if
+            # necessary.
             db.session.begin_nested()
             tag = cls.create(name=name)
 

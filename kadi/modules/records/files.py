@@ -41,7 +41,7 @@ def aquire_file_lock(file):
     """Aquire a lock on the given file and refresh it.
 
     Only relevant for local files, as locks are used for updating existing local files'
-    data.
+    data in a consistent manner.
 
     :param file: The file to aquire a lock from.
     :return: The refreshed file.
@@ -60,8 +60,8 @@ def aquire_file_lock(file):
 def update_file(file, **kwargs):
     r"""Update an existing file.
 
-    Note that this function may aquire a lock on the given file and may issue one or
-    more database commits or rollbacks.
+    Note that this function aquires a lock on the given file and issues a database
+    commit or rollback.
 
     :param file: The file to update.
     :param \**kwargs: Keyword arguments that will be passed to
@@ -101,8 +101,8 @@ def delete_file(file, create_revision=True, revision_user=None):
     """Delete an existing file.
 
     This will mark the file for deletion, i.e. the files's state will be set to
-    ``"inactive"``. Note that this function may aquire a lock on the given file and may
-    issue one or more database commits.
+    ``"inactive"``. Note that this function aquires a lock on the given file and issues
+    one or more database commits.
 
     :param file: The file to delete.
     :param create_revision: (optional) Flag indicating whether a revision should be
@@ -281,7 +281,7 @@ def package_files(record, creator, task=None):
     will be created. Uses :func:`kadi.lib.archives.create_archive` to create new
     archives.
 
-    Note that this function may issue one or more database commits.
+    Note that this function issues one or more database commits.
 
     :param record: The record the files belong to.
     :param creator: The user that will be set as the creator of the archive.

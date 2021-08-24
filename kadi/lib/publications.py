@@ -93,7 +93,7 @@ def publish_record(record, provider, user=None, task=None):
     Uses the ``"kadi_publish_record"`` plugin hook to select the suitable publication
     provider if possible.
 
-    Note that this function may issue one or more database commits.
+    Note that this function issues one or more database commits.
 
     :param record: The record to publish.
     :param provider: The provider to use for publishing.

@@ -40,7 +40,7 @@ def add_link(relationship, resource, user=None):
 
     For ease of use in API endpoints. Uses :func:`kadi.lib.resources.utils.add_link`.
 
-    Note that this function may issue one or more database commits.
+    Note that this function may issue a database commit.
 
     :param relationship: The many-to-many relationship to append the resource to.
     :param resource: The resource to link, an instance of :class:`.Record` or
@@ -67,7 +67,7 @@ def remove_link(relationship, resource, user=None):
 
     For ease of use in API endpoints. Uses :func:`kadi.lib.resources.utils.remove_link`.
 
-    Note that this function may issue one or more database commits.
+    Note that this function may issue a database commit.
 
     :param relationship: The many-to-many relationship to remove the resource from.
     :param resource: The resource to remove, an instance of :class:`.Record` or
@@ -95,7 +95,7 @@ def add_role(subject, resource, role_name):
     For ease of use in API endpoints. Uses
     :func:`kadi.modules.permissions.utils.add_role`.
 
-    Note that this function may issue one or more database commits.
+    Note that this function may issue a database commit.
 
     :param subject: The user or group.
     :param resource: The resource the role refers to, an instance of :class:`.Record`,
@@ -123,7 +123,7 @@ def remove_role(subject, resource):
     :func:`kadi.modules.permissions.utils.remove_role`. If the given subject is the
     creator of the given resource, the role will not be removed.
 
-    Note that this function may issue one or more database commits.
+    Note that this function may issue a database commit.
 
     :param subject: The user or group.
     :param resource: The resource the role refers to, an instance of :class:`.Record`,
@@ -148,7 +148,7 @@ def change_role(subject, resource, role_name):
     :func:`kadi.modules.permissions.utils.remove_role` and
     :func:`kadi.modules.permissions.utils.add_role`.
 
-    Note that this function may issue one or more database commits.
+    Note that this function may issue a database commit.
 
     :param subject: The user or group.
     :param resource: The resource the role refers to, an instance of :class:`.Record`,

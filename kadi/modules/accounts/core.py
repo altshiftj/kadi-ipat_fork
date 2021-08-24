@@ -27,7 +27,7 @@ def purge_user(user):
 
     This will completely delete the user and all their resources from the database.
 
-    Note that this function may issue one or more database commits.
+    Note that this function issues one or more database commits.
 
     :param user: The user to purge.
     """

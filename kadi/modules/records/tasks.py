@@ -95,7 +95,7 @@ def start_merge_chunks_task(upload, user=None):
     Uses :func:`kadi.modules.records.files.merge_chunks`. The created task will be kept
     in the database.
 
-    Note that this function may issue one or more database commits.
+    Note that this function issues one or more database commits.
 
     :param upload: The upload that the chunks belong to.
     :param user: (optional) The user that started the task. Defaults to the current
@@ -148,7 +148,7 @@ def start_package_files_task(record, user=None):
     in the database and the user that started the task will get notified about its
     current status as well.
 
-    Note that this function may issue one or more database commits.
+    Note that this function issues one or more database commits.
 
     :param record: The record whose files should be packaged.
     :param user: (optional) The user that started the task. Defaults to the current
@@ -211,7 +211,7 @@ def start_publish_record_task(record, provider, user=None, force_locale=True):
     The created task will be kept in the database and the user that started the task
     will get notified about its current status as well.
 
-    Note that this function may issue one or more database commits.
+    Note that this function issues one or more database commits.
 
     :param record: The record to publish.
     :param provider: The provider to use for publishing.

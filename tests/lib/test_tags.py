@@ -36,7 +36,7 @@ def test_tagging_mixin(dummy_record):
 
 def test_tag_get_or_create():
     """Test if getting or creating a tag works correctly."""
-    tag1 = Tag.create(name="test")
+    tag1 = Tag.get_or_create(name="test")
     tag2 = Tag.get_or_create(name="test")
 
     assert tag1.id == tag2.id

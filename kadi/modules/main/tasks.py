@@ -31,7 +31,7 @@ from kadi.modules.records.models import Record
 def clean_resources(inside_task=False):
     """Clean all deleted users and expired, deleted resources.
 
-    Note that this function may issue one or more database commits.
+    Note that this function issues one or more database commits.
 
     :param inside_task: (optional) A flag indicating whether the function is executed in
         a task. In that case, additional information will be logged.
