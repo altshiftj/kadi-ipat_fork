@@ -129,40 +129,24 @@ class SearchableMixin:
     @classmethod
     def _before_flush_search(cls, session, flush_context, instances):
         if not hasattr(session, "_changes"):
-            session._changes = {"add": [], "remove": []}
+            session._changes = {"add": set(), "remove": set()}
 
         for obj in session.new:
             if isinstance(obj, cls):
-                session._changes["add"].append(obj)
+                session._changes["add"].add(obj)
 
         for obj in session.deleted:
             if isinstance(obj, cls):
-                session._changes["remove"].append(obj)
+                session._changes["remove"].add(obj)
 
         for obj in session.dirty:
             if isinstance(obj, cls) and session.is_modified(obj):
-                for attr in db.inspect(obj).attrs:
-                    history = attr.load_history()
-
-                    # Only reindex objects with relevant changes in the searchable
-                    # attributes or in the state (if present).
-                    attrs = obj.get_mapping_class().get_attributes()
-                    attrs.append("state")
-
-                    if history.has_changes() and attr.key in attrs:
-                        if getattr(obj, "state", "active") == "active":
-                            if obj not in session._changes["add"]:
-                                session._changes["add"].append(obj)
-
-                            if obj in session._changes["remove"]:
-                                session._changes["remove"].remove(obj)
-                        else:
-                            if obj not in session._changes["remove"]:
-                                session._changes["remove"].append(obj)
-
-                            if obj in session._changes["add"]:
-                                session._changes["add"].remove(obj)
-                        break
+                if getattr(obj, "state", "active") == "active":
+                    session._changes["add"].add(obj)
+                    session._changes["remove"].discard(obj)
+                else:
+                    session._changes["remove"].add(obj)
+                    session._changes["add"].discard(obj)
 
     @classmethod
     def _after_commit_search(cls, session):

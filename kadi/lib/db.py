@@ -84,9 +84,9 @@ class TimestampMixin:
                         update_timestamp = False
 
                 if update_timestamp:
-                    # Do not update the timestamp if only changes in collections of
-                    # relationships occured and none of the related object's state (if
-                    # present) is active.
+                    # Do not update the timestamp if only changes in relationships
+                    # occured and none of the related objects' state (if present) is
+                    # active.
                     for attr in db.inspect(obj).attrs:
                         history = attr.load_history()
                         items = list(history.added) + list(history.deleted)
