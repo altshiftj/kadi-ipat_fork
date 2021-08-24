@@ -1,8 +1,9 @@
 # Kadi4Mat
 
 **Kadi4Mat** is the **Karlsruhe Data Infrastructure for Materials Science**, an
-open source software for managing research data. More general information about
-the project can be found [here](https://kadi.iam-cms.kit.edu).
+open source software for managing research data. For more information about the
+project, please see its [website](https://kadi.iam-cms.kit.edu) and
+[documentation](https://kadi4mat.readthedocs.io/en/stable).
 
 ## Installation
 
@@ -12,14 +13,17 @@ few additional dependencies and considerations. Please refer to the [stable
 documentation](https://kadi4mat.readthedocs.io/en/stable) for full installation
 instructions.
 
-## Contributions
+## Development
 
 Contributions to the code are always welcome. Please refer to the [latest
 documentation](https://kadi4mat.readthedocs.io/en/latest) for instructions on
 how to set up a development environment of Kadi4Mat as well as other useful
 information. In order to merge any contributions back into the main repository,
 please open a corresponding [merge
-request](https://gitlab.com/iam-cms/kadi/-/merge_requests).
+request](https://gitlab.com/iam-cms/kadi/-/merge_requests). Depending on the
+changes, please make sure to add appropriate tests, documentation,
+translations, etc. and add a corresponding entry to the changelog in
+`HISTORY.md`.
 
 ## Issues
 
