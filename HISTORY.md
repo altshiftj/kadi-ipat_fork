@@ -8,6 +8,8 @@
   PDF exports.
 * Added API endpoints to export records and collections in all existing
   formats.
+* Added hooks `kadi_post_record_update` and `kadi_post_record_create`
+
 
 **Changes**
 

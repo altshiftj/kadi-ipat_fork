@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from elasticsearch_dsl import Q
+from flask import current_app
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
@@ -35,6 +36,7 @@ from kadi.modules.permissions.core import add_role
 from kadi.modules.permissions.core import delete_permissions
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import setup_permissions
+from kadi.plugins import run_hook
 
 
 def create_record(
@@ -102,6 +104,12 @@ def create_record(
     create_revision(record, user=creator)
 
     db.session.commit()
+
+    try:
+        run_hook("kadi_post_record_create", record=record)
+    except Exception as e:
+        current_app.logger.exception(e)
+
     return record
 
 
@@ -138,9 +146,16 @@ def update_record(record, tags=None, **kwargs):
     if tags is not None:
         record.set_tags(tags)
 
-    create_revision(record)
+    revision_created = create_revision(record)
 
     db.session.commit()
+
+    if revision_created:
+        try:
+            run_hook("kadi_post_record_update", record=record)
+        except Exception as e:
+            current_app.logger.exception(e)
+
     return True
 
 
