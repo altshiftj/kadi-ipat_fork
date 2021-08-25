@@ -27,7 +27,7 @@ class Collection(
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ["id", "user_id", "identifier", "state", "visibility"]
+        representation = ["id", "user_id", "identifier", "visibility", "state"]
         """See :class:`.SimpleReprMixin`."""
 
         search_mapping = "kadi.modules.collections.mappings.CollectionMapping"
@@ -37,8 +37,8 @@ class Collection(
             "identifier",
             "title",
             "description",
-            "state",
             "visibility",
+            "state",
             "tags[name]",
         ]
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""
@@ -56,7 +56,6 @@ class Collection(
                 ("editor", ["read", "update", "link"]),
                 ("admin", ["read", "update", "link", "permissions", "delete"]),
             ],
-            "default_permissions": {"read": {"visibility": "public"}},
             "global_actions": [
                 ("create", "Create collections."),
                 ("read", "View any collection."),
@@ -65,6 +64,7 @@ class Collection(
                 ("permissions", "Manage permissions of any collection."),
                 ("delete", "Delete any collection."),
             ],
+            "default_permissions": {"read": {"visibility": "public"}},
         }
         """Possible permissions and roles for collections.
 
@@ -115,16 +115,16 @@ class Collection(
     out.
     """
 
-    state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the collection.
-
-    One of ``"active"`` or ``"deleted"``.
-    """
-
     visibility = db.Column(db.Text, index=True, nullable=False)
     """The default visibility of the collection.
 
     One of ``"private"`` or ``"public"``.
+    """
+
+    state = db.Column(db.Text, index=True, nullable=False)
+    """The state of the collection.
+
+    One of ``"active"`` or ``"deleted"``.
     """
 
     creator = db.relationship("User", back_populates="collections")
@@ -149,8 +149,8 @@ class Collection(
         title,
         description="",
         plain_description="",
-        state="active",
         visibility="private",
+        state="active",
     ):
         """Create a new collection and add it to the database session.
 
@@ -159,8 +159,8 @@ class Collection(
         :param title: The title of the collection.
         :param description: (optional) The description of the collection.
         :param plain_description: (optional) The plain description of the collection.
-        :param state: (optional) The state of the collection.
         :param visibility: (optional) The default visibility of the collection.
+        :param state: (optional) The state of the collection.
         :return: The new :class:`.Collection` object.
         """
         collection = cls(
@@ -169,8 +169,8 @@ class Collection(
             title=title,
             description=description,
             plain_description=plain_description,
-            state=state,
             visibility=visibility,
+            state=state,
         )
 
         db.session.add(collection)

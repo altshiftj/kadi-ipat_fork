@@ -64,16 +64,6 @@ class UserRoleSchema(KadiSchema):
         super().__init__(**kwargs)
         self.obj = obj
 
-    def dump_from_iterable(self, iterable):
-        """Serialize an iterable containing user roles.
-
-        :param iterable: An iterable yielding tuples each containing a user and a
-            corresponding role.
-        :return: The serialized output.
-        """
-        user_roles = [{"user": user, "role": role} for user, role in iterable]
-        return self.dump(user_roles, many=True)
-
     def _generate_actions(self, obj):
         actions = {}
 
@@ -105,6 +95,16 @@ class UserRoleSchema(KadiSchema):
 
         return actions
 
+    def dump_from_iterable(self, iterable):
+        """Serialize an iterable containing user roles.
+
+        :param iterable: An iterable yielding tuples each containing a user and a
+            corresponding role.
+        :return: The serialized output.
+        """
+        user_roles = [{"user": user, "role": role} for user, role in iterable]
+        return self.dump(user_roles, many=True)
+
 
 class GroupRoleSchema(KadiSchema):
     """Schema to represent group roles.
@@ -122,16 +122,6 @@ class GroupRoleSchema(KadiSchema):
         super().__init__(**kwargs)
         self.obj = obj
 
-    def dump_from_iterable(self, iterable):
-        """Serialize an iterable containing group roles.
-
-        :param iterable: An iterable yielding tuples each containing a group and a
-            corresponding role.
-        :return: The serialized output.
-        """
-        group_roles = [{"group": group, "role": role} for group, role in iterable]
-        return self.dump(group_roles, many=True)
-
     def _generate_actions(self, obj):
         actions = {}
 
@@ -146,3 +136,13 @@ class GroupRoleSchema(KadiSchema):
         actions["change_role"] = url_for(f"api.change_{obj_name}_group_role", **kwargs)
 
         return actions
+
+    def dump_from_iterable(self, iterable):
+        """Serialize an iterable containing group roles.
+
+        :param iterable: An iterable yielding tuples each containing a group and a
+            corresponding role.
+        :return: The serialized output.
+        """
+        group_roles = [{"group": group, "role": role} for group, role in iterable]
+        return self.dump(group_roles, many=True)

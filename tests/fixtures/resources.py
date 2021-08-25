@@ -20,6 +20,7 @@ from PIL import Image
 
 from kadi.lib.api.core import create_access_token
 from kadi.lib.api.models import AccessToken
+from kadi.lib.licenses.models import License
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.storage.core import create_filepath
 from kadi.lib.storage.local import LocalStorage
@@ -38,20 +39,20 @@ def new_user(db):
     count = 0
 
     def _new_user(
-        username=None, email=None, password=None, displayname=None, system_role=None
+        username=None, password=None, email=None, displayname=None, system_role=None
     ):
         nonlocal count
         count += 1
 
         username = username if username is not None else f"user_{count}"
-        email = email if email is not None else f"{username}@example.com"
         password = password if password is not None else username
+        email = email if email is not None else f"{username}@example.com"
         displayname = displayname if displayname is not None else username
 
         identity = LocalProvider.register(
             username=username,
-            email=email,
             password=password,
+            email=email,
             displayname=username,
             system_role=system_role,
         )
@@ -76,34 +77,6 @@ def dummy_user(db):
     db.session.commit()
 
     return identity.user
-
-
-@pytest.fixture
-def new_access_token(db, dummy_user):
-    """Fixture to create a new access token factory."""
-
-    def _new_token(user=None, name=None, token=None, **kwargs):
-        user = user if user is not None else dummy_user
-        name = name if name is not None else "token"
-        token = token if token is not None else AccessToken.new_token()
-
-        create_access_token(name=name, user=user, token=token, **kwargs)
-        db.session.commit()
-
-        return token
-
-    return _new_token
-
-
-@pytest.fixture
-def dummy_access_token(db, dummy_user):
-    """Fixture to create a new dummy access token."""
-    token = AccessToken.new_token()
-
-    create_access_token(name="dummy-token", token=token, user=dummy_user)
-    db.session.commit()
-
-    return token
 
 
 @pytest.fixture
@@ -226,9 +199,9 @@ def new_upload(db, dummy_record, dummy_user):
         upload = Upload.create(
             creator=creator,
             record=dummy_record,
-            name=f"dummy_{count}.txt",
             size=size,
             file=file,
+            name=f"dummy_{count}.txt",
             **kwargs,
         )
         db.session.commit()
@@ -242,7 +215,7 @@ def new_upload(db, dummy_record, dummy_user):
 def dummy_upload(db, dummy_record, dummy_user):
     """Fixture to create a new dummy upload."""
     upload = Upload.create(
-        creator=dummy_user, record=dummy_record, name="dummy.txt", size=0
+        creator=dummy_user, record=dummy_record, size=0, name="dummy.txt"
     )
     db.session.commit()
 
@@ -324,10 +297,10 @@ def new_template(db, dummy_user):
 
         template = create_template(
             creator=creator,
-            identifier=f"template_{count}",
-            title=f"Template {count}",
             type=type,
             data=data if data is not None else {},
+            identifier=f"template_{count}",
+            title=f"Template {count}",
             **kwargs,
         )
         return template
@@ -340,12 +313,47 @@ def dummy_template(db, dummy_user):
     """Fixture to create a new dummy record template."""
     template = create_template(
         creator=dummy_user,
-        identifier="dummy-template",
-        title="Dummy template",
         type="record",
         data={"title": "test"},
+        identifier="dummy-template",
+        title="Dummy template",
     )
     return template
+
+
+@pytest.fixture
+def new_access_token(db, dummy_user):
+    """Fixture to create a new access token factory."""
+
+    def _new_token(user=None, name=None, token=None, **kwargs):
+        user = user if user is not None else dummy_user
+        name = name if name is not None else "token"
+        token = token if token is not None else AccessToken.new_token()
+
+        create_access_token(user=user, name=name, token=token, **kwargs)
+        db.session.commit()
+
+        return token
+
+    return _new_token
+
+
+@pytest.fixture
+def dummy_access_token(db, dummy_user):
+    """Fixture to create a new dummy access token."""
+    token = AccessToken.new_token()
+
+    create_access_token(user=dummy_user, name="dummy-token", token=token)
+    db.session.commit()
+
+    return token
+
+
+@pytest.fixture
+def dummy_license():
+    """Fixture to create an new dummy license."""
+    license = License.create(name="test", title="test")
+    return license
 
 
 @pytest.fixture

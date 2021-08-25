@@ -11,9 +11,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import render_template
 from flask_login import current_user
 from flask_login import login_required
 
+from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
@@ -36,7 +38,10 @@ def select_templates(qparams):
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`.
     """
     templates_query = get_permitted_objects(current_user, "read", "template").filter(
-        Template.identifier.ilike(f"%{qparams['term']}%")
+        db.or_(
+            Template.title.ilike(f"%{qparams['term']}%"),
+            Template.identifier.ilike(f"%{qparams['term']}%"),
+        )
     )
 
     if qparams["type"] is not None:
@@ -52,6 +57,9 @@ def select_templates(qparams):
             {
                 "id": template.id,
                 "text": f"@{template.identifier}",
+                "body": render_template(
+                    "snippets/resources/select.html", resource=template
+                ),
                 "endpoint": url_for("api.get_template", id=template.id),
             }
         )

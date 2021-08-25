@@ -26,13 +26,13 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ["id", "user_id", "identifier", "state", "visibility"]
+        representation = ["id", "user_id", "identifier", "visibility", "state"]
         """See :class:`.SimpleReprMixin`."""
 
         search_mapping = "kadi.modules.groups.mappings.GroupMapping"
         """See :class:`.SearchableMixin`."""
 
-        revision = ["identifier", "title", "description", "state", "visibility"]
+        revision = ["identifier", "title", "description", "visibility", "state"]
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""
 
         permissions = {
@@ -47,7 +47,6 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ("editor", ["read", "update"]),
                 ("admin", ["read", "update", "members", "delete"]),
             ],
-            "default_permissions": {"read": {"visibility": "public"}},
             "global_actions": [
                 ("create", "Create groups."),
                 ("read", "View any group."),
@@ -55,6 +54,7 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
                 ("members", "Manage members of any group."),
                 ("delete", "Delete any group."),
             ],
+            "default_permissions": {"read": {"visibility": "public"}},
         }
         """Possible permissions and roles for groups.
 
@@ -112,16 +112,16 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     the actual image is stored.
     """
 
-    state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the group.
-
-    One of ``"active"`` or ``"deleted"``.
-    """
-
     visibility = db.Column(db.Text, index=True, nullable=False)
     """The default visibility of the group.
 
     One of ``"private"`` or ``"public"``.
+    """
+
+    state = db.Column(db.Text, index=True, nullable=False)
+    """The state of the group.
+
+    One of ``"active"`` or ``"deleted"``.
     """
 
     creator = db.relationship("User", back_populates="groups")
@@ -146,8 +146,8 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         title,
         description="",
         plain_description="",
-        state="active",
         visibility="private",
+        state="active",
     ):
         """Create a new group and add it to the database session.
 
@@ -156,8 +156,8 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
         :param title: The title of the group.
         :param description: (optional) The description of the group.
         :param plain_description: (optional) The plain description of the group.
-        :param state: (optional) The state of the group.
         :param visibility: (optional) The default visibility of the group.
+        :param state: (optional) The state of the group.
         :return: The new :class:`.Group` object.
         """
         group = cls(
@@ -166,8 +166,8 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
             title=title,
             description=description,
             plain_description=plain_description,
-            state=state,
             visibility=visibility,
+            state=state,
         )
 
         db.session.add(group)

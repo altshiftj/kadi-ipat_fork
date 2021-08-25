@@ -37,7 +37,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ["id", "user_id", "identifier", "state", "visibility"]
+        representation = ["id", "user_id", "identifier", "visibility", "state"]
         """See :class:`.SimpleReprMixin`."""
 
         search_mapping = "kadi.modules.records.mappings.RecordMapping"
@@ -49,8 +49,8 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
             "type",
             "description",
             "extras",
-            "state",
             "visibility",
+            "state",
             "license[name]",
             "tags[name]",
         ]
@@ -69,7 +69,6 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
                 ("editor", ["read", "update", "link"]),
                 ("admin", ["read", "update", "link", "permissions", "delete"]),
             ],
-            "default_permissions": {"read": {"visibility": "public"}},
             "global_actions": [
                 ("create", "Create records."),
                 ("read", "View any record and its files."),
@@ -78,6 +77,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
                 ("permissions", "Manage permissions of any record."),
                 ("delete", "Delete any record."),
             ],
+            "default_permissions": {"read": {"visibility": "public"}},
         }
         """Possible permissions and roles for records.
 
@@ -158,16 +158,16 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
       values of non-nested types. Currently ``required`` and ``options``.
     """
 
-    state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the record.
-
-    One of ``"active"``, ``"deleted"`` or ``"purged"``.
-    """
-
     visibility = db.Column(db.Text, index=True, nullable=False)
     """The default visibility of the record.
 
     One of ``"private"`` or ``"public"``.
+    """
+
+    state = db.Column(db.Text, index=True, nullable=False)
+    """The state of the record.
+
+    One of ``"active"``, ``"deleted"`` or ``"purged"``.
     """
 
     creator = db.relationship("User", back_populates="records")
@@ -220,8 +220,8 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
         plain_description="",
         license=None,
         extras=None,
-        state="active",
         visibility="private",
+        state="active",
     ):
         """Create a new record and add it to the database session.
 
@@ -233,8 +233,8 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
         :param plain_description: (optional) The plain description of the record.
         :param license: (optional) The license of the record.
         :param extras: (optional) The extra metadata of the record.
-        :param state: (optional) The state of the record.
         :param visibility: (optional) The default visibility of the record.
+        :param state: (optional) The state of the record.
         :return: The new :class:`.Record` object.
         """
         extras = extras if extras is not None else []
@@ -248,8 +248,8 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
             plain_description=plain_description,
             license=license,
             extras=extras,
-            state=state,
             visibility=visibility,
+            state=state,
         )
 
         db.session.add(record)
@@ -277,17 +277,17 @@ class RecordLink(SimpleReprMixin, TimestampMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     """The ID of the link, auto incremented."""
 
-    record_from_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
-    """The ID of the record the link points from."""
-
-    record_to_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
-    """The ID of the record the link points to."""
-
     name = db.Column(db.Text, nullable=False)
     """The name or type of the link.
 
     Restricted to a maximum length of 150 characters.
     """
+
+    record_from_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
+    """The ID of the record the link points from."""
+
+    record_to_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
+    """The ID of the record the link points to."""
 
     record_from = db.relationship(
         "Record", foreign_keys=record_from_id, back_populates="links_to"
@@ -375,6 +375,12 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
     Must be a value >= 0.
     """
 
+    checksum = db.Column(db.Text, nullable=True)
+    """MD5 checksum to verify the integrity of the file.
+
+    Restricted to a maximum length of 256 characters.
+    """
+
     mimetype = db.Column(db.Text, nullable=False)
     """Regular MIME type of the file, possibly user-provided.
 
@@ -384,22 +390,16 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
     magic_mimetype = db.Column(db.Text, nullable=True)
     """MIME type based on magic numbers in a file's content."""
 
-    checksum = db.Column(db.Text, nullable=True)
-    """MD5 checksum to verify the integrity of the file.
+    storage_type = db.Column(db.Text, nullable=False)
+    """Storage type of the file.
 
-    Restricted to a maximum length of 256 characters.
+    Currently only ``"local"``.
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the file.
 
     One of ``"active"``, ``"inactive"`` or ``"deleted"``.
-    """
-
-    storage_type = db.Column(db.Text, nullable=False)
-    """Storage type of the file.
-
-    Currently only ``"local"``.
     """
 
     creator = db.relationship("User", back_populates="files")
@@ -415,10 +415,10 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         name,
         size,
         checksum=None,
-        magic_mimetype=None,
         mimetype="application/octet-stream",
-        state="inactive",
+        magic_mimetype=None,
         storage_type="local",
+        state="inactive",
     ):
         """Create a new file and add it to the database session.
 
@@ -427,11 +427,11 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         :param name: The name of the file.
         :param size: The size of the file in bytes.
         :param checksum: (optional) The checksum of the file.
+        :param mimetype: (optional) The regular MIME type of the file.
         :param magic_mimetype: (optional) The MIME type of the file based on its
             content.
-        :param mimetype: (optional) The regular MIME type of the file.
-        :param state: (optional) The state of the file.
         :param storage_type: (optional) The storage type of the file.
+        :param state: (optional) The state of the file.
         :return: The new :class:`.File` object.
         """
         file = cls(
@@ -440,10 +440,10 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
             name=name,
             size=size,
             checksum=checksum,
-            magic_mimetype=magic_mimetype,
             mimetype=mimetype,
-            state=state,
+            magic_mimetype=magic_mimetype,
             storage_type=storage_type,
+            state=state,
         )
 
         db.session.add(file)
@@ -597,16 +597,16 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
     Restricted to a maximum length of 256 characters.
     """
 
+    chunk_count = db.Column(db.Integer, nullable=False)
+    """Number of chunks an upload is split into.
+
+    Must be a value >= 1.
+    """
+
     size = db.Column(db.BigInteger, nullable=False)
     """The total size of the upload in bytes.
 
     Must be a value >= 0.
-    """
-
-    mimetype = db.Column(db.Text, nullable=False)
-    """MIME type of the upload, possibly user-provided.
-
-    Restricted to a maximum length of 256 characters.
     """
 
     checksum = db.Column(db.Text, nullable=True)
@@ -615,10 +615,10 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
     Restricted to a maximum length of 256 characters.
     """
 
-    chunk_count = db.Column(db.Integer, nullable=False)
-    """Number of chunks an upload needs to be split into.
+    mimetype = db.Column(db.Text, nullable=False)
+    """MIME type of the upload, possibly user-provided.
 
-    Must be a value >= 1.
+    Restricted to a maximum length of 256 characters.
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
@@ -653,9 +653,9 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
         name,
         size,
         file=None,
-        mimetype="application/octet-stream",
-        checksum=None,
         chunk_count=None,
+        checksum=None,
+        mimetype="application/octet-stream",
         state="active",
     ):
         """Create a new upload and add it to the database session.
@@ -668,8 +668,8 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
         :param chunk_count: (optional) The number of chunks of the upload. If not
             provided explicitely it will be calculated based on the upload's size and
             the chunk size configured in the application's configuration.
-        :param mimetype: (optional) The MIME type of the upload.
         :param checksum: (optional) The checksum of the upload.
+        :param mimetype: (optional) The MIME type of the upload.
         :param state: The state of the upload.
         :return: The new :class:`.Upload` object.
         """
@@ -680,12 +680,12 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
         upload = cls(
             record=record,
             creator=creator,
-            file=file,
             name=name,
             size=size,
+            file=file,
             chunk_count=chunk_count,
-            mimetype=mimetype,
             checksum=checksum,
+            mimetype=mimetype,
             state=state,
         )
 

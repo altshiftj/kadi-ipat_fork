@@ -219,25 +219,28 @@ def kadi_get_preview_scripts():
 
 
 @hookspec
-def kadi_post_record_update(record):
-    """Hook to run operations after a record update.
+def kadi_post_record_create(record):
+    """Hook to run operations after a record was created.
 
-    Run operations based on the the updated record. The hook is run only if a revision
-    was created. The core record update are committed and the revision is created.
-    The plugin should not make any changes to the record. The plugin should not call
-    flush or commit by itself.
+    The hook is not executed until the record is successfully created and the changes
+    are persisted in the database. Plugins should not make any changes to the record
+    anymore.
 
-    :param record: The record to update
+    :param record: The newly created record.
     """
 
 
 @hookspec
-def kadi_post_record_create(record):
-    """Hook to run operations after a record creation.
+def kadi_post_record_update(record):
+    """Hook to run operations after a record was updated.
 
-    Run operations after record creation. The core record is committed and the revision
-    is created. The plugin should not make any changes to the record.
-    The plugin should not call flush or commit by itself.
+    The hook is not executed until the record is successfully updated and the changes
+    are persisted in the database. Plugins should not make any changes to the record
+    anymore.
 
-    :param record: The record to update
+    Note that the hook is only executed if the update triggered the creation of a new
+    revision, which in turn can be used to react to updates to specific (revisioned)
+    attributes.
+
+    :param record: The updated record.
     """

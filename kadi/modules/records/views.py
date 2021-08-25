@@ -115,8 +115,8 @@ def new_record(qparams):
     if request.method == "POST":
         if form.validate():
             record = create_record(
-                identifier=form.identifier.data,
                 title=form.title.data,
+                identifier=form.identifier.data,
                 type=form.type.data,
                 description=form.description.data,
                 license=form.license.data,
@@ -160,8 +160,8 @@ def edit_record(id, qparams):
         if form.validate():
             if update_record(
                 record,
-                identifier=form.identifier.data,
                 title=form.title.data,
+                identifier=form.identifier.data,
                 type=form.type.data,
                 description=form.description.data,
                 license=form.license.data,
@@ -368,7 +368,7 @@ def add_files(id, qparams):
 def view_record_revision(record_id, revision_id):
     """Page to view a specific revision of a record."""
     record = Record.query.get_active_or_404(record_id)
-    revision = Record._revision_class.query.get_or_404(revision_id)
+    revision = Record.revision_class.query.get_or_404(revision_id)
 
     if record.id != revision.record_id:
         abort(404)
@@ -386,7 +386,7 @@ def view_record_revision(record_id, revision_id):
 def view_file_revision(record_id, revision_id):
     """Page to view a specific file revision of a record."""
     record = Record.query.get_active_or_404(record_id)
-    revision = File._revision_class.query.get_or_404(revision_id)
+    revision = File.revision_class.query.get_or_404(revision_id)
 
     if record.id != revision.file.record_id:
         abort(404)

@@ -92,11 +92,12 @@ def _new_record_template(template):
             }
 
             template = create_template(
-                identifier=form.identifier.data,
-                title=form.title.data,
-                description=form.description.data,
-                data=data,
                 type="record",
+                title=form.title.data,
+                identifier=form.identifier.data,
+                description=form.description.data,
+                visibility=form.visibility.data,
+                data=data,
             )
 
             if template:
@@ -120,11 +121,12 @@ def _new_extras_template(template, record):
     if request.method == "POST":
         if form.validate():
             template = create_template(
-                identifier=form.identifier.data,
-                title=form.title.data,
-                description=form.description.data,
-                data=form.extras.data,
                 type="extras",
+                title=form.title.data,
+                identifier=form.identifier.data,
+                description=form.description.data,
+                visibility=form.visibility.data,
+                data=form.extras.data,
             )
 
             if template:
@@ -174,9 +176,10 @@ def _edit_record_template(template, qparams):
 
             if update_template(
                 template,
-                identifier=form.identifier.data,
                 title=form.title.data,
+                identifier=form.identifier.data,
                 description=form.description.data,
+                visibility=form.visibility.data,
                 data=data,
             ):
                 flash(_("Changes saved successfully."), "success")
@@ -207,9 +210,10 @@ def _edit_extras_template(template, qparams):
         if form.validate():
             if update_template(
                 template,
-                identifier=form.identifier.data,
                 title=form.title.data,
+                identifier=form.identifier.data,
                 description=form.description.data,
+                visibility=form.visibility.data,
                 data=form.extras.data,
             ):
                 flash(_("Changes saved successfully."), "success")

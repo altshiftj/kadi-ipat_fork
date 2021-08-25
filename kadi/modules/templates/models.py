@@ -24,7 +24,7 @@ class Template(SimpleReprMixin, TimestampMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ["id", "user_id", "identifier", "type"]
+        representation = ["id", "user_id", "identifier", "visibility", "type"]
         """See :class:`.SimpleReprMixin`."""
 
         permissions = {
@@ -46,6 +46,7 @@ class Template(SimpleReprMixin, TimestampMixin, db.Model):
                 ("permissions", "Manage permissions of any template."),
                 ("delete", "Delete any template."),
             ],
+            "default_permissions": {"read": {"visibility": "public"}},
         }
         """Possible permissions and roles for templates.
 
@@ -56,6 +57,7 @@ class Template(SimpleReprMixin, TimestampMixin, db.Model):
             "identifier": {"length": {"max": 50}},
             "title": {"length": {"max": 150}},
             "description": {"length": {"max": 10000}},
+            "visibility": {"values": ["private", "public"]},
             "type": {"values": ["record", "extras"]},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
@@ -95,6 +97,12 @@ class Template(SimpleReprMixin, TimestampMixin, db.Model):
     out.
     """
 
+    visibility = db.Column(db.Text, index=True, nullable=False)
+    """The default visibility of the template.
+
+    One of ``"private"`` or ``"public"``.
+    """
+
     type = db.Column(db.Text, index=True, nullable=False)
     """The type of the template.
 
@@ -117,6 +125,7 @@ class Template(SimpleReprMixin, TimestampMixin, db.Model):
         data,
         description="",
         plain_description="",
+        visibility="private",
     ):
         """Create a new template and add it to the database session.
 
@@ -127,16 +136,18 @@ class Template(SimpleReprMixin, TimestampMixin, db.Model):
         :param data: The data of the template.
         :param description: (optional) The description of the template.
         :param plain_description: (optional) The plain description of the template.
+        :param visibility: (optional) The default visibility of the template.
         :return: The new :class:`.Template` object.
         """
         template = cls(
             creator=creator,
             identifier=identifier,
             title=title,
-            description=description,
-            plain_description=plain_description,
             type=type,
             data=data,
+            description=description,
+            plain_description=plain_description,
+            visibility=visibility,
         )
 
         db.session.add(template)

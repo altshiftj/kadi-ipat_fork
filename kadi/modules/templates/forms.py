@@ -76,18 +76,34 @@ class BaseTemplateForm(KadiForm):
         ],
     )
 
+    visibility = SelectField(
+        _l("Visibility"),
+        choices=[
+            (v, v.capitalize())
+            for v in Template.Meta.check_constraints["visibility"]["values"]
+        ],
+        description=_l(
+            "Public visibility automatically grants any logged-in user read permissions"
+            " for this template. More fine-grained permissions can be specified"
+            " separately."
+        ),
+    )
+
     def __init__(self, *args, template=None, data=None, **kwargs):
+        # Prefill all simple fields using the data attribute, depending on whether any
+        # existing data is passed in or not.
         if template is not None:
+            new_data = {
+                "title": template.title,
+                "identifier": template.identifier,
+                "description": template.description,
+                "visibility": template.visibility,
+            }
+
             if data is not None:
-                data["title"] = template.title
-                data["identifier"] = template.identifier
-                data["description"] = template.description
+                data.update(new_data)
             else:
-                data = {
-                    "title": template.title,
-                    "identifier": template.identifier,
-                    "description": template.description,
-                }
+                data = new_data
 
         super().__init__(*args, data=data, **kwargs)
 

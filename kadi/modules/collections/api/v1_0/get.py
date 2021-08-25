@@ -290,7 +290,7 @@ def get_collection_revision(collection_id, revision_id):
     specified by the given *collection_id*.
     """
     collection = Collection.query.get_active_or_404(collection_id)
-    revision = Collection._revision_class.query.get_or_404(revision_id)
+    revision = Collection.revision_class.query.get_or_404(revision_id)
 
     if collection.id != revision.collection_id:
         abort(404)

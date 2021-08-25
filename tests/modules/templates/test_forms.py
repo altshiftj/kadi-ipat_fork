@@ -11,29 +11,28 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from kadi.lib.licenses.models import License
 from kadi.modules.templates.forms import NewExtrasTemplateForm
 from kadi.modules.templates.forms import NewRecordTemplateForm
 
 
-def test_new_record_template_form(dummy_template, dummy_record, dummy_user):
+def test_new_record_template_form(
+    dummy_license, dummy_template, dummy_record, dummy_user
+):
     """Test if prefilling a "NewRecordTemplateForm" with a template works correctly."""
-    license = License.create(name="name", title="title")
     dummy_template.data = {
         "type": "test",
-        "license": "name",
+        "license": dummy_license.name,
         "tags": ["test"],
         "extras": [],
     }
-
-    form = NewRecordTemplateForm(template=dummy_template, user=dummy_user)
-
     type = dummy_template.data["type"]
     tag = dummy_template.data["tags"][0]
 
+    form = NewRecordTemplateForm(template=dummy_template, user=dummy_user)
+
     assert form.title.data == dummy_template.title
     assert form.record_type.initial == (type, type)
-    assert form.record_license.initial == (license.name, license.title)
+    assert form.record_license.initial == (dummy_license.name, dummy_license.title)
     assert form.record_tags.initial == [(tag, tag)]
     assert form.record_extras.data == dummy_template.data["extras"]
 

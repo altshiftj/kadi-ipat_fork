@@ -13,7 +13,6 @@
 # limitations under the License.
 from werkzeug.datastructures import MultiDict
 
-from kadi.lib.licenses.models import License
 from kadi.lib.resources.utils import add_link
 from kadi.modules.records.forms import EditFileForm
 from kadi.modules.records.forms import NewRecordForm
@@ -21,15 +20,13 @@ from kadi.modules.records.models import File
 
 
 def test_new_record_form_record(
-    dummy_collection, dummy_record, dummy_user, new_collection, new_user
+    dummy_collection, dummy_license, dummy_record, dummy_user, new_collection, new_user
 ):
     """Test if prefilling a "NewRecordForm" with a record works correctly."""
     tag = "test"
-    license = License.create(name="name", title="title")
-
     dummy_record.set_tags([tag])
     dummy_record.type = "test"
-    dummy_record.license = license
+    dummy_record.license = dummy_license
     add_link(dummy_record.collections, dummy_collection, user=dummy_user)
 
     user = new_user()
@@ -41,7 +38,7 @@ def test_new_record_form_record(
 
     assert form.title.data == dummy_record.title
     assert form.type.initial == (dummy_record.type, dummy_record.type)
-    assert form.license.initial == (license.name, license.title)
+    assert form.license.initial == (dummy_license.name, dummy_license.title)
     assert form.tags.initial == [(tag, tag)]
     assert form.linked_collections.initial == [
         (dummy_collection.id, f"@{dummy_collection.identifier}")
@@ -52,25 +49,25 @@ def test_new_record_form_record(
     )
 
 
-def test_new_record_form_template(dummy_template, dummy_user, new_collection):
+def test_new_record_form_template(
+    dummy_license, dummy_template, dummy_user, new_collection
+):
     """Test if prefilling a "NewRecordForm" with a template works correctly."""
-    license = License.create(name="name", title="title")
     dummy_template.data = {
         "title": "test",
         "type": "test",
-        "license": "name",
+        "license": dummy_license.name,
         "tags": ["test"],
         "extras": [],
     }
-
-    form = NewRecordForm(template=dummy_template, user=dummy_user)
-
     tag = dummy_template.data["tags"][0]
     type = dummy_template.data["type"]
 
+    form = NewRecordForm(template=dummy_template, user=dummy_user)
+
     assert form.title.data == dummy_template.data["title"]
     assert form.type.initial == (type, type)
-    assert form.license.initial == (license.name, license.title)
+    assert form.license.initial == (dummy_license.name, dummy_license.title)
     assert form.tags.initial == [(tag, tag)]
     assert form.extras.data == dummy_template.data["extras"]
 

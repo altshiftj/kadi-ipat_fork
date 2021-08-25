@@ -18,3 +18,4 @@
                 link-endpoint="{{ url_for('api.select_files') }}"
                 image-endpoint="{{ url_for('api.select_files', filter_images=True) }}">
 </markdown-field>
+<select-field :field="{{ json_field(form.visibility) }}"></select-field>

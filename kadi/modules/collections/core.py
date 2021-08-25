@@ -35,9 +35,9 @@ def create_collection(
     title,
     creator=None,
     description="",
-    tags=None,
-    state="active",
     visibility="private",
+    state="active",
+    tags=None,
 ):
     """Create a new collection.
 
@@ -50,22 +50,22 @@ def create_collection(
     :param creator: (optional) The user that created the collection. Defaults to the
         current user.
     :param description: (optional) See :attr:`.Collection.description`.
+    :param visibility: (optional) See :attr:`.Collection.visibility`.
+    :param state: (optional) See :attr:`.Collection.state`.
     :param tags: (optional) A list of tag names to tag the collection with. See also
         :class:`.Tag`.
-    :param state: (optional) See :attr:`.Collection.state`.
-    :param visibility: (optional) See :attr:`.Collection.visibility`.
     :return: The created collection or ``None`` if the collection could not be created.
     """
     creator = creator if creator is not None else current_user
 
     collection = Collection.create(
-        creator=creator,
         identifier=identifier,
         title=title,
+        creator=creator,
         description=description,
         plain_description=strip_markdown(description),
-        state=state,
         visibility=visibility,
+        state=state,
     )
 
     try:

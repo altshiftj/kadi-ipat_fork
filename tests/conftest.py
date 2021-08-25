@@ -28,6 +28,7 @@ from .fixtures.resources import dummy_collection
 from .fixtures.resources import dummy_file
 from .fixtures.resources import dummy_group
 from .fixtures.resources import dummy_image
+from .fixtures.resources import dummy_license
 from .fixtures.resources import dummy_record
 from .fixtures.resources import dummy_template
 from .fixtures.resources import dummy_upload

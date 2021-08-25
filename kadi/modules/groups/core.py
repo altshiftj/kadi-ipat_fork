@@ -36,8 +36,8 @@ def create_group(
     title,
     creator=None,
     description="",
-    state="active",
     visibility="private",
+    state="active",
 ):
     """Create a new group.
 
@@ -50,20 +50,20 @@ def create_group(
     :param creator: (optional) The user that created the group. Defaults to the current
         user.
     :param description: (optional) See :attr:`.Group.description`.
-    :param state: (optional) See :attr:`.Group.state`.
     :param visibility: (optional) See :attr:`.Group.visibility`.
+    :param state: (optional) See :attr:`.Group.state`.
     :return: The created group  or ``None`` if the group could not be created.
     """
     creator = creator if creator is not None else current_user
 
     group = Group.create(
-        creator=creator,
         identifier=identifier,
         title=title,
+        creator=creator,
         description=description,
         plain_description=strip_markdown(description),
-        state=state,
         visibility=visibility,
+        state=state,
     )
 
     try:

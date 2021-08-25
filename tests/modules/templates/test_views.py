@@ -35,7 +35,10 @@ def test_new_template(type, client, user_session):
         response = client.get(endpoint)
         check_view_response(response)
 
-        response = client.post(endpoint, data={"identifier": "test", "title": "test"})
+        response = client.post(
+            endpoint,
+            data={"identifier": "test", "title": "test", "visibility": "private"},
+        )
 
         check_view_response(response, status_code=302)
         assert Template.query.filter_by(identifier="test").one()

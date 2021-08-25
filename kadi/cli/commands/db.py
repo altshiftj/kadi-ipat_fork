@@ -215,14 +215,14 @@ def test_data(i_am_sure):
             creator=member.user,
             identifier=f"sample-record-{i}",
             title=f"Sample record {i}",
-            description="This is a sample record.",
-            visibility="private" if i <= 15 else "public",
-            tags=["sample tag", "sample record tag"],
             type="sample",
+            description="This is a sample record.",
             extras=[
                 {"type": "str", "key": "sample 1", "value": "test"},
                 {"type": "float", "key": "sample 2", "value": 3.141, "unit": "cm"},
             ],
+            tags=["sample tag", "sample record tag"],
+            visibility="private" if i <= 15 else "public",
         )
 
         create_collection(
@@ -230,8 +230,8 @@ def test_data(i_am_sure):
             identifier=f"sample-collection-{i}",
             title=f"Sample collection {i}",
             description="This is a sample collection.",
-            visibility="private" if i <= 15 else "public",
             tags=["sample tag", "sample collection tag"],
+            visibility="private" if i <= 15 else "public",
         )
 
         create_group(

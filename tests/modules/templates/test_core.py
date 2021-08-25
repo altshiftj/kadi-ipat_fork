@@ -24,11 +24,12 @@ def test_create_template(type, data, dummy_user):
     """Test if templates are created correctly."""
     template = create_template(
         creator=dummy_user,
+        type=type,
+        data=data,
         identifier="test",
         title="test",
         description="# test",
-        type=type,
-        data=data,
+        visibility="private",
     )
 
     assert Template.query.filter_by(identifier="test").one().id == template.id
@@ -41,8 +42,8 @@ def test_create_template(type, data, dummy_user):
 def test_update_template(dummy_template, user_context):
     """Test if templates are updated correctly."""
     with user_context():
-        update_template(dummy_template, identifier="test")
-        assert dummy_template.identifier == "test"
+        update_template(dummy_template, description="# test")
+        assert dummy_template.plain_description == "test"
 
 
 def test_delete_template(db, dummy_template, user_context):

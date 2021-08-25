@@ -471,7 +471,7 @@ def get_record_revision(record_id, revision_id):
     specified by the given *record_id*.
     """
     record = Record.query.get_active_or_404(record_id)
-    revision = Record._revision_class.query.get_or_404(revision_id)
+    revision = Record.revision_class.query.get_or_404(revision_id)
 
     if record.id != revision.record_id:
         abort(404)
@@ -637,7 +637,7 @@ def get_file_revisions(id, page, per_page):
     record = Record.query.get_active_or_404(id)
 
     paginated_revisions = (
-        File._revision_class.query.join(File)
+        File.revision_class.query.join(File)
         .join(Revision)
         .filter(File.record_id == record.id)
         .order_by(Revision.timestamp.desc())
@@ -677,7 +677,7 @@ def get_file_revision(record_id, revision_id):
     specified by the given *record_id*.
     """
     record = Record.query.get_active_or_404(record_id)
-    revision = File._revision_class.query.get_or_404(revision_id)
+    revision = File.revision_class.query.get_or_404(revision_id)
 
     if record.id != revision.file.record_id:
         abort(404)

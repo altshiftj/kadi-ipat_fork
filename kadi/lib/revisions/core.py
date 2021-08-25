@@ -81,7 +81,7 @@ def create_revision(obj, user=None):
     :param obj: The object to create a new revision for.
     :param user: (optional) The user that triggered the revision. Defaults to the
         current user.
-    :return: ``True`` if a revision was created, ``False`` otherwise.
+    :return: ``True`` if a new revision was created, ``False`` otherwise.
     """
     columns, relationships = get_revision_columns(obj.__class__)
     parent_revision = obj.ordered_revisions.first()
@@ -93,7 +93,7 @@ def create_revision(obj, user=None):
     user = user if user is not None else current_user
 
     revision = Revision.create(user=user)
-    object_revision = obj._revision_class()
+    object_revision = obj.revision_class()
 
     object_revision.revision = revision
     object_revision.parent = parent_revision
@@ -219,7 +219,9 @@ def setup_revisions():
 
     For each model, a new model class for the revisions will be created automatically,
     linked to the original model class and to :class:`.Revision`. The revision model
-    class will also be stored on the original model as ``_revision_class``.
+    class will also be stored on the original model as ``revision_class`` as well as a
+    convenience property to retrieve the revisions in descending order of their
+    timestamp as ``ordered_revisions``.
     """
     for tablename in list(db.metadata.tables.keys()):
         model = get_class_by_tablename(tablename)
@@ -233,10 +235,9 @@ def setup_revisions():
                 return
 
             revision_model = _make_revision_model(model, classname, tablename)
-            model._revision_class = revision_model
 
-            # Setup a convenience property to retrieve revisions ordered by their
-            # timestamp in ascending order.
+            # Setup some convenience attributes.
+            model.revision_class = revision_model
             model.ordered_revisions = property(
                 lambda self: self.revisions.join(Revision).order_by(
                     Revision.timestamp.desc()

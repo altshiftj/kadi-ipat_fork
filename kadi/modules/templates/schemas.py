@@ -67,6 +67,10 @@ class TemplateSchema(KadiSchema):
         )
     )
 
+    visibility = fields.String(
+        validate=OneOf(Template.Meta.check_constraints["visibility"]["values"])
+    )
+
     type = NonEmptyString(
         required=True,
         filters=[lower, strip],

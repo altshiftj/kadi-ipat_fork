@@ -48,9 +48,9 @@ def create_record(
     description="",
     license=None,
     extras=None,
-    tags=None,
-    state="active",
     visibility="private",
+    state="active",
+    tags=None,
 ):
     """Create a new record.
 
@@ -67,26 +67,26 @@ def create_record(
     :param license: (optional) The name of the license to reference the record with. See
         also :class:`.License`.
     :param extras: (optional) See :attr:`.Record.extras`.
+    :param visibility: (optional) See :attr:`.Record.visibility`.
+    :param state: (optional) See :attr:`.Record.state`.
     :param tags: (optional) A list of tag names to tag the record with. See also
         :class:`.Tag`.
-    :param state: (optional) See :attr:`.Record.state`.
-    :param visibility: (optional) See :attr:`.Record.visibility`.
     :return: The created record or ``None`` if the record could not be created.
     """
     creator = creator if creator is not None else current_user
     license = License.query.filter_by(name=license).first()
 
     record = Record.create(
-        creator=creator,
         identifier=identifier,
         title=title,
+        creator=creator,
         type=type,
         description=description,
         plain_description=strip_markdown(description),
         license=license,
         extras=extras,
-        state=state,
         visibility=visibility,
+        state=state,
     )
 
     try:

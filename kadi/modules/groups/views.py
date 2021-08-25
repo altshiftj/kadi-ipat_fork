@@ -153,7 +153,7 @@ def manage_members(id):
 def view_revision(group_id, revision_id):
     """Page to view a specific revision of a group."""
     group = Group.query.get_active_or_404(group_id)
-    revision = Group._revision_class.query.get_or_404(revision_id)
+    revision = Group.revision_class.query.get_or_404(revision_id)
 
     if group.id != revision.group_id:
         abort(404)

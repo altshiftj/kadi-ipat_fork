@@ -23,7 +23,9 @@ from kadi.modules.permissions.core import delete_permissions
 from kadi.modules.permissions.core import setup_permissions
 
 
-def create_template(*, identifier, title, type, data, creator=None, description=""):
+def create_template(
+    *, identifier, title, type, data, creator=None, description="", visibility="private"
+):
     """Create a new template.
 
     This will also create all default permissions of the template.
@@ -37,6 +39,7 @@ def create_template(*, identifier, title, type, data, creator=None, description=
     :param creator: (optional) The user that created the template. Defaults to the
         current user.
     :param description: (optional) See :attr:`.Template.description`.
+    :param visibility: (optional) See :attr:`.Template.visibility`.
     :return: The created template or ``None`` if the template could not be created.
     """
     creator = creator if creator is not None else current_user
@@ -48,13 +51,14 @@ def create_template(*, identifier, title, type, data, creator=None, description=
         return None
 
     template = Template.create(
-        creator=creator,
         identifier=identifier,
         title=title,
-        description=description,
-        plain_description=strip_markdown(description),
         type=type,
         data=data,
+        creator=creator,
+        description=description,
+        plain_description=strip_markdown(description),
+        visibility=visibility,
     )
 
     try:

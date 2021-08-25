@@ -29,8 +29,8 @@ def test_create_collection(dummy_user):
         identifier="test",
         title="test",
         description="# test",
-        tags=["test"],
         visibility="private",
+        tags=["test"],
     )
 
     assert Collection.query.filter_by(identifier="test").one().id == collection.id

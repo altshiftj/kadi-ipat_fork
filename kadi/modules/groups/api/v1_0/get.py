@@ -197,7 +197,7 @@ def get_group_revision(group_id, revision_id):
     by the given *group_id*.
     """
     group = Group.query.get_active_or_404(group_id)
-    revision = Group._revision_class.query.get_or_404(revision_id)
+    revision = Group.revision_class.query.get_or_404(revision_id)
 
     if group.id != revision.group_id:
         abort(404)

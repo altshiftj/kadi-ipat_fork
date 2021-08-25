@@ -24,7 +24,7 @@ from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import TemporaryFile
 
 
-def test_create_record(dummy_user):
+def test_create_record(dummy_license, dummy_user):
     """Test if records are created correctly."""
     record = create_record(
         creator=dummy_user,
@@ -32,15 +32,15 @@ def test_create_record(dummy_user):
         title="test",
         type="test",
         description="# test",
-        license="invalid",
+        license=dummy_license.name,
         extras=[{"type": "str", "key": "sample_key", "value": "sample_value"}],
-        tags=["test"],
         visibility="private",
+        tags=["test"],
     )
 
     assert Record.query.filter_by(identifier="test").one().id == record.id
     assert record.plain_description == "test"
-    assert record.license is None
+    assert record.license.id == dummy_license.id
     assert record.revisions.count() == 1
     assert Tag.query.filter_by(name="test").one()
     assert dummy_user.roles.filter_by(
