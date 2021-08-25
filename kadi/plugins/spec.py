@@ -216,3 +216,28 @@ def kadi_get_preview_scripts():
 
     Should also be used together with :func:`kadi_get_preview_data`.
     """
+
+
+@hookspec
+def kadi_post_record_update(record):
+    """Hook to run operations after a record update.
+
+    Run operations based on the the updated record. The hook is run only if a revision
+    was created. The core record update are committed and the revision is created.
+    The plugin should not make any changes to the record. The plugin should not call
+    flush or commit by itself.
+
+    :param record: The record to update
+    """
+
+
+@hookspec
+def kadi_post_record_create(record):
+    """Hook to run operations after a record creation.
+
+    Run operations after record creation. The core record is committed and the revision
+    is created. The plugin should not make any changes to the record.
+    The plugin should not call flush or commit by itself.
+
+    :param record: The record to update
+    """

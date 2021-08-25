@@ -81,13 +81,14 @@ def create_revision(obj, user=None):
     :param obj: The object to create a new revision for.
     :param user: (optional) The user that triggered the revision. Defaults to the
         current user.
+    :return: ``True`` if a revision was created, ``False`` otherwise.
     """
     columns, relationships = get_revision_columns(obj.__class__)
     parent_revision = obj.ordered_revisions.first()
 
     # Check if any of the revisioned values changed.
     if not _has_changes(obj, parent_revision, columns, relationships):
-        return
+        return False
 
     user = user if user is not None else current_user
 
@@ -110,6 +111,7 @@ def create_revision(obj, user=None):
         setattr(object_revision, relationship, values)
 
     db.session.add(object_revision)
+    return True
 
 
 def delete_revisions(obj):
