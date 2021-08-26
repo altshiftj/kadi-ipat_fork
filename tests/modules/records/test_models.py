@@ -38,5 +38,5 @@ def test_chunk_update_or_create(dummy_upload):
     chunk1 = Chunk.update_or_create(upload=dummy_upload, index=0, size=0)
     chunk2 = Chunk.update_or_create(upload=dummy_upload, index=0, size=1)
 
-    assert chunk1.id == chunk2.id
+    assert chunk1 == chunk2
     assert chunk1.size == chunk2.size == 1

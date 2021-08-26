@@ -480,5 +480,5 @@ class EditFileForm(KadiForm):
                 File.name == name,
             ).first()
 
-            if file is not None and self.file.id != file.id:
+            if file is not None and self.file != file:
                 raise ValidationError(_("Name is already in use."))

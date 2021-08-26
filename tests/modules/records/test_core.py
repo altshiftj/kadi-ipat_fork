@@ -38,9 +38,9 @@ def test_create_record(dummy_license, dummy_user):
         tags=["test"],
     )
 
-    assert Record.query.filter_by(identifier="test").one().id == record.id
+    assert Record.query.filter_by(identifier="test").one() == record
     assert record.plain_description == "test"
-    assert record.license.id == dummy_license.id
+    assert record.license == dummy_license
     assert record.revisions.count() == 1
     assert Tag.query.filter_by(name="test").one()
     assert dummy_user.roles.filter_by(
@@ -99,7 +99,7 @@ def test_purge_record(
         add_role(user, "record", dummy_record.id, "member")
         add_link(dummy_record.collections, dummy_collection)
         TemporaryFile.create(
-            record=dummy_record, creator=dummy_user, name="test.txt", size=0
+            creator=dummy_user, record=dummy_record, name="test.txt", size=0
         )
         RecordLink.create(name="test", record_from=dummy_record, record_to=record)
         db.session.commit()

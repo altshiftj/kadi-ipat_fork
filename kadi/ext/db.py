@@ -14,6 +14,7 @@
 from flask import abort
 from flask import current_app
 from flask_sqlalchemy import BaseQuery
+from flask_sqlalchemy import Model
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import MetaData
 from sqlalchemy_utils.types.encrypted.encrypted_type import AesEngine
@@ -27,6 +28,27 @@ naming_convention = {
     "ix": "ix_%(column_0_label)s",
     "uq": "uq_%(table_name)s_%(column_0_name)s",
 }
+
+
+class KadiModel(Model):
+    """Custom SQLAlchemy model class."""
+
+    # Restore the default implementation.
+    __hash__ = object.__hash__
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return self.id == other.id
+
+        return NotImplemented
+
+    def __ne__(self, other):
+        equal = self.__eq__(other)
+
+        if equal is NotImplemented:
+            return NotImplemented
+
+        return not equal
 
 
 class KadiBaseQuery(BaseQuery):
@@ -86,4 +108,4 @@ class KadiAesEngine(AesEngine):
 
 
 metadata = MetaData(naming_convention=naming_convention)
-db = SQLAlchemy(metadata=metadata, query_class=KadiBaseQuery)
+db = SQLAlchemy(metadata=metadata, model_class=KadiModel, query_class=KadiBaseQuery)

@@ -38,7 +38,7 @@ def test_get_by_token(dummy_user):
     token = AccessToken.new_token()
     access_token = AccessToken.create(user=dummy_user, name="test", token=token)
 
-    assert AccessToken.get_by_token(token).id == access_token.id
+    assert AccessToken.get_by_token(token) == access_token
 
 
 def test_create(dummy_user):

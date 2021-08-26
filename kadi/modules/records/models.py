@@ -262,7 +262,7 @@ class RecordLink(SimpleReprMixin, TimestampMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ["id", "record_from_id", "record_to_id", "name"]
+        representation = ["id", "name", "record_from_id", "record_to_id"]
         """See :class:`.SimpleReprMixin`."""
 
         check_constraints = {
@@ -320,8 +320,8 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
 
         representation = [
             "id",
-            "record_id",
             "user_id",
+            "record_id",
             "name",
             "size",
             "mimetype",
@@ -357,11 +357,11 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
     id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid4)
     """The UUID of the file."""
 
-    record_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
-    """The ID of the record the file belongs to."""
-
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     """The ID of the user that created the file."""
+
+    record_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
+    """The ID of the record the file belongs to."""
 
     name = db.Column(db.Text, nullable=False)
     """The name of the file.
@@ -410,8 +410,8 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
     def create(
         cls,
         *,
-        record,
         creator,
+        record,
         name,
         size,
         checksum=None,
@@ -422,8 +422,8 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
     ):
         """Create a new file and add it to the database session.
 
-        :param record: The record the file belongs to.
         :param creator: The user that created the file.
+        :param record: The record the file belongs to.
         :param name: The name of the file.
         :param size: The size of the file in bytes.
         :param checksum: (optional) The checksum of the file.
@@ -435,8 +435,8 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         :return: The new :class:`.File` object.
         """
         file = cls(
-            record=record,
             creator=creator,
+            record=record,
             name=name,
             size=size,
             checksum=checksum,
@@ -456,7 +456,16 @@ class TemporaryFile(SimpleReprMixin, TimestampMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ["id", "user_id", "type", "name", "size", "mimetype"]
+        representation = [
+            "id",
+            "user_id",
+            "record_id",
+            "type",
+            "name",
+            "size",
+            "mimetype",
+            "state",
+        ]
         """See :class:`.SimpleReprMixin`."""
 
         check_constraints = {
@@ -515,12 +524,12 @@ class TemporaryFile(SimpleReprMixin, TimestampMixin, db.Model):
 
     @classmethod
     def create(
-        cls, *, record, creator, name, size, type=None, mimetype=None, state="inactive"
+        cls, *, creator, record, name, size, type=None, mimetype=None, state="inactive"
     ):
         """Create a new temporary file and add it to the database session.
 
-        :param record: The record the temporary file belongs to.
         :param creator: The user that created the temporary file.
+        :param record: The record the temporary file belongs to.
         :param name: The name of the temporary file.
         :param size: The size of the temporary file in bytes.
         :param type: (optional) The type of the temporary file.
@@ -534,8 +543,8 @@ class TemporaryFile(SimpleReprMixin, TimestampMixin, db.Model):
             mimetype = guess_type(name)[0] or "application/octet-stream"
 
         temporary_file = cls(
-            record=record,
             creator=creator,
+            record=record,
             name=name,
             size=size,
             type=type,
@@ -555,12 +564,13 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
 
         representation = [
             "id",
-            "record_id",
             "user_id",
+            "record_id",
+            "file_id",
             "name",
+            "chunk_count",
             "size",
             "mimetype",
-            "chunk_count",
             "state",
         ]
         """See :class:`.SimpleReprMixin`."""
@@ -582,14 +592,14 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
     id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid4)
     """The UUID of the upload."""
 
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    """The ID of the user that initiated the upload."""
+
     record_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
     """The ID of the record the upload belongs to."""
 
     file_id = db.Column(UUID(as_uuid=True), db.ForeignKey("file.id"), nullable=True)
     """The ID of a file to be overwritten the upload belongs to."""
-
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user that initiated the upload."""
 
     name = db.Column(db.Text, nullable=False)
     """The filename of the upload.
@@ -648,8 +658,8 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
     def create(
         cls,
         *,
-        record,
         creator,
+        record,
         name,
         size,
         file=None,
@@ -660,8 +670,8 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
     ):
         """Create a new upload and add it to the database session.
 
-        :param record: The record the upload belongs to.
         :param creator: The user that initiated the upload.
+        :param record: The record the upload belongs to.
         :param name: The name of the upload.
         :param size: The total size of the upload in bytes.
         :param file: (optional) A file the upload should replace.
@@ -699,7 +709,7 @@ class Chunk(SimpleReprMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ["id", "upload_id", "index"]
+        representation = ["id", "upload_id", "index", "size", "state"]
         """See :class:`.SimpleReprMixin`."""
 
         check_constraints = {

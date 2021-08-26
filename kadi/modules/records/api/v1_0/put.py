@@ -119,7 +119,7 @@ def upload_chunk(record_id, upload_id):
     record = Record.query.get_active_or_404(record_id)
     upload = Upload.query.get_active_or_404(upload_id)
 
-    if record.id != upload.record.id or upload.creator != current_user:
+    if record.id != upload.record_id or upload.creator != current_user:
         abort(404)
 
     chunk_size = current_app.config["UPLOAD_CHUNK_SIZE"]

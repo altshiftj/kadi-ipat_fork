@@ -32,12 +32,12 @@ def test_add_link(dummy_collection, dummy_record, dummy_user, new_user):
     response = add_link(dummy_record.collections, dummy_collection, user=dummy_user)
 
     check_api_response(response, status_code=201)
-    assert dummy_record.collections.one().id == dummy_collection.id
+    assert dummy_record.collections.one() == dummy_collection
 
     response = add_link(dummy_record.collections, dummy_collection, user=dummy_user)
 
     check_api_response(response, status_code=409)
-    assert dummy_record.collections.one().id == dummy_collection.id
+    assert dummy_record.collections.one() == dummy_collection
 
 
 def test_remove_link(dummy_collection, dummy_record, dummy_user, new_user):

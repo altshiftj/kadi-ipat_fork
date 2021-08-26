@@ -285,7 +285,7 @@ def manage_links(id, qparams):
         linked_record = Record.query.get(record_form.record.data)
         if (
             linked_record is not None
-            and record.id != linked_record.id
+            and record != linked_record
             and has_permission(current_user, "link", "record", linked_record.id)
         ):
             link_direction = record_form.link_direction.data

@@ -104,12 +104,12 @@ def test_get_user_roles(dummy_record, dummy_user):
     assert isinstance(user_role[0], User)
     assert isinstance(user_role[1], Role)
 
-    assert user_role[0].id == dummy_user.id
+    assert user_role[0] == dummy_user
     assert user_role[1].object_id == dummy_record.id
 
     user_role = get_user_roles("record", object_id=dummy_record.id).one()
 
-    assert user_role[0].id == dummy_user.id
+    assert user_role[0] == dummy_user
     assert user_role[1].object_id == dummy_record.id
 
 
@@ -121,10 +121,10 @@ def test_get_group_roles(dummy_group, dummy_record):
     assert isinstance(group_role[0], Group)
     assert isinstance(group_role[1], Role)
 
-    assert group_role[0].id == dummy_group.id
+    assert group_role[0] == dummy_group
     assert group_role[1].object_id == dummy_record.id
 
     group_role = get_group_roles("record", object_id=dummy_record.id).one()
 
-    assert group_role[0].id == dummy_group.id
+    assert group_role[0] == dummy_group
     assert group_role[1].object_id == dummy_record.id

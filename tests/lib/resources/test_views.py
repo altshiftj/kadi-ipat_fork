@@ -41,8 +41,7 @@ def test_add_links(dummy_record, dummy_user, new_collection, new_user):
     )
 
     collection_ids = [
-        collection.id
-        for collection in dummy_record.collections.with_entities(Collection.id)
+        c.id for c in dummy_record.collections.with_entities(Collection.id)
     ]
 
     # Check if all valid collections were added.

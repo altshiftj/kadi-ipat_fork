@@ -107,7 +107,7 @@ def test_manage_links_records(
         )
 
         check_view_response(response, status_code=302)
-        assert dummy_record.links_to[0].record_to.id == record.id
+        assert dummy_record.links_to[0].record_to == record
 
 
 def test_manage_links_collections(
@@ -123,7 +123,7 @@ def test_manage_links_collections(
         response = client.post(endpoint, data={"collections": [dummy_collection.id]})
 
         check_view_response(response)
-        assert dummy_record.collections.one().id == dummy_collection.id
+        assert dummy_record.collections.one() == dummy_collection
 
 
 def test_manage_permissions(client, dummy_group, dummy_record, new_user, user_session):

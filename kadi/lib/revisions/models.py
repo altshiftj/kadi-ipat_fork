@@ -27,7 +27,7 @@ class Revision(SimpleReprMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ["id", "timestamp", "user_id"]
+        representation = ["id", "user_id", "timestamp"]
         """See :class:`.SimpleReprMixin`."""
 
     __tablename__ = "revision"
@@ -35,11 +35,11 @@ class Revision(SimpleReprMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     """The ID of the revision, auto incremented."""
 
-    timestamp = db.Column(UTCDateTime, default=utcnow, nullable=False)
-    """The timestamp of the revision."""
-
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     """The ID of the user that triggered the revision."""
+
+    timestamp = db.Column(UTCDateTime, default=utcnow, nullable=False)
+    """The timestamp of the revision."""
 
     user = db.relationship("User", back_populates="revisions")
 

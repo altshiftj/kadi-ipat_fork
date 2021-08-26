@@ -73,8 +73,8 @@ def test_download_temporary_file(
 ):
     """Test the internal "api.download_temporary_file" endpoint."""
     temporary_file = TemporaryFile.create(
-        record=dummy_record,
         creator=dummy_user,
+        record=dummy_record,
         name=dummy_file.name,
         size=dummy_file.size,
         mimetype=dummy_file.mimetype,

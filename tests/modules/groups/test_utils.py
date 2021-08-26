@@ -26,12 +26,12 @@ def test_get_user_groups(dummy_group, dummy_user, new_user):
     """Test if determining user group membership works correctly."""
     user = new_user()
 
-    assert get_user_groups(dummy_user).one().id == dummy_group.id
+    assert get_user_groups(dummy_user).one() == dummy_group
     assert not get_user_groups(user).all()
 
     add_role(user, "group", dummy_group.id, "member")
 
-    assert get_user_groups(user).one().id == dummy_group.id
+    assert get_user_groups(user).one() == dummy_group
 
 
 def test_save_group_image(monkeypatch, tmp_path, dummy_image, dummy_group):

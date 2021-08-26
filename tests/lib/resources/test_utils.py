@@ -29,7 +29,7 @@ def test_add_link(dummy_collection, dummy_record, dummy_user, new_user):
         add_link(dummy_record.collections, dummy_collection, user=user)
 
     assert add_link(dummy_record.collections, dummy_collection, user=dummy_user)
-    assert dummy_record.collections.one().id == dummy_collection.id
+    assert dummy_record.collections.one() == dummy_collection
     # This is essentially the same link as before, so it is expected to fail.
     assert not add_link(dummy_collection.records, dummy_record, user=dummy_user)
 
@@ -59,12 +59,12 @@ def test_get_linked_resources(
     linked_resources = get_linked_resources(
         Collection, dummy_record.collections, user=dummy_user
     )
-    assert linked_resources.one().id == dummy_collection.id
+    assert linked_resources.one() == dummy_collection
 
     linked_resources = get_linked_resources(
         Collection, dummy_record.collections, user=dummy_user, actions=["link"]
     )
-    assert linked_resources.one().id == dummy_collection.id
+    assert linked_resources.one() == dummy_collection
 
     # Check the linked resources if the given actions are invalid.
     linked_resources = get_linked_resources(
@@ -84,7 +84,7 @@ def test_get_linked_resources(
     linked_resources = get_linked_resources(
         Collection, dummy_record.collections, user=user
     )
-    assert linked_resources.one().id == dummy_collection.id
+    assert linked_resources.one() == dummy_collection
 
     linked_resources = get_linked_resources(
         Collection, dummy_record.collections, user=user, actions=["link"]

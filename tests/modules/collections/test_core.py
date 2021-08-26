@@ -33,7 +33,7 @@ def test_create_collection(dummy_user):
         tags=["test"],
     )
 
-    assert Collection.query.filter_by(identifier="test").one().id == collection.id
+    assert Collection.query.filter_by(identifier="test").one() == collection
     assert collection.plain_description == "test"
     assert collection.revisions.count() == 1
     assert Tag.query.filter_by(name="test").one()

@@ -32,7 +32,7 @@ def test_create_template(type, data, dummy_user):
         visibility="private",
     )
 
-    assert Template.query.filter_by(identifier="test").one().id == template.id
+    assert Template.query.filter_by(identifier="test").one() == template
     assert template.plain_description == "test"
     assert dummy_user.roles.filter_by(
         name="admin", object="template", object_id=template.id

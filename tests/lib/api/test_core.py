@@ -35,8 +35,8 @@ def test_create_access_token(dummy_user):
         scopes=["record.read", "collection.read"],
     )
 
-    assert AccessToken.query.filter_by(name="test").one().id == access_token.id
-    assert AccessToken.get_by_token(token).id == access_token.id
+    assert AccessToken.query.filter_by(name="test").one() == access_token
+    assert AccessToken.get_by_token(token) == access_token
     assert access_token.is_expired
     assert access_token.scopes.count() == 2
     assert (

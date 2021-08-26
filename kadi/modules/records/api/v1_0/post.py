@@ -84,7 +84,7 @@ def add_record_link(id, schema):
     data = schema.load_or_400()
     linked_record = Record.query.get_active_or_404(data["record_to"]["id"])
 
-    if record.id == linked_record.id:
+    if record == linked_record:
         return json_error_response(400, description="Cannot link record with itself.")
 
     if not has_permission(current_user, "link", "record", linked_record.id):
@@ -228,7 +228,7 @@ def finish_upload(record_id, upload_id):
     record = Record.query.get_active_or_404(record_id)
     upload = Upload.query.get_active_or_404(upload_id)
 
-    if record.id != upload.record.id or upload.creator != current_user:
+    if record.id != upload.record_id or upload.creator != current_user:
         abort(404)
 
     if upload.active_chunks.count() != upload.chunk_count:

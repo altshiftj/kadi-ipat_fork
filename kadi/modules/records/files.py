@@ -323,8 +323,8 @@ def package_files(record, creator, task=None):
     total_size = files.with_entities(db.func.sum(File.size)).scalar() or 0
 
     archive = TemporaryFile.create(
-        record=record,
         creator=creator,
+        record=record,
         name=f"{record.identifier}.zip",
         size=total_size,
         type="record_files",

@@ -127,13 +127,13 @@ def test_package_files(dummy_file, dummy_record, dummy_user):
     # Test if the archive is "cached" correctly if no files of the record changed.
     temporary_file2 = package_files(dummy_record, dummy_user)
 
-    assert temporary_file.id == temporary_file2.id
+    assert temporary_file == temporary_file2
 
     # Test if a new archive is created after a file of the record changed.
     dummy_file.name = "test"
     temporary_file2 = package_files(dummy_record, dummy_user)
 
-    assert temporary_file.id != temporary_file2.id
+    assert temporary_file != temporary_file2
 
 
 def test_get_permitted_files(dummy_file, dummy_user, new_user):
@@ -141,8 +141,7 @@ def test_get_permitted_files(dummy_file, dummy_user, new_user):
     user = new_user()
 
     assert (
-        get_permitted_files(user=dummy_user, term=dummy_file.name).one().id
-        == dummy_file.id
+        get_permitted_files(user=dummy_user, term=dummy_file.name).one() == dummy_file
     )
     assert not get_permitted_files(user=user).all()
 
@@ -154,8 +153,8 @@ def test_remove_temporary_files(monkeypatch, tmp_path, db, dummy_record, dummy_u
     file_data = 10 * b"x"
 
     temporary_file = TemporaryFile.create(
-        record=dummy_record,
         creator=dummy_user,
+        record=dummy_record,
         name="test.txt",
         size=len(file_data),
         state="active",

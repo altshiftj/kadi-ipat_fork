@@ -28,10 +28,8 @@ def test_get_permitted_record_links(dummy_record, dummy_user, new_record, new_us
     add_role(user, "record", dummy_record.id, "member")
 
     assert (
-        get_permitted_record_links(dummy_record, direction="to", user=dummy_user)
-        .one()
-        .id
-        == link.id
+        get_permitted_record_links(dummy_record, direction="to", user=dummy_user).one()
+        == link
     )
     assert not get_permitted_record_links(
         dummy_record, direction="from", user=dummy_user

@@ -40,8 +40,8 @@ def test_clean_files(
 
         # To simulate an expired temporary file.
         TemporaryFile.create(
-            record=dummy_record,
             creator=dummy_user,
+            record=dummy_record,
             name="test.txt",
             size=0,
             state="active",
@@ -64,7 +64,7 @@ def test_clean_files(
         clean_files()
 
         # The inactive upload should still remain.
-        assert Upload.query.one().id == dummy_upload.id
+        assert Upload.query.one() == dummy_upload
         assert not TemporaryFile.query.all()
         assert File.query.one()
         assert dummy_file.state == "deleted"

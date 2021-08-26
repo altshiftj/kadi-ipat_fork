@@ -167,8 +167,8 @@ def merge_chunks(upload, task=None):
         # Check whether the upload replaces an existing file.
         if upload.file is None:
             file = File.create(
-                record=upload.record,
                 creator=upload.creator,
+                record=upload.record,
                 name=upload.name,
                 size=upload.size,
                 checksum=checksum,

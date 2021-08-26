@@ -301,7 +301,7 @@ class FileSchema(KadiSchema):
             ).first()
 
             if file is not None and (
-                self.previous_file is None or self.previous_file.id != file.id
+                self.previous_file is None or self.previous_file != file
             ):
                 raise ValidationError("Name is already in use.", "name")
 

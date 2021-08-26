@@ -157,7 +157,5 @@ def check_duplicate_identifier(data, model, exclude=None):
     if identifier is not None:
         obj_to_check = model.query.filter_by(identifier=identifier).first()
 
-        if obj_to_check is not None and (
-            exclude is None or exclude.id != obj_to_check.id
-        ):
+        if obj_to_check is not None and (exclude is None or exclude != obj_to_check):
             raise ValidationError("Identifier is already in use.", "identifier")

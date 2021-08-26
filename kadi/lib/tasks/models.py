@@ -69,12 +69,6 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
         }
     """
 
-    state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the task.
-
-    One of ``"pending"``, ``"running"``, ``"revoked"``, ``"success"`` or ``"failure"``.
-    """
-
     progress = db.Column(db.Integer, default=0, nullable=False)
     """The progress of the task.
 
@@ -83,6 +77,12 @@ class Task(SimpleReprMixin, TimestampMixin, db.Model):
 
     result = db.Column(JSONB, nullable=True)
     """The optional result of the task, depending on the type of task."""
+
+    state = db.Column(db.Text, index=True, nullable=False)
+    """The state of the task.
+
+    One of ``"pending"``, ``"running"``, ``"revoked"``, ``"success"`` or ``"failure"``.
+    """
 
     creator = db.relationship("User", back_populates="tasks")
 

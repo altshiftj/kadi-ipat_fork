@@ -747,7 +747,7 @@ def get_upload_status(record_id, upload_id):
     record = Record.query.get_active_or_404(record_id)
     upload = Upload.query.get_or_404(upload_id)
 
-    if record.id != upload.record.id or upload.creator != current_user:
+    if record.id != upload.record_id or upload.creator != current_user:
         abort(404)
 
     data = UploadSchema().dump(upload)

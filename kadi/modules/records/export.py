@@ -433,7 +433,7 @@ class RecordPDF(PDF):
 
                 cursor_y = self.y
 
-                if record_link.record_from.id == self.record.id:
+                if record_link.record_from == self.record:
                     self.set_font(style="I")
 
                 self.multi_cell(
@@ -448,7 +448,7 @@ class RecordPDF(PDF):
                 self.multi_cell(link_width, txt=record_link.name, align="L", ln=3)
                 self.set_text_color(r=0, g=0, b=0)
 
-                if record_link.record_to.id == self.record.id:
+                if record_link.record_to == self.record:
                     self.set_font(style="I")
 
                 self.multi_cell(

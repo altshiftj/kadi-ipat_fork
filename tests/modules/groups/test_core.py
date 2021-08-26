@@ -30,7 +30,7 @@ def test_create_group(dummy_user):
         visibility="private",
     )
 
-    assert Group.query.filter_by(identifier="test").one().id == group.id
+    assert Group.query.filter_by(identifier="test").one() == group
     assert group.plain_description == "test"
     assert group.revisions.count() == 1
     assert dummy_user.roles.filter_by(

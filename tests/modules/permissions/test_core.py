@@ -108,17 +108,17 @@ def test_get_permitted_objects(
     user.permissions.append(
         Permission.query.filter_by(action="read", object="record", object_id=None).one()
     )
-    assert get_permitted_objects(user, action, object_name).one().id == dummy_record.id
+    assert get_permitted_objects(user, action, object_name).one() == dummy_record
 
     # Test default permissions.
     record = new_record(creator=new_user(), visibility="public")
 
     assert get_permitted_objects(dummy_user, action, object_name).count() == 2
     assert (
-        get_permitted_objects(dummy_user, action, object_name, check_defaults=False)
-        .one()
-        .id
-        == dummy_record.id
+        get_permitted_objects(
+            dummy_user, action, object_name, check_defaults=False
+        ).one()
+        == dummy_record
     )
 
     record.visibility = "private"
@@ -136,39 +136,27 @@ def test_get_permitted_objects(
         ).one()
     )
 
-    assert (
-        get_permitted_objects(dummy_user, action, object_name).one().id
-        == dummy_record.id
-    )
-    assert (
-        get_permitted_objects(dummy_group, action, object_name).one().id
-        == dummy_record.id
-    )
-    assert (
-        get_permitted_objects(user_1, action, object_name).one().id == dummy_record.id
-    )
-    assert (
-        get_permitted_objects(user_2, action, object_name).one().id == dummy_record.id
-    )
+    assert get_permitted_objects(dummy_user, action, object_name).one() == dummy_record
+    assert get_permitted_objects(dummy_group, action, object_name).one() == dummy_record
+    assert get_permitted_objects(user_1, action, object_name).one() == dummy_record
+    assert get_permitted_objects(user_2, action, object_name).one() == dummy_record
 
     assert (
-        get_permitted_objects(dummy_user, action, object_name, check_groups=False)
-        .one()
-        .id
-        == dummy_record.id
+        get_permitted_objects(dummy_user, action, object_name, check_groups=False).one()
+        == dummy_record
     )
     assert (
-        get_permitted_objects(dummy_group, action, object_name, check_groups=False)
-        .one()
-        .id
-        == dummy_record.id
+        get_permitted_objects(
+            dummy_group, action, object_name, check_groups=False
+        ).one()
+        == dummy_record
     )
     assert not get_permitted_objects(
         user_1, action, object_name, check_groups=False
     ).all()
     assert (
-        get_permitted_objects(user_2, action, object_name, check_groups=False).one().id
-        == dummy_record.id
+        get_permitted_objects(user_2, action, object_name, check_groups=False).one()
+        == dummy_record
     )
 
 
