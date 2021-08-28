@@ -35,9 +35,12 @@ def test_kadi_model(dummy_collection, dummy_record, new_record):
 def test_kadi_base_query(dummy_record, user_context):
     """Test if the custom base query class works correctly."""
     with user_context():
+        assert Record.query.get_active(dummy_record.id) == dummy_record
         assert Record.query.get_active_or_404(dummy_record.id) == dummy_record
 
         delete_record(dummy_record)
+
+        assert not Record.query.get_active(dummy_record.id)
 
         with pytest.raises(NotFound):
             Record.query.get_active_or_404(dummy_record.id)

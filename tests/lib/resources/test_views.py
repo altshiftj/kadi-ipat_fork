@@ -24,81 +24,78 @@ from kadi.modules.permissions.models import Role
 
 def test_add_links(dummy_record, dummy_user, new_collection, new_user):
     """Test if adding links in view functions works correctly."""
-
-    # Add some valid, newly created collections.
-    valid_collection_ids = [new_collection().id for _ in range(0, 3)]
-
-    # Add one collection without permission and one non-existent one.
-    invalid_collection_ids = []
-    invalid_collection_ids.append(new_collection(creator=new_user()).id)
-    invalid_collection_ids.append(invalid_collection_ids[-1] + 1)
+    valid_collection = new_collection()
+    invalid_collection_ids = [
+        new_collection(creator=new_user()).id,
+        new_collection(state="deleted").id,
+    ]
 
     add_links(
-        Collection,
         dummy_record.collections,
-        valid_collection_ids + invalid_collection_ids,
+        Collection,
+        [valid_collection.id, *invalid_collection_ids, invalid_collection_ids[-1] + 1],
         user=dummy_user,
     )
 
-    collection_ids = [
-        c.id for c in dummy_record.collections.with_entities(Collection.id)
-    ]
-
-    # Check if all valid collections were added.
-    for valid_collection_id in valid_collection_ids:
-        assert valid_collection_id in collection_ids
-
-    # Check if the invalid collections were not added.
-    for invalid_collection_id in invalid_collection_ids:
-        assert invalid_collection_id not in collection_ids
+    assert dummy_record.collections.one().id == valid_collection.id
 
 
-def test_add_roles(dummy_record, new_group, new_user):
+def test_add_roles(dummy_record, dummy_user, new_group, new_user):
     """Test if adding roles in view functions works correctly."""
-    users = [new_user() for _ in range(0, 3)]
+    user = new_user()
+    invalid_user = new_user()
+    invalid_user.state = "inactive"
 
-    # Include one invalid user ID.
-    user_ids = [user.id for user in users] + [users[-1].id + 1]
-    add_roles(User, user_ids, dummy_record, "member")
+    add_roles(
+        User,
+        [user.id, invalid_user.id, invalid_user.id + 1],
+        dummy_record,
+        "member",
+        user=dummy_user,
+    )
 
-    for user in users:
-        assert user.roles.filter(Role.object == "record").one().name == "member"
+    assert user.roles.filter(Role.object == "record").one().name == "member"
+    assert not invalid_user.roles.filter(Role.object == "record").first()
 
-    groups = [new_group() for _ in range(0, 3)]
+    group = new_group()
+    deleted_group = new_group()
+    deleted_group.state = "deleted"
+    non_readable_group = new_group(creator=user)
 
-    # Include one invalid group ID.
-    group_ids = [group.id for group in groups] + [groups[-1].id + 1]
-    add_roles(Group, group_ids, dummy_record, "member")
+    add_roles(
+        Group,
+        [
+            group.id,
+            deleted_group.id,
+            non_readable_group.id,
+            non_readable_group.id + 1,
+        ],
+        dummy_record,
+        "member",
+        user=dummy_user,
+    )
 
-    for group in groups:
-        assert group.roles.filter(Role.object == "record").one().name == "member"
+    assert group.roles.filter(Role.object == "record").one().name == "member"
+    assert not deleted_group.roles.filter(Role.object == "record").first()
+    assert not non_readable_group.roles.filter(Role.object == "record").first()
 
 
 def test_remove_roles(dummy_record, dummy_user, new_group, new_user):
     """Test if removing roles in view functions works correctly."""
-    users = [new_user() for _ in range(0, 3)]
+    user = new_user()
+    add_roles(User, [user.id], dummy_record, "member")
 
-    # Include one invalid user ID and the creator's user ID.
-    user_ids = [user.id for user in users] + [users[-1].id + 1, dummy_user.id]
-    add_roles(User, user_ids, dummy_record, "member")
+    remove_roles(User, [user.id, user.id + 1, dummy_user.id], dummy_record)
 
-    remove_roles(User, user_ids, dummy_record)
-
-    for user in users:
-        assert not user.roles.filter(Role.object == "record").all()
-
+    assert not user.roles.filter(Role.object == "record").all()
     assert dummy_user.roles.filter(Role.object == "record").one().name == "admin"
 
-    groups = [new_group() for _ in range(0, 3)]
+    group = new_group()
+    add_roles(Group, [group.id], dummy_record, "member", user=dummy_user)
 
-    # Include one invalid group ID.
-    group_ids = [group.id for group in groups] + [groups[-1].id + 1]
-    add_roles(Group, group_ids, dummy_record, "member")
+    remove_roles(Group, [group.id, group.id + 1], dummy_record)
 
-    remove_roles(Group, group_ids, dummy_record)
-
-    for group in groups:
-        assert not group.roles.filter(Role.object == "record").all()
+    assert not group.roles.filter(Role.object == "record").all()
 
 
 def test_copy_roles(dummy_group, dummy_record, dummy_user, new_record, new_user):
@@ -114,11 +111,19 @@ def test_copy_roles(dummy_group, dummy_record, dummy_user, new_record, new_user)
         Role.object == "record", Role.object_id == record.id
     )
 
+    # Invalid resource ID.
     copy_roles(record, None)
 
     assert not user_role_query.all()
     assert not group_role_query.all()
 
+    # Invalid resource ID.
+    copy_roles(record, record.id + 1)
+
+    assert not user_role_query.all()
+    assert not group_role_query.all()
+
+    # No permissions for the record's creator.
     copy_roles(record, dummy_record.id)
 
     assert not user_role_query.all()
@@ -127,13 +132,14 @@ def test_copy_roles(dummy_group, dummy_record, dummy_user, new_record, new_user)
     # Give the user permission to read the record to copy the roles from, which includes
     # the dummy user as admin.
     add_role(user, "record", dummy_record.id, "member")
-    # Now also include a group permission to the record to copy from, but don't make it
-    # readable by the user that does the copy operation yet.
+    # Now also include a group permission to the record to copy from, but don't make the
+    # group readable by the user that does the copy operation yet.
     add_role(dummy_group, "record", dummy_record.id, "member")
     copy_roles(record, dummy_record.id)
 
     user_role = user_role_query.one()
-    assert user_role and user_role.name == "admin"
+
+    assert user_role.name == "admin"
     assert not group_role_query.all()
 
     # Give the user permission to read the group, now it should be copied over too with
@@ -142,6 +148,7 @@ def test_copy_roles(dummy_group, dummy_record, dummy_user, new_record, new_user)
     copy_roles(record, dummy_record.id)
 
     user_role = user_role_query.one()
-    assert user_role and user_role.name == "admin"
     group_role = group_role_query.one()
-    assert group_role and group_role.name == "member"
+
+    assert user_role.name == "admin"
+    assert group_role.name == "member"

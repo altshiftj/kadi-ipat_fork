@@ -17,7 +17,7 @@ from flask import current_app
 from kadi.lib.storage.core import create_filepath
 from kadi.lib.storage.local import LocalStorage
 from kadi.lib.web import url_for
-from kadi.modules.records.models import RecordLink
+from kadi.modules.records.core import link_records
 from kadi.modules.records.models import TemporaryFile
 from tests.modules.records.utils import initiate_upload
 from tests.modules.records.utils import upload_chunk
@@ -123,12 +123,11 @@ def test_get_record_by_identifier(api_client, dummy_access_token, dummy_record):
     check_api_response(response)
 
 
-def test_get_record_link(api_client, db, dummy_access_token, dummy_record, new_record):
+def test_get_record_link(
+    api_client, db, dummy_access_token, dummy_record, dummy_user, new_record
+):
     """Test the "api.get_record_link" endpoint."""
-    record = new_record()
-    record_link = RecordLink.create(
-        name="test", record_from=dummy_record, record_to=record
-    )
+    record_link = link_records("test", dummy_record, new_record(), user=dummy_user)
     db.session.commit()
 
     response = api_client(dummy_access_token).get(

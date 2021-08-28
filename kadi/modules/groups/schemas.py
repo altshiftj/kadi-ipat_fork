@@ -16,6 +16,7 @@ from marshmallow import post_dump
 from marshmallow import post_load
 from marshmallow.validate import Length
 from marshmallow.validate import OneOf
+from marshmallow.validate import ValidationError
 
 from .models import Group
 from kadi.lib.api.core import check_access_token_scopes
@@ -30,6 +31,11 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 
 
+def _validate_group_id(group_id):
+    if Group.query.get_active(group_id) is None:
+        raise ValidationError("No group with this ID exists.")
+
+
 class GroupSchema(KadiSchema):
     """Schema to represent groups.
 
@@ -39,7 +45,7 @@ class GroupSchema(KadiSchema):
         checking for duplicates while deserializing.
     """
 
-    id = fields.Integer(required=True)
+    id = fields.Integer(required=True, validate=_validate_group_id)
 
     identifier = NonEmptyString(
         required=True,

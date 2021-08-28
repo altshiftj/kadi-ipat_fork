@@ -68,8 +68,8 @@ def warning(msg="", **kwargs):
 
     Uses :func:`echo` with a fixed yellow foreground color.
 
-    :param msg: (optional) The message to print.
-    :param \**kwargs: Additional keyword arguments to pass to :func:`echo`.
+    :param msg: (optional) See :func:`echo`.
+    :param \**kwargs: See :func:`echo`.
     """
     echo(msg, fg="yellow", **kwargs)
 
@@ -79,8 +79,8 @@ def danger(msg="", **kwargs):
 
     Uses :func:`echo` with a fixed red foreground color.
 
-    :param msg: (optional) The message to print.
-    :param \**kwargs: Additional keyword arguments to pass to :func:`echo`.
+    :param msg: (optional) See :func:`echo`.
+    :param \**kwargs: See :func:`echo`.
     """
     echo(msg, fg="red", **kwargs)
 
@@ -90,8 +90,8 @@ def success(msg="", **kwargs):
 
     Uses :func:`echo` with a fixed green foreground color.
 
-    :param msg: (optional) The message to print.
-    :param \**kwargs: Additional keyword arguments to pass to :func:`echo`.
+    :param msg: (optional) See :func:`echo`.
+    :param \**kwargs: See :func:`echo`.
     """
     echo(msg, fg="green", **kwargs)
 

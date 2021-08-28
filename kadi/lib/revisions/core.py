@@ -29,7 +29,7 @@ from kadi.lib.utils import SimpleReprMixin
 def _get_relationship_values(obj, relationship, attrs):
     relationship_obj = getattr(obj, relationship)
 
-    # For many relationships, get a list of dictionaries of all revisioned relationship
+    # For many-relationships, get a list of dictionaries of all revisioned relationship
     # columns.
     if is_many_relationship(obj.__class__, relationship):
         values = []

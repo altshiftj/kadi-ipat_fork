@@ -23,24 +23,24 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
+from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.schemas import GroupRoleSchema
 from kadi.modules.permissions.schemas import UserRoleSchema
 from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.api.utils import check_max_upload_size
 from kadi.modules.records.api.utils import check_upload_user_quota
 from kadi.modules.records.core import create_record
+from kadi.modules.records.core import link_records
 from kadi.modules.records.core import restore_record as _restore_record
 from kadi.modules.records.models import Chunk
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
-from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import Upload
 from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import RecordLinkSchema
@@ -84,19 +84,15 @@ def add_record_link(id, schema):
     data = schema.load_or_400()
     linked_record = Record.query.get_active_or_404(data["record_to"]["id"])
 
-    if record == linked_record:
+    try:
+        record_link = link_records(data["name"], record, linked_record)
+    except KadiPermissionError as e:
+        return json_error_response(403, str(e))
+
+    if record_link is None:
         return json_error_response(400, description="Cannot link record with itself.")
 
-    if not has_permission(current_user, "link", "record", linked_record.id):
-        return json_error_response(
-            403, description="No permission to link to other record."
-        )
-
-    record_link = RecordLink.create(
-        name=data["name"], record_from=record, record_to=linked_record
-    )
     db.session.commit()
-
     return json_response(
         201, RecordLinkSchema(exclude=["record_from"]).dump(record_link)
     )
@@ -131,7 +127,7 @@ def add_record_user_role(id, schema):
     """Add a user role to the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
     data = schema.load_or_400()
-    user = User.query.get_or_404(data["user"]["id"])
+    user = User.query.get_active_or_404(data["user"]["id"])
 
     return add_role(user, record, data["role"]["name"])
 

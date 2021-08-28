@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from kadi.modules.permissions.core import add_role
-from kadi.modules.records.models import RecordLink
+from kadi.modules.records.core import link_records
 from kadi.modules.records.utils import get_permitted_record_links
 from kadi.modules.records.utils import get_record_links_graph
 
@@ -20,16 +20,15 @@ from kadi.modules.records.utils import get_record_links_graph
 def test_get_permitted_record_links(dummy_record, dummy_user, new_record, new_user):
     """Test if permitted record links are determined correctly."""
     user = new_user()
-    record = new_record()
 
-    # Link the new record with the dummy record and give the new user only access to the
+    # Link a new record with the dummy record and give the new user only access to the
     # dummy record.
-    link = RecordLink.create(name="test", record_from=dummy_record, record_to=record)
+    record_link = link_records("test", dummy_record, new_record(), user=dummy_user)
     add_role(user, "record", dummy_record.id, "member")
 
     assert (
         get_permitted_record_links(dummy_record, direction="to", user=dummy_user).one()
-        == link
+        == record_link
     )
     assert not get_permitted_record_links(
         dummy_record, direction="from", user=dummy_user
@@ -40,7 +39,7 @@ def test_get_permitted_record_links(dummy_record, dummy_user, new_record, new_us
 def test_get_record_links_graph(dummy_record, dummy_user, new_record):
     """Test if record link graph data is generated correctly."""
     record = new_record()
-    link = RecordLink.create(name="test", record_from=dummy_record, record_to=record)
+    record_link = link_records("test", dummy_record, record, user=dummy_user)
 
     data = get_record_links_graph(dummy_record, user=dummy_user)
 
@@ -49,9 +48,9 @@ def test_get_record_links_graph(dummy_record, dummy_user, new_record):
         {
             "source": dummy_record.id,
             "target": record.id,
-            "name": link.name,
-            "name_full": link.name,
+            "name": record_link.name,
+            "name_full": record_link.name,
             "link_index": 1,
-            "link_length": len(link.name),
+            "link_length": len(record_link.name),
         }
     ]

@@ -31,14 +31,16 @@ from kadi.modules.groups.models import Group
 def permission_required(action, object_name, object_id_identifier, status_code=403):
     """Decorator to add access restrictions to a view function.
 
-    If a user is not authenticated, the decorater will behave the same as Flask-Login's
-    ``login_required`` decorator. Uses
-    :func:`kadi.modules.permissions.core.has_permission` to check for access permission.
-    If the object or object instance to check do not exist, the request will
-    automatically get aborted with a 404 status code.
+    If the current user is not authenticated, the decorator will behave the same as
+    Flask-Login's ``login_required`` decorator. If the object or object instance to
+    check do not exist, the request will automatically get aborted with a 404 status
+    code.
 
-    :param action: The action to check for.
-    :param object_name: The type of object.
+    Uses :func:`kadi.modules.permissions.core.has_permission` to check for access
+    permissions.
+
+    :param action: See :func:`kadi.modules.permissions.core.has_permission`.
+    :param object_name: See :func:`kadi.modules.permissions.core.has_permission`.
     :param object_id_identifier: The name of the variable to use as ``object_id``, which
         needs to be part of the keyword arguments of the decorated function. May also be
         ``None``.
@@ -52,9 +54,9 @@ def permission_required(action, object_name, object_id_identifier, status_code=4
             if object_id_identifier is not None:
                 object_id = kwargs[object_id_identifier]
 
-            # Always return 404 if the model or object do not exist.
             model = get_class_by_tablename(object_name)
 
+            # Always return 404 if the model or object do not exist.
             if model is None or (
                 object_id is not None
                 and not model.query.filter_by(id=object_id)

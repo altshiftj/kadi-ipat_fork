@@ -74,7 +74,7 @@ def test_manage_members(client, dummy_group, new_user, user_session):
 
         response = client.post(endpoint, data={"users": [user.id], "role": "member"})
 
-        check_view_response(response)
+        check_view_response(response, status_code=302)
         assert user.roles.filter(
             Role.object == "group",
             Role.object_id == dummy_group.id,

@@ -11,16 +11,19 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
+
+from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.resources.utils import add_link
 from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import add_role
 from kadi.modules.records.core import create_record
 from kadi.modules.records.core import delete_record
+from kadi.modules.records.core import link_records
 from kadi.modules.records.core import purge_record
 from kadi.modules.records.core import restore_record
 from kadi.modules.records.core import update_record
 from kadi.modules.records.models import Record
-from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import TemporaryFile
 
 
@@ -98,10 +101,10 @@ def test_purge_record(
 
         add_role(user, "record", dummy_record.id, "member")
         add_link(dummy_record.collections, dummy_collection)
+        link_records("test", dummy_record, record)
         TemporaryFile.create(
             creator=dummy_user, record=dummy_record, name="test.txt", size=0
         )
-        RecordLink.create(name="test", record_from=dummy_record, record_to=record)
         db.session.commit()
 
         purge_record(dummy_record)
@@ -110,3 +113,16 @@ def test_purge_record(
         assert Record.query.get(dummy_record.id) is None
         # Only the system role should remain.
         assert user.roles.count() == 1
+
+
+def test_link_records(dummy_record, dummy_user, new_record, new_user):
+    """Test if records are linked together correctly."""
+    name = "test"
+    record = new_record()
+
+    with pytest.raises(KadiPermissionError):
+        link_records(name, dummy_record, record, user=new_user())
+
+    assert not link_records(name, dummy_record, dummy_record, user=dummy_user)
+    assert link_records(name, dummy_record, record, user=dummy_user).name == name
+    assert link_records(name, dummy_record, record, user=dummy_user).name == name

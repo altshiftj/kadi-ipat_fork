@@ -116,7 +116,7 @@ def test_manage_permissions_collection(
             data={"users": [user.id], "groups": [dummy_group.id], "role": new_role},
         )
 
-        check_view_response(response)
+        check_view_response(response, status_code=302)
         assert user.roles.filter(
             Role.object == "collection",
             Role.object_id == dummy_collection.id,
@@ -163,7 +163,7 @@ def test_manage_permissions_records(
             data={"users": [user.id], "groups": [dummy_group.id], "role": new_role},
         )
 
-        check_view_response(response)
+        check_view_response(response, status_code=302)
         assert user.roles.filter(
             Role.object == "record",
             Role.object_id == dummy_record.id,
@@ -192,7 +192,7 @@ def test_manage_permissions_records(
             endpoint, data={"users": [user.id], "groups": [dummy_group.id], "role": ""}
         )
 
-        check_view_response(response)
+        check_view_response(response, status_code=302)
         assert (
             user.roles.filter(
                 Role.object == "record", Role.object_id == dummy_record.id

@@ -74,7 +74,7 @@ def delete_thumbnail(image_name):
 
     This is the inverse operation of :func:`save_as_thumbnail`.
 
-    :param image_name: The unique identifier of the thumbnail.
+    :param image_name: See :func:`save_as_thumbnail`.
     """
     filepath = create_misc_uploads_path(image_name)
     storage = LocalStorage()

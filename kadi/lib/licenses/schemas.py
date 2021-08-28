@@ -20,9 +20,8 @@ from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyString
 
 
-def _validate_license(license):
-    # pylint: disable=missing-function-docstring
-    if License.query.filter_by(name=license).first() is None:
+def _validate_license_name(name):
+    if License.query.filter_by(name=name).first() is None:
         raise ValidationError("Not a valid license.")
 
 
@@ -32,7 +31,9 @@ class LicenseSchema(KadiSchema):
     See :class:`.License`.
     """
 
-    name = NonEmptyString(required=True, filters=[strip], validate=_validate_license)
+    name = NonEmptyString(
+        required=True, filters=[strip], validate=_validate_license_name
+    )
 
     title = fields.String(dump_only=True)
 

@@ -66,7 +66,7 @@ def new_template(type, qparams):
 
         # Copy a record's extra metadata to an "extras" template (without values).
         if qparams["record"] is not None:
-            record = Record.query.get(qparams["record"])
+            record = Record.query.get_active(qparams["record"])
 
     if type == "record":
         return _new_record_template(template)
@@ -256,7 +256,9 @@ def manage_permissions(id):
         add_roles(User, form.users.data, template, form.role.data)
         add_roles(Group, form.groups.data, template, form.role.data)
         db.session.commit()
+
         flash(_("Changes saved successfully."), "success")
+        return redirect(url_for("templates.manage_permissions", id=template.id))
 
     return render_template(
         "templates/manage_permissions.html",

@@ -12,12 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from kadi.lib.resources.api import add_link
-from kadi.lib.resources.api import add_role
+from kadi.lib.resources.api import add_role as add_role_api
 from kadi.lib.resources.api import change_role
 from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.resources.api import remove_link
 from kadi.lib.resources.api import remove_role
+from kadi.modules.permissions.core import add_role as add_role_core
 from kadi.modules.permissions.models import Role
 from tests.utils import check_api_response
 
@@ -59,25 +60,32 @@ def test_remove_link(dummy_collection, dummy_record, dummy_user, new_user):
     assert not dummy_record.collections.all()
 
 
-def test_add_role(dummy_collection, dummy_record, new_user):
+def test_add_role(dummy_collection, dummy_record, dummy_user, new_group, new_user):
     """Test if adding roles via the API works correctly."""
     user = new_user()
     object_name = "record"
 
-    response = add_role(user, dummy_record, "test")
+    response = add_role_api(user, dummy_record, "test", user=dummy_user)
 
     check_api_response(response, status_code=400)
     assert not user.roles.filter(Role.object == object_name).all()
 
-    response = add_role(user, dummy_record, "member")
+    response = add_role_api(user, dummy_record, "member", user=dummy_user)
 
     check_api_response(response, status_code=201)
     assert user.roles.filter(Role.object == object_name).one().name == "member"
 
-    response = add_role(user, dummy_record, "member")
+    response = add_role_api(user, dummy_record, "member", user=dummy_user)
 
     check_api_response(response, status_code=409)
     assert user.roles.filter(Role.object == object_name).one().name == "member"
+
+    # Try adding a role to a non-readable group.
+    group = new_group(creator=user)
+    response = add_role_api(group, dummy_record, "member", user=dummy_user)
+
+    check_api_response(response, status_code=403)
+    assert not group.roles.filter(Role.object == object_name).all()
 
 
 def test_remove_role(dummy_collection, dummy_record, dummy_user, new_user):
@@ -95,7 +103,7 @@ def test_remove_role(dummy_collection, dummy_record, dummy_user, new_user):
     check_api_response(response, status_code=404)
     assert not user.roles.filter(Role.object == object_name).all()
 
-    add_role(user, dummy_record, "member")
+    add_role_core(user, "record", dummy_record.id, "member")
     response = remove_role(user, dummy_record)
 
     check_api_response(response, status_code=204)
@@ -117,7 +125,7 @@ def test_change_role(db, dummy_collection, dummy_record, dummy_user, new_user):
     check_api_response(response, status_code=404)
     assert not user.roles.filter(Role.object == object_name).all()
 
-    add_role(user, dummy_record, "member")
+    add_role_core(user, "record", dummy_record.id, "member")
     response = change_role(user, dummy_record, "editor")
 
     check_api_response(response, status_code=204)
@@ -137,8 +145,8 @@ def test_get_resource_user_roles(dummy_group, dummy_record, dummy_user, new_user
 
     # Create some additional user roles, one of which will be excluded.
     user = new_user()
-    add_role(user, dummy_record, "member")
-    add_role(new_user(), dummy_record, "member")
+    add_role_core(user, "record", dummy_record.id, "member")
+    add_role_core(new_user(), "record", dummy_record.id, "member")
 
     user_roles, total = get_resource_user_roles(dummy_record, exclude=[user.id])
 
@@ -158,8 +166,8 @@ def test_get_resource_group_roles(
 
     # Create a new group that is not readable by the dummy user.
     group = new_group(new_user())
-    add_role(dummy_group, dummy_record, "member")
-    add_role(group, dummy_record, "member")
+    add_role_core(dummy_group, "record", dummy_record.id, "member")
+    add_role_core(group, "record", dummy_record.id, "member")
 
     group_roles, total = get_resource_group_roles(dummy_record, user=dummy_user)
 

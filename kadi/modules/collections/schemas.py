@@ -16,6 +16,7 @@ from marshmallow import post_dump
 from marshmallow import post_load
 from marshmallow.validate import Length
 from marshmallow.validate import OneOf
+from marshmallow.validate import ValidationError
 
 from .models import Collection
 from kadi.lib.api.core import check_access_token_scopes
@@ -32,6 +33,11 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 
 
+def _validate_collection_id(collection_id):
+    if Collection.query.get_active(collection_id) is None:
+        raise ValidationError("No collection with this ID exists.")
+
+
 class CollectionSchema(KadiSchema):
     """Schema to represent collections.
 
@@ -44,7 +50,7 @@ class CollectionSchema(KadiSchema):
         actions.
     """
 
-    id = fields.Integer(required=True)
+    id = fields.Integer(required=True, validate=_validate_collection_id)
 
     identifier = NonEmptyString(
         required=True,

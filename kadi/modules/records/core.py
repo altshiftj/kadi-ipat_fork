@@ -20,12 +20,14 @@ from .files import remove_files
 from .files import remove_temporary_files
 from .models import File
 from .models import Record
+from .models import RecordLink
 from .models import TemporaryFile
 from .models import Upload
 from .uploads import remove_uploads
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
+from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.licenses.models import License
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
@@ -35,6 +37,7 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.permissions.core import add_role
 from kadi.modules.permissions.core import delete_permissions
 from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import setup_permissions
 from kadi.plugins import run_hook
 
@@ -203,6 +206,32 @@ def purge_record(record):
     delete_permissions("record", record.id)
 
     db.session.delete(record)
+
+
+def link_records(name, record_from, record_to, user=None):
+    """Link two records together.
+
+    :param name: The name of the record link.
+    :param record_from: The record that is being linked from.
+    :param record_to: The record that is being linked to.
+    :param user: (optional) The user performing the link operation. Defaults to the
+        current user.
+    :return: The new record link or ``None`` if it could not be created, in case both
+        given records refer to the same object.
+    :raises KadiPermissionError: If the user performing the operation does not have the
+        necessary permissions.
+    """
+    user = user if user is not None else current_user
+
+    if record_from == record_to:
+        return None
+
+    if not has_permission(user, "link", "record", record_from.id) or not has_permission(
+        user, "link", "record", record_to.id
+    ):
+        raise KadiPermissionError("No permission to link records.")
+
+    return RecordLink.create(name=name, record_from=record_from, record_to=record_to)
 
 
 def _make_extra_key_query(extra_type, extra_key):

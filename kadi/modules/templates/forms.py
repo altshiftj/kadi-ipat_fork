@@ -188,6 +188,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
             if self.record_license.data is not None:
                 license = License.query.filter_by(name=self.record_license.data).first()
+
                 if license is not None:
                     self.record_license.initial = (license.name, license.title)
 
@@ -204,6 +205,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
             if template.data.get("license") is not None:
                 license = License.query.filter_by(name=template.data["license"]).first()
+
                 if license is not None:
                     self._fields["record_license"].initial = (
                         license.name,

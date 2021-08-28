@@ -14,7 +14,9 @@
 from flask_login import current_user
 from marshmallow import fields
 from marshmallow import post_dump
+from marshmallow.validate import ValidationError
 
+from .models import User
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
 from kadi.modules.permissions.models import Role
@@ -57,13 +59,18 @@ class IdentitySchema(KadiSchema):
         return None
 
 
+def _validate_user_id(user_id):
+    if User.query.get_active(user_id) is None:
+        raise ValidationError("No user with this ID exists.")
+
+
 class UserSchema(KadiSchema):
     """Schema to represent users.
 
     See :class:`.User`.
     """
 
-    id = fields.Integer(required=True)
+    id = fields.Integer(required=True, validate=_validate_user_id)
 
     about = fields.String(dump_only=True)
 

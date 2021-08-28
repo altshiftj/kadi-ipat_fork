@@ -563,11 +563,11 @@ def _get_json_data(record, export_filter, user):
 
         data["links"] = []
 
-        for link in record_links:
+        for record_link in record_links:
             exclude_record_field = "record_from"
             exclude_attrs_field = "record_to"
 
-            if link.record_to_id == record.id:
+            if record_link.record_to_id == record.id:
                 exclude_record_field = "record_to"
                 exclude_attrs_field = "record_from"
 
@@ -579,7 +579,7 @@ def _get_json_data(record, export_filter, user):
                     *(f"{exclude_attrs_field}.{attr}" for attr in exclude_attrs),
                 ]
             )
-            data["links"].append(schema.dump(link))
+            data["links"].append(schema.dump(record_link))
 
     # If not excluded, include all collections the record is part of as "collections".
     # Only the basic metadata is included for each collection.

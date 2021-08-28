@@ -38,8 +38,8 @@ def template_hook(name, **kwargs):
     Uses :func:`run_hook` and joins multiple results together as a string ready to be
     inserted into a template.
 
-    :param name: The name of the hook.
-    :param \**kwargs: Additional keyword arguments that will be passed to the hook.
+    :param name: See :func:`run_hook`.
+    :param \**kwargs: See :func:`run_hook`.
     :return: The template string, which may be empty if the given hook was not found or
         raised an exception.
     """

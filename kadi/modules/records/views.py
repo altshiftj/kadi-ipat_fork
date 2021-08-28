@@ -24,6 +24,7 @@ from flask_login import login_required
 from .blueprint import bp
 from .core import create_record
 from .core import delete_record as _delete_record
+from .core import link_records
 from .core import update_record
 from .files import delete_file as _delete_file
 from .files import update_file
@@ -35,10 +36,10 @@ from .forms import LinkRecordForm
 from .forms import NewRecordForm
 from .models import File
 from .models import Record
-from .models import RecordLink
 from .previews import get_preview_scripts
 from .tasks import start_publish_record_task
 from kadi.ext.db import db
+from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.exceptions import KadiValidationError
 from kadi.lib.forms import field_to_dict
 from kadi.lib.publications import get_publication_providers
@@ -54,7 +55,6 @@ from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.utils import permission_required
 from kadi.modules.templates.models import Template
 
@@ -100,7 +100,7 @@ def new_record(qparams):
     if request.method == "GET":
         # Copy a record's metadata.
         if qparams["record"] is not None:
-            record = Record.query.get(qparams["record"])
+            record = Record.query.get_active(qparams["record"])
 
         # Use a record or extras template.
         if qparams["template"] is not None:
@@ -108,7 +108,7 @@ def new_record(qparams):
 
         # Directly link a record with a collection.
         if qparams["collection"] is not None:
-            collection = Collection.query.get(qparams["collection"])
+            collection = Collection.query.get_active(qparams["collection"])
 
     form = NewRecordForm(record=record, template=template, collection=collection)
 
@@ -126,7 +126,7 @@ def new_record(qparams):
             )
 
             if record:
-                add_links(Collection, record.collections, form.linked_collections.data)
+                add_links(record.collections, Collection, form.linked_collections.data)
                 copy_roles(record, form.copy_permission.data)
                 db.session.commit()
 
@@ -282,26 +282,24 @@ def manage_links(id, qparams):
     collections_form = LinkCollectionsForm(_suffix="collections")
 
     if qparams["tab"] == "records" and record_form.validate_on_submit():
-        linked_record = Record.query.get(record_form.record.data)
-        if (
-            linked_record is not None
-            and record != linked_record
-            and has_permission(current_user, "link", "record", linked_record.id)
-        ):
+        linked_record = Record.query.get_active(record_form.record.data)
+
+        if linked_record is not None:
             link_direction = record_form.link_direction.data
             record_from = record if link_direction == "out" else linked_record
             record_to = linked_record if link_direction == "out" else record
 
-            RecordLink.create(
-                name=record_form.name.data, record_from=record_from, record_to=record_to
-            )
-            db.session.commit()
-            flash(_("Changes saved successfully."), "success")
+            try:
+                if link_records(record_form.name.data, record_from, record_to):
+                    db.session.commit()
+                    flash(_("Changes saved successfully."), "success")
+            except KadiPermissionError:
+                pass
 
         return redirect(url_for("records.manage_links", id=record.id))
 
     if collections_form.validate_on_submit():
-        add_links(Collection, record.collections, collections_form.collections.data)
+        add_links(record.collections, Collection, collections_form.collections.data)
         db.session.commit()
         flash(_("Changes saved successfully."), "success")
 
@@ -325,7 +323,9 @@ def manage_permissions(id):
         add_roles(User, form.users.data, record, form.role.data)
         add_roles(Group, form.groups.data, record, form.role.data)
         db.session.commit()
+
         flash(_("Changes saved successfully."), "success")
+        return redirect(url_for("records.manage_permissions", id=record.id))
 
     return render_template(
         "records/manage_permissions.html",

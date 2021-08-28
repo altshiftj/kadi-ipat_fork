@@ -65,7 +65,7 @@ def new_collection(qparams):
 
     # Copy a collections's metadata.
     if request.method == "GET" and qparams["collection"] is not None:
-        collection = Collection.query.get(qparams["collection"])
+        collection = Collection.query.get_active(qparams["collection"])
 
     form = NewCollectionForm(collection=collection)
 
@@ -80,7 +80,7 @@ def new_collection(qparams):
             )
 
             if collection:
-                add_links(Record, collection.records, form.linked_records.data)
+                add_links(collection.records, Record, form.linked_records.data)
                 copy_roles(collection, form.copy_permission.data)
                 db.session.commit()
 
@@ -184,7 +184,7 @@ def manage_links(id):
 
     form = LinkRecordsForm()
     if form.validate_on_submit():
-        add_links(Record, collection.records, form.records.data)
+        add_links(collection.records, Record, form.records.data)
         db.session.commit()
         flash(_("Changes saved successfully."), "success")
 
@@ -213,10 +213,12 @@ def manage_permissions(id, qparams):
         add_roles(
             Group, collection_form.groups.data, collection, collection_form.role.data
         )
-        flash(_("Changes saved successfully."), "success")
         db.session.commit()
 
-    elif records_form.validate_on_submit():
+        flash(_("Changes saved successfully."), "success")
+        return redirect(url_for("collections.manage_permissions", id=collection.id))
+
+    if records_form.validate_on_submit():
         record_ids_query = (
             get_permitted_objects(current_user, "permissions", "record")
             .filter(Record.state == "active")
@@ -236,8 +238,12 @@ def manage_permissions(id, qparams):
                     Group, records_form.groups.data, record, records_form.role.data
                 )
 
-        flash(_("Changes saved successfully."), "success")
         db.session.commit()
+
+        flash(_("Changes saved successfully."), "success")
+        return redirect(
+            url_for("collections.manage_permissions", id=collection.id, tab="records")
+        )
 
     return render_template(
         "collections/manage_permissions.html",

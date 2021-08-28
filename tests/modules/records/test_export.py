@@ -14,15 +14,14 @@
 import json
 
 from kadi.lib.resources.utils import add_link
+from kadi.modules.records.core import link_records
 from kadi.modules.records.export import get_export_data
-from kadi.modules.records.models import RecordLink
 
 
 def test_get_export_data_json(dummy_collection, dummy_record, dummy_user, new_record):
     """Test if the record JSON export works correctly."""
     dummy_record.extras = [{"key": "test", "type": "str", "value": None}]
-    record = new_record()
-    RecordLink.create(name="test", record_from=dummy_record, record_to=record)
+    link_records("test", dummy_record, new_record(), user=dummy_user)
     add_link(dummy_record.collections, dummy_collection, user=dummy_user)
 
     export_filter = {

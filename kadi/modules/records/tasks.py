@@ -258,7 +258,7 @@ def _purge_record_task(record_id, **kwargs):
 
 
 def start_purge_record_task(record):
-    """Merge the uploaded chunks of a local file in a background task.
+    """Purge an existing record in a background task.
 
     Uses :func:`kadi.modules.records.core.purge_record`.
 

@@ -42,11 +42,9 @@ def add_link(relationship, resource, user=None):
 
     Note that this function may issue a database commit.
 
-    :param relationship: The many-to-many relationship to append the resource to.
-    :param resource: The resource to link, an instance of :class:`.Record` or
-        :class:`.Collection`.
-    :param user: (optional) The user performing the operation. Defaults to the current
-        user.
+    :param relationship: See :func:`kadi.lib.resources.utils.add_link`.
+    :param resource: See :func:`kadi.lib.resources.utils.add_link`.
+    :param user: (optional) See :func:`kadi.lib.resources.utils.add_link`.
     :return: A JSON response depending on the success of the operation.
     """
     user = user if user is not None else current_user
@@ -69,11 +67,9 @@ def remove_link(relationship, resource, user=None):
 
     Note that this function may issue a database commit.
 
-    :param relationship: The many-to-many relationship to remove the resource from.
-    :param resource: The resource to remove, an instance of :class:`.Record` or
-        :class:`.Collection`.
-    :param user: (optional) The user performing the operation. Defaults to the current
-        user.
+    :param relationship: See :func:`kadi.lib.resources.utils.remove_link`.
+    :param resource: See :func:`kadi.lib.resources.utils.remove_link`.
+    :param user: (optional) See :func:`kadi.lib.resources.utils.remove_link`.
     :return: A JSON response depending on the success of the operation.
     """
     user = user if user is not None else current_user
@@ -89,7 +85,7 @@ def remove_link(relationship, resource, user=None):
         return json_error_response(403, description=str(e))
 
 
-def add_role(subject, resource, role_name):
+def add_role(subject, resource, role_name, user=None):
     """Convenience function to add an existing role to a user or group.
 
     For ease of use in API endpoints. Uses
@@ -97,12 +93,21 @@ def add_role(subject, resource, role_name):
 
     Note that this function may issue a database commit.
 
-    :param subject: The user or group.
+    :param subject: See :func:`kadi.modules.permissions.utils.add_role`.
     :param resource: The resource the role refers to, an instance of :class:`.Record`,
         :class:`.Collection`, :class:`.Group` or :class:`.Template`.
-    :param role_name: The name of the role to add.
+    :param role_name: See :func:`kadi.modules.permissions.utils.add_role`.
+    :param user: (optional) The user performing the operation. Defaults to the current
+        user.
     :return: A JSON response depending on the success of the operation.
     """
+    user = user if user is not None else current_user
+
+    if isinstance(subject, Group) and not has_permission(
+        user, "read", "group", subject.id
+    ):
+        return json_error_response(403)
+
     try:
         if _add_role(subject, resource.__tablename__, resource.id, role_name):
             db.session.commit()
@@ -125,7 +130,7 @@ def remove_role(subject, resource):
 
     Note that this function may issue a database commit.
 
-    :param subject: The user or group.
+    :param subject: See :func:`kadi.modules.permissions.utils.remove_role`.
     :param resource: The resource the role refers to, an instance of :class:`.Record`,
         :class:`.Collection`, :class:`.Group` or :class:`.Template`.
     :return: A JSON response depending on the success of the operation.
@@ -153,7 +158,7 @@ def change_role(subject, resource, role_name):
     :param subject: The user or group.
     :param resource: The resource the role refers to, an instance of :class:`.Record`,
         :class:`.Collection`, :class:`.Group` or :class:`.Template`.
-    :param role_name: The name of the role to exchange.
+    :param role_name: The name of the role to change.
     :return: A JSON response depending on the success of the operation.
     """
     if isinstance(subject, User) and subject == resource.creator:

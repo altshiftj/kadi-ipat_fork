@@ -62,7 +62,7 @@ def add_group_member(id, schema):
     """Add a member to the group specified by the given *id*."""
     group = Group.query.get_active_or_404(id)
     data = schema.load_or_400()
-    user = User.query.get_or_404(data["user"]["id"])
+    user = User.query.get_active_or_404(data["user"]["id"])
 
     return add_role(user, group, data["role"]["name"])
 

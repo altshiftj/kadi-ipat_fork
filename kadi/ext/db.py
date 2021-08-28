@@ -54,8 +54,8 @@ class KadiModel(Model):
 class KadiBaseQuery(BaseQuery):
     """Custom SQLAlchemy query class."""
 
-    def get_active_or_404(self, ident, attr="state", value="active"):
-        """Convenience method to get an active item or abort with 404.
+    def get_active(self, ident, attr="state", value="active"):
+        """Convenience method to get an active item.
 
         In this context active means having some state attribute set to a specific
         value.
@@ -64,8 +64,7 @@ class KadiBaseQuery(BaseQuery):
         :param attr: (optional) The name of the state attribute.
         :param value: (optional) The value the state attribute needs for the item to be
             considered active.
-        :return: The item or an error reponse with status code 404 if the item was not
-            found or is inactive.
+        :return: The active item or ``None`` if the item was not found or is inactive.
         """
         item = self.get(ident)
 
@@ -75,7 +74,26 @@ class KadiBaseQuery(BaseQuery):
             if state is not None and state == value:
                 return item
 
-        abort(404)
+        return None
+
+    def get_active_or_404(self, ident, attr="state", value="active"):
+        """Convenience method to get an active item or abort with 404.
+
+        Uses :meth:`get_active`, but aborts with an exception if no active item was
+        found.
+
+        :param ident: See :meth:`get_active`.
+        :param attr: (optional) See :meth:`get_active`.
+        :param value: (optional) See :meth:`get_active`.
+        :return: The active item.
+        :raises NotFound: If the item was not found or is inactive.
+        """
+        item = self.get_active(ident)
+
+        if item is None:
+            abort(404)
+
+        return item
 
 
 class KadiAesEngine(AesEngine):

@@ -41,6 +41,11 @@ from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.records.extras import ExtraSchema
 
 
+def _validate_record_id(record_id):
+    if Record.query.get_active(record_id) is None:
+        raise ValidationError("No record with this ID exists.")
+
+
 class RecordSchema(KadiSchema):
     """Schema to represent records.
 
@@ -56,7 +61,7 @@ class RecordSchema(KadiSchema):
         template. Currently, this is only relevant for the extra metadata.
     """
 
-    id = fields.Integer(required=True)
+    id = fields.Integer(required=True, validate=_validate_record_id)
 
     identifier = NonEmptyString(
         required=True,

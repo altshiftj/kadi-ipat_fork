@@ -140,8 +140,10 @@ def manage_members(id):
     form = AddMembersForm()
     if form.validate_on_submit():
         add_roles(User, form.users.data, group, form.role.data)
-        flash(_("Changes saved successfully."), "success")
         db.session.commit()
+
+        flash(_("Changes saved successfully."), "success")
+        return redirect(url_for("groups.manage_members", id=group.id))
 
     return render_template(
         "groups/manage_members.html", title=_("Members"), form=form, group=group

@@ -30,8 +30,8 @@ from kadi.lib.web import get_error_message
 def json_response(status_code, body=None, headers=None):
     """Return a JSON response to a client.
 
-    :param status_code: The status code of the response.
-    :param body: (optional) The request body as dictionary.
+    :param status_code: The HTTP status code of the response.
+    :param body: (optional) The response body, which must be JSON serializable.
     :param headers: (optional) A dictionary of additional response headers.
     :return: The JSON response.
     """
@@ -66,14 +66,14 @@ def json_error_response(
             "description": "<description>",
         }
 
-    :param status_code: The HTTP status code.
+    :param status_code: See :func:`json_response`.
     :param message: (optional) The error message. Defaults to the result of
         :func:`kadi.lib.web.get_error_message` using the given status code.
     :param description: (optional) The error description. Defaults to the result of
         :func:`kadi.lib.web.get_error_description` using the given status code.
-    :param headers: (optional) A list of additional response headers.
+    :param headers: (optional) See :func:`json_response`.
     :param \**kwargs: Additional error information that will be included in the response
-        including each key and value. All values need to be serializable.
+        body. All values need to be JSON serializable.
     :return: The JSON response.
     """
     body = {

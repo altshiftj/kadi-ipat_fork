@@ -85,7 +85,7 @@ def add_collection_user_role(id, schema):
     """Add a user role to the collection specified by the given *id*."""
     collection = Collection.query.get_active_or_404(id)
     data = schema.load_or_400()
-    user = User.query.get_or_404(data["user"]["id"])
+    user = User.query.get_active_or_404(data["user"]["id"])
 
     return add_role(user, collection, data["role"]["name"])
 

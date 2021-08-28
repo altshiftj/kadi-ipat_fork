@@ -157,6 +157,7 @@ class BaseRecordForm(KadiForm):
 
             if self.license.data is not None:
                 license = License.query.filter_by(name=self.license.data).first()
+
                 if license is not None:
                     self.license.initial = (license.name, license.title)
 
@@ -185,6 +186,7 @@ class BaseRecordForm(KadiForm):
 
             if template.data.get("license") is not None:
                 license = License.query.filter_by(name=template.data["license"]).first()
+
                 if license is not None:
                     self._fields["license"].initial = (license.name, license.title)
 
@@ -264,7 +266,8 @@ class NewRecordForm(BaseRecordForm):
                 ]
 
             if self.copy_permission.data:
-                record = Record.query.get(self.copy_permission.data)
+                record = Record.query.get_active(self.copy_permission.data)
+
                 if record is not None and has_permission(
                     user, "read", "record", record.id
                 ):
@@ -347,7 +350,8 @@ class LinkRecordForm(KadiForm):
         # Set the initial value of the dynamic selection based on the submitted form
         # data.
         if self.is_submitted() and self.record.data:
-            record = Record.query.get(self.record.data)
+            record = Record.query.get_active(self.record.data)
+
             if record is not None and has_permission(user, "read", "record", record.id):
                 self.record.initial = (record.id, f"@{record.identifier}")
 
