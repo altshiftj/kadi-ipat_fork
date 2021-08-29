@@ -16,6 +16,9 @@
 * User information referring to a resource is now always excluded when using a
   scoped personal access token without `user.read` scope, even if the
   corresponding endpoint itself is usable.
+* API endpoints expecting resource IDs in the JSON body now return status code
+  `400` instead of `404` if the given resource does not exist.
+* Made Elasticsearch optional for development installations.
 
 **Fixes**
 

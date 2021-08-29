@@ -23,7 +23,7 @@ please open a corresponding [merge
 request](https://gitlab.com/iam-cms/kadi/-/merge_requests). Depending on the
 changes, please make sure to add appropriate tests, documentation,
 translations, etc. and add a corresponding entry to the changelog in
-`HISTORY.md`.
+`HISTORY.md` if necessary.
 
 ## Issues
 

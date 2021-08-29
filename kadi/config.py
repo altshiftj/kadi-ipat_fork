@@ -49,12 +49,6 @@ class BaseConfig:
         },
     }
 
-    #################
-    # Elasticsearch #
-    #################
-
-    ELASTICSEARCH_CONFIG = {}
-
     #########
     # Flask #
     #########
@@ -303,6 +297,13 @@ class ProductionConfig(BaseConfig):
 class DevelopmentConfig(BaseConfig):
     """Development configuration."""
 
+    #################
+    # Elasticsearch #
+    #################
+
+    # Ignore Elasticsearch not running and use a basic search fallback.
+    ELASTICSEARCH_ENABLE_FALLBACK = True
+
     #########
     # Flask #
     #########
@@ -337,12 +338,14 @@ class TestingConfig(BaseConfig):
     # Celery #
     ##########
 
+    # Ensure celery is never used.
     CELERY_BROKER_URL = None
 
     #################
     # Elasticsearch #
     #################
 
+    # Ensure Elasticsearch is never used.
     ELASTICSEARCH_HOSTS = None
 
     #########

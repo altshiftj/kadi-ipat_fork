@@ -13,6 +13,11 @@ machine.
 
 .. include:: ../_dependencies.rst
 
+Elasticsearch
+~~~~~~~~~~~~~
+
+.. include:: ../_elasticsearch.rst
+
 uWSGI
 ~~~~~
 
@@ -105,9 +110,8 @@ configuration file has to be created, for example:
 This configuration file is important for all services that need access to the
 application's configuration, but also for using the Kadi command line interface (CLI).
 The Kadi CLI offers some useful tools and utility functions running in the context of
-the application (see also :ref:`Command line interfaces <development-general-cli>`). As
-such, it also needs access to the configuration file, which can be done setting the
-appropriate environment variable:
+the application. As such, it also needs access to the configuration file, which can be
+done setting the appropriate environment variable:
 
 .. code-block:: bash
 

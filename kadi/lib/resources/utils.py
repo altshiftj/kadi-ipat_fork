@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from elasticsearch.exceptions import ConnectionError as ElasticsearchConnectionError
+from flask import current_app
 from flask_login import current_user
 
 from kadi.lib.exceptions import KadiPermissionError
@@ -127,9 +129,10 @@ def search_resources(
     :return: A tuple containing a list of the search results and the total amount of
         hits.
     """
+    filter_ids = filter_ids if filter_ids is not None else []
+
     start = (page - 1) * per_page
     end = start + per_page
-    filter_ids = filter_ids if filter_ids is not None else []
 
     # We assume all models index those fields and they are sortable.
     if sort not in [
@@ -156,6 +159,17 @@ def search_resources(
         # We need to use the keyword field to sort by text property.
         sort += ".keyword"
 
-    return model.search(
-        query=query, sort=sort, filter_ids=filter_ids, start=start, end=end
-    )
+    try:
+        return model.search(
+            query=query, sort=sort, filter_ids=filter_ids, start=start, end=end
+        )
+    except ElasticsearchConnectionError:
+        if not current_app.config["ELASTICSEARCH_ENABLE_FALLBACK"]:
+            return [], 0
+
+        paginated_resources = (
+            model.query.filter(model.id.in_(filter_ids))
+            .order_by(model.last_modified.desc())
+            .paginate(page, per_page, False)
+        )
+        return paginated_resources.items, paginated_resources.total

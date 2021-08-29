@@ -86,7 +86,7 @@ class KadiBaseQuery(BaseQuery):
         :param attr: (optional) See :meth:`get_active`.
         :param value: (optional) See :meth:`get_active`.
         :return: The active item.
-        :raises NotFound: If the item was not found or is inactive.
+        :raises werkzeug.exceptions.NotFound: If the item was not found or is inactive.
         """
         item = self.get_active(ident)
 

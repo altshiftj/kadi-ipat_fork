@@ -6,7 +6,8 @@ Installation via Docker
 The installation via Docker is preferable when one wants to quickly get up and running
 with a working development environment. It is still recommended to check out the
 :ref:`manual <installation-development-manual>` installation, as some aspects are
-explained there in much more detail.
+explained there in much more detail. Note that compared to the other installation
+methods, Elasticsearch will always be used at the moment.
 
 Installing the dependencies
 ---------------------------

@@ -27,7 +27,7 @@ itself. For more information about Kadi4Mat, check out its `website
 
 .. toctree::
     :name: installation
-    :caption: Installation/Updates
+    :caption: Installation & Updates
     :maxdepth: 1
 
     installation/production/index

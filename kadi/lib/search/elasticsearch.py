@@ -37,12 +37,15 @@ class Elasticsearch:
     def init_app(self, app):
         """Initialize the application's configuration.
 
-        Will initialize ``ELASTICSEARCH_HOSTS`` to ``"http://localhost:9200"`` if not
-        present already in the application's configuration.
+        Will initialize ``ELASTICSEARCH_HOSTS`` to ``"http://localhost:9200"``,
+        ``ELASTICSEARCH_CONFIG`` to ``{}`` and ``ELASTICSEARCH_ENABLE_FALLBACK`` to
+        ``False`` in the application's configuration per default.
 
         :param app: The application object.
         """
         app.config.setdefault("ELASTICSEARCH_HOSTS", "http://localhost:9200")
+        app.config.setdefault("ELASTICSEARCH_CONFIG", {})
+        app.config.setdefault("ELASTICSEARCH_ENABLE_FALLBACK", False)
 
     def __getattr__(self, attr):
         ctx = _app_ctx_stack.top

@@ -13,6 +13,7 @@
 # limitations under the License.
 from collections import OrderedDict
 
+from elasticsearch.exceptions import ConnectionError as ElasticsearchConnectionError
 from elasticsearch.exceptions import ElasticsearchException
 from elasticsearch.exceptions import NotFoundError
 from elasticsearch.exceptions import RequestError
@@ -98,6 +99,8 @@ class SearchableMixin:
         :param end: (optional) See :func:`search_index`.
         :return: A tuple containing a list of the search results and the total amount of
             hits.
+        :raises elasticsearch.exceptions.ConnectionError: If no connection could be
+            established to Elasticsearch.
         """
         response = search_index(
             cls.__tablename__,
@@ -238,7 +241,11 @@ def add_to_index(obj, index=None):
 
         document = obj.get_mapping_class().create_document(obj)
         document.save(using=es, index=index)
+    except ElasticsearchConnectionError as e:
+        if not current_app.config["ELASTICSEARCH_ENABLE_FALLBACK"]:
+            current_app.logger.exception(e)
 
+        return False
     except ElasticsearchException as e:
         current_app.logger.exception(e)
         return False
@@ -262,6 +269,11 @@ def remove_from_index(obj, index=None):
         document.delete(using=es)
     except NotFoundError:
         pass
+    except ElasticsearchConnectionError as e:
+        if not current_app.config["ELASTICSEARCH_ENABLE_FALLBACK"]:
+            current_app.logger.exception(e)
+
+        return False
     except ElasticsearchException as e:
         current_app.logger.exception(e)
         return False
@@ -280,6 +292,8 @@ def search_index(index, query=None, sort="_score", filter_ids=None, start=0, end
     :param end: (optional) The end index of the results to return.
     :return: A response object as returned by the Elasticsearch DSL or ``None`` if the
         request returned an error.
+    :raises elasticsearch.exceptions.ConnectionError: If no connection could be
+        established to Elasticsearch.
     """
     search = Search(using=es, index=index)
     search = search.extra(track_total_hits=True)
@@ -298,10 +312,14 @@ def search_index(index, query=None, sort="_score", filter_ids=None, start=0, end
 
     try:
         response = search.execute()
-    # We just ignore malformed requests and return an empty result instead of validating
-    # the query by hand.
     except RequestError:
+        # Ignore malformed requests.
         return None
+    except ElasticsearchConnectionError as e:
+        if not current_app.config["ELASTICSEARCH_ENABLE_FALLBACK"]:
+            current_app.logger.exception(e)
+
+        raise
     except ElasticsearchException as e:
         current_app.logger.exception(e)
         return None

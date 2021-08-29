@@ -8,10 +8,10 @@ currently three ways to perform the installation: :ref:`manual
 <installation-development-manual>` installation, installation via :ref:`Docker
 <installation-development-docker>` containers and a :ref:`hybrid
 <installation-development-hybrid>` installation combining both approaches. Manual
-installation, as well as the hybrid approach, include quite a few more manual
-configurations. However, these approaches also offer much more flexibility in terms of
-how the development environment is set up and are therefore the recommended way of
-installation at the moment.
+installation, as well as the hybrid approach, include quite a few more manual steps.
+However, these approaches also offer much more flexibility in terms of how the
+development environment is set up and are therefore the recommended installation methods
+at the moment.
 
 Regardless of the method of installation, the first step is always to obtain the source
 code of Kadi4Mat using `git <https://git-scm.com>`__. For this, it is recommended to

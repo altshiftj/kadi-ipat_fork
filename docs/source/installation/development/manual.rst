@@ -3,7 +3,7 @@
 Manual installation
 ===================
 
-Manual installation is currently the recommended way of installation, as it offers more
+Manual installation is currently the recommended installation method, as it offers more
 flexibility in terms of how the development environment is set up. If you are interested
 in running some of the listed dependencies in Docker containers, without losing too much
 flexibility, please refer to the :ref:`hybrid <installation-development-hybrid>`
@@ -23,6 +23,42 @@ can be installed using:
     sudo apt install curl
     curl -sL https://deb.nodesource.com/setup_14.x | sudo bash -
     sudo apt install nodejs
+
+Elasticsearch
+~~~~~~~~~~~~~
+
+.. note::
+    As Elasticsearch requires quite a few system resources, especially memory,
+    installation is optional for development. Note that some of the search features,
+    mainly related to records, collections and groups, may be limited or disabled if not
+    installed.
+
+    If Elasticsearch is needed, especially when developing related search functionality,
+    it can also be installed later using the instructions below. Remember to initialize
+    the search indices after the installation using the Kadi CLI (as also explained
+    later in more detail):
+
+    .. code-block:: bash
+
+        kadi search init
+
+    Alternatively, if installed, Elasticsearch can be stopped and optionally disabled at
+    startup until needed using:
+
+    .. code-block:: bash
+
+        sudo systemctl disable elasticsearch
+        sudo systemctl stop elasticsearch
+
+    In both cases, the Kadi CLI may need to be used to reindex existing data if the
+    search indices went out of sync with the database (which happens when creating or
+    updating resources while Elasticsearch is not running):
+
+    .. code-block:: bash
+
+        kadi search reindex
+
+.. include:: ../_elasticsearch.rst
 
 Installing Kadi4Mat
 -------------------
@@ -131,20 +167,25 @@ Setting up the application
 --------------------------
 
 Before the application can be used, some initialization steps have to be done using the
-Kadi command line interface (CLI):
+Kadi command line interface (CLI). The Kadi CLI offers some useful tools and utility
+functions running in the context of the application (see also :ref:`Command line
+interfaces <development-general-cli>`). As such, it also needs access to the correct
+configuration specified by the environment variables explained in the previous section.
+When using the ``.env`` file, this means that the commands have to be run inside the
+directory that contains this file.
 
 .. code-block:: bash
 
     kadi assets dev   # Install the frontend dependencies and build the assets
     kadi db init      # Initialize the database
-    kadi search init  # Initialize the search indices
     kadi i18n compile # Compile the backend translations
 
-The Kadi CLI offers some useful tools and utility functions running in the context of
-the application (see also :ref:`Command line interfaces <development-general-cli>`). As
-such, it also needs access to the correct configuration specified by the environment
-variables explained in the previous section. When using the ``.env`` file instead, this
-means that the commands have to be run inside the directory that contains this file.
+If Elasticsearch was installed, the following command has to be run additionally to
+initialize the search indices:
+
+.. code-block:: bash
+
+    kadi search init
 
 Another useful command when setting up the application for the first time is the
 following one, which can be used to set up some initial local dummy users and resources:
@@ -174,8 +215,8 @@ Flask includes a lightweight development server, which can be run using the Flas
     flask run
 
 When using the ``.env`` file and the application cannot be found, make sure to run the
-command in the correct directory, i.e. the project's root directory, preferably.
-Afterwards the application should run locally on port 5000:
+command in the correct directory, i.e. the project's root directory. Afterwards the
+application should run locally on port 5000:
 
 .. code-block:: bash
 
