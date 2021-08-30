@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import current_app
+from werkzeug.exceptions import default_exceptions
+from werkzeug.http import HTTP_STATUS_CODES
 
 from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.api.core import create_access_token
@@ -57,25 +59,29 @@ def test_json_response(api_client, dummy_access_token):
 def test_json_error_response(api_client, dummy_access_token):
     """Test if JSON error responses work correctly."""
     response = json_error_response(
-        404, message="test", description="test", test="test", headers={"test": "test"}
+        404,
+        message="message",
+        description="description",
+        test="test",
+        headers={"test": "test"},
     )
     data = response.get_json()
 
     check_api_response(response, status_code=404)
-    assert "test" in response.headers
-    assert "code" in data
-    assert "test" in data["message"]
-    assert "test" in data["description"]
-    assert "test" in data["test"]
+    assert response.headers["test"] == "test"
+    assert data["code"] == 404
+    assert data["message"] == "message"
+    assert data["description"] == "description"
+    assert data["test"] == "test"
 
     # Check default information.
     response = json_error_response(404)
     data = response.get_json()
 
     check_api_response(response, status_code=404)
-    assert "code" in data
-    assert "message" in data
-    assert "description" in data
+    assert data["code"] == 404
+    assert data["message"] == HTTP_STATUS_CODES.get(404)
+    assert data["description"] == default_exceptions.get(404).description
 
 
 def test_check_access_token_scopes(new_access_token):

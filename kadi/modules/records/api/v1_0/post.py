@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask import current_app
 from flask_login import current_user
 from flask_login import login_required
@@ -225,7 +224,7 @@ def finish_upload(record_id, upload_id):
     upload = Upload.query.get_active_or_404(upload_id)
 
     if record.id != upload.record_id or upload.creator != current_user:
-        abort(404)
+        return json_error_response(404)
 
     if upload.active_chunks.count() != upload.chunk_count:
         return json_error_response(
@@ -279,7 +278,7 @@ def restore_record(id):
     record = Record.query.get_or_404(id)
 
     if record.state != "deleted" or record.creator != current_user:
-        abort(404)
+        return json_error_response(404)
 
     _restore_record(record)
     db.session.commit()
@@ -306,7 +305,7 @@ def purge_record(id):
     record = Record.query.get_or_404(id)
 
     if record.state != "deleted" or record.creator != current_user:
-        abort(404)
+        return json_error_response(404)
 
     # In case it takes longer to actually purge the record, this way it will not show up
     # as a deleted resource anymore.

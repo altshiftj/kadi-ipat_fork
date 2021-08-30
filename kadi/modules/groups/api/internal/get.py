@@ -13,12 +13,12 @@
 # limitations under the License.
 import os
 
-from flask import abort
 from flask import send_file
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import json_error_response
 from kadi.lib.conversion import normalize
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.storage.misc import create_misc_uploads_path
@@ -46,7 +46,7 @@ def preview_group_image(id):
                 max_age=31536000,
             )
 
-    abort(404)
+    return json_error_response(404)
 
 
 @bp.get("/groups/select", v=None)

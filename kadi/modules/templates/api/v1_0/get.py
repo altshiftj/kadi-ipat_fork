@@ -11,12 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask_login import current_user
 from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
@@ -93,7 +93,7 @@ def get_template_by_identifier(identifier):
     template = Template.query.filter_by(identifier=identifier).first_or_404()
 
     if not has_permission(current_user, "read", "template", object_id=template.id):
-        abort(403)
+        return json_error_response(403)
 
     return json_response(200, TemplateSchema().dump(template))
 

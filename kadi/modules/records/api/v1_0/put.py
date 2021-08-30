@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask import current_app
 from flask import request
 from flask_login import current_user
@@ -65,7 +64,7 @@ def edit_file_data(record_id, file_id, schema):
     file = File.query.get_active_or_404(file_id)
 
     if record.id != file.record_id or file.storage_type != "local":
-        abort(404)
+        return json_error_response(404)
 
     data = schema.load_or_400()
 
@@ -120,7 +119,7 @@ def upload_chunk(record_id, upload_id):
     upload = Upload.query.get_active_or_404(upload_id)
 
     if record.id != upload.record_id or upload.creator != current_user:
-        abort(404)
+        return json_error_response(404)
 
     chunk_size = current_app.config["UPLOAD_CHUNK_SIZE"]
     form = ChunkMetaForm(upload.chunk_count, chunk_size, meta={"csrf": False})

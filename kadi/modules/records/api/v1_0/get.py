@@ -13,7 +13,6 @@
 # limitations under the License.
 import json
 
-from flask import abort
 from flask import current_app
 from flask_login import current_user
 from flask_login import login_required
@@ -21,6 +20,7 @@ from flask_login import login_required
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import check_access_token_scopes
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
@@ -184,7 +184,7 @@ def get_record_by_identifier(identifier):
     ).first_or_404()
 
     if not has_permission(current_user, "read", "record", object_id=record.id):
-        abort(403)
+        return json_error_response(403)
 
     return json_response(200, RecordSchema().dump(record))
 
@@ -288,12 +288,12 @@ def get_record_link(record_id, link_id):
     record_link = RecordLink.query.get_or_404(link_id)
 
     if record.id != record_link.record_from_id:
-        abort(404)
+        return json_error_response(404)
 
     if not has_permission(
         current_user, "read", "record", object_id=record_link.record_to_id
     ):
-        abort(403)
+        return json_error_response(403)
 
     return json_response(
         200, RecordLinkSchema(exclude=["record_from"]).dump(record_link)
@@ -474,7 +474,7 @@ def get_record_revision(record_id, revision_id):
     revision = Record.revision_class.query.get_or_404(revision_id)
 
     if record.id != revision.record_id:
-        abort(404)
+        return json_error_response(404)
 
     schema = ObjectRevisionSchema(
         schema=RecordSchema,
@@ -508,7 +508,7 @@ def get_record_export(id, export_type, qparams):
     export_types = current_app.config["EXPORT_TYPES"]["record"]
 
     if export_type not in export_types:
-        abort(404)
+        return json_error_response(404)
 
     export_filter = qparams["filter"]
 
@@ -577,7 +577,7 @@ def get_file(record_id, file_id):
     file = File.query.get_active_or_404(file_id)
 
     if record.id != file.record_id:
-        abort(404)
+        return json_error_response(404)
 
     return json_response(200, FileSchema().dump(file))
 
@@ -614,13 +614,14 @@ def download_file(record_id, file_id):
     file = File.query.get_active_or_404(file_id)
 
     if record.id != file.record_id:
-        abort(404)
+        return json_error_response(404)
 
     response = _download_file(file)
+
     if response is not None:
         return response
 
-    abort(404)
+    return json_error_response(404)
 
 
 @bp.get("/records/<int:id>/files/revisions")
@@ -680,7 +681,7 @@ def get_file_revision(record_id, revision_id):
     revision = File.revision_class.query.get_or_404(revision_id)
 
     if record.id != revision.file.record_id:
-        abort(404)
+        return json_error_response(404)
 
     view_file_url = None
     file = File.query.get(revision.file.id)
@@ -748,7 +749,7 @@ def get_upload_status(record_id, upload_id):
     upload = Upload.query.get_or_404(upload_id)
 
     if record.id != upload.record_id or upload.creator != current_user:
-        abort(404)
+        return json_error_response(404)
 
     data = UploadSchema().dump(upload)
 
@@ -761,7 +762,7 @@ def get_upload_status(record_id, upload_id):
 
         # If no task exists, it was either revoked or the upload never got finished.
         if task is None:
-            abort(404)
+            return json_error_response(404)
 
         if task.state in ["pending", "running"]:
             data["_meta"] = {"progress": task.progress}

@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask import current_app
 from flask import redirect
 from flask_login import current_user
@@ -20,6 +19,7 @@ from sqlalchemy import true
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
@@ -132,7 +132,7 @@ def get_user_by_identity(identity_type, username):
     provider = current_app.config["AUTH_PROVIDERS"].get(identity_type)
 
     if provider is None:
-        abort(404)
+        return json_error_response(404)
 
     identity_class = provider["identity_class"]
     identity = identity_class.query.filter_by(username=username).first_or_404()

@@ -11,12 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask import current_app
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_json_object
@@ -43,7 +43,7 @@ def get_collection_export_internal(id, export_type, qparams):
     export_types = current_app.config["EXPORT_TYPES"]["collection"]
 
     if export_type not in export_types:
-        abort(404)
+        return json_error_response(404)
 
     if export_type == "json":
         return download_string(

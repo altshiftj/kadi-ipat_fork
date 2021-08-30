@@ -44,8 +44,8 @@ def _app_errorhandler(e):
     ):
         return current_app.login_manager.unauthorized()
 
-    # If another pre-request handler aborts with an exception, the nonce will never get
-    # created, so we call all Flask-Talisman handlers manually again just in case.
+    # If another pre-request handler aborts with an exception, the Flask-Talisman
+    # handlers will never get called, so we call all of them manually here just in case.
     talisman._force_https()
     talisman._make_nonce()
 
@@ -60,9 +60,7 @@ def _app_errorhandler(e):
         description = e.description
 
     if is_api_request():
-        response = json_error_response(
-            e.code, message=get_error_message(e.code), description=description
-        )
+        response = json_error_response(e.code, description=description)
     else:
         template = render_template(
             "main/error.html",
@@ -71,7 +69,6 @@ def _app_errorhandler(e):
             message=get_error_message(e.code),
             description=description,
         )
-
         response = current_app.response_class(response=template, status=e.code)
 
     talisman._set_response_headers(response)

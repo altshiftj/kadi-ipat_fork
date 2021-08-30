@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask_login import current_user
 from flask_login import login_required
 
@@ -79,7 +78,7 @@ def restore_group(id):
     group = Group.query.get_or_404(id)
 
     if group.state != "deleted" or group.creator != current_user:
-        abort(404)
+        return json_error_response(404)
 
     _restore_group(group)
     db.session.commit()
@@ -100,7 +99,7 @@ def purge_group(id):
     group = Group.query.get_or_404(id)
 
     if group.state != "deleted" or group.creator != current_user:
-        abort(404)
+        return json_error_response(404)
 
     _purge_group(group)
     db.session.commit()

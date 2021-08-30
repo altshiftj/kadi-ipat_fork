@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask_login import current_user
 from flask_login import login_required
 
@@ -33,7 +32,7 @@ def change_system_role(id):
     user = User.query.get_or_404(id)
 
     if not current_user.is_sysadmin or user.is_merged:
-        abort(404)
+        return json_error_response(404)
 
     if set_system_role(user, RoleSchema().load_or_400()["name"]):
         db.session.commit()
@@ -50,7 +49,7 @@ def toggle_user_state(id):
     user = User.query.get_or_404(id)
 
     if not current_user.is_sysadmin or user.is_merged:
-        abort(404)
+        return json_error_response(404)
 
     if user.state == "active":
         user.state = "inactive"
@@ -69,7 +68,7 @@ def toggle_user_sysadmin(id):
     user = User.query.get_or_404(id)
 
     if not current_user.is_sysadmin or user.is_merged:
-        abort(404)
+        return json_error_response(404)
 
     user.is_sysadmin = not user.is_sysadmin
     db.session.commit()

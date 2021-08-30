@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
-
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
@@ -110,7 +108,7 @@ def edit_file_metadata(record_id, file_id):
     file = File.query.get_active_or_404(file_id)
 
     if record.id != file.record_id:
-        abort(404)
+        return json_error_response(404)
 
     data = FileSchema(
         previous_file=file, only=["name", "mimetype"], partial=True

@@ -76,17 +76,17 @@ def json_error_response(
         body. All values need to be JSON serializable.
     :return: The JSON response.
     """
+    message = message if message is not None else get_error_message(status_code)
+    description = (
+        description if description is not None else get_error_description(status_code)
+    )
+
     body = {
         "code": status_code,
-        "message": (message if message is not None else get_error_message(status_code)),
-        "description": (
-            description
-            if description is not None
-            else get_error_description(status_code)
-        ),
+        "message": message,
+        "description": description,
         **kwargs,
     }
-
     return json_response(status_code, body=body, headers=headers)
 
 

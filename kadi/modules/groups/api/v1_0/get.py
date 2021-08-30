@@ -11,12 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask_login import current_user
 from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
@@ -109,7 +109,7 @@ def get_group_by_identifier(identifier):
     group = Group.query.filter_by(identifier=identifier, state="active").first_or_404()
 
     if not has_permission(current_user, "read", "group", object_id=group.id):
-        abort(403)
+        return json_error_response(403)
 
     return json_response(200, GroupSchema().dump(group))
 
@@ -200,7 +200,7 @@ def get_group_revision(group_id, revision_id):
     revision = Group.revision_class.query.get_or_404(revision_id)
 
     if group.id != revision.group_id:
-        abort(404)
+        return json_error_response(404)
 
     schema = ObjectRevisionSchema(
         schema=GroupSchema,

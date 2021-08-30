@@ -11,11 +11,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask_login import current_user
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import status
@@ -63,12 +63,12 @@ def remove_record_link(record_id, link_id):
     record_link = RecordLink.query.get_or_404(link_id)
 
     if record.id != record_link.record_from_id:
-        abort(404)
+        return json_error_response(404)
 
     if not has_permission(
         current_user, "link", "record", object_id=record_link.record_to_id
     ):
-        abort(403)
+        return json_error_response(403, description="No permission to unlink records.")
 
     db.session.delete(record_link)
     db.session.commit()
@@ -139,7 +139,7 @@ def delete_file(record_id, file_id):
     file = File.query.get_active_or_404(file_id)
 
     if record.id != file.record_id:
-        abort(404)
+        return json_error_response(404)
 
     _delete_file(file)
     return json_response(204)
@@ -159,7 +159,7 @@ def delete_upload(record_id, upload_id):
     upload = Upload.query.get_active_or_404(upload_id)
 
     if record.id != upload.record_id or upload.creator != current_user:
-        abort(404)
+        return json_error_response(404)
 
     _delete_upload(upload)
     db.session.commit()

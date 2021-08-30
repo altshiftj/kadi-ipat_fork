@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask import current_app
 from flask import render_template
 from flask_login import current_user
@@ -19,6 +18,7 @@ from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import clamp
 from kadi.lib.conversion import normalize
@@ -57,7 +57,7 @@ def get_record_export_internal(id, export_type, qparams):
     export_types = current_app.config["EXPORT_TYPES"]["record"]
 
     if export_type not in export_types:
-        abort(404)
+        return json_error_response(404)
 
     export_filter = {**qparams["filter"], "extras_use_indices": True}
 
@@ -115,11 +115,12 @@ def get_file_preview(record_id, file_id):
     file = File.query.get_active_or_404(file_id)
 
     if record.id != file.record_id:
-        abort(404)
+        return json_error_response(404)
 
     preview_data = get_preview_data(file)
+
     if preview_data is None:
-        abort(404)
+        return json_error_response(404)
 
     return json_response(200, {"type": preview_data[0], "data": preview_data[1]})
 
@@ -133,7 +134,7 @@ def preview_file(record_id, file_id):
     file = File.query.get_active_or_404(file_id)
 
     if record.id != file.record_id:
-        abort(404)
+        return json_error_response(404)
 
     if (
         file.magic_mimetype
@@ -145,7 +146,7 @@ def preview_file(record_id, file_id):
         if response is not None:
             return response
 
-    abort(404)
+    return json_error_response(404)
 
 
 @bp.get("/records/<int:record_id>/temporary_files/<uuid:temporary_file_id>", v=None)
@@ -157,13 +158,14 @@ def download_temporary_file(record_id, temporary_file_id):
     temporary_file = TemporaryFile.query.get_active_or_404(temporary_file_id)
 
     if record.id != temporary_file.record_id:
-        abort(404)
+        return json_error_response(404)
 
     response = _download_temporary_file(temporary_file)
+
     if response is not None:
         return response
 
-    abort(404)
+    return json_error_response(404)
 
 
 @bp.get("/records/select", v=None)

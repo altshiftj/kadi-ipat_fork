@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask import current_app
 from flask_login import current_user
 from flask_login import login_required
@@ -19,6 +18,7 @@ from flask_login import login_required
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import check_access_token_scopes
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
@@ -114,7 +114,7 @@ def get_collection_by_identifier(identifier):
     ).first_or_404()
 
     if not has_permission(current_user, "read", "collection", object_id=collection.id):
-        abort(403)
+        return json_error_response(403)
 
     return json_response(200, CollectionSchema().dump(collection))
 
@@ -293,7 +293,7 @@ def get_collection_revision(collection_id, revision_id):
     revision = Collection.revision_class.query.get_or_404(revision_id)
 
     if collection.id != revision.collection_id:
-        abort(404)
+        return json_error_response(404)
 
     schema = ObjectRevisionSchema(
         schema=CollectionSchema,
@@ -327,7 +327,7 @@ def get_collection_export(id, export_type, qparams):
     export_types = current_app.config["EXPORT_TYPES"]["collection"]
 
     if export_type not in export_types:
-        abort(404)
+        return json_error_response(404)
 
     export_filter = qparams["filter"]
 
