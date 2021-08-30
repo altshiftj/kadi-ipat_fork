@@ -377,6 +377,10 @@ def _setup_logging(app):
         mail_handler.setLevel(logging.ERROR)
         app.logger.addHandler(mail_handler)
 
+    # Disable non-error messages in the Elasticsearch logger, which otherwise seem to
+    # propagate to the celery logger.
+    logging.getLogger("elasticsearch").setLevel(logging.ERROR)
+
 
 def _setup_shell_context(app):
     @app.shell_context_processor
