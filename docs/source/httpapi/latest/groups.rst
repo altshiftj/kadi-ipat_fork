@@ -1,6 +1,9 @@
 Groups
 ======
 
+For more detailed information about the contents of the requested/returned
+representation of groups, see also :class:`.Group`.
+
 GET
 ---
 

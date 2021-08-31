@@ -46,10 +46,10 @@ from kadi.modules.records.models import Record
     " descending order.",
 )
 def get_trash(page, per_page, qparams):
-    """Get all deleted resources of the current user.
+    """Get all deleted resources.
 
     Only the basic metadata of deleted resources the current user created are returned.
-    Additionally, each resource contains its type (``type``), its deletion date
+    Additionally, each resource contains its resource type (``type``), its deletion date
     (``deleted_at``) as well as endpoints to restore (``_actions.restore``) or purge
     (``_actions.purge``) the resource.
     """

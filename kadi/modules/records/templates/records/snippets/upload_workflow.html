@@ -22,7 +22,7 @@
       <div class="col-md-4 mb-md-0 mb-2">
         <button type="button"
                 class="btn btn-block btn-light"
-                :disabled="uploadingWorkflow || !filenameWorkflow"
+                :disabled="uploadingWorkflow || !filenameWorkflow || filenameWorkflow.length > 256"
                 @click="saveWorkflow(props.editor)">
           <i class="fas fa-upload"></i>
           {% trans %}Upload as file{% endtrans %}

@@ -106,11 +106,19 @@ class Template(SimpleReprMixin, TimestampMixin, db.Model):
     type = db.Column(db.Text, index=True, nullable=False)
     """The type of the template.
 
-    One of ``record`` or ``extras``.
+    One of ``"record"`` or ``"extras"``.
     """
 
     data = db.Column(ExtrasJSONB, nullable=False)
-    """The data of the template depending on its type."""
+    """The data of the template depending on its type.
+
+    For each of the template types, the data consists of:
+
+    * ``"record"``: A JSON object containing all relevant record properties as keys with
+      corresponding values. See also :class:`.Record`.
+    * ``"extras"``: An array of JSON objects containing the extra metadata of a record.
+      See also :attr:`.Record.extras`.
+    """
 
     creator = db.relationship("User", back_populates="templates")
 
