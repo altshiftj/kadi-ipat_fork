@@ -9,7 +9,7 @@ node_modules/
 # Celery
 celerybeat-schedule.db
 
-# Config files for developing/testing
+# Config files for development
 /config/
 
 # Flask

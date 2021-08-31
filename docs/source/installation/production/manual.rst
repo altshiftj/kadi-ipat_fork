@@ -94,6 +94,8 @@ Kadi4Mat.
     sudo -u postgres createuser -P kadi
     sudo -u postgres createdb -O kadi kadi -E utf-8
 
+.. _installation-production-manual-configuration-kadi4mat:
+
 Kadi4Mat
 ~~~~~~~~
 

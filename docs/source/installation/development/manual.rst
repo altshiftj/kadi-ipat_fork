@@ -160,8 +160,10 @@ Similarly, the same can again be specified in the ``.env`` file instead:
     KADI_CONFIG_FILE=${HOME}/workspace/kadi/config/config.py
 
 Please see :ref:`Configuration <installation-configuration>` for more information about
-the configuration file and values. Also check out ``kadi/config.py`` to see all default
-configuration values for the different environments.
+the configuration file and values. Also check out the manual :ref:`production
+<installation-production-manual-configuration-kadi4mat>` installation for an example and
+``kadi/config.py`` to see all default configuration values for the different
+environments (grouped via different classes).
 
 Setting up the application
 --------------------------
