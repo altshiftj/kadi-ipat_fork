@@ -5,8 +5,9 @@ Python and Virtualenv
 ~~~~~~~~~~~~~~~~~~~~~
 
 As the backend code of the application is based on `Flask
-<https://flask.palletsprojects.com>`__ and multiple other Python libraries, Python needs
-to be installed. Note that Python >=3.6 is required:
+<https://flask.palletsprojects.com>`__ and multiple other Python libraries, Python 3
+needs to be installed (note that version 3.6 or greater is required). This should
+generally be the case already, otherwise it can be installed using:
 
 .. code-block:: bash
 

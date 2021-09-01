@@ -19,9 +19,10 @@ hookspec = HookspecMarker("kadi")
 
 @hookspec
 def kadi_register_blueprints(app):
-    """Hook for registering blueprints.
+    """Hook for registering custom Flask blueprints.
 
-    For example (including a custom static path):
+    An example Flask blueprint, including a custom static path, could look like the
+    following:
 
     .. code-block:: python3
 
@@ -35,7 +36,8 @@ def kadi_register_blueprints(app):
             static_url_path='/my_plugin/static',
         )
 
-    :param app: The application object.
+    :param app: The application object, which is used to register the blueprint via
+        its ``register_blueprint`` method.
     """
 
 
@@ -59,7 +61,8 @@ def kadi_register_oauth2_providers(registry):
 
     Needs to be used together with :func:`kadi_get_oauth2_providers`.
 
-    :param registry: The OAuth2 provider registry.
+    :param registry: The OAuth2 provider registry, which is used to register the
+        provider via its ``register`` method.
     """
 
 
