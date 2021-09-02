@@ -15,7 +15,7 @@
 <resource-permissions-view title="{% trans %}User roles{% endtrans %}"
                            placeholder="{% trans %}No users.{% endtrans %}"
                            endpoint="{{ url_for('api.get_record_user_roles', id=record.id) }}"
-                           :creator="{{ record.creator.id }}">
+                           :creator="{{ record.user_id }}">
 </resource-permissions-view>
 <hr>
 <resource-permissions-view title="{% trans %}Group roles{% endtrans %}"

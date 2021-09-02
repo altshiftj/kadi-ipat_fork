@@ -362,7 +362,7 @@ def package_files(record, creator, task=None):
 
 
 def get_permitted_files(user=None, term=None):
-    """Convenience function to get all active files a user can access.
+    """Convenience function to get all record files that a user can access.
 
     In this context having access to a file means having read permission for the record
     the file belongs to.

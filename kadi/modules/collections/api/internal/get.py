@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import current_app
+from flask_login import current_user
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
@@ -28,7 +29,9 @@ from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.export import get_export_data
 from kadi.modules.collections.models import Collection
+from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.utils import permission_required
+from kadi.modules.records.models import Record
 
 
 @bp.get("/collections/<int:id>/export/internal/<export_type>", v=None)
@@ -78,15 +81,35 @@ def get_collection_export_internal(id, export_type, qparams):
 @qparam("term", parse=normalize)
 @qparam("exclude", multiple=True, parse=int)
 @qparam("action", multiple=True)
+@qparam("record", default=None, parse=int)
 def select_collections(qparams):
     """Search collections in dynamic selections.
 
-    See :func:`kadi.lib.resources.api.get_selected_resources`.
+    Uses :func:`kadi.lib.resources.api.get_selected_resources`.
     """
+    filters = []
+    record_id = qparams["record"]
+
+    # If applicable, exclude collections that are already linked to the record with the
+    # given ID.
+    if record_id is not None:
+        record = Record.query.get_active(record_id)
+
+        if record is not None and has_permission(
+            current_user, "read", "record", record.id
+        ):
+            collection_ids_query = record.collections.filter(
+                Collection.state == "active"
+            ).with_entities(Collection.id)
+            collection_ids = [c.id for c in collection_ids_query]
+
+            filters.append(Collection.id.notin_(collection_ids))
+
     return get_selected_resources(
         Collection,
         page=qparams["page"],
         term=qparams["term"],
         exclude=qparams["exclude"],
         actions=qparams["action"],
+        filters=filters,
     )

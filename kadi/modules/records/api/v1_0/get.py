@@ -133,7 +133,7 @@ def get_records(page, per_page, qparams):
             .filter(Collection.id.in_(qparams["collection"]))
             .with_entities(Collection.id)
         )
-        collection_ids = [collection.id for collection in collection_ids_query]
+        collection_ids = [c.id for c in collection_ids_query]
 
     records, total_records = search_records(
         qparams["query"],

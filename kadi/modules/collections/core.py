@@ -188,9 +188,7 @@ def search_collections(
     if hide_public:
         collections_query = collections_query.filter(Collection.visibility != "public")
 
-    collection_ids = [
-        collection.id for collection in collections_query.with_entities(Collection.id)
-    ]
+    collection_ids = [c.id for c in collections_query.with_entities(Collection.id)]
 
     if query:
         base_query_params = {

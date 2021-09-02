@@ -17,6 +17,7 @@ from flask import current_app
 from flask import redirect
 from flask import render_template
 from flask import send_file
+from flask_login import current_user
 from flask_login import login_required
 
 from kadi.ext.db import db
@@ -25,10 +26,13 @@ from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import strip
+from kadi.lib.db import get_class_by_tablename
 from kadi.lib.storage.misc import create_misc_uploads_path
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
+from kadi.modules.permissions.core import has_permission
+from kadi.modules.permissions.utils import get_user_roles
 
 
 @bp.get("/users/<int:id>/image", v=None)
@@ -64,13 +68,37 @@ def preview_user_image(id):
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=strip)
 @qparam("exclude", multiple=True, parse=int)
+@qparam("resource_type")
+@qparam("resource_id", default=None, parse=int)
 def select_users(qparams):
     """Search users in dynamic selections.
 
-    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Note that
-    technically identities are returned, not users. Therefore, users with multiple
-    identities may be included multiple times.
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Note that user
+    identities are returned, not users. Therefore, users with multiple identities may
+    technically be included multiple times.
     """
+    excluded_ids = qparams["exclude"]
+    object_name = qparams["resource_type"]
+    object_id = qparams["resource_id"]
+
+    # If applicable, exclude users that already have any role in the specified resource.
+    if (
+        object_name in ["record", "collection", "group", "template"]
+        and object_id is not None
+    ):
+        model = get_class_by_tablename(object_name)
+        resource = model.query.get(object_id)
+
+        if (
+            resource is not None
+            and getattr(resource, "state", "active") == "active"
+            and has_permission(current_user, "read", object_name, object_id)
+        ):
+            user_ids_query = get_user_roles(
+                object_name, object_id=object_id
+            ).with_entities(User.id)
+            excluded_ids += [u.id for u in user_ids_query]
+
     identity_queries = []
     for provider_config in current_app.config["AUTH_PROVIDERS"].values():
         model = provider_config["identity_class"]
@@ -81,7 +109,7 @@ def select_users(qparams):
                     model.displayname.ilike(f"%{qparams['term']}%"),
                     model.username.ilike(f"%{qparams['term']}%"),
                 ),
-                User.id.notin_(qparams["exclude"]),
+                User.id.notin_(excluded_ids),
                 User.state == "active",
             )
             .with_entities(

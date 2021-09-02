@@ -14,16 +14,20 @@
 import os
 
 from flask import send_file
+from flask_login import current_user
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_error_response
 from kadi.lib.conversion import normalize
+from kadi.lib.db import get_class_by_tablename
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.storage.misc import create_misc_uploads_path
 from kadi.lib.web import qparam
 from kadi.modules.groups.models import Group
+from kadi.modules.permissions.core import has_permission
+from kadi.modules.permissions.utils import get_group_roles
 from kadi.modules.permissions.utils import permission_required
 
 
@@ -56,15 +60,37 @@ def preview_group_image(id):
 @qparam("term", parse=normalize)
 @qparam("exclude", multiple=True, parse=int)
 @qparam("action", multiple=True)
+@qparam("resource_type")
+@qparam("resource_id", default=None, parse=int)
 def select_groups(qparams):
     """Search groups in dynamic selections.
 
-    See :func:`kadi.lib.resources.api.get_selected_resources`.
+    Uses :func:`kadi.lib.resources.api.get_selected_resources`.
     """
+    exclude = qparams["exclude"]
+    object_name = qparams["resource_type"]
+    object_id = qparams["resource_id"]
+
+    # If applicable, exclude groups that already have any role in the specified
+    # resource.
+    if object_name in ["record", "collection", "template"] and object_id is not None:
+        model = get_class_by_tablename(object_name)
+        resource = model.query.get(object_id)
+
+        if (
+            resource is not None
+            and getattr(resource, "state", "active") == "active"
+            and has_permission(current_user, "read", object_name, object_id)
+        ):
+            group_ids_query = get_group_roles(
+                object_name, object_id=object_id
+            ).with_entities(Group.id)
+            exclude += [g.id for g in group_ids_query]
+
     return get_selected_resources(
         Group,
         page=qparams["page"],
         term=qparams["term"],
-        exclude=qparams["exclude"],
+        exclude=exclude,
         actions=qparams["action"],
     )

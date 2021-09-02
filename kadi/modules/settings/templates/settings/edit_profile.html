@@ -51,7 +51,7 @@
         <checkbox-field :field="{{ json_field(form.show_email) }}"></checkbox-field>
         <markdown-field :field="{{ json_field(form.about) }}"
                         link-endpoint="{{ url_for('api.select_files') }}"
-                        image-endpoint="{{ url_for('api.select_files', filter_images=True) }}">
+                        image-endpoint="{{ url_for('api.select_files', images=True) }}">
         </markdown-field>
         <file-field :field="{{ json_field(form.image) }}"
                     :mimetypes="{{ config['IMAGE_MIMETYPES'] }}"

@@ -22,10 +22,10 @@ from kadi.modules.permissions.core import get_permitted_objects
 
 
 def get_permitted_record_links(record_or_id, direction=None, user=None):
-    """Convenience function to get all links of a record a user can access.
+    """Convenience function to get all links of a record that a user can access.
 
     In this context having access to a record link means having read permission for each
-    (active) record the given record links to or is linked from.
+    record the given record links to or is linked from.
 
     :param record_or_id: The record or ID of a record whose links should be obtained.
     :param direction: (optional) A direction to limit the returned record links, one of

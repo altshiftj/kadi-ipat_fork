@@ -177,23 +177,24 @@ def change_role(subject, resource, role_name):
 
 
 def get_selected_resources(
-    model, page=1, term="", exclude=None, actions=None, user=None
+    model, page=1, term="", exclude=None, actions=None, filters=None, user=None
 ):
     """Convenience function to search resources for use in dynamic selections.
 
-    For ease of use in API endpoints. Used in conjunction with "Select2" to dynamically
-    populate and search through multi selection fields. Note that only accessible
-    resources are returned. In this context having access to a resource means having
-    read permission for that resource.
+    For ease of use in API endpoints. Used in conjunction with "Select2" to search
+    resources via dyamic selection fields. Only the resources the given user has read
+    permission for are returned.
 
     :param model: The resource model to search, one of :class:`.Record`,
         :class:`.Collection` or :class:`.Group`.
     :param page: (optional) The current page.
     :param term: (optional) The search term. Will be used to search the title and
         identifier of the resource (case insensitive).
-    :param exclude: (optional) A list of one or multiple resource IDs to exclude in the
-        results. Defaults to an empty list.
+    :param exclude: (optional) A list of resource IDs to exclude in the results.
+        Defaults to an empty list.
     :param actions: (optional) Further actions to check the access permissions for.
+    :param filters: (optional) Additional filter expressions to apply to the respective
+        resource query.
     :param user: (optional) The user performing the search. Defaults to the current
         user.
     :return: A JSON response containing the results in the following form, assuming the
@@ -214,6 +215,7 @@ def get_selected_resources(
     """
     exclude = exclude if exclude is not None else []
     actions = actions if actions is not None else []
+    filters = filters if filters is not None else []
     user = user if user is not None else current_user
     object_name = model.__tablename__
 
@@ -227,6 +229,9 @@ def get_selected_resources(
         resources_query = get_permitted_objects(user, action, object_name).intersect(
             resources_query
         )
+
+    if filters:
+        resources_query = resources_query.filter(*filters)
 
     paginated_resources = resources_query.order_by(model.title).paginate(
         page, 10, False
@@ -276,7 +281,7 @@ def get_resource_user_roles(
             User.id.notin_(exclude),
         )
         .order_by(
-            (User.id == resource.creator.id).desc(),
+            (User.id == resource.user_id).desc(),
             db.case(when, value=Role.name).desc(),
             User.id,
         )
@@ -343,7 +348,7 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
     )
 
     if include_all_groups:
-        group_ids = {group.id for group in group_ids_query}
+        group_ids = {g.id for g in group_ids_query}
 
         for item in items:
             group = item["group"]

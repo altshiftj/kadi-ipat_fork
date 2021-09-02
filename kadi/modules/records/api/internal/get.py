@@ -30,7 +30,9 @@ from kadi.lib.web import download_stream
 from kadi.lib.web import download_string
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
+from kadi.modules.collections.models import Collection
 from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.export import get_export_data
 from kadi.modules.records.files import (
@@ -175,17 +177,37 @@ def download_temporary_file(record_id, temporary_file_id):
 @qparam("term", parse=normalize)
 @qparam("exclude", multiple=True, parse=int)
 @qparam("action", multiple=True)
+@qparam("collection", default=None, parse=int)
 def select_records(qparams):
     """Search records in dynamic selections.
 
-    See :func:`kadi.lib.resources.api.get_selected_resources`.
+    Uses :func:`kadi.lib.resources.api.get_selected_resources`.
     """
+    filters = []
+    collection_id = qparams["collection"]
+
+    # If applicable, exclude records that are already linked to the collection with the
+    # given ID.
+    if collection_id is not None:
+        collection = Collection.query.get_active(collection_id)
+
+        if collection is not None and has_permission(
+            current_user, "read", "collection", collection.id
+        ):
+            record_ids_query = collection.records.filter(
+                Record.state == "active"
+            ).with_entities(Record.id)
+            record_ids = [r.id for r in record_ids_query]
+
+            filters.append(Record.id.notin_(record_ids))
+
     return get_selected_resources(
         Record,
         page=qparams["page"],
         term=qparams["term"],
         exclude=qparams["exclude"],
         actions=qparams["action"],
+        filters=filters,
     )
 
 
@@ -257,7 +279,7 @@ def select_mimetypes(qparams):
 @internal_endpoint
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=strip)
-@qparam("filter_images", default=False, parse=bool)
+@qparam("images", default=False, parse=bool)
 def select_files(qparams):
     """Search record files in dynamic selections.
 
@@ -266,7 +288,8 @@ def select_files(qparams):
     """
     files_query = get_permitted_files(term=qparams["term"])
 
-    if qparams["filter_images"]:
+    # Restrict the results to previewable, local image files.
+    if qparams["images"]:
         files_query = files_query.filter(
             File.storage_type == "local",
             File.magic_mimetype.in_(current_app.config["IMAGE_MIMETYPES"]),

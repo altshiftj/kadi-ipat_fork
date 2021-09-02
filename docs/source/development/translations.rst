@@ -40,7 +40,7 @@ Frontend
 
 Translations in the frontend refer to both frontend code itself as well as client-side
 rendered templates and components. For all frontend translations, the `i18next
-<https://www.i18next.com/>`__ library is used, which requires translations in JSON
+<https://www.i18next.com>`__ library is used, which requires translations in JSON
 format. The existing translations can be found inside ``kadi/assets/translations`` and
 also contain the default language, since the library uses keys for each string to
 translate, instead of using the strings for the translations directly.

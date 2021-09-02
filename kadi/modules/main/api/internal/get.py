@@ -44,16 +44,16 @@ def select_tags(qparams):
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the tags of
     resources the current user has read permission for are returned.
     """
-    model_type = qparams["type"]
+    tag_queries = []
 
-    if model_type == "record":
+    # Restrict the results to a certain resource type.
+    if qparams["type"] == "record":
         models = [Record]
-    elif model_type == "collection":
+    elif qparams["type"] == "collection":
         models = [Collection]
     else:
         models = [Record, Collection]
 
-    tag_queries = []
     for model in models:
         tags_query = Tag.query.join(model.tags).filter(
             model.state == "active",

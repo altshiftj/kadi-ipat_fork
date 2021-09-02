@@ -16,6 +16,6 @@
 <identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
 <markdown-field :field="{{ json_field(form.description) }}"
                 link-endpoint="{{ url_for('api.select_files') }}"
-                image-endpoint="{{ url_for('api.select_files', filter_images=True) }}">
+                image-endpoint="{{ url_for('api.select_files', images=True) }}">
 </markdown-field>
 <select-field :field="{{ json_field(form.visibility) }}"></select-field>

@@ -251,7 +251,7 @@ def generate_check_constraints(constraints):
 
 
 def get_class_by_tablename(tablename):
-    """Get the class mapped to a table name.
+    """Get the model class mapped to a certain database table name.
 
     :param tablename: Name of the table.
     :return: The class reference or ``None`` if the table does not exist.

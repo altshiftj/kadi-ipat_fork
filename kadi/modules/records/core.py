@@ -483,7 +483,7 @@ def search_records(
     if hide_public:
         records_query = records_query.filter(Record.visibility != "public")
 
-    record_ids = [record.id for record in records_query.with_entities(Record.id)]
+    record_ids = [r.id for r in records_query.with_entities(Record.id)]
     query_str = query
 
     if query_str:

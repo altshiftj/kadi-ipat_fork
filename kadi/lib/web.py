@@ -35,7 +35,7 @@ class IdentifierConverter(BaseConverter):
     """Custom URL converter for identifiers.
 
     Automatically uses the same conversions that are applied when creating or updating
-    an identifier.
+    an identifier. See also :func:`kadi.lib.validation.validate_identifier`.
     """
 
     regex = r"\s*[a-zA-Z0-9-_]+\s*"

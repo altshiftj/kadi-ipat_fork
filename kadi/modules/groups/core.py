@@ -178,7 +178,7 @@ def search_groups(
     if member_only:
         groups_query = groups_query.intersect(get_user_groups(current_user))
 
-    group_ids = [group.id for group in groups_query.with_entities(Group.id)]
+    group_ids = [g.id for g in groups_query.with_entities(Group.id)]
 
     if query:
         base_query_params = {

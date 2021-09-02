@@ -30,7 +30,7 @@
         <dynamic-select-field endpoint="{{ url_for('api.select_users') }}"
                               placeholder="{% trans %}Search for users{% endtrans %}"
                               :field="{{ json_field(form.users) }}"
-                              :request-params="{exclude: {{ group.creator.id }}}"
+                              :request-params="{resource_type: 'group', resource_id: {{ group.id }}}"
                               :multiple="true">
         </dynamic-select-field>
         <select-field :field="{{ json_field(form.role) }}"></select-field>
@@ -43,7 +43,7 @@
       <resource-permissions-editor title="{% trans %}Members{% endtrans %}"
                                    placeholder="{% trans %}No members.{% endtrans %}"
                                    endpoint="{{ url_for('api.get_group_members', id=group.id,
-                                                        exclude=[group.creator.id]) }}"
+                                                        exclude=[group.user_id]) }}"
                                    :roles="{{ get_object_roles('group') | escaped_json }}">
       </resource-permissions-editor>
     </div>
