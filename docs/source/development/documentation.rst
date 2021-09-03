@@ -12,21 +12,23 @@ format. For general conventions about docstrings in Python, take a look at `PEP 
 
 .. code-block:: python3
 
-    """Brief description in one line.
+    def foo(param_a, param_b=None):
+        """Brief description in one line.
 
-    Longer description and additional information, if necessary. Here we could also
-    include an example or anything else that RST allows us to do:
+        Longer description and additional information, if necessary. Here we could also
+        include an example or anything else that RST allows us to do:
 
-    .. code-block:: python3
+        .. code-block:: python3
 
-        foo(1, 2) # An example on how to call foo.
+            # An example on how to call the function.
+            foo(1, param_b=2)
 
-    :param param_a: Description of param_a.
-    :param param_b: (optional) Very long description of an optional param_b that may
-        take up multiple lines.
-    :return: Description of return value.
-    :raises Exception: If something goes wrong.
-    """
+        :param param_a: Description of param_a.
+        :param param_b: (optional) Very long description of an optional param_b that may
+            take up multiple lines.
+        :return: Description of return value.
+        :raises Exception: If something went wrong.
+        """
 
 Building the documentation
 --------------------------

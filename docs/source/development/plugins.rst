@@ -7,15 +7,15 @@ plugins are part of the main application package, all existing examples can be f
 the :mod:`kadi.plugins` module. This also includes code not implemented as a separate
 plugin but still using the plugin hooks.
 
-Developing plugins
-------------------
+Plugin infrastructure
+---------------------
 
 The plugin infrastructure in Kadi4Mat builds upon `pluggy
 <https://pluggy.readthedocs.io/en/stable>`__, a simple and flexible plugin system. It
 allows implementing different plugin interface functions, called hook specifications,
 which a plugin can choose to implement. Each hook will be called in certain places in
 the application flow, which will invoke all corresponding implementations of that hook.
-A list of all currently existing hooks can be found below.
+A list of all currently existing hooks can be found at the end of this section.
 
 In order for the main application to find a plugin, it has to register itself using the
 ``kadi_plugins`` setuptools entry point. Each plugin needs to specify a unique name and
@@ -36,13 +36,29 @@ loaded via the :mod:`kadi_plugin_example.plugin` module of some package called
 Plugin hooks
 ------------
 
-The following hook specifications for use in plugins currently exist:
+Plugin hooks can be implemented by using the ``hookimpl`` decorator. The name of the
+decorated function must correspond to the respective plugin hook. Plugin configurations
+can be loaded via the ``get_config`` function, see also :ref:`Installing plugins
+<installation-plugins>`. An example implementation could look like the following:
+
+.. code-block:: python3
+
+    from kadi.plugins import get_config
+    from kadi.plugins import hookimpl
+
+    @hookimpl
+    def kadi_example_plugin_hook():
+        # Load the configuration of the "example" plugin.
+        config = get_config("example")
+        # Do something else.
 
 .. warning::
     As long as Kadi4Mat is still in beta, all plugin hooks are considered beta as well.
     Once Kadi4Mat version 1.0+ is released, backwards incompatible changes will be
     documented and deprecated hooks will be marked accordingly. Until then, hook
     specifications are still subject to change.
+
+The following hook specifications for use in plugins currently exist:
 
 .. automodule:: kadi.plugins.spec
     :members:

@@ -29,10 +29,8 @@ modified as usual by overriding the default configuration values, as explained i
 (sub)commands are simply wrappers over existing ones, making their use easier in certain
 scenarios or environments.
 
-.. _development-general-tools:
-
-Tools
------
+Useful tools
+------------
 
 EditorConfig
 ~~~~~~~~~~~~

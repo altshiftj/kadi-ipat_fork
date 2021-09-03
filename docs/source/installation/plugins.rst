@@ -23,9 +23,13 @@ installed:
     PLUGINS = ["example", "another-example"]
 
 This will activate the plugins with the names ``example`` and ``another-example`` in the
-application. Some plugins might require additional configuration to work correctly or to
-change how they behave. This configuration is plugin-specific and can be specified via
-the ``PLUGIN_CONFIG`` configuration value in the same configuration file:
+application.
+
+Some plugins might require additional configuration to work correctly or to change how
+they behave. This configuration is plugin-specific and can be specified via the
+``PLUGIN_CONFIG`` configuration value in the same configuration file. Note that the
+configuration always needs to be a dictionary, e.g. like the following configuration for
+the ``example`` plugin:
 
 .. code-block:: python3
 

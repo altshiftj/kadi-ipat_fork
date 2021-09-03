@@ -189,12 +189,3 @@ def watch(prefix):
 
     _run_npm(["install", "--silent", "--no-audit", "--no-fund"], prefix=prefix)
     _run_npm(["run", "watch"], prefix=prefix)
-
-
-@assets.command()
-@check_env
-def clean():
-    """Remove all compiled static assets."""
-    _clean_assets()
-
-    success("Assets cleaned successfully.")

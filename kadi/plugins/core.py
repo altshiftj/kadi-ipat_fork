@@ -62,10 +62,16 @@ def get_plugin_config(name):
 
     For each plugin, configuration can be specified by mapping the name of the plugin to
     the configuration that the plugin expects in the ``PLUGIN_CONFIG`` value as
-    configured in the application's configuration.
+    configured in the application's configuration. Each configuration has to be
+    specified as a dictionary.
 
     :param name: The name of the plugin.
     :return: The plugin configuration or an empty dictionary if no valid configuration
         could be found.
     """
-    return current_app.config["PLUGIN_CONFIG"].get(name, {})
+    config = current_app.config["PLUGIN_CONFIG"].get(name, {})
+
+    if not isinstance(config, dict):
+        return {}
+
+    return config

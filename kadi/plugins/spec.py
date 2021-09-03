@@ -117,7 +117,11 @@ def kadi_publish_record(record, provider, client, token, task):
     """Hook for publishing a record using a given provider.
 
     Each plugin has to check the given provider and decide whether it should start the
-    publishing process, otherwise it has to return ``None``.
+    publishing process, otherwise it has to return ``None``. After performing the
+    publishing operation, the plugin has to return a tuple containing the result status
+    of the operation and a template further describing the result in a user-readable
+    manner, e.g. containing a link to view the published result if the operation was
+    successful.
 
     Needs to be used together with :func:`kadi_get_publication_providers`. Note that the
     hook chain will stop after the first returned result that is not ``None``.
@@ -127,7 +131,8 @@ def kadi_publish_record(record, provider, client, token, task):
     :param client: The OAuth2 client to use for publishing.
     :param token: The OAuth2 token to use for publishing.
     :param task: A :class:`.Task` object that may be provided if this hook is executed
-        in a background task.
+        in a background task. Can be used to check whether the publishing operation was
+        cancelled and to update the current progress of the operation via the task.
     """
 
 
