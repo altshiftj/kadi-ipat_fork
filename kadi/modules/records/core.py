@@ -98,8 +98,9 @@ def create_record(
         db.session.rollback()
         return None
 
-    if tags is not None:
-        record.set_tags(tags)
+    if tags is not None and not record.set_tags(tags):
+        db.session.rollback()
+        return False
 
     setup_permissions("record", record.id)
     add_role(creator, "record", record.id, "admin")
@@ -146,8 +147,9 @@ def update_record(record, tags=None, **kwargs):
         db.session.rollback()
         return False
 
-    if tags is not None:
-        record.set_tags(tags)
+    if tags is not None and not record.set_tags(tags):
+        db.session.rollback()
+        return False
 
     revision_created = create_revision(record)
 

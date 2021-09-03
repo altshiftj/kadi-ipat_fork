@@ -13,6 +13,7 @@
 # limitations under the License.
 from flask import render_template
 from flask_login import current_user
+from sqlalchemy.orm.exc import StaleDataError
 
 from .utils import add_link as _add_link
 from .utils import remove_link as _remove_link
@@ -153,7 +154,7 @@ def change_role(subject, resource, role_name):
     :func:`kadi.modules.permissions.utils.remove_role` and
     :func:`kadi.modules.permissions.utils.add_role`.
 
-    Note that this function may issue a database commit.
+    Note that this function may issue a database commit or rollback.
 
     :param subject: The user or group.
     :param resource: The resource the role refers to, an instance of :class:`.Record`,
@@ -172,6 +173,11 @@ def change_role(subject, resource, role_name):
 
         except ValueError as e:
             return json_error_response(400, description=str(e))
+
+        # Gracefully handle potential race conditions.
+        except StaleDataError:
+            db.session.rollback()
+            return json_error_response(409, description="Error changing role.")
 
     return json_error_response(404, description="Role does not exist.")
 

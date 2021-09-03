@@ -58,7 +58,11 @@ def edit_record(id):
 @scopes_required("record.permissions")
 @reqschema(RoleSchema(), description="The new user role.")
 @status(204, "User role successfully changed.")
-@status(409, "When trying to change the creator's role.")
+@status(
+    409,
+    "When trying to change the creator's role or a conflict occured while trying to"
+    " change the role.",
+)
 def change_record_user_role(record_id, user_id, schema):
     """Change a user role of a record.
 
@@ -76,6 +80,7 @@ def change_record_user_role(record_id, user_id, schema):
 @scopes_required("record.permissions")
 @reqschema(RoleSchema(), description="The new group role.")
 @status(204, "Group role successfully changed.")
+@status(409, "A conflict occured while trying to change the role.")
 def change_record_group_role(record_id, group_id, schema):
     """Change a group role of a record.
 

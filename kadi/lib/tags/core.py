@@ -11,7 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from sqlalchemy.orm.exc import StaleDataError
+
 from .models import Tag
+from kadi.ext.db import db
 
 
 class TaggingMixin:
@@ -29,13 +32,29 @@ class TaggingMixin:
         that are not in the given list are removed.
 
         :param names: A list of tag names.
+        :return: ``True`` if the tags were set successfully, ``False`` otherwise.
         """
-        for tag in self.tags:
-            if tag.name not in names:
-                self.tags.remove(tag)
 
-        for name in names:
-            tag = Tag.get_or_create(name)
+        # Start a new savepoint, so only the latest changes are rolled back if
+        # necessary.
+        db.session.begin_nested()
 
-            if tag not in self.tags:
-                self.tags.append(tag)
+        try:
+            for tag in self.tags:
+                if tag.name not in names:
+                    self.tags.remove(tag)
+
+            for name in names:
+                tag = Tag.get_or_create(name)
+
+                if tag not in self.tags:
+                    self.tags.append(tag)
+
+        # Gracefully handle potential race conditions.
+        except StaleDataError:
+            db.session.rollback()
+            return False
+
+        # Release the savepoint, the tags are not actually committed yet.
+        db.session.commit()
+        return True

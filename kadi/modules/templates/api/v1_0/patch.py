@@ -58,7 +58,11 @@ def edit_template(id):
 @scopes_required("template.permissions")
 @reqschema(RoleSchema(), description="The new user role.")
 @status(204, "User role successfully changed.")
-@status(409, "When trying to change the creator's role.")
+@status(
+    409,
+    "When trying to change the creator's role or a conflict occured while trying to"
+    " change the role.",
+)
 def change_template_user_role(template_id, user_id, schema):
     """Change a user role of a template.
 
@@ -76,6 +80,7 @@ def change_template_user_role(template_id, user_id, schema):
 @scopes_required("template.permissions")
 @reqschema(RoleSchema(), description="The new group role.")
 @status(204, "Group role successfully changed.")
+@status(409, "A conflict occured while trying to change the role.")
 def change_template_group_role(template_id, group_id, schema):
     """Change a group role of a template.
 

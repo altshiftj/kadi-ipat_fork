@@ -55,7 +55,11 @@ def edit_group(id):
 @scopes_required("group.members")
 @reqschema(RoleSchema(), description="The new member.")
 @status(204, "Member's role successfully changed.")
-@status(409, "When trying to change the creator's role.")
+@status(
+    409,
+    "When trying to change the creator's role or a conflict occured while trying to"
+    " change the role.",
+)
 def change_group_member(group_id, user_id, schema):
     """Change a member's role of a group.
 

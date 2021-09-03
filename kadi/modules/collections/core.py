@@ -74,8 +74,9 @@ def create_collection(
         db.session.rollback()
         return None
 
-    if tags is not None:
-        collection.set_tags(tags)
+    if tags is not None and not collection.set_tags(tags):
+        db.session.rollback()
+        return False
 
     setup_permissions("collection", collection.id)
     add_role(creator, "collection", collection.id, "admin")
@@ -112,8 +113,9 @@ def update_collection(collection, tags=None, **kwargs):
         db.session.rollback()
         return False
 
-    if tags is not None:
-        collection.set_tags(tags)
+    if tags is not None and not collection.set_tags(tags):
+        db.session.rollback()
+        return False
 
     create_revision(collection)
 

@@ -55,7 +55,11 @@ def edit_collection(id):
 @scopes_required("collection.permissions")
 @reqschema(RoleSchema(), description="The new user role.")
 @status(204, "User role successfully changed.")
-@status(409, "When trying to change the creator's role.")
+@status(
+    409,
+    "When trying to change the creator's role or a conflict occured while trying to"
+    " change the role.",
+)
 def change_collection_user_role(collection_id, user_id, schema):
     """Change a user role of a collection.
 
@@ -73,6 +77,7 @@ def change_collection_user_role(collection_id, user_id, schema):
 @scopes_required("collection.permissions")
 @reqschema(RoleSchema(), description="The new group role.")
 @status(204, "Group role successfully changed.")
+@status(409, "A conflict occured while trying to change the role.")
 def change_collection_group_role(collection_id, group_id, schema):
     """Change a group role of a collection.
 

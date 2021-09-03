@@ -16,19 +16,16 @@ from kadi.lib.tags.models import Tag
 
 def test_tagging_mixin(dummy_record):
     """Test if the "TaggingMixin" works correctly."""
-    dummy_record.set_tags(["test"])
-
+    assert dummy_record.set_tags(["test"])
     assert Tag.query.count() == 1
     assert dummy_record.tags.count() == 1
     assert dummy_record.tags.one() == Tag.query.one()
 
-    dummy_record.set_tags(["test2", "test"])
-
+    assert dummy_record.set_tags(["test2", "test"])
     assert Tag.query.count() == 2
     assert dummy_record.tags.count() == 2
 
-    dummy_record.set_tags(["test2", "test2"])
-
+    assert dummy_record.set_tags(["test2", "test2"])
     assert Tag.query.count() == 2
     assert dummy_record.tags.count() == 1
     assert dummy_record.tags.one() == Tag.query.filter_by(name="test2").one()
