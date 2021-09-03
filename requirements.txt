@@ -1,4 +1,4 @@
-alembic==1.6.5
+alembic==1.7.1
 Authlib==0.15.4
 Babel==2.9.1
 blinker==1.4
@@ -7,7 +7,7 @@ chardet==4.0.0
 click==7.1.2
 cryptography==3.4.8
 defusedxml==0.7.1
-elasticsearch==7.14.0
+elasticsearch==7.14.1
 elasticsearch-dsl==7.4.0
 email-validator==1.1.3
 Flask==2.0.1
@@ -18,7 +18,7 @@ Flask-Migrate==3.1.0
 Flask-SQLAlchemy==2.5.1
 flask-talisman==0.8.1
 Flask-WTF==0.15.1
-fpdf2==2.4.2
+fpdf2==2.4.3
 itsdangerous==2.0.1
 Jinja2==3.0.1
 ldap3==2.9.1
@@ -26,8 +26,8 @@ limits==1.5.1
 Markdown==3.3.4
 MarkupSafe==2.0.1
 marshmallow==3.13.0
-Pillow==8.3.1
-pluggy==0.13.1
+Pillow==8.3.2
+pluggy==1.0.0
 psycopg2==2.9.1
 PyJWT==2.1.0
 python-magic==0.4.24
