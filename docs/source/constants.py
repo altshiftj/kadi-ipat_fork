@@ -1,0 +1,1 @@
+../../kadi/lib/constants.py

@@ -28,7 +28,7 @@ constants defined in the Kadi4Mat source code (using the *kadi* Python package):
             <a>kadi/lib/constants.py</a>
         </summary>
 
-.. literalinclude:: ../_links/constants.py
+.. literalinclude:: ../constants.py
     :language: python3
 
 .. raw:: html

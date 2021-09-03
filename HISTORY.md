@@ -19,6 +19,9 @@
 * API endpoints expecting resource IDs in the JSON body now return status code
   `400` instead of `404` if the given resource does not exist.
 * Made Elasticsearch optional for development installations.
+* Dynamic selections for users and resources now exclude unnecessary results
+  whenever possible, e.g. users that already have a role for a specific
+  resource when managing permissions.
 
 **Fixes**
 

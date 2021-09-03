@@ -14,11 +14,18 @@ development environment is set up and are therefore the recommended installation
 at the moment.
 
 Regardless of the method of installation, the first step is always to obtain the source
-code of Kadi4Mat using `git <https://git-scm.com>`__. For this, it is recommended to
-create a fork of the `main repository <https://gitlab.com/iam-cms/kadi>`__ first.
-Afterwards, the code can be cloned into a local directory via SSH or HTTPS, the latter
-being shown in the following command. Note that the ``<username>`` placeholder needs to
-be substituted with the correct username/namespace that the new fork resides in:
+code of Kadi4Mat using `git <https://git-scm.com>`__, which might have to be installed
+first using:
+
+.. code-block:: bash
+
+    sudo apt install git
+
+Before actually obtaining the code, it is recommended to create a fork of the `main
+repository <https://gitlab.com/iam-cms/kadi>`__ first. Afterwards, the code can be
+cloned into a local directory via SSH or HTTPS, the latter being shown in the following
+command. Note that the ``<username>`` placeholder needs to be substituted with the
+correct username/namespace that the new fork resides in:
 
 .. code-block:: bash
 

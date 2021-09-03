@@ -108,4 +108,4 @@ focused on the backend code, and also gives a brief overview of the project's ge
     :caption: Release history
     :maxdepth: 2
 
-    _links/HISTORY.md
+    HISTORY.md
