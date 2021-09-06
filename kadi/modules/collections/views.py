@@ -248,7 +248,7 @@ def manage_permissions(id, qparams):
         # Gracefully handle potential race conditions.
         except StaleDataError:
             db.session.rollback()
-            flash(_("Error changing permissions."), "danger")
+            flash(_("Error setting roles."), "danger")
 
         return redirect(
             url_for("collections.manage_permissions", id=collection.id, tab="records")

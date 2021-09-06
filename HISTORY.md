@@ -22,6 +22,7 @@
 * Dynamic selections for users and resources now exclude unnecessary results
   whenever possible, e.g. users that already have a role for a specific
   resource when managing permissions.
+* Renamed and reorganized some menu items for file management.
 
 **Fixes**
 
