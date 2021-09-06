@@ -23,23 +23,19 @@
   <div class="card">
     {% include "collections/snippets/manage_collection_menu.html" %}
 
-    <div class="card-body">
-      <submission-form>
-        {{ render_csrf() }}
-
-        <dynamic-select-field endpoint="{{ url_for('api.select_records') }}"
-                              placeholder="{% trans %}Search for records{% endtrans %}"
-                              :field="{{ json_field(form.records) }}"
-                              :request-params="{action: 'link', collection: {{ collection.id }}}"
-                              :multiple="true">
-        </dynamic-select-field>
-        <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
-      </submission-form>
-      <hr>
-      <resource-links-editor title="{% trans %}Linked records{% endtrans %}"
-                             placeholder="{% trans %}No records.{% endtrans %}"
-                             endpoint="{{ url_for('api.get_collection_records', id=collection.id, action='link') }}">
-      </resource-links-editor>
-    </div>
+    <nav-tabs :tabs="['records', 'collections']">
+      <template #records-head>
+        {% trans %}Records{% endtrans %}
+      </template>
+      <template #records-body>
+        {% include "collections/snippets/manage_record_links.html" %}
+      </template>
+      <template #collections-head>
+        {% trans %}Child collections{% endtrans %}
+      </template>
+      <template #collections-body>
+        {% include "collections/snippets/manage_collection_links.html" %}
+      </template>
+    </nav-tabs>
   </div>
 {% endblock %}

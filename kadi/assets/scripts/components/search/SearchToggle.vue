@@ -13,8 +13,8 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card bg-light">
-    <div class="card-body d-flex align-items-center py-2">
+  <div :class="{'card bg-light': showBorder}">
+    <div class="d-flex align-items-center py-2" :class="{'card-body': showBorder}">
       <div class="form-check form-check-inline">
         <input :id="id" type="checkbox" class="form-check-input" v-model="value">
         <label :for="id" class="form-check-label">{{ label }}</label>
@@ -35,6 +35,10 @@ export default {
   props: {
     label: String,
     param: String,
+    showBorder: {
+      type: Boolean,
+      default: true,
+    },
   },
   watch: {
     value() {

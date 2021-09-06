@@ -94,6 +94,13 @@ def _parse_extra_search_queries(extras_str):
     description="Collection IDs to filter the records with.",
 )
 @qparam(
+    "child_collections",
+    default=False,
+    parse=parse_boolean_string,
+    description="Flag indicating whether the children of the filtered collections"
+    " should be included.",
+)
+@qparam(
     "tag",
     multiple=True,
     parse=[lower, normalize],
@@ -125,21 +132,22 @@ def get_records(page, per_page, qparams):
     See :func:`kadi.modules.records.core.search_records` for a more detailed description
     of some of the query parameters (in Python syntax).
     """
-    collection_ids = []
-
     if qparams["collection"]:
         collection_ids_query = (
             get_permitted_objects(current_user, "read", "collection")
-            .filter(Collection.id.in_(qparams["collection"]))
+            .filter(
+                Collection.state == "active", Collection.id.in_(qparams["collection"])
+            )
             .with_entities(Collection.id)
         )
-        collection_ids = [c.id for c in collection_ids_query]
+        qparams["collection"] = [c.id for c in collection_ids_query]
 
     records, total_records = search_records(
         qparams["query"],
         extras=qparams["extras"],
         sort=qparams["sort"],
-        collections=collection_ids,
+        collections=qparams["collection"],
+        child_collections=qparams["child_collections"],
         tags=qparams["tag"],
         record_types=qparams["type"],
         mimetypes=qparams["mimetype"],

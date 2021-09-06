@@ -81,11 +81,11 @@ def test_export_collection(export_type, client, dummy_collection, user_session):
         check_view_response(response)
 
 
-def test_manage_links(
-    client, dummy_collection, dummy_group, dummy_record, new_record, user_session
-):
-    """Test the "collections.manage_links" endpoint."""
-    endpoint = url_for("collections.manage_links", id=dummy_collection.id)
+def test_manage_links_records(client, dummy_collection, dummy_record, user_session):
+    """Test the "records" tab of the "collections.manage_links" endpoint."""
+    endpoint = url_for(
+        "collections.manage_links", id=dummy_collection.id, tab="records"
+    )
 
     with user_session():
         response = client.get(endpoint)
@@ -95,6 +95,25 @@ def test_manage_links(
 
         check_view_response(response)
         assert dummy_collection.records.one() == dummy_record
+
+
+def test_manage_links_collections(
+    client, dummy_collection, new_collection, user_session
+):
+    """Test the "collections" tab of the "collections.manage_links" endpoint."""
+    collection = new_collection()
+    endpoint = url_for(
+        "collections.manage_links", id=dummy_collection.id, tab="collections"
+    )
+
+    with user_session():
+        response = client.get(endpoint)
+        check_view_response(response)
+
+        response = client.post(endpoint, data={"collections": [collection.id]})
+
+        check_view_response(response)
+        assert dummy_collection.children.one() == collection
 
 
 def test_manage_permissions_collection(

@@ -229,6 +229,16 @@ class LinkRecordsForm(KadiForm):
     submit = SubmitField(_l("Link records"))
 
 
+class LinkCollectionsForm(KadiForm):
+    """A form for use in linking collections with other collections."""
+
+    collections = DynamicMultiSelectField(
+        _l("Collections"), validators=[DataRequired()], coerce=int
+    )
+
+    submit = SubmitField(_l("Link collections"))
+
+
 class AddPermissionsBaseForm(KadiForm):
     """Base form class for use in adding user or group roles concerning collections."""
 

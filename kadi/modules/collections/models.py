@@ -27,7 +27,14 @@ class Collection(
     class Meta:
         """Container to store meta class attributes."""
 
-        representation = ["id", "user_id", "identifier", "visibility", "state"]
+        representation = [
+            "id",
+            "user_id",
+            "parent_id",
+            "identifier",
+            "visibility",
+            "state",
+        ]
         """See :class:`.SimpleReprMixin`."""
 
         search_mapping = "kadi.modules.collections.mappings.CollectionMapping"
@@ -90,6 +97,9 @@ class Collection(
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     """The ID of the user that created the collection."""
 
+    parent_id = db.Column(db.Integer, db.ForeignKey("collection.id"), nullable=True)
+    """The optional ID of the parent collection."""
+
     identifier = db.Column(db.Text, index=True, unique=True, nullable=False)
     """The unique identifier of the collection.
 
@@ -128,6 +138,12 @@ class Collection(
     """
 
     creator = db.relationship("User", back_populates="collections")
+
+    parent = db.relationship(
+        "Collection",
+        remote_side="Collection.id",
+        backref=db.backref("children", lazy="dynamic"),
+    )
 
     records = db.relationship(
         "Record",

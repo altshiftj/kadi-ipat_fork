@@ -56,6 +56,22 @@ def remove_collection_record(collection_id, record_id):
     return remove_link(collection.records, record)
 
 
+@bp.delete("/collections/<int:collection_id>/collections/<int:child_id>")
+@permission_required("link", "collection", "collection_id")
+@scopes_required("collection.link")
+@status(204, "Child successfully removed from collection.")
+def remove_child_collection(collection_id, child_id):
+    """Remove a child collection from a collection.
+
+    Will remove the child collection specified by the given *child_id* from the
+    collection specified by the given *collection_id*.
+    """
+    collection = Collection.query.get_active_or_404(collection_id)
+    child = Collection.query.get_active_or_404(child_id)
+
+    return remove_link(collection.children, child)
+
+
 @bp.delete("/collections/<int:collection_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "collection", "collection_id")
 @scopes_required("collection.permissions")

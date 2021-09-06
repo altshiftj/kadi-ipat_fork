@@ -310,8 +310,8 @@ def _register_blueprints(app):
 def _setup_jinja(app):
     # Provide access to some useful builtins in all templates.
     builtins = [abs, all, any, bool, dict, enumerate, filter, float, getattr, hasattr]
-    builtins += [int, isinstance, len, list, max, min, repr, setattr, sorted, str, sum]
-    builtins += [zip]
+    builtins += [int, isinstance, len, list, max, min, repr, reversed, setattr, sorted]
+    builtins += [str, sum, zip]
 
     for builtin in builtins:
         app.jinja_env.globals[builtin.__name__] = builtin

@@ -45,6 +45,13 @@
                      placeholder="{% trans %}Select collections{% endtrans %}"
                      :initial-values="kadi.js_resources.collections"
                      @search="search">
+        <div class="card-footer py-0">
+          <search-toggle label="{% trans %}Include child collections{% endtrans %}"
+                         param="child_collections"
+                         :show-border="false"
+                         @search="search">
+          </search-toggle>
+        </div>
       </search-filter>
       <search-filter class="mb-4"
                      param="type"

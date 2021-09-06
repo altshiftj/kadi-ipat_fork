@@ -31,6 +31,12 @@
       {% trans %}Copy collection{% endtrans %}
     </a>
   {% endif %}
+  {% if has_permission(current_user, "create", "record", None)
+        and has_permission(current_user, "link", "collection", collection.id) %}
+    <a href="{{ url_for('records.new_record', collection=collection.id) }}" class="btn btn-sm btn-primary">
+      {% trans %}Add new record{% endtrans %}
+    </a>
+  {% endif %}
 </div>
 
 {% snippet "resources/basic_info", resource=collection %}
@@ -48,33 +54,23 @@
     </h5>
   {% endfor %}
 {% endif %}
+
 <hr>
 <resource-view title="{% trans %}Records{% endtrans %}"
                placeholder="{% trans %}No records.{% endtrans %}"
-               endpoint="{{ url_for('api.get_collection_records', id=collection.id) }}"
+               :endpoint="getRecordsEndpoint"
                :per-page="6">
-  {% if has_permission(current_user, "link", "collection", collection.id) %}
-    <div class="form-row mb-3">
-      <div class="col-lg-5 mb-2 mb-lg-0 d-lg-flex justify-content-end">
-        <a class="btn btn-sm btn-primary" :href="addRecordEndpoint">{% trans %}Add new record{% endtrans %}</a>
-      </div>
-      <div class="col-lg-7">
-        <dynamic-selection placeholder="{% trans %}Select a record template{% endtrans %}"
-                           endpoint="{{ url_for('api.select_templates', type='record') }}"
-                           container-classes="select2-single-sm"
-                           @select="selectTemplate"
-                           @unselect="unselectTemplate">
-        </dynamic-selection>
-      </div>
-    </div>
-  {% endif %}
-</resource-view>
-{% if num_records > 6 %}
-  <div class="row mt-2">
-    <div class="offset-sm-8 col-sm-4">
-      <a href="{{ url_for('records.records', collection=collection.id) }}" class="btn btn-sm btn-block btn-light">
+  <div class="row">
+    <div class="col-md-6 offset-lg-6 d-lg-flex justify-content-end mb-4 mb-lg-0">
+      <a class="btn btn-sm btn-block btn-light" :href="searchRecordsEndpoint">
         <i class="fas fa-search"></i> {% trans %}Advanced search{% endtrans %}
       </a>
     </div>
+  </div>
+</resource-view>
+{% if num_children %}
+  <div class="form-check form-check-inline mt-3">
+    <input type="checkbox" class="form-check-input" id="child-collections" v-model="includeChildCollections">
+    <label class="form-check-label" for="child-collections">{% trans %}Include child collections{% endtrans %}</label>
   </div>
 {% endif %}

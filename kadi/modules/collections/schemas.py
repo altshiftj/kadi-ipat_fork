@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import has_request_context
+from flask_login import current_user
 from marshmallow import fields
 from marshmallow import post_dump
 from marshmallow import post_load
@@ -31,6 +33,7 @@ from kadi.lib.schemas import validate_identifier
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
+from kadi.modules.permissions.core import has_permission
 
 
 def _validate_collection_id(collection_id):
@@ -48,6 +51,9 @@ class CollectionSchema(KadiSchema):
     :param linked_record: (optional) A record that is linked to each collection that
         should be serialized. Will be used to build endpoints for corresponding
         actions.
+    :param parent_collection: (optional) A collection that is the parent of each
+        collection that should be serialized. Will be used to build endpoints for
+        corresponding actions.
     """
 
     id = fields.Integer(required=True, validate=_validate_collection_id)
@@ -97,10 +103,17 @@ class CollectionSchema(KadiSchema):
 
     _actions = fields.Method("_generate_actions")
 
-    def __init__(self, previous_collection=None, linked_record=None, **kwargs):
+    def __init__(
+        self,
+        previous_collection=None,
+        linked_record=None,
+        parent_collection=None,
+        **kwargs,
+    ):
         super().__init__(**kwargs)
         self.previous_collection = previous_collection
         self.linked_record = linked_record
+        self.parent_collection = parent_collection
 
     @post_dump
     def _post_dump(self, data, **kwargs):
@@ -122,10 +135,22 @@ class CollectionSchema(KadiSchema):
         links = {
             "self": url_for("api.get_collection", id=obj.id),
             "records": url_for("api.get_collection_records", id=obj.id),
+            "children": url_for("api.get_child_collections", id=obj.id),
             "user_roles": url_for("api.get_collection_user_roles", id=obj.id),
             "group_roles": url_for("api.get_collection_group_roles", id=obj.id),
             "revisions": url_for("api.get_collection_revisions", id=obj.id),
         }
+
+        # If inside a request context, only include the parent link if the parent is
+        # readable by the current user.
+        if obj.parent_id and (
+            not has_request_context()
+            or (
+                current_user.is_authenticated
+                and has_permission(current_user, "read", "collection", obj.parent_id)
+            )
+        ):
+            links["parent"] = url_for("api.get_collection", id=obj.parent_id)
 
         if self._internal:
             links["view"] = url_for("collections.view_collection", id=obj.id)
@@ -146,6 +171,13 @@ class CollectionSchema(KadiSchema):
                 "api.remove_record_collection",
                 record_id=self.linked_record.id,
                 collection_id=obj.id,
+            )
+
+        if self.parent_collection:
+            actions["remove_link"] = url_for(
+                "api.remove_child_collection",
+                collection_id=self.parent_collection.id,
+                child_id=obj.id,
             )
 
         return actions

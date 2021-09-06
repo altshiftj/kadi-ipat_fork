@@ -183,7 +183,7 @@ def select_records(qparams):
 
     Uses :func:`kadi.lib.resources.api.get_selected_resources`.
     """
-    filters = []
+    exclude = qparams["exclude"]
     collection_id = qparams["collection"]
 
     # If applicable, exclude records that are already linked to the collection with the
@@ -197,17 +197,14 @@ def select_records(qparams):
             record_ids_query = collection.records.filter(
                 Record.state == "active"
             ).with_entities(Record.id)
-            record_ids = [r.id for r in record_ids_query]
-
-            filters.append(Record.id.notin_(record_ids))
+            exclude += [r.id for r in record_ids_query]
 
     return get_selected_resources(
         Record,
         page=qparams["page"],
         term=qparams["term"],
-        exclude=qparams["exclude"],
+        exclude=exclude,
         actions=qparams["action"],
-        filters=filters,
     )
 
 

@@ -21,10 +21,12 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
+from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.core import create_collection
+from kadi.modules.collections.core import link_collections
 from kadi.modules.collections.core import purge_collection as _purge_collection
 from kadi.modules.collections.core import restore_collection as _restore_collection
 from kadi.modules.collections.models import Collection
@@ -69,6 +71,35 @@ def add_collection_record(id, schema):
     record = Record.query.get_active_or_404(schema.load_or_400()["id"])
 
     return add_link(collection.records, record)
+
+
+@bp.post("/collections/<int:id>/collections")
+@permission_required("link", "collection", "id")
+@scopes_required("collection.link")
+@reqschema(
+    CollectionSchema(only=["id"]),
+    description="The child collection to add to the collection.",
+)
+@status(201, "Child collection successfully added to collection.")
+@status(
+    409,
+    "When trying to link the collection with itself, the child collection already has a"
+    " parent or it is already a parent of the collection.",
+)
+def add_child_collection(id, schema):
+    """Add a child collection to the collection specified by the given *id*."""
+    collection = Collection.query.get_active_or_404(id)
+    child_collection = Collection.query.get_active_or_404(schema.load_or_400()["id"])
+
+    try:
+        if link_collections(collection, child_collection):
+            db.session.commit()
+            return json_response(201)
+
+        return json_error_response(409, description="Unable to link collections.")
+
+    except KadiPermissionError as e:
+        return json_error_response(403, description=str(e))
 
 
 @bp.post("/collections/<int:id>/roles/users")

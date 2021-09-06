@@ -92,6 +92,7 @@ def test_get_collection_export(
     [
         "get_collection",
         "get_collection_records",
+        "get_child_collections",
         "get_collection_user_roles",
         "get_collection_group_roles",
         "get_collection_revisions",

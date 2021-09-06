@@ -11,10 +11,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
+
+from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.resources.utils import add_link
 from kadi.lib.tags.models import Tag
 from kadi.modules.collections.core import create_collection
 from kadi.modules.collections.core import delete_collection
+from kadi.modules.collections.core import link_collections
 from kadi.modules.collections.core import purge_collection
 from kadi.modules.collections.core import restore_collection
 from kadi.modules.collections.core import update_collection
@@ -85,3 +89,26 @@ def test_purge_collection(db, dummy_collection, dummy_record, new_user, user_con
         assert Collection.query.get(dummy_collection.id) is None
         # Only the system role should remain.
         assert user.roles.count() == 1
+
+
+def test_link_collections(dummy_user, new_collection, new_user):
+    """Test if collections are linked together correctly."""
+    collection_1 = new_collection()
+    collection_2 = new_collection()
+    collection_3 = new_collection()
+
+    # Try to link the collection to itself.
+    assert not link_collections(collection_1, collection_1, user=dummy_user)
+
+    # Try linking without suitable permissions.
+    with pytest.raises(KadiPermissionError):
+        link_collections(collection_1, collection_2, user=new_user())
+
+    # Link all three collections.
+    assert link_collections(collection_1, collection_2, user=dummy_user)
+    assert link_collections(collection_2, collection_3, user=dummy_user)
+
+    # Try to link a collection that already has a parent.
+    assert not link_collections(collection_1, collection_2, user=dummy_user)
+    # Try to create a cyclic relationship.
+    assert not link_collections(collection_3, collection_1, user=dummy_user)

@@ -25,14 +25,18 @@ from sqlalchemy.orm.exc import StaleDataError
 from .blueprint import bp
 from .core import create_collection
 from .core import delete_collection as _delete_collection
+from .core import link_collections
 from .core import update_collection
 from .forms import AddCollectionPermissionsForm
 from .forms import AddRecordsPermissionsForm
 from .forms import EditCollectionForm
+from .forms import LinkCollectionsForm
 from .forms import LinkRecordsForm
 from .forms import NewCollectionForm
 from .models import Collection
+from .utils import get_parent_collections
 from kadi.ext.db import db
+from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.forms import field_to_dict
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
@@ -147,11 +151,15 @@ def view_collection(id):
     return render_template(
         "collections/view_collection.html",
         collection=collection,
-        num_records=collection.records.filter(Record.state == "active").count(),
+        parents=get_parent_collections(collection),
+        num_children=collection.children.filter(Collection.state == "active").count(),
         js_resources={
-            "new_record_endpoint": url_for(
-                "records.new_record", collection=collection.id
-            )
+            "get_records_endpoint": url_for(
+                "api.get_collection_records", id=collection.id
+            ),
+            "search_records_endpoint": url_for(
+                "records.records", collection=collection.id
+            ),
         },
     )
 
@@ -179,20 +187,39 @@ def export_collection(id, export_type):
 
 @bp.route("/<int:id>/links", methods=["GET", "POST"])
 @permission_required("link", "collection", "id")
-def manage_links(id):
-    """Page to link a collection to records."""
+@qparam("tab", default="records")
+def manage_links(id, qparams):
+    """Page to link a collection to records or other collections."""
     collection = Collection.query.get_active_or_404(id)
 
-    form = LinkRecordsForm()
-    if form.validate_on_submit():
-        add_links(collection.records, Record, form.records.data)
+    records_form = LinkRecordsForm(_suffix="records")
+    collections_form = LinkCollectionsForm(_suffix="collections")
+
+    if qparams["tab"] == "records" and records_form.validate_on_submit():
+        add_links(collection.records, Record, records_form.records.data)
+        db.session.commit()
+        flash(_("Changes saved successfully."), "success")
+
+    elif collections_form.validate_on_submit():
+        collections_query = Collection.query.filter(
+            Collection.id.in_(collections_form.collections.data),
+            Collection.state == "active",
+        )
+
+        for child_collection in collections_query:
+            try:
+                link_collections(collection, child_collection)
+            except KadiPermissionError:
+                pass
+
         db.session.commit()
         flash(_("Changes saved successfully."), "success")
 
     return render_template(
         "collections/manage_links.html",
         title=_("Links"),
-        form=form,
+        records_form=records_form,
+        collections_form=collections_form,
         collection=collection,
     )
 

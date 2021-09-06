@@ -13,6 +13,7 @@
 # limitations under the License.
 from kadi.lib.resources.utils import add_link
 from kadi.lib.web import url_for
+from kadi.modules.collections.core import link_collections
 from tests.modules.utils import check_api_delete_subject_resource_role
 from tests.utils import check_api_response
 
@@ -43,6 +44,25 @@ def test_remove_collection_record(
 
     check_api_response(response, status_code=204)
     assert not dummy_collection.records.all()
+
+
+def test_remove_child_collection(
+    api_client, dummy_access_token, dummy_collection, dummy_user, new_collection
+):
+    """Test the "api.remove_child_collection" endpoint."""
+    collection = new_collection()
+    link_collections(dummy_collection, collection, user=dummy_user)
+
+    response = api_client(dummy_access_token).delete(
+        url_for(
+            "api.remove_child_collection",
+            collection_id=dummy_collection.id,
+            child_id=collection.id,
+        )
+    )
+
+    check_api_response(response, status_code=204)
+    assert not dummy_collection.children.all()
 
 
 def test_remove_collection_user_role(

@@ -64,6 +64,10 @@ Collections
     :members:
     :show-inheritance:
 
+.. automodule:: kadi.modules.collections.utils
+    :members:
+    :show-inheritance:
+
 Groups
 ------
 

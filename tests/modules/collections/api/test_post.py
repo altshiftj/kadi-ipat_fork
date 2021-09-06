@@ -41,6 +41,20 @@ def test_add_collection_record(
     assert dummy_collection.records.one() == dummy_record
 
 
+def test_add_child_collection(
+    api_client, dummy_access_token, dummy_collection, new_collection
+):
+    """Test the "api.add_child_collection" endpoint."""
+    collection = new_collection()
+    response = api_client(dummy_access_token).post(
+        url_for("api.add_child_collection", id=dummy_collection.id),
+        json={"id": collection.id},
+    )
+
+    check_api_response(response, status_code=201)
+    assert dummy_collection.children.one() == collection
+
+
 def test_add_collection_user_role(
     api_client, dummy_access_token, dummy_collection, new_user
 ):

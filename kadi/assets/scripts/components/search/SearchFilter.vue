@@ -39,6 +39,7 @@
                          @select="addItem">
       </dynamic-selection>
     </div>
+    <slot></slot>
   </div>
 </template>
 

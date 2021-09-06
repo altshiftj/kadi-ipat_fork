@@ -18,12 +18,18 @@
   <div class="card">
     {% include "collections/snippets/manage_collection_menu.html" %}
 
-    <nav-tabs :tabs="['overview', 'permissions', 'revisions']">
+    <nav-tabs :tabs="['overview', 'links', 'permissions', 'revisions']">
       <template #overview-head>
         <strong>{% trans %}Overview{% endtrans %}</strong>
       </template>
       <template #overview-body>
         {% include "collections/snippets/view_overview.html" %}
+      </template>
+      <template #links-head>
+        {% trans %}Links{% endtrans %}
+      </template>
+      <template #links-body>
+        {% include "collections/snippets/view_links.html" %}
       </template>
       <template #permissions-head>
         {% trans %}Permissions{% endtrans %}
@@ -46,14 +52,16 @@
     new Vue({
       el: '#vm',
       data: {
-        addRecordEndpoint: kadi.js_resources.new_record_endpoint,
+        includeChildCollections: false,
       },
-      methods: {
-        selectTemplate(template) {
-          this.addRecordEndpoint = `${kadi.js_resources.new_record_endpoint}&template=${template.id}`;
+      computed: {
+        getRecordsEndpoint() {
+          const baseEndpoint = kadi.js_resources.get_records_endpoint;
+          return this.includeChildCollections ? `${baseEndpoint}?children=true` : baseEndpoint;
         },
-        unselectTemplate() {
-          this.addRecordEndpoint = kadi.js_resources.new_record_endpoint;
+        searchRecordsEndpoint() {
+          const baseEndpoint = kadi.js_resources.search_records_endpoint;
+          return this.includeChildCollections ? `${baseEndpoint}&child_collections=true` : baseEndpoint;
         },
       },
     });

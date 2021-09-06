@@ -19,6 +19,7 @@ from .models import Collection
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
+from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
@@ -26,6 +27,7 @@ from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import add_role
 from kadi.modules.permissions.core import delete_permissions
 from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import setup_permissions
 
 
@@ -157,6 +159,49 @@ def purge_collection(collection):
     delete_permissions("collection", collection.id)
 
     db.session.delete(collection)
+
+
+def link_collections(parent_collection, child_collection, user=None):
+    """Link two collections together.
+
+    :param parent_collection: The parent collection.
+    :param child_collection: The child collection.
+    :param user: (optional) The user performing the link operation. Defaults to the
+        current user.
+    :return: ``True`` if the collections were linked successfully, ``False`` if both
+        given collections refer to the same object, if the given child collection
+        already has a parent or if the given child collection is already a parent of the
+        parent collection.
+    :raises KadiPermissionError: If the user performing the operation does not have the
+        necessary permissions.
+    """
+    user = user if user is not None else current_user
+
+    if not has_permission(
+        user, "link", "collection", child_collection.id
+    ) or not has_permission(user, "link", "collection", parent_collection.id):
+        raise KadiPermissionError("No permission to link collections.")
+
+    if child_collection == parent_collection:
+        return False
+
+    if child_collection.parent_id:
+        return False
+
+    # Check that the child collection is not already a parent of the parent collection
+    # to prevent cycles.
+    current_parent = parent_collection.parent
+
+    while current_parent is not None:
+        if current_parent == child_collection:
+            return False
+
+        current_parent = current_parent.parent
+
+    # No need for further checks, since we already know the collection does not have any
+    # parent.
+    parent_collection.children.append(child_collection)
+    return True
 
 
 def search_collections(

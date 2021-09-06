@@ -73,6 +73,7 @@ def new_record(schema):
     description="The metadata of the new record link.",
 )
 @status(201, "Return the new record link.")
+@status(409, "When trying to link the record with itself.")
 def add_record_link(id, schema):
     """Create a new record link.
 
@@ -89,7 +90,7 @@ def add_record_link(id, schema):
         return json_error_response(403, str(e))
 
     if record_link is None:
-        return json_error_response(400, description="Cannot link record with itself.")
+        return json_error_response(409, description="Cannot link record with itself.")
 
     db.session.commit()
     return json_response(

@@ -34,6 +34,7 @@ from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.tags.models import Tag
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.utils import get_child_collections
 from kadi.modules.permissions.core import add_role
 from kadi.modules.permissions.core import delete_permissions
 from kadi.modules.permissions.core import get_permitted_objects
@@ -393,6 +394,7 @@ def search_records(
     extras=None,
     sort="_score",
     collections=None,
+    child_collections=False,
     tags=None,
     record_types=None,
     mimetypes=None,
@@ -448,6 +450,8 @@ def search_records(
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param collections: (optional) A list of collection IDs the searched records need to
         belong to. All given collections are filtered using an *OR* operation.
+    :param child_collections: (optional) Flag indicating whether the records of the
+        children of the given collections should be included.
     :param tags: (optional) A list of tag names to filter the records with before
         searching. All given tags are filtered using an *OR* operation.
     :param record_types: (optional) A list of record types to filter the records with
@@ -467,6 +471,15 @@ def search_records(
     )
 
     if collections:
+        if child_collections:
+            collection_ids = []
+
+            for collection in Collection.query.filter(Collection.id.in_(collections)):
+                child_collections = get_child_collections(collection)
+                collection_ids += [collection.id] + [c.id for c in child_collections]
+
+            collections = collection_ids
+
         records_query = records_query.join(Record.collections).filter(
             Collection.id.in_(collections)
         )

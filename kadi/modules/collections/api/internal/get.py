@@ -29,6 +29,7 @@ from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.export import get_export_data
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.utils import get_parent_collections
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.models import Record
@@ -82,13 +83,16 @@ def get_collection_export_internal(id, export_type, qparams):
 @qparam("exclude", multiple=True, parse=int)
 @qparam("action", multiple=True)
 @qparam("record", default=None, parse=int)
+@qparam("collection", default=None, parse=int)
 def select_collections(qparams):
     """Search collections in dynamic selections.
 
     Uses :func:`kadi.lib.resources.api.get_selected_resources`.
     """
     filters = []
+    exclude = qparams["exclude"]
     record_id = qparams["record"]
+    collection_id = qparams["collection"]
 
     # If applicable, exclude collections that are already linked to the record with the
     # given ID.
@@ -101,9 +105,18 @@ def select_collections(qparams):
             collection_ids_query = record.collections.filter(
                 Collection.state == "active"
             ).with_entities(Collection.id)
-            collection_ids = [c.id for c in collection_ids_query]
+            exclude += [c.id for c in collection_ids_query]
 
-            filters.append(Collection.id.notin_(collection_ids))
+    # If applicable, exclude collections that are already a parent of the collection
+    # with the given ID as well as all collections that already have a parent.
+    if collection_id is not None:
+        filters.append(Collection.parent_id.is_(None))
+        collection = Collection.query.get_active(collection_id)
+
+        if collection is not None and has_permission(
+            current_user, "read", "collection", collection.id
+        ):
+            exclude += [c.id for c in get_parent_collections(collection)]
 
     return get_selected_resources(
         Collection,

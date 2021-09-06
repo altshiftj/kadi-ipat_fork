@@ -10,6 +10,10 @@
   formats.
 * Added plugin hooks for responding to record creations and updates.
 * Added visibility to templates, functioning the same as for other resources.
+* Added the ability to nest collections in simple hierarchies. Each collection
+  may have multiple child collections and up to one parent collection.
+* Added the ability to recursively retrieve records of nested collections via
+  the web interface and API.
 
 **Changes**
 
@@ -23,6 +27,8 @@
   whenever possible, e.g. users that already have a role for a specific
   resource when managing permissions.
 * Renamed and reorganized some menu items for file management.
+* Trying to link a record with itself via the API now returns status code `409`
+  instead of `400`.
 
 **Fixes**
 

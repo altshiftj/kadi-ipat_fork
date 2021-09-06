@@ -41,6 +41,7 @@ from kadi.modules.collections.core import search_collections
 from kadi.modules.collections.export import get_export_data
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
+from kadi.modules.collections.utils import get_child_collection_records
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.models import Record
@@ -134,6 +135,13 @@ def get_collection_by_identifier(identifier):
     description="Further actions the current user needs permission to perform in the"
     " linked records.",
 )
+@qparam(
+    "children",
+    default=False,
+    parse=parse_boolean_string,
+    description="Flag indicating whether records of child collections should be"
+    " included in the results.",
+)
 @status(
     200,
     "Return a paginated list of records, sorted by last modification date in descending"
@@ -143,9 +151,17 @@ def get_collection_records(id, page, per_page, qparams):
     """Get the records the collection specified by the given *id* contains."""
     collection = Collection.query.get_active_or_404(id)
 
+    if qparams["children"]:
+        records_query = get_child_collection_records(
+            collection, actions=qparams["action"]
+        )
+    else:
+        records_query = get_linked_resources(
+            Record, collection.records, actions=qparams["action"]
+        )
+
     paginated_records = (
-        get_linked_resources(Record, collection.records, actions=qparams["action"])
-        .filter(
+        records_query.filter(
             db.or_(
                 Record.title.ilike(f"%{qparams['filter']}%"),
                 Record.identifier.ilike(f"%{qparams['filter']}%"),
@@ -154,6 +170,7 @@ def get_collection_records(id, page, per_page, qparams):
         .order_by(Record.last_modified.desc())
         .paginate(page, per_page, False)
     )
+
     data = {
         "items": RecordSchema(many=True, linked_collection=collection).dump(
             paginated_records.items
@@ -163,6 +180,59 @@ def get_collection_records(id, page, per_page, qparams):
             page,
             per_page,
             "api.get_collection_records",
+            id=collection.id,
+            **qparams,
+        ),
+    }
+
+    return json_response(200, data)
+
+
+@bp.get("/collections/<int:id>/collections")
+@permission_required("read", "collection", "id")
+@scopes_required("collection.read")
+@paginated
+@qparam(
+    "filter",
+    parse=normalize,
+    description="A query to filter the collections by their title or identifier.",
+)
+@qparam(
+    "action",
+    multiple=True,
+    description="Further actions the current user needs permission to perform in the"
+    " child collections.",
+)
+@status(
+    200,
+    "Return a paginated list of collections, sorted by last modification date in"
+    " descending order.",
+)
+def get_child_collections(id, page, per_page, qparams):
+    """Get the child collections of the collection specified by the given *id*."""
+    collection = Collection.query.get_active_or_404(id)
+
+    paginated_collections = (
+        get_linked_resources(Collection, collection.children, actions=qparams["action"])
+        .filter(
+            db.or_(
+                Collection.title.ilike(f"%{qparams['filter']}%"),
+                Collection.identifier.ilike(f"%{qparams['filter']}%"),
+            ),
+        )
+        .order_by(Collection.last_modified.desc())
+        .paginate(page, per_page, False)
+    )
+
+    data = {
+        "items": CollectionSchema(many=True, parent_collection=collection).dump(
+            paginated_collections.items
+        ),
+        **create_pagination_data(
+            paginated_collections.total,
+            page,
+            per_page,
+            "api.get_child_collections",
             id=collection.id,
             **qparams,
         ),
