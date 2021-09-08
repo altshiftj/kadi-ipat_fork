@@ -14,6 +14,33 @@
 
 <template>
   <div>
+    <div class="modal" tabindex="-1" ref="replaceDialog">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-body" ref="replaceDialogText"></div>
+          <div class="modal-footer d-flex justify-content-between">
+            <div class="form-check form-check-inline">
+              <input type="checkbox" class="form-check-input" :id="`apply-all-${suffix}`" v-model="replaceApplyAll">
+              <label class="form-check-label" :for="`apply-all-${suffix}`">{{ i18n.t('uploads.applyAll') }}</label>
+            </div>
+            <div>
+              <button type="button"
+                      class="btn btn-sm btn-light btn-modal"
+                      data-dismiss="modal"
+                      ref="replaceDialogBtnNo">
+                {{ i18n.t('misc.no') }}
+              </button>
+              <button type="button"
+                      class="btn btn-sm btn-primary btn-modal"
+                      data-dismiss="modal"
+                      ref="replaceDialogBtnYes">
+                {{ i18n.t('misc.yes') }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
     <upload-dropzone @add-file="addFile"></upload-dropzone>
     <input class="input" type="file" @change="inputChange" ref="input">
     <div class="card bg-light py-2 px-4 mt-4 mb-3" v-if="uploads.length > 0">
@@ -132,6 +159,10 @@
 </template>
 
 <style scoped>
+.btn-modal {
+  width: 100px;
+}
+
 .input {
   position: absolute;
   visibility: hidden;
@@ -147,10 +178,12 @@ export default {
   },
   data() {
     return {
+      suffix: kadi.utils.randomAlnum(),
       uploads: [],
       uploadQueue: [],
       addedFileTimeoutHandle: null,
       resumedUpload: null,
+      replaceApplyAll: false,
       page: 1,
       stateNames: {
         paused: i18n.t('uploads.statePaused'),
@@ -206,17 +239,15 @@ export default {
   methods: {
     addFile(file, force = false, origin = null) {
       const upload = {
-        // For use in v-for before the upload has an actual ID.
-        id: kadi.utils.randomAlnum(),
+        id: kadi.utils.randomAlnum(), // For use in v-for before the upload has an actual ID.
+        file,
         name: file.name,
         size: file.size,
         state: 'pending',
         chunks: [],
-        file,
-        // To skip the confirmation when replacing existing files.
-        force,
-        // To distinguish where an upload originated from.
-        origin,
+        origin, // To distinguish where an upload originated from.
+        forceReplace: force, // To force replacing an existing file without warning the user.
+        skipReplace: false, // To skip replacing an existing file without warning the user.
         progress: 0,
         source: null,
         chunkSize: null,
@@ -232,6 +263,31 @@ export default {
 
       this.uploadQueue.push(upload);
       this.uploads.push(upload);
+    },
+
+    confirmReplace(upload) {
+      return new Promise((resolve) => {
+        $(this.$refs.replaceDialog).modal({backdrop: 'static'});
+        this.$refs.replaceDialogText.innerText = i18n.t('warning.replaceUpload', {filename: upload.name});
+
+        let cancelUploadHandler = null;
+        let replaceFileHandler = null;
+
+        // Make sure that the event listeners are removed again and the checkbox is reset after resolving the promise by
+        // closing the modal via one of the buttons.
+        const resolveDialog = (status) => {
+          resolve({status, applyAll: this.replaceApplyAll});
+          this.replaceApplyAll = false;
+          this.$refs.replaceDialogBtnNo.removeEventListener('click', cancelUploadHandler);
+          this.$refs.replaceDialogBtnYes.removeEventListener('click', replaceFileHandler);
+        };
+
+        cancelUploadHandler = () => resolveDialog(false);
+        replaceFileHandler = () => resolveDialog(true);
+
+        this.$refs.replaceDialogBtnNo.addEventListener('click', cancelUploadHandler);
+        this.$refs.replaceDialogBtnYes.addEventListener('click', replaceFileHandler);
+      });
     },
 
     inputChange(e) {
@@ -270,9 +326,30 @@ export default {
           } catch (error) {
             // A file with that name already exists in the current record.
             if (error.request.status === 409) {
-              if (!upload.force && !window.confirm(i18n.t('warning.replaceUpload', {filename: upload.name}))) {
+              if (upload.skipReplace) {
                 this.cancelUploads(true, upload);
                 return;
+              }
+
+              if (!upload.forceReplace) {
+                const input = await this.confirmReplace(upload);
+
+                // Either mark all files to be replaced or just continue with the upload as normal.
+                if (input.status && input.applyAll) {
+                  for (const _upload of this.uploads.slice()) {
+                    _upload.forceReplace = true;
+                  }
+                // If applicable, mark all current uploads to be skipped and cancel the current upload either way.
+                } else if (!input.status) {
+                  if (input.applyAll) {
+                    for (const _upload of this.uploads.slice()) {
+                      _upload.skipReplace = true;
+                    }
+                  }
+
+                  this.cancelUploads(true, upload);
+                  return;
+                }
               }
 
               try {
@@ -290,10 +367,9 @@ export default {
           }
         }
 
-        /* Loop until all chunks have been uploaded successfully. We upload each chunk sequentially, as parallel chunk
-           uploads are probably not faster at the moment. */
+        // Loop until all chunks have been uploaded successfully. Currently, the chunks are uploaded sequentially.
         while (true) {
-          // The upload state was modified from outside.
+          // Check if the upload state was modified from outside.
           if (upload.state !== 'uploading') {
             return;
           }
@@ -316,10 +392,11 @@ export default {
           const start = chunkIndex * upload.chunkSize;
           const end = Math.min(start + upload.chunkSize, upload.size);
           const blob = upload.file.slice(start, end);
-
           let timeout = 0;
+
+          // Loop until the current chunk was uploaded successfully or the upload cannot be completed.
           while (true) {
-            // The upload state was modified from outside.
+            // Check if the upload state was modified from outside.
             if (upload.state !== 'uploading') {
               return;
             }
@@ -621,9 +698,14 @@ export default {
       .catch((error) => kadi.alert(i18n.t('error.loadUploads'), {xhr: error.request}));
 
     window.addEventListener('beforeunload', this.beforeUnload);
+
+    // Move the modal replace dialog to the document body so it is always shown, even if the upload manager is not
+    // visible, and to also avoid general rendering issues.
+    document.getElementsByTagName('body')[0].appendChild(this.$refs.replaceDialog);
   },
   beforeDestroy() {
     window.removeEventListener('beforeunload', this.beforeUnload);
+    $(this.$refs.replaceDialog).modal('dispose');
   },
 };
 </script>

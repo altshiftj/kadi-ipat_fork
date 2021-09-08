@@ -248,7 +248,8 @@ def kadi_post_record_update(record):
 
     Note that the hook is only executed if the update triggered the creation of a new
     revision, which in turn can be used to react to updates to specific (revisioned)
-    attributes.
+    attributes, e.g. the latest revision can be retrieved via
+    ``record.ordered_revisions.first()``.
 
     :param record: The updated record.
     """

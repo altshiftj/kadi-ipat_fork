@@ -377,6 +377,7 @@ export default {
   beforeDestroy() {
     window.removeEventListener('resize', this.resizeView);
     window.removeEventListener('beforeunload', this.beforeUnload);
+    $(this.$refs.toolDialog).modal('dispose');
   },
 };
 </script>

@@ -52,7 +52,7 @@ export default {
     }
   },
 
-  /** Wrapper of the window.confirm function for inline usage. */
+  /** Wrapper of the 'window.confirm' function for inline usage. */
   confirm(text, callback, ...args) {
     if (window.confirm(text)) {
       callback(...args);

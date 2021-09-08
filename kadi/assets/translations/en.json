@@ -32,12 +32,14 @@
     "lastModified": "Last modified",
     "lastModifiedAt": "Last modified at",
     "loading": "Loading...",
+    "no": "No",
     "noDescription": "No description.",
     "noResults": "No results.",
     "quickSearch": "Quick search",
     "search": "Search",
     "show": "Show",
-    "viewRevision": "View revision"
+    "viewRevision": "View revision",
+    "yes": "Yes"
   },
   "search": {
     "perPage": "Results per page:",
@@ -68,6 +70,7 @@
     "uploadWorkflow": "Workflow uploaded successfully."
   },
   "uploads": {
+    "applyAll": "Apply to all",
     "cancel": "Cancel upload",
     "cancelAll": "Cancel all uploads",
     "completed": "upload completed",

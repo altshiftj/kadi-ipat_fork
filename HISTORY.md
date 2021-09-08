@@ -29,6 +29,8 @@
 * Renamed and reorganized some menu items for file management.
 * Trying to link a record with itself via the API now returns status code `409`
   instead of `400`.
+* Added a custom dialog to the file upload interface to make overwriting
+  multiple existing files easier.
 
 **Fixes**
 
