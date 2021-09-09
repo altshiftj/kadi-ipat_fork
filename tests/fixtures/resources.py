@@ -53,7 +53,7 @@ def new_user(db):
             username=username,
             password=password,
             email=email,
-            displayname=username,
+            displayname=displayname,
             system_role=system_role,
         )
         db.session.commit()
@@ -198,7 +198,7 @@ def new_upload(db, dummy_record, dummy_user):
 
         upload = Upload.create(
             creator=creator,
-            record=dummy_record,
+            record=record,
             size=size,
             file=file,
             name=f"dummy_{count}.txt",
