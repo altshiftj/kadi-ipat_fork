@@ -46,7 +46,7 @@ services and then start them in the background:
 
 .. code-block:: bash
 
-    ${HOME}/workspace/kadi/bin/run_docker.sh
+    sudo ${HOME}/workspace/kadi/bin/run_docker.sh
 
 There are various ways to manage and interact with the services, i.e. the running Docker
 containers, after starting them. The most common commands using ``docker-compose`` are
@@ -61,29 +61,29 @@ following command can be used:
 
 .. code-block:: bash
 
-    docker-compose logs -tf
+    sudo docker-compose logs -tf
 
 To stop and start all services, the following commands can be used respectively:
 
 .. code-block:: bash
 
-    docker-compose stop
-    docker-compose start
+    sudo docker-compose stop
+    sudo docker-compose start
 
 To run arbitrary commands inside a container, the following command can be used:
 
 .. code-block:: bash
 
-    docker-compose exec <service> <command>
+    sudo docker-compose exec <service> <command>
 
 For example, the following commands, which are run in the context of the ``kadi``
 service, are especially useful for development:
 
 .. code-block:: bash
 
-    docker-compose exec kadi kadi db test-data                                    # Setup some test data
-    docker-compose exec kadi kadi celery worker -B --loglevel=INFO                # Start celery to run background tasks
-    docker-compose exec kadi python -m smtpd -n -c DebuggingServer localhost:8025 # Start a local debugging SMTP server
+    sudo docker-compose exec kadi kadi db test-data                                    # Setup some test data
+    sudo docker-compose exec kadi kadi celery worker -B --loglevel=INFO                # Start celery to run background tasks
+    sudo docker-compose exec kadi python -m smtpd -n -c DebuggingServer localhost:8025 # Start a local debugging SMTP server
 
 For more information about these commands, please refer to the :ref:`manual
 <installation-development-manual>` installation instructions.
@@ -96,7 +96,7 @@ using:
 
 .. code-block:: bash
 
-    docker-compose restart
+    sudo docker-compose restart
 
 While mainly intended for productive installations, it is also recommended to take a
 look at the :ref:`update notes <installation-production-updating-notes>`, since some of
