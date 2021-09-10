@@ -312,6 +312,7 @@ class LocalIdentity(Identity):
     @staticmethod
     def _decode_token(token, type):
         payload = decode_jwt(token)
+
         if payload is None or payload.get("type") != type:
             return None
 

@@ -2,8 +2,9 @@ Collections
 ===========
 
 For more detailed information about the contents of the requested/returned
-representation of collections, see also :class:`.Collection`. Note that for tags, only
-their names are relevant for the API. See also :class:`.Tag`.
+representation of collections, see also :class:`.Collection`. Note that for tags
+(:class:`.Tag`) only their names are relevant for the API. For possible roles, see also
+the :ref:`Miscellaneous <httpapi-latest-misc>` endpoints.
 
 GET
 ---

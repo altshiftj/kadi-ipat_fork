@@ -2,9 +2,9 @@ Records
 =======
 
 For more detailed information about the contents of the requested/returned
-representation of records, see also :class:`.Record`. Note that for tags and licenses,
-only their names are relevant for the API. See also :class:`.Tag`, :class:`.License` and
-the :ref:`Miscellaneous <httpapi-latest-misc>` endpoints.
+representation of records, see also :class:`.Record`. Note that for tags (:class:`.Tag`)
+and licenses (:class:`.License`) only their names are relevant for the API. For possible
+licenses and roles, see also the :ref:`Miscellaneous <httpapi-latest-misc>` endpoints.
 
 GET
 ---

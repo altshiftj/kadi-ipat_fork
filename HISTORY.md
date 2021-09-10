@@ -14,6 +14,7 @@
   may have multiple child collections and up to one parent collection.
 * Added the ability to recursively retrieve records of nested collections via
   the web interface and API.
+* Added an API endpoint to retrieve all possible resource roles.
 
 **Changes**
 
@@ -31,6 +32,7 @@
   instead of `400`.
 * Added a custom dialog to the file upload interface to make overwriting
   multiple existing files easier.
+* Made role names case insensitive when managing permissions via the API.
 
 **Fixes**
 

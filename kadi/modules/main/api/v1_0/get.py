@@ -24,11 +24,13 @@ from kadi.lib.licenses.schemas import LicenseSchema
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
+from kadi.modules.permissions.utils import get_object_roles
 from kadi.version import __version__
 
 
 @bp.get("")
 @login_required
+@status(200, "Return the API endpoints.")
 def index():
     """Get all base API endpoints."""
     endpoints = {
@@ -46,12 +48,24 @@ def index():
 
 @bp.get("/info")
 @login_required
+@status(200, "Return the information about the Kadi instance.")
 def get_info():
     """Get information about the Kadi instance."""
-    info = {
-        "version": __version__,
-    }
+    info = {"version": __version__}
     return json_response(200, info)
+
+
+@bp.get("/roles")
+@login_required
+@status(200, "Return the resource roles and permissions.")
+def get_resource_roles():
+    """Get all possible roles and corresponding permissions of all resources."""
+    roles = {}
+
+    for object_name in ["record", "collection", "group", "template"]:
+        roles[object_name] = get_object_roles(object_name)
+
+    return json_response(200, roles)
 
 
 @bp.get("/licenses")
