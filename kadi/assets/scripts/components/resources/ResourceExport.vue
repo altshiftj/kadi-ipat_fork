@@ -55,10 +55,13 @@
             <option value="in">Incoming</option>
             <option value="both">Both</option>
           </select>
-          <div class="my-2">Extra metadata</div>
-          <div class="card bg-light">
-            <div class="card-body">
-              <extras-selector :extras="extras" :use-indices="true" @select="filter.extras = $event"></extras-selector>
+          <div v-if="extras.length > 0">
+            <div class="my-2">Extra metadata</div>
+            <div class="card bg-light">
+              <div class="card-body">
+                <extras-selector :extras="extras" :use-indices="true" @select="filter.extras = $event">
+                </extras-selector>
+              </div>
             </div>
           </div>
         </div>
