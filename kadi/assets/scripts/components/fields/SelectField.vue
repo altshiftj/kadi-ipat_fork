@@ -44,7 +44,7 @@ export default {
     },
     classes: {
       type: String,
-      default: 'form-control custom-select',
+      default: 'custom-select',
     },
     enableSearch: {
       type: Boolean,

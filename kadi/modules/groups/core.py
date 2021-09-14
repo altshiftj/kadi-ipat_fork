@@ -150,7 +150,7 @@ def purge_group(group):
 
 
 def search_groups(
-    query, sort="_score", hide_public=False, member_only=False, page=1, per_page=10
+    query, sort="_score", visibility=False, member_only=False, page=1, per_page=10
 ):
     """Search for and filter all groups that the current user can read.
 
@@ -159,8 +159,8 @@ def search_groups(
     :param query: The search query as string to search for the title, identifier and
         plain description of the group.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
-    :param hide_public: (optional) Flag indicating whether to exclude groups with public
-        visibility.
+    :param visibility: (optional) A value to filter the visibility of the searched
+        groups with.
     :param member_only: (optional) Flag indicating whether to exclude groups without
         membership.
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
@@ -172,8 +172,8 @@ def search_groups(
         Group.state == "active"
     )
 
-    if hide_public:
-        groups_query = groups_query.filter(Group.visibility != "public")
+    if visibility:
+        groups_query = groups_query.filter(Group.visibility == visibility)
 
     if member_only:
         groups_query = groups_query.intersect(get_user_groups(current_user))

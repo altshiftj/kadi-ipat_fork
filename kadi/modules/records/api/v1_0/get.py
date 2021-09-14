@@ -87,6 +87,7 @@ def _parse_extra_search_queries(extras_str):
     " extra metadata of a record.",
 )
 @qparam("sort", default="_score", description="The order of the search results.")
+@qparam("visibility", description="A visibility value to filter the records with.")
 @qparam(
     "collection",
     multiple=True,
@@ -101,29 +102,22 @@ def _parse_extra_search_queries(extras_str):
     " should be included.",
 )
 @qparam(
-    "tag",
-    multiple=True,
-    parse=[lower, normalize],
-    description="Tags to filter the records with.",
-)
-@qparam(
     "type",
     multiple=True,
     parse=[lower, normalize],
     description="Record types to filter the records with.",
 )
 @qparam(
+    "tag",
+    multiple=True,
+    parse=[lower, normalize],
+    description="Tags to filter the records with.",
+)
+@qparam(
     "mimetype",
     multiple=True,
     parse=[lower, strip],
     description="MIME types to filter the records with.",
-)
-@qparam(
-    "hide_public",
-    default=False,
-    parse=parse_boolean_string,
-    description="Flag indicating whether public records should be excluded in the"
-    " results.",
 )
 @status(200, "Return a paginated list of records.")
 def get_records(page, per_page, qparams):
@@ -146,12 +140,12 @@ def get_records(page, per_page, qparams):
         qparams["query"],
         extras=qparams["extras"],
         sort=qparams["sort"],
+        visibility=qparams["visibility"],
         collections=qparams["collection"],
         child_collections=qparams["child_collections"],
-        tags=qparams["tag"],
         record_types=qparams["type"],
+        tags=qparams["tag"],
         mimetypes=qparams["mimetype"],
-        hide_public=qparams["hide_public"],
         page=page,
         per_page=per_page,
     )

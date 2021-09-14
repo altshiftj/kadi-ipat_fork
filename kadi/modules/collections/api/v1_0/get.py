@@ -54,18 +54,12 @@ from kadi.modules.records.schemas import RecordSchema
 @paginated(page_max=100)
 @qparam("query", parse=strip, description="The search query.")
 @qparam("sort", default="_score", description="The order of the search results.")
+@qparam("visibility", description="A visibility value to filter the collections with.")
 @qparam(
     "tag",
     multiple=True,
     parse=[lower, normalize],
     description="Tags to filter the collections with.",
-)
-@qparam(
-    "hide_public",
-    default=False,
-    parse=parse_boolean_string,
-    description="Flag indicating whether public collections should be excluded in the"
-    " results.",
 )
 @status(200, "Return a paginated list of collections.")
 def get_collections(page, per_page, qparams):
@@ -77,8 +71,8 @@ def get_collections(page, per_page, qparams):
     collections, total_collections = search_collections(
         qparams["query"],
         sort=qparams["sort"],
+        visibility=qparams["visibility"],
         tags=qparams["tag"],
-        hide_public=qparams["hide_public"],
         page=page,
         per_page=per_page,
     )

@@ -33,11 +33,13 @@
       {% endif %}
 
       <search-per-page class="mb-4" @search="search"></search-per-page>
-      <search-toggle class="mb-4"
-                     label="{% trans %}Hide public records{% endtrans %}"
-                     param="hide_public"
-                     @search="search">
-      </search-toggle>
+      <search-selection class="mb-4"
+                        param="visibility"
+                        title="{% trans %}Visibility{% endtrans %}"
+                        :choices="[['private', '{% trans %}Private{% endtrans %}'],
+                                   ['public', '{% trans %}Public{% endtrans %}']]"
+                        @search="search">
+      </search-selection>
       <search-filter class="mb-4"
                      param="collection"
                      endpoint="{{ url_for('api.select_collections') }}"

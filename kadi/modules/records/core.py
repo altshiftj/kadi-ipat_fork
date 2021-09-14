@@ -393,12 +393,12 @@ def search_records(
     query,
     extras=None,
     sort="_score",
+    visibility=None,
     collections=None,
     child_collections=False,
-    tags=None,
     record_types=None,
+    tags=None,
     mimetypes=None,
-    hide_public=False,
     page=1,
     per_page=10,
 ):
@@ -448,19 +448,19 @@ def search_records(
             ]
 
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param visibility: (optional) A value to filter the visibility of the searched
+        records with.
     :param collections: (optional) A list of collection IDs the searched records need to
         belong to. All given collections are filtered using an *OR* operation.
     :param child_collections: (optional) Flag indicating whether the records of the
         children of the given collections should be included.
-    :param tags: (optional) A list of tag names to filter the records with before
-        searching. All given tags are filtered using an *OR* operation.
     :param record_types: (optional) A list of record types to filter the records with
         before searching. All given types are filtered using an *OR* operation.
+    :param tags: (optional) A list of tag names to filter the records with before
+        searching. All given tags are filtered using an *OR* operation.
     :param mimetypes: (optional) A list of MIME types to filter the records with before
         searching based on a record's files. All given MIME types are filtered using an
         *OR* operation.
-    :param hide_public: (optional) Flag indicating whether to exclude records with
-        public visibility.
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :return: The search results as returned by
@@ -469,6 +469,9 @@ def search_records(
     records_query = get_permitted_objects(current_user, "read", "record").filter(
         Record.state == "active"
     )
+
+    if visibility:
+        records_query = records_query.filter(Record.visibility == visibility)
 
     if collections:
         if child_collections:
@@ -484,19 +487,16 @@ def search_records(
             Collection.id.in_(collections)
         )
 
-    if tags:
-        records_query = records_query.join(Record.tags).filter(Tag.name.in_(tags))
-
     if record_types:
         records_query = records_query.filter(Record.type.in_(record_types))
+
+    if tags:
+        records_query = records_query.join(Record.tags).filter(Tag.name.in_(tags))
 
     if mimetypes:
         records_query = records_query.join(File).filter(
             File.mimetype.in_(mimetypes), File.state == "active"
         )
-
-    if hide_public:
-        records_query = records_query.filter(Record.visibility != "public")
 
     record_ids = [r.id for r in records_query.with_entities(Record.id)]
     query_str = query

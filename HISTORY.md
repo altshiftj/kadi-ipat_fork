@@ -1,5 +1,14 @@
 # Release history
 
+## 0.18.0 (Unreleased)
+
+**Changes**
+
+* Replaced the `hide_public` query parameter with `visibility` in all relevant
+  resource search API endpoints.
+* Made the visibility filters more powerful in all relevant resource search
+  interfaces in accordance with the corresponding API changes.
+
 ## 0.17.0 (2021-09-13)
 
 **Additions**

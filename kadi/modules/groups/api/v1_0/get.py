@@ -49,13 +49,7 @@ from kadi.modules.templates.schemas import TemplateSchema
 @paginated(page_max=100)
 @qparam("query", parse=strip, description="The search query.")
 @qparam("sort", default="_score", description="The order of the search results.")
-@qparam(
-    "hide_public",
-    default=False,
-    parse=parse_boolean_string,
-    description="Flag indicating whether public groups should be excluded in the"
-    " results.",
-)
+@qparam("visibility", description="A visibility value to filter the groups with.")
 @qparam(
     "member_only",
     default=False,
@@ -73,7 +67,7 @@ def get_groups(page, per_page, qparams):
     groups, total_groups = search_groups(
         qparams["query"],
         sort=qparams["sort"],
-        hide_public=qparams["hide_public"],
+        visibility=qparams["visibility"],
         member_only=qparams["member_only"],
         page=page,
         per_page=per_page,

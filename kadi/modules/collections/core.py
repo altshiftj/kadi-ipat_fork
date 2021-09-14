@@ -205,7 +205,7 @@ def link_collections(parent_collection, child_collection, user=None):
 
 
 def search_collections(
-    query, sort="_score", tags=None, hide_public=False, page=1, per_page=10
+    query, sort="_score", visibility=None, tags=None, page=1, per_page=10
 ):
     """Search for and filter all collections that the current user can read.
 
@@ -214,10 +214,10 @@ def search_collections(
     :param query: The search query as string to search for the title, identifier and
         plain description of the collection.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
+    :param visibility: (optional) A value to filter the visibility of the searched
+        collections with.
     :param tags: (optional) A list of tag names to filter the collections with before
         searching. All given tags are filtered using an *OR* operation.
-    :param hide_public: (optional) Flag indicating whether to exclude collections with
-        public visibility.
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :return: The search results as returned by
@@ -227,13 +227,15 @@ def search_collections(
         current_user, "read", "collection"
     ).filter(Collection.state == "active")
 
+    if visibility:
+        collections_query = collections_query.filter(
+            Collection.visibility == visibility
+        )
+
     if tags:
         collections_query = collections_query.join(Collection.tags).filter(
             Tag.name.in_(tags)
         )
-
-    if hide_public:
-        collections_query = collections_query.filter(Collection.visibility != "public")
 
     collection_ids = [c.id for c in collections_query.with_entities(Collection.id)]
 
