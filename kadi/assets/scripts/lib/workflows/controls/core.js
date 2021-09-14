@@ -58,6 +58,7 @@ export const InputControlMixin = {
         this.value = null;
       }
     }
+    this.putData(this.ikey, this.value);
   },
   /* eslint-enable no-undefined */
 };

@@ -76,13 +76,13 @@
     </div>
     <div class="card editor-container" :class="{'bg-light': !editable}" ref="editorContainer">
       <div class="editor-toolbar mt-1 mr-1" ref="editorToolbar">
-        <button title="Reset view" type="button" class="btn btn-link text-muted" @click="resetView">
+        <button type="button" title="Reset view" :class="toolbarBtnClasses" @click="resetView">
           <i class="fas fa-eye"></i>
         </button>
-        <button title="Toggle fullscreen" type="button" class="btn btn-link text-muted" @click="toggleFullscreen">
+        <button type="button" title="Toggle fullscreen" :class="toolbarBtnClasses" @click="toggleFullscreen">
           <i class="fas fa-expand"></i>
         </button>
-        <button title="Reset editor" type="button" class="btn btn-link text-muted" v-if="editable" @click="resetEditor">
+        <button type="button" title="Reset editor" :class="toolbarBtnClasses" v-if="editable" @click="resetEditor">
           <i class="fas fa-broom"></i>
         </button>
       </div>
@@ -162,6 +162,11 @@ export default {
       default: false,
     },
   },
+  computed: {
+    toolbarBtnClasses() {
+      return 'btn btn-link text-muted';
+    },
+  },
   watch: {
     workflowUrl() {
       this.loadWorkflow();
@@ -194,6 +199,7 @@ export default {
       if (!window.confirm('Are you sure you want to reset the editor?')) {
         return;
       }
+
       this.editor.clear();
       this.unsavedChanges_ = false;
     },

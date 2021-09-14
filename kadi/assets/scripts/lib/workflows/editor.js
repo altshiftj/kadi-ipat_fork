@@ -30,6 +30,9 @@ export default class WorkflowEditor extends Rete.NodeEditor {
       this.selected.clear();
       this.nodes.map((n) => n.update());
     });
+
+    // Disable zoom on double click.
+    this.on('zoom', ({source}) => source !== 'dblclick');
   }
 
   static iterValueAt(iterator, index) {
