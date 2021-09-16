@@ -98,6 +98,7 @@
     "deleteTemplate": "Are you sure you want to delete this template?",
     "deleteUser": "Are you sure you want to delete this user and all their resources?\nPlease enter the username to confirm:",
     "fileChanged": "The content of the file you are currently editing changed since loading it.\nDo you still want to overwrite it?",
+    "fileNameDiffers": "The file you have selected has a different name than the previous upload.\nDo you still want to continue?",
     "maxFieldLength": "Field cannot be longer than {{length}} characters.",
     "minFieldLength": "Field must be at least {{length}} characters long.",
     "minMaxFieldLength": "Field must be between {{minLength}} and {{maxLength}} characters long.",

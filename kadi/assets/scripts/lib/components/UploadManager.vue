@@ -171,6 +171,7 @@
 
 <script>
 import UploadDropzone from 'scripts/lib/components/UploadDropzone.vue';
+import LocalStorage from 'scripts/lib/storage/local.js';
 
 export default {
   components: {
@@ -185,6 +186,7 @@ export default {
       resumedUpload: null,
       replaceApplyAll: false,
       page: 1,
+      storages: {},
       stateNames: {
         paused: i18n.t('uploads.statePaused'),
         pending: i18n.t('uploads.statePending'),
@@ -218,7 +220,7 @@ export default {
       return this.uploads.slice().some((upload) => upload.state === 'uploading');
     },
     pausable() {
-      return this.uploads.slice().some((upload) => ['pending', 'uploading'].includes(upload.state));
+      return this.uploads.slice().some((upload) => this.storages[upload.storageType].isPausable(upload));
     },
     resumable() {
       return this.uploads.slice().some((upload) => this.isResumable(upload));
@@ -238,28 +240,13 @@ export default {
   },
   methods: {
     addFile(file, force = false, origin = null) {
-      const upload = {
-        id: kadi.utils.randomAlnum(), // For use in v-for before the upload has an actual ID.
+      const upload = this.storages.local.open({
         file,
         name: file.name,
         size: file.size,
-        state: 'pending',
-        chunks: [],
-        origin, // To distinguish where an upload originated from.
-        forceReplace: force, // To force replacing an existing file without warning the user.
-        skipReplace: false, // To skip replacing an existing file without warning the user.
-        progress: 0,
-        source: null,
-        chunkSize: null,
-        chunkCount: null,
-        replacedFile: null,
-        createdAt: null,
-        uploadChunkEndpoint: null,
-        finishUploadEndpoint: null,
-        deleteUploadEndpoint: null,
-        getStatusEndpoint: null,
-        viewFileEndpoint: null,
-      };
+        forceReplace: force,
+        origin,
+      });
 
       this.uploadQueue.push(upload);
       this.uploads.push(upload);
@@ -267,7 +254,7 @@ export default {
 
     confirmReplace(upload) {
       return new Promise((resolve) => {
-        $(this.$refs.replaceDialog).modal({backdrop: 'static'});
+        $(this.$refs.replaceDialog).modal({backdrop: 'static', keyboard: false});
         this.$refs.replaceDialogText.innerText = i18n.t('warning.replaceUpload', {filename: upload.name});
 
         let cancelUploadHandler = null;
@@ -298,245 +285,102 @@ export default {
         }
       }
 
+      if (file.name !== this.resumedUpload.name) {
+        if (!window.confirm(i18n.t('warning.fileNameDiffers'))) {
+          return;
+        }
+      }
+
       this.resumedUpload.file = file;
       this.resumedUpload.state = 'pending';
       this.uploadQueue.push(this.resumedUpload);
     },
 
-    async uploadNextFile() {
-      if (this.uploadQueue.length > 0 && !this.uploadInProgress) {
-        const upload = this.uploadQueue[0];
-        upload.state = 'uploading';
-
-        // Check if the upload was already initiated. We could check any property that will be set from the backend.
-        if (!upload.chunkCount) {
-          const _errorInitiatingUpload = (error) => {
-            // Some quota was exceeded.
-            if (error.request.status === 413) {
-              // Use the error message from the backend.
-              kadi.alert(error.response.data.description, {type: 'warning'});
-            } else {
-              kadi.alert(i18n.t('error.initiateUpload'), {xhr: error.request});
-            }
-            this.cancelUploads(true, upload);
-          };
-
-          try {
-            await this.initiateUpload(upload);
-          } catch (error) {
-            // A file with that name already exists in the current record.
-            if (error.request.status === 409) {
-              if (upload.skipReplace) {
-                this.cancelUploads(true, upload);
-                return;
-              }
-
-              if (!upload.forceReplace) {
-                const input = await this.confirmReplace(upload);
-
-                // Either mark all files to be replaced or just continue with the upload as normal.
-                if (input.status && input.applyAll) {
-                  for (const _upload of this.uploads.slice()) {
-                    _upload.forceReplace = true;
-                  }
-                // If applicable, mark all current uploads to be skipped and cancel the current upload either way.
-                } else if (!input.status) {
-                  if (input.applyAll) {
-                    for (const _upload of this.uploads.slice()) {
-                      _upload.skipReplace = true;
-                    }
-                  }
-
-                  this.cancelUploads(true, upload);
-                  return;
-                }
-              }
-
-              try {
-                await this.initiateUpload(upload, error.response.data.file._actions.edit_data);
-                // eslint-disable-next-line require-atomic-updates
-                upload.replacedFile = error.response.data.file;
-              } catch (error) {
-                _errorInitiatingUpload(error);
-                return;
-              }
-            } else {
-              _errorInitiatingUpload(error);
-              return;
-            }
-          }
-        }
-
-        // Loop until all chunks have been uploaded successfully. Currently, the chunks are uploaded sequentially.
-        while (true) {
-          // Check if the upload state was modified from outside.
-          if (upload.state !== 'uploading') {
-            return;
-          }
-
-          // Find the next chunk index to upload.
-          let chunkIndex = null;
-          for (let index = 0; index < upload.chunkCount; index++) {
-            const found = upload.chunks.find((chunk) => chunk.index === index && chunk.state === 'active');
-            if (!found) {
-              chunkIndex = index;
-              break;
-            }
-          }
-
-          // No index for the next chunk could be found, so we are done uploading.
-          if (chunkIndex === null) {
-            break;
-          }
-
-          const start = chunkIndex * upload.chunkSize;
-          const end = Math.min(start + upload.chunkSize, upload.size);
-          const blob = upload.file.slice(start, end);
-          let timeout = 0;
-
-          // Loop until the current chunk was uploaded successfully or the upload cannot be completed.
-          while (true) {
-            // Check if the upload state was modified from outside.
-            if (upload.state !== 'uploading') {
-              return;
-            }
-
-            try {
-              /* eslint-disable no-await-in-loop */
-              await this.uploadChunk(upload, blob, chunkIndex);
-              break;
-            } catch (error) {
-              // Check if the request was cancelled from outside.
-              if (axios.isCancel(error)) {
-                return;
-              }
-
-              // There is no point in retrying when some quota was exceeded.
-              if (error.request.status === 413) {
-                // Use the error message from the backend.
-                kadi.alert(error.response.data.description, {type: 'warning'});
-                this.pauseUploads(false, upload);
-                return;
-              }
-
-              timeout += 5000;
-              kadi.alert(i18n.t('error.uploadChunk', {timeout: timeout / 1000}), {xhr: error.request, timeout});
-              await kadi.utils.sleep(timeout);
-              /* eslint-enable no-await-in-loop */
-            }
-          }
-        }
-
-        // eslint-disable-next-line require-atomic-updates
-        upload.state = 'processing';
-
-        try {
-          await this.finishUpload(upload);
-        } catch (error) {
-          if (error.request.status === 413) {
-            // Use the error message from the backend.
-            kadi.alert(error.response.data.description, {type: 'warning'});
-          } else {
-            kadi.alert(i18n.t('error.finishUpload'), {xhr: error.request});
-          }
-          this.pauseUploads(true, upload);
-          return;
-        }
-
-        this.finalizeUpload(upload);
-        this.uploadQueue.shift();
+    async handleFileReplacement(upload) {
+      if (upload.forceReplace) {
+        return true;
       }
+
+      // Show a confirmation dialog.
+      const input = await this.confirmReplace(upload);
+
+      // Either mark all files to be replaced or just continue with the upload as normal.
+      if (input.status && input.applyAll) {
+        for (const _upload of this.uploads.slice()) {
+          _upload.forceReplace = true;
+        }
+      // If applicable, mark all current uploads to be skipped and cancel the current upload either way.
+      } else if (!input.status) {
+        // Mark the other pending uploads to not getting replaced.
+        if (input.applyAll) {
+          for (const _upload of this.uploads.slice()) {
+            _upload.skipReplace = true;
+          }
+        }
+
+        // Cancel the current upload.
+        this.cancelUploads(true, upload);
+        return false;
+      }
+
+      return true;
     },
 
-    initiateUpload(upload, endpoint = null) {
-      let _endpoint = endpoint;
-      let requestFunc = null;
-      let data = null;
+    async handleFileExists(upload) {
+      // Existing file should not be replaced.
+      if (upload.skipReplace) {
+        this.cancelUploads(true, upload);
+        return false;
+      }
 
-      if (!_endpoint) {
-        _endpoint = this.newUploadEndpoint;
-        requestFunc = axios.post;
-        data = {name: upload.name, size: upload.size};
+      // Ask the user if the file should be replaced.
+      const replacedByUser = await this.handleFileReplacement(upload);
+      return replacedByUser;
+    },
+
+    async handleError(error, upload) {
+      if (error.request.status === 409) {
+        // Handle file exists.
+        const replaceFile = await this.handleFileExists(upload);
+        return replaceFile;
+      }
+
+      // Some quota was exceeded.
+      if (error.request.status === 413) {
+        // Use the error message from the backend.
+        kadi.alert(error.response.data.description, {type: 'warning'});
       } else {
-        requestFunc = axios.put;
-        data = {size: upload.size};
+        kadi.alert(i18n.t('error.initiateUpload'), {xhr: error.request});
       }
 
-      return requestFunc(_endpoint, data)
-        .then((response) => {
-          const data = response.data;
-          upload.id = data.id;
-          upload.chunkSize = data._meta.chunk_size;
-          upload.chunkCount = data.chunk_count;
-          upload.createdAt = data.created_at;
-          upload.uploadChunkEndpoint = data._actions.upload_chunk;
-          upload.finishUploadEndpoint = data._actions.finish_upload;
-          upload.deleteUploadEndpoint = data._actions.delete;
-          upload.getStatusEndpoint = data._links.status;
-        });
+      this.cancelUploads(true, upload);
+      return false;
     },
 
-    uploadChunk(upload, blob, index) {
-      // The chunk and its metadata is uploaded using multipart/form-data encoding.
-      const chunkFormData = new FormData();
-      chunkFormData.append('blob', blob);
-      chunkFormData.append('index', index);
-      chunkFormData.append('size', blob.size);
+    async uploadNextFile() {
+      // Check precondition to start the next upload.
+      // There will be only one upload at the time.
+      if (this.uploadQueue.length === 0 || this.uploadInProgress) {
+        return;
+      }
 
-      // The cancel token allows us to cancel an ongoing request.
-      const source = axios.CancelToken.source();
-      upload.source = source;
+      // Get the next upload in the queue.
+      const upload = this.uploadQueue[0];
 
-      const config = {
-        onUploadProgress: (e) => {
-          // Stop the progress from jumping around when pausing the upload.
-          upload.progress = Math.max(this.getUploadProgress(upload, Math.min(e.loaded, blob.size)), upload.progress);
-        },
-        cancelToken: source.token,
-      };
+      // Check if the upload was already started.
+      if (upload.state !== 'pending') {
+        return;
+      }
 
-      return axios.put(upload.uploadChunkEndpoint, chunkFormData, config)
-        .then((response) => {
-          upload.chunks = response.data.chunks;
-          upload.progress = this.getUploadProgress(upload);
-        })
-        .finally(() => upload.source = null);
-    },
+      upload.state = 'uploading';
 
-    finishUpload(upload) {
-      return axios.post(upload.finishUploadEndpoint);
-    },
+      // Start the actual upload of the file.
+      await this.storages.local.save(upload);
 
-    finalizeUpload(upload) {
-      let timeout = 100;
-
-      const _updateStatus = () => {
-        if (timeout < 30000) {
-          timeout += 1000;
-        }
-
-        axios.get(upload.getStatusEndpoint)
-          .then((response) => {
-            const data = response.data;
-            if (data._meta.file) {
-              // The upload finished successfully.
-              upload.state = 'completed';
-              upload.viewFileEndpoint = data._meta.file._links.view;
-
-              this.$emit('upload-completed', data._meta.file, upload.origin);
-            } else if (data._meta.error) {
-              // The upload finished with an error.
-              kadi.alert(data._meta.error);
-              this.cancelUploads(true, upload);
-            } else {
-              // The upload is still processing.
-              window.setTimeout(_updateStatus, timeout);
-            }
-          })
-          .catch((error) => kadi.alert(i18n.t('error.updateUpload'), {xhr: error.request}));
-      };
-
-      window.setTimeout(_updateStatus, timeout);
+      // Remove the upload from the queue regardless of whether the
+      // upload was successful or not.
+      // At this point the storage tried its best to upload the file, so we are done.
+      kadi.utils.removeFromList(this.uploadQueue, upload);
     },
 
     cancelUploads(force, upload = null) {
@@ -567,26 +411,23 @@ export default {
           continue;
         }
 
-        // Cancel the current chunk upload if possible.
+        // Cancel the current request if possible.
         if (_upload.source) {
           _upload.source.cancel();
           _upload.source = null;
         }
 
-        // If the upload was already initiated, try to delete it.
-        if (_upload.deleteUploadEndpoint) {
-          axios.delete(_upload.deleteUploadEndpoint)
-            .then(() => _removeUpload(_upload))
-            .catch((error) => {
-              if (error.request.status !== 404) {
-                kadi.alert(i18n.t('error.removeUpload'), {xhr: error.request});
-              } else {
-                _removeUpload(_upload);
-              }
-            });
-        } else {
-          _removeUpload(_upload);
-        }
+        // Cancel the storage specific upload.
+        this.storages.local
+          .cancel(_upload)
+          .then(() => _removeUpload(_upload))
+          .catch((error) => {
+            if (error.request.status !== 404) {
+              kadi.alert(i18n.t('error.removeUpload'), {xhr: error.request});
+            } else {
+              _removeUpload(_upload);
+            }
+          });
       }
     },
 
@@ -599,14 +440,15 @@ export default {
       }
 
       for (const _upload of uploads) {
-        // If the upload is already processing or completed we just ignore the pause request.
-        if (!force && ['processing', 'completed'].includes(_upload.state)) {
+        const storage = this.storages[_upload.storageType];
+
+        if (!storage.isPausable(_upload)) {
           continue;
         }
 
         _upload.state = 'paused';
 
-        // Cancel the current chunk upload if possible.
+        // Cancel the current upload if possible.
         if (_upload.source) {
           _upload.source.cancel();
           _upload.source = null;
@@ -638,26 +480,8 @@ export default {
       }
     },
 
-    getTotalChunkSize(upload) {
-      // eslint-disable-next-line no-param-reassign
-      return upload.chunks.reduce((acc, chunk) => (chunk.state === 'active' ? acc += chunk.size : acc), 0);
-    },
-
-    getUploadProgress(upload, additionalSize = 0) {
-      // Special case for files with a size of 0.
-      if (upload.size === 0) {
-        return (upload.chunks.length > 0 && upload.chunks[0].state === 'active') ? 100 : 0;
-      }
-      return ((this.getTotalChunkSize(upload) + additionalSize) / upload.size) * 100;
-    },
-
     isResumable(upload) {
-      // Special case for files with a size of 0.
-      if (upload.size === 0) {
-        return upload.state === 'paused'
-          && (upload.file !== null || (upload.chunks.length > 0 && upload.chunks[0].state === 'active'));
-      }
-      return upload.state === 'paused' && (upload.file !== null || this.getTotalChunkSize(upload) === upload.size);
+      return this.storages[upload.storageType].isResumable(upload);
     },
 
     beforeUnload(e) {
@@ -670,32 +494,24 @@ export default {
     },
   },
   mounted() {
-    axios.get(this.getUploadsEndpoint)
-      .then((response) => {
-        response.data.items.forEach((upload) => {
-          upload.replacedFile = upload.file;
-          upload.file = null;
-          upload.progress = this.getUploadProgress(upload);
-          upload.source = null;
-          upload.chunkSize = response.data._meta.chunk_size;
-          upload.chunkCount = upload.chunk_count;
-          upload.createdAt = upload.created_at;
-          upload.uploadChunkEndpoint = upload._actions.upload_chunk;
-          upload.finishUploadEndpoint = upload._actions.finish_upload;
-          upload.deleteUploadEndpoint = upload._actions.delete;
-          upload.getStatusEndpoint = upload._links.status;
-          upload.uploadviewFileEndpoint = null;
+    const localStorage = new LocalStorage(this.newUploadEndpoint, this.getUploadsEndpoint);
 
-          if (upload.state === 'active') {
-            upload.state = 'paused';
-          } else if (upload.state === 'processing') {
-            this.finalizeUpload(upload);
-          }
+    localStorage.onComplete((upload, data) => this.$emit('upload-completed', data._meta.file, upload.origin));
+    localStorage.onPause(this.pauseUploads);
+    localStorage.onCancel(this.cancelUploads);
+    localStorage.onError(this.handleError);
 
-          this.uploads.push(upload);
-        });
+    this.storages.local = localStorage;
+
+    // Get the active uploads so the user can resume them.
+    localStorage
+      .loadUploads()
+      .then((fetchedUploads) => {
+        this.uploads = this.uploads.concat(fetchedUploads);
       })
-      .catch((error) => kadi.alert(i18n.t('error.loadUploads'), {xhr: error.request}));
+      .catch((error) => {
+        kadi.alert(i18n.t('error.loadUploads'), {xhr: error.request});
+      });
 
     window.addEventListener('beforeunload', this.beforeUnload);
 
