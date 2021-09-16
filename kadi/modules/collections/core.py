@@ -205,7 +205,13 @@ def link_collections(parent_collection, child_collection, user=None):
 
 
 def search_collections(
-    query, sort="_score", visibility=None, tags=None, page=1, per_page=10
+    query,
+    sort="_score",
+    visibility=None,
+    tags=None,
+    tag_operator="or",
+    page=1,
+    per_page=10,
 ):
     """Search for and filter all collections that the current user can read.
 
@@ -217,7 +223,10 @@ def search_collections(
     :param visibility: (optional) A value to filter the visibility of the searched
         collections with.
     :param tags: (optional) A list of tag names to filter the collections with before
-        searching. All given tags are filtered using an *OR* operation.
+        searching. All given tags are filtered using the operator specified via
+        ``tag_operator``.
+    :param tag_operator: (optional) The operator to filter the tags with. One of
+        ``"or"`` or ``"and"``.
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :return: The search results as returned by
@@ -233,9 +242,15 @@ def search_collections(
         )
 
     if tags:
-        collections_query = collections_query.join(Collection.tags).filter(
-            Tag.name.in_(tags)
-        )
+        if tag_operator == "and":
+            for tag in tags:
+                collections_query = collections_query.filter(
+                    Collection.tags.any(Tag.name == tag)
+                )
+        else:
+            collections_query = collections_query.join(Collection.tags).filter(
+                Tag.name.in_(tags)
+            )
 
     collection_ids = [c.id for c in collections_query.with_entities(Collection.id)]
 

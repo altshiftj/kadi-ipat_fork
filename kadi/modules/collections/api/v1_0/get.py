@@ -61,6 +61,12 @@ from kadi.modules.records.schemas import RecordSchema
     parse=[lower, normalize],
     description="Tags to filter the collections with.",
 )
+@qparam(
+    "tag_operator",
+    default="or",
+    parse=[lower, strip],
+    description="The operator to filter the tags with.",
+)
 @status(200, "Return a paginated list of collections.")
 def get_collections(page, per_page, qparams):
     """Get all collections or search and filter for specific collections.
@@ -73,6 +79,7 @@ def get_collections(page, per_page, qparams):
         sort=qparams["sort"],
         visibility=qparams["visibility"],
         tags=qparams["tag"],
+        tag_operator=qparams["tag_operator"],
         page=page,
         per_page=per_page,
     )

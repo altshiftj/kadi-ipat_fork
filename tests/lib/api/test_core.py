@@ -104,7 +104,7 @@ def test_check_access_token_scopes(new_access_token):
     ):
         assert check_access_token_scopes("record.read")
         assert check_access_token_scopes(
-            "record.read", "collection.read", operator="OR"
+            "record.read", "collection.read", operator="or"
         )
         assert not check_access_token_scopes("test.test")
         assert not check_access_token_scopes("collection.read")

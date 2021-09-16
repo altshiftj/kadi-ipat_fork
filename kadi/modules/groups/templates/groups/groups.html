@@ -28,7 +28,8 @@
       <search-selection class="mb-4"
                         param="visibility"
                         title="{% trans %}Visibility{% endtrans %}"
-                        :choices="[['private', '{% trans %}Private{% endtrans %}'],
+                        :choices="[['', ''],
+                                   ['private', '{% trans %}Private{% endtrans %}'],
                                    ['public', '{% trans %}Public{% endtrans %}']]"
                         @search="search">
       </search-selection>

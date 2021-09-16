@@ -13,11 +13,10 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card">
-    <div class="card-header py-2">{{ title }}</div>
-    <div class="card-body p-3">
+  <div :class="{'card': showBorder}">
+    <div class="card-header py-2" v-if="title">{{ title }}</div>
+    <div :class="{'card-body p-3': showBorder}">
       <select class="custom-select custom-select-sm" v-model="value">
-        <option value=""></option>
         <option v-for="choice in choices" :key="choice[0]" :value="choice[0]">{{ choice[1] }}</option>
       </select>
     </div>
@@ -28,14 +27,21 @@
 export default {
   data() {
     return {
-      value: '',
+      value: null,
       initialized: false,
     };
   },
   props: {
     param: String,
-    title: String,
     choices: Array,
+    title: {
+      type: String,
+      default: null,
+    },
+    showBorder: {
+      type: Boolean,
+      default: true,
+    },
   },
   watch: {
     value() {
@@ -47,6 +53,8 @@ export default {
     },
   },
   mounted() {
+    this.value = this.choices[0][0];
+
     if (kadi.utils.hasSearchParam(this.param)) {
       const param = kadi.utils.getSearchParam(this.param);
 
@@ -60,12 +68,12 @@ export default {
         }
       }
 
-      // If the parameter value is invalid, replace it with the default.
+      // If the parameter value exists but is invalid, replace it with the default.
       const url = kadi.utils.setSearchParam(this.param, this.value);
       kadi.utils.replaceState(url);
     }
 
-    this.initialized = true;
+    this.$nextTick(() => this.initialized = true);
   },
 };
 </script>

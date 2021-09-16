@@ -2,6 +2,11 @@
 
 ## 0.18.0 (Unreleased)
 
+**Additions**
+
+* Added a `tag_operator` query parameter to the resource search interfaces and
+  API endpoints to specify the operator that tags are filtered with.
+
 **Changes**
 
 * Replaced the `hide_public` query parameter with `visibility` in all relevant

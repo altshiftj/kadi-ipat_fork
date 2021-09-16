@@ -114,6 +114,12 @@ def _parse_extra_search_queries(extras_str):
     description="Tags to filter the records with.",
 )
 @qparam(
+    "tag_operator",
+    default="or",
+    parse=[lower, strip],
+    description="The operator to filter the tags with.",
+)
+@qparam(
     "mimetype",
     multiple=True,
     parse=[lower, strip],
@@ -145,6 +151,7 @@ def get_records(page, per_page, qparams):
         child_collections=qparams["child_collections"],
         record_types=qparams["type"],
         tags=qparams["tag"],
+        tag_operator=qparams["tag_operator"],
         mimetypes=qparams["mimetype"],
         page=page,
         per_page=per_page,

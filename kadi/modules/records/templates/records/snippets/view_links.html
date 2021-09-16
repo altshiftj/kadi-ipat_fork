@@ -41,13 +41,11 @@
   <record-links-view endpoint="{{ url_for('api.get_record_links', id=record.id, direction='to') }}"
                      title="{% trans %}Outgoing record links{% endtrans %}"
                      direction="to">
-    <template>
-      <div class="d-md-flex justify-content-end mb-3">
-        <button class="btn btn-sm btn-light" @click="visualizeLinks = true">
-          <i class="fas fa-eye"></i> {% trans %}Visualize record links{% endtrans %}
-        </button>
-      </div>
-    </template>
+    <div class="d-md-flex justify-content-end mb-3">
+      <button class="btn btn-sm btn-light" @click="visualizeLinks = true">
+        <i class="fas fa-eye"></i> {% trans %}Visualize record links{% endtrans %}
+      </button>
+    </div>
   </record-links-view>
   <hr>
   <record-links-view endpoint="{{ url_for('api.get_record_links', id=record.id, direction='from') }}"

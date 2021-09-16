@@ -398,6 +398,7 @@ def search_records(
     child_collections=False,
     record_types=None,
     tags=None,
+    tag_operator="or",
     mimetypes=None,
     page=1,
     per_page=10,
@@ -424,7 +425,7 @@ def search_records(
                     "link": "and",
                     # The key of the metadata entry.
                     "key": "sample key",
-                    # The type of the metadata entry, one of "str", "numeric", bool" or
+                    # The type of the metadata entry, one of "str", "numeric", "bool" or
                     # "date". Note that there are no separate types for integer and
                     # float values.
                     "type": "str",
@@ -457,7 +458,10 @@ def search_records(
     :param record_types: (optional) A list of record types to filter the records with
         before searching. All given types are filtered using an *OR* operation.
     :param tags: (optional) A list of tag names to filter the records with before
-        searching. All given tags are filtered using an *OR* operation.
+        searching. All given tags are filtered using the operator specified via
+        ``tag_operator``.
+    :param tag_operator: (optional) The operator to filter the tags with. One of
+        ``"or"`` or ``"and"``.
     :param mimetypes: (optional) A list of MIME types to filter the records with before
         searching based on a record's files. All given MIME types are filtered using an
         *OR* operation.
@@ -491,7 +495,11 @@ def search_records(
         records_query = records_query.filter(Record.type.in_(record_types))
 
     if tags:
-        records_query = records_query.join(Record.tags).filter(Tag.name.in_(tags))
+        if tag_operator == "and":
+            for tag in tags:
+                records_query = records_query.filter(Record.tags.any(Tag.name == tag))
+        else:
+            records_query = records_query.join(Record.tags).filter(Tag.name.in_(tags))
 
     if mimetypes:
         records_query = records_query.join(File).filter(

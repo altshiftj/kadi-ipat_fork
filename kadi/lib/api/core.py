@@ -129,13 +129,13 @@ def create_access_token(*, name, user=None, expires_at=None, token=None, scopes=
     return access_token
 
 
-def check_access_token_scopes(*scopes, operator="AND"):
+def check_access_token_scopes(*scopes, operator="and"):
     r"""Check if the current personal access token contains certain scopes.
 
     :param \*scopes: One or multiple scopes in the form of ``"<object>.<action>"``. See
         :class:`.AccessTokenScope`.
     :param operator: (optional) The operator the given scopes should be combined with.
-        One of ``"AND"`` or ``"OR"``.
+        One of ``"and"`` or ``"or"``.
     :return: ``True`` if the access token either contains all required scopes, has full
         access or the current request contains no valid access token at all, ``False``
         otherwise or if the given operator is invalid.
@@ -157,16 +157,16 @@ def check_access_token_scopes(*scopes, operator="AND"):
     valid_scopes = [scope in access_token_scopes for scope in required_scopes]
 
     if (
-        operator not in ["AND", "OR"]
-        or (operator == "AND" and not all(valid_scopes))
-        or (operator == "OR" and not any(valid_scopes))
+        operator not in ["and", "or"]
+        or (operator == "and" and not all(valid_scopes))
+        or (operator == "or" and not any(valid_scopes))
     ):
         return False
 
     return True
 
 
-def scopes_required(*scopes, operator="AND"):
+def scopes_required(*scopes, operator="and"):
     r"""Decorator to add required access token scopes to an API endpoint.
 
     The scopes are only checked if the current request actually contains a valid

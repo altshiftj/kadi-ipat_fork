@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-09-14 15:20+0200\n"
+"POT-Creation-Date: 2021-09-16 08:48+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -385,7 +385,7 @@ msgstr ""
 #: modules/main/templates/main/home.html:90 modules/records/export.py:468
 #: modules/records/forms.py:363
 #: modules/records/templates/records/manage_links.html:34
-#: modules/records/templates/records/snippets/view_links.html:59
+#: modules/records/templates/records/snippets/view_links.html:57
 #: templates/base.html:44
 msgid "Collections"
 msgstr ""
@@ -404,7 +404,7 @@ msgstr ""
 #: modules/groups/templates/groups/snippets/view_collections.html:16
 #: modules/records/export.py:486
 #: modules/records/templates/records/snippets/manage_collection_links.html:28
-#: modules/records/templates/records/snippets/view_links.html:60
+#: modules/records/templates/records/snippets/view_links.html:58
 msgid "No collections."
 msgstr ""
 
@@ -677,17 +677,39 @@ msgstr ""
 msgid "Create new collection"
 msgstr ""
 
-#: modules/collections/templates/collections/collections.html:37
-#: modules/records/templates/records/records.html:68
+#: modules/collections/templates/collections/collections.html:32
+#: modules/groups/templates/groups/groups.html:32
+#: modules/records/templates/records/records.html:40
+msgid "Private"
+msgstr ""
+
+#: modules/collections/templates/collections/collections.html:33
+#: modules/groups/templates/groups/groups.html:33
+#: modules/records/templates/records/records.html:41
+msgid "Public"
+msgstr ""
+
+#: modules/collections/templates/collections/collections.html:39
+#: modules/records/templates/records/records.html:69
 msgid "Filter by tag"
 msgstr ""
 
-#: modules/collections/templates/collections/collections.html:38
-#: modules/records/templates/records/records.html:69
+#: modules/collections/templates/collections/collections.html:40
+#: modules/records/templates/records/records.html:70
 msgid "Select tags"
 msgstr ""
 
-#: modules/collections/templates/collections/collections.html:44
+#: modules/collections/templates/collections/collections.html:45
+#: modules/records/templates/records/records.html:75
+msgid "Or"
+msgstr ""
+
+#: modules/collections/templates/collections/collections.html:45
+#: modules/records/templates/records/records.html:76
+msgid "And"
+msgstr ""
+
+#: modules/collections/templates/collections/collections.html:53
 msgid "Collections represent simple, logical groupings of multiple records."
 msgstr ""
 
@@ -855,7 +877,7 @@ msgid "Advanced search"
 msgstr ""
 
 #: modules/collections/templates/collections/snippets/view_overview.html:74
-#: modules/records/templates/records/records.html:51
+#: modules/records/templates/records/records.html:52
 msgid "Include child collections"
 msgstr ""
 
@@ -921,11 +943,11 @@ msgstr ""
 msgid "Create new group"
 msgstr ""
 
-#: modules/groups/templates/groups/groups.html:35
+#: modules/groups/templates/groups/groups.html:37
 msgid "Show only groups with membership"
 msgstr ""
 
-#: modules/groups/templates/groups/groups.html:42
+#: modules/groups/templates/groups/groups.html:44
 msgid ""
 "Groups can be used to group several users together, allowing for easier "
 "access management."
@@ -1022,14 +1044,14 @@ msgid "Search existing records"
 msgstr ""
 
 #: modules/main/templates/main/home.html:60
-#: modules/records/templates/records/records.html:82
+#: modules/records/templates/records/records.html:91
 msgid ""
 "Records are the basic components of Kadi4Mat, as they contain data and "
 "connect it with metadata."
 msgstr ""
 
 #: modules/main/templates/main/home.html:63
-#: modules/records/templates/records/records.html:85
+#: modules/records/templates/records/records.html:94
 msgid ""
 "The data of a record can either consist of a single file or of multiple "
 "files (e.g. a series of multiple images) all sharing the same metadata."
@@ -1369,35 +1391,27 @@ msgstr ""
 msgid "Publish record"
 msgstr ""
 
-#: modules/records/templates/records/records.html:39
-msgid "Private"
-msgstr ""
-
-#: modules/records/templates/records/records.html:40
-msgid "Public"
-msgstr ""
-
-#: modules/records/templates/records/records.html:46
+#: modules/records/templates/records/records.html:47
 msgid "Filter by collection"
 msgstr ""
 
-#: modules/records/templates/records/records.html:47
+#: modules/records/templates/records/records.html:48
 msgid "Select collections"
 msgstr ""
 
-#: modules/records/templates/records/records.html:61
+#: modules/records/templates/records/records.html:62
 msgid "Filter by type"
 msgstr ""
 
-#: modules/records/templates/records/records.html:62
+#: modules/records/templates/records/records.html:63
 msgid "Select types"
 msgstr ""
 
-#: modules/records/templates/records/records.html:75
+#: modules/records/templates/records/records.html:84
 msgid "Filter by MIME type"
 msgstr ""
 
-#: modules/records/templates/records/records.html:76
+#: modules/records/templates/records/records.html:85
 msgid "Select MIME types"
 msgstr ""
 
@@ -1453,7 +1467,7 @@ msgid "Outgoing record links"
 msgstr ""
 
 #: modules/records/templates/records/snippets/manage_record_links.html:34
-#: modules/records/templates/records/snippets/view_links.html:54
+#: modules/records/templates/records/snippets/view_links.html:52
 msgid "Incoming record links"
 msgstr ""
 
@@ -1498,7 +1512,7 @@ msgstr ""
 msgid "Filter by identifier"
 msgstr ""
 
-#: modules/records/templates/records/snippets/view_links.html:47
+#: modules/records/templates/records/snippets/view_links.html:46
 msgid "Visualize record links"
 msgstr ""
 

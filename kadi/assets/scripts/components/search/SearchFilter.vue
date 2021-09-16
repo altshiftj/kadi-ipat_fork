@@ -83,6 +83,7 @@ export default {
     addItem(item, search = true) {
       for (const _item of this.items) {
         if (_item.id === item.id) {
+          this.removeItem(item);
           return;
         }
       }
