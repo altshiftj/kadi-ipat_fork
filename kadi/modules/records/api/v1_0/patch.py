@@ -11,6 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_login import current_user
+
+from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
@@ -20,13 +23,16 @@ from kadi.lib.api.utils import status
 from kadi.lib.resources.api import change_role
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
+from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.schemas import RoleSchema
 from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.core import update_record
 from kadi.modules.records.files import update_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordLink
 from kadi.modules.records.schemas import FileSchema
+from kadi.modules.records.schemas import RecordLinkSchema
 from kadi.modules.records.schemas import RecordSchema
 
 
@@ -51,6 +57,41 @@ def edit_record(id):
         return json_error_response(409, description="Error updating record.")
 
     return json_response(200, RecordSchema().dump(record))
+
+
+@bp.patch("/records/<int:record_id>/records/<int:link_id>")
+@permission_required("link", "record", "record_id")
+@scopes_required("record.link")
+@reqschema(
+    RecordLinkSchema(only=["name"]),
+    description="The metadata of the new record link.",
+)
+@status(200, "Return the updated record link.")
+def edit_record_link(record_id, link_id, schema):
+    """Update a record link.
+
+    Will update the (outgoing) record link specified by the given *link_id* from the
+    record specified by the given *record_id*.
+    """
+    record = Record.query.get_active_or_404(record_id)
+    record_link = RecordLink.query.get_or_404(link_id)
+
+    if record.id != record_link.record_from_id:
+        return json_error_response(404)
+
+    if not has_permission(
+        current_user, "link", "record", object_id=record_link.record_to_id
+    ):
+        return json_error_response(
+            403, description="No permission to update record link."
+        )
+
+    record_link.name = schema.load_or_400()["name"]
+    db.session.commit()
+
+    return json_response(
+        200, RecordLinkSchema(exclude=["record_from"]).dump(record_link)
+    )
 
 
 @bp.patch("/records/<int:record_id>/roles/users/<int:user_id>")

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-09-16 08:48+0200\n"
+"POT-Creation-Date: 2021-09-17 13:58+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -726,12 +726,12 @@ msgstr "Tags auswählen"
 msgid "Or"
 msgstr "Oder"
 
-#: modules/collections/templates/collections/collections.html:45
+#: modules/collections/templates/collections/collections.html:46
 #: modules/records/templates/records/records.html:76
 msgid "And"
 msgstr "Und"
 
-#: modules/collections/templates/collections/collections.html:53
+#: modules/collections/templates/collections/collections.html:54
 msgid "Collections represent simple, logical groupings of multiple records."
 msgstr ""
 "Collections repräsentieren einfache, logische Gruppierungen mehrerer "
@@ -768,7 +768,7 @@ msgstr "Weitere Einstellungen"
 #: modules/collections/templates/collections/new_collection.html:37
 #: modules/collections/templates/collections/snippets/manage_record_links.html:19
 #: modules/records/templates/records/new_record.html:83
-#: modules/records/templates/records/snippets/manage_record_links.html:18
+#: modules/records/templates/records/snippets/manage_record_links.html:25
 msgid "Search for records"
 msgstr "Nach Records suchen"
 
@@ -1499,6 +1499,7 @@ msgid "No preview available."
 msgstr "Keine Vorschau vorhanden."
 
 #: modules/records/templates/records/snippets/base_record_form.html:22
+#: modules/records/templates/records/snippets/manage_record_links.html:16
 #: modules/templates/templates/templates/snippets/record_template_form.html:21
 msgid "Enter or search for a record type"
 msgstr "Record-Typ eingeben oder suchen"
@@ -1522,12 +1523,12 @@ msgstr "Datei editieren"
 msgid "Update data"
 msgstr "Daten aktualisieren"
 
-#: modules/records/templates/records/snippets/manage_record_links.html:29
+#: modules/records/templates/records/snippets/manage_record_links.html:36
 #: modules/records/templates/records/snippets/view_links.html:42
 msgid "Outgoing record links"
 msgstr "Ausgehende Record-Links"
 
-#: modules/records/templates/records/snippets/manage_record_links.html:34
+#: modules/records/templates/records/snippets/manage_record_links.html:41
 #: modules/records/templates/records/snippets/view_links.html:52
 msgid "Incoming record links"
 msgstr "Eingehende Record-Links"
@@ -1753,7 +1754,7 @@ msgid "Expired"
 msgstr "Abgelaufen"
 
 #: modules/settings/templates/settings/manage_tokens.html:127
-#: modules/settings/templates/settings/manage_tokens.html:149
+#: modules/settings/templates/settings/manage_tokens.html:150
 msgid "Never"
 msgstr "Nie"
 
@@ -1761,7 +1762,11 @@ msgstr "Nie"
 msgid "Full access"
 msgstr "Vollzugriff"
 
-#: modules/settings/templates/settings/manage_tokens.html:148
+#: modules/settings/templates/settings/manage_tokens.html:140
+msgid "Remove token"
+msgstr "Token entfernen"
+
+#: modules/settings/templates/settings/manage_tokens.html:149
 msgid "Last used:"
 msgstr "Zuletzt verwendet:"
 
@@ -1909,7 +1914,11 @@ msgstr "Nur Sysadmins"
 msgid "Active"
 msgstr "Aktiv"
 
-#: modules/sysadmin/templates/sysadmin/manage_users.html:163
+#: modules/sysadmin/templates/sysadmin/manage_users.html:149
+msgid "Delete user"
+msgstr "Benutzer löschen"
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:164
 msgid "Register a new local user"
 msgstr "Einen neuen lokalen Benutzer registrieren"
 

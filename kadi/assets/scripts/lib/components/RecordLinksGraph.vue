@@ -69,6 +69,7 @@ import * as d3 from 'd3';
 export default {
   data() {
     return {
+      suffix: kadi.utils.randomAlnum(), // To create unique IDs.
       svg: null,
       legendContainer: null,
       graphContainer: null,
@@ -85,7 +86,6 @@ export default {
       forceDisabled: false,
       loading: true,
       timeoutHandle: null,
-      suffix: kadi.utils.randomAlnum(),
       colors: {
         link: '#c9c9c9',
         linkHover: '#8a8a8a',

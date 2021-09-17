@@ -146,6 +146,7 @@
                 <div class="col-xl-1 d-xl-flex justify-content-end">
                   <button type="button"
                           class="btn btn-sm btn-danger"
+                          title="{% trans %}Delete user{% endtrans %}"
                           :disabled="user.disabled || user.id === {{ current_user.id }}"
                           @click="deleteUser(user)">
                     <i class="fas fa-trash"></i>
@@ -195,7 +196,7 @@
         changeRole(user) {
           this.$set(user, 'disabled', true);
 
-          axios.patch(user._actions.change_role, {'name': user.system_role})
+          axios.patch(user._actions.change_role, {name: user.system_role})
             .then(() => kadi.alert(i18n.t('success.changeRole'), {type: 'success', scrollTo: false}))
             .catch((error) => kadi.alert(i18n.t('error.changeRole'), {xhr: error.request}))
             .finally(() => user.disabled = false);

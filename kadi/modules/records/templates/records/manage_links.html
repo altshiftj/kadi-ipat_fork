@@ -39,30 +39,3 @@
     </nav-tabs>
   </div>
 {% endblock %}
-
-{% block scripts %}
-  <script nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
-      methods: {
-        removeRecordLink(recordLink) {
-          if (!window.confirm(i18n.t('warning.removeIdentifier', {identifier: recordLink.name}))) {
-            return;
-          }
-
-          this.$set(recordLink, 'disabled', true);
-
-          axios.delete(recordLink._actions.remove_link)
-            .then(() => {
-              this.$refs.pagination.update();
-              kadi.alert(i18n.t('success.removeRecordLink'), {type: 'success', scrollTo: false});
-            })
-            .catch((error) => {
-              kadi.alert(i18n.t('error.removeRecordLink'), {xhr: error.request});
-              recordLink.disabled = false;
-            });
-        },
-      },
-    });
-  </script>
-{% endblock %}

@@ -99,7 +99,7 @@
 export default {
   data() {
     return {
-      suffix: kadi.utils.randomAlnum(),
+      suffix: kadi.utils.randomAlnum(), // To create unique IDs.
       exportData: null,
       loading: true,
       showUpdateButton: false,

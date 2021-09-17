@@ -41,6 +41,7 @@
             <div class="col-md-2 d-md-flex justify-content-end">
               <button type="button"
                       class="btn btn-sm btn-light"
+                      title="Remove link"
                       :disabled="resource.disabled"
                       @click="removeLink(resource)">
                 <i class="fas fa-trash"></i>

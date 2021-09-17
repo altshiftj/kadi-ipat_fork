@@ -27,30 +27,47 @@
         <li class="list-group-item bg-light py-2">
           <div class="row">
             <div class="col-lg-3">Name</div>
-            <div class="col-lg-4">Record</div>
+            <div class="col-lg-3">Record</div>
             <div class="col-lg-3">Created at</div>
           </div>
         </li>
         <li class="list-group-item py-1" v-for="link in props.items" :key="link.id">
           <div class="row align-items-center">
-            <div class="col-lg-3">{{ link.name }}</div>
-            <div class="col-lg-4">
+            <div class="col-lg-10" v-if="link.editing">
+              <input class="form-control my-2" v-model.trim="link.name">
+            </div>
+            <div class="col-lg-3" v-if="!link.editing">{{ link.name }}</div>
+            <div class="col-lg-3" v-if="!link.editing">
               <a :href="direction === 'to' ? link.record_to._links.view : link.record_from._links.view">
                 <basic-resource-info :resource="direction === 'to' ? link.record_to : link.record_from">
                 </basic-resource-info>
               </a>
             </div>
-            <div class="col-lg-4">
+            <div class="col-lg-4" v-if="!link.editing">
               <local-timestamp :timestamp="link.created_at"></local-timestamp>
               <br>
               <small class="text-muted">
                 (<from-now :timestamp="link.created_at"></from-now>)
               </small>
             </div>
-            <div class="col-lg-1 d-lg-flex justify-content-end">
-              <button type="button" class="btn btn-sm btn-light" @click="removeLink(link)" :disabled="link.disabled">
-                <i class="fas fa-trash"></i>
-              </button>
+            <div class="col-lg-2 d-lg-flex justify-content-end">
+              <div class="btn-group">
+                <button type="button"
+                        class="btn btn-sm btn-light"
+                        title="Edit link"
+                        @click="editLink(link)"
+                        :disabled="link.disabled">
+                  <i class="fas fa-pencil-alt" v-if="!link.editing"></i>
+                  <i class="fas fa-check" v-else></i>
+                </button>
+                <button type="button"
+                        class="btn btn-sm btn-light"
+                        title="Remove link"
+                        @click="removeLink(link)"
+                        :disabled="link.disabled">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
             </div>
           </div>
         </li>
@@ -79,6 +96,28 @@ export default {
     },
   },
   methods: {
+    editLink(link) {
+      if (!link.editing) {
+        this.$set(link, 'editing', true);
+        link.prevName = link.name;
+      } else {
+        this.$set(link, 'editing', false);
+
+        if (link.name === link.prevName) {
+          return;
+        }
+
+        this.$set(link, 'disabled', true);
+
+        axios.patch(link._actions.edit, {name: link.name})
+          .then(() => kadi.alert(i18n.t('success.editRecordLink'), {type: 'success', scrollTo: false}))
+          .catch((error) => {
+            this.$refs.pagination.update();
+            kadi.alert(i18n.t('error.editRecordLink'), {xhr: error.request});
+          })
+          .finally(() => link.disabled = false);
+      }
+    },
     removeLink(link) {
       if (!window.confirm(i18n.t('warning.removeIdentifier', {identifier: link.name}))) {
         return;
@@ -86,7 +125,7 @@ export default {
 
       this.$set(link, 'disabled', true);
 
-      axios.delete(link._actions.remove_link)
+      axios.delete(link._actions.remove)
         .then(() => {
           this.$refs.pagination.update();
           kadi.alert(i18n.t('success.removeRecordLink'), {type: 'success', scrollTo: false});

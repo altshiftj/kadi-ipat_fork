@@ -179,14 +179,14 @@ export default {
   },
   data() {
     return {
-      suffix: kadi.utils.randomAlnum(),
+      suffix: kadi.utils.randomAlnum(), // To create unique IDs.
+      storages: {},
       uploads: [],
       uploadQueue: [],
       addedFileTimeoutHandle: null,
       resumedUpload: null,
       replaceApplyAll: false,
       page: 1,
-      storages: {},
       stateNames: {
         paused: i18n.t('uploads.statePaused'),
         pending: i18n.t('uploads.statePending'),
@@ -231,6 +231,7 @@ export default {
   },
   watch: {
     uploadQueue() {
+      // When adding lots of files simultaneously, wait until they have all been added to the queue before uploading.
       if (this.addedFileTimeoutHandle !== null) {
         window.clearTimeout(this.addedFileTimeoutHandle);
       }
@@ -309,16 +310,16 @@ export default {
         for (const _upload of this.uploads.slice()) {
           _upload.forceReplace = true;
         }
-      // If applicable, mark all current uploads to be skipped and cancel the current upload either way.
+      // If applicable, mark all current uploads to be skipped and cancel the current upload.
       } else if (!input.status) {
-        // Mark the other pending uploads to not getting replaced.
+        // Mark all pending uploads as not to be replaced.
         if (input.applyAll) {
           for (const _upload of this.uploads.slice()) {
             _upload.skipReplace = true;
           }
         }
 
-        // Cancel the current upload.
+        // Cancel the current upload either way.
         this.cancelUploads(true, upload);
         return false;
       }
@@ -340,7 +341,7 @@ export default {
 
     async handleError(error, upload) {
       if (error.request.status === 409) {
-        // Handle file exists.
+        // Handle file already existing.
         const replaceFile = await this.handleFileExists(upload);
         return replaceFile;
       }
@@ -358,8 +359,7 @@ export default {
     },
 
     async uploadNextFile() {
-      // Check precondition to start the next upload.
-      // There will be only one upload at the time.
+      // Check precondition to start the next upload. There will be only one upload at a time.
       if (this.uploadQueue.length === 0 || this.uploadInProgress) {
         return;
       }
@@ -367,7 +367,7 @@ export default {
       // Get the next upload in the queue.
       const upload = this.uploadQueue[0];
 
-      // Check if the upload was already started.
+      // Check if the upload was already started just in case.
       if (upload.state !== 'pending') {
         return;
       }
@@ -377,9 +377,8 @@ export default {
       // Start the actual upload of the file.
       await this.storages.local.save(upload);
 
-      // Remove the upload from the queue regardless of whether the
-      // upload was successful or not.
-      // At this point the storage tried its best to upload the file, so we are done.
+      // Remove the upload from the queue regardless of whether it was successful or not. At this point, the storage
+      // tried its best to upload the file, so we are done.
       kadi.utils.removeFromList(this.uploadQueue, upload);
     },
 
@@ -418,8 +417,7 @@ export default {
         }
 
         // Cancel the storage specific upload.
-        this.storages.local
-          .cancel(_upload)
+        this.storages.local.cancel(_upload)
           .then(() => _removeUpload(_upload))
           .catch((error) => {
             if (error.request.status !== 404) {
@@ -448,7 +446,7 @@ export default {
 
         _upload.state = 'paused';
 
-        // Cancel the current upload if possible.
+        // Cancel the current request if possible.
         if (_upload.source) {
           _upload.source.cancel();
           _upload.source = null;
@@ -504,8 +502,7 @@ export default {
     this.storages.local = localStorage;
 
     // Get the active uploads so the user can resume them.
-    localStorage
-      .loadUploads()
+    localStorage.loadUploads()
       .then((fetchedUploads) => {
         this.uploads = this.uploads.concat(fetchedUploads);
       })

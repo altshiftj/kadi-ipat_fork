@@ -137,6 +137,7 @@
                 <div class="col-md-1 d-md-flex justify-content-end">
                   <button type="button"
                           class="btn btn-sm btn-light"
+                          title="{% trans %}Remove token{% endtrans %}"
                           @click="removeToken(token)"
                           :disabled="token.disabled">
                     <i class="fas fa-trash"></i>

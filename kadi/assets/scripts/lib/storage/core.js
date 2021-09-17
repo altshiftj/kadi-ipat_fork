@@ -35,28 +35,26 @@ export default class BaseStorage {
   }
 
   save() {
-    throw new Error(`Implement abstract method "save"
-    to save files in storage ${this.storageType}`);
+    throw new Error(`Implement abstract method "save" to save files in storage '${this.storageType}'.`);
   }
 
   cancel() {
-    throw new Error(`Implement abstract method "cancel"
-    to cancel uploads to storage ${this.storageType}`);
+    throw new Error(`Implement abstract method "cancel" to cancel uploads to storage '${this.storageType}'.`);
   }
 
   getUploadProgress() {
-    throw new Error(`Implement abstract method "getUploadProgress"
-    to get the progress of uploads to storage ${this.storageType}`);
+    throw new Error('Implement abstract method "getUploadProgress" to get the progress of uploads for storage'
+                     + ` '${this.storageType}'.`);
   }
 
   isPausable() {
-    throw new Error(`Implement abstract method "isPausable"
-    to check if a upload to storage ${this.storageType} can be paused.`);
+    throw new Error(`Implement abstract method "isPausable" to check if an upload to storage '${this.storageType}' can`
+                    + ' be paused.');
   }
 
   isResumable() {
-    throw new Error(`Implement abstract method "isResumable"
-    to check if a upload to storage ${this.storageType} can be resumed.`);
+    throw new Error(`Implement abstract method "isResumable" to check if an upload to storage '${this.storageType}' can`
+                     + ' be resumed.');
   }
 
   onPause(pauseCallback) {

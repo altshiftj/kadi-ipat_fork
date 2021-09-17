@@ -6,6 +6,8 @@
 
 * Added a `tag_operator` query parameter to the resource search interfaces and
   API endpoints to specify the operator that tags are filtered with.
+* Added functionality to edit the names of existing record links via the web
+  interface and API.
 
 **Changes**
 
@@ -13,6 +15,8 @@
   resource search API endpoints.
 * Made the visibility filters more powerful in all relevant resource search
   interfaces in accordance with the corresponding API changes.
+* Renamed the `_actions.remove_link` property to `_actions.remove` when
+  retrieving record links via the API.
 
 ## 0.17.0 (2021-09-13)
 

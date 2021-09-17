@@ -15,13 +15,59 @@
 import BaseStorage from 'scripts/lib/storage/core.js';
 
 export default class LocalStorage extends BaseStorage {
-  /* eslint-disable class-methods-use-this */
-
   constructor(newUploadEndpoint, getUploadsEndpoint) {
     super();
     this.storageType = 'local';
     this.newUploadEndpoint = newUploadEndpoint;
     this.getUploadsEndpoint = getUploadsEndpoint;
+  }
+
+  static initiateUpload(upload, endpoint = null) {
+    let _endpoint = endpoint;
+    let requestFunc = null;
+    let data = null;
+
+    // Initial request to retrieve the upload infos.
+    if (!_endpoint) {
+      _endpoint = upload.newUploadEndpoint;
+      requestFunc = axios.post;
+      data = {name: upload.name, size: upload.size};
+    } else {
+      requestFunc = axios.put;
+      data = {size: upload.size};
+    }
+
+    return requestFunc(_endpoint, data)
+      .then((response) => {
+        const data = response.data;
+        upload.id = data.id;
+        upload.chunkSize = data._meta.chunk_size;
+        upload.chunkCount = data.chunk_count;
+        upload.createdAt = data.created_at;
+        upload.uploadChunkEndpoint = data._actions.upload_chunk;
+        upload.finishUploadEndpoint = data._actions.finish_upload;
+        upload.deleteUploadEndpoint = data._actions.delete;
+        upload.getStatusEndpoint = data._links.status;
+      });
+  }
+
+  static findNextChunkIndex(upload) {
+    let chunkIndex = null;
+    for (let index = 0; index < upload.chunkCount; index++) {
+      const found = upload.chunks.find((chunk) => chunk.index === index && chunk.state === 'active');
+
+      if (!found) {
+        chunkIndex = index;
+        break;
+      }
+    }
+
+    return chunkIndex;
+  }
+
+  static getTotalChunkSize(upload) {
+    // eslint-disable-next-line no-param-reassign
+    return upload.chunks.reduce((acc, chunk) => (chunk.state === 'active' ? acc += chunk.size : acc), 0);
   }
 
   open(config) {
@@ -88,6 +134,8 @@ export default class LocalStorage extends BaseStorage {
 
     this.finalizeUpload(upload);
   }
+
+  /* eslint-disable class-methods-use-this */
 
   cancel(upload) {
     if (upload.deleteUploadEndpoint) {
@@ -187,54 +235,6 @@ export default class LocalStorage extends BaseStorage {
     };
 
     window.setTimeout(_updateStatus, timeout);
-  }
-
-  static initiateUpload(upload, endpoint = null) {
-    let _endpoint = endpoint;
-    let requestFunc = null;
-    let data = null;
-
-    // Initial request to retrieve the upload infos.
-    if (!_endpoint) {
-      _endpoint = upload.newUploadEndpoint;
-      requestFunc = axios.post;
-      data = {name: upload.name, size: upload.size};
-    } else {
-      requestFunc = axios.put;
-      data = {size: upload.size};
-    }
-
-    return requestFunc(_endpoint, data)
-      .then((response) => {
-        const data = response.data;
-        upload.id = data.id;
-        upload.chunkSize = data._meta.chunk_size;
-        upload.chunkCount = data.chunk_count;
-        upload.createdAt = data.created_at;
-        upload.uploadChunkEndpoint = data._actions.upload_chunk;
-        upload.finishUploadEndpoint = data._actions.finish_upload;
-        upload.deleteUploadEndpoint = data._actions.delete;
-        upload.getStatusEndpoint = data._links.status;
-      });
-  }
-
-  static findNextChunkIndex(upload) {
-    let chunkIndex = null;
-    for (let index = 0; index < upload.chunkCount; index++) {
-      const found = upload.chunks.find((chunk) => chunk.index === index && chunk.state === 'active');
-
-      if (!found) {
-        chunkIndex = index;
-        break;
-      }
-    }
-
-    return chunkIndex;
-  }
-
-  static getTotalChunkSize(upload) {
-    // eslint-disable-next-line no-param-reassign
-    return upload.chunks.reduce((acc, chunk) => (chunk.state === 'active' ? acc += chunk.size : acc), 0);
   }
 
   uploadChunk(upload, blob, index) {

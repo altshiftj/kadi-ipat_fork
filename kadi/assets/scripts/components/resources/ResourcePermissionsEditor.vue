@@ -58,6 +58,7 @@
             <div class="col-md-1 d-md-flex justify-content-end">
               <button type="button"
                       class="btn btn-sm btn-light"
+                      title="Remove role"
                       :disabled="subject.disabled"
                       @click="removeRole(subject)">
                 <i class="fas fa-trash"></i>

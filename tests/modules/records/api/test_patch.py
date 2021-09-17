@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from kadi.lib.web import url_for
+from kadi.modules.records.core import link_records
 from tests.modules.utils import check_api_patch_subject_resource_role
 from tests.utils import check_api_response
 
@@ -24,6 +25,24 @@ def test_edit_record(api_client, dummy_access_token, dummy_record):
 
     check_api_response(response)
     assert dummy_record.identifier == "test"
+
+
+def test_edit_record_link(
+    api_client, db, dummy_access_token, dummy_record, dummy_user, new_record
+):
+    """Test the "api.edit_record_link" endpoint."""
+    record_link = link_records("dummy", dummy_record, new_record(), user=dummy_user)
+    db.session.commit()
+
+    response = api_client(dummy_access_token).patch(
+        url_for(
+            "api.edit_record_link", record_id=dummy_record.id, link_id=record_link.id
+        ),
+        json={"name": "test"},
+    )
+
+    check_api_response(response)
+    assert record_link.name == "test"
 
 
 def test_change_record_user_role(

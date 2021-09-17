@@ -215,6 +215,8 @@ class RecordLinkSchema(KadiSchema):
 
     created_at = fields.DateTime(dump_only=True)
 
+    last_modified = fields.DateTime(dump_only=True)
+
     _links = fields.Method("_generate_links")
 
     _actions = fields.Method("_generate_actions")
@@ -228,9 +230,12 @@ class RecordLinkSchema(KadiSchema):
 
     def _generate_actions(self, obj):
         return {
-            "remove_link": url_for(
+            "edit": url_for(
+                "api.edit_record_link", record_id=obj.record_from_id, link_id=obj.id
+            ),
+            "remove": url_for(
                 "api.remove_record_link", record_id=obj.record_from_id, link_id=obj.id
-            )
+            ),
         }
 
 
