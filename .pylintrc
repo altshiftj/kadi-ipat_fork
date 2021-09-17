@@ -63,6 +63,7 @@ confidence=
 disable=attribute-defined-outside-init,
         bare-except,
         broad-except,
+        consider-using-f-string,
         cyclic-import,
         duplicate-code,
         import-outside-toplevel,
