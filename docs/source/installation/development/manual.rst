@@ -120,50 +120,43 @@ Kadi4Mat
 ~~~~~~~~
 
 Some environment variables need to be set in order to use the application and the
-correct configuration. Those can be set either directly on the command line each time or
-in a ``.env`` file (which needs to be created first) residing in the project's root
-directory, i.e. ``${HOME}/workspace/kadi`` when following along with the example
-directory structure. More details about this can be found in the `Flask Documentation
-<https://flask.palletsprojects.com/cli/#environment-variables-from-dotenv>`__.
+correct configuration. Those can be set either directly on the command line each time
+or, more conveniently, in a ``.env`` file, which is read each time the application is
+started.
 
-When using the command line, the following can be used to specify how to load the
-application and to set the correct environment for development:
-
-.. code-block:: bash
-
-    export FLASK_APP=${HOME}/workspace/kadi/kadi/wsgi.py
-    export FLASK_ENV=development
-
-Alternatively when using the ``.env`` file instead:
+This file should reside in the project's root directory, i.e.
+``${HOME}/workspace/kadi/.env`` when following along with the example directory
+structure. After creating it, the following content needs to be added, again, assuming
+the example directory structure:
 
 .. code-block:: none
 
     FLASK_APP=${HOME}/workspace/kadi/kadi/wsgi.py
     FLASK_ENV=development
 
-For the development environment all configuration values have default values set which
-correspond to the configuration values used in this documentation, so no further changes
-should be necessary. However, if any of those values need to be changed regardless, it
-is best done using the ``KADI_CONFIG_FILE`` environment variable. This variable needs to
-point to a valid configuration file (which needs to be created first) in which the
-desired values can be specified. For example, the following can be run on the command
-line, assuming the specified file is our configuration file:
+More details about this file can also be found in the `Flask Documentation
+<https://flask.palletsprojects.com/cli/#environment-variables-from-dotenv>`__.
 
-.. code-block:: bash
+For the development environment, all configuration values, e.g. regarding the database,
+have default values set, which correspond to the configuration described in this
+documentation, so no further changes should be necessary.
 
-    export KADI_CONFIG_FILE=${HOME}/workspace/kadi/config/config.py
-
-Similarly, the same can again be specified in the ``.env`` file instead:
+If necessary, customizing any configuration values is best done using the
+``KADI_CONFIG_FILE`` environment variable. This variable needs to point to a valid
+configuration file, which also needs to be created first, in which the desired values
+can be specified. As before, the ``.env`` file can be used for convenience, e.g.
+assuming the config file resides in ``config/config.py`` relative to the project's
+example root directory:
 
 .. code-block:: none
 
     KADI_CONFIG_FILE=${HOME}/workspace/kadi/config/config.py
 
 Please see :ref:`Configuration <installation-configuration>` for more information about
-the configuration file and values. Also check out the manual :ref:`production
-<installation-production-manual-configuration-kadi4mat>` installation for an example and
-``kadi/config.py`` to see all default configuration values for the different
-environments (grouped via different classes).
+the configuration file itself and its values. Also, check out the manual
+:ref:`production <installation-production-manual-configuration-kadi4mat-config>`
+installation for an example and ``kadi/config.py`` to see all default configuration
+values for the different environments (grouped via different classes).
 
 Setting up the application
 --------------------------

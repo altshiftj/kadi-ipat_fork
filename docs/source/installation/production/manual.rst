@@ -128,6 +128,8 @@ activating the virtual environment:
     kadi $ echo 'export KADI_CONFIG_FILE=${HOME}/config/kadi.py' >> ~/.profile
     kadi $ echo 'test -z "${VIRTUAL_ENV}" && source ${HOME}/venv/bin/activate' >> ~/.profile
 
+.. _installation-production-manual-configuration-kadi4mat-config:
+
 Shown below is an example of such a configuration file, listing the most important
 configuration options. This example can be used as a starting point after adjusting some
 of the sample values, most importantly the *server name*, *secret key*, *uploads/storage
