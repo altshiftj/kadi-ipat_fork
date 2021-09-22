@@ -11,10 +11,50 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import current_app
+from flask import request
 from flask_wtf.csrf import CSRFProtect
 
 from kadi.lib.api.blueprint import bp
 
 
-csrf = CSRFProtect()
+class KadiCSRFProtect(CSRFProtect):
+    """Custom CSRF protection.
+
+    Workaround to prevent the full read of the multipart/form-data when
+    the CSRF-token can be found in the HTTP-headers.
+    """
+
+    def __init__(self, app=None):
+        super().__init__(app=app)
+
+    def _get_csrf_token(self):
+        # find the token in the headers before accessing the form.
+        for header_name in current_app.config["WTF_CSRF_HEADERS"]:
+            csrf_token = request.headers.get(header_name)
+
+            if csrf_token:
+                return csrf_token
+
+        # find the token in the form data
+        # Caution: Accessing the form via 'request.form' or 'request.files' causes
+        # a full read of the input stream.
+        field_name = current_app.config["WTF_CSRF_FIELD_NAME"]
+        base_token = request.form.get(field_name)
+
+        if base_token:
+            return base_token
+
+        # if the form has a prefix, the name will be {prefix}-csrf_token
+        for key in request.form:
+            if key.endswith(field_name):
+                csrf_token = request.form[key]
+
+                if csrf_token:
+                    return csrf_token
+
+        return None
+
+
+csrf = KadiCSRFProtect()
 csrf.exempt(bp)
