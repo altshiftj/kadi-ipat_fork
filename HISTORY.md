@@ -18,6 +18,11 @@
 * Renamed the `_actions.remove_link` property to `_actions.remove` when
   retrieving record links via the API.
 
+**Fixes**
+
+* Fixed the record link SVG export either producing incorrect results or not
+  working at all when unicode symbols are involved.
+
 ## 0.17.0 (2021-09-13)
 
 **Additions**

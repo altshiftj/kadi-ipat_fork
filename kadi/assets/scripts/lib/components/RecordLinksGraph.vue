@@ -149,6 +149,12 @@ export default {
       const color = type === null ? 'grey' : scale(type);
       return darker ? d3.color(color).darker(1) : color;
     },
+    b64EncodeUnicode(str) {
+      // See also: https://developer.mozilla.org/en-US/docs/Glossary/Base64
+      return window.btoa(window.encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function(match, p1) {
+        return String.fromCharCode(`0x${p1}`);
+      }));
+    },
     downloadGraph() {
       const svg = this.svg.node().cloneNode();
       const graph = this.graphContainer.node().cloneNode(true);
@@ -165,7 +171,7 @@ export default {
       graph.setAttribute('transform', `translate(${-bbox.x + margin},${-bbox.y + margin}) scale(1)`);
 
       const xmlString = `<?xml version="1.0" encoding="utf-8"?>${new XMLSerializer().serializeToString(svg)}`;
-      const svgData = `data:image/svg+xml;base64,${window.btoa(xmlString)}`;
+      const svgData = `data:image/svg+xml;base64,${this.b64EncodeUnicode(xmlString)}`;
 
       const startNode = this.nodes.find((node) => node.id === this.startRecord);
       const filename = `${startNode ? startNode.identifier_full : 'links'}.svg`;
