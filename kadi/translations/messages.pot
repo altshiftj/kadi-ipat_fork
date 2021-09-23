@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-09-17 13:58+0200\n"
+"POT-Creation-Date: 2021-09-23 14:16+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -157,7 +157,7 @@ msgid "Password"
 msgstr ""
 
 #: modules/accounts/forms.py:68 modules/accounts/forms.py:80
-#: modules/accounts/views.py:62 modules/main/templates/main/index.html:68
+#: modules/accounts/views.py:62 modules/main/templates/main/index.html:59
 #: templates/base.html:150
 msgid "Login"
 msgstr ""
@@ -744,7 +744,7 @@ msgstr ""
 #: modules/collections/templates/collections/new_collection.html:37
 #: modules/collections/templates/collections/snippets/manage_record_links.html:19
 #: modules/records/templates/records/new_record.html:83
-#: modules/records/templates/records/snippets/manage_record_links.html:25
+#: modules/records/templates/records/snippets/manage_record_links.html:18
 msgid "Search for records"
 msgstr ""
 
@@ -832,7 +832,7 @@ msgstr ""
 #: modules/collections/templates/collections/snippets/manage_record_permissions.html:17
 #: modules/main/templates/main/help.html:19
 #: modules/main/templates/main/home.html:37
-#: modules/main/templates/main/index.html:59 modules/main/views.py:78
+#: modules/main/templates/main/index.html:50 modules/main/views.py:78
 #: templates/base.html:219
 msgid "Help"
 msgstr ""
@@ -1016,7 +1016,7 @@ msgid "https://www.iam.kit.edu/cms/english"
 msgstr ""
 
 #: modules/main/templates/main/home.html:27
-#: modules/main/templates/main/index.html:47
+#: modules/main/templates/main/index.html:38
 msgid "Welcome to Kadi4Mat."
 msgstr ""
 
@@ -1025,7 +1025,7 @@ msgid "You are currently logged in as"
 msgstr ""
 
 #: modules/main/templates/main/home.html:34
-#: modules/main/templates/main/index.html:56
+#: modules/main/templates/main/index.html:47
 msgid "About Kadi4Mat"
 msgstr ""
 
@@ -1066,7 +1066,7 @@ msgstr ""
 msgid "View all"
 msgstr ""
 
-#: modules/main/templates/main/index.html:49
+#: modules/main/templates/main/index.html:40
 msgid ""
 "Kadi4Mat is the <strong>Karlsruhe Data Infrastructure for Materials "
 "Science</strong>, an open source software for managing research data."
@@ -1438,7 +1438,6 @@ msgid "No preview available."
 msgstr ""
 
 #: modules/records/templates/records/snippets/base_record_form.html:22
-#: modules/records/templates/records/snippets/manage_record_links.html:16
 #: modules/templates/templates/templates/snippets/record_template_form.html:21
 msgid "Enter or search for a record type"
 msgstr ""
@@ -1462,12 +1461,16 @@ msgstr ""
 msgid "Update data"
 msgstr ""
 
-#: modules/records/templates/records/snippets/manage_record_links.html:36
+#: modules/records/templates/records/snippets/manage_record_links.html:24
+msgid "Enter or search for a name"
+msgstr ""
+
+#: modules/records/templates/records/snippets/manage_record_links.html:33
 #: modules/records/templates/records/snippets/view_links.html:42
 msgid "Outgoing record links"
 msgstr ""
 
-#: modules/records/templates/records/snippets/manage_record_links.html:41
+#: modules/records/templates/records/snippets/manage_record_links.html:38
 #: modules/records/templates/records/snippets/view_links.html:52
 msgid "Incoming record links"
 msgstr ""
@@ -1588,39 +1591,39 @@ msgstr ""
 msgid "Error changing password."
 msgstr ""
 
-#: modules/settings/views.py:152
+#: modules/settings/views.py:153
 msgid "Access token created successfully."
 msgstr ""
 
-#: modules/settings/views.py:160
+#: modules/settings/views.py:161
 msgid "Error creating access token."
 msgstr ""
 
 #: modules/settings/templates/settings/manage_tokens.html:93
 #: modules/settings/templates/settings/snippets/menu.html:29
-#: modules/settings/views.py:164
+#: modules/settings/views.py:165
 msgid "Access tokens"
 msgstr ""
 
-#: modules/settings/views.py:187
+#: modules/settings/views.py:188
 msgid "Service disconnected successfully."
 msgstr ""
 
 #: modules/settings/templates/settings/snippets/menu.html:33
-#: modules/settings/views.py:194
+#: modules/settings/views.py:195
 msgid "Connected services"
 msgstr ""
 
-#: modules/settings/views.py:234
+#: modules/settings/views.py:235
 msgid "Error connecting service."
 msgstr ""
 
-#: modules/settings/views.py:247
+#: modules/settings/views.py:248
 msgid "Service connected successfully."
 msgstr ""
 
 #: modules/settings/templates/settings/snippets/menu.html:37
-#: modules/settings/views.py:255
+#: modules/settings/views.py:256
 msgid "Trash"
 msgstr ""
 

@@ -100,7 +100,13 @@ def test_download_temporary_file(
 
 @pytest.mark.parametrize(
     "endpoint",
-    ["select_records", "select_record_types", "select_mimetypes", "select_files"],
+    [
+        "select_records",
+        "select_record_types",
+        "select_mimetypes",
+        "select_files",
+        "select_link_names",
+    ],
 )
 def test_select_endpoints(endpoint, client, user_session):
     """Test the internal "api.select_*" endpoints."""

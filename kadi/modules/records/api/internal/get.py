@@ -41,6 +41,7 @@ from kadi.modules.records.files import (
 from kadi.modules.records.files import get_permitted_files
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.previews import get_preview_data
 from kadi.modules.records.previews import preview_file as _preview_file
@@ -312,5 +313,41 @@ def select_files(qparams):
                 ),
             }
         )
+
+    return json_response(200, data)
+
+
+@bp.get("/records/links/select", v=None)
+@login_required
+@internal_endpoint
+@qparam("page", default=1, parse=int)
+@qparam("term", parse=strip)
+def select_link_names(qparams):
+    """Search the names of record links in dynamic selections.
+
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the links of
+    records the current user has read permission for are considered.
+    """
+    record_ids_query = (
+        get_permitted_objects(current_user, "read", "record")
+        .filter(Record.state == "active")
+        .with_entities(Record.id)
+    )
+
+    paginated_record_links = (
+        RecordLink.query.filter(
+            RecordLink.record_from_id.in_(record_ids_query),
+            RecordLink.record_to_id.in_(record_ids_query),
+            RecordLink.name.ilike(f"%{qparams['term']}%"),
+        )
+        .distinct()
+        .order_by(RecordLink.name)
+        .with_entities(RecordLink.name)
+        .paginate(qparams["page"], 10, False)
+    )
+
+    data = {"results": [], "pagination": {"more": paginated_record_links.has_next}}
+    for record_link in paginated_record_links.items:
+        data["results"].append({"id": record_link.name, "text": record_link.name})
 
     return json_response(200, data)

@@ -20,7 +20,11 @@
                         :field="{{ json_field(record_form.record) }}"
                         :request-params="{action: 'link', exclude: {{ record.id }}}">
   </dynamic-select-field>
-  <text-field :field="{{ json_field(record_form.name) }}"></text-field>
+  <dynamic-select-field endpoint="{{ url_for('api.select_link_names') }}"
+                        placeholder="{% trans %}Enter or search for a name{% endtrans %}"
+                        :field="{{ json_field(record_form.name) }}"
+                        :tags="true">
+  </dynamic-select-field>
   <select-field :field="{{ json_field(record_form.link_direction) }}"></select-field>
   <submit-field :field="{{ json_field(record_form.submit) }}"></submit-field>
 </submission-form>

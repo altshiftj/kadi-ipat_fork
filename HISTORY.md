@@ -8,6 +8,8 @@
   API endpoints to specify the operator that tags are filtered with.
 * Added functionality to edit the names of existing record links via the web
   interface and API.
+* Added functionality to select existing link names when linking records via
+  the web interface.
 
 **Changes**
 
