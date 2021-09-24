@@ -12,6 +12,16 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
+{# Preload a WOFF2 font with the given filename. #}
+{% macro preload_font(filename) %}
+  {# Do not use the manifest mapping because the regular font file is referenced in the main style sheet. #}
+  <link href="{{ url_for('static', filename='dist/fonts/{}.woff2'.format(filename)) }}"
+        rel="preload"
+        as="font"
+        type="font/woff2"
+        crossorigin>
+{% endmacro %}
+
 {# Render a hidden input field for use in forms containing the current CSRF token. #}
 {% macro render_csrf() %}
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
