@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card">
+  <div class="card" ref="container">
     <div class="card-header py-2">
       <div class="d-flex justify-content-between align-items-center">
         <span v-if="initialized">{{ i18n.t('search.results', {count: total}) }}</span>
@@ -114,6 +114,7 @@ export default {
       pageParam: 'page',
       initialized: false,
       loading: false,
+      timeoutHandle: null,
     };
   },
   props: {
@@ -126,9 +127,9 @@ export default {
     updatePage(page) {
       const url = kadi.utils.setSearchParam(this.pageParam, page);
       kadi.utils.replaceState(url);
-      this.search(false);
+      this.search(false, true);
     },
-    search(removePageParam = true) {
+    search(removePageParam = true, scrollIntoView = false) {
       this.loading = true;
 
       if (removePageParam) {
@@ -137,28 +138,41 @@ export default {
         this.$refs.pagination.setPage(1);
       }
 
-      const paramsObj = {};
-      const params = new URLSearchParams(new URL(window.location).search);
-      for (const key of params.keys()) {
-        paramsObj[key] = params.getAll(key);
+      const _updateData = () => {
+        const params = {};
+        const searchParam = new URLSearchParams(new URL(window.location).search);
+
+        for (const key of searchParam.keys()) {
+          params[key] = searchParam.getAll(key);
+        }
+
+        axios.get(this.endpoint, {params})
+          .then((response) => {
+            const data = response.data;
+            this.resources = data.items;
+            this.total = data._pagination.total_items;
+            this.perPage = Number.parseInt(kadi.utils.getSearchParam('per_page'), 10) || 10;
+
+            if (!this.initialized) {
+              this.$refs.pagination.setPage(data._pagination.page);
+            }
+          })
+          .catch((error) => kadi.alert(i18n.t('error.loadData'), {request: error.request, scrollTo: false}))
+          .finally(() => {
+            this.initialized = true;
+            this.loading = false;
+
+            if (scrollIntoView) {
+              kadi.utils.scrollIntoView(this.$refs.container, 'top');
+            }
+          });
+      };
+
+      if (this.timeoutHandle !== null) {
+        window.clearTimeout(this.timeoutHandle);
       }
 
-      axios.get(this.endpoint, {params: paramsObj})
-        .then((response) => {
-          const data = response.data;
-          this.resources = data.items;
-          this.total = data._pagination.total_items;
-          this.perPage = Number.parseInt(kadi.utils.getSearchParam('per_page'), 10) || 10;
-
-          if (!this.initialized) {
-            this.$refs.pagination.setPage(data._pagination.page);
-          }
-        })
-        .catch((error) => kadi.alert(i18n.t('error.loadData'), {request: error.request, scrollTo: false}))
-        .finally(() => {
-          this.initialized = true;
-          this.loading = false;
-        });
+      this.timeoutHandle = window.setTimeout(_updateData, 500);
     },
   },
   mounted() {

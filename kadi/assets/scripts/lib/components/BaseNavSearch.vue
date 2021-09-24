@@ -13,8 +13,8 @@
    - limitations under the License. -->
 
 <template>
-  <div class="dropdown" ref="dropdown">
-    <div class="input-group input-group-sm reponsive-width" data-toggle="dropdown">
+  <div class="dropdown" :id="`dropdown-${id}`" :class="{'show': dropdownActive}">
+    <div class="input-group input-group-sm responsive-width" @click="showDropdown">
       <input class="form-control custom-input" :placeholder="i18n.t('misc.quickSearch')" v-model="query" ref="input">
       <div class="input-group-append" v-if="query">
         <button type="button" class="btn btn-sm clear-btn input-group-append-content" @click.stop="clearQuery">
@@ -27,7 +27,7 @@
         </span>
       </div>
     </div>
-    <div class="dropdown-menu reponsive-width p-0">
+    <div class="dropdown-menu responsive-width p-0" :class="{'d-block': dropdownActive}">
       <div v-if="initialized">
         <div class="px-2 my-1" v-if="items.length === 0">
           <strong class="text-muted font-sm">{{ i18n.t('misc.noResults') }}</strong>
@@ -89,7 +89,7 @@
   padding-right: 0.75rem !important;
 }
 
-.reponsive-width {
+.responsive-width {
   width: 200px;
 
   @media (min-width: 1200px) {
@@ -102,10 +102,12 @@
 export default {
   data() {
     return {
+      id: kadi.utils.randomAlnum(),
       query: '',
       items: [],
-      timeoutHandle: null,
+      dropdownActive: false,
       initialized: false,
+      timeoutHandle: null,
     };
   },
   props: {
@@ -117,10 +119,6 @@ export default {
     },
   },
   methods: {
-    clearQuery() {
-      this.query = '';
-      this.$refs.input.focus();
-    },
     search() {
       if (this.timeoutHandle !== null) {
         window.clearTimeout(this.timeoutHandle);
@@ -134,9 +132,31 @@ export default {
           });
       }, 500);
     },
+    showDropdown() {
+      if (!this.dropdownActive) {
+        this.dropdownActive = true;
+
+        if (!this.initialized) {
+          this.search();
+        }
+      }
+    },
+    clearQuery() {
+      this.query = '';
+      this.dropdownActive = true;
+      this.$refs.input.focus();
+    },
+    outsideClickHandler(event) {
+      if (event.target.closest(`#dropdown-${this.id}`) === null) {
+        this.dropdownActive = false;
+      }
+    },
   },
   mounted() {
-    $(this.$refs.dropdown).on('show.bs.dropdown', () => this.search());
+    window.addEventListener('click', this.outsideClickHandler);
+  },
+  beforeDestroy() {
+    window.removeEventListener('click', this.outsideClickHandler);
   },
 };
 </script>
