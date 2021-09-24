@@ -83,7 +83,7 @@ export default {
           kadi.alert('Link removed successfully.', {type: 'success', scrollTo: false});
         })
         .catch((error) => {
-          kadi.alert('Error removing link.', {xhr: error.request});
+          kadi.alert('Error removing link.', {request: error.request});
           resource.disabled = false;
         });
     },

@@ -112,8 +112,8 @@ export default {
         axios.patch(link._actions.edit, {name: link.name})
           .then(() => kadi.alert(i18n.t('success.editRecordLink'), {type: 'success', scrollTo: false}))
           .catch((error) => {
-            this.$refs.pagination.update();
-            kadi.alert(i18n.t('error.editRecordLink'), {xhr: error.request});
+            link.name = link.prevName;
+            kadi.alert(i18n.t('error.editRecordLink'), {request: error.request});
           })
           .finally(() => link.disabled = false);
       }
@@ -131,7 +131,7 @@ export default {
           kadi.alert(i18n.t('success.removeRecordLink'), {type: 'success', scrollTo: false});
         })
         .catch((error) => {
-          kadi.alert(i18n.t('error.removeRecordLink'), {xhr: error.request});
+          kadi.alert(i18n.t('error.removeRecordLink'), {request: error.request});
           link.disabled = false;
         });
     },

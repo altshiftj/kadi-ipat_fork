@@ -198,7 +198,7 @@
 
           axios.patch(user._actions.change_role, {name: user.system_role})
             .then(() => kadi.alert(i18n.t('success.changeRole'), {type: 'success', scrollTo: false}))
-            .catch((error) => kadi.alert(i18n.t('error.changeRole'), {xhr: error.request}))
+            .catch((error) => kadi.alert(i18n.t('error.changeRole'), {request: error.request}))
             .finally(() => user.disabled = false);
         },
         toggleProperty(user, sysadmin) {
@@ -209,7 +209,7 @@
               this.$refs.pagination.update();
               kadi.alert(i18n.t('success.changeState'), {type: 'success', scrollTo: false});
             })
-            .catch((error) => kadi.alert(i18n.t('error.changeState'), {xhr: error.request}))
+            .catch((error) => kadi.alert(i18n.t('error.changeState'), {request: error.request}))
             .finally(() => user.disabled = false);
         },
         deleteUser(user) {
@@ -226,7 +226,7 @@
               kadi.alert(i18n.t('success.deleteUser'), {type: 'success', scrollTo: false});
             })
             .catch((error) => {
-              kadi.alert(i18n.t('error.deleteUser'), {xhr: error.request});
+              kadi.alert(i18n.t('error.deleteUser'), {request: error.request});
               user.disabled = false;
             });
         },

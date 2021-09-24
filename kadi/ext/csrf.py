@@ -21,31 +21,32 @@ from kadi.lib.api.blueprint import bp
 class KadiCSRFProtect(CSRFProtect):
     """Custom CSRF protection.
 
-    Workaround to prevent the full read of the multipart/form-data when
-    the CSRF-token can be found in the HTTP-headers.
+    Reimplements the original "_get_csrf_token" method, but checks the headers for the
+    CSRF token before the form to prevent the full read of the multipart/form-data when
+    the CSRF token can already be found in the HTTP headers.
+
+    :param app: (optional) The application object.
     """
 
     def __init__(self, app=None):
         super().__init__(app=app)
 
     def _get_csrf_token(self):
-        # find the token in the headers before accessing the form.
+        # Check the headers for the token.
         for header_name in current_app.config["WTF_CSRF_HEADERS"]:
             csrf_token = request.headers.get(header_name)
 
             if csrf_token:
                 return csrf_token
 
-        # find the token in the form data
-        # Caution: Accessing the form via 'request.form' or 'request.files' causes
-        # a full read of the input stream.
+        # Check the form for the token. Note that accessing the form via "request.form"
+        # (or "request.files") causes a full read of the input stream.
         field_name = current_app.config["WTF_CSRF_FIELD_NAME"]
         base_token = request.form.get(field_name)
 
         if base_token:
             return base_token
 
-        # if the form has a prefix, the name will be {prefix}-csrf_token
         for key in request.form:
             if key.endswith(field_name):
                 csrf_token = request.form[key]

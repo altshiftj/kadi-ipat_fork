@@ -24,19 +24,19 @@ def test_csrf_session(monkeypatch, client, user_session):
     with user_session():
         monkeypatch.setitem(current_app.config, "WTF_CSRF_ENABLED", True)
 
-        csrf_message = b"The CSRF token is missing."
+        error_message = b"The CSRF token is missing."
 
         response = client.post(url_for("records.new_record"))
 
         check_view_response(response, status_code=400)
-        assert csrf_message in response.data
+        assert error_message in response.data
 
         response = client.post(
             url_for("records.new_record"), data={"csrf_token": generate_csrf()}
         )
 
         check_view_response(response)
-        assert csrf_message not in response.data
+        assert error_message not in response.data
 
 
 def test_csrf_api(monkeypatch, api_client, client, dummy_access_token, user_session):
@@ -51,7 +51,7 @@ def test_csrf_api(monkeypatch, api_client, client, dummy_access_token, user_sess
         )
         check_api_response(response, status_code=201)
 
-    # Test the API using the session (see kadi/ext/login.py).
+    # Test the API using the session (see also kadi/ext/login.py).
     with user_session():
         monkeypatch.setitem(current_app.config, "WTF_CSRF_ENABLED", True)
 

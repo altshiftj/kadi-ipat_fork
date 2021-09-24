@@ -106,7 +106,7 @@ export default {
               this.totalUnfiltered = this.total;
             }
           })
-          .catch((error) => kadi.alert('Error loading data.', {xhr: error.request, scrollTo: false}))
+          .catch((error) => kadi.alert('Error loading data.', {request: error.request, scrollTo: false}))
           .finally(() => this.loading = false);
       };
 

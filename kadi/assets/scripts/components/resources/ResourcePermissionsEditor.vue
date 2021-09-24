@@ -93,7 +93,7 @@ export default {
 
       axios.patch(subject._actions.change_role || subject._actions.change_member, {name: subject.role.name})
         .then(() => kadi.alert('Role changed successfully.', {type: 'success', scrollTo: false}))
-        .catch((error) => kadi.alert('Error changing role.', {xhr: error.request}))
+        .catch((error) => kadi.alert('Error changing role.', {request: error.request}))
         .finally(() => subject.disabled = false);
     },
     removeRole(subject) {
@@ -110,7 +110,7 @@ export default {
           kadi.alert('Role removed successfully.', {type: 'success', scrollTo: false});
         })
         .catch((error) => {
-          kadi.alert('Error removing role.', {xhr: error.request});
+          kadi.alert('Error removing role.', {request: error.request});
           subject.disabled = false;
         });
     },

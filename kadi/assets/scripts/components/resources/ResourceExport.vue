@@ -163,7 +163,7 @@ export default {
             this.$nextTick(() => kadi.utils.scrollIntoView(this.$refs.preview, 'top'));
           }
         })
-        .catch((error) => kadi.alert(i18n.t('error.loadExportData'), {xhr: error.request}));
+        .catch((error) => kadi.alert(i18n.t('error.loadExportData'), {request: error.request}));
     },
     updatePreview() {
       this.updateExportData(true);

@@ -515,7 +515,7 @@ export default {
           this.drawGraph();
           this.filterNodes();
         })
-        .catch((error) => kadi.alert('Error loading record links.', {xhr: error.request}))
+        .catch((error) => kadi.alert('Error loading record links.', {request: error.request}))
         .finally(() => this.loading = false);
     },
   },

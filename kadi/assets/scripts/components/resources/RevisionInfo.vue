@@ -104,7 +104,7 @@ export default {
         this.revision = response.data;
         this.initialized = true;
       })
-      .catch((error) => kadi.alert('Error loading revision.', {xhr: error.request}));
+      .catch((error) => kadi.alert('Error loading revision.', {request: error.request}));
   },
 };
 </script>

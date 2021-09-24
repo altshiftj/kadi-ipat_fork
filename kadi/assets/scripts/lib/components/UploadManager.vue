@@ -351,7 +351,7 @@ export default {
         // Use the error message from the backend.
         kadi.alert(error.response.data.description, {type: 'warning'});
       } else {
-        kadi.alert(i18n.t('error.initiateUpload'), {xhr: error.request});
+        kadi.alert(i18n.t('error.initiateUpload'), {request: error.request});
       }
 
       this.cancelUploads(true, upload);
@@ -421,7 +421,7 @@ export default {
           .then(() => _removeUpload(_upload))
           .catch((error) => {
             if (error.request.status !== 404) {
-              kadi.alert(i18n.t('error.removeUpload'), {xhr: error.request});
+              kadi.alert(i18n.t('error.removeUpload'), {request: error.request});
             } else {
               _removeUpload(_upload);
             }
@@ -507,7 +507,7 @@ export default {
         this.uploads = this.uploads.concat(fetchedUploads);
       })
       .catch((error) => {
-        kadi.alert(i18n.t('error.loadUploads'), {xhr: error.request});
+        kadi.alert(i18n.t('error.loadUploads'), {request: error.request});
       });
 
     window.addEventListener('beforeunload', this.beforeUnload);

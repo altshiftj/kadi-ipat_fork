@@ -248,7 +248,7 @@ export default {
             kadi.alert('Error parsing workflow data.');
           }
         })
-        .catch((error) => kadi.alert('Error loading workflow.', {xhr: error.request}));
+        .catch((error) => kadi.alert('Error loading workflow.', {request: error.request}));
     },
     addTool(tool) {
       const componentName = ToolComponent.nameFromTool(tool);

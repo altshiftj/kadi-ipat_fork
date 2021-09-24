@@ -154,7 +154,7 @@ export default {
             this.$refs.pagination.setPage(data._pagination.page);
           }
         })
-        .catch((error) => kadi.alert(i18n.t('error.loadData'), {xhr: error.request, scrollTo: false}))
+        .catch((error) => kadi.alert(i18n.t('error.loadData'), {request: error.request, scrollTo: false}))
         .finally(() => {
           this.initialized = true;
           this.loading = false;

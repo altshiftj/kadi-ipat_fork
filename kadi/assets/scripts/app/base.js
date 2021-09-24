@@ -44,16 +44,16 @@ const alertsVm = new Vue({
     alert(message, options) {
       let _message = message;
       const settings = {
-        xhr: null,
+        request: null,
         type: 'danger',
         timeout: 5000,
         scrollTo: true,
         ...options,
       };
 
-      if (settings.xhr !== null) {
-        if (settings.xhr.status !== 0) {
-          _message = `${message} (${settings.xhr.status})`;
+      if (settings.request !== null) {
+        if (settings.request.status !== 0) {
+          _message = `${message} (${settings.request.status})`;
         } else {
           return;
         }

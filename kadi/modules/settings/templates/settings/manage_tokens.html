@@ -182,7 +182,7 @@
               kadi.alert(i18n.t('success.removeToken'), {type: 'success', scrollTo: false});
             })
             .catch((error) => {
-              kadi.alert(i18n.t('error.removeToken'), {xhr: error.request});
+              kadi.alert(i18n.t('error.removeToken'), {request: error.request});
               token.disabled = false;
             });
         },

@@ -114,7 +114,7 @@
               kadi.alert(i18n.t('success.restoreResource'), {type: 'success', scrollTo: false});
             })
             .catch((error) => {
-              kadi.alert(i18n.t('error.restoreResource'), {xhr: error.request});
+              kadi.alert(i18n.t('error.restoreResource'), {request: error.request});
               resource.disabled = false;
             });
         },
@@ -131,7 +131,7 @@
               kadi.alert(i18n.t('success.deleteResource'), {type: 'success', scrollTo: false});
             })
             .catch((error) => {
-              kadi.alert(i18n.t('error.deleteResource'), {xhr: error.request});
+              kadi.alert(i18n.t('error.deleteResource'), {request: error.request});
               resource.disabled = false;
             });
         },

@@ -126,7 +126,7 @@ export default class LocalStorage extends BaseStorage {
         // Use the error message from the backend.
         kadi.alert(error.response.data.description, {type: 'warning'});
       } else {
-        kadi.alert(i18n.t('error.finishUpload'), {xhr: error.request});
+        kadi.alert(i18n.t('error.finishUpload'), {request: error.request});
       }
       this.pauseCallback(true, upload);
       return;
@@ -230,7 +230,7 @@ export default class LocalStorage extends BaseStorage {
           }
         })
         .catch((error) => {
-          kadi.alert(i18n.t('error.updateUpload'), {xhr: error.request});
+          kadi.alert(i18n.t('error.updateUpload'), {request: error.request});
         });
     };
 
@@ -311,7 +311,7 @@ export default class LocalStorage extends BaseStorage {
           }
 
           timeout += 5000;
-          kadi.alert(i18n.t('error.uploadChunk', {timeout: timeout / 1000}), {xhr: error.request, timeout});
+          kadi.alert(i18n.t('error.uploadChunk', {timeout: timeout / 1000}), {request: error.request, timeout});
           await kadi.utils.sleep(timeout);
           /* eslint-enable no-await-in-loop */
         }

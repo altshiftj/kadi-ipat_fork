@@ -48,7 +48,7 @@ new Vue({
             // Use the error message from the backend.
             kadi.alert(error.response.data.description, {type: 'info'});
           } else {
-            kadi.alert(i18n.t('error.packageFiles'), {xhr: error.request});
+            kadi.alert(i18n.t('error.packageFiles'), {request: error.request});
           }
         })
         .finally(() => this.requestInProgress = false);
@@ -70,7 +70,7 @@ new Vue({
           kadi.alert(i18n.t('success.deleteFile'), {type: 'success', scrollTo: false});
         })
         .catch((error) => {
-          kadi.alert(i18n.t('error.deleteFile'), {xhr: error.request});
+          kadi.alert(i18n.t('error.deleteFile'), {request: error.request});
           file.disabled = false;
         });
     },

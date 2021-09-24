@@ -26,8 +26,7 @@ class Elasticsearch:
     ``ELASTICSEARCH_HOSTS`` to specifiy one or more Elasticsearch nodes to connect to
     and optionally ``ELASTICSEARCH_CONFIG`` for any further configuration.
 
-    :param app: (optional) The application object. Will only be used to call
-        :meth:`init_app`, which may also be called manually afterwards instead.
+    :param app: (optional) The application object.
     """
 
     def __init__(self, app=None):

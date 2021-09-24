@@ -152,7 +152,7 @@ new Vue({
             this.$refs.navTabs.changeTab('workflow');
           }
         })
-        .catch((error) => kadi.alert(i18n.t('error.loadFile'), {xhr: error.request}));
+        .catch((error) => kadi.alert(i18n.t('error.loadFile'), {request: error.request}));
     }
   },
 });

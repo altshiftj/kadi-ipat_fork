@@ -108,7 +108,7 @@ export default {
           this.initialized = true;
           this.items = response.data;
         })
-        .catch((error) => kadi.alert('Error loading data.', {xhr: error.request, scrollTo: false}));
+        .catch((error) => kadi.alert('Error loading data.', {request: error.request, scrollTo: false}));
     },
     // Convenience function for forcing an update from outside.
     update() {
