@@ -12,7 +12,7 @@ repos:
       - id: mixed-line-ending
       - id: trailing-whitespace
   - repo: https://github.com/asottile/pyupgrade
-    rev: v2.26.0
+    rev: v2.27.0
     hooks:
       - id: pyupgrade
         args: ["--py36-plus"]
@@ -34,7 +34,7 @@ repos:
         types: [file]
         additional_dependencies:
           - eslint@7.32.0
-          - eslint-plugin-html@6.1.2
+          - eslint-plugin-html@6.2.0
           - eslint-plugin-vue@7.18.0
   - repo: local
     hooks:

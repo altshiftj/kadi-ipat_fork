@@ -42,7 +42,7 @@ axios.defaults.paramsSerializer = (params) => qs.stringify(params, {arrayFormat:
 i18next.init({
   lng: kadi.globals.locale,
   resources: translations,
-  whitelist: Object.keys(translations),
+  supportedLngs: Object.keys(translations),
 });
 
 // Global jQuery AJAX settings.
