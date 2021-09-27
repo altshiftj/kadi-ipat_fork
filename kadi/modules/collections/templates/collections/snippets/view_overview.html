@@ -26,15 +26,33 @@
       {% endfor %}
     </div>
   </div>
+
+  {% set can_link_collection = has_permission(current_user, "link", "collection", collection.id) %}
+  {% set can_create_records = has_permission(current_user, "create", "record", None) %}
+
+  {% if can_link_collection or can_create_records %}
+    <div class="btn-group">
+      <button type="button" class="btn btn-sm btn-primary dropdown-toggle" data-toggle="dropdown">
+        {% trans %}Add record{% endtrans %}
+      </button>
+      <div class="dropdown-menu">
+        {% if can_link_collection %}
+          <a href="{{ url_for('collections.manage_links', id=collection.id) }}" class="dropdown-item">
+            {% trans %}Existing record{% endtrans %}
+          </a>
+        {% endif %}
+        {% if can_create_records %}
+          <a href="{{ url_for('records.new_record', collection=collection.id) }}" class="dropdown-item">
+            {% trans %}New record{% endtrans %}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
   {% if has_permission(current_user, "create", "collection", None) %}
     <a href="{{ url_for('collections.new_collection', collection=collection.id) }}" class="btn btn-sm btn-primary">
       {% trans %}Copy collection{% endtrans %}
-    </a>
-  {% endif %}
-  {% if has_permission(current_user, "create", "record", None)
-        and has_permission(current_user, "link", "collection", collection.id) %}
-    <a href="{{ url_for('records.new_record', collection=collection.id) }}" class="btn btn-sm btn-primary">
-      {% trans %}Add new record{% endtrans %}
     </a>
   {% endif %}
 </div>
