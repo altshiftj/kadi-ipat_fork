@@ -114,34 +114,46 @@ class LocalStorage(BaseStorage):
         file.close()
 
     def _copy_file_content(self, dst, file, mode):
+        dst_filesize = 0
+
         if mode == "a":
-            current_size = self._get_size(dst)
-        else:
-            current_size = 0
+            try:
+                dst_filesize = self.get_size(dst)
+            except FileNotFoundError:
+                pass
+
+        try:
+            # Assume the file exists on the file system at first, otherwise fall back to
+            # checking the size of the binary stream.
+            src_filesize = os.fstat(file.fileno()).st_size
+        except:
+            src_filesize = file.getbuffer().nbytes
+
+        if self.max_size is not None and (dst_filesize + src_filesize > self.max_size):
+            raise KadiFilesizeExceededError(
+                f"File is larger than {filesize(self.max_size)}."
+            )
 
         # pylint: disable=unspecified-encoding
         with open(dst, mode=f"{mode}b") as f:
-            buf = file.read(self.buffer_size)
+            while True:
+                buf = file.read(self.buffer_size)
 
-            while buf:
-                current_size += len(buf)
-                if self.max_size and current_size > self.max_size:
-                    msg = f"File is larger than {filesize(self.max_size)}."
-                    raise KadiFilesizeExceededError(msg)
+                if not buf:
+                    break
 
                 f.write(buf)
-                buf = file.read(self.buffer_size)
 
     def save(self, dst, file_or_src, append=False):
         """Save a file or file-like object in a specific location.
 
         :param dst: The local destination storage path of the new file.
-        :param file_or_src: A file-like object to save or the name of an existing file
-            to copy instead.
+        :param file_or_src: A file-like object or binary stream to save or the name of
+            an existing file to copy instead.
         :param append: (optional) Flag to indicate if an existing file should be
-            overwritten or appended to.
-        :raises KadiFilesizeExceededError: If the maximum file size was the storage was
-            configured with is exceeded.
+            overwritten (default) or appended to.
+        :raises KadiFilesizeExceededError: If the maximum file size the storage was
+            configured with would be exceeded when saving the file.
         """
         mode = "a" if append else "w"
         os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -193,8 +205,8 @@ class LocalStorage(BaseStorage):
         if mimetype == "text/xml":
             return "application/xml"
 
-        # Improve the detection of some common formats that libmagic may just detect as
-        # plain text.
+        # Improve the detection of some common formats for reasonably small files that
+        # libmagic may just detect as plain text.
         if mimetype == "text/plain" and self.get_size(filepath) < 10 * const.ONE_MB:
             try:
                 with open(filepath, mode="rb") as f:
@@ -222,12 +234,6 @@ class LocalStorage(BaseStorage):
         """
         return os.path.getsize(filepath)
 
-    def _get_size(self, filepath):
-        try:
-            return self.get_size(filepath)
-        except FileNotFoundError:
-            return 0
-
     def validate_size(self, filepath, size, op="=="):
         """Validate the size of a file.
 
@@ -237,11 +243,12 @@ class LocalStorage(BaseStorage):
             :func:`kadi.lib.utils.get_truth` for possible values.
         :raises KadiFilesizeMismatchError: If the validation failed.
         """
-        filesize = self._get_size(filepath)
+        filesize = self.get_size(filepath)
 
         if not get_truth(filesize, op, size):
-            msg = f"File size mismatch ({filesize} {op} {size})."
-            raise KadiFilesizeMismatchError(msg)
+            raise KadiFilesizeMismatchError(
+                f"File size mismatch ({filesize} {op} {size})."
+            )
 
     def get_checksum(self, filepath):
         """Get the MD5 checksum of a file.
@@ -252,15 +259,18 @@ class LocalStorage(BaseStorage):
         checksum = hashlib.md5()
 
         with open(filepath, mode="rb") as f:
-            buf = f.read(self.buffer_size)
-            while buf:
-                checksum.update(buf)
+            while True:
                 buf = f.read(self.buffer_size)
+
+                if not buf:
+                    break
+
+                checksum.update(buf)
 
         return checksum.hexdigest()
 
-    def verify_checksum(self, filepath, expected):
-        """Verify the checksum of a file.
+    def validate_checksum(self, filepath, expected):
+        """Validate the checksum of a file.
 
         :param filepath: The local storage path of the file.
         :param expected: The excepted checksum as string in hex representation.
@@ -269,5 +279,6 @@ class LocalStorage(BaseStorage):
         checksum = self.get_checksum(filepath)
 
         if checksum != expected:
-            msg = f"File checksum mismatch (expected: {expected}, actual: {checksum})."
-            raise KadiChecksumMismatchError(msg)
+            raise KadiChecksumMismatchError(
+                f"File checksum mismatch (expected: {expected}, actual: {checksum})."
+            )

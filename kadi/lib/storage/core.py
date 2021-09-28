@@ -70,7 +70,7 @@ class BaseStorage(ABC):
         pass
 
     @abstractmethod
-    def verify_checksum(self, filepath, expected):
+    def validate_checksum(self, filepath, expected):
         pass
 
 

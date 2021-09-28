@@ -98,9 +98,9 @@ def test_local_storage(tmp_path):
     checksum = hashlib.md5(file_data).hexdigest()
     assert storage.get_checksum(filepath) == checksum
 
-    storage.verify_checksum(filepath, checksum)
+    storage.validate_checksum(filepath, checksum)
     with pytest.raises(KadiChecksumMismatchError):
-        storage.verify_checksum(filepath, "test")
+        storage.validate_checksum(filepath, "test")
 
     # Try deleting a file.
     storage.delete(filepath)

@@ -106,7 +106,7 @@ def check():
         if file.state == "active":
             if os.path.isfile(filepath):
                 try:
-                    storage.verify_checksum(filepath, file.checksum)
+                    storage.validate_checksum(filepath, file.checksum)
                 except KadiChecksumMismatchError:
                     inconsistencies += 1
                     inconsistent_items.append(file)

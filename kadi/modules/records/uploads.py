@@ -107,7 +107,7 @@ def save_chunk(*, upload, file_object, index, size, checksum=None):
         storage.validate_size(filepath, size)
 
         if checksum is not None:
-            storage.verify_checksum(filepath, checksum)
+            storage.validate_checksum(filepath, checksum)
 
         chunk.state = "active"
 
@@ -160,7 +160,7 @@ def merge_chunks(upload, task=None):
         # now.
         checksum = upload.checksum
         if checksum is not None:
-            storage.verify_checksum(upload_path, checksum)
+            storage.validate_checksum(upload_path, checksum)
         else:
             checksum = storage.get_checksum(upload_path)
 
@@ -241,7 +241,7 @@ def merge_chunks(upload, task=None):
         if upload.file is not None:
             try:
                 filepath = create_filepath(str(upload.file.id))
-                storage.verify_checksum(filepath, upload.file.checksum)
+                storage.validate_checksum(filepath, upload.file.checksum)
 
             except KadiChecksumMismatchError:
                 from .files import delete_file
