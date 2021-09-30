@@ -18,12 +18,15 @@ instructions.
 Contributions to the code are always welcome. Please refer to the [latest
 documentation](https://kadi4mat.readthedocs.io/en/latest) for instructions on
 how to set up a development environment of Kadi4Mat as well as other useful
-information. In order to merge any contributions back into the main repository,
-please open a corresponding [merge
+information.
+
+In order to merge any contributions back into the main repository, please open
+a corresponding [merge
 request](https://gitlab.com/iam-cms/kadi/-/merge_requests). Depending on the
 changes, please make sure to add appropriate tests, documentation,
 translations, etc. and add a corresponding entry to the changelog in
-`HISTORY.md` if necessary.
+`HISTORY.md` if necessary. You may also add yourself as a contributor to
+`AUTHORS.md`.
 
 ## Issues
 
