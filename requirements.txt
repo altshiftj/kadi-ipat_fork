@@ -5,7 +5,7 @@ blinker==1.4
 celery==5.1.2
 chardet==4.0.0
 click==7.1.2
-cryptography==3.4.8
+cryptography==35.0.0
 defusedxml==0.7.1
 elasticsearch==7.15.0
 elasticsearch-dsl==7.4.0
@@ -34,7 +34,7 @@ python-magic==0.4.24
 qrcode==7.3
 redis==3.5.3
 requests==2.26.0
-sentry-sdk==1.4.1
+sentry-sdk==1.4.3
 SQLAlchemy==1.4.25
 SQLAlchemy-Utils==0.37.8
 Werkzeug==2.0.1
