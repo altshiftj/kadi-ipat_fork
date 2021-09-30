@@ -18,6 +18,7 @@ from flask_login import login_user as _login_user
 
 from .schemas import UserSchema
 from kadi.ext.db import db
+from kadi.lib.db import escape_like
 from kadi.lib.storage.misc import delete_thumbnail
 from kadi.lib.storage.misc import save_as_thumbnail
 from kadi.lib.utils import compact_json
@@ -93,8 +94,8 @@ def get_filtered_user_ids(filter_term):
         model = provider_config["identity_class"]
         identities_query = model.query.filter(
             db.or_(
-                model.displayname.ilike(f"%{filter_term}%"),
-                model.username.ilike(f"%{filter_term}%"),
+                model.displayname.ilike(f"%{escape_like(filter_term)}%"),
+                model.username.ilike(f"%{escape_like(filter_term)}%"),
             ),
         ).with_entities(model.user_id.label("id"))
 

@@ -27,6 +27,7 @@ from kadi.lib.api.utils import status
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import strip
+from kadi.lib.db import escape_like
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -180,8 +181,8 @@ def _get_user_resources(user, model, qparams):
         model.user_id == resource_creator.id,
         model.id.in_(object_ids_query),
         db.or_(
-            model.title.ilike(f"%{qparams['filter']}%"),
-            model.identifier.ilike(f"%{qparams['filter']}%"),
+            model.title.ilike(f"%{escape_like(qparams['filter'])}%"),
+            model.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
         ),
     )
 
@@ -399,8 +400,8 @@ def get_user_groups(id, page, per_page, qparams):
     paginated_groups = (
         user_groups.filter(
             db.or_(
-                Group.title.ilike(f"%{qparams['filter']}%"),
-                Group.identifier.ilike(f"%{qparams['filter']}%"),
+                Group.title.ilike(f"%{escape_like(qparams['filter'])}%"),
+                Group.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
             )
         )
         .order_by(Group.last_modified.desc())

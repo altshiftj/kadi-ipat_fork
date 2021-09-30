@@ -28,6 +28,7 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
+from kadi.lib.db import escape_like
 from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.resources.utils import get_linked_resources
@@ -164,8 +165,8 @@ def get_collection_records(id, page, per_page, qparams):
     paginated_records = (
         records_query.filter(
             db.or_(
-                Record.title.ilike(f"%{qparams['filter']}%"),
-                Record.identifier.ilike(f"%{qparams['filter']}%"),
+                Record.title.ilike(f"%{escape_like(qparams['filter'])}%"),
+                Record.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
             ),
         )
         .order_by(Record.last_modified.desc())
@@ -217,8 +218,8 @@ def get_child_collections(id, page, per_page, qparams):
         get_linked_resources(Collection, collection.children, actions=qparams["action"])
         .filter(
             db.or_(
-                Collection.title.ilike(f"%{qparams['filter']}%"),
-                Collection.identifier.ilike(f"%{qparams['filter']}%"),
+                Collection.title.ilike(f"%{escape_like(qparams['filter'])}%"),
+                Collection.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
             ),
         )
         .order_by(Collection.last_modified.desc())

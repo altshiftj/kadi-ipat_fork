@@ -6,10 +6,10 @@
 
 * Added a `tag_operator` query parameter to the resource search interfaces and
   API endpoints to specify the operator that tags are filtered with.
-* Added functionality to edit the names of existing record links via the web
-  interface and API.
+* Added functionality to edit the names of existing record links via the GUI
+  and API.
 * Added functionality to select existing link names when linking records via
-  the web interface.
+  the GUI.
 
 **Changes**
 
@@ -26,6 +26,8 @@
 
 * Fixed the record link SVG export either producing incorrect results or not
   working at all when unicode symbols are involved.
+* Special characters are now escaped automatically when specifying simple
+  filter queries via the GUI or API.
 
 ## 0.17.0 (2021-09-13)
 

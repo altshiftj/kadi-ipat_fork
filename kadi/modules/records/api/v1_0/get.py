@@ -30,6 +30,7 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
+from kadi.lib.db import escape_like
 from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.resources.utils import get_linked_resources
@@ -259,9 +260,9 @@ def get_record_links(id, page, per_page, qparams):
     record_links = (
         record_links.filter(
             db.or_(
-                RecordLink.name.ilike(f"%{qparams['filter']}%"),
-                Record.title.ilike(f"%{qparams['filter']}%"),
-                Record.identifier.ilike(f"%{qparams['filter']}%"),
+                RecordLink.name.ilike(f"%{escape_like(qparams['filter'])}%"),
+                Record.title.ilike(f"%{escape_like(qparams['filter'])}%"),
+                Record.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
             ),
         )
         .order_by(RecordLink.created_at.desc())
@@ -337,8 +338,8 @@ def get_record_collections(id, page, per_page, qparams):
         get_linked_resources(Collection, record.collections, actions=qparams["action"])
         .filter(
             db.or_(
-                Collection.title.ilike(f"%{qparams['filter']}%"),
-                Collection.identifier.ilike(f"%{qparams['filter']}%"),
+                Collection.title.ilike(f"%{escape_like(qparams['filter'])}%"),
+                Collection.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
             ),
         )
         .order_by(Collection.last_modified.desc())
@@ -551,7 +552,9 @@ def get_files(id, page, per_page, qparams):
     record = Record.query.get_active_or_404(id)
 
     paginated_files = (
-        record.active_files.filter(File.name.ilike(f"%{qparams['filter']}%"))
+        record.active_files.filter(
+            File.name.ilike(f"%{escape_like(qparams['filter'])}%")
+        )
         .order_by(File.last_modified.desc())
         .paginate(page, per_page, False)
     )

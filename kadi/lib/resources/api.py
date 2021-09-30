@@ -20,6 +20,7 @@ from .utils import remove_link as _remove_link
 from kadi.ext.db import db
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
+from kadi.lib.db import escape_like
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.utils import get_filtered_user_ids
@@ -226,7 +227,10 @@ def get_selected_resources(
     object_name = model.__tablename__
 
     resources_query = get_permitted_objects(user, "read", object_name).filter(
-        db.or_(model.title.ilike(f"%{term}%"), model.identifier.ilike(f"%{term}%")),
+        db.or_(
+            model.title.ilike(f"%{escape_like(term)}%"),
+            model.identifier.ilike(f"%{escape_like(term)}%"),
+        ),
         model.id.notin_(exclude),
         model.state == "active",
     )
@@ -328,8 +332,8 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
     # Already filtered for active groups.
     group_roles_query = get_group_roles(object_name, object_id=resource.id).filter(
         db.or_(
-            Group.title.ilike(f"%{filter_term}%"),
-            Group.identifier.ilike(f"%{filter_term}%"),
+            Group.title.ilike(f"%{escape_like(filter_term)}%"),
+            Group.identifier.ilike(f"%{escape_like(filter_term)}%"),
         )
     )
 

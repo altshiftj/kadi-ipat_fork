@@ -24,6 +24,7 @@ from kadi.lib.conversion import clamp
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
+from kadi.lib.db import escape_like
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.utils import compact_json
 from kadi.lib.web import download_stream
@@ -225,7 +226,7 @@ def select_record_types(qparams):
         .filter(
             Record.state == "active",
             Record.type.is_not(None),
-            Record.type.ilike(f"%{qparams['term']}%"),
+            Record.type.ilike(f"%{escape_like(qparams['term'])}%"),
         )
         .distinct()
         .order_by(Record.type)
@@ -257,7 +258,7 @@ def select_mimetypes(qparams):
         .filter(
             Record.state == "active",
             File.state == "active",
-            File.mimetype.ilike(f"%{qparams['term']}%"),
+            File.mimetype.ilike(f"%{escape_like(qparams['term'])}%"),
         )
         .distinct()
         .order_by(File.mimetype)
@@ -338,7 +339,7 @@ def select_link_names(qparams):
         RecordLink.query.filter(
             RecordLink.record_from_id.in_(record_ids_query),
             RecordLink.record_to_id.in_(record_ids_query),
-            RecordLink.name.ilike(f"%{qparams['term']}%"),
+            RecordLink.name.ilike(f"%{escape_like(qparams['term'])}%"),
         )
         .distinct()
         .order_by(RecordLink.name)

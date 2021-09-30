@@ -16,6 +16,7 @@ from datetime import timezone
 
 from kadi.lib.db import check_constraint
 from kadi.lib.db import composite_index
+from kadi.lib.db import escape_like
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.db import get_class_of_relationship
 from kadi.lib.db import get_column_type
@@ -166,3 +167,10 @@ def test_is_many_relationship():
     assert is_many_relationship(Record, "collections")
     assert not is_many_relationship(Record, "creator")
     assert not is_many_relationship(Record, "identifier")
+
+
+def test_escape_like():
+    """Test if many-relationships of a model are determined correctly."""
+    assert escape_like("test") == "test"
+    assert escape_like("test%_\\") == "test\\%\\_\\\\"
+    assert escape_like("test%_/", escape="/") == "test/%/_//"

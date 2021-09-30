@@ -317,3 +317,19 @@ def is_many_relationship(model, attr):
         return False
 
     return getattr(model, attr).property.uselist
+
+
+def escape_like(value, escape="\\"):
+    """Escape a string for use in LIKE queries.
+
+    Will escape ``"%"``, ``"_"`` and the escape character specified by ``escape``.
+
+    :param value: The string to escape.
+    :param escape: (optional) The escape character to use.
+    :return: The escaped string.
+    """
+    return (
+        value.replace(escape, 2 * escape)
+        .replace("%", f"{escape}%")
+        .replace("_", f"{escape}_")
+    )

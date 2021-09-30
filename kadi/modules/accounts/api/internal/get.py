@@ -26,6 +26,7 @@ from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import strip
+from kadi.lib.db import escape_like
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.storage.misc import create_misc_uploads_path
 from kadi.lib.web import qparam
@@ -106,8 +107,8 @@ def select_users(qparams):
             model.query.join(User, User.id == model.user_id)
             .filter(
                 db.or_(
-                    model.displayname.ilike(f"%{qparams['term']}%"),
-                    model.username.ilike(f"%{qparams['term']}%"),
+                    model.displayname.ilike(f"%{escape_like(qparams['term'])}%"),
+                    model.username.ilike(f"%{escape_like(qparams['term'])}%"),
                 ),
                 User.id.notin_(excluded_ids),
                 User.state == "active",

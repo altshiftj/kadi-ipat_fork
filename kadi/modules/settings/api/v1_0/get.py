@@ -22,6 +22,7 @@ from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import normalize
+from kadi.lib.db import escape_like
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -57,8 +58,8 @@ def get_trash(page, per_page, qparams):
     for model in [Record, Collection, Group]:
         resources_query = model.query.filter(
             db.or_(
-                model.title.ilike(f"%{qparams['filter']}%"),
-                model.identifier.ilike(f"%{qparams['filter']}%"),
+                model.title.ilike(f"%{escape_like(qparams['filter'])}%"),
+                model.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
             ),
             model.user_id == current_user.id,
             model.state == "deleted",

@@ -19,6 +19,7 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import strip
+from kadi.lib.db import escape_like
 from kadi.lib.licenses.models import License
 from kadi.lib.licenses.schemas import LicenseSchema
 from kadi.lib.web import paginated
@@ -82,8 +83,8 @@ def get_licenses(page, per_page, qparams):
     paginated_licenses = (
         License.query.filter(
             db.or_(
-                License.name.ilike(f"%{qparams['filter']}%"),
-                License.title.ilike(f"%{qparams['filter']}%"),
+                License.name.ilike(f"%{escape_like(qparams['filter'])}%"),
+                License.title.ilike(f"%{escape_like(qparams['filter'])}%"),
             )
         )
         .order_by(License.name)

@@ -21,6 +21,7 @@ from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.db import escape_like
 from kadi.lib.licenses.models import License
 from kadi.lib.tags.models import Tag
 from kadi.lib.web import qparam
@@ -68,7 +69,7 @@ def select_tags(qparams):
     paginated_tags = (
         tag_queries[0]
         .union(*tag_queries[1:])
-        .filter(Tag.name.ilike(f"%{qparams['term']}%"))
+        .filter(Tag.name.ilike(f"%{escape_like(qparams['term'])}%"))
         .distinct()
         .order_by(Tag.name)
         .with_entities(Tag.name)
@@ -95,8 +96,8 @@ def select_licenses(qparams):
     paginated_licenses = (
         License.query.filter(
             db.or_(
-                License.name.ilike(f"%{qparams['term']}%"),
-                License.title.ilike(f"%{qparams['term']}%"),
+                License.name.ilike(f"%{escape_like(qparams['term'])}%"),
+                License.title.ilike(f"%{escape_like(qparams['term'])}%"),
             )
         )
         .order_by(License.title)
@@ -148,8 +149,8 @@ def search_resources(qparams):
 
         resources_query = resources_query.filter(
             db.or_(
-                model.title.ilike(f"%{qparams['query']}%"),
-                model.identifier.ilike(f"%{qparams['query']}%"),
+                model.title.ilike(f"%{escape_like(qparams['query'])}%"),
+                model.identifier.ilike(f"%{escape_like(qparams['query'])}%"),
             )
         )
 

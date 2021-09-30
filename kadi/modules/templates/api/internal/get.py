@@ -20,6 +20,7 @@ from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import normalize
+from kadi.lib.db import escape_like
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.permissions.core import get_permitted_objects
@@ -39,8 +40,8 @@ def select_templates(qparams):
     """
     templates_query = get_permitted_objects(current_user, "read", "template").filter(
         db.or_(
-            Template.title.ilike(f"%{qparams['term']}%"),
-            Template.identifier.ilike(f"%{qparams['term']}%"),
+            Template.title.ilike(f"%{escape_like(qparams['term'])}%"),
+            Template.identifier.ilike(f"%{escape_like(qparams['term'])}%"),
         )
     )
 

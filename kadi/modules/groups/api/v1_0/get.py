@@ -24,6 +24,7 @@ from kadi.lib.api.utils import status
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import strip
+from kadi.lib.db import escape_like
 from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.web import paginated
@@ -221,8 +222,8 @@ def _get_shared_resources(group, model, filter_term):
         model.id.in_(group_object_ids_query),
         model.id.in_(user_object_ids_query),
         db.or_(
-            model.title.ilike(f"%{filter_term}%"),
-            model.identifier.ilike(f"%{filter_term}%"),
+            model.title.ilike(f"%{escape_like(filter_term)}%"),
+            model.identifier.ilike(f"%{escape_like(filter_term)}%"),
         ),
     )
 

@@ -25,6 +25,7 @@ from .models import TemporaryFile
 from .models import Upload
 from kadi.ext.db import db
 from kadi.lib.archives import create_archive
+from kadi.lib.db import escape_like
 from kadi.lib.db import update_object
 from kadi.lib.revisions.core import create_revision as _create_revision
 from kadi.lib.revisions.core import delete_revisions
@@ -386,8 +387,8 @@ def get_permitted_files(user=None, term=None):
     if term is not None:
         files_query = files_query.filter(
             db.or_(
-                File.name.ilike(f"%{term}%"),
-                Record.identifier.ilike(f"%{term}%"),
+                File.name.ilike(f"%{escape_like(term)}%"),
+                Record.identifier.ilike(f"%{escape_like(term)}%"),
             )
         )
 

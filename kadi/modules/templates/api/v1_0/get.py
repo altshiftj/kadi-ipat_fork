@@ -23,6 +23,7 @@ from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.db import escape_like
 from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.web import paginated
@@ -55,8 +56,8 @@ def get_templates(page, per_page, qparams):
         get_permitted_objects(current_user, "read", "template")
         .filter(
             db.or_(
-                Template.title.ilike(f"%{qparams['filter']}%"),
-                Template.identifier.ilike(f"%{qparams['filter']}%"),
+                Template.title.ilike(f"%{escape_like(qparams['filter'])}%"),
+                Template.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
             )
         )
         .order_by(Template.last_modified.desc())
