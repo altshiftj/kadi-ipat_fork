@@ -22,6 +22,7 @@
     "uploadChunk": "Fehler beim Hochladen des Chunks. Wiederholung in {{timeout}} Sekunden."
   },
   "misc": {
+    "accountType": "Kontotyp",
     "clearSelection": "Auswahl löschen",
     "copyToClipboard": "In die Zwischenablage kopieren",
     "created": "Erstellt",

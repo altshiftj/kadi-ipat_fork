@@ -36,7 +36,9 @@
                 <br>
                 <small>
                   @{{ props.item.user.identity.username }}
-                  <span class="text-muted">({{ props.item.user.identity.identity_name }} account)</span>
+                  <span class="text-muted">
+                    ({{ `${i18n.t('misc.accountType')}: ${props.item.user.identity.identity_name}` }})
+                  </span>
                 </small>
               </div>
               <div v-if="props.item.group">

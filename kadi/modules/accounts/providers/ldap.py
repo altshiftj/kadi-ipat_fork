@@ -29,8 +29,8 @@ class LDAPProvider(AuthProviderBase):
     class Meta:
         """Container to store meta class attributes."""
 
-        provider_type = {"type": "ldap", "name": "LDAP"}
-        """The type and full name of the provider."""
+        provider_type = "ldap"
+        """The type of the provider."""
 
         defaults = {
             "title": "Login with LDAP",

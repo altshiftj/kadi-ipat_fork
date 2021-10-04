@@ -22,6 +22,7 @@
     "uploadChunk": "Error uploading chunk. Retrying in {{timeout}} seconds."
   },
   "misc": {
+    "accountType": "Account type",
     "clearSelection": "Clear selection",
     "copyToClipboard": "Copy to clipboard",
     "created": "Created",

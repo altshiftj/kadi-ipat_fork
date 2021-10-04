@@ -41,7 +41,9 @@
       <p class="h5 font-weight-bold">{{ user.identity.displayname }}</p>
       <p class="mt-2">
         @{{ user.identity.username }}
-        <span class="text-muted">({{ user.identity.Meta.identity_type["name"] }} account)</span>
+        <span class="text-muted">
+          ({% trans %}Account type{% endtrans %}: {{ user.identity.Meta.identity_type["name"] }})
+        </span>
         <br>
         <small class="text-muted">{% trans %}Persistent ID{% endtrans %}: {{ user.id }}</small>
       </p>
@@ -115,7 +117,9 @@
                   </div>
                   <div class="col-md-4 d-md-flex justify-content-center">@{{ identity.username }}</div>
                   <div class="col-md-4 d-md-flex justify-content-end">
-                    <span class="text-muted">{{ identity.Meta.identity_type["name"] }} account</span>
+                    <span class="text-muted">
+                      {% trans %}Account type{% endtrans %}: {{ identity.Meta.identity_type["name"] }}
+                    </span>
                   </div>
                 </div>
               </li>

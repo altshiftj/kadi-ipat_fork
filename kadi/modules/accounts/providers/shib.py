@@ -30,8 +30,8 @@ class ShibProvider(AuthProviderBase):
     class Meta:
         """Container to store meta class attributes."""
 
-        provider_type = {"type": "shib", "name": "Shibboleth"}
-        """The type and full name of the provider."""
+        provider_type = "shib"
+        """The type of the provider."""
 
         defaults = {
             "title": "Login with Shibboleth",

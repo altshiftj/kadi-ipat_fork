@@ -117,7 +117,7 @@ def select_users(qparams):
                 model.user_id,
                 model.username,
                 model.displayname.label("displayname"),
-                db.literal(model.Meta.identity_type["name"]).label("type"),
+                db.literal(str(model.Meta.identity_type["name"])).label("type"),
             )
         )
 

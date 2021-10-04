@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-09-27 15:42+0200\n"
+"POT-Creation-Date: 2021-10-04 12:48+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -223,6 +223,18 @@ msgstr "Anfrage absenden"
 msgid "Save new password"
 msgstr "Neues Passwort speichern"
 
+#: modules/accounts/models.py:270
+msgid "Local"
+msgstr "Lokal"
+
+#: modules/accounts/models.py:416
+msgid "LDAP"
+msgstr "LDAP"
+
+#: modules/accounts/models.py:472
+msgid "Shibboleth"
+msgstr "Shibboleth"
+
 #: modules/accounts/views.py:104 modules/accounts/views.py:132
 msgid "Invalid credentials."
 msgstr "Ungültige Anmeldedaten."
@@ -356,8 +368,15 @@ msgstr "Benutzer nach Namen filtern"
 msgid "No users."
 msgstr "Keine Benutzer."
 
-#: modules/accounts/templates/accounts/users.html:56
-#: modules/accounts/templates/accounts/view_user.html:94
+#: modules/accounts/templates/accounts/snippets/select_user.html:18
+#: modules/accounts/templates/accounts/users.html:50
+#: modules/accounts/templates/accounts/view_user.html:45
+#: modules/accounts/templates/accounts/view_user.html:121
+msgid "Account type"
+msgstr "Kontotyp"
+
+#: modules/accounts/templates/accounts/users.html:58
+#: modules/accounts/templates/accounts/view_user.html:96
 msgid "Member since"
 msgstr "Mitglied seit"
 
@@ -443,7 +462,7 @@ msgstr "Mit diesem Benutzer geteilte Templates"
 #: modules/collections/forms.py:247
 #: modules/groups/templates/groups/base.html:19
 #: modules/groups/templates/groups/manage_group_base.html:19
-#: modules/groups/views.py:47 modules/records/forms.py:374
+#: modules/groups/views.py:52 modules/records/forms.py:374
 #: modules/templates/forms.py:355 templates/base.html:50
 msgid "Groups"
 msgstr "Gruppen"
@@ -474,29 +493,29 @@ msgstr "Inaktiv"
 msgid "Deleted"
 msgstr "Gelöscht"
 
-#: modules/accounts/templates/accounts/view_user.html:46
+#: modules/accounts/templates/accounts/view_user.html:48
 #: modules/records/templates/records/view_file.html:36
 #: templates/snippets/resources/basic_info.html:36
 msgid "Persistent ID"
 msgstr "Persistente ID"
 
-#: modules/accounts/templates/accounts/view_user.html:52
+#: modules/accounts/templates/accounts/view_user.html:54
 msgid "Only you can view your email address."
 msgstr "Nur Sie können Ihre E-Mail-Adresse sehen."
 
-#: modules/accounts/templates/accounts/view_user.html:63
+#: modules/accounts/templates/accounts/view_user.html:65
 msgid "Confirmed"
 msgstr "Bestätigt"
 
-#: modules/accounts/templates/accounts/view_user.html:74
+#: modules/accounts/templates/accounts/view_user.html:76
 msgid "No information provided."
 msgstr "Keine Angaben gemacht."
 
-#: modules/accounts/templates/accounts/view_user.html:83
+#: modules/accounts/templates/accounts/view_user.html:85
 msgid "Edit profile"
 msgstr "Profil bearbeiten"
 
-#: modules/accounts/templates/accounts/view_user.html:106
+#: modules/accounts/templates/accounts/view_user.html:108
 msgid "Also known as:"
 msgstr "Auch bekannt als:"
 
@@ -587,7 +606,9 @@ msgstr "Diese Collection mit einem oder mehreren Records verlinken."
 
 #: modules/collections/forms.py:137
 #: modules/collections/templates/collections/view_collection.html:35
-#: modules/collections/views.py:286 modules/records/forms.py:224
+#: modules/collections/views.py:286
+#: modules/groups/templates/groups/manage_members.html:28
+#: modules/records/forms.py:224
 #: modules/records/templates/records/view_record.html:41
 #: modules/records/views.py:332
 #: modules/templates/templates/templates/view_template.html:29
@@ -656,10 +677,10 @@ msgstr "Neue Collection"
 
 #: modules/collections/views.py:124 modules/collections/views.py:201
 #: modules/collections/views.py:216 modules/collections/views.py:246
-#: modules/collections/views.py:273 modules/groups/views.py:108
-#: modules/groups/views.py:145 modules/records/views.py:172
+#: modules/collections/views.py:273 modules/groups/views.py:113
+#: modules/groups/views.py:155 modules/records/views.py:172
 #: modules/records/views.py:295 modules/records/views.py:304
-#: modules/records/views.py:327 modules/records/views.py:454
+#: modules/records/views.py:327 modules/records/views.py:452
 #: modules/settings/views.py:94 modules/templates/views.py:185
 #: modules/templates/views.py:219 modules/templates/views.py:260
 msgid "Changes saved successfully."
@@ -669,8 +690,8 @@ msgstr "Änderungen erfolgreich gespeichert."
 msgid "Error editing collection."
 msgstr "Fehler beim Bearbeiten der Collection."
 
-#: modules/collections/views.py:139 modules/groups/views.py:119
-#: modules/records/views.py:183 modules/records/views.py:462
+#: modules/collections/views.py:139 modules/groups/views.py:124
+#: modules/records/views.py:183 modules/records/views.py:460
 #: modules/templates/views.py:196 modules/templates/views.py:230
 msgid "Edit"
 msgstr "Bearbeiten"
@@ -686,12 +707,12 @@ msgstr "Links"
 msgid "Error setting roles."
 msgstr "Fehler beim Festlegen der Rollen."
 
-#: modules/collections/views.py:305 modules/groups/views.py:164
+#: modules/collections/views.py:305 modules/groups/views.py:192
 #: modules/records/views.py:378 modules/records/views.py:396
 msgid "Revision"
 msgstr "Revision"
 
-#: modules/collections/views.py:323
+#: modules/collections/views.py:321
 msgid "Collection deleted successfully."
 msgstr "Collection erfolgreich gelöscht."
 
@@ -749,7 +770,7 @@ msgstr "Kind-Collections"
 
 #: modules/collections/templates/collections/manage_permissions.html:28
 #: modules/collections/templates/collections/snippets/manage_collection_menu.html:19
-#: modules/main/api/internal/get.py:126 templates/base.html:83
+#: modules/main/api/internal/get.py:127 templates/base.html:83
 msgid "Collection"
 msgstr "Collection"
 
@@ -822,7 +843,7 @@ msgstr "Zugriffsrechte verwalten"
 
 #: modules/collections/templates/collections/snippets/manage_collection_permissions.html:19
 #: modules/collections/templates/collections/snippets/manage_record_permissions.html:37
-#: modules/groups/templates/groups/manage_members.html:31
+#: modules/groups/templates/groups/snippets/manage_member_permissions.html:19
 #: modules/records/templates/records/manage_permissions.html:31
 #: modules/templates/templates/templates/manage_permissions.html:31
 msgid "Search for users"
@@ -951,29 +972,29 @@ msgstr "Aktuelles Bild entfernen"
 msgid "Add members"
 msgstr "Mitglieder hinzufügen"
 
-#: modules/groups/views.py:71
+#: modules/groups/views.py:76
 msgid "Group created successfully."
 msgstr "Gruppe erfolgreich erstellt."
 
-#: modules/groups/views.py:74
+#: modules/groups/views.py:79
 msgid "Error creating group."
 msgstr "Fehler beim Erstellen der Gruppe."
 
-#: modules/groups/views.py:78
+#: modules/groups/views.py:83
 msgid "New group"
 msgstr "Neue Gruppe"
 
-#: modules/groups/views.py:115
+#: modules/groups/views.py:120
 msgid "Error editing group."
 msgstr "Fehler beim Bearbeiten der Gruppe."
 
-#: modules/groups/templates/groups/manage_members.html:43
+#: modules/groups/templates/groups/snippets/manage_member_permissions.html:31
 #: modules/groups/templates/groups/snippets/view_overview.html:24
-#: modules/groups/views.py:149
+#: modules/groups/views.py:171
 msgid "Members"
 msgstr "Mitglieder"
 
-#: modules/groups/views.py:180
+#: modules/groups/views.py:206
 msgid "Group deleted successfully."
 msgstr "Gruppe erfolgreich gelöscht."
 
@@ -998,13 +1019,8 @@ msgstr ""
 "Gruppen können verwendet werden, um mehrere Benutzer zu gruppieren, was "
 "die Zugriffsverwaltung vereinfacht."
 
-#: modules/groups/templates/groups/manage_members.html:44
-#: modules/groups/templates/groups/snippets/view_overview.html:25
-msgid "No members."
-msgstr "Keine Mitglieder."
-
 #: modules/groups/templates/groups/snippets/manage_group_menu.html:19
-#: modules/main/api/internal/get.py:127 templates/base.html:88
+#: modules/main/api/internal/get.py:128 templates/base.html:88
 msgid "Group"
 msgstr "Gruppe"
 
@@ -1015,6 +1031,11 @@ msgstr "Gruppe bearbeiten"
 #: modules/groups/templates/groups/snippets/manage_group_menu.html:30
 msgid "Manage members"
 msgstr "Mitglieder verwalten"
+
+#: modules/groups/templates/groups/snippets/manage_member_permissions.html:32
+#: modules/groups/templates/groups/snippets/view_overview.html:25
+msgid "No members."
+msgstr "Keine Mitglieder."
 
 #: modules/groups/templates/groups/snippets/view_collections.html:15
 msgid "Collections shared with this group"
@@ -1038,14 +1059,14 @@ msgstr "Home"
 msgid "About"
 msgstr "Über"
 
-#: modules/main/api/internal/get.py:125 modules/records/forms.py:328
+#: modules/main/api/internal/get.py:126 modules/records/forms.py:328
 #: modules/records/templates/records/snippets/manage_record_menu.html:19
 #: modules/templates/templates/templates/templates.html:27
 #: templates/base.html:78
 msgid "Record"
 msgstr "Record"
 
-#: modules/main/api/internal/get.py:128
+#: modules/main/api/internal/get.py:129
 #: modules/templates/templates/templates/snippets/manage_template_menu.html:19
 msgid "Template"
 msgstr "Template"
@@ -1390,15 +1411,15 @@ msgstr "Fehler beim Starten des Publizierungs-Tasks."
 msgid "Publishing task started successfully."
 msgstr "Publizierungs-Task erfolgreich gestartet."
 
-#: modules/records/views.py:414
+#: modules/records/views.py:412
 msgid "Record deleted successfully."
 msgstr "Record erfolgreich gelöscht."
 
-#: modules/records/views.py:459
+#: modules/records/views.py:457
 msgid "Error editing file."
 msgstr "Fehler beim Bearbeiten der Datei."
 
-#: modules/records/views.py:481
+#: modules/records/views.py:479
 msgid "File deleted successfully."
 msgstr "Datei erfolgreich gelöscht."
 
@@ -1621,7 +1642,7 @@ msgstr "Aktuelles Profilbild entfernen"
 #: modules/settings/forms.py:85
 #, python-format
 msgid "Automatically set based on your %(type)s account."
-msgstr "Automatisch festgelegt auf der Grundlage Ihres %(type)s-Accounts."
+msgstr "Automatisch festgelegt auf der Grundlage Ihres %(type)s-Kontos."
 
 #: modules/settings/forms.py:102
 msgid "Current password"

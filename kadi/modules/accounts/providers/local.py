@@ -21,8 +21,8 @@ class LocalProvider(AuthProviderBase):
     class Meta:
         """Container to store meta class attributes."""
 
-        provider_type = {"type": "local", "name": "Local"}
-        """The type and full name of the provider."""
+        provider_type = "local"
+        """The type of the provider."""
 
         defaults = {
             "title": "Login with credentials",

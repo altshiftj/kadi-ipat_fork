@@ -33,7 +33,7 @@
          --><strong>{{ user.identity.displayname }}</strong><!--
          --><br><!--
          --><p>@{{ user.identity.username }}</p><!--
-         --><span class="text-muted">{{ user.identity.identity_name }} account</span><!--
+         --><span class="text-muted">{{ `${i18n.t('misc.accountType')}: ${user.identity.identity_name}` }}</span><!--
        --></span><!--
      --></span><!--
    --></template><!--

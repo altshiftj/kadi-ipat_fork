@@ -44,8 +44,8 @@ class AuthProviderBase(ABC):
     class Meta:
         """Container to store meta class attributes."""
 
-        provider_type = {"type": None, "name": None}
-        """The type and full name of a provider."""
+        provider_type = None
+        """The type of a provider."""
 
         defaults = {}
         """The default configuration values of a provider.
@@ -88,22 +88,13 @@ class AuthProviderBase(ABC):
         return identity
 
     @classmethod
-    def _set_defaults(cls, app):
-        auth_providers = app.config["AUTH_PROVIDERS"]
-        config = auth_providers.get(cls.Meta.provider_type["type"])
-
-        for key, value in cls.Meta.defaults.items():
-            if key not in config:
-                config[key] = value
-
-    @classmethod
     def is_registered(cls):
         """Check if a provider is registered in the application.
 
         :return: ``True`` if the provider is registered, ``False`` otherwise.
         """
         auth_providers = current_app.config["AUTH_PROVIDERS"]
-        return cls.Meta.provider_type["type"] in auth_providers
+        return cls.Meta.provider_type in auth_providers
 
     @classmethod
     def get_config(cls):
@@ -112,7 +103,7 @@ class AuthProviderBase(ABC):
         :return: The provider's configuration dictionary.
         """
         auth_providers = current_app.config["AUTH_PROVIDERS"]
-        return auth_providers.get(cls.Meta.provider_type["type"])
+        return auth_providers.get(cls.Meta.provider_type)
 
     @classmethod
     def allow_password_change(cls):
@@ -153,11 +144,13 @@ def init_auth_providers(app):
     """Initialize all authentication providers for use in the application.
 
     Makes use of the ``AUTH_PROVIDER_TYPES`` and ``AUTH_PROVIDERS`` specified in the
-    application's configuration. Additionally, the ``AUTH_PROVIDERS`` configuration will
-    be modified to use an ordered dictionary instead and will also include references to
-    the provider and identity classes as specified in ``AUTH_PROVIDER_TYPES`` for
-    convenient access, using the keys ``"provider_class"`` and ``"identity_class"``
-    respectively.
+    application's configuration. During initialization, the ``AUTH_PROVIDERS``
+    configuration will be modified to use an ordered dictionary instead and will also
+    include the following additional keys:
+
+    * ``"provider_class"``: A reference to the provider class.
+    * ``"identity_class"``: A reference to the identity class.
+    * ``"form_class"``: A reference to the form class.
 
     :param app: The application object.
     """
@@ -169,27 +162,35 @@ def init_auth_providers(app):
 
     for config in auth_providers:
         provider_type = config.get("type")
+
         if provider_type not in auth_provider_types:
             warnings.warn(f"The provider type '{provider_type}' does not exist.")
             continue
 
+        # Add class references to the configuration.
         auth_classes = auth_provider_types.get(provider_type, {})
 
         provider_class = get_class_by_name(auth_classes.get("provider", ""))
         config["provider_class"] = provider_class
+
         if provider_class is None:
             continue
 
         identity_class = get_class_by_name(auth_classes.get("identity", ""))
         config["identity_class"] = identity_class
+
         if identity_class is None:
             continue
 
         form_class = get_class_by_name(auth_classes.get("form", ""))
         config["form_class"] = form_class
+
         if form_class is None:
             continue
 
-        app.config["AUTH_PROVIDERS"][provider_type] = config
+        # Set the default values for the provider.
+        for key, value in provider_class.Meta.defaults.items():
+            if key not in config:
+                config[key] = value
 
-        provider_class._set_defaults(app)
+        app.config["AUTH_PROVIDERS"][provider_type] = config

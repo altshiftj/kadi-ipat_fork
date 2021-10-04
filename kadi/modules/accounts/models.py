@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_babel import lazy_gettext as _l
 from flask_login import UserMixin
 from sqlalchemy.dialects.postgresql import UUID
 from werkzeug.security import check_password_hash
@@ -266,7 +267,7 @@ class LocalIdentity(Identity):
         representation = ["id", "username", "email"]
         """See :class:`.SimpleReprMixin`."""
 
-        identity_type = {"type": "local", "name": "Local"}
+        identity_type = {"type": "local", "name": _l("Local")}
         """The type and full name of the identity."""
 
         check_constraints = {
@@ -412,7 +413,7 @@ class LDAPIdentity(Identity):
         representation = ["id", "username", "email"]
         """See :class:`.SimpleReprMixin`."""
 
-        identity_type = {"type": "ldap", "name": "LDAP"}
+        identity_type = {"type": "ldap", "name": _l("LDAP")}
         """The type and full name of the identity."""
 
         check_constraints = {
@@ -468,7 +469,7 @@ class ShibIdentity(Identity):
         representation = ["id", "username", "email"]
         """See :class:`.SimpleReprMixin`."""
 
-        identity_type = {"type": "shib", "name": "Shibboleth"}
+        identity_type = {"type": "shib", "name": _l("Shibboleth")}
         """The type and full name of the identity."""
 
         check_constraints = {

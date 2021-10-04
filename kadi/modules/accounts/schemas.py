@@ -50,7 +50,7 @@ class IdentitySchema(KadiSchema):
         return data
 
     def _get_identity_name(self, obj):
-        return obj.Meta.identity_type["name"]
+        return str(obj.Meta.identity_type["name"])
 
     def _get_email(self, obj):
         if obj.user == current_user or not obj.user.email_is_private:

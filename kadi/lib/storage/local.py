@@ -100,7 +100,6 @@ class LocalStorage(BaseStorage):
         :param filepath: The local storage path of the file.
         :param mode: (optional) The file mode to open the file with.
         :param encoding: (optional) The encoding of the file to use in text mode.
-            Defaults to ``"utf-8"``.
         :return: The open file object.
         """
         # pylint: disable=consider-using-with
