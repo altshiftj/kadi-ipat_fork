@@ -131,21 +131,29 @@ def delete_collection(collection):
     This will perform a soft deletion, i.e. the collections's state will be set to
     ``"deleted"``.
 
+    Note that this function issues a database commit.
+
     :param collection: The collection to delete.
     """
     if collection.state == "active":
         collection.state = "deleted"
         create_revision(collection)
 
+    db.session.commit()
+
 
 def restore_collection(collection):
     """Restore a deleted collection.
+
+    Note that this function issues a database commit.
 
     :param collection: The collection to restore.
     """
     if collection.state == "deleted":
         collection.state = "active"
         create_revision(collection)
+
+    db.session.commit()
 
 
 def purge_collection(collection):

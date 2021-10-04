@@ -78,11 +78,23 @@ def create_revision(obj, user=None):
     If none of the revisioned values changed, no new revision will be created. See also
     :func:`kadi.lib.revisions.core.setup_revisions`.
 
+    Note that this function aquires a lock on the given object.
+
     :param obj: The object to create a new revision for.
     :param user: (optional) The user that triggered the revision. Defaults to the
         current user.
     :return: ``True`` if a new revision was created, ``False`` otherwise.
     """
+
+    # Aquire a lock on the given object to ensure that the parent revision to compare to
+    # is always the latest one.
+    obj = (
+        obj.__class__.query.populate_existing()
+        .with_for_update()
+        .filter(obj.__class__.id == obj.id)
+        .first()
+    )
+
     columns, relationships = get_revision_columns(obj.__class__)
     parent_revision = obj.ordered_revisions.first()
 
@@ -93,14 +105,14 @@ def create_revision(obj, user=None):
     user = user if user is not None else current_user
 
     revision = Revision.create(user=user)
-    object_revision = obj.revision_class()
+    obj_revision = obj.revision_class()
 
-    object_revision.revision = revision
-    object_revision.parent = parent_revision
-    setattr(object_revision, obj.__tablename__, obj)
+    obj_revision.revision = revision
+    obj_revision.parent = parent_revision
+    setattr(obj_revision, obj.__tablename__, obj)
 
     for column in columns:
-        setattr(object_revision, column, getattr(obj, column))
+        setattr(obj_revision, column, getattr(obj, column))
 
     for relationship, attrs in relationships:
         values = _get_relationship_values(obj, relationship, attrs)
@@ -108,9 +120,9 @@ def create_revision(obj, user=None):
         if values is None:
             values = null()
 
-        setattr(object_revision, relationship, values)
+        setattr(obj_revision, relationship, values)
 
-    db.session.add(object_revision)
+    db.session.add(obj_revision)
     return True
 
 

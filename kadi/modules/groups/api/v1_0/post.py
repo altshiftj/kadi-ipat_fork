@@ -81,7 +81,6 @@ def restore_group(id):
         return json_error_response(404)
 
     _restore_group(group)
-    db.session.commit()
 
     return json_response(200, GroupSchema().dump(group))
 

@@ -42,7 +42,6 @@ def test_restore_group(api_client, db, dummy_access_token, dummy_group, user_con
     """Test the "api.restore_group" endpoint."""
     with user_context():
         delete_group(dummy_group)
-        db.session.commit()
 
         response = api_client(dummy_access_token).post(
             url_for("api.restore_group", id=dummy_group.id)
@@ -56,7 +55,6 @@ def test_purge_group(api_client, db, dummy_access_token, dummy_group, user_conte
     """Test the "api.purge_group" endpoint."""
     with user_context():
         delete_group(dummy_group)
-        db.session.commit()
 
         response = api_client(dummy_access_token).post(
             url_for("api.purge_group", id=dummy_group.id)

@@ -171,21 +171,29 @@ def delete_record(record):
     This will perform a soft deletion, i.e. the records's state will be set to
     ``"deleted"``.
 
+    Note that this function issues a database commit.
+
     :param record: The record to delete.
     """
     if record.state == "active":
         record.state = "deleted"
         create_revision(record)
 
+    db.session.commit()
+
 
 def restore_record(record):
     """Restore a deleted record.
+
+    Note that this function issues a database commit.
 
     :param record: The record to restore.
     """
     if record.state == "deleted":
         record.state = "active"
         create_revision(record)
+
+    db.session.commit()
 
 
 def purge_record(record):

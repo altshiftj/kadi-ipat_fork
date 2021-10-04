@@ -153,7 +153,6 @@ def restore_collection(id):
         return json_error_response(404)
 
     _restore_collection(collection)
-    db.session.commit()
 
     return json_response(200, CollectionSchema().dump(collection))
 

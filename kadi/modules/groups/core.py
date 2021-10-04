@@ -117,21 +117,29 @@ def delete_group(group):
     This will perform a soft deletion, i.e. the groups's state will be set to
     ``"deleted"``.
 
+    Note that this function issues a database commit.
+
     :param group: The group to delete.
     """
     if group.state == "active":
         group.state = "deleted"
         create_revision(group)
 
+    db.session.commit()
+
 
 def restore_group(group):
     """Restore a deleted group.
+
+    Note that this function issues a database commit.
 
     :param group: The group to restore.
     """
     if group.state == "deleted":
         group.state = "active"
         create_revision(group)
+
+    db.session.commit()
 
 
 def purge_group(group):

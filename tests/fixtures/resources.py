@@ -56,8 +56,8 @@ def new_user(db):
             displayname=displayname,
             system_role=system_role,
         )
-        db.session.commit()
 
+        db.session.commit()
         return identity.user
 
     return _new_user
@@ -74,8 +74,8 @@ def dummy_user(db):
         email="dummy-user@example.com",
         displayname="Dummy user",
     )
-    db.session.commit()
 
+    db.session.commit()
     return identity.user
 
 
@@ -146,8 +146,8 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
             file.magic_mimetype = storage.get_mimetype(filepath)
 
         create_revision(file, user=creator)
-        db.session.commit()
 
+        db.session.commit()
         return file
 
     return _new_file
@@ -179,8 +179,8 @@ def dummy_file(monkeypatch, tmp_path, db, dummy_image, dummy_record, dummy_user)
     file.size = os.path.getsize(filepath)
 
     create_revision(file, user=dummy_user)
-    db.session.commit()
 
+    db.session.commit()
     return file
 
 
@@ -204,8 +204,8 @@ def new_upload(db, dummy_record, dummy_user):
             name=f"dummy_{count}.txt",
             **kwargs,
         )
-        db.session.commit()
 
+        db.session.commit()
         return upload
 
     return _new_upload
@@ -217,8 +217,8 @@ def dummy_upload(db, dummy_record, dummy_user):
     upload = Upload.create(
         creator=dummy_user, record=dummy_record, size=0, name="dummy.txt"
     )
-    db.session.commit()
 
+    db.session.commit()
     return upload
 
 
@@ -331,8 +331,8 @@ def new_access_token(db, dummy_user):
         token = token if token is not None else AccessToken.new_token()
 
         create_access_token(user=user, name=name, token=token, **kwargs)
-        db.session.commit()
 
+        db.session.commit()
         return token
 
     return _new_token
@@ -342,10 +342,9 @@ def new_access_token(db, dummy_user):
 def dummy_access_token(db, dummy_user):
     """Fixture to create a new dummy access token."""
     token = AccessToken.new_token()
-
     create_access_token(user=dummy_user, name="dummy-token", token=token)
-    db.session.commit()
 
+    db.session.commit()
     return token
 
 

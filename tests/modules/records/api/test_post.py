@@ -184,7 +184,6 @@ def test_restore_record(api_client, db, dummy_access_token, dummy_record, user_c
     """Test the "api.restore_record" endpoint."""
     with user_context():
         delete_record(dummy_record)
-        db.session.commit()
 
         response = api_client(dummy_access_token).post(
             url_for("api.restore_record", id=dummy_record.id)
@@ -198,7 +197,6 @@ def test_purge_record(api_client, db, dummy_access_token, dummy_record, user_con
     """Test the "api.purge_record" endpoint."""
     with user_context():
         delete_record(dummy_record)
-        db.session.commit()
 
         response = api_client(dummy_access_token).post(
             url_for("api.purge_record", id=dummy_record.id)

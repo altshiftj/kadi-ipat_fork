@@ -407,9 +407,7 @@ def delete_record(id):
     Does basically the same as the corresponding API endpoint.
     """
     record = Record.query.get_active_or_404(id)
-
     _delete_record(record)
-    db.session.commit()
 
     flash(_("Record deleted successfully."), "success")
     return redirect(url_for("records.records"))

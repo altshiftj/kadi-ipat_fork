@@ -222,15 +222,13 @@ def merge_chunks(upload, task=None):
         # original creator of the file will stay the same.
         create_revision(file, user=upload.creator)
 
-        # Release the file lock.
-        db.session.commit()
-
         if update_timestamp:
             file.record.update_timestamp()
 
         upload.state = "inactive"
-        db.session.commit()
 
+        # Releases the file lock as well.
+        db.session.commit()
         return file
 
     except:

@@ -42,9 +42,7 @@ from kadi.modules.records.uploads import delete_upload as _delete_upload
 def delete_record(id):
     """Delete the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
-
     _delete_record(record)
-    db.session.commit()
 
     return json_response(204)
 

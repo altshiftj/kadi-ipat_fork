@@ -170,7 +170,7 @@ def test_is_many_relationship():
 
 
 def test_escape_like():
-    """Test if many-relationships of a model are determined correctly."""
+    """Test if strings for use in LIKE queries are escaped correctly."""
     assert escape_like("test") == "test"
     assert escape_like("test%_\\") == "test\\%\\_\\\\"
     assert escape_like("test%_/", escape="/") == "test/%/_//"

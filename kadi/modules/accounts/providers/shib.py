@@ -53,7 +53,7 @@ class ShibProvider(AuthProviderBase):
         }
         """The default configuration values of the provider.
 
-        The configured identity providers (``"idps"``) can be given as a list of
+        The configured identity providers (``"idps"``) must be specified as a list of
         dictionaries, each dictionary containing the entity ID (``"entity_id"``) and
         display name (``"name"``) of the provider.
         """

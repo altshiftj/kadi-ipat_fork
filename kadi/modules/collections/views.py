@@ -316,9 +316,7 @@ def delete_collection(id):
     Does basically the same as the corresponding API endpoint.
     """
     collection = Collection.query.get_active_or_404(id)
-
     _delete_collection(collection)
-    db.session.commit()
 
     flash(_("Collection deleted successfully."), "success")
     return redirect(url_for("collections.collections"))

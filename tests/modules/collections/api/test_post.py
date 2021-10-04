@@ -85,7 +85,6 @@ def test_restore_collection(
     """Test the "api.restore_collection" endpoint."""
     with user_context():
         delete_collection(dummy_collection)
-        db.session.commit()
 
         response = api_client(dummy_access_token).post(
             url_for("api.restore_collection", id=dummy_collection.id)
@@ -101,7 +100,6 @@ def test_purge_collection(
     """Test the "api.purge_collection" endpoint."""
     with user_context():
         delete_collection(dummy_collection)
-        db.session.commit()
 
         response = api_client(dummy_access_token).post(
             url_for("api.purge_collection", id=dummy_collection.id)

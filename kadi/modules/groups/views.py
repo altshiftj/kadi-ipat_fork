@@ -173,9 +173,7 @@ def delete_group(id):
     Does basically the same as the corresponding API endpoint.
     """
     group = Group.query.get_active_or_404(id)
-
     _delete_group(group)
-    db.session.commit()
 
     flash(_("Group deleted successfully."), "success")
     return redirect(url_for("groups.groups"))

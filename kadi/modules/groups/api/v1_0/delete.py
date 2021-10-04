@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
@@ -30,9 +29,7 @@ from kadi.modules.permissions.utils import permission_required
 def delete_group(id):
     """Delete the group specified by the given *id*."""
     group = Group.query.get_active_or_404(id)
-
     _delete_group(group)
-    db.session.commit()
 
     return json_response(204)
 

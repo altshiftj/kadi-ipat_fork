@@ -88,12 +88,11 @@ def update_file(file, **kwargs):
 
     _create_revision(file)
 
-    # Release the file lock.
-    db.session.commit()
-
+    # Only update the timestamp of the record if the file actually changed.
     if update_timestamp:
         file.record.update_timestamp()
 
+    # Releases the file lock as well.
     db.session.commit()
     return True
 
@@ -124,9 +123,6 @@ def delete_file(file, create_revision=True, revision_user=None):
         revision_user = revision_user if revision_user is not None else current_user
         _create_revision(file, user=revision_user)
 
-    # Release the file lock.
-    db.session.commit()
-
     if update_timestamp:
         file.record.update_timestamp()
 
@@ -136,6 +132,7 @@ def delete_file(file, create_revision=True, revision_user=None):
     for upload in uploads:
         delete_upload(upload)
 
+    # Releases the file lock as well.
     db.session.commit()
 
 

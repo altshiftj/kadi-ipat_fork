@@ -282,7 +282,6 @@ def restore_record(id):
         return json_error_response(404)
 
     _restore_record(record)
-    db.session.commit()
 
     return json_response(200, RecordSchema().dump(record))
 
