@@ -10,7 +10,7 @@ defusedxml==0.7.1
 elasticsearch==7.15.0
 elasticsearch-dsl==7.4.0
 email-validator==1.1.3
-Flask==2.0.1
+Flask==2.0.2
 Flask-Babel==2.0.0
 Flask-Limiter==1.4
 Flask-Login==0.5.0
@@ -18,9 +18,9 @@ Flask-Migrate==3.1.0
 Flask-SQLAlchemy==2.5.1
 flask-talisman==0.8.1
 Flask-WTF==0.15.1
-fpdf2==2.4.3
+fpdf2==2.4.5
 itsdangerous==2.0.1
-Jinja2==3.0.1
+Jinja2==3.0.2
 ldap3==2.9.1
 limits==1.5.1
 Markdown==3.3.4
@@ -31,7 +31,7 @@ pluggy==1.0.0
 psycopg2==2.9.1
 PyJWT==2.1.0
 python-magic==0.4.24
-qrcode==7.3
+qrcode==7.3.1
 redis==3.5.3
 requests==2.26.0
 sentry-sdk==1.4.3
