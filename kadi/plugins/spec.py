@@ -227,14 +227,19 @@ def kadi_get_preview_scripts():
 
 
 @hookspec
-def kadi_post_object_change(obj, user, creation):
-    """Hook to run after a object was changed.
+def kadi_post_resource_change(resource, user, created):
+    """Hook to run operations after a resource was created or changed.
 
-    This hook is executed after the sessions is committed.
+    Currently, this includes all revisioned resources, namely records, files,
+    collections and groups.
 
-    :param obj: The object for which a new revision was created.
-    :param user: The user that triggered the chnage. Defaults to the
-        current user.
-    :param creation: Flag indicating if the object was newly created.
-    :return:
+    Note that the hook is only executed after all changes have been persisted in the
+    database and the creation or change triggered the creation of a new revision. For
+    reacting to specific changes, the latest revision of a resource can be retrieved via
+    ``resource.ordered_revisions.first()``.
+
+    :param resource: The resource that was created or changed.
+    :param user: The user that triggered the creation or change. Defaults to the current
+        user.
+    :param created: Flag indicating if the resource was newly created.
     """

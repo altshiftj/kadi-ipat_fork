@@ -26,7 +26,7 @@ from kadi.lib.revisions.core import create_revision
 from kadi.lib.storage.core import create_filepath
 from kadi.lib.storage.local import LocalStorage
 from kadi.lib.utils import is_iterable
-from kadi.lib.utils import signal_obj_change
+from kadi.lib.utils import signal_resource_change
 
 
 def delete_upload(upload):
@@ -165,8 +165,9 @@ def merge_chunks(upload, task=None):
         else:
             checksum = storage.get_checksum(upload_path)
 
+        new_file_created = False
+
         # Check whether the upload replaces an existing file.
-        newfile_created = False
         if upload.file is None:
             file = File.create(
                 creator=upload.creator,
@@ -178,7 +179,8 @@ def merge_chunks(upload, task=None):
             # Commit here already, so the file can be referenced and deleted later if
             # something went wrong.
             db.session.commit()
-            newfile_created = True
+
+            new_file_created = True
         else:
             # Lock the file to make sure replacing the metadata and actual file data
             # happens in a single transaction.
@@ -232,8 +234,10 @@ def merge_chunks(upload, task=None):
 
         # Releases the file lock as well.
         db.session.commit()
+
         if revision_created:
-            signal_obj_change(file, user=upload.creator, creation=newfile_created)
+            signal_resource_change(file, user=upload.creator, created=new_file_created)
+
         return file
 
     except:

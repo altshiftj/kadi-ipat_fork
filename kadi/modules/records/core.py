@@ -32,7 +32,7 @@ from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.tags.models import Tag
-from kadi.lib.utils import signal_obj_change
+from kadi.lib.utils import signal_resource_change
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.utils import get_child_collections
 from kadi.modules.permissions.core import add_role
@@ -106,10 +106,9 @@ def create_record(
     add_role(creator, "record", record.id, "admin")
 
     create_revision(record, user=creator)
-
     db.session.commit()
 
-    signal_obj_change(record, user=creator, creation=True)
+    signal_resource_change(record, user=creator, created=True)
 
     return record
 
@@ -149,11 +148,10 @@ def update_record(record, tags=None, **kwargs):
         return False
 
     revision_created = create_revision(record)
-
     db.session.commit()
 
     if revision_created:
-        signal_obj_change(record)
+        signal_resource_change(record)
 
     return True
 
@@ -169,13 +167,15 @@ def delete_record(record):
     :param record: The record to delete.
     """
     revision_created = False
+
     if record.state == "active":
         record.state = "deleted"
         revision_created = create_revision(record)
 
     db.session.commit()
+
     if revision_created:
-        signal_obj_change(record)
+        signal_resource_change(record)
 
 
 def restore_record(record):
@@ -186,13 +186,15 @@ def restore_record(record):
     :param record: The record to restore.
     """
     revision_created = False
+
     if record.state == "deleted":
         record.state = "active"
         revision_created = create_revision(record)
 
     db.session.commit()
+
     if revision_created:
-        signal_obj_change(record)
+        signal_resource_change(record)
 
 
 def purge_record(record):

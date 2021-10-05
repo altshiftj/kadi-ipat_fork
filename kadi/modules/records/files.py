@@ -33,7 +33,7 @@ from kadi.lib.storage.core import create_filepath
 from kadi.lib.storage.core import create_storage
 from kadi.lib.storage.local import LocalStorage
 from kadi.lib.utils import is_iterable
-from kadi.lib.utils import signal_obj_change
+from kadi.lib.utils import signal_resource_change
 from kadi.lib.validation import validate_mimetype
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.plugins import run_hook
@@ -95,8 +95,10 @@ def update_file(file, **kwargs):
 
     # Releases the file lock as well.
     db.session.commit()
+
     if revision_created:
-        signal_obj_change(file)
+        signal_resource_change(file)
+
     return True
 
 
@@ -115,6 +117,8 @@ def delete_file(file, create_revision=True, revision_user=None):
     """
     from .uploads import delete_upload
 
+    revision_user = revision_user if revision_user is not None else current_user
+
     file = aquire_file_lock(file)
     file.state = "inactive"
 
@@ -124,7 +128,6 @@ def delete_file(file, create_revision=True, revision_user=None):
 
     revision_created = False
     if create_revision:
-        revision_user = revision_user if revision_user is not None else current_user
         revision_created = _create_revision(file, user=revision_user)
 
     if update_timestamp:
@@ -138,8 +141,9 @@ def delete_file(file, create_revision=True, revision_user=None):
 
     # Releases the file lock as well.
     db.session.commit()
+
     if revision_created:
-        signal_obj_change(file, revision_user)
+        signal_resource_change(file, user=revision_user)
 
 
 def remove_files(files, delete_from_db=True):
