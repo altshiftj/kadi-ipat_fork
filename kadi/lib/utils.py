@@ -21,6 +21,11 @@ from datetime import timezone
 from importlib import import_module
 from random import SystemRandom
 
+from flask import current_app
+from flask_login import current_user
+
+from kadi.plugins import run_hook
+
 
 class SimpleReprMixin:
     """Mixin to add a simple implementation of ``__repr__`` to a class.
@@ -186,3 +191,19 @@ def compact_json(data):
     :return: The JSON formatted string.
     """
     return json.dumps(data, separators=(",", ":"))
+
+
+def signal_obj_change(obj, user=None, creation=False):
+    """Helper function to run kadi_post_object_change hook.
+
+    :param obj: The object for which a new revision was created.
+    :param user: (optional) The user that triggered the object change. Defaults to the
+        current user.
+    :param creation: (optional) Flag indicating if the object was newly created.
+        Defaults to False.
+    """
+    user = user if user is not None else current_user
+    try:
+        run_hook("kadi_post_object_change", obj=obj, user=user, creation=creation)
+    except Exception as e:
+        current_app.logger.exception(e)

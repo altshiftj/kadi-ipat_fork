@@ -23,6 +23,7 @@ from kadi.lib.db import update_object
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
+from kadi.lib.utils import signal_obj_change
 from kadi.modules.groups.utils import get_user_groups
 from kadi.modules.permissions.core import add_role
 from kadi.modules.permissions.core import delete_permissions
@@ -75,9 +76,11 @@ def create_group(
     setup_permissions("group", group.id)
     add_role(creator, "group", group.id, "admin")
 
-    create_revision(group, user=creator)
+    revision_created = create_revision(group, user=creator)
 
     db.session.commit()
+    if revision_created:
+        signal_obj_change(group, user=creator, creation=True)
     return group
 
 
@@ -105,9 +108,11 @@ def update_group(group, **kwargs):
         db.session.rollback()
         return False
 
-    create_revision(group)
+    revision_created = create_revision(group)
 
     db.session.commit()
+    if revision_created:
+        signal_obj_change(group)
     return True
 
 
@@ -121,11 +126,14 @@ def delete_group(group):
 
     :param group: The group to delete.
     """
+    revision_created = False
     if group.state == "active":
         group.state = "deleted"
-        create_revision(group)
+        revision_created = create_revision(group)
 
     db.session.commit()
+    if revision_created:
+        signal_obj_change(group)
 
 
 def restore_group(group):
@@ -135,11 +143,14 @@ def restore_group(group):
 
     :param group: The group to restore.
     """
+    revision_created = False
     if group.state == "deleted":
         group.state = "active"
-        create_revision(group)
+        revision_created = create_revision(group)
 
     db.session.commit()
+    if revision_created:
+        signal_obj_change(group)
 
 
 def purge_group(group):

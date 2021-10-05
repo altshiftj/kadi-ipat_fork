@@ -227,29 +227,14 @@ def kadi_get_preview_scripts():
 
 
 @hookspec
-def kadi_post_record_create(record):
-    """Hook to run operations after a record was created.
+def kadi_post_object_change(obj, user, creation):
+    """Hook to run after a object was changed.
 
-    The hook is not executed until the record is successfully created and the changes
-    are persisted in the database. Plugins should not make any changes to the record
-    anymore.
+    This hook is executed after the sessions is committed.
 
-    :param record: The newly created record.
-    """
-
-
-@hookspec
-def kadi_post_record_update(record):
-    """Hook to run operations after a record was updated.
-
-    The hook is not executed until the record is successfully updated and the changes
-    are persisted in the database. Plugins should not make any changes to the record
-    anymore.
-
-    Note that the hook is only executed if the update triggered the creation of a new
-    revision, which in turn can be used to react to updates to specific (revisioned)
-    attributes, e.g. the latest revision can be retrieved via
-    ``record.ordered_revisions.first()``.
-
-    :param record: The updated record.
+    :param obj: The object for which a new revision was created.
+    :param user: The user that triggered the chnage. Defaults to the
+        current user.
+    :param creation: Flag indicating if the object was newly created.
+    :return:
     """
