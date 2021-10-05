@@ -24,6 +24,7 @@ from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.tags.models import Tag
+from kadi.lib.utils import signal_obj_change
 from kadi.modules.permissions.core import add_role
 from kadi.modules.permissions.core import delete_permissions
 from kadi.modules.permissions.core import get_permitted_objects
@@ -83,9 +84,11 @@ def create_collection(
     setup_permissions("collection", collection.id)
     add_role(creator, "collection", collection.id, "admin")
 
-    create_revision(collection, user=creator)
+    revision_created = create_revision(collection, user=creator)
 
     db.session.commit()
+    if revision_created:
+        signal_obj_change(collection, user=creator, creation=True)
     return collection
 
 
@@ -119,9 +122,12 @@ def update_collection(collection, tags=None, **kwargs):
         db.session.rollback()
         return False
 
-    create_revision(collection)
+    revision_created = create_revision(collection)
 
     db.session.commit()
+
+    if revision_created:
+        signal_obj_change(collection)
     return True
 
 
@@ -135,11 +141,14 @@ def delete_collection(collection):
 
     :param collection: The collection to delete.
     """
+    revision_created = False
     if collection.state == "active":
         collection.state = "deleted"
-        create_revision(collection)
+        revision_created = create_revision(collection)
 
     db.session.commit()
+    if revision_created:
+        signal_obj_change(collection)
 
 
 def restore_collection(collection):
@@ -149,11 +158,14 @@ def restore_collection(collection):
 
     :param collection: The collection to restore.
     """
+    revision_created = False
     if collection.state == "deleted":
         collection.state = "active"
-        create_revision(collection)
+        revision_created = create_revision(collection)
 
     db.session.commit()
+    if revision_created:
+        signal_obj_change(collection)
 
 
 def purge_collection(collection):

@@ -21,6 +21,8 @@
   retrieving record links via the API.
 * Added additional shortcuts to link existing or new records to the collection
   overview pages.
+* Replaced post record creation and update hooks with a general post change
+  hook.
 
 **Fixes**
 

@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from elasticsearch_dsl import Q
-from flask import current_app
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
@@ -33,6 +32,7 @@ from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.tags.models import Tag
+from kadi.lib.utils import signal_obj_change
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.utils import get_child_collections
 from kadi.modules.permissions.core import add_role
@@ -40,7 +40,6 @@ from kadi.modules.permissions.core import delete_permissions
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import setup_permissions
-from kadi.plugins import run_hook
 
 
 def create_record(
@@ -110,10 +109,7 @@ def create_record(
 
     db.session.commit()
 
-    try:
-        run_hook("kadi_post_record_create", record=record)
-    except Exception as e:
-        current_app.logger.exception(e)
+    signal_obj_change(record, user=creator, creation=True)
 
     return record
 
@@ -157,10 +153,7 @@ def update_record(record, tags=None, **kwargs):
     db.session.commit()
 
     if revision_created:
-        try:
-            run_hook("kadi_post_record_update", record=record)
-        except Exception as e:
-            current_app.logger.exception(e)
+        signal_obj_change(record)
 
     return True
 
@@ -175,11 +168,14 @@ def delete_record(record):
 
     :param record: The record to delete.
     """
+    revision_created = False
     if record.state == "active":
         record.state = "deleted"
-        create_revision(record)
+        revision_created = create_revision(record)
 
     db.session.commit()
+    if revision_created:
+        signal_obj_change(record)
 
 
 def restore_record(record):
@@ -189,11 +185,14 @@ def restore_record(record):
 
     :param record: The record to restore.
     """
+    revision_created = False
     if record.state == "deleted":
         record.state = "active"
-        create_revision(record)
+        revision_created = create_revision(record)
 
     db.session.commit()
+    if revision_created:
+        signal_obj_change(record)
 
 
 def purge_record(record):
