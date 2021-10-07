@@ -100,7 +100,7 @@ def create_record(
 
     if tags is not None and not record.set_tags(tags):
         db.session.rollback()
-        return False
+        return None
 
     setup_permissions("record", record.id)
     add_role(creator, "record", record.id, "admin")

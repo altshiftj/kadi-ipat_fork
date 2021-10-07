@@ -19,6 +19,7 @@ from .models import Revision
 from .utils import get_revision_columns
 from kadi.ext.db import db
 from kadi.lib.conversion import to_primitive_type
+from kadi.lib.db import aquire_lock
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.db import get_column_type
 from kadi.lib.db import is_many_relationship
@@ -85,15 +86,11 @@ def create_revision(obj, user=None):
         current user.
     :return: ``True`` if a new revision was created, ``False`` otherwise.
     """
+    user = user if user is not None else current_user
 
-    # Aquire a lock on the given object to ensure that the parent revision to compare to
-    # is always the latest one.
-    obj = (
-        obj.__class__.query.populate_existing()
-        .with_for_update()
-        .filter(obj.__class__.id == obj.id)
-        .first()
-    )
+    # Aquire a lock on the given object to ensure that the parent revision is always the
+    # latest one.
+    obj = aquire_lock(obj)
 
     columns, relationships = get_revision_columns(obj.__class__)
     parent_revision = obj.ordered_revisions.first()
@@ -101,8 +98,6 @@ def create_revision(obj, user=None):
     # Check if any of the revisioned values changed.
     if not _has_changes(obj, parent_revision, columns, relationships):
         return False
-
-    user = user if user is not None else current_user
 
     revision = Revision.create(user=user)
     obj_revision = obj.revision_class()

@@ -24,6 +24,7 @@ from sqlalchemy.exc import IntegrityError
 from .extras import ExtrasJSONB
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
+from kadi.lib.db import NestedTransaction
 from kadi.lib.db import TimestampMixin
 from kadi.lib.db import unique_constraint
 from kadi.lib.search.core import SearchableMixin
@@ -783,23 +784,14 @@ class Chunk(SimpleReprMixin, db.Model):
         chunk = chunk_query.first()
 
         if not chunk:
-            # Start a new savepoint, so only the latest changes are rolled back if
-            # necessary.
-            db.session.begin_nested()
-            chunk = cls.create(upload=upload, index=index, size=size, state=state)
+            with NestedTransaction(exc=IntegrityError) as t:
+                chunk = cls.create(upload=upload, index=index, size=size, state=state)
 
-            try:
-                # Release the savepoint, the new chunk is not actually committed yet.
-                db.session.commit()
-            except IntegrityError:
-                db.session.rollback()
-
+            if not t.success:
                 chunk = chunk_query.first()
-                chunk.size = size
-                chunk.state = state
-        else:
-            chunk.size = size
-            chunk.state = state
+
+        chunk.size = size
+        chunk.state = state
 
         return chunk
 

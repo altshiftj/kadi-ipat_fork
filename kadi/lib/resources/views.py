@@ -76,9 +76,9 @@ def add_roles(model, subject_ids, resource, role_name, user=None):
         model.id.in_(subject_ids), model.state == "active"
     )
 
-    # If the subjects contain the creator of a resource, nothing will happen as they
-    # have a role already, so no special handling is needed.
     for subject in subjects_query:
+        # If the subjects contain the creator of a resource, nothing will happen as they
+        # have a role already, so no special handling is needed.
         try:
             add_role(subject, resource.__tablename__, resource.id, role_name)
         except ValueError:

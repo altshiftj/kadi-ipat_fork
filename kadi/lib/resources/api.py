@@ -13,7 +13,6 @@
 # limitations under the License.
 from flask import render_template
 from flask_login import current_user
-from sqlalchemy.orm.exc import StaleDataError
 
 from .utils import add_link as _add_link
 from .utils import remove_link as _remove_link
@@ -168,19 +167,14 @@ def change_role(subject, resource, role_name):
 
     if _remove_role(subject, resource.__tablename__, resource.id):
         try:
-            _add_role(subject, resource.__tablename__, resource.id, role_name)
-            db.session.commit()
-            return json_response(204)
+            if _add_role(subject, resource.__tablename__, resource.id, role_name):
+                db.session.commit()
+                return json_response(204)
 
         except ValueError as e:
             return json_error_response(400, description=str(e))
 
-        # Gracefully handle potential race conditions.
-        except StaleDataError:
-            db.session.rollback()
-            return json_error_response(409, description="Error changing role.")
-
-    return json_error_response(404, description="Role does not exist.")
+    return json_error_response(409, description="Error changing role.")
 
 
 def get_selected_resources(

@@ -14,6 +14,8 @@
 from datetime import datetime
 from datetime import timezone
 
+from sqlalchemy.exc import IntegrityError
+
 from kadi.lib.db import check_constraint
 from kadi.lib.db import composite_index
 from kadi.lib.db import escape_like
@@ -24,6 +26,7 @@ from kadi.lib.db import is_column
 from kadi.lib.db import is_many_relationship
 from kadi.lib.db import is_relationship
 from kadi.lib.db import length_constraint
+from kadi.lib.db import NestedTransaction
 from kadi.lib.db import range_constraint
 from kadi.lib.db import unique_constraint
 from kadi.lib.db import values_constraint
@@ -88,6 +91,29 @@ def test_timestamp_mixin(db, dummy_collection, dummy_record, dummy_user):
     db.session.commit()
 
     assert dummy_record.last_modified == prev_timestamp
+
+
+def test_nested_transaction(db, dummy_record, new_record):
+    """Test if nested transactions work correctly."""
+    new_title = "test"
+    old_identifier = dummy_record.identifier
+
+    # Change the title of the dummy record, which should succeed.
+    with NestedTransaction() as t1:
+        dummy_record.title = new_title
+
+        # Change the identifier of the dummy record to an already existing one, which
+        # should not succeed.
+        with NestedTransaction(exc=IntegrityError) as t2:
+            dummy_record.identifier = new_record().identifier
+
+        assert not t2.success
+
+    db.session.commit()
+
+    assert t1.success
+    assert dummy_record.title == new_title
+    assert dummy_record.identifier == old_identifier
 
 
 def test_composite_index():

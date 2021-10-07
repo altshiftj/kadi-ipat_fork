@@ -14,7 +14,10 @@
 from elasticsearch.exceptions import ConnectionError as ElasticsearchConnectionError
 from flask import current_app
 from flask_login import current_user
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm.exc import StaleDataError
 
+from kadi.lib.db import NestedTransaction
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
@@ -41,8 +44,10 @@ def add_link(relationship, resource, user=None):
         raise KadiPermissionError("No permission to link resources.")
 
     if resource not in relationship:
-        relationship.append(resource)
-        return True
+        with NestedTransaction(exc=IntegrityError) as t:
+            relationship.append(resource)
+
+        return t.success
 
     return False
 
@@ -68,8 +73,10 @@ def remove_link(relationship, resource, user=None):
         raise KadiPermissionError("No permission to unlink resources.")
 
     if resource in relationship:
-        relationship.remove(resource)
-        return True
+        with NestedTransaction(exc=StaleDataError) as t:
+            relationship.remove(resource)
+
+        return t.success
 
     return False
 

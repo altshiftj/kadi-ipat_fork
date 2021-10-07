@@ -113,7 +113,6 @@ def _login_ldap(form, next_url):
 
         if user_info.is_authenticated:
             ldap_info = user_info.data
-
             identity = LDAPProvider.register(
                 username=ldap_info.username,
                 email=ldap_info.email,
@@ -150,7 +149,6 @@ def _login_shib(form, next_url):
 
             if user_info.is_authenticated:
                 shib_info = user_info.data
-
                 identity = ShibProvider.register(
                     username=shib_info.username,
                     email=shib_info.email,

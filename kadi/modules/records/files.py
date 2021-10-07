@@ -25,6 +25,7 @@ from .models import TemporaryFile
 from .models import Upload
 from kadi.ext.db import db
 from kadi.lib.archives import create_archive
+from kadi.lib.db import aquire_lock
 from kadi.lib.db import escape_like
 from kadi.lib.db import update_object
 from kadi.lib.revisions.core import create_revision as _create_revision
@@ -51,12 +52,7 @@ def aquire_file_lock(file):
     if file.storage_type != "local":
         return file
 
-    return (
-        File.query.populate_existing()
-        .with_for_update()
-        .filter(File.id == file.id)
-        .first()
-    )
+    return aquire_lock(file)
 
 
 def update_file(file, **kwargs):

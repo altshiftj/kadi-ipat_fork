@@ -11,11 +11,15 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm.exc import StaleDataError
+
 from .models import Permission
 from .models import Role
 from kadi.ext.db import db
 from kadi.lib.cache import memoize_request
 from kadi.lib.db import get_class_by_tablename
+from kadi.lib.db import NestedTransaction
 from kadi.lib.db import TimestampMixin
 from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
@@ -220,12 +224,13 @@ def add_role(subject, object_name, object_id, role_name, update_timestamp=True):
     if not role:
         raise ValueError("A role with that name does not exist.")
 
-    subject.roles.append(role)
+    with NestedTransaction(exc=IntegrityError) as t:
+        subject.roles.append(role)
 
-    if update_timestamp and isinstance(object_instance, TimestampMixin):
+    if t.success and update_timestamp and isinstance(object_instance, TimestampMixin):
         object_instance.update_timestamp()
 
-    return True
+    return t.success
 
 
 def remove_role(subject, object_name, object_id, update_timestamp=True):
@@ -254,15 +259,17 @@ def remove_role(subject, object_name, object_id, update_timestamp=True):
     if roles.count() == 0:
         return False
 
-    # As in certain circumstances (e.g. merging two users) a subject may have different
-    # roles, all roles related to the given object will be removed.
-    for role in roles:
-        subject.roles.remove(role)
+    with NestedTransaction(exc=StaleDataError) as t:
+        # As in certain circumstances (e.g. merging two users or potential race
+        # conditions when adding roles) a subject may have different roles, all roles
+        # related to the given object will be removed.
+        for role in roles:
+            subject.roles.remove(role)
 
-    if update_timestamp and isinstance(object_instance, TimestampMixin):
+    if t.success and update_timestamp and isinstance(object_instance, TimestampMixin):
         object_instance.update_timestamp()
 
-    return True
+    return t.success
 
 
 def set_system_role(user, system_role):
@@ -270,8 +277,8 @@ def set_system_role(user, system_role):
 
     :param user: The user to set the system role for.
     :param system_role: The name of the system role to set.
-    :return: ``True`` if the system role was set successfully, ``False`` if the given
-        system role does not exist.
+    :return: ``True`` if the system role was set successfully, ``False`` otherwise or if
+        the given system role does not exist.
     """
     new_role = Role.query.filter_by(
         name=system_role, object=None, object_id=None
@@ -281,13 +288,20 @@ def set_system_role(user, system_role):
         return False
 
     user_roles = user.roles.filter(Role.object.is_(None), Role.object_id.is_(None))
-    # As in certain circumstances (e.g. merging two users) a user may have different
-    # system roles, all of them will be removed.
-    for role in user_roles:
-        user.roles.remove(role)
 
-    user.roles.append(new_role)
-    return True
+    with NestedTransaction(exc=StaleDataError) as t:
+        # As in certain circumstances (e.g. merging two users) a user may have different
+        # system roles, all of them will be removed.
+        for role in user_roles:
+            user.roles.remove(role)
+
+    if not t.success:
+        return False
+
+    with NestedTransaction(exc=IntegrityError) as t:
+        user.roles.append(new_role)
+
+    return t.success
 
 
 def setup_permissions(object_name, object_id):

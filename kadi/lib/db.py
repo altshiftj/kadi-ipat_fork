@@ -14,6 +14,7 @@
 from datetime import timezone
 
 from sqlalchemy import UniqueConstraint
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm.properties import ColumnProperty
 from sqlalchemy.orm.properties import RelationshipProperty
 from sqlalchemy.schema import CheckConstraint
@@ -113,6 +114,44 @@ class TimestampMixin:
         """Manually trigger an update to the last modification timestamp."""
         if getattr(self, "state", "active") == "active":
             self.last_modified = utcnow()
+
+
+class NestedTransaction:
+    """Context manager to start a "nested" transaction.
+
+    The nested transaction uses the ``SAVEPOINT`` feature of the database, which will be
+    triggered when entering the context manager. Once the context manager exits, the
+    savepoint is released, which does not actually persist the changes done in the
+    savepoint yet. If the release produces an error, the savepoint will be rolled back
+    automatically. The ``success`` attribute of the transaction can be used to check the
+    result of the release operation.
+
+    :param exc: (optional) The exception to catch when releasing the savepoint.
+    """
+
+    def __init__(self, exc=SQLAlchemyError):
+        self.exc = exc
+        self._success = False
+        self._savepoint = None
+
+    def __enter__(self):
+        self._savepoint = db.session.begin_nested()
+        return self
+
+    def __exit__(self, type, value, traceback):
+        try:
+            self._savepoint.commit()
+            self._success = True
+        except self.exc:
+            self._savepoint.rollback()
+
+    @property
+    def success(self):
+        """Get the status of the nested transaction once the savepoint is released.
+
+        Will always be ``False`` before the context manager exits.
+        """
+        return self._success
 
 
 def update_object(obj, **kwargs):
@@ -332,4 +371,23 @@ def escape_like(value, escape="\\"):
         value.replace(escape, 2 * escape)
         .replace("%", f"{escape}%")
         .replace("_", f"{escape}_")
+    )
+
+
+def aquire_lock(obj):
+    """Aquire a database lock on a given object.
+
+    The database row corresponding to the given object will be locked using ``FOR
+    UPDATE`` until the session is committed or rolled back. Once the lock is aquired,
+    the given object is also refreshed. Should only be used if strictly necessary to
+    prevent certain race conditions.
+
+    :param obj: The object to lock.
+    :return: The locked and refreshed object.
+    """
+    return (
+        obj.__class__.query.populate_existing()
+        .with_for_update()
+        .filter(obj.__class__.id == obj.id)
+        .first()
     )

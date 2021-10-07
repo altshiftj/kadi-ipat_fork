@@ -118,11 +118,13 @@ def test_change_role(db, dummy_collection, dummy_record, dummy_user, new_user):
     response = change_role(dummy_user, dummy_record, "member")
 
     check_api_response(response, status_code=409)
+    assert "Cannot change the creator's role." in response.get_json()["description"]
     assert dummy_user.roles.filter(Role.object == object_name).one().name == "admin"
 
     response = change_role(user, dummy_record, "member")
 
-    check_api_response(response, status_code=404)
+    check_api_response(response, status_code=409)
+    assert "Error changing role." in response.get_json()["description"]
     assert not user.roles.filter(Role.object == object_name).all()
 
     add_role_core(user, "record", dummy_record.id, "member")
@@ -131,7 +133,8 @@ def test_change_role(db, dummy_collection, dummy_record, dummy_user, new_user):
     check_api_response(response, status_code=204)
     assert user.roles.filter(Role.object == object_name).one().name == "editor"
 
-    # Start a new savepoint, so only the latest changes are rolled back.
+    # Start a new savepoint, so only the latest changes (removing the role) are rolled
+    # back.
     db.session.begin_nested()
     response = change_role(user, dummy_record, "test")
     db.session.rollback()

@@ -74,14 +74,10 @@ class UserRoleSchema(KadiSchema):
 
         if isinstance(self.obj, Group):
             actions["remove_member"] = url_for(
-                "api.remove_group_member",
-                group_id=self.obj.id,
-                user_id=obj["user"].id,
+                "api.remove_group_member", group_id=self.obj.id, user_id=obj["user"].id
             )
             actions["change_member"] = url_for(
-                "api.change_group_member",
-                group_id=self.obj.id,
-                user_id=obj["user"].id,
+                "api.change_group_member", group_id=self.obj.id, user_id=obj["user"].id
             )
         else:
             obj_name = self.obj.__tablename__

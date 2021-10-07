@@ -11,10 +11,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 
 from .models import Tag
-from kadi.ext.db import db
+from kadi.lib.db import NestedTransaction
 
 
 class TaggingMixin:
@@ -34,27 +35,19 @@ class TaggingMixin:
         :param names: A list of tag names.
         :return: ``True`` if the tags were set successfully, ``False`` otherwise.
         """
-
-        # Start a new savepoint, so only the latest changes are rolled back if
-        # necessary.
-        db.session.begin_nested()
-
-        try:
+        with NestedTransaction(exc=StaleDataError) as t:
             for tag in self.tags:
                 if tag.name not in names:
                     self.tags.remove(tag)
 
+        if not t.success:
+            return False
+
+        with NestedTransaction(exc=IntegrityError) as t:
             for name in names:
                 tag = Tag.get_or_create(name)
 
                 if tag not in self.tags:
                     self.tags.append(tag)
 
-        # Gracefully handle potential race conditions.
-        except StaleDataError:
-            db.session.rollback()
-            return False
-
-        # Release the savepoint, the tags are not actually committed yet.
-        db.session.commit()
-        return True
+        return t.success

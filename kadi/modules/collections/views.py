@@ -20,7 +20,6 @@ from flask import request
 from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
-from sqlalchemy.orm.exc import StaleDataError
 
 from .blueprint import bp
 from .core import create_collection
@@ -254,28 +253,20 @@ def manage_permissions(id, qparams):
         )
         records = collection.records.filter(Record.id.in_(record_ids_query))
 
-        try:
-            for record in records:
-                # Always remove the roles first, which easily allows changing existing
-                # roles as well.
-                remove_roles(User, records_form.users.data, record)
-                remove_roles(Group, records_form.groups.data, record)
+        for record in records:
+            # Always remove the roles first, which easily allows changing existing roles
+            # as well.
+            remove_roles(User, records_form.users.data, record)
+            remove_roles(Group, records_form.groups.data, record)
 
-                if records_form.role.data:
-                    add_roles(
-                        User, records_form.users.data, record, records_form.role.data
-                    )
-                    add_roles(
-                        Group, records_form.groups.data, record, records_form.role.data
-                    )
+            if records_form.role.data:
+                add_roles(User, records_form.users.data, record, records_form.role.data)
+                add_roles(
+                    Group, records_form.groups.data, record, records_form.role.data
+                )
 
-            db.session.commit()
-            flash(_("Changes saved successfully."), "success")
-
-        # Gracefully handle potential race conditions.
-        except StaleDataError:
-            db.session.rollback()
-            flash(_("Error setting roles."), "danger")
+        db.session.commit()
+        flash(_("Changes saved successfully."), "success")
 
         return redirect(
             url_for("collections.manage_permissions", id=collection.id, tab="records")

@@ -15,6 +15,7 @@ from sqlalchemy.exc import IntegrityError
 
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
+from kadi.lib.db import NestedTransaction
 from kadi.lib.utils import SimpleReprMixin
 
 
@@ -75,16 +76,10 @@ class Tag(SimpleReprMixin, db.Model):
         tag = tag_query.first()
 
         if not tag:
-            # Start a new savepoint, so only the latest changes are rolled back if
-            # necessary.
-            db.session.begin_nested()
-            tag = cls.create(name=name)
+            with NestedTransaction(exc=IntegrityError) as t:
+                tag = cls.create(name=name)
 
-            try:
-                # Release the savepoint, the new tag is not actually committed yet.
-                db.session.commit()
-            except IntegrityError:
-                db.session.rollback()
-                return tag_query.first()
+            if not t.success:
+                tag = tag_query.first()
 
         return tag
