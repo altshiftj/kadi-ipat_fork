@@ -29,5 +29,8 @@
                  url=url_for("groups.manage_members", id=group.id),
                  body='<i class="fas fa-users"></i> {}'.format(_("Manage members")) %}
     {% endif %}
+
+    {{ template_hook("kadi_get_resource_nav_items",resource=group) }}
+
   </ul>
 </div>

@@ -35,5 +35,8 @@
                  url=url_for("collections.manage_permissions", id=collection.id),
                  body='<i class="fas fa-shield-alt"></i> {}'.format(_("Manage permissions")) %}
     {% endif %}
+
+    {{ template_hook("kadi_get_resource_nav_items",resource=collection) }}
+
   </ul>
 </div>

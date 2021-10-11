@@ -243,3 +243,14 @@ def kadi_post_resource_change(resource, user, created):
         user.
     :param created: Flag indicating if the resource was newly created.
     """
+
+
+@hookspec
+def kadi_get_resource_nav_items(resource):
+    """Hook for adding a navigation menu item for resources in the frontend.
+
+    The type of resource can be checked with `isinstance`. This means the according
+    data models have to be imported.
+
+    :param resource: The resource which is viewed.
+    """

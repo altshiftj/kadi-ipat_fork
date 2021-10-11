@@ -10,6 +10,8 @@
   and API.
 * Added functionality to select existing link names when linking records via
   the GUI.
+* Added hook to add items to resource menus for records, collections, groups,
+  files and templates.
 
 **Changes**
 
