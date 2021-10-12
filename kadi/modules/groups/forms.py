@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import current_app
 from flask_babel import lazy_gettext as _l
 from wtforms import BooleanField
 from wtforms import FileField
@@ -127,3 +128,38 @@ class AddMembersForm(KadiForm):
             return True
 
         return False
+
+
+class AddRulesForm(KadiForm):
+    """A form for use in adding new username role rules for groups."""
+
+    role = SelectField(
+        _l("Role"),
+        choices=[(r, r.capitalize()) for r, _ in Group.Meta.permissions["roles"]],
+    )
+
+    identity_type = SelectField(_l("Account type"), choices=[])
+
+    username = StringField(
+        _l("Username"),
+        validators=[DataRequired()],
+        description=_l("Supports wildcards (e.g. *@*.example.edu)."),
+    )
+
+    retroactive = BooleanField(_l("Apply retroactively"))
+
+    submit = SubmitField(_l("Add rule"))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        choices = []
+        for provider_type, config in current_app.config["AUTH_PROVIDERS"].items():
+            choices.append(
+                (
+                    provider_type,
+                    str(config["identity_class"].Meta.identity_type["name"]),
+                )
+            )
+
+        self.identity_type.choices = choices

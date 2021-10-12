@@ -23,6 +23,7 @@ from kadi.ext.db import db
 from kadi.lib.utils import get_class_by_name
 from kadi.modules.accounts.models import User
 from kadi.modules.permissions.core import set_system_role
+from kadi.modules.permissions.tasks import start_apply_role_rules_task
 
 
 class AuthProviderBase(ABC):
@@ -70,7 +71,22 @@ class AuthProviderBase(ABC):
             self.data = data
 
     @classmethod
-    def _create_identity(cls, *, system_role, identity_model, **kwargs):
+    def create_identity(cls, *, system_role, identity_model, **kwargs):
+        r"""Create a new user and a corresponding identity.
+
+        The latest identity of the user will be set to the newly created one
+        automatically. Additionally, all existing role rules will be applied to the
+        newly created user in a background task.
+
+        Note that this function issues a database commit or rollback.
+
+        :param system_role: The system role of the user.
+        :param identity_model: The identity model to use for creating the user's
+            identity.
+        :param \**kwargs: Additional keyword arguments to pass to the identity model's
+            ``create`` method.
+        :return: The newly created identity or ``None`` if it could not be created.
+        """
         user = User.create()
 
         if not set_system_role(user, system_role):
@@ -85,6 +101,11 @@ class AuthProviderBase(ABC):
             return None
 
         user.identity = identity
+        db.session.commit()
+
+        # Apply all existing role rules to the newly registered user.
+        start_apply_role_rules_task(user=user)
+
         return identity
 
     @classmethod

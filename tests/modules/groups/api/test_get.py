@@ -33,6 +33,13 @@ def test_preview_group_image(
         response.close()
 
 
+def test_get_group_role_rules(client, user_session, dummy_group):
+    """Test the internal "api.get_group_role_rules" endpoint."""
+    with user_session():
+        response = client.get(url_for("api.get_group_role_rules", id=dummy_group.id))
+        check_api_response(response)
+
+
 def test_select_groups(client, user_session):
     """Test the internal "api.select_groups" endpoint."""
     with user_session():

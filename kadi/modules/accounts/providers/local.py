@@ -69,7 +69,7 @@ class LocalProvider(AuthProviderBase):
     ):
         """Register a new local user.
 
-        Note that this function may issue a database rollback.
+        Note that this function issues a database commit or rollback.
 
         :param username: The user's unique name.
         :param email: The user's email address.
@@ -85,11 +85,11 @@ class LocalProvider(AuthProviderBase):
             return None
 
         config = cls.get_config()
+
         system_role = (
             system_role if system_role is not None else config["default_system_role"]
         )
-
-        return cls._create_identity(
+        return cls.create_identity(
             system_role=system_role,
             identity_model=LocalIdentity,
             username=username,

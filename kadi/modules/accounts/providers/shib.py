@@ -240,7 +240,7 @@ class ShibProvider(AuthProviderBase):
         If an identity with the given ``username`` already exists, that identity will be
         updated with the given ``email``.
 
-        Note that this function may issue a database rollback.
+        Note that this function issues a database commit or rollback.
 
         :param username: The user's unique name.
         :param email: The user's email address.
@@ -265,7 +265,7 @@ class ShibProvider(AuthProviderBase):
         system_role = (
             system_role if system_role is not None else config["default_system_role"]
         )
-        return cls._create_identity(
+        return cls.create_identity(
             system_role=system_role,
             identity_model=ShibIdentity,
             username=username,

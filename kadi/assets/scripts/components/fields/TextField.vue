@@ -15,13 +15,18 @@
 <template>
   <base-field :field="field" ref="base">
     <template #default="props">
-      <input :id="field.id"
-             :name="field.name"
-             :required="field.validation.required"
-             :disabled="disabled"
-             :placeholder="placeholder"
-             :class="[{'has-error': props.hasError}, classes]"
-             v-model="input">
+      <div :class="{'input-group': prepend}">
+        <div class="input-group-prepend" v-if="prepend">
+          <span class="input-group-text">{{ prepend }}</span>
+        </div>
+        <input :id="field.id"
+               :name="field.name"
+               :required="field.validation.required"
+               :disabled="disabled"
+               :placeholder="placeholder"
+               :class="[{'has-error': props.hasError}, classes]"
+               v-model="input">
+      </div>
     </template>
   </base-field>
 </template>
@@ -46,6 +51,10 @@ export default {
     classes: {
       type: String,
       default: 'form-control',
+    },
+    prepend: {
+      type: String,
+      default: null,
     },
   },
   watch: {

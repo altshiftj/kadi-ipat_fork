@@ -32,8 +32,8 @@
             <a :href="props.item._links.view" class="stretched-link">
               <img class="img-thumbnail float-xl-right mb-2"
                    width="75"
-                   v-if="props.item._links.image"
-                   :src="props.item._links.image + '?ts=' + kadi.utils.timestamp(props.item.last_modified)">
+                   :src="`${props.item._links.image}?ts=${kadi.utils.timestamp(props.item.last_modified)}`"
+                   v-if="props.item._links.image">
               <p>
                 <basic-resource-info :resource="props.item" :enable-description="enableDescription">
                 </basic-resource-info>

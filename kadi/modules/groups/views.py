@@ -24,6 +24,7 @@ from .core import create_group
 from .core import delete_group as _delete_group
 from .core import update_group
 from .forms import AddMembersForm
+from .forms import AddRulesForm
 from .forms import EditGroupForm
 from .forms import NewGroupForm
 from .models import Group
@@ -32,8 +33,11 @@ from .utils import save_group_image
 from kadi.ext.db import db
 from kadi.lib.forms import field_to_dict
 from kadi.lib.resources.views import add_roles
+from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
+from kadi.modules.permissions.tasks import start_apply_role_rules_task
+from kadi.modules.permissions.utils import create_username_role_rule
 from kadi.modules.permissions.utils import permission_required
 
 
@@ -133,20 +137,44 @@ def view_group(id):
 
 @bp.route("/<int:id>/members", methods=["GET", "POST"])
 @permission_required("members", "group", "id")
-def manage_members(id):
-    """Page to manage members of a group."""
+@qparam("tab", default="members")
+def manage_members(id, qparams):
+    """Page to manage members or role rules of a group."""
     group = Group.query.get_active_or_404(id)
 
-    form = AddMembersForm()
-    if form.validate_on_submit():
-        add_roles(User, form.users.data, group, form.role.data)
+    members_form = AddMembersForm(_suffix="members")
+    rules_form = AddRulesForm(_suffix="rules")
+
+    if qparams["tab"] == "members" and members_form.validate_on_submit():
+        add_roles(User, members_form.users.data, group, members_form.role.data)
         db.session.commit()
 
         flash(_("Changes saved successfully."), "success")
         return redirect(url_for("groups.manage_members", id=group.id))
 
+    if rules_form.validate_on_submit():
+        if create_username_role_rule(
+            "group",
+            group.id,
+            rules_form.role.data,
+            rules_form.identity_type.data,
+            rules_form.username.data,
+        ):
+            db.session.commit()
+            flash(_("Changes saved successfully."), "success")
+
+            if rules_form.retroactive.data:
+                if not start_apply_role_rules_task():
+                    flash(_("Could not apply rules retroactively."), "danger")
+
+        return redirect(url_for("groups.manage_members", id=group.id, tab="rules"))
+
     return render_template(
-        "groups/manage_members.html", title=_("Members"), form=form, group=group
+        "groups/manage_members.html",
+        title=_("Members"),
+        members_form=members_form,
+        rules_form=rules_form,
+        group=group,
     )
 
 

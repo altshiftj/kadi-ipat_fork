@@ -69,26 +69,24 @@ def create():
 
         sys.exit(1)
 
-    password = random_alnum()
-    identity = LocalProvider.register(
-        username=form.username.data,
-        displayname=form.displayname.data,
-        email=form.email.data,
-        password=password,
-    )
+    echo(f"\n{username_field.capitalize():12s}{form.username.data}")
+    echo(f"{displayname_field.capitalize():12s}{form.displayname.data}")
+    echo(f"{email_field.capitalize():12s}{form.email.data}")
 
-    if identity:
-        echo(f"\n{username_field.capitalize():12s}{form.username.data}")
-        echo(f"{displayname_field.capitalize():12s}{form.displayname.data}")
-        echo(f"{email_field.capitalize():12s}{form.email.data}")
+    if click.confirm("Do you want to create this user?"):
+        password = random_alnum()
+        identity = LocalProvider.register(
+            username=form.username.data,
+            displayname=form.displayname.data,
+            email=form.email.data,
+            password=password,
+        )
 
-        if click.confirm("Do you want to create this user?"):
-            db.session.commit()
-
+        if identity is not None:
             success(f"User with ID {identity.user.id} created successfully.\n")
             echo(f"Initial user password: {password}")
-    else:
-        danger("Error creating user.")
+        else:
+            danger("Error creating user.")
 
 
 @users.command()

@@ -17,17 +17,17 @@
     <div class="card-header">
       <ul class="nav nav-tabs card-header-tabs">
         <li class="nav-item" v-for="tab in tabs" :key="tab">
-          <span class="nav-link" :data-target="`#${tab}-tab`" @click="changeTab(tab)" :ref="tab + '-trigger'">
-            <slot :name="tab + '-head'"></slot>
+          <span class="nav-link" :data-target="`#${tab}-tab`" @click="changeTab(tab)" :ref="`${tab}-trigger`">
+            <slot :name="`${tab}-head`"></slot>
           </span>
         </li>
       </ul>
     </div>
     <div class="card-body">
       <div class="tab-content">
-        <div class="tab-pane" :id="tab + '-tab'" v-for="tab in tabs" :key="tab">
+        <div class="tab-pane" :id="`${tab}-tab`" v-for="tab in tabs" :key="tab">
           <div v-if="loadedTabs.includes(tab)">
-            <slot :name="tab + '-body'"></slot>
+            <slot :name="`${tab}-body`"></slot>
           </div>
         </div>
       </div>
@@ -72,7 +72,7 @@ export default {
     },
   },
   mounted() {
-    // Preloaded tabs can be rendered immediately, even if they are not shown yet.
+    // Preloaded tabs should be rendered immediately, even if they are not shown yet.
     for (const tab of this.preload) {
       if (this.tabs.includes(tab)) {
         this.loadedTabs.push(tab);

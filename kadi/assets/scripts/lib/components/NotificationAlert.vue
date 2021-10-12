@@ -14,8 +14,8 @@
 
 <template>
   <div class="mb-4" v-if="active">
-    <div class="alert fade show" :class="'alert-' + type">
-      <i class="fa" :class="'fa-' + icon" v-if="icon"></i> {{ message }}
+    <div class="alert fade show" :class="`alert-${type}`">
+      <i class="fa" :class="`fa-${icon}`" v-if="icon"></i> {{ message }}
     </div>
   </div>
 </template>

@@ -18,9 +18,11 @@ from flask import current_app
 from flask_login import current_user
 from flask_login import login_required
 
+from .core import create_role_rule
 from .core import has_permission
 from .models import Permission
 from .models import Role
+from .models import RoleRule
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.utils import rgetattr
@@ -235,3 +237,50 @@ def get_action_description(action, object_name):
             return description
 
     return None
+
+
+def create_username_role_rule(
+    object_name, object_id, role_name, identity_type, pattern
+):
+    """Create a role rule with conditions to check the values of usernames.
+
+    The conditions of username rules consist of an identity type (``identity_type``) and
+    a pattern (``pattern``). The former specifies the type of identities to check the
+    usernames of, while the letter specifies the possible values of the usernames. The
+    pattern may include one or more wildcards using ``"*"``, which match a sequence of
+    zero or more characters.
+
+    :param object_name: See :func:`kadi.modules.permissions.core.create_role_rule`.
+    :param object_id: See :func:`kadi.modules.permissions.core.create_role_rule`.
+    :param role_name: See :func:`kadi.modules.permissions.core.create_role_rule`.
+    :param identity_type: The identity type of the condition.
+    :param pattern: The pattern expression of the condition.
+    :return: See :func:`kadi.modules.permissions.core.create_role_rule`.
+    """
+    provider = current_app.config["AUTH_PROVIDERS"].get(identity_type)
+
+    if provider is None:
+        return None
+
+    condition = {"identity_type": identity_type, "pattern": str(pattern)}
+    return create_role_rule(object_name, object_id, role_name, "username", condition)
+
+
+def get_role_rules(object_name, object_id, rule_type=None):
+    """Get all existing role rules of a specific role.
+
+    :param object_name: The type of object the role refers to.
+    :param object_id: The ID of the object the role refers to.
+    :param rule_type: (optional) A type to limit the role rules with.
+    :return: The filtered role rules as query.
+    """
+    role_ids_query = Role.query.filter(
+        Role.object == object_name, Role.object_id == object_id
+    ).with_entities(Role.id)
+
+    role_rule_query = RoleRule.query.filter(RoleRule.role_id.in_(role_ids_query))
+
+    if rule_type is not None:
+        role_rule_query = role_rule_query.filter(RoleRule.type == rule_type)
+
+    return role_rule_query

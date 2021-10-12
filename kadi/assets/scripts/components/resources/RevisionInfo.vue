@@ -49,12 +49,12 @@
           </span>
           <!-- Unchanged value. -->
           <div class="col-md-10" v-if="!revision.diff[prop]">
-            <pre class="d-inline wrap" v-if="value !== null">{{ value }}</pre>
+            <pre class="d-inline pre-wrap" v-if="value !== null">{{ value }}</pre>
             <pre class="d-inline" v-else><em>null</em></pre>
           </div>
           <!-- Potential previous value. -->
           <div class="col-md-10 diff-delete" v-if="revision.diff[prop]">
-            <pre class="crossed d-inline wrap"
+            <pre class="crossed d-inline pre-wrap"
                  v-if="revision.diff[prop]['prev'] !== null">{{ revision.diff[prop]['prev'] }}</pre>
             <pre class="crossed text-muted d-inline" v-else><em>null</em></pre>
           </div>
@@ -62,7 +62,8 @@
         <!-- Second line, containing the potential new value. -->
         <div class="row" v-if="revision.diff[prop]">
           <div class="col-md-10 offset-md-2 diff-add">
-            <pre class="d-inline wrap" v-if="revision.diff[prop]['new'] !== null">{{ revision.diff[prop]['new'] }}</pre>
+            <!-- eslint-disable-next-line max-len -->
+            <pre class="d-inline pre-wrap" v-if="revision.diff[prop]['new'] !== null">{{ revision.diff[prop]['new'] }}</pre>
             <pre class="text-muted d-inline" v-else><em>null</em></pre>
           </div>
         </div>
@@ -80,10 +81,6 @@
 
 .diff-delete {
   background-color: #fbe9eb;
-}
-
-.wrap {
-  white-space: pre-wrap;
 }
 </style>
 

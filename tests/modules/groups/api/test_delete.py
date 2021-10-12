@@ -12,8 +12,29 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from kadi.lib.web import url_for
+from kadi.modules.permissions.core import create_role_rule
+from kadi.modules.permissions.models import RoleRule
 from tests.modules.utils import check_api_delete_subject_resource_role
 from tests.utils import check_api_response
+
+
+def test_remove_group_role_rule(client, db, user_session, dummy_group):
+    """Test the internal "api.remove_group_role_rule" endpoint."""
+    role_rule = create_role_rule("group", dummy_group.id, "member", "test", {})
+    db.session.commit()
+
+    with user_session():
+        response = client.delete(
+            url_for(
+                "api.remove_group_role_rule",
+                group_id=dummy_group.id,
+                rule_id=role_rule.id,
+            )
+        )
+        db.session.commit()
+
+        check_api_response(response, status_code=204)
+        assert not RoleRule.query.all()
 
 
 def test_delete_group(api_client, dummy_access_token, dummy_group):

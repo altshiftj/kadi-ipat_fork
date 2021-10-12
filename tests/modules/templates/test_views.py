@@ -95,12 +95,13 @@ def test_manage_permissions(
         ).one()
 
 
-def test_delete_template(client, dummy_template, user_session):
+def test_delete_template(client, db, dummy_template, user_session):
     """Test the "templates.delete_template" endpoint."""
     with user_session():
         response = client.post(
             url_for("templates.delete_template", id=dummy_template.id)
         )
+        db.session.commit()
 
         check_view_response(response, status_code=302)
         assert not Template.query.all()

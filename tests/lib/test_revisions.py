@@ -21,7 +21,7 @@ from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
 
-def test_create_revision(dummy_record, dummy_user):
+def test_create_revision(db, dummy_record, dummy_user):
     """Test if revisions are created correctly."""
 
     # Initial revision.
@@ -34,6 +34,7 @@ def test_create_revision(dummy_record, dummy_user):
 
     # Create a revision without any changes.
     create_revision(dummy_record, user=dummy_user)
+    db.session.commit()
 
     assert dummy_record.revisions.count() == 1
 
@@ -43,6 +44,7 @@ def test_create_revision(dummy_record, dummy_user):
     dummy_record.set_tags([tag])
 
     create_revision(dummy_record, user=dummy_user)
+    db.session.commit()
 
     second_revision = dummy_record.ordered_revisions.first()
 

@@ -14,13 +14,17 @@
 import pytest
 
 from kadi.modules.permissions.core import add_role
+from kadi.modules.permissions.core import apply_role_rule
+from kadi.modules.permissions.core import create_role_rule
 from kadi.modules.permissions.core import delete_permissions
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.core import remove_role
+from kadi.modules.permissions.core import remove_role_rule
 from kadi.modules.permissions.core import set_system_role
 from kadi.modules.permissions.models import Permission
 from kadi.modules.permissions.models import Role
+from kadi.modules.permissions.models import RoleRule
 
 
 def test_has_permission(dummy_group, dummy_record, dummy_user, new_record, new_user):
@@ -194,7 +198,6 @@ def test_remove_role(dummy_record, new_user):
     """Test if removing roles works correctly."""
     user = new_user()
     role = "member"
-    prev_timestamp = dummy_record.last_modified
 
     with pytest.raises(ValueError) as e:
         remove_role(user, "record", dummy_record.id + 1, role)
@@ -205,6 +208,7 @@ def test_remove_role(dummy_record, new_user):
     assert not remove_role(user, "record", dummy_record.id, role)
 
     add_role(user, "record", dummy_record.id, role)
+    prev_timestamp = dummy_record.last_modified
 
     assert remove_role(user, "record", dummy_record.id, role)
     assert (
@@ -260,3 +264,74 @@ def test_delete_permissions(db, dummy_record):
         object="record", object_id=dummy_record.id
     ).all()
     assert not Role.query.filter_by(object="record", object_id=dummy_record.id).all()
+
+
+def test_create_role_rule(db, dummy_record):
+    """Test if role rules are created correctly."""
+    role_name = "member"
+    prev_timestamp = dummy_record.last_modified
+
+    # Try to create an invalid role rule using an invalid role name, an invalid
+    # object ID and an invalid condition value.
+    assert create_role_rule("record", dummy_record.id, "test", "test", {}) is None
+    assert create_role_rule("record", dummy_record.id + 1, "member", "test", {}) is None
+    assert create_role_rule("record", dummy_record.id, "member", "test", "test") is None
+
+    # Try to create a valid role rule.
+    role_rule = create_role_rule("record", dummy_record.id, role_name, "test", {})
+    db.session.commit()
+
+    assert RoleRule.query.filter_by(type="test").one() == role_rule
+    assert role_rule.role.object == "record"
+    assert role_rule.role.object_id == dummy_record.id
+    assert role_rule.role.name == role_name
+    assert dummy_record.last_modified != prev_timestamp
+
+
+def test_remove_role_rule(db, dummy_record):
+    """Test if role rules are removed correctly."""
+    role_rule = create_role_rule("record", dummy_record.id, "member", "test", {})
+    db.session.commit()
+
+    prev_timestamp = dummy_record.last_modified
+    remove_role_rule(role_rule)
+    db.session.commit()
+
+    assert not RoleRule.query.all()
+    assert dummy_record.last_modified != prev_timestamp
+
+
+def test_apply_role_rule(db, dummy_record, new_user):
+    """Test if role rules are applied correctly."""
+    role_name = "member"
+    role_filter = [
+        Role.object == "record",
+        Role.object_id == dummy_record.id,
+        Role.name == role_name,
+    ]
+    user_1 = new_user(username="test_1_123_")
+    user_2 = new_user(username="test_2_123_")
+    user_3 = new_user(username="test_3_1234")
+
+    role_rule = create_role_rule(
+        "record",
+        dummy_record.id,
+        role_name,
+        "username",
+        {"identity_type": "local", "pattern": "test*123_"},
+    )
+    db.session.commit()
+
+    # Only "user_1" should receive the role.
+    apply_role_rule(role_rule, user=user_1)
+
+    assert user_1.roles.filter(*role_filter).one() is not None
+    assert user_2.roles.filter(*role_filter).first() is None
+    assert user_3.roles.filter(*role_filter).first() is None
+
+    # Now, "user_2" should receive the role as well.
+    apply_role_rule(role_rule)
+
+    assert user_1.roles.filter(*role_filter).one() is not None
+    assert user_2.roles.filter(*role_filter).one() is not None
+    assert user_3.roles.filter(*role_filter).first() is None

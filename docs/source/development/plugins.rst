@@ -48,7 +48,7 @@ can be loaded via the ``get_config`` function, see also :ref:`Installing plugins
 
     @hookimpl
     def kadi_example_plugin_hook():
-        # Load the configuration of the "example" plugin.
+        # Load the configuration of the "example" plugin, if necessary.
         config = get_config("example")
         # Do something else.
 

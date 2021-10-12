@@ -23,29 +23,46 @@
   <div class="card">
     {% include "groups/snippets/manage_group_menu.html" %}
 
-    <div class="card-body">
-      <submission-form>
-        {{ render_csrf() }}
-
-        <dynamic-select-field endpoint="{{ url_for('api.select_users') }}"
-                              placeholder="{% trans %}Search for users{% endtrans %}"
-                              :field="{{ json_field(form.users) }}"
-                              :request-params="{resource_type: 'group', resource_id: {{ group.id }}}"
-                              :multiple="true">
-        </dynamic-select-field>
-        <select-field :field="{{ json_field(form.role) }}"></select-field>
-        <div class="d-flex justify-content-between">
-          <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
-          <roles-popover :roles="{{ get_object_roles('group') | escaped_json }}"></roles-popover>
-        </div>
-      </submission-form>
-      <hr>
-      <resource-permissions-editor title="{% trans %}Members{% endtrans %}"
-                                   placeholder="{% trans %}No members.{% endtrans %}"
-                                   endpoint="{{ url_for('api.get_group_members', id=group.id,
-                                                        exclude=[group.user_id]) }}"
-                                   :roles="{{ get_object_roles('group') | escaped_json }}">
-      </resource-permissions-editor>
-    </div>
+    <nav-tabs :tabs="['members', 'rules']">
+      <template #members-head>
+        {% trans %}Members{% endtrans %}
+      </template>
+      <template #members-body>
+        {% include "groups/snippets/manage_member_permissions.html" %}
+      </template>
+      <template #rules-head>
+        {% trans %}Rules{% endtrans %}
+      </template>
+      <template #rules-body>
+        {% include "groups/snippets/manage_member_rules.html" %}
+      </template>
+    </nav-tabs>
   </div>
+{% endblock %}
+
+{% block scripts %}
+  <script nonce="{{ csp_nonce() }}">
+    new Vue({
+      el: '#vm',
+      methods: {
+        removeRule(rule) {
+          if (!window.confirm(i18n.t('warning.removeRule'))) {
+            return;
+          }
+
+          this.$set(rule, 'disabled', true);
+
+          axios.delete(rule._actions.remove)
+            .then(() => {
+              this.$refs.pagination.update();
+              kadi.alert(i18n.t('success.removeRule'), {type: 'success', scrollTo: false});
+            })
+            .catch((error) => {
+              kadi.alert(i18n.t('error.removeRule'), {request: error.request});
+              rule.disabled = false;
+            });
+        },
+      },
+    });
+  </script>
 {% endblock %}

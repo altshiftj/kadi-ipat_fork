@@ -20,14 +20,20 @@ from flask_login import login_required
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_error_response
+from kadi.lib.api.core import json_response
+from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.conversion import normalize
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.storage.misc import create_misc_uploads_path
+from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import has_permission
+from kadi.modules.permissions.models import RoleRule
+from kadi.modules.permissions.schemas import RoleRuleSchema
 from kadi.modules.permissions.utils import get_group_roles
+from kadi.modules.permissions.utils import get_role_rules
 from kadi.modules.permissions.utils import permission_required
 
 
@@ -51,6 +57,28 @@ def preview_group_image(id):
             )
 
     return json_error_response(404)
+
+
+@bp.get("/groups/<int:id>/rules", v=None)
+@permission_required("members", "group", "id")
+@internal_endpoint
+@paginated
+def get_group_role_rules(id, page, per_page):
+    """Get all role rules of a group."""
+    group = Group.query.get_active_or_404(id)
+    role_rules = (
+        get_role_rules("group", group.id)
+        .order_by(RoleRule.created_at.desc())
+        .paginate(page, per_page, False)
+    )
+
+    data = {
+        "items": RoleRuleSchema(many=True).dump(role_rules.items),
+        **create_pagination_data(
+            role_rules.total, page, per_page, "api.get_group_role_rules", id=group.id
+        ),
+    }
+    return json_response(200, data)
 
 
 @bp.get("/groups/select", v=None)

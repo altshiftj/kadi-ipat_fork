@@ -11,11 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import validates
 
 from kadi.ext.db import db
 from kadi.lib.db import check_constraint
 from kadi.lib.db import composite_index
+from kadi.lib.db import TimestampMixin
 from kadi.lib.db import unique_constraint
 from kadi.lib.utils import SimpleReprMixin
 
@@ -162,6 +164,10 @@ class Role(SimpleReprMixin, db.Model):
         "Group", secondary="group_role", lazy="dynamic", back_populates="roles"
     )
 
+    role_rules = db.relationship(
+        "RoleRule", back_populates="role", cascade="all, delete-orphan"
+    )
+
     @validates("permissions")
     def _validate_permission(self, key, permission):
         if self.object and self.object_id:
@@ -185,6 +191,52 @@ class Role(SimpleReprMixin, db.Model):
 
         db.session.add(role)
         return role
+
+
+class RoleRule(SimpleReprMixin, TimestampMixin, db.Model):
+    """Model to represent role rules.
+
+    Role rules can be used to automate permission management by automatically granting
+    users or groups roles for different resources based on different conditions.
+    """
+
+    class Meta:
+        """Container to store meta class attributes."""
+
+        representation = ["id", "role_id", "type", "condition"]
+        """See :class:`.SimpleReprMixin`."""
+
+    __tablename__ = "role_rule"
+
+    __table_args__ = (composite_index("role_id", "type"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    """The ID of the role rule, auto incremented."""
+
+    role_id = db.Column(db.Integer, db.ForeignKey("role.id"), nullable=False)
+    """The ID of the role the role rule refers to."""
+
+    type = db.Column(db.Text, nullable=False)
+    """The type of the role rule."""
+
+    condition = db.Column(JSONB, nullable=False)
+    """The condition of the role rule, depending on its type."""
+
+    role = db.relationship("Role", back_populates="role_rules")
+
+    @classmethod
+    def create(cls, *, role, type, condition):
+        """Create a new role rule and add it to the database session.
+
+        :param role: The role the role rule refers to.
+        :param type: The type of the role rule.
+        :param condition: The condition of the role rule.
+        :return: The new :class:`.RoleRule` object.
+        """
+        role_rule = cls(role=role, type=type, condition=condition)
+
+        db.session.add(role_rule)
+        return role_rule
 
 
 # Auxiliary table to group permissions into roles.

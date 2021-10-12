@@ -194,7 +194,7 @@ def compact_json(data):
 
 
 def signal_resource_change(resource, user=None, created=False):
-    """Helper function to run the ``kadi_post_resource_change`` hook.
+    """Helper function to run the ``kadi_post_resource_change`` plugin hook.
 
     Generally, it is supposed to be run after a resource was created or changed and the
     change triggered the creation of a new revision.

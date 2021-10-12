@@ -56,8 +56,6 @@ def new_user(db):
             displayname=displayname,
             system_role=system_role,
         )
-
-        db.session.commit()
         return identity.user
 
     return _new_user
@@ -74,8 +72,6 @@ def dummy_user(db):
         email="dummy-user@example.com",
         displayname="Dummy user",
     )
-
-    db.session.commit()
     return identity.user
 
 

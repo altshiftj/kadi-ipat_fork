@@ -213,8 +213,6 @@ def register():
             )
 
             if identity:
-                db.session.commit()
-
                 if LocalProvider.email_confirmation_required():
                     _send_email_confirmation_mail(
                         identity.email,

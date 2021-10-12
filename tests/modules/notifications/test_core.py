@@ -16,13 +16,14 @@ from kadi.modules.notifications.core import dismiss_notification
 from kadi.modules.notifications.models import Notification
 
 
-def test_create_notification_data(dummy_user):
+def test_create_notification_data(db, dummy_user):
     """Test if creating notification data works correctly."""
     name = "test"
 
     notification = Notification.create(user=dummy_user, name=name)
-    title, body = create_notification_data(notification)
+    db.session.commit()
 
+    title, body = create_notification_data(notification)
     assert title == body == name
 
 

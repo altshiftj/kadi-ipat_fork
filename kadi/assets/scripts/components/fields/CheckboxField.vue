@@ -13,9 +13,11 @@
    - limitations under the License. -->
 
 <template>
-  <div class="form-check form-check-inline mb-3">
-    <input type="checkbox" :id="field.id" :name="field.name" :disabled="disabled" :class="classes" v-model="input">
-    <label class="form-check-label" :for="field.id">{{ field.label }}</label>
+  <div class="mb-3">
+    <div class="form-check form-check-inline">
+      <input type="checkbox" :id="field.id" :name="field.name" :disabled="disabled" :class="classes" v-model="input">
+      <label class="form-check-label" :for="field.id">{{ field.label }}</label>
+    </div>
   </div>
 </template>
 

@@ -15,6 +15,7 @@
     "loadUploads": "Fehler beim Laden der Uploads.",
     "packageFiles": "Fehler beim Starten des Packaging-Tasks.",
     "removeRecordLink": "Fehler beim Entfernen des Record-Links.",
+    "removeRule": "Fehler beim Entfernen der Regel.",
     "removeToken": "Fehler beim Entfernen des Access Tokens.",
     "removeUploads": "Fehler beim Entfernen des Uploads.",
     "restoreResource": "Fehler beim Wiederherstellen der Ressource.",
@@ -67,6 +68,7 @@
     "deleteUser": "Benutzer erfolgreich gelöscht.",
     "editRecordLink": "Record-Link erfolgreich geändert.",
     "removeRecordLink": "Record-Link erfolgreich entfernt.",
+    "removeRule": "Regel erfolgreich entfernt.",
     "removeToken": "Access Token erfolgreich entfernt.",
     "restoreResource": "Ressource erfolgreich wiederhergestellt.",
     "uploadDrawing": "Zeichnung erfolgreich hochgeladen.",
@@ -91,7 +93,7 @@
     "stateUploading": "Lädt hoch"
   },
   "warning": {
-    "cancelUpload": "Sind Sie sicher, dass Sie das Hochladen von '{{filename}}' abbrechen wollen?",
+    "cancelUpload": "Sind Sie sicher, dass Sie das Hochladen von '{{filename}}' abbrechen möchten?",
     "cancelUploads": "Sind Sie sicher, dass Sie alle Uploads abbrechen möchten?",
     "deleteCollection": "Möchten Sie diese Collection wirklich in den Papierkorb verschieben?",
     "deleteFile": "Möchten Sie diese Datei wirklich löschen?",
@@ -107,9 +109,10 @@
     "minMaxFieldLength": "Feld muss zwischen {{minLength}} und {{maxLength}} Zeichen beinhalten.",
     "purgeResourceTitle": "Möchten Sie '{{title}}' wirklich permanent löschen?",
     "removeIdentifier": "Möchten Sie '{{identifier}}' wirklich entfernen?",
-    "replaceUpload": "Eine Datei mit dem Namen '{{filename}}' existiert bereits im aktuellen Record.\nWollen Sie sie ersetzen?",
-    "resetCanvas": "Sind Sie sicher, dass Sie die Leinwand zurücksetzen wollen?",
-    "resetCanvasSize": "Sind Sie sicher, dass Sie die Größe der Leinwand zurücksetzen wollen?",
+    "removeRule": "Sind Sie sicher, dass Sie die Regel entfernen möchten?",
+    "replaceUpload": "Eine Datei mit dem Namen '{{filename}}' existiert bereits im aktuellen Record.\nMöchten Sie sie ersetzen?",
+    "resetCanvas": "Sind Sie sicher, dass Sie die Leinwand zurücksetzen möchten?",
+    "resetCanvasSize": "Sind Sie sicher, dass Sie die Größe der Leinwand zurücksetzen möchten?",
     "restoreResourceTitle": "Möchten Sie '{{title}}' wirklich wiederherstellen?",
     "uploadSizeDiffers": "Die Datei, die Sie ausgewählt haben, hat eine andere Größe als der vorherige Upload.\nMöchten Sie trotzdem fortfahren?"
   }

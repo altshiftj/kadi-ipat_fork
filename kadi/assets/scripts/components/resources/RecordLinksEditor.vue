@@ -55,16 +55,16 @@
                 <button type="button"
                         class="btn btn-sm btn-light"
                         title="Edit link"
-                        @click="editLink(link)"
-                        :disabled="link.disabled">
+                        :disabled="link.disabled"
+                        @click="editLink(link)">
                   <i class="fas fa-pencil-alt" v-if="!link.editing"></i>
                   <i class="fas fa-check" v-else></i>
                 </button>
                 <button type="button"
                         class="btn btn-sm btn-light"
                         title="Remove link"
-                        @click="removeLink(link)"
-                        :disabled="link.disabled">
+                        :disabled="link.disabled"
+                        @click="removeLink(link)">
                   <i class="fas fa-trash"></i>
                 </button>
               </div>

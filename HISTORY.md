@@ -10,8 +10,11 @@
   and API.
 * Added functionality to select existing link names when linking records via
   the GUI.
-* Added hook to add items to resource menus for records, collections, groups,
-  files and templates.
+* Added plugin hook `kadi_get_resource_nav_items` to add custom navigation
+  items to the menus of records, files, collections, groups or templates in the
+  GUI.
+* Added functionality to automate the permission management of groups using
+  rules with different conditions, initially limited to username conditions.
 
 **Changes**
 

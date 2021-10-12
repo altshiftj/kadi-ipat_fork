@@ -235,8 +235,9 @@ def kadi_post_resource_change(resource, user, created):
 
     Note that the hook is only executed after all changes have been persisted in the
     database and the creation or change triggered the creation of a new revision. For
-    reacting to specific changes, the latest revision of a resource can be retrieved via
-    ``resource.ordered_revisions.first()``.
+    reacting to specific changes, the resource type can be checked using ``isinstance``,
+    e.g. ``isinstance(resource, Record)``, while the latest revision of a resource can
+    be retrieved via ``resource.ordered_revisions.first()``.
 
     :param resource: The resource that was created or changed.
     :param user: The user that triggered the creation or change. Defaults to the current
@@ -247,10 +248,14 @@ def kadi_post_resource_change(resource, user, created):
 
 @hookspec
 def kadi_get_resource_nav_items(resource):
-    """Hook for adding a navigation menu item for resources in the frontend.
+    """Hook for collecting templates for navigation menu items of resources.
 
-    The type of resource can be checked with `isinstance`. This means the according
-    data models have to be imported.
+    Currently, this includes the menus of records, files, collections, groups and
+    templates.
 
-    :param resource: The resource which is viewed.
+    For limiting the returned items to a specific resource, the resource type can be
+    checked using ``isinstance``, e.g. ``isinstance(resource, Record)``. For ignored
+    resources, ``None`` can be returned instead.
+
+    :param resource: The resource which the navigation menu belongs to.
     """

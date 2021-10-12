@@ -11,13 +11,16 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import current_app
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 
 from .models import Permission
 from .models import Role
+from .models import RoleRule
 from kadi.ext.db import db
 from kadi.lib.cache import memoize_request
+from kadi.lib.db import escape_like
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.db import NestedTransaction
 from kadi.lib.db import TimestampMixin
@@ -195,7 +198,7 @@ def add_role(subject, object_name, object_id, role_name, update_timestamp=True):
     :param role_name: The name of the role.
     :param update_timestamp: (optional) Flag indicating whether the timestamp of the
         underlying object should be updated or not. The object needs to implement
-        :class:`TimestampMixin` in that case.
+        :class:`.TimestampMixin` in that case.
     :return: ``True`` if the role was added successfully, ``False`` if the subject
         already has a role related to the given object.
     :raises ValueError: If no object or role with the given arguments exists or when
@@ -241,7 +244,7 @@ def remove_role(subject, object_name, object_id, update_timestamp=True):
     :param object_id: The ID of the object.
     :param update_timestamp: (optional) Flag indicating whether the timestamp of the
         underlying object should be updated or not. The object needs to implement
-        :class:`TimestampMixin` in that case.
+        :class:`.TimestampMixin` in that case.
     :return: ``True`` if the role was removed successfully, ``False`` if there was no
         role to remove.
     :raises ValueError: If no object with the given arguments exists.
@@ -369,3 +372,100 @@ def delete_permissions(object_name, object_id):
 
     for permission in permissions:
         db.session.delete(permission)
+
+
+def create_role_rule(
+    object_name, object_id, role_name, rule_type, condition, update_timestamp=True
+):
+    """Create a new role rule.
+
+    :param object_name: The type of object the role refers to.
+    :param object_id: The ID of the object.
+    :param role_name: The name of the role.
+    :param rule_type: The type of the role rule.
+    :param condition: The condition of the role rule.
+    :param update_timestamp: (optional) Flag indicating whether the timestamp of the
+        underlying object should be updated or not. The object needs to implement
+        :class:`.TimestampMixin` in that case.
+    :return: The created role rule or ``None`` if the role rule could not be created.
+    """
+    model = get_class_by_tablename(object_name)
+    object_instance = model.query.get(object_id)
+
+    if object_instance is None:
+        return None
+
+    role = Role.query.filter_by(
+        object=object_name, object_id=object_id, name=role_name
+    ).first()
+
+    if not role:
+        return None
+
+    # Basic sanity check of the data.
+    if not isinstance(condition, dict):
+        return None
+
+    if update_timestamp and isinstance(object_instance, TimestampMixin):
+        object_instance.update_timestamp()
+
+    return RoleRule.create(role=role, type=rule_type, condition=condition)
+
+
+def remove_role_rule(role_rule, update_timestamp=True):
+    """Remove an existing role rule.
+
+    :param role_role: The role rule to remove.
+    :param update_timestamp: (optional) Flag indicating whether the timestamp of the
+        underlying object should be updated or not. The object needs to implement
+        :class:`.TimestampMixin` in that case.
+    """
+    role = role_rule.role
+
+    model = get_class_by_tablename(role.object)
+    object_instance = model.query.get(role.object_id)
+
+    if update_timestamp and isinstance(object_instance, TimestampMixin):
+        object_instance.update_timestamp()
+
+    db.session.delete(role_rule)
+
+
+def apply_role_rule(role_rule, user=None):
+    """Apply a given role rule.
+
+    :param role_rule: The role rule to apply.
+    :param user: (optional) A specific user to apply the role rule to. If not given, all
+        users are considered.
+    """
+    role = role_rule.role
+
+    if role_rule.type == "username":
+        identity_type = role_rule.condition.get("identity_type")
+        provider = current_app.config["AUTH_PROVIDERS"].get(identity_type)
+
+        if provider is None:
+            return
+
+        pattern = role_rule.condition.get("pattern", "")
+        # As the pattern is used in a LIKE query, escape it first and then replace all
+        # wildcards (*) with the ones used by the database (%).
+        pattern = escape_like(pattern).replace("*", "%")
+
+        identity_class = provider["identity_class"]
+        identities_query = identity_class.query.filter(
+            identity_class.username.like(pattern)
+        )
+
+        if user is not None:
+            # The role only needs to be added once, even if a user has multiple matching
+            # identities.
+            identity = identities_query.filter(
+                identity_class.user_id == user.id
+            ).first()
+
+            if identity is not None:
+                add_role(identity.user, role.object, role.object_id, role.name)
+        else:
+            for identity in identities_query:
+                add_role(identity.user, role.object, role.object_id, role.name)

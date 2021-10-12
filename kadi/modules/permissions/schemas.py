@@ -49,6 +49,34 @@ class RoleSchema(KadiSchema):
     permissions = fields.Nested(PermissionSchema, many=True, dump_only=True)
 
 
+class RoleRuleSchema(KadiSchema):
+    """Schema to represent role rules.
+
+    See :class:`.RoleRule`.
+    """
+
+    id = fields.Integer(dump_only=True)
+
+    type = fields.String(dump_only=True)
+
+    condition = fields.Raw(dump_only=True)
+
+    role = fields.Nested(RoleSchema, dump_only=True)
+
+    created_at = fields.DateTime(dump_only=True)
+
+    _actions = fields.Method("_generate_actions")
+
+    def _generate_actions(self, obj):
+        return {
+            "remove": url_for(
+                f"api.remove_{obj.role.object}_role_rule",
+                rule_id=obj.id,
+                **{f"{obj.role.object}_id": obj.role.object_id},
+            )
+        }
+
+
 class UserRoleSchema(KadiSchema):
     """Schema to represent user roles.
 

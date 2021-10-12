@@ -26,7 +26,7 @@ from kadi.lib.web import url_for
 from tests.utils import check_api_response
 
 
-def test_create_access_token(dummy_user):
+def test_create_access_token(db, dummy_user):
     """Test if access tokens are created correctly."""
     token = AccessToken.new_token()
     access_token = create_access_token(
@@ -36,6 +36,7 @@ def test_create_access_token(dummy_user):
         token=token,
         scopes=["record.read", "collection.read"],
     )
+    db.session.commit()
 
     assert AccessToken.query.filter_by(name="test").one() == access_token
     assert AccessToken.get_by_token(token) == access_token

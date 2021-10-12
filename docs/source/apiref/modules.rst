@@ -128,6 +128,10 @@ Permissions
     :members:
     :show-inheritance:
 
+.. automodule:: kadi.modules.permissions.tasks
+    :members:
+    :show-inheritance:
+
 .. automodule:: kadi.modules.permissions.utils
     :members:
     :show-inheritance:

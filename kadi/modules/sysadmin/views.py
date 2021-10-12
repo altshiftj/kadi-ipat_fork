@@ -15,6 +15,7 @@ import requests
 from flask import abort
 from flask import current_app
 from flask import flash
+from flask import redirect
 from flask import render_template
 from flask import request
 from flask_babel import gettext as _
@@ -24,6 +25,7 @@ from flask_login import login_required
 from .blueprint import bp
 from kadi.ext.db import db
 from kadi.lib.utils import random_alnum
+from kadi.lib.web import url_for
 from kadi.modules.accounts.forms import RegistrationForm
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.providers import LocalProvider
@@ -98,21 +100,22 @@ def manage_users():
             new_username = form.username.data
             new_password = random_alnum()
 
-            LocalProvider.register(
+            if LocalProvider.register(
                 username=new_username,
                 email=form.email.data,
                 displayname=form.displayname.data,
                 password=new_password,
-            )
+            ):
+                flash(_("User created successfully."), "success")
 
-            db.session.commit()
-            flash(_("User created successfully."), "success")
-
-            # Manually reset all fields, as redirecting would also clear the generated
-            # password value.
-            form.username.data = form.email.data = form.displayname.data = ""
+                # Manually reset all fields, as redirecting would also clear the
+                # generated password value.
+                form.username.data = form.email.data = form.displayname.data = ""
+            else:
+                flash(_("Error registering user."), "danger")
+                return redirect(url_for("sysadmin.manage_users"))
         else:
-            flash(_("Error creating user."), "danger")
+            flash(_("Error registering user."), "danger")
 
     return render_template(
         "sysadmin/manage_users.html",

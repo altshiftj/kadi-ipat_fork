@@ -62,9 +62,9 @@ def test_view_group(client, dummy_group, user_session):
         check_view_response(response)
 
 
-def test_manage_members(client, dummy_group, new_user, user_session):
-    """Test the "groups.manage_members" endpoint."""
-    endpoint = url_for("groups.manage_members", id=dummy_group.id)
+def test_manage_members_members(client, dummy_group, new_user, user_session):
+    """Test the "members" tab of the "groups.manage_members" endpoint."""
+    endpoint = url_for("groups.manage_members", id=dummy_group.id, tab="members")
     new_role = "member"
     user = new_user()
 
@@ -73,6 +73,34 @@ def test_manage_members(client, dummy_group, new_user, user_session):
         check_view_response(response)
 
         response = client.post(endpoint, data={"users": [user.id], "role": "member"})
+
+        check_view_response(response, status_code=302)
+        assert user.roles.filter(
+            Role.object == "group",
+            Role.object_id == dummy_group.id,
+            Role.name == new_role,
+        ).one()
+
+
+def test_manage_members_rules(client, dummy_group, new_user, user_session):
+    """Test the "rules" tab of the "groups.manage_members" endpoint."""
+    endpoint = url_for("groups.manage_members", id=dummy_group.id, tab="rules")
+    new_role = "member"
+    user = new_user()
+
+    with user_session():
+        response = client.get(endpoint)
+        check_view_response(response)
+
+        response = client.post(
+            endpoint,
+            data={
+                "identity_type": "local",
+                "username": "*",
+                "role": new_role,
+                "retroactive": True,
+            },
+        )
 
         check_view_response(response, status_code=302)
         assert user.roles.filter(

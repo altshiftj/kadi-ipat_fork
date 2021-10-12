@@ -81,6 +81,8 @@ from kadi.modules.notifications.tasks import _send_mail_task
 from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.models import Permission
 from kadi.modules.permissions.models import Role
+from kadi.modules.permissions.models import RoleRule
+from kadi.modules.permissions.tasks import _apply_role_rules_task
 from kadi.modules.permissions.utils import get_object_roles
 from kadi.modules.records.blueprint import bp as records_bp
 from kadi.modules.records.models import Chunk
@@ -260,6 +262,7 @@ def _init_celery(app):
 
     celery.tasks.register(_clean_resources_task)
     celery.tasks.register(_send_mail_task)
+    celery.tasks.register(_apply_role_rules_task)
     celery.tasks.register(_clean_files_task)
     celery.tasks.register(_merge_chunks_task)
     celery.tasks.register(_package_files_task)
@@ -408,6 +411,7 @@ def _setup_shell_context(app):
             "RecordLink": RecordLink,
             "Revision": Revision,
             "Role": Role,
+            "RoleRule": RoleRule,
             "ShibIdentity": ShibIdentity,
             "Tag": Tag,
             "Task": Task,

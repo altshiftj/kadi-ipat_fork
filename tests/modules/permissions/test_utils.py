@@ -20,7 +20,10 @@ from kadi.modules.groups.models import Group
 from kadi.modules.permissions.core import add_role
 from kadi.modules.permissions.models import Permission
 from kadi.modules.permissions.models import Role
+from kadi.modules.permissions.models import RoleRule
+from kadi.modules.permissions.utils import create_username_role_rule
 from kadi.modules.permissions.utils import get_group_roles
+from kadi.modules.permissions.utils import get_role_rules
 from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.permissions.utils import initialize_system_role
 from tests.utils import check_api_response
@@ -128,3 +131,41 @@ def test_get_group_roles(dummy_group, dummy_record):
 
     assert group_role[0] == dummy_group
     assert group_role[1].object_id == dummy_record.id
+
+
+def test_create_username_role_rule(db, dummy_record):
+    """Test if username role rules are created correctly."""
+
+    # Try to create invalid username role rules using an invalid role name and an
+    # invalid identity type.
+    assert (
+        create_username_role_rule("record", dummy_record.id, "test", "local", "*")
+        is None
+    )
+    assert (
+        create_username_role_rule("record", dummy_record.id, "member", "test", "*")
+        is None
+    )
+
+    # Try to create a valid username role rule.
+    role_rule = create_username_role_rule(
+        "record", dummy_record.id, "member", "local", "*"
+    )
+    db.session.commit()
+
+    assert RoleRule.query.filter_by(type="username").one() == role_rule
+    assert role_rule.condition == {"identity_type": "local", "pattern": "*"}
+
+
+def test_get_role_rules(db, dummy_record):
+    """Test if role rules are retrieved correctly."""
+    role_rule = create_username_role_rule(
+        "record", dummy_record.id, "member", "local", "*"
+    )
+    db.session.commit()
+
+    assert get_role_rules("record", dummy_record.id).one() == role_rule
+    assert (
+        get_role_rules("record", dummy_record.id, rule_type="username").one()
+        == role_rule
+    )
