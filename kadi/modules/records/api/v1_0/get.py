@@ -205,10 +205,10 @@ def get_record_by_identifier(identifier):
 @paginated
 @qparam(
     "direction",
-    default="to",
-    description="The direction of the record links. ``to`` will return (outgoing)"
-    " records linked to from the current record, while ``from`` will return (incoming)"
-    " records that link to the current record.",
+    default="out",
+    description="The direction of the record links. ``out`` will return outgoing"
+    " links from the current record, while ``in`` will return incoming links to the"
+    " current record.",
 )
 @qparam(
     "filter",
@@ -244,13 +244,11 @@ def get_record_links(id, page, per_page, qparams):
             .intersect(record_ids_query)
         )
 
-    # Records linked to from the current record.
-    if qparams["direction"] == "to":
+    if qparams["direction"] == "out":
         schema = RecordLinkSchema(many=True, exclude=["record_from"])
         record_links = record.links_to.join(RecordLink.record_to).filter(
             RecordLink.record_to_id.in_(record_ids_query)
         )
-    # Records that link to the current record.
     else:
         schema = RecordLinkSchema(many=True, exclude=["record_to"])
         record_links = record.linked_from.join(RecordLink.record_from).filter(

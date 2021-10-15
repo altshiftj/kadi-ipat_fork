@@ -158,10 +158,8 @@ class RecordSchema(KadiSchema):
         links = {
             "self": url_for("api.get_record", id=obj.id),
             "files": url_for("api.get_files", id=obj.id),
-            "records_to": url_for("api.get_record_links", id=obj.id, direction="to"),
-            "records_from": url_for(
-                "api.get_record_links", id=obj.id, direction="from"
-            ),
+            "records_to": url_for("api.get_record_links", id=obj.id, direction="out"),
+            "records_from": url_for("api.get_record_links", id=obj.id, direction="in"),
             "collections": url_for("api.get_record_collections", id=obj.id),
             "user_roles": url_for("api.get_record_user_roles", id=obj.id),
             "group_roles": url_for("api.get_record_group_roles", id=obj.id),

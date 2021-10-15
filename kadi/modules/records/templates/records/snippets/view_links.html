@@ -38,9 +38,9 @@
   </record-links-graph>
 </div>
 <div v-show="!visualizeLinks">
-  <record-links-view endpoint="{{ url_for('api.get_record_links', id=record.id, direction='to') }}"
+  <record-links-view endpoint="{{ url_for('api.get_record_links', id=record.id, direction='out') }}"
                      title="{% trans %}Outgoing record links{% endtrans %}"
-                     direction="to">
+                     direction="out">
     <div class="d-md-flex justify-content-end mb-3">
       <button class="btn btn-sm btn-light" @click="visualizeLinks = true">
         <i class="fas fa-eye"></i> {% trans %}Visualize record links{% endtrans %}
@@ -48,9 +48,9 @@
     </div>
   </record-links-view>
   <hr>
-  <record-links-view endpoint="{{ url_for('api.get_record_links', id=record.id, direction='from') }}"
+  <record-links-view endpoint="{{ url_for('api.get_record_links', id=record.id, direction='in') }}"
                      title="{% trans %}Incoming record links{% endtrans %}"
-                     direction="from">
+                     direction="in">
   </record-links-view>
   <hr>
   <resource-view endpoint="{{ url_for('api.get_record_collections', id=record.id) }}"

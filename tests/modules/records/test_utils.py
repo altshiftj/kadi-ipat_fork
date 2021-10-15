@@ -27,13 +27,15 @@ def test_get_permitted_record_links(dummy_record, dummy_user, new_record, new_us
     add_role(user, "record", dummy_record.id, "member")
 
     assert (
-        get_permitted_record_links(dummy_record, direction="to", user=dummy_user).one()
+        get_permitted_record_links(dummy_record, direction="out", user=dummy_user).one()
         == record_link
     )
     assert not get_permitted_record_links(
-        dummy_record, direction="from", user=dummy_user
+        dummy_record, direction="out", user=user
     ).all()
-    assert not get_permitted_record_links(dummy_record, user=user).all()
+    assert not get_permitted_record_links(
+        dummy_record, direction="in", user=dummy_user
+    ).all()
 
 
 def test_get_record_links_graph(dummy_record, dummy_user, new_record):

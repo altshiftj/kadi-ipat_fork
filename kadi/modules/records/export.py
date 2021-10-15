@@ -399,9 +399,9 @@ class RecordPDF(PDF):
         direction = None
 
         if self.exclude_links == "in":
-            direction = "to"
+            direction = "out"
         elif self.exclude_links == "out":
-            direction = "from"
+            direction = "in"
 
         record_links = get_permitted_record_links(
             self.record, direction=direction, user=self.user
@@ -553,9 +553,9 @@ def _get_json_data(record, export_filter, user):
         direction = None
 
         if exclude_links == "in":
-            direction = "to"
+            direction = "out"
         elif exclude_links == "out":
-            direction = "from"
+            direction = "in"
 
         record_links = get_permitted_record_links(
             record, direction=direction, user=user

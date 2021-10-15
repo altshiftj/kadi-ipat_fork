@@ -38,8 +38,8 @@
             </div>
             <div class="col-lg-3" v-if="!link.editing">{{ link.name }}</div>
             <div class="col-lg-3" v-if="!link.editing">
-              <a :href="direction === 'to' ? link.record_to._links.view : link.record_from._links.view">
-                <basic-resource-info :resource="direction === 'to' ? link.record_to : link.record_from">
+              <a :href="direction === 'out' ? link.record_to._links.view : link.record_from._links.view">
+                <basic-resource-info :resource="direction === 'out' ? link.record_to : link.record_from">
                 </basic-resource-info>
               </a>
             </div>

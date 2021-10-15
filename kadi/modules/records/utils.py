@@ -28,9 +28,9 @@ def get_permitted_record_links(record_or_id, direction=None, user=None):
     record the given record links to or is linked from.
 
     :param record_or_id: The record or ID of a record whose links should be obtained.
-    :param direction: (optional) A direction to limit the returned record links, one of
-        ``"to"`` for (outgoing) records linked to from the given record or ``"from"``
-        for (incoming) records that link to the given record.
+    :param direction: (optional) A direction to limit the returned record links to. One
+        of ``"out"`` for outgoing links from the given record, or ``"in"`` for incoming
+        links to the given record.
     :param user: (optional) The user to check for access permissions. Defaults to the
         current user.
     :return: The permitted record link objects as query.
@@ -55,9 +55,9 @@ def get_permitted_record_links(record_or_id, direction=None, user=None):
         RecordLink.record_from_id.in_(record_ids_query),
     )
 
-    if direction == "to":
+    if direction == "out":
         filters = [filter_to]
-    elif direction == "from":
+    elif direction == "in":
         filters = [filter_from]
     else:
         filters = [filter_to, filter_from]

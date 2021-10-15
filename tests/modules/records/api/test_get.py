@@ -178,8 +178,8 @@ def test_get_record_export(
     "endpoint,args",
     [
         ("get_record", {}),
-        ("get_record_links", {"direction": "to"}),
-        ("get_record_links", {"direction": "from"}),
+        ("get_record_links", {"direction": "out"}),
+        ("get_record_links", {"direction": "in"}),
         ("get_record_collections", {}),
         ("get_record_user_roles", {}),
         ("get_record_group_roles", {}),

@@ -28,6 +28,8 @@
   overview pages.
 * Replaced the post record creation and update plugin hooks with a general post
   change hook `kadi_post_resource_change`.
+* Renamed the values of the `direction` query parameter from `to` to `out` and
+  from `from` to `in` when retrieving record links via the API.
 
 **Fixes**
 

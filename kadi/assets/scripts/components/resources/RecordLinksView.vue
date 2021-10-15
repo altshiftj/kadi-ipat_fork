@@ -30,9 +30,9 @@
         <template #default="props">
           <div class="card-header py-1">{{ props.item.name }}</div>
           <div class="card-body py-2">
-            <a :href="direction === 'to' ? props.item.record_to._links.view : props.item.record_from._links.view"
+            <a :href="direction === 'out' ? props.item.record_to._links.view : props.item.record_from._links.view"
                class="stretched-link">
-              <basic-resource-info :resource="direction === 'to' ? props.item.record_to : props.item.record_from"
+              <basic-resource-info :resource="direction === 'out' ? props.item.record_to : props.item.record_from"
                                    :enable-description="enableDescription">
               </basic-resource-info>
             </a>

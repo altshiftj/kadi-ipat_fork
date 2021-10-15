@@ -29,12 +29,12 @@
   <submit-field :field="{{ json_field(record_form.submit) }}"></submit-field>
 </submission-form>
 <hr>
-<record-links-editor endpoint="{{ url_for('api.get_record_links', id=record.id, action='link', direction='to') }}"
+<record-links-editor endpoint="{{ url_for('api.get_record_links', id=record.id, action='link', direction='out') }}"
                      title="{% trans %}Outgoing record links{% endtrans %}"
-                     direction="to">
+                     direction="out">
 </record-links-editor>
 <hr>
-<record-links-editor endpoint="{{ url_for('api.get_record_links', id=record.id, action='link', direction='from') }}"
+<record-links-editor endpoint="{{ url_for('api.get_record_links', id=record.id, action='link', direction='in') }}"
                      title="{% trans %}Incoming record links{% endtrans %}"
-                     direction="from">
+                     direction="in">
 </record-links-editor>
