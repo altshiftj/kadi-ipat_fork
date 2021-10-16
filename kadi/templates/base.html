@@ -40,7 +40,9 @@
       {% set user_active = current_user.is_authenticated and not current_user.needs_email_confirmation %}
 
       <nav id="navbar" class="navbar navbar-expand navbar-dark bg-primary flex-column flex-md-row">
-        <a class="navbar-brand mr-4" href="{{ url_for('main.index') }}" title="{% trans %}Home{% endtrans %} (Shift+H)">
+        <a class="navbar-brand mr-4"
+           href="{{ url_for('main.index') }}"
+           title="{% trans %}Home{% endtrans %}{% if user_active %} (Shift+H){% endif %}">
           {% include "snippets/logo.html" %}
         </a>
         <ul class="navbar-nav d-flex flex-wrap justify-content-center">
