@@ -40,10 +40,6 @@ summary {
   font-size: 0.8rem !important;
 }
 
-.wy-menu-vertical a:active {
-  background-color: #009682;
-}
-
-.wy-side-nav-search {
+.wy-nav-top, .wy-menu-vertical a:active, .wy-side-nav-search {
   background-color: #009682;
 }
