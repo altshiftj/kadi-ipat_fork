@@ -57,6 +57,7 @@
 }
 
 .toolbar {
+  max-width: 60%;
   position: absolute;
   right: 0;
   z-index: 1;
@@ -95,6 +96,10 @@ export default {
   props: {
     endpoint: String,
     startRecord: Number,
+    direction: {
+      type: String,
+      default: '',
+    },
     filter: {
       type: String,
       default: '',
@@ -131,6 +136,9 @@ export default {
         this.simulation.alpha(0.5).restart();
       }
     },
+    direction() {
+      this.updateData();
+    },
     filter() {
       this.filterNodes();
     },
@@ -144,6 +152,9 @@ export default {
     },
     isNodeVisible(id) {
       return this.graphContainer.select(`#node-${id}-${this.suffix}`).style('visibility') === 'visible';
+    },
+    getStartNode() {
+      return this.nodes.find((node) => node.id === this.startRecord);
     },
     getTypeColor(scale, type, darker = false) {
       const color = type === null ? 'grey' : scale(type);
@@ -173,7 +184,7 @@ export default {
       const xmlString = `<?xml version="1.0" encoding="utf-8"?>${new XMLSerializer().serializeToString(svg)}`;
       const svgData = `data:image/svg+xml;base64,${this.b64EncodeUnicode(xmlString)}`;
 
-      const startNode = this.nodes.find((node) => node.id === this.startRecord);
+      const startNode = this.getStartNode();
       const filename = `${startNode ? startNode.identifier_full : 'links'}.svg`;
 
       const a = document.createElement('a');
@@ -185,7 +196,7 @@ export default {
       document.body.removeChild(a);
     },
     resetView() {
-      const startNode = this.nodes.find((node) => node.id === this.startRecord);
+      const startNode = this.getStartNode();
 
       if (this.forceDisabled) {
         // Translate so that the current position of the start node is at the center.
@@ -495,15 +506,15 @@ export default {
       this.simulation.alpha(1).restart();
     },
     updateData() {
-      return axios.get(this.endpoint, {params: {depth: this.depth}})
+      return axios.get(this.endpoint, {params: {depth: this.depth, direction: this.direction}})
         .then((response) => {
-          const prevStartNode = this.nodes.find((node) => node.id === this.startRecord);
+          const prevStartNode = this.getStartNode();
 
           this.nodes = response.data.nodes;
           this.links = response.data.links;
 
           // Give the start node a fixed position based on its previous position or use the origin as fallback.
-          const startNode = this.nodes.find((node) => node.id === this.startRecord);
+          const startNode = this.getStartNode();
           if (startNode) {
             startNode.fx = prevStartNode ? prevStartNode.x : 0;
             startNode.fy = prevStartNode ? prevStartNode.y : 0;
@@ -513,6 +524,8 @@ export default {
           this.legendContainer.selectAll('*').remove();
 
           this.drawGraph();
+
+          this.excludedTypes = [];
           this.filterNodes();
         })
         .catch((error) => kadi.alert('Error loading record links.', {request: error.request}))

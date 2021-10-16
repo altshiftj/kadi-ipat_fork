@@ -24,6 +24,7 @@ new Vue({
     requestInProgress: false,
     visualizeLinks: false,
     renderLinksGraph: false,
+    linkDirection: '',
     linkFilter: '',
   },
   watch: {

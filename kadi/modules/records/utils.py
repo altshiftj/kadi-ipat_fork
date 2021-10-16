@@ -79,14 +79,20 @@ def _append_node(nodes, record):
 
 
 def _collect_link_data(
-    record_id, nodes, links, processed_record_ids, added_record_ids, user
+    record_id,
+    link_direction,
+    nodes,
+    links,
+    processed_record_ids,
+    added_record_ids,
+    user,
 ):
     new_record_ids = set()
     link_indices = {}
     link_lengths = {}
 
     record_links_query = (
-        get_permitted_record_links(record_id, user=user)
+        get_permitted_record_links(record_id, direction=link_direction, user=user)
         .order_by(RecordLink.created_at.desc())
         .limit(100)
     )
@@ -161,14 +167,17 @@ def _collect_link_data(
     return new_record_ids
 
 
-def get_record_links_graph(record, depth=1, user=None):
+def get_record_links_graph(record, depth=1, direction=None, user=None):
     """Get all links of a record for visualizing them in a graph.
 
-    Used in conjunction with "d3" to visualize all returned nodes and links in a force
-    directed graph.
+    Used in conjunction with "D3.js" to visualize all returned nodes and links in a
+    force directed graph.
 
     :param record: The record to start with.
     :param depth: (optional) The link depth.
+    :param direction: (optional) A direction to limit the returned record links to. One
+        of ``"out"`` for outgoing links from the start record, or ``"in"`` for incoming
+        links to the start record.
     :param user: (optional) The user to check for access permissions regarding the
         linked records. Defaults to the current user.
     :return: A dictionary containing the record links (``"links"``) as well as all
@@ -195,8 +204,15 @@ def get_record_links_graph(record, depth=1, user=None):
         new_record_ids = set()
 
         for record_id in record_ids_to_process:
+            link_direction = None
+
+            # Only specify the direction for the start record.
+            if record_id == record.id:
+                link_direction = direction
+
             new_record_ids |= _collect_link_data(
                 record_id,
+                link_direction,
                 nodes,
                 links,
                 processed_record_ids,

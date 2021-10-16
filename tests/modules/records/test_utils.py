@@ -21,7 +21,7 @@ def test_get_permitted_record_links(dummy_record, dummy_user, new_record, new_us
     """Test if permitted record links are determined correctly."""
     user = new_user()
 
-    # Link a new record with the dummy record and give the new user only access to the
+    # Link a new record with the dummy record, but give the new user only access to the
     # dummy record.
     record_link = link_records("test", dummy_record, new_record(), user=dummy_user)
     add_role(user, "record", dummy_record.id, "member")
@@ -31,10 +31,10 @@ def test_get_permitted_record_links(dummy_record, dummy_user, new_record, new_us
         == record_link
     )
     assert not get_permitted_record_links(
-        dummy_record, direction="out", user=user
+        dummy_record, direction="in", user=dummy_user
     ).all()
     assert not get_permitted_record_links(
-        dummy_record, direction="in", user=dummy_user
+        dummy_record, direction="out", user=user
     ).all()
 
 

@@ -15,6 +15,7 @@
   GUI.
 * Added functionality to automate the permission management of groups using
   rules with different conditions, initially limited to username conditions.
+* Added a link direction filter to the record links graph visualization.
 
 **Changes**
 
