@@ -16,7 +16,7 @@ services:
       - redis:/data
 
   elasticsearch:
-    image: elasticsearch:7.15.0
+    image: elasticsearch:7.15.1
     environment:
       - "discovery.type=single-node"
       - "xpack.security.enabled=false"
