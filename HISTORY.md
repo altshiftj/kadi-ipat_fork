@@ -1,6 +1,6 @@
 # Release history
 
-## 0.18.0 (Unreleased)
+## 0.18.0 (2021-10-18)
 
 **Additions**
 
