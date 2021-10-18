@@ -22,8 +22,8 @@ includes commands added by Flask extensions, while the Kadi CLI contains all
 application-specific commands. See also :ref:`cli <apiref-project_structure-cli>`.
 
 The Kadi CLI also ensures that each command runs inside the context of the application,
-i.e. all commands will have access to the application's configuration, which can be
-modified as usual by overriding the default configuration values, as explained in the
+which is why it always needs access to the Kadi configuration file. The configuration
+can be modified as usual by overriding its default values, as explained in the
 :ref:`manual development installation
 <installation-development-manual-configuration-kadi4mat>`. For this reason, some
 (sub)commands are simply wrappers over existing ones, making their use easier in certain
@@ -104,7 +104,10 @@ ESLint
 `ESLint <https://eslint.org>`__ is a linter and basic code formatter which is used for
 all JavaScript code throughout the project, including any code snippets inside script
 tags and Vue.js components. It should be already installed and can be applied on the
-whole ``kadi`` folder using:
+whole ``kadi`` folder using the ``npm`` command. Note that ``npm`` needs access to the
+``package.json`` file, so the command needs to be run inside the application's root
+directory (see also :ref:`Managing frontend dependencies
+<development-general-frontend-dependencies>`).
 
 .. code-block:: bash
 
@@ -231,16 +234,18 @@ This way, changes to existing files will be detected and the resulting bundles i
 might have to be restarted to pick them up, depending on which directory the files
 reside in. See also :ref:`assets <apiref-project_structure-assets>`.
 
+.. _development-general-frontend-dependencies:
+
 Managing dependencies
 ~~~~~~~~~~~~~~~~~~~~~
 
 All frontend dependencies are managed using `npm <https://www.npmjs.com>`__, the package
-manager of `Node.js <https://nodejs.org/en>`__. The tool uses the dependencies and
-configuration options as specified in the ``package.json`` file. Additionally, a
-``package-lock.json`` file is generated automatically each time the ``package.json``
-file changes (either manually or by installing a new package) to ensure deterministic
-installations. In order to check all dependencies for any updates, the following command
-can be used:
+manager of `Node.js <https://nodejs.org/en>`__. The corresponding ``npm`` command uses
+the dependencies and configuration options as specified in the ``package.json`` file, so
+it must always be run inside the application's root directory where this file resides.
+Additionally, a ``package-lock.json`` file is generated automatically each time the
+``package.json`` file is updated by ``npm`` to ensure deterministic installations. In
+order to check all dependencies for any updates, the following command can be used:
 
 .. code-block:: bash
 
