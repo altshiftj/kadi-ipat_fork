@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import os
+
 import click
 from flask.cli import FlaskGroup
 from flask.cli import routes_command
@@ -19,14 +21,6 @@ from flask.cli import shell_command
 from .utils import echo
 from kadi.app import create_app
 from kadi.version import __version__
-
-
-def _print_version(ctx, param, value):
-    if not value or ctx.resilient_parsing:
-        return
-
-    echo(__version__)
-    ctx.exit()
 
 
 class KadiGroup(FlaskGroup):
@@ -43,6 +37,16 @@ class KadiGroup(FlaskGroup):
             create_app=create_app,
             **kwargs,
         )
+
+        # Set a global flag that indicates that the app was created from the CLI.
+        os.environ["KADI_APP_FROM_CLI"] = "true"
+
+        def _print_version(ctx, param, value):
+            if not value or ctx.resilient_parsing:
+                return
+
+            echo(__version__)
+            ctx.exit()
 
         self.params.append(
             click.Option(

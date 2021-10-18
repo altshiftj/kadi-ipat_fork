@@ -191,7 +191,16 @@ def _load_config(app, flask_env):
             "STORAGE_PATH",
         ]:
             if not app.config[key]:
-                raise ValueError(f"The '{key}' configuration value has not been set.")
+                msg = f"The '{key}' configuration value has not been set."
+
+                # Add some additional information if the app was created via the CLI.
+                if os.environ.get("KADI_APP_FROM_CLI") == "true":
+                    msg += (
+                        " Please make sure that the Kadi CLI has access to the Kadi"
+                        " configuration file."
+                    )
+
+                raise ValueError(msg)
 
 
 def _load_plugins(app):

@@ -134,7 +134,7 @@ prefix_option = click.option(
     "-p",
     "--prefix",
     type=click.Path(exists=True),
-    help="The project root path that contains all configuration files needed by npm.",
+    help="The path that contains all configuration files needed by npm.",
 )
 
 
