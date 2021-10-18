@@ -153,19 +153,21 @@ def manage_members(id, qparams):
         return redirect(url_for("groups.manage_members", id=group.id))
 
     if rules_form.validate_on_submit():
-        if create_username_role_rule(
+        role_rule = create_username_role_rule(
             "group",
             group.id,
             rules_form.role.data,
             rules_form.identity_type.data,
             rules_form.username.data,
-        ):
+        )
+
+        if role_rule:
             db.session.commit()
             flash(_("Changes saved successfully."), "success")
 
             if rules_form.retroactive.data:
-                if not start_apply_role_rules_task():
-                    flash(_("Could not apply rules retroactively."), "danger")
+                if not start_apply_role_rules_task(role_rule=role_rule):
+                    flash(_("Could not apply rule retroactively."), "danger")
 
         return redirect(url_for("groups.manage_members", id=group.id, tab="rules"))
 

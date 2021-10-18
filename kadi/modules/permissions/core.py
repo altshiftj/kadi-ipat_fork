@@ -436,7 +436,7 @@ def apply_role_rule(role_rule, user=None):
 
     :param role_rule: The role rule to apply.
     :param user: (optional) A specific user to apply the role rule to. If not given, all
-        users are considered.
+        existing users are considered.
     """
     role = role_rule.role
 

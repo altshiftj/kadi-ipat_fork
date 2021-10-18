@@ -95,10 +95,14 @@ def _apply_role_rules_task(monkeypatch, db):
     Executed automatically for each test.
     """
 
-    def _start_apply_role_rules_task(user=None):
-        for role_rule in RoleRule.query.order_by(RoleRule.created_at):
+    def _start_apply_role_rules_task(role_rule=None, user=None):
+        if role_rule is not None:
             apply_role_rule(role_rule, user=user)
             db.session.commit()
+        else:
+            for _role_rule in RoleRule.query.order_by(RoleRule.created_at):
+                apply_role_rule(_role_rule, user=user)
+                db.session.commit()
 
         return True
 

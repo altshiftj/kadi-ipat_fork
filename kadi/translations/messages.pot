@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-10-16 16:21+0200\n"
+"POT-Creation-Date: 2021-10-18 14:47+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -657,7 +657,7 @@ msgstr ""
 #: modules/collections/views.py:123 modules/collections/views.py:200
 #: modules/collections/views.py:215 modules/collections/views.py:245
 #: modules/collections/views.py:269 modules/groups/views.py:112
-#: modules/groups/views.py:152 modules/groups/views.py:164
+#: modules/groups/views.py:152 modules/groups/views.py:166
 #: modules/records/views.py:172 modules/records/views.py:295
 #: modules/records/views.py:304 modules/records/views.py:327
 #: modules/records/views.py:452 modules/settings/views.py:94
@@ -683,7 +683,7 @@ msgstr ""
 msgid "Links"
 msgstr ""
 
-#: modules/collections/views.py:296 modules/groups/views.py:192
+#: modules/collections/views.py:296 modules/groups/views.py:194
 #: modules/records/views.py:378 modules/records/views.py:396
 msgid "Revision"
 msgstr ""
@@ -965,18 +965,18 @@ msgstr ""
 msgid "Error editing group."
 msgstr ""
 
-#: modules/groups/views.py:168
-msgid "Could not apply rules retroactively."
+#: modules/groups/views.py:170
+msgid "Could not apply rule retroactively."
 msgstr ""
 
 #: modules/groups/templates/groups/manage_members.html:28
 #: modules/groups/templates/groups/snippets/manage_member_permissions.html:31
 #: modules/groups/templates/groups/snippets/view_overview.html:24
-#: modules/groups/views.py:174
+#: modules/groups/views.py:176
 msgid "Members"
 msgstr ""
 
-#: modules/groups/views.py:206
+#: modules/groups/views.py:208
 msgid "Group deleted successfully."
 msgstr ""
 

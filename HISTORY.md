@@ -1,5 +1,12 @@
 # Release history
 
+## 0.18.1 (Unreleased)
+
+**Fixes**
+
+* Fixed all role rules being applied retroactively again when creating a new
+  rule instead of only the newly created rule.
+
 ## 0.18.0 (2021-10-18)
 
 **Additions**

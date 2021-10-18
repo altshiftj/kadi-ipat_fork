@@ -20,30 +20,53 @@ from kadi.modules.permissions.models import RoleRule
 
 
 @celery.task(name="kadi.permissions.apply_role_rules")
-def _apply_role_rules_task(user_id, **kwargs):
+def _apply_role_rules_task(role_rule_id, user_id, **kwargs):
     user = None
 
     if user_id is not None:
         user = User.query.get(user_id)
 
-    # Always iterate through the rules in a consistent order (their creation date), in
-    # case there are multiple rules for the same resource applying different roles to
-    # the same user.
-    for role_rule in RoleRule.query.order_by(RoleRule.created_at):
+        # Don't apply any rules if no user was found for the given ID
+        if user is None:
+            return False
+
+    if role_rule_id is not None:
+        role_rule = RoleRule.query.get(role_rule_id)
+
+        if role_rule is None:
+            return False
+
         apply_role_rule(role_rule, user=user)
         db.session.commit()
+    else:
+        # Always iterate through the rules in a consistent order (their creation date),
+        # in case there are multiple rules for the same resource applying different
+        # roles to the same user.
+        for role_rule in RoleRule.query.order_by(RoleRule.created_at):
+            apply_role_rule(role_rule, user=user)
+            db.session.commit()
+
+    return True
 
 
-def start_apply_role_rules_task(user=None):
-    """Apply all existing role rules in a background task.
+def start_apply_role_rules_task(role_rule=None, user=None):
+    """Apply a specific or all existing role rules in a background task.
 
-    :param user: (optional) A specific user to apply the role rules to. If not given,
-        all users are considered.
+    :param role_rule: (optional) A specific role rule to apply.
+    :param user: (optional) A specific user to apply the role rule(s) to. If not given,
+        all existing users are considered.
     :return: ``True`` if the task was started successfully, ``False`` otherwise.
     """
+    role_rule_id = None
+
+    if role_rule is not None:
+        role_rule_id = role_rule.id
+
     user_id = None
 
     if user is not None:
         user_id = user.id
 
-    return launch_task("kadi.permissions.apply_role_rules", args=(user_id,))
+    return launch_task(
+        "kadi.permissions.apply_role_rules", args=(role_rule_id, user_id)
+    )
