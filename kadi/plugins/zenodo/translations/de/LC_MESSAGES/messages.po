@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-07-23 16:05+0200\n"
+"POT-Creation-Date: 2021-10-19 17:17+0200\n"
 "PO-Revision-Date: 2020-11-03 09:51+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -18,7 +18,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.9.1\n"
 
-#: plugins/zenodo/plugin.py:113
+#: plugins/zenodo/plugin.py:118
+msgid "Please verify your email address first."
+msgstr "Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse."
+
+#: plugins/zenodo/plugin.py:122
 msgid "Unknown error."
 msgstr "Unbekannter Fehler."
 

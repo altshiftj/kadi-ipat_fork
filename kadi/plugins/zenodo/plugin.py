@@ -105,19 +105,28 @@ def kadi_get_publication_providers():
     }
 
 
-def _render_error(message=None, response=None):
+def _handle_deposit_error(message=None, response=None):
     if message is None:
         try:
-            message = response.json()["message"]
+            # If the email address of the account is not confirmed yet, no deposits can
+            # be created. Unfortunately, Zenodo only returns an HTML response in this
+            # case.
+            if (
+                response.status_code == 403
+                and response.headers["Content-Type"] == "text/html; charset=utf-8"
+            ):
+                message = _("Please verify your email address first.")
+            else:
+                message = response.json()["message"]
         except:
             message = _("Unknown error.")
 
-    return render_template(
+    return False, render_template(
         "zenodo/upload_error.html", status=response.status_code, message=message
     )
 
 
-def _delete_deposit(deposit, client, token):
+def _handle_revoked_task(deposit, client, token):
     # If a given task was revoked, we attempt to delete the deposit again and just
     # return an empty result.
     client.delete(deposit, token=token)
@@ -147,7 +156,7 @@ def kadi_publish_record(record, provider, client, token, task):
     try:
         response = client.post("deposit/depositions", token=token, json=metadata)
         if response.status_code != 201:
-            return False, _render_error(response=response)
+            return _handle_deposit_error(response=response)
 
         deposit = response.json()
 
@@ -157,7 +166,7 @@ def kadi_publish_record(record, provider, client, token, task):
 
         for index, file in enumerate(files_query):
             if task is not None and task.is_revoked:
-                return _delete_deposit(deposit["links"]["self"], client, token)
+                return _handle_revoked_task(deposit["links"]["self"], client, token)
 
             # Zenodo supports file uploads up to 50GB.
             if file.size > 50 * const.ONE_GB:
@@ -168,7 +177,7 @@ def kadi_publish_record(record, provider, client, token, task):
                     f"{deposit['links']['bucket']}/{file.name}", token=token, data=f
                 )
                 if response.status_code != 200:
-                    return False, _render_error(response=response)
+                    return _handle_deposit_error(response=response)
 
             if task is not None:
                 task.update_progress((index + 1) / num_files * 100)
@@ -184,14 +193,14 @@ def kadi_publish_record(record, provider, client, token, task):
                 data=json.dumps(record.extras, ensure_ascii=False),
             )
             if response.status_code != 200:
-                return False, _render_error(response=response)
+                return _handle_deposit_error(response=response)
 
         if task is not None and task.is_revoked:
-            return _delete_deposit(deposit["links"]["self"], client, token)
+            return _handle_revoked_task(deposit["links"]["self"], client, token)
 
         deposit_url = deposit["links"]["html"]
 
     except Exception as e:
-        return False, _render_error(message=repr(e))
+        return _handle_deposit_error(message=repr(e))
 
     return True, render_template("zenodo/upload_success.html", deposit_url=deposit_url)
