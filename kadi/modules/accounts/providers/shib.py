@@ -13,14 +13,14 @@
 # limitations under the License.
 from flask import request
 
-from .core import AuthProviderBase
+from .core import BaseProvider
 from kadi.lib.conversion import recode_string
 from kadi.lib.utils import find_dict_in_list
 from kadi.lib.utils import named_tuple
 from kadi.modules.accounts.models import ShibIdentity
 
 
-class ShibProvider(AuthProviderBase):
+class ShibProvider(BaseProvider):
     """Shibboleth authentication provider.
 
     Currently tested with the official Shibboleth Service Provider 3 in combination with

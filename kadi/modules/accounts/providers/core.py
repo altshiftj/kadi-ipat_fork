@@ -26,7 +26,7 @@ from kadi.modules.permissions.core import set_system_role
 from kadi.modules.permissions.tasks import start_apply_role_rules_task
 
 
-class AuthProviderBase(ABC):
+class BaseProvider(ABC):
     """Base class for authentication providers.
 
     Each provider should override :meth:`register` and :meth:`authenticate` and specify

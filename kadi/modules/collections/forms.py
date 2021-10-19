@@ -239,7 +239,7 @@ class LinkCollectionsForm(KadiForm):
     submit = SubmitField(_l("Link collections"))
 
 
-class AddPermissionsBaseForm(KadiForm):
+class BaseAddPermissionsForm(KadiForm):
     """Base form class for use in adding user or group roles concerning collections."""
 
     users = DynamicMultiSelectField(_l("Users"), coerce=int)
@@ -255,7 +255,7 @@ class AddPermissionsBaseForm(KadiForm):
         return False
 
 
-class AddCollectionPermissionsForm(AddPermissionsBaseForm):
+class AddCollectionPermissionsForm(BaseAddPermissionsForm):
     """A form for use in adding user or group roles to a collection."""
 
     role = SelectField(
@@ -266,7 +266,7 @@ class AddCollectionPermissionsForm(AddPermissionsBaseForm):
     submit = SubmitField(_l("Add permissions"))
 
 
-class AddRecordsPermissionsForm(AddPermissionsBaseForm):
+class AddRecordsPermissionsForm(BaseAddPermissionsForm):
     """A form for use in adding or removing user or group roles of linked records."""
 
     records = DynamicMultiSelectField(_l("Records"), coerce=int)

@@ -11,11 +11,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from .core import AuthProviderBase
+from .core import BaseProvider
 from kadi.modules.accounts.models import LocalIdentity
 
 
-class LocalProvider(AuthProviderBase):
+class LocalProvider(BaseProvider):
     """Local authentication provider."""
 
     class Meta:
