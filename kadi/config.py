@@ -168,10 +168,12 @@ class BaseConfig:
     # Default URL from which license metadata is retrieved.
     LICENSES_URL = "https://licenses.opendefinition.org/licenses/groups/all.json"
 
-    LOCALES = {
-        "de": "Deutsch (beta)",
-        "en": "English",
-    }
+    LOCALES = OrderedDict(
+        [
+            ("en", "English"),
+            ("de", "Deutsch"),
+        ]
+    )
 
     LOCALE_COOKIE_NAME = "locale"
 
