@@ -93,7 +93,7 @@ sending suitable HTTP requests to the different endpoints the API provides.
     :caption: API reference
     :maxdepth: 1
 
-    apiref/project_structure
+    apiref/structure
     apiref/models
     apiref/lib
     apiref/modules
@@ -101,7 +101,7 @@ sending suitable HTTP requests to the different endpoints the API provides.
 
 This chapter serves as an API reference for the source code of Kadi4Mat, currently
 focused on the backend code, and also gives a brief overview of the project's general
-:ref:`structure <apiref-project_structure>`.
+:ref:`structure <apiref-structure>`.
 
 .. toctree::
     :name: release-history

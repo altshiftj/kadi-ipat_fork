@@ -1,3 +1,5 @@
+.. _development-plugins:
+
 Plugins
 =======
 
@@ -52,14 +54,11 @@ can be loaded via the ``get_config`` function, see also :ref:`Installing plugins
         config = get_config("example")
         # Do something else.
 
+To see a list of all currently existing hook specifications, please refer to the
+:ref:`API reference <apiref-plugins-hooks>`.
+
 .. warning::
     As long as Kadi4Mat is still in beta, all plugin hooks are considered beta as well.
-    Once Kadi4Mat version 1.0+ is released, backwards incompatible changes will be
-    documented and deprecated hooks will be marked accordingly. Until then, hook
-    specifications are still subject to change.
-
-The following hook specifications for use in plugins currently exist:
-
-.. automodule:: kadi.plugins.spec
-    :members:
-    :show-inheritance:
+    Once Kadi4Mat version 1.0+ is released, backwards incompatible changes will only be
+    done in major releases, if necessary, and deprecated hooks will be marked
+    accordingly. Until then, hook specifications are still subject to change.

@@ -1,4 +1,4 @@
-.. _apiref-project_structure:
+.. _apiref-structure:
 
 Project structure
 =================
@@ -7,7 +7,7 @@ This section is intended to give a brief overview about the general structure of
 Kadi4Mat's source code. Specifically, the focus lies on everything contained inside the
 ``kadi`` directory.
 
-.. _apiref-project_structure-assets:
+.. _apiref-structure-assets:
 
 assets
 ------
@@ -30,7 +30,7 @@ either normal ``.css`` files or ``.scss`` files using the `Sass
 For more details about the translations, see :ref:`Translations
 <development-translations>`.
 
-.. _apiref-project_structure-cli:
+.. _apiref-structure-cli:
 
 cli
 ---
@@ -62,7 +62,7 @@ functionality as well as miscellaneous helper functions.
 
 See also :ref:`Lib <apiref-lib>` for the complete API reference.
 
-.. _apiref-project_structure-migrations:
+.. _apiref-structure-migrations:
 
 migrations
 ----------
@@ -114,4 +114,4 @@ For more details about the translations, see :ref:`Translations
 vendor
 ------
 
-This directory is a Python package that contains adapted third-party code.
+This directory is a Python package that contains (adapted) third-party code.

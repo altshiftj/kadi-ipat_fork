@@ -3,7 +3,7 @@
 Lib
 ===
 
-This section contains all API references of the :mod:`kadi.lib` package that were not
+This section contains all API references of the :mod:`kadi.lib` package that are not
 already listed in other sections.
 
 API
