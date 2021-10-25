@@ -88,7 +88,11 @@ def _parse_extra_search_queries(extras_str):
     " extra metadata of a record.",
 )
 @qparam("sort", default="_score", description="The order of the search results.")
-@qparam("visibility", description="A visibility value to filter the records with.")
+@qparam(
+    "visibility",
+    description="A visibility value to filter the records with. One of ``private`` or"
+    " ``public``.",
+)
 @qparam(
     "collection",
     multiple=True,

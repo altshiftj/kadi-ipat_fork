@@ -50,7 +50,11 @@ from kadi.modules.templates.schemas import TemplateSchema
 @paginated(page_max=100)
 @qparam("query", parse=strip, description="The search query.")
 @qparam("sort", default="_score", description="The order of the search results.")
-@qparam("visibility", description="A visibility value to filter the groups with.")
+@qparam(
+    "visibility",
+    description="A visibility value to filter the groups with. One of ``private`` or"
+    " ``public``.",
+)
 @qparam(
     "member_only",
     default=False,

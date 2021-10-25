@@ -55,7 +55,11 @@ from kadi.modules.records.schemas import RecordSchema
 @paginated(page_max=100)
 @qparam("query", parse=strip, description="The search query.")
 @qparam("sort", default="_score", description="The order of the search results.")
-@qparam("visibility", description="A visibility value to filter the collections with.")
+@qparam(
+    "visibility",
+    description="A visibility value to filter the collections with. One of ``private``"
+    " or ``public``.",
+)
 @qparam(
     "tag",
     multiple=True,

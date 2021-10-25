@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-10-18 14:47+0200\n"
+"POT-Creation-Date: 2021-10-25 09:50+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -694,6 +694,12 @@ msgstr ""
 
 #: modules/collections/templates/collections/collections.html:23
 msgid "Create new collection"
+msgstr ""
+
+#: modules/collections/templates/collections/collections.html:31
+#: modules/groups/templates/groups/groups.html:31
+#: modules/records/templates/records/records.html:39
+msgid "All"
 msgstr ""
 
 #: modules/collections/templates/collections/collections.html:32

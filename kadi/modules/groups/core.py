@@ -185,7 +185,7 @@ def search_groups(
         plain description of the group.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param visibility: (optional) A value to filter the visibility of the searched
-        groups with.
+        groups with. One of ``"private"`` or ``"public"``.
     :param member_only: (optional) Flag indicating whether to exclude groups without
         membership.
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
@@ -197,7 +197,7 @@ def search_groups(
         Group.state == "active"
     )
 
-    if visibility:
+    if visibility in ["private", "public"]:
         groups_query = groups_query.filter(Group.visibility == visibility)
 
     if member_only:

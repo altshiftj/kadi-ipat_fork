@@ -459,7 +459,7 @@ def search_records(
 
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param visibility: (optional) A value to filter the visibility of the searched
-        records with.
+        records with. One of ``"private"`` or ``"public"``.
     :param collections: (optional) A list of collection IDs the searched records need to
         belong to. All given collections are filtered using an *OR* operation.
     :param child_collections: (optional) Flag indicating whether the records of the
@@ -483,7 +483,7 @@ def search_records(
         Record.state == "active"
     )
 
-    if visibility:
+    if visibility in ["private", "public"]:
         records_query = records_query.filter(Record.visibility == visibility)
 
     if collections:

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-10-18 14:47+0200\n"
+"POT-Creation-Date: 2021-10-25 09:50+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -717,6 +717,12 @@ msgstr "Collection erfolgreich gelöscht."
 #: modules/collections/templates/collections/collections.html:23
 msgid "Create new collection"
 msgstr "Neue Collection erstellen"
+
+#: modules/collections/templates/collections/collections.html:31
+#: modules/groups/templates/groups/groups.html:31
+#: modules/records/templates/records/records.html:39
+msgid "All"
+msgstr "Alle"
 
 #: modules/collections/templates/collections/collections.html:32
 #: modules/groups/templates/groups/groups.html:32
