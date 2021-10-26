@@ -1,5 +1,12 @@
 # Release history
 
+## 0.19.0 (Unreleased)
+
+**Changes**
+
+* Changed the `_pagination.total_pages` property to always be at least `1`,
+  even if the amount of total items is `0`.
+
 ## 0.18.1 (2021-10-18)
 
 **Fixes**

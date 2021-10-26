@@ -264,7 +264,7 @@ def create_pagination_data(total, page, per_page, endpoint, **kwargs):
     """
     has_next = total > page * per_page
     has_prev = page > 1
-    total_pages = math.ceil(total / per_page)
+    total_pages = math.ceil(total / per_page) or 1
 
     url_args = {"endpoint": endpoint, "per_page": per_page, **kwargs}
 
