@@ -50,6 +50,7 @@ def save_user_image(user, file_object):
     :param file_object: See :func:`kadi.lib.storage.local.save_as_thumbnail`.
     """
     user.image_name = uuid4()
+
     if not save_as_thumbnail(str(user.image_name), file_object):
         delete_user_image(user)
 

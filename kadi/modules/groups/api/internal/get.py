@@ -41,7 +41,7 @@ from kadi.modules.permissions.utils import permission_required
 @permission_required("read", "group", "id")
 @internal_endpoint
 def preview_group_image(id):
-    """Download a group's image thumbnail for direct preview in the browser."""
+    """Preview a groups's image thumbnail directly in the browser."""
     group = Group.query.get_active_or_404(id)
 
     if group.image_name:

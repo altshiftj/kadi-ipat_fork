@@ -21,7 +21,8 @@ from flask import current_app
 class BaseStorage(ABC):
     """Base class for all storage providers.
 
-    :param max_size: (optional) The maximum file size for the storage to accept.
+    :param max_size: (optional) The maximum file size for the storage to accept when
+        saving files.
     """
 
     # pylint: disable=missing-function-docstring

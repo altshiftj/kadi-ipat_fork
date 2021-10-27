@@ -23,7 +23,8 @@ def create_misc_uploads_path(filename):
     """Create a path from a filename suitable for storing miscellaneous uploads.
 
     Will use the local path set in ``MISC_UPLOADS_PATH`` in the application's
-    configuration as base storage path.
+    configuration as base storage path, and :meth:`LocalStorage.filepath_from_name` for
+    the file path using two directories of length 2.
 
     :param filename: The name of the file.
     """
@@ -34,8 +35,8 @@ def create_misc_uploads_path(filename):
 def save_as_thumbnail(image_name, file_object, max_image_size=(512, 512)):
     """Save an image file as JPEG thumbnail.
 
-    Will use the local path set in ``MISC_UPLOADS_PATH`` in the application's
-    configuration as base storage path.
+    Uses the local path as returned by :func:`create_misc_uploads_path` to store the
+    thumbnails.
 
     :param image_name: The unique identifier of the thumbnail.
     :param file_object: The image file object.
@@ -59,7 +60,7 @@ def save_as_thumbnail(image_name, file_object, max_image_size=(512, 512)):
                 bg.paste(image, mask=image.split()[-1])
                 image = bg
 
-                image.save(filepath, format="JPEG")
+                image.save(filepath, format="JPEG", quality=95)
 
             return True
 

@@ -57,7 +57,6 @@ class LocalStorage(BaseStorage):
             return filename
 
         dirs = [filename[i : i + dir_len] for i in range(0, len(filename), dir_len)]
-
         filepath = os.path.join(*dirs[0:num_dirs], filename[num_dirs * dir_len :])
 
         return filepath
