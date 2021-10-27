@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <base-field :field="field" ref="base">
+  <base-field :field="field" :description="description" ref="base">
     <template #default="props">
       <markdown-editor :id="field.id"
                        :name="field.name"
@@ -24,9 +24,6 @@
                        :has-error="props.hasError"
                        @input="input = $event">
       </markdown-editor>
-      <small class="form-text text-muted">
-        This field supports Markdown syntax. Note that HTML tags and external images are currently not supported.
-      </small>
     </template>
   </base-field>
 </template>
@@ -36,6 +33,8 @@ export default {
   data() {
     return {
       input: this.field.data,
+      description: 'This field supports Markdown syntax. Note that HTML tags and external images are currently not'
+                   + ' supported.',
     };
   },
   props: {

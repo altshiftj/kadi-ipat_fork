@@ -23,19 +23,19 @@
 
 <style scoped>
 .clear-btn {
-  background-color: white !important;
+  background-color: white;
   border: 1px solid #ced4da;
-  color: #aab7b8 !important;
+  color: #aab7b8;
 }
 
 .clear-btn-normal {
-  padding-left: 0.75rem !important;
-  padding-right: 0.75rem !important;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
 }
 
 .clear-btn-sm {
-  padding-left: 0.5rem !important;
-  padding-right: 0.5rem !important;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
 }
 </style>
 

@@ -17,6 +17,11 @@
     <label class="form-control-label" :for="field.id">{{ field.label }}</label>
     <div class="form-group" :class="{'required': field.validation.required}">
       <div class="input-group">
+        <div class="input-group-prepend" v-if="fileSelected">
+          <button type="button" class="btn btn-sm clear-btn" @click="clearFiles">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
         <div class="custom-file">
           <input type="file"
                  class="custom-file-input"
@@ -25,7 +30,7 @@
                  :required="field.validation.required"
                  :accept="mimetypes"
                  :disabled="disabled"
-                 @change="previewFile"
+                 @change="changeFile"
                  ref="files">
           <label class="custom-file-label" :class="{'has-error': field.errors.length > 0 || errorMessage}">
             {{ message }}
@@ -39,13 +44,24 @@
   </div>
 </template>
 
+<style scoped>
+.clear-btn {
+  background-color: white;
+  border: 1px solid #ced4da;
+  color: #aab7b8;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+</style>
+
 <script>
 export default {
   data() {
     return {
-      defaultMessage: 'No file selected',
       message: '',
+      defaultMessage: 'No file selected',
       errorMessage: null,
+      fileSelected: false,
     };
   },
   props: {
@@ -59,7 +75,11 @@ export default {
   },
   computed: {
     description() {
-      return `Maximum permitted file size: ${kadi.utils.filesize(this.maxSize)}`;
+      let description = `Maximum permitted file size: ${kadi.utils.filesize(this.maxSize)}`;
+      if (this.field.description) {
+        description = `${this.field.description} ${description}`;
+      }
+      return description;
     },
   },
   watch: {
@@ -73,11 +93,13 @@ export default {
   methods: {
     clearFiles() {
       this.message = this.defaultMessage;
+      this.fileSelected = false;
       this.$refs.files.value = '';
     },
-    previewFile(e) {
+    changeFile(e) {
       const file = e.target.files[0];
       this.message = file.name;
+      this.fileSelected = true;
 
       if (this.maxSize > 0) {
         if (file.size > this.maxSize) {

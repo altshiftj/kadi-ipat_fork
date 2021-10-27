@@ -60,9 +60,7 @@
           <hr class="mt-0 mb-2">
           <div class="form-row">
             <div class="col-md-4 mb-2 mb-md-0">
-              <button type="button"
-                      class="btn btn-sm btn-block btn-light"
-                      @click="insertLink(false)">
+              <button type="button" class="btn btn-sm btn-block btn-light" @click="insertLink(false)">
                 <i class="fas fa-link"></i> Insert link placeholder
               </button>
             </div>

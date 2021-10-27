@@ -17,7 +17,7 @@
     <label class="form-control-label" :for="field.id">{{ field.label }}</label>
     <slot :errors="errors" :has-error="hasError"></slot>
     <div v-for="error in errors" :key="error" class="invalid-feedback">{{ error }}</div>
-    <small class="form-text text-muted" v-if="errors.length === 0">{{ field.description }}</small>
+    <small class="form-text text-muted" v-if="errors.length === 0">{{ description_ }}</small>
   </div>
 </template>
 
@@ -36,10 +36,22 @@ export default {
   },
   props: {
     field: Object,
+    // An additional static description that should always appear next to the field's description.
+    description: {
+      type: String,
+      default: '',
+    },
   },
   computed: {
     hasError() {
       return this.errors.length > 0;
+    },
+    description_() {
+      let description = this.field.description;
+      if (this.description) {
+        description = `${description} ${this.description}`;
+      }
+      return description;
     },
   },
   methods: {
