@@ -16,8 +16,6 @@ from copy import deepcopy
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from flask_login import current_user
-from wtforms import StringField
-from wtforms import SubmitField
 from wtforms.validators import DataRequired
 from wtforms.validators import Length
 from wtforms.validators import ValidationError
@@ -33,6 +31,8 @@ from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import SelectField
+from kadi.lib.forms import StringField
+from kadi.lib.forms import SubmitField
 from kadi.lib.forms import TagsField
 from kadi.lib.forms import validate_identifier
 from kadi.lib.licenses.models import License
@@ -178,7 +178,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
         super().__init__(*args, template=template, data=data, **kwargs)
 
         # Prefill all other fields separately, depending on whether the form was
-        # submitted or now.
+        # submitted or not.
         if self.is_submitted():
             if self.record_type.data is not None:
                 self.record_type.initial = (

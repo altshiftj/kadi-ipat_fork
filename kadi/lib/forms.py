@@ -16,10 +16,15 @@ from datetime import timezone
 from flask_babel import gettext as _
 from flask_babel import ngettext
 from flask_wtf import FlaskForm
+from wtforms import BooleanField as _BooleanField
 from wtforms import DateTimeField
-from wtforms import FileField
-from wtforms import SelectField
+from wtforms import FileField as _FileField
+from wtforms import IntegerField as _IntegerField
+from wtforms import PasswordField as _PasswordField
+from wtforms import SelectField as _SelectField
 from wtforms import SelectMultipleField
+from wtforms import StringField as _StringField
+from wtforms import SubmitField as _SubmitField
 from wtforms import TextAreaField
 from wtforms.validators import Length
 from wtforms.validators import StopValidation
@@ -32,7 +37,6 @@ from .validation import validate_username as _validate_username
 from .validation import validate_uuid
 from .validation import validator
 from kadi.lib.utils import compact_json
-from kadi.modules.records.extras import ExtrasField
 
 
 class KadiForm(FlaskForm):
@@ -52,7 +56,119 @@ class KadiForm(FlaskForm):
                 field.label.field_id = field.id
 
 
-class DynamicSelectField(SelectField):
+class DictFieldMixin:
+    """Mixin class to add a common dictionary conversion method to custom fields."""
+
+    def to_dict(self):
+        """Convert this field into a dictionary representation."""
+        data = {
+            "id": self.id,
+            "name": self.name,
+            "label": str(self.label.text),
+            "description": str(self.description),
+            "errors": self.errors or [],
+            "data": self.data,
+        }
+
+        if self.data is None:
+            data["data"] = ""
+
+        validation = {
+            "required": self.flags.required,
+        }
+
+        for validator in self.validators:
+            if isinstance(validator, Length):
+                if validator.min != -1:
+                    validation["min"] = validator.min
+
+                if validator.max != -1:
+                    validation["max"] = validator.max
+
+        data["validation"] = validation
+        return data
+
+
+class BooleanField(_BooleanField, DictFieldMixin):
+    """Regular boolean field inheriting from :class:`DictFieldMixin`."""
+
+
+class IntegerField(_IntegerField, DictFieldMixin):
+    """Regular integer field inheriting from :class:`DictFieldMixin`."""
+
+
+class PasswordField(_PasswordField, DictFieldMixin):
+    """Regular password field inheriting from :class:`DictFieldMixin`."""
+
+
+class StringField(_StringField, DictFieldMixin):
+    """Regular string field inheriting from :class:`DictFieldMixin`."""
+
+
+class SubmitField(_SubmitField, DictFieldMixin):
+    """Regular submit field inheriting from :class:`DictFieldMixin`."""
+
+
+class FileField(_FileField, DictFieldMixin):
+    """Custom file field."""
+
+    def to_dict(self):
+        data = super().to_dict()
+        data["data"] = None
+
+        return data
+
+
+class LFTextAreaField(TextAreaField, DictFieldMixin):
+    """Custom text area field that converts *CRLF* to *LF*."""
+
+    def process_formdata(self, valuelist):
+        r"""Convert each occurence of \\r\\n to \\n."""
+        super().process_formdata(valuelist)
+
+        if self.data is not None:
+            self.data = self.data.replace("\r\n", "\n")
+
+
+class UTCDateTimeField(DateTimeField, DictFieldMixin):
+    """Custom timezone aware DateTimeField using UTC.
+
+    :param date_format: (optional) The date format to use for parsing and serializing.
+    """
+
+    def __init__(self, *args, date_format="%Y-%m-%dT%H:%M:%S.%fZ", **kwargs):
+        kwargs["format"] = date_format
+        super().__init__(*args, **kwargs)
+
+    def process_formdata(self, valuelist):
+        """Replace the missing timezone with UTC."""
+        super().process_formdata(valuelist)
+
+        if self.data is not None:
+            self.data = self.data.replace(tzinfo=timezone.utc)
+
+    def to_dict(self):
+        data = super().to_dict()
+        data["data"] = self._value()
+
+        return data
+
+
+class SelectField(_SelectField, DictFieldMixin):
+    """Regular select field inheriting from :class:`DictFieldMixin`."""
+
+    def to_dict(self):
+        data = super().to_dict()
+
+        if self.choices is not None:
+            data["choices"] = [(val, str(title)) for val, title in self.choices]
+        else:
+            data["choices"] = []
+
+        return data
+
+
+class DynamicSelectField(_SelectField, DictFieldMixin):
     """Custom select field for dynamically generated selections.
 
     The instance variable ``initial`` can be used to set an initial value to prefill the
@@ -68,8 +184,14 @@ class DynamicSelectField(SelectField):
 
         super().__init__(*args, **kwargs)
 
+    def to_dict(self):
+        data = super().to_dict()
+        data["data"] = self.initial
 
-class DynamicMultiSelectField(SelectMultipleField):
+        return data
+
+
+class DynamicMultiSelectField(SelectMultipleField, DictFieldMixin):
     """Custom multi select field for dynamically generated selections.
 
     The instance variable ``initial`` can be used to set initial values to prefill the
@@ -86,6 +208,12 @@ class DynamicMultiSelectField(SelectMultipleField):
 
     def pre_validate(self, form):
         """Does nothing since the choices are populated dynamically."""
+
+    def to_dict(self):
+        data = super().to_dict()
+        data["data"] = self.initial
+
+        return data
 
 
 class TagsField(DynamicMultiSelectField):
@@ -135,35 +263,6 @@ class TagsField(DynamicMultiSelectField):
                 data.append(value)
 
         self.data = data
-
-
-class LFTextAreaField(TextAreaField):
-    """Custom text area field that converts *CR* *LF* to *LF*."""
-
-    def process_formdata(self, valuelist):
-        r"""Convert each occurence of \\r\\n to \\n."""
-        super().process_formdata(valuelist)
-
-        if self.data is not None:
-            self.data = self.data.replace("\r\n", "\n")
-
-
-class UTCDateTimeField(DateTimeField):
-    """Custom timezone aware DateTimeField using UTC.
-
-    :param date_format: (optional) The date format to use for parsing and serializing.
-    """
-
-    def __init__(self, *args, date_format="%Y-%m-%dT%H:%M:%S.%fZ", **kwargs):
-        kwargs["format"] = date_format
-        super().__init__(*args, **kwargs)
-
-    def process_formdata(self, valuelist):
-        """Replace the missing timezone with UTC."""
-        super().process_formdata(valuelist)
-
-        if self.data is not None:
-            self.data = self.data.replace(tzinfo=timezone.utc)
 
 
 class ValidateUUID:
@@ -234,58 +333,10 @@ def check_duplicate_identifier(field, model, exclude=None):
             raise StopValidation(_("Identifier is already in use."))
 
 
-def field_to_dict(field):
-    """Convert a form field into a dictionary representation.
-
-    :param field: The form field to convert.
-    :return: The converted form field.
-    """
-    data = {
-        "id": field.id,
-        "name": field.name,
-        "label": str(field.label.text),
-        "description": str(field.description),
-        "errors": field.errors or [],
-        "data": field.data,
-    }
-
-    if field.data is None:
-        data["data"] = ""
-
-    if isinstance(field, FileField):
-        data["data"] = None
-    elif isinstance(field, (UTCDateTimeField, ExtrasField)):
-        data["data"] = field._value()
-    elif isinstance(field, (DynamicSelectField, DynamicMultiSelectField)):
-        data["data"] = field.initial
-
-    if isinstance(field, SelectField):
-        if field.choices is not None:
-            data["choices"] = [(val, str(title)) for val, title in field.choices]
-        else:
-            data["choices"] = None
-
-    validation = {
-        "required": field.flags.required,
-    }
-
-    for validator in field.validators:
-        if isinstance(validator, Length):
-            if validator.min != -1:
-                validation["min"] = validator.min
-
-            if validator.max != -1:
-                validation["max"] = validator.max
-
-    data["validation"] = validation
-
-    return data
-
-
 def json_field(field):
     """Convert a form field into a JSON representation.
 
     :param field: The form field to convert.
     :return: The converted form field.
     """
-    return compact_json(field_to_dict(field))
+    return compact_json(field.to_dict())

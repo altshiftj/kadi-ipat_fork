@@ -14,10 +14,6 @@
 from flask import current_app
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
-from wtforms import PasswordField
-from wtforms import SelectField
-from wtforms import StringField
-from wtforms import SubmitField
 from wtforms.validators import DataRequired
 from wtforms.validators import Email
 from wtforms.validators import EqualTo
@@ -31,6 +27,10 @@ from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.forms import KadiForm
+from kadi.lib.forms import PasswordField
+from kadi.lib.forms import SelectField
+from kadi.lib.forms import StringField
+from kadi.lib.forms import SubmitField
 from kadi.lib.forms import validate_username as _validate_username
 
 

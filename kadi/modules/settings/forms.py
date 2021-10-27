@@ -16,11 +16,6 @@ from datetime import timedelta
 from flask import current_app
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
-from wtforms import BooleanField
-from wtforms import FileField
-from wtforms import PasswordField
-from wtforms import StringField
-from wtforms import SubmitField
 from wtforms.validators import DataRequired
 from wtforms.validators import Email
 from wtforms.validators import EqualTo
@@ -30,8 +25,13 @@ from wtforms.validators import Optional
 from kadi.lib.api.models import AccessToken
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.forms import BooleanField
+from kadi.lib.forms import FileField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
+from kadi.lib.forms import PasswordField
+from kadi.lib.forms import StringField
+from kadi.lib.forms import SubmitField
 from kadi.lib.forms import UTCDateTimeField
 from kadi.lib.utils import utcnow
 from kadi.modules.accounts.models import LocalIdentity

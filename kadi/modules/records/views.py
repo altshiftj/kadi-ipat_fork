@@ -41,7 +41,6 @@ from .tasks import start_publish_record_task
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.exceptions import KadiValidationError
-from kadi.lib.forms import field_to_dict
 from kadi.lib.publications import get_publication_providers
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
@@ -144,7 +143,7 @@ def new_record(qparams):
         current_template=template if record is None else None,
         show_template_selection=record is None,
         redirect=qparams["redirect"],
-        js_resources={"title_field": field_to_dict(form.title)},
+        js_resources={"title_field": form.title.to_dict()},
     )
 
 
@@ -184,7 +183,7 @@ def edit_record(id, qparams):
         form=form,
         record=record,
         js_resources={
-            "title_field": field_to_dict(form.title),
+            "title_field": form.title.to_dict(),
             "edit_extra_keys": qparams["key"],
         },
     )

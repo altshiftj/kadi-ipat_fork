@@ -14,11 +14,6 @@
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from flask_login import current_user
-from wtforms import FileField
-from wtforms import IntegerField
-from wtforms import SelectField
-from wtforms import StringField
-from wtforms import SubmitField
 from wtforms.validators import DataRequired
 from wtforms.validators import InputRequired
 from wtforms.validators import Length
@@ -39,8 +34,13 @@ from kadi.lib.format import filesize
 from kadi.lib.forms import check_duplicate_identifier
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
+from kadi.lib.forms import FileField
+from kadi.lib.forms import IntegerField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
+from kadi.lib.forms import SelectField
+from kadi.lib.forms import StringField
+from kadi.lib.forms import SubmitField
 from kadi.lib.forms import TagsField
 from kadi.lib.forms import validate_identifier
 from kadi.lib.forms import validate_mimetype
@@ -150,7 +150,7 @@ class BaseRecordForm(KadiForm):
         super().__init__(*args, data=data, **kwargs)
 
         # Prefill all other fields separately, depending on whether the form was
-        # submitted or now.
+        # submitted or not.
         if self.is_submitted():
             if self.type.data is not None:
                 self.type.initial = (self.type.data, self.type.data)

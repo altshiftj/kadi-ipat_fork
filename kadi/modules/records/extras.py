@@ -29,6 +29,7 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.conversion import strip
 from kadi.lib.format import pretty_type_name
+from kadi.lib.forms import DictFieldMixin
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyString
 from kadi.lib.utils import is_iterable
@@ -327,7 +328,7 @@ class ExtraSchema(KadiSchema):
             raise ValidationError(validation_errors)
 
 
-class ExtrasField(Field):
+class ExtrasField(Field, DictFieldMixin):
     """Custom convenience field to process and validate extra record metadata.
 
     Uses :class:`ExtraSchema` for the validation of the metadata.
@@ -411,3 +412,9 @@ class ExtrasField(Field):
                 raise ValueError(_("Invalid extra metadata.")) from e
         else:
             self.data = []
+
+    def to_dict(self):
+        data = super().to_dict()
+        data["data"] = self._value()
+
+        return data

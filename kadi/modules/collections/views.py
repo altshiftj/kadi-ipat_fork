@@ -36,7 +36,6 @@ from .models import Collection
 from .utils import get_parent_collections
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiPermissionError
-from kadi.lib.forms import field_to_dict
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
 from kadi.lib.resources.views import copy_roles
@@ -99,7 +98,7 @@ def new_collection(qparams):
         "collections/new_collection.html",
         title=_("New collection"),
         form=form,
-        js_resources={"title_field": field_to_dict(form.title)},
+        js_resources={"title_field": form.title.to_dict()},
     )
 
 
@@ -138,7 +137,7 @@ def edit_collection(id):
         title=_("Edit"),
         form=form,
         collection=collection,
-        js_resources={"title_field": field_to_dict(form.title)},
+        js_resources={"title_field": form.title.to_dict()},
     )
 
 

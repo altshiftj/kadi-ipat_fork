@@ -31,7 +31,6 @@ from .models import Group
 from .utils import delete_group_image
 from .utils import save_group_image
 from kadi.ext.db import db
-from kadi.lib.forms import field_to_dict
 from kadi.lib.resources.views import add_roles
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -81,7 +80,7 @@ def new_group():
         "groups/new_group.html",
         title=_("New group"),
         form=form,
-        js_resources={"title_field": field_to_dict(form.title)},
+        js_resources={"title_field": form.title.to_dict()},
     )
 
 
@@ -123,7 +122,7 @@ def edit_group(id):
         title=_("Edit"),
         form=form,
         group=group,
-        js_resources={"title_field": field_to_dict(form.title)},
+        js_resources={"title_field": form.title.to_dict()},
     )
 
 

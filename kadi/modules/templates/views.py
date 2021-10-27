@@ -30,7 +30,6 @@ from .forms import NewExtrasTemplateForm
 from .forms import NewRecordTemplateForm
 from .models import Template
 from kadi.ext.db import db
-from kadi.lib.forms import field_to_dict
 from kadi.lib.resources.views import add_roles
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -111,7 +110,7 @@ def _new_record_template(template):
         title=_("New record template"),
         type="record",
         form=form,
-        js_resources={"title_field": field_to_dict(form.title)},
+        js_resources={"title_field": form.title.to_dict()},
     )
 
 
@@ -140,7 +139,7 @@ def _new_extras_template(template, record):
         title=_("New extras template"),
         type="extras",
         form=form,
-        js_resources={"title_field": field_to_dict(form.title)},
+        js_resources={"title_field": form.title.to_dict()},
     )
 
 
@@ -197,7 +196,7 @@ def _edit_record_template(template, qparams):
         template=template,
         form=form,
         js_resources={
-            "title_field": field_to_dict(form.title),
+            "title_field": form.title.to_dict(),
             "edit_extra_keys": qparams["key"],
         },
     )
@@ -231,7 +230,7 @@ def _edit_extras_template(template, qparams):
         template=template,
         form=form,
         js_resources={
-            "title_field": field_to_dict(form.title),
+            "title_field": form.title.to_dict(),
             "edit_extra_keys": qparams["key"],
         },
     )

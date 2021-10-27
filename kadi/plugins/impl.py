@@ -14,7 +14,7 @@
 # pylint: disable=missing-function-docstring
 from flask import render_template
 
-from kadi.modules.records.previews import _get_builtin_preview_data
+from kadi.modules.records.previews import get_builtin_preview_data
 from kadi.modules.workflows.core import get_custom_mimetype
 from kadi.plugins import hookimpl
 
@@ -26,7 +26,7 @@ def kadi_get_custom_mimetype(file, base_mimetype):
 
 @hookimpl(tryfirst=True)
 def kadi_get_preview_data(file):
-    return _get_builtin_preview_data(file)
+    return get_builtin_preview_data(file)
 
 
 @hookimpl(tryfirst=True)

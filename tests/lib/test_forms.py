@@ -15,7 +15,6 @@ from datetime import timezone
 
 import pytest
 from werkzeug.datastructures import MultiDict
-from wtforms import StringField
 from wtforms.validators import StopValidation
 
 from kadi.lib.forms import check_duplicate_identifier
@@ -23,6 +22,7 @@ from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
+from kadi.lib.forms import StringField
 from kadi.lib.forms import TagsField
 from kadi.lib.forms import UTCDateTimeField
 from kadi.lib.utils import named_tuple
