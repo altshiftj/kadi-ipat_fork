@@ -227,7 +227,8 @@
         {% for url, title in config["FOOTER_NAV_ITEMS"] %}
           <a class="text-white mr-4" href="{{ url }}">{{ title.get(get_locale(), title[config["LOCALE_DEFAULT"]]) }}</a>
         {% endfor %}
-        <div class="float-md-right d-flex d-md-block justify-content-between">
+        <hr class="d-block d-lg-none my-2">
+        <div class="float-lg-right d-flex d-lg-block justify-content-between">
           <span class="dropup mr-4">
             <a class="text-white dropdown-toggle" href="#" data-toggle="dropdown">
               <i class="fas fa-globe"></i> {% trans %}Language{% endtrans %}
