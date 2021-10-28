@@ -141,6 +141,27 @@ def api_client(_app):
 
 
 @pytest.fixture(scope="session")
+def register_view(_app):
+    """Fixture to create a view function registration factory.
+
+    The URL corresponding to the view function will be returned when registering it.
+    Note that each view function will be added to the regular URL map of the app.
+    """
+    count = 0
+
+    def _register_view(func, **options):
+        nonlocal count
+        count += 1
+
+        endpoint = f"/_test{count}"
+        _app.add_url_rule(f"/{endpoint}", f"{endpoint}", func, **options)
+
+        return url_for(endpoint)
+
+    return _register_view
+
+
+@pytest.fixture(scope="session")
 def _db(_app):
     # pylint: disable=unspecified-encoding
     migrations_path = _app.config["MIGRATIONS_PATH"]

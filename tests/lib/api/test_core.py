@@ -17,6 +17,7 @@ from werkzeug.http import HTTP_STATUS_CODES
 
 from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.api.core import create_access_token
+from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.models import AccessToken
@@ -154,9 +155,11 @@ def test_scopes_required(
     assert response.get_json()["creator"]
 
 
-def test_internal_endpoint(api_client, client, dummy_access_token, user_session):
+def test_internal_endpoint(
+    api_client, client, dummy_access_token, register_view, user_session
+):
     """Test if the "internal_endpoint" decorator works correctly."""
-    endpoint = url_for("api.search_resources")
+    endpoint = register_view(internal_endpoint(lambda: json_response(200)))
 
     with user_session():
         response = client.get(endpoint)
