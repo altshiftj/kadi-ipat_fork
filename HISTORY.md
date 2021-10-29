@@ -2,6 +2,12 @@
 
 ## 0.19.0 (Unreleased)
 
+**Additions**
+
+* Added experimental API endpoint to directly upload a file.
+* Added experimental plugin hook `kadi_get_storages` to register custom storages for
+  directly uploading files.
+
 **Changes**
 
 * Changed the `_pagination.total_pages` property to always be at least `1`,

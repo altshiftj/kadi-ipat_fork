@@ -30,8 +30,7 @@ from kadi.lib.db import escape_like
 from kadi.lib.db import update_object
 from kadi.lib.revisions.core import create_revision as _create_revision
 from kadi.lib.revisions.core import delete_revisions
-from kadi.lib.storage.core import create_filepath
-from kadi.lib.storage.core import create_storage
+from kadi.lib.storage.core import get_storage
 from kadi.lib.storage.local import LocalStorage
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import signal_resource_change
@@ -160,8 +159,8 @@ def remove_files(files, delete_from_db=True):
     for file in files:
         delete_file(file, create_revision=False)
 
-        filepath = create_filepath(str(file.id), storage_type=file.storage_type)
-        storage = create_storage(storage_type=file.storage_type)
+        storage = get_storage(storage_type=file.storage_type)
+        filepath = storage.create_filepath(str(file.id))
 
         if filepath is not None and storage is not None:
             storage.delete(filepath)
@@ -201,8 +200,8 @@ def open_file(file, mode="rb", encoding=None):
     :param mode: (optional) The mode to open the file with.
     :param encoding: (optional) The encoding of the file if opening it in text mode.
     """
-    filepath = create_filepath(str(file.id), storage_type=file.storage_type)
-    storage = create_storage(storage_type=file.storage_type)
+    storage = get_storage(storage_type=file.storage_type)
+    filepath = storage.create_filepath(str(file.id))
 
     if filepath is None or storage is None:
         yield None
@@ -223,25 +222,27 @@ def download_file(file):
     :return: The response object or ``None`` if the given file could not be found or has
         an incompatible storage type.
     """
-    filepath = create_filepath(str(file.id), storage_type=file.storage_type)
-    storage = create_storage(storage_type=file.storage_type)
+    storage = get_storage(storage_type=file.storage_type)
+    filepath = storage.create_filepath(str(file.id))
 
     if filepath is None or storage is None or not storage.exists(filepath):
         return None
 
-    if file.storage_type == "local":
-        # The "conditional" flag seems to be only necessary when using the dev server to
-        # support range responses, otherwise the web server handles that via X-Sendfile.
-        return send_file(
-            filepath,
-            mimetype=file.mimetype,
-            download_name=file.name,
-            as_attachment=True,
-            etag=False,
-            conditional=current_app.env == "development",
-        )
+    file_to_send = storage.open(filepath)
 
-    return None
+    if file_to_send is None:
+        return None
+
+    # The "conditional" flag seems to be only necessary when using the dev server to
+    # support range responses, otherwise the web server handles that via X-Sendfile.
+    return send_file(
+        file_to_send,
+        mimetype=file.mimetype,
+        download_name=file.name,
+        as_attachment=True,
+        etag=False,
+        conditional=current_app.env == "development",
+    )
 
 
 def get_custom_mimetype(file, base_mimetype=None):
@@ -256,8 +257,8 @@ def get_custom_mimetype(file, base_mimetype=None):
     :return: The custom MIME type or ``None`` if no valid custom MIME type was found.
     """
     if base_mimetype is None:
-        storage = create_storage(storage_type=file.storage_type)
-        filepath = create_filepath(str(file.id), storage_type=file.storage_type)
+        storage = get_storage(storage_type=file.storage_type)
+        filepath = storage.create_filepath(str(file.id))
 
         if storage is not None and filepath is not None:
             base_mimetype = storage.get_mimetype(filepath)
@@ -335,11 +336,16 @@ def package_files(record, creator, task=None):
     )
     db.session.commit()
 
-    filepath = create_filepath(str(archive.id))
+    storage = LocalStorage()
+    filepath = storage.create_filepath(str(archive.id))
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
 
     entries = [
-        {"path": create_filepath(str(file.id)), "name": file.name, "size": file.size}
+        {
+            "path": storage.create_filepath(str(file.id)),
+            "name": file.name,
+            "size": file.size,
+        }
         for file in files
     ]
 
@@ -405,8 +411,8 @@ def download_temporary_file(temporary_file):
     :return: The response object or ``None`` if the given temporary file could not be
         found.
     """
-    filepath = create_filepath(str(temporary_file.id))
-    storage = create_storage()
+    storage = LocalStorage()
+    filepath = storage.create_filepath(str(temporary_file.id))
 
     if not storage.exists(filepath):
         return None
@@ -436,7 +442,7 @@ def remove_temporary_files(temporary_files):
         db.session.commit()
 
         storage = LocalStorage()
-        filepath = create_filepath(str(temporary_file.id))
+        filepath = storage.create_filepath(str(temporary_file.id))
 
         storage.delete(filepath)
         storage.remove_empty_parent_dirs(filepath, num_dirs=3)

@@ -14,7 +14,6 @@
 import pytest
 from flask import current_app
 
-from kadi.lib.storage.core import create_filepath
 from kadi.lib.storage.local import LocalStorage
 from kadi.lib.web import url_for
 from kadi.modules.records.core import link_records
@@ -82,9 +81,11 @@ def test_download_temporary_file(
     )
     db.session.commit()
 
-    dst = create_filepath(str(temporary_file.id))
-    src = create_filepath(str(dummy_file.id))
-    LocalStorage().save(dst, src)
+    storage = LocalStorage()
+
+    dst = storage.create_filepath(str(temporary_file.id))
+    src = storage.create_filepath(str(dummy_file.id))
+    storage.save(dst, src)
 
     with user_session():
         response = client.get(

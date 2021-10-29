@@ -12,11 +12,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import current_app
+from flask import request
 from flask_login import current_user
 from flask_login import login_required
+from werkzeug.exceptions import HTTPException
+from werkzeug.wsgi import make_line_iter
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
+from kadi.lib.api.core import experimental
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
@@ -32,19 +36,22 @@ from kadi.modules.groups.models import Group
 from kadi.modules.permissions.schemas import GroupRoleSchema
 from kadi.modules.permissions.schemas import UserRoleSchema
 from kadi.modules.permissions.utils import permission_required
+from kadi.modules.records.api.utils import check_file_exists
 from kadi.modules.records.api.utils import check_max_upload_size
 from kadi.modules.records.api.utils import check_upload_user_quota
 from kadi.modules.records.core import create_record
 from kadi.modules.records.core import link_records
 from kadi.modules.records.core import restore_record as _restore_record
+from kadi.modules.records.files import remove_files
 from kadi.modules.records.models import Chunk
-from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import Upload
 from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import RecordLinkSchema
 from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.records.schemas import UploadSchema
+from kadi.modules.records.streaming_uploads import create_streaming_parser
+from kadi.modules.records.streaming_uploads import StreamingContext
 from kadi.modules.records.tasks import start_merge_chunks_task
 from kadi.modules.records.tasks import start_purge_record_task
 
@@ -175,13 +182,9 @@ def new_upload(id, schema):
     record = Record.query.get_active_or_404(id)
     data = schema.load_or_400()
 
-    file = record.active_files.filter(File.name == data["name"]).first()
-    if file is not None:
-        return json_error_response(
-            409,
-            description="A file with that name already exists.",
-            file=FileSchema().dump(file),
-        )
+    response = check_file_exists(record, data["name"])
+    if response is not None:
+        return response
 
     response = check_max_upload_size(data["size"])
     if response is not None:
@@ -316,3 +319,56 @@ def purge_record(id):
 
     db.session.commit()
     return json_response(202)
+
+
+@bp.post("/records/<int:id>/files")
+@permission_required("update", "record", "id")
+@scopes_required("record.update")
+@status(
+    201,
+    "The upload was successful. The file will be returned as part of"
+    " the response. If a force replace takes place the replaced file is"
+    " contained in the ``_meta.replaced_file`` property.",
+)
+@status(
+    409,
+    "A file with the name of the upload already exists. The file will be returned as"
+    " part of the error response as the ``file`` property.",
+)
+@status(413, "An upload quota was exceeded.")
+@experimental
+def upload_file(id):
+    """Upload a file to a record."""
+    record = Record.query.get_active_or_404(id)
+
+    streaming_context = StreamingContext()
+    streaming_context.record = record
+
+    parser = create_streaming_parser(request.headers, streaming_context)
+
+    try:
+        for chunk in make_line_iter(request.stream):
+            parser.data_received(chunk)
+    except Exception as upload_error:
+        file = streaming_context.file
+
+        try:
+            # The data is streamed, when data is written and something fails
+            # the data is corrupt and we have to delete it.
+            if file is not None and streaming_context.upload_started:
+                remove_files(file)
+
+            db.session.commit()
+            raise upload_error
+        except HTTPException:
+            raise
+        except Exception as e:
+            current_app.logger.exception(e)
+            return json_error_response(500, description="Error during upload.")
+
+    body = FileSchema().dump(streaming_context.file)
+
+    if streaming_context.replaced_file is not None:
+        body["_meta"] = {"replaced_file": streaming_context.replaced_file}
+
+    return json_response(201, body=body)

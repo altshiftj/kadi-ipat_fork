@@ -23,8 +23,9 @@ from PIL import Image
 
 from .files import open_file
 from kadi.lib.archives import get_archive_contents
-from kadi.lib.storage.core import create_filepath
-from kadi.lib.storage.core import create_storage
+from kadi.lib.storage.core import get_storage
+from kadi.lib.storage.local import LocalStorage
+from kadi.lib.utils import flatten_list
 from kadi.lib.web import url_for
 from kadi.plugins import run_hook
 
@@ -40,21 +41,23 @@ def preview_file(file):
     :return: The response object or ``None`` if the given file could not be found or has
         an incompatible storage type.
     """
-    filepath = create_filepath(str(file.id), storage_type=file.storage_type)
-    storage = create_storage(storage_type=file.storage_type)
+    storage = get_storage(storage_type=file.storage_type)
+    filepath = storage.create_filepath(str(file.id))
 
     if filepath is None or storage is None or not storage.exists(filepath):
         return None
 
-    if file.storage_type == "local":
-        return send_file(
-            filepath,
-            mimetype=file.magic_mimetype,
-            download_name=file.name,
-            etag=False,
-        )
+    file_to_preview = storage.open(filepath)
 
-    return None
+    if file_to_preview is None:
+        return None
+
+    return send_file(
+        file_to_preview,
+        mimetype=file.magic_mimetype,
+        download_name=file.name,
+        etag=False,
+    )
 
 
 def _get_encoding(file):
@@ -158,7 +161,8 @@ def get_builtin_preview_data(file):
         ]
         and file.storage_type == "local"
     ):
-        filepath = create_filepath(str(file.id))
+        storage = LocalStorage()
+        filepath = storage.create_filepath(str(file.id))
         return "archive", get_archive_contents(filepath, file.magic_mimetype)
 
     if file.magic_mimetype in [
@@ -304,12 +308,4 @@ def get_preview_scripts():
         current_app.logger.exception(e)
         return []
 
-    flattened_results = []
-
-    for script in preview_scripts:
-        if isinstance(script, list):
-            flattened_results += script
-        else:
-            flattened_results.append(script)
-
-    return flattened_results
+    return flatten_list(preview_scripts)

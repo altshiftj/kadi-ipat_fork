@@ -20,6 +20,7 @@ from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordLink
 from tests.modules.records.utils import initiate_upload
 from tests.modules.records.utils import upload_chunk
+from tests.modules.records.utils import upload_file
 from tests.modules.utils import check_api_post_subject_resource_role
 from tests.utils import check_api_response
 
@@ -204,3 +205,135 @@ def test_purge_record(api_client, db, dummy_access_token, dummy_record, user_con
 
         check_api_response(response, status_code=202)
         assert Record.query.get(dummy_record.id) is None
+
+
+def test_direct_upload_success(
+    monkeypatch, api_client, dummy_storage, dummy_access_token, dummy_record, tmp_path
+):
+    """Test the success behaviour of the "api.upload_file" endpoint."""
+
+    client = api_client(dummy_access_token)
+
+    monkeypatch.setitem(
+        current_app.config, "STORAGES", {dummy_storage.storage_type: dummy_storage}
+    )
+    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
+
+    response = upload_file(
+        client=client,
+        endpoint=url_for("api.upload_file", id=dummy_record.id),
+        storage_type=dummy_storage.storage_type,
+        file_name="test-file",
+        data=b"Kadi direct upload test",
+    )
+
+    check_api_response(response, status_code=201)
+
+
+@pytest.mark.parametrize(
+    "storage_type, file_name, file_data, size, status_code",
+    [
+        # Storage-type. Does not exist.
+        ("not-existing-storage", "test-file", b"x", 1, 400),
+        # File name. No value specified.
+        ("test-local", "", b"x", 1, 400),
+        # File size. Zero.
+        ("test-local", "", b"x", 0, 400),
+        # File size. Negative.
+        ("test-local", "", b"x", -1, 400),
+        # Max-upload size. Data too big.
+        ("test-local", "test-file", b"xxxxx", 5, 413),
+        # Max-upload size. Data too big, size fits.
+        ("test-local", "test-file", b"xxxxx", 1, 413),
+        # Max-upload size. Data fits, size exceeds max.
+        ("test-local", "test-file", b"xxxx", 5, 413),
+        # Everything wrong.
+        ("not-existing-storage", "", b"xxxxxx", 5, 400),
+    ],
+)
+def test_direct_upload_error(
+    monkeypatch,
+    api_client,
+    dummy_storage,
+    dummy_access_token,
+    dummy_record,
+    tmp_path,
+    storage_type,
+    file_name,
+    file_data,
+    size,
+    status_code,
+):
+    """Test the error behaviour of the "api.upload_file" endpoint."""
+
+    client = api_client(dummy_access_token)
+
+    monkeypatch.setitem(
+        current_app.config, "STORAGES", {dummy_storage.storage_type: dummy_storage}
+    )
+    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
+    monkeypatch.setitem(current_app.config, "MAX_UPLOAD_SIZE", 4)
+    monkeypatch.setattr(dummy_storage, "max_size", 4)
+
+    response = upload_file(
+        client,
+        url_for("api.upload_file", id=dummy_record.id),
+        storage_type,
+        file_name,
+        data=file_data,
+        size=size,
+    )
+
+    check_api_response(response, status_code=status_code)
+
+
+@pytest.mark.parametrize(
+    "replace_file, status_code",
+    [
+        (False, 409),
+        (True, 201),
+    ],
+)
+def test_direct_upload_file_exists(
+    monkeypatch,
+    api_client,
+    dummy_storage,
+    dummy_access_token,
+    dummy_record,
+    tmp_path,
+    replace_file,
+    status_code,
+):
+    """Test the behaviour of the "api.upload_file"
+    endpoint when a file already exists.
+    """
+
+    client = api_client(dummy_access_token)
+
+    monkeypatch.setitem(
+        current_app.config, "STORAGES", {dummy_storage.storage_type: dummy_storage}
+    )
+    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
+
+    # Upload a file so that it exists later.
+    response = upload_file(
+        client,
+        url_for("api.upload_file", id=dummy_record.id),
+        dummy_storage.storage_type,
+        "test-file",
+        b"Kadi direct upload test",
+    )
+
+    check_api_response(response, status_code=201)
+
+    # File already exists.
+    response = upload_file(
+        client,
+        url_for("api.upload_file", id=dummy_record.id),
+        dummy_storage.storage_type,
+        "test-file",
+        b"Kadi direct upload test",
+        replace_file=replace_file,
+    )
+
+    check_api_response(response, status_code=status_code)

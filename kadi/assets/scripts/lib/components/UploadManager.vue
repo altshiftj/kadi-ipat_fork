@@ -41,6 +41,22 @@
         </div>
       </div>
     </div>
+    <div class="row align-items-end mb-2">
+      <div class="col-lg-9">
+        <slot></slot>
+      </div>
+      <div class="col-lg-3 d-flex justify-content-end">
+        <div v-if="experimentalFeatures" class="w-100">
+          <dynamic-selection placeholder="Select a storage type."
+                             container-classes="select2-single-sm"
+                             :endpoint="getStorageTypesEndpoint"
+                             :initial-values="[['local', 'local']]"
+                             @select="selectStorage"
+                             @unselect="unselectStorage">
+          </dynamic-selection>
+        </div>
+      </div>
+    </div>
     <upload-dropzone @add-file="addFile"></upload-dropzone>
     <input class="input" type="file" @change="inputChange" ref="input">
     <div class="card bg-light py-2 px-4 mt-4 mb-3" v-if="uploads.length > 0">
@@ -86,7 +102,7 @@
       <div class="card-body py-2">
         <div class="form-row align-items-center" :class="{'mb-2': upload.state !== 'completed'}">
           <div class="col-xl-8">
-            <strong v-if="upload.chunkCount">
+            <strong v-if="upload.state === 'completed'">
               <a :href="upload.viewFileEndpoint" v-if="upload.viewFileEndpoint">{{ upload.name }}</a>
               <span v-else>{{ upload.name }}</span>
             </strong>
@@ -114,7 +130,7 @@
                       class="btn btn-light"
                       :title="i18n.t('uploads.pause')"
                       @click="pauseUploads(false, upload)"
-                      v-if="['pending', 'uploading'].includes(upload.state)">
+                      v-if="isPausable(upload)">
                 <i class="fas fa-pause"></i>
               </button>
               <button type="button"
@@ -171,7 +187,8 @@
 
 <script>
 import UploadDropzone from 'scripts/lib/components/UploadDropzone.vue';
-import LocalStorage from 'scripts/lib/storage/local.js';
+import ChunkedUploadStorage from 'scripts/lib/storage/chunked.js';
+import DirectUploadStorage from 'scripts/lib/storage/direct.js';
 
 export default {
   components: {
@@ -181,6 +198,10 @@ export default {
     return {
       suffix: kadi.utils.randomAlnum(), // To create unique IDs.
       storages: {},
+      selectedStorage: {
+        storageType: 'local',
+        uploadType: 'chunked',
+      },
       uploads: [],
       uploadQueue: [],
       addedFileTimeoutHandle: null,
@@ -197,8 +218,11 @@ export default {
     };
   },
   props: {
+    experimentalFeatures: Boolean,
     newUploadEndpoint: String,
     getUploadsEndpoint: String,
+    getStorageTypesEndpoint: String,
+    directUploadEndpoint: String,
     perPage: {
       type: Number,
       default: 5,
@@ -220,7 +244,7 @@ export default {
       return this.uploads.slice().some((upload) => upload.state === 'uploading');
     },
     pausable() {
-      return this.uploads.slice().some((upload) => this.storages[upload.storageType].isPausable(upload));
+      return this.uploads.slice().some((upload) => this.storages[upload.uploadType].isPausable(upload));
     },
     resumable() {
       return this.uploads.slice().some((upload) => this.isResumable(upload));
@@ -241,12 +265,13 @@ export default {
   },
   methods: {
     addFile(file, force = false, origin = null) {
-      const upload = this.storages.local.open({
+      const upload = this.storages[this.selectedStorage.uploadType].open({
         file,
         name: file.name,
         size: file.size,
         forceReplace: force,
         origin,
+        storageType: this.selectedStorage.storageType,
       });
 
       this.uploadQueue.push(upload);
@@ -276,6 +301,16 @@ export default {
         this.$refs.replaceDialogBtnNo.addEventListener('click', cancelUploadHandler);
         this.$refs.replaceDialogBtnYes.addEventListener('click', replaceFileHandler);
       });
+    },
+
+    selectStorage(selection) {
+      this.selectedStorage.storageType = selection.id;
+      this.selectedStorage.uploadType = selection.upload_type;
+    },
+
+    unselectStorage() {
+      this.selectedStorage.storageType = 'local';
+      this.selectedStorage.uploadType = 'chunked';
     },
 
     inputChange(e) {
@@ -375,7 +410,7 @@ export default {
       upload.state = 'uploading';
 
       // Start the actual upload of the file.
-      await this.storages.local.save(upload);
+      await this.storages[upload.uploadType].save(upload);
 
       // Remove the upload from the queue regardless of whether it was successful or not. At this point, the storage
       // tried its best to upload the file, so we are done.
@@ -417,7 +452,7 @@ export default {
         }
 
         // Cancel the storage specific upload.
-        this.storages.local.cancel(_upload)
+        this.storages[_upload.uploadType].cancel(_upload)
           .then(() => _removeUpload(_upload))
           .catch((error) => {
             if (error.request.status !== 404) {
@@ -438,7 +473,7 @@ export default {
       }
 
       for (const _upload of uploads) {
-        const storage = this.storages[_upload.storageType];
+        const storage = this.storages[_upload.uploadType];
 
         if (!storage.isPausable(_upload)) {
           continue;
@@ -479,7 +514,11 @@ export default {
     },
 
     isResumable(upload) {
-      return this.storages[upload.storageType].isResumable(upload);
+      return this.storages[upload.uploadType].isResumable(upload);
+    },
+
+    isPausable(upload) {
+      return ['pending', 'uploading'].includes(upload.state) && upload.uploadType === 'chunked';
     },
 
     beforeUnload(e) {
@@ -492,17 +531,26 @@ export default {
     },
   },
   mounted() {
-    const localStorage = new LocalStorage(this.newUploadEndpoint, this.getUploadsEndpoint);
+    const chunkedUploadStorage = new ChunkedUploadStorage(this.newUploadEndpoint, this.getUploadsEndpoint);
 
-    localStorage.onComplete((upload, data) => this.$emit('upload-completed', data._meta.file, upload.origin));
-    localStorage.onPause(this.pauseUploads);
-    localStorage.onCancel(this.cancelUploads);
-    localStorage.onError(this.handleError);
+    chunkedUploadStorage.onComplete((upload, data) => this.$emit('upload-completed', data._meta.file, upload.origin));
+    chunkedUploadStorage.onPause(this.pauseUploads);
+    chunkedUploadStorage.onCancel(this.cancelUploads);
+    chunkedUploadStorage.onError(this.handleError);
 
-    this.storages.local = localStorage;
+    this.storages.chunked = chunkedUploadStorage;
+
+    const directUploadStorage = new DirectUploadStorage(this.directUploadEndpoint);
+
+    directUploadStorage.onComplete((upload, data) => this.$emit('upload-completed', data, upload.origin));
+    directUploadStorage.onPause(this.pauseUploads);
+    directUploadStorage.onCancel(this.cancelUploads);
+    directUploadStorage.onError(this.handleError);
+
+    this.storages.direct = directUploadStorage;
 
     // Get the active uploads so the user can resume them.
-    localStorage.loadUploads()
+    chunkedUploadStorage.loadUploads()
       .then((fetchedUploads) => {
         this.uploads = this.uploads.concat(fetchedUploads);
       })

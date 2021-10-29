@@ -57,3 +57,22 @@ def upload_chunk(client, endpoint, chunk_data=b"", index=0, size=None, checksum=
     )
 
     return response
+
+
+def upload_file(
+    client, endpoint, storage_type, file_name, data=b"", size=None, replace_file=False
+):
+    """Directly upload a file."""
+    size = size if size is not None else len(data)
+
+    return client.post(
+        endpoint,
+        data={
+            "storage_type": storage_type,
+            "replace_file": str(replace_file),
+            "name": file_name,
+            "size": str(size),
+            "blob": (BytesIO(data), "test-file"),
+        },
+        content_type="multipart/form-data",
+    )

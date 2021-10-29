@@ -56,6 +56,7 @@ from kadi.lib.search.elasticsearch import es
 from kadi.lib.tags.models import Tag
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import compact_json
+from kadi.lib.utils import flatten_list
 from kadi.lib.web import get_locale
 from kadi.lib.web import IdentifierConverter
 from kadi.lib.web import static_url
@@ -296,6 +297,9 @@ def _init_app(app):
     if app.config["ELASTICSEARCH_HOSTS"]:
         SearchableMixin.register_search_listeners()
 
+    # Storages
+    _register_storages(app)
+
 
 def _register_blueprints(app):
     if app.config["EXPERIMENTAL_FEATURES"]:
@@ -317,6 +321,23 @@ def _register_blueprints(app):
     app.register_blueprint(settings_bp, url_prefix="/settings")
     app.register_blueprint(sysadmin_bp, url_prefix="/sysadmin")
     app.register_blueprint(templates_bp, url_prefix="/templates")
+
+
+def _register_storages(app):
+    with app.app_context():
+        storages = {}
+
+        for collected_storage in flatten_list(run_hook("kadi_get_storages")):
+            storage_type = collected_storage.storage_type
+
+            if storage_type not in storages:
+                storages[storage_type] = collected_storage
+            else:
+                warnings.warn(
+                    f"Storage of type '{storage_type}' is already registered."
+                )
+
+        app.config["STORAGES"] = storages
 
 
 def _setup_jinja(app):

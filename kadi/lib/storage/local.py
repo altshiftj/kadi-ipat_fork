@@ -17,6 +17,7 @@ import os
 
 import magic
 from defusedxml.ElementTree import parse
+from flask import current_app
 
 import kadi.lib.constants as const
 from .core import BaseStorage
@@ -36,7 +37,7 @@ class LocalStorage(BaseStorage):
     """
 
     def __init__(self, max_size=None, buffer_size=const.ONE_MIB):
-        super().__init__(max_size=max_size)
+        super().__init__("local", "chunked", max_size=max_size)
         self.buffer_size = buffer_size
 
     @staticmethod
@@ -154,7 +155,7 @@ class LocalStorage(BaseStorage):
             configured with would be exceeded when saving the file.
         """
         mode = "a" if append else "w"
-        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        self.ensure_filepath_exists(dst)
 
         if isinstance(file_or_src, str):
             with open(file_or_src, mode="rb") as f:
@@ -185,6 +186,15 @@ class LocalStorage(BaseStorage):
             os.remove(filepath)
         except FileNotFoundError:
             pass
+
+    def ensure_filepath_exists(self, filepath):
+        """Ensures that the directory structure in the path exists.
+
+        If the path is non existend the complete structure is created.
+
+        :param filepath: The local storage path of the file.
+        """
+        os.makedirs(os.path.dirname(filepath), exist_ok=True)
 
     def get_mimetype(self, filepath):
         """Get the MIME type of a file.
@@ -280,3 +290,19 @@ class LocalStorage(BaseStorage):
             raise KadiChecksumMismatchError(
                 f"File checksum mismatch (expected: {expected}, actual: {checksum})."
             )
+
+    def create_filepath(self, file_identifier):
+        """Create a path from a file identifier suitable for storing files.
+
+        The structure of the path is dependent on the given storage type.
+
+        :param file_identifier: The identifier of the file. This should generally be a
+            file's internal, unique ID suitable for an actual
+            file name, e.g. a UUID like in :attr:`.File.id`.
+        :return: The created file path.
+        """
+
+        filepath = LocalStorage.filepath_from_name(
+            file_identifier, dir_len=2, num_dirs=3
+        )
+        return os.path.join(current_app.config["STORAGE_PATH"], filepath)

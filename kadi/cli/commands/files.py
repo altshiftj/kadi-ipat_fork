@@ -28,7 +28,6 @@ from kadi.cli.utils import success
 from kadi.cli.utils import warning
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiChecksumMismatchError
-from kadi.lib.storage.core import create_filepath
 from kadi.lib.storage.local import LocalStorage
 from kadi.lib.tasks.models import Task
 from kadi.modules.records.files import remove_files
@@ -99,7 +98,7 @@ def check():
     echo(f"Checking {files_query.count()} local files in database...")
 
     for file in files_query.order_by("created_at"):
-        filepath = create_filepath(str(file.id))
+        filepath = storage.create_filepath(str(file.id))
 
         # If an active file exists in storage, we validate its integrity by verifying
         # its checksum, otherwise there is an inconsistency.
@@ -173,7 +172,7 @@ def check():
     echo(f"Checking {temporary_files_query.count()} temporary files in database...")
 
     for temporary_file in temporary_files_query.order_by("created_at"):
-        filepath = create_filepath(str(temporary_file.id))
+        filepath = storage.create_filepath(str(temporary_file.id))
 
         # Active temporary files should exist in storage.
         if temporary_file.state == "active" and not os.path.isfile(filepath):

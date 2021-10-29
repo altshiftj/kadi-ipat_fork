@@ -154,7 +154,7 @@ def register_view(_app):
         count += 1
 
         endpoint = f"/_test{count}"
-        _app.add_url_rule(f"/{endpoint}", f"{endpoint}", func, **options)
+        _app.add_url_rule(f"{endpoint}", f"{endpoint}", func, **options)
 
         return url_for(endpoint)
 

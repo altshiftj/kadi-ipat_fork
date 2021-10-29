@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import os
 from abc import ABC
 from abc import abstractmethod
 
@@ -21,14 +20,19 @@ from flask import current_app
 class BaseStorage(ABC):
     """Base class for all storage providers.
 
+    :param storage_type: The name of storage. Should be unique.
+    :param upload_type: The type of the upload, currently
+        either ``chunked`` or ``direct``.
     :param max_size: (optional) The maximum file size for the storage to accept when
         saving files.
     """
 
     # pylint: disable=missing-function-docstring
 
-    def __init__(self, max_size=None):
+    def __init__(self, storage_type, upload_type, max_size=None):
         self.max_size = max_size
+        self._storage_type = storage_type
+        self._upload_type = upload_type
 
     @abstractmethod
     def exists(self, filepath):
@@ -55,6 +59,10 @@ class BaseStorage(ABC):
         pass
 
     @abstractmethod
+    def ensure_filepath_exists(self, filepath):
+        pass
+
+    @abstractmethod
     def get_mimetype(self, filepath):
         pass
 
@@ -74,40 +82,31 @@ class BaseStorage(ABC):
     def validate_checksum(self, filepath, expected):
         pass
 
+    @abstractmethod
+    def create_filepath(self, file_identifier):
+        pass
 
-def create_storage(storage_type="local", **kwargs):
-    r"""Create a storage provider based on a given storage type.
+    @property
+    def storage_type(self):
+        return self._storage_type
 
-    :param storage_type: (optional) The type of storage provider to create.
-    :param \**kwargs: Additional keyword arguments to pass on to the storage provider.
-    :return: The new storage provider instance or ``None`` if the given storage type is
-        invalid.
+    @property
+    def upload_type(self):
+        return self._upload_type
+
+
+def get_storage(storage_type):
+    """Get a registered storage for a given storage type.
+
+    :param storage_type: The storage type.
+    :return: The storage.
     """
-    from .local import LocalStorage
-
-    if storage_type == "local":
-        return LocalStorage(**kwargs)
-
-    return None
+    return current_app.config["STORAGES"][storage_type]
 
 
-def create_filepath(file_identifier, storage_type="local"):
-    """Create a path from a file identifier suitable for storing files.
+def get_storages():
+    """Get all registered storages.
 
-    The structure of the path is dependent on the given storage type.
-
-    :param file_identifier: The identifier of the file. This should generally be a
-        file's internal, unique ID suitable for an actual file name, e.g. a UUID like in
-        :attr:`.File.id`.
-    :param storage_type: (optional) The type of the file's storage.
-    :return: The created file path or ``None`` if the given storage type is invalid.
+    :return: The storages.
     """
-    from .local import LocalStorage
-
-    if storage_type == "local":
-        filepath = LocalStorage.filepath_from_name(
-            file_identifier, dir_len=2, num_dirs=3
-        )
-        return os.path.join(current_app.config["STORAGE_PATH"], filepath)
-
-    return None
+    return current_app.config["STORAGES"]

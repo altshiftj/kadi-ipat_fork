@@ -17,6 +17,7 @@ from werkzeug.http import HTTP_STATUS_CODES
 
 from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.api.core import create_access_token
+from kadi.lib.api.core import experimental
 from kadi.lib.api.core import internal_endpoint
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
@@ -167,3 +168,25 @@ def test_internal_endpoint(
 
     response = api_client(dummy_access_token).get(endpoint)
     check_api_response(response, status_code=404)
+
+
+def test_experimental_success(monkeypatch, client, register_view, user_session):
+    """Test the success behaviour of the "experimental" decorator."""
+    monkeypatch.setitem(current_app.config, "EXPERIMENTAL_FEATURES", True)
+
+    endpoint = register_view(experimental(lambda: json_response(200)))
+
+    with user_session():
+        response = client.get(endpoint)
+        check_api_response(response, status_code=200)
+
+
+def test_experimental_error(monkeypatch, client, register_view, user_session):
+    """Test the error behaviour of the "experimental" decorator."""
+    monkeypatch.setitem(current_app.config, "EXPERIMENTAL_FEATURES", False)
+
+    endpoint = register_view(experimental(lambda: json_response(200)))
+
+    with user_session():
+        response = client.get(endpoint)
+        check_api_response(response, status_code=404)
