@@ -16,7 +16,7 @@ from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
-from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.modules.accounts.models import User
@@ -26,7 +26,7 @@ from kadi.modules.permissions.schemas import RoleSchema
 
 @bp.patch("/users/<int:id>/system_role", v=None)
 @login_required
-@internal_endpoint
+@internal
 def change_system_role(id):
     """Change the system role of a user."""
     user = User.query.get_or_404(id)
@@ -43,7 +43,7 @@ def change_system_role(id):
 
 @bp.patch("/users/<int:id>/state", v=None)
 @login_required
-@internal_endpoint
+@internal
 def toggle_user_state(id):
     """Toggle the active state of a user."""
     user = User.query.get_or_404(id)
@@ -62,7 +62,7 @@ def toggle_user_state(id):
 
 @bp.patch("/users/<int:id>/sysadmin", v=None)
 @login_required
-@internal_endpoint
+@internal
 def toggle_user_sysadmin(id):
     """Toggle the sysadmin state of a user."""
     user = User.query.get_or_404(id)

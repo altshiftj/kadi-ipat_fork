@@ -15,7 +15,7 @@ from flask_login import current_user
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
-from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_response
 from kadi.modules.notifications.models import Notification
 from kadi.modules.notifications.schemas import NotificationSchema
@@ -23,7 +23,7 @@ from kadi.modules.notifications.schemas import NotificationSchema
 
 @bp.get("/notifications", v=None)
 @login_required
-@internal_endpoint
+@internal
 def get_notifications():
     """Get all notifications of the current user."""
     notifications = current_user.notifications.order_by(Notification.created_at.desc())

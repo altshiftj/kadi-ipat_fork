@@ -17,7 +17,7 @@ from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
-from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import normalize
 from kadi.lib.db import escape_like
@@ -29,7 +29,7 @@ from kadi.modules.templates.models import Template
 
 @bp.get("/templates/select", v=None)
 @login_required
-@internal_endpoint
+@internal
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=normalize)
 @qparam("type", default=None)

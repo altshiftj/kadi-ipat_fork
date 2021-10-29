@@ -18,7 +18,7 @@ from flask_login import current_user
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
-from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.utils import create_pagination_data
@@ -39,7 +39,7 @@ from kadi.modules.permissions.utils import permission_required
 
 @bp.get("/groups/<int:id>/image", v=None)
 @permission_required("read", "group", "id")
-@internal_endpoint
+@internal
 def preview_group_image(id):
     """Preview a groups's image thumbnail directly in the browser."""
     group = Group.query.get_active_or_404(id)
@@ -61,7 +61,7 @@ def preview_group_image(id):
 
 @bp.get("/groups/<int:id>/rules", v=None)
 @permission_required("members", "group", "id")
-@internal_endpoint
+@internal
 @paginated
 def get_group_role_rules(id, page, per_page):
     """Get all role rules of a group."""
@@ -83,7 +83,7 @@ def get_group_role_rules(id, page, per_page):
 
 @bp.get("/groups/select", v=None)
 @login_required
-@internal_endpoint
+@internal
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=normalize)
 @qparam("exclude", multiple=True, parse=int)

@@ -14,7 +14,7 @@
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
-from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_response
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.conversion import normalize
@@ -27,7 +27,7 @@ from kadi.modules.workflows.core import parse_tool_file
 
 @bp.get("/workflows/tools/select", v=None)
 @login_required
-@internal_endpoint
+@internal
 @paginated
 @qparam("filter", parse=normalize)
 def select_workflow_tools(page, per_page, qparams):

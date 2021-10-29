@@ -17,7 +17,7 @@ from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
-from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
@@ -35,7 +35,7 @@ from kadi.modules.templates.models import Template
 
 @bp.get("/tags/select", v=None)
 @login_required
-@internal_endpoint
+@internal
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=normalize)
 @qparam("type")
@@ -85,7 +85,7 @@ def select_tags(qparams):
 
 @bp.get("/licenses/select", v=None)
 @login_required
-@internal_endpoint
+@internal
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=strip)
 def select_licenses(qparams):
@@ -113,7 +113,7 @@ def select_licenses(qparams):
 
 @bp.get("/search", v=None)
 @login_required
-@internal_endpoint
+@internal
 @qparam("query", parse=normalize)
 def search_resources(qparams):
     """Search for different resources.

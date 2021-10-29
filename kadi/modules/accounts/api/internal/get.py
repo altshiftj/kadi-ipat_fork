@@ -22,7 +22,7 @@ from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
-from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import strip
@@ -38,7 +38,7 @@ from kadi.modules.permissions.utils import get_user_roles
 
 @bp.get("/users/<int:id>/image", v=None)
 @login_required
-@internal_endpoint
+@internal
 def preview_user_image(id):
     """Preview a users's image thumbnail directly in the browser."""
     user = User.query.get_or_404(id)
@@ -65,7 +65,7 @@ def preview_user_image(id):
 
 @bp.get("/users/select", v=None)
 @login_required
-@internal_endpoint
+@internal
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=strip)
 @qparam("exclude", multiple=True, parse=int)

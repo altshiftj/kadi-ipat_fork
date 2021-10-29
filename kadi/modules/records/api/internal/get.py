@@ -17,7 +17,7 @@ from flask_login import current_user
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
-from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import clamp
@@ -52,7 +52,7 @@ from kadi.modules.records.utils import get_record_links_graph as _get_record_lin
 
 @bp.get("/records/<int:id>/export/internal/<export_type>", v=None)
 @permission_required("read", "record", "id")
-@internal_endpoint
+@internal
 @qparam("preview", default=False, parse=bool)
 @qparam("download", default=False, parse=bool)
 @qparam("filter", default=lambda: {}, parse=parse_json_object)
@@ -95,7 +95,7 @@ def get_record_export_internal(id, export_type, qparams):
 
 @bp.get("/records/<int:id>/records/graph", v=None)
 @permission_required("read", "record", "id")
-@internal_endpoint
+@internal
 @qparam("depth", default=1, parse=int)
 @qparam("direction")
 def get_record_links_graph(id, qparams):
@@ -109,7 +109,7 @@ def get_record_links_graph(id, qparams):
 
 @bp.get("/records/<int:record_id>/files/<uuid:file_id>/preview", v=None)
 @permission_required("read", "record", "record_id")
-@internal_endpoint
+@internal
 def get_file_preview(record_id, file_id):
     """Get the preview data of a file.
 
@@ -133,7 +133,7 @@ def get_file_preview(record_id, file_id):
 
 @bp.get("/records/<int:record_id>/files/<uuid:file_id>/preview/file", v=None)
 @permission_required("read", "record", "record_id")
-@internal_endpoint
+@internal
 def preview_file(record_id, file_id):
     """Preview a file directly in the browser."""
     record = Record.query.get_active_or_404(record_id)
@@ -157,7 +157,7 @@ def preview_file(record_id, file_id):
 
 @bp.get("/records/<int:record_id>/temporary_files/<uuid:temporary_file_id>", v=None)
 @permission_required("read", "record", "record_id")
-@internal_endpoint
+@internal
 def download_temporary_file(record_id, temporary_file_id):
     """Download a temporary file."""
     record = Record.query.get_active_or_404(record_id)
@@ -176,7 +176,7 @@ def download_temporary_file(record_id, temporary_file_id):
 
 @bp.get("/records/select", v=None)
 @login_required
-@internal_endpoint
+@internal
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=normalize)
 @qparam("exclude", multiple=True, parse=int)
@@ -214,7 +214,7 @@ def select_records(qparams):
 
 @bp.get("/records/types/select", v=None)
 @login_required
-@internal_endpoint
+@internal
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=normalize)
 def select_record_types(qparams):
@@ -245,7 +245,7 @@ def select_record_types(qparams):
 
 @bp.get("/records/mimetypes/select", v=None)
 @login_required
-@internal_endpoint
+@internal
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=strip)
 def select_mimetypes(qparams):
@@ -277,7 +277,7 @@ def select_mimetypes(qparams):
 
 @bp.get("/records/files/select", v=None)
 @login_required
-@internal_endpoint
+@internal
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=strip)
 @qparam("images", default=False, parse=bool)
@@ -322,7 +322,7 @@ def select_files(qparams):
 
 @bp.get("/records/links/select", v=None)
 @login_required
-@internal_endpoint
+@internal
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=strip)
 def select_link_names(qparams):
@@ -358,7 +358,7 @@ def select_link_names(qparams):
 
 @bp.get("/records/storages/select", v=None)
 @login_required
-@internal_endpoint
+@internal
 @qparam("term", parse=normalize)
 def select_storage_types(qparams):
     """Search storage types in dynamic selections.

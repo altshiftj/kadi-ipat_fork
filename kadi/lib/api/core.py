@@ -213,7 +213,7 @@ def scopes_required(*scopes, operator="and"):
     return decorator
 
 
-def internal_endpoint(func):
+def internal(func):
     """Decorator to mark an API endpoint as internal.
 
     Internal endpoints can only accessed via the session, not via personal access

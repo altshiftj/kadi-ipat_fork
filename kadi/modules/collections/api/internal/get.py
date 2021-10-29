@@ -16,7 +16,7 @@ from flask_login import current_user
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
-from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import normalize
@@ -37,7 +37,7 @@ from kadi.modules.records.models import Record
 
 @bp.get("/collections/<int:id>/export/internal/<export_type>", v=None)
 @permission_required("read", "collection", "id")
-@internal_endpoint
+@internal
 @qparam("preview", default=False, parse=bool)
 @qparam("download", default=False, parse=bool)
 @qparam("filter", default=lambda: {}, parse=parse_json_object)
@@ -77,7 +77,7 @@ def get_collection_export_internal(id, export_type, qparams):
 
 @bp.get("/collections/select", v=None)
 @login_required
-@internal_endpoint
+@internal
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=normalize)
 @qparam("exclude", multiple=True, parse=int)

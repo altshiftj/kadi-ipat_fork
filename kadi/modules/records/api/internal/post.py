@@ -14,7 +14,7 @@
 from flask_login import current_user
 
 from kadi.lib.api.blueprint import bp
-from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.tasks.models import Task
@@ -25,7 +25,7 @@ from kadi.modules.records.tasks import start_package_files_task
 
 @bp.post("/records/<int:id>/files/download", v=None)
 @permission_required("read", "record", "id")
-@internal_endpoint
+@internal
 def download_record_files(id):
     """Prepare a download of all local files of a record.
 

@@ -16,7 +16,7 @@ from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
-from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.models import AccessToken
@@ -24,7 +24,7 @@ from kadi.lib.api.models import AccessToken
 
 @bp.delete("/settings/access_tokens/<int:id>", v=None)
 @login_required
-@internal_endpoint
+@internal
 def remove_access_token(id):
     """Remove an access token."""
     token = AccessToken.query.get_or_404(id)

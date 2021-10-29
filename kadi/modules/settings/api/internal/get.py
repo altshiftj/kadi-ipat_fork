@@ -15,7 +15,7 @@ from flask_login import current_user
 from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
-from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_response
 from kadi.lib.api.models import AccessToken
 from kadi.lib.api.schemas import AccessTokenSchema
@@ -25,7 +25,7 @@ from kadi.lib.web import paginated
 
 @bp.get("/settings/access_tokens", v=None)
 @login_required
-@internal_endpoint
+@internal
 @paginated
 def get_access_tokens(page, per_page):
     """Get all access tokens of the current user."""

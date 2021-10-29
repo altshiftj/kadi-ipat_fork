@@ -13,7 +13,7 @@
 # limitations under the License.
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
-from kadi.lib.api.core import internal_endpoint
+from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.modules.groups.models import Group
@@ -24,7 +24,7 @@ from kadi.modules.permissions.utils import permission_required
 
 @bp.delete("/groups/<int:group_id>/rules/<int:rule_id>", v=None)
 @permission_required("members", "group", "group_id")
-@internal_endpoint
+@internal
 def remove_group_role_rule(group_id, rule_id):
     """Remove a role rule of a group."""
     group = Group.query.get_active_or_404(group_id)
