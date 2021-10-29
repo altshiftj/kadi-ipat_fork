@@ -12,20 +12,17 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<upload-manager :experimental-features="{{ config['EXPERIMENTAL_FEATURES'] | tojson }}"
-                new-upload-endpoint="{{ url_for('api.new_upload', id=record.id) }}"
+<upload-manager new-upload-endpoint="{{ url_for('api.new_upload', id=record.id) }}"
                 get-uploads-endpoint="{{ url_for('api.get_uploads', id=record.id) }}"
                 get-storage-types-endpoint="{{ url_for('api.select_storage_types') }}"
                 direct-upload-endpoint="{{ url_for('api.upload_file', id=record.id) }}"
                 @upload-completed="uploadCompleted"
                 @upload-canceled="uploadCanceled"
                 ref="uploadManager">
-                  <div class="mb-2">
-                    <small class="text-muted">
-                      <i class="fas fa-exclamation-circle"></i>
-                      {% trans duration=config["UPLOADS_MAX_AGE"] | duration, trimmed %}
-                        Inactive uploads will be deleted automatically after {{ duration }}.
-                      {% endtrans %}
-                    </small>
-                  </div>
+  <small class="text-muted">
+    <i class="fas fa-exclamation-circle"></i>
+    {% trans duration=config["UPLOADS_MAX_AGE"] | duration, trimmed %}
+      Inactive uploads will be deleted automatically after {{ duration }}.
+    {% endtrans %}
+  </small>
 </upload-manager>

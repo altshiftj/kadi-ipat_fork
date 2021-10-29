@@ -168,6 +168,7 @@
           js_resources: {{ (js_resources or {}) | tojson }},
           globals: {
             csrf_token: '{{ csrf_token() }}',
+            experimental_features: {{ config["EXPERIMENTAL_FEATURES"] | tojson }},
             locale: '{{ get_locale() }}',
             user_active: {{ user_active | tojson }},
           },

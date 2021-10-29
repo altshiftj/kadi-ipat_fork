@@ -42,11 +42,11 @@
       </div>
     </div>
     <div class="row align-items-end mb-2">
-      <div class="col-lg-9">
+      <div class="col-lg-9 mb-2 mb-lg-0">
         <slot></slot>
       </div>
-      <div class="col-lg-3 d-flex justify-content-end">
-        <div v-if="experimentalFeatures" class="w-100">
+      <div class="col-lg-3 d-flex justify-content-end mb-2 mb-lg-0">
+        <div class="w-100" v-if="experimentalFeatures">
           <dynamic-selection placeholder="Select a storage type."
                              container-classes="select2-single-sm"
                              :endpoint="getStorageTypesEndpoint"
@@ -218,11 +218,14 @@ export default {
     };
   },
   props: {
-    experimentalFeatures: Boolean,
     newUploadEndpoint: String,
     getUploadsEndpoint: String,
     getStorageTypesEndpoint: String,
     directUploadEndpoint: String,
+    experimentalFeatures: {
+      type: Boolean,
+      default: kadi.globals.experimental_features,
+    },
     perPage: {
       type: Number,
       default: 5,
