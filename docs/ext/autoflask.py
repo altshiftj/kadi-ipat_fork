@@ -375,8 +375,10 @@ class AutoflaskBase(_AutoflaskBase):
             else:
                 view_func = getattr(view_class, method.lower(), None)
 
-            # Filter out internal endpoints.
-            if getattr(view_func, "_internal", False):
+            # Filter out internal and experimental endpoints.
+            if getattr(view_func, "_internal", False) or getattr(
+                view_func, "_experimental", False
+            ):
                 continue
 
             # Filter out endpoints not allowing token access.

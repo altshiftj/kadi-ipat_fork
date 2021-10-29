@@ -239,9 +239,13 @@ def internal_endpoint(func):
 def experimental(func):
     """Decorator to mark an API endpoint as experimental.
 
-    Experimental endpoints can only be called if the ``EXPERIMENTAL_FEATURES``
-    flag in the configuration is set.
+    Experimental endpoints can only be called if the ``EXPERIMENTAL_FEATURES`` flag in
+    the application's configuration is set.
     """
+
+    # Save the information about an endpoint being experimental for use in the API
+    # documentation.
+    func._experimental = True
 
     @wraps(func)
     def decorated_view(*args, **kwargs):
