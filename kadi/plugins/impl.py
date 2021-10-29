@@ -12,8 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # pylint: disable=missing-function-docstring
+from flask import current_app
 from flask import render_template
 
+from kadi.lib.storage.local import LocalStorage
 from kadi.modules.records.previews import get_builtin_preview_data
 from kadi.modules.workflows.core import get_custom_mimetype
 from kadi.plugins import hookimpl
@@ -32,3 +34,8 @@ def kadi_get_preview_data(file):
 @hookimpl(tryfirst=True)
 def kadi_get_preview_templates():
     return render_template("records/snippets/preview_file.html")
+
+
+@hookimpl(tryfirst=True)
+def kadi_get_storages():
+    return LocalStorage(current_app.config["MAX_UPLOAD_SIZE"])

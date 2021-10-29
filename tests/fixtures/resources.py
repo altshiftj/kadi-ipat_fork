@@ -22,7 +22,6 @@ from kadi.lib.api.core import create_access_token
 from kadi.lib.api.models import AccessToken
 from kadi.lib.licenses.models import License
 from kadi.lib.revisions.core import create_revision
-from kadi.lib.storage.core import create_filepath
 from kadi.lib.storage.local import LocalStorage
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
@@ -134,7 +133,7 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
 
         storage = LocalStorage()
 
-        filepath = create_filepath(str(file.id))
+        filepath = storage.create_filepath(str(file.id))
         storage.save(filepath, file_data)
 
         file.size = os.path.getsize(filepath)
@@ -169,8 +168,9 @@ def dummy_file(monkeypatch, tmp_path, db, dummy_image, dummy_record, dummy_user)
     )
     db.session.flush()
 
-    filepath = create_filepath(str(file.id))
-    LocalStorage().save(filepath, dummy_image)
+    storage = LocalStorage()
+    filepath = storage.create_filepath(str(file.id))
+    storage.save(filepath, dummy_image)
 
     file.size = os.path.getsize(filepath)
 

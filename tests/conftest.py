@@ -42,3 +42,4 @@ from .fixtures.resources import new_record
 from .fixtures.resources import new_template
 from .fixtures.resources import new_upload
 from .fixtures.resources import new_user
+from .fixtures.storages import dummy_storage

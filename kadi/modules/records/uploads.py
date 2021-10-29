@@ -23,7 +23,6 @@ from kadi.ext.db import db
 from kadi.lib.db import update_object
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.revisions.core import create_revision
-from kadi.lib.storage.core import create_filepath
 from kadi.lib.storage.local import LocalStorage
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import signal_resource_change
@@ -56,7 +55,7 @@ def remove_uploads(uploads):
         delete_upload(upload)
         db.session.commit()
 
-        filepath = create_filepath(str(upload.id))
+        filepath = storage.create_filepath(str(upload.id))
         storage.delete(filepath)
 
         # Remove the chunks of the upload.
@@ -98,10 +97,10 @@ def save_chunk(*, upload, file_object, index, size, checksum=None):
     chunk = Chunk.update_or_create(upload=upload, index=index, size=size)
     db.session.commit()
 
-    filename = f"{upload.id}-{index}"
-    filepath = create_filepath(filename)
-
     storage = LocalStorage(max_size=current_app.config["UPLOAD_CHUNK_SIZE"])
+
+    filename = f"{upload.id}-{index}"
+    filepath = storage.create_filepath(filename)
 
     try:
         storage.save(filepath, file_object)
@@ -142,7 +141,7 @@ def merge_chunks(upload, task=None):
         checksum of the file object.
     """
     storage = LocalStorage(max_size=current_app.config["MAX_UPLOAD_SIZE"])
-    upload_path = create_filepath(str(upload.id))
+    upload_path = storage.create_filepath(str(upload.id))
 
     try:
         # Merge the uploaded chunks.
@@ -195,7 +194,7 @@ def merge_chunks(upload, task=None):
             update_object(file, size=upload.size, checksum=checksum)
 
         # Move the merged upload to the correct location.
-        filepath = create_filepath(str(file.id))
+        filepath = storage.create_filepath(str(file.id))
         storage.move(upload_path, filepath)
 
         # Determine the magic MIME type, and possibly a custom MIME type, based on the
@@ -247,7 +246,7 @@ def merge_chunks(upload, task=None):
         # still intact and delete it if not.
         if upload.file is not None:
             try:
-                filepath = create_filepath(str(upload.file.id))
+                filepath = storage.create_filepath(str(upload.file.id))
                 storage.validate_checksum(filepath, upload.file.checksum)
 
             except KadiChecksumMismatchError:

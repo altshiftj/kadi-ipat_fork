@@ -17,7 +17,6 @@ from io import BytesIO
 
 from flask import current_app
 
-from kadi.lib.storage.core import create_filepath
 from kadi.lib.storage.local import LocalStorage
 from kadi.modules.records.files import delete_file
 from kadi.modules.records.files import get_custom_mimetype
@@ -115,7 +114,7 @@ def test_get_custom_mimetype(monkeypatch, tmp_path, new_file):
 def test_package_files(dummy_file, dummy_record, dummy_user):
     """Test if packaging files works correctly."""
     temporary_file = package_files(dummy_record, dummy_user)
-    filepath = create_filepath(str(temporary_file.id))
+    filepath = LocalStorage().create_filepath(str(temporary_file.id))
 
     with zipfile.ZipFile(filepath) as zip_file:
         entries = zip_file.infolist()
@@ -161,8 +160,9 @@ def test_remove_temporary_files(monkeypatch, tmp_path, db, dummy_record, dummy_u
     )
     db.session.commit()
 
-    dst = create_filepath(str(temporary_file.id))
-    LocalStorage().save(dst, BytesIO(file_data))
+    storage = LocalStorage()
+    dst = storage.create_filepath(str(temporary_file.id))
+    storage.save(dst, BytesIO(file_data))
 
     remove_temporary_files(temporary_file)
     db.session.commit()

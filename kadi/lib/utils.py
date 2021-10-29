@@ -212,3 +212,23 @@ def signal_resource_change(resource, user=None, created=False):
         )
     except Exception as e:
         current_app.logger.exception(e)
+
+
+def flatten_list(values):
+    """Flattens a list.
+
+    Flattens a list containing single values or nested lists. A nested list in a
+    nested list is not supported.
+
+    :param values: List containing single values or nested lists.
+    :return: The flattened list.
+    """
+    flattened_result = []
+
+    for value in values:
+        if isinstance(value, list):
+            flattened_result += value
+        else:
+            flattened_result.append(value)
+
+    return flattened_result

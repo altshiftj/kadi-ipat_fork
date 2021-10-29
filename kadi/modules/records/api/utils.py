@@ -19,6 +19,7 @@ from kadi.lib.api.core import json_error_response
 from kadi.lib.format import filesize
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Upload
+from kadi.modules.records.schemas import FileSchema
 
 
 def check_max_upload_size(size):
@@ -76,3 +77,23 @@ def check_upload_user_quota(user=None, additional_size=0):
             )
 
     return None
+
+
+def check_file_exists(record, name):
+    """Checks if a file with the given name is already uploaded to the specified record.
+
+    :param record: The record in which to search for the file name.
+    :param name: The name of the file to check.
+    :return: An error response or ``None`` if the name does not exists.
+    """
+    file = record.active_files.filter(File.name == name).first()
+
+    return (
+        None
+        if file is None
+        else json_error_response(
+            409,
+            description="A file with that name already exists.",
+            file=FileSchema().dump(file),
+        )
+    )

@@ -259,3 +259,17 @@ def kadi_get_resource_nav_items(resource):
 
     :param resource: The resource which the navigation menu belongs to.
     """
+
+
+@hookspec
+def kadi_get_storages():
+    """Hook for collecting storages.
+
+    Every storage must be derived from :class:`.BaseStorage` or any other class
+    that derives from :class:`.BaseStorage`.
+
+    If a storage with the same ``storage.storage_type`` is already registered,
+    the newly registered storage is ignored.
+
+    Either a single storage or a list of storages can be returned.
+    """

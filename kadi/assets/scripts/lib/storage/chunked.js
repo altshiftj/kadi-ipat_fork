@@ -14,10 +14,10 @@
 
 import BaseStorage from 'scripts/lib/storage/core.js';
 
-export default class LocalStorage extends BaseStorage {
+export default class ChunkedUploadStorage extends BaseStorage {
   constructor(newUploadEndpoint, getUploadsEndpoint) {
     super();
-    this.storageType = 'local';
+    this.uploadType = 'chunked';
     this.newUploadEndpoint = newUploadEndpoint;
     this.getUploadsEndpoint = getUploadsEndpoint;
   }
@@ -91,7 +91,7 @@ export default class LocalStorage extends BaseStorage {
     // Check if the upload was already initiated. We could check any property that will be set from the backend.
     if (!upload.chunkCount) {
       try {
-        await LocalStorage.initiateUpload(upload);
+        await ChunkedUploadStorage.initiateUpload(upload);
       } catch (error) {
         if (!await this.errorCallback(error, upload)) {
           return;
@@ -101,7 +101,7 @@ export default class LocalStorage extends BaseStorage {
         if (error.request.status === 409) {
           try {
             // Restart the upload.
-            await LocalStorage.initiateUpload(upload, error.response.data.file._actions.edit_data);
+            await ChunkedUploadStorage.initiateUpload(upload, error.response.data.file._actions.edit_data);
 
             // eslint-disable-next-line require-atomic-updates
             upload.replacedFile = error.response.data.file;
@@ -150,7 +150,7 @@ export default class LocalStorage extends BaseStorage {
     if (upload.size === 0) {
       return (upload.chunks.length > 0 && upload.chunks[0].state === 'active') ? 100 : 0;
     }
-    return ((LocalStorage.getTotalChunkSize(upload) + additionalSize) / upload.size) * 100;
+    return ((ChunkedUploadStorage.getTotalChunkSize(upload) + additionalSize) / upload.size) * 100;
   }
 
   isPausable(upload) {
@@ -166,7 +166,7 @@ export default class LocalStorage extends BaseStorage {
     }
 
     return upload.state === 'paused'
-      && (upload.file !== null || LocalStorage.getTotalChunkSize(upload) === upload.size);
+      && (upload.file !== null || ChunkedUploadStorage.getTotalChunkSize(upload) === upload.size);
   }
 
   loadUploads() {
@@ -273,7 +273,7 @@ export default class LocalStorage extends BaseStorage {
       }
 
       // Find the next chunk index to upload.
-      const chunkIndex = LocalStorage.findNextChunkIndex(upload);
+      const chunkIndex = ChunkedUploadStorage.findNextChunkIndex(upload);
 
       // No index for the next chunk could be found, so we are done uploading.
       if (chunkIndex === null) {

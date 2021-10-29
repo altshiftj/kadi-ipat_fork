@@ -14,12 +14,13 @@
 
 export default class BaseStorage {
   constructor() {
-    this.storageType = null;
+    this.uploadType = null;
   }
 
   open(config) {
     return {
-      storageType: this.storageType,
+      storageType: config.storageType,
+      uploadType: this.uploadType,
       id: kadi.utils.randomAlnum(), // For use in v-for before the upload has an actual ID.
       name: config.name,
       state: 'pending',
@@ -35,11 +36,11 @@ export default class BaseStorage {
   }
 
   save() {
-    throw new Error(`Implement abstract method "save" to save files in storage '${this.storageType}'.`);
+    throw new Error(`Implement abstract method "save" to save files in storage '${this.uploadType}'.`);
   }
 
   cancel() {
-    throw new Error(`Implement abstract method "cancel" to cancel uploads to storage '${this.storageType}'.`);
+    throw new Error(`Implement abstract method "cancel" to cancel uploads to storage '${this.uploadType}'.`);
   }
 
   getUploadProgress() {
@@ -48,12 +49,12 @@ export default class BaseStorage {
   }
 
   isPausable() {
-    throw new Error(`Implement abstract method "isPausable" to check if an upload to storage '${this.storageType}' can`
+    throw new Error(`Implement abstract method "isPausable" to check if an upload to storage '${this.uploadType}' can`
                     + ' be paused.');
   }
 
   isResumable() {
-    throw new Error(`Implement abstract method "isResumable" to check if an upload to storage '${this.storageType}' can`
+    throw new Error(`Implement abstract method "isResumable" to check if an upload to storage '${this.uploadType}' can`
                      + ' be resumed.');
   }
 

@@ -19,7 +19,7 @@ import pytest
 from flask import current_app
 from sqlalchemy.exc import IntegrityError
 
-from kadi.lib.storage.core import create_filepath
+from kadi.lib.storage.local import LocalStorage
 from kadi.modules.records.models import Upload
 from kadi.modules.records.uploads import delete_upload
 from kadi.modules.records.uploads import merge_chunks
@@ -65,8 +65,10 @@ def test_save_chunk(monkeypatch, tmp_path, new_upload):
     )
     identifier = str(upload.id)
 
+    storage = LocalStorage()
+
     assert os.listdir(tmp_path)[0] == identifier[:2]
-    assert os.path.isfile(create_filepath(f"{identifier}-{index}"))
+    assert os.path.isfile(storage.create_filepath(f"{identifier}-{index}"))
 
 
 def test_merge_chunks_success(monkeypatch, tmp_path, dummy_record, new_upload):

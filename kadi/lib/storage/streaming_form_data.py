@@ -1,0 +1,98 @@
+# Copyright 2021 Karlsruhe Institute of Technology
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+from flask import abort
+from streaming_form_data.targets import BaseTarget
+from streaming_form_data.targets import ValueTarget
+
+from kadi.lib.api.core import json_error_response
+from kadi.lib.format import filesize
+
+
+class KadiValueTarget(ValueTarget):
+    """Extended `ValueTarget`."""
+
+    def __init__(self, on_finish=None):
+        super().__init__()
+        self._on_finish = on_finish
+
+    def on_finish(self):
+        if self._on_finish is not None:
+            self._on_finish(self.value)
+
+
+class StorageTarget(BaseTarget):
+    """Stores received data in a storage."""
+
+    def __init__(
+        self,
+        file_factory,
+        *args,
+        on_data_received=None,
+        on_upload_finished=None,
+        **kwargs,
+    ):
+        super().__init__(*args, **kwargs)
+        self.file_factory = file_factory
+        self.size_uploaded = 0
+        self._on_data_received = on_data_received
+        self._on_upload_finished = on_upload_finished
+
+    def on_start(self):
+        self.storage, self.file, self.max_size = self.file_factory()
+
+    def on_data_received(self, chunk):
+        self.size_uploaded += len(chunk)
+
+        # Check if the file size exceeds the size provided
+        # in the form.
+        if self.size_uploaded > self.max_size:
+            description = f"""Maximum upload size exceeded
+                ({filesize(self.size_uploaded)}).
+                Maximum is {filesize(self.max_size)}."""
+
+            abort(
+                json_error_response(
+                    413,
+                    description=description,
+                )
+            )
+
+        self.file.write(chunk)
+
+        if self._on_data_received is not None:
+            self._on_data_received(chunk)
+
+    def on_finish(self):
+        self.storage.close(self.file)
+
+        if self._on_upload_finished is not None:
+            self._on_upload_finished(self.size_uploaded)
+
+
+def value_to_string(value):
+    """Converts a value from a `ValueTarget` to string.
+
+    :param value: The value.
+    :return: The value as string.
+    """
+    return value.decode("utf-8")
+
+
+def value_to_int(value):
+    """Converts a value from a `ValueTarget` to int.
+
+    :param value: The value.
+    :return: The value as int.
+    """
+    return int(value_to_string(value))

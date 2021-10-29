@@ -234,3 +234,20 @@ def internal_endpoint(func):
         return func(*args, **kwargs)
 
     return decorated_view
+
+
+def experimental(func):
+    """Decorator to mark an API endpoint as experimental.
+
+    Experimental endpoints can only be called if the ``EXPERIMENTAL_FEATURES``
+    flag in the configuration is set.
+    """
+
+    @wraps(func)
+    def decorated_view(*args, **kwargs):
+        if not current_app.config["EXPERIMENTAL_FEATURES"]:
+            abort(json_error_response(404))
+
+        return func(*args, **kwargs)
+
+    return decorated_view
