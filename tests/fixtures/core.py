@@ -142,7 +142,7 @@ def api_client(_app):
 
 @pytest.fixture(scope="session")
 def register_view(_app):
-    """Fixture to create a view function registration factory.
+    """Fixture to create a simple test view function registration factory.
 
     The URL corresponding to the view function will be returned when registering it.
     Note that each view function will be added to the regular URL map of the app.
@@ -153,8 +153,8 @@ def register_view(_app):
         nonlocal count
         count += 1
 
-        endpoint = f"/_test{count}"
-        _app.add_url_rule(f"{endpoint}", f"{endpoint}", func, **options)
+        endpoint = f"_test_{count}"
+        _app.add_url_rule(f"/{endpoint}", f"{endpoint}", func, **options)
 
         return url_for(endpoint)
 

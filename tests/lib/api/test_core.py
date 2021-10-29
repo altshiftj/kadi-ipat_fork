@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
 from flask import current_app
 from werkzeug.exceptions import default_exceptions
 from werkzeug.http import HTTP_STATUS_CODES
@@ -156,35 +157,29 @@ def test_scopes_required(
     assert response.get_json()["creator"]
 
 
-def test_internal(api_client, client, dummy_access_token, register_view, user_session):
+def test_internal(api_client, client, dummy_access_token, register_view):
     """Test if the "internal" decorator works correctly."""
     endpoint = register_view(internal(lambda: json_response(200)))
 
-    with user_session():
-        response = client.get(endpoint)
-        check_api_response(response)
+    response = client.get(endpoint)
+    check_api_response(response)
 
     response = api_client(dummy_access_token).get(endpoint)
     check_api_response(response, status_code=404)
 
 
-def test_experimental_success(monkeypatch, client, register_view, user_session):
-    """Test the success behaviour of the "experimental" decorator."""
-    monkeypatch.setitem(current_app.config, "EXPERIMENTAL_FEATURES", True)
+@pytest.mark.parametrize(
+    "experimental_features, status_code", [(True, 200), (False, 404)]
+)
+def test_experimental(
+    experimental_features, status_code, monkeypatch, client, register_view
+):
+    """Test if the "experimental" decorator works correctly."""
+    monkeypatch.setitem(
+        current_app.config, "EXPERIMENTAL_FEATURES", experimental_features
+    )
 
     endpoint = register_view(experimental(lambda: json_response(200)))
 
-    with user_session():
-        response = client.get(endpoint)
-        check_api_response(response, status_code=200)
-
-
-def test_experimental_error(monkeypatch, client, register_view, user_session):
-    """Test the error behaviour of the "experimental" decorator."""
-    monkeypatch.setitem(current_app.config, "EXPERIMENTAL_FEATURES", False)
-
-    endpoint = register_view(experimental(lambda: json_response(200)))
-
-    with user_session():
-        response = client.get(endpoint)
-        check_api_response(response, status_code=404)
+    response = client.get(endpoint)
+    check_api_response(response, status_code=status_code)
