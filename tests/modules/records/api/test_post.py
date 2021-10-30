@@ -208,10 +208,9 @@ def test_purge_record(api_client, db, dummy_access_token, dummy_record, user_con
 
 
 def test_direct_upload_success(
-    monkeypatch, api_client, dummy_storage, dummy_access_token, dummy_record, tmp_path
+    monkeypatch, tmp_path, api_client, dummy_access_token, dummy_record, dummy_storage
 ):
     """Test the success behaviour of the "api.upload_file" endpoint."""
-
     client = api_client(dummy_access_token)
 
     monkeypatch.setitem(
@@ -231,7 +230,7 @@ def test_direct_upload_success(
 
 
 @pytest.mark.parametrize(
-    "storage_type, file_name, file_data, size, status_code",
+    "storage_type, file_name, file_data, file_size, status_code",
     [
         # Storage-type. Does not exist.
         ("not-existing-storage", "test-file", b"x", 1, 400),
@@ -252,20 +251,19 @@ def test_direct_upload_success(
     ],
 )
 def test_direct_upload_error(
-    monkeypatch,
-    api_client,
-    dummy_storage,
-    dummy_access_token,
-    dummy_record,
-    tmp_path,
     storage_type,
     file_name,
     file_data,
-    size,
+    file_size,
     status_code,
+    monkeypatch,
+    tmp_path,
+    api_client,
+    dummy_access_token,
+    dummy_record,
+    dummy_storage,
 ):
     """Test the error behaviour of the "api.upload_file" endpoint."""
-
     client = api_client(dummy_access_token)
 
     monkeypatch.setitem(
@@ -281,33 +279,24 @@ def test_direct_upload_error(
         storage_type,
         file_name,
         data=file_data,
-        size=size,
+        size=file_size,
     )
 
     check_api_response(response, status_code=status_code)
 
 
-@pytest.mark.parametrize(
-    "replace_file, status_code",
-    [
-        (False, 409),
-        (True, 201),
-    ],
-)
+@pytest.mark.parametrize("replace_file, status_code", [(False, 409), (True, 201)])
 def test_direct_upload_file_exists(
-    monkeypatch,
-    api_client,
-    dummy_storage,
-    dummy_access_token,
-    dummy_record,
-    tmp_path,
     replace_file,
     status_code,
+    monkeypatch,
+    tmp_path,
+    api_client,
+    dummy_access_token,
+    dummy_record,
+    dummy_storage,
 ):
-    """Test the behaviour of the "api.upload_file"
-    endpoint when a file already exists.
-    """
-
+    """Test the behaviour of the "api.upload_file" endpoint for existing files."""
     client = api_client(dummy_access_token)
 
     monkeypatch.setitem(

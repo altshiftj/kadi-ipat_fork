@@ -5,8 +5,8 @@
 **Additions**
 
 * Added experimental API endpoint to directly upload a file.
-* Added experimental plugin hook `kadi_get_storages` to register custom storages for
-  directly uploading files.
+* Added experimental plugin hook `kadi_get_storages` to register custom
+  storage providers.
 
 **Changes**
 

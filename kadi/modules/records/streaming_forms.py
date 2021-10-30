@@ -20,10 +20,16 @@ from kadi.lib.format import filesize
 
 
 class KadiValueTarget(ValueTarget):
-    """Extended `ValueTarget`."""
+    r"""Extended `ValueTarget` for use in streaming form data parsers.
 
-    def __init__(self, on_finish=None):
-        super().__init__()
+    :param \*args: Additional arguments to pass to the `ValueTarget`.
+    :param on_finish: (optional) A callback that will be invoked with the parsed value
+        once the parser is done processing the respective input.
+    :param \**kwargs: Additional keyword arguments to pass to the `ValueTarget`.
+    """
+
+    def __init__(self, *args, on_finish=None, **kwargs):
+        super().__init__(*args, **kwargs)
         self._on_finish = on_finish
 
     def on_finish(self):
@@ -32,7 +38,19 @@ class KadiValueTarget(ValueTarget):
 
 
 class StorageTarget(BaseTarget):
-    """Stores received data in a storage."""
+    r"""Extended `BaseTarget` for use in streaming form data parsers.
+
+    For use in file uploads to directly store received file data in a storage.
+
+    :param file_factory: A factory function that needs to return a tuple containing a
+        storage, an open file handle and the maximum allowed size of the file.
+    :param \*args: Additional arguments to pass to the `BaseTarget`.
+    :param on_data_received: (optional) A callback that will be invoked with each
+        received chunk of the uploaded file.
+    :param on_upload_finished: (optional) A callback that will be invoked with the final
+        size of the uploaded file.
+    :param \**kwargs: Additional keyword arguments to pass to the `BaseTarget`.
+    """
 
     def __init__(
         self,
@@ -54,19 +72,10 @@ class StorageTarget(BaseTarget):
     def on_data_received(self, chunk):
         self.size_uploaded += len(chunk)
 
-        # Check if the file size exceeds the size provided
-        # in the form.
+        # Check if the file size exceeds the size provided in the form.
         if self.size_uploaded > self.max_size:
-            description = f"""Maximum upload size exceeded
-                ({filesize(self.size_uploaded)}).
-                Maximum is {filesize(self.max_size)}."""
-
-            abort(
-                json_error_response(
-                    413,
-                    description=description,
-                )
-            )
+            description = f"Maximum upload size exceeded ({filesize(self.max_size)})."
+            abort(json_error_response(413, description=description))
 
         self.file.write(chunk)
 
@@ -86,7 +95,7 @@ def value_to_string(value):
     :param value: The value.
     :return: The value as string.
     """
-    return value.decode("utf-8")
+    return value.decode()
 
 
 def value_to_int(value):

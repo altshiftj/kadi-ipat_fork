@@ -31,6 +31,7 @@ def check_max_upload_size(size):
     :return: An error response or ``None`` if the size is not exceeded.
     """
     max_size = current_app.config["MAX_UPLOAD_SIZE"]
+
     if max_size is not None and size > max_size:
         return json_error_response(
             413, description=f"Maximum upload size exceeded ({filesize(max_size)})."
@@ -53,6 +54,7 @@ def check_upload_user_quota(user=None, additional_size=0):
     user = user if user is not None else current_user
 
     max_quota = current_app.config["MAX_UPLOAD_USER_QUOTA"]
+
     if max_quota is not None:
         total_file_size = (
             user.files.filter(File.state == "active", File.storage_type == "local")
@@ -80,7 +82,7 @@ def check_upload_user_quota(user=None, additional_size=0):
 
 
 def check_file_exists(record, name):
-    """Checks if a file with the given name is already uploaded to the specified record.
+    """Check if a file with the given name already exists in the given record.
 
     :param record: The record in which to search for the file name.
     :param name: The name of the file to check.
@@ -88,12 +90,11 @@ def check_file_exists(record, name):
     """
     file = record.active_files.filter(File.name == name).first()
 
-    return (
-        None
-        if file is None
-        else json_error_response(
+    if file is not None:
+        return json_error_response(
             409,
             description="A file with that name already exists.",
             file=FileSchema().dump(file),
         )
-    )
+
+    return None

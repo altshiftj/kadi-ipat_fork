@@ -190,7 +190,7 @@ class LocalStorage(BaseStorage):
     def ensure_filepath_exists(self, filepath):
         """Ensures that the directory structure in the path exists.
 
-        If the path is non existend the complete structure is created.
+        If the path is non existent, the complete structure is created.
 
         :param filepath: The local storage path of the file.
         """
@@ -297,11 +297,10 @@ class LocalStorage(BaseStorage):
         The structure of the path is dependent on the given storage type.
 
         :param file_identifier: The identifier of the file. This should generally be a
-            file's internal, unique ID suitable for an actual
-            file name, e.g. a UUID like in :attr:`.File.id`.
+            file's internal, unique ID suitable for an actual file name, e.g. a UUID
+            like in :attr:`.File.id`.
         :return: The created file path.
         """
-
         filepath = LocalStorage.filepath_from_name(
             file_identifier, dir_len=2, num_dirs=3
         )

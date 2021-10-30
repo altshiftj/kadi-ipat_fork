@@ -363,9 +363,11 @@ def select_link_names(qparams):
 def select_storage_types(qparams):
     """Search storage types in dynamic selections.
 
-    Returns the storage types of all registered storages.
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. All registered
+    storages types are taken into account.
     """
 
+    # We currently never paginate, as the amount of values should be manageable without.
     data = {"results": [], "pagination": {"more": False}}
 
     for storage in (

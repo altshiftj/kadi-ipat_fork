@@ -57,8 +57,8 @@ def test_local_storage(tmp_path):
     """Test if the local storage works correctly."""
     file_data = 10 * b"x"
     storage = LocalStorage(max_size=len(file_data))
-    filepath = os.path.join(tmp_path, "test.txt")
-    tmp_filepath = os.path.join(tmp_path, "tmp.txt")
+    filepath = os.path.join(tmp_path, "test", "test.txt")
+    tmp_filepath = os.path.join(tmp_path, "test", "tmp.txt")
 
     # Try saving too much data.
     with pytest.raises(KadiFilesizeExceededError):

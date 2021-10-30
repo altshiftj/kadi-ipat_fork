@@ -361,3 +361,18 @@ def dummy_image():
     image_data.seek(0)
 
     return image_data
+
+
+@pytest.fixture
+def dummy_storage():
+    """Fixture to create a new dummy storage for direct upload."""
+
+    class TestStorage(LocalStorage):
+        """Wraps the local storage for direct upload instead of chunked."""
+
+        def __init__(self):
+            super().__init__()
+            self._storage_type = "test-local"
+            self._upload_type = "direct"
+
+    return TestStorage()

@@ -21,8 +21,8 @@ class BaseStorage(ABC):
     """Base class for all storage providers.
 
     :param storage_type: The name of storage. Should be unique.
-    :param upload_type: The type of the upload, currently
-        either ``chunked`` or ``direct``.
+    :param upload_type: The type of the upload, currently either ``"chunked"`` or
+        ``"direct"``.
     :param max_size: (optional) The maximum file size for the storage to accept when
         saving files.
     """

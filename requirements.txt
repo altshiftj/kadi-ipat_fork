@@ -37,6 +37,6 @@ requests==2.26.0
 sentry-sdk==1.4.3
 SQLAlchemy==1.4.25
 SQLAlchemy-Utils==0.37.8
-streaming_form_data==1.10.1
+streaming-form-data==1.10.1
 Werkzeug==2.0.2
 WTForms==2.3.3

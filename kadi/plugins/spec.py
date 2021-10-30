@@ -263,13 +263,11 @@ def kadi_get_resource_nav_items(resource):
 
 @hookspec
 def kadi_get_storages():
-    """Hook for collecting storages.
+    """Experimental hook for collecting storage providers.
 
-    Every storage must be derived from :class:`.BaseStorage` or any other class
-    that derives from :class:`.BaseStorage`.
+    Either a single storage or a list of storages can be returned by each plugin. Each
+    storage must be a concrete instance of a class derived from :class:`.BaseStorage`.
 
-    If a storage with the same ``storage.storage_type`` is already registered,
-    the newly registered storage is ignored.
-
-    Either a single storage or a list of storages can be returned.
+    If a storage with the same ``storage_type`` is already registered, the newly
+    returned storage is ignored.
     """

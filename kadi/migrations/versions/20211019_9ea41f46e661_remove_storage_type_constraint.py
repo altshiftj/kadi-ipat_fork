@@ -1,11 +1,14 @@
-"""remove_storage_type_constraint
+"""Remove storage_type constraint
 
 Revision ID: 9ea41f46e661
 Revises: 251515abdbd9
 Create Date: 2021-10-19 13:07:13.668009
 
 """
+import sqlalchemy as sa
 from alembic import op
+
+import kadi.lib.migration_types
 
 
 # revision identifiers, used by Alembic.
@@ -16,12 +19,11 @@ depends_on = None
 
 
 def upgrade():
+    # Only remove the constraint if it actually exists.
     op.execute("ALTER TABLE file DROP CONSTRAINT IF EXISTS ck_storage_type_values")
 
 
 def downgrade():
-    """Check constraint is not re-added.
-
-    Re-adding the storage type constraint could lead to conflicts in the data
-    when storage types are not contained in the constraint.
-    """
+    # We do not re-add the constraint, since this could lead to various types of
+    # conflicts when using custom storages.
+    pass

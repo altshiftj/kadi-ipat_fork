@@ -326,9 +326,9 @@ def purge_record(id):
 @scopes_required("record.update")
 @status(
     201,
-    "The upload was successful. The file will be returned as part of"
-    " the response. If a force replace takes place the replaced file is"
-    " contained in the ``_meta.replaced_file`` property.",
+    "The upload was successful. The file will be returned as part of the response. If a"
+    " replace takes place, the replaced file is contained in the"
+    " ``_meta.replaced_file`` property.",
 )
 @status(
     409,
@@ -338,7 +338,7 @@ def purge_record(id):
 @status(413, "An upload quota was exceeded.")
 @experimental
 def upload_file(id):
-    """Upload a file to a record."""
+    """Upload a file to the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
 
     streaming_context = StreamingContext()
@@ -353,8 +353,8 @@ def upload_file(id):
         file = streaming_context.file
 
         try:
-            # The data is streamed, when data is written and something fails
-            # the data is corrupt and we have to delete it.
+            # As the data is currently written to the file directly, it has to be
+            # deleted again if something fails (including when replacing files).
             if file is not None and streaming_context.upload_started:
                 remove_files(file)
 
@@ -364,11 +364,11 @@ def upload_file(id):
             raise
         except Exception as e:
             current_app.logger.exception(e)
-            return json_error_response(500, description="Error during upload.")
+            return json_error_response(500, description="Error uploading file.")
 
-    body = FileSchema().dump(streaming_context.file)
+    data = FileSchema().dump(streaming_context.file)
 
     if streaming_context.replaced_file is not None:
-        body["_meta"] = {"replaced_file": streaming_context.replaced_file}
+        data["_meta"] = {"replaced_file": streaming_context.replaced_file}
 
-    return json_response(201, body=body)
+    return json_response(201, data)

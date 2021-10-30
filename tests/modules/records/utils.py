@@ -65,7 +65,7 @@ def upload_file(
     """Directly upload a file."""
     size = size if size is not None else len(data)
 
-    return client.post(
+    response = client.post(
         endpoint,
         data={
             "storage_type": storage_type,
@@ -76,3 +76,5 @@ def upload_file(
         },
         content_type="multipart/form-data",
     )
+
+    return response
