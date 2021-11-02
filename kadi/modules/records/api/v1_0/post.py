@@ -42,7 +42,6 @@ from kadi.modules.records.api.utils import check_upload_user_quota
 from kadi.modules.records.core import create_record
 from kadi.modules.records.core import link_records
 from kadi.modules.records.core import restore_record as _restore_record
-from kadi.modules.records.files import remove_files
 from kadi.modules.records.models import Chunk
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import Upload
@@ -54,6 +53,7 @@ from kadi.modules.records.streaming_uploads import create_streaming_parser
 from kadi.modules.records.streaming_uploads import StreamingContext
 from kadi.modules.records.tasks import start_merge_chunks_task
 from kadi.modules.records.tasks import start_purge_record_task
+from kadi.modules.records.uploads import delete_upload
 
 
 @bp.post("/records")
@@ -350,15 +350,19 @@ def upload_file(id):
         for chunk in make_line_iter(request.stream):
             parser.data_received(chunk)
     except Exception as upload_error:
-        file = streaming_context.file
 
         try:
-            # As the data is currently written to the file directly, it has to be
-            # deleted again if something fails (including when replacing files).
-            if file is not None and streaming_context.upload_started:
-                remove_files(file)
+            # Delete the temporary file.
+            if streaming_context.upload_started:
+                storage = streaming_context.storage
+                upload_path = storage.create_filepath(str(streaming_context.upload.id))
+                storage.delete(upload_path)
 
-            db.session.commit()
+            # Delete the upload.
+            if streaming_context.upload:
+                delete_upload(streaming_context.upload)
+                db.session.commit()
+
             raise upload_error
         except HTTPException:
             raise
