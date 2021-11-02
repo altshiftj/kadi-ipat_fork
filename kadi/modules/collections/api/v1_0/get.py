@@ -74,7 +74,7 @@ from kadi.modules.records.schemas import RecordSchema
 )
 @status(200, "Return a paginated list of collections.")
 def get_collections(page, per_page, qparams):
-    """Get all collections or search and filter for specific collections.
+    """Get all collections.
 
     See :func:`kadi.modules.collections.core.search_collections` for a more detailed
     explanation of some of the query parameters (in Python syntax).

@@ -48,7 +48,7 @@ def get_workflows(page, per_page, qparams):
     ``record_identifier``.
     """
     paginated_files = (
-        get_permitted_files(term=qparams["filter"])
+        get_permitted_files(filter_term=qparams["filter"])
         .filter(
             File.storage_type == "local",
             File.magic_mimetype == "application/x-flow+json",
@@ -92,7 +92,7 @@ def get_workflow_tools(page, per_page, qparams):
     ``record_identifier`` and the parsed tool content as ``tool``.
     """
     paginated_files = (
-        get_permitted_files(term=qparams["filter"])
+        get_permitted_files(filter_term=qparams["filter"])
         .filter(
             File.storage_type == "local",
             File.magic_mimetype == "application/x-tool+xml",

@@ -7,6 +7,7 @@
 * Added experimental API endpoint to directly upload a file.
 * Added experimental plugin hook `kadi_get_storages` to register custom
   storage providers.
+* Added an API endpoint to retrieve all tags.
 
 **Changes**
 

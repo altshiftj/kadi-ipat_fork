@@ -64,7 +64,7 @@ from kadi.modules.templates.schemas import TemplateSchema
 )
 @status(200, "Return a paginated list of groups.")
 def get_groups(page, per_page, qparams):
-    """Get all groups or search and filter for specific groups.
+    """Get all groups.
 
     See :func:`kadi.modules.groups.core.search_groups` for a more detailed explanation
     of some of the query parameters (in Python syntax).

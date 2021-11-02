@@ -206,7 +206,7 @@ def select_records(qparams):
     return get_selected_resources(
         Record,
         page=qparams["page"],
-        term=qparams["term"],
+        filter_term=qparams["term"],
         exclude=exclude,
         actions=qparams["action"],
     )
@@ -287,7 +287,7 @@ def select_files(qparams):
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the files of
     records the current user has read permission for are returned.
     """
-    files_query = get_permitted_files(term=qparams["term"])
+    files_query = get_permitted_files(filter_term=qparams["term"])
 
     # Restrict the results to previewable, local image files.
     if qparams["images"]:

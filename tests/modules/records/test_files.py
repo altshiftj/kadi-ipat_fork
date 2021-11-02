@@ -140,7 +140,8 @@ def test_get_permitted_files(dummy_file, dummy_user, new_user):
     user = new_user()
 
     assert (
-        get_permitted_files(user=dummy_user, term=dummy_file.name).one() == dummy_file
+        get_permitted_files(filter_term=dummy_file.name, user=dummy_user).one()
+        == dummy_file
     )
     assert not get_permitted_files(user=user).all()
 

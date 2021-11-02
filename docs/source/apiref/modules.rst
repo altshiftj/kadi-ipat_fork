@@ -98,6 +98,10 @@ Main
     :members:
     :show-inheritance:
 
+.. automodule:: kadi.modules.main.utils
+    :members:
+    :show-inheritance:
+
 Notifications
 -------------
 

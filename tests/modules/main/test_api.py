@@ -17,24 +17,20 @@ from kadi.lib.web import url_for
 from tests.utils import check_api_response
 
 
-def test_select_tags(client, user_session):
-    """Test the internal "api.select_tags" endpoint."""
+@pytest.mark.parametrize(
+    "endpoint", ["select_tags", "select_licenses", "search_resources"]
+)
+def test_internal_endpoint(endpoint, client, user_session):
+    """Test all internal endpoints."""
     with user_session():
-        response = client.get(url_for("api.select_tags"))
-        check_api_response(response)
-
-
-def test_search_resources(client, user_session):
-    """Test the internal "api.search_resources" endpoint."""
-    with user_session():
-        response = client.get(url_for("api.search_resources"))
+        response = client.get(url_for(f"api.{endpoint}"))
         check_api_response(response)
 
 
 @pytest.mark.parametrize(
-    "endpoint", ["index", "get_info", "get_resource_roles", "get_licenses"]
+    "endpoint", ["index", "get_info", "get_resource_roles", "get_tags", "get_licenses"]
 )
 def test_public_endpoints(endpoint, api_client, dummy_access_token):
-    """Test the remaining public endpoints."""
+    """Test all public endpoints."""
     response = api_client(dummy_access_token).get(url_for(f"api.{endpoint}"))
     check_api_response(response)

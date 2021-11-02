@@ -371,15 +371,16 @@ def package_files(record, creator, task=None):
     return None
 
 
-def get_permitted_files(user=None, term=None):
+def get_permitted_files(filter_term="", user=None):
     """Convenience function to get all record files that a user can access.
 
     In this context having access to a file means having read permission for the record
     the file belongs to.
 
+    :param filter_term: (optional) A (case insensitive) term to filter the files by
+        their name or record identifier.
     :param user: (optional) The user to check for access permissions. Defaults to the
         current user.
-    :param term: (optional) A term to filter the files by name or record identifier.
     :return: The permitted file objects as query.
     """
     user = user if user is not None else current_user
@@ -389,17 +390,15 @@ def get_permitted_files(user=None, term=None):
         .filter(Record.state == "active")
         .with_entities(Record.id)
     )
-    files_query = File.query.join(Record).filter(
-        File.state == "active", Record.id.in_(record_ids_query)
-    )
 
-    if term is not None:
-        files_query = files_query.filter(
-            db.or_(
-                File.name.ilike(f"%{escape_like(term)}%"),
-                Record.identifier.ilike(f"%{escape_like(term)}%"),
-            )
-        )
+    files_query = File.query.join(Record).filter(
+        File.state == "active",
+        Record.id.in_(record_ids_query),
+        db.or_(
+            File.name.ilike(f"%{escape_like(filter_term)}%"),
+            Record.identifier.ilike(f"%{escape_like(filter_term)}%"),
+        ),
+    )
 
     return files_query
 

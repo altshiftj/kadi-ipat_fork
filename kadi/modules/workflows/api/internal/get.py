@@ -36,7 +36,7 @@ def select_workflow_tools(page, per_page, qparams):
     For use in the experimental workflow editor.
     """
     paginated_files = (
-        get_permitted_files(term=qparams["filter"])
+        get_permitted_files(filter_term=qparams["filter"])
         .filter(
             File.storage_type == "local",
             File.magic_mimetype == "application/x-tool+xml",

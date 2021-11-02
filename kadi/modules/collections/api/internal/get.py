@@ -121,7 +121,7 @@ def select_collections(qparams):
     return get_selected_resources(
         Collection,
         page=qparams["page"],
-        term=qparams["term"],
+        filter_term=qparams["term"],
         exclude=qparams["exclude"],
         actions=qparams["action"],
         filters=filters,

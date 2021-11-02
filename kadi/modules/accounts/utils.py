@@ -85,8 +85,8 @@ def get_filtered_user_ids(filter_term):
     multiple identities are only returned once and merged users are always excluded, as
     they do not have any identities anymore.
 
-    :param filter_term: The term to filter the users with based on the display name and
-        username of each user's identities.
+    :param filter_term: A (case insensitive) term to filter the users by their username
+        or display name.
     :return: The filtered user IDs as query.
     """
     identity_queries = []

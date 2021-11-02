@@ -118,7 +118,7 @@ def select_groups(qparams):
     return get_selected_resources(
         Group,
         page=qparams["page"],
-        term=qparams["term"],
+        filter_term=qparams["term"],
         exclude=exclude,
         actions=qparams["action"],
     )

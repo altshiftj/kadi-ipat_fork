@@ -204,7 +204,8 @@ def http_directive(method, paths, docstring, apidoc_meta):
             else:
                 default = qparam_meta["default"]
 
-                if default != "":
+                # Ignore None values and empty strings, which are the default value.
+                if default is not None and default != "":
                     qparam += f" Defaults to ``{default}``."
 
             yield qparam

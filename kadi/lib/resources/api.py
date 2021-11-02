@@ -178,7 +178,7 @@ def change_role(subject, resource, role_name):
 
 
 def get_selected_resources(
-    model, page=1, term="", exclude=None, actions=None, filters=None, user=None
+    model, page=1, filter_term="", exclude=None, actions=None, filters=None, user=None
 ):
     """Convenience function to search resources for use in dynamic selections.
 
@@ -189,8 +189,8 @@ def get_selected_resources(
     :param model: The resource model to search, one of :class:`.Record`,
         :class:`.Collection` or :class:`.Group`.
     :param page: (optional) The current page.
-    :param term: (optional) The search term. Will be used to search the title and
-        identifier of the resource (case insensitive).
+    :param filter_term: (optional) A (case insensitive) term to filter the resources by
+        their title or identifier.
     :param exclude: (optional) A list of resource IDs to exclude in the results.
         Defaults to an empty list.
     :param actions: (optional) Further actions to check the access permissions for.
@@ -222,8 +222,8 @@ def get_selected_resources(
 
     resources_query = get_permitted_objects(user, "read", object_name).filter(
         db.or_(
-            model.title.ilike(f"%{escape_like(term)}%"),
-            model.identifier.ilike(f"%{escape_like(term)}%"),
+            model.title.ilike(f"%{escape_like(filter_term)}%"),
+            model.identifier.ilike(f"%{escape_like(filter_term)}%"),
         ),
         model.id.notin_(exclude),
         model.state == "active",
@@ -264,9 +264,9 @@ def get_resource_user_roles(
     :param resource: The resource to get the user roles of. One of :class:`.Record`,
         :class:`.Collection` or :class:`.Template`.
     :param page: (optional) The current page.
-     :param per_page: (optional) Items per page.
-    :param filter_term: (optional) A query to filter the users by their username or
-        display name.
+    :param per_page: (optional) Items per page.
+    :param filter_term: (optional) A (case insensitive) term to filter the users by
+        their username or display name.
     :param exclude: (optional) A list of user IDs to exclude in the results.
     :return: A tuple containing a list of deserialized user roles and the total amount
         of user roles.
@@ -308,7 +308,7 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
     :param resource: The resource to get the group roles of. One of :class:`.Record`,
         :class:`.Collection` or :class:`.Template`.
     :param page: (optional) The current page.
-     :param per_page: (optional) Items per page.
+    :param per_page: (optional) Items per page.
     :param filter_term: (optional) A query to filter the groups by their title or
         identifier.
     :param user: (optional) The user to check for any permissions regarding the

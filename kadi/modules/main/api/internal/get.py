@@ -22,12 +22,12 @@ from kadi.lib.api.core import json_response
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
-from kadi.lib.licenses.models import License
-from kadi.lib.tags.models import Tag
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
+from kadi.modules.main.utils import get_licenses as _get_licenses
+from kadi.modules.main.utils import get_tags as _get_tags
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.records.models import Record
 from kadi.modules.templates.models import Template
@@ -38,47 +38,20 @@ from kadi.modules.templates.models import Template
 @internal
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=normalize)
-@qparam("type")
+@qparam("type", default=None)
 def select_tags(qparams):
     """Search tags in dynamic selections.
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the tags of
     resources the current user has read permission for are returned.
     """
-    tag_queries = []
-
-    # Restrict the results to a certain resource type.
-    if qparams["type"] == "record":
-        models = [Record]
-    elif qparams["type"] == "collection":
-        models = [Collection]
-    else:
-        models = [Record, Collection]
-
-    for model in models:
-        tags_query = Tag.query.join(model.tags).filter(
-            model.state == "active",
-            model.id.in_(
-                get_permitted_objects(
-                    current_user, "read", model.__tablename__
-                ).with_entities(model.id)
-            ),
-        )
-        tag_queries.append(tags_query)
-
-    paginated_tags = (
-        tag_queries[0]
-        .union(*tag_queries[1:])
-        .filter(Tag.name.ilike(f"%{escape_like(qparams['term'])}%"))
-        .distinct()
-        .order_by(Tag.name)
-        .with_entities(Tag.name)
-        .paginate(qparams["page"], 10, False)
-    )
+    paginated_tags = _get_tags(
+        filter_term=qparams["term"], resource_type=qparams["type"]
+    ).paginate(qparams["page"], 10, False)
 
     data = {"results": [], "pagination": {"more": paginated_tags.has_next}}
     for tag in paginated_tags.items:
-        data["results"].append({"id": tag[0], "text": tag[0]})
+        data["results"].append({"id": tag.name, "text": tag.name})
 
     return json_response(200, data)
 
@@ -93,15 +66,8 @@ def select_licenses(qparams):
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`.
     """
-    paginated_licenses = (
-        License.query.filter(
-            db.or_(
-                License.name.ilike(f"%{escape_like(qparams['term'])}%"),
-                License.title.ilike(f"%{escape_like(qparams['term'])}%"),
-            )
-        )
-        .order_by(License.title)
-        .paginate(qparams["page"], 10, False)
+    paginated_licenses = _get_licenses(filter_term=qparams["term"]).paginate(
+        qparams["page"], 10, False
     )
 
     data = {"results": [], "pagination": {"more": paginated_licenses.has_next}}
@@ -120,7 +86,7 @@ def search_resources(qparams):
 
     Currently used in the base navigation quick search. Supports resources of type
     :class:`.Record`, :class:`.Collection`, :class:`.Group` and :class:`.Template`. The
-    attributes that will be searched depend on the model.
+    attributes that will be searched depend on the resource.
     """
     resource_types = {
         "record": _("Record"),
