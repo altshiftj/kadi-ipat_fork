@@ -172,6 +172,7 @@ class LocalStorage(BaseStorage):
         try:
             # Try renaming the file first, which only works if both files are on the
             # same file system.
+            self.ensure_filepath_exists(dst)
             os.rename(src, dst)
         except OSError:
             self.save(dst, src)

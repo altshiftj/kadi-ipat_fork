@@ -124,13 +124,37 @@ def save_chunk(*, upload, file_object, index, size, checksum=None):
 def merge_chunks(upload, task=None):
     """Merge the chunks of an upload.
 
-    Note that this function aquires a lock on the file being replaced by the given
-    upload, if applicable, and issues one or more database commits or rollbacks.
-
     :param upload: The :class:`.Upload` the chunks belong to.
     :param task: (optional) A :class:`.Task` object that can be provided if this
         function is executed in a task. In that case, the progress of the given task
         will be updated.
+    :return: The resulting new or updated local file or ``None`` if a file to be
+        replaced by the upload has already been deleted.
+    """
+    storage = LocalStorage(max_size=current_app.config["MAX_UPLOAD_SIZE"])
+    upload_path = storage.create_filepath(str(upload.id))
+
+    # Merge the uploaded chunks.
+    chunks = upload.active_chunks.order_by(Chunk.index.asc())
+    for index, chunk in enumerate(chunks):
+        chunk_filepath = f"{upload_path}-{chunk.index}"
+        storage.save(upload_path, chunk_filepath, append=True)
+
+        if task is not None:
+            task.update_progress((index + 1) / upload.chunk_count * 100)
+            db.session.commit()
+
+    return complete_file_upload(storage, upload)
+
+
+def complete_file_upload(storage, upload):
+    """Performs necessary steps to complete a file upload.
+
+    Note that this function aquires a lock on the file being replaced by the given
+    upload, if applicable, and issues one or more database commits or rollbacks.
+
+    :param storage: The storage used to store the file.
+    :param upload: The :class:`.Upload` the file belong to.
     :return: The resulting new or updated local file or ``None`` if a file to be
         replaced by the upload has already been deleted.
     :raises KadiFilesizeExceededError: If the file exceeds the file size configured in
@@ -140,19 +164,8 @@ def merge_chunks(upload, task=None):
     :raises KadiChecksumMismatchError: If the actual checksum does not match the
         checksum of the file object.
     """
-    storage = LocalStorage(max_size=current_app.config["MAX_UPLOAD_SIZE"])
-    upload_path = storage.create_filepath(str(upload.id))
-
     try:
-        # Merge the uploaded chunks.
-        chunks = upload.active_chunks.order_by(Chunk.index.asc())
-        for index, chunk in enumerate(chunks):
-            chunk_filepath = f"{upload_path}-{chunk.index}"
-            storage.save(upload_path, chunk_filepath, append=True)
-
-            if task is not None:
-                task.update_progress((index + 1) / upload.chunk_count * 100)
-                db.session.commit()
+        upload_path = storage.create_filepath(str(upload.id))
 
         storage.validate_size(upload_path, upload.size)
 

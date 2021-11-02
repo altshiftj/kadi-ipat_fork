@@ -13,7 +13,6 @@
 # limitations under the License.
 import hashlib
 import json
-import mimetypes
 
 from flask import abort
 from flask_login import current_user
@@ -26,32 +25,43 @@ from .streaming_forms import value_to_string
 from kadi.ext.db import db
 from kadi.lib.api.core import json_error_response
 from kadi.lib.db import update_object
-from kadi.lib.revisions.core import create_revision
 from kadi.lib.storage.core import get_storage
 from kadi.lib.storage.core import get_storages
-from kadi.lib.utils import signal_resource_change
 from kadi.modules.records.api.utils import check_file_exists
 from kadi.modules.records.api.utils import check_max_upload_size
 from kadi.modules.records.api.utils import check_upload_user_quota
-from kadi.modules.records.files import aquire_file_lock
 from kadi.modules.records.models import File
+from kadi.modules.records.models import Upload
 from kadi.modules.records.schemas import UploadSchema
+from kadi.modules.records.uploads import complete_file_upload
+
+
+class StreamingForm:
+    """Holds all values submitted by the form.
+
+    Is filled continuously as the form is parsed value by value.
+    """
+
+    def __init__(self):
+        self.storage_type = None
+        self.replace_file = False
+        self.name = None
+        self.size = 0
 
 
 class StreamingContext:
     """Container class used to pass information between the single parsing stages."""
 
     def __init__(self):
-        self.storage_type = None
+        self.form = StreamingForm()
+        self.storage = None
         self.upload_started = False
-        self.replace_file = False
         self.replaced_file = None
         self.record = None
+        self.upload = None
         self.file = None
-        self.file_name = None
         self.file_exists = False
-        self.file_size = 0
-        self.file_checksum = hashlib.md5()
+        self.calculated_checksum = hashlib.md5()
 
 
 def abort_if_not_none(response):
@@ -71,7 +81,7 @@ def validate_storage_type(streaming_context):
 
     def _validate_storage_type(value):
         storage_type = value_to_string(value)
-        streaming_context.storage_type = storage_type
+        streaming_context.form.storage_type = storage_type
 
         response = (
             None
@@ -96,14 +106,14 @@ def validate_filename(streaming_context):
         name = value_to_string(value)
         name = UploadSchema(only=["name"]).load_or_400({"name": name})["name"]
 
-        streaming_context.file_name = name
+        streaming_context.form.name = name
 
         response = check_file_exists(streaming_context.record, name)
 
         if response is not None:
             streaming_context.file_exists = True
 
-            if not streaming_context.replace_file:
+            if not streaming_context.form.replace_file:
                 abort_if_not_none(response)
             else:
                 # Store the replaced file so in the case of a force replace we can show
@@ -123,7 +133,7 @@ def validate_filesize(streaming_context):
         size = value_to_int(value)
         size = UploadSchema(only=["size"]).load_or_400({"size": size})["size"]
 
-        streaming_context.file_size = size
+        streaming_context.form.size = size
         additional_size = size
 
         if streaming_context.replaced_file is not None:
@@ -142,53 +152,35 @@ def file_factory(streaming_context):
     """
 
     def _file_factory():
-        storage_type = streaming_context.storage_type
-        file_name = streaming_context.file_name
-        file_size = streaming_context.file_size
+        storage_type = streaming_context.form.storage_type
+        file_name = streaming_context.form.name
+        file_size = streaming_context.form.size
 
         storage = get_storage(storage_type)
+        streaming_context.storage = storage
 
-        # Only guess the regular mimetype, because we have no access to the file content
-        # yet.
-        mimetype = mimetypes.guess_type(file_name)[0]
-        mimetype = mimetype if mimetype else "application/octet-stream"
+        upload = Upload.create(
+            creator=current_user,
+            record=streaming_context.record,
+            name=file_name,
+            size=file_size,
+        )
 
-        # There is no file with the same name as the uploaded file in the record.
-        if not streaming_context.file_exists:
-            streaming_context.file = File.create(
-                creator=current_user,
-                record=streaming_context.record,
-                name=file_name,
-                size=file_size,
-                storage_type=storage_type,
-                mimetype=mimetype,
-                magic_mimetype=None,
-            )
-
-            db.session.commit()
-        else:
-            # Get the existing file.
-            streaming_context.file = streaming_context.record.active_files.filter(
+        # Associate the upload with the existing file, if there is one.
+        if streaming_context.replaced_file:
+            upload.file = streaming_context.record.active_files.filter(
                 File.name == file_name
             ).first()
 
-            # Only used for local files, but direct upload can also be used for local
-            # files.
-            streaming_context.file = aquire_file_lock(streaming_context.file)
+        db.session.commit()
 
-            # Check if the file still exists and is active.
-            if (
-                streaming_context.file is None
-                or streaming_context.file.state != "active"
-            ):
-                # Release the file lock.
-                db.session.commit()
-                return None
+        streaming_context.upload = upload
 
-        filepath = storage.create_filepath(str(streaming_context.file.id))
+        filepath = storage.create_filepath(str(streaming_context.upload.id))
         storage.ensure_filepath_exists(filepath)
 
         streaming_context.upload_started = True
+
         return (storage, storage.open(filepath, "wb"), file_size)
 
     return _file_factory
@@ -201,36 +193,19 @@ def finish_upload(streaming_context):
     """
 
     def _finish_upload(size_uploaded):
-        streaming_context.file_size = size_uploaded
-        file = streaming_context.file
+        streaming_context.form.size = size_uploaded
 
         update_object(
-            file,
-            checksum=streaming_context.file_checksum.hexdigest(),
-            size=streaming_context.file_size,
-            state="active",
+            streaming_context.upload,
+            size=size_uploaded,
+            checksum=streaming_context.calculated_checksum.hexdigest(),
         )
 
-        update_timestamp = False
-        if db.session.is_modified(file):
-            update_timestamp = True
-
-        revision_created = create_revision(file, user=current_user)
-
-        # Update the 'last modified' timestamp in the record the file belongs to.
-        if update_timestamp:
-            file.record.update_timestamp()
-
-        db.session.commit()
-
-        if revision_created:
-            signal_resource_change(
-                file,
-                user=current_user,
-                created=not bool(streaming_context.replaced_file),
-            )
-
         streaming_context.upload_started = False
+
+        streaming_context.file = complete_file_upload(
+            streaming_context.storage, streaming_context.upload
+        )
 
     return _finish_upload
 
@@ -245,10 +220,13 @@ def create_streaming_parser(headers, streaming_context):
     """
 
     def on_replace_file_received(value):
-        streaming_context.replace_file = value_to_string(value).lower() == "true"
+        streaming_context.form.replace_file = value_to_string(value).lower() == "true"
 
     def on_data_received(chunk):
-        streaming_context.file_checksum.update(chunk)
+        streaming_context.calculated_checksum.update(chunk)
+
+    def on_error(response):
+        abort_if_not_none(response)
 
     parser = StreamingFormDataParser(headers=headers)
 
@@ -274,6 +252,7 @@ def create_streaming_parser(headers, streaming_context):
             file_factory(streaming_context),
             on_data_received=on_data_received,
             on_upload_finished=finish_upload(streaming_context),
+            on_error=on_error,
         ),
     )
 
