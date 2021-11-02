@@ -15,7 +15,7 @@ from streaming_form_data.targets import BaseTarget
 from streaming_form_data.targets import ValueTarget
 
 from kadi.lib.api.core import json_error_response
-from kadi.lib.exceptions import KadiFilesizeMismatchError
+from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.format import filesize
 
 
@@ -49,8 +49,8 @@ class StorageTarget(BaseTarget):
         received chunk of the uploaded file.
     :param on_upload_finished: (optional) A callback that will be invoked with the final
         size of the uploaded file.
-    :param on_error: (optional) A callback that will be invoked if an error during
-        the upload occured.
+    :param on_error: (optional) A callback that will be invoked with an error response
+        if an error during the upload occured.
     :param \**kwargs: Additional keyword arguments to pass to the `BaseTarget`.
     """
 
@@ -81,13 +81,11 @@ class StorageTarget(BaseTarget):
         if self.size_uploaded > self.max_size:
             description = f"Maximum upload size exceeded ({filesize(self.max_size)})."
 
-            # Store the response as the parser would catch the exception.
-            # The response is passed later to the caller.
+            # Store the response as the parser catches the raised exception. The
+            # response is passed later to the caller.
             self._response = json_error_response(413, description=description)
 
-            raise KadiFilesizeMismatchError(
-                f"File size mismatch ({filesize} {self.size_uploaded} {self.max_size})."
-            )
+            raise KadiFilesizeExceededError
 
         self.file.write(chunk)
 

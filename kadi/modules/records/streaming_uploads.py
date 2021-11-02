@@ -189,6 +189,8 @@ def file_factory(streaming_context):
 def finish_upload(streaming_context):
     """Updates the remaining information of the file after the upload finished.
 
+    Uses :func:`complete_file_upload` to complete the file upload process.
+
     :param streaming_context: The :class:`.StreamingContext`.
     """
 

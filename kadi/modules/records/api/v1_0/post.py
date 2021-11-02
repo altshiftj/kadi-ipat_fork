@@ -349,8 +349,8 @@ def upload_file(id):
     try:
         for chunk in make_line_iter(request.stream):
             parser.data_received(chunk)
-    except Exception as upload_error:
 
+    except Exception as upload_error:
         try:
             # Delete the temporary file.
             if streaming_context.upload_started:

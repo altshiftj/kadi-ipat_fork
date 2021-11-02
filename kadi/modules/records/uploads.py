@@ -124,6 +124,8 @@ def save_chunk(*, upload, file_object, index, size, checksum=None):
 def merge_chunks(upload, task=None):
     """Merge the chunks of an upload.
 
+    Uses :func:`complete_file_upload` to complete the file upload process.
+
     :param upload: The :class:`.Upload` the chunks belong to.
     :param task: (optional) A :class:`.Task` object that can be provided if this
         function is executed in a task. In that case, the progress of the given task
