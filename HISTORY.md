@@ -13,6 +13,8 @@
 
 * Changed the `_pagination.total_pages` property to always be at least `1`,
   even if the amount of total items is `0`.
+* Return no search results when searching records via the API and all given
+  collections to filter are invalid.
 
 ## 0.18.1 (2021-10-18)
 

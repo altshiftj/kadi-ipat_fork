@@ -137,6 +137,8 @@ def get_records(page, per_page, qparams):
     See :func:`kadi.modules.records.core.search_records` for a more detailed description
     of some of the query parameters (in Python syntax).
     """
+    skip_search = False
+
     if qparams["collection"]:
         collection_ids_query = (
             get_permitted_objects(current_user, "read", "collection")
@@ -147,20 +149,27 @@ def get_records(page, per_page, qparams):
         )
         qparams["collection"] = [c.id for c in collection_ids_query]
 
-    records, total_records = search_records(
-        qparams["query"],
-        extras=qparams["extras"],
-        sort=qparams["sort"],
-        visibility=qparams["visibility"],
-        collections=qparams["collection"],
-        child_collections=qparams["child_collections"],
-        record_types=qparams["type"],
-        tags=qparams["tag"],
-        tag_operator=qparams["tag_operator"],
-        mimetypes=qparams["mimetype"],
-        page=page,
-        per_page=per_page,
-    )
+        # If no valid collection to filter is left, skip the search altogether.
+        if not qparams["collection"]:
+            skip_search = True
+
+    if skip_search:
+        records, total_records = [], 0
+    else:
+        records, total_records = search_records(
+            qparams["query"],
+            extras=qparams["extras"],
+            sort=qparams["sort"],
+            visibility=qparams["visibility"],
+            collections=qparams["collection"],
+            child_collections=qparams["child_collections"],
+            record_types=qparams["type"],
+            tags=qparams["tag"],
+            tag_operator=qparams["tag_operator"],
+            mimetypes=qparams["mimetype"],
+            page=page,
+            per_page=per_page,
+        )
 
     data = {
         "items": RecordSchema(many=True).dump(records),

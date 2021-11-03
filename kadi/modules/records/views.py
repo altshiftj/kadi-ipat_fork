@@ -67,10 +67,13 @@ def records(qparams):
     Allows users to search and filter for records or create new ones.
     """
     collections = []
+
     if qparams["collection"]:
         collections = (
             get_permitted_objects(current_user, "read", "collection")
-            .filter(Collection.id.in_(qparams["collection"]))
+            .filter(
+                Collection.state == "active", Collection.id.in_(qparams["collection"])
+            )
             .with_entities(Collection.id, Collection.identifier)
         )
 
