@@ -62,7 +62,7 @@ module.exports = {
           'vue-style-loader',
           {loader: 'css-loader', options: {esModule: false}},
           'postcss-loader',
-          'sass-loader',
+          {loader: 'sass-loader', options: {sassOptions: {quietDeps: true}}},
         ],
       },
       {
@@ -71,7 +71,7 @@ module.exports = {
           MiniCssExtractPlugin.loader,
           {loader: 'css-loader', options: {esModule: false}},
           'postcss-loader',
-          'sass-loader',
+          {loader: 'sass-loader', options: {sassOptions: {quietDeps: true}}},
         ],
       },
       {
