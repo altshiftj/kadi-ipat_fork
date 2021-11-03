@@ -47,6 +47,8 @@ class StreamingForm:
         self.replace_file = False
         self.name = None
         self.size = 0
+        self.mimetype = "application/octet-stream"
+        self.checksum = None
 
 
 class StreamingContext:
@@ -145,6 +147,34 @@ def validate_filesize(streaming_context):
     return _validate_filesize
 
 
+def validate_mimetype(streaming_context):
+    """Checks if the mimetype is valid.
+
+    :param streaming_context: The :class:`.StreamingContext`.
+    """
+
+    def _validate_mimetype(value):
+        streaming_context.form.mimetype = UploadSchema(only=["mimetype"]).load_or_400(
+            {"mimetype": value_to_string(value)}
+        )["mimetype"]
+
+    return _validate_mimetype
+
+
+def validate_checksum(streaming_context):
+    """Checks if the checksum is valid.
+
+    :param streaming_context: The :class:`.StreamingContext`.
+    """
+
+    def _validate_checksum(value):
+        streaming_context.form.checksum = UploadSchema(only=["checksum"]).load_or_400(
+            {"checksum": value_to_string(value)}
+        )["checksum"]
+
+    return _validate_checksum
+
+
 def file_factory(streaming_context):
     """Factory to create a storage and corresponding file.
 
@@ -164,6 +194,8 @@ def file_factory(streaming_context):
             record=streaming_context.record,
             name=file_name,
             size=file_size,
+            mimetype=streaming_context.form.mimetype,
+            checksum=streaming_context.form.checksum,
         )
 
         # Associate the upload with the existing file, if there is one.
@@ -197,10 +229,13 @@ def finish_upload(streaming_context):
     def _finish_upload(size_uploaded):
         streaming_context.form.size = size_uploaded
 
+        upload = streaming_context.upload
+        checksum = upload.checksum or streaming_context.calculated_checksum.hexdigest()
+
         update_object(
-            streaming_context.upload,
+            upload,
             size=size_uploaded,
-            checksum=streaming_context.calculated_checksum.hexdigest(),
+            checksum=checksum,
         )
 
         streaming_context.upload_started = False
@@ -247,6 +282,12 @@ def create_streaming_parser(headers, streaming_context):
     parser.register(
         "size",
         KadiValueTarget(on_finish=validate_filesize(streaming_context)),
+    )
+    parser.register(
+        "mimetype", KadiValueTarget(on_finish=validate_mimetype(streaming_context))
+    )
+    parser.register(
+        "checksum", KadiValueTarget(on_finish=validate_checksum(streaming_context))
     )
     parser.register(
         "blob",
