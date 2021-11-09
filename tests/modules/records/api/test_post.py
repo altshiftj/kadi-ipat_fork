@@ -208,20 +208,18 @@ def test_purge_record(api_client, db, dummy_access_token, dummy_record, user_con
 
 
 def test_direct_upload_success(
-    monkeypatch, tmp_path, api_client, dummy_access_token, dummy_record, dummy_storage
+    api_client,
+    dummy_access_token,
+    dummy_record,
+    dummy_direct_storage,
 ):
     """Test the success behaviour of the "api.upload_file" endpoint."""
     client = api_client(dummy_access_token)
 
-    monkeypatch.setitem(
-        current_app.config, "STORAGES", {dummy_storage.storage_type: dummy_storage}
-    )
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
-
     response = upload_file(
         client=client,
         endpoint=url_for("api.upload_file", id=dummy_record.id),
-        storage_type=dummy_storage.storage_type,
+        storage_type=dummy_direct_storage.storage_type,
         file_name="test-file",
         data=b"Kadi direct upload test",
     )
@@ -257,21 +255,16 @@ def test_direct_upload_error(
     file_size,
     status_code,
     monkeypatch,
-    tmp_path,
     api_client,
     dummy_access_token,
     dummy_record,
-    dummy_storage,
+    dummy_direct_storage,
 ):
     """Test the error behaviour of the "api.upload_file" endpoint."""
     client = api_client(dummy_access_token)
 
-    monkeypatch.setitem(
-        current_app.config, "STORAGES", {dummy_storage.storage_type: dummy_storage}
-    )
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
     monkeypatch.setitem(current_app.config, "MAX_UPLOAD_SIZE", 4)
-    monkeypatch.setattr(dummy_storage, "max_size", 4)
+    monkeypatch.setattr(dummy_direct_storage, "max_size", 4)
 
     response = upload_file(
         client,
@@ -289,26 +282,19 @@ def test_direct_upload_error(
 def test_direct_upload_file_exists(
     replace_file,
     status_code,
-    monkeypatch,
-    tmp_path,
     api_client,
     dummy_access_token,
     dummy_record,
-    dummy_storage,
+    dummy_direct_storage,
 ):
     """Test the behaviour of the "api.upload_file" endpoint for existing files."""
     client = api_client(dummy_access_token)
-
-    monkeypatch.setitem(
-        current_app.config, "STORAGES", {dummy_storage.storage_type: dummy_storage}
-    )
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
 
     # Upload a file so that it exists later.
     response = upload_file(
         client,
         url_for("api.upload_file", id=dummy_record.id),
-        dummy_storage.storage_type,
+        dummy_direct_storage.storage_type,
         "test-file",
         b"Kadi direct upload test",
     )
@@ -319,10 +305,44 @@ def test_direct_upload_file_exists(
     response = upload_file(
         client,
         url_for("api.upload_file", id=dummy_record.id),
-        dummy_storage.storage_type,
+        dummy_direct_storage.storage_type,
         "test-file",
         b"Kadi direct upload test",
         replace_file=replace_file,
+    )
+
+    check_api_response(response, status_code=status_code)
+
+
+@pytest.mark.parametrize(
+    "checksum, status_code",
+    [
+        # Correct checksum
+        ("ea416ed0759d46a8de58f63a59077499", 201),
+        # Wrong checksum
+        ("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 500),
+        # No checksum
+        (None, 201),
+    ],
+)
+def test_direct_upload_checksum(
+    api_client,
+    dummy_access_token,
+    dummy_record,
+    dummy_direct_storage,
+    checksum,
+    status_code,
+):
+    """Test the checksum handling of the "api.upload_file" endpoint."""
+    client = api_client(dummy_access_token)
+
+    response = upload_file(
+        client,
+        url_for("api.upload_file", id=dummy_record.id),
+        dummy_direct_storage.storage_type,
+        "test_file",
+        data=b"xxxx",
+        checksum=checksum,
     )
 
     check_api_response(response, status_code=status_code)

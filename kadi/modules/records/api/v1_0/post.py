@@ -29,6 +29,7 @@ from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
+from kadi.lib.storage.local import LocalStorage
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
@@ -194,7 +195,15 @@ def new_upload(id, schema):
     if response is not None:
         return response
 
-    upload = Upload.create(creator=current_user, record=record, **data)
+    storage = LocalStorage()
+
+    upload = Upload.create(
+        creator=current_user,
+        record=record,
+        storage_type=storage.storage_type,
+        upload_type=storage.upload_type,
+        **data
+    )
     db.session.commit()
 
     data = {
@@ -349,17 +358,9 @@ def upload_file(id):
     try:
         for chunk in make_line_iter(request.stream):
             parser.data_received(chunk)
-
     except Exception as upload_error:
         try:
-            # Delete the temporary file.
-            if streaming_context.upload_started:
-                storage = streaming_context.storage
-                upload_path = storage.create_filepath(str(streaming_context.upload.id))
-                storage.delete(upload_path)
-
-            # Delete the upload.
-            if streaming_context.upload:
+            if streaming_context.upload is not None:
                 delete_upload(streaming_context.upload)
                 db.session.commit()
 

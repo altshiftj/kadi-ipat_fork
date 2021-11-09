@@ -393,10 +393,7 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
     """MIME type based on magic numbers in a file's content."""
 
     storage_type = db.Column(db.Text, nullable=False)
-    """Storage type of the file.
-
-    Currently only ``"local"``.
-    """
+    """Storage type of the file."""
 
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the file.
@@ -573,6 +570,8 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
             "chunk_count",
             "size",
             "mimetype",
+            "storage_type",
+            "upload_type",
             "state",
         ]
         """See :class:`.SimpleReprMixin`."""
@@ -584,6 +583,7 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
             "mimetype": {"length": {"max": 256}},
             "state": {"values": ["active", "inactive", "processing"]},
             "checksum": {"length": {"max": 256}},
+            "calculated_checksum": {"length": {"max": 256}},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
@@ -627,6 +627,12 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
     Restricted to a maximum length of 256 characters.
     """
 
+    calculated_checksum = db.Column(db.Text, nullable=True)
+    """Optional MD5 checksum that is automatically calculated during the upload.
+
+    Restricted to a maximum length of 256 characters.
+    """
+
     mimetype = db.Column(db.Text, nullable=False)
     """MIME type of the upload, possibly user-provided.
 
@@ -638,6 +644,12 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
 
     One of ``"active"``,  ``"inactive"`` or ``"processing"``.
     """
+
+    storage_type = db.Column(db.Text, nullable=False)
+    """Storage type of the upload."""
+
+    upload_type = db.Column(db.Text, nullable=False)
+    """The upload type."""
 
     creator = db.relationship("User", back_populates="uploads")
 
@@ -664,9 +676,12 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
         record,
         name,
         size,
+        storage_type,
+        upload_type,
         file=None,
         chunk_count=None,
         checksum=None,
+        calculated_checksum=None,
         mimetype="application/octet-stream",
         state="active",
     ):
@@ -676,11 +691,15 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
         :param record: The record the upload belongs to.
         :param name: The name of the upload.
         :param size: The total size of the upload in bytes.
+        :param storage_type: The storage type of the upload.
+        :param upload_type: The upload type.
         :param file: (optional) A file the upload should replace.
         :param chunk_count: (optional) The number of chunks of the upload. If not
             provided explicitely it will be calculated based on the upload's size and
             the chunk size configured in the application's configuration.
         :param checksum: (optional) The checksum of the upload.
+        :param calculated_checksum: (optional) The checksum calculated during the
+            upload.
         :param mimetype: (optional) The MIME type of the upload.
         :param state: The state of the upload.
         :return: The new :class:`.Upload` object.
@@ -694,9 +713,12 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
             creator=creator,
             name=name,
             size=size,
+            storage_type=storage_type,
+            upload_type=upload_type,
             file=file,
             chunk_count=chunk_count,
             checksum=checksum,
+            calculated_checksum=calculated_checksum,
             mimetype=mimetype,
             state=state,
         )

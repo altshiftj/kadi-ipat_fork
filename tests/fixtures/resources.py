@@ -192,10 +192,14 @@ def new_upload(db, dummy_record, dummy_user):
         creator = creator if creator is not None else dummy_user
         record = record if record is not None else dummy_record
 
+        storage = LocalStorage()
+
         upload = Upload.create(
             creator=creator,
             record=record,
             size=size,
+            storage_type=storage.storage_type,
+            upload_type=storage.upload_type,
             file=file,
             name=f"dummy_{count}.txt",
             **kwargs,
@@ -210,8 +214,15 @@ def new_upload(db, dummy_record, dummy_user):
 @pytest.fixture
 def dummy_upload(db, dummy_record, dummy_user):
     """Fixture to create a new dummy upload."""
+    storage = LocalStorage()
+
     upload = Upload.create(
-        creator=dummy_user, record=dummy_record, size=0, name="dummy.txt"
+        creator=dummy_user,
+        record=dummy_record,
+        size=0,
+        storage_type=storage.storage_type,
+        upload_type=storage.upload_type,
+        name="dummy.txt",
     )
 
     db.session.commit()
@@ -364,8 +375,12 @@ def dummy_image():
 
 
 @pytest.fixture
-def dummy_storage():
-    """Fixture to create a new dummy storage for direct upload."""
+def dummy_direct_storage(monkeypatch, tmp_path):
+    """Fixture to create a new dummy storage for direct upload.
+
+    Will automatically patch the current storage path to a temporary location. Adds
+    the storage to the list of registered storages in the app config.
+    """
 
     class TestStorage(LocalStorage):
         """Wraps the local storage for direct upload instead of chunked."""
@@ -375,4 +390,14 @@ def dummy_storage():
             self._storage_type = "test-local"
             self._upload_type = "direct"
 
-    return TestStorage()
+    storage = TestStorage()
+
+    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
+
+    monkeypatch.setitem(
+        current_app.config,
+        "STORAGES",
+        {storage.storage_type: storage},
+    )
+
+    return storage

@@ -27,6 +27,7 @@ from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.format import filesize
+from kadi.lib.storage.local import LocalStorage
 from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.api.utils import check_max_upload_size
 from kadi.modules.records.api.utils import check_upload_user_quota
@@ -77,8 +78,16 @@ def edit_file_data(record_id, file_id, schema):
     if response is not None:
         return response
 
+    storage = LocalStorage()
+
     upload = Upload.create(
-        creator=current_user, record=record, file=file, name=file.name, **data
+        creator=current_user,
+        record=record,
+        storage_type=storage.storage_type,
+        upload_type=storage.upload_type,
+        file=file,
+        name=file.name,
+        **data,
     )
     db.session.commit()
 
