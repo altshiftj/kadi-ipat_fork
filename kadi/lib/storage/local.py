@@ -278,14 +278,15 @@ class LocalStorage(BaseStorage):
 
         return checksum.hexdigest()
 
-    def validate_checksum(self, filepath, expected):
+    def validate_checksum(self, filepath, expected, actual=None):
         """Validate the checksum of a file.
 
         :param filepath: The local storage path of the file.
         :param expected: The excepted checksum as string in hex representation.
+        :param actual: (Optional) The actual checksum calculated during the upload.
         :raises KadiChecksumMismatchError: If the checksums did not match.
         """
-        checksum = self.get_checksum(filepath)
+        checksum = actual or self.get_checksum(filepath)
 
         if checksum != expected:
             raise KadiChecksumMismatchError(

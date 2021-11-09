@@ -23,6 +23,7 @@ from kadi.ext.db import db
 from kadi.lib.db import update_object
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.revisions.core import create_revision
+from kadi.lib.storage.core import get_storage
 from kadi.lib.storage.local import LocalStorage
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import signal_resource_change
@@ -46,12 +47,12 @@ def remove_uploads(uploads):
 
     :param uploads: A single :class:`.Upload` or an iterable of uploads.
     """
-    storage = LocalStorage()
 
     if not is_iterable(uploads):
         uploads = [uploads]
 
     for upload in uploads:
+        storage = get_storage(upload.storage_type)
         delete_upload(upload)
         db.session.commit()
 
@@ -171,13 +172,14 @@ def complete_file_upload(storage, upload):
 
         storage.validate_size(upload_path, upload.size)
 
-        # Check if a checksum was provided to verify, otherwise get the missing checksum
-        # now.
         checksum = upload.checksum
+        calculated_checksum = upload.calculated_checksum
+
+        if calculated_checksum is None:
+            calculated_checksum = storage.get_checksum(upload_path)
+
         if checksum is not None:
-            storage.validate_checksum(upload_path, checksum)
-        else:
-            checksum = storage.get_checksum(upload_path)
+            storage.validate_checksum(upload_path, checksum, actual=calculated_checksum)
 
         new_file_created = False
 
@@ -188,7 +190,8 @@ def complete_file_upload(storage, upload):
                 record=upload.record,
                 name=upload.name,
                 size=upload.size,
-                checksum=checksum,
+                checksum=calculated_checksum,
+                storage_type=upload.storage_type,
             )
             # Commit here already, so the file can be referenced and deleted later if
             # something went wrong.
@@ -206,7 +209,7 @@ def complete_file_upload(storage, upload):
                 db.session.commit()
                 return None
 
-            update_object(file, size=upload.size, checksum=checksum)
+            update_object(file, size=upload.size, checksum=calculated_checksum)
 
         # Move the merged upload to the correct location.
         filepath = storage.create_filepath(str(file.id))

@@ -414,6 +414,10 @@ class UploadSchema(KadiSchema):
 
     chunks = fields.Nested(ChunkSchema, many=True, dump_only=True)
 
+    storage_type = fields.String(dump_only=True)
+
+    upload_type = fields.String(dump_only=True)
+
     _links = fields.Method("_generate_links")
 
     _actions = fields.Method("_generate_actions")

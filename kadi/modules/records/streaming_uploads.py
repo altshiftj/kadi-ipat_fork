@@ -194,6 +194,8 @@ def file_factory(streaming_context):
             record=streaming_context.record,
             name=file_name,
             size=file_size,
+            storage_type=storage.storage_type,
+            upload_type=storage.upload_type,
             mimetype=streaming_context.form.mimetype,
             checksum=streaming_context.form.checksum,
         )
@@ -235,6 +237,7 @@ def finish_upload(streaming_context):
         update_object(
             upload,
             size=size_uploaded,
+            calculated_checksum=streaming_context.calculated_checksum.hexdigest(),
             checksum=checksum,
         )
 
