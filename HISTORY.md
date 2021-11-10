@@ -16,6 +16,11 @@
 * Return no search results when searching records via the API and all given
   collections to filter are invalid.
 
+**Fixes**
+
+* Fixed some nodes not allowing multiple connections in output ports in
+  experimental workflow editor.
+
 ## 0.18.1 (2021-10-18)
 
 **Fixes**

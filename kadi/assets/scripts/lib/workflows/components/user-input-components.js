@@ -22,7 +22,7 @@ const menu = 'User Input';
 
 const commonInputs = [commonCoreInputs.dep, {key: 'prompt', title: 'Prompt', socket: sockets.str}];
 const commonDefaultValues = {key: 'default', title: 'Default'};
-const commonOutputValues = {key: 'value', title: 'Value'};
+const commonOutputValues = {key: 'value', title: 'Value', multi: true};
 
 const userInputText = new BuiltinComponent(
   'UserInputText',
@@ -69,7 +69,7 @@ const userInputCropImages = new BuiltinComponent(
   type,
   menu,
   [...commonInputs, {key: 'imagePath', title: 'Image Path', socket: sockets.str}],
-  [commonOutputs.dep, {key: 'cropInfo', title: 'Crop Info', socket: sockets.str}],
+  [commonOutputs.dep, {key: 'cropInfo', title: 'Crop Info', socket: sockets.str, multi: true}],
 );
 
 class ChooseComponent extends BuiltinComponent {
@@ -79,7 +79,7 @@ class ChooseComponent extends BuiltinComponent {
       type,
       menu,
       [...commonInputs, {...commonDefaultValues, socket: sockets.int}],
-      [commonOutputs.dep, {key: 'selected', title: 'Selected', socket: sockets.int}],
+      [commonOutputs.dep, {key: 'selected', title: 'Selected', socket: sockets.int, multi: true}],
     );
   }
 

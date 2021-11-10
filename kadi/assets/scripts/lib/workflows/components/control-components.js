@@ -62,7 +62,7 @@ const loop = new BuiltinComponent(
   [
     commonOutputs.dep,
     {key: 'loop', title: 'Loop', socket: sockets.dep, multi: true},
-    {key: 'index', title: 'Index', socket: sockets.int},
+    {key: 'index', title: 'Index', socket: sockets.int, multi: true},
   ],
 );
 
