@@ -72,6 +72,14 @@ const userInputCropImages = new BuiltinComponent(
   [commonOutputs.dep, {key: 'cropInfo', title: 'Crop Info', socket: sockets.str, multi: true}],
 );
 
+const userInputPeriodicTable = new BuiltinComponent(
+  'UserInputPeriodicTable',
+  type,
+  menu,
+  [...commonInputs, {...commonDefaultValues, socket: sockets.str}],
+  [commonOutputs.dep, {key: 'selectedElements', title: 'Selected elements', socket: sockets.str, multi: true}],
+);
+
 class ChooseComponent extends BuiltinComponent {
   constructor() {
     super(
@@ -141,5 +149,6 @@ export default [
   userInputBool,
   userInputFile,
   userInputCropImages,
+  userInputPeriodicTable,
   new ChooseComponent(),
 ];

@@ -8,6 +8,7 @@
 * Added experimental plugin hook `kadi_get_storages` to register custom
   storage providers.
 * Added an API endpoint to retrieve all tags.
+* Added a new builtin user input node in experimental workflow editor.
 
 **Changes**
 
