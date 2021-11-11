@@ -120,6 +120,10 @@ def _get_image_thumbnail(file):
 
         try:
             with Image.open(f) as image:
+                # Special handling to support 16 bit TIFF images.
+                if image.format == "TIFF" and image.mode == "I;16":
+                    image = image.point(lambda i: i * (1 / 256)).convert("L")
+
                 image.thumbnail((1024, 1024))
                 image.save(image_data, format="PNG")
 

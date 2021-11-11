@@ -211,7 +211,7 @@ def complete_file_upload(storage, upload):
 
             update_object(file, size=upload.size, checksum=calculated_checksum)
 
-        # Move the merged upload to the correct location.
+        # Move the completed upload to the correct location.
         filepath = storage.create_filepath(str(file.id))
         storage.move(upload_path, filepath)
 

@@ -21,6 +21,7 @@
 
 * Fixed some nodes not allowing multiple connections in output ports in
   experimental workflow editor.
+* Fixed image preview not working for TIFF images using 16 bit pixels.
 
 ## 0.18.1 (2021-10-18)
 

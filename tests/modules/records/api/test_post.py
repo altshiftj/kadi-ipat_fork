@@ -317,21 +317,21 @@ def test_direct_upload_file_exists(
 @pytest.mark.parametrize(
     "checksum, status_code",
     [
-        # Correct checksum
+        # Correct checksum.
         ("ea416ed0759d46a8de58f63a59077499", 201),
-        # Wrong checksum
+        # Wrong checksum.
         ("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 500),
-        # No checksum
+        # No checksum.
         (None, 201),
     ],
 )
 def test_direct_upload_checksum(
-    api_client,
-    dummy_access_token,
-    dummy_record,
-    dummy_direct_storage,
     checksum,
     status_code,
+    api_client,
+    dummy_access_token,
+    dummy_direct_storage,
+    dummy_record,
 ):
     """Test the checksum handling of the "api.upload_file" endpoint."""
     client = api_client(dummy_access_token)

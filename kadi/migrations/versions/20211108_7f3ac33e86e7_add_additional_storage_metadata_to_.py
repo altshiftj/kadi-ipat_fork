@@ -1,4 +1,4 @@
-"""Add calculated checksum storage type
+"""Add additional storage metadata to uploads
 
 Revision ID: 7f3ac33e86e7
 Revises: 9ea41f46e661
@@ -8,6 +8,7 @@ Create Date: 2021-11-08 10:52:39.551416
 import sqlalchemy as sa
 from alembic import op
 
+import kadi.lib.migration_types
 
 # revision identifiers, used by Alembic.
 revision = "7f3ac33e86e7"
