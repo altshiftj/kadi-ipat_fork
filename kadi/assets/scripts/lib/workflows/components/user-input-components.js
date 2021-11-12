@@ -94,7 +94,7 @@ class ChooseComponent extends BuiltinComponent {
   builder(node) {
     super.builder(node);
 
-    node.prevOptions = 0;
+    node.meta.prevOptions = 0;
     node.addControl(new PortControl('options', 'Options'));
 
     this.editor.on('controlchanged', (control) => {
@@ -104,12 +104,12 @@ class ChooseComponent extends BuiltinComponent {
 
       const options = node.data.options;
 
-      if (options > node.prevOptions) {
-        for (let i = node.prevOptions; i < options; i++) {
+      if (options > node.meta.prevOptions) {
+        for (let i = node.meta.prevOptions; i < options; i++) {
           node.addInput(new Rete.Input(`option${i}`, `Option ${i + 1}`, sockets.str));
         }
       } else {
-        for (let i = options; i < node.prevOptions; i++) {
+        for (let i = options; i < node.meta.prevOptions; i++) {
           const input = node.inputs.get(`option${i}`);
           // Reverse loop since we are removing the connections as we loop.
           for (let j = input.connections.length - 1; j >= 0; j--) {
@@ -120,7 +120,7 @@ class ChooseComponent extends BuiltinComponent {
       }
 
       node.vueContext.$forceUpdate();
-      node.prevOptions = options;
+      node.meta.prevOptions = options;
     });
   }
 

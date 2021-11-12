@@ -22,6 +22,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
 
     // Register all custom events.
     this.bind('controlchanged');
+    this.bind('profilechanged');
     this.bind('socketenter');
     this.bind('socketleave');
 
@@ -33,6 +34,16 @@ export default class WorkflowEditor extends Rete.NodeEditor {
 
     // Disable zoom on double click.
     this.on('zoom', ({source}) => source !== 'dblclick');
+
+    // Move the currently selected node to the 'top' of the DOM, if not already the case.
+    this.on('nodeselected', (node) => {
+      const nodeElement = this.view.nodes.get(node).el;
+      const parentElement = nodeElement.parentElement;
+
+      if (parentElement.lastElementChild !== nodeElement) {
+        parentElement.lastElementChild.after(nodeElement);
+      }
+    });
   }
 
   static iterValueAt(iterator, index) {

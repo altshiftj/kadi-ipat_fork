@@ -367,7 +367,16 @@ export default {
     });
 
     // Handle unsaved changes on all relevant events.
-    this.editor.on('controlchanged nodecreated noderemoved nodetranslated connectioncreated connectionremoved', () => {
+    const events = [
+      'controlchanged',
+      'profilechanged',
+      'nodecreated',
+      'noderemoved',
+      'nodetranslated',
+      'connectioncreated',
+      'connectionremoved',
+    ];
+    this.editor.on(events.join(' '), () => {
       if (!this.editor.silent) {
         this.unsavedChanges_ = true;
       }

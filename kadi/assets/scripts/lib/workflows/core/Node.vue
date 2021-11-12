@@ -13,9 +13,35 @@
    - limitations under the License. -->
 
 <template>
-  <div class="node" :class="[selected(), node.type]">
+  <div class="node" :class="[selected(), node.type]" :title="node.name">
+    <!-- Title and execution profiles -->
     <div class="mx-3 mb-3 text-center" v-if="node.type !== 'source'">
-      <strong>{{ node.name }}</strong>
+      <div class="d-flex justify-content-between align-items-center">
+        <strong>{{ node.name }}</strong>
+        <div class="dropdown ml-4" @pointerdown.stop>
+          <button type="button"
+                  class="btn btn-sm dropdown-btn"
+                  data-toggle="dropdown"
+                  data-display="static"
+                  :title="executionProfile">
+            <i :class="getExecutionProfileIcon(executionProfile)"></i>
+          </button>
+          <div class="dropdown-menu m-0 p-0">
+            <div class="dropdown-header px-2 py-1">Execution profile</div>
+            <div class="dropdown-divider my-0"></div>
+            <button type="button"
+                    class="dropdown-item px-2"
+                    :class="{'active': profile === executionProfile}"
+                    @click="updateExecutionProfile(profile)"
+                    v-for="profile in executionProfiles"
+                    :key="profile">
+              <small>
+                <i :class="getExecutionProfileIcon(profile)"></i> {{ profile }}
+              </small>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="content">
       <!-- Inputs-->
@@ -23,14 +49,14 @@
         <div class="input" v-for="input in inputs()" :key="input.key">
           <socket v-socket:input="input"
                   type="input"
+                  :title="input.name"
                   :editor="editor"
                   :socket="input.socket"
                   :used="input.connections.length > 0"
                   :multi="input.multipleConnections">
           </socket>
           <span :title="input.name">
-            {{ input.name }}
-            <strong v-if="input.param && input.param.required">*</strong>
+            {{ input.name }} <strong v-if="input.param && input.param.required">*</strong>
           </span>
         </div>
       </div>
@@ -64,6 +90,14 @@ $bg-program: #2c3e50;
 
 $io-margin: 5px;
 
+.dropdown-header {
+  color: black;
+}
+
+.dropdown-menu {
+  min-width: 0;
+}
+
 .node {
   background: rgba($bg-builtin, 0.85);
   border: 2px solid #2e2e2e;
@@ -96,6 +130,10 @@ $io-margin: 5px;
     padding: $socket-margin $socket-size * 0.5 + $socket-margin;
   }
 
+  .dropdown-btn {
+    border: 1px solid rgba(black, 0.3);
+  }
+
   .input {
     margin-bottom: $io-margin;
     margin-top: $io-margin;
@@ -111,11 +149,21 @@ $io-margin: 5px;
   &.env {
     background: rgba($bg-env, 0.85);
     color: white;
+
+    .dropdown-btn {
+      border: 1px solid rgba(white, 0.3);
+      color: white;
+    }
   }
 
   &.program {
     background: rgba($bg-program, 0.85);
     color: white;
+
+    .dropdown-btn {
+      border: 1px solid rgba(white, 0.3);
+      color: white;
+    }
   }
 
   &:hover, &.selected {
@@ -140,6 +188,30 @@ export default {
   mixins: [VueRenderPlugin.mixin],
   components: {
     Socket,
+  },
+  data() {
+    return {
+      executionProfile: this.node.executionProfile,
+      executionProfileIcons: {
+        Default: 'fas fa-play',
+        Skip: 'fas fa-ban',
+        Detached: 'fas fa-unlink',
+      },
+    };
+  },
+  props: {
+    executionProfiles: Array,
+  },
+  methods: {
+    getExecutionProfileIcon(profile) {
+      return this.executionProfileIcons[profile] || 'fas fa-question';
+    },
+    updateExecutionProfile(profile) {
+      if (this.executionProfile !== profile) {
+        this.executionProfile = this.node.executionProfile = profile;
+        this.editor.trigger('profilechanged');
+      }
+    },
   },
   mounted() {
     // Register all control events, including custom ones.

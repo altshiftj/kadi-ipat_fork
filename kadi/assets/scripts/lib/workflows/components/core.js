@@ -54,6 +54,8 @@ export const commonOutputs = {
   env: {key: 'env', title: 'env', socket: sockets.env},
 };
 
+const executionProfiles = ['Default', 'Skip', 'Detached'];
+
 // Builtin input keys/port types of tool nodes that require special handling.
 const builtinInputKeys = [commonInputs.dep.key, commonInputs.pipe.key, commonInputs.env.key];
 
@@ -62,6 +64,7 @@ class BaseComponent extends Rete.Component {
     super(name);
     this.type = type;
     this.data.component = Node;
+    this.data.props = {executionProfiles};
   }
 
   static makeInput(input) {
@@ -74,18 +77,35 @@ class BaseComponent extends Rete.Component {
 
   /* eslint-disable class-methods-use-this */
   builder(node) {
+    node.type = this.type;
+
     // Check whether the node already has a UUID from loading it via a Flow file.
     if (typeof (node.id) === 'number') {
       node.id = `{${uuidv4()}}`;
     }
-    node.type = this.type;
+
+    // Retrieve any potential properties from flow nodes and delete them from the data property.
+    if (node.data._meta) {
+      for (const [key, value] of Object.entries(node.data._meta)) {
+        node[key] = value;
+      }
+      delete node.data._meta;
+    }
+
+    if (!node.executionProfile) {
+      node.executionProfile = executionProfiles[0];
+    }
   }
 
   fromFlow(flowNode) {
     const node = {
       id: flowNode.id,
       name: flowNode.model.name,
-      data: {},
+      // Only some properties are passed to the created node and therefore the builder function, so we use the data
+      // property to pass additional meta properties from a flow node.
+      data: {_meta: {
+        executionProfile: flowNode.model.executionProfile,
+      }},
       inputs: new Map(),
       outputs: new Map(),
       position: [flowNode.position.x, flowNode.position.y],
@@ -96,8 +116,14 @@ class BaseComponent extends Rete.Component {
   toFlow(node) {
     const flowNode = {
       id: node.id,
-      model: {name: node.name},
-      position: {x: node.position[0], y: node.position[1]},
+      model: {
+        name: node.name,
+        executionProfile: node.executionProfile,
+      },
+      position: {
+        x: node.position[0],
+        y: node.position[1],
+      },
     };
     return flowNode;
   }
@@ -282,15 +308,13 @@ export class ToolComponent extends BaseComponent {
   toFlow(node) {
     const flowNode = super.toFlow(node);
 
-    flowNode.model = {
-      name: this.type === 'program' ? 'ToolNode' : 'EnvNode',
-      tool: {
-        name: this.tool.name,
-        version: this.tool.version,
-        // Take the path of the tool if it is included or fall back to its name.
-        path: this.tool.path || this.tool.name,
-        ports: [],
-      },
+    flowNode.model.name = this.type === 'program' ? 'ToolNode' : 'EnvNode';
+    flowNode.model.tool = {
+      name: this.tool.name,
+      version: this.tool.version,
+      // Take the path of the tool if it is included or fall back to its name.
+      path: this.tool.path || this.tool.name,
+      ports: [],
     };
 
     let iterator = node.inputs.values();

@@ -80,7 +80,7 @@ class BranchComponent extends BuiltinComponent {
   builder(node) {
     super.builder(node);
 
-    node.prevBranches = 0;
+    node.meta.prevBranches = 0;
     node.addControl(new PortControl('branches', 'Branches'));
 
     this.editor.on('controlchanged', (control) => {
@@ -90,12 +90,12 @@ class BranchComponent extends BuiltinComponent {
 
       const branches = node.data.branches;
 
-      if (branches > node.prevBranches) {
-        for (let i = node.prevBranches; i < branches; i++) {
+      if (branches > node.meta.prevBranches) {
+        for (let i = node.meta.prevBranches; i < branches; i++) {
           node.addOutput(new Rete.Output(`branch${i}`, `Branch ${i + 1}`, sockets.dep, true));
         }
       } else {
-        for (let i = branches; i < node.prevBranches; i++) {
+        for (let i = branches; i < node.meta.prevBranches; i++) {
           const output = node.outputs.get(`branch${i}`);
           // Reverse loop since we are removing the connections as we loop.
           for (let j = output.connections.length - 1; j >= 0; j--) {
@@ -106,7 +106,7 @@ class BranchComponent extends BuiltinComponent {
       }
 
       node.vueContext.$forceUpdate();
-      node.prevBranches = branches;
+      node.meta.prevBranches = branches;
     });
   }
 
