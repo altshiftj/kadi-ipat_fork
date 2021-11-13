@@ -25,9 +25,10 @@ from kadi.lib.storage.local import LocalStorage
 
 def test_filepath_from_name():
     """Test if creating a filepath from a name works correctly."""
-    assert LocalStorage.filepath_from_name("abcdefghij") == os.path.join(
-        "ab", "cd", "ef", "ghij"
-    )
+    assert LocalStorage.filepath_from_name("abcdef", dir_len=2, num_dirs=3) == "abcdef"
+    assert LocalStorage.filepath_from_name(
+        "abcdefgh", dir_len=2, num_dirs=3
+    ) == os.path.join("ab", "cd", "ef", "gh")
 
 
 def test_remove_empty_parent_dirs(tmp_path):

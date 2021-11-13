@@ -21,6 +21,7 @@ from wtforms.validators import Length
 from wtforms.validators import ValidationError
 
 from .models import Template
+from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import none
 from kadi.lib.conversion import normalize
@@ -71,6 +72,7 @@ class BaseTemplateForm(KadiForm):
 
     description = LFTextAreaField(
         _l("Description"),
+        filters=[empty_str],
         validators=[
             Length(max=Template.Meta.check_constraints["description"]["length"]["max"])
         ],
@@ -116,7 +118,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
     record_title = StringField(
         _l("Title"),
-        filters=[normalize],
+        filters=[normalize, empty_str],
         validators=[
             Length(max=Record.Meta.check_constraints["title"]["length"]["max"])
         ],
@@ -124,7 +126,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
     record_identifier = StringField(
         _l("Identifier"),
-        filters=[lower, strip],
+        filters=[lower, strip, empty_str],
         validators=[
             Length(max=Record.Meta.check_constraints["identifier"]["length"]["max"])
         ],
@@ -140,6 +142,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
     record_description = LFTextAreaField(
         _l("Description"),
+        filters=[empty_str],
         validators=[
             Length(max=Record.Meta.check_constraints["description"]["length"]["max"])
         ],

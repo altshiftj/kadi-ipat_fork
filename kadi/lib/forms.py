@@ -179,7 +179,7 @@ class DynamicSelectField(_SelectField, DictFieldMixin):
         self.initial = None
 
         kwargs["default"] = None
-        kwargs["choices"] = None
+        kwargs["choices"] = []
         kwargs["validate_choice"] = False
 
         super().__init__(*args, **kwargs)
@@ -202,12 +202,10 @@ class DynamicMultiSelectField(SelectMultipleField, DictFieldMixin):
         self.initial = []
 
         kwargs["default"] = []
-        kwargs["choices"] = None
+        kwargs["choices"] = []
+        kwargs["validate_choice"] = False
 
         super().__init__(*args, **kwargs)
-
-    def pre_validate(self, form):
-        """Does nothing since the choices are populated dynamically."""
 
     def to_dict(self):
         data = super().to_dict()

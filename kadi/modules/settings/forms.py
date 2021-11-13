@@ -23,6 +23,7 @@ from wtforms.validators import Length
 from wtforms.validators import Optional
 
 from kadi.lib.api.models import AccessToken
+from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.forms import BooleanField
@@ -62,6 +63,7 @@ class EditProfileForm(KadiForm):
 
     about = LFTextAreaField(
         _l("About"),
+        filters=[empty_str],
         validators=[Length(max=User.Meta.check_constraints["about"]["length"]["max"])],
     )
 
@@ -117,7 +119,7 @@ class ChangePasswordForm(KadiForm):
 
 
 class NewAccessTokenForm(KadiForm):
-    """A form for use in creating new acces tokens."""
+    """A form for use in creating new access tokens."""
 
     name = StringField(
         _l("Name"),

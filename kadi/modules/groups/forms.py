@@ -17,6 +17,7 @@ from wtforms.validators import DataRequired
 from wtforms.validators import Length
 
 from .models import Group
+from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
@@ -57,6 +58,7 @@ class BaseGroupForm(KadiForm):
 
     description = LFTextAreaField(
         _l("Description"),
+        filters=[empty_str],
         validators=[
             Length(max=Group.Meta.check_constraints["description"]["length"]["max"])
         ],

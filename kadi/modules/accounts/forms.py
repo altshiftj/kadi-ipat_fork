@@ -75,13 +75,13 @@ class ShibLoginForm(KadiForm):
     display names of all valid identity providers.
     """
 
-    idp = SelectField(_l("Institution"), choices=[], validators=[DataRequired()])
+    idp = SelectField(
+        _l("Institution"),
+        choices=ShibProvider.get_choices,
+        validators=[DataRequired()],
+    )
 
     submit = SubmitField(_l("Login"))
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.idp.choices = ShibProvider.get_choices()
 
 
 class RegistrationForm(KadiForm):

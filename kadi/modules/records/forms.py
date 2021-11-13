@@ -26,6 +26,7 @@ from .models import File
 from .models import Record
 from .models import RecordLink
 from kadi.ext.db import db
+from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import none
 from kadi.lib.conversion import normalize
@@ -88,6 +89,7 @@ class BaseRecordForm(KadiForm):
 
     description = LFTextAreaField(
         _l("Description"),
+        filters=[empty_str],
         validators=[
             Length(max=Record.Meta.check_constraints["description"]["length"]["max"])
         ],

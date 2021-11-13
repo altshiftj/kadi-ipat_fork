@@ -158,7 +158,7 @@ def upload_chunk(record_id, upload_id):
             file_object=request.files[form.blob.name],
             index=form.index.data,
             size=form.size.data,
-            checksum=form.checksum.data if form.checksum.data else None,
+            checksum=form.checksum.data,
         )
 
         return json_response(200, UploadSchema().dump(upload))

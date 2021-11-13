@@ -18,6 +18,7 @@ from wtforms.validators import Length
 
 from .models import Collection
 from kadi.ext.db import db
+from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
@@ -67,6 +68,7 @@ class BaseCollectionForm(KadiForm):
 
     description = LFTextAreaField(
         _l("Description"),
+        filters=[empty_str],
         validators=[
             Length(
                 max=Collection.Meta.check_constraints["description"]["length"]["max"]

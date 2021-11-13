@@ -107,7 +107,7 @@ def save_chunk(*, upload, file_object, index, size, checksum=None):
         storage.save(filepath, file_object)
         storage.validate_size(filepath, size)
 
-        if checksum is not None:
+        if checksum:
             storage.validate_checksum(filepath, checksum)
 
         chunk.state = "active"

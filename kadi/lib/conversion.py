@@ -134,6 +134,18 @@ def none(value):
     return value
 
 
+def empty_str(value):
+    """Return an empty string if a given value is ``None``.
+
+    :param value: A value to check for being ``None``.
+    :return: The unmodified value or an empty string if it is ``None``.
+    """
+    if value is None:
+        return ""
+
+    return value
+
+
 def to_primitive_type(value):
     """Convert any non-primitive value to a string.
 
