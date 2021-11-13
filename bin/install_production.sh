@@ -249,12 +249,6 @@ if [[ ! -f "/etc/systemd/system/kadi-celery.service" ]]; then
   mv ${KADI_HOME}/kadi-celery.service /etc/systemd/system/
   mv ${KADI_HOME}/kadi-celerybeat.service /etc/systemd/system/
 
-  mkdir /var/log/celery
-  chown ${KADI_USER}:${KADI_GROUP} /var/log/celery
-
-  echo "d /run/celery 0755 ${KADI_USER} ${KADI_GROUP}" > /usr/lib/tmpfiles.d/celery.conf
-  systemd-tmpfiles --create
-
   systemctl daemon-reload
   systemctl enable kadi-celery kadi-celerybeat
 

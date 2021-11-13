@@ -244,25 +244,6 @@ necessary. Once both configurations are suitable, they can be enabled like this:
     sudo mv /opt/kadi/kadi-celery.service /etc/systemd/system/
     sudo mv /opt/kadi/kadi-celerybeat.service /etc/systemd/system/
 
-The services need access to the ``/var/log/celery`` directory to store logs, which has
-to be created with the appropriate permissions. Note that the user and group need to be
-set depending on what values were set in the unit file.
-
-.. code-block:: bash
-
-    sudo mkdir /var/log/celery
-    sudo chown -R kadi:www-data /var/log/celery
-
-To store temporary files, access to the ``/run/celery`` directory is needed as well.
-Since all directories in ``/run`` are ephemeral, they have to be recreated on each
-reboot. To do so, an appropriate configuration has to be created in
-``/usr/lib/tmpfiles.d``. Again, the user and group need to be set appropriately.
-
-.. code-block:: bash
-
-    echo "d /run/celery 0755 kadi www-data" | sudo tee /usr/lib/tmpfiles.d/celery.conf
-    sudo systemd-tmpfiles --create
-
 To let systemd know about the new services and also configure them to start
 automatically when the system boots, the following commands can be used:
 
@@ -271,8 +252,8 @@ automatically when the system boots, the following commands can be used:
     sudo systemctl daemon-reload
     sudo systemctl enable kadi-celery kadi-celerybeat
 
-Additionally, a logrotate config file may be created to make sure that any log files
-created by celery are rotated and compressed once a week:
+Additionally, a logrotate config file can be created to make sure that any log files
+created by celery (in ``/var/log/celery``) are rotated and compressed once a week:
 
 .. code-block:: bash
 
