@@ -6,12 +6,20 @@ Python and Virtualenv
 
 As the backend code of the application is based on `Flask
 <https://flask.palletsprojects.com>`__ and multiple other Python libraries, Python 3
-needs to be installed (note that version 3.6 or greater is required). This should
-generally be the case already, otherwise it can be installed using:
+needs to be installed. This should generally be the case already, otherwise it can be
+installed using:
 
 .. code-block:: bash
 
     sudo apt install python3
+
+.. note::
+    Note that a Python version >=3.6 and <3.10 is required. The currently installed
+    version can be checked using:
+
+    .. code-block:: bash
+
+        python3 --version
 
 To create an isolated environment for the application and its dependencies, it is highly
 recommended to use `Virtualenv <https://virtualenv.pypa.io/en/stable>`__, which can be
@@ -31,7 +39,7 @@ The following command installs all of them:
 
 .. code-block:: bash
 
-    sudo apt install libmagic1 build-essential python3-dev libpq-dev
+    sudo apt install libmagic1 build-essential python3-dev libpq-dev libpcre3-dev
 
 PostgreSQL
 ~~~~~~~~~~

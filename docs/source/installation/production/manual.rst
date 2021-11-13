@@ -18,26 +18,13 @@ Elasticsearch
 
 .. include:: ../_elasticsearch.rst
 
-uWSGI
-~~~~~
-
-`uWSGI <https://uwsgi-docs.readthedocs.io/en/latest>`__ is an application server
-implementing the WSGI interface, used to serve the actual Python application. It can be
-installed like this:
-
-.. code-block:: bash
-
-    sudo apt install uwsgi uwsgi-plugin-python3
-
-The python3 plugin is needed as well, since the distro-supplied uWSGI package is built
-in a modular way.
-
 Apache
 ~~~~~~
 
 The `Apache HTTP Server <https://httpd.apache.org>`__ is used as a reverse proxy server
-in front of uWSGI, handling the actual HTTP requests. The server as well as all
-additionally required modules can be installed like this:
+in front of the application server (which will be installed later), handling the actual
+HTTP requests. The server as well as all additionally required modules can be installed
+like this:
 
 .. code-block:: bash
 
@@ -76,7 +63,11 @@ this:
 
 .. code-block:: bash
 
-    kadi $ pip install kadi
+    kadi $ pip install kadi[prod]
+
+Using the ``[prod]`` modifier will also install `uWSGI
+<https://uwsgi-docs.readthedocs.io/en/latest>`, which is the application server used to
+serve the actual Python application.
 
 Configuration
 -------------
@@ -162,19 +153,47 @@ To generate a basic configuration for uWSGI, the Kadi CLI can be used:
 
 .. code-block:: bash
 
-    kadi $ kadi utils uwsgi --out ${HOME}/kadi.ini
+    kadi $ kadi utils uwsgi --out ${HOME}/kadi-uwsgi.ini
 
 The generated configuration should be rechecked as further customization may be
+necessary. Once the configuration is suitable, it should be moved to a suitable place:
+
+.. code-block:: bash
+
+    sudo mv /opt/kadi/kadi-uwsgi.ini /etc/
+
+To set up uWSGI as a systemd service, a corresponding unit file needs to be created as
+well:
+
+.. code-block:: bash
+
+    kadi $ kadi utils uwsgi-service --out ${HOME}/kadi-uwsgi.service
+
+Again, the generated configuration should be rechecked as further customization may be
 necessary. Once the configuration is suitable, it can be enabled like this:
 
 .. code-block:: bash
 
-    sudo mv /opt/kadi/kadi.ini /etc/uwsgi/apps-available/
-    sudo ln -s /etc/uwsgi/apps-available/kadi.ini /etc/uwsgi/apps-enabled/
+    sudo mv /opt/kadi/kadi-uwsgi.service /etc/systemd/system/
+
+To let systemd know about the new service and also configure it to start automatically
+when the system boots, the following commands can be used:
+
+.. code-block:: bash
+
+    sudo systemctl daemon-reload
+    sudo systemctl enable kadi-uwsgi
+
+Additionally, a logrotate config file can be created to make sure that any log files
+created by uWSGI are rotated and compressed once a week:
+
+.. code-block:: bash
+
+    echo -e "/var/log/uwsgi/*.log {\n  copytruncate\n  compress\n  delaycompress\n  missingok\n  notifempty\n  rotate 10\n  weekly\n}" | sudo tee /etc/logrotate.d/uwsgi
 
 As uWSGI serves the actual Kadi4Mat application, potential errors will most likely end
 up in the uWSGI log files, unless they occur within a background task run via celery.
-All log files of uWSGI can be found at ``/var/log/uwsgi/app``.
+All log files of uWSGI can be found at ``/var/log/uwsgi``.
 
 Apache
 ~~~~~~
@@ -274,7 +293,7 @@ Finally, all new and modified services have to be restarted:
 
 .. code-block:: bash
 
-    sudo systemctl restart apache2 uwsgi kadi-celery kadi-celerybeat
+    sudo systemctl restart apache2 kadi-uwsgi kadi-celery kadi-celerybeat
 
 Accessing Kadi4Mat
 ------------------

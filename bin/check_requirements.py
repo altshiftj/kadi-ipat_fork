@@ -38,7 +38,11 @@ def check_requirements():
     requirements = OrderedDict()
 
     # Parse the requirement files to collect all direct dependencies.
-    for filename, extra in [("requirements.txt", "-"), ("requirements.dev.txt", "dev")]:
+    for filename, extra in [
+        ("requirements.txt", "-"),
+        ("requirements.dev.txt", "dev"),
+        ("requirements.prod.txt", "prod"),
+    ]:
         with open(
             os.path.join(os.path.dirname(__file__), "..", filename), encoding="utf-8"
         ) as f:

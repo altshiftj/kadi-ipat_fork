@@ -23,7 +23,7 @@ version that a Kadi4Mat installation uses can be retrieved in various ways:
   the current version is up to date. See :ref:`Configuration
   <installation-configuration>` for more information about this interface.
 * Via the web interface at the bottom left of the *About* page when being logged in.
-* Via the Kadi API using the ``/api/info`` endpoint. See also :ref:`HTTP API <httpapi>`.
+* Via the :ref:`HTTP API <httpapi>` using the ``/api/info`` endpoint.
 * Via the Kadi CLI directly on the server:
 
     .. code-block:: bash
@@ -40,21 +40,21 @@ afterwards the web and application server:
 .. code-block:: bash
 
     sudo systemctl stop kadi-celery kadi-celerybeat
-    sudo systemctl stop apache2 uwsgi
+    sudo systemctl stop apache2 kadi-uwsgi
 
 Afterwards, the application can be updated:
 
 .. code-block:: bash
 
-    sudo su - kadi      # Switch to the kadi user
-    pip install kadi -U # Update the application code
-    kadi db upgrade     # Upgrade the database schema
+    sudo su - kadi            # Switch to the kadi user
+    pip install -U kadi[prod] # Update the application code
+    kadi db upgrade           # Upgrade the database schema
 
 Finally, all services can be started again:
 
 .. code-block:: bash
 
-    sudo systemctl start apache2 uwsgi kadi-celery kadi-celerybeat
+    sudo systemctl start apache2 kadi-uwsgi kadi-celery kadi-celerybeat
 
 .. _installation-production-updating-notes:
 
@@ -64,6 +64,70 @@ Update notes
 The following section lists all changes (and corresponding versions) that may require
 additional pre- or post-installation steps for existing installations. For a full list
 of changes, please refer to the :ref:`release history <release-history>`.
+
+Version 0.19.0
+~~~~~~~~~~~~~~
+
+* The installation of uWSGI is now done via pip instead of apt in the installation
+  instructions and script. This will usually install a newer version and will also make
+  the use of Python versions different from the system installation easier. Therefore,
+  it is recommended to switch in existing installations by carrying out the following
+  steps, which will include all update steps in this case as well:
+
+  .. code-block:: bash
+
+      sudo systemctl stop kadi-celery kadi-celerybeat # Stop the celery services
+      sudo systemctl stop apache2 uwsgi               # Stop all other services
+      sudo systemctl disable uwsgi                    # Disable the old uWSGI service
+      sudo apt install libpcre3-dev                   # Install an additional dependency needed to install uWSGI
+
+  Simply disabling the existing service should be sufficient. Afterwards, the new
+  version of uWSGI can be installed via pip by updating the application code:
+
+  .. code-block:: bash
+
+      sudo su - kadi            # Switch to the kadi user
+      pip install -U kadi[prod] # Update the application code
+      kadi db upgrade           # Upgrade the database schema
+
+  To generate a basic configuration for uWSGI, the Kadi CLI can be used:
+
+  .. code-block:: bash
+
+      sudo su - kadi                                # Switch to the kadi user
+      kadi utils uwsgi --out ${HOME}/kadi-uwsgi.ini # Generate a configuration file for uWSGI
+
+  The generated configuration should be rechecked as further customization may be
+  necessary, especially in case any customizations were done to it in the past. Note
+  that the old configuration file can be found at ``/etc/uwsgi/apps-available/kadi.ini``
+  when using the installation instructions or script.
+
+  Once the configuration is suitable, it should be moved to a suitable place:
+
+  .. code-block:: bash
+
+      sudo mv /opt/kadi/kadi-uwsgi.ini /etc/
+
+  This installation of uWSGI also needs an additional systemd unit file:
+
+  .. code-block:: bash
+
+      sudo su - kadi                                            # Switch to the kadi user
+      kadi utils uwsgi-service --out ${HOME}/kadi-uwsgi.service # Generate a systemd unit file for uWSGI
+
+  Again, the generated configuration should be rechecked as further customization may be
+  necessary. Once the configuration is suitable, it can be enabled and started like
+  this (including all other services):
+
+  .. code-block:: bash
+
+      sudo mv /opt/kadi/kadi-uwsgi.service /etc/systemd/system/
+      systemctl daemon-reload
+      systemctl enable kadi-uwsgi
+      systemctl start apache2 kadi-uwsgi kadi-celery kadi-celerybeat
+
+  In case something related to uWSGI does not work, all relevant errors should end up in
+  the log files at ``/var/log/uwsgi``.
 
 Version 0.16.0
 ~~~~~~~~~~~~~~
@@ -86,8 +150,8 @@ Version 0.16.0
 
   .. code-block:: bash
 
-    sudo su - kadi # Switch to the kadi user
-    kadi search remove <index>
+    sudo su - kadi             # Switch to the kadi user
+    kadi search remove <index> # Remove the specified index/indices
 * Some of the basic server configuration templates were adapted, most importantly
   concerning uWSGI. When using a configuration such as described in the installation
   instructions or as generated by the installation script, the file
@@ -131,4 +195,4 @@ Version 0.14.0
 
   .. code-block:: bash
 
-    systemctl restart elasticsearch.service
+    systemctl restart elasticsearch

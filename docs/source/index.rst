@@ -84,9 +84,8 @@ sending suitable HTTP requests to the different endpoints the API provides.
 
 .. note::
     In parallel to the API itself, a Python wrapper library called **kadi-apy** is also
-    under development, which can be used as an easier alternative to using the API
-    directly. More information can be found `here
-    <https://kadi-apy.readthedocs.io/en/stable>`__.
+    under development, which can be used as an alternative to using the API directly.
+    More information can be found `here <https://kadi-apy.readthedocs.io/en/stable>`__.
 
 .. toctree::
     :name: apiref

@@ -18,6 +18,10 @@ set -e
 # Variables #
 #############
 
+PYTHON_INTERPRETER=${1:-python3}
+PYTHON_VERSION_LOWER="6"
+PYTHON_VERSION_UPPER="10"
+
 KADI_USER="kadi"
 KADI_GROUP="www-data"
 KADI_HOME="/opt/kadi"
@@ -26,7 +30,7 @@ KADI_CONFIG_FILE="${KADI_HOME}/config/kadi.py"
 STORAGE_PATH_DEFAULT="${KADI_HOME}/storage"
 MISC_UPLOADS_PATH_DEFAULT="${KADI_HOME}/uploads"
 
-UWSGI_CONFIG_FILE="/etc/uwsgi/apps-available/kadi.ini"
+UWSGI_CONFIG_FILE="/etc/kadi-uwsgi.ini"
 APACHE_CONFIG_FILE="/etc/apache2/sites-available/kadi.conf"
 
 CERT_FILE="/etc/ssl/certs/kadi.crt"
@@ -88,8 +92,30 @@ fi
 info "Installing dependencies..."
 
 apt update
-apt install -y libmagic1 build-essential python3-dev libpq-dev openssl python3 virtualenv postgresql redis-server \
-               elasticsearch uwsgi uwsgi-plugin-python3 apache2 libapache2-mod-proxy-uwsgi libapache2-mod-xsendfile
+apt install -y libmagic1 build-essential python3-dev libpq-dev libpcre3-dev openssl python3 python3-venv postgresql \
+               redis-server elasticsearch apache2 libapache2-mod-proxy-uwsgi libapache2-mod-xsendfile
+
+
+info "Verifying Python version..."
+
+if [[ ! $(which ${PYTHON_INTERPRETER}) ]]; then
+  tput setaf 1
+  echo "Python interpreter '${PYTHON_INTERPRETER}' could not be found."
+  tput sgr0
+  exit 1
+fi
+
+echo "Using Python interpreter '${PYTHON_INTERPRETER}'."
+
+if [[ $(${PYTHON_INTERPRETER} -c "import sys;print(${PYTHON_VERSION_LOWER}<=sys.version_info.minor<${PYTHON_VERSION_UPPER})") == "True" ]]; then
+  echo "Installed Python version is >=3.${PYTHON_VERSION_LOWER} and <3.${PYTHON_VERSION_UPPER}."
+else
+  tput setaf 3
+  echo "The currently installed Python version is not suitable, Python version >=3.${PYTHON_VERSION_LOWER} and <3.${PYTHON_VERSION_UPPER} is required."
+  tput sgr0
+  echo "Please check the installation instructions on how to install a newer version."
+  exit 1
+fi
 
 
 info "Configuring and starting Elasticsearch..."
@@ -128,7 +154,8 @@ fi
 info "Setting up virtual environment..."
 
 if [[ ! -d ${KADI_HOME}/venv ]]; then
-  sudo -H -u ${KADI_USER} bash -c 'virtualenv -p python3 ${HOME}/venv'
+  sudo -H -u ${KADI_USER} bash -c "${PYTHON_INTERPRETER} -m venv \${HOME}/venv"
+  echo "Virtual environment created."
 else
   echo "Virtual environment already exists."
 fi
@@ -136,7 +163,9 @@ fi
 
 info "Installing Kadi..."
 
-kadi 'pip install kadi'
+kadi 'pip install wheel'
+kadi 'pip install -U pip'
+kadi 'pip install kadi[prod]'
 
 
 info "Setting up database user '${DB_USER}'..."
@@ -208,14 +237,22 @@ else
 fi
 
 
-info "Configuring uwsgi..."
+info "Configuring uWSGI..."
 
 if [[ ! -f ${UWSGI_CONFIG_FILE} ]]; then
-  kadi "kadi utils uwsgi --default --out ${KADI_HOME}/kadi.ini"
-  mv ${KADI_HOME}/kadi.ini /etc/uwsgi/apps-available/
-  ln -s ${UWSGI_CONFIG_FILE} /etc/uwsgi/apps-enabled/
+  kadi "kadi utils uwsgi --default --out ${KADI_HOME}/kadi-uwsgi.ini"
+  mv ${KADI_HOME}/kadi-uwsgi.ini /etc/
+
+  kadi "kadi utils uwsgi-service --default --out ${KADI_HOME}/kadi-uwsgi.service"
+  mv ${KADI_HOME}/kadi-uwsgi.service /etc/systemd/system/
+
+  systemctl daemon-reload
+  systemctl enable kadi-uwsgi
+
+  echo -e "/var/log/uwsgi/*.log {\n  copytruncate\n  compress\n  delaycompress\n  missingok\n  notifempty\n  rotate 10\n  weekly\n}" \
+    > /etc/logrotate.d/uwsgi
 else
-  echo "uwsgi is already configured."
+  echo "uWSGI is already configured."
 fi
 
 
@@ -267,7 +304,7 @@ kadi 'kadi search init'
 
 info "Restarting services..."
 
-systemctl restart apache2 uwsgi kadi-celery kadi-celerybeat
+systemctl restart apache2 kadi-uwsgi kadi-celery kadi-celerybeat
 echo "Restarted services."
 
 echo ""
@@ -282,7 +319,7 @@ tput sgr0
 echo "The web server is currently using a self-signed certificate, which should only be used internally or for testing." \
      "Once you want to use another certificate, make sure to adapt the corresponding values in the Apache configuration file ('${APACHE_CONFIG_FILE}')." \
      "The generated certificate file ('${CERT_FILE}') and key file ('${KEY_FILE}') can be safely deleted afterwards."
-echo "Also, pease recheck and, if necessary, adapt the Kadi ('${KADI_CONFIG_FILE}') and uwsgi ('${UWSGI_CONFIG_FILE}') configuration files."
+echo "Also, pease recheck and, if necessary, adapt the Kadi ('${KADI_CONFIG_FILE}') and uWSGI ('${UWSGI_CONFIG_FILE}') configuration files."
 
 }
 

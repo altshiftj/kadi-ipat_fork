@@ -17,6 +17,8 @@
   even if the amount of total items is `0`.
 * Return no search results when searching records via the API and all given
   collections to filter are invalid.
+* Changed the way uWSGI is installed in the installation instructions and
+  script. Please see the relevant update notes in the documentation.
 
 **Fixes**
 

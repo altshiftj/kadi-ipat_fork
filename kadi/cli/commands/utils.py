@@ -28,6 +28,7 @@ from kadi.cli.utils import success
 DEFAULT_USER = "kadi"
 DEFAULT_GROUP = "www-data"
 DEFAULT_CONFIG_FILE = "/opt/kadi/config/kadi.py"
+DEFAULT_INI_FILE = "/etc/kadi-uwsgi.ini"
 DEFAULT_CERT_FILE = "/etc/ssl/certs/kadi.crt"
 DEFAULT_KEY_FILE = "/etc/ssl/private/kadi.key"
 
@@ -124,13 +125,39 @@ def uwsgi(default, out):
         kadi_config = click.prompt("Kadi config file", default=DEFAULT_CONFIG_FILE)
 
     _generate_config(
-        "kadi.ini",
+        "kadi-uwsgi.ini",
         outfile=out,
         kadi_root=current_app.root_path,
         venv_path=sys.prefix,
         uid=uid,
         gid=gid,
         kadi_config=kadi_config,
+    )
+
+
+@utils.command()
+@click.option("--default", is_flag=True, help="Use the default values for all prompts.")
+@click.option(
+    "--out", type=click.File(mode="w"), help="Output file (e.g. kadi-uwsgi.service)."
+)
+def uwsgi_service(default, out):
+    """Generate a basic systemd unit file for uWSGI."""
+    if default:
+        uid = DEFAULT_USER
+        gid = DEFAULT_GROUP
+        kadi_ini = DEFAULT_INI_FILE
+    else:
+        uid = click.prompt("User the service will run under", default=DEFAULT_USER)
+        gid = click.prompt("Group the service will run under", default=DEFAULT_GROUP)
+        kadi_ini = click.prompt("uWSGI config file", default=DEFAULT_INI_FILE)
+
+    _generate_config(
+        "kadi-uwsgi.service",
+        outfile=out,
+        uwsgi_bin=os.path.join(sys.prefix, "bin", "uwsgi"),
+        uid=uid,
+        gid=gid,
+        kadi_ini=kadi_ini,
     )
 
 
