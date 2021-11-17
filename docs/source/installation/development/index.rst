@@ -50,3 +50,4 @@ cloning, pointing to the new fork, is always called ``origin``):
     manual
     docker
     hybrid
+    python

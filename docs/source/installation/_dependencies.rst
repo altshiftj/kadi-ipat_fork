@@ -14,12 +14,18 @@ installed using:
     sudo apt install python3
 
 .. note::
-    Note that a Python version >=3.6 and <3.10 is required. The currently installed
+    Note that a Python version >=3.7 and <3.11 is required. The currently installed
     version can be checked using:
 
     .. code-block:: bash
 
         python3 --version
+
+    If the currently installed Python version is not suitable, please see the
+    instructions on how to install and use a different Python version for
+    :ref:`production <installation-production-python>` or :ref:`development
+    <installation-development-python>`. Please also note the section about using virtual
+    environments, which will be relevant in a later step.
 
 To create an isolated environment for the application and its dependencies, it is highly
 recommended to use `Virtualenv <https://virtualenv.pypa.io/en/stable>`__, which can be

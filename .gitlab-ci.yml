@@ -39,21 +39,6 @@ npm-audit:
     - npm install
     - npm run audit
 
-test-py36:
-  stage: test
-  tags:
-    - docker
-  image: python:3.6-buster
-  services:
-    - postgres:13
-  script:
-    - pip install tox
-    - tox -e py36
-  artifacts:
-    when: always
-    reports:
-      junit: report.xml
-
 test-py37:
   stage: test
   tags:
@@ -94,6 +79,21 @@ test-py39:
   script:
     - pip install tox
     - tox -e py39
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
+
+test-py310:
+  stage: test
+  tags:
+    - docker
+  image: python:3.10-buster
+  services:
+    - postgres:13
+  script:
+    - pip install tox
+    - tox -e py310
   artifacts:
     when: always
     reports:

@@ -15,7 +15,7 @@ Preparations
     application.
 
 Before performing the update, it is highly recommended to take a look at the
-:ref:`update notes <installation-production-updating-notes>` below to be informed about
+:ref:`update notes <installation-production-update-notes>` below to be informed about
 any new installation requirements or considerations between versions. The current
 version that a Kadi4Mat installation uses can be retrieved in various ways:
 
@@ -56,7 +56,7 @@ Finally, all services can be started again:
 
     sudo systemctl start apache2 kadi-uwsgi kadi-celery kadi-celerybeat
 
-.. _installation-production-updating-notes:
+.. _installation-production-update-notes:
 
 Update notes
 ------------
@@ -68,7 +68,11 @@ of changes, please refer to the :ref:`release history <release-history>`.
 Version 0.19.0
 ~~~~~~~~~~~~~~
 
-* The installation of uWSGI is now done via pip instead of apt in the installation
+* Support for Python version 3.6 was removed, as official support for this version ends
+  in December 2021. For existing installations that use Python 3.6, please see the
+  instructions on how to install and use a
+  :ref:`different Python version <installation-production-python>`.
+* The installation of uWSGI is now done via pip instead of APT in the installation
   instructions and script. This will usually install a newer version and will also make
   the use of Python versions different from the system installation easier. Therefore,
   it is recommended to switch in existing installations by carrying out the following
@@ -172,7 +176,7 @@ Version 0.15.0
   with ``psycopg2``, as the former is not actually supposed to be used in productive
   environments. As the new package needs to be built from source, it requires some
   additional build prerequisites. For existing installations, these can e.g. be
-  installed via apt by running the following command:
+  installed via APT by running the following command:
 
   .. code-block:: bash
 

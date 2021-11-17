@@ -19,8 +19,8 @@ set -e
 #############
 
 PYTHON_INTERPRETER=${1:-python3}
-PYTHON_VERSION_LOWER="6"
-PYTHON_VERSION_UPPER="10"
+PYTHON_VERSION_LOWER="7"
+PYTHON_VERSION_UPPER="11"
 
 KADI_USER="kadi"
 KADI_GROUP="www-data"
@@ -108,12 +108,12 @@ fi
 echo "Using Python interpreter '${PYTHON_INTERPRETER}'."
 
 if [[ $(${PYTHON_INTERPRETER} -c "import sys;print(${PYTHON_VERSION_LOWER}<=sys.version_info.minor<${PYTHON_VERSION_UPPER})") == "True" ]]; then
-  echo "Installed Python version is >=3.${PYTHON_VERSION_LOWER} and <3.${PYTHON_VERSION_UPPER}."
+  echo "Currently used Python version is >=3.${PYTHON_VERSION_LOWER} and <3.${PYTHON_VERSION_UPPER}."
 else
   tput setaf 3
-  echo "The currently installed Python version is not suitable, Python version >=3.${PYTHON_VERSION_LOWER} and <3.${PYTHON_VERSION_UPPER} is required."
+  echo "The currently used Python version is not suitable, Python version >=3.${PYTHON_VERSION_LOWER} and <3.${PYTHON_VERSION_UPPER} is required."
   tput sgr0
-  echo "Please check the installation instructions on how to install a newer version."
+  echo "Please see the installation instructions on how to install and use a newer version."
   exit 1
 fi
 

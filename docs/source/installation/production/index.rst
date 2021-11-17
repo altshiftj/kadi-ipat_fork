@@ -31,3 +31,4 @@ deploy a more intricate, multi-machine setup.
     manual
     updating
     backup
+    python

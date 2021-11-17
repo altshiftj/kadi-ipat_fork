@@ -48,8 +48,8 @@ successfully:
 
 .. code-block:: bash
 
-    sudo su - kadi # Switch to the kadi user (in production environments)
-    kadi users sysadmin <user_id>
+    sudo su - kadi                # Switch to the kadi user (in production environments)
+    kadi users sysadmin <user_id> # Set the user given by <user_id> as sysadmin
 
 Authentication
 --------------
@@ -114,8 +114,8 @@ manually via the Kadi CLI after installing and configuring Kadi4Mat successfully
 
 .. code-block:: bash
 
-    sudo su - kadi # Switch to the kadi user (in production environments)
-    kadi users create
+    sudo su - kadi    # Switch to the kadi user (in production environments)
+    kadi users create # Interactively create a new user
 
 Sysadmins can also create local users via the graphical sysadmin web interface, as
 mentioned above.

@@ -1,0 +1,8 @@
+.. _installation-development-python:
+
+.. include:: ../_python.rst
+
+When using the :ref:`virtualenvwrapper <development-general-virtualenvwrapper>` tool,
+the new environment can still be managed using the tool after initially creating it, as
+long as the new virtual environment was created in the directory specified by
+``WORKON_HOME``.

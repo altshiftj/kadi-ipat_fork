@@ -55,8 +55,8 @@ command can be used to perform this task:
 
 .. code-block:: bash
 
-    sudo su - kadi # Switch to the kadi user
-    kadi search reindex
+    sudo su - kadi      # Switch to the kadi user
+    kadi search reindex # Recreate and -populate the search indices
 
 In case any old indices still exist, these should still be searchable until the command
 finishes (in case the application is already running while performing the operation).
@@ -66,8 +66,8 @@ created, which need to be deleted manually, e.g. by using:
 
 .. code-block:: bash
 
-    sudo su - kadi # Switch to the kadi user
-    kadi search remove <index>
+    sudo su - kadi             # Switch to the kadi user
+    kadi search remove <index> # Remove all search indices specified by <index>
 
 For more detailed information, please also refer to the official `Elasticsearch
 <https://www.elastic.co/elasticsearch>`__ documentation.

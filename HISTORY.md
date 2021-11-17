@@ -19,6 +19,8 @@
   collections to filter are invalid.
 * Changed the way uWSGI is installed in the installation instructions and
   script. Please see the relevant update notes in the documentation.
+* Dropped support for Python 3.6 and added support for Python 3.10. Please see
+  the relevant update notes in the documentation.
 
 **Fixes**
 

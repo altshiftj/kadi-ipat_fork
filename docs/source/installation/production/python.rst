@@ -1,0 +1,34 @@
+.. _installation-production-python:
+
+.. include:: ../_python.rst
+
+Updating existing installation
+------------------------------
+
+When updating existing installations, the existing virtual environment where Kadi is
+installed needs to be recreated, e.g. when using a structure as described in the
+installation instructions:
+
+.. code-block:: bash
+
+    sudo su - kadi                   # Switch to the kadi user
+    rm -rf ${HOME}/venv              # Remove the old virtual environment
+    python3.x -m venv ${HOME}/venv   # Create the new virtual environment
+    source ${HOME}/venv/bin/activate # Activate the new virtual environment
+    pip install wheel                # Install the wheel package
+    pip install kadi[prod]           # Install Kadi again
+
+When using server configuration files such as described in the installation instructions
+for Apache and/or uWSGI, some paths defined in these files referring to the installed
+Kadi Python package may need to be updated accordingly. An easy way to do this is to
+regenerate these files using the Kadi CLI:
+
+.. code-block:: bash
+
+    sudo su - kadi    # Switch to the kadi user
+    kadi utils apache # Generate and print the basic content of an Apache configuration file
+    kadi utils uwsgi  # Generate and print the basic content of a uWSGI configuration file
+
+The generated content can then be compared with the corresponding configuration files in
+``/etc/apache2/sites-available/kadi.conf`` and ``/etc/kadi-uwsgi.ini`` (when using the
+structure as described in the installation instructions) to update them accordingly.
