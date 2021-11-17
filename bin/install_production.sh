@@ -92,7 +92,7 @@ fi
 info "Installing dependencies..."
 
 apt update
-apt install -y libmagic1 build-essential python3-dev libpq-dev libpcre3-dev openssl python3 python3-venv postgresql \
+apt install -y libmagic1 build-essential python3-dev python3-venv libpq-dev libpcre3-dev openssl python3 postgresql \
                redis-server elasticsearch apache2 libapache2-mod-proxy-uwsgi libapache2-mod-xsendfile
 
 
