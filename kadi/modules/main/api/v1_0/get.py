@@ -40,6 +40,8 @@ def index():
         "info": url_for("api.get_info"),
         "licenses": url_for("api.get_licenses"),
         "records": url_for("api.get_records"),
+        "roles": url_for("api.get_resource_roles"),
+        "tags": url_for("api.get_tags"),
         "templates": url_for("api.get_templates"),
         "trash": url_for("api.get_trash"),
         "users": url_for("api.get_users"),
