@@ -57,9 +57,10 @@ commands can be used:
     kadi $ source ${HOME}/venv/bin/activate
 
 This will create and activate a new virtual environment named *venv* using Python 3 as
-interpreter. For all following steps requiring the newly created user, the virtual
-environment is assumed to be active. Afterwards, the application can be installed like
-this:
+interpreter. **For all following steps requiring the newly created user, the virtual
+environment is assumed to be active.**
+
+Afterwards, the application can be installed like this:
 
 .. code-block:: bash
 

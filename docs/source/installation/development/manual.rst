@@ -34,25 +34,26 @@ Elasticsearch
     installed.
 
     If Elasticsearch is needed, especially when developing related search functionality,
-    it can also be installed later using the instructions below. Remember to initialize
-    the search indices after the installation using the Kadi CLI (as also explained
-    later in more detail):
+    it can also be installed later using the instructions below (outside this box).
+    Remember to initialize the search indices after the installation using the Kadi CLI,
+    as also explained later again:
 
     .. code-block:: bash
 
         kadi search init
 
-    Alternatively, if installed, Elasticsearch can be stopped and optionally disabled at
-    startup until needed using:
+    Alternatively, even if installed, Elasticsearch can always be stopped until needed
+    again using:
 
     .. code-block:: bash
 
-        sudo systemctl disable elasticsearch
-        sudo systemctl stop elasticsearch
+        sudo systemctl disable elasticsearch # Disable Elasticsearch starting automatically
+        sudo systemctl stop elasticsearch    # Stop Elasticsearch
+        sudo systemctl start elasticsearch   # When needed, start it again
 
-    In both cases, the Kadi CLI may need to be used to reindex existing data if the
-    search indices went out of sync with the database (which happens when creating or
-    updating resources while Elasticsearch is not running):
+    Once Elasticsearch is running again, the Kadi CLI may be required to reindex
+    existing data if the search indices went out of sync with the database, which
+    happens when creating or updating resources while Elasticsearch is not running:
 
     .. code-block:: bash
 
