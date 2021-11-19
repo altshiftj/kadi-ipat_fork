@@ -53,21 +53,22 @@ class Collection(
         permissions = {
             "actions": [
                 ("read", "View this collection."),
-                ("update", "Edit this collection."),
                 ("link", "Manage links of this collection with other resources."),
+                ("update", "Edit this collection."),
                 ("permissions", "Manage permissions of this collection."),
                 ("delete", "Delete this collection."),
             ],
             "roles": [
                 ("member", ["read"]),
-                ("editor", ["read", "update", "link"]),
-                ("admin", ["read", "update", "link", "permissions", "delete"]),
+                ("collaborator", ["read", "link"]),
+                ("editor", ["read", "link", "update"]),
+                ("admin", ["read", "link", "update", "permissions", "delete"]),
             ],
             "global_actions": [
                 ("create", "Create collections."),
                 ("read", "View any collection."),
-                ("update", "Edit any collection."),
                 ("link", "Manage links of any collection with other resources."),
+                ("update", "Edit any collection."),
                 ("permissions", "Manage permissions of any collection."),
                 ("delete", "Delete any collection."),
             ],

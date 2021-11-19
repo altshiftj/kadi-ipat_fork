@@ -107,7 +107,8 @@ def downgrade():
             """
             SELECT id
             FROM role
-            WHERE name IN ('editor', 'admin') AND object='group'
+            WHERE name IN ('editor', 'admin')
+                  AND object='group'
                   AND object_id={object_id}
             """.format(
                 object_id=group.id

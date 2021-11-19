@@ -60,21 +60,22 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
         permissions = {
             "actions": [
                 ("read", "View this record and its files."),
-                ("update", "Edit this record and its files."),
                 ("link", "Manage links of this record with other resources."),
+                ("update", "Edit this record and its files."),
                 ("permissions", "Manage permissions of this record."),
                 ("delete", "Delete this record."),
             ],
             "roles": [
                 ("member", ["read"]),
-                ("editor", ["read", "update", "link"]),
-                ("admin", ["read", "update", "link", "permissions", "delete"]),
+                ("collaborator", ["read", "link"]),
+                ("editor", ["read", "link", "update"]),
+                ("admin", ["read", "link", "update", "permissions", "delete"]),
             ],
             "global_actions": [
                 ("create", "Create records."),
                 ("read", "View any record and its files."),
-                ("update", "Edit any record and its files."),
                 ("link", "Manage links of any record with other resources."),
+                ("update", "Edit any record and its files."),
                 ("permissions", "Manage permissions of any record."),
                 ("delete", "Delete any record."),
             ],
