@@ -73,8 +73,8 @@ class LocalProvider(BaseProvider):
 
         :param username: The user's unique name.
         :param email: The user's email address.
-        :param displayname: The users's display name.
-        :param password: The users's password.
+        :param displayname: The user's display name.
+        :param password: The user's password.
         :param system_role: (optional) The user's system role. Defaults to ``"member"``.
         :return: A new :class:`.LocalIdentity` object linked with a new user or ``None``
             if the identity could not be created or if this provider is not registered

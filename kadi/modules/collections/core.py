@@ -136,7 +136,7 @@ def update_collection(collection, tags=None, **kwargs):
 def delete_collection(collection):
     """Delete an existing collection.
 
-    This will perform a soft deletion, i.e. the collections's state will be set to
+    This will perform a soft deletion, i.e. the collection's state will be set to
     ``"deleted"``.
 
     Note that this function issues a database commit.

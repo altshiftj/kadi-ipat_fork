@@ -41,7 +41,7 @@ def get_user_groups(user=None):
 
 
 def save_group_image(group, file_object):
-    """Set an image file as a groups's profile image.
+    """Set an image file as a group's profile image.
 
     Uses :func:`kadi.lib.storage.local.save_as_thumbnail` to create and save a thumbnail
     of the given image. If the image cannot be saved, :func:`delete_group_image` will be
@@ -57,7 +57,7 @@ def save_group_image(group, file_object):
 
 
 def delete_group_image(group):
-    """Delete a groups's profile image if one exists.
+    """Delete a group's profile image if one exists.
 
     Uses :func:`kadi.lib.storage.local.delete_thumbnail` to delete the actual thumbnail
     file.

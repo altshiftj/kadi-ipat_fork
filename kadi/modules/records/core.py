@@ -159,7 +159,7 @@ def update_record(record, tags=None, **kwargs):
 def delete_record(record):
     """Delete an existing record.
 
-    This will perform a soft deletion, i.e. the records's state will be set to
+    This will perform a soft deletion, i.e. the record's state will be set to
     ``"deleted"``.
 
     Note that this function issues a database commit.

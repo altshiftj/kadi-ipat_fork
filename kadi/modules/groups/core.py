@@ -121,7 +121,7 @@ def update_group(group, **kwargs):
 def delete_group(group):
     """Delete an existing group.
 
-    This will perform a soft deletion, i.e. the groups's state will be set to
+    This will perform a soft deletion, i.e. the group's state will be set to
     ``"deleted"``.
 
     Note that this function issues a database commit.

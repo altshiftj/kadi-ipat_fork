@@ -20,7 +20,7 @@ from tests.utils import check_api_response
 @pytest.mark.parametrize(
     "endpoint", ["select_tags", "select_licenses", "search_resources"]
 )
-def test_internal_endpoint(endpoint, client, user_session):
+def test_internal_endpoints(endpoint, client, user_session):
     """Test all internal endpoints."""
     with user_session():
         response = client.get(url_for(f"api.{endpoint}"))

@@ -66,7 +66,7 @@ def new_collection(qparams):
     """Page to create a new collection."""
     collection = None
 
-    # Copy a collections's metadata.
+    # Copy a collection's metadata.
     if request.method == "GET" and qparams["collection"] is not None:
         collection = Collection.query.get_active(qparams["collection"])
 

@@ -113,7 +113,7 @@
 **Fixes**
 
 * Fixed markdown and CSV previews not working if a file's content was not
-  detected as `plain/text`.
+  detected as `text/plain`.
 
 ## 0.16.0 (2021-07-26)
 

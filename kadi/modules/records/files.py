@@ -100,7 +100,7 @@ def update_file(file, **kwargs):
 def delete_file(file, create_revision=True, revision_user=None):
     """Delete an existing file.
 
-    This will mark the file for deletion, i.e. the files's state will be set to
+    This will mark the file for deletion, i.e. the file's state will be set to
     ``"inactive"``. Note that this function aquires a lock on the given file and issues
     one or more database commits.
 

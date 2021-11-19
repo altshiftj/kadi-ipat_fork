@@ -216,7 +216,7 @@ def complete_file_upload(storage, upload):
         storage.move(upload_path, filepath)
 
         # Determine the magic MIME type, and possibly a custom MIME type, based on the
-        # files's content.
+        # file's content.
         base_mimetype = storage.get_mimetype(filepath)
         custom_mimetype = get_custom_mimetype(file, base_mimetype=base_mimetype)
         magic_mimetype = base_mimetype if custom_mimetype is None else custom_mimetype

@@ -40,7 +40,7 @@ from kadi.modules.permissions.utils import get_user_roles
 @login_required
 @internal
 def preview_user_image(id):
-    """Preview a users's image thumbnail directly in the browser."""
+    """Preview a user's image thumbnail directly in the browser."""
     user = User.query.get_or_404(id)
 
     if user.is_merged:

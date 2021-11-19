@@ -36,14 +36,14 @@ def _get_permissions(subject, action, object_name, check_groups=True):
     if isinstance(subject, User) and check_groups:
         group_ids_query = get_user_groups(subject).with_entities(Group.id)
 
-        # Fine-grained permissions of the users's groups.
+        # Fine-grained permissions of the user's groups.
         group_permissions_query = Permission.query.join(Permission.groups).filter(
             Permission.action == action,
             Permission.object == object_name,
             Group.id.in_(group_ids_query),
         )
 
-        # Role permissions of the users's groups.
+        # Role permissions of the user's groups.
         group_permissions_query = group_permissions_query.union(
             Permission.query.join(Permission.roles)
             .join(Role.groups)

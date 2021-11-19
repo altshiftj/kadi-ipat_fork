@@ -244,7 +244,7 @@ class ShibProvider(BaseProvider):
 
         :param username: The user's unique name.
         :param email: The user's email address.
-        :param displayname: The users's display name.
+        :param displayname: The user's display name.
         :param system_role: (optional) The user's system role. Defaults to ``"member"``.
         :return: A new :class:`.ShibIdentity` object linked with a new user or an
             existing, updated :class:`.ShibIdentity`. Returns ``None`` if the identity
