@@ -8,6 +8,11 @@ and :ref:`backup <installation-production-backup>` Kadi4Mat in a production envi
 using a simple, single-machine setup, which should probably be sufficient already in
 many cases.
 
+.. warning::
+    Keep in mind that, for production deployments, there are other aspects to consider
+    as well, e.g. securing the server the application and services are running on by
+    keeping packages up to date, using a firewall, etc.
+
 There are currently two ways to perform the installation: installation via :ref:`setup
 script <installation-production-script>` and :ref:`manual
 <installation-production-manual>` installation. When using the former, it is still
@@ -17,12 +22,9 @@ deploy a more intricate, multi-machine setup.
 
 .. note::
     After the installation, please make sure to at least check out the
-    :ref:`configuration <installation-configuration>` reference as well.
-
-.. warning::
-    Keep in mind that, for production deployments, there are other aspects to consider
-    as well, e.g. securing the server the application and services are running on by
-    keeping packages up to date, using a firewall, etc.
+    :ref:`configuration <installation-configuration>` reference as well, which explains
+    how to further configure and customize Kadi4Mat, e.g. in regards to user
+    authentication.
 
 .. toctree::
     :maxdepth: 1

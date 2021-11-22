@@ -126,9 +126,9 @@ Version 0.19.0
   .. code-block:: bash
 
       sudo mv /opt/kadi/kadi-uwsgi.service /etc/systemd/system/
-      systemctl daemon-reload
-      systemctl enable kadi-uwsgi
-      systemctl start apache2 kadi-uwsgi kadi-celery kadi-celerybeat
+      sudo systemctl daemon-reload
+      sudo systemctl enable kadi-uwsgi
+      sudo systemctl start apache2 kadi-uwsgi kadi-celery kadi-celerybeat
 
   In case something related to uWSGI does not work, all relevant errors should end up in
   the log files at ``/var/log/uwsgi``.

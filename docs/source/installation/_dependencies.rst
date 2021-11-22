@@ -50,8 +50,8 @@ installed using:
 PostgreSQL
 ~~~~~~~~~~
 
-The RDBMS used in the application is `PostgreSQL <https://www.postgresql.org>`__, which
-can be installed like this:
+The RDBMS used in the application is `PostgreSQL <https://www.postgresql.org>`__. Any
+version >=11 should work, which can be installed like this:
 
 .. code-block:: bash
 
