@@ -1,12 +1,12 @@
 # Release history
 
-## 0.19.0 (Unreleased)
+## 0.19.0 (2021-11-22)
 
 **Additions**
 
 * Added experimental API endpoint to directly upload a file.
-* Added experimental plugin hook `kadi_get_storages` to register custom
-  storage providers.
+* Added experimental plugin hook `kadi_get_storages` to register custom storage
+  providers.
 * Added an API endpoint to retrieve all tags.
 * Added a new builtin user input node in experimental workflow editor.
 * Added node execution profiles in experimental workflow editor.
