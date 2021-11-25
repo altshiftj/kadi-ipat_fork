@@ -16,7 +16,7 @@ import csv
 import json
 from io import BytesIO
 
-import chardet
+import charset_normalizer
 from flask import current_app
 from flask import send_file
 from PIL import Image
@@ -65,8 +65,8 @@ def _get_encoding(file):
         if f is None:
             return None
 
-        # Chardet can be pretty slow, so we limit the bytes to use for detection.
-        result = chardet.detect(f.read(16384))
+        # Limit the amount of bytes to use for the encoding detection.
+        result = charset_normalizer.detect(f.read(16384))
         # Fall back to UTF-8 if the confidence is not high enough.
         encoding = result["encoding"] if result["confidence"] > 0.5 else "utf-8"
 

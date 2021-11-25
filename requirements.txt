@@ -3,7 +3,7 @@ Authlib==0.15.5
 Babel==2.9.1
 blinker==1.4
 celery==5.2.1
-chardet==4.0.0
+charset-normalizer==2.0.8
 click==8.0.3
 cryptography==36.0.0
 defusedxml==0.7.1

@@ -52,11 +52,12 @@ def remove_uploads(uploads):
         uploads = [uploads]
 
     for upload in uploads:
-        storage = get_storage(upload.storage_type)
         delete_upload(upload)
         db.session.commit()
 
+        storage = get_storage(upload.storage_type)
         filepath = storage.create_filepath(str(upload.id))
+
         storage.delete(filepath)
 
         # Remove the chunks of the upload.
