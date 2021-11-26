@@ -23,7 +23,6 @@ from flask_login import login_required
 
 from .blueprint import bp
 from .core import create_record
-from .core import create_record_link
 from .core import delete_record as _delete_record
 from .core import update_record
 from .files import delete_file as _delete_file
@@ -34,6 +33,7 @@ from .forms import EditRecordForm
 from .forms import LinkCollectionsForm
 from .forms import LinkRecordForm
 from .forms import NewRecordForm
+from .links import create_record_link
 from .models import File
 from .models import Record
 from .previews import get_preview_scripts

@@ -107,7 +107,9 @@ def add_role(subject, resource, role_name, user=None):
     if isinstance(subject, Group) and not has_permission(
         user, "read", "group", subject.id
     ):
-        return json_error_response(403, "No permission to add role to group.")
+        return json_error_response(
+            403, description="No permission to add role to group."
+        )
 
     try:
         if _add_role(subject, resource.__tablename__, resource.id, role_name):

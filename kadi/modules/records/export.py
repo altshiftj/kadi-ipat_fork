@@ -20,12 +20,12 @@ from flask_babel import gettext as _
 from flask_login import current_user
 
 from .extras import is_nested_type
+from .links import get_permitted_record_links
 from .models import File
 from .models import RecordLink
 from .schemas import FileSchema
 from .schemas import RecordLinkSchema
 from .schemas import RecordSchema
-from .utils import get_permitted_record_links
 from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.format import filesize
 from kadi.lib.format import pretty_type_name

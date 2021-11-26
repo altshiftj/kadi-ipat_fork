@@ -41,13 +41,13 @@ from kadi.modules.records.files import (
     download_temporary_file as _download_temporary_file,
 )
 from kadi.modules.records.files import get_permitted_files
+from kadi.modules.records.links import get_record_links_graph as _get_record_links_graph
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.previews import get_preview_data
 from kadi.modules.records.previews import preview_file as _preview_file
-from kadi.modules.records.utils import get_record_links_graph as _get_record_links_graph
 
 
 @bp.get("/records/<int:id>/export/internal/<export_type>", v=None)

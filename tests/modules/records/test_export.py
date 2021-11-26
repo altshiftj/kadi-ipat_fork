@@ -14,8 +14,8 @@
 import json
 
 from kadi.lib.resources.utils import add_link
-from kadi.modules.records.core import create_record_link
 from kadi.modules.records.export import get_export_data
+from kadi.modules.records.links import create_record_link
 
 
 def test_get_export_data_json(dummy_collection, dummy_record, dummy_user, new_record):

@@ -1,0 +1,119 @@
+# Copyright 2021 Karlsruhe Institute of Technology
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+import pytest
+
+from kadi.lib.exceptions import KadiPermissionError
+from kadi.modules.permissions.core import add_role
+from kadi.modules.records.links import create_record_link
+from kadi.modules.records.links import get_permitted_record_links
+from kadi.modules.records.links import get_record_links_graph
+from kadi.modules.records.links import remove_record_link
+from kadi.modules.records.links import update_record_link
+from kadi.modules.records.models import RecordLink
+
+
+def test_create_record_link(dummy_user, new_record, new_user):
+    """Test if record links are created correctly."""
+    name = "test"
+    record_1 = new_record()
+    record_2 = new_record()
+
+    with pytest.raises(KadiPermissionError):
+        create_record_link(name, record_1, record_2, user=new_user())
+
+    with pytest.raises(ValueError) as e:
+        create_record_link(name, record_1, record_1, user=dummy_user)
+        assert str(e) == "Cannot link record with itself."
+
+    assert create_record_link(name, record_1, record_2, user=dummy_user).name == name
+
+    with pytest.raises(ValueError) as e:
+        create_record_link(name, record_1, record_2, user=dummy_user)
+        assert str(e) == "Link already exists."
+
+
+def test_update_record_link(dummy_user, new_record, new_user):
+    """Test if record links are updated correctly."""
+    record_1 = new_record()
+    record_2 = new_record()
+
+    record_link = create_record_link("test", record_1, record_2, user=dummy_user)
+    create_record_link("test2", record_1, record_2, user=dummy_user)
+
+    with pytest.raises(KadiPermissionError):
+        update_record_link(record_link, "test2", user=new_user())
+
+    with pytest.raises(ValueError):
+        update_record_link(record_link, "test2", user=dummy_user)
+
+    update_record_link(record_link, "test3", user=dummy_user)
+    assert record_link.name == "test3"
+
+
+def test_remove_record_link(db, dummy_user, new_record, new_user):
+    """Test if record links are removed correctly."""
+    record_link = create_record_link(
+        "test", new_record(), new_record(), user=dummy_user
+    )
+
+    with pytest.raises(KadiPermissionError):
+        remove_record_link(record_link, user=new_user())
+
+    remove_record_link(record_link, user=dummy_user)
+    db.session.commit()
+
+    assert not RecordLink.query.all()
+
+
+def test_get_permitted_record_links(dummy_record, dummy_user, new_record, new_user):
+    """Test if permitted record links are determined correctly."""
+    user = new_user()
+
+    # Link a new record with the dummy record, but give the new user only access to the
+    # dummy record.
+    record_link = create_record_link(
+        "test", dummy_record, new_record(), user=dummy_user
+    )
+    add_role(user, "record", dummy_record.id, "member")
+
+    assert (
+        get_permitted_record_links(dummy_record, direction="out", user=dummy_user).one()
+        == record_link
+    )
+    assert not get_permitted_record_links(
+        dummy_record, direction="in", user=dummy_user
+    ).all()
+    assert not get_permitted_record_links(
+        dummy_record, direction="out", user=user
+    ).all()
+
+
+def test_get_record_links_graph(dummy_record, dummy_user, new_record):
+    """Test if record link graph data is generated correctly."""
+    record = new_record()
+    record_link = create_record_link("test", dummy_record, record, user=dummy_user)
+
+    data = get_record_links_graph(dummy_record, user=dummy_user)
+
+    assert len(data["nodes"]) == 2
+    assert data["links"] == [
+        {
+            "source": dummy_record.id,
+            "target": record.id,
+            "name": record_link.name,
+            "name_full": record_link.name,
+            "link_index": 1,
+            "link_length": len(record_link.name),
+        }
+    ]

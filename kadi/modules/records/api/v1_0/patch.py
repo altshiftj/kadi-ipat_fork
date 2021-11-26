@@ -25,8 +25,8 @@ from kadi.modules.groups.models import Group
 from kadi.modules.permissions.schemas import RoleSchema
 from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.core import update_record
-from kadi.modules.records.core import update_record_link
 from kadi.modules.records.files import update_file
+from kadi.modules.records.links import update_record_link
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordLink
@@ -85,9 +85,9 @@ def edit_record_link(record_id, link_id, schema):
         update_record_link(record_link, name)
         db.session.commit()
     except KadiPermissionError as e:
-        return json_error_response(403, str(e))
+        return json_error_response(403, description=str(e))
     except ValueError as e:
-        return json_error_response(409, str(e))
+        return json_error_response(409, description=str(e))
 
     return json_response(
         200, RecordLinkSchema(exclude=["record_from"]).dump(record_link)

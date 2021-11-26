@@ -16,7 +16,7 @@ from flask import current_app
 
 from kadi.lib.storage.local import LocalStorage
 from kadi.lib.web import url_for
-from kadi.modules.records.core import create_record_link
+from kadi.modules.records.links import create_record_link
 from kadi.modules.records.models import TemporaryFile
 from tests.modules.records.utils import initiate_upload
 from tests.modules.records.utils import upload_chunk

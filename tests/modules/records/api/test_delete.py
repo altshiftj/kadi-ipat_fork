@@ -13,7 +13,7 @@
 # limitations under the License.
 from kadi.lib.resources.utils import add_link
 from kadi.lib.web import url_for
-from kadi.modules.records.core import create_record_link
+from kadi.modules.records.links import create_record_link
 from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import Upload
 from tests.modules.records.utils import initiate_upload

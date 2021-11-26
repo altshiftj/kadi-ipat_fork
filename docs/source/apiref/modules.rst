@@ -163,6 +163,10 @@ Records
     :members:
     :show-inheritance:
 
+.. automodule:: kadi.modules.records.links
+    :members:
+    :show-inheritance:
+
 .. automodule:: kadi.modules.records.mappings
     :members:
     :show-inheritance:
@@ -188,10 +192,6 @@ Records
     :show-inheritance:
 
 .. automodule:: kadi.modules.records.uploads
-    :members:
-    :show-inheritance:
-
-.. automodule:: kadi.modules.records.utils
     :members:
     :show-inheritance:
 

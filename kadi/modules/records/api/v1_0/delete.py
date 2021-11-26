@@ -19,15 +19,16 @@ from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import status
+from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.resources.api import remove_link
 from kadi.lib.resources.api import remove_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.core import delete_record as _delete_record
 from kadi.modules.records.files import delete_file as _delete_file
+from kadi.modules.records.links import remove_record_link as _remove_record_link
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordLink
@@ -63,11 +64,11 @@ def remove_record_link(record_id, link_id):
     if record.id != record_link.record_from_id:
         return json_error_response(404)
 
-    if not has_permission(current_user, "link", "record", record_link.record_to_id):
-        return json_error_response(403, description="No permission to unlink records.")
-
-    db.session.delete(record_link)
-    db.session.commit()
+    try:
+        _remove_record_link(record_link)
+        db.session.commit()
+    except KadiPermissionError as e:
+        return json_error_response(403, description=str(e))
 
     return json_response(204)
 

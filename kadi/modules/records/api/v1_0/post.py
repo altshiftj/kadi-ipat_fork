@@ -41,8 +41,8 @@ from kadi.modules.records.api.utils import check_file_exists
 from kadi.modules.records.api.utils import check_max_upload_size
 from kadi.modules.records.api.utils import check_upload_user_quota
 from kadi.modules.records.core import create_record
-from kadi.modules.records.core import create_record_link
 from kadi.modules.records.core import restore_record as _restore_record
+from kadi.modules.records.links import create_record_link
 from kadi.modules.records.models import Chunk
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import Upload
@@ -99,9 +99,9 @@ def add_record_link(id, schema):
         record_link = create_record_link(data["name"], record, linked_record)
         db.session.commit()
     except KadiPermissionError as e:
-        return json_error_response(403, str(e))
+        return json_error_response(403, description=str(e))
     except ValueError as e:
-        return json_error_response(409, str(e))
+        return json_error_response(409, description=str(e))
 
     return json_response(
         201, RecordLinkSchema(exclude=["record_from"]).dump(record_link)

@@ -1,4 +1,4 @@
-# Copyright 2020 Karlsruhe Institute of Technology
+# Copyright 2021 Karlsruhe Institute of Technology
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -17,8 +17,105 @@ from .models import Record
 from .models import RecordLink
 from kadi.ext.db import db
 from kadi.lib.conversion import truncate
+from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.web import url_for
 from kadi.modules.permissions.core import get_permitted_objects
+from kadi.modules.permissions.core import has_permission
+
+
+def create_record_link(name, record_from, record_to, user=None):
+    """Create a new record link.
+
+    :param name: The name of the record link.
+    :param record_from: The record that is being linked from.
+    :param record_to: The record that is being linked to.
+    :param user: (optional) The user performing the link operation. Defaults to the
+        current user.
+    :return: The created record link.
+    :raises KadiPermissionError: If the user performing the operation does not have the
+        necessary permissions.
+    :raises ValueError: When trying to link a record with itself or when the same link
+        already exists.
+    """
+    user = user if user is not None else current_user
+
+    if not has_permission(user, "link", "record", record_from.id) or not has_permission(
+        user, "link", "record", record_to.id
+    ):
+        raise KadiPermissionError("No permission to link records.")
+
+    if record_from == record_to:
+        raise ValueError("Cannot link record with itself.")
+
+    previous_link = (
+        RecordLink.query.filter_by(
+            name=name, record_from_id=record_from.id, record_to_id=record_to.id
+        )
+        .with_entities(RecordLink.id)
+        .first()
+    )
+
+    # Disallow duplicate links. Note that this constraint is not enforced on the
+    # database level.
+    if previous_link is not None:
+        raise ValueError("Link already exists.")
+
+    return RecordLink.create(name=name, record_from=record_from, record_to=record_to)
+
+
+def update_record_link(record_link, name, user=None):
+    """Update an existing record link.
+
+    :param record_link: The record link to upate.
+    :param name: The new name of the record link.
+    :param user: (optional) The user performing the update operation. Defaults to the
+        current user.
+    :raises KadiPermissionError: If the user performing the operation does not have the
+        necessary permissions.
+    :raises ValueError: When the same link already exists.
+    """
+    user = user if user is not None else current_user
+
+    if not has_permission(
+        user, "link", "record", record_link.record_from_id
+    ) or not has_permission(user, "link", "record", record_link.record_to_id):
+        raise KadiPermissionError("No permission to update record link.")
+
+    previous_link = (
+        RecordLink.query.filter_by(
+            name=name,
+            record_from_id=record_link.record_from_id,
+            record_to_id=record_link.record_to_id,
+        )
+        .with_entities(RecordLink.id)
+        .first()
+    )
+
+    # Disallow duplicate links. Note that this constraint is not enforced on the
+    # database level.
+    if previous_link is not None and previous_link.id != record_link.id:
+        raise ValueError("Link already exists.")
+
+    record_link.name = name
+
+
+def remove_record_link(record_link, user=None):
+    """Remove an existing record link.
+
+    :param record_link: The record link to remove.
+    :param user: (optional) The user performing the remove operation. Defaults to the
+        current user.
+    :raises KadiPermissionError: If the user performing the operation does not have the
+        necessary permissions.
+    """
+    user = user if user is not None else current_user
+
+    if not has_permission(
+        user, "link", "record", record_link.record_from_id
+    ) or not has_permission(user, "link", "record", record_link.record_to_id):
+        raise KadiPermissionError("No permission to unlink records.")
+
+    db.session.delete(record_link)
 
 
 def get_permitted_record_links(record_or_id, direction=None, user=None):

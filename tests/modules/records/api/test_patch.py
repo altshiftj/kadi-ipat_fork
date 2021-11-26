@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from kadi.lib.web import url_for
-from kadi.modules.records.core import create_record_link
+from kadi.modules.records.links import create_record_link
 from tests.modules.utils import check_api_patch_subject_resource_role
 from tests.utils import check_api_response
 
