@@ -63,9 +63,7 @@ def remove_record_link(record_id, link_id):
     if record.id != record_link.record_from_id:
         return json_error_response(404)
 
-    if not has_permission(
-        current_user, "link", "record", object_id=record_link.record_to_id
-    ):
+    if not has_permission(current_user, "link", "record", record_link.record_to_id):
         return json_error_response(403, description="No permission to unlink records.")
 
     db.session.delete(record_link)

@@ -220,30 +220,80 @@ def purge_record(record):
     db.session.delete(record)
 
 
-def link_records(name, record_from, record_to, user=None):
-    """Link two records together.
+def create_record_link(name, record_from, record_to, user=None):
+    """Create a new record link.
 
     :param name: The name of the record link.
     :param record_from: The record that is being linked from.
     :param record_to: The record that is being linked to.
     :param user: (optional) The user performing the link operation. Defaults to the
         current user.
-    :return: The new record link or ``None`` if it could not be created, in case both
-        given records refer to the same object.
+    :return: The created record link.
     :raises KadiPermissionError: If the user performing the operation does not have the
         necessary permissions.
+    :raises ValueError: When trying to link a record with itself or when the same link
+        already exists.
     """
     user = user if user is not None else current_user
-
-    if record_from == record_to:
-        return None
 
     if not has_permission(user, "link", "record", record_from.id) or not has_permission(
         user, "link", "record", record_to.id
     ):
         raise KadiPermissionError("No permission to link records.")
 
+    if record_from == record_to:
+        raise ValueError("Cannot link record with itself.")
+
+    record_link_id = (
+        RecordLink.query.filter_by(
+            name=name, record_from_id=record_from.id, record_to_id=record_to.id
+        )
+        .with_entities(RecordLink.id)
+        .first()
+    )
+
+    # Disallow duplicate links. Note that this constraint is not enforced on the
+    # database level.
+    if record_link_id is not None:
+        raise ValueError("Link already exists.")
+
     return RecordLink.create(name=name, record_from=record_from, record_to=record_to)
+
+
+def update_record_link(record_link, name, user=None):
+    """Update an existing record link.
+
+    :param record_link: The record link to upate.
+    :param name: The new name of the record link.
+    :param user: (optional) The user performing the update operation. Defaults to the
+        current user.
+    :raises KadiPermissionError: If the user performing the operation does not have the
+        necessary permissions.
+    :raises ValueError: When the same link already exists.
+    """
+    user = user if user is not None else current_user
+
+    if not has_permission(
+        user, "link", "record", record_link.record_from_id
+    ) or not has_permission(user, "link", "record", record_link.record_to_id):
+        raise KadiPermissionError("No permission to update record link.")
+
+    record_link_id = (
+        RecordLink.query.filter_by(
+            name=name,
+            record_from_id=record_link.record_from_id,
+            record_to_id=record_link.record_to_id,
+        )
+        .with_entities(RecordLink.id)
+        .first()
+    )
+
+    # Disallow duplicate links. Note that this constraint is not enforced on the
+    # database level.
+    if record_link_id is not None and record_link_id != record_link.id:
+        raise ValueError("Link already exists.")
+
+    record_link.name = name
 
 
 def _make_extra_key_query(extra_type, extra_key):

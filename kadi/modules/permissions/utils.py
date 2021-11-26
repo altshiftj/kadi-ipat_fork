@@ -67,9 +67,7 @@ def permission_required(action, object_name, object_id_identifier, status_code=4
             ):
                 abort(404)
 
-            if not has_permission(
-                current_user, action, object_name, object_id=object_id
-            ):
+            if not has_permission(current_user, action, object_name, object_id):
                 abort(status_code)
 
             return func(*args, **kwargs)

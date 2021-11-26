@@ -215,9 +215,7 @@ class DynamicMultiSelectField(SelectMultipleField, DictFieldMixin):
 
 
 class TagsField(DynamicMultiSelectField):
-    """Custom multi select field with support for "tagging".
-
-    Tagging allows putting in custom values in a multi select field.
+    """Custom dynamic multi select field specifically for tags.
 
     :param max_len: (optional) The maximum length of each tag.
     """

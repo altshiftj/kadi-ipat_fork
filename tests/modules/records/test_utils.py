@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from kadi.modules.permissions.core import add_role
-from kadi.modules.records.core import link_records
+from kadi.modules.records.core import create_record_link
 from kadi.modules.records.utils import get_permitted_record_links
 from kadi.modules.records.utils import get_record_links_graph
 
@@ -23,7 +23,9 @@ def test_get_permitted_record_links(dummy_record, dummy_user, new_record, new_us
 
     # Link a new record with the dummy record, but give the new user only access to the
     # dummy record.
-    record_link = link_records("test", dummy_record, new_record(), user=dummy_user)
+    record_link = create_record_link(
+        "test", dummy_record, new_record(), user=dummy_user
+    )
     add_role(user, "record", dummy_record.id, "member")
 
     assert (
@@ -41,7 +43,7 @@ def test_get_permitted_record_links(dummy_record, dummy_user, new_record, new_us
 def test_get_record_links_graph(dummy_record, dummy_user, new_record):
     """Test if record link graph data is generated correctly."""
     record = new_record()
-    record_link = link_records("test", dummy_record, record, user=dummy_user)
+    record_link = create_record_link("test", dummy_record, record, user=dummy_user)
 
     data = get_record_links_graph(dummy_record, user=dummy_user)
 

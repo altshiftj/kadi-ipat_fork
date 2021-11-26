@@ -120,7 +120,7 @@ def get_collection_by_identifier(identifier):
         identifier=identifier, state="active"
     ).first_or_404()
 
-    if not has_permission(current_user, "read", "collection", object_id=collection.id):
+    if not has_permission(current_user, "read", "collection", collection.id):
         return json_error_response(403)
 
     return json_response(200, CollectionSchema().dump(collection))

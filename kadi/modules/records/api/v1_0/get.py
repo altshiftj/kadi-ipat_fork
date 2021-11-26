@@ -206,7 +206,7 @@ def get_record_by_identifier(identifier):
         identifier=identifier, state="active"
     ).first_or_404()
 
-    if not has_permission(current_user, "read", "record", object_id=record.id):
+    if not has_permission(current_user, "read", "record", record.id):
         return json_error_response(403)
 
     return json_response(200, RecordSchema().dump(record))
@@ -311,9 +311,7 @@ def get_record_link(record_id, link_id):
     if record.id != record_link.record_from_id:
         return json_error_response(404)
 
-    if not has_permission(
-        current_user, "read", "record", object_id=record_link.record_to_id
-    ):
+    if not has_permission(current_user, "read", "record", record_link.record_to_id):
         return json_error_response(403)
 
     return json_response(

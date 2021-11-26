@@ -93,7 +93,7 @@ def get_template_by_identifier(identifier):
     """Get the template specified by the given *identifier*."""
     template = Template.query.filter_by(identifier=identifier).first_or_404()
 
-    if not has_permission(current_user, "read", "template", object_id=template.id):
+    if not has_permission(current_user, "read", "template", template.id):
         return json_error_response(403)
 
     return json_response(200, TemplateSchema().dump(template))

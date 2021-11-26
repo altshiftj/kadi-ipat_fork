@@ -41,7 +41,7 @@ from kadi.modules.records.api.utils import check_file_exists
 from kadi.modules.records.api.utils import check_max_upload_size
 from kadi.modules.records.api.utils import check_upload_user_quota
 from kadi.modules.records.core import create_record
-from kadi.modules.records.core import link_records
+from kadi.modules.records.core import create_record_link
 from kadi.modules.records.core import restore_record as _restore_record
 from kadi.modules.records.models import Chunk
 from kadi.modules.records.models import Record
@@ -81,7 +81,10 @@ def new_record(schema):
     description="The metadata of the new record link.",
 )
 @status(201, "Return the new record link.")
-@status(409, "When trying to link the record with itself.")
+@status(
+    409,
+    "When trying to link the record with itself or when the same link already exists.",
+)
 def add_record_link(id, schema):
     """Create a new record link.
 
@@ -93,14 +96,13 @@ def add_record_link(id, schema):
     linked_record = Record.query.get_active_or_404(data["record_to"]["id"])
 
     try:
-        record_link = link_records(data["name"], record, linked_record)
+        record_link = create_record_link(data["name"], record, linked_record)
+        db.session.commit()
     except KadiPermissionError as e:
         return json_error_response(403, str(e))
+    except ValueError as e:
+        return json_error_response(409, str(e))
 
-    if record_link is None:
-        return json_error_response(409, description="Cannot link record with itself.")
-
-    db.session.commit()
     return json_response(
         201, RecordLinkSchema(exclude=["record_from"]).dump(record_link)
     )

@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask_login import current_user
-
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
@@ -20,13 +18,14 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
+from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.resources.api import change_role
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import has_permission
 from kadi.modules.permissions.schemas import RoleSchema
 from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.core import update_record
+from kadi.modules.records.core import update_record_link
 from kadi.modules.records.files import update_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
@@ -67,6 +66,7 @@ def edit_record(id):
     description="The metadata of the new record link.",
 )
 @status(200, "Return the updated record link.")
+@status(409, "When the same link already exists.")
 def edit_record_link(record_id, link_id, schema):
     """Update a record link.
 
@@ -79,15 +79,15 @@ def edit_record_link(record_id, link_id, schema):
     if record.id != record_link.record_from_id:
         return json_error_response(404)
 
-    if not has_permission(
-        current_user, "link", "record", object_id=record_link.record_to_id
-    ):
-        return json_error_response(
-            403, description="No permission to update record link."
-        )
+    name = schema.load_or_400()["name"]
 
-    record_link.name = schema.load_or_400()["name"]
-    db.session.commit()
+    try:
+        update_record_link(record_link, name)
+        db.session.commit()
+    except KadiPermissionError as e:
+        return json_error_response(403, str(e))
+    except ValueError as e:
+        return json_error_response(409, str(e))
 
     return json_response(
         200, RecordLinkSchema(exclude=["record_from"]).dump(record_link)

@@ -23,8 +23,8 @@ from flask_login import login_required
 
 from .blueprint import bp
 from .core import create_record
+from .core import create_record_link
 from .core import delete_record as _delete_record
-from .core import link_records
 from .core import update_record
 from .files import delete_file as _delete_file
 from .files import update_file
@@ -292,13 +292,17 @@ def manage_links(id, qparams):
             record_to = linked_record if link_direction == "out" else record
 
             try:
-                if link_records(record_form.name.data, record_from, record_to):
-                    db.session.commit()
-                    flash(_("Changes saved successfully."), "success")
-            except KadiPermissionError:
+                create_record_link(record_form.name.data, record_from, record_to)
+                db.session.commit()
+
+                flash(_("Changes saved successfully."), "success")
+                return redirect(url_for("records.manage_links", id=record.id))
+            except (KadiPermissionError, ValueError):
                 pass
 
-        return redirect(url_for("records.manage_links", id=record.id))
+            # Assume duplicate links if something went wrong, as this is the only error
+            # that should realistically happen here.
+            flash(_("Link already exists."), "danger")
 
     if collections_form.validate_on_submit():
         add_links(record.collections, Collection, collections_form.collections.data)

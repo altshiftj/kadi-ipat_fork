@@ -107,7 +107,7 @@ def get_group_by_identifier(identifier):
     """Get the group specified by the given *identifier*."""
     group = Group.query.filter_by(identifier=identifier, state="active").first_or_404()
 
-    if not has_permission(current_user, "read", "group", object_id=group.id):
+    if not has_permission(current_user, "read", "group", group.id):
         return json_error_response(403)
 
     return json_response(200, GroupSchema().dump(group))

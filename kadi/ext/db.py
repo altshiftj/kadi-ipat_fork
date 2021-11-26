@@ -31,7 +31,11 @@ naming_convention = {
 
 
 class KadiModel(Model):
-    """Custom SQLAlchemy model class."""
+    """Custom SQLAlchemy model class.
+
+    Enables equality checking of all inheriting models by simply comparing the primary
+    ``id`` column, which is assumed to exist in each model.
+    """
 
     # Restore the default implementation.
     __hash__ = object.__hash__

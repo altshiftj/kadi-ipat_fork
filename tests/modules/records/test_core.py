@@ -18,11 +18,12 @@ from kadi.lib.resources.utils import add_link
 from kadi.lib.tags.models import Tag
 from kadi.modules.permissions.core import add_role
 from kadi.modules.records.core import create_record
+from kadi.modules.records.core import create_record_link
 from kadi.modules.records.core import delete_record
-from kadi.modules.records.core import link_records
 from kadi.modules.records.core import purge_record
 from kadi.modules.records.core import restore_record
 from kadi.modules.records.core import update_record
+from kadi.modules.records.core import update_record_link
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import TemporaryFile
 
@@ -101,7 +102,7 @@ def test_purge_record(
 
         add_role(user, "record", dummy_record.id, "member")
         add_link(dummy_record.collections, dummy_collection)
-        link_records("test", dummy_record, record)
+        create_record_link("test", dummy_record, record)
         TemporaryFile.create(
             creator=dummy_user, record=dummy_record, name="test.txt", size=0
         )
@@ -115,14 +116,39 @@ def test_purge_record(
         assert user.roles.count() == 1
 
 
-def test_link_records(dummy_record, dummy_user, new_record, new_user):
-    """Test if records are linked together correctly."""
+def test_create_record_link(dummy_user, new_record, new_user):
+    """Test if record links are created correctly."""
     name = "test"
-    record = new_record()
+    record_1 = new_record()
+    record_2 = new_record()
 
     with pytest.raises(KadiPermissionError):
-        link_records(name, dummy_record, record, user=new_user())
+        create_record_link(name, record_1, record_2, user=new_user())
 
-    assert not link_records(name, dummy_record, dummy_record, user=dummy_user)
-    assert link_records(name, dummy_record, record, user=dummy_user).name == name
-    assert link_records(name, dummy_record, record, user=dummy_user).name == name
+    with pytest.raises(ValueError) as e:
+        create_record_link(name, record_1, record_1, user=dummy_user)
+        assert str(e) == "Cannot link record with itself."
+
+    assert create_record_link(name, record_1, record_2, user=dummy_user).name == name
+
+    with pytest.raises(ValueError) as e:
+        create_record_link(name, record_1, record_2, user=dummy_user)
+        assert str(e) == "Link already exists."
+
+
+def test_update_record_link(dummy_user, new_record, new_user):
+    """Test if record links are updated correctly."""
+    record_1 = new_record()
+    record_2 = new_record()
+
+    record_link = create_record_link("test", record_1, record_2, user=dummy_user)
+    create_record_link("test2", record_1, record_2, user=dummy_user)
+
+    with pytest.raises(KadiPermissionError):
+        update_record_link(record_link, "test2", user=new_user())
+
+    with pytest.raises(ValueError):
+        update_record_link(record_link, "test2", user=dummy_user)
+
+    update_record_link(record_link, "test3", user=dummy_user)
+    assert record_link.name == "test3"

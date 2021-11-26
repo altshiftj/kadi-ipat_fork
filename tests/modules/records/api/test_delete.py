@@ -13,7 +13,7 @@
 # limitations under the License.
 from kadi.lib.resources.utils import add_link
 from kadi.lib.web import url_for
-from kadi.modules.records.core import link_records
+from kadi.modules.records.core import create_record_link
 from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import Upload
 from tests.modules.records.utils import initiate_upload
@@ -35,7 +35,9 @@ def test_remove_record_link(
     api_client, db, dummy_access_token, dummy_record, dummy_user, new_record
 ):
     """Test the "api.remove_record_link" endpoint."""
-    record_link = link_records("test", dummy_record, new_record(), user=dummy_user)
+    record_link = create_record_link(
+        "test", dummy_record, new_record(), user=dummy_user
+    )
     db.session.commit()
 
     response = api_client(dummy_access_token).delete(

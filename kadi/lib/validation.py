@@ -70,8 +70,8 @@ def validate_identifier(value):
     if not re.match("^[a-z0-9-_]+$", value):
         raise KadiValidationError(
             _(
-                "Not a valid identifier, valid are alphanumeric characters, hyphens and"
-                " underscores."
+                "Not a valid identifier. Valid are lower case alphanumeric characters,"
+                " hyphens and underscores."
             )
         )
 
