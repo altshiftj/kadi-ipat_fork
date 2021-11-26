@@ -85,9 +85,10 @@ export default {
     },
     generateIdentifier(value) {
       let identifier = value;
-      identifier = identifier.replace(/[^a-zA-Z0-9-_ ]+/g, '');
-      identifier = identifier.replace(/[ ]+/g, '-');
+
       identifier = identifier.toLowerCase();
+      identifier = identifier.replace(/[^a-z0-9-_ ]+/g, '');
+      identifier = identifier.replace(/[ ]+/g, '-');
 
       if (!this.editIdentifier && this.field.validation.max) {
         identifier = identifier.substring(0, this.field.validation.max);
