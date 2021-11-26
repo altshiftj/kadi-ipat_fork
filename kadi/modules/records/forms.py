@@ -329,7 +329,7 @@ class LinkRecordForm(KadiForm):
 
     record = DynamicSelectField(_l("Record"), validators=[DataRequired()], coerce=int)
 
-    name = StringField(
+    name = DynamicSelectField(
         _l("Name"),
         filters=[normalize],
         validators=[
@@ -351,11 +351,16 @@ class LinkRecordForm(KadiForm):
 
         # Set the initial value of the dynamic selection based on the submitted form
         # data.
-        if self.is_submitted() and self.record.data:
-            record = Record.query.get_active(self.record.data)
+        if self.is_submitted():
+            if self.record.data:
+                record = Record.query.get_active(self.record.data)
 
-            if record is not None and has_permission(user, "read", "record", record.id):
-                self.record.initial = (record.id, f"@{record.identifier}")
+                if record is not None and has_permission(
+                    user, "read", "record", record.id
+                ):
+                    self.record.initial = (record.id, f"@{record.identifier}")
+
+            self.name.initial = (self.name.data, self.name.data)
 
 
 class LinkCollectionsForm(KadiForm):
