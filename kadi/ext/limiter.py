@@ -31,10 +31,3 @@ limiter = Limiter(application_limits=[_app_limits], key_func=get_remote_address)
 @limiter.request_filter
 def _ip_whitelist():
     return request.remote_addr in current_app.config["RATELIMIT_IP_WHITELIST"]
-
-
-# Workaround for Flask>=2.0, which breaks the current way static routes are ignored in
-# Flask-Limiter.
-@limiter.request_filter
-def _endpoint_whitelist():
-    return request.endpoint == "static"

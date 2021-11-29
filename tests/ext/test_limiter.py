@@ -44,8 +44,7 @@ def _exhaust_rate_limit(
             assert "X-RateLimit-Remaining" in response.headers
             assert "X-RateLimit-Reset" in response.headers
 
-        # Test if static endpoints are always excluded, even though that's normally
-        # Flask-Limiter's job to ensure.
+        # Make sure that static endpoints are always excluded.
         response = client.get(url_for("static", filename="favicons/favicon.ico"))
         response.close()
 
