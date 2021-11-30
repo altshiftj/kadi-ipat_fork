@@ -16,7 +16,7 @@ from uuid import uuid4
 
 from flask import current_app
 
-from kadi.lib.storage.misc import create_misc_uploads_path
+from kadi.lib.storage.misc import create_misc_storage
 from kadi.lib.storage.misc import delete_thumbnail
 from kadi.lib.storage.misc import save_as_thumbnail
 
@@ -29,7 +29,7 @@ def test_save_as_thumbnail(monkeypatch, tmp_path, dummy_image):
     save_as_thumbnail(identifier, dummy_image)
 
     assert os.listdir(tmp_path)[0] == identifier[:2]
-    assert os.path.isfile(create_misc_uploads_path(identifier))
+    assert os.path.isfile(create_misc_storage().create_filepath(identifier))
 
 
 def test_delete_thumbnail(monkeypatch, tmp_path, dummy_image):

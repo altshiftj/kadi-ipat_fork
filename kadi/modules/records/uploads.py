@@ -24,7 +24,7 @@ from kadi.lib.db import update_object
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.storage.core import get_storage
-from kadi.lib.storage.local import LocalStorage
+from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import signal_resource_change
 
@@ -99,7 +99,9 @@ def save_chunk(*, upload, file_object, index, size, checksum=None):
     chunk = Chunk.update_or_create(upload=upload, index=index, size=size)
     db.session.commit()
 
-    storage = LocalStorage(max_size=current_app.config["UPLOAD_CHUNK_SIZE"])
+    storage = create_default_local_storage(
+        max_size=current_app.config["UPLOAD_CHUNK_SIZE"]
+    )
 
     filename = f"{upload.id}-{index}"
     filepath = storage.create_filepath(filename)
@@ -135,7 +137,9 @@ def merge_chunks(upload, task=None):
     :return: The resulting new or updated local file or ``None`` if a file to be
         replaced by the upload has already been deleted.
     """
-    storage = LocalStorage(max_size=current_app.config["MAX_UPLOAD_SIZE"])
+    storage = create_default_local_storage(
+        max_size=current_app.config["MAX_UPLOAD_SIZE"],
+    )
     upload_path = storage.create_filepath(str(upload.id))
 
     # Merge the uploaded chunks.

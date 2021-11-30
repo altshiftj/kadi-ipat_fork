@@ -119,12 +119,14 @@ warnings.filterwarnings(
 )
 
 
-def create_app(flask_env=None):
+def create_app(flask_env=None, config=None):
     """Create a new application object.
 
     :param flask_env: (optional) The environment the application should run in. One of
         ``"production"``, ``"development"`` or ``"testing"``. Defaults to the value of
         the ``FLASK_ENV`` environment variable or ``"production"``.
+    :param config: (optional) Additional config dictionary that is applied after all
+        other configs are loaded.
     :return: The new application object.
     """
     app = Flask(__name__)
@@ -132,7 +134,7 @@ def create_app(flask_env=None):
     if flask_env is None:
         flask_env = os.environ.get("FLASK_ENV", "production")
 
-    _load_config(app, flask_env)
+    _load_config(app, flask_env, config)
     _load_plugins(app)
     _init_extensions(app)
     _init_i18n(app)
@@ -146,11 +148,14 @@ def create_app(flask_env=None):
     return app
 
 
-def _load_config(app, flask_env):
+def _load_config(app, flask_env, config):
     app.config.from_object(configs[flask_env])
 
     if os.environ.get("KADI_CONFIG_FILE"):
         app.config.from_envvar("KADI_CONFIG_FILE")
+
+    if config is not None:
+        app.config.update(config)
 
     # Flask only sets this automatically when using an environment variable.
     app.config["ENV"] = flask_env

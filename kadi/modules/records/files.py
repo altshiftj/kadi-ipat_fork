@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import os
 from contextlib import contextmanager
 
 from flask import current_app
@@ -31,7 +30,7 @@ from kadi.lib.db import update_object
 from kadi.lib.revisions.core import create_revision as _create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.storage.core import get_storage
-from kadi.lib.storage.local import LocalStorage
+from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import signal_resource_change
 from kadi.lib.validation import validate_mimetype
@@ -336,9 +335,9 @@ def package_files(record, creator, task=None):
     )
     db.session.commit()
 
-    storage = LocalStorage()
+    storage = create_default_local_storage()
     filepath = storage.create_filepath(str(archive.id))
-    os.makedirs(os.path.dirname(filepath), exist_ok=True)
+    storage.ensure_filepath_exists(filepath)
 
     entries = [
         {
@@ -410,14 +409,14 @@ def download_temporary_file(temporary_file):
     :return: The response object or ``None`` if the given temporary file could not be
         found.
     """
-    storage = LocalStorage()
+    storage = create_default_local_storage()
     filepath = storage.create_filepath(str(temporary_file.id))
 
     if not storage.exists(filepath):
         return None
 
     return send_file(
-        filepath,
+        storage.open(filepath),
         mimetype=temporary_file.mimetype,
         download_name=temporary_file.name,
         as_attachment=True,
@@ -440,7 +439,7 @@ def remove_temporary_files(temporary_files):
         temporary_file.state = "inactive"
         db.session.commit()
 
-        storage = LocalStorage()
+        storage = create_default_local_storage()
         filepath = storage.create_filepath(str(temporary_file.id))
 
         storage.delete(filepath)

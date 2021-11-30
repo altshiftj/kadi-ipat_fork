@@ -108,13 +108,11 @@ def test_new_upload_error(
     filename,
     conf_key,
     monkeypatch,
-    tmp_path,
     api_client,
     dummy_access_token,
     dummy_record,
 ):
     """Test the error behaviour of the "api.new_upload" endpoint."""
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
     monkeypatch.setitem(current_app.config, conf_key, 10)
 
     response = initiate_upload(
@@ -126,12 +124,8 @@ def test_new_upload_error(
     check_api_response(response, status_code=413)
 
 
-def test_finish_upload_success(
-    monkeypatch, tmp_path, api_client, dummy_access_token, dummy_record
-):
+def test_finish_upload_success(api_client, dummy_access_token, dummy_record):
     """Test the success behaviour of the "api.finish_upload" endpoint."""
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
-
     client = api_client(dummy_access_token)
 
     data = initiate_upload(
@@ -156,14 +150,11 @@ def test_finish_upload_error(
     file_data,
     error_description,
     monkeypatch,
-    tmp_path,
     api_client,
     dummy_access_token,
     dummy_record,
-    new_file,
 ):
     """Test the error behaviour of the "api.finish_upload" endpoint."""
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
     monkeypatch.setitem(current_app.config, "UPLOAD_CHUNK_SIZE", 10)
 
     client = api_client(dummy_access_token)
@@ -208,10 +199,7 @@ def test_purge_record(api_client, db, dummy_access_token, dummy_record, user_con
 
 
 def test_direct_upload_success(
-    api_client,
-    dummy_access_token,
-    dummy_record,
-    dummy_direct_storage,
+    api_client, dummy_access_token, dummy_record, dummy_direct_storage
 ):
     """Test the success behaviour of the "api.upload_file" endpoint."""
     client = api_client(dummy_access_token)

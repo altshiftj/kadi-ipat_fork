@@ -38,4 +38,7 @@ def kadi_get_preview_templates():
 
 @hookimpl(tryfirst=True)
 def kadi_get_storages():
-    return LocalStorage(current_app.config["MAX_UPLOAD_SIZE"])
+    return LocalStorage(
+        root_directory=current_app.config["STORAGE_PATH"],
+        max_size=current_app.config["MAX_UPLOAD_SIZE"],
+    )

@@ -15,8 +15,6 @@ import os
 import zipfile
 from io import BytesIO
 
-from flask import current_app
-
 from kadi.lib.storage.local import LocalStorage
 from kadi.modules.records.files import delete_file
 from kadi.modules.records.files import get_custom_mimetype
@@ -58,9 +56,9 @@ def test_delete_file(dummy_file, dummy_record, new_upload, user_context):
         assert upload.state == "inactive"
 
 
-def test_remove_files(monkeypatch, tmp_path, db, new_file, new_upload):
+def test_remove_files(tmp_path, db, new_file, new_upload, patch_local_storage_path):
     """Test if removing files works correctly."""
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
+    patch_local_storage_path(tmp_path)
 
     file_data = 10 * b"x"
 
@@ -85,18 +83,20 @@ def test_remove_files(monkeypatch, tmp_path, db, new_file, new_upload):
     assert not File.query.all()
 
 
-def test_open_file(dummy_file, dummy_image):
+def test_open_file(dummy_file, dummy_image, patch_local_storage_path, tmp_path):
     """Test if opening files works correctly."""
+    patch_local_storage_path(tmp_path)
+
     with open_file(dummy_file) as f:
         assert f.read() == dummy_image.getvalue()
 
 
-def test_get_custom_mimetype(monkeypatch, tmp_path, new_file):
+def test_get_custom_mimetype(tmp_path, new_file, patch_local_storage_path):
     """Test if determining custom MIME types works correctly.
 
     Based on the builtin custom MIME types.
     """
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
+    patch_local_storage_path(tmp_path)
 
     file = new_file(file_data=b'{"nodes":[], "connections":[]}')
     assert get_custom_mimetype(file) == "application/x-flow+json"
@@ -111,10 +111,15 @@ def test_get_custom_mimetype(monkeypatch, tmp_path, new_file):
     assert get_custom_mimetype(file) == "application/x-tool+xml"
 
 
-def test_package_files(dummy_file, dummy_record, dummy_user):
+def test_package_files(
+    dummy_file, dummy_record, dummy_user, tmp_path, patch_local_storage_path
+):
     """Test if packaging files works correctly."""
+    patch_local_storage_path(tmp_path)
     temporary_file = package_files(dummy_record, dummy_user)
-    filepath = LocalStorage().create_filepath(str(temporary_file.id))
+    filepath = LocalStorage(root_directory=tmp_path).create_filepath(
+        str(temporary_file.id)
+    )
 
     with zipfile.ZipFile(filepath) as zip_file:
         entries = zip_file.infolist()
@@ -146,10 +151,8 @@ def test_get_permitted_files(dummy_file, dummy_user, new_user):
     assert not get_permitted_files(user=user).all()
 
 
-def test_remove_temporary_files(monkeypatch, tmp_path, db, dummy_record, dummy_user):
+def test_remove_temporary_files(tmp_path, db, dummy_record, dummy_user):
     """Test if removing temporary files works correctly."""
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
-
     file_data = 10 * b"x"
 
     temporary_file = TemporaryFile.create(
@@ -161,7 +164,7 @@ def test_remove_temporary_files(monkeypatch, tmp_path, db, dummy_record, dummy_u
     )
     db.session.commit()
 
-    storage = LocalStorage()
+    storage = LocalStorage(root_directory=tmp_path)
     dst = storage.create_filepath(str(temporary_file.id))
     storage.save(dst, BytesIO(file_data))
 

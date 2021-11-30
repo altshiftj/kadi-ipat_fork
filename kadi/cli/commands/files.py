@@ -28,7 +28,7 @@ from kadi.cli.utils import success
 from kadi.cli.utils import warning
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiChecksumMismatchError
-from kadi.lib.storage.local import LocalStorage
+from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.tasks.models import Task
 from kadi.modules.records.files import remove_files
 from kadi.modules.records.files import remove_temporary_files
@@ -91,7 +91,7 @@ def check():
     """
     inconsistencies = 0
     inconsistent_items = []
-    storage = LocalStorage()
+    storage = create_default_local_storage()
 
     # Check local files.
     files_query = File.query.filter_by(storage_type="local")

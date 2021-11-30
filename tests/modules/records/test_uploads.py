@@ -16,7 +16,6 @@ import os
 from io import BytesIO
 
 import pytest
-from flask import current_app
 from sqlalchemy.exc import IntegrityError
 
 from kadi.lib.storage.local import LocalStorage
@@ -33,9 +32,9 @@ def test_delete_upload(dummy_upload):
     assert dummy_upload.state == "inactive"
 
 
-def test_remove_uploads(monkeypatch, tmp_path, db, new_upload):
+def test_remove_uploads(tmp_path, db, new_upload, patch_local_storage_path):
     """Test if removing uploads works correctly."""
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
+    patch_local_storage_path(tmp_path)
 
     file_data = 10 * b"x"
 
@@ -52,10 +51,8 @@ def test_remove_uploads(monkeypatch, tmp_path, db, new_upload):
     assert not os.listdir(tmp_path)
 
 
-def test_save_chunk(monkeypatch, tmp_path, new_upload):
+def test_save_chunk(tmp_path, new_upload):
     """Test if saving chunks works correctly."""
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
-
     file_data = 10 * b"x"
     index = 0
 
@@ -65,16 +62,14 @@ def test_save_chunk(monkeypatch, tmp_path, new_upload):
     )
     identifier = str(upload.id)
 
-    storage = LocalStorage()
+    storage = LocalStorage(root_directory=tmp_path)
 
     assert os.listdir(tmp_path)[0] == identifier[:2]
     assert os.path.isfile(storage.create_filepath(f"{identifier}-{index}"))
 
 
-def test_merge_chunks_success(monkeypatch, tmp_path, dummy_record, new_upload):
+def test_merge_chunks_success(tmp_path, dummy_record, new_upload):
     """Test if merging chunk data works correctly."""
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
-
     file_data = 10 * b"x"
     prev_timestamp = dummy_record.last_modified
 

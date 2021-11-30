@@ -16,6 +16,7 @@ from .fixtures.core import _app
 from .fixtures.core import _app_context
 from .fixtures.core import _db
 from .fixtures.core import _elasticsearch
+from .fixtures.core import _patch_config_storage_path
 from .fixtures.core import api_client
 from .fixtures.core import client
 from .fixtures.core import db
@@ -43,3 +44,4 @@ from .fixtures.resources import new_record
 from .fixtures.resources import new_template
 from .fixtures.resources import new_upload
 from .fixtures.resources import new_user
+from .fixtures.resources import patch_local_storage_path

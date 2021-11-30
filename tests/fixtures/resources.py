@@ -106,7 +106,7 @@ def dummy_record(db, dummy_user):
 
 
 @pytest.fixture
-def new_file(db, dummy_record, dummy_image, dummy_user):
+def new_file(db, dummy_record, dummy_image, dummy_user, tmp_path):
     """Fixture to create a new local file factory.
 
     The storage path to use has to be set before creating a new file.
@@ -131,7 +131,7 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
         )
         db.session.flush()
 
-        storage = LocalStorage()
+        storage = LocalStorage(root_directory=tmp_path)
 
         filepath = storage.create_filepath(str(file.id))
         storage.save(filepath, file_data)
@@ -149,14 +149,12 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
 
 
 @pytest.fixture
-def dummy_file(monkeypatch, tmp_path, db, dummy_image, dummy_record, dummy_user):
+def dummy_file(tmp_path, db, dummy_image, dummy_record, dummy_user):
     """Fixture to create a new local dummy file.
 
     Will automatically patch the current storage path to a temporary location. The
     contents of the file consists of the contents of the "dummy_image" fixture.
     """
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
-
     file = File.create(
         creator=dummy_user,
         record=dummy_record,
@@ -168,11 +166,11 @@ def dummy_file(monkeypatch, tmp_path, db, dummy_image, dummy_record, dummy_user)
     )
     db.session.flush()
 
-    storage = LocalStorage()
+    storage = LocalStorage(root_directory=tmp_path)
     filepath = storage.create_filepath(str(file.id))
     storage.save(filepath, dummy_image)
 
-    file.size = os.path.getsize(filepath)
+    file.size = storage.get_size(filepath)
 
     create_revision(file, user=dummy_user)
 
@@ -181,7 +179,7 @@ def dummy_file(monkeypatch, tmp_path, db, dummy_image, dummy_record, dummy_user)
 
 
 @pytest.fixture
-def new_upload(db, dummy_record, dummy_user):
+def new_upload(db, dummy_record, dummy_user, tmp_path):
     """Fixture to create a new upload factory."""
     count = 0
 
@@ -192,7 +190,7 @@ def new_upload(db, dummy_record, dummy_user):
         creator = creator if creator is not None else dummy_user
         record = record if record is not None else dummy_record
 
-        storage = LocalStorage()
+        storage = LocalStorage(root_directory=tmp_path)
 
         upload = Upload.create(
             creator=creator,
@@ -212,9 +210,9 @@ def new_upload(db, dummy_record, dummy_user):
 
 
 @pytest.fixture
-def dummy_upload(db, dummy_record, dummy_user):
+def dummy_upload(db, dummy_record, dummy_user, tmp_path):
     """Fixture to create a new dummy upload."""
-    storage = LocalStorage()
+    storage = LocalStorage(root_directory=tmp_path)
 
     upload = Upload.create(
         creator=dummy_user,
@@ -386,13 +384,11 @@ def dummy_direct_storage(monkeypatch, tmp_path):
         """Wraps the local storage for direct upload instead of chunked."""
 
         def __init__(self):
-            super().__init__()
+            super().__init__(root_directory=tmp_path)
             self._storage_type = "test-local"
             self._upload_type = "direct"
 
     storage = TestStorage()
-
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
 
     monkeypatch.setitem(
         current_app.config,
@@ -401,3 +397,16 @@ def dummy_direct_storage(monkeypatch, tmp_path):
     )
 
     return storage
+
+
+@pytest.fixture
+def patch_local_storage_path(monkeypatch):
+    """Fixture to create a patch function for the local storage root directory."""
+
+    def _patch_local_storage_path(path):
+
+        monkeypatch.setattr(
+            current_app.config["STORAGES"]["local"], "_root_directory", str(path)
+        )
+
+    return _patch_local_storage_path
