@@ -61,14 +61,18 @@ def preview_file(file):
 
 
 def _get_encoding(file):
+    encoding = None
+
     with open_file(file, mode="rb") as f:
         if f is None:
             return None
 
         # Limit the amount of bytes to use for the encoding detection.
         result = charset_normalizer.detect(f.read(16384))
-        # Fall back to UTF-8 if the confidence is not high enough.
-        encoding = result["encoding"] if result["confidence"] > 0.5 else "utf-8"
+
+        if result["encoding"] is not None:
+            # Fall back to UTF-8 if the confidence is not high enough.
+            encoding = result["encoding"] if result["confidence"] > 0.5 else "utf-8"
 
     if encoding is not None:
         try:
