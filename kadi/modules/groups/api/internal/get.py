@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import os
-
 from flask import send_file
 from flask_login import current_user
 from flask_login import login_required
@@ -25,7 +23,7 @@ from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.conversion import normalize
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.resources.api import get_selected_resources
-from kadi.lib.storage.misc import create_misc_uploads_path
+from kadi.lib.storage.misc import create_misc_storage
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.modules.groups.models import Group
@@ -45,11 +43,12 @@ def preview_group_image(id):
     group = Group.query.get_active_or_404(id)
 
     if group.image_name:
-        filepath = create_misc_uploads_path(str(group.image_name))
+        storage = create_misc_storage()
+        filepath = storage.create_filepath(str(group.image_name))
 
-        if os.path.isfile(filepath):
+        if storage.exists(filepath):
             return send_file(
-                filepath,
+                storage.open(filepath),
                 mimetype="image/jpeg",
                 download_name=f"{group.identifier}.jpg",
                 etag=False,

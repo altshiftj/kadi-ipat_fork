@@ -26,7 +26,7 @@ from kadi.cli.utils import check_env
 from kadi.cli.utils import danger
 from kadi.cli.utils import run_command
 from kadi.cli.utils import success
-from kadi.lib.storage.local import LocalStorage
+from kadi.lib.storage.local import create_default_local_storage
 
 
 # The following code is a slightly modified version of flask-static-digest, which is
@@ -89,7 +89,7 @@ def _is_compiled_file(filepath):
 def _compile_assets():
     static_path = current_app.static_folder
     search_path = os.path.join(static_path, "**", "*")
-    storage = LocalStorage()
+    storage = create_default_local_storage(root_directory=static_path)
 
     # Collect all static files to "compile".
     files = []

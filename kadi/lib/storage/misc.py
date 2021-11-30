@@ -11,46 +11,46 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import os
-
 from flask import current_app
 from PIL import Image
 
 from .local import LocalStorage
 
 
-def create_misc_uploads_path(filename):
-    """Create a path from a filename suitable for storing miscellaneous uploads.
+def create_misc_storage(max_size=None):
+    """Create a storage that is used for misc uploads.
 
     Will use the local path set in ``MISC_UPLOADS_PATH`` in the application's
-    configuration as base storage path, and :meth:`LocalStorage.filepath_from_name` for
-    the file path using two directories of length 2.
+    configuration as root directory for the storage.
 
-    :param filename: The name of the file.
+    :param max_size: (optional) See :class:`.BaseStorage`.
+    :return: The storage for misc uploads.
     """
-    filepath = LocalStorage.filepath_from_name(filename, dir_len=2, num_dirs=2)
-    return os.path.join(current_app.config["MISC_UPLOADS_PATH"], filepath)
+    return LocalStorage(
+        root_directory=current_app.config["MISC_UPLOADS_PATH"],
+        max_size=max_size,
+        dir_len=2,
+        num_dirs=2,
+    )
 
 
 def save_as_thumbnail(image_name, file_object, max_image_size=(512, 512)):
     """Save an image file as JPEG thumbnail.
-
-    Uses the local path as returned by :func:`create_misc_uploads_path` to store the
-    thumbnails.
 
     :param image_name: The unique identifier of the thumbnail.
     :param file_object: The image file object.
     :param max_image_size: (optional) The maximum size of the thumbnail.
     :return: ``True`` if the thumbnail was saved successfully, ``False`` otherwise.
     """
-    filepath = create_misc_uploads_path(image_name)
-    storage = LocalStorage(max_size=current_app.config["MAX_IMAGE_SIZE"])
+    storage = create_misc_storage(max_size=current_app.config["MAX_IMAGE_SIZE"])
+    filepath = storage.create_filepath(image_name)
 
     try:
         storage.save(filepath, file_object)
         mimetype = storage.get_mimetype(filepath)
 
         if mimetype in current_app.config["IMAGE_MIMETYPES"]:
+
             with Image.open(filepath) as image:
                 image = image.convert("RGBA")
                 image.thumbnail(max_image_size)
@@ -60,7 +60,9 @@ def save_as_thumbnail(image_name, file_object, max_image_size=(512, 512)):
                 bg.paste(image, mask=image.split()[-1])
                 image = bg
 
-                image.save(filepath, format="JPEG", quality=95)
+                output = storage.open(filepath, mode="wb")
+                image.save(output, format="JPEG", quality=95)
+                storage.close(output)
 
             return True
 
@@ -77,8 +79,8 @@ def delete_thumbnail(image_name):
 
     :param image_name: See :func:`save_as_thumbnail`.
     """
-    filepath = create_misc_uploads_path(image_name)
-    storage = LocalStorage()
+    storage = create_misc_storage()
+    filepath = storage.create_filepath(image_name)
 
     storage.delete(filepath)
     storage.remove_empty_parent_dirs(filepath, num_dirs=2)

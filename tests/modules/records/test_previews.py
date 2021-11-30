@@ -11,15 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import current_app
-
 from kadi.lib.web import url_for
 from kadi.modules.records.previews import get_preview_data
 
 
-def test_get_preview_data(monkeypatch, tmp_path, dummy_file, new_file):
+def test_get_preview_data(tmp_path, dummy_file, new_file, patch_local_storage_path):
     """Test some of the builtin preview types."""
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
+    patch_local_storage_path(tmp_path)
 
     text_file = new_file(file_data=b"test\r\n")
     csv_file = new_file(file_data=b"f;o;o\r\n;;\n\n", mimetype="text/csv")

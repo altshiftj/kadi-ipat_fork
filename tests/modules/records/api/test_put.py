@@ -37,15 +37,12 @@ def test_edit_file_data_success(
 def test_edit_file_data_error(
     conf_key,
     monkeypatch,
-    tmp_path,
     api_client,
-    db,
     dummy_access_token,
     dummy_record,
     new_file,
 ):
     """Test the error behaviour of the "api.edit_file_data" endpoint."""
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
     monkeypatch.setitem(current_app.config, conf_key, 10)
 
     file = new_file(file_data=10 * b"")
@@ -60,10 +57,9 @@ def test_edit_file_data_error(
 
 
 def test_upload_chunk_success(
-    monkeypatch, tmp_path, api_client, dummy_access_token, dummy_record
+    monkeypatch, api_client, dummy_access_token, dummy_record
 ):
     """Test the success behaviour of the "api.upload_chunk" endpoint."""
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
     monkeypatch.setitem(current_app.config, "UPLOAD_CHUNK_SIZE", 10)
 
     client = api_client(dummy_access_token)
@@ -94,15 +90,11 @@ def test_upload_chunk_error(
     chunk_size,
     chunk_checksum,
     error_description,
-    monkeypatch,
-    tmp_path,
     api_client,
     dummy_access_token,
     dummy_record,
 ):
     """Test the error behaviour of the "api.upload_chunk" endpoint."""
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
-
     client = api_client(dummy_access_token)
 
     data = initiate_upload(

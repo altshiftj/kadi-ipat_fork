@@ -36,13 +36,15 @@ def test_remove_empty_parent_dirs(tmp_path):
     path = os.path.join(tmp_path, "0", "1", "2", "3")
     os.makedirs(path, exist_ok=True)
 
-    LocalStorage.remove_empty_parent_dirs(path, num_dirs=2)
+    storage = LocalStorage(root_directory=tmp_path)
+
+    storage.remove_empty_parent_dirs(path, num_dirs=2)
     assert os.path.isdir(path)
 
     # Remove the child directory.
     os.rmdir(path)
     # Remove the empty parent directories.
-    LocalStorage.remove_empty_parent_dirs(path, num_dirs=2)
+    storage.remove_empty_parent_dirs(path, num_dirs=2)
 
     parent_path = os.path.dirname(path)
     assert not os.path.isdir(parent_path)
@@ -57,8 +59,9 @@ def test_remove_empty_parent_dirs(tmp_path):
 def test_local_storage(tmp_path):
     """Test if the local storage works correctly."""
     file_data = 10 * b"x"
-    storage = LocalStorage(max_size=len(file_data))
-    filepath = os.path.join(tmp_path, "test", "test.txt")
+    storage = LocalStorage(root_directory=tmp_path, max_size=len(file_data))
+    relative_filepath = os.path.join("test", "test.txt")
+    filepath = os.path.join(tmp_path, relative_filepath)
     tmp_filepath = os.path.join(tmp_path, "test", "tmp.txt")
 
     # Try saving too much data.
@@ -106,3 +109,23 @@ def test_local_storage(tmp_path):
     # Try deleting a file.
     storage.delete(filepath)
     assert not os.path.isfile(filepath)
+
+    # Try create a storage with non absolute root directory.
+    with pytest.raises(ValueError):
+        LocalStorage(root_directory="local")
+
+    # Try create an absolute path from a relative path.
+    absolute_path = storage._make_absolute(relative_filepath)
+    assert absolute_path == filepath
+
+    # Try create an absolute path that is the root directory.
+    absolute_path = storage._make_absolute("")
+    assert absolute_path == str(tmp_path)
+
+    # Try create a path outside of the root directory with an absolute path.
+    with pytest.raises(ValueError):
+        storage._make_absolute(os.path.join(tmp_path, "..", "test.txt"))
+
+    # Try create a path outside of the root directory with a relative path.
+    with pytest.raises(ValueError):
+        storage._make_absolute("../../test.txt")

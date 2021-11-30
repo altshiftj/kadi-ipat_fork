@@ -29,7 +29,7 @@ from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
-from kadi.lib.storage.local import LocalStorage
+from kadi.lib.storage.local import create_default_local_storage
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
@@ -197,7 +197,7 @@ def new_upload(id, schema):
     if response is not None:
         return response
 
-    storage = LocalStorage()
+    storage = create_default_local_storage()
 
     upload = Upload.create(
         creator=current_user,

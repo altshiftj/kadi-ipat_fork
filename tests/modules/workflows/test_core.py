@@ -11,14 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import current_app
-
 from kadi.modules.workflows.core import parse_tool_file
 
 
-def test_parse_tool(monkeypatch, tmp_path, new_file):
+def test_parse_tool(tmp_path, new_file, patch_local_storage_path):
     """Test if tools are parsed correctly."""
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)
+    patch_local_storage_path(tmp_path)
 
     file = new_file(
         magic_mimetype="application/x-tool+xml",

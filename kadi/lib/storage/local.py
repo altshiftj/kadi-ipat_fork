@@ -31,14 +31,34 @@ from kadi.lib.utils import get_truth
 class LocalStorage(BaseStorage):
     """Storage provider that uses the local file system.
 
+    :param root_directory: The directory the storage operates in. The path must be an
+        absolute path.
     :param max_size: (optional) See :class:`.BaseStorage`.
     :param buffer_size: (optional) The buffer size in bytes to use in memory when
         reading files.
+    :param dir_len: (optional) Length of each directory.
+    :param num_dirs: (optional) Number of directories.
     """
 
-    def __init__(self, max_size=None, buffer_size=const.ONE_MIB):
+    def __init__(
+        self,
+        root_directory,
+        max_size=None,
+        buffer_size=const.ONE_MIB,
+        dir_len=2,
+        num_dirs=3,
+    ):
         super().__init__("local", "chunked", max_size=max_size)
+
+        if not os.path.isabs(root_directory):
+            raise ValueError(
+                f"Root directory '{root_directory}' is not an absolute path."
+            )
+
         self.buffer_size = buffer_size
+        self.dir_len = dir_len
+        self.num_dirs = num_dirs
+        self._root_directory = os.path.realpath(root_directory)
 
     @staticmethod
     def filepath_from_name(filename, dir_len=2, num_dirs=3):
@@ -62,8 +82,7 @@ class LocalStorage(BaseStorage):
 
         return filepath
 
-    @staticmethod
-    def remove_empty_parent_dirs(path, num_dirs=1):
+    def remove_empty_parent_dirs(self, path, num_dirs=1):
         """Remove empty parent directories given a file name.
 
         Especially useful in tandem with :meth:`filepath_from_name` to remove unneeded
@@ -73,9 +92,18 @@ class LocalStorage(BaseStorage):
         :param num_dirs: (optional) The maximum number of parent directories to remove.
         """
         iteration = 0
-        current_dir = os.path.dirname(path)
+        current_dir = os.path.dirname(self._make_absolute(path))
 
-        while os.path.isdir(current_dir) and not os.listdir(current_dir):
+        while (
+            # Path is a directory
+            os.path.isdir(current_dir)
+            # Path must be a subdirectory of the root directory.
+            and self._is_subdirectory_of_root(current_dir)
+            # Do not delete the root directory.
+            and not os.path.samefile(self.root_directory, current_dir)
+            # Directory should be empty.
+            and not os.listdir(current_dir)
+        ):
             if iteration >= num_dirs:
                 break
 
@@ -92,7 +120,7 @@ class LocalStorage(BaseStorage):
         :param filepath: The local storage path of the file.
         :return: ``True`` if the file exists, ``False`` otherwise.
         """
-        return os.path.isfile(filepath)
+        return os.path.isfile(self._make_absolute(filepath))
 
     def open(self, filepath, mode="rb", encoding=None):
         """Open a file in a specific mode.
@@ -103,7 +131,7 @@ class LocalStorage(BaseStorage):
         :return: The open file object.
         """
         # pylint: disable=consider-using-with
-        return open(filepath, mode=mode, encoding=encoding)
+        return open(self._make_absolute(filepath), mode=mode, encoding=encoding)
 
     def close(self, file):
         """Close an open file.
@@ -134,7 +162,7 @@ class LocalStorage(BaseStorage):
             )
 
         # pylint: disable=unspecified-encoding
-        with open(dst, mode=f"{mode}b") as f:
+        with open(self._make_absolute(dst), mode=f"{mode}b") as f:
             while True:
                 buf = file.read(self.buffer_size)
 
@@ -155,9 +183,21 @@ class LocalStorage(BaseStorage):
             configured with would be exceeded when saving the file.
         """
         mode = "a" if append else "w"
+
+        dst = self._make_absolute(dst)
+
         self.ensure_filepath_exists(dst)
 
         if isinstance(file_or_src, str):
+            # file_or_src can be an external resource, so check if it is an absolute
+            # path before passing it to _make_absolute, which would check if it is a
+            # subdirectory of the root directory.
+            file_or_src = (
+                file_or_src
+                if os.path.isabs(file_or_src)
+                else self._make_absolute(file_or_src)
+            )
+
             with open(file_or_src, mode="rb") as f:
                 self._copy_file_content(dst, f, mode)
         else:
@@ -166,9 +206,13 @@ class LocalStorage(BaseStorage):
     def move(self, src, dst):
         """Move a file to a specific location.
 
+        Files can only be moved within this storage.
+
         :param src: The local source storage path of the file.
         :param dst: The local destination storage path of the file.
         """
+        src = self._make_absolute(src)
+        dst = self._make_absolute(dst)
         try:
             # Try renaming the file first, which only works if both files are on the
             # same file system.
@@ -184,7 +228,7 @@ class LocalStorage(BaseStorage):
         :param filepath: The local storage path of the file.
         """
         try:
-            os.remove(filepath)
+            os.remove(self._make_absolute(filepath))
         except FileNotFoundError:
             pass
 
@@ -195,7 +239,8 @@ class LocalStorage(BaseStorage):
 
         :param filepath: The local storage path of the file.
         """
-        os.makedirs(os.path.dirname(filepath), exist_ok=True)
+        absolute_filepath = self._make_absolute(filepath)
+        os.makedirs(os.path.dirname(absolute_filepath), exist_ok=True)
 
     def get_mimetype(self, filepath):
         """Get the MIME type of a file.
@@ -205,6 +250,8 @@ class LocalStorage(BaseStorage):
         :param filepath: The local storage path of the file.
         :return: The MIME type of the file.
         """
+        filepath = self._make_absolute(filepath)
+
         try:
             mimetype = magic.from_file(filepath, mime=True)
         except:
@@ -241,7 +288,7 @@ class LocalStorage(BaseStorage):
         :param filepath: The local storage path of the file.
         :return: The size of the file in bytes.
         """
-        return os.path.getsize(filepath)
+        return os.path.getsize(self._make_absolute(filepath))
 
     def validate_size(self, filepath, size, op="=="):
         """Validate the size of a file.
@@ -265,6 +312,7 @@ class LocalStorage(BaseStorage):
         :param filepath: The local storage path of the file.
         :return: The MD5 checksum as string in hex representation.
         """
+        filepath = self._make_absolute(filepath)
         checksum = hashlib.md5()
 
         with open(filepath, mode="rb") as f:
@@ -304,6 +352,64 @@ class LocalStorage(BaseStorage):
         :return: The created file path.
         """
         filepath = LocalStorage.filepath_from_name(
-            file_identifier, dir_len=2, num_dirs=3
+            file_identifier, dir_len=self.dir_len, num_dirs=self.num_dirs
         )
-        return os.path.join(current_app.config["STORAGE_PATH"], filepath)
+
+        return self._make_absolute(filepath)
+
+    def _make_absolute(self, filepath):
+        """Converts a path to an absolute path.
+
+        Converts the path only to absolute if it is not already an absolute path.
+        If it is already an absolute path it is ensured, that the path is a
+        subdirectory of the root directory.
+
+        :param filepath: The relative or absolute path.
+        :return: The absolute path.
+        :raises ValueError: The resulting path is not a subdirectory of the root
+            directory.
+        """
+        if not os.path.isabs(filepath):
+            filepath = os.path.join(self.root_directory, filepath)
+
+        filepath = os.path.realpath(filepath)
+
+        # Check if the path is a subdirectory of the root directory.
+        if not self._is_subdirectory_of_root(filepath):
+            raise ValueError(
+                f"Path '{filepath}' is not a subdirectory of the root directory "
+                f"'{self.root_directory}'."
+            )
+
+        return filepath
+
+    def _is_subdirectory_of_root(self, filepath):
+        """Checks if the given filepath is the root directory or a subdirectory of it.
+
+        :param filepath: The path to check.
+        :return: ``True`` if the given path is part of the root directory.
+        """
+        return (
+            os.path.commonpath([self.root_directory, os.path.realpath(filepath)])
+            == self.root_directory
+        )
+
+    @property
+    def root_directory(self):
+        """Get the root directory."""
+        return self._root_directory
+
+
+def create_default_local_storage(root_directory=None, max_size=None):
+    """Creates a default local storage.
+
+    :param root_directory: (optional) Root directory of storage. If ``None`` the
+        ``STORAGE_PATH`` from the config is used.
+    :param max_size: (optional) See :class:`.BaseStorage`.
+    :return: The storage.
+    """
+
+    if root_directory is None:
+        root_directory = current_app.config["STORAGE_PATH"]
+
+    return LocalStorage(root_directory=root_directory, max_size=max_size)

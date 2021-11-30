@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import os
-
 from flask import current_app
 from flask import redirect
 from flask import render_template
@@ -28,7 +26,7 @@ from kadi.lib.api.core import json_response
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.db import get_class_by_tablename
-from kadi.lib.storage.misc import create_misc_uploads_path
+from kadi.lib.storage.misc import create_misc_storage
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
@@ -49,11 +47,12 @@ def preview_user_image(id):
         )
 
     if user.image_name:
-        filepath = create_misc_uploads_path(str(user.image_name))
+        storage = create_misc_storage()
+        filepath = storage.create_filepath(str(user.image_name))
 
-        if os.path.isfile(filepath):
+        if storage.exists(filepath):
             return send_file(
-                filepath,
+                storage.open(filepath),
                 mimetype="image/jpeg",
                 download_name=f"{user.identity.username}.jpg",
                 etag=False,

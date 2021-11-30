@@ -17,6 +17,7 @@ from contextlib import redirect_stderr
 from functools import partial
 
 import pytest
+from flask import current_app
 from flask.testing import FlaskClient
 from flask_login import logout_user
 from flask_migrate import downgrade
@@ -41,9 +42,14 @@ def getfixture(request):
 
 
 @pytest.fixture(scope="session")
-def _app():
-    """Fixture to create a new application using the "testing" environment."""
-    return create_app(flask_env="testing")
+def _app(tmp_path_factory):
+    """Fixture to create a new application using the "testing" environment.
+
+    Sets the `STORAGE_PATH` of the testing config to a general temp directory.
+    """
+    config = {"STORAGE_PATH": str(tmp_path_factory.mktemp("storage"))}
+
+    return create_app(flask_env="testing", config=config)
 
 
 @pytest.fixture(autouse=True)
@@ -213,3 +219,12 @@ def _elasticsearch(monkeypatch):
             return {"hits": {"hits": {}}}
 
     monkeypatch.setattr("kadi.lib.search.core.es", _Elasticsearch())
+
+
+@pytest.fixture(autouse=True, scope="function")
+def _patch_config_storage_path(monkeypatch, tmp_path):
+    """Fixture to patch the ``STORAGE_PATH`` in the config.
+
+    Executed automatically for each test.
+    """
+    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)

@@ -24,7 +24,7 @@ from PIL import Image
 from .files import open_file
 from kadi.lib.archives import get_archive_contents
 from kadi.lib.storage.core import get_storage
-from kadi.lib.storage.local import LocalStorage
+from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.utils import flatten_list
 from kadi.lib.web import url_for
 from kadi.plugins import run_hook
@@ -165,7 +165,7 @@ def get_builtin_preview_data(file):
         ]
         and file.storage_type == "local"
     ):
-        storage = LocalStorage()
+        storage = create_default_local_storage()
         filepath = storage.create_filepath(str(file.id))
         return "archive", get_archive_contents(filepath, file.magic_mimetype)
 
