@@ -53,13 +53,19 @@ def login():
     if current_user.is_authenticated:
         return redirect(url_for("main.index"))
 
+    providers = list(current_app.config["AUTH_PROVIDERS"].keys())
     forms = []
-    for provider in current_app.config["AUTH_PROVIDERS"]:
+
+    for provider in providers:
         form = get_login_form(provider)
         forms.append(form)
 
     return render_template(
-        "accounts/login.html", title=_("Login"), forms=forms, next_url=get_next_url()
+        "accounts/login.html",
+        title=_("Login"),
+        forms=forms,
+        next_url=get_next_url(),
+        js_resources={"providers": providers},
     )
 
 
@@ -78,16 +84,16 @@ def login_with_provider(provider):
     next_url = get_next_url()
 
     if provider == "local":
-        return _login_local(form, next_url)
+        return _login_local(provider, form, next_url)
     if provider == "ldap":
-        return _login_ldap(form, next_url)
+        return _login_ldap(provider, form, next_url)
     if provider == "shib":
-        return _login_shib(form, next_url)
+        return _login_shib(provider, form, next_url)
 
     abort(404)
 
 
-def _login_local(form, next_url):
+def _login_local(provider, form, next_url):
     if form.validate_on_submit():
         user_info = LocalProvider.authenticate(
             username=form.username.data, password=form.password.data
@@ -102,10 +108,10 @@ def _login_local(form, next_url):
             return redirect(next_url)
 
     flash(_("Invalid credentials."), "danger")
-    return redirect(url_for("accounts.login", next=next_url))
+    return redirect(url_for("accounts.login", next=next_url, tab=provider))
 
 
-def _login_ldap(form, next_url):
+def _login_ldap(provider, form, next_url):
     if form.validate_on_submit():
         user_info = LDAPProvider.authenticate(
             username=form.username.data, password=form.password.data
@@ -126,13 +132,13 @@ def _login_ldap(form, next_url):
                 return redirect(next_url)
 
             flash(_("Error registering user."), "danger")
-            return redirect(url_for("accounts.login", next=next_url))
+            return redirect(url_for("accounts.login", next=next_url, tab=provider))
 
     flash(_("Invalid credentials."), "danger")
-    return redirect(url_for("accounts.login", next=next_url))
+    return redirect(url_for("accounts.login", next=next_url, tab=provider))
 
 
-def _login_shib(form, next_url):
+def _login_shib(provider, form, next_url):
     if request.method == "POST":
         if form.validate():
             target = url_for(
@@ -183,7 +189,7 @@ def _login_shib(form, next_url):
             url = ShibProvider.get_logout_initiator(url_for("accounts.login"))
             return redirect(url)
 
-    return redirect(url_for("accounts.login", next=next_url))
+    return redirect(url_for("accounts.login", next=next_url, tab=provider))
 
 
 def _send_email_confirmation_mail(email, displayname, token):

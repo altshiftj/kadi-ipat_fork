@@ -46,11 +46,11 @@ def get_login_form(provider):
     :return: The login form.
     """
     form = None
-    auth_providers = current_app.config["AUTH_PROVIDERS"]
+    providers = current_app.config["AUTH_PROVIDERS"]
 
-    if provider in auth_providers:
-        form = auth_providers[provider]["form_class"](_suffix=provider)
-        # Save the provider on the form so it can be referenced later on.
+    if provider in providers:
+        form = providers[provider]["form_class"](_suffix=provider)
+        # Save the provider on the form so it can easily be referenced later on.
         form._provider = provider
 
     return form

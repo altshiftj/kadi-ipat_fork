@@ -35,12 +35,6 @@
   </div>
 </template>
 
-<style scoped>
-.nav-link {
-  cursor: pointer;
-}
-</style>
-
 <script>
 export default {
   data() {

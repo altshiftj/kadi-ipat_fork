@@ -14,21 +14,74 @@
 
 {% extends "base.html" %}
 
+{% block breadcrumbs %}
+  {% snippet "breadcrumb_home" %}
+  {% snippet "breadcrumb", url=url_for("accounts.login"), title=title %}
+{% endblock %}
+
 {% block content %}
-  <div class="row justify-content-center">
-    <div class="col-lg-6">
-      {% for form in forms %}
-        <div class="card">
-          <div class="card-header">{{ config["AUTH_PROVIDERS"][form._provider]["title"] }}</div>
-          <div class="card-body">
-            {% include "accounts/snippets/login_{}.html".format(form._provider) %}
+  <div class="card">
+    <div class="card-body">
+      <div class="row">
+        <div class="col-xl-5 d-flex justify-content-between">
+          <div class="nav nav-pills nav-login flex-column w-75">
+            {% for form in forms %}
+              <span class="nav-link"
+                    data-target="#{{ form._provider }}-tab"
+                    @click="changeTab('{{ form._provider }}')"
+                    ref="{{ form._provider }}-trigger">
+                {{ config["AUTH_PROVIDERS"][form._provider]["title"] }}
+              </span>
+            {% endfor %}
+          </div>
+          <span>
+            <a class="text-muted" href="{{ url_for('main.help', _anchor='login') }}">
+              <i class="fas fa-question-circle"></i> {% trans %}Help{% endtrans %}
+            </a>
+          </span>
+        </div>
+        <div class="col-xl-7 border-top border-xl-top-0 border-xl-left mt-4 mt-xl-0">
+          <div class="tab-content mt-4 mt-xl-0">
+            {% for form in forms %}
+              <div id="{{ form._provider }}-tab" class="tab-pane">
+                {% include "accounts/snippets/login_{}.html".format(form._provider) %}
+              </div>
+            {% endfor %}
           </div>
         </div>
-
-        {% if not loop.last %}
-          <br>
-        {% endif %}
-      {% endfor %}
+      </div>
     </div>
   </div>
+{% endblock %}
+
+{% block scripts %}
+  <script nonce="{{ csp_nonce() }}">
+    new Vue({
+      el: '#vm',
+      data: {
+        tabs: kadi.js_resources.providers,
+        tabParam: 'tab',
+      },
+      methods: {
+        changeTab(tab) {
+          const url = kadi.utils.setSearchParam(this.tabParam, tab);
+          kadi.utils.replaceState(url);
+
+          $(this.$refs[`${tab}-trigger`]).tab('show');
+        },
+      },
+      mounted() {
+        let currentTab = this.tabs[0];
+        const currentParam = new URLSearchParams(window.location.search).get(this.tabParam);
+
+        for (const tab of this.tabs) {
+          if (tab === currentParam) {
+            currentTab = tab;
+          }
+        }
+
+        $(this.$refs[`${currentTab}-trigger`]).tab('show');
+      },
+    });
+  </script>
 {% endblock %}

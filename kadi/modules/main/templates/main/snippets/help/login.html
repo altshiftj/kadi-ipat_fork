@@ -14,25 +14,26 @@
 
 <h4 id="login">Logging in</h4>
 <p>
-  There are various ways to authenticate with Kadi4Mat. Each instance may have one or more authentication providers
-  registered, which are briefly described below.
+  There are various ways to authenticate with Kadi4Mat. Each Kadi4Mat instance may have one or more authentication
+  providers registered, which are briefly described below.
 </p>
 <dl class="row">
+  <dt class="col-xl-2">Credentials</dt>
+  <dd class="col-xl-10">
+    This method of authentication uses separate accounts local to this Kadi4Mat instance. The credentials of each user
+    consist of the respective username and password. Depending on the configuration of this instance, registration of
+    new accounts may or may not be enabled.
+  </dd>
   <dt class="col-xl-2">Shibboleth</dt>
   <dd class="col-xl-10">
     Shibboleth allows logging in using an existing account of a user's home institution. Each institution needs to be
-    enabled separately in Kadi4Mat. Note that some institution's identity providers may not release all required user
-    attributes to Kadi4Mat by default. In this case, the administrator of the Shibboleth identity provider needs to be
-    contacted.
+    enabled separately in a Kadi4Mat instance. Note that some institution's identity providers may not release all
+    required user attributes to Kadi4Mat by default. In this case, the administrator of the Shibboleth identity provider
+    may need to be contacted.
   </dd>
   <dt class="col-xl-2">LDAP</dt>
   <dd class="col-xl-10">
     LDAP also allows logging in using existing user accounts residing in a specific LDAP installation, e.g. in an Active
     Directory. This method of authentication is not necessarily tied to any specific institution.
-  </dd>
-  <dt class="col-xl-2">Local credentials</dt>
-  <dd class="col-xl-10">
-    This method of authentication uses separate accounts local to this application. Depending on the configuration of
-    a Kadi4Mat instance, registration may or may not be enabled.
   </dd>
 </dl>

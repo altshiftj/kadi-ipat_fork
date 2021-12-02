@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_babel import lazy_gettext as _l
+
 from .core import BaseProvider
 from kadi.modules.accounts.models import LocalIdentity
 
@@ -25,7 +27,7 @@ class LocalProvider(BaseProvider):
         """The type of the provider."""
 
         defaults = {
-            "title": "Login with credentials",
+            "title": _l("Login with credentials"),
             "default_system_role": "member",
             "allow_registration": False,
             "email_confirmation_required": False,

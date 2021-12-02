@@ -335,9 +335,11 @@ def get_locale():
 
 
 def make_next_url(next_url):
-    """Create a target URL to redirect a user to after login.
+    """Create a URL to redirect a user to after login.
 
-    :param next_url: An internal URL to redirect to.
+    :param next_url: A URL to redirect to, which will be included as a ``next`` query
+        parameter in the generated URL.
+    :return: The generated URL.
     """
     next_param = make_next_param(url_for("accounts.login"), next_url)
     return url_for("accounts.login", next=next_param)
@@ -347,10 +349,11 @@ def get_next_url(fallback=None):
     """Get the validated target URL to redirect a user to after login.
 
     The target URL has to be specified as a ``next`` query parameter in the current
-    request.
+    request and needs to redirect to an internal page.
 
     :param fallback: (optional) The fallback URL to use in case the target URL was
         invalid or could not be found. Defaults to the index page.
+    :return: The validated target URL.
     """
     if has_request_context() and "next" in request.args:
         next_url = request.args.get("next")

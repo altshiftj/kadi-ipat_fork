@@ -14,8 +14,10 @@
 
 $fa-font-path: '~@fortawesome/fontawesome-free/webfonts';
 $lato-font-path: '~lato-font/fonts';
+
 // Custom success color for Bootstrap/Bootswatch.
 $success: #009682;
+
 // Prevent loading external fonts via Bootswatch, we import our own instead.
 $web-font-path: false;
 
@@ -164,47 +166,78 @@ main {
   z-index: 2000;
 }
 
-.nav-pills.card-header-pills {
-  @include media-breakpoint-down(sm) {
-    display: inline-grid;
-    margin: 0;
-    min-width: 100%;
+.nav {
+  &.nav-pills.card-header-pills {
+    .nav-item .nav-link.border-active {
+      border: 1px solid #d8d8d8;
+    }
+
+    @include media-breakpoint-down(sm) {
+      display: inline-grid;
+      margin: 0;
+      min-width: 100%;
+    }
   }
 
-  .active-border {
-    border: solid 1px #d8d8d8;
+  &.nav-tabs.card-header-tabs {
+    .nav-item .nav-link {
+      cursor: pointer;
+
+      &.active, &.active:hover {
+        border-color: #d8d8d8 #d8d8d8 #ffffff #d8d8d8;
+        color: black;
+      }
+
+      &:hover {
+        border-color: #d8d8d8;
+      }
+    }
+
+    @include media-breakpoint-down(sm) {
+      display: inline-grid;
+      margin: 0;
+      min-width: 100%;
+
+      .nav-item {
+        .nav-link {
+          border-color: #d8d8d8;
+          border-radius: 0;
+
+          &.active, &.active:hover {
+            border-color: #d8d8d8;
+          }
+        }
+
+        &:first-child .nav-link {
+          @include border-top-radius($nav-tabs-border-radius);
+        }
+
+        &:last-child .nav-link {
+          @include border-bottom-radius($nav-tabs-border-radius);
+        }
+      }
+    }
   }
 }
 
-.nav-tabs.card-header-tabs {
-  @include media-breakpoint-down(sm) {
-    display: inline-grid;
-    margin: 0;
-    min-width: 100%;
+.nav-login {
+  .nav-link {
+    border: 1px solid #dee2e6;
+    border-radius: 0;
+    cursor: pointer;
 
-    .nav-item {
-      .nav-link {
-        border: 1px solid #dee2e6;
-        border-radius: 0;
-      }
-
-      &:first-child .nav-link {
-        @include border-top-radius($nav-tabs-border-radius);
-      }
-
-      &:last-child .nav-link {
-        @include border-bottom-radius($nav-tabs-border-radius);
-      }
-    }
-  }
-
-  .nav-item .nav-link {
-    &:hover {
-      border-color: #dee2e6;
+    &.active {
+      border-color: $primary;
     }
 
-    &.active:hover {
-      border-color: #dee2e6 #dee2e6 #ffffff #dee2e6;
+    &:first-child {
+      @include border-top-radius($nav-tabs-border-radius);
+      border-bottom: none;
+    }
+
+    &:last-child {
+      @include border-bottom-radius($nav-tabs-border-radius);
+      border-top: none;
     }
   }
 }
@@ -277,6 +310,34 @@ main {
 
   &#kadi-logo-six {
     animation-delay: 0.5s;
+  }
+}
+
+/* Responsive border utilities (https://github.com/twbs/bootstrap/issues/23892) */
+
+@each $breakpoint in map-keys($grid-breakpoints) {
+  @include media-breakpoint-up($breakpoint) {
+    $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+
+    .border#{$infix}-top    { border-top: $border-width solid $border-color; }
+    .border#{$infix}-right  { border-right: $border-width solid $border-color; }
+    .border#{$infix}-bottom { border-bottom: $border-width solid $border-color; }
+    .border#{$infix}-left   { border-left: $border-width solid $border-color; }
+
+    .border#{$infix}-top-0    { border-top: 0 !important; }
+    .border#{$infix}-right-0  { border-right: 0 !important; }
+    .border#{$infix}-bottom-0 { border-bottom: 0 !important; }
+    .border#{$infix}-left-0   { border-left: 0 !important; }
+
+    .border#{$infix}-x {
+      border-left: $border-width solid $border-color;
+      border-right: $border-width solid $border-color;
+    }
+
+    .border#{$infix}-y {
+      border-top: $border-width solid $border-color;
+      border-bottom: $border-width solid $border-color;
+    }
   }
 }
 

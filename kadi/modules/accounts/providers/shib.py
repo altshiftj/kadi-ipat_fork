@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import request
+from flask_babel import lazy_gettext as _l
 
 from .core import BaseProvider
 from kadi.lib.conversion import recode_string
@@ -34,7 +35,7 @@ class ShibProvider(BaseProvider):
         """The type of the provider."""
 
         defaults = {
-            "title": "Login with Shibboleth",
+            "title": _l("Login with Shibboleth"),
             "default_system_role": "member",
             "env_encoding": "latin-1",
             "multivalue_separator": ";",

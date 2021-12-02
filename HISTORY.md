@@ -7,6 +7,8 @@
 * It is not possible anymore to create duplicate record links. This constraint
   is not strictly enforced, so existing duplicate record links are not
   affected.
+* Improved the login GUI to make the login process clearer when more than one
+  authentication provider is enabled.
 
 ## 0.19.0 (2021-11-22)
 

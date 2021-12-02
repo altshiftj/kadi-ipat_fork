@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-11-26 15:38+0100\n"
+"POT-Creation-Date: 2021-12-02 14:13+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -164,7 +164,7 @@ msgid "Password"
 msgstr "Passwort"
 
 #: modules/accounts/forms.py:68 modules/accounts/forms.py:84
-#: modules/accounts/views.py:62 modules/main/templates/main/index.html:52
+#: modules/accounts/views.py:65 modules/main/templates/main/index.html:52
 #: templates/base.html:157
 msgid "Login"
 msgstr "Anmelden"
@@ -199,7 +199,7 @@ msgstr "Passwörter stimmen nicht überein."
 #: modules/accounts/forms.py:134
 #: modules/accounts/templates/accounts/register.html:24
 #: modules/accounts/templates/accounts/snippets/login_local.html:24
-#: modules/accounts/views.py:228
+#: modules/accounts/views.py:234
 msgid "Register"
 msgstr "Registrieren"
 
@@ -235,72 +235,72 @@ msgstr "LDAP"
 msgid "Shibboleth"
 msgstr "Shibboleth"
 
-#: modules/accounts/views.py:104 modules/accounts/views.py:131
+#: modules/accounts/views.py:110 modules/accounts/views.py:137
 msgid "Invalid credentials."
 msgstr "Ungültige Anmeldedaten."
 
-#: modules/accounts/views.py:128 modules/accounts/views.py:164
-#: modules/accounts/views.py:226 modules/sysadmin/views.py:115
+#: modules/accounts/views.py:134 modules/accounts/views.py:170
+#: modules/accounts/views.py:232 modules/sysadmin/views.py:115
 #: modules/sysadmin/views.py:118
 msgid "Error registering user."
 msgstr "Fehler bei der Registrierung des Benutzers."
 
-#: modules/accounts/views.py:144 modules/accounts/views.py:182
+#: modules/accounts/views.py:150 modules/accounts/views.py:188
 msgid "Invalid identity provider."
 msgstr "Ungültiger Identity Provider."
 
-#: modules/accounts/views.py:172
+#: modules/accounts/views.py:178
 msgid "Login failed"
 msgstr "Anmeldung fehlgeschlagen"
 
-#: modules/accounts/views.py:191 modules/settings/views.py:49
+#: modules/accounts/views.py:197 modules/settings/views.py:49
 msgid "A confirmation email has been sent."
 msgstr "Eine Bestätigungs-E-Mail wurde gesendet."
 
-#: modules/accounts/views.py:193 modules/settings/views.py:51
+#: modules/accounts/views.py:199 modules/settings/views.py:51
 msgid "Could not send confirmation email."
 msgstr "Bestätigungs-E-Mail konnte nicht gesendet werden."
 
-#: modules/accounts/views.py:223
+#: modules/accounts/views.py:229
 msgid "You are now a registered user."
 msgstr "Sie sind jetzt ein registrierter Benutzer."
 
-#: modules/accounts/views.py:254
+#: modules/accounts/views.py:260
 msgid "Email confirmation"
 msgstr "E-Mail-Bestätigung"
 
-#: modules/accounts/views.py:275 modules/accounts/views.py:334
+#: modules/accounts/views.py:281 modules/accounts/views.py:340
 msgid "Token invalid or expired."
 msgstr "Token ungültig oder abgelaufen."
 
-#: modules/accounts/views.py:283
+#: modules/accounts/views.py:289
 msgid "Email confirmed successfully."
 msgstr "E-Mail erfolgreich bestätigt."
 
-#: modules/accounts/views.py:306
+#: modules/accounts/views.py:312
 msgid "Could not send password reset email."
 msgstr "Die E-Mail zum Zurücksetzen des Passworts konnte nicht gesendet werden."
 
-#: modules/accounts/views.py:309
+#: modules/accounts/views.py:315
 msgid "A password reset email has been sent."
 msgstr "Eine E-Mail zum Zurücksetzen des Passworts wurde gesendet."
 
 #: modules/accounts/templates/accounts/request_password_reset.html:24
-#: modules/accounts/views.py:314
+#: modules/accounts/views.py:320
 msgid "Password reset request"
 msgstr "Anforderung zum Zurücksetzen des Passworts"
 
-#: modules/accounts/views.py:343 modules/settings/views.py:123
+#: modules/accounts/views.py:349 modules/settings/views.py:123
 msgid "Password changed successfully."
 msgstr "Passwort erfolgreich geändert."
 
-#: modules/accounts/views.py:347
+#: modules/accounts/views.py:353
 msgid "Password reset"
 msgstr "Passwort zurücksetzen"
 
 #: modules/accounts/templates/accounts/base.html:19
 #: modules/accounts/templates/accounts/view_user_base.html:19
-#: modules/accounts/views.py:369 modules/collections/forms.py:247
+#: modules/accounts/views.py:375 modules/collections/forms.py:247
 #: modules/groups/forms.py:117 modules/records/forms.py:379
 #: modules/sysadmin/templates/sysadmin/manage_users.html:54
 #: modules/templates/forms.py:356 templates/base.html:54
@@ -308,9 +308,30 @@ msgid "Users"
 msgstr "Benutzer"
 
 #: modules/accounts/templates/accounts/snippets/view_user_menu.html:23
-#: modules/accounts/views.py:396
+#: modules/accounts/views.py:402
 msgid "Resources"
 msgstr "Ressourcen"
+
+#: modules/accounts/providers/ldap.py:38
+msgid "Login with LDAP"
+msgstr "Login mit LDAP"
+
+#: modules/accounts/providers/local.py:30
+msgid "Login with credentials"
+msgstr "Login mit Anmeldedaten"
+
+#: modules/accounts/providers/shib.py:38
+msgid "Login with Shibboleth"
+msgstr "Login mit Shibboleth"
+
+#: modules/accounts/templates/accounts/login.html:39
+#: modules/collections/templates/collections/snippets/manage_record_permissions.html:17
+#: modules/groups/templates/groups/snippets/manage_member_rules.html:17
+#: modules/main/templates/main/home.html:41
+#: modules/main/templates/main/index.html:43 modules/main/views.py:78
+#: templates/base.html:227
+msgid "Help"
+msgstr "Hilfe"
 
 #: modules/accounts/templates/accounts/request_email_confirmation.html:21
 msgid "Confirm your email address"
@@ -878,15 +899,6 @@ msgstr "Benutzerrollen"
 msgid "Group roles"
 msgstr "Gruppenrollen"
 
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:17
-#: modules/groups/templates/groups/snippets/manage_member_rules.html:17
-#: modules/main/templates/main/help.html:19
-#: modules/main/templates/main/home.html:41
-#: modules/main/templates/main/index.html:43 modules/main/views.py:78
-#: templates/base.html:227
-msgid "Help"
-msgstr "Hilfe"
-
 #: modules/collections/templates/collections/snippets/manage_record_permissions.html:20
 msgid ""
 "This view allows easier management of access rights of records inside "
@@ -1139,8 +1151,8 @@ msgstr "Mit dieser Gruppe geteilte Templates"
 msgid "Home"
 msgstr "Home"
 
-#: modules/main/templates/main/about.html:19 modules/main/views.py:72
-#: modules/settings/forms.py:65 templates/base.html:226
+#: modules/main/views.py:72 modules/settings/forms.py:65
+#: templates/base.html:226
 msgid "About"
 msgstr "Über"
 

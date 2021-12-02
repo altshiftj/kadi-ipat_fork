@@ -16,8 +16,9 @@
   <div>
     <div v-for="(query, index) in queries" :key="query.id">
       <div class="form-row mb-4 mb-xl-2">
-        <div class="col-xl-1 mb-1 mb-xl-0 d-flex justify-content-center">
-          <popover-toggle toggle-class="btn btn-sm btn-link text-muted"
+        <div class="col-xl-1 mb-4 mb-xl-0 d-flex justify-content-center">
+          <popover-toggle class="w-100"
+                          toggle-class="btn btn-sm btn-block btn-light text-muted"
                           width="400px"
                           placement="bottom"
                           v-if="index === 0">
