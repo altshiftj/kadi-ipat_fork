@@ -49,13 +49,13 @@
           </span>
           <!-- Unchanged value. -->
           <div class="col-md-10" v-if="!revision.diff[prop]">
-            <pre class="d-inline pre-wrap" v-if="value !== null">{{ value }}</pre>
+            <pre class="d-inline pre-wrap" v-if="value !== null">{{ revisionValue(value) }}</pre>
             <pre class="d-inline" v-else><em>null</em></pre>
           </div>
           <!-- Potential previous value. -->
           <div class="col-md-10 diff-delete" v-if="revision.diff[prop]">
             <pre class="crossed d-inline pre-wrap"
-                 v-if="revision.diff[prop]['prev'] !== null">{{ revision.diff[prop]['prev'] }}</pre>
+                 v-if="revision.diff[prop]['prev'] !== null">{{ revisionValue(revision.diff[prop]['prev']) }}</pre>
             <pre class="crossed text-muted d-inline" v-else><em>null</em></pre>
           </div>
         </div>
@@ -63,7 +63,7 @@
         <div class="row" v-if="revision.diff[prop]">
           <div class="col-md-10 offset-md-2 diff-add">
             <!-- eslint-disable-next-line max-len -->
-            <pre class="d-inline pre-wrap" v-if="revision.diff[prop]['new'] !== null">{{ revision.diff[prop]['new'] }}</pre>
+            <pre class="d-inline pre-wrap" v-if="revision.diff[prop]['new'] !== null">{{ revisionValue(revision.diff[prop]['new']) }}</pre>
             <pre class="text-muted d-inline" v-else><em>null</em></pre>
           </div>
         </div>
@@ -94,6 +94,12 @@ export default {
   },
   props: {
     endpoint: String,
+  },
+  methods: {
+    revisionValue(value) {
+      // Visualize an empty string using two double quotes.
+      return value === '' ? '""' : value;
+    },
   },
   mounted() {
     axios.get(this.endpoint)
