@@ -64,11 +64,9 @@ def get_record_export_internal(id, export_type, qparams):
     if export_type not in export_types:
         return json_error_response(404)
 
-    export_filter = {**qparams["filter"], "extras_use_indices": True}
-
     if export_type == "json":
         return download_string(
-            get_export_data(record, export_type, export_filter=export_filter),
+            get_export_data(record, export_type, export_filter=qparams["filter"]),
             f"{record.identifier}.json",
             as_attachment=qparams["download"],
         )
@@ -76,7 +74,7 @@ def get_record_export_internal(id, export_type, qparams):
     if qparams["preview"] or qparams["download"]:
         file_ext = "pdf" if export_type == "pdf" else "png"
         return download_stream(
-            get_export_data(record, export_type, export_filter=export_filter),
+            get_export_data(record, export_type, export_filter=qparams["filter"]),
             f"{record.identifier}.{file_ext}",
             as_attachment=qparams["download"],
         )

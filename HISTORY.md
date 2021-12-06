@@ -2,6 +2,11 @@
 
 ## 0.20.0 (Unreleased)
 
+**Additions**
+
+* Added a flag to propagate the extra metadata filter to linked records as well
+  when exporting records as JSON.
+
 **Changes**
 
 * It is not possible anymore to create duplicate record links. This constraint
@@ -9,6 +14,8 @@
   affected.
 * Improved the login GUI to make the login process clearer when more than one
   authentication provider is enabled.
+* Removed the possibility to use indices instead of keys in the extra metadata
+  filter when exporting records via the API.
 
 ## 0.19.0 (2021-11-22)
 

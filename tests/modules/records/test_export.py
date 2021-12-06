@@ -20,26 +20,49 @@ from kadi.modules.records.links import create_record_link
 
 def test_get_export_data_json(dummy_collection, dummy_record, dummy_user, new_record):
     """Test if the record JSON export works correctly."""
-    dummy_record.extras = [{"key": "test", "type": "str", "value": None}]
-    create_record_link("test", dummy_record, new_record(), user=dummy_user)
+    extra_1 = {
+        "key": "test",
+        "type": "dict",
+        "value": [{"key": "test", "type": "str", "value": None}],
+    }
+    filtered_extra_1 = {"key": "test", "type": "dict", "value": []}
+    extra_2 = {"key": "test2", "type": "str", "value": None}
+
+    dummy_record.extras = [extra_1]
+    record = new_record(extras=[extra_2, extra_1])
+
     add_link(dummy_record.collections, dummy_collection, user=dummy_user)
+    create_record_link("out", dummy_record, record, user=dummy_user)
+    create_record_link("in", record, dummy_record, user=dummy_user)
 
     export_filter = {
         "user": True,
         "collections": True,
-        "links": True,
-        "extras": {"test": {}},
+        "links": "in",
+        "extras": {"test": {"test": {}}},
+        "propagate_extras": True,
     }
     json_data = get_export_data(
         dummy_record, "json", export_filter=export_filter, user=dummy_user
     )
-    data = json.loads(json_data)
 
-    assert data is not None
-    assert data.get("creator") is None
-    assert data.get("collections") is None
-    assert data.get("links") is None
-    assert data["extras"] == []
+    assert json_data is not None
+
+    record_data = json.loads(json_data)
+
+    assert "files" in record_data
+    assert "links" in record_data
+    assert "creator" not in record_data
+    assert "collections" not in record_data
+    assert len(record_data["links"]) == 1
+    assert record_data["extras"] == [filtered_extra_1]
+
+    link_data = record_data["links"][0]["record_to"]
+
+    assert "files" not in link_data
+    assert "links" not in link_data
+    assert "creator" not in link_data
+    assert link_data["extras"] == [extra_2, filtered_extra_1]
 
 
 def test_record_pdf(dummy_record, dummy_user):

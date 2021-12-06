@@ -486,14 +486,14 @@ class RecordPDF(PDF):
             self._print_placeholder(txt=_("No collections."))
 
 
-def _filter_extras(extras, exclude_extras, use_indices=False):
+def _filter_extras(extras, exclude_extras):
     filtered_extras = []
 
     if not isinstance(exclude_extras, dict):
         exclude_extras = {}
 
     for index, extra in enumerate(extras):
-        filter_key = str(index) if use_indices else extra.get("key", str(index))
+        filter_key = extra.get("key", str(index))
 
         # If the dictionary corresponding to the key is empty, the whole extra is
         # excluded.
@@ -508,7 +508,7 @@ def _filter_extras(extras, exclude_extras, use_indices=False):
 
         if is_nested_type(extra["type"]):
             new_extra["value"] = _filter_extras(
-                extra["value"], exclude_extras.get(filter_key), use_indices=use_indices
+                extra["value"], exclude_extras.get(filter_key)
             )
 
         filtered_extras.append(new_extra)
@@ -524,25 +524,20 @@ def _get_json_data(record, export_filter, user):
     else:
         exclude_attrs = ["_actions", "_links", "creator._actions", "creator._links"]
 
-    # Collect the basic metadata of the record and exclude filtered extra metadata if
-    # necessary.
-    schema = RecordSchema(exclude=["extras", *exclude_attrs])
-    data = schema.dump(record)
+    # Collect the basic metadata of the record.
+    schema = RecordSchema(exclude=exclude_attrs)
+    record_data = schema.dump(record)
 
-    extras = record.extras
+    # Exclude any filtered extra metadata.
     exclude_extras = export_filter.get("extras")
 
     if exclude_extras:
-        extras = _filter_extras(
-            extras, exclude_extras, export_filter.get("extras_use_indices", False)
-        )
-
-    data["extras"] = extras
+        record_data["extras"] = _filter_extras(record_data["extras"], exclude_extras)
 
     # Include all record files as "files".
     files = record.active_files.order_by(File.last_modified.desc())
     schema = FileSchema(many=True, exclude=exclude_attrs)
-    data["files"] = schema.dump(files)
+    record_data["files"] = schema.dump(files)
 
     # If not excluded completely, include all, only outgoing or only incoming record
     # links as "links". Only the basic metadata is included for each record, while the
@@ -561,25 +556,34 @@ def _get_json_data(record, export_filter, user):
             record, direction=direction, user=user
         ).order_by(RecordLink.created_at.desc())
 
-        data["links"] = []
+        record_data["links"] = []
 
         for record_link in record_links:
             exclude_record_field = "record_from"
-            exclude_attrs_field = "record_to"
+            filter_record_field = "record_to"
 
             if record_link.record_to_id == record.id:
                 exclude_record_field = "record_to"
-                exclude_attrs_field = "record_from"
+                filter_record_field = "record_from"
 
             schema = RecordLinkSchema(
                 exclude=[
                     "_actions",
                     "_links",
                     exclude_record_field,
-                    *(f"{exclude_attrs_field}.{attr}" for attr in exclude_attrs),
+                    *(f"{filter_record_field}.{attr}" for attr in exclude_attrs),
                 ]
             )
-            data["links"].append(schema.dump(record_link))
+            link_data = schema.dump(record_link)
+
+            # Exclude any filtered extra metadata in each link as well if propagation is
+            # enabled.
+            if exclude_extras and export_filter.get("propagate_extras", False):
+                link_data[filter_record_field]["extras"] = _filter_extras(
+                    link_data[filter_record_field]["extras"], exclude_extras
+                )
+
+            record_data["links"].append(link_data)
 
     # If not excluded, include all collections the record is part of as "collections".
     # Only the basic metadata is included for each collection.
@@ -589,9 +593,9 @@ def _get_json_data(record, export_filter, user):
         ).order_by(Collection.last_modified.desc())
 
         schema = CollectionSchema(many=True, exclude=exclude_attrs)
-        data["collections"] = schema.dump(collections)
+        record_data["collections"] = schema.dump(collections)
 
-    return json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True)
+    return json.dumps(record_data, ensure_ascii=False, indent=2, sort_keys=True)
 
 
 def _get_pdf_data(record, export_filter, user):
@@ -599,9 +603,7 @@ def _get_pdf_data(record, export_filter, user):
     exclude_extras = export_filter.get("extras")
 
     if exclude_extras:
-        extras = _filter_extras(
-            extras, exclude_extras, export_filter.get("extras_use_indices", False)
-        )
+        extras = _filter_extras(extras, exclude_extras)
 
     exclude_links = export_filter.get("links", False)
 
@@ -657,17 +659,15 @@ def get_export_data(record, export_type, export_filter=None, user=None):
                 # Whether to exclude all (True), outgoing ("out") or incoming ("in")
                 # links of the record with other records.
                 "links": False,
-                # A dictionary specifying a filter mask of extra metadata to exclude.
-                # Depending on "extras_use_indices", each key of the dictionary
-                # specifies either a key or an index (as string) that should be
-                # excluded. As shown in the example below, the value of each key can
+                # A dictionary specifying a filter mask of extra metadata keys to
+                # exclude. As shown in the example below, the value of each key can
                 # either be an empty dictionary, to exclude the whole extra including
                 # all of its potentially nested values, or another dictionary with the
-                # same possibilities as in the parent dictionary.
+                # same possibilities as in the parent dictionary. For list entries,
+                # indices need to be specified as strings.
                 "extras": {"sample_key": {}, "sample_list": {"0": {}}},
-                # Whether to use indices instead of keys for the extra metadata filter
-                # mask.
-                "extras_use_indices": False,
+                # Whether to apply the extras filter mask to any linked records as well.
+                "propagate_extras": False,
             }
 
     :param user: (optional) The user to check for various access permissions when

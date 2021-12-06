@@ -25,10 +25,6 @@ export default {
   },
   props: {
     extras: Array,
-    useIndices: {
-      type: Boolean,
-      default: false,
-    },
   },
   watch: {
     extras_: {
@@ -56,10 +52,11 @@ export default {
 
       for (let i = 0; i < extras.length; i++) {
         const extra = extras[i];
-        const filterKey = this.useIndices ? i : (extra.key || i);
+        const filterKey = extra.key || i;
 
         if (kadi.utils.isNestedType(extra.type)) {
           const nestedFilter = this.getSelection(extra.value);
+
           if (Object.keys(nestedFilter).length > 0) {
             filter[filterKey] = nestedFilter;
           }

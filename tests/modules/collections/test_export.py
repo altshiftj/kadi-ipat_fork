@@ -25,11 +25,20 @@ def test_get_export_data_json(dummy_collection, dummy_record, dummy_user):
     json_data = get_export_data(
         dummy_collection, "json", export_filter=export_filter, user=dummy_user
     )
-    data = json.loads(json_data)
 
-    assert data is not None
-    assert data.get("creator") is None
-    assert data["records"][0].get("creator") is None
+    assert json_data is not None
+
+    collection_data = json.loads(json_data)
+
+    assert "records" in collection_data
+    assert "creator" not in collection_data
+    assert len(collection_data["records"]) == 1
+
+    record_data = collection_data["records"][0]
+
+    assert "files" in record_data
+    assert "creator" not in record_data
+    assert "links" not in record_data
 
 
 def test_get_export_data_qr(dummy_collection, dummy_user):

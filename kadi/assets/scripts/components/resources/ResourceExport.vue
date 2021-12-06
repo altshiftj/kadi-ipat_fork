@@ -38,17 +38,17 @@
       <div class="card-body">
         <strong>Export data to exclude</strong>
         <hr class="mt-0">
-        <div class="form-check form-check-inline mb-2">
+        <div class="form-check form-check-inline">
           <input type="checkbox" class="form-check-input" :id="`user-${suffix}`" v-model="filter.user">
           <label class="form-check-label" :for="`user-${suffix}`">User information</label>
         </div>
         <div v-if="resourceType === 'record'">
-          <div class="form-check form-check-inline mb-2">
+          <div class="form-check form-check-inline mt-2">
             <input type="checkbox" class="form-check-input" :id="`collections-${suffix}`" v-model="filter.collections">
             <label class="form-check-label" :for="`collections-${suffix}`">Collections</label>
           </div>
           <br>
-          <label class="form-control-label" :for="`links-${suffix}`">Record links</label>
+          <label class="form-control-label mt-2" :for="`links-${suffix}`">Record links</label>
           <select class="custom-select custom-select-sm" :id="`links-${suffix}`" v-model="filter.links">
             <option value=""></option>
             <option value="out">Outgoing</option>
@@ -56,11 +56,21 @@
             <option value="both">Both</option>
           </select>
           <div v-if="extras.length > 0">
-            <div class="my-2">Extra metadata</div>
+            <div class="row mt-3 mb-2">
+              <div class="col-md-6">Extra metadata</div>
+              <div class="col-md-6 d-md-flex justify-content-end mt-2 mt-md-0" v-if="exportType === 'json'">
+                <div class="form-check form-check-inline">
+                  <input type="checkbox"
+                         class="form-check-input"
+                         :id="`propagate-${suffix}`"
+                         v-model="filter.propagate">
+                  <label class="form-check-label" :for="`propagate-${suffix}`">Propagate to linked records</label>
+                </div>
+              </div>
+            </div>
             <div class="card bg-light">
               <div class="card-body">
-                <extras-selector :extras="extras" :use-indices="true" @select="filter.extras = $event">
-                </extras-selector>
+                <extras-selector :extras="extras" @select="filter.extras = $event"></extras-selector>
               </div>
             </div>
           </div>
@@ -108,6 +118,7 @@ export default {
         collections: false,
         links: '',
         extras: {},
+        propagate: false,
       },
     };
   },
@@ -147,6 +158,9 @@ export default {
       }
       if (Object.keys(this.filter.extras).length > 0) {
         filter.extras = this.filter.extras;
+      }
+      if (this.filter.propagate) {
+        filter.propagate_extras = true;
       }
 
       return JSON.stringify(filter);
