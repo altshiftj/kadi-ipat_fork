@@ -45,10 +45,10 @@ def getfixture(request):
 def _app(tmp_path_factory):
     """Fixture to create a new application using the "testing" environment.
 
-    Sets the `STORAGE_PATH` of the testing config to a general temp directory.
+    Passes a general, temporary "STORAGE_PATH" to the app factory, since a valid path is
+    required at app creation time even in test environments.
     """
     config = {"STORAGE_PATH": str(tmp_path_factory.mktemp("storage"))}
-
     return create_app(flask_env="testing", config=config)
 
 
@@ -60,6 +60,28 @@ def _app_context(_app):
     """
     with _app.app_context():
         yield _app
+
+
+@pytest.fixture(autouse=True)
+def _patch_config_storage_paths(monkeypatch, tmp_path):
+    """Fixture to patch the local storage paths in the config.
+
+    Will automatically patch the "STORAGE_PATH" and "MISC_UPLOADS_PATH" of the current
+    application to different temporary locations for each test. The storage path will
+    also be set as the root directory for the default local storage registered in the
+    application.
+
+    Executed automatically for each test.
+    """
+    storage_path = os.path.join(tmp_path, "storage")
+    misc_upload_path = os.path.join(tmp_path, "uploads")
+
+    monkeypatch.setitem(current_app.config, "STORAGE_PATH", storage_path)
+    monkeypatch.setitem(current_app.config, "MISC_UPLOADS_PATH", misc_upload_path)
+
+    monkeypatch.setattr(
+        current_app.config["STORAGES"]["local"], "_root_directory", storage_path
+    )
 
 
 @pytest.fixture
@@ -219,12 +241,3 @@ def _elasticsearch(monkeypatch):
             return {"hits": {"hits": {}}}
 
     monkeypatch.setattr("kadi.lib.search.core.es", _Elasticsearch())
-
-
-@pytest.fixture(autouse=True, scope="function")
-def _patch_config_storage_path(monkeypatch, tmp_path):
-    """Fixture to patch the ``STORAGE_PATH`` in the config.
-
-    Executed automatically for each test.
-    """
-    monkeypatch.setitem(current_app.config, "STORAGE_PATH", tmp_path)

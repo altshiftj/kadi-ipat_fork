@@ -51,7 +51,7 @@ class AccessToken(SimpleReprMixin, db.Model):
     Restricted to a maximum length of 150 characters.
     """
 
-    token_hash = db.Column(db.Text, nullable=True, index=True)
+    token_hash = db.Column(db.Text, index=True, nullable=True)
     """The actual, hashed token."""
 
     created_at = db.Column(UTCDateTime, default=utcnow, nullable=False)

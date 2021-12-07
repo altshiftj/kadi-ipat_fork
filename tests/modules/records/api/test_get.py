@@ -14,7 +14,7 @@
 import pytest
 from flask import current_app
 
-from kadi.lib.storage.local import LocalStorage
+from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.web import url_for
 from kadi.modules.records.links import create_record_link
 from kadi.modules.records.models import TemporaryFile
@@ -55,12 +55,8 @@ def test_get_file_preview(client, dummy_file, dummy_record, user_session):
         check_api_response(response)
 
 
-def test_preview_file(
-    client, dummy_file, dummy_record, user_session, tmp_path, patch_local_storage_path
-):
+def test_preview_file(client, dummy_file, dummy_record, user_session):
     """Test the internal "api.preview_file" endpoint."""
-    patch_local_storage_path(tmp_path)
-
     with user_session():
         response = client.get(
             url_for(
@@ -72,14 +68,7 @@ def test_preview_file(
 
 
 def test_download_temporary_file(
-    client,
-    db,
-    dummy_file,
-    dummy_record,
-    dummy_user,
-    user_session,
-    monkeypatch,
-    tmp_path,
+    client, db, dummy_file, dummy_record, dummy_user, user_session
 ):
     """Test the internal "api.download_temporary_file" endpoint."""
     temporary_file = TemporaryFile.create(
@@ -92,7 +81,7 @@ def test_download_temporary_file(
     )
     db.session.commit()
 
-    storage = LocalStorage(root_directory=tmp_path)
+    storage = create_default_local_storage()
 
     dst = storage.create_filepath(str(temporary_file.id))
     src = storage.create_filepath(str(dummy_file.id))
@@ -237,17 +226,8 @@ def test_get_file_by_name(api_client, dummy_access_token, dummy_file, dummy_reco
     check_api_response(response)
 
 
-def test_download_file(
-    api_client,
-    dummy_access_token,
-    dummy_file,
-    dummy_record,
-    tmp_path,
-    patch_local_storage_path,
-):
+def test_download_file(api_client, dummy_access_token, dummy_file, dummy_record):
     """Test the "api.download_file" endpoint."""
-    patch_local_storage_path(tmp_path)
-
     response = api_client(dummy_access_token).get(
         url_for("api.download_file", record_id=dummy_record.id, file_id=dummy_file.id)
     )

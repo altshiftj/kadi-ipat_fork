@@ -34,6 +34,14 @@ class BaseStorage(ABC):
         self._storage_type = storage_type
         self._upload_type = upload_type
 
+    @property
+    def storage_type(self):
+        return self._storage_type
+
+    @property
+    def upload_type(self):
+        return self._upload_type
+
     @abstractmethod
     def exists(self, filepath):
         pass
@@ -85,14 +93,6 @@ class BaseStorage(ABC):
     @abstractmethod
     def create_filepath(self, file_identifier):
         pass
-
-    @property
-    def storage_type(self):
-        return self._storage_type
-
-    @property
-    def upload_type(self):
-        return self._upload_type
 
 
 def get_storage(storage_type):

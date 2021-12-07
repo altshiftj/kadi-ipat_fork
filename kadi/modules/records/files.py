@@ -170,7 +170,7 @@ def remove_files(files, delete_from_db=True):
                 uploads = Upload.query.filter(Upload.file_id == file.id)
                 remove_uploads(uploads)
 
-                storage.remove_empty_parent_dirs(filepath, num_dirs=3)
+                storage.remove_empty_parent_dirs(filepath)
 
             if delete_from_db:
                 delete_revisions(file)
@@ -443,7 +443,7 @@ def remove_temporary_files(temporary_files):
         filepath = storage.create_filepath(str(temporary_file.id))
 
         storage.delete(filepath)
-        storage.remove_empty_parent_dirs(filepath, num_dirs=3)
+        storage.remove_empty_parent_dirs(filepath)
 
         db.session.delete(temporary_file)
         db.session.commit()

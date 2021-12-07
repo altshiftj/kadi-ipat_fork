@@ -106,10 +106,10 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     """
 
     image_name = db.Column(UUID(as_uuid=True), nullable=True)
-    """The optional name of a group's profile image.
+    """The optional name/identifier of a group's profile image.
 
-    This name is used to build the local file path (inside ``MISC_UPLOADS_PATH``) where
-    the actual image is stored.
+    This identifier is used to build the local file path where the actual image is
+    stored.
     """
 
     visibility = db.Column(db.Text, index=True, nullable=False)

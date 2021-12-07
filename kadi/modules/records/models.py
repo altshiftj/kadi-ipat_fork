@@ -341,7 +341,6 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
             "mimetype": {"length": {"max": 256}},
             "state": {"values": ["active", "inactive", "deleted"]},
             "checksum": {"length": {"max": 256}},
-            "storage_type": {"values": ["local"]},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
@@ -797,10 +796,8 @@ class Chunk(SimpleReprMixin, db.Model):
     def update_or_create(cls, *, upload, index, size, state="inactive"):
         """Update an existing chunk or create one if it does not exist yet.
 
-        :param upload: The upload the chunk belongs to.
-        :param index: The index of the chunk.
-        :param size: The size of the chunk in bytes.
-        :param state: (optional) The state of the chunk.
+        See :meth:`create` for an explanation of the parameters.
+
         :return: The new or updated :class:`.Chunk` object.
         """
         chunk_query = cls.query.filter_by(upload=upload, index=index)

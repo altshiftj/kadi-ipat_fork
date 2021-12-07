@@ -36,8 +36,10 @@ class LocalStorage(BaseStorage):
     :param max_size: (optional) See :class:`.BaseStorage`.
     :param buffer_size: (optional) The buffer size in bytes to use in memory when
         reading files.
-    :param dir_len: (optional) Length of each directory.
-    :param num_dirs: (optional) Number of directories.
+    :param dir_len: (optional) Length of each directory for file paths generated via
+        :meth:`create_filepath`.
+    :param num_dirs: (optional) Number of directories for file paths generated via
+        :meth:`create_filepath`.
     """
 
     def __init__(
@@ -64,38 +66,83 @@ class LocalStorage(BaseStorage):
     def filepath_from_name(filename, dir_len=2, num_dirs=3):
         r"""Create a path from a filename.
 
-        Splits up a filename ``"abcdefg"`` into the file path ``"ab/cd/ef/g"``, assuming
-        default argument values. Useful to avoid storing lots of files in the same
-        directory.
+        Splits up a filename such as ``"abcdefg"`` into the file path ``"ab/cd/ef/g"``,
+        assuming default argument values. The generated paths are useful to e.g. avoid
+        storing lots of files in the same directory.
 
         :param filename: The name of the file.
         :param dir_len: (optional) Length of each directory.
         :param num_dirs: (optional) Number of directories.
-        :return: The file path or the original filename, if its length is smaller than
-            or equals ``dir_len`` \* ``num_dirs``.
+        :return: The file path or ``None`` if the length of the given filename is
+            smaller than or equals ``dir_len`` \* ``num_dirs``.
         """
         if dir_len < 1 or num_dirs < 1 or len(filename) <= dir_len * num_dirs:
-            return filename
+            return None
 
         dirs = [filename[i : i + dir_len] for i in range(0, len(filename), dir_len)]
         filepath = os.path.join(*dirs[0:num_dirs], filename[num_dirs * dir_len :])
 
         return filepath
 
-    def remove_empty_parent_dirs(self, path, num_dirs=1):
+    @property
+    def root_directory(self):
+        """Get the root directory."""
+        return self._root_directory
+
+    def _is_subdirectory_of_root(self, filepath):
+        """Checks if the given filepath is the root directory or a subdirectory of it.
+
+        :param filepath: The path to check.
+        :return: ``True`` if the given path is part of the root directory, ``False``
+            otherwise.
+        """
+        return (
+            os.path.commonpath([self.root_directory, os.path.realpath(filepath)])
+            == self.root_directory
+        )
+
+    def _make_absolute(self, filepath):
+        """Converts a path to an absolute path.
+
+        Converts the path only to an absolute one if it is not already the case. If it
+        is already an absolute path, it is ensured that the path is a subdirectory of
+        the root directory.
+
+        :param filepath: The relative or absolute path.
+        :return: The absolute path.
+        :raises ValueError: If the resulting path is not a subdirectory of the root
+            directory.
+        """
+        if not os.path.isabs(filepath):
+            filepath = os.path.join(self.root_directory, filepath)
+
+        filepath = os.path.realpath(filepath)
+
+        # Check if the path is a subdirectory of the root directory.
+        if not self._is_subdirectory_of_root(filepath):
+            raise ValueError(
+                f"Path '{filepath}' is not a subdirectory of the root directory"
+                f" '{self.root_directory}'."
+            )
+
+        return filepath
+
+    def remove_empty_parent_dirs(self, path, num_dirs=None):
         """Remove empty parent directories given a file name.
 
-        Especially useful in tandem with :meth:`filepath_from_name` to remove unneeded
+        Especially useful in tandem with :meth:`create_filepath` to remove unneeded
         directories.
 
-        :param path: The file name to use as base.
+        :param path: The path to use as base.
         :param num_dirs: (optional) The maximum number of parent directories to remove.
+            Defaults to ``num_dirs`` as specified when creating the storage.
         """
-        iteration = 0
+        num_dirs = num_dirs if num_dirs is not None else self.num_dirs
         current_dir = os.path.dirname(self._make_absolute(path))
+        iteration = 0
 
         while (
-            # Path is a directory
+            # Path is a directory.
             os.path.isdir(current_dir)
             # Path must be a subdirectory of the root directory.
             and self._is_subdirectory_of_root(current_dir)
@@ -183,14 +230,13 @@ class LocalStorage(BaseStorage):
             configured with would be exceeded when saving the file.
         """
         mode = "a" if append else "w"
-
         dst = self._make_absolute(dst)
 
         self.ensure_filepath_exists(dst)
 
         if isinstance(file_or_src, str):
-            # file_or_src can be an external resource, so check if it is an absolute
-            # path before passing it to _make_absolute, which would check if it is a
+            # "file_or_src" can be an external resource, so check if it is an absolute
+            # path before passing it to "_make_absolute", which would check if it is a
             # subdirectory of the root directory.
             file_or_src = (
                 file_or_src
@@ -213,6 +259,7 @@ class LocalStorage(BaseStorage):
         """
         src = self._make_absolute(src)
         dst = self._make_absolute(dst)
+
         try:
             # Try renaming the file first, which only works if both files are on the
             # same file system.
@@ -262,7 +309,7 @@ class LocalStorage(BaseStorage):
             return "application/xml"
 
         # Improve the detection of some common formats for reasonably small files that
-        # libmagic may just detect as plain text.
+        # "libmagic" may just detect as plain text.
         if mimetype == "text/plain" and self.get_size(filepath) < 10 * const.ONE_MB:
             try:
                 with open(filepath, mode="rb") as f:
@@ -334,7 +381,7 @@ class LocalStorage(BaseStorage):
         :param actual: (Optional) The actual checksum calculated during the upload.
         :raises KadiChecksumMismatchError: If the checksums did not match.
         """
-        checksum = actual or self.get_checksum(filepath)
+        checksum = actual if actual is not None else self.get_checksum(filepath)
 
         if checksum != expected:
             raise KadiChecksumMismatchError(
@@ -344,71 +391,33 @@ class LocalStorage(BaseStorage):
     def create_filepath(self, file_identifier):
         """Create a path from a file identifier suitable for storing files.
 
-        The structure of the path is dependent on the given storage type.
+        Uses :meth:`filepath_from_name` with the given ``file_identifier`` in
+        combination with the specified ``dir_len`` and ``num_dirs`` of the storage.
 
-        :param file_identifier: The identifier of the file. This should generally be a
-            file's internal, unique ID suitable for an actual file name, e.g. a UUID
-            like in :attr:`.File.id`.
-        :return: The created file path.
+        :param file_identifier: An identifier of a file suitable for an actual file
+            name. This should generally be a unique, internal identifier related to the
+            file, e.g. a UUIDv4 like in :attr:`.File.id`.
+        :return: The created file path or ``None`` if the given file identifier is too
+            short.
         """
         filepath = LocalStorage.filepath_from_name(
             file_identifier, dir_len=self.dir_len, num_dirs=self.num_dirs
         )
-
         return self._make_absolute(filepath)
-
-    def _make_absolute(self, filepath):
-        """Converts a path to an absolute path.
-
-        Converts the path only to absolute if it is not already an absolute path.
-        If it is already an absolute path it is ensured, that the path is a
-        subdirectory of the root directory.
-
-        :param filepath: The relative or absolute path.
-        :return: The absolute path.
-        :raises ValueError: The resulting path is not a subdirectory of the root
-            directory.
-        """
-        if not os.path.isabs(filepath):
-            filepath = os.path.join(self.root_directory, filepath)
-
-        filepath = os.path.realpath(filepath)
-
-        # Check if the path is a subdirectory of the root directory.
-        if not self._is_subdirectory_of_root(filepath):
-            raise ValueError(
-                f"Path '{filepath}' is not a subdirectory of the root directory "
-                f"'{self.root_directory}'."
-            )
-
-        return filepath
-
-    def _is_subdirectory_of_root(self, filepath):
-        """Checks if the given filepath is the root directory or a subdirectory of it.
-
-        :param filepath: The path to check.
-        :return: ``True`` if the given path is part of the root directory.
-        """
-        return (
-            os.path.commonpath([self.root_directory, os.path.realpath(filepath)])
-            == self.root_directory
-        )
-
-    @property
-    def root_directory(self):
-        """Get the root directory."""
-        return self._root_directory
 
 
 def create_default_local_storage(root_directory=None, max_size=None):
     """Creates a default local storage.
 
-    :param root_directory: (optional) Root directory of storage. If ``None`` the
-        ``STORAGE_PATH`` from the config is used.
+    Useful to create a general local storage with potentially different settings than
+    the registered local storage obtained via :func:`kadi.lib.storage.core.get_storage`,
+    especially for cases where only local storages are relevant.
+
+    :param root_directory: (optional) Root directory of storage. If ``None``, the
+        ``STORAGE_PATH`` from the application's configuration is used.
     :param max_size: (optional) See :class:`.BaseStorage`.
     :return: The storage.
     """
-
     if root_directory is None:
         root_directory = current_app.config["STORAGE_PATH"]
 

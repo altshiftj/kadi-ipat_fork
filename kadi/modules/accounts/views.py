@@ -227,7 +227,7 @@ def register():
                     )
 
                 flash(_("You are now a registered user."), "success")
-                return redirect(url_for("accounts.login"))
+                return redirect(url_for("accounts.login", tab="local"))
 
         flash(_("Error registering user."), "danger")
 
@@ -310,10 +310,10 @@ def request_password_reset():
                 identity.email, identity.displayname, token
             ):
                 flash(_("Could not send password reset email."), "danger")
-                return redirect(url_for("accounts.login"))
+                return redirect(url_for("accounts.login", tab="local"))
 
         flash(_("A password reset email has been sent."), "success")
-        return redirect(url_for("accounts.login"))
+        return redirect(url_for("accounts.login", tab="local"))
 
     return render_template(
         "accounts/request_password_reset.html",
@@ -347,7 +347,7 @@ def reset_password(token):
         db.session.commit()
 
         flash(_("Password changed successfully."), "success")
-        return redirect(url_for("accounts.login"))
+        return redirect(url_for("accounts.login", tab="local"))
 
     return render_template(
         "accounts/reset_password.html", title=_("Password reset"), form=form

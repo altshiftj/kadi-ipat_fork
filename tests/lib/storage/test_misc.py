@@ -14,30 +14,28 @@
 import os
 from uuid import uuid4
 
-from flask import current_app
-
 from kadi.lib.storage.misc import create_misc_storage
 from kadi.lib.storage.misc import delete_thumbnail
 from kadi.lib.storage.misc import save_as_thumbnail
 
 
-def test_save_as_thumbnail(monkeypatch, tmp_path, dummy_image):
+def test_save_as_thumbnail(dummy_image):
     """Test if saving an image as thumbnail works correctly."""
-    monkeypatch.setitem(current_app.config, "MISC_UPLOADS_PATH", tmp_path)
+    storage = create_misc_storage()
+    image_identifier = str(uuid4())
 
-    identifier = str(uuid4())
-    save_as_thumbnail(identifier, dummy_image)
+    save_as_thumbnail(image_identifier, dummy_image)
 
-    assert os.listdir(tmp_path)[0] == identifier[:2]
-    assert os.path.isfile(create_misc_storage().create_filepath(identifier))
+    assert os.listdir(storage.root_directory)[0] == image_identifier[:2]
+    assert os.path.isfile(storage.create_filepath(image_identifier))
 
 
-def test_delete_thumbnail(monkeypatch, tmp_path, dummy_image):
+def test_delete_thumbnail(dummy_image):
     """Test if deleting a thumbnail works correctly."""
-    monkeypatch.setitem(current_app.config, "MISC_UPLOADS_PATH", tmp_path)
+    storage = create_misc_storage()
+    image_identifier = str(uuid4())
 
-    identifier = str(uuid4())
-    save_as_thumbnail(identifier, dummy_image)
-    delete_thumbnail(identifier)
+    save_as_thumbnail(image_identifier, dummy_image)
+    delete_thumbnail(image_identifier)
 
-    assert not os.listdir(tmp_path)
+    assert not os.listdir(storage.root_directory)

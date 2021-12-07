@@ -199,7 +199,7 @@ def test_purge_record(api_client, db, dummy_access_token, dummy_record, user_con
 
 
 def test_direct_upload_success(
-    api_client, dummy_access_token, dummy_record, dummy_direct_storage
+    api_client, dummy_access_token, dummy_direct_storage, dummy_record
 ):
     """Test the success behaviour of the "api.upload_file" endpoint."""
     client = api_client(dummy_access_token)
@@ -245,8 +245,8 @@ def test_direct_upload_error(
     monkeypatch,
     api_client,
     dummy_access_token,
-    dummy_record,
     dummy_direct_storage,
+    dummy_record,
 ):
     """Test the error behaviour of the "api.upload_file" endpoint."""
     client = api_client(dummy_access_token)
@@ -272,8 +272,8 @@ def test_direct_upload_file_exists(
     status_code,
     api_client,
     dummy_access_token,
-    dummy_record,
     dummy_direct_storage,
+    dummy_record,
 ):
     """Test the behaviour of the "api.upload_file" endpoint for existing files."""
     client = api_client(dummy_access_token)

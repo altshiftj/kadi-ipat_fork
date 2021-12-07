@@ -15,10 +15,8 @@ from kadi.lib.web import url_for
 from kadi.modules.records.previews import get_preview_data
 
 
-def test_get_preview_data(tmp_path, dummy_file, new_file, patch_local_storage_path):
+def test_get_preview_data(dummy_file, new_file):
     """Test some of the builtin preview types."""
-    patch_local_storage_path(tmp_path)
-
     text_file = new_file(file_data=b"test\r\n")
     csv_file = new_file(file_data=b"f;o;o\r\n;;\n\n", mimetype="text/csv")
 

@@ -107,9 +107,9 @@ def remove_roles(model, subject_ids, resource):
 def copy_roles(resource, resource_id):
     """Convenience function to copy the roles of another resource.
 
-    For ease of use in view functions. The creator of the new resource needs permission
-    to read the resource to copy the roles from. Additionally, only group roles of
-    groups that the creator can read are copied.
+    For ease of use in view functions. The creator of the given resource needs
+    permission to read the resource to copy the roles from. Additionally, only group
+    roles of groups that the creator can read are copied.
 
     :param resource: The resource the new roles should be added to. An instance of
         :class:`.Record`, :class:`.Collection` or :class:`.Group`.
@@ -127,6 +127,8 @@ def copy_roles(resource, resource_id):
     ):
         return
 
+    # The resource creator does not need to be filtered out, as they should already have
+    # a role, which will not be overwritten when using "add_role".
     user_roles_query = get_user_roles(object_name, object_id=copied_resource.id)
 
     for user, role in user_roles_query:

@@ -265,6 +265,6 @@ def check():
 
                 elif isinstance(item, str):
                     storage.delete(item)
-                    storage.remove_empty_parent_dirs(item, num_dirs=3)
+                    storage.remove_empty_parent_dirs(item)
 
             success("Inconsistencies resolved successfully.")

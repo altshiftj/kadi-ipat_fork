@@ -58,8 +58,6 @@ def remove_uploads(uploads):
         storage = get_storage(upload.storage_type)
         filepath = storage.create_filepath(str(upload.id))
 
-        storage.delete(filepath)
-
         # Remove the chunks of the upload.
         for chunk in upload.chunks:
             chunk_filepath = f"{filepath}-{chunk.index}"
@@ -67,7 +65,8 @@ def remove_uploads(uploads):
 
             db.session.delete(chunk)
 
-        storage.remove_empty_parent_dirs(filepath, num_dirs=3)
+        storage.delete(filepath)
+        storage.remove_empty_parent_dirs(filepath)
 
         db.session.delete(upload)
         db.session.commit()

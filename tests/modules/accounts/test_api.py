@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import pytest
-from flask import current_app
 
 from kadi.lib.web import url_for
 from kadi.modules.accounts.utils import save_user_image
@@ -20,12 +19,8 @@ from kadi.modules.permissions.models import Role
 from tests.utils import check_api_response
 
 
-def test_preview_user_image(
-    monkeypatch, tmp_path, client, dummy_image, dummy_user, user_session
-):
+def test_preview_user_image(client, dummy_image, dummy_user, user_session):
     """Test the internal "api.preview_user_image" endpoint."""
-    monkeypatch.setitem(current_app.config, "MISC_UPLOADS_PATH", tmp_path)
-
     save_user_image(dummy_user, dummy_image)
 
     with user_session():

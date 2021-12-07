@@ -47,7 +47,7 @@ def save_user_image(user, file_object):
     called.
 
     :param user: The user to set the new profile image for.
-    :param file_object: See :func:`kadi.lib.storage.local.save_as_thumbnail`.
+    :param file_object: The image file object.
     """
     user.image_name = uuid4()
 

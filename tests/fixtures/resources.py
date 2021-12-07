@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import os
 from io import BytesIO
 
 import pytest
@@ -22,6 +21,7 @@ from kadi.lib.api.core import create_access_token
 from kadi.lib.api.models import AccessToken
 from kadi.lib.licenses.models import License
 from kadi.lib.revisions.core import create_revision
+from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.storage.local import LocalStorage
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
@@ -68,7 +68,7 @@ def dummy_user(db):
     identity = LocalProvider.register(
         username=username,
         password=password,
-        email="dummy-user@example.com",
+        email=f"{username}@example.com",
         displayname="Dummy user",
     )
     return identity.user
@@ -106,11 +106,8 @@ def dummy_record(db, dummy_user):
 
 
 @pytest.fixture
-def new_file(db, dummy_record, dummy_image, dummy_user, tmp_path):
-    """Fixture to create a new local file factory.
-
-    The storage path to use has to be set before creating a new file.
-    """
+def new_file(db, dummy_record, dummy_image, dummy_user):
+    """Fixture to create a new local file factory."""
     count = 0
 
     def _new_file(creator=None, record=None, file_data=None, **kwargs):
@@ -131,12 +128,12 @@ def new_file(db, dummy_record, dummy_image, dummy_user, tmp_path):
         )
         db.session.flush()
 
-        storage = LocalStorage(root_directory=tmp_path)
-
+        storage = create_default_local_storage()
         filepath = storage.create_filepath(str(file.id))
+
         storage.save(filepath, file_data)
 
-        file.size = os.path.getsize(filepath)
+        file.size = storage.get_size(filepath)
         if file.magic_mimetype is None:
             file.magic_mimetype = storage.get_mimetype(filepath)
 
@@ -149,11 +146,10 @@ def new_file(db, dummy_record, dummy_image, dummy_user, tmp_path):
 
 
 @pytest.fixture
-def dummy_file(tmp_path, db, dummy_image, dummy_record, dummy_user):
+def dummy_file(db, dummy_image, dummy_record, dummy_user):
     """Fixture to create a new local dummy file.
 
-    Will automatically patch the current storage path to a temporary location. The
-    contents of the file consists of the contents of the "dummy_image" fixture.
+    The content of the file consists of the content of the "dummy_image" fixture.
     """
     file = File.create(
         creator=dummy_user,
@@ -166,10 +162,10 @@ def dummy_file(tmp_path, db, dummy_image, dummy_record, dummy_user):
     )
     db.session.flush()
 
-    storage = LocalStorage(root_directory=tmp_path)
+    storage = create_default_local_storage()
     filepath = storage.create_filepath(str(file.id))
-    storage.save(filepath, dummy_image)
 
+    storage.save(filepath, dummy_image)
     file.size = storage.get_size(filepath)
 
     create_revision(file, user=dummy_user)
@@ -179,7 +175,7 @@ def dummy_file(tmp_path, db, dummy_image, dummy_record, dummy_user):
 
 
 @pytest.fixture
-def new_upload(db, dummy_record, dummy_user, tmp_path):
+def new_upload(db, dummy_record, dummy_user):
     """Fixture to create a new upload factory."""
     count = 0
 
@@ -190,15 +186,15 @@ def new_upload(db, dummy_record, dummy_user, tmp_path):
         creator = creator if creator is not None else dummy_user
         record = record if record is not None else dummy_record
 
-        storage = LocalStorage(root_directory=tmp_path)
+        storage = create_default_local_storage()
 
         upload = Upload.create(
             creator=creator,
             record=record,
             size=size,
+            file=file,
             storage_type=storage.storage_type,
             upload_type=storage.upload_type,
-            file=file,
             name=f"dummy_{count}.txt",
             **kwargs,
         )
@@ -210,9 +206,9 @@ def new_upload(db, dummy_record, dummy_user, tmp_path):
 
 
 @pytest.fixture
-def dummy_upload(db, dummy_record, dummy_user, tmp_path):
+def dummy_upload(db, dummy_record, dummy_user):
     """Fixture to create a new dummy upload."""
-    storage = LocalStorage(root_directory=tmp_path)
+    storage = create_default_local_storage()
 
     upload = Upload.create(
         creator=dummy_user,
@@ -376,19 +372,17 @@ def dummy_image():
 def dummy_direct_storage(monkeypatch, tmp_path):
     """Fixture to create a new dummy storage for direct upload.
 
-    Will automatically patch the current storage path to a temporary location. Adds
-    the storage to the list of registered storages in the app config.
+    The storage will also be set as the sole registered storage in the application
+    config.
     """
 
-    class TestStorage(LocalStorage):
-        """Wraps the local storage for direct upload instead of chunked."""
-
+    class _TestStorage(LocalStorage):
         def __init__(self):
             super().__init__(root_directory=tmp_path)
             self._storage_type = "test-local"
             self._upload_type = "direct"
 
-    storage = TestStorage()
+    storage = _TestStorage()
 
     monkeypatch.setitem(
         current_app.config,
@@ -397,16 +391,3 @@ def dummy_direct_storage(monkeypatch, tmp_path):
     )
 
     return storage
-
-
-@pytest.fixture
-def patch_local_storage_path(monkeypatch):
-    """Fixture to create a patch function for the local storage root directory."""
-
-    def _patch_local_storage_path(path):
-
-        monkeypatch.setattr(
-            current_app.config["STORAGES"]["local"], "_root_directory", str(path)
-        )
-
-    return _patch_local_storage_path

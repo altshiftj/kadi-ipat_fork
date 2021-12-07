@@ -14,10 +14,8 @@
 from kadi.modules.workflows.core import parse_tool_file
 
 
-def test_parse_tool(tmp_path, new_file, patch_local_storage_path):
+def test_parse_tool(new_file):
     """Test if tools are parsed correctly."""
-    patch_local_storage_path(tmp_path)
-
     file = new_file(
         magic_mimetype="application/x-tool+xml",
         file_data=b"""

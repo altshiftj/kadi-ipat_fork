@@ -18,7 +18,7 @@ from io import BytesIO
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from kadi.lib.storage.local import LocalStorage
+from kadi.lib.storage.local import create_default_local_storage
 from kadi.modules.records.models import Upload
 from kadi.modules.records.uploads import delete_upload
 from kadi.modules.records.uploads import merge_chunks
@@ -32,11 +32,10 @@ def test_delete_upload(dummy_upload):
     assert dummy_upload.state == "inactive"
 
 
-def test_remove_uploads(tmp_path, db, new_upload, patch_local_storage_path):
+def test_remove_uploads(db, new_upload):
     """Test if removing uploads works correctly."""
-    patch_local_storage_path(tmp_path)
-
     file_data = 10 * b"x"
+    storage = create_default_local_storage()
 
     upload = new_upload(size=len(file_data))
     save_chunk(
@@ -48,13 +47,14 @@ def test_remove_uploads(tmp_path, db, new_upload, patch_local_storage_path):
     db.session.commit()
 
     assert not Upload.query.all()
-    assert not os.listdir(tmp_path)
+    assert not os.listdir(storage.root_directory)
 
 
-def test_save_chunk(tmp_path, new_upload):
+def test_save_chunk(new_upload):
     """Test if saving chunks works correctly."""
     file_data = 10 * b"x"
     index = 0
+    storage = create_default_local_storage()
 
     upload = new_upload(size=len(file_data))
     save_chunk(
@@ -62,16 +62,15 @@ def test_save_chunk(tmp_path, new_upload):
     )
     identifier = str(upload.id)
 
-    storage = LocalStorage(root_directory=tmp_path)
-
-    assert os.listdir(tmp_path)[0] == identifier[:2]
+    assert os.listdir(storage.root_directory)[0] == identifier[:2]
     assert os.path.isfile(storage.create_filepath(f"{identifier}-{index}"))
 
 
-def test_merge_chunks_success(tmp_path, dummy_record, new_upload):
+def test_merge_chunks_success(dummy_record, new_upload):
     """Test if merging chunk data works correctly."""
     file_data = 10 * b"x"
     prev_timestamp = dummy_record.last_modified
+    storage = create_default_local_storage()
 
     upload = new_upload(
         size=len(file_data),
@@ -89,7 +88,7 @@ def test_merge_chunks_success(tmp_path, dummy_record, new_upload):
     assert file.magic_mimetype == "text/plain"
     assert file.revisions.count() == 1
     assert dummy_record.last_modified > prev_timestamp
-    assert str(file.id)[:2] in os.listdir(tmp_path)
+    assert str(file.id)[:2] in os.listdir(storage.root_directory)
 
     # Replace the previous file.
     file_data = b'{"foo": [], "bar": ["baz"]}'
@@ -111,7 +110,7 @@ def test_merge_chunks_success(tmp_path, dummy_record, new_upload):
     assert file.revisions.count() == 2
     assert file.id == prev_file_id
     assert dummy_record.last_modified > prev_timestamp
-    assert str(file.id)[:2] in os.listdir(tmp_path)
+    assert str(file.id)[:2] in os.listdir(storage.root_directory)
 
 
 def test_merge_chunks_error(db, dummy_file, new_upload):

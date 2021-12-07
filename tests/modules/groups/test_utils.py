@@ -13,8 +13,6 @@
 # limitations under the License.
 import os
 
-from flask import current_app
-
 from kadi.lib.storage.misc import create_misc_storage
 from kadi.modules.groups.utils import delete_group_image
 from kadi.modules.groups.utils import get_user_groups
@@ -34,23 +32,23 @@ def test_get_user_groups(dummy_group, dummy_user, new_user):
     assert get_user_groups(user).one() == dummy_group
 
 
-def test_save_group_image(monkeypatch, tmp_path, dummy_image, dummy_group):
+def test_save_group_image(dummy_image, dummy_group):
     """Test if saving a group image works correctly."""
-    monkeypatch.setitem(current_app.config, "MISC_UPLOADS_PATH", tmp_path)
+    storage = create_misc_storage()
 
     save_group_image(dummy_group, dummy_image)
-    identifier = str(dummy_group.image_name)
+    image_identifier = str(dummy_group.image_name)
 
-    assert os.listdir(tmp_path)[0] == identifier[:2]
-    assert os.path.isfile(create_misc_storage().create_filepath(identifier))
+    assert os.listdir(storage.root_directory)[0] == image_identifier[:2]
+    assert os.path.isfile(create_misc_storage().create_filepath(image_identifier))
 
 
-def test_delete_group_image(monkeypatch, tmp_path, dummy_image, dummy_group):
+def test_delete_group_image(dummy_image, dummy_group):
     """Test if deleting a group image works correctly."""
-    monkeypatch.setitem(current_app.config, "MISC_UPLOADS_PATH", tmp_path)
+    storage = create_misc_storage()
 
     save_group_image(dummy_group, dummy_image)
     delete_group_image(dummy_group)
 
     assert dummy_group.image_name is None
-    assert not os.listdir(tmp_path)
+    assert not os.listdir(storage.root_directory)

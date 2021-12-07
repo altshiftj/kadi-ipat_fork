@@ -69,7 +69,8 @@ class Tag(SimpleReprMixin, db.Model):
     def get_or_create(cls, name):
         """Return an existing tag or create one if it does not exist yet.
 
-        :param name: The name of the tag.
+        See :meth:`create` for an explanation of the parameters.
+
         :return: The new or existing :class:`.Tag` object.
         """
         tag_query = cls.query.filter_by(name=name)

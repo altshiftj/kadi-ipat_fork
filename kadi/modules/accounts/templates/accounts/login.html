@@ -22,34 +22,40 @@
 {% block content %}
   <div class="card">
     <div class="card-body">
-      <div class="row">
-        <div class="col-xl-5 d-flex justify-content-between">
-          <div class="nav nav-pills nav-login flex-column w-75">
-            {% for form in forms %}
-              <span class="nav-link"
-                    data-target="#{{ form._provider }}-tab"
-                    @click="changeTab('{{ form._provider }}')"
-                    ref="{{ form._provider }}-trigger">
-                {{ config["AUTH_PROVIDERS"][form._provider]["title"] }}
-              </span>
-            {% endfor %}
+      {% if len(forms) > 0 %}
+        <div class="row">
+          <div class="col-xl-5 d-flex justify-content-between">
+            <div class="nav nav-pills nav-login flex-column w-75">
+              {% for form in forms %}
+                <span class="nav-link"
+                      data-target="#{{ form._provider }}-tab"
+                      @click="changeTab('{{ form._provider }}')"
+                      ref="{{ form._provider }}-trigger">
+                  {{ config["AUTH_PROVIDERS"][form._provider]["title"] }}
+                </span>
+              {% endfor %}
+            </div>
+            <span>
+              <a class="text-muted" href="{{ url_for('main.help', _anchor='login') }}">
+                <i class="fas fa-question-circle"></i> {% trans %}Help{% endtrans %}
+              </a>
+            </span>
           </div>
-          <span>
-            <a class="text-muted" href="{{ url_for('main.help', _anchor='login') }}">
-              <i class="fas fa-question-circle"></i> {% trans %}Help{% endtrans %}
-            </a>
-          </span>
-        </div>
-        <div class="col-xl-7 border-top border-xl-top-0 border-xl-left mt-4 mt-xl-0">
-          <div class="tab-content mt-4 mt-xl-0">
-            {% for form in forms %}
-              <div id="{{ form._provider }}-tab" class="tab-pane">
-                {% include "accounts/snippets/login_{}.html".format(form._provider) %}
-              </div>
-            {% endfor %}
+          <div class="col-xl-7 border-top border-xl-top-0 border-xl-left mt-4 mt-xl-0">
+            <div class="tab-content mt-4 mt-xl-0">
+              {% for form in forms %}
+                <div id="{{ form._provider }}-tab" class="tab-pane">
+                  {% include "accounts/snippets/login_{}.html".format(form._provider) %}
+                </div>
+              {% endfor %}
+            </div>
           </div>
         </div>
-      </div>
+      {% else %}
+        <span class="text-muted">
+          {% trans %}No authentication providers have been registered.{% endtrans %}
+        </span>
+      {% endif %}
     </div>
   </div>
 {% endblock %}

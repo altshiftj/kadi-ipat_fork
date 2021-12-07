@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-12-02 14:13+0100\n"
+"POT-Creation-Date: 2021-12-07 16:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -152,7 +152,7 @@ msgstr ""
 #: modules/accounts/forms.py:66 modules/accounts/forms.py:127
 #: modules/accounts/forms.py:176
 #: modules/settings/templates/settings/snippets/menu.html:24
-#: modules/settings/views.py:129
+#: modules/settings/views.py:128
 msgid "Password"
 msgstr ""
 
@@ -188,7 +188,7 @@ msgid "Passwords do not match."
 msgstr ""
 
 #: modules/accounts/forms.py:134
-#: modules/accounts/templates/accounts/register.html:24
+#: modules/accounts/templates/accounts/register.html:29
 #: modules/accounts/templates/accounts/snippets/login_local.html:24
 #: modules/accounts/views.py:234
 msgid "Register"
@@ -276,12 +276,12 @@ msgstr ""
 msgid "A password reset email has been sent."
 msgstr ""
 
-#: modules/accounts/templates/accounts/request_password_reset.html:24
+#: modules/accounts/templates/accounts/request_password_reset.html:29
 #: modules/accounts/views.py:320
 msgid "Password reset request"
 msgstr ""
 
-#: modules/accounts/views.py:349 modules/settings/views.py:123
+#: modules/accounts/views.py:349 modules/settings/views.py:122
 msgid "Password changed successfully."
 msgstr ""
 
@@ -315,13 +315,17 @@ msgstr ""
 msgid "Login with Shibboleth"
 msgstr ""
 
-#: modules/accounts/templates/accounts/login.html:39
+#: modules/accounts/templates/accounts/login.html:40
 #: modules/collections/templates/collections/snippets/manage_record_permissions.html:17
 #: modules/groups/templates/groups/snippets/manage_member_rules.html:17
 #: modules/main/templates/main/home.html:41
 #: modules/main/templates/main/index.html:43 modules/main/views.py:78
 #: templates/base.html:227
 msgid "Help"
+msgstr ""
+
+#: modules/accounts/templates/accounts/login.html:56
+msgid "No authentication providers have been registered."
 msgstr ""
 
 #: modules/accounts/templates/accounts/request_email_confirmation.html:21
@@ -341,11 +345,11 @@ msgid ""
 "button below to resend it."
 msgstr ""
 
-#: modules/accounts/templates/accounts/request_password_reset.html:29
+#: modules/accounts/templates/accounts/request_password_reset.html:34
 msgid "Please enter your username below."
 msgstr ""
 
-#: modules/accounts/templates/accounts/request_password_reset.html:30
+#: modules/accounts/templates/accounts/request_password_reset.html:35
 msgid ""
 "Instructions on how to reset your password will be sent to the email "
 "associated with this username."
@@ -541,7 +545,7 @@ msgstr ""
 
 #: modules/accounts/templates/accounts/snippets/view_user_menu.html:19
 #: modules/settings/templates/settings/snippets/menu.html:19
-#: modules/settings/views.py:103 templates/base.html:131
+#: modules/settings/views.py:102 templates/base.html:131
 msgid "Profile"
 msgstr ""
 
@@ -677,11 +681,11 @@ msgstr ""
 
 #: modules/collections/views.py:122 modules/collections/views.py:199
 #: modules/collections/views.py:214 modules/collections/views.py:244
-#: modules/collections/views.py:268 modules/groups/views.py:111
-#: modules/groups/views.py:151 modules/groups/views.py:165
+#: modules/collections/views.py:268 modules/groups/views.py:110
+#: modules/groups/views.py:150 modules/groups/views.py:164
 #: modules/records/views.py:174 modules/records/views.py:298
 #: modules/records/views.py:310 modules/records/views.py:333
-#: modules/records/views.py:458 modules/settings/views.py:94
+#: modules/records/views.py:458 modules/settings/views.py:93
 #: modules/templates/views.py:184 modules/templates/views.py:218
 #: modules/templates/views.py:259
 msgid "Changes saved successfully."
@@ -691,7 +695,7 @@ msgstr ""
 msgid "Error editing collection."
 msgstr ""
 
-#: modules/collections/views.py:137 modules/groups/views.py:122
+#: modules/collections/views.py:137 modules/groups/views.py:121
 #: modules/records/views.py:185 modules/records/views.py:466
 #: modules/templates/views.py:195 modules/templates/views.py:229
 msgid "Edit"
@@ -704,7 +708,7 @@ msgstr ""
 msgid "Links"
 msgstr ""
 
-#: modules/collections/views.py:295 modules/groups/views.py:193
+#: modules/collections/views.py:295 modules/groups/views.py:192
 #: modules/records/views.py:384 modules/records/views.py:402
 msgid "Revision"
 msgstr ""
@@ -979,22 +983,22 @@ msgstr ""
 msgid "New group"
 msgstr ""
 
-#: modules/groups/views.py:118
+#: modules/groups/views.py:117
 msgid "Error editing group."
 msgstr ""
 
-#: modules/groups/views.py:169
+#: modules/groups/views.py:168
 msgid "Could not apply rule retroactively."
 msgstr ""
 
 #: modules/groups/templates/groups/manage_members.html:28
 #: modules/groups/templates/groups/snippets/manage_member_permissions.html:31
 #: modules/groups/templates/groups/snippets/view_overview.html:24
-#: modules/groups/views.py:175
+#: modules/groups/views.py:174
 msgid "Members"
 msgstr ""
 
-#: modules/groups/views.py:207
+#: modules/groups/views.py:206
 msgid "Group deleted successfully."
 msgstr ""
 
@@ -1705,47 +1709,47 @@ msgstr ""
 msgid "Create token"
 msgstr ""
 
-#: modules/settings/views.py:97
+#: modules/settings/views.py:96
 msgid "Error updating profile."
 msgstr ""
 
-#: modules/settings/views.py:126
+#: modules/settings/views.py:125
 msgid "Error changing password."
 msgstr ""
 
-#: modules/settings/views.py:152
+#: modules/settings/views.py:151
 msgid "Access token created successfully."
 msgstr ""
 
-#: modules/settings/views.py:160
+#: modules/settings/views.py:159
 msgid "Error creating access token."
 msgstr ""
 
 #: modules/settings/templates/settings/manage_tokens.html:93
 #: modules/settings/templates/settings/snippets/menu.html:29
-#: modules/settings/views.py:164
+#: modules/settings/views.py:163
 msgid "Access tokens"
 msgstr ""
 
-#: modules/settings/views.py:187
+#: modules/settings/views.py:186
 msgid "Service disconnected successfully."
 msgstr ""
 
 #: modules/settings/templates/settings/snippets/menu.html:33
-#: modules/settings/views.py:194
+#: modules/settings/views.py:193
 msgid "Connected services"
 msgstr ""
 
-#: modules/settings/views.py:234
+#: modules/settings/views.py:233
 msgid "Error connecting service."
 msgstr ""
 
-#: modules/settings/views.py:247
+#: modules/settings/views.py:246
 msgid "Service connected successfully."
 msgstr ""
 
 #: modules/settings/templates/settings/snippets/menu.html:37
-#: modules/settings/views.py:255
+#: modules/settings/views.py:254
 msgid "Trash"
 msgstr ""
 

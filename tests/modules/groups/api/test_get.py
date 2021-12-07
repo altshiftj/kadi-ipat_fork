@@ -12,19 +12,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import pytest
-from flask import current_app
 
 from kadi.lib.web import url_for
 from kadi.modules.groups.utils import save_group_image
 from tests.utils import check_api_response
 
 
-def test_preview_group_image(
-    monkeypatch, tmp_path, client, dummy_image, dummy_group, user_session
-):
+def test_preview_group_image(client, dummy_image, dummy_group, user_session):
     """Test the internal "api.preview_group_image" endpoint."""
-    monkeypatch.setitem(current_app.config, "MISC_UPLOADS_PATH", tmp_path)
-
     save_group_image(dummy_group, dummy_image)
 
     with user_session():

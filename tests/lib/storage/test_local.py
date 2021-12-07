@@ -25,44 +25,68 @@ from kadi.lib.storage.local import LocalStorage
 
 def test_filepath_from_name():
     """Test if creating a filepath from a name works correctly."""
-    assert LocalStorage.filepath_from_name("abcdef", dir_len=2, num_dirs=3) == "abcdef"
+    assert LocalStorage.filepath_from_name("abcdef", dir_len=2, num_dirs=3) is None
     assert LocalStorage.filepath_from_name(
-        "abcdefgh", dir_len=2, num_dirs=3
-    ) == os.path.join("ab", "cd", "ef", "gh")
+        "abcdefg", dir_len=2, num_dirs=3
+    ) == os.path.join("ab", "cd", "ef", "g")
 
 
 def test_remove_empty_parent_dirs(tmp_path):
     """Test if removing empty parent directories works correctly."""
-    path = os.path.join(tmp_path, "0", "1", "2", "3")
-    os.makedirs(path, exist_ok=True)
+    relative_path = os.path.join("0", "1", "2", "3")
+    absolute_path = os.path.join(tmp_path, relative_path)
+    os.makedirs(absolute_path, exist_ok=True)
 
-    storage = LocalStorage(root_directory=tmp_path)
+    storage = LocalStorage(root_directory=tmp_path, num_dirs=1)
 
-    storage.remove_empty_parent_dirs(path, num_dirs=2)
-    assert os.path.isdir(path)
+    storage.remove_empty_parent_dirs(relative_path)
+    storage.remove_empty_parent_dirs(absolute_path)
+    assert os.path.isdir(absolute_path)
 
-    # Remove the child directory.
-    os.rmdir(path)
-    # Remove the empty parent directories.
-    storage.remove_empty_parent_dirs(path, num_dirs=2)
+    # Remove the child directory so we can actually remove the parent paths.
+    os.rmdir(absolute_path)
 
-    parent_path = os.path.dirname(path)
+    # Use a relative path.
+    storage.remove_empty_parent_dirs(relative_path)
+    parent_path = os.path.dirname(absolute_path)
+
     assert not os.path.isdir(parent_path)
+    assert os.path.isdir(os.path.dirname(parent_path))
 
+    # Use an absolute path.
+    storage.remove_empty_parent_dirs(parent_path)
     parent_path = os.path.dirname(parent_path)
+
     assert not os.path.isdir(parent_path)
-
-    parent_path = os.path.dirname(parent_path)
-    assert os.path.isdir(parent_path)
+    assert os.path.isdir(os.path.dirname(parent_path))
 
 
 def test_local_storage(tmp_path):
     """Test if the local storage works correctly."""
     file_data = 10 * b"x"
     storage = LocalStorage(root_directory=tmp_path, max_size=len(file_data))
-    relative_filepath = os.path.join("test", "test.txt")
-    filepath = os.path.join(tmp_path, relative_filepath)
+
+    relative_path = os.path.join("test", "test.txt")
+    filepath = os.path.join(tmp_path, relative_path)
     tmp_filepath = os.path.join(tmp_path, "test", "tmp.txt")
+
+    # Try creating a storage with non absolute root directory.
+    with pytest.raises(ValueError):
+        LocalStorage(root_directory="test")
+
+    # Try creating an absolute path from a relative path.
+    assert storage._make_absolute(relative_path) == filepath
+
+    # Try creating an absolute path that is the root directory.
+    assert storage._make_absolute("") == str(tmp_path)
+
+    # Try creating a path outside of the root directory with an absolute path.
+    with pytest.raises(ValueError):
+        storage._make_absolute(os.path.join(tmp_path, "..", "test.txt"))
+
+    # Try creating a path outside of the root directory with a relative path.
+    with pytest.raises(ValueError):
+        storage._make_absolute(os.path.join("..", "..", "test.txt"))
 
     # Try saving too much data.
     with pytest.raises(KadiFilesizeExceededError):
@@ -109,23 +133,3 @@ def test_local_storage(tmp_path):
     # Try deleting a file.
     storage.delete(filepath)
     assert not os.path.isfile(filepath)
-
-    # Try create a storage with non absolute root directory.
-    with pytest.raises(ValueError):
-        LocalStorage(root_directory="local")
-
-    # Try create an absolute path from a relative path.
-    absolute_path = storage._make_absolute(relative_filepath)
-    assert absolute_path == filepath
-
-    # Try create an absolute path that is the root directory.
-    absolute_path = storage._make_absolute("")
-    assert absolute_path == str(tmp_path)
-
-    # Try create a path outside of the root directory with an absolute path.
-    with pytest.raises(ValueError):
-        storage._make_absolute(os.path.join(tmp_path, "..", "test.txt"))
-
-    # Try create a path outside of the root directory with a relative path.
-    with pytest.raises(ValueError):
-        storage._make_absolute("../../test.txt")

@@ -15,7 +15,7 @@ import os
 import zipfile
 from io import BytesIO
 
-from kadi.lib.storage.local import LocalStorage
+from kadi.lib.storage.local import create_default_local_storage
 from kadi.modules.records.files import delete_file
 from kadi.modules.records.files import get_custom_mimetype
 from kadi.modules.records.files import get_permitted_files
@@ -56,11 +56,10 @@ def test_delete_file(dummy_file, dummy_record, new_upload, user_context):
         assert upload.state == "inactive"
 
 
-def test_remove_files(tmp_path, db, new_file, new_upload, patch_local_storage_path):
+def test_remove_files(db, new_file, new_upload):
     """Test if removing files works correctly."""
-    patch_local_storage_path(tmp_path)
-
     file_data = 10 * b"x"
+    storage = create_default_local_storage()
 
     file = new_file()
     upload = new_upload(file=file, size=len(file_data))
@@ -75,7 +74,7 @@ def test_remove_files(tmp_path, db, new_file, new_upload, patch_local_storage_pa
     assert file.state == "deleted"
     assert file.revisions.count() == 1
     assert not Upload.query.all()
-    assert not os.listdir(tmp_path)
+    assert not os.listdir(storage.root_directory)
 
     remove_files(file, delete_from_db=True)
     db.session.commit()
@@ -83,21 +82,17 @@ def test_remove_files(tmp_path, db, new_file, new_upload, patch_local_storage_pa
     assert not File.query.all()
 
 
-def test_open_file(dummy_file, dummy_image, patch_local_storage_path, tmp_path):
+def test_open_file(dummy_file, dummy_image):
     """Test if opening files works correctly."""
-    patch_local_storage_path(tmp_path)
-
     with open_file(dummy_file) as f:
         assert f.read() == dummy_image.getvalue()
 
 
-def test_get_custom_mimetype(tmp_path, new_file, patch_local_storage_path):
+def test_get_custom_mimetype(new_file):
     """Test if determining custom MIME types works correctly.
 
     Based on the builtin custom MIME types.
     """
-    patch_local_storage_path(tmp_path)
-
     file = new_file(file_data=b'{"nodes":[], "connections":[]}')
     assert get_custom_mimetype(file) == "application/x-flow+json"
 
@@ -111,15 +106,12 @@ def test_get_custom_mimetype(tmp_path, new_file, patch_local_storage_path):
     assert get_custom_mimetype(file) == "application/x-tool+xml"
 
 
-def test_package_files(
-    dummy_file, dummy_record, dummy_user, tmp_path, patch_local_storage_path
-):
+def test_package_files(dummy_file, dummy_record, dummy_user):
     """Test if packaging files works correctly."""
-    patch_local_storage_path(tmp_path)
+    storage = create_default_local_storage()
+
     temporary_file = package_files(dummy_record, dummy_user)
-    filepath = LocalStorage(root_directory=tmp_path).create_filepath(
-        str(temporary_file.id)
-    )
+    filepath = storage.create_filepath(str(temporary_file.id))
 
     with zipfile.ZipFile(filepath) as zip_file:
         entries = zip_file.infolist()
@@ -151,9 +143,10 @@ def test_get_permitted_files(dummy_file, dummy_user, new_user):
     assert not get_permitted_files(user=user).all()
 
 
-def test_remove_temporary_files(tmp_path, db, dummy_record, dummy_user):
+def test_remove_temporary_files(db, dummy_record, dummy_user):
     """Test if removing temporary files works correctly."""
     file_data = 10 * b"x"
+    storage = create_default_local_storage()
 
     temporary_file = TemporaryFile.create(
         creator=dummy_user,
@@ -164,7 +157,6 @@ def test_remove_temporary_files(tmp_path, db, dummy_record, dummy_user):
     )
     db.session.commit()
 
-    storage = LocalStorage(root_directory=tmp_path)
     dst = storage.create_filepath(str(temporary_file.id))
     storage.save(dst, BytesIO(file_data))
 
@@ -172,4 +164,4 @@ def test_remove_temporary_files(tmp_path, db, dummy_record, dummy_user):
     db.session.commit()
 
     assert not TemporaryFile.query.all()
-    assert not os.listdir(tmp_path)
+    assert not os.listdir(storage.root_directory)

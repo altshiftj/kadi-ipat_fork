@@ -13,7 +13,6 @@
 # limitations under the License.
 import os
 
-from flask import current_app
 from flask_login import current_user
 
 from kadi.lib.storage.misc import create_misc_storage
@@ -32,26 +31,26 @@ def test_login_user(dummy_user, request_context):
     assert current_user.is_authenticated
 
 
-def test_save_user_image(monkeypatch, tmp_path, dummy_image, dummy_user):
+def test_save_user_image(dummy_image, dummy_user):
     """Test if saving a user profile image works correctly."""
-    monkeypatch.setitem(current_app.config, "MISC_UPLOADS_PATH", tmp_path)
+    storage = create_misc_storage()
 
     save_user_image(dummy_user, dummy_image)
-    identifier = str(dummy_user.image_name)
+    image_identifier = str(dummy_user.image_name)
 
-    assert os.listdir(tmp_path)[0] == identifier[:2]
-    assert os.path.isfile(create_misc_storage().create_filepath(identifier))
+    assert os.listdir(storage.root_directory)[0] == image_identifier[:2]
+    assert os.path.isfile(storage.create_filepath(image_identifier))
 
 
-def test_delete_user_image(monkeypatch, tmp_path, dummy_image, dummy_user):
+def test_delete_user_image(dummy_image, dummy_user):
     """Test if deleting a user profile image works correctly."""
-    monkeypatch.setitem(current_app.config, "MISC_UPLOADS_PATH", tmp_path)
+    storage = create_misc_storage()
 
     save_user_image(dummy_user, dummy_image)
     delete_user_image(dummy_user)
 
     assert dummy_user.image_name is None
-    assert not os.listdir(tmp_path)
+    assert not os.listdir(storage.root_directory)
 
 
 def test_get_filtered_user_ids(dummy_user):

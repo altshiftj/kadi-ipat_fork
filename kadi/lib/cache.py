@@ -44,23 +44,22 @@ def memoize_request(func):
         if not has_request_context() or current_app.testing:
             return func(*args, **kwargs)
 
-        try:
-            cache = g.memoize_cache
-        except AttributeError:
-            # pylint: disable=assigning-non-slot
-            g.memoize_cache = cache = {}
+        # pylint: disable=assigning-non-slot
+        if not hasattr(g, "_cache"):
+            g._cache = {}
 
         bound_args = signature(func).bind(*args, **kwargs)
         bound_args.apply_defaults()
+
         key = (
             func.__module__,
             func.__name__,
             _make_hashable(dict(bound_args.arguments)),
         )
 
-        if key not in cache:
-            cache[key] = func(*args, **kwargs)
+        if key not in g._cache:
+            g._cache[key] = func(*args, **kwargs)
 
-        return cache[key]
+        return g._cache[key]
 
     return decorated_function

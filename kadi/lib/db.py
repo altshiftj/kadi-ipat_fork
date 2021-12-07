@@ -379,8 +379,8 @@ def aquire_lock(obj):
 
     The database row corresponding to the given object will be locked using ``FOR
     UPDATE`` until the session is committed or rolled back. Once the lock is aquired,
-    the given object is also refreshed. Should only be used if strictly necessary to
-    prevent certain race conditions.
+    the given object is also refreshed. Should only be used if strictly necessary, e.g.
+    to prevent certain race conditions.
 
     :param obj: The object to lock.
     :return: The locked and refreshed object.

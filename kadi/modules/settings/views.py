@@ -71,7 +71,6 @@ def edit_profile(qparams):
 
                 if form.remove_image.data:
                     delete_user_image(current_user)
-
                 elif form.image.data:
                     delete_user_image(current_user)
                     save_user_image(current_user, request.files[form.image.name])

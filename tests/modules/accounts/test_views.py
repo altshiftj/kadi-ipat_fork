@@ -15,6 +15,7 @@ from flask import current_app
 from flask import get_flashed_messages
 from flask_login import current_user
 
+from kadi.lib.web import get_next_url
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import LocalIdentity
 from tests.utils import check_view_response
@@ -29,9 +30,12 @@ def test_login(client):
 def test_login_with_provider_local(client, dummy_user, request_context):
     """Test the "accounts.login_with_provider" endpoint with the "local" provider."""
     endpoint = url_for("accounts.login_with_provider", provider="local")
+    next_url = get_next_url()
 
     response = client.get(endpoint)
+
     check_view_response(response, status_code=302)
+    assert response.location == url_for("accounts.login", next=next_url, tab="local")
 
     with client:
         # The current user is only available here because of the dummy request context.
@@ -44,15 +48,19 @@ def test_login_with_provider_local(client, dummy_user, request_context):
         )
 
         check_view_response(response, status_code=302)
+        assert response.location == next_url
         assert current_user.is_authenticated
 
 
 def test_login_with_provider_ldap(client, request_context):
     """Test the "accounts.login_with_provider" endpoint with the "ldap" provider."""
     endpoint = url_for("accounts.login_with_provider", provider="ldap")
+    next_url = get_next_url()
 
     response = client.get(endpoint)
+
     check_view_response(response, status_code=302)
+    assert response.location == url_for("accounts.login", next=next_url, tab="ldap")
 
     with client:
         assert not current_user.is_authenticated
@@ -62,6 +70,7 @@ def test_login_with_provider_ldap(client, request_context):
         response = client.post(endpoint, data={"username": "test", "password": "test"})
 
         check_view_response(response, status_code=302)
+        assert response.location == next_url
         assert current_user.is_authenticated
 
 
@@ -69,11 +78,16 @@ def test_login_with_provider_shib(client, request_context):
     """Test the "accounts.login_with_provider" endpoint with the "shib" provider."""
     idp = current_app.config["AUTH_PROVIDERS"]["shib"]["idps"][0]["entity_id"]
     endpoint = url_for("accounts.login_with_provider", provider="shib")
+    next_url = get_next_url()
 
     response = client.post(endpoint, data={"idp": idp})
 
     check_view_response(response, status_code=302)
     assert idp in response.location
+    assert (
+        url_for("accounts.login_with_provider", provider="shib", next=next_url)
+        in response.location
+    )
 
     with client:
         assert not current_user.is_authenticated
@@ -81,6 +95,7 @@ def test_login_with_provider_shib(client, request_context):
         response = client.get(endpoint)
 
         check_view_response(response, status_code=302)
+        assert response.location == next_url
         assert current_user.is_authenticated
 
 
@@ -98,6 +113,7 @@ def test_register(client):
     )
 
     check_view_response(response, status_code=302)
+    assert response.location == url_for("accounts.login", tab="local")
     assert LocalIdentity.query.filter_by(username="test").one()
 
 
@@ -153,6 +169,7 @@ def test_request_password_reset(client, dummy_user):
         )
 
         check_view_response(response, status_code=302)
+        assert response.location == url_for("accounts.login", tab="local")
         # Just checking for the redirection is not enough here.
         assert "A password reset email has been sent." in get_flashed_messages()
 
@@ -170,7 +187,7 @@ def test_reset_password(client, dummy_user):
     )
 
     check_view_response(response, status_code=302)
-    assert response.location == url_for("accounts.login")
+    assert response.location == url_for("accounts.login", tab="local")
     assert dummy_user.identity.check_password("test1234")
 
 

@@ -667,6 +667,7 @@ def get_export_data(record, export_type, export_filter=None, user=None):
                 # indices need to be specified as strings.
                 "extras": {"sample_key": {}, "sample_list": {"0": {}}},
                 # Whether to apply the extras filter mask to any linked records as well.
+                # Currently only usable in combination with the "json" export type.
                 "propagate_extras": False,
             }
 
