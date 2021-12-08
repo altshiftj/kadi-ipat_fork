@@ -26,10 +26,17 @@
     </dynamic-select-field>
   </div>
 </div>
-<markdown-field :field="{{ json_field(form.description) }}"
-                link-endpoint="{{ url_for('api.select_files') }}"
-                image-endpoint="{{ url_for('api.select_files', images=True) }}">
-</markdown-field>
+{% if record %}
+  <markdown-field :field="{{ json_field(form.description) }}"
+                  link-endpoint="{{ url_for('api.select_files', current_record=record.id) }}"
+                  image-endpoint="{{ url_for('api.select_files', current_record=record.id, images=True) }}">
+  </markdown-field>
+{% else %}
+  <markdown-field :field="{{ json_field(form.description) }}"
+                  link-endpoint="{{ url_for('api.select_files') }}"
+                  image-endpoint="{{ url_for('api.select_files', images=True) }}">
+  </markdown-field>
+{% endif %}
 <dynamic-select-field endpoint="{{ url_for('api.select_licenses') }}"
                       placeholder="{% trans %}Search for a license{% endtrans %}"
                       :field="{{ json_field(form.license) }}">

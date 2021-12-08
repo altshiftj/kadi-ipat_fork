@@ -6,6 +6,8 @@
 
 * Hyperlinks in the record link visualization now directly link to the
   visualization page of the respective record.
+* Files of the current record are now listed first when selecting them in the
+  markdown editor, if applicable.
 
 ## 0.20.0 (2021-12-06)
 

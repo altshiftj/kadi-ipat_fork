@@ -14,4 +14,10 @@
 
 <strong>{{ file.name }}</strong>
 <br>
-<small>@{{ file.record.identifier }}</small>
+<small>
+  {% if file.record.id == current_record %}
+    <strong>@{{ file.record.identifier }}</strong>
+  {% else %}
+    @{{ file.record.identifier }}
+  {% endif %}
+</small>

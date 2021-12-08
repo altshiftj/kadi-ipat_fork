@@ -278,6 +278,7 @@ def select_mimetypes(qparams):
 @internal
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=strip)
+@qparam("current_record", default=None, parse=int)
 @qparam("images", default=False, parse=bool)
 def select_files(qparams):
     """Search record files in dynamic selections.
@@ -295,9 +296,12 @@ def select_files(qparams):
             File.size <= current_app.config["PREVIEW_MAX_SIZE"],
         )
 
-    paginated_files = files_query.order_by(File.name).paginate(
-        qparams["page"], 10, False
-    )
+    order = [File.name]
+
+    if qparams["current_record"] is not None:
+        order.insert(0, Record.id != qparams["current_record"])
+
+    paginated_files = files_query.order_by(*order).paginate(qparams["page"], 10, False)
 
     data = {"results": [], "pagination": {"more": paginated_files.has_next}}
     for file in paginated_files.items:
@@ -305,7 +309,11 @@ def select_files(qparams):
             {
                 "id": file.id,
                 "text": file.name,
-                "body": render_template("records/snippets/select_file.html", file=file),
+                "body": render_template(
+                    "records/snippets/select_file.html",
+                    file=file,
+                    current_record=qparams["current_record"],
+                ),
                 "view_endpoint": url_for(
                     "records.view_file", record_id=file.record_id, file_id=file.id
                 ),
