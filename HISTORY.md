@@ -1,5 +1,12 @@
 # Release history
 
+## 0.21.0 (Unreleased)
+
+**Changes**
+
+* Hyperlinks in the record link visualization now directly link to the
+  visualization page of the respective record.
+
 ## 0.20.0 (2021-12-06)
 
 **Additions**

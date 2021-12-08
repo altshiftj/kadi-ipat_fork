@@ -343,8 +343,10 @@ export default {
           if (!e.active) {
             this.simulation.alphaTarget(0);
           }
-          e.subject.fx = null;
-          e.subject.fy = null;
+          if (e.subject.id !== this.startRecord) {
+            e.subject.fx = null;
+            e.subject.fy = null;
+          }
         });
     },
     drawGraph() {
@@ -483,8 +485,8 @@ export default {
         .style('font-family', 'sans-serif')
         .style('font-weight', 'bold')
         .style('text-anchor', 'middle')
-        .on('mouseover', (e) => d3.select(e.target).style('fill', '#2c3e50'))
-        .on('mouseout', (e) => d3.select(e.target).style('fill', 'black'))
+        .on('mouseover', (e) => d3.select(e.target).style('fill', '#2c3e50').style('font-size', '115%'))
+        .on('mouseout', (e) => d3.select(e.target).style('fill', 'black').style('font-size', '100%'))
         .append('title')
         .text((d) => d.identifier_full);
 
@@ -567,6 +569,7 @@ export default {
       .strength(this.linkStrength);
 
     this.simulation = d3.forceSimulation()
+      .velocityDecay(0.15)
       .force('charge', manyBodyForce)
       .force('link', linkForce)
       .on('tick', () => {

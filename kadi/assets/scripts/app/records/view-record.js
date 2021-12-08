@@ -23,6 +23,7 @@ new Vue({
     currentTab: null,
     requestInProgress: false,
     visualizeLinks: false,
+    visualizeLinksParam: 'visualize',
     renderLinksGraph: false,
     linkDirection: '',
     linkFilter: '',
@@ -33,11 +34,24 @@ new Vue({
         // If we render the links graph component before it is shown, its size cannot be initialized correctly.
         this.renderLinksGraph = true;
       }
+
+      const url = kadi.utils.setSearchParam(this.visualizeLinksParam, this.visualizeLinks);
+      kadi.utils.replaceState(url);
     },
   },
   methods: {
     changeTab(tab) {
       this.currentTab = tab;
+
+      let url = null;
+
+      if (this.currentTab === 'links') {
+        url = kadi.utils.setSearchParam(this.visualizeLinksParam, this.visualizeLinks);
+      } else {
+        url = kadi.utils.removeSearchParam(this.visualizeLinksParam);
+      }
+
+      kadi.utils.replaceState(url);
     },
     downloadFiles() {
       this.requestInProgress = true;
@@ -75,5 +89,12 @@ new Vue({
           file.disabled = false;
         });
     },
+  },
+  created() {
+    const visualizeLinks = kadi.utils.getSearchParam(this.visualizeLinksParam);
+
+    if (visualizeLinks === 'true') {
+      this.visualizeLinks = true;
+    }
   },
 });

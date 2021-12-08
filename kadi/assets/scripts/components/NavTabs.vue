@@ -74,7 +74,7 @@ export default {
     }
 
     let currentTab = this.tabs[0];
-    const currentParam = new URLSearchParams(window.location.search).get(this.tabParam);
+    const currentParam = kadi.utils.getSearchParam(this.tabParam);
 
     for (const tab of this.tabs) {
       if (tab === currentParam) {
