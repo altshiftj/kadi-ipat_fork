@@ -36,14 +36,10 @@ Elasticsearch
     If Elasticsearch is needed, especially when developing related search functionality,
     it can also be installed later using the instructions below (outside this box).
     Remember to initialize the search indices after the installation using the Kadi CLI,
-    as also explained later again:
+    as explained later on.
 
-    .. code-block:: bash
-
-        kadi search init
-
-    Alternatively, even if installed, Elasticsearch can always be stopped until needed
-    again using:
+    Alternatively, even if installed now, Elasticsearch can always be stopped until
+    needed again using:
 
     .. code-block:: bash
 
