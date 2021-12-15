@@ -111,10 +111,10 @@ class UserSchema(KadiSchema):
             "templates": url_for("api.get_user_templates", id=obj.id),
         }
 
-        if obj.image_name:
-            links["image"] = url_for("api.preview_user_image", id=obj.id)
-
         if self._internal:
+            if obj.image_name:
+                links["image"] = url_for("api.preview_user_image", id=obj.id)
+
             links["view"] = url_for("accounts.view_user", id=obj.id)
 
         return links
