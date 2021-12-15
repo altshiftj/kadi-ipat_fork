@@ -23,8 +23,12 @@ from flask_login import current_user
 from flask_login import login_required
 
 from .blueprint import bp
+from .forms import CustomizationConfigForm
+from .utils import delete_index_image
+from .utils import save_index_image
 from kadi.ext.db import db
 from kadi.lib.utils import random_alnum
+from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.forms import RegistrationForm
 from kadi.modules.accounts.models import User
@@ -39,7 +43,7 @@ from kadi.version import __version__
 
 @bp.get("")
 @login_required
-def information():
+def view_information():
     """Page for sysadmins to view general information."""
     if not current_user.is_sysadmin:
         abort(404)
@@ -77,6 +81,37 @@ def information():
         num_collections=num_collections,
         num_groups=num_groups,
         num_templates=num_templates,
+    )
+
+
+@bp.route("/config", methods=["GET", "POST"])
+@login_required
+@qparam("tab", default="customization")
+def manage_config(qparams):
+    """Page for sysadmins to manage global config items."""
+    if not current_user.is_sysadmin:
+        abort(404)
+
+    customization_form = CustomizationConfigForm(_suffix="customization")
+
+    if qparams["tab"] == "customization" and customization_form.validate_on_submit():
+        customization_form.set_config_values()
+
+        if customization_form.remove_image.data:
+            delete_index_image()
+        elif customization_form.index_image.data:
+            delete_index_image(keep_config=True)
+            save_index_image(request.files[customization_form.index_image.name])
+
+        db.session.commit()
+        flash(_("Changes saved successfully."), "success")
+
+        return redirect(url_for("sysadmin.manage_config", tab="customization"))
+
+    return render_template(
+        "sysadmin/manage_config.html",
+        title=_("Configuration"),
+        customization_form=customization_form,
     )
 
 

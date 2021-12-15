@@ -116,4 +116,5 @@ import kadi.modules.main.api
 import kadi.modules.notifications.api
 import kadi.modules.records.api
 import kadi.modules.settings.api
+import kadi.modules.sysadmin.api
 import kadi.modules.templates.api

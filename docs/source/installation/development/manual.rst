@@ -138,7 +138,7 @@ For the development environment, all configuration values, e.g. regarding the da
 have default values set, which correspond to the configuration described in this
 documentation, so no further changes should be necessary.
 
-If necessary, customizing any configuration values is best done using the
+**If necessary**, customizing any configuration values is best done using the
 ``KADI_CONFIG_FILE`` environment variable. This variable needs to point to a valid
 configuration file, which also needs to be created first, in which the desired values
 can be specified. As before, the ``.env`` file can be used for convenience, e.g.
@@ -163,8 +163,8 @@ Kadi command line interface (CLI). The Kadi CLI offers some useful tools and uti
 functions running in the context of the application (see also :ref:`Command line
 interfaces <development-general-cli>`). As such, it also needs access to the correct
 configuration specified by the environment variables explained in the previous section.
-When using the ``.env`` file, this means that the commands have to be run inside the
-directory that contains this file.
+**When using the** ``.env`` **file, this means that the commands have to be run inside
+the directory that contains this file.**
 
 .. code-block:: bash
 
@@ -215,8 +215,8 @@ application should run locally on port 5000:
     firefox http://localhost:5000
 
 To be able to run asynchronous background tasks with celery (needed for example when
-uploading files or sending emails), the following command can be run in a separate
-terminal:
+processing chunked file uploads or sending emails), the following command can be run in
+a separate terminal:
 
 .. code-block:: bash
 

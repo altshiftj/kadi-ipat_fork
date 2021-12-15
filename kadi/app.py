@@ -40,6 +40,8 @@ from kadi.ext.talisman import talisman
 from kadi.lib.api.blueprint import bp as api_bp
 from kadi.lib.api.models import AccessToken
 from kadi.lib.api.models import AccessTokenScope
+from kadi.lib.config.core import get_sys_config
+from kadi.lib.config.models import ConfigItem
 from kadi.lib.conversion import truncate
 from kadi.lib.db import TimestampMixin
 from kadi.lib.format import duration
@@ -354,6 +356,7 @@ def _setup_jinja(app):
             "_l": lazy_gettext,
             "get_locale": get_locale,
             "get_object_roles": get_object_roles,
+            "get_sys_config": get_sys_config,
             "has_permission": has_permission,
             "json_field": json_field,
             "json_user": json_user,
@@ -427,6 +430,7 @@ def _setup_shell_context(app):
             "AccessTokenScope": AccessTokenScope,
             "Chunk": Chunk,
             "Collection": Collection,
+            "ConfigItem": ConfigItem,
             "File": File,
             "Group": Group,
             "Identity": Identity,

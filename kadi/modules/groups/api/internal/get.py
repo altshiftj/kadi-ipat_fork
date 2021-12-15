@@ -15,6 +15,7 @@ from flask import send_file
 from flask_login import current_user
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
@@ -52,7 +53,7 @@ def preview_group_image(id):
                 mimetype="image/jpeg",
                 download_name=f"{group.identifier}.jpg",
                 etag=False,
-                max_age=31536000,
+                max_age=365 * const.ONE_DAY,
             )
 
     return json_error_response(404)

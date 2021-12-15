@@ -24,8 +24,7 @@ def test_save_as_thumbnail(dummy_image):
     storage = create_misc_storage()
     image_identifier = str(uuid4())
 
-    save_as_thumbnail(image_identifier, dummy_image)
-
+    assert save_as_thumbnail(image_identifier, dummy_image)
     assert os.listdir(storage.root_directory)[0] == image_identifier[:2]
     assert os.path.isfile(storage.create_filepath(image_identifier))
 
@@ -36,6 +35,6 @@ def test_delete_thumbnail(dummy_image):
     image_identifier = str(uuid4())
 
     save_as_thumbnail(image_identifier, dummy_image)
-    delete_thumbnail(image_identifier)
 
+    assert delete_thumbnail(image_identifier)
     assert not os.listdir(storage.root_directory)

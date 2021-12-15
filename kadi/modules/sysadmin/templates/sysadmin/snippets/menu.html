@@ -15,8 +15,12 @@
 <div class="card-header">
   <ul class="nav nav-pills card-header-pills">
     {% snippet "nav_item",
-               url=url_for("sysadmin.information"),
+               url=url_for("sysadmin.view_information"),
                body='<i class="fas fa-chart-pie"></i> {}'.format(_("Information")) %}
+
+    {% snippet "nav_item",
+               url=url_for("sysadmin.manage_config"),
+               body='<i class="fas fa-cog"></i> {}'.format(_("Configuration")) %}
 
     {% snippet "nav_item",
                url=url_for("sysadmin.manage_users"),

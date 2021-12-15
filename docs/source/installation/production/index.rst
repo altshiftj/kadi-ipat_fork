@@ -23,7 +23,7 @@ deploy a more intricate, multi-machine setup.
 .. note::
     After the installation, please make sure to at least check out the
     :ref:`configuration <installation-configuration>` reference as well, which explains
-    how to further configure and customize Kadi4Mat, e.g. in regards to user
+    how to further configure and customize Kadi4Mat, especially with regard to user
     authentication.
 
 .. toctree::

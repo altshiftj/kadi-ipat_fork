@@ -39,6 +39,13 @@ Cache
     :members:
     :show-inheritance:
 
+Config
+------
+
+.. automodule:: kadi.lib.config.core
+    :members:
+    :show-inheritance:
+
 Conversion
 ----------
 

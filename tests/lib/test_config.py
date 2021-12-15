@@ -1,0 +1,76 @@
+# Copyright 2021 Karlsruhe Institute of Technology
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+import pytest
+from flask import current_app
+
+from kadi.lib.config.core import get_sys_config
+from kadi.lib.config.core import remove_sys_config
+from kadi.lib.config.core import set_sys_config
+from kadi.lib.config.models import ConfigItem
+
+
+def test_config_item_update_or_create():
+    """Test if updating or creating a config item works correctly."""
+    config_item_1 = ConfigItem.update_or_create(key="FOO", value="BAR")
+    config_item_2 = ConfigItem.update_or_create(key="FOO", value="BAZ")
+
+    assert config_item_1 == config_item_2
+    assert config_item_1.value == config_item_2.value == "BAZ"
+
+
+def test_get_sys_config(monkeypatch):
+    """Test if retrieving global config items works correctly."""
+
+    # Config item does neither exist in the application config nor database.
+    assert get_sys_config("FOO", use_fallback=False) is None
+
+    with pytest.raises(KeyError):
+        assert get_sys_config("FOO", use_fallback=True)
+
+    # Config item does exist in the application config.
+    monkeypatch.setitem(current_app.config, "FOO", "BAR")
+
+    assert get_sys_config("FOO", use_fallback=False) is None
+    assert get_sys_config("FOO", use_fallback=True) == "BAR"
+
+    # Config item does also exist in the database.
+    ConfigItem.create(key="FOO", value="BAZ")
+
+    assert get_sys_config("FOO", use_fallback=False) == "BAZ"
+    assert get_sys_config("FOO", use_fallback=True) == "BAZ"
+
+
+def test_set_sys_config():
+    """Test if setting global config items works correctly."""
+
+    # Key does not exist in the config.
+    assert set_sys_config("FOO", "BAR") is None
+
+    # Key does exist in the config.
+    assert set_sys_config("TESTING", False) is not None
+    assert ConfigItem.query.filter_by(key="TESTING").first().value is False
+
+    # Value is equal to the default config value.
+    assert set_sys_config("TESTING", True) is None
+    assert not ConfigItem.query.all()
+
+
+def test_remove_sys_config():
+    """Test if removing global config items works correctly."""
+    assert remove_sys_config("FOO") is False
+
+    ConfigItem.create(key="FOO", value="BAR")
+
+    assert remove_sys_config("FOO") is True
+    assert not ConfigItem.query.all()

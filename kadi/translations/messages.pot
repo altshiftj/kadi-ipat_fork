@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-12-07 16:24+0100\n"
+"POT-Creation-Date: 2021-12-15 09:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -231,8 +231,8 @@ msgid "Invalid credentials."
 msgstr ""
 
 #: modules/accounts/views.py:134 modules/accounts/views.py:170
-#: modules/accounts/views.py:232 modules/sysadmin/views.py:115
-#: modules/sysadmin/views.py:118
+#: modules/accounts/views.py:232 modules/sysadmin/views.py:150
+#: modules/sysadmin/views.py:153
 msgid "Error registering user."
 msgstr ""
 
@@ -634,7 +634,7 @@ msgstr ""
 #: modules/collections/forms.py:211 modules/groups/forms.py:101
 #: modules/records/forms.py:310 modules/records/forms.py:478
 #: modules/settings/forms.py:74 modules/settings/forms.py:118
-#: modules/templates/forms.py:332
+#: modules/sysadmin/forms.py:37 modules/templates/forms.py:332
 msgid "Save changes"
 msgstr ""
 
@@ -686,8 +686,8 @@ msgstr ""
 #: modules/records/views.py:174 modules/records/views.py:298
 #: modules/records/views.py:310 modules/records/views.py:333
 #: modules/records/views.py:458 modules/settings/views.py:93
-#: modules/templates/views.py:184 modules/templates/views.py:218
-#: modules/templates/views.py:259
+#: modules/sysadmin/views.py:107 modules/templates/views.py:184
+#: modules/templates/views.py:218 modules/templates/views.py:259
 msgid "Changes saved successfully."
 msgstr ""
 
@@ -822,7 +822,7 @@ msgid "Revisions"
 msgstr ""
 
 #: modules/collections/templates/collections/snippets/base_collection_form.html:27
-#: modules/records/templates/records/snippets/base_record_form.html:39
+#: modules/records/templates/records/snippets/base_record_form.html:46
 #: modules/templates/templates/templates/snippets/record_template_form.html:42
 msgid "Enter or search for tags"
 msgstr ""
@@ -951,7 +951,7 @@ msgstr ""
 msgid "Create group"
 msgstr ""
 
-#: modules/groups/forms.py:99
+#: modules/groups/forms.py:99 modules/sysadmin/forms.py:97
 msgid "Remove current image"
 msgstr ""
 
@@ -1556,7 +1556,7 @@ msgstr ""
 msgid "Enter or search for a record type"
 msgstr ""
 
-#: modules/records/templates/records/snippets/base_record_form.html:34
+#: modules/records/templates/records/snippets/base_record_form.html:41
 #: modules/templates/templates/templates/snippets/record_template_form.html:34
 msgid "Search for a license"
 msgstr ""
@@ -1853,17 +1853,38 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
+#: modules/sysadmin/forms.py:87
+msgid "Index text"
+msgstr ""
+
+#: modules/sysadmin/forms.py:89
+msgid "Shown on the index page next to the index image."
+msgstr ""
+
+#: modules/sysadmin/forms.py:93
+msgid "Index image"
+msgstr ""
+
+#: modules/sysadmin/forms.py:94
+msgid "Shown on the index page next to the index text."
+msgstr ""
+
 #: modules/sysadmin/templates/sysadmin/snippets/menu.html:19
-#: modules/sysadmin/views.py:70
+#: modules/sysadmin/views.py:74
 msgid "Information"
 msgstr ""
 
-#: modules/sysadmin/views.py:109
+#: modules/sysadmin/templates/sysadmin/snippets/menu.html:23
+#: modules/sysadmin/views.py:113
+msgid "Configuration"
+msgstr ""
+
+#: modules/sysadmin/views.py:144
 msgid "User created successfully."
 msgstr ""
 
-#: modules/sysadmin/templates/sysadmin/snippets/menu.html:23
-#: modules/sysadmin/views.py:122
+#: modules/sysadmin/templates/sysadmin/snippets/menu.html:27
+#: modules/sysadmin/views.py:157
 msgid "User management"
 msgstr ""
 
@@ -1921,6 +1942,10 @@ msgstr ""
 
 #: modules/sysadmin/templates/sysadmin/information.html:53
 msgid "Total number of templates"
+msgstr ""
+
+#: modules/sysadmin/templates/sysadmin/manage_config.html:28
+msgid "Customization"
 msgstr ""
 
 #: modules/sysadmin/templates/sysadmin/manage_users.html:30

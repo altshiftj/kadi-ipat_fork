@@ -256,6 +256,8 @@ class LocalStorage(BaseStorage):
 
         :param src: The local source storage path of the file.
         :param dst: The local destination storage path of the file.
+        :raises KadiFilesizeExceededError: If the maximum file size the storage was
+            configured with would be exceeded when moving the file.
         """
         src = self._make_absolute(src)
         dst = self._make_absolute(dst)

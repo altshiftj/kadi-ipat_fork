@@ -55,4 +55,31 @@
       </div>
     </div>
   </div>
+
+  {% if get_sys_config("INDEX_IMAGE") or get_sys_config("INDEX_TEXT") %}
+    <div class="card bg-light mt-4">
+      {% if get_sys_config("INDEX_IMAGE") and get_sys_config("INDEX_TEXT") %}
+        <div class="card-body p-2">
+          <div class="row d-flex align-items-center">
+            <div class="col-lg-auto d-flex justify-content-center d-lg-block max-w-lg-50">
+              <img class="img-thumbnail" src="{{ url_for('api.preview_index_image') }}">
+            </div>
+            <div class="col-lg pt-3">
+              <markdown-preview input="{{ get_sys_config('INDEX_TEXT') }}"></markdown-preview>
+            </div>
+          </div>
+        </div>
+      {% elif get_sys_config("INDEX_IMAGE") %}
+        <div class="card-body p-2">
+          <div class="text-center">
+            <img class="img-thumbnail" src="{{ url_for('api.preview_index_image') }}">
+          </div>
+        </div>
+      {% elif get_sys_config("INDEX_TEXT") %}
+        <div class="card-body pb-1">
+          <markdown-preview input="{{ get_sys_config('INDEX_TEXT') }}"></markdown-preview>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
 {% endblock %}

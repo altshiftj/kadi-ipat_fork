@@ -40,7 +40,7 @@ def test_save_group_image(dummy_image, dummy_group):
     image_identifier = str(dummy_group.image_name)
 
     assert os.listdir(storage.root_directory)[0] == image_identifier[:2]
-    assert os.path.isfile(create_misc_storage().create_filepath(image_identifier))
+    assert os.path.isfile(storage.create_filepath(image_identifier))
 
 
 def test_delete_group_image(dummy_image, dummy_group):

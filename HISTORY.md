@@ -2,6 +2,11 @@
 
 ## 0.21.0 (Unreleased)
 
+**Additions**
+
+* Added basic customization options for the index page, which are also
+  configurable via the graphical sysadmin interface.
+
 **Changes**
 
 * Hyperlinks in the record link visualization now directly link to the
@@ -370,7 +375,7 @@
 
 **Changes**
 
-* Improved the user management sysadmin interface.
+* Improved the user management in the graphical sysadmin interface.
 * Added the option to set the link direction when linking records.
 * Added PDF export functionality to records.
 * Major refactoring of experimental workflow editor and corresponding
@@ -393,7 +398,7 @@
 
 **Changes**
 
-* Added the first version of a sysadmin interface.
+* Added the first version of a graphical sysadmin interface.
 * Various smaller UI improvements.
 
 **Fixes**

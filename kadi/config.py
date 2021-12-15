@@ -73,8 +73,8 @@ class BaseConfig:
     # Login #
     #########
 
-    # Makes a stolen cookie much harder to use. Should work without problems as we do
-    # not use the remember cookie.
+    # Makes a stolen cookie much harder to use by using a session identifier. Should
+    # work without problems as we do not use the remember cookie.
     SESSION_PROTECTION = "strong"
 
     ##############
@@ -164,6 +164,10 @@ class BaseConfig:
     IMAGE_MIMETYPES = ["image/jpeg", "image/png"]
 
     INACTIVE_FILES_MAX_AGE = const.ONE_DAY
+
+    INDEX_IMAGE = None
+
+    INDEX_TEXT = ""
 
     # Default URL from which license metadata is retrieved.
     LICENSES_URL = "https://licenses.opendefinition.org/licenses/groups/all.json"

@@ -14,6 +14,10 @@ General
     :members:
     :show-inheritance:
 
+.. automodule:: kadi.lib.config.models
+    :members:
+    :show-inheritance:
+
 .. automodule:: kadi.lib.licenses.models
     :members:
     :show-inheritance:

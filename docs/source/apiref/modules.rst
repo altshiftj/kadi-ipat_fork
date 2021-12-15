@@ -202,6 +202,17 @@ Settings
     :members:
     :show-inheritance:
 
+Sysadmin
+--------
+
+.. automodule:: kadi.modules.sysadmin.forms
+    :members:
+    :show-inheritance:
+
+.. automodule:: kadi.modules.sysadmin.utils
+    :members:
+    :show-inheritance:
+
 Templates
 ---------
 

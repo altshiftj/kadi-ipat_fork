@@ -1,14 +1,16 @@
+.. |sysadmin-ui| replace:: *Can also be set via the graphical sysadmin interface.*
+
 .. _installation-configuration:
 
 Configuration
 =============
 
-This section explains the most important configuration values which must or may need to
-be set in order to make Kadi4Mat work. The location of the file containing this
-configuration and which of the configuration values must be set or changed depends on
-the installation method. It is therefore recommended to have a working (or work in
-progress) Kadi4Mat :ref:`installation <installation>` before reading through this
-section.
+This section explains the most important configuration values, typically specified via a
+configuration file, which may need to be set in order to make Kadi4Mat work properly.
+The location of the file containing this configuration and which of the configuration
+values must be set or changed depends on the installation method. It is therefore
+recommended to have a working (or work in progress) Kadi4Mat :ref:`installation
+<installation>` before reading through this section.
 
 Note that the configuration file of Kadi4Mat is a normal Python file. This means that it
 always has to be syntactically correct, but it also allows imports, calculations and all
@@ -41,15 +43,27 @@ installed successfully, it may be necessary to restart the application and/or de
 services for any changes to take effect, similar to performing an :ref:`update
 <installation-production-updating>`.
 
-Some configuration aspects may also be done via the graphical sysadmin web interface,
-which is only available to users marked as sysadmin. To initially set a user as
-sysadmin, the Kadi CLI can be used after installing and configuring Kadi4Mat
-successfully:
+.. _installation-configuration-sysadmins:
+
+Sysadmins
+---------
+
+Some configurations can also be made via a graphical sysadmin interface. To initially
+set a user as sysadmin, the Kadi CLI can be used after installing and configuring
+Kadi4Mat successfully:
 
 .. code-block:: bash
 
     sudo su - kadi                # Switch to the kadi user (in production environments)
     kadi users sysadmin <user_id> # Set the user given by <user_id> as sysadmin
+
+The graphical sysadmin interface provides convenient ways to manage users and to
+configure certain aspects of Kadi4Mat. Doing the latter also does not require a restart
+of the application, in contrast to when the configuration file is changed.
+
+.. note::
+    When a certain configuration value is both set via the configuration file and the
+    graphical sysadmin interface, the latter always takes precedence.
 
 Authentication
 --------------
@@ -117,8 +131,10 @@ manually via the Kadi CLI after installing and configuring Kadi4Mat successfully
     sudo su - kadi    # Switch to the kadi user (in production environments)
     kadi users create # Interactively create a new user
 
-Sysadmins can also create local users via the graphical sysadmin web interface, as
-mentioned above.
+.. note::
+    If local authentication is enabled, sysadmins can also create local users via the
+    graphical sysadmin interface. See the :ref:`Sysadmins
+    <installation-configuration-sysadmins>` section on the use of this interface.
 
 LDAP
 ~~~~
@@ -207,6 +223,27 @@ Settings
 In this section all configuration values besides authentication are explained. These
 include all dependencies, i.e. third-party systems that Kadi4Mat uses or may use, as
 well as other system-relevant and miscellaneous configurations.
+
+Customization
+~~~~~~~~~~~~~
+
+.. data:: INDEX_IMAGE
+
+    An absolute path to a JPEG or PNG image file, which will be shown on the index page
+    next to the ``INDEX_TEXT``.
+
+    Defaults to ``None``.
+
+    |sysadmin-ui|
+
+.. data:: INDEX_TEXT
+
+    Markdown formatted text, which will be shown on the index page next to the
+    ``INDEX_IMAGE``.
+
+    Defaults to ``""``.
+
+    |sysadmin-ui|
 
 Dependencies
 ~~~~~~~~~~~~

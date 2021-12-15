@@ -130,9 +130,7 @@ def user_session(client, dummy_user):
 
             yield
 
-            # We need to ignore the version in case the last request was to a versioned
-            # endpoint, as the request context is persistent.
-            client.get(url_for("accounts.logout", _ignore_version=True))
+            client.get(url_for("accounts.logout"))
 
     return _user_session
 

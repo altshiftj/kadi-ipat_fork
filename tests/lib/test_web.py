@@ -92,12 +92,14 @@ def test_url_for(api_client, client, dummy_access_token):
     # Test the API versioning with a request context.
     with api_client(dummy_access_token) as _api_client:
         _api_client.get(url_for("api.index"))
+
         assert url_for("api.index") == f"{base_url}/api"
 
         _api_client.get(url_for("api.index_v1_0"))
+
         assert url_for("api.index") == f"{base_url}/api/v1.0"
         assert url_for("api.index", _ignore_version=True) == f"{base_url}/api"
-        # Test an endpoint that is not versioned.
+        # Check an endpoint that is not versioned.
         assert url_for("api.select_tags") == f"{base_url}/api/tags/select"
 
 

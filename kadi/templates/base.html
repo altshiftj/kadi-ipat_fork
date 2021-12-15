@@ -138,7 +138,7 @@
                 </a>
                 {% if current_user.is_sysadmin %}
                   <div class="dropdown-divider"></div>
-                  <a class="dropdown-item" href="{{ url_for('sysadmin.information') }}">
+                  <a class="dropdown-item" href="{{ url_for('sysadmin.view_information') }}">
                     {% trans %}Sysadmin{% endtrans %}
                   </a>
                 {% endif %}
