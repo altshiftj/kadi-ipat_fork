@@ -23,8 +23,8 @@
    --></template><!--
    --><template #content><!--
      --><span class="row"><!--
-       --><span :class="{'col-4': user._links.image}"><!--
-         --><img class="img-thumbnail" width="75" :src="user._links.image" v-if="user._links.image"><!--
+       --><span class="col-4" v-if="user._links.image"><!--
+         --><img class="img-thumbnail" width="75" :src="user._links.image"><!--
        --></span><!--
        --><span :class="{'col-8': user._links.image, 'col-12': !user._links.image}"><!--
          --><strong>{{ user.identity.displayname }}</strong><!--

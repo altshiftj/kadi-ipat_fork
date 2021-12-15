@@ -31,24 +31,31 @@
           <div class="card-body py-2">
             <a :is="getLink(props.item) ? 'a' : 'div'" :href="getLink(props.item)" :class="getLinkClass(props.item)">
               <div v-if="props.item.user">
-                <strong>{{ props.item.user.identity.displayname }}</strong>
-                <span v-if="props.item.user && creator === props.item.user.id">(Creator)</span>
-                <br>
-                <small>
-                  @{{ props.item.user.identity.username }}
-                  <span class="text-muted">
-                    ({{ `${i18n.t('misc.accountType')}: ${props.item.user.identity.identity_name}` }})
-                  </span>
-                </small>
+                <img class="img-thumbnail float-xl-right mb-2 ml-xl-2"
+                     width="75"
+                     :src="props.item.user._links.image"
+                     v-if="props.item.user._links.image">
+                <p>
+                  <strong>{{ props.item.user.identity.displayname }}</strong>
+                  <span v-if="props.item.user && creator === props.item.user.id">(Creator)</span>
+                  <br>
+                  <small>
+                    @{{ props.item.user.identity.username }}
+                    <span class="text-muted">
+                      ({{ `${i18n.t('misc.accountType')}: ${props.item.user.identity.identity_name}` }})
+                    </span>
+                  </small>
+                </p>
               </div>
               <div v-if="props.item.group">
-                <img class="img-thumbnail float-xl-right mb-2"
+                <img class="img-thumbnail float-xl-right mb-2 ml-xl-2"
                      width="75"
-                     v-if="props.item.group._links && props.item.group._links.image"
-                     :src="props.item.group._links.image">
-                <basic-resource-info :resource="props.item.group"></basic-resource-info>
+                     :src="props.item.group._links.image"
+                     v-if="props.item.group._links.image">
+                <p>
+                  <basic-resource-info :resource="props.item.group"></basic-resource-info>
+                </p>
               </div>
-              <br>
               <strong>{{ props.item.role.name | capitalize }}</strong>
             </a>
           </div>

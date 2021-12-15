@@ -33,8 +33,8 @@
           <div class="card-body">
             <a :href="props.item._links.view" class="stretched-link">
               <div class="row">
-                <div :class="{'col-4': props.item._links.image}">
-                  <img class="img-thumbnail" width="75" :src="props.item._links.image" v-if="props.item._links.image">
+                <div class="col-4" v-if="props.item._links.image">
+                  <img class="img-thumbnail" width="75" :src="props.item._links.image">
                 </div>
                 <div :class="{'col-8': props.item._links.image, 'col-12': !props.item._links.image}">
                   <span class="h5">
