@@ -18,8 +18,8 @@
 
 * Improved inconsistent scrolling behaviour in markdown editor on different
   browsers.
-* Fixed filerange responses for files not working anymore, which are used e.g.
-  when previewing multimedia files.
+* Fixed range responses for files not working anymore, which are used e.g. when
+  previewing multimedia files.
 
 ## 0.20.0 (2021-12-06)
 

@@ -18,7 +18,6 @@ from flask import send_file
 from flask_login import current_user
 from flask_login import login_required
 
-import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
@@ -53,11 +52,9 @@ def preview_user_image(id):
 
         if storage.exists(filepath):
             return send_file(
-                storage.open(filepath),
+                filepath,
                 mimetype="image/jpeg",
                 download_name=f"{user.identity.username}.jpg",
-                etag=False,
-                max_age=365 * const.ONE_DAY,
             )
 
     return json_error_response(404)

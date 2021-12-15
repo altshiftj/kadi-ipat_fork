@@ -15,7 +15,7 @@
 {% if group.image_name %}
   <img class="img-thumbnail float-md-right mb-4 ml-0 ml-md-4"
        width="150"
-       src="{{ url_for('api.preview_group_image', id=group.id, ts=group.last_modified | timestamp) }}">
+       src="{{ url_for('api.preview_group_image', id=group.id) }}">
 {% endif %}
 
 {% snippet "resources/basic_info", resource=group %}

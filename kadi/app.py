@@ -20,7 +20,6 @@ from logging.handlers import SMTPHandler
 import sentry_sdk
 from flask import Flask
 from flask.logging import default_handler
-from flask_babel import lazy_gettext
 from pluggy import PluginManager
 from sentry_sdk.integrations.celery import CeleryIntegration
 from sentry_sdk.integrations.flask import FlaskIntegration
@@ -46,8 +45,6 @@ from kadi.lib.conversion import truncate
 from kadi.lib.db import TimestampMixin
 from kadi.lib.format import duration
 from kadi.lib.format import filesize
-from kadi.lib.format import pretty_type_name
-from kadi.lib.format import timestamp
 from kadi.lib.forms import json_field
 from kadi.lib.licenses.models import License
 from kadi.lib.oauth.models import OAuth2Token
@@ -353,7 +350,6 @@ def _setup_jinja(app):
 
     app.jinja_env.globals.update(
         {
-            "_l": lazy_gettext,
             "get_locale": get_locale,
             "get_object_roles": get_object_roles,
             "get_sys_config": get_sys_config,
@@ -372,8 +368,6 @@ def _setup_jinja(app):
             "duration": duration,
             "filesize": filesize,
             "escaped_json": compact_json,
-            "pretty_type_name": pretty_type_name,
-            "timestamp": timestamp,
             "truncate": truncate,
         }
     )

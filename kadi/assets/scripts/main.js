@@ -62,7 +62,6 @@ Vue.prototype.i18n = i18next;
 Vue.filter('capitalize', kadi.utils.capitalize);
 Vue.filter('filesize', kadi.utils.filesize);
 Vue.filter('prettyTypeName', kadi.utils.prettyTypeName);
-Vue.filter('timestamp', kadi.utils.timestamp);
 Vue.filter('truncate', kadi.utils.truncate);
 
 // All Vue components inside the 'components' directory are registered globally.

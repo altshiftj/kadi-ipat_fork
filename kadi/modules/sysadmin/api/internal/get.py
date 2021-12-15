@@ -16,7 +16,6 @@ import os
 from flask import current_app
 from flask import send_file
 
-import kadi.lib.constants as const
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
@@ -29,7 +28,7 @@ from kadi.lib.storage.misc import create_misc_storage
 def preview_index_image():
     """Preview the configured index image directly in the browser."""
     image_identifier = get_sys_config("INDEX_IMAGE", use_fallback=False)
-    file = None
+    filepath = None
 
     # Check whether an image that was uploaded via the GUI should be used or try to use
     # the path specified directly in the config file as fallback, if applicable.
@@ -37,23 +36,15 @@ def preview_index_image():
         storage = create_misc_storage()
         filepath = storage.create_filepath(image_identifier)
 
-        if storage.exists(filepath):
-            file = storage.open(filepath)
+        if not storage.exists(filepath):
+            filepath = None
     else:
         filepath = current_app.config["INDEX_IMAGE"]
 
-        if filepath is not None and os.path.isfile(filepath):
-            # pylint: disable=consider-using-with
-            file = open(filepath, mode="rb")
+        if filepath is not None and not os.path.isfile(filepath):
+            filepath = None
 
-    if file is not None:
-        # Just cache the image for one day, no matter how it was configured.
-        return send_file(
-            file,
-            mimetype="image/jpeg",
-            download_name="index.jpg",
-            etag=False,
-            max_age=const.ONE_DAY,
-        )
+    if filepath is not None:
+        return send_file(filepath, mimetype="image/jpeg", download_name="index.jpg")
 
     return json_error_response(404)

@@ -45,8 +45,7 @@
                 <img class="img-thumbnail float-xl-right mb-2"
                      width="75"
                      v-if="props.item.group._links && props.item.group._links.image"
-                     :src="props.item.group._links.image + '?ts='
-                       + kadi.utils.timestamp(props.item.group.last_modified)">
+                     :src="props.item.group._links.image">
                 <basic-resource-info :resource="props.item.group"></basic-resource-info>
               </div>
               <br>
