@@ -47,16 +47,13 @@ def preview_file(file):
     if filepath is None or storage is None or not storage.exists(filepath):
         return None
 
-    file_to_preview = storage.open(filepath)
-
-    if file_to_preview is None:
-        return None
-
+    # See also ".files.download_file".
     return send_file(
-        file_to_preview,
+        filepath,
         mimetype=file.magic_mimetype,
         download_name=file.name,
         etag=False,
+        conditional=current_app.env == "development",
     )
 
 

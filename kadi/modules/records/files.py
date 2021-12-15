@@ -227,15 +227,13 @@ def download_file(file):
     if filepath is None or storage is None or not storage.exists(filepath):
         return None
 
-    file_to_send = storage.open(filepath)
-
-    if file_to_send is None:
-        return None
-
-    # The "conditional" flag seems to be only necessary when using the dev server to
-    # support range responses, otherwise the web server handles that via X-Sendfile.
+    # Passing a file path instead of an already opened file seems to be required to
+    # support range responses, which might require special handling for different
+    # storages in the future. Furthermore, the "conditional" flag seems to be only
+    # necessary when using the dev server to support range responses, otherwise the web
+    # server handles that via X-Sendfile.
     return send_file(
-        file_to_send,
+        filepath,
         mimetype=file.mimetype,
         download_name=file.name,
         as_attachment=True,
