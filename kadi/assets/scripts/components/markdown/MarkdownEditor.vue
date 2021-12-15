@@ -295,12 +295,14 @@ export default {
     },
   },
   methods: {
-    selectText(selectionStart, selectionEnd = null) {
+    selectRange(selectionStart, selectionEnd = null) {
       this.$nextTick(() => {
         const editor = this.$refs.editor;
+        // Set a single caret first, then focus the editor to scroll to it, then apply the actual selection range, if
+        // applicable. This produces somewhat consistent results across browsers.
+        editor.selectionStart = editor.selectionEnd = selectionEnd || selectionStart;
         editor.focus();
         editor.selectionStart = Math.max(selectionStart, 0);
-        editor.selectionEnd = selectionEnd || selectionStart;
       });
     },
 
@@ -362,13 +364,13 @@ export default {
         // Insert a normal tab at the current selection.
         if (!e.shiftKey) {
           this.input = this.input.substring(0, selectionStart) + spaces + this.input.substring(selectionEnd);
-          this.selectText(selectionStart + spaces.length);
+          this.selectRange(selectionStart + spaces.length);
         // Unindent the current line.
         } else {
           const toRemove = getAmountToRemove(selectedRows.rows[0]);
           this.input = this.input.substring(0, selectedRows.start)
                      + this.input.substring(selectedRows.start + toRemove);
-          this.selectText(Math.max(selectionStart - toRemove, selectedRows.start));
+          this.selectRange(Math.max(selectionStart - toRemove, selectedRows.start));
         }
       } else {
         const endText = this.input.substring(selectedRows.end);
@@ -381,7 +383,7 @@ export default {
           }
 
           this.input += endText;
-          this.selectText(selectionStart + spaces.length, selectionEnd + (selectedRows.rows.length * spaces.length));
+          this.selectRange(selectionStart + spaces.length, selectionEnd + (selectedRows.rows.length * spaces.length));
         // Unindent all selected lines.
         } else {
           let toRemoveFirst = 0;
@@ -398,7 +400,7 @@ export default {
           }
 
           this.input += endText;
-          this.selectText(Math.max(selectionStart - toRemoveFirst, selectedRows.start), selectionEnd - toRemoveTotal);
+          this.selectRange(Math.max(selectionStart - toRemoveFirst, selectedRows.start), selectionEnd - toRemoveTotal);
         }
       }
     },
@@ -426,7 +428,7 @@ export default {
       }
 
       this.input = this.input.substring(0, selectionStart) + insertText + this.input.substring(selectionEnd);
-      this.selectText(selectionStart + insertText.length);
+      this.selectRange(selectionStart + insertText.length);
     },
 
     toggleBlock(startChars, endChars) {
@@ -467,7 +469,7 @@ export default {
                    + this.input.substring(selectionEnd, this.input.length);
       }
 
-      this.selectText(newSelectionStart, newSelectionEnd);
+      this.selectRange(newSelectionStart, newSelectionEnd);
     },
 
     togglePrefix(toggleFunction) {
@@ -482,13 +484,13 @@ export default {
 
       this.input += endText;
 
-      this.selectText(Math.max(newSelections.start, selectedRows.start), newSelections.end);
+      this.selectRange(Math.max(newSelections.start, selectedRows.start), newSelections.end);
     },
 
     insertText(text) {
       const selectionEnd = this.$refs.editor.selectionEnd;
       this.input = this.input.substring(0, selectionEnd) + text + this.input.substring(selectionEnd);
-      this.selectText(selectionEnd + text.length);
+      this.selectRange(selectionEnd + text.length);
     },
 
     handleToolbarButton(handler) {
@@ -684,7 +686,7 @@ export default {
 
     restoreCheckpointData(data) {
       this.input = data.input;
-      this.selectText(data.selectionStart, data.selectionEnd);
+      this.selectRange(data.selectionStart, data.selectionEnd);
     },
 
     undo() {

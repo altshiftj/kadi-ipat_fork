@@ -14,6 +14,11 @@
 * Files of the current record are now listed first when selecting them in the
   markdown editor, if applicable.
 
+**Fixes**
+
+* Improved inconsistent scrolling behaviour in markdown editor on different
+  browsers.
+
 ## 0.20.0 (2021-12-06)
 
 **Additions**
