@@ -31,7 +31,7 @@ from kadi.modules.groups.models import Group
 
 
 def permission_required(action, object_name, object_id_identifier, status_code=403):
-    """Decorator to add access restrictions to a view function.
+    """Decorator to add access restrictions based on permissions to an endpoint.
 
     If the current user is not authenticated, the decorator will behave the same as
     Flask-Login's ``login_required`` decorator. If the object or object instance to

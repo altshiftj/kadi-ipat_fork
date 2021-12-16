@@ -11,13 +11,35 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from functools import wraps
 from uuid import uuid4
+
+from flask import abort
+from flask_login import current_user
+from flask_login import login_required
 
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.config.core import remove_sys_config
 from kadi.lib.config.core import set_sys_config
 from kadi.lib.storage.misc import delete_thumbnail
 from kadi.lib.storage.misc import save_as_thumbnail
+
+
+def sysadmin_required(func):
+    """Decorator to add access restrictions based on sysadmin status to an endpoint.
+
+    If the current user is not authenticated, the decorator will behave the same as
+    Flask-Login's ``login_required`` decorator.
+    """
+
+    @wraps(func)
+    def decorated_view(*args, **kwargs):
+        if not current_user.is_sysadmin:
+            abort(404)
+
+        return func(*args, **kwargs)
+
+    return login_required(decorated_view)
 
 
 def save_index_image(file_object):

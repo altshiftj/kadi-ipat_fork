@@ -357,12 +357,17 @@ def reset_password(token):
 @bp.get("/logout")
 def logout():
     """Endpoint to log a user out of the application."""
-    if current_user.is_authenticated and current_user.identity.type == "shib":
-        logout_user()
-        return redirect(ShibProvider.get_logout_initiator(url_for("main.index")))
+    url = url_for("main.index")
+
+    if (
+        current_user.is_authenticated
+        and current_user.identity.type == "shib"
+        and ShibProvider.is_registered()
+    ):
+        url = ShibProvider.get_logout_initiator(url)
 
     logout_user()
-    return redirect(url_for("main.index"))
+    return redirect(url)
 
 
 @bp.get("/users")

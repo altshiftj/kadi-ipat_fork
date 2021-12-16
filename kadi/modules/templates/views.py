@@ -50,9 +50,9 @@ def templates():
 
 
 @bp.route("/new/<type>", methods=["GET", "POST"])
+@permission_required("create", "template", None)
 @qparam("template", default=None, parse=int)
 @qparam("record", default=None, parse=int)
-@permission_required("create", "template", None)
 def new_template(type, qparams):
     """Page to create a new template."""
     template = None

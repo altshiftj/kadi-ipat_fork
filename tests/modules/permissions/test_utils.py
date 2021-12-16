@@ -13,7 +13,6 @@
 # limitations under the License.
 from flask import current_app
 
-from kadi.lib.web import make_next_url
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
@@ -26,45 +25,13 @@ from kadi.modules.permissions.utils import get_group_roles
 from kadi.modules.permissions.utils import get_role_rules
 from kadi.modules.permissions.utils import get_user_roles
 from kadi.modules.permissions.utils import initialize_system_role
-from tests.utils import check_api_response
 from tests.utils import check_view_response
 
 
-def test_permission_required_api(api_client, dummy_record, new_access_token, new_user):
-    """Test the "permission_required" decorator for API requests."""
-    user = new_user()
-    token = new_access_token(user=user)
-
-    # Unauthorized request.
-    response = api_client().get(url_for("api.get_record", id=dummy_record.id))
-    check_api_response(response, status_code=401)
-
-    # Unpermitted request.
-    response = api_client(token).get(url_for("api.get_record", id=dummy_record.id))
-    check_api_response(response, status_code=403)
-
-    # Permitted request.
-    add_role(user, "record", dummy_record.id, "member")
-
-    response = api_client(token).get(url_for("api.get_record", id=dummy_record.id))
-    check_api_response(response)
-
-    # Invalid object ID.
-    response = api_client(token).get(url_for("api.get_record", id=dummy_record.id + 1))
-    check_api_response(response, status_code=404)
-
-
-def test_permission_required_views(client, dummy_record, new_user, user_session):
-    """Test the "permission_required" decorator for non-API requests."""
+def test_permission_required(client, dummy_record, new_user, user_session):
+    """Test if the "permission_required" decorator works correctly."""
     username = password = "test"
     user = new_user(username=username, password=password)
-
-    # Unauthorized request.
-    endpoint = url_for("records.view_record", id=dummy_record.id)
-    response = client.get(endpoint)
-
-    check_view_response(response, status_code=302)
-    assert response.location == make_next_url(endpoint)
 
     with user_session(username=username, password=password):
         # Unpermitted request.

@@ -114,7 +114,7 @@ def user_context(_app, dummy_user):
 def user_session(client, dummy_user):
     """Fixture to create a new persistent session with a logged in user.
 
-    If no user is given, the logged in user will be the dummy user.
+    If no username and password are given, the logged in user will be the dummy user.
     """
 
     @contextmanager
@@ -175,12 +175,14 @@ def register_view(_app):
     """
     count = 0
 
-    def _register_view(func, **options):
+    def _register_view(func, api_endpoint=False, **options):
         nonlocal count
         count += 1
 
         endpoint = f"_test_{count}"
-        _app.add_url_rule(f"/{endpoint}", f"{endpoint}", func, **options)
+        rule = f"/{endpoint}" if not api_endpoint else f"/api/{endpoint}"
+
+        _app.add_url_rule(rule, endpoint, func, **options)
 
         return url_for(endpoint)
 

@@ -11,25 +11,23 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask_login import current_user
-from flask_login import login_required
-
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.modules.accounts.models import User
+from kadi.modules.sysadmin.utils import sysadmin_required
 
 
 @bp.delete("/users/<int:id>", v=None)
-@login_required
+@sysadmin_required
 @internal
 def delete_user(id):
     """Delete a user."""
     user = User.query.get_or_404(id)
 
-    if not current_user.is_sysadmin or user.is_merged:
+    if user.is_merged:
         return json_error_response(404)
 
     user.state = "deleted"

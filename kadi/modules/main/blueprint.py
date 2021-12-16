@@ -45,7 +45,8 @@ def _app_errorhandler(e):
         return current_app.login_manager.unauthorized()
 
     # If another pre-request handler aborts with an exception, the Flask-Talisman
-    # handlers will never get called, so we call all of them manually here just in case.
+    # handlers will never get called, so we call all of them manually here just in case,
+    # even the ones not currently in use.
     talisman._force_https()
     talisman._make_nonce()
 

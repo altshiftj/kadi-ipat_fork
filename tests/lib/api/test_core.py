@@ -159,7 +159,7 @@ def test_scopes_required(
 
 def test_internal(api_client, client, dummy_access_token, register_view):
     """Test if the "internal" decorator works correctly."""
-    endpoint = register_view(internal(lambda: json_response(200)))
+    endpoint = register_view(internal(lambda: json_response(200)), api_endpoint=True)
 
     response = client.get(endpoint)
     check_api_response(response)
@@ -172,14 +172,21 @@ def test_internal(api_client, client, dummy_access_token, register_view):
     "experimental_features, status_code", [(True, 200), (False, 404)]
 )
 def test_experimental(
-    experimental_features, status_code, monkeypatch, client, register_view
+    experimental_features,
+    status_code,
+    monkeypatch,
+    api_client,
+    dummy_access_token,
+    register_view,
 ):
     """Test if the "experimental" decorator works correctly."""
     monkeypatch.setitem(
         current_app.config, "EXPERIMENTAL_FEATURES", experimental_features
     )
 
-    endpoint = register_view(experimental(lambda: json_response(200)))
+    endpoint = register_view(
+        experimental(lambda: json_response(200)), api_endpoint=True
+    )
 
-    response = client.get(endpoint)
+    response = api_client(dummy_access_token).get(endpoint)
     check_api_response(response, status_code=status_code)

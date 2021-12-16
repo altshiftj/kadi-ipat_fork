@@ -216,8 +216,11 @@ def scopes_required(*scopes, operator="and"):
 def internal(func):
     """Decorator to mark an API endpoint as internal.
 
-    Internal endpoints can only accessed via the session, not via personal access
-    tokens.
+    Internal endpoints can only be accessed via the session, not via personal access
+    tokens. Useful for e.g. returning additional data that is only relevant for internal
+    usage.
+
+    See also :func:`.utils.is_internal_api_request`.
     """
 
     # Save the information about an endpoint being internal for use in the API
@@ -229,7 +232,7 @@ def internal(func):
         access_token = get_api_access_token()
 
         if access_token is not None:
-            abort(json_error_response(404))
+            abort(404)
 
         return func(*args, **kwargs)
 
@@ -250,7 +253,7 @@ def experimental(func):
     @wraps(func)
     def decorated_view(*args, **kwargs):
         if not current_app.config["EXPERIMENTAL_FEATURES"]:
-            abort(json_error_response(404))
+            abort(404)
 
         return func(*args, **kwargs)
 

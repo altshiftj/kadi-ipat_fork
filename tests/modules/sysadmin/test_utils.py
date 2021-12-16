@@ -18,6 +18,24 @@ from kadi.lib.config.models import ConfigItem
 from kadi.lib.storage.misc import create_misc_storage
 from kadi.modules.sysadmin.utils import delete_index_image
 from kadi.modules.sysadmin.utils import save_index_image
+from kadi.modules.sysadmin.utils import sysadmin_required
+from tests.utils import check_view_response
+
+
+def test_sysadmin_required(client, dummy_user, register_view, user_session):
+    """Test if the "sysadmin_required" decorator works correctly."""
+    endpoint = register_view(sysadmin_required(lambda: ""))
+
+    with user_session():
+        # Unpermitted request.
+        response = client.get(endpoint)
+        check_view_response(response, status_code=404)
+
+        # Permitted request.
+        dummy_user.is_sysadmin = True
+
+        response = client.get(endpoint)
+        check_view_response(response)
 
 
 def test_save_index_image(dummy_image):

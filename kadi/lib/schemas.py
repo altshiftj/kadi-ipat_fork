@@ -48,7 +48,7 @@ class KadiSchema(Schema):
 
         Will try to deserialize/load the given input data using the schemas ``load``
         method. If the validation fails, automatically abort the current request with
-        status code 400 and the corresponding error response as JSON.
+        status code 400 and a corresponding error response as JSON.
 
         :param data: (optional) The input to deserialize. Defaults to the JSON body of
             the current request.

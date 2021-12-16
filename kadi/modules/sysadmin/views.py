@@ -12,20 +12,18 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import requests
-from flask import abort
 from flask import current_app
 from flask import flash
 from flask import redirect
 from flask import render_template
 from flask import request
 from flask_babel import gettext as _
-from flask_login import current_user
-from flask_login import login_required
 
 from .blueprint import bp
 from .forms import CustomizationConfigForm
 from .utils import delete_index_image
 from .utils import save_index_image
+from .utils import sysadmin_required
 from kadi.ext.db import db
 from kadi.lib.utils import random_alnum
 from kadi.lib.web import qparam
@@ -42,12 +40,9 @@ from kadi.version import __version__
 
 
 @bp.get("")
-@login_required
+@sysadmin_required
 def view_information():
     """Page for sysadmins to view general information."""
-    if not current_user.is_sysadmin:
-        abort(404)
-
     latest_version = None
     try:
         response = requests.get(
@@ -85,13 +80,10 @@ def view_information():
 
 
 @bp.route("/config", methods=["GET", "POST"])
-@login_required
+@sysadmin_required
 @qparam("tab", default="customization")
 def manage_config(qparams):
     """Page for sysadmins to manage global config items."""
-    if not current_user.is_sysadmin:
-        abort(404)
-
     customization_form = CustomizationConfigForm(_suffix="customization")
 
     if qparams["tab"] == "customization" and customization_form.validate_on_submit():
@@ -116,12 +108,9 @@ def manage_config(qparams):
 
 
 @bp.route("/users", methods=["GET", "POST"])
-@login_required
+@sysadmin_required
 def manage_users():
     """Page for sysadmins to manage users."""
-    if not current_user.is_sysadmin:
-        abort(404)
-
     new_username = None
     new_password = None
     local_provider_registered = LocalProvider.is_registered()
