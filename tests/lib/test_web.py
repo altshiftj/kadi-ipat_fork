@@ -118,7 +118,7 @@ def test_static_url(monkeypatch):
     assert static_url("foo") == f"{base_url}/static/bar"
 
 
-def test_download_stream():
+def test_download_stream(request_context):
     """Test if downloading binary streams works correctly."""
     data = b"test"
     filename = "test.dat"
@@ -129,12 +129,10 @@ def test_download_stream():
     assert response.data == data
     assert response.content_length == len(data)
     assert response.mimetype == "application/octet-stream"
-    assert (
-        response.headers["Content-Disposition"] == f'attachment; filename="{filename}"'
-    )
+    assert response.headers["Content-Disposition"] == f"attachment; filename={filename}"
 
 
-def test_download_string():
+def test_download_string(request_context):
     """Test if downloading strings works correctly."""
     data = "test"
     filename = "test.txt"
@@ -145,7 +143,7 @@ def test_download_string():
     assert response.data.decode() == data
     assert response.content_length == len(data)
     assert response.mimetype == "text/plain"
-    assert response.headers["Content-Disposition"] == f'inline; filename="{filename}"'
+    assert response.headers["Content-Disposition"] == f"inline; filename={filename}"
 
 
 def test_get_locale(client):

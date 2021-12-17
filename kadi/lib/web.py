@@ -21,12 +21,12 @@ from urllib.parse import urlparse
 from flask import current_app
 from flask import has_request_context
 from flask import request
+from flask import send_file
 from flask import url_for as _url_for
 from flask_login import make_next_param
 from werkzeug.exceptions import default_exceptions
 from werkzeug.http import HTTP_STATUS_CODES
 from werkzeug.routing import BaseConverter
-from werkzeug.wsgi import FileWrapper
 
 from kadi.lib.cache import memoize_request
 
@@ -246,59 +246,47 @@ def static_url(filename):
     return url_for("static", filename=manifest_mapping.get(filename, filename))
 
 
-def download_stream(data, download_name, as_attachment=True, mimetype=None):
-    """Send a binary stream as file to a client.
+def download_stream(data, download_name, mimetype=None, as_attachment=True):
+    """Send a binary stream to a client as a file.
 
-    :param data: The in-memory binary stream to send.
+    :param data: The binary stream to send, usually an in-memory bytes buffer.
     :param download_name: The default name the browser should use when downloading the
         file.
-    :param as_attachment: (optional) Flag indicating whether the file should be sent as
-        an attachment instead of displaying it in the browser.
-    :param mimetype: (optional) The MIME type of the file. Defaults to a MIME type
-        based on the given filename or ``"application/octet-stream"`` if it cannot be
+    :param mimetype: (optional) The MIME type of the file. Defaults to a MIME type based
+        on the given ``download_name`` or ``"application/octet-stream"`` if it cannot be
         guessed.
+    :param as_attachment: (optional) Flag indicating whether the file should be
+        displayed in the browser instead of being downloaded. Should only be used for
+        trusted data or data that is safe for displaying.
     :return: The response object.
     """
-
-    # Older versions of uwsgi do not support file-like objects, so Flask's "send_file"
-    # function cannot be used here, as it tries to delegate to the file wrapper of the
-    # WSGI server. We bypass that here by building the response manually. See also:
-    # * https://github.com/unbit/uwsgi/issues/1126
-    # * https://www.pythonanywhere.com/forums/topic/13570/
-
     if mimetype is None:
         mimetype = guess_type(download_name)[0] or "application/octet-stream"
 
-    headers = {
-        "Cache-Control": "no-cache, max-age=0",
-        "Content-Length": data.getbuffer().nbytes,
-    }
-
-    if as_attachment:
-        headers["Content-Disposition"] = f'attachment; filename="{download_name}"'
-    else:
-        headers["Content-Disposition"] = f'inline; filename="{download_name}"'
-
-    response = current_app.response_class(
-        FileWrapper(data), mimetype=mimetype, headers=headers, direct_passthrough=True
+    return send_file(
+        data,
+        download_name=download_name,
+        mimetype=mimetype,
+        as_attachment=as_attachment,
     )
-    return response
 
 
-def download_string(data, download_name, as_attachment=True, mimetype=None):
-    """Send UTF-8 encoded text data as file to a client.
+def download_string(data, download_name, mimetype=None, as_attachment=True):
+    """Send a string to a client as an UTF-8 encoded text file.
 
-    :param data: The string data to send.
+    Uses :func:`download_stream`.
+
+    :param data: The string to send.
     :param download_name: See :func:`download_stream`.
-    :param as_attachment: (optional) See :func:`download_stream`.
     :param mimetype: (optional) See :func:`download_stream`.
+    :param as_attachment: (optional) See :func:`download_stream`.
     :return: The response object.
     """
     return download_stream(
         BytesIO(data.encode()),
         download_name,
-        as_attachment=as_attachment,
         mimetype=mimetype,
+        as_attachment=as_attachment,
     )
 
 
