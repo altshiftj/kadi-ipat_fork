@@ -40,7 +40,7 @@ Plugin hooks
 
 Plugin hooks can be implemented by using the ``hookimpl`` decorator. The name of the
 decorated function must correspond to the respective plugin hook. Plugin configurations
-can be loaded via the ``get_config`` function, see also :ref:`Installing plugins
+can be loaded via the ``get_config`` function, see also how to :ref:`install plugins
 <installation-plugins>`. An example implementation could look like the following:
 
 .. code-block:: python3

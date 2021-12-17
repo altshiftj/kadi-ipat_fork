@@ -230,7 +230,8 @@ Customization
 .. data:: INDEX_IMAGE
 
     An absolute path to a JPEG or PNG image file, which will be shown on the index page
-    next to the ``INDEX_TEXT``.
+    next to the ``INDEX_TEXT``. For more complex customization needs, see also
+    :func:`kadi.plugins.spec.kadi_get_index_templates`.
 
     Defaults to ``None``.
 
@@ -239,7 +240,8 @@ Customization
 .. data:: INDEX_TEXT
 
     Markdown formatted text, which will be shown on the index page next to the
-    ``INDEX_IMAGE``.
+    ``INDEX_IMAGE``. For more complex customization needs, see also
+    :func:`kadi.plugins.spec.kadi_get_index_templates`.
 
     Defaults to ``""``.
 

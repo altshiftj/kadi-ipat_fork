@@ -6,6 +6,8 @@
 
 * Added basic customization options for the index page, which are also
   configurable via the graphical sysadmin interface.
+* Added a plugin hook ``kadi_get_index_templates`` for more complex
+  customization needs of the index page.
 
 **Changes**
 

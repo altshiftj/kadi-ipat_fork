@@ -247,6 +247,19 @@ def kadi_post_resource_change(resource, user, created):
 
 
 @hookspec
+def kadi_get_index_templates():
+    """Hook for collecting templates shown on the index page.
+
+    The contents collected by this hook will be shown below the existing content on the
+    index page.
+
+    For simple content, consisting of an image and/or markdown text, the ``INDEX_IMAGE``
+    and ``INDEX_TEXT`` configuration values may also be used instead, which do not
+    require using a plugin.
+    """
+
+
+@hookspec
 def kadi_get_resource_nav_items(resource):
     """Hook for collecting templates for navigation menu items of resources.
 
