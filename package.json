@@ -33,7 +33,7 @@
     "eslint-plugin-html": "^6.2.0",
     "eslint-plugin-vue": "^8.2.0",
     "flatpickr": "^4.6.9",
-    "i18next": "^21.6.0",
+    "i18next": "^21.6.2",
     "jquery": "^3.6.0",
     "lato-font": "^3.0.0",
     "markdown-it": "^12.3.0",
