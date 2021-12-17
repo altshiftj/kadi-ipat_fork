@@ -80,14 +80,10 @@ class BaseTemplateForm(KadiForm):
 
     visibility = SelectField(
         _l("Visibility"),
-        choices=[
-            (v, v.capitalize())
-            for v in Template.Meta.check_constraints["visibility"]["values"]
-        ],
+        choices=[("private", _l("Private")), ("public", _l("Public"))],
         description=_l(
-            "Public visibility automatically grants any logged-in user read permissions"
-            " for this template. More fine-grained permissions can be specified"
-            " separately."
+            "Public visibility automatically grants EVERY logged-in user read"
+            " permissions for this template."
         ),
     )
 

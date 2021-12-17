@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-12-17 12:12+0100\n"
+"POT-Creation-Date: 2021-12-17 15:28+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -152,7 +152,7 @@ msgid "This account is currently inactive."
 msgstr "Dieses Konto ist derzeit inaktiv."
 
 #: modules/accounts/forms.py:63 modules/accounts/forms.py:91
-#: modules/accounts/forms.py:167 modules/groups/forms.py:146
+#: modules/accounts/forms.py:167 modules/groups/forms.py:142
 msgid "Username"
 msgstr "Benutzername"
 
@@ -240,8 +240,8 @@ msgid "Invalid credentials."
 msgstr "Ungültige Anmeldedaten."
 
 #: modules/accounts/views.py:134 modules/accounts/views.py:170
-#: modules/accounts/views.py:232 modules/sysadmin/views.py:150
-#: modules/sysadmin/views.py:153
+#: modules/accounts/views.py:232 modules/sysadmin/views.py:149
+#: modules/sysadmin/views.py:152
 msgid "Error registering user."
 msgstr "Fehler bei der Registrierung des Benutzers."
 
@@ -300,10 +300,10 @@ msgstr "Passwort zurücksetzen"
 
 #: modules/accounts/templates/accounts/base.html:19
 #: modules/accounts/templates/accounts/view_user_base.html:19
-#: modules/accounts/views.py:380 modules/collections/forms.py:247
-#: modules/groups/forms.py:117 modules/records/forms.py:379
+#: modules/accounts/views.py:380 modules/collections/forms.py:243
+#: modules/groups/forms.py:113 modules/records/forms.py:375
 #: modules/sysadmin/templates/sysadmin/manage_users.html:54
-#: modules/templates/forms.py:356 templates/base.html:55
+#: modules/templates/forms.py:352 templates/base.html:55
 msgid "Users"
 msgstr "Benutzer"
 
@@ -398,7 +398,7 @@ msgstr "Keine Benutzer."
 #: modules/accounts/templates/accounts/users.html:47
 #: modules/accounts/templates/accounts/view_user.html:45
 #: modules/accounts/templates/accounts/view_user.html:121
-#: modules/groups/forms.py:143
+#: modules/groups/forms.py:139
 msgid "Account type"
 msgstr "Kontotyp"
 
@@ -408,7 +408,7 @@ msgid "Member since"
 msgstr "Mitglied seit"
 
 #: modules/accounts/templates/accounts/view_resources.html:28
-#: modules/collections/forms.py:228 modules/collections/forms.py:274
+#: modules/collections/forms.py:224 modules/collections/forms.py:270
 #: modules/collections/templates/collections/manage_links.html:28
 #: modules/collections/templates/collections/snippets/view_overview.html:77
 #: modules/groups/templates/groups/view_group.html:29
@@ -438,13 +438,13 @@ msgid "No records."
 msgstr "Keine Records."
 
 #: modules/accounts/templates/accounts/view_resources.html:48
-#: modules/collections/forms.py:238
+#: modules/collections/forms.py:234
 #: modules/collections/templates/collections/base.html:19
 #: modules/collections/templates/collections/manage_collection_base.html:19
 #: modules/collections/views.py:59
 #: modules/groups/templates/groups/view_group.html:35
 #: modules/main/templates/main/home.html:94 modules/records/export.py:468
-#: modules/records/forms.py:370
+#: modules/records/forms.py:366
 #: modules/records/templates/records/manage_links.html:34
 #: modules/records/templates/records/snippets/view_links.html:69
 #: templates/base.html:52
@@ -486,11 +486,11 @@ msgid "Templates shared with this user"
 msgstr "Mit diesem Benutzer geteilte Templates"
 
 #: modules/accounts/templates/accounts/view_resources.html:85
-#: modules/collections/forms.py:249
+#: modules/collections/forms.py:245
 #: modules/groups/templates/groups/base.html:19
 #: modules/groups/templates/groups/manage_group_base.html:19
-#: modules/groups/views.py:50 modules/records/forms.py:381
-#: modules/templates/forms.py:358 templates/base.html:53
+#: modules/groups/views.py:50 modules/records/forms.py:377
+#: modules/templates/forms.py:354 templates/base.html:53
 msgid "Groups"
 msgstr "Gruppen"
 
@@ -567,14 +567,14 @@ msgstr "Profil"
 #: modules/collections/forms.py:48 modules/groups/forms.py:40
 #: modules/records/forms.py:64
 #: modules/settings/templates/settings/manage_trash.html:50
-#: modules/templates/forms.py:54 modules/templates/forms.py:120
+#: modules/templates/forms.py:54 modules/templates/forms.py:116
 msgid "Title"
 msgstr "Titel"
 
 #: modules/collections/forms.py:57 modules/groups/forms.py:49
 #: modules/records/forms.py:73
 #: modules/settings/templates/settings/manage_trash.html:51
-#: modules/templates/forms.py:63 modules/templates/forms.py:128
+#: modules/templates/forms.py:63 modules/templates/forms.py:124
 msgid "Identifier"
 msgstr "Identifier"
 
@@ -584,7 +584,7 @@ msgstr "Eindeutiger Identifier dieser Collection."
 
 #: modules/collections/forms.py:70 modules/groups/forms.py:60
 #: modules/records/forms.py:91 modules/templates/forms.py:74
-#: modules/templates/forms.py:144
+#: modules/templates/forms.py:140
 msgid "Description"
 msgstr "Beschreibung"
 
@@ -597,43 +597,59 @@ msgstr "Beschreibung"
 msgid "Visibility"
 msgstr "Sichtbarkeit"
 
-#: modules/collections/forms.py:85
-msgid ""
-"Public visibility automatically grants any logged-in user read "
-"permissions for this collection. More fine-grained permissions can be "
-"specified separately."
-msgstr ""
-"Öffentliche Sichtbarkeit gewährt jedem angemeldeten Benutzer automatisch "
-"Leserechte für diese Collection. Feingranularere Berechtigungen können "
-"separat festgelegt werden."
+#: modules/collections/forms.py:81
+#: modules/collections/templates/collections/collections.html:32
+#: modules/groups/forms.py:69 modules/groups/templates/groups/groups.html:32
+#: modules/records/forms.py:110
+#: modules/records/templates/records/records.html:40
+#: modules/templates/forms.py:83
+msgid "Private"
+msgstr "Privat"
 
-#: modules/collections/forms.py:93
+#: modules/collections/forms.py:81
+#: modules/collections/templates/collections/collections.html:33
+#: modules/groups/forms.py:69 modules/groups/templates/groups/groups.html:33
+#: modules/records/forms.py:110
+#: modules/records/templates/records/records.html:41
+#: modules/templates/forms.py:83
+msgid "Public"
+msgstr "Öffentlich"
+
+#: modules/collections/forms.py:82
+msgid ""
+"Public visibility automatically grants EVERY logged-in user read "
+"permissions for this collection."
+msgstr ""
+"Öffentliche Sichtbarkeit gewährt JEDEM angemeldeten Benutzer automatisch "
+"Leserechte für diese Collection."
+
+#: modules/collections/forms.py:89
 #: modules/collections/templates/collections/snippets/view_overview.html:64
-#: modules/records/export.py:207 modules/records/forms.py:122
-#: modules/templates/forms.py:162
+#: modules/records/export.py:207 modules/records/forms.py:118
+#: modules/templates/forms.py:158
 msgid "Tags"
 msgstr "Tags"
 
-#: modules/collections/forms.py:95
+#: modules/collections/forms.py:91
 msgid "An optional list of keywords further describing the collection."
 msgstr ""
 "Eine optionale Liste von Schlüsselwörtern zur weiteren Beschreibung der "
 "Collection."
 
-#: modules/collections/forms.py:133
+#: modules/collections/forms.py:129
 #: modules/collections/templates/collections/manage_permissions.html:34
 #: modules/collections/templates/collections/snippets/manage_record_links.html:27
 #: modules/collections/templates/collections/snippets/manage_record_permissions.html:52
 msgid "Linked records"
 msgstr "Verlinkte Records"
 
-#: modules/collections/forms.py:135
+#: modules/collections/forms.py:131
 msgid "Link this collection with one or multiple records."
 msgstr "Diese Collection mit einem oder mehreren Records verlinken."
 
-#: modules/collections/forms.py:139
+#: modules/collections/forms.py:135
 #: modules/collections/templates/collections/view_collection.html:35
-#: modules/collections/views.py:276 modules/records/forms.py:226
+#: modules/collections/views.py:276 modules/records/forms.py:222
 #: modules/records/templates/records/view_record.html:41
 #: modules/records/views.py:338
 #: modules/templates/templates/templates/view_template.html:29
@@ -641,7 +657,7 @@ msgstr "Diese Collection mit einem oder mehreren Records verlinken."
 msgid "Permissions"
 msgstr "Zugriffsrechte"
 
-#: modules/collections/forms.py:141
+#: modules/collections/forms.py:137
 msgid ""
 "Copy the permissions of another collection. Note that only group roles of"
 " readable groups are copied."
@@ -649,43 +665,43 @@ msgstr ""
 "Zugriffsrechte einer anderen Collection kopieren. Beachten Sie, dass nur "
 "Gruppenrollen von lesbaren Gruppen kopiert werden."
 
-#: modules/collections/forms.py:147
+#: modules/collections/forms.py:143
 msgid "Create Collection"
 msgstr "Collection erstellen"
 
-#: modules/collections/forms.py:211 modules/groups/forms.py:101
-#: modules/records/forms.py:310 modules/records/forms.py:478
+#: modules/collections/forms.py:207 modules/groups/forms.py:97
+#: modules/records/forms.py:306 modules/records/forms.py:474
 #: modules/settings/forms.py:74 modules/settings/forms.py:118
-#: modules/sysadmin/forms.py:37 modules/templates/forms.py:332
+#: modules/sysadmin/forms.py:37 modules/templates/forms.py:328
 msgid "Save changes"
 msgstr "Änderungen speichern"
 
-#: modules/collections/forms.py:213 modules/groups/forms.py:103
-#: modules/records/forms.py:312 modules/templates/forms.py:334
+#: modules/collections/forms.py:209 modules/groups/forms.py:99
+#: modules/records/forms.py:308 modules/templates/forms.py:330
 msgid "Save changes and quit"
 msgstr "Änderungen speichern und beenden"
 
-#: modules/collections/forms.py:231
+#: modules/collections/forms.py:227
 msgid "Link records"
 msgstr "Records verlinken"
 
-#: modules/collections/forms.py:241 modules/records/forms.py:373
+#: modules/collections/forms.py:237 modules/records/forms.py:369
 msgid "Link collections"
 msgstr "Collections verlinken"
 
-#: modules/collections/forms.py:264 modules/collections/forms.py:277
-#: modules/groups/forms.py:120 modules/groups/forms.py:139
+#: modules/collections/forms.py:260 modules/collections/forms.py:273
+#: modules/groups/forms.py:116 modules/groups/forms.py:135
 #: modules/groups/templates/groups/snippets/manage_member_rules.html:69
-#: modules/records/forms.py:384 modules/templates/forms.py:361
+#: modules/records/forms.py:380 modules/templates/forms.py:357
 msgid "Role"
 msgstr "Rolle"
 
-#: modules/collections/forms.py:268 modules/records/forms.py:388
-#: modules/templates/forms.py:365
+#: modules/collections/forms.py:264 modules/records/forms.py:384
+#: modules/templates/forms.py:361
 msgid "Add permissions"
 msgstr "Zugriffsrechte hinzufügen"
 
-#: modules/collections/forms.py:282
+#: modules/collections/forms.py:278
 msgid "Apply permissions"
 msgstr "Zugriffsrechte anwenden"
 
@@ -708,7 +724,7 @@ msgstr "Neue Collection"
 #: modules/records/views.py:174 modules/records/views.py:298
 #: modules/records/views.py:310 modules/records/views.py:333
 #: modules/records/views.py:458 modules/settings/views.py:93
-#: modules/sysadmin/views.py:110 modules/templates/views.py:184
+#: modules/sysadmin/views.py:109 modules/templates/views.py:184
 #: modules/templates/views.py:218 modules/templates/views.py:259
 msgid "Changes saved successfully."
 msgstr "Änderungen erfolgreich gespeichert."
@@ -748,18 +764,6 @@ msgstr "Neue Collection erstellen"
 #: modules/records/templates/records/records.html:39
 msgid "All"
 msgstr "Alle"
-
-#: modules/collections/templates/collections/collections.html:32
-#: modules/groups/templates/groups/groups.html:32
-#: modules/records/templates/records/records.html:40
-msgid "Private"
-msgstr "Privat"
-
-#: modules/collections/templates/collections/collections.html:33
-#: modules/groups/templates/groups/groups.html:33
-#: modules/records/templates/records/records.html:41
-msgid "Public"
-msgstr "Öffentlich"
 
 #: modules/collections/templates/collections/collections.html:39
 #: modules/records/templates/records/records.html:69
@@ -967,41 +971,39 @@ msgstr "Kind-Collections einbeziehen"
 msgid "Unique identifier of this group."
 msgstr "Eindeutiger Identifier dieser Gruppe."
 
-#: modules/groups/forms.py:73
+#: modules/groups/forms.py:70
 msgid ""
-"Public visibility automatically grants any logged-in user read "
-"permissions for this group. More fine-grained permissions can be "
-"specified separately."
+"Public visibility automatically grants EVERY logged-in user read "
+"permissions for this group."
 msgstr ""
-"Öffentliche Sichtbarkeit gewährt jedem angemeldeten Benutzer automatisch "
-"Leserechte für diese Gruppe. Feingranularere Berechtigungen können "
-"separat festgelegt werden."
+"Öffentliche Sichtbarkeit gewährt JEDEM angemeldeten Benutzer automatisch "
+"Leserechte für diese Gruppe."
 
-#: modules/groups/forms.py:80
+#: modules/groups/forms.py:76
 msgid "Image"
 msgstr "Bild"
 
-#: modules/groups/forms.py:86
+#: modules/groups/forms.py:82
 msgid "Create group"
 msgstr "Gruppe erstellen"
 
-#: modules/groups/forms.py:99 modules/sysadmin/forms.py:97
+#: modules/groups/forms.py:95 modules/sysadmin/forms.py:97
 msgid "Remove current image"
 msgstr "Aktuelles Bild entfernen"
 
-#: modules/groups/forms.py:124
+#: modules/groups/forms.py:120
 msgid "Add members"
 msgstr "Mitglieder hinzufügen"
 
-#: modules/groups/forms.py:148
+#: modules/groups/forms.py:144
 msgid "Supports wildcards (e.g. *@*.example.edu)."
 msgstr "Unterstützt Wildcards (z.B. *@*.example.edu)."
 
-#: modules/groups/forms.py:151
+#: modules/groups/forms.py:147
 msgid "Apply retroactively"
 msgstr "Rückwirkend anwenden"
 
-#: modules/groups/forms.py:153
+#: modules/groups/forms.py:149
 msgid "Add rule"
 msgstr "Regel hinzufügen"
 
@@ -1160,7 +1162,7 @@ msgstr "Home"
 msgid "About"
 msgstr "Über"
 
-#: modules/main/api/internal/get.py:92 modules/records/forms.py:330
+#: modules/main/api/internal/get.py:92 modules/records/forms.py:326
 #: modules/records/templates/records/snippets/manage_record_menu.html:19
 #: modules/templates/templates/templates/templates.html:27
 #: templates/base.html:81
@@ -1318,7 +1320,7 @@ msgstr "Record publizieren..."
 
 #: modules/records/export.py:151 modules/records/forms.py:84
 #: modules/settings/templates/settings/manage_trash.html:52
-#: modules/templates/forms.py:137
+#: modules/templates/forms.py:133
 msgid "Type"
 msgstr "Typ"
 
@@ -1339,14 +1341,14 @@ msgstr "Erstellt von"
 
 #: modules/records/export.py:197 modules/records/forms.py:99
 #: modules/records/templates/records/snippets/view_overview.html:59
-#: modules/templates/forms.py:152
+#: modules/templates/forms.py:148
 msgid "License"
 msgstr "Lizenz"
 
-#: modules/records/export.py:214 modules/records/forms.py:127
+#: modules/records/export.py:214 modules/records/forms.py:123
 #: modules/records/templates/records/snippets/view_overview.html:90
 #: modules/records/templates/records/snippets/view_overview.html:103
-#: modules/templates/forms.py:167 modules/templates/forms.py:244
+#: modules/templates/forms.py:163 modules/templates/forms.py:240
 msgid "Extra metadata"
 msgstr "Extra-Metadaten"
 
@@ -1388,7 +1390,7 @@ msgstr "Eindeutiger Identifier dieses Records."
 msgid "Optional type of this record, e.g. dataset, device, etc."
 msgstr "Optionaler Typ dieses Records, z.B. Datensatz, Gerät usw."
 
-#: modules/records/forms.py:100 modules/templates/forms.py:153
+#: modules/records/forms.py:100 modules/templates/forms.py:149
 msgid ""
 "Specifying an optional license can determine the conditions for the "
 "correct reuse of data and metadata when the record is published or simply"
@@ -1401,36 +1403,34 @@ msgstr ""
 "wird. Eine Lizenz kann auch als Datei hochgeladen werden. In diesem Fall "
 "kann eine der 'Other'-Lizenzen gewählt werden."
 
-#: modules/records/forms.py:114
+#: modules/records/forms.py:111
 msgid ""
-"Public visibility automatically grants any logged-in user read "
-"permissions for this record. More fine-grained permissions can be "
-"specified separately."
+"Public visibility automatically grants EVERY logged-in user read "
+"permissions for this record."
 msgstr ""
-"Öffentliche Sichtbarkeit gewährt jedem angemeldeten Benutzer automatisch "
-"Leserechte für diesen Record. Feingranularere Berechtigungen können "
-"separat festgelegt werden."
+"Öffentliche Sichtbarkeit gewährt JEDEM angemeldeten Benutzer automatisch "
+"Leserechte für diesen Record."
 
-#: modules/records/forms.py:124 modules/templates/forms.py:164
+#: modules/records/forms.py:120 modules/templates/forms.py:160
 msgid "An optional list of keywords further describing the record."
 msgstr ""
 "Eine optionale Liste von Schlüsselwörtern zur weiteren Beschreibung des "
 "Records."
 
-#: modules/records/forms.py:205 modules/templates/forms.py:233
+#: modules/records/forms.py:201 modules/templates/forms.py:229
 msgid "Not a valid license."
 msgstr "Keine gültige Lizenz."
 
-#: modules/records/forms.py:220
+#: modules/records/forms.py:216
 #: modules/records/templates/records/snippets/manage_collection_links.html:27
 msgid "Linked collections"
 msgstr "Verlinkte Collections"
 
-#: modules/records/forms.py:222
+#: modules/records/forms.py:218
 msgid "Link this record with one or multiple collections."
 msgstr "Record mit einer oder mehreren Collections verlinken."
 
-#: modules/records/forms.py:228
+#: modules/records/forms.py:224
 msgid ""
 "Copy the permissions of another record. Note that only group roles of "
 "readable groups are copied."
@@ -1438,46 +1438,46 @@ msgstr ""
 "Zugriffsrechte eines anderen Records kopieren. Beachten Sie, dass nur "
 "Gruppenrollen von lesbaren Gruppen kopiert werden."
 
-#: modules/records/forms.py:234
+#: modules/records/forms.py:230
 msgid "Create record"
 msgstr "Record erstellen"
 
-#: modules/records/forms.py:333 modules/settings/forms.py:125
+#: modules/records/forms.py:329 modules/settings/forms.py:125
 #: modules/settings/templates/settings/manage_tokens.html:99
 msgid "Name"
 msgstr "Name"
 
-#: modules/records/forms.py:339
+#: modules/records/forms.py:335
 msgid "The name or type of the link."
 msgstr "Der Name oder Typ des Links."
 
-#: modules/records/forms.py:343
+#: modules/records/forms.py:339
 msgid "Link direction"
 msgstr "Linkrichtung"
 
-#: modules/records/forms.py:343
+#: modules/records/forms.py:339
 msgid "Outgoing"
 msgstr "Ausgehend"
 
-#: modules/records/forms.py:343
+#: modules/records/forms.py:339
 msgid "Incoming"
 msgstr "Eingehend"
 
-#: modules/records/forms.py:346
+#: modules/records/forms.py:342
 msgid "Link record"
 msgstr "Record verlinken"
 
-#: modules/records/forms.py:460
+#: modules/records/forms.py:456
 #: modules/records/templates/records/snippets/upload_drawing.html:31
 #: modules/records/templates/records/snippets/upload_workflow.html:32
 msgid "Filename"
 msgstr "Dateiname"
 
-#: modules/records/forms.py:469
+#: modules/records/forms.py:465
 msgid "MIME type"
 msgstr "MIME-Typ"
 
-#: modules/records/forms.py:495
+#: modules/records/forms.py:491
 msgid "Name is already in use."
 msgstr "Name wird bereits verwendet."
 
@@ -1963,16 +1963,16 @@ msgid "Information"
 msgstr "Informationen"
 
 #: modules/sysadmin/templates/sysadmin/snippets/menu.html:23
-#: modules/sysadmin/views.py:115
+#: modules/sysadmin/views.py:114
 msgid "Configuration"
 msgstr "Konfiguration"
 
-#: modules/sysadmin/views.py:144
+#: modules/sysadmin/views.py:143
 msgid "User created successfully."
 msgstr "Benutzer erfolgreich erstellt."
 
 #: modules/sysadmin/templates/sysadmin/snippets/menu.html:27
-#: modules/sysadmin/views.py:157
+#: modules/sysadmin/views.py:156
 msgid "User management"
 msgstr "Benutzerverwaltung"
 
@@ -2100,25 +2100,23 @@ msgstr "Einen neuen lokalen Benutzer registrieren"
 msgid "Unique identifier of this template."
 msgstr "Eindeutiger Identifier dieses Templates."
 
-#: modules/templates/forms.py:87
+#: modules/templates/forms.py:84
 msgid ""
-"Public visibility automatically grants any logged-in user read "
-"permissions for this template. More fine-grained permissions can be "
-"specified separately."
+"Public visibility automatically grants EVERY logged-in user read "
+"permissions for this template."
 msgstr ""
-"Öffentliche Sichtbarkeit gewährt jedem angemeldeten Benutzer automatisch "
-"Leserechte für dieses Template. Feingranularere Berechtigungen können "
-"separat festgelegt werden."
+"Öffentliche Sichtbarkeit gewährt JEDEM angemeldeten Benutzer automatisch "
+"Leserechte für dieses Template."
 
-#: modules/templates/forms.py:133
+#: modules/templates/forms.py:129
 msgid "Unique identifier of a record."
 msgstr "Eindeutiger Identifier eines Records."
 
-#: modules/templates/forms.py:140
+#: modules/templates/forms.py:136
 msgid "Optional type of a record, e.g. dataset, device, etc."
 msgstr "Optionaler Typ eines Records, z.B. Datensatz, Gerät usw."
 
-#: modules/templates/forms.py:275
+#: modules/templates/forms.py:271
 msgid "Create template"
 msgstr "Template erstellen"
 

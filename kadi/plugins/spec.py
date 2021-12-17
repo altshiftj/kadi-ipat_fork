@@ -21,8 +21,7 @@ hookspec = HookspecMarker("kadi")
 def kadi_register_blueprints(app):
     """Hook for registering custom Flask blueprints.
 
-    An example Flask blueprint, including a custom static path, could look like the
-    following:
+    An example Flask blueprint could look like the following:
 
     .. code-block:: python3
 
@@ -31,10 +30,15 @@ def kadi_register_blueprints(app):
         bp = Blueprint(
             'my_plugin',
             __name__,
+            url_prefix='/my_plugin',
             template_folder='templates',
             static_folder='static',
-            static_url_path='/my_plugin/static',
         )
+
+    The optional parameters of this example blueprint specify a custom URL prefix, a
+    folder for HTML templates and a folder for static files, respectively. The template
+    and static folders should be relative to the blueprint's root path. In this example,
+    static files will be accessible using the path */my_plugin/static/<filename>*.
 
     :param app: The application object, which is used to register the blueprint via
         its ``register_blueprint`` method.
