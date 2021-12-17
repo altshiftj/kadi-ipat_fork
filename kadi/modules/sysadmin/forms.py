@@ -81,7 +81,7 @@ class BaseConfigForm(KadiForm):
 
 
 class CustomizationConfigForm(BaseConfigForm):
-    """A form for use in setting new global config items related to customization."""
+    """A form for use in setting global config items related to customization."""
 
     index_text = LFTextAreaField(
         _l("Index text"),
@@ -100,3 +100,14 @@ class CustomizationConfigForm(BaseConfigForm):
         super().__init__(
             *args, ignored_fields={"index_image", "remove_image"}, **kwargs
         )
+
+
+class MiscConfigForm(BaseConfigForm):
+    """A form for use in setting miscellaneous global config items."""
+
+    robots_noindex = BooleanField(
+        _l("Do not index website"),
+        description=_l(
+            "Exclude this website from being indexed by all major search engines."
+        ),
+    )

@@ -54,7 +54,7 @@ def set_sys_config(key, value):
     database.
 
     :param key: The key of the config item.
-    :param value: The value of the config item.
+    :param value: The value of the config item, which needs to be JSON serializable.
     :return: The created or updated config item or ``None`` if either the given key or
         value are invalid.
     """

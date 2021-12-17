@@ -364,6 +364,20 @@ Miscellaneous
 
     Defaults to ``[]``.
 
+.. data:: ROBOTS_NOINDEX
+
+    Exclude a public Kadi4Mat instance from being indexed by search engines. This
+    applies to the entire website, including all outgoing links. When set retroactively,
+    it might take a while until existing results are deleted from the various search
+    indices.
+
+    Note that some web crawlers might not recognise this option, but it should work for
+    all major search engines.
+
+    Defaults to ``False``.
+
+    |sysadmin-ui|
+
 Plugins
 ~~~~~~~
 

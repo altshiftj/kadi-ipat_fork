@@ -23,12 +23,18 @@
   <div class="card">
     {% include "sysadmin/snippets/menu.html" %}
 
-    <nav-tabs :tabs="['customization']">
+    <nav-tabs :tabs="['customization', 'misc']">
       <template #customization-head>
         {% trans %}Customization{% endtrans %}
       </template>
       <template #customization-body>
         {% include "sysadmin/snippets/config_customization.html" %}
+      </template>
+      <template #misc-head>
+        {% trans %}Miscellaneous{% endtrans %}
+      </template>
+      <template #misc-body>
+        {% include "sysadmin/snippets/config_misc.html" %}
       </template>
     </nav-tabs>
   </div>

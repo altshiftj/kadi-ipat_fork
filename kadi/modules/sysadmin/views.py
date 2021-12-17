@@ -21,6 +21,7 @@ from flask_babel import gettext as _
 
 from .blueprint import bp
 from .forms import CustomizationConfigForm
+from .forms import MiscConfigForm
 from .utils import delete_index_image
 from .utils import save_index_image
 from .utils import sysadmin_required
@@ -84,9 +85,13 @@ def view_information():
 @qparam("tab", default="customization")
 def manage_config(qparams):
     """Page for sysadmins to manage global config items."""
+    post_success = False
+
     customization_form = CustomizationConfigForm(_suffix="customization")
+    misc_form = MiscConfigForm(_suffix="misc")
 
     if qparams["tab"] == "customization" and customization_form.validate_on_submit():
+        post_success = True
         customization_form.set_config_values()
 
         if customization_form.remove_image.data:
@@ -95,15 +100,20 @@ def manage_config(qparams):
             delete_index_image(keep_config=True)
             save_index_image(request.files[customization_form.index_image.name])
 
+    elif qparams["tab"] == "misc" and misc_form.validate_on_submit():
+        post_success = True
+        misc_form.set_config_values()
+
+    if post_success:
         db.session.commit()
         flash(_("Changes saved successfully."), "success")
-
-        return redirect(url_for("sysadmin.manage_config", tab="customization"))
+        return redirect(url_for("sysadmin.manage_config", tab=qparams["tab"]))
 
     return render_template(
         "sysadmin/manage_config.html",
         title=_("Configuration"),
         customization_form=customization_form,
+        misc_form=misc_form,
     )
 
 

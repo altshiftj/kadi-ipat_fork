@@ -18,6 +18,7 @@
       <input type="checkbox" :id="field.id" :name="field.name" :disabled="disabled" :class="classes" v-model="input">
       <label class="form-check-label" :for="field.id">{{ field.label }}</label>
     </div>
+    <small class="form-text text-muted mt-0">{{ field.description }}</small>
   </div>
 </template>
 

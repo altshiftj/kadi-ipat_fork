@@ -27,7 +27,7 @@ def test_view_information(client, dummy_user, user_session):
 
 
 def test_manage_config_customization(client, dummy_user, user_session):
-    """Test the "customization" tab of the "sysadmin.manage_config" endpoint."""
+    """Test the general "sysadmin.manage_config" endpoint."""
     dummy_user.is_sysadmin = True
     endpoint = url_for("sysadmin.manage_config", tab="customization")
 
@@ -38,6 +38,7 @@ def test_manage_config_customization(client, dummy_user, user_session):
         response = client.post(endpoint, data={"index_text": "test"})
 
         check_view_response(response, status_code=302)
+        assert response.location == endpoint
         assert get_sys_config("INDEX_TEXT", use_fallback=False) == "test"
 
 

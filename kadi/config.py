@@ -237,6 +237,8 @@ class BaseConfig:
 
     RESOURCES_MAX_AGE = const.ONE_WEEK
 
+    ROBOTS_NOINDEX = False
+
     SENTRY_DSN = None
 
     SMTP_HOST = "localhost"

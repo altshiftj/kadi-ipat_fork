@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-12-15 09:37+0100\n"
+"POT-Creation-Date: 2021-12-17 12:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -158,7 +158,7 @@ msgstr ""
 
 #: modules/accounts/forms.py:68 modules/accounts/forms.py:84
 #: modules/accounts/views.py:65 modules/main/templates/main/index.html:52
-#: templates/base.html:157
+#: templates/base.html:155
 msgid "Login"
 msgstr ""
 
@@ -291,15 +291,15 @@ msgstr ""
 
 #: modules/accounts/templates/accounts/base.html:19
 #: modules/accounts/templates/accounts/view_user_base.html:19
-#: modules/accounts/views.py:375 modules/collections/forms.py:247
+#: modules/accounts/views.py:380 modules/collections/forms.py:247
 #: modules/groups/forms.py:117 modules/records/forms.py:379
 #: modules/sysadmin/templates/sysadmin/manage_users.html:54
-#: modules/templates/forms.py:356 templates/base.html:54
+#: modules/templates/forms.py:356 templates/base.html:55
 msgid "Users"
 msgstr ""
 
 #: modules/accounts/templates/accounts/snippets/view_user_menu.html:23
-#: modules/accounts/views.py:402
+#: modules/accounts/views.py:407
 msgid "Resources"
 msgstr ""
 
@@ -320,7 +320,7 @@ msgstr ""
 #: modules/groups/templates/groups/snippets/manage_member_rules.html:17
 #: modules/main/templates/main/home.html:41
 #: modules/main/templates/main/index.html:43 modules/main/views.py:78
-#: templates/base.html:227
+#: templates/base.html:225
 msgid "Help"
 msgstr ""
 
@@ -380,14 +380,14 @@ msgid "No users."
 msgstr ""
 
 #: modules/accounts/templates/accounts/snippets/select_user.html:18
-#: modules/accounts/templates/accounts/users.html:50
+#: modules/accounts/templates/accounts/users.html:47
 #: modules/accounts/templates/accounts/view_user.html:45
 #: modules/accounts/templates/accounts/view_user.html:121
 #: modules/groups/forms.py:143
 msgid "Account type"
 msgstr ""
 
-#: modules/accounts/templates/accounts/users.html:58
+#: modules/accounts/templates/accounts/users.html:55
 #: modules/accounts/templates/accounts/view_user.html:96
 msgid "Member since"
 msgstr ""
@@ -402,7 +402,7 @@ msgstr ""
 #: modules/records/templates/records/manage_file_base.html:19
 #: modules/records/templates/records/manage_links.html:28
 #: modules/records/templates/records/manage_record_base.html:19
-#: modules/records/views.py:82 templates/base.html:50
+#: modules/records/views.py:82 templates/base.html:51
 msgid "Records"
 msgstr ""
 
@@ -432,7 +432,7 @@ msgstr ""
 #: modules/records/forms.py:370
 #: modules/records/templates/records/manage_links.html:34
 #: modules/records/templates/records/snippets/view_links.html:69
-#: templates/base.html:51
+#: templates/base.html:52
 msgid "Collections"
 msgstr ""
 
@@ -458,7 +458,7 @@ msgstr ""
 #: modules/groups/templates/groups/view_group.html:41
 #: modules/templates/templates/templates/base.html:19
 #: modules/templates/templates/templates/manage_template_base.html:19
-#: modules/templates/views.py:49 templates/base.html:53
+#: modules/templates/views.py:49 templates/base.html:54
 msgid "Templates"
 msgstr ""
 
@@ -475,7 +475,7 @@ msgstr ""
 #: modules/groups/templates/groups/base.html:19
 #: modules/groups/templates/groups/manage_group_base.html:19
 #: modules/groups/views.py:50 modules/records/forms.py:381
-#: modules/templates/forms.py:358 templates/base.html:52
+#: modules/templates/forms.py:358 templates/base.html:53
 msgid "Groups"
 msgstr ""
 
@@ -545,7 +545,7 @@ msgstr ""
 
 #: modules/accounts/templates/accounts/snippets/view_user_menu.html:19
 #: modules/settings/templates/settings/snippets/menu.html:19
-#: modules/settings/views.py:102 templates/base.html:131
+#: modules/settings/views.py:102 templates/base.html:129
 msgid "Profile"
 msgstr ""
 
@@ -686,7 +686,7 @@ msgstr ""
 #: modules/records/views.py:174 modules/records/views.py:298
 #: modules/records/views.py:310 modules/records/views.py:333
 #: modules/records/views.py:458 modules/settings/views.py:93
-#: modules/sysadmin/views.py:107 modules/templates/views.py:184
+#: modules/sysadmin/views.py:110 modules/templates/views.py:184
 #: modules/templates/views.py:218 modules/templates/views.py:259
 msgid "Changes saved successfully."
 msgstr ""
@@ -775,7 +775,7 @@ msgstr ""
 
 #: modules/collections/templates/collections/manage_permissions.html:28
 #: modules/collections/templates/collections/snippets/manage_collection_menu.html:19
-#: modules/main/api/internal/get.py:93 templates/base.html:85
+#: modules/main/api/internal/get.py:93 templates/base.html:86
 msgid "Collection"
 msgstr ""
 
@@ -1027,7 +1027,7 @@ msgid "Rules"
 msgstr ""
 
 #: modules/groups/templates/groups/snippets/manage_group_menu.html:19
-#: modules/main/api/internal/get.py:94 templates/base.html:90
+#: modules/main/api/internal/get.py:94 templates/base.html:91
 msgid "Group"
 msgstr ""
 
@@ -1104,20 +1104,20 @@ msgstr ""
 msgid "Templates shared with this group"
 msgstr ""
 
-#: modules/main/views.py:58 templates/base.html:45 templates/base.html:225
+#: modules/main/views.py:58 templates/base.html:46 templates/base.html:223
 #: templates/snippets/breadcrumb_home.html:16
 msgid "Home"
 msgstr ""
 
 #: modules/main/views.py:72 modules/settings/forms.py:65
-#: templates/base.html:226
+#: templates/base.html:224
 msgid "About"
 msgstr ""
 
 #: modules/main/api/internal/get.py:92 modules/records/forms.py:330
 #: modules/records/templates/records/snippets/manage_record_menu.html:19
 #: modules/templates/templates/templates/templates.html:27
-#: templates/base.html:80
+#: templates/base.html:81
 msgid "Record"
 msgstr ""
 
@@ -1127,7 +1127,7 @@ msgid "Template"
 msgstr ""
 
 #: modules/main/templates/main/about.html:26
-#: modules/main/templates/main/about.html:41 templates/base.html:251
+#: modules/main/templates/main/about.html:41 templates/base.html:249
 msgid "https://www.kit.edu/english"
 msgstr ""
 
@@ -1754,7 +1754,7 @@ msgid "Trash"
 msgstr ""
 
 #: modules/settings/templates/settings/base.html:19
-#: modules/settings/templates/settings/base.html:24 templates/base.html:137
+#: modules/settings/templates/settings/base.html:24 templates/base.html:135
 msgid "Settings"
 msgstr ""
 
@@ -1869,13 +1869,21 @@ msgstr ""
 msgid "Shown on the index page next to the index text."
 msgstr ""
 
+#: modules/sysadmin/forms.py:109
+msgid "Do not index website"
+msgstr ""
+
+#: modules/sysadmin/forms.py:110
+msgid "Exclude this website from being indexed by all major search engines."
+msgstr ""
+
 #: modules/sysadmin/templates/sysadmin/snippets/menu.html:19
-#: modules/sysadmin/views.py:74
+#: modules/sysadmin/views.py:70
 msgid "Information"
 msgstr ""
 
 #: modules/sysadmin/templates/sysadmin/snippets/menu.html:23
-#: modules/sysadmin/views.py:113
+#: modules/sysadmin/views.py:115
 msgid "Configuration"
 msgstr ""
 
@@ -1891,7 +1899,7 @@ msgstr ""
 #: modules/sysadmin/templates/sysadmin/base.html:19
 #: modules/sysadmin/templates/sysadmin/base.html:24
 #: modules/sysadmin/templates/sysadmin/manage_users.html:142
-#: templates/base.html:142
+#: templates/base.html:140
 msgid "Sysadmin"
 msgstr ""
 
@@ -1946,6 +1954,10 @@ msgstr ""
 
 #: modules/sysadmin/templates/sysadmin/manage_config.html:28
 msgid "Customization"
+msgstr ""
+
+#: modules/sysadmin/templates/sysadmin/manage_config.html:34
+msgid "Miscellaneous"
 msgstr ""
 
 #: modules/sysadmin/templates/sysadmin/manage_users.html:30
@@ -2102,34 +2114,34 @@ msgid "Copy template"
 msgstr ""
 
 #: modules/workflows/templates/workflows/base.html:19
-#: modules/workflows/views.py:25 templates/base.html:57
+#: modules/workflows/views.py:25 templates/base.html:58
 msgid "Workflows"
 msgstr ""
 
-#: templates/base.html:76
+#: templates/base.html:77
 msgid "New resource"
 msgstr ""
 
-#: templates/base.html:98
+#: templates/base.html:99
 msgid "New template"
 msgstr ""
 
-#: templates/base.html:134
+#: templates/base.html:132
 msgid "My resources"
 msgstr ""
 
-#: templates/base.html:147 templates/base.html:155
+#: templates/base.html:145 templates/base.html:153
 msgid "Logout"
 msgstr ""
 
-#: templates/base.html:235
+#: templates/base.html:233
 msgid "Language"
 msgstr ""
 
-#: templates/base.html:238
+#: templates/base.html:236
 msgid "Select a language"
 msgstr ""
 
-#: templates/base.html:252
+#: templates/base.html:250
 msgid "Karlsruhe Institute of Technology"
 msgstr ""

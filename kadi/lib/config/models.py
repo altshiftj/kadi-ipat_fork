@@ -54,7 +54,7 @@ class ConfigItem(SimpleReprMixin, TimestampMixin, db.Model):
         """Create a new config item and add it to the database session.
 
         :param key: The key of the config item.
-        :param value: The value of the config item.
+        :param value: The value of the config item, which needs to be JSON serializable.
         :return: The new :class:`.ConfigItem` object.
         """
         config_item = cls(key=key, value=value)

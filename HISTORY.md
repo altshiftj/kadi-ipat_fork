@@ -8,6 +8,8 @@
   configurable via the graphical sysadmin interface.
 * Added a plugin hook ``kadi_get_index_templates`` for more complex
   customization needs of the index page.
+* Added an option to exclude a public Kadi4Mat instance from search indices,
+  which is also configurable via the graphical sysadmin interface.
 
 **Changes**
 
