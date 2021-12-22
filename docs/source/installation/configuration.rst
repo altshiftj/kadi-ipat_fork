@@ -227,6 +227,16 @@ well as other system-relevant and miscellaneous configurations.
 Customization
 ~~~~~~~~~~~~~
 
+.. data:: BROADCAST_MESSAGE
+
+    Markdown formatted text shown at the top of all pages to all logged-in users. Users
+    are able to dismiss a broadcast message, but it will reappear whenever its content
+    is changed.
+
+    Defaults to ``""``.
+
+    |sysadmin-ui|
+
 .. data:: INDEX_IMAGE
 
     An absolute path to a JPEG or PNG image file, which will be shown on the index page

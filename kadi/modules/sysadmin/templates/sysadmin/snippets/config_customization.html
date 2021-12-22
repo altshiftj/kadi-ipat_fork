@@ -15,7 +15,8 @@
 <submission-form enctype="multipart/form-data">
   {{ render_csrf() }}
 
-  <markdown-field :field="{{ json_field(customization_form.index_text) }}"></markdown-field>
+  <markdown-field :field="{{ json_field(customization_form.broadcast_message) }}" :rows="5"></markdown-field>
+  <markdown-field :field="{{ json_field(customization_form.index_text) }}" :rows="5"></markdown-field>
   <file-field :field="{{ json_field(customization_form.index_image) }}"
               :mimetypes="{{ config['IMAGE_MIMETYPES'] }}"
               :max-size="{{ config['MAX_IMAGE_SIZE'] }}"

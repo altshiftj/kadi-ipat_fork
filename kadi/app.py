@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import hashlib
 import json
 import logging
 import os
@@ -356,6 +357,7 @@ def _setup_jinja(app):
             "has_permission": has_permission,
             "json_field": json_field,
             "json_user": json_user,
+            "md5_hash": lambda x: hashlib.md5(x.encode()).hexdigest(),
             "registration_allowed": LocalProvider.registration_allowed,
             "static_url": static_url,
             "template_hook": template_hook,

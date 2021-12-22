@@ -21,6 +21,7 @@
                        :initial-value="field.data"
                        :link-endpoint="linkEndpoint"
                        :image-endpoint="imageEndpoint"
+                       :rows="rows"
                        :has-error="props.hasError"
                        @input="input = $event">
       </markdown-editor>
@@ -46,6 +47,10 @@ export default {
     imageEndpoint: {
       type: String,
       default: null,
+    },
+    rows: {
+      type: Number,
+      default: 8,
     },
   },
   watch: {

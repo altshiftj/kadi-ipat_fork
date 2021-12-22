@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-12-17 15:28+0100\n"
+"POT-Creation-Date: 2021-12-22 19:59+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -165,7 +165,7 @@ msgstr "Passwort"
 
 #: modules/accounts/forms.py:68 modules/accounts/forms.py:84
 #: modules/accounts/views.py:65 modules/main/templates/main/index.html:52
-#: templates/base.html:155
+#: templates/base.html:165
 msgid "Login"
 msgstr "Anmelden"
 
@@ -303,7 +303,7 @@ msgstr "Passwort zurücksetzen"
 #: modules/accounts/views.py:380 modules/collections/forms.py:243
 #: modules/groups/forms.py:113 modules/records/forms.py:375
 #: modules/sysadmin/templates/sysadmin/manage_users.html:54
-#: modules/templates/forms.py:352 templates/base.html:55
+#: modules/templates/forms.py:352 templates/base.html:67
 msgid "Users"
 msgstr "Benutzer"
 
@@ -329,7 +329,7 @@ msgstr "Login mit Shibboleth"
 #: modules/groups/templates/groups/snippets/manage_member_rules.html:17
 #: modules/main/templates/main/home.html:41
 #: modules/main/templates/main/index.html:43 modules/main/views.py:78
-#: templates/base.html:225
+#: templates/base.html:247
 msgid "Help"
 msgstr "Hilfe"
 
@@ -344,13 +344,13 @@ msgstr "Bestätigen Sie ihre E-Mail-Adresse"
 #: modules/accounts/templates/accounts/request_email_confirmation.html:24
 #, python-format
 msgid ""
-"Your registered email address <strong>%(email)s</strong> needs to be "
-"confirmed before proceeding."
+"Your registered email address %(strong_open)s%(email)s%(strong_close)s "
+"needs to be confirmed before proceeding."
 msgstr ""
-"Ihre registrierte E-Mail-Adresse <strong>%(email)s</strong> muss "
-"bestätigt werden, bevor Sie fortfahren können."
+"Ihre registrierte E-Mail-Adresse %(strong_open)s%(email)s%(strong_close)s"
+" muss bestätigt werden, bevor Sie fortfahren können."
 
-#: modules/accounts/templates/accounts/request_email_confirmation.html:27
+#: modules/accounts/templates/accounts/request_email_confirmation.html:28
 msgid ""
 "If you have not received a confirmation email yet, please click the "
 "button below to resend it."
@@ -417,7 +417,7 @@ msgstr "Mitglied seit"
 #: modules/records/templates/records/manage_file_base.html:19
 #: modules/records/templates/records/manage_links.html:28
 #: modules/records/templates/records/manage_record_base.html:19
-#: modules/records/views.py:82 templates/base.html:51
+#: modules/records/views.py:82 templates/base.html:63
 msgid "Records"
 msgstr "Records"
 
@@ -447,7 +447,7 @@ msgstr "Keine Records."
 #: modules/records/forms.py:366
 #: modules/records/templates/records/manage_links.html:34
 #: modules/records/templates/records/snippets/view_links.html:69
-#: templates/base.html:52
+#: templates/base.html:64
 msgid "Collections"
 msgstr "Collections"
 
@@ -473,7 +473,7 @@ msgstr "Keine Collections."
 #: modules/groups/templates/groups/view_group.html:41
 #: modules/templates/templates/templates/base.html:19
 #: modules/templates/templates/templates/manage_template_base.html:19
-#: modules/templates/views.py:49 templates/base.html:54
+#: modules/templates/views.py:49 templates/base.html:66
 msgid "Templates"
 msgstr "Templates"
 
@@ -490,7 +490,7 @@ msgstr "Mit diesem Benutzer geteilte Templates"
 #: modules/groups/templates/groups/base.html:19
 #: modules/groups/templates/groups/manage_group_base.html:19
 #: modules/groups/views.py:50 modules/records/forms.py:377
-#: modules/templates/forms.py:354 templates/base.html:53
+#: modules/templates/forms.py:354 templates/base.html:65
 msgid "Groups"
 msgstr "Gruppen"
 
@@ -560,7 +560,7 @@ msgstr "Bitte wählen Sie ihre Institution aus"
 
 #: modules/accounts/templates/accounts/snippets/view_user_menu.html:19
 #: modules/settings/templates/settings/snippets/menu.html:19
-#: modules/settings/views.py:102 templates/base.html:129
+#: modules/settings/views.py:102 templates/base.html:139
 msgid "Profile"
 msgstr "Profil"
 
@@ -803,7 +803,7 @@ msgstr "Kind-Collections"
 
 #: modules/collections/templates/collections/manage_permissions.html:28
 #: modules/collections/templates/collections/snippets/manage_collection_menu.html:19
-#: modules/main/api/internal/get.py:93 templates/base.html:86
+#: modules/main/api/internal/get.py:93 templates/base.html:93
 msgid "Collection"
 msgstr "Collection"
 
@@ -987,7 +987,7 @@ msgstr "Bild"
 msgid "Create group"
 msgstr "Gruppe erstellen"
 
-#: modules/groups/forms.py:95 modules/sysadmin/forms.py:97
+#: modules/groups/forms.py:95 modules/sysadmin/forms.py:103
 msgid "Remove current image"
 msgstr "Aktuelles Bild entfernen"
 
@@ -1065,7 +1065,7 @@ msgid "Rules"
 msgstr "Regeln"
 
 #: modules/groups/templates/groups/snippets/manage_group_menu.html:19
-#: modules/main/api/internal/get.py:94 templates/base.html:91
+#: modules/main/api/internal/get.py:94 templates/base.html:98
 msgid "Group"
 msgstr "Gruppe"
 
@@ -1152,20 +1152,20 @@ msgstr "Mit dieser Gruppe geteilte Records"
 msgid "Templates shared with this group"
 msgstr "Mit dieser Gruppe geteilte Templates"
 
-#: modules/main/views.py:58 templates/base.html:46 templates/base.html:223
+#: modules/main/views.py:58 templates/base.html:57 templates/base.html:245
 #: templates/snippets/breadcrumb_home.html:16
 msgid "Home"
 msgstr "Home"
 
 #: modules/main/views.py:72 modules/settings/forms.py:65
-#: templates/base.html:224
+#: templates/base.html:246
 msgid "About"
 msgstr "Über"
 
 #: modules/main/api/internal/get.py:92 modules/records/forms.py:326
 #: modules/records/templates/records/snippets/manage_record_menu.html:19
 #: modules/templates/templates/templates/templates.html:27
-#: templates/base.html:81
+#: templates/base.html:88 templates/base.html:109
 msgid "Record"
 msgstr "Record"
 
@@ -1173,16 +1173,6 @@ msgstr "Record"
 #: modules/templates/templates/templates/snippets/manage_template_menu.html:19
 msgid "Template"
 msgstr "Template"
-
-#: modules/main/templates/main/about.html:26
-#: modules/main/templates/main/about.html:41 templates/base.html:249
-msgid "https://www.kit.edu/english"
-msgstr "https://www.kit.edu"
-
-#: modules/main/templates/main/about.html:29
-#: modules/main/templates/main/about.html:37
-msgid "https://www.iam.kit.edu/cms/english"
-msgstr "https://www.iam.kit.edu/cms"
 
 #: modules/main/templates/main/home.html:31
 #: modules/main/templates/main/index.html:31
@@ -1204,7 +1194,7 @@ msgstr "Starten"
 
 #: modules/main/templates/main/home.html:56
 #: modules/records/templates/records/records.html:24
-#: modules/workflows/templates/workflows/workflows.html:34
+#: modules/workflows/templates/workflows/workflows.html:31
 msgid "Create new record"
 msgstr "Neuen Record erstellen"
 
@@ -1241,13 +1231,15 @@ msgid "View all"
 msgstr "Alle anzeigen"
 
 #: modules/main/templates/main/index.html:33
+#, python-format
 msgid ""
-"Kadi4Mat is the <strong>Karlsruhe Data Infrastructure for Materials "
-"Science</strong>, an open source software for managing research data."
+"Kadi4Mat is the %(strong_open)sKarlsruhe Data Infrastructure for "
+"Materials Science%(strong_close)s, an open source software for managing "
+"research data."
 msgstr ""
-"Kadi4Mat ist die <strong>Karlsruher Dateninfrastruktur für die "
-"Materialwissenschaften</strong>, eine Open-Source-Software zur Verwaltung"
-" von Forschungsdaten."
+"Kadi4Mat ist die %(strong_open)sKarlsruher Dateninfrastruktur für die "
+"Materialwissenschaften%(strong_close)s, eine Open-Source-Software zur "
+"Verwaltung von Forschungsdaten."
 
 #: modules/main/templates/main/snippets/header.html:22
 msgid "Karlsruhe Data Infrastructure"
@@ -1334,7 +1326,7 @@ msgstr "Keine Beschreibung."
 #: modules/records/export.py:170
 #: modules/records/templates/records/view_file.html:61
 #: modules/templates/templates/templates/templates.html:68
-#: modules/workflows/templates/workflows/workflows.html:65
+#: modules/workflows/templates/workflows/workflows.html:62
 #: templates/snippets/resources/basic_info.html:51
 msgid "Created by"
 msgstr "Erstellt von"
@@ -1684,7 +1676,7 @@ msgstr "Alle herunterladen"
 
 #: modules/records/templates/records/snippets/view_files.html:54
 #: modules/templates/templates/templates/templates.html:74
-#: modules/workflows/templates/workflows/workflows.html:71
+#: modules/workflows/templates/workflows/workflows.html:68
 msgid "Last modified"
 msgstr "Zuletzt geändert"
 
@@ -1825,7 +1817,7 @@ msgid "Trash"
 msgstr "Papierkorb"
 
 #: modules/settings/templates/settings/base.html:19
-#: modules/settings/templates/settings/base.html:24 templates/base.html:135
+#: modules/settings/templates/settings/base.html:24 templates/base.html:145
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -1932,26 +1924,34 @@ msgid "Restore"
 msgstr "Wiederherstellen"
 
 #: modules/sysadmin/forms.py:87
+msgid "Broadcast message"
+msgstr "Broadcast-Nachricht"
+
+#: modules/sysadmin/forms.py:89
+msgid "Shown at the top of all pages to all logged-in users."
+msgstr "Wird oben auf allen Seiten für alle angemeldeten Benutzer angezeigt."
+
+#: modules/sysadmin/forms.py:93
 msgid "Index text"
 msgstr "Indextext"
 
-#: modules/sysadmin/forms.py:89
+#: modules/sysadmin/forms.py:95
 msgid "Shown on the index page next to the index image."
 msgstr "Wird auf der Startseite neben dem Indexbild angezeigt."
 
-#: modules/sysadmin/forms.py:93
+#: modules/sysadmin/forms.py:99
 msgid "Index image"
 msgstr "Indexbild"
 
-#: modules/sysadmin/forms.py:94
+#: modules/sysadmin/forms.py:100
 msgid "Shown on the index page next to the index text."
 msgstr "Wird auf der Startseite neben dem Indextext angezeigt."
 
-#: modules/sysadmin/forms.py:109
+#: modules/sysadmin/forms.py:115
 msgid "Do not index website"
 msgstr "Website nicht indizieren"
 
-#: modules/sysadmin/forms.py:110
+#: modules/sysadmin/forms.py:116
 msgid "Exclude this website from being indexed by all major search engines."
 msgstr ""
 "Diese Website von der Indizierung durch alle gängigen Suchmaschinen "
@@ -1979,7 +1979,7 @@ msgstr "Benutzerverwaltung"
 #: modules/sysadmin/templates/sysadmin/base.html:19
 #: modules/sysadmin/templates/sysadmin/base.html:24
 #: modules/sysadmin/templates/sysadmin/manage_users.html:142
-#: templates/base.html:140
+#: templates/base.html:150
 msgid "Sysadmin"
 msgstr "Sysadmin"
 
@@ -2173,6 +2173,7 @@ msgstr "Neues Template erstellen"
 #: modules/templates/templates/templates/snippets/view_overview.html:72
 #: modules/templates/templates/templates/snippets/view_overview.html:89
 #: modules/templates/templates/templates/templates.html:30
+#: templates/base.html:112
 msgid "Extras"
 msgstr "Extras"
 
@@ -2197,34 +2198,34 @@ msgid "Copy template"
 msgstr "Template kopieren"
 
 #: modules/workflows/templates/workflows/base.html:19
-#: modules/workflows/views.py:25 templates/base.html:58
+#: modules/workflows/views.py:25 templates/base.html:70
 msgid "Workflows"
 msgstr "Workflows"
 
-#: templates/base.html:77
+#: templates/base.html:84
 msgid "New resource"
 msgstr "Neue Ressource"
 
-#: templates/base.html:99
+#: templates/base.html:106
 msgid "New template"
 msgstr "Neues Template"
 
-#: templates/base.html:132
+#: templates/base.html:142
 msgid "My resources"
 msgstr "Meine Ressourcen"
 
-#: templates/base.html:145 templates/base.html:153
+#: templates/base.html:155 templates/base.html:163
 msgid "Logout"
 msgstr "Ausloggen"
 
-#: templates/base.html:233
+#: templates/base.html:257
 msgid "Language"
 msgstr "Sprache"
 
-#: templates/base.html:236
+#: templates/base.html:260
 msgid "Select a language"
 msgstr "Wählen Sie eine Sprache"
 
-#: templates/base.html:250
+#: templates/base.html:275
 msgid "Karlsruhe Institute of Technology"
 msgstr "Karlsruher Institut für Technologie"

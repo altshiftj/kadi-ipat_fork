@@ -14,12 +14,12 @@
 
 {% extends "base.html" %}
 
-{% block meta %}
+{% block head %}
   <link rel="preload" href="{{ static_url('images/kadi_bg.png') }}" as="image" type="image/png">
 {% endblock %}
 
 {% block content %}
-  <language-prompt preferred-locale="{{ preferred_locale }}"></language-prompt>
+  <language-prompt class="mb-4" preferred-locale="{{ preferred_locale }}"></language-prompt>
 
   {% include "main/snippets/header.html" %}
 
@@ -30,9 +30,9 @@
           <h5>
             <strong>{% trans %}Welcome to Kadi4Mat.{% endtrans %}</strong>
           </h5>
-          {% trans trimmed %}
-            Kadi4Mat is the <strong>Karlsruhe Data Infrastructure for Materials Science</strong>, an open source
-            software for managing research data.
+          {% trans strong_open="<strong>" | safe, strong_close="</strong>" | safe, trimmed %}
+            Kadi4Mat is the {{ strong_open }}Karlsruhe Data Infrastructure for Materials Science{{ strong_close }}, an
+            open source software for managing research data.
           {% endtrans %}
         </div>
         <div class="col-lg-5">

@@ -81,7 +81,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
     """Flag indicating whether a user's email address is private.
 
     A private email is only visible to the user themselves, while a public one is
-    visible to every logged in user.
+    visible to every logged-in user.
     """
 
     new_user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)

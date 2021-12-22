@@ -145,6 +145,8 @@ class BaseConfig:
 
     BACKEND_TRANSLATIONS_PATH = os.path.join("{root_path}", "translations")
 
+    BROADCAST_MESSAGE = ""
+
     EXPERIMENTAL_FEATURES = True
 
     # Current export types with corresponding titles for different resources.

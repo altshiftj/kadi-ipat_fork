@@ -112,9 +112,9 @@ def user_context(_app, dummy_user):
 
 @pytest.fixture
 def user_session(client, dummy_user):
-    """Fixture to create a new persistent session with a logged in user.
+    """Fixture to create a new persistent session with a logged-in user.
 
-    If no username and password are given, the logged in user will be the dummy user.
+    If no username and password are given, the logged-in user will be the dummy user.
     """
 
     @contextmanager

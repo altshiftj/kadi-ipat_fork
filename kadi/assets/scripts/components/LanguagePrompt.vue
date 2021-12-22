@@ -13,14 +13,12 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card bg-light mb-4" v-if="showLangPrompt">
+  <div class="card" v-if="showLangPrompt">
     <div class="card-body">
       <div class="row align-items-center">
         <div class="col-lg-9">
           Based on your browser settings, you seem to prefer a different language. Do you want to change the current
           language?
-          <br>
-          <small>Note that translations may not be complete yet.</small>
         </div>
         <div class="col-lg-3 mt-2 mt-lg-0 d-lg-flex justify-content-end">
           <div>
@@ -37,7 +35,7 @@
 export default {
   data() {
     return {
-      localeKey: 'hide_lang_prompt',
+      storageKey: 'hide_lang_prompt',
       showLangPrompt: false,
     };
   },
@@ -50,12 +48,12 @@ export default {
       window.location.href = `?locale=${this.preferredLocale}`;
     },
     dismissPrompt() {
-      window.localStorage.setItem(this.localeKey, 'true');
+      window.localStorage.setItem(this.storageKey, 'true');
       this.showLangPrompt = false;
     },
   },
   mounted() {
-    if (this.preferredLocale !== kadi.globals.locale && window.localStorage.getItem(this.localeKey) === null) {
+    if (this.preferredLocale !== kadi.globals.locale && window.localStorage.getItem(this.storageKey) === null) {
       this.showLangPrompt = true;
     }
   },

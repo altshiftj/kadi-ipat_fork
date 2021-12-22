@@ -247,8 +247,8 @@ main {
   width: 350px;
 }
 
-.pre-wrap {
-  white-space: pre-wrap;
+.text-black {
+  color: black !important;
 }
 
 .type-badge {
@@ -258,6 +258,14 @@ main {
 
 .vh-75 {
   height: 75vh !important;
+}
+
+.ws-normal {
+  white-space: normal;
+}
+
+.ws-pre-wrap {
+  white-space: pre-wrap;
 }
 
 [tabindex='-1']:focus {

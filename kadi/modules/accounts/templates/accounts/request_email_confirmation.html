@@ -21,8 +21,9 @@
         <div class="card-header">{% trans %}Confirm your email address{% endtrans %}</div>
         <div class="card-body">
           <p>
-            {% trans trimmed %}
-              Your registered email address <strong>{{ email }}</strong> needs to be confirmed before proceeding.
+            {% trans strong_open="<strong>" | safe, strong_close="</strong>" | safe, trimmed %}
+              Your registered email address {{ strong_open }}{{ email }}{{ strong_close }} needs to be confirmed before
+              proceeding.
             {% endtrans %}
             {% trans trimmed %}
               If you have not received a confirmation email yet, please click the button below to resend it.

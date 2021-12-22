@@ -14,12 +14,12 @@
 
 {% extends "base.html" %}
 
-{% block meta %}
+{% block head %}
   <link rel="preload" href="{{ static_url('images/kadi_bg.png') }}" as="image" type="image/png">
 {% endblock %}
 
 {% block content %}
-  <language-prompt preferred-locale="{{ preferred_locale }}"></language-prompt>
+  <language-prompt class="mb-4" preferred-locale="{{ preferred_locale }}"></language-prompt>
 
   {% include "main/snippets/header.html" %}
 

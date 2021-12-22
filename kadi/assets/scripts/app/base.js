@@ -14,9 +14,10 @@
 
 import Visibility from 'visibilityjs';
 
-import BaseNavSearch from 'scripts/lib/components/BaseNavSearch.vue';
-import NotificationAlert from 'scripts/lib/components/NotificationAlert.vue';
-import NotificationToast from 'scripts/lib/components/NotificationToast.vue';
+import BroadcastMessage from 'scripts/lib/components/base/BroadcastMessage.vue';
+import NotificationAlert from 'scripts/lib/components/base/NotificationAlert.vue';
+import NotificationToast from 'scripts/lib/components/base/NotificationToast.vue';
+import QuickSearch from 'scripts/lib/components/base/QuickSearch.vue';
 
 // Stop the logo animation once the site loaded and the current animation iteration finished.
 const stopAnimation = () => [].forEach.call(document.querySelectorAll('.kadi-logo'), (el) => {
@@ -28,10 +29,10 @@ const stopAnimation = () => [].forEach.call(document.querySelectorAll('.kadi-log
   el.addEventListener('webkitAnimationIteration', stopAnimation);
 });
 
-// Scroll required inputs to a more sensible location, also taking different layouts into account.
+// Scroll required inputs to a more sensible location, also taking different page layouts into account.
 window.addEventListener('invalid', (e) => kadi.utils.scrollIntoView(e.target), true);
 
-// To handle global, short lived alerts.
+// Vue instance for handling global, short lived alerts.
 const alertsVm = new Vue({
   el: '#notification-alerts',
   components: {
@@ -76,7 +77,7 @@ const alertsVm = new Vue({
 kadi.alert = alertsVm.alert;
 
 if (kadi.globals.user_active) {
-  // Global keyboard shortcuts.
+  // Register global keyboard shortcuts.
   const keyMapping = {
     'H': '',
     'R': 'records',
@@ -102,15 +103,23 @@ if (kadi.globals.user_active) {
     }
   });
 
-  // Base navigation bar quick search.
+  // Vue instance for the quick search in the navigation bar.
   new Vue({
-    el: '#base-nav-search',
+    el: '#quick-search',
     components: {
-      BaseNavSearch,
+      QuickSearch,
     },
   });
 
-  // To handle global, persistent notifications.
+  // Vue instance for the global broadcast message.
+  new Vue({
+    el: '#broadcast-message',
+    components: {
+      BroadcastMessage,
+    },
+  });
+
+  // Vue instance for handling global, persistent notifications.
   const toastsVm = new Vue({
     el: '#notification-toasts',
     components: {

@@ -136,7 +136,7 @@
 </template>
 
 <script>
-import undoRedoMixin from 'scripts/lib/mixins/undo-redo-mixin';
+import undoRedoMixin from 'scripts/lib/components/mixins/undo-redo-mixin';
 
 export default {
   mixins: [undoRedoMixin],

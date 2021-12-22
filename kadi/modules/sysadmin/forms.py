@@ -83,6 +83,12 @@ class BaseConfigForm(KadiForm):
 class CustomizationConfigForm(BaseConfigForm):
     """A form for use in setting global config items related to customization."""
 
+    broadcast_message = LFTextAreaField(
+        _l("Broadcast message"),
+        filters=[empty_str],
+        description=_l("Shown at the top of all pages to all logged-in users."),
+    )
+
     index_text = LFTextAreaField(
         _l("Index text"),
         filters=[empty_str],

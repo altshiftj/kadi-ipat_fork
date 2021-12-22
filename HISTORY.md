@@ -10,6 +10,8 @@
   customization needs of the index page.
 * Added an option to exclude a public Kadi4Mat instance from search indices,
   which is also configurable via the graphical sysadmin interface.
+* Added a customizable broadcast message, which is also configurable via the
+  graphical sysadmin interface.
 
 **Changes**
 
