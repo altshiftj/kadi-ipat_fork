@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import json
 from datetime import timezone
 
 from flask_babel import gettext as _
@@ -18,6 +19,7 @@ from flask_babel import ngettext
 from flask_wtf import FlaskForm
 from wtforms import BooleanField as _BooleanField
 from wtforms import DateTimeField
+from wtforms import Field
 from wtforms import FileField as _FileField
 from wtforms import IntegerField as _IntegerField
 from wtforms import PasswordField as _PasswordField
@@ -114,8 +116,8 @@ class FileField(_FileField, DictFieldMixin):
 
     def to_dict(self):
         data = super().to_dict()
-        data["data"] = None
 
+        data["data"] = None
         return data
 
 
@@ -149,8 +151,8 @@ class UTCDateTimeField(DateTimeField, DictFieldMixin):
 
     def to_dict(self):
         data = super().to_dict()
-        data["data"] = self._value()
 
+        data["data"] = self._value()
         return data
 
 
@@ -186,8 +188,8 @@ class DynamicSelectField(_SelectField, DictFieldMixin):
 
     def to_dict(self):
         data = super().to_dict()
-        data["data"] = self.initial
 
+        data["data"] = self.initial
         return data
 
 
@@ -209,8 +211,8 @@ class DynamicMultiSelectField(SelectMultipleField, DictFieldMixin):
 
     def to_dict(self):
         data = super().to_dict()
-        data["data"] = self.initial
 
+        data["data"] = self.initial
         return data
 
 
@@ -259,6 +261,26 @@ class TagsField(DynamicMultiSelectField):
                 data.append(value)
 
         self.data = data
+
+
+class JSONField(Field, DictFieldMixin):
+    """Custom field that processes its data as JSON."""
+
+    def _value(self):
+        return self.data
+
+    def process_formdata(self, valuelist):
+        if valuelist:
+            try:
+                self.data = json.loads(valuelist[0])
+            except Exception as e:
+                raise ValueError(_("Invalid JSON data.")) from e
+
+    def to_dict(self):
+        data = super().to_dict()
+
+        data["data"] = self._value()
+        return data
 
 
 class ValidateUUID:

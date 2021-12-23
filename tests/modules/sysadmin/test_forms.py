@@ -15,8 +15,27 @@ from werkzeug.datastructures import MultiDict
 
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.config.models import ConfigItem
+from kadi.lib.forms import KadiForm
 from kadi.lib.forms import StringField
 from kadi.modules.sysadmin.forms import BaseConfigForm
+from kadi.modules.sysadmin.forms import NavFooterField
+
+
+def test_nav_footer_field():
+    """Test if the custom "NavFooterField" works correctly."""
+
+    class _TestForm(KadiForm):
+        test = NavFooterField("Test")
+
+    form = _TestForm(formdata=MultiDict({"test": '[["foo", "bar"]]'}))
+
+    assert form.validate
+    assert form.test.data == [["foo", "bar"]]
+
+    form = _TestForm(formdata=MultiDict({"test": '{"foo": "bar"}'}))
+
+    assert not form.validate()
+    assert "Invalid data." in form.errors["test"]
 
 
 def test_base_config_form():

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-12-22 19:59+0100\n"
+"POT-Creation-Date: 2021-12-23 18:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -61,18 +61,22 @@ msgstr ""
 msgid "weeks"
 msgstr ""
 
-#: lib/forms.py:234
+#: lib/forms.py:236
 msgid "Tags must not be empty."
 msgstr ""
 
-#: lib/forms.py:239
+#: lib/forms.py:241
 #, python-format
 msgid "Tags cannot be longer than %(num)d character."
 msgid_plural "Tags cannot be longer than %(num)d characters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/forms.py:329
+#: lib/forms.py:277
+msgid "Invalid JSON data."
+msgstr ""
+
+#: lib/forms.py:351
 msgid "Identifier is already in use."
 msgstr ""
 
@@ -651,7 +655,7 @@ msgstr ""
 #: modules/collections/forms.py:207 modules/groups/forms.py:97
 #: modules/records/forms.py:306 modules/records/forms.py:474
 #: modules/settings/forms.py:74 modules/settings/forms.py:118
-#: modules/sysadmin/forms.py:37 modules/templates/forms.py:328
+#: modules/sysadmin/forms.py:63 modules/templates/forms.py:328
 msgid "Save changes"
 msgstr ""
 
@@ -955,7 +959,7 @@ msgstr ""
 msgid "Create group"
 msgstr ""
 
-#: modules/groups/forms.py:95 modules/sysadmin/forms.py:103
+#: modules/groups/forms.py:95 modules/sysadmin/forms.py:136
 msgid "Remove current image"
 msgstr ""
 
@@ -1318,7 +1322,7 @@ msgstr ""
 msgid "No record links."
 msgstr ""
 
-#: modules/records/extras.py:409 modules/records/extras.py:412
+#: modules/records/extras.py:410
 msgid "Invalid extra metadata."
 msgstr ""
 
@@ -1848,35 +1852,47 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
-#: modules/sysadmin/forms.py:87
+#: modules/sysadmin/forms.py:43 modules/sysadmin/forms.py:47
+msgid "Invalid data."
+msgstr ""
+
+#: modules/sysadmin/forms.py:113
 msgid "Broadcast message"
 msgstr ""
 
-#: modules/sysadmin/forms.py:89
+#: modules/sysadmin/forms.py:115
 msgid "Shown at the top of all pages to all logged-in users."
 msgstr ""
 
-#: modules/sysadmin/forms.py:93
+#: modules/sysadmin/forms.py:119
+msgid "Navigation footer items"
+msgstr ""
+
+#: modules/sysadmin/forms.py:120
+msgid "Shown on all pages in the footer next to the existing navigation items."
+msgstr ""
+
+#: modules/sysadmin/forms.py:126
 msgid "Index text"
 msgstr ""
 
-#: modules/sysadmin/forms.py:95
+#: modules/sysadmin/forms.py:128
 msgid "Shown on the index page next to the index image."
 msgstr ""
 
-#: modules/sysadmin/forms.py:99
+#: modules/sysadmin/forms.py:132
 msgid "Index image"
 msgstr ""
 
-#: modules/sysadmin/forms.py:100
+#: modules/sysadmin/forms.py:133
 msgid "Shown on the index page next to the index text."
 msgstr ""
 
-#: modules/sysadmin/forms.py:115
+#: modules/sysadmin/forms.py:148
 msgid "Do not index website"
 msgstr ""
 
-#: modules/sysadmin/forms.py:116
+#: modules/sysadmin/forms.py:149
 msgid "Exclude this website from being indexed by all major search engines."
 msgstr ""
 
@@ -2137,14 +2153,14 @@ msgstr ""
 msgid "Logout"
 msgstr ""
 
-#: templates/base.html:257
+#: templates/base.html:259
 msgid "Language"
 msgstr ""
 
-#: templates/base.html:260
+#: templates/base.html:262
 msgid "Select a language"
 msgstr ""
 
-#: templates/base.html:275
+#: templates/base.html:277
 msgid "Karlsruhe Institute of Technology"
 msgstr ""

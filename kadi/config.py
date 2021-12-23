@@ -158,8 +158,6 @@ class BaseConfig:
     # Path for fonts used outside the web browser context.
     FONTS_PATH = os.path.join("{root_path}", "assets", "fonts")
 
-    FOOTER_NAV_ITEMS = []
-
     FRONTEND_TRANSLATIONS_PATH = os.path.join("{root_path}", "assets", "translations")
 
     # Valid MIME types for direct image previews and user and group images.
@@ -203,6 +201,8 @@ class BaseConfig:
     MIGRATIONS_PATH = os.path.join("{root_path}", "migrations")
 
     MISC_UPLOADS_PATH = None
+
+    NAV_FOOTER_ITEMS = []
 
     # Maximum size in bytes for files sent directly to a client for preview.
     PREVIEW_MAX_SIZE = 25 * const.ONE_MB

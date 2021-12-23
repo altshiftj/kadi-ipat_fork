@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 
 from kadi.lib.config.core import get_sys_config
@@ -18,9 +19,34 @@ from kadi.lib.config.core import set_sys_config
 from kadi.lib.conversion import empty_str
 from kadi.lib.forms import BooleanField
 from kadi.lib.forms import FileField
+from kadi.lib.forms import JSONField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import SubmitField
+
+
+class NavFooterField(JSONField):
+    """Custom field to process and validate navigation footer items.
+
+    Only performs some basic validation to make sure the overall structure of the items
+    is valid.
+    """
+
+    def _value(self):
+        return self.data if self.data else []
+
+    def process_formdata(self, valuelist):
+        super().process_formdata(valuelist)
+
+        if valuelist:
+            if not isinstance(self.data, list):
+                raise ValueError(_("Invalid data."))
+
+            for item in self.data:
+                if not isinstance(item, list) or len(item) != 2:
+                    raise ValueError(_("Invalid data."))
+        else:
+            self.data = []
 
 
 class BaseConfigForm(KadiForm):
@@ -87,6 +113,13 @@ class CustomizationConfigForm(BaseConfigForm):
         _l("Broadcast message"),
         filters=[empty_str],
         description=_l("Shown at the top of all pages to all logged-in users."),
+    )
+
+    nav_footer_items = NavFooterField(
+        _l("Navigation footer items"),
+        description=_l(
+            "Shown on all pages in the footer next to the existing navigation items."
+        ),
     )
 
     index_text = LFTextAreaField(

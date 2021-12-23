@@ -22,7 +22,6 @@ from marshmallow import validates_schema
 from marshmallow import ValidationError
 from marshmallow.validate import Length
 from sqlalchemy.dialects.postgresql import JSONB
-from wtforms import Field
 
 from kadi.ext.db import db
 from kadi.lib.conversion import normalize
@@ -30,6 +29,7 @@ from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.conversion import strip
 from kadi.lib.format import pretty_type_name
 from kadi.lib.forms import DictFieldMixin
+from kadi.lib.forms import JSONField
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyString
 from kadi.lib.utils import is_iterable
@@ -328,7 +328,7 @@ class ExtraSchema(KadiSchema):
             raise ValidationError(validation_errors)
 
 
-class ExtrasField(Field, DictFieldMixin):
+class ExtrasField(JSONField, DictFieldMixin):
     """Custom convenience field to process and validate extra record metadata.
 
     Uses :class:`ExtraSchema` for the validation of the metadata.
@@ -398,23 +398,15 @@ class ExtrasField(Field, DictFieldMixin):
         return []
 
     def process_formdata(self, valuelist):
+        super().process_formdata(valuelist)
+
         if valuelist:
             try:
-                extras = json.loads(valuelist[0])
                 schema = ExtraSchema(is_template=self.is_template, many=True)
-                self.data = schema.load(extras)
+                self.data = schema.load(self.data)
 
             except ValidationError as e:
                 self._validation_errors = e.messages
                 raise ValueError(_("Invalid extra metadata.")) from e
-
-            except Exception as e:
-                raise ValueError(_("Invalid extra metadata.")) from e
         else:
             self.data = []
-
-    def to_dict(self):
-        data = super().to_dict()
-        data["data"] = self._value()
-
-        return data

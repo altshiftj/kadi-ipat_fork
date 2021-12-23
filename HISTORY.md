@@ -4,14 +4,18 @@
 
 **Additions**
 
-* Added basic customization options for the index page, which are also
-  configurable via the graphical sysadmin interface.
-* Added a plugin hook ``kadi_get_index_templates`` for more complex
-  customization needs of the index page.
-* Added an option to exclude a public Kadi4Mat instance from search indices,
-  which is also configurable via the graphical sysadmin interface.
-* Added a customizable broadcast message, which is also configurable via the
-  graphical sysadmin interface.
+* Added two configuration items for customizing the index page, `INDEX_IMAGE`
+  and `INDEX_TEXT`, which are also configurable via the graphical sysadmin
+  interface.
+* Added a plugin hook `kadi_get_index_templates` for more complex customization
+  needs of the index page.
+* Added a configuration item `ROBOTS_NOINDEX` to exclude a public Kadi4Mat
+  instance from search indices, which is also configurable via the graphical
+  sysadmin interface.
+* Added a configuration item `BROADCAST_MESSAGE` to specify a global broadcast
+  message, which is also configurable via the graphical sysadmin interface.
+* Added a plugin hook `kadi_get_nav_footer_items` for more complex
+  customization needs of the configurable navigation footer items.
 
 **Changes**
 
@@ -19,6 +23,11 @@
   visualization page of the respective record.
 * Files of the current record are now listed first when selecting them in the
   markdown editor, if applicable.
+* Renamed the `FOOTER_NAV_ITEMS` configuration item to `NAV_FOOTER_ITEMS`,
+  which uses a more simple structure than before and can also be configured via
+  the graphical sysadmin interface. For more complex customization needs, e.g.
+  custom styling or translations, the new `kadi_get_nav_footer_items` plugin
+  hook may be used instead.
 
 **Fixes**
 

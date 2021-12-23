@@ -20,6 +20,7 @@ from wtforms.validators import StopValidation
 from kadi.lib.forms import check_duplicate_identifier
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
+from kadi.lib.forms import JSONField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import StringField
@@ -121,6 +122,23 @@ def test_utc_date_time_field():
 
     assert form.validate()
     assert form.test.data.tzinfo == timezone.utc
+
+
+def test_json_field():
+    """Test if the custom "JSONField" works correctly."""
+
+    class _TestForm(KadiForm):
+        test = JSONField("Test")
+
+    form = _TestForm(formdata=MultiDict({"test": "[]"}))
+
+    assert form.validate
+    assert form.test.data == []
+
+    form = _TestForm(formdata=MultiDict({"test": "["}))
+
+    assert not form.validate()
+    assert "Invalid JSON data." in form.errors["test"]
 
 
 def test_check_duplicate_identifier(dummy_record):

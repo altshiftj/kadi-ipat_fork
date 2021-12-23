@@ -251,6 +251,18 @@ def kadi_post_resource_change(resource, user, created):
 
 
 @hookspec
+def kadi_get_nav_footer_items():
+    """Hook for collecting templates for navigation items shown in the footer.
+
+    The contents collected by this hook will be shown on all pages in the footer next to
+    the existing navigation items.
+
+    For simple navigation items, without the need for custom styling or translations,
+    the ``NAV_FOOTER_ITEMS`` configuration value may also be used instead.
+    """
+
+
+@hookspec
 def kadi_get_index_templates():
     """Hook for collecting templates shown on the index page.
 
@@ -258,8 +270,7 @@ def kadi_get_index_templates():
     index page.
 
     For simple content, consisting of an image and/or markdown text, the ``INDEX_IMAGE``
-    and ``INDEX_TEXT`` configuration values may also be used instead, which do not
-    require using a plugin.
+    and ``INDEX_TEXT`` configuration values may also be used instead.
     """
 
 

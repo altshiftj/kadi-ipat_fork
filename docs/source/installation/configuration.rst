@@ -5,10 +5,10 @@
 Configuration
 =============
 
-This section explains the most important configuration values, typically specified via a
+This section explains the most important configuration items, typically specified via a
 configuration file, which may need to be set in order to make Kadi4Mat work properly.
 The location of the file containing this configuration and which of the configuration
-values must be set or changed depends on the installation method. It is therefore
+items must be set or changed depends on the installation method. It is therefore
 recommended to have a working (or work in progress) Kadi4Mat :ref:`installation
 <installation>` before reading through this section.
 
@@ -69,7 +69,7 @@ Authentication
 --------------
 
 The configuration concerning authentication is explained separately, as it is a bit more
-complex than other configuration values.
+complex than other configuration items.
 
 .. data:: AUTH_PROVIDERS
 
@@ -98,7 +98,7 @@ complex than other configuration values.
 Each authentication provider also contains various specific configuration options, which
 are all left at their default values in the above example. The following sections
 describe each provider and its options in more detail. Note that all of the listed
-configuration values are the default options of the respective provider.
+configuration items are the default options of the respective provider.
 
 Local
 ~~~~~
@@ -220,7 +220,7 @@ authentication.
 Settings
 --------
 
-In this section all configuration values besides authentication are explained. These
+In this section all configuration items besides authentication are explained. These
 include all dependencies, i.e. third-party systems that Kadi4Mat uses or may use, as
 well as other system-relevant and miscellaneous configurations.
 
@@ -254,6 +254,23 @@ Customization
     :func:`kadi.plugins.spec.kadi_get_index_templates`.
 
     Defaults to ``""``.
+
+    |sysadmin-ui|
+
+.. data:: NAV_FOOTER_ITEMS
+
+    A list of additional navigation items, which are shown on all pages in the footer
+    next to the existing items. Each item consists of a list containing its title and an
+    absolute or relative URL, e.g.:
+
+    .. code-block:: python3
+
+        NAV_FOOTER_ITEMS = [
+           ["Legals", "https://example.com/legals"],
+           ["Privacy policy", "/privacy_policy"],
+        ]
+
+    Defaults to ``[]``.
 
     |sysadmin-ui|
 
@@ -357,22 +374,6 @@ Miscellaneous
     related to workflow functionality.
 
     Defaults to ``False``.
-
-.. data:: FOOTER_NAV_ITEMS
-
-    Additional navigation items to be listed on the left side of the navigation footer.
-    Besides the URL for the navigation item, a title has to be provided in one or more
-    languages. The default language (``"en"``) always has to be provided as it will also
-    be used as fallback, e.g.:
-
-    .. code-block:: python3
-
-        FOOTER_NAV_ITEMS = [
-            ("https://example.com/legals", {"en": "Legals", "de": "Impressum"}),
-            ("https://example.com/privacy", {"en": "Privacy policy", "de": "Datenschutz"}),
-        ]
-
-    Defaults to ``[]``.
 
 .. data:: ROBOTS_NOINDEX
 
