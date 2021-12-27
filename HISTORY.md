@@ -18,6 +18,8 @@
   customization needs of the configurable navigation footer items.
 * Added the functionality to send test emails via the graphical sysadmin
   interface.
+* Added a plugin hook `kadi_get_about_templates` for customizing the about
+  page.
 
 **Changes**
 

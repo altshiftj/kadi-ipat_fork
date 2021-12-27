@@ -275,6 +275,15 @@ def kadi_get_index_templates():
 
 
 @hookspec
+def kadi_get_about_templates():
+    """Hook for collecting templates shown on the about page.
+
+    The contents collected by this hook will be shown below the existing content on the
+    about page.
+    """
+
+
+@hookspec
 def kadi_get_resource_nav_items(resource):
     """Hook for collecting templates for navigation menu items of resources.
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-12-27 15:28+0100\n"
+"POT-Creation-Date: 2021-12-27 17:01+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1161,8 +1161,9 @@ msgstr "Mit dieser Gruppe geteilte Templates"
 msgid "Home"
 msgstr "Home"
 
-#: modules/main/views.py:72 modules/settings/forms.py:65
-#: templates/base.html:246
+#: modules/main/templates/main/home.html:38
+#: modules/main/templates/main/index.html:40 modules/main/views.py:72
+#: modules/settings/forms.py:65 templates/base.html:246
 msgid "About"
 msgstr "Über"
 
@@ -1186,11 +1187,6 @@ msgstr "Willkommen bei Kadi4Mat."
 #: modules/main/templates/main/home.html:33
 msgid "You are currently logged in as"
 msgstr "Sie sind momentan eingeloggt als"
-
-#: modules/main/templates/main/home.html:38
-#: modules/main/templates/main/index.html:40
-msgid "About Kadi4Mat"
-msgstr "Über Kadi4Mat"
 
 #: modules/main/templates/main/home.html:48
 msgid "Get started"
