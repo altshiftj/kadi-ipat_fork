@@ -170,7 +170,6 @@ def test_request_password_reset(client, dummy_user):
 
         check_view_response(response, status_code=302)
         assert response.location == url_for("accounts.login", tab="local")
-        # Just checking for the redirection is not enough here.
         assert "A password reset email has been sent." in get_flashed_messages()
 
 

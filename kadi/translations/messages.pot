@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-12-23 18:32+0100\n"
+"POT-Creation-Date: 2021-12-27 15:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -222,11 +222,11 @@ msgstr ""
 msgid "Local"
 msgstr ""
 
-#: modules/accounts/models.py:416
+#: modules/accounts/models.py:426
 msgid "LDAP"
 msgstr ""
 
-#: modules/accounts/models.py:472
+#: modules/accounts/models.py:482
 msgid "Shibboleth"
 msgstr ""
 
@@ -235,8 +235,8 @@ msgid "Invalid credentials."
 msgstr ""
 
 #: modules/accounts/views.py:134 modules/accounts/views.py:170
-#: modules/accounts/views.py:232 modules/sysadmin/views.py:149
-#: modules/sysadmin/views.py:152
+#: modules/accounts/views.py:232 modules/sysadmin/views.py:163
+#: modules/sysadmin/views.py:166
 msgid "Error registering user."
 msgstr ""
 
@@ -706,8 +706,8 @@ msgstr ""
 #: modules/groups/views.py:150 modules/groups/views.py:164
 #: modules/records/views.py:174 modules/records/views.py:298
 #: modules/records/views.py:310 modules/records/views.py:333
-#: modules/records/views.py:458 modules/settings/views.py:93
-#: modules/sysadmin/views.py:109 modules/templates/views.py:184
+#: modules/records/views.py:458 modules/settings/views.py:95
+#: modules/sysadmin/views.py:123 modules/templates/views.py:184
 #: modules/templates/views.py:218 modules/templates/views.py:259
 msgid "Changes saved successfully."
 msgstr ""
@@ -1708,7 +1708,7 @@ msgstr ""
 msgid "Create token"
 msgstr ""
 
-#: modules/settings/views.py:96
+#: modules/settings/views.py:99
 msgid "Error updating profile."
 msgstr ""
 
@@ -1897,21 +1897,29 @@ msgid "Exclude this website from being indexed by all major search engines."
 msgstr ""
 
 #: modules/sysadmin/templates/sysadmin/snippets/menu.html:19
-#: modules/sysadmin/views.py:70
+#: modules/sysadmin/views.py:72
 msgid "Information"
 msgstr ""
 
+#: modules/sysadmin/views.py:111
+msgid "A test email has been sent."
+msgstr ""
+
+#: modules/sysadmin/views.py:113
+msgid "Could not send test email."
+msgstr ""
+
 #: modules/sysadmin/templates/sysadmin/snippets/menu.html:23
-#: modules/sysadmin/views.py:114
+#: modules/sysadmin/views.py:128
 msgid "Configuration"
 msgstr ""
 
-#: modules/sysadmin/views.py:143
+#: modules/sysadmin/views.py:157
 msgid "User created successfully."
 msgstr ""
 
 #: modules/sysadmin/templates/sysadmin/snippets/menu.html:27
-#: modules/sysadmin/views.py:156
+#: modules/sysadmin/views.py:170
 msgid "User management"
 msgstr ""
 
@@ -2031,6 +2039,26 @@ msgstr ""
 
 #: modules/sysadmin/templates/sysadmin/manage_users.html:164
 msgid "Register a new local user"
+msgstr ""
+
+#: modules/sysadmin/templates/sysadmin/snippets/config_misc.html:20
+msgid "Test email"
+msgstr ""
+
+#: modules/sysadmin/templates/sysadmin/snippets/config_misc.html:22
+msgid ""
+"Send a test email to yourself using the email and SMTP settings the "
+"application is configured with."
+msgstr ""
+
+#: modules/sysadmin/templates/sysadmin/snippets/config_misc.html:25
+msgid ""
+"Note that a success message only indicates that the background task for "
+"sending emails was started successfully."
+msgstr ""
+
+#: modules/sysadmin/templates/sysadmin/snippets/config_misc.html:32
+msgid "Send test email"
 msgstr ""
 
 #: modules/templates/forms.py:70

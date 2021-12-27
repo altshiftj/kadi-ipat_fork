@@ -270,6 +270,9 @@ Customization
            ["Privacy policy", "/privacy_policy"],
         ]
 
+    For more complex customization needs, see also
+    :func:`kadi.plugins.spec.kadi_get_nav_footer_items`.
+
     Defaults to ``[]``.
 
     |sysadmin-ui|

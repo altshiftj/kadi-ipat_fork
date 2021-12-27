@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import get_flashed_messages
+
 from kadi.lib.api.models import AccessToken
 from kadi.lib.oauth.core import create_oauth2_token
 from kadi.lib.oauth.models import OAuth2Token
@@ -20,21 +22,24 @@ from tests.utils import check_view_response
 
 def test_edit_profile(client, dummy_user, user_session):
     """Test the "settings.edit_profile" endpoint."""
+    endpoint = url_for("settings.edit_profile")
+
     with user_session():
         response = client.post(url_for("settings.edit_profile", action="confirm_email"))
-        check_view_response(response)
 
-        response = client.get(url_for("settings.edit_profile"))
+        check_view_response(response, status_code=302)
+        assert response.location == endpoint
+        assert "A confirmation email has been sent." in get_flashed_messages()
+
+        response = client.get(endpoint)
         check_view_response(response)
 
         new_email = "test@example.com"
         dummy_user.identity.email_confirmed = True
-        response = client.post(
-            url_for("settings.edit_profile", action="edit_profile"),
-            data={"email": new_email},
-        )
+        response = client.post(endpoint, data={"email": new_email})
 
         check_view_response(response, status_code=302)
+        assert response.location == endpoint
         assert dummy_user.identity.email == new_email
         assert not dummy_user.identity.email_confirmed
 

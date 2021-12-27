@@ -72,17 +72,13 @@ def _send_mail_task(monkeypatch):
     def _start_send_mail_task(*args):
         return True
 
-    monkeypatch.setattr(
+    for module in [
         "kadi.modules.accounts.views.send_email_confirmation_mail",
-        _start_send_mail_task,
-    )
-    monkeypatch.setattr(
+        "kadi.modules.accounts.views.send_password_reset_mail",
         "kadi.modules.settings.views.send_email_confirmation_mail",
-        _start_send_mail_task,
-    )
-    monkeypatch.setattr(
-        "kadi.modules.accounts.views.send_password_reset_mail", _start_send_mail_task
-    )
+        "kadi.modules.sysadmin.views.send_test_mail",
+    ]:
+        monkeypatch.setattr(module, _start_send_mail_task)
 
 
 @pytest.fixture(autouse=True)

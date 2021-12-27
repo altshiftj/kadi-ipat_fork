@@ -18,6 +18,7 @@ from flask import redirect
 from flask import render_template
 from flask import request
 from flask_babel import gettext as _
+from flask_login import current_user
 
 from .blueprint import bp
 from .forms import CustomizationConfigForm
@@ -34,6 +35,7 @@ from kadi.modules.accounts.models import User
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
+from kadi.modules.notifications.mails import send_test_mail
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.templates.models import Template
@@ -83,6 +85,7 @@ def view_information():
 @bp.route("/config", methods=["GET", "POST"])
 @sysadmin_required
 @qparam("tab", default="customization")
+@qparam("action")
 def manage_config(qparams):
     """Page for sysadmins to manage global config items."""
     post_success = False
@@ -100,9 +103,20 @@ def manage_config(qparams):
             delete_index_image(keep_config=True)
             save_index_image(request.files[customization_form.index_image.name])
 
-    elif qparams["tab"] == "misc" and misc_form.validate_on_submit():
-        post_success = True
-        misc_form.set_config_values()
+    elif qparams["tab"] == "misc":
+        if request.method == "POST" and qparams["action"] == "test_email":
+            if send_test_mail(
+                current_user.identity.email, current_user.identity.displayname
+            ):
+                flash(_("A test email has been sent."), "success")
+            else:
+                flash(_("Could not send test email."), "danger")
+
+            return redirect(url_for("sysadmin.manage_config", tab=qparams["tab"]))
+
+        if misc_form.validate_on_submit():
+            post_success = True
+            misc_form.set_config_values()
 
     if post_success:
         db.session.commit()

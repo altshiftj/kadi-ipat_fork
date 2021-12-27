@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import get_flashed_messages
+
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import LocalIdentity
@@ -27,7 +29,7 @@ def test_view_information(client, dummy_user, user_session):
 
 
 def test_manage_config_customization(client, dummy_user, user_session):
-    """Test the general "sysadmin.manage_config" endpoint."""
+    """Test the "customization" tab of the "sysadmin.manage_config" endpoint."""
     dummy_user.is_sysadmin = True
     endpoint = url_for("sysadmin.manage_config", tab="customization")
 
@@ -40,6 +42,30 @@ def test_manage_config_customization(client, dummy_user, user_session):
         check_view_response(response, status_code=302)
         assert response.location == endpoint
         assert get_sys_config("INDEX_TEXT", use_fallback=False) == "test"
+
+
+def test_manage_config_misc(client, dummy_user, user_session):
+    """Test the "misc" tab of the "sysadmin.manage_config" endpoint."""
+    dummy_user.is_sysadmin = True
+    endpoint = url_for("sysadmin.manage_config", tab="misc")
+
+    with user_session():
+        response = client.post(
+            url_for("sysadmin.manage_config", tab="misc", action="test_email")
+        )
+
+        check_view_response(response, status_code=302)
+        assert response.location == endpoint
+        assert "A test email has been sent." in get_flashed_messages()
+
+        response = client.get(endpoint)
+        check_view_response(response)
+
+        response = client.post(endpoint, data={"robots_noindex": "true"})
+
+        check_view_response(response, status_code=302)
+        assert response.location == endpoint
+        assert get_sys_config("ROBOTS_NOINDEX", use_fallback=False) is True
 
 
 def test_manage_users(client, dummy_user, user_session):

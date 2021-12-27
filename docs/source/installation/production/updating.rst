@@ -16,8 +16,8 @@ Preparations
 
 Before performing the update, it is highly recommended to take a look at the
 :ref:`update notes <installation-production-update-notes>` below to be informed about
-any new installation requirements or considerations between versions. The current
-version that a Kadi4Mat installation uses can be retrieved in various ways:
+any new installation requirements or other changes between versions. The current version
+that a Kadi4Mat installation uses can be retrieved in various ways:
 
 * Via the *Information* tab in the sysadmin web interface, which will also show whether
   the current version is up to date. See :ref:`Configuration
@@ -61,9 +61,19 @@ Finally, all services can be started again:
 Update notes
 ------------
 
-The following section lists all changes (and corresponding versions) that may require
-additional pre- or post-installation steps for existing installations. For a full list
-of changes, please refer to the :ref:`release history <release-history>`.
+The following section lists all changes, and corresponding versions, that may require
+additional pre- or post-installation/configuration steps for existing installations. For
+a full list of changes, please also refer to the :ref:`release history
+<release-history>`.
+
+Version 0.21.0
+~~~~~~~~~~~~~~
+
+* Renamed the ``FOOTER_NAV_ITEMS`` :ref:`configuration <installation-configuration>`
+  item to ``NAV_FOOTER_ITEMS``, which uses a more simple structure than before and can
+  also be configured via the graphical sysadmin interface. For more complex
+  customization needs, e.g. custom styling or translations, the new
+  :func:`kadi.plugins.spec.kadi_get_nav_footer_items` plugin hook may be used instead.
 
 Version 0.19.0
 ~~~~~~~~~~~~~~

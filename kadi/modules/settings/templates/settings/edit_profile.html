@@ -42,7 +42,7 @@
         <hr>
       {% endif %}
 
-      <submission-form action="?action=edit_profile" enctype="multipart/form-data">
+      <submission-form enctype="multipart/form-data">
         {{ render_csrf() }}
 
         <text-field :field="{{ json_field(form.displayname) }}"></text-field>

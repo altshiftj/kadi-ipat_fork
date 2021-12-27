@@ -53,50 +53,50 @@ def _send_email_confirmation_mail(identity):
 
 @bp.route("", methods=["GET", "POST"])
 @login_required
-@qparam("action", default="edit_profile")
+@qparam("action")
 def edit_profile(qparams):
     """Page for a user to edit their profile."""
     identity = current_user.identity
     form = EditProfileForm(current_user)
 
     if request.method == "POST":
-        if qparams["action"] == "edit_profile":
-            if form.validate():
-                # User attributes are always editable.
-                update_object(
-                    current_user,
-                    about=form.about.data,
-                    email_is_private=not form.show_email.data,
-                )
-
-                if form.remove_image.data:
-                    delete_user_image(current_user)
-                elif form.image.data:
-                    delete_user_image(current_user)
-                    save_user_image(current_user, request.files[form.image.name])
-
-                # Currently, we assume the display name is always editable.
-                identity.displayname = form.displayname.data
-
-                # Currently, we assume only emails of local accounts are editable and
-                # possibly need to be (re-)confirmed after changing them.
-                if identity.type == "local" and identity.email != form.email.data:
-                    update_object(
-                        identity, email=form.email.data, email_confirmed=False
-                    )
-
-                    if LocalProvider.email_confirmation_required():
-                        _send_email_confirmation_mail(identity)
-
-                db.session.commit()
-
-                flash(_("Changes saved successfully."), "success")
+        if qparams["action"] == "confirm_email":
+            if identity.type == "local" and not identity.email_confirmed:
+                _send_email_confirmation_mail(identity)
                 return redirect(url_for("settings.edit_profile"))
 
-            flash(_("Error updating profile."), "danger")
+        elif form.validate():
+            # User attributes are always editable.
+            update_object(
+                current_user,
+                about=form.about.data,
+                email_is_private=not form.show_email.data,
+            )
 
-        elif identity.type == "local" and not identity.email_confirmed:
-            _send_email_confirmation_mail(identity)
+            if form.remove_image.data:
+                delete_user_image(current_user)
+            elif form.image.data:
+                delete_user_image(current_user)
+                save_user_image(current_user, request.files[form.image.name])
+
+            # Currently, we assume the display name is always editable.
+            identity.displayname = form.displayname.data
+
+            # Currently, we assume only emails of local accounts are editable and
+            # possibly need to be (re-)confirmed after changing them.
+            if identity.type == "local" and identity.email != form.email.data:
+                update_object(identity, email=form.email.data, email_confirmed=False)
+
+                if LocalProvider.email_confirmation_required():
+                    _send_email_confirmation_mail(identity)
+
+            db.session.commit()
+
+            flash(_("Changes saved successfully."), "success")
+            return redirect(url_for("settings.edit_profile"))
+
+        else:
+            flash(_("Error updating profile."), "danger")
 
     return render_template(
         "settings/edit_profile.html", title=_("Profile"), form=form, identity=identity

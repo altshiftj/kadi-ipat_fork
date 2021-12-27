@@ -22,8 +22,10 @@ def send_email_confirmation_mail(email, displayname, token):
     Uses :func:`kadi.modules.notifications.tasks.start_send_mail_task` to send the mail.
 
     :param email: The recipient address.
-    :param displayname: The display name of the user.
-    :param token: A JWT returned by :meth:`.LocalIdentity.get_email_confirmation_token`.
+    :param displayname: The display name of the addressed user.
+    :param token: A JWT as returned by
+        :meth:`.LocalIdentity.get_email_confirmation_token` corresponding to the
+        identity of the addressed user.
     :return: ``True`` if the task was started successfully, ``False`` otherwise.
     """
     text_message = render_template(
@@ -31,7 +33,6 @@ def send_email_confirmation_mail(email, displayname, token):
         displayname=displayname,
         token=token,
     )
-
     html_message = render_template(
         "notifications/mails/email_confirmation.html",
         displayname=displayname,
@@ -52,20 +53,44 @@ def send_password_reset_mail(email, displayname, token):
     Uses :func:`kadi.modules.notifications.tasks.start_send_mail_task` to send the mail.
 
     :param email: The recipient address.
-    :param displayname: The display name of the user.
-    :param token: A JWT returned by :meth:`.LocalIdentity.get_password_reset_token`.
+    :param displayname: The display name of the addressed user.
+    :param token: A JWT returned by :meth:`.LocalIdentity.get_password_reset_token`
+        corresponding to the identity of the addressed user.
     :return: ``True`` if the task was started successfully, ``False`` otherwise.
     """
     text_message = render_template(
         "notifications/mails/password_reset.txt", displayname=displayname, token=token
     )
-
     html_message = render_template(
         "notifications/mails/password_reset.html", displayname=displayname, token=token
     )
 
     return start_send_mail_task(
         subject="[Kadi4Mat] Password reset request",
+        message=text_message,
+        html_message=html_message,
+        to_addresses=[email],
+    )
+
+
+def send_test_mail(email, displayname):
+    """Send a test mail in a background task.
+
+    Uses :func:`kadi.modules.notifications.tasks.start_send_mail_task` to send the mail.
+
+    :param email: The recipient address.
+    :param displayname: The display name of the addressed user.
+    :return: ``True`` if the task was started successfully, ``False`` otherwise.
+    """
+    text_message = render_template(
+        "notifications/mails/test_email.txt", displayname=displayname
+    )
+    html_message = render_template(
+        "notifications/mails/test_email.html", displayname=displayname
+    )
+
+    return start_send_mail_task(
+        subject="[Kadi4Mat] Test email",
         message=text_message,
         html_message=html_message,
         to_addresses=[email],

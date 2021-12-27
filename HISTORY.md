@@ -16,6 +16,8 @@
   message, which is also configurable via the graphical sysadmin interface.
 * Added a plugin hook `kadi_get_nav_footer_items` for more complex
   customization needs of the configurable navigation footer items.
+* Added the functionality to send test emails via the graphical sysadmin
+  interface.
 
 **Changes**
 
@@ -23,11 +25,8 @@
   visualization page of the respective record.
 * Files of the current record are now listed first when selecting them in the
   markdown editor, if applicable.
-* Renamed the `FOOTER_NAV_ITEMS` configuration item to `NAV_FOOTER_ITEMS`,
-  which uses a more simple structure than before and can also be configured via
-  the graphical sysadmin interface. For more complex customization needs, e.g.
-  custom styling or translations, the new `kadi_get_nav_footer_items` plugin
-  hook may be used instead.
+* Renamed the `FOOTER_NAV_ITEMS` configuration item to `NAV_FOOTER_ITEMS`.
+  Please see the relevant update notes in the documentation.
 
 **Fixes**
 
