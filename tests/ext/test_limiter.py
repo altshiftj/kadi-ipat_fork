@@ -22,15 +22,15 @@ from tests.utils import check_view_response
 
 
 def _exhaust_rate_limit(
-    client, endpoint, limit, is_api_response=False, is_limited=True
+    client, endpoint, limit_per_sec, is_api_response=False, is_limited=True
 ):
     # Reset the limit each time, as we are only testing global limits.
     limiter.reset()
 
-    for i in range(limit + 1):
+    for i in range(limit_per_sec + 1):
         response = client.get(url_for(endpoint))
 
-        if i < limit or not is_limited:
+        if i < limit_per_sec or not is_limited:
             assert response.status_code != 429
         else:
             if is_api_response:
@@ -53,20 +53,21 @@ def _exhaust_rate_limit(
 
 def test_ip_whitelist(monkeypatch, client):
     """Test the IP whitelist for rate limiting."""
-    rate_limit = 0
-    for limit in parse_many(current_app.config["RATELIMIT_ANONYMOUS_USER"]):
-        if limit.granularity[0] == 1:
-            rate_limit = limit.amount
+    limit_per_sec = 0
 
-    _exhaust_rate_limit(client, "main.index", rate_limit, is_limited=False)
+    for limit in parse_many(current_app.config["RATELIMIT_ANONYMOUS_USER"]):
+        if limit.GRANULARITY.name == "second":
+            limit_per_sec = limit.amount
+
+    _exhaust_rate_limit(client, "main.index", limit_per_sec, is_limited=False)
     _exhaust_rate_limit(
-        client, "api.index", rate_limit, is_api_response=True, is_limited=False
+        client, "api.index", limit_per_sec, is_api_response=True, is_limited=False
     )
 
     monkeypatch.setitem(current_app.config, "RATELIMIT_IP_WHITELIST", [])
 
-    _exhaust_rate_limit(client, "main.index", rate_limit)
-    _exhaust_rate_limit(client, "api.index", rate_limit, is_api_response=True)
+    _exhaust_rate_limit(client, "main.index", limit_per_sec)
+    _exhaust_rate_limit(client, "api.index", limit_per_sec, is_api_response=True)
 
 
 def test_app_limits_anonymous(monkeypatch, client):
@@ -74,7 +75,7 @@ def test_app_limits_anonymous(monkeypatch, client):
     monkeypatch.setitem(current_app.config, "RATELIMIT_IP_WHITELIST", [])
 
     for limit in parse_many(current_app.config["RATELIMIT_ANONYMOUS_USER"]):
-        if limit.granularity[0] == 1:
+        if limit.GRANULARITY.name == "second":
             _exhaust_rate_limit(client, "main.index", limit.amount)
             _exhaust_rate_limit(client, "api.index", limit.amount, is_api_response=True)
 
@@ -82,6 +83,7 @@ def test_app_limits_anonymous(monkeypatch, client):
 def test_app_limits_authenticated(monkeypatch, client):
     """Test the global rate limit per second for authenticated users."""
     monkeypatch.setitem(current_app.config, "RATELIMIT_IP_WHITELIST", [])
+
     # Using the normal user fixtures seems to cause issues with the test client and the
     # way Flask-Limiter works internally.
     monkeypatch.setattr(
@@ -89,6 +91,6 @@ def test_app_limits_authenticated(monkeypatch, client):
     )
 
     for limit in parse_many(current_app.config["RATELIMIT_AUTHENTICATED_USER"]):
-        if limit.granularity[0] == 1:
+        if limit.GRANULARITY.name == "second":
             _exhaust_rate_limit(client, "main.index", limit.amount)
             _exhaust_rate_limit(client, "api.index", limit.amount, is_api_response=True)

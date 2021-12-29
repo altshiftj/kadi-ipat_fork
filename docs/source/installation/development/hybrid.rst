@@ -39,7 +39,7 @@ container and persist all data in a named volume called ``elasticsearch``:
 
 .. code-block:: bash
 
-    sudo docker run --name elasticsearch -d -p 9200:9200 -v elasticsearch:/usr/share/elasticsearch/data -e discovery.type=single-node -e xpack.security.enabled=false -e "ES_JAVA_OPTS=-Xms512m -Xmx512m" elasticsearch:7.16.1
+    sudo docker run --name elasticsearch -d -p 9200:9200 -v elasticsearch:/usr/share/elasticsearch/data -e discovery.type=single-node -e xpack.security.enabled=false -e "ES_JAVA_OPTS=-Xms512m -Xmx512m" elasticsearch:7.16.2
 
 For more information about managing the containers, please refer to the official
 documentation of `Docker <https://docs.docker.com>`__.

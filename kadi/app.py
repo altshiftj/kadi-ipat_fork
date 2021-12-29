@@ -160,6 +160,7 @@ def _load_config(app, flask_env, config):
     # Flask only sets this automatically when using an environment variable.
     app.config["ENV"] = flask_env
 
+    # Interpolate all values that use placeholders.
     interpolations = {
         "instance_path": app.instance_path,
         "root_path": app.root_path,
@@ -175,7 +176,7 @@ def _load_config(app, flask_env, config):
     max_size = max(app.config["UPLOAD_CHUNK_SIZE"], app.config["MAX_IMAGE_SIZE"])
     app.config["MAX_CONTENT_LENGTH"] = max_size + const.ONE_MB
 
-    # See also: kadi.cli.commands.assets
+    # Set up the manifest mapping, see also "kadi.cli.commands.assets".
     app.config["MANIFEST_MAPPING"] = None
     manifest_path = app.config["MANIFEST_PATH"]
 
@@ -186,6 +187,10 @@ def _load_config(app, flask_env, config):
     # Specify the amount of "X-Forwarded-*" header values to trust.
     if app.config["PROXY_FIX_ENABLE"]:
         app.wsgi_app = ProxyFix(app.wsgi_app, **app.config["PROXY_FIX_HEADERS"])
+
+    # Allow the previous (now deprecated) way to set the storage used for rate limiting.
+    if "RATELIMIT_STORAGE_URL" in app.config:
+        app.config["RATELIMIT_STORAGE_URI"] = app.config["RATELIMIT_STORAGE_URL"]
 
     # Verify that the most important, required config values have at least been set.
     if not app.testing:
@@ -245,7 +250,7 @@ def _init_extensions(app):
 
 def _init_i18n(app):
     # Done here, since both the extension and the plugins need to be initialized. See
-    # also: kadi.cli.commands.i18n
+    # also "kadi.cli.commands.i18n".
     translations_path = app.config["BACKEND_TRANSLATIONS_PATH"]
 
     with app.app_context():
@@ -285,6 +290,20 @@ def _init_celery(app):
     celery.tasks.register(_purge_record_task)
 
 
+def _register_storages(app):
+    storages = {}
+
+    for storage in flatten_list(run_hook("kadi_get_storages")):
+        storage_type = storage.storage_type
+
+        if storage_type not in storages:
+            storages[storage_type] = storage
+        else:
+            warnings.warn(f"Storage of type '{storage_type}' is already registered.")
+
+    app.config["STORAGES"] = storages
+
+
 def _init_app(app):
     # Register custom URL converters.
     app.url_map.converters["identifier"] = IdentifierConverter
@@ -302,20 +321,6 @@ def _init_app(app):
     es.init_app(app)
     if app.config["ELASTICSEARCH_HOSTS"]:
         SearchableMixin.register_search_listeners()
-
-
-def _register_storages(app):
-    storages = {}
-
-    for storage in flatten_list(run_hook("kadi_get_storages")):
-        storage_type = storage.storage_type
-
-        if storage_type not in storages:
-            storages[storage_type] = storage
-        else:
-            warnings.warn(f"Storage of type '{storage_type}' is already registered.")
-
-    app.config["STORAGES"] = storages
 
 
 def _register_blueprints(app):

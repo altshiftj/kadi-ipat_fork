@@ -67,7 +67,7 @@ class BaseConfig:
 
     RATELIMIT_HEADERS_ENABLED = True
 
-    RATELIMIT_STORAGE_URL = "redis://localhost:6379/0"
+    RATELIMIT_STORAGE_URI = "redis://localhost:6379/0"
 
     #########
     # Login #
@@ -374,7 +374,7 @@ class TestingConfig(BaseConfig):
     # Limiter #
     ###########
 
-    RATELIMIT_STORAGE_URL = "memory://"
+    RATELIMIT_STORAGE_URI = "memory://"
 
     ##############
     # SQLAlchemy #

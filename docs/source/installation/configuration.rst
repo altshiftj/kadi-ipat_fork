@@ -315,11 +315,11 @@ Dependencies
 
     This value only needs to be changed when running Redis on a different machine/port
     and using authentication or when using another Redis database. It should be safe to
-    use the same Redis connection as for ``RATELIMIT_STORAGE_URL``.
+    use the same Redis connection as for ``RATELIMIT_STORAGE_URI``.
 
     Defaults to ``"redis://localhost:6379/0"``.
 
-.. data:: RATELIMIT_STORAGE_URL
+.. data:: RATELIMIT_STORAGE_URI
 
     The connection string to use for caching information used for rate limiting. Using
     Redis is recommended, which can be specified in the form of

@@ -98,8 +98,10 @@ using:
 
     sudo docker-compose restart
 
+In some cases, it may be necessary to rebuild the main ``kadi`` image or to update
+existing images of other services, which can both be done by running ``run_docker.sh``
+again as described above.
+
 While mainly intended for productive installations, it is also recommended to take a
 look at the :ref:`update notes <installation-production-update-notes>`, since some of
-the listed changes may also be relevant for development environments. In some cases, it
-may be necessary to rebuild the main ``kadi`` image, e.g. by running ``run_docker.sh``
-again as described above.
+the listed changes may also be relevant for development environments.
