@@ -102,7 +102,7 @@
       el: '#vm',
       methods: {
         restoreResource(resource) {
-          if (!window.confirm(i18n.t('warning.restoreResourceTitle', {title: resource.title}))) {
+          if (!window.confirm('{{ _("Are you sure you want to restore this resource?") }}')) {
             return;
           }
 
@@ -111,15 +111,15 @@
           axios.post(resource._actions.restore)
             .then(() => {
               this.$refs.pagination.update();
-              kadi.alert(i18n.t('success.restoreResource'), {type: 'success', scrollTo: false});
+              kadi.alert('{{ _("Resource restored successfully.") }}', {type: 'success', scrollTo: false});
             })
             .catch((error) => {
-              kadi.alert(i18n.t('error.restoreResource'), {request: error.request});
+              kadi.alert('{{ _("Error restoring resource.") }}', {request: error.request});
               resource.disabled = false;
             });
         },
         purgeResource(resource) {
-          if (!window.confirm(i18n.t('warning.purgeResourceTitle', {title: resource.title}))) {
+          if (!window.confirm('{{ _("Are you sure you want to permanently delete this resource?") }}')) {
             return;
           }
 
@@ -128,10 +128,10 @@
           axios.post(resource._actions.purge)
             .then(() => {
               this.$refs.pagination.update();
-              kadi.alert(i18n.t('success.deleteResource'), {type: 'success', scrollTo: false});
+              kadi.alert('{{ _("Resource deleted successfully.") }}', {type: 'success', scrollTo: false});
             })
             .catch((error) => {
-              kadi.alert(i18n.t('error.deleteResource'), {request: error.request});
+              kadi.alert('{{ _("Error deleting resource.") }}', {request: error.request});
               resource.disabled = false;
             });
         },

@@ -47,7 +47,7 @@ export default {
       return this.isCollapsed_ ? this.showIconClass : this.hideIconClass;
     },
     collapseText() {
-      return this.isCollapsed_ ? i18n.t('misc.show') : i18n.t('misc.hide');
+      return this.isCollapsed_ ? $t('Show') : $t('Hide');
     },
   },
   watch: {

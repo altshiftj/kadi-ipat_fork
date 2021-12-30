@@ -137,7 +137,6 @@ def create_app(flask_env=None, config=None):
     _load_config(app, flask_env, config)
     _load_plugins(app)
     _init_extensions(app)
-    _init_i18n(app)
     _init_celery(app)
     _init_app(app)
     _register_blueprints(app)
@@ -227,6 +226,7 @@ def _load_plugins(app):
     # Register all builtin hook implementations.
     plugin_manager.register(impl)
 
+    # Simply store the plugin manager instance on the application instance.
     app.plugin_manager = plugin_manager
 
 
@@ -248,28 +248,15 @@ def _init_extensions(app):
         )
 
 
-def _init_i18n(app):
-    # Done here, since both the extension and the plugins need to be initialized. See
-    # also "kadi.cli.commands.i18n".
-    translations_path = app.config["BACKEND_TRANSLATIONS_PATH"]
-
-    with app.app_context():
-        plugin_translations_paths = run_hook("kadi_get_translations_paths")
-
-    if plugin_translations_paths:
-        translations_path = f"{';'.join(plugin_translations_paths)};{translations_path}"
-
-    app.config["BABEL_TRANSLATION_DIRECTORIES"] = translations_path
-
-
 def _init_celery(app):
     # This function will initialize celery for use in both the application and the
     # actual worker processes to start and execute tasks respectively.
-    prefix = "CELERY_"
+
+    config_prefix = "CELERY_"
 
     for key, value in app.config.items():
-        if key.startswith(prefix):
-            setattr(celery.conf, key[len(prefix) :].lower(), value)
+        if key.startswith(config_prefix):
+            setattr(celery.conf, key[len(config_prefix) :].lower(), value)
 
     class ContextTask(celery.Task):
         """Wrapper for tasks to run inside their own application context."""
@@ -280,14 +267,27 @@ def _init_celery(app):
 
     celery.Task = ContextTask
 
-    celery.tasks.register(_clean_resources_task)
-    celery.tasks.register(_send_mail_task)
+    # Manually register all tasks.
     celery.tasks.register(_apply_role_rules_task)
     celery.tasks.register(_clean_files_task)
+    celery.tasks.register(_clean_resources_task)
     celery.tasks.register(_merge_chunks_task)
     celery.tasks.register(_package_files_task)
     celery.tasks.register(_publish_record_task)
     celery.tasks.register(_purge_record_task)
+    celery.tasks.register(_send_mail_task)
+
+
+def _init_i18n(app):
+    # See also "kadi.cli.commands.i18n".
+    translations_path = app.config["BACKEND_TRANSLATIONS_PATH"]
+    plugin_translations_paths = run_hook("kadi_get_translations_paths")
+
+    if plugin_translations_paths:
+        # List the main translations path last, so it will take precedence.
+        translations_path = f"{';'.join(plugin_translations_paths)};{translations_path}"
+
+    app.config["BABEL_TRANSLATION_DIRECTORIES"] = translations_path
 
 
 def _register_storages(app):
@@ -308,14 +308,16 @@ def _init_app(app):
     # Register custom URL converters.
     app.url_map.converters["identifier"] = IdentifierConverter
 
-    # Register miscellaneous plugin hooks.
+    # Register miscellaneous plugin hooks and perform other miscellaneous
+    # initializations.
     with app.app_context():
         run_hook("kadi_register_oauth2_providers", registry=oauth)
+        _init_i18n(app)
         _register_storages(app)
 
-    # Other miscellaneous initializations.
     setup_revisions()
     init_auth_providers(app)
+
     TimestampMixin.register_timestamp_listener()
 
     es.init_app(app)
@@ -324,6 +326,7 @@ def _init_app(app):
 
 
 def _register_blueprints(app):
+    # Register experimental blueprints.
     if app.config["EXPERIMENTAL_FEATURES"]:
         import kadi.modules.workflows.api  # pylint: disable=unused-import
 
@@ -333,6 +336,7 @@ def _register_blueprints(app):
     with app.app_context():
         run_hook("kadi_register_blueprints", app=app)
 
+    # Register all other blueprints.
     app.register_blueprint(api_bp, url_prefix="/api")
     app.register_blueprint(accounts_bp)
     app.register_blueprint(collections_bp, url_prefix="/collections")
@@ -354,6 +358,7 @@ def _setup_jinja(app):
     for builtin in builtins:
         app.jinja_env.globals[builtin.__name__] = builtin
 
+    # Register all other globally used functions.
     app.jinja_env.globals.update(
         {
             "get_locale": get_locale,
@@ -370,6 +375,7 @@ def _setup_jinja(app):
         }
     )
 
+    # Register all globally used filters.
     app.jinja_env.filters.update(
         {
             "duration": duration,
@@ -379,6 +385,7 @@ def _setup_jinja(app):
         }
     )
 
+    # Register all custom extensions.
     app.jinja_env.add_extension("kadi.lib.jinja.SnippetExtension")
 
 
@@ -392,6 +399,7 @@ def _setup_logging(app):
     default_handler.setFormatter(formatter)
     app.logger.setLevel(logging.INFO)
 
+    # Setup SMTP logging, if applicable.
     mail_error_logs = app.config["MAIL_ERROR_LOGS"]
     if mail_error_logs:
         auth = None

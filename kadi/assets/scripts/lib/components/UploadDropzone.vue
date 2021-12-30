@@ -21,7 +21,7 @@
          @dragenter.stop.prevent="isDragging = true"
          @dragleave.stop.prevent="isDragging = false"
          @drop.stop.prevent="dropFiles">
-      <div class="text-muted">{{ i18n.t('uploads.dropzone') }}</div>
+      <div class="text-muted">{{ $t('Drop files here or click to upload.') }}</div>
     </div>
     <input type="file" class="input" multiple @change="inputChange" ref="input">
   </div>

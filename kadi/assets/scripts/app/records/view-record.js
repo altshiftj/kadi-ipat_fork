@@ -63,13 +63,13 @@ new Vue({
             // Use the error message from the backend.
             kadi.alert(error.response.data.description, {type: 'info'});
           } else {
-            kadi.alert(i18n.t('error.packageFiles'), {request: error.request});
+            kadi.alert($t('Error starting packaging task.'), {request: error.request});
           }
         })
         .finally(() => this.requestInProgress = false);
     },
     deleteFile(file) {
-      if (!window.confirm(i18n.t('warning.deleteIdentifier', {identifier: file.name}))) {
+      if (!window.confirm($t('Are you sure you want to delete this file?'))) {
         return;
       }
 
@@ -82,10 +82,10 @@ new Vue({
           if (this.$refs.fileRevisionsPagination) {
             this.$refs.fileRevisionsPagination.update();
           }
-          kadi.alert(i18n.t('success.deleteFile'), {type: 'success', scrollTo: false});
+          kadi.alert($t('File deleted successfully.'), {type: 'success', scrollTo: false});
         })
         .catch((error) => {
-          kadi.alert(i18n.t('error.deleteFile'), {request: error.request});
+          kadi.alert($t('Error deleting file.'), {request: error.request});
           file.disabled = false;
         });
     },

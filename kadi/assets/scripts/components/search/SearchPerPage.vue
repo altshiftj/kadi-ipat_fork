@@ -14,7 +14,7 @@
 
 <template>
   <div class="card">
-    <div class="card-header py-2">{{ i18n.t('search.perPage') }} {{ value }}</div>
+    <div class="card-header py-2">{{ $t('Results per page:') }} {{ value }}</div>
     <range-slider class="mt-3 mx-2 mb-2" :min="min" :initial-value="value" @input="value = $event" @change="change">
     </range-slider>
   </div>

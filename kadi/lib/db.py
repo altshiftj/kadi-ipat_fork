@@ -104,7 +104,8 @@ class TimestampMixin:
     def register_timestamp_listener(cls):
         """Register a listener to automatically update the last modification timestamp.
 
-        Uses SQLAlchemy's ``before_flush`` event.
+        Uses SQLAlchemy's ``before_flush`` event and propagates to all inheriting
+        models.
         """
         db.event.listen(
             db.session, "before_flush", cls._before_flush_timestamp, propagate=True

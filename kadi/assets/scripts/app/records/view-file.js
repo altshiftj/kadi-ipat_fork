@@ -33,7 +33,7 @@ new Vue({
       })
       .catch((error) => {
         if (error.request.status !== 404) {
-          kadi.alert(i18n.t('error.loadFilePreview'), {request: error.request});
+          kadi.alert($t('Error loading file preview.'), {request: error.request});
         } else {
           this.initialized = true;
         }

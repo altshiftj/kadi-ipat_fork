@@ -197,8 +197,8 @@
           this.$set(user, 'disabled', true);
 
           axios.patch(user._actions.change_role, {name: user.system_role})
-            .then(() => kadi.alert(i18n.t('success.changeRole'), {type: 'success', scrollTo: false}))
-            .catch((error) => kadi.alert(i18n.t('error.changeRole'), {request: error.request}))
+            .then(() => kadi.alert('{{ _("Role changed successfully.") }}', {type: 'success', scrollTo: false}))
+            .catch((error) => kadi.alert('{{ _("Error changing role.") }}', {request: error.request}))
             .finally(() => user.disabled = false);
         },
         toggleProperty(user, sysadmin) {
@@ -207,13 +207,16 @@
           axios.patch(sysadmin ? user._actions.toggle_sysadmin : user._actions.toggle_state)
             .then(() => {
               this.$refs.pagination.update();
-              kadi.alert(i18n.t('success.changeState'), {type: 'success', scrollTo: false});
+              kadi.alert('{{ _("State changed successfully.") }}', {type: 'success', scrollTo: false});
             })
-            .catch((error) => kadi.alert(i18n.t('error.changeState'), {request: error.request}))
+            .catch((error) => kadi.alert('{{ _("Error changing state.") }}', {request: error.request}))
             .finally(() => user.disabled = false);
         },
         deleteUser(user) {
-          const person = prompt(i18n.t('warning.deleteUser'), '');
+          let promptMsg = '{{ _("Are you sure you want to delete this user and all their resources?") }}';
+          promptMsg += '\n{{ _("Please enter the username to confirm:") }}';
+
+          const person = prompt(promptMsg, '');
           if (person !== user.identity.username) {
             return;
           }
@@ -223,10 +226,10 @@
           axios.delete(user._actions.delete)
             .then(() => {
               this.$refs.pagination.update();
-              kadi.alert(i18n.t('success.deleteUser'), {type: 'success', scrollTo: false});
+              kadi.alert('{{ _("User deleted successfully.") }}', {type: 'success', scrollTo: false});
             })
             .catch((error) => {
-              kadi.alert(i18n.t('error.deleteUser'), {request: error.request});
+              kadi.alert('{{ _("Error deleting user.") }}', {request: error.request});
               user.disabled = false;
             });
         },

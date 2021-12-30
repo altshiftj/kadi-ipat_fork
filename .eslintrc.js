@@ -23,13 +23,14 @@ module.exports = {
     'plugin:vue/essential',
   ],
   'globals': {
+    '$t': 'readonly',
     'axios': 'readonly',
     'kadi': 'readonly',
-    'i18n': 'readonly',
     'Vue': 'readonly',
   },
   'ignorePatterns': [
     '.eslintrc.js',
+    'i18next-scanner.config.js',
     'kadi/assets/scripts/main.js',
     'kadi/static',
     'kadi/templates/base.html',

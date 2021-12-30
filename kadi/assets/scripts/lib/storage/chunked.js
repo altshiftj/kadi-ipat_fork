@@ -126,7 +126,7 @@ export default class ChunkedUploadStorage extends BaseStorage {
         // Use the error message from the backend.
         kadi.alert(error.response.data.description, {type: 'warning'});
       } else {
-        kadi.alert(i18n.t('error.finishUpload'), {request: error.request});
+        kadi.alert($t('Error finishing upload.'), {request: error.request});
       }
       this.pauseCallback(true, upload);
       return;
@@ -230,7 +230,7 @@ export default class ChunkedUploadStorage extends BaseStorage {
           }
         })
         .catch((error) => {
-          kadi.alert(i18n.t('error.updateUpload'), {request: error.request});
+          kadi.alert($t('Error updating upload status.'), {request: error.request});
         });
     };
 
@@ -265,6 +265,8 @@ export default class ChunkedUploadStorage extends BaseStorage {
   }
 
   async uploadChunks(upload) {
+    const errorMsg = $t('Error uploading chunk.');
+
     // Loop until all chunks have been uploaded successfully. Currently, the chunks are uploaded sequentially.
     while (true) {
       // Check if the upload state was modified from outside.
@@ -311,7 +313,10 @@ export default class ChunkedUploadStorage extends BaseStorage {
           }
 
           timeout += 5000;
-          kadi.alert(i18n.t('error.uploadChunk', {timeout: timeout / 1000}), {request: error.request, timeout});
+
+          const timeoutMsg = $t('Retrying in {{timeout}} seconds.', {timeout: timeout / 1000});
+          kadi.alert(`${errorMsg} ${timeoutMsg}`, {request: error.request, timeout});
+
           await kadi.utils.sleep(timeout);
           /* eslint-enable no-await-in-loop */
         }

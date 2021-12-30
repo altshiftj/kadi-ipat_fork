@@ -1,5 +1,5 @@
 {
-  "allowlist": [],
+  "allowlist": [1005154],
   "low": true,
   "package-manager": "npm"
 }

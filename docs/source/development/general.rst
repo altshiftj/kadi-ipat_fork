@@ -104,10 +104,9 @@ ESLint
 `ESLint <https://eslint.org>`__ is a linter and basic code formatter which is used for
 all JavaScript code throughout the project, including any code snippets inside script
 tags and Vue.js components. It should be already installed and can be applied on the
-whole ``kadi`` folder using the ``npm`` command. Note that ``npm`` needs access to the
-``package.json`` file, so the command needs to be run inside the application's root
-directory (see also :ref:`Managing frontend dependencies
-<development-general-frontend-dependencies>`).
+whole ``kadi`` folder using the ``eslint`` script exposed by the ``npm`` command. Note
+that ``npm`` needs access to the ``package.json`` file, see also :ref:`Managing frontend
+dependencies <development-general-frontend-dependencies>`.
 
 .. code-block:: bash
 
@@ -242,10 +241,10 @@ Managing dependencies
 All frontend dependencies are managed using `npm <https://www.npmjs.com>`__, the package
 manager of `Node.js <https://nodejs.org/en>`__. The corresponding ``npm`` command uses
 the dependencies and configuration options as specified in the ``package.json`` file, so
-it must always be run inside the application's root directory where this file resides.
-Additionally, a ``package-lock.json`` file is generated automatically each time the
-``package.json`` file is updated by ``npm`` to ensure deterministic installations. In
-order to check all dependencies for any updates, the following command can be used:
+it must always be run somewhere inside the application's root directory. Additionally, a
+``package-lock.json`` file is generated automatically each time the ``package.json``
+file is updated by ``npm`` to ensure deterministic installations. In order to check all
+dependencies for any updates, the following command can be used:
 
 .. code-block:: bash
 

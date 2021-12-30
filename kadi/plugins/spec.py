@@ -47,11 +47,20 @@ def kadi_register_blueprints(app):
 
 @hookspec
 def kadi_get_translations_paths():
-    """Hook for collecting translation paths.
+    """Hook for collecting translation paths used for backend translations.
 
-    The translations path returned by a plugin must be absolute. Note that currently
-    translations of the main application and plugins are simply merged together, where
-    translations of the main application will always take precedence.
+    Each translation path must be absolute and needs to contain all configuration and
+    message catalog files required by the ``Babel``/``Flask-Babel`` Python libraries.
+    The Kadi CLI contains some utility commands to help with creating and managing these
+    files:
+
+    .. code-block:: bash
+
+        kadi i18n --help
+
+    Note that currently translations of the main application and plugins are simply
+    merged together, where translations of the main application will always take
+    precedence.
     """
 
 

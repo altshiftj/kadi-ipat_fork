@@ -285,7 +285,7 @@ export default {
     },
 
     resetCanvas() {
-      if (!window.confirm(i18n.t('warning.resetCanvas'))) {
+      if (!window.confirm($t('Are you sure you want to reset the canvas?'))) {
         return;
       }
       this.clearCanvas(true);
@@ -385,7 +385,7 @@ export default {
     },
 
     resetCanvasSize() {
-      if (!window.confirm(i18n.t('warning.resetCanvasSize'))) {
+      if (!window.confirm($t('Are you sure you want to reset the size of the canvas?'))) {
         return;
       }
 

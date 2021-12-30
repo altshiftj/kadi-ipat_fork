@@ -24,7 +24,7 @@
           <clear-button :input="query" :input-id="queryId" @clear-input="query = ''"></clear-button>
           <div class="input-group-append">
             <button type="button" class="btn btn-light" @click="search">
-              <i class="fas fa-search"></i> {{ i18n.t('misc.search') }}
+              <i class="fas fa-search"></i> {{ $t('Search') }}
             </button>
           </div>
         </div>
@@ -32,7 +32,7 @@
       <div class="col-xl-4 mb-2 mb-xl-0">
         <div class="input-group">
           <div class="input-group-prepend">
-            <label class="input-group-text" :for="sortId">{{ i18n.t('search.sortBy') }}</label>
+            <label class="input-group-text" :for="sortId">{{ $t('Sort by') }}</label>
           </div>
           <select class="custom-select" :id="sortId" v-model="sort">
             <option v-for="option in sortOptions" :key="option[0]" :value="option[0]">{{ option[1] }}</option>
@@ -44,7 +44,7 @@
                        :id="extrasId"
                        :is-collapsed="!extrasSearchActive"
                        @collapse="extrasSearchActive = !$event">
-          {{ i18n.t('search.searchExtras') }}
+          {{ $t('Search extras') }}
         </collapse-item>
       </div>
     </div>
@@ -63,15 +63,15 @@ export default {
       sortParam: 'sort',
       sortId: kadi.utils.randomAlnum(),
       sortOptions: [
-        ['_score', i18n.t('search.sortScore')],
-        ['-last_modified', i18n.t('search.sortLastModifiedDesc')],
-        ['last_modified', i18n.t('search.sortLastModifiedAsc')],
-        ['-created_at', i18n.t('search.sortCreatedAtDesc')],
-        ['created_at', i18n.t('search.sortCreatedAtAsc')],
-        ['title', i18n.t('search.sortTitleAsc')],
-        ['-title', i18n.t('search.sortTitleDesc')],
-        ['identifier', i18n.t('search.sortIdentifierAsc')],
-        ['-identifier', i18n.t('search.sortIdentifierDesc')],
+        ['_score', $t('Relevance')],
+        ['-last_modified', $t('Last modified (newest first)')],
+        ['last_modified', $t('Last modified (oldest first)')],
+        ['-created_at', $t('Created at (newest first)')],
+        ['created_at', $t('Created at (oldest first)')],
+        ['title', $t('Title (ascending)')],
+        ['-title', $t('Title (descending)')],
+        ['identifier', $t('Identifier (ascending)')],
+        ['-identifier', $t('Identifier (descending)')],
       ],
       extras: '[]',
       prevExtras: '[]',

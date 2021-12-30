@@ -15,7 +15,7 @@
 <template>
   <div class="dropdown" :id="`dropdown-${id}`" :class="{'show': dropdownActive}">
     <div class="input-group input-group-sm responsive-width" @click="showDropdown">
-      <input class="form-control custom-input" :placeholder="i18n.t('misc.quickSearch')" v-model="query" ref="input">
+      <input class="form-control custom-input" :placeholder="$t('Quick search')" v-model="query" ref="input">
       <div class="input-group-append" v-if="query">
         <button type="button" class="btn btn-sm clear-btn input-group-append-content" @click.stop="clearQuery">
           <i class="fas fa-times"></i>
@@ -30,7 +30,7 @@
     <div class="dropdown-menu responsive-width p-0" :class="{'d-block': dropdownActive}">
       <div v-if="initialized">
         <div class="px-2 my-1" v-if="items.length === 0">
-          <strong class="text-muted font-sm">{{ i18n.t('misc.noResults') }}</strong>
+          <strong class="text-muted font-sm">{{ $t('No results.') }}</strong>
         </div>
         <div v-for="(item, index) in items" :key="item.endpoint" v-else>
           <a class="dropdown-item p-2" :href="item.endpoint">
@@ -41,7 +41,7 @@
               </div>
             </div>
             <small>
-              {{ i18n.t('misc.lastModified') }} <from-now :timestamp="item.timestamp"></from-now>
+              {{ $t('Last modified') }} <from-now :timestamp="item.timestamp"></from-now>
             </small>
           </a>
           <div class="dropdown-divider m-0" v-if="index < items.length - 1"></div>

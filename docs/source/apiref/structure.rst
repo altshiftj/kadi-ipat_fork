@@ -93,9 +93,10 @@ See also :ref:`Plugins <apiref-plugins>` for the complete API reference.
 static
 ------
 
-This directory contains static files that can be served directly via a web server, e.g.
-scripts and stylesheets as well as images and fonts. Regarding the former, see also
-:ref:`writing frontend code <development-general-frontend-writing-code>`.
+This directory contains static files that can be served, more or less, directly via a
+web server, e.g. processed scripts and stylesheets as well as static images. Regarding
+the former, see also :ref:`writing frontend code
+<development-general-frontend-writing-code>`.
 
 templates
 ---------

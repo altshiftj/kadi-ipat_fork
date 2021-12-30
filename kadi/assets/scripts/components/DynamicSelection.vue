@@ -92,7 +92,7 @@ export default {
       },
       language: {
         removeAllItems() {
-          return i18n.t('misc.clearSelection');
+          return $t('Clear selection');
         },
       },
     });

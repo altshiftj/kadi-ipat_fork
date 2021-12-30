@@ -170,7 +170,7 @@
       },
       methods: {
         removeToken(token) {
-          if (!window.confirm(i18n.t('warning.removeIdentifier', {identifier: token.name}))) {
+          if (!window.confirm('{{ _("Are you sure you want to remove this token?") }}')) {
             return;
           }
 
@@ -179,10 +179,10 @@
           axios.delete(token._actions.remove)
             .then(() => {
               this.$refs.pagination.update();
-              kadi.alert(i18n.t('success.removeToken'), {type: 'success', scrollTo: false});
+              kadi.alert('{{ _("Token removed successfully.") }}', {type: 'success', scrollTo: false});
             })
             .catch((error) => {
-              kadi.alert(i18n.t('error.removeToken'), {request: error.request});
+              kadi.alert('{{ _("Error removing token.") }}', {request: error.request});
               token.disabled = false;
             });
         },

@@ -172,7 +172,7 @@ class SearchableMixin:
         """Register listeners to automatically update the search index.
 
         Uses SQLAlchemy's ``before_flush``, ``after_commit`` and ``after_rollback``
-        events.
+        events and propagates to all inheriting models.
         """
         db.event.listen(
             db.session, "before_flush", cls._before_flush_search, propagate=True

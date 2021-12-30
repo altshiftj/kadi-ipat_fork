@@ -109,16 +109,16 @@ export default {
 
     // Assuming the messages set via server-side validation are the same.
     if (this.field.validation.min && this.field.validation.max) {
-      const message = i18n.t('warning.minMaxFieldLength', {
-        maxLength: this.field.validation.max,
+      const message = $t('Field must be between {{minLength}} and {{maxLength}} characters long.', {
         minLength: this.field.validation.min,
+        maxLength: this.field.validation.max,
       });
       this.initializeData('minMaxLengthInvalid', 'minMaxLengthWarning', message);
     } else if (this.field.validation.max) {
-      const message = i18n.t('warning.maxFieldLength', {length: this.field.validation.max});
+      const message = $t('Field cannot be longer than {{length}} characters.', {length: this.field.validation.max});
       this.initializeData('maxLengthInvalid', 'maxLengthWarning', message);
     } else if (this.field.validation.min) {
-      const message = i18n.t('warning.minFieldLength', {length: this.field.validation.min});
+      const message = $t('Field must be at least {{length}} characters long.', {length: this.field.validation.min});
       this.initializeData('minLengthInvalid', 'minLengthWarning', message);
     }
   },

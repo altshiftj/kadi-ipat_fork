@@ -61,7 +61,7 @@
       },
       methods: {
         deleteResource() {
-          if (window.confirm(i18n.t('warning.deleteTemplate'))) {
+          if (window.confirm('{{ _("Are you sure you want to delete this template?") }}')) {
             this.$refs.delete.submit();
           }
         },

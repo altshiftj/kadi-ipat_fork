@@ -42,7 +42,7 @@
                   <small>
                     @{{ props.item.user.identity.username }}
                     <span class="text-muted">
-                      ({{ `${i18n.t('misc.accountType')}: ${props.item.user.identity.identity_name}` }})
+                      ({{ $t('Account type:') }} {{ props.item.user.identity.identity_name }})
                     </span>
                   </small>
                 </p>

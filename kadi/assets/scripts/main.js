@@ -28,9 +28,9 @@ import 'styles/main.scss';
 window.kadi = kadi;
 window.kadi.utils = utils;
 
-window.axios = axios;
-window.i18n = i18next;
+window.$t = i18next.t;
 window.$ = window.jQuery = jQuery;
+window.axios = axios;
 window.Vue = Vue;
 
 // Global axios settings.
@@ -40,8 +40,12 @@ axios.defaults.paramsSerializer = (params) => qs.stringify(params, {arrayFormat:
 
 // Global i18n settings.
 i18next.init({
+  fallbackLng: false,
+  keySeparator: false,
   lng: kadi.globals.locale,
+  nsSeparator: false,
   resources: translations,
+  returnEmptyString: false,
   supportedLngs: Object.keys(translations),
 });
 
@@ -54,9 +58,9 @@ $.ajaxSetup({
 // Global Vue settings.
 Vue.options.delimiters = ['{$', '$}']; // For using Vue and Jinja in the same template.
 
-Vue.prototype.$ = Vue.prototype.jQuery = jQuery;
 Vue.prototype.kadi = kadi;
-Vue.prototype.i18n = i18next;
+Vue.prototype.$t = i18next.t;
+Vue.prototype.$ = Vue.prototype.jQuery = jQuery;
 
 // Global Vue filters.
 Vue.filter('capitalize', kadi.utils.capitalize);

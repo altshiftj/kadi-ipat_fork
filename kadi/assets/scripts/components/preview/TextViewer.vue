@@ -15,7 +15,7 @@
 <template>
   <div>
     <div class="mb-2" v-if="encoding">
-      <small class="text-muted">{{ i18n.t('misc.detectedEncoding') }} {{ encoding.toUpperCase() }}</small>
+      <small class="text-muted">{{ $t('Detected encoding:') }} {{ encoding.toUpperCase() }}</small>
     </div>
     <div :class="{'card bg-light': showBorder}">
       <div :class="{'mt-3 ml-3': showBorder}">

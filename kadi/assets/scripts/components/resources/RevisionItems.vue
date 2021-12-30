@@ -68,7 +68,7 @@
             </slot>
             <br>
             <a :href="revision._links.view">
-              <i class="fas fa-eye"></i> {{ i18n.t('misc.viewRevision') }}
+              <i class="fas fa-eye"></i> {{ $t('View revision') }}
             </a>
           </div>
           <div class="col-xl-3 d-xl-flex justify-content-end">

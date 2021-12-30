@@ -21,20 +21,20 @@
           <div class="modal-footer d-flex justify-content-between">
             <div class="form-check form-check-inline">
               <input type="checkbox" class="form-check-input" :id="`apply-all-${suffix}`" v-model="replaceApplyAll">
-              <label class="form-check-label" :for="`apply-all-${suffix}`">{{ i18n.t('uploads.applyAll') }}</label>
+              <label class="form-check-label" :for="`apply-all-${suffix}`">{{ $t('Apply to all') }}</label>
             </div>
             <div>
               <button type="button"
                       class="btn btn-sm btn-light btn-modal"
                       data-dismiss="modal"
                       ref="replaceDialogBtnNo">
-                {{ i18n.t('misc.no') }}
+                {{ $t('No') }}
               </button>
               <button type="button"
                       class="btn btn-sm btn-primary btn-modal"
                       data-dismiss="modal"
                       ref="replaceDialogBtnYes">
-                {{ i18n.t('misc.yes') }}
+                {{ $t('Yes') }}
               </button>
             </div>
           </div>
@@ -62,7 +62,7 @@
     <div class="card bg-light py-2 px-4 mt-4 mb-3" v-if="uploads.length > 0">
       <div class="form-row align-items-center">
         <div class="col-xl-8">
-          {{ `${completedUploadsCount}/${uploads.length} ${i18n.t('uploads.completed', {count: uploads.length})}` }}
+          {{ uploadsCompletedText }}
           <i class="fas fa-xs fa-check ml-2" v-if="completedUploadsCount === uploads.length"></i>
         </div>
         <div class="col-xl-2 d-xl-flex justify-content-end">
@@ -72,21 +72,21 @@
           <div class="btn-group btn-group-sm">
             <button type="button"
                     class="btn btn-primary"
-                    :title="i18n.t('uploads.resumeAll')"
+                    :title="$t('Resume all uploads')"
                     :disabled="!resumable"
                     @click="resumeUploads(null)">
               <i class="fas fa-play"></i>
             </button>
             <button type="button"
                     class="btn btn-primary"
-                    :title="i18n.t('uploads.pauseAll')"
+                    :title="$t('Pause all uploads')"
                     :disabled="!pausable"
                     @click="pauseUploads(false)">
               <i class="fas fa-pause"></i>
             </button>
             <button type="button"
                     class="btn btn-primary"
-                    :title="i18n.t('uploads.cancelAll')"
+                    :title="$t('Cancel all uploads')"
                     :disabled="!cancelable"
                     @click="cancelUploads(false)">
               <i class="fas fa-ban"></i>
@@ -128,14 +128,14 @@
             <div class="btn-group btn-group-sm">
               <button type="button"
                       class="btn btn-light"
-                      :title="i18n.t('uploads.pause')"
+                      :title="$t('Pause upload')"
                       @click="pauseUploads(false, upload)"
                       v-if="isPausable(upload)">
                 <i class="fas fa-pause"></i>
               </button>
               <button type="button"
                       class="btn btn-light"
-                      :title="i18n.t('uploads.resume')"
+                      :title="$t('Resume upload')"
                       @click="resumeUploads(upload)"
                       v-if="upload.state === 'paused'">
                 <i class="fas fa-play" v-if="isResumable(upload)"></i>
@@ -143,7 +143,7 @@
               </button>
               <button type="button"
                       class="btn btn-light"
-                      :title="i18n.t('uploads.cancel')"
+                      :title="$t('Cancel upload')"
                       @click="cancelUploads(false, upload)"
                       v-if="['pending', 'paused', 'uploading'].includes(upload.state)">
                 <i class="fas fa-ban"></i>
@@ -156,7 +156,7 @@
         <div class="d-flex justify-content-between">
           <div>
             <div v-if="upload.replacedFile !== null">
-              <span class="text-muted">{{ i18n.t('uploads.replaces') }}</span>
+              <span class="text-muted">{{ $t('Replaces') }}</span>
               <a class="text-muted" :href="upload.replacedFile._links.view">
                 <strong>{{ upload.replacedFile.name }}</strong>
               </a>
@@ -164,7 +164,7 @@
           </div>
           <div>
             <small class="text-muted" v-if="upload.createdAt !== null">
-              {{ i18n.t('misc.createdAt') }} <local-timestamp :timestamp="upload.createdAt"></local-timestamp>
+              {{ $t('Created at') }} <local-timestamp :timestamp="upload.createdAt"></local-timestamp>
             </small>
           </div>
         </div>
@@ -209,11 +209,11 @@ export default {
       replaceApplyAll: false,
       page: 1,
       stateNames: {
-        paused: i18n.t('uploads.statePaused'),
-        pending: i18n.t('uploads.statePending'),
-        uploading: i18n.t('uploads.stateUploading'),
-        processing: i18n.t('uploads.stateProcessing'),
-        completed: i18n.t('uploads.stateCompleted'),
+        paused: $t('Paused'),
+        pending: $t('Pending'),
+        uploading: $t('Uploading'),
+        processing: $t('Processing'),
+        completed: $t('Completed'),
       },
     };
   },
@@ -255,6 +255,10 @@ export default {
     cancelable() {
       return this.uploads.slice().some((upload) => ['pending', 'uploading', 'paused'].includes(upload.state));
     },
+    uploadsCompletedText() {
+      const completedText = this.uploads.length === 1 ? $t('upload completed') : $t('uploads completed');
+      return `${this.completedUploadsCount}/${this.uploads.length} ${completedText}`;
+    },
   },
   watch: {
     uploadQueue() {
@@ -282,9 +286,15 @@ export default {
     },
 
     confirmReplace(upload) {
+      let replaceMsg = $t(
+        'A file with the name \'{{filename}}\' already exists in the current record.',
+        {filename: upload.name},
+      );
+      replaceMsg += `\n${$t('Do you want to replace it?')}`;
+
       return new Promise((resolve) => {
         $(this.$refs.replaceDialog).modal({backdrop: 'static', keyboard: false});
-        this.$refs.replaceDialogText.innerText = i18n.t('warning.replaceUpload', {filename: upload.name});
+        this.$refs.replaceDialogText.innerText = replaceMsg;
 
         let cancelUploadHandler = null;
         let replaceFileHandler = null;
@@ -318,14 +328,22 @@ export default {
 
     inputChange(e) {
       const file = e.target.files[0];
+      const confirmMsg = $t('Do you still want to continue?');
+
+      let uploadSizeMsg = $t('The file you have selected has a different size than the previous upload.');
+      uploadSizeMsg += `\n${confirmMsg}`;
+
       if (file.size !== this.resumedUpload.size) {
-        if (!window.confirm(i18n.t('warning.uploadSizeDiffers'))) {
+        if (!window.confirm(uploadSizeMsg)) {
           return;
         }
       }
 
+      let filenameMsg = $t('The file you have selected has a different name than the previous upload.');
+      filenameMsg += `\n${confirmMsg}`;
+
       if (file.name !== this.resumedUpload.name) {
-        if (!window.confirm(i18n.t('warning.fileNameDiffers'))) {
+        if (!window.confirm(filenameMsg)) {
           return;
         }
       }
@@ -389,7 +407,7 @@ export default {
         // Use the error message from the backend.
         kadi.alert(error.response.data.description, {type: 'warning'});
       } else {
-        kadi.alert(i18n.t('error.initiateUpload'), {request: error.request});
+        kadi.alert($t('Error initiating upload.'), {request: error.request});
       }
 
       this.cancelUploads(true, upload);
@@ -432,10 +450,10 @@ export default {
 
       if (upload === null) {
         uploads = this.uploads.slice();
-        message = i18n.t('warning.cancelUploads');
+        message = $t('Are you sure you want to cancel all uploads?');
       } else {
         uploads.push(upload);
-        message = i18n.t('warning.cancelUpload', {filename: upload.name});
+        message = $t('Are you sure you want to cancel this upload?');
       }
 
       if (!force && !window.confirm(message)) {
@@ -459,7 +477,7 @@ export default {
           .then(() => _removeUpload(_upload))
           .catch((error) => {
             if (error.request.status !== 404) {
-              kadi.alert(i18n.t('error.removeUpload'), {request: error.request});
+              kadi.alert($t('Error removing upload.'), {request: error.request});
             } else {
               _removeUpload(_upload);
             }
@@ -558,7 +576,7 @@ export default {
         this.uploads = this.uploads.concat(fetchedUploads);
       })
       .catch((error) => {
-        kadi.alert(i18n.t('error.loadUploads'), {request: error.request});
+        kadi.alert($t('Error loading uploads.'), {request: error.request});
       });
 
     window.addEventListener('beforeunload', this.beforeUnload);

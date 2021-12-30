@@ -60,7 +60,7 @@
       },
       methods: {
         deleteResource() {
-          if (window.confirm(i18n.t('warning.deleteGroup'))) {
+          if (window.confirm('{{ _("Are you sure you want to move this group to the trash?") }}')) {
             this.$refs.delete.submit();
           }
         },

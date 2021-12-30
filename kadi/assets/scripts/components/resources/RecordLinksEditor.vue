@@ -110,16 +110,16 @@ export default {
         this.$set(link, 'disabled', true);
 
         axios.patch(link._actions.edit, {name: link.name})
-          .then(() => kadi.alert(i18n.t('success.editRecordLink'), {type: 'success', scrollTo: false}))
+          .then(() => kadi.alert($t('Record link changed successfully.'), {type: 'success', scrollTo: false}))
           .catch((error) => {
             link.name = link.prevName;
-            kadi.alert(i18n.t('error.editRecordLink'), {request: error.request});
+            kadi.alert($t('Error changing record link.'), {request: error.request});
           })
           .finally(() => link.disabled = false);
       }
     },
     removeLink(link) {
-      if (!window.confirm(i18n.t('warning.removeIdentifier', {identifier: link.name}))) {
+      if (!window.confirm($t('Are you sure you want to remove this record link?'))) {
         return;
       }
 
@@ -128,10 +128,10 @@ export default {
       axios.delete(link._actions.remove)
         .then(() => {
           this.$refs.pagination.update();
-          kadi.alert(i18n.t('success.removeRecordLink'), {type: 'success', scrollTo: false});
+          kadi.alert($t('Record link removed successfully.'), {type: 'success', scrollTo: false});
         })
         .catch((error) => {
-          kadi.alert(i18n.t('error.removeRecordLink'), {request: error.request});
+          kadi.alert($t('Error removing record link.'), {request: error.request});
           link.disabled = false;
         });
     },

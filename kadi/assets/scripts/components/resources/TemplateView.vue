@@ -42,7 +42,7 @@
           </div>
           <div class="card-footer bg-white py-1">
             <small class="text-muted">
-              {{ i18n.t('misc.lastModified') }} <from-now :timestamp="props.item.last_modified"></from-now>
+              {{ $t('Last modified') }} <from-now :timestamp="props.item.last_modified"></from-now>
             </small>
           </div>
         </template>

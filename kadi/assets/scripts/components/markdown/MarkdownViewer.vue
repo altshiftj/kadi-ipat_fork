@@ -26,7 +26,7 @@
         </button>
       </div>
       <div class="col-lg-6 d-lg-flex justify-content-end align-items-end" v-if="encoding">
-        <small class="text-muted">{{ i18n.t('misc.detectedEncoding') }} {{ encoding.toUpperCase() }}</small>
+        <small class="text-muted">{{ $t('Detected encoding:') }} {{ encoding.toUpperCase() }}</small>
       </div>
     </div>
     <div class="card bg-light">

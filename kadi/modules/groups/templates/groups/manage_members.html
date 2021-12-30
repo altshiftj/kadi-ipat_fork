@@ -46,7 +46,7 @@
       el: '#vm',
       methods: {
         removeRule(rule) {
-          if (!window.confirm(i18n.t('warning.removeRule'))) {
+          if (!window.confirm('{{ _("Are you sure you want to remove this rule?") }}')) {
             return;
           }
 
@@ -55,10 +55,10 @@
           axios.delete(rule._actions.remove)
             .then(() => {
               this.$refs.pagination.update();
-              kadi.alert(i18n.t('success.removeRule'), {type: 'success', scrollTo: false});
+              kadi.alert('{{ _("Rule removed successfully.") }}', {type: 'success', scrollTo: false});
             })
             .catch((error) => {
-              kadi.alert(i18n.t('error.removeRule'), {request: error.request});
+              kadi.alert('{{ _("Error removing rule.") }}', {request: error.request});
               rule.disabled = false;
             });
         },

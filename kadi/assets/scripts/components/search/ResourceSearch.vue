@@ -16,8 +16,8 @@
   <div class="card" ref="container">
     <div class="card-header py-2">
       <div class="d-flex justify-content-between align-items-center">
-        <span v-if="initialized">{{ i18n.t('search.results', {count: total}) }}</span>
-        <span v-else>{{ i18n.t('misc.loading') }}</span>
+        <span v-if="initialized">{{ searchResultsText }}</span>
+        <span v-else>{{ $t('Loading...') }}</span>
         <i class="fas fa-circle-notch fa-spin" v-if="loading"></i>
       </div>
     </div>
@@ -47,11 +47,11 @@
                   <div class="col-sm-5 d-sm-flex justify-content-end">
                     <div class="text-sm-right">
                       <small class="text-muted">
-                        {{ i18n.t('misc.created') }} <from-now :timestamp="resource.created_at"></from-now>
+                        {{ $t('Created') }} <from-now :timestamp="resource.created_at"></from-now>
                       </small>
                       <br>
                       <small class="text-muted">
-                        {{ i18n.t('misc.lastModified') }} <from-now :timestamp="resource.last_modified"></from-now>
+                        {{ $t('Last modified') }} <from-now :timestamp="resource.last_modified"></from-now>
                       </small>
                     </div>
                   </div>
@@ -62,12 +62,12 @@
                 </div>
                 <div class="row align-items-end">
                   <div :class="{'col-sm-9': hasExtras(resource), 'col-sm-12': !hasExtras(resource)}">
-                    {{ i18n.t('misc.createdBy') }} <identity-popover :user="resource.creator"></identity-popover>
+                    {{ $t('Created by') }} <identity-popover :user="resource.creator"></identity-popover>
                   </div>
                   <div class="col-sm-3 mt-2 mt-sm-0 d-flex justify-content-sm-end align-items-end"
                        v-if="hasExtras(resource)">
                     <collapse-item :id="`extras-${resource.id}`" :is-collapsed="true">
-                      {{ i18n.t('misc.extras') }}
+                      {{ $t('Extra metadata') }}
                     </collapse-item>
                   </div>
                 </div>
@@ -79,7 +79,7 @@
           </div>
         </div>
         <div class="list-group-item" v-if="!loading && resources.length === 0">
-          <em class="text-muted">{{ i18n.t('misc.noResults') }}</em>
+          <em class="text-muted">{{ $t('No results.') }}</em>
         </div>
       </div>
       <div class="border-top justify-content-center" :class="{'d-flex': total > perPage, 'd-none': total <= perPage}">
@@ -118,6 +118,12 @@ export default {
   props: {
     endpoint: String,
   },
+  computed: {
+    searchResultsText() {
+      const resultsText = this.total === 1 ? $t('result found') : $t('results found');
+      return `${this.total} ${resultsText}`;
+    },
+  },
   methods: {
     hasExtras(resource) {
       return resource.extras && resource.extras.length > 0;
@@ -155,7 +161,7 @@ export default {
               this.$refs.pagination.setPage(data._pagination.page);
             }
           })
-          .catch((error) => kadi.alert(i18n.t('error.loadData'), {request: error.request, scrollTo: false}))
+          .catch((error) => kadi.alert($t('Error loading data.'), {request: error.request, scrollTo: false}))
           .finally(() => {
             this.initialized = true;
             this.loading = false;

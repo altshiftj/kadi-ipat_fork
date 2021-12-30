@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-12-27 17:01+0100\n"
+"POT-Creation-Date: 2021-12-30 18:41+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -784,12 +784,12 @@ msgstr "Tags auswählen"
 msgid "Or"
 msgstr "Oder"
 
-#: modules/collections/templates/collections/collections.html:46
-#: modules/records/templates/records/records.html:76
+#: modules/collections/templates/collections/collections.html:45
+#: modules/records/templates/records/records.html:75
 msgid "And"
 msgstr "Und"
 
-#: modules/collections/templates/collections/collections.html:54
+#: modules/collections/templates/collections/collections.html:53
 msgid "Collections represent simple, logical groupings of multiple records."
 msgstr ""
 "Collections repräsentieren einfache, logische Gruppierungen mehrerer "
@@ -799,6 +799,10 @@ msgstr ""
 #: modules/collections/templates/collections/edit_collection.html:35
 msgid "Delete collection"
 msgstr "Collection löschen"
+
+#: modules/collections/templates/collections/edit_collection.html:55
+msgid "Are you sure you want to move this collection to the trash?"
+msgstr "Möchten Sie diese Collection wirklich in den Papierkorb verschieben?"
 
 #: modules/collections/templates/collections/manage_links.html:34
 #: modules/collections/templates/collections/snippets/view_links.html:33
@@ -1047,6 +1051,10 @@ msgstr "Gruppe erfolgreich gelöscht."
 msgid "Delete group"
 msgstr "Gruppe löschen"
 
+#: modules/groups/templates/groups/edit_group.html:63
+msgid "Are you sure you want to move this group to the trash?"
+msgstr "Möchten Sie diese Gruppe wirklich in den Papierkorb verschieben?"
+
 #: modules/groups/templates/groups/groups.html:23
 msgid "Create new group"
 msgstr "Neue Gruppe erstellen"
@@ -1067,6 +1075,18 @@ msgstr ""
 #: modules/groups/templates/groups/snippets/manage_member_rules.html:62
 msgid "Rules"
 msgstr "Regeln"
+
+#: modules/groups/templates/groups/manage_members.html:49
+msgid "Are you sure you want to remove this rule?"
+msgstr "Möchten Sie diese Regel wirklich entfernen?"
+
+#: modules/groups/templates/groups/manage_members.html:58
+msgid "Rule removed successfully."
+msgstr "Regel erfolgreich entfernt."
+
+#: modules/groups/templates/groups/manage_members.html:61
+msgid "Error removing rule."
+msgstr "Fehler beim Entfernen der Regel."
 
 #: modules/groups/templates/groups/snippets/manage_group_menu.html:19
 #: modules/main/api/internal/get.py:94 templates/base.html:98
@@ -1203,7 +1223,7 @@ msgid "Search existing records"
 msgstr "Vorhandene Records suchen"
 
 #: modules/main/templates/main/home.html:64
-#: modules/records/templates/records/records.html:91
+#: modules/records/templates/records/records.html:90
 msgid ""
 "Records are the basic components of Kadi4Mat, as they contain data and "
 "connect it with metadata."
@@ -1212,7 +1232,7 @@ msgstr ""
 "und diese mit Metadaten verknüpfen."
 
 #: modules/main/templates/main/home.html:67
-#: modules/records/templates/records/records.html:94
+#: modules/records/templates/records/records.html:93
 msgid ""
 "The data of a record can either consist of a single file or of multiple "
 "files (e.g. a series of multiple images) all sharing the same metadata."
@@ -1525,10 +1545,18 @@ msgstr "Zeichnung hochladen"
 msgid "Delete file"
 msgstr "Datei löschen"
 
+#: modules/records/templates/records/edit_file.html:52
+msgid "Are you sure you want to delete this file?"
+msgstr "Möchten Sie diese Datei wirklich löschen?"
+
 #: modules/records/templates/records/edit_record.html:30
 #: modules/records/templates/records/edit_record.html:32
 msgid "Delete record"
 msgstr "Record löschen"
+
+#: modules/records/templates/records/edit_record.html:51
+msgid "Are you sure you want to move this record to the trash?"
+msgstr "Möchten Sie diesen Record wirklich in den Papierkorb verschieben?"
 
 #: modules/records/templates/records/new_record.html:29
 #: modules/records/templates/records/records.html:26
@@ -1582,11 +1610,11 @@ msgstr "Nach Typ filtern"
 msgid "Select types"
 msgstr "Typen auswählen"
 
-#: modules/records/templates/records/records.html:84
+#: modules/records/templates/records/records.html:83
 msgid "Filter by MIME type"
 msgstr "Nach MIME-Typ filtern"
 
-#: modules/records/templates/records/records.html:85
+#: modules/records/templates/records/records.html:84
 msgid "Select MIME types"
 msgstr "MIME-Typen auswählen"
 
@@ -1901,6 +1929,18 @@ msgstr "Token entfernen"
 msgid "Last used:"
 msgstr "Zuletzt verwendet:"
 
+#: modules/settings/templates/settings/manage_tokens.html:173
+msgid "Are you sure you want to remove this token?"
+msgstr "Möchten Sie dieses Token wirklich entfernen?"
+
+#: modules/settings/templates/settings/manage_tokens.html:182
+msgid "Token removed successfully."
+msgstr "Token erfolgreich entfernt."
+
+#: modules/settings/templates/settings/manage_tokens.html:185
+msgid "Error removing token."
+msgstr "Fehler beim Entfernen des Tokens."
+
 #: modules/settings/templates/settings/manage_trash.html:28
 msgid "No deleted resources."
 msgstr "Keine gelöschten Ressourcen."
@@ -1922,6 +1962,30 @@ msgstr "Gelöscht am"
 #: modules/settings/templates/settings/manage_trash.html:79
 msgid "Restore"
 msgstr "Wiederherstellen"
+
+#: modules/settings/templates/settings/manage_trash.html:105
+msgid "Are you sure you want to restore this resource?"
+msgstr "Möchten Sie diese Ressource wirklich wiederherstellen?"
+
+#: modules/settings/templates/settings/manage_trash.html:114
+msgid "Resource restored successfully."
+msgstr "Ressource erfolgreich wiederhergestellt."
+
+#: modules/settings/templates/settings/manage_trash.html:117
+msgid "Error restoring resource."
+msgstr "Fehler beim Wiederherstellen der Ressource."
+
+#: modules/settings/templates/settings/manage_trash.html:122
+msgid "Are you sure you want to permanently delete this resource?"
+msgstr "Möchten Sie diese Ressource wirklich dauerhaft löschen?"
+
+#: modules/settings/templates/settings/manage_trash.html:131
+msgid "Resource deleted successfully."
+msgstr "Ressource erfolgreich gelöscht."
+
+#: modules/settings/templates/settings/manage_trash.html:134
+msgid "Error deleting resource."
+msgstr "Fehler beim Löschen der Ressource."
 
 #: modules/sysadmin/forms.py:43 modules/sysadmin/forms.py:47
 msgid "Invalid data."
@@ -2118,6 +2182,38 @@ msgstr "Benutzer löschen"
 msgid "Register a new local user"
 msgstr "Einen neuen lokalen Benutzer registrieren"
 
+#: modules/sysadmin/templates/sysadmin/manage_users.html:200
+msgid "Role changed successfully."
+msgstr "Rolle erfolgreich geändert."
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:201
+msgid "Error changing role."
+msgstr "Fehler beim Ändern der Rolle."
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:210
+msgid "State changed successfully."
+msgstr "Zustand erfolgreich geändert."
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:212
+msgid "Error changing state."
+msgstr "Fehler beim Ändern des Zustands."
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:216
+msgid "Are you sure you want to delete this user and all their resources?"
+msgstr "Möchten Sie diesen Benutzer und alle seine Ressourcen wirklich löschen?"
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:217
+msgid "Please enter the username to confirm:"
+msgstr "Bitte geben Sie den Benutzernamen zur Bestätigung ein:"
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:229
+msgid "User deleted successfully."
+msgstr "Benutzer erfolgreich gelöscht."
+
+#: modules/sysadmin/templates/sysadmin/manage_users.html:232
+msgid "Error deleting user."
+msgstr "Fehler beim Löschen des Benutzers."
+
 #: modules/sysadmin/templates/sysadmin/snippets/config_misc.html:20
 msgid "Test email"
 msgstr "Test-E-Mail"
@@ -2210,6 +2306,10 @@ msgstr "Template-Daten"
 #: modules/templates/templates/templates/new_template.html:37
 msgid "The actual content of this template, depending on its type."
 msgstr "Der eigentliche Inhalt dieses Templates, abhängig von seinem Typ."
+
+#: modules/templates/templates/templates/edit_template.html:64
+msgid "Are you sure you want to delete this template?"
+msgstr "Möchten Sie dieses Template wirklich löschen?"
 
 #: modules/templates/templates/templates/templates.html:23
 msgid "Create new template"

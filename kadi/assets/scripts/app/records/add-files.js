@@ -58,11 +58,11 @@ new Vue({
       if (origin === this.originDrawing) {
         this.currentDrawing = file;
         this.updateUrl(file);
-        kadi.alert(i18n.t('success.uploadDrawing'), {type: 'success', scrollTo: false});
+        kadi.alert($t('Drawing uploaded successfully.'), {type: 'success', scrollTo: false});
       } else if (origin === this.originWorkflow) {
         this.currentWorkflow = file;
         this.updateUrl(file);
-        kadi.alert(i18n.t('success.uploadWorkflow'), {type: 'success', scrollTo: false});
+        kadi.alert($t('Workflow uploaded successfully.'), {type: 'success', scrollTo: false});
       }
 
       this.updateUploadState(origin);
@@ -82,7 +82,10 @@ new Vue({
             // Check if the content of the current file has changed since loading or last uploading it by just comparing
             // the checksums.
             if (currentFile.checksum !== response.data.checksum) {
-              if (window.confirm(i18n.t('warning.fileChanged'))) {
+              let warningMsg = $t('The content of the file you are currently editing changed since loading it.');
+              warningMsg += `\n${$t('Do you still want to overwrite it?')}`;
+
+              if (window.confirm(warningMsg)) {
                 callback();
               }
             } else {
@@ -152,7 +155,7 @@ new Vue({
             this.$refs.navTabs.changeTab('workflow');
           }
         })
-        .catch((error) => kadi.alert(i18n.t('error.loadFile'), {request: error.request}));
+        .catch((error) => kadi.alert($t('Error loading file.'), {request: error.request}));
     }
   },
 });

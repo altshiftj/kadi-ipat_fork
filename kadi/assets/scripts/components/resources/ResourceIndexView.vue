@@ -34,12 +34,12 @@
           <span class="text-muted" v-if="props.item.plain_description">
             {{ props.item.plain_description | truncate(200) }}
           </span>
-          <em class="text-muted" v-else>{{ i18n.t('misc.noDescription') }}</em>
+          <em class="text-muted" v-else>{{ $t('No description.') }}</em>
         </a>
       </div>
       <div class="card-footer bg-white py-1">
         <small class="text-muted">
-          {{ i18n.t('misc.lastModified') }} <from-now :timestamp="props.item.last_modified"></from-now>
+          {{ $t('Last modified') }} <from-now :timestamp="props.item.last_modified"></from-now>
         </small>
       </div>
     </template>

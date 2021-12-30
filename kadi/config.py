@@ -158,8 +158,6 @@ class BaseConfig:
     # Path for fonts used outside the web browser context.
     FONTS_PATH = os.path.join("{root_path}", "assets", "fonts")
 
-    FRONTEND_TRANSLATIONS_PATH = os.path.join("{root_path}", "assets", "translations")
-
     # Valid MIME types for direct image previews and user and group images.
     IMAGE_MIMETYPES = ["image/jpeg", "image/png"]
 

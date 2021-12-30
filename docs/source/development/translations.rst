@@ -9,20 +9,24 @@ Backend
 Translations in the backend refer to both the backend code itself as well as server-side
 rendered templates. For the backend code, the functions offered by Babel can be used,
 namely ``gettext`` (usually imported as ``_``), ``lazy_gettext`` (usually imported as
-``_l``) and ``ngettext``. Babel is integrated via the Flask extension `Flask-Babel
-<https://flask-babel.tkte.ch>`__.
+``_l``) and ``ngettext`` (for dealing with plurals). Babel is integrated via the Flask
+extension `Flask-Babel <https://flask-babel.tkte.ch>`__.
 
-For server-side rendered templates using Jinja, the same functions can be used.
-Additionally, there is the following special directive provided by the i18n Jinja
-`extension <https://jinja.palletsprojects.com/templates/#i18n>`__:
+.. code-block:: python3
+
+    from flask_babel import gettext as _
+    my_string = _("foo")
+
+For server-side rendered templates using Jinja, the usual ``gettext``/``_`` function can
+also be used. Additionally, there is the following special directive provided by the
+i18n Jinja `extension <https://jinja.palletsprojects.com/templates/#i18n>`__:
 
 .. code-block:: jinja
 
-    {% trans %}text{% endtrans %}
+    {% trans %}foo{% endtrans %}
 
 After marking all translatable strings accordingly, the following command can be used to
-update all message catalogs (``*.po`` files) found in the ``kadi/translations``
-directory:
+update all message catalog files found in the ``kadi/translations`` directory:
 
 .. code-block:: bash
 
@@ -35,32 +39,39 @@ catalogs for use in the application:
 
     kadi i18n compile
 
+The Kadi CLI can also be used to add new languages to the backend translations and for
+managing backend translations provided by plugins.
+
 Frontend
 ~~~~~~~~
 
 Translations in the frontend refer to both frontend code itself as well as client-side
 rendered templates and components. For all frontend translations, the `i18next
 <https://www.i18next.com>`__ library is used, which requires translations in JSON
-format. The existing translations can be found inside ``kadi/assets/translations`` and
-also contain the default language, since the library uses keys for each string to
-translate, instead of using the strings for the translations directly.
+format. The existing translations can be found inside ``kadi/assets/translations``.
 
-The following example illustrates how a translation can be loaded using a specified key
-including interpolation:
+Currently, the frontend translations use the "key fallback" feature that i18next
+supports, i.e. all translations of the default language use the translation keys for the
+actual translation value, with the values themselves being empty. While this offers less
+flexibility in terms of the features that i18next provides, e.g. dealing with plurals,
+it allows for more consistency with the backend translations. For all translations in
+JavaScript files and Vue.js components, the ``$t`` function can be used:
 
 .. code-block:: js
 
-    i18n.t('warning.removeIdentifier', {identifier: 'foo'})
+    $t('Are you sure you want to delete {{title}}?', {title: 'foo'})
 
-Currently, the respective key, which is nested in this case, has to be added manually to
-the translation file of the default language. To synchronize the new key with all other
-translation files, the following command can be used instead of doing that step manually
-as well:
+Another thing that the key fallback allows is to automatically extract all translatable
+strings using the i18next-scanner utility, which uses the configuration as specified in
+``i18next-scanner.config.js``. The tool can be used by running the ``i18n`` script
+exposed by the ``npm`` command. Note that ``npm`` needs access to the ``package.json``
+file, see also :ref:`Managing frontend dependencies
+<development-general-frontend-dependencies>`.
 
 .. code-block:: bash
 
-    kadi i18n sync
+    npm run i18n
 
-This will add any new key from the default translation file to all other translation
-files with a placeholder string as translation. Furthermore, all keys will be sorted
-alphabetically.
+The extracted translations have to be bundled together with all other frontend code as
+usual. See also :ref:`writing frontend code
+<development-general-frontend-writing-code>`.

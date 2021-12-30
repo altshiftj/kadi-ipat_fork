@@ -52,7 +52,7 @@
       },
       methods: {
         deleteResource() {
-          if (window.confirm(i18n.t('warning.deleteCollection'))) {
+          if (window.confirm('{{ _("Are you sure you want to move this collection to the trash?") }}')) {
             this.$refs.delete.submit();
           }
         },

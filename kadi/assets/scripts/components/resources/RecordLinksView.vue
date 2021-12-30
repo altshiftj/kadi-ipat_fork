@@ -39,7 +39,7 @@
           </div>
           <div class="card-footer bg-white py-1">
             <small class="text-muted">
-              {{ i18n.t('misc.createdAt') }} <local-timestamp :timestamp="props.item.created_at"></local-timestamp>
+              {{ $t('Created at') }} <local-timestamp :timestamp="props.item.created_at"></local-timestamp>
             </small>
           </div>
         </template>
