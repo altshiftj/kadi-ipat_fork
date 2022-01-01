@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import glob
-import json
 import os
 import re
 import shutil
@@ -27,6 +26,7 @@ from kadi.cli.utils import danger
 from kadi.cli.utils import run_command
 from kadi.cli.utils import success
 from kadi.lib.storage.local import create_default_local_storage
+from kadi.lib.utils import compact_json
 
 
 # The following code is a slightly modified version of flask-static-digest, which is
@@ -111,9 +111,9 @@ def _compile_assets():
         full_digested_filepath = os.path.join(static_path, digested_filepath)
         shutil.copy2(file, full_digested_filepath)
 
-    # Finally, save the manifest file.
+    # Finally, save the manifest in a file.
     with open(current_app.config["MANIFEST_PATH"], mode="w", encoding="utf-8") as f:
-        f.write(json.dumps(manifest, ensure_ascii=False))
+        f.write(compact_json(manifest))
 
 
 def _clean_assets():
@@ -124,7 +124,7 @@ def _clean_assets():
             os.remove(item)
 
     try:
-        # The manifest file might already get deleted in the previous step.
+        # The manifest file might have already been deleted in the previous step.
         os.remove(current_app.config["MANIFEST_PATH"])
     except FileNotFoundError:
         pass

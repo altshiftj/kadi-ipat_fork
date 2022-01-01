@@ -28,7 +28,8 @@ def test_create_revision(db, dummy_record, dummy_user):
     first_revision = dummy_record.ordered_revisions.first()
 
     assert dummy_record.revisions.count() == 1
-    assert first_revision._model_class == dummy_record.__class__
+    assert dummy_record.revision_class == first_revision.__class__
+    assert first_revision.model_class == dummy_record.__class__
     assert first_revision.revision.user_id == dummy_user.id
     assert first_revision.parent is None
 
@@ -49,8 +50,9 @@ def test_create_revision(db, dummy_record, dummy_user):
     second_revision = dummy_record.ordered_revisions.first()
 
     assert dummy_record.revisions.count() == 2
+    assert dummy_record.revision_class == second_revision.__class__
     assert first_revision.child == second_revision
-    assert second_revision._model_class == dummy_record.__class__
+    assert second_revision.model_class == dummy_record.__class__
     assert second_revision.revision.user_id == dummy_user.id
     assert second_revision.parent == first_revision
     assert second_revision.title == dummy_record.title

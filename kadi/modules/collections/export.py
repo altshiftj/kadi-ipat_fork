@@ -36,14 +36,14 @@ def _get_json_data(collection, export_filter, user):
 
     # Collect the basic metadata of the collection.
     schema = CollectionSchema(exclude=exclude_attrs)
-    data = schema.dump(collection)
+    collection_data = schema.dump(collection)
 
     # Include all records the collection contains as "records". Only the basic metadata
     # is included for each record as well as their files as "files".
     records = get_linked_resources(Record, collection.records, user=user).order_by(
         Record.last_modified.desc()
     )
-    data["records"] = []
+    collection_data["records"] = []
 
     record_schema = RecordSchema(exclude=exclude_attrs)
     file_schema = FileSchema(many=True, exclude=exclude_attrs)
@@ -53,9 +53,9 @@ def _get_json_data(collection, export_filter, user):
         record_data = record_schema.dump(record)
         record_data["files"] = file_schema.dump(files)
 
-        data["records"].append(record_data)
+        collection_data["records"].append(record_data)
 
-    return json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True)
+    return json.dumps(collection_data, ensure_ascii=False, indent=2, sort_keys=True)
 
 
 def _get_qr_data(collection):

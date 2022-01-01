@@ -187,10 +187,13 @@ def random_alnum(length=16):
 def compact_json(data):
     """Serialize data to a JSON formatted string without any unnecessary spaces.
 
+    Note that unicode characters contained in the given data will be output as-is rather
+    than them being escaped.
+
     :param data: The data to serialize.
     :return: The JSON formatted string.
     """
-    return json.dumps(data, separators=(",", ":"))
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
 
 def signal_resource_change(resource, user=None, created=False):

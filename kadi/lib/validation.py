@@ -12,8 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import re
-import uuid
 from functools import wraps
+from uuid import UUID
 
 from flask_babel import _
 
@@ -50,7 +50,7 @@ def validate_uuid(uuid_string, version=4):
     :raises KadiValidationError: If the validation fails.
     """
     try:
-        uuid.UUID(uuid_string, version=version)
+        UUID(uuid_string, version=version)
     except ValueError as e:
         raise KadiValidationError(
             _("Not a valid UUIDv%(version)s.", version=version)

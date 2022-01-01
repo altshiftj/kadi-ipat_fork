@@ -30,6 +30,9 @@ from kadi.lib.web import get_error_message
 def json_response(status_code, body=None, headers=None):
     """Return a JSON response to a client.
 
+    Uses the JSON encoder provided by Flask, which can deal with some additional types
+    such as UUIDs.
+
     :param status_code: The HTTP status code of the response.
     :param body: (optional) The response body, which must be JSON serializable.
     :param headers: (optional) A dictionary of additional response headers.
@@ -39,7 +42,7 @@ def json_response(status_code, body=None, headers=None):
     headers = headers if headers is not None else {}
 
     response = current_app.response_class(
-        response=json.dumps(body, ensure_ascii=False),
+        response=json.dumps(body, ensure_ascii=False, separators=(",", ":")),
         status=status_code,
         mimetype="application/json",
     )

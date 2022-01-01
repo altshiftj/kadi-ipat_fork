@@ -14,6 +14,7 @@
 from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
+from marshmallow.fields import DateTime
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
@@ -138,7 +139,7 @@ def search_resources(qparams):
             {
                 "identifier": f"@{resource.identifier}",
                 "type": resource_types[resource.type],
-                "timestamp": resource.last_modified,
+                "timestamp": DateTime().serialize("last_modified", resource),
                 "endpoint": url_for(resource.endpoint, id=resource.id),
             }
         )

@@ -158,8 +158,8 @@ def _make_revision_model(model, classname, tablename):
                 )
             },
         ),
-        # Class of the revisioned model.
-        "_model_class": model,
+        # Reference to the class of the revisioned model.
+        "model_class": model,
         # ID of the revision itself.
         "id": db.Column(db.Integer, primary_key=True),
         # ID of the base revision.
@@ -225,10 +225,11 @@ def setup_revisions():
     separated by commas.
 
     For each model, a new model class for the revisions will be created automatically,
-    linked to the original model class and to :class:`.Revision`. The revision model
-    class will also be stored on the original model as ``revision_class`` as well as a
-    convenience property to retrieve the revisions in descending order of their
-    timestamp as ``ordered_revisions``.
+    linked to the original model class and to :class:`.Revision`. The class of the
+    revisioned model will also be stored on each new revision model as ``model_class``.
+    Additionally, the revision model class will be stored on the original model as
+    ``revision_class`` as well as a convenience property to retrieve the revisions in
+    descending order of their timestamp as ``ordered_revisions``.
     """
     for tablename in list(db.metadata.tables.keys()):
         model = get_class_by_tablename(tablename)

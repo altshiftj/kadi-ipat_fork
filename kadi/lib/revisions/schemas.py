@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from uuid import UUID
+
 from marshmallow import fields
 from marshmallow import post_dump
 
@@ -96,11 +98,12 @@ class ObjectRevisionSchema(KadiSchema):
         return data
 
     def _generate_object_id(self, obj):
-        return getattr(obj, f"{obj._model_class.__tablename__}_id")
+        object_id = getattr(obj, f"{obj.model_class.__tablename__}_id")
+        return str(object_id) if isinstance(object_id, UUID) else object_id
 
     def _generate_data(self, obj):
         if self.schema:
-            cols, rels = get_revision_columns(obj._model_class)
+            cols, rels = get_revision_columns(obj.model_class)
             schema = self.schema(only=cols + [rel[0] for rel in rels])
             return schema.dump(obj)
 
@@ -108,7 +111,7 @@ class ObjectRevisionSchema(KadiSchema):
 
     def _generate_diff(self, obj):
         if self.schema:
-            cols, rels = get_revision_columns(obj._model_class)
+            cols, rels = get_revision_columns(obj.model_class)
             schema = self.schema(only=cols + [rel[0] for rel in rels])
 
             data = schema.dump(obj)

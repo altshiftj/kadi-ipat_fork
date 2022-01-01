@@ -190,7 +190,7 @@ def kadi_publish_record(record, provider, client, token, task):
             response = client.put(
                 f"{deposit['links']['bucket']}/_meta.json",
                 token=token,
-                data=json.dumps(record.extras, ensure_ascii=False),
+                data=json.dumps(record.extras, ensure_ascii=False, indent=2),
             )
             if response.status_code != 200:
                 return _handle_deposit_error(response=response)
