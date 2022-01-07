@@ -3,15 +3,22 @@
 Production
 ==========
 
+.. include:: ../_systems.rst
+
 This section describes how to install, :ref:`update <installation-production-updating>`
 and :ref:`backup <installation-production-backup>` Kadi4Mat in a production environment
-using a simple, single-machine setup, which should probably be sufficient already in
-many cases.
+using a simple, single-machine setup. This type of setup should already be sufficient
+for most cases to install a Kadi4Mat instance for light to medium use.
+
+The required hardware for this setup may vary for each use case, especially related to
+storage for the database and locally stored files. As a general rule of thumb for RAM
+and CPU, a minimum of **16 GB RAM** and a decent **CPU with 8 cores** should be
+sufficient.
 
 .. warning::
-    Keep in mind that, for production deployments, there are other aspects to consider
-    as well, e.g. securing the server the application and services are running on by
-    keeping packages up to date, using a firewall, etc.
+    Also keep in mind that, for production deployments, there are other aspects to
+    consider as well, e.g. securing the server the application and services are running
+    on by keeping dependent packages up to date, using a firewall, etc.
 
 There are currently two ways to perform the installation: installation via :ref:`setup
 script <installation-production-script>` and :ref:`manual

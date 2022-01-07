@@ -216,12 +216,6 @@ host that was also configured via the Kadi configuration file as ``SERVER_NAME``
     sudo apt install openssl
     sudo openssl req -x509 -nodes -days 365 -newkey rsa:4096 -keyout /etc/ssl/private/kadi.key -out /etc/ssl/certs/kadi.crt -subj "/CN=<server_name>" -addext "subjectAltName=DNS:<server_name>"
 
-.. note::
-    A proper certificate may also be obtained from `Let's Encrypt
-    <https://letsencrypt.org>`__ for free. This is easiest done using their `Certbot
-    <https://certbot.eff.org>`__ utility. For this to work, the server should already be
-    reachable externally on port 80.
-
 The generated configuration should be rechecked as further customization may be
 necessary. Once the configuration is suitable, it can be enabled like this:
 
@@ -239,6 +233,13 @@ Finally, all additionally required Apache modules have to be activated as well:
 
 Note that any potential errors regarding Apache can be found inside the log files at
 ``/var/log/apache2``.
+
+.. tip::
+    A proper SSL/TLS certificate may also be obtained from `Let's Encrypt
+    <https://letsencrypt.org>`__ for free. This is easiest done by using their `Certbot
+    <https://certbot.eff.org>`__ utility. For this to work, the server should be
+    reachable externally on port 80, which should already be the case after completing
+    the installation.
 
 celery
 ~~~~~~

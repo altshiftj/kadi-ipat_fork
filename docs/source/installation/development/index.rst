@@ -3,6 +3,8 @@
 Development
 ===========
 
+.. include:: ../_systems.rst
+
 This section describes how to install Kadi4Mat in a development environment. There are
 currently three ways to perform the installation: :ref:`manual
 <installation-development-manual>` installation, installation via :ref:`Docker

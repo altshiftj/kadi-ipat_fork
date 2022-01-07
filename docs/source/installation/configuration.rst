@@ -131,7 +131,7 @@ manually via the Kadi CLI after installing and configuring Kadi4Mat successfully
     sudo su - kadi    # Switch to the kadi user (in production environments)
     kadi users create # Interactively create a new user
 
-.. note::
+.. tip::
     If local authentication is enabled, sysadmins can also create local users via the
     graphical sysadmin interface. See the :ref:`Sysadmins
     <installation-configuration-sysadmins>` section on the use of this interface.

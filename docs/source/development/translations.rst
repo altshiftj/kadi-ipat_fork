@@ -26,7 +26,6 @@ i18n Jinja `extension <https://jinja.palletsprojects.com/templates/#i18n>`__:
     {% trans %}foo{% endtrans %}
 
 .. warning::
-
     Note that care should be taken when including dynamic values in the translations, as
     all strings are automatically marked as safe, i.e. any HTML will not be escaped.
 

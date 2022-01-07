@@ -1,0 +1,7 @@
+.. note::
+    The installation has currently been tested under the following Debian-based
+    operating systems, which the instructions and provided scripts are also based on:
+
+    * **Debian 10** (Buster)
+    * **Debian 11** (Bullseye)
+    * **Ubuntu 20.04 LTS** (Focal Fossa)
