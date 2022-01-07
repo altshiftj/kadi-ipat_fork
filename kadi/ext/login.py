@@ -40,7 +40,8 @@ def _session_identifier_generator():
 
 
 def _update_remember_cookie(response):
-    # Flask-Login still seems to set an empty "remember_me" cookie otherwise.
+    # Flask-Login still seems to set an empty "remember_me" cookie otherwise, which we
+    # currently do not use.
     return response
 
 

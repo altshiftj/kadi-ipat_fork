@@ -73,8 +73,7 @@ class BaseConfig:
     # Login #
     #########
 
-    # Makes a stolen cookie much harder to use by using a session identifier. Should
-    # work without problems as we do not use the remember cookie.
+    # Makes a stolen cookie much harder to use by using a session identifier.
     SESSION_PROTECTION = "strong"
 
     ##############
