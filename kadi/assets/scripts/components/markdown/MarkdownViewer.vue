@@ -18,10 +18,10 @@
       <div class="col-lg-6">
         <button type="button" class="btn btn-sm btn-light text-muted" @click="showMarkdown = !showMarkdown">
           <span v-if="showMarkdown">
-            <i class="fas fa-code"></i> Raw
+            <i class="fas fa-code"></i> {{ $t('Plain text') }}
           </span>
           <span v-else>
-            <i class="fas fa-eye"></i> Markdown
+            <i class="fas fa-eye"></i> {{ $t('Markdown') }}
           </span>
         </button>
       </div>

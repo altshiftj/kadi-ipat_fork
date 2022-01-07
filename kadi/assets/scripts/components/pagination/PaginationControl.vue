@@ -25,11 +25,11 @@
       </button>
     </div>
     <div class="input-group-prepend">
-      <span class="input-group-text bg-light text-primary">Page</span>
+      <span class="input-group-text bg-light text-primary">{{ $t('Page') }}</span>
     </div>
     <input class="input" v-model.number="page">
     <div class="input-group-append">
-      <span class="input-group-text bg-light text-primary">of {{ totalPages }}</span>
+      <span class="input-group-text bg-light text-primary">{{ $t('of') }} {{ totalPages }}</span>
     </div>
     <div class="input-group-append">
       <button type="button" class="btn btn-light" @click="page++" :disabled="page === totalPages">

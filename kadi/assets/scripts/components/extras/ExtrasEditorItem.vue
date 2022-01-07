@@ -38,7 +38,7 @@
       <div class="col-xl-4 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
-            <span class="input-group-text">Key</span>
+            <span class="input-group-text">{{ $t('Key') }}</span>
           </div>
           <input class="form-control"
                  :value="keyModel"
@@ -57,7 +57,7 @@
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
             <span class="input-group-text">
-              Value <strong class="text-danger" v-if="isRequired">*</strong>
+              {{ $t('Value') }} <strong class="text-danger" v-if="isRequired">*</strong>
             </span>
           </div>
           <input class="form-control"
@@ -73,8 +73,8 @@
                   v-if="!hasOptions && extra.type.value === 'bool'"
                   @change="changeValue($event.target.value)">
             <option value=""></option>
-            <option value="true">true</option>
-            <option value="false">false</option>
+            <option value="true">{{ $t('true') }}</option>
+            <option value="false">{{ $t('false') }}</option>
           </select>
           <select class="custom-select"
                   :value="valueModel"
@@ -93,7 +93,7 @@
           <div class="input-group-append" v-if="!isNestedType && showValidation">
             <button type="button"
                     class="input-group-text btn"
-                    title="Toggle validation"
+                    :title="$t('Toggle validation')"
                     @click="extra.editValidation = !extra.editValidation">
               <i class="fas fa-chevron-up" v-if="extra.editValidation"></i>
               <i class="fas fa-chevron-down" v-else></i>
@@ -107,7 +107,7 @@
       <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}" v-show="showUnit">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
-            <span class="input-group-text">Unit</span>
+            <span class="input-group-text">{{ $t('Unit') }}</span>
           </div>
           <input class="form-control"
                  :value="extra.unit.value"
@@ -123,13 +123,13 @@
           <button type="button"
                   class="btn btn-sm btn-light btn-block"
                   tabindex="-1"
-                  :title="toggleDuplicate ? 'Duplicate' : 'Remove'"
+                  :title="toggleDuplicate ? $t('Duplicate') : $t('Remove')"
                   @click="toggleDuplicate ? $emit('duplicate-extra') : $emit('remove-extra')">
             <i class="fas fa-times" v-if="!toggleDuplicate"></i>
             <i class="fas fa-copy" v-else></i>
             <span class="d-xl-none pl-1">
-              <span v-if="!toggleDuplicate">Remove</span>
-              <span v-else>Duplicate</span>
+              <span v-if="!toggleDuplicate">{{ $t('Remove') }}</span>
+              <span v-else>{{ $t('Duplicate') }}</span>
             </span>
           </button>
         </div>
@@ -137,16 +137,16 @@
           <button type="button"
                   class="btn btn-sm btn-light"
                   tabindex="-1"
-                  title="Remove"
+                  :title="$t('Remove')"
                   @click="$emit('remove-extra')">
-            <i class="fas fa-times pr-1"></i> Remove
+            <i class="fas fa-times pr-1"></i> {{ $t('Remove') }}
           </button>
           <button type="button"
                   class="btn btn-sm btn-light"
                   tabindex="-1"
-                  title="Duplicate"
+                  :title="$t('Duplicate')"
                   @click="$emit('duplicate-extra')">
-            <i class="fas fa-copy pr-1"></i> Duplicate
+            <i class="fas fa-copy pr-1"></i> {{ $t('Duplicate') }}
           </button>
         </div>
       </div>

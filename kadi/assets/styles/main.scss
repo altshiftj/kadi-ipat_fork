@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
+// Use the fonts installed via npm.
 $fa-font-path: '~@fortawesome/fontawesome-free/webfonts';
 $lato-font-path: '~lato-font/fonts';
 
@@ -131,6 +132,10 @@ main {
   background-color: #f7f7f7;
   border: solid #dfdfdf;
   border-width: 1px;
+}
+
+.custom-file-input:lang(de) ~ .custom-file-label::after {
+  content: 'Datei auswählen';
 }
 
 // To be used for buttons/links/etc. that should still be clickable inside a stretched link.

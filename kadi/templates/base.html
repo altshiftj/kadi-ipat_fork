@@ -54,7 +54,7 @@
       <nav id="navbar" class="navbar navbar-expand navbar-dark bg-primary flex-column flex-md-row">
         <a class="navbar-brand mr-4"
            href="{{ url_for('main.index') }}"
-           title="{% trans %}Home{% endtrans %}{% if user_active %} (Shift+H){% endif %}">
+           title="{% trans %}Home{% endtrans %}{% if user_active %} ({% trans %}Shift{% endtrans %}+H){% endif %}">
           {% include "snippets/logo.html" %}
         </a>
 

@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_babel import lazy_gettext as _l
+
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import TimestampMixin
@@ -52,11 +54,11 @@ class Collection(
 
         permissions = {
             "actions": [
-                ("read", "View this collection."),
-                ("link", "Manage links of this collection with other resources."),
-                ("update", "Edit this collection."),
-                ("permissions", "Manage permissions of this collection."),
-                ("delete", "Delete this collection."),
+                ("read", _l("View this collection.")),
+                ("link", _l("Manage links of this collection with other resources.")),
+                ("update", _l("Edit this collection.")),
+                ("permissions", _l("Manage permissions of this collection.")),
+                ("delete", _l("Delete this collection.")),
             ],
             "roles": [
                 ("member", ["read"]),

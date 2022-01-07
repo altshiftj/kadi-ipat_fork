@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import json
 import math
 import operator
 import string
@@ -22,6 +21,7 @@ from importlib import import_module
 from random import SystemRandom
 
 from flask import current_app
+from flask import json
 from flask_login import current_user
 
 from kadi.plugins import run_hook
@@ -187,6 +187,7 @@ def random_alnum(length=16):
 def compact_json(data):
     """Serialize data to a JSON formatted string without any unnecessary spaces.
 
+    Uses the JSON encoder provided by Flask, which can deal with some additional types.
     Note that unicode characters contained in the given data will be output as-is rather
     than them being escaped.
 

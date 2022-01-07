@@ -31,52 +31,61 @@
         </a>
       </div>
       <p>
-        <strong>Kadi4Mat</strong> is the <strong>Karlsruhe Data Infrastructure for Materials Science</strong>, an open
-        source software for managing research data.
-        It is being developed as part of several research projects at the
-        <a href="https://www.iam.kit.edu/cms">
-          <strong>Institute for Applied Materials - Computational Materials Science (IAM-CMS)</strong>
-        </a>
-        of the
-        <a href="https://www.kit.edu">
-          <strong>Karlsruhe Institute of Technology (KIT).</strong>
-        </a>
+        {% trans strong_open="<strong>" | safe, strong_close="</strong>" | safe, trimmed %}
+          Kadi4Mat is the {{ strong_open }}Karlsruhe Data Infrastructure for Materials Science{{ strong_close }}, an
+          open source software for managing research data.
+        {% endtrans %}
+        {% trans strong_open="<strong>" | safe, strong_close="</strong>" | safe, trimmed %}
+          It is being developed as part of several research projects at the {{ strong_open }}Institute for Applied
+          Materials - Computational Materials Science (IAM-CMS){{ strong_close }} of the {{ strong_open }}Karlsruhe
+          Institute of Technology (KIT){{ strong_close }}.
+        {% endtrans %}
       </p>
       <p>
-        The goal of this project is to combine the ability to manage and exchange data, the <em>repository</em>, with
-        the possibility to analyze, visualize and transform said data, the <em>electronic lab notebook (ELN)</em>.
-        Kadi4Mat is supposed to support a close cooperation between experimenters, theorists and simulators, especially
-        in materials science, and enable the acquisition of new knowledge and the development of novel materials. This
-        is made possible by employing a modular and generic architecture, which allows to cover the specific needs of
-        different scientists, each utilizing unique workflows. At the same time, this opens up the possibility to easily
-        branch out into other disciplines in the future.
+        {% trans em_open="<em>" | safe, em_close="</em>" | safe, trimmed %}
+          The goal of this project is to combine the ability to manage and exchange data, the {{ em_open }}repository{{
+          em_close }}, with the possibility to analyze, visualize and transform said data, the {{ em_open }}electronic
+          lab notebook (ELN){{ em_close }}.
+        {% endtrans %}
+        {% trans trimmed %}
+          Kadi4Mat is supposed to support a close cooperation between experimenters, theorists and simulators,
+          especially in materials science, and enable the acquisition of new knowledge and the development of novel
+          materials.
+        {% endtrans %}
+        {% trans trimmed %}
+          This is made possible by employing a modular and generic architecture, which allows to cover the specific
+          needs of different scientists, each utilizing unique workflows.
+        {% endtrans %}
+        {% trans trimmed %}
+          At the same time, this opens up the possibility to easily branch out into other disciplines in the future.
+        {% endtrans %}
       </p>
       <hr>
-      <h5 class="font-weight-bold">Further links</h5>
+      <h5 class="font-weight-bold">{% trans %}Further links{% endtrans %}</h5>
       <ul class="mb-0 pl-4">
         <li>
-          More information:
+          {% trans %}More information:{% endtrans %}
           <a href="https://kadi.iam-cms.kit.edu">
             <strong>https://kadi.iam-cms.kit.edu</strong>
           </a>
         </li>
         <li>
-          Source code:
+          {% trans %}Source code:{% endtrans %}
           <a href="https://gitlab.com/iam-cms/kadi">
             <strong>https://gitlab.com/iam-cms/kadi</strong>
           </a>
         </li>
         <li>
-          Documentation:
+          {% trans %}Documentation:{% endtrans %}
           <ul class="mb-0 pl-4">
             <li>
-              Stable (reflecting the latest release):
+              {% trans %}Stable (reflecting the latest release):{% endtrans %}
               <a href="https://kadi4mat.readthedocs.io/en/stable">
                 <strong>https://kadi4mat.readthedocs.io/en/stable</strong>
               </a>
             </li>
             <li>
-              Latest (reflecting the <em>master</em> branch):
+              {% trans %}Latest (reflecting the current state):{% endtrans %}
               <a href="https://kadi4mat.readthedocs.io/en/latest">
                 <strong>https://kadi4mat.readthedocs.io/en/latest</strong>
               </a>

@@ -12,11 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # pylint: disable=missing-function-docstring
-import json
 import os
 
 from authlib.common.urls import add_params_to_qs
 from flask import Blueprint
+from flask import json
 from flask import render_template
 from flask_babel import gettext as _
 

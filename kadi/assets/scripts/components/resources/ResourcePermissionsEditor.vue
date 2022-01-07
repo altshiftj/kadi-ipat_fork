@@ -58,7 +58,7 @@
             <div class="col-md-1 d-md-flex justify-content-end">
               <button type="button"
                       class="btn btn-sm btn-light"
-                      title="Remove role"
+                      :title="$t('Remove role')"
                       :disabled="subject.disabled"
                       @click="removeRole(subject)">
                 <i class="fas fa-trash"></i>
@@ -92,13 +92,12 @@ export default {
       this.$set(subject, 'disabled', true);
 
       axios.patch(subject._actions.change_role || subject._actions.change_member, {name: subject.role.name})
-        .then(() => kadi.alert('Role changed successfully.', {type: 'success', scrollTo: false}))
-        .catch((error) => kadi.alert('Error changing role.', {request: error.request}))
+        .then(() => kadi.alert($t('Role changed successfully.'), {type: 'success', scrollTo: false}))
+        .catch((error) => kadi.alert($t('Error changing role.'), {request: error.request}))
         .finally(() => subject.disabled = false);
     },
     removeRole(subject) {
-      const title = subject.user ? subject.user.identity.displayname : subject.group.title;
-      if (!window.confirm(`Are you sure you want to remove '${title}'?`)) {
+      if (!window.confirm($t('Are you sure you want to remove this role?'))) {
         return;
       }
 
@@ -107,10 +106,10 @@ export default {
       axios.delete(subject._actions.remove_role || subject._actions.remove_member)
         .then(() => {
           this.$refs.pagination.update();
-          kadi.alert('Role removed successfully.', {type: 'success', scrollTo: false});
+          kadi.alert($t('Role removed successfully.'), {type: 'success', scrollTo: false});
         })
         .catch((error) => {
-          kadi.alert('Error removing role.', {request: error.request});
+          kadi.alert($t('Error removing role.'), {request: error.request});
           subject.disabled = false;
         });
     },

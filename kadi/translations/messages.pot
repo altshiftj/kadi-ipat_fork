@@ -1,14 +1,14 @@
 # Translations template for Kadi4Mat.
-# Copyright (C) 2021 Karlsruhe Institute of Technology
+# Copyright (C) 2022 Karlsruhe Institute of Technology
 # This file is distributed under the same license as the Kadi4Mat project.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2021.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2022.
 #
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-12-30 18:41+0100\n"
+"POT-Creation-Date: 2022-01-07 15:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.9.1\n"
 
-#: ext/login.py:88
+#: ext/login.py:89
 msgid "You have to be logged in to access this page."
 msgstr ""
 
@@ -688,6 +688,26 @@ msgstr ""
 msgid "Apply permissions"
 msgstr ""
 
+#: modules/collections/models.py:57
+msgid "View this collection."
+msgstr ""
+
+#: modules/collections/models.py:58
+msgid "Manage links of this collection with other resources."
+msgstr ""
+
+#: modules/collections/models.py:59
+msgid "Edit this collection."
+msgstr ""
+
+#: modules/collections/models.py:60
+msgid "Manage permissions of this collection."
+msgstr ""
+
+#: modules/collections/models.py:61
+msgid "Delete this collection."
+msgstr ""
+
 #: modules/collections/views.py:90
 msgid "Collection created successfully."
 msgstr ""
@@ -760,12 +780,12 @@ msgstr ""
 
 #: modules/collections/templates/collections/collections.html:45
 #: modules/records/templates/records/records.html:75
-msgid "Or"
+msgid "OR"
 msgstr ""
 
 #: modules/collections/templates/collections/collections.html:45
 #: modules/records/templates/records/records.html:75
-msgid "And"
+msgid "AND"
 msgstr ""
 
 #: modules/collections/templates/collections/collections.html:53
@@ -788,7 +808,7 @@ msgstr ""
 
 #: modules/collections/templates/collections/manage_permissions.html:28
 #: modules/collections/templates/collections/snippets/manage_collection_menu.html:19
-#: modules/main/api/internal/get.py:93 templates/base.html:93
+#: modules/main/api/internal/get.py:94 templates/base.html:93
 msgid "Collection"
 msgstr ""
 
@@ -983,6 +1003,22 @@ msgstr ""
 msgid "Add rule"
 msgstr ""
 
+#: modules/groups/models.py:41
+msgid "View this group."
+msgstr ""
+
+#: modules/groups/models.py:42
+msgid "Edit this group."
+msgstr ""
+
+#: modules/groups/models.py:43
+msgid "Manage members of this group."
+msgstr ""
+
+#: modules/groups/models.py:44
+msgid "Delete this group."
+msgstr ""
+
 #: modules/groups/views.py:74
 msgid "Group created successfully."
 msgstr ""
@@ -1055,7 +1091,7 @@ msgid "Error removing rule."
 msgstr ""
 
 #: modules/groups/templates/groups/snippets/manage_group_menu.html:19
-#: modules/main/api/internal/get.py:94 templates/base.html:98
+#: modules/main/api/internal/get.py:95 templates/base.html:98
 msgid "Group"
 msgstr ""
 
@@ -1143,16 +1179,88 @@ msgstr ""
 msgid "About"
 msgstr ""
 
-#: modules/main/api/internal/get.py:92 modules/records/forms.py:326
+#: modules/main/api/internal/get.py:93 modules/records/forms.py:326
 #: modules/records/templates/records/snippets/manage_record_menu.html:19
 #: modules/templates/templates/templates/templates.html:27
 #: templates/base.html:88 templates/base.html:109
 msgid "Record"
 msgstr ""
 
-#: modules/main/api/internal/get.py:95
+#: modules/main/api/internal/get.py:96
 #: modules/templates/templates/templates/snippets/manage_template_menu.html:19
 msgid "Template"
+msgstr ""
+
+#: modules/main/templates/main/about.html:34
+#: modules/main/templates/main/index.html:33
+#, python-format
+msgid ""
+"Kadi4Mat is the %(strong_open)sKarlsruhe Data Infrastructure for "
+"Materials Science%(strong_close)s, an open source software for managing "
+"research data."
+msgstr ""
+
+#: modules/main/templates/main/about.html:38
+#, python-format
+msgid ""
+"It is being developed as part of several research projects at the "
+"%(strong_open)sInstitute for Applied Materials - Computational Materials "
+"Science (IAM-CMS)%(strong_close)s of the %(strong_open)sKarlsruhe "
+"Institute of Technology (KIT)%(strong_close)s."
+msgstr ""
+
+#: modules/main/templates/main/about.html:45
+#, python-format
+msgid ""
+"The goal of this project is to combine the ability to manage and exchange"
+" data, the %(em_open)srepository%(em_close)s, with the possibility to "
+"analyze, visualize and transform said data, the %(em_open)selectronic lab"
+" notebook (ELN)%(em_close)s."
+msgstr ""
+
+#: modules/main/templates/main/about.html:50
+msgid ""
+"Kadi4Mat is supposed to support a close cooperation between "
+"experimenters, theorists and simulators, especially in materials science,"
+" and enable the acquisition of new knowledge and the development of novel"
+" materials."
+msgstr ""
+
+#: modules/main/templates/main/about.html:55
+msgid ""
+"This is made possible by employing a modular and generic architecture, "
+"which allows to cover the specific needs of different scientists, each "
+"utilizing unique workflows."
+msgstr ""
+
+#: modules/main/templates/main/about.html:59
+msgid ""
+"At the same time, this opens up the possibility to easily branch out into"
+" other disciplines in the future."
+msgstr ""
+
+#: modules/main/templates/main/about.html:64
+msgid "Further links"
+msgstr ""
+
+#: modules/main/templates/main/about.html:67
+msgid "More information:"
+msgstr ""
+
+#: modules/main/templates/main/about.html:73
+msgid "Source code:"
+msgstr ""
+
+#: modules/main/templates/main/about.html:79
+msgid "Documentation:"
+msgstr ""
+
+#: modules/main/templates/main/about.html:82
+msgid "Stable (reflecting the latest release):"
+msgstr ""
+
+#: modules/main/templates/main/about.html:88
+msgid "Latest (reflecting the current state):"
 msgstr ""
 
 #: modules/main/templates/main/home.html:31
@@ -1199,14 +1307,6 @@ msgstr ""
 #: modules/main/templates/main/home.html:85
 #: modules/main/templates/main/home.html:97
 msgid "View all"
-msgstr ""
-
-#: modules/main/templates/main/index.html:33
-#, python-format
-msgid ""
-"Kadi4Mat is the %(strong_open)sKarlsruhe Data Infrastructure for "
-"Materials Science%(strong_close)s, an open source software for managing "
-"research data."
 msgstr ""
 
 #: modules/main/templates/main/snippets/header.html:22
@@ -1314,7 +1414,6 @@ msgstr ""
 
 #: modules/records/export.py:223
 #: modules/records/templates/records/snippets/view_overview.html:106
-#: modules/templates/templates/templates/snippets/view_overview.html:92
 msgid "No extra metadata."
 msgstr ""
 
@@ -1428,6 +1527,26 @@ msgstr ""
 
 #: modules/records/forms.py:491
 msgid "Name is already in use."
+msgstr ""
+
+#: modules/records/models.py:63
+msgid "View this record and its files."
+msgstr ""
+
+#: modules/records/models.py:64
+msgid "Manage links of this record with other resources."
+msgstr ""
+
+#: modules/records/models.py:65
+msgid "Edit this record and its files."
+msgstr ""
+
+#: modules/records/models.py:66
+msgid "Manage permissions of this record."
+msgstr ""
+
+#: modules/records/models.py:67
+msgid "Delete this record."
 msgstr ""
 
 #: modules/records/views.py:135
@@ -2175,6 +2294,22 @@ msgstr ""
 msgid "Create template"
 msgstr ""
 
+#: modules/templates/models.py:34
+msgid "View this template."
+msgstr ""
+
+#: modules/templates/models.py:35
+msgid "Edit this template."
+msgstr ""
+
+#: modules/templates/models.py:36
+msgid "Manage permissions of this template."
+msgstr ""
+
+#: modules/templates/models.py:37
+msgid "Delete this template."
+msgstr ""
+
 #: modules/templates/views.py:103 modules/templates/views.py:132
 msgid "Template created successfully."
 msgstr ""
@@ -2228,9 +2363,6 @@ msgstr ""
 msgid "Create new template"
 msgstr ""
 
-#: modules/templates/templates/templates/snippets/view_overview.html:65
-#: modules/templates/templates/templates/snippets/view_overview.html:72
-#: modules/templates/templates/templates/snippets/view_overview.html:89
 #: modules/templates/templates/templates/templates.html:30
 #: templates/base.html:112
 msgid "Extras"
@@ -2259,6 +2391,10 @@ msgstr ""
 #: modules/workflows/templates/workflows/base.html:19
 #: modules/workflows/views.py:25 templates/base.html:70
 msgid "Workflows"
+msgstr ""
+
+#: templates/base.html:57 templates/snippets/navbar_item.html:18
+msgid "Shift"
 msgstr ""
 
 #: templates/base.html:84

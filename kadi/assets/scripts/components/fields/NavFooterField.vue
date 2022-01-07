@@ -20,7 +20,7 @@
         <div class="col-md-5 mb-1 mb-md-0">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
-              <span class="input-group-text">Title</span>
+              <span class="input-group-text">{{ $t('Title') }}</span>
             </div>
             <input class="form-control" v-model.trim="item[0]">
           </div>
@@ -36,13 +36,13 @@
         <div class="col-md-2 mb-1 mb-md-0 btn-group btn-group-sm">
           <button type="button"
                   class="btn btn-light"
-                  title="Add item"
+                  :title="$t('Add item')"
                   @click="addItem(index)">
             <i class="fas fa-plus"></i>
           </button>
           <button type="button"
                   class="btn btn-light"
-                  title="Remove item"
+                  :title="$t('Remove item')"
                   @click="removeItem(index)"
                   v-if="items.length > 1">
             <i class="fas fa-times"></i>

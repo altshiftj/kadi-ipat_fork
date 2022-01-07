@@ -58,7 +58,7 @@
                 </div>
                 <div class="text-muted pb-3">
                   <span v-if="resource.plain_description">{{ resource.plain_description | truncate(300) }}</span>
-                  <em v-else>No description.</em>
+                  <em v-else>{{ $t('No description.') }}</em>
                 </div>
                 <div class="row align-items-end">
                   <div :class="{'col-sm-9': hasExtras(resource), 'col-sm-12': !hasExtras(resource)}">

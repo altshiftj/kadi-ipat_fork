@@ -23,17 +23,18 @@
                           placement="bottom"
                           v-if="index === 0">
             <template #toggle>
-              <i class="fas fa-question-circle"></i> Help
+              <i class="fas fa-question-circle"></i> {{ $t('Help') }}
             </template>
             <template #content>
-              This menu allows searching the generic extra metadata of records, including keys, types and different
-              kinds of values based on the selected types. Multiple such queries can be combined with an <em>AND</em> or
-              an <em>OR</em> operation in the form of <em>(Q1 AND Q2) OR (Q3 AND Q4)</em>. Exact matches for keys and
-              string values can be required by using double quotes, e.g. <em>"key"</em>.
+              {{ $t('This menu allows searching the generic extra metadata of records, including keys, types and \
+different kinds of values based on the selected types.') }}
+              {{ $t("Multiple such queries can be combined with an 'AND' or an 'OR' operation in the form of \
+'(Q1 AND Q2) OR (Q3 AND Q4)'.") }}
+              {{ $t('Exact matches for keys and string values can be required by using double quotes, e.g. "key".') }}
               <hr class="my-1">
-              Note that keys inside of nested metadata entries are indexed in the form of
-              <em>&lt;parent_key&gt;.&lt;parent_key&gt;.&lt;key&gt;</em>. In case of list entries, keys are replaced by
-              the corresponding index in the list instead, starting at 1.
+              {{ $t("Note that keys inside of nested metadata entries are indexed in the form of 'key_1.key_2'.") }}
+              {{ $t('In case of list entries, keys are replaced by the corresponding index in the list instead, \
+starting at 1.') }}
             </template>
           </popover-toggle>
           <select class="custom-select custom-select-sm" v-model="query.link" v-if="index > 0">
@@ -43,7 +44,7 @@
         <div class="col-xl-2 mb-1 mb-xl-0">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
-              <span class="input-group-text">Type</span>
+              <span class="input-group-text">{{ $t('Type') }}</span>
             </div>
             <select class="custom-select custom-select-sm" v-model="query.type">
               <option value=""></option>
@@ -54,7 +55,7 @@
         <div class="mb-1 mb-xl-0" :class="{'col-xl-3': query.type, 'col-xl-8': !query.type}">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
-              <span class="input-group-text">Key</span>
+              <span class="input-group-text">{{ $t('Key') }}</span>
             </div>
             <input class="form-control" v-model="query.key" @keydown.enter="search">
           </div>
@@ -62,13 +63,13 @@
         <div class="col-xl-5 mb-1 mb-xl-0" v-if="['str', 'bool'].includes(query.type)">
           <div class="input-group input-group-sm" v-if="query.type === 'str'">
             <div class="input-group-prepend">
-              <span class="input-group-text">Value</span>
+              <span class="input-group-text">{{ $t('Value') }}</span>
             </div>
             <input class="form-control" v-model="query.str" @keydown.enter="search">
           </div>
           <div class="input-group input-group-sm" v-if="query.type === 'bool'">
             <div class="input-group-prepend">
-              <span class="input-group-text">Value</span>
+              <span class="input-group-text">{{ $t('Value') }}</span>
             </div>
             <select class="custom-select" v-model="query.bool">
               <option value=""></option>
@@ -88,13 +89,13 @@
           <div class="input-group input-group-sm">
             <input class="form-control"
                    key="numMin"
-                   placeholder="Minimum"
+                   :placeholder="$t('Minimum')"
                    v-model="query.numeric.min"
                    @keydown.enter="search"
                    v-if="['gt', 'bt'].includes(query.range)">
             <input class="form-control"
                    key="numMax"
-                   placeholder="Maximum"
+                   :placeholder="$t('Maximum')"
                    v-model="query.numeric.max"
                    @keydown.enter="search"
                    v-if="['lt', 'bt'].includes(query.range)">
@@ -103,7 +104,7 @@
         <div class="col-xl-2 mb-1 mb-xl-0" v-if="query.type === 'numeric'">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
-              <span class="input-group-text">Unit</span>
+              <span class="input-group-text">{{ $t('Unit') }}</span>
             </div>
             <input class="form-control" key="numUnit" v-model="query.numeric.unit" @keydown.enter="search">
           </div>
@@ -111,13 +112,13 @@
         <div class="col-xl-4 mb-1 mb-xl-0" v-if="query.type === 'date'">
           <div class="input-group input-group-sm">
             <date-time-picker key="dateMin"
-                              placeholder="Start date"
+                              :placeholder="$t('Start date')"
                               :initial-value="query.date.min"
                               @input="query.date.min = $event"
                               v-if="['gt', 'bt'].includes(query.range)">
             </date-time-picker>
             <date-time-picker key="dateMax"
-                              placeholder="End date"
+                              :placeholder="$t('End date')"
                               :initial-value="query.date.max"
                               @input="query.date.max = $event"
                               v-if="['lt', 'bt'].includes(query.range)">
@@ -125,12 +126,12 @@
           </div>
         </div>
         <div class="btn-group btn-group-sm col-xl-1">
-          <button type="button" class="btn btn-light" title="Add search field" @click="addQuery(null, index)">
+          <button type="button" class="btn btn-light" :title="$t('Add search field')" @click="addQuery(null, index)">
             <i class="fas fa-plus"></i>
           </button>
           <button type="button"
                   class="btn btn-light"
-                  title="Remove search field"
+                  :title="$t('Remove search field')"
                   @click="removeQuery(index)"
                   v-if="queries.length > 1">
             <i class="fas fa-times"></i>
@@ -147,11 +148,11 @@ export default {
     return {
       queries: [],
       selectors: {
-        types: {str: 'String', numeric: 'Numeric', bool: 'Boolean', date: 'Date'},
-        links: {and: 'AND', or: 'OR'},
-        dateRanges: {gt: 'Later', lt: 'Before', bt: 'Between'},
-        numRanges: {gt: 'Greater', lt: 'Less', bt: 'Between'},
-        boolValues: {true: 'true', false: 'false'},
+        types: {str: 'String', numeric: $t('Numeric'), bool: 'Boolean', date: 'Date'},
+        links: {and: $t('AND'), or: $t('OR')},
+        dateRanges: {gt: $t('Later'), lt: $t('Before'), bt: $t('Between')},
+        numRanges: {gt: $t('Greater'), lt: $t('Less'), bt: $t('Between')},
+        boolValues: {true: $t('true'), false: $t('false')},
       },
     };
   },

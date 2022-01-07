@@ -58,7 +58,7 @@ export default {
     endpoint: String,
     placeholder: {
       type: String,
-      default: 'No templates.',
+      default: $t('No templates.'),
     },
     perPage: {
       type: Number,

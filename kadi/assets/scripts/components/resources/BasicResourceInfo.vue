@@ -31,7 +31,7 @@
         {{ resource.plain_description | truncate(100) }}
       </small>
       <small class="text-muted" v-else>
-        <em>No description.</em>
+        <em>{{ $t('No description.') }}</em>
       </small>
     </span>
   </span>

@@ -12,12 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import hashlib
-import json
 import os
 
 import magic
 from defusedxml.ElementTree import parse
 from flask import current_app
+from flask import json
 
 import kadi.lib.constants as const
 from .core import BaseStorage

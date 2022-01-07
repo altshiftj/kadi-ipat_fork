@@ -15,14 +15,14 @@
 <template>
   <div class="card mt-1 mr-2">
     <div class="form-row align-items-center my-2 mx-1">
-      <div class="col-sm-2 text-muted mb-2 mb-sm-0">Required</div>
+      <div class="col-sm-2 text-muted mb-2 mb-sm-0">{{ $t('Required') }}</div>
       <div class="col-sm-10">
         <input type="checkbox" class="align-middle" v-model="required">
       </div>
     </div>
     <div v-if="['str', 'int', 'float'].includes(type)">
       <div class="form-row align-items-center my-2 mx-1">
-        <div class="col-sm-2 text-muted mb-2 mb-sm-0">Options</div>
+        <div class="col-sm-2 text-muted mb-2 mb-sm-0">{{ $t('Options') }}</div>
         <div class="col-sm-10">
           <div class="form-row"
                :class="{'mb-2': index < options.length - 1}"

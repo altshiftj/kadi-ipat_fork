@@ -51,7 +51,7 @@ export default {
     },
     placeholder: {
       type: String,
-      default: 'No data.',
+      default: $t('No results.'),
     },
     perPage: {
       type: Number,
@@ -63,7 +63,7 @@ export default {
     },
     filterPlaceholder: {
       type: String,
-      default: 'Filter',
+      default: $t('Filter'),
     },
     filterProps: {
       type: Array,
@@ -108,7 +108,7 @@ export default {
           this.initialized = true;
           this.items = response.data;
         })
-        .catch((error) => kadi.alert('Error loading data.', {request: error.request, scrollTo: false}));
+        .catch((error) => kadi.alert($t('Error loading data.'), {request: error.request, scrollTo: false}));
     },
     // Convenience function for forcing an update from outside.
     update() {

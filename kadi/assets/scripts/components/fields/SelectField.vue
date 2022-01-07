@@ -83,7 +83,10 @@ export default {
         allowClear: true,
         language: {
           removeAllItems() {
-            return 'Clear selection';
+            return $t('Clear selection');
+          },
+          searching() {
+            return $t('Searching...');
           },
         },
       });

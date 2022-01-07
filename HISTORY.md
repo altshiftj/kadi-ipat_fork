@@ -20,6 +20,7 @@
   interface.
 * Added a plugin hook `kadi_get_about_templates` for customizing the about
   page.
+* Added most of the missing German translations.
 
 **Changes**
 

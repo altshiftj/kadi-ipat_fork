@@ -56,7 +56,7 @@ export default {
     direction: String,
     placeholder: {
       type: String,
-      default: 'No record links.',
+      default: $t('No record links.'),
     },
     perPage: {
       type: Number,

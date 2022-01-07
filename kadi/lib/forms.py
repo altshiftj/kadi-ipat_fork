@@ -11,9 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import json
 from datetime import timezone
 
+from flask import json
 from flask_babel import gettext as _
 from flask_babel import ngettext
 from flask_wtf import FlaskForm

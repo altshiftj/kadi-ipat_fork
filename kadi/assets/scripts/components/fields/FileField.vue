@@ -25,6 +25,7 @@
         <div class="custom-file">
           <input type="file"
                  class="custom-file-input"
+                 :lang="kadi.globals.locale"
                  :id="field.id"
                  :name="field.name"
                  :required="field.validation.required"
@@ -59,7 +60,7 @@ export default {
   data() {
     return {
       message: '',
-      defaultMessage: 'No file selected',
+      defaultMessage: $t('No file selected'),
       errorMessage: null,
       fileSelected: false,
     };
@@ -75,7 +76,7 @@ export default {
   },
   computed: {
     description() {
-      let description = `Maximum permitted file size: ${kadi.utils.filesize(this.maxSize)}`;
+      let description = `${$t('Maximum permitted file size:')} ${kadi.utils.filesize(this.maxSize)}`;
       if (this.field.description) {
         description = `${this.field.description} ${description}`;
       }
@@ -103,7 +104,7 @@ export default {
 
       if (this.maxSize > 0) {
         if (file.size > this.maxSize) {
-          this.errorMessage = 'File exceeds the maximum size.';
+          this.errorMessage = $t('File exceeds the maximum size.');
           this.clearFiles();
         } else {
           this.errorMessage = null;

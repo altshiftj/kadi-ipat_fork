@@ -16,6 +16,7 @@ from mimetypes import guess_type
 from uuid import uuid4
 
 from flask import current_app
+from flask_babel import lazy_gettext as _l
 from sqlalchemy import Column
 from sqlalchemy import Index
 from sqlalchemy.dialects.postgresql import UUID
@@ -59,11 +60,11 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
 
         permissions = {
             "actions": [
-                ("read", "View this record and its files."),
-                ("link", "Manage links of this record with other resources."),
-                ("update", "Edit this record and its files."),
-                ("permissions", "Manage permissions of this record."),
-                ("delete", "Delete this record."),
+                ("read", _l("View this record and its files.")),
+                ("link", _l("Manage links of this record with other resources.")),
+                ("update", _l("Edit this record and its files.")),
+                ("permissions", _l("Manage permissions of this record.")),
+                ("delete", _l("Delete this record.")),
             ],
             "roles": [
                 ("member", ["read"]),

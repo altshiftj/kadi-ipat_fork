@@ -25,13 +25,13 @@
                     class="btn btn-link text-muted py-0 pl-0"
                     :disabled="isCollapsing"
                     @click.prevent="collapseExtras(extras_, true)">
-              <i class="fas fa-minus-square"></i> Collapse all
+              <i class="fas fa-minus-square"></i> {{ $t('Collapse all') }}
             </button>
             <button type="button"
                     class="btn btn-link text-muted py-0 pr-0"
                     :disabled="isCollapsing"
                     @click.prevent="collapseExtras(extras_, false)">
-              <i class="fas fa-plus-square"></i> Expand all
+              <i class="fas fa-plus-square"></i> {{ $t('Expand all') }}
             </button>
           </div>
         </div>
@@ -69,12 +69,12 @@
               </small>
             </div>
             <div class="col-md-2 d-md-flex justify-content-end" v-if="showToolbar">
-              <a title="Edit extra"
+              <a :title="$t('Edit extra')"
                  :class="toolbarBtnClasses"
                  :href="getEditLink(extra, index)"
                  v-if="editEndpoint">
                 <i class="fas fa-pencil-alt"></i>
-                <span class="d-md-none">Edit extra</span>
+                <span class="d-md-none">{{ $t('Edit extra') }}</span>
               </a>
             </div>
           </div>
@@ -113,22 +113,22 @@
               </small>
             </div>
             <div class="col-md-2 d-md-flex justify-content-end" v-if="showToolbar">
-              <a title="Edit extra"
+              <a :title="$t('Edit extra')"
                  :class="toolbarBtnClasses"
                  :href="getEditLink(extra, index)"
                  v-if="editEndpoint">
                 <i class="fas fa-pencil-alt"></i>
-                <span class="d-md-none">Edit extra</span>
+                <span class="d-md-none">{{ $t('Edit extra') }}</span>
               </a>
               <button type="button"
-                      title="Toggle validation"
                       class="d-block d-md-inline"
+                      :title="$t('Toggle validation')"
                       :class="toolbarBtnClasses"
                       @click="extra.showValidation = !extra.showValidation"
                       v-if="showValidation && extra.validation">
                 <i class="fas fa-chevron-up" v-if="extra.showValidation"></i>
                 <i class="fas fa-chevron-down" v-else></i>
-                <span class="d-md-none">Toggle validation</span>
+                <span class="d-md-none">{{ $t('Toggle validation') }}</span>
               </button>
             </div>
           </div>
@@ -144,13 +144,17 @@
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .extra {
   margin-right: -1px;
 }
 
 .extra-nested {
   background-color: #f2f2f2;
+}
+
+.text-toolbar {
+  color: lighten(#95a5a6, 15%);
 }
 </style>
 
@@ -191,7 +195,7 @@ export default {
   },
   computed: {
     toolbarBtnClasses() {
-      return 'btn btn-sm text-muted py-0 px-0 px-md-2 mr-1';
+      return 'btn btn-sm text-toolbar py-0 px-0 px-md-2 mr-1';
     },
     showToolbar() {
       return this.editEndpoint !== null || this.showValidation;

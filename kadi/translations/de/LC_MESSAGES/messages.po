@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-12-30 18:41+0100\n"
+"POT-Creation-Date: 2022-01-07 15:55+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.9.1\n"
 
-#: ext/login.py:88
+#: ext/login.py:89
 msgid "You have to be logged in to access this page."
 msgstr "Sie müssen eingeloggt sein, um auf diese Seite zugreifen zu können."
 
@@ -709,6 +709,26 @@ msgstr "Zugriffsrechte hinzufügen"
 msgid "Apply permissions"
 msgstr "Zugriffsrechte anwenden"
 
+#: modules/collections/models.py:57
+msgid "View this collection."
+msgstr "Diese Collection lesen."
+
+#: modules/collections/models.py:58
+msgid "Manage links of this collection with other resources."
+msgstr "Links dieser Collection mit anderen Ressourcen verwalten."
+
+#: modules/collections/models.py:59
+msgid "Edit this collection."
+msgstr "Diese Collection bearbeiten."
+
+#: modules/collections/models.py:60
+msgid "Manage permissions of this collection."
+msgstr "Zugriffsrechte dieser Collection verwalten."
+
+#: modules/collections/models.py:61
+msgid "Delete this collection."
+msgstr "Diese Collection löschen."
+
 #: modules/collections/views.py:90
 msgid "Collection created successfully."
 msgstr "Collection erfolgreich erstellt."
@@ -781,13 +801,13 @@ msgstr "Tags auswählen"
 
 #: modules/collections/templates/collections/collections.html:45
 #: modules/records/templates/records/records.html:75
-msgid "Or"
-msgstr "Oder"
+msgid "OR"
+msgstr "ODER"
 
 #: modules/collections/templates/collections/collections.html:45
 #: modules/records/templates/records/records.html:75
-msgid "And"
-msgstr "Und"
+msgid "AND"
+msgstr "UND"
 
 #: modules/collections/templates/collections/collections.html:53
 msgid "Collections represent simple, logical groupings of multiple records."
@@ -811,7 +831,7 @@ msgstr "Kind-Collections"
 
 #: modules/collections/templates/collections/manage_permissions.html:28
 #: modules/collections/templates/collections/snippets/manage_collection_menu.html:19
-#: modules/main/api/internal/get.py:93 templates/base.html:93
+#: modules/main/api/internal/get.py:94 templates/base.html:93
 msgid "Collection"
 msgstr "Collection"
 
@@ -1015,6 +1035,22 @@ msgstr "Rückwirkend anwenden"
 msgid "Add rule"
 msgstr "Regel hinzufügen"
 
+#: modules/groups/models.py:41
+msgid "View this group."
+msgstr "Diese Gruppe lesen."
+
+#: modules/groups/models.py:42
+msgid "Edit this group."
+msgstr "Diese Gruppe bearbeiten."
+
+#: modules/groups/models.py:43
+msgid "Manage members of this group."
+msgstr "Mitglieder dieser Gruppe verwalten."
+
+#: modules/groups/models.py:44
+msgid "Delete this group."
+msgstr "Diese Gruppe löschen."
+
 #: modules/groups/views.py:74
 msgid "Group created successfully."
 msgstr "Gruppe erfolgreich erstellt."
@@ -1089,7 +1125,7 @@ msgid "Error removing rule."
 msgstr "Fehler beim Entfernen der Regel."
 
 #: modules/groups/templates/groups/snippets/manage_group_menu.html:19
-#: modules/main/api/internal/get.py:94 templates/base.html:98
+#: modules/main/api/internal/get.py:95 templates/base.html:98
 msgid "Group"
 msgstr "Gruppe"
 
@@ -1187,17 +1223,110 @@ msgstr "Home"
 msgid "About"
 msgstr "Über"
 
-#: modules/main/api/internal/get.py:92 modules/records/forms.py:326
+#: modules/main/api/internal/get.py:93 modules/records/forms.py:326
 #: modules/records/templates/records/snippets/manage_record_menu.html:19
 #: modules/templates/templates/templates/templates.html:27
 #: templates/base.html:88 templates/base.html:109
 msgid "Record"
 msgstr "Record"
 
-#: modules/main/api/internal/get.py:95
+#: modules/main/api/internal/get.py:96
 #: modules/templates/templates/templates/snippets/manage_template_menu.html:19
 msgid "Template"
 msgstr "Template"
+
+#: modules/main/templates/main/about.html:34
+#: modules/main/templates/main/index.html:33
+#, python-format
+msgid ""
+"Kadi4Mat is the %(strong_open)sKarlsruhe Data Infrastructure for "
+"Materials Science%(strong_close)s, an open source software for managing "
+"research data."
+msgstr ""
+"Kadi4Mat ist die %(strong_open)sKarlsruher Dateninfrastruktur für die "
+"Materialwissenschaften%(strong_close)s, eine Open-Source-Software zur "
+"Verwaltung von Forschungsdaten."
+
+#: modules/main/templates/main/about.html:38
+#, python-format
+msgid ""
+"It is being developed as part of several research projects at the "
+"%(strong_open)sInstitute for Applied Materials - Computational Materials "
+"Science (IAM-CMS)%(strong_close)s of the %(strong_open)sKarlsruhe "
+"Institute of Technology (KIT)%(strong_close)s."
+msgstr ""
+"Es wird im Rahmen mehrerer Forschungsprojekte am %(strong_open)sInstitut "
+"für Angewandte Materialien - Computational Materials Science (IAM-"
+"CMS)%(strong_close)s des %(strong_open)sKarlsruher Instituts für "
+"Technologie (KIT)%(strong_close)s entwickelt."
+
+#: modules/main/templates/main/about.html:45
+#, python-format
+msgid ""
+"The goal of this project is to combine the ability to manage and exchange"
+" data, the %(em_open)srepository%(em_close)s, with the possibility to "
+"analyze, visualize and transform said data, the %(em_open)selectronic lab"
+" notebook (ELN)%(em_close)s."
+msgstr ""
+"Das Ziel dieses Projektes ist es, die Möglichkeit, Daten zu verwalten und"
+" auszutauschen, das %(em_open)sRepositorium%(em_close)s, mit der "
+"Möglichkeit zu kombinieren, diese Daten zu analysieren, zu visualisieren "
+"und zu transformieren, das %(em_open)selektronische Laborbuch "
+"(ELN)%(em_close)s."
+
+#: modules/main/templates/main/about.html:50
+msgid ""
+"Kadi4Mat is supposed to support a close cooperation between "
+"experimenters, theorists and simulators, especially in materials science,"
+" and enable the acquisition of new knowledge and the development of novel"
+" materials."
+msgstr ""
+"Kadi4Mat soll eine enge Zusammenarbeit zwischen Experimentatoren, "
+"Theoretikern und Simulatoren, insbesondere in den Materialwissenschaften,"
+" unterstützen und den Erwerb neuen Wissens und die Entwicklung neuer "
+"Materialien ermöglichen."
+
+#: modules/main/templates/main/about.html:55
+msgid ""
+"This is made possible by employing a modular and generic architecture, "
+"which allows to cover the specific needs of different scientists, each "
+"utilizing unique workflows."
+msgstr ""
+"Dies wird durch eine modulare und generische Architektur ermöglicht, die "
+"es erlaubt, die spezifischen Bedürfnisse verschiedener Wissenschaftler "
+"abzudecken, die jeweils individuelle Arbeitsabläufe nutzen."
+
+#: modules/main/templates/main/about.html:59
+msgid ""
+"At the same time, this opens up the possibility to easily branch out into"
+" other disciplines in the future."
+msgstr ""
+"Gleichzeitig eröffnet dies die Möglichkeit, in Zukunft problemlos andere "
+"Disziplinen abzudecken."
+
+#: modules/main/templates/main/about.html:64
+msgid "Further links"
+msgstr "Weiterführende Links"
+
+#: modules/main/templates/main/about.html:67
+msgid "More information:"
+msgstr "Mehr Informationen:"
+
+#: modules/main/templates/main/about.html:73
+msgid "Source code:"
+msgstr "Quellcode:"
+
+#: modules/main/templates/main/about.html:79
+msgid "Documentation:"
+msgstr "Dokumentation:"
+
+#: modules/main/templates/main/about.html:82
+msgid "Stable (reflecting the latest release):"
+msgstr "Stable (entspricht dem neuesten Release):"
+
+#: modules/main/templates/main/about.html:88
+msgid "Latest (reflecting the current state):"
+msgstr "Latest (entspricht dem aktuellen Stand):"
 
 #: modules/main/templates/main/home.html:31
 #: modules/main/templates/main/index.html:31
@@ -1249,17 +1378,6 @@ msgstr "Neueste Updates"
 #: modules/main/templates/main/home.html:97
 msgid "View all"
 msgstr "Alle anzeigen"
-
-#: modules/main/templates/main/index.html:33
-#, python-format
-msgid ""
-"Kadi4Mat is the %(strong_open)sKarlsruhe Data Infrastructure for "
-"Materials Science%(strong_close)s, an open source software for managing "
-"research data."
-msgstr ""
-"Kadi4Mat ist die %(strong_open)sKarlsruher Dateninfrastruktur für die "
-"Materialwissenschaften%(strong_close)s, eine Open-Source-Software zur "
-"Verwaltung von Forschungsdaten."
 
 #: modules/main/templates/main/snippets/header.html:22
 msgid "Karlsruhe Data Infrastructure"
@@ -1366,7 +1484,6 @@ msgstr "Extra-Metadaten"
 
 #: modules/records/export.py:223
 #: modules/records/templates/records/snippets/view_overview.html:106
-#: modules/templates/templates/templates/snippets/view_overview.html:92
 msgid "No extra metadata."
 msgstr "Keine Extra-Metadaten."
 
@@ -1380,7 +1497,7 @@ msgstr "Dateien"
 #: modules/records/export.py:393
 #: modules/records/templates/records/snippets/view_files.html:16
 msgid "No files."
-msgstr "Keine Dateien"
+msgstr "Keine Dateien."
 
 #: modules/records/export.py:397
 msgid "Record links"
@@ -1492,6 +1609,26 @@ msgstr "MIME-Typ"
 #: modules/records/forms.py:491
 msgid "Name is already in use."
 msgstr "Name wird bereits verwendet."
+
+#: modules/records/models.py:63
+msgid "View this record and its files."
+msgstr "Diesen Record und seine Dateien lesen."
+
+#: modules/records/models.py:64
+msgid "Manage links of this record with other resources."
+msgstr "Links dieses Records mit anderen Ressourcen verwalten."
+
+#: modules/records/models.py:65
+msgid "Edit this record and its files."
+msgstr "Diesen Record und seine Dateien bearbeiten."
+
+#: modules/records/models.py:66
+msgid "Manage permissions of this record."
+msgstr "Zugriffsrechte dieses Records verwalten."
+
+#: modules/records/models.py:67
+msgid "Delete this record."
+msgstr "Diesen Record löschen."
 
 #: modules/records/views.py:135
 msgid "Record created successfully."
@@ -2262,6 +2399,22 @@ msgstr "Optionaler Typ eines Records, z.B. Datensatz, Gerät usw."
 msgid "Create template"
 msgstr "Template erstellen"
 
+#: modules/templates/models.py:34
+msgid "View this template."
+msgstr "Dieses Template lesen."
+
+#: modules/templates/models.py:35
+msgid "Edit this template."
+msgstr "Dieses Template bearbeiten."
+
+#: modules/templates/models.py:36
+msgid "Manage permissions of this template."
+msgstr "Zugriffsrechte dieses Templates verwalten."
+
+#: modules/templates/models.py:37
+msgid "Delete this template."
+msgstr "Dieses Template löschen."
+
 #: modules/templates/views.py:103 modules/templates/views.py:132
 msgid "Template created successfully."
 msgstr "Template erfolgreich erstellt."
@@ -2315,9 +2468,6 @@ msgstr "Möchten Sie dieses Template wirklich löschen?"
 msgid "Create new template"
 msgstr "Neues Template erstellen"
 
-#: modules/templates/templates/templates/snippets/view_overview.html:65
-#: modules/templates/templates/templates/snippets/view_overview.html:72
-#: modules/templates/templates/templates/snippets/view_overview.html:89
 #: modules/templates/templates/templates/templates.html:30
 #: templates/base.html:112
 msgid "Extras"
@@ -2347,6 +2497,10 @@ msgstr "Template kopieren"
 #: modules/workflows/views.py:25 templates/base.html:70
 msgid "Workflows"
 msgstr "Workflows"
+
+#: templates/base.html:57 templates/snippets/navbar_item.html:18
+msgid "Shift"
+msgstr "Umschalt"
 
 #: templates/base.html:84
 msgid "New resource"

@@ -37,11 +37,11 @@ export default {
 
       const score = zxcvbn(this.input).score;
       switch (score) {
-      case 0: return {accent: 'danger', progress: 20, text: 'Very weak'};
-      case 1: return {accent: 'danger', progress: 40, text: 'Weak'};
-      case 2: return {accent: 'warning', progress: 60, text: 'Medium'};
-      case 3: return {accent: 'success', progress: 80, text: 'Good'};
-      case 4: return {accent: 'success', progress: 100, text: 'Very good'};
+      case 0: return {accent: 'danger', progress: 20, text: $t('Very weak')};
+      case 1: return {accent: 'danger', progress: 40, text: $t('Weak')};
+      case 2: return {accent: 'warning', progress: 60, text: $t('Medium')};
+      case 3: return {accent: 'success', progress: 80, text: $t('Good')};
+      case 4: return {accent: 'success', progress: 100, text: $t('Very good')};
       default: return {};
       }
     },

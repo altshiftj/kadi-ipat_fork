@@ -29,14 +29,14 @@
         </span>
         <span class="separator"></span>
         <button type="button"
-                title="Link"
+                :title="$t('Link')"
                 :class="toolbarBtnClasses + (linkSelectionActive ? ' border-active' : '')"
                 :disabled="previewActive"
                 @click="insertLink(true)">
           <i class="fas fa-link"></i>
         </button>
         <button type="button"
-                title="Image"
+                :title="$t('Image')"
                 :class="toolbarBtnClasses + (imageSelectionActive ? ' border-active' : '')"
                 :disabled="previewActive"
                 @click="insertImage">
@@ -44,16 +44,24 @@
         </button>
         <span class="separator"></span>
         <button type="button"
-                title="Preview (Ctrl+P)"
+                :title="`${$t('Preview')} (${$t('Ctrl')}+P)`"
                 :class="toolbarBtnClasses + (previewActive ? ' border-active' : '')"
                 @click="previewActive = !previewActive">
           <i class="fas fa-eye"></i>
         </button>
         <span class="separator"></span>
-        <button type="button" title="Undo (Ctrl+Z)" :class="toolbarBtnClasses" :disabled="!undoable" @click="undo">
+        <button type="button"
+                :title="`${$t('Undo')} (${$t('Ctrl')}+Z)`"
+                :class="toolbarBtnClasses"
+                :disabled="!undoable"
+                @click="undo">
           <i class="fas fa-undo"></i>
         </button>
-        <button type="button" title="Redo (Ctrl+Y)" :class="toolbarBtnClasses" :disabled="!redoable" @click="redo">
+        <button type="button"
+                :title="`${$t('Redo')} (${$t('Ctrl')}+Y)`"
+                :class="toolbarBtnClasses"
+                :disabled="!redoable"
+                @click="redo">
           <i class="fas fa-redo"></i>
         </button>
         <div class="mb-2" v-if="linkSelectionActive && !previewActive" key="link">
@@ -61,12 +69,12 @@
           <div class="form-row">
             <div class="col-md-4 mb-2 mb-md-0">
               <button type="button" class="btn btn-sm btn-block btn-light" @click="insertLink(false)">
-                <i class="fas fa-link"></i> Insert link placeholder
+                <i class="fas fa-link"></i> {{ $t('Insert link placeholder') }}
               </button>
             </div>
             <div class="col-md-8">
-              <dynamic-selection placeholder="Select a record file to link to"
-                                 container-classes="select2-single-sm"
+              <dynamic-selection container-classes="select2-single-sm"
+                                 :placeholder="$t('Select a record file to link to')"
                                  :endpoint="linkEndpoint"
                                  :reset-on-select="true"
                                  @select="selectLink">
@@ -76,8 +84,8 @@
         </div>
         <div class="mb-2" v-if="imageSelectionActive && !previewActive" key="image">
           <hr class="mt-0 mb-2">
-          <dynamic-selection placeholder="Select an uploaded JPEG or PNG image"
-                             container-classes="select2-single-sm"
+          <dynamic-selection container-classes="select2-single-sm"
+                             :placeholder="$t('Select an uploaded JPEG or PNG image')"
                              :endpoint="imageEndpoint"
                              :reset-on-select="true"
                              @select="selectImage">
@@ -171,68 +179,68 @@ export default {
       toolbar: [
         {
           icon: 'fas fa-bold',
-          title: 'Bold (Ctrl+B)',
+          title: `${$t('Bold')} (${$t('Ctrl')}+B)`,
           handler: this.toggleBold,
           shortcut: 'b',
         },
         {
           icon: 'fas fa-italic',
-          title: 'Italic (Ctrl+I)',
+          title: `${$t('Italic')} (${$t('Ctrl')}+I)`,
           handler: this.toggleItalic,
           shortcut: 'i',
         },
         {
           icon: 'fas fa-strikethrough',
-          title: 'Strikethrough (Ctrl+S)',
+          title: `${$t('Strikethrough')} (${$t('Ctrl')}+S)`,
           handler: this.toggleStrikethrough,
           shortcut: 's',
         },
         {
           icon: 'fas fa-superscript',
-          title: 'Superscript (Ctrl+1)',
+          title: `${$t('Superscript')} (${$t('Ctrl')}+1)`,
           handler: this.toggleSuperscript,
           shortcut: '1',
         },
         {
           icon: 'fas fa-subscript',
-          title: 'Subscript (Ctrl+2)',
+          title: `${$t('Subscript')} (${$t('Ctrl')}+2)`,
           handler: this.toggleSubscript,
           shortcut: '2',
         },
         {
           icon: 'fas fa-code',
-          title: 'Code (Ctrl+D)',
+          title: `${$t('Code')} (${$t('Ctrl')}+D)`,
           handler: this.toggleCode,
           shortcut: 'd',
         },
         '|',
         {
           icon: 'fas fa-heading',
-          title: 'Heading (Ctrl+H)',
+          title: `${$t('Heading')} (${$t('Ctrl')}+H)`,
           handler: this.toggleHeading,
           shortcut: 'h',
         },
         {
           icon: 'fas fa-list-ul',
-          title: 'Unordered List (Ctrl+U)',
+          title: `${$t('Unordered list')} (${$t('Ctrl')}+U)`,
           handler: this.toggleUnorderedList,
           shortcut: 'u',
         },
         {
           icon: 'fas fa-list-ol',
-          title: 'Ordered List (Ctrl+O)',
+          title: `${$t('Ordered list')} (${$t('Ctrl')}+O)`,
           handler: this.toggleOrderedList,
           shortcut: 'o',
         },
         '|',
         {
           icon: 'fas fa-minus',
-          title: 'Horizontal Rule',
+          title: $t('Horizontal rule'),
           handler: this.insertHorizontalRule,
         },
         {
           icon: 'fas fa-table',
-          title: 'Table',
+          title: $t('Table'),
           handler: this.insertTable,
         },
       ],
@@ -624,9 +632,18 @@ export default {
     },
 
     insertTable() {
-      const table = '\n\n| Column 1 | Column 2 | Column 3 |\n'
-                  + '| -------- | -------- | -------- |\n'
-                  + '| Text     | Text     | Text     |\n\n';
+      let column = $t('Column');
+      let text = $t('Text');
+
+      const colSize = Math.max(column.length + 2, text.length);
+      const divider = '-'.repeat(colSize);
+
+      column += ' '.repeat(Math.max(0, colSize - (column.length + 2)));
+      text += ' '.repeat(Math.max(0, colSize - text.length));
+
+      const table = `\n\n| ${column} 1 | ${column} 2 | ${column} 3 |\n`
+                  + `| ${divider} | ${divider} | ${divider} |\n`
+                  + `| ${text} | ${text} | ${text} |\n\n`;
       this.insertText(table);
     },
 
@@ -635,7 +652,7 @@ export default {
         this.imageSelectionActive = false;
         this.linkSelectionActive = !this.linkSelectionActive;
       } else {
-        const link = '[Link text](https:// "Title")';
+        const link = `[${$t('Link text')}](https:// "${$t('Title')}")`;
         this.insertText(link);
       }
     },
@@ -650,7 +667,7 @@ export default {
         this.linkSelectionActive = false;
         this.imageSelectionActive = !this.imageSelectionActive;
       } else {
-        const image = '![Alt text](https:// "Title")';
+        const image = `![${$t('Alternative text')}](https:// "${$t('Title')}")`;
         this.insertText(image);
       }
     },

@@ -16,34 +16,34 @@
   <div class="card" ref="container">
     <div class="toolbar mt-1 mr-1">
       <i class="fas fa-circle-notch fa-spin text-muted mr-2" v-if="loading"></i>
-      <button title="Decrease link depth"
-              type="button"
+      <button type="button"
+              :title="$t('Decrease link depth')"
               :class="toolbarBtnClasses"
               :disabled="depth <= 1"
               @click="depth--">
         <i class="fas fa-chevron-left"></i>
       </button>
-      <strong class="text-muted">Link depth: {{ depth }}</strong>
-      <button title="Increase link depth"
-              type="button"
+      <strong class="text-muted">{{ $t('Link depth:') }} {{ depth }}</strong>
+      <button type="button"
+              :title="$t('Increase link depth')"
               :class="toolbarBtnClasses"
               :disabled="depth >= 3"
               @click="depth++">
         <i class="fas fa-chevron-right"></i>
       </button>
-      <button title="Toggle forces"
-              type="button"
+      <button type="button"
+              :title="$t('Toggle forces')"
               :class="toolbarBtnClasses + (forceDisabled ? ' border-active' : '')"
               @click="forceDisabled = !forceDisabled">
         <i class="fas fa-thumbtack"></i>
       </button>
-      <button title="Download graph" type="button" :class="toolbarBtnClasses" @click="downloadGraph">
+      <button type="button" :title="$t('Download graph')" :class="toolbarBtnClasses" @click="downloadGraph">
         <i class="fas fa-download"></i>
       </button>
-      <button title="Reset view" type="button" :class="toolbarBtnClasses" @click="resetView">
+      <button type="button" :title="$t('Reset view')" :class="toolbarBtnClasses" @click="resetView">
         <i class="fas fa-eye"></i>
       </button>
-      <button title="Toggle fullscreen" type="button" :class="toolbarBtnClasses" @click="toggleFullscreen">
+      <button type="button" :title="$t('Toggle fullscreen')" :class="toolbarBtnClasses" @click="toggleFullscreen">
         <i class="fas fa-expand"></i>
       </button>
     </div>
@@ -530,7 +530,7 @@ export default {
           this.excludedTypes = [];
           this.filterNodes();
         })
-        .catch((error) => kadi.alert('Error loading record links.', {request: error.request}))
+        .catch((error) => kadi.alert($t('Error loading record links.'), {request: error.request}))
         .finally(() => this.loading = false);
     },
   },

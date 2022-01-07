@@ -15,7 +15,7 @@
 <template>
   <div>
     <div class="input-group input-group-sm">
-      <input class="form-control" placeholder="Filter rows" :id="filterId" v-model.trim="filter">
+      <input class="form-control" :id="filterId" :placeholder="$t('Filter rows')" v-model.trim="filter">
       <clear-button :input-id="filterId" :input="filter" :small="true" @clear-input="filter = ''"></clear-button>
     </div>
     <small class="text-muted" v-if="encoding">{{ $t('Detected encoding:') }} {{ encoding.toUpperCase() }}</small>

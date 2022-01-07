@@ -41,10 +41,10 @@
       <div class="row">
         {% for key, value in sorted(template.data.items()) %}
           {% if key != "extras" %}
-            <div class="col-lg-2 mb-2">
+            <div class="col-lg-3 mb-2">
               <strong>{{ key | capitalize }}</strong>
             </div>
-            <div class="col-lg-10 mb-2">
+            <div class="col-lg-9 mb-2">
               {% if not value %}
                 -
               {% elif key == "description" %}
@@ -61,20 +61,20 @@
         {% endfor %}
 
         {% if not template.data.get("extras") %}
-          <div class="col-lg-2 mb-2">
-            <strong>{% trans %}Extras{% endtrans %}</strong>
+          <div class="col-lg-3">
+            <strong>Extras</strong>
           </div>
-          <div class="col-lg-10 mb-2">-</div>
+          <div class="col-lg-9">-</div>
         {% endif %}
       </div>
 
       {% if template.data.get("extras") %}
-        <strong>{% trans %}Extras{% endtrans %}</strong>
         <extras-viewer {% if can_update %}
                        edit-endpoint="{{ url_for('templates.edit_template', id=template.id) }}"
                        {% endif %}
                        :extras="{{ template.data.extras | escaped_json }}"
                        :show-validation="true">
+          <strong>Extras</strong>
         </extras-viewer>
       {% endif %}
 
@@ -86,10 +86,15 @@
                        {% endif %}
                        :extras="{{ template.data | escaped_json }}"
                        :show-validation="true">
-          <strong>{% trans %}Extras{% endtrans %}</strong>
+          <strong>Extras</strong>
         </extras-viewer>
       {% else %}
-        <em class="text-muted">{% trans %}No extra metadata.{% endtrans %}</em>
+        <div class="row">
+          <div class="col-lg-3">
+            <strong>Extras</strong>
+          </div>
+          <div class="col-lg-9">-</div>
+        </div>
       {% endif %}
 
     {% endif %}

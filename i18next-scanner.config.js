@@ -27,5 +27,6 @@ module.exports = {
       loadPath: 'kadi/assets/translations/{{lng}}.json',
       savePath: 'kadi/assets/translations/{{lng}}.json',
     },
+    sort: true,
   },
 };

@@ -17,21 +17,21 @@
     <div v-if="initialized">
       <!-- If we don't have a link to the object itself, we probably don't care about the ID anyways. -->
       <div class="row mb-2" v-if="revision._links.view_object">
-        <span class="col-md-2">Object ID</span>
+        <span class="col-md-2">{{ $t('Object ID') }}</span>
         <a class="col-md-10" :href="revision._links.view_object">
           <strong>{{ revision.object_id }}</strong>
         </a>
       </div>
       <div class="row">
-        <span class="col-md-2">Revision ID</span>
+        <span class="col-md-2">{{ $t('Revision ID') }}</span>
         <span class="col-md-10">{{ revision.id }}</span>
       </div>
       <div class="row mt-2">
-        <span class="col-md-2">User</span>
+        <span class="col-md-2">{{ $t('User') }}</span>
         <identity-popover class="col-md-10" :user="revision.revision.user"></identity-popover>
       </div>
       <div class="row mt-2">
-        <span class="col-md-2">Timestamp</span>
+        <span class="col-md-2">{{ $t('Timestamp') }}</span>
         <div class="col-md-10">
           <local-timestamp :timestamp="revision.revision.timestamp"></local-timestamp>
           <br>
@@ -107,7 +107,7 @@ export default {
         this.revision = response.data;
         this.initialized = true;
       })
-      .catch((error) => kadi.alert('Error loading revision.', {request: error.request}));
+      .catch((error) => kadi.alert($t('Error loading revision.'), {request: error.request}));
   },
 };
 </script>

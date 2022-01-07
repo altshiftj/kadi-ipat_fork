@@ -13,11 +13,11 @@
 # limitations under the License.
 import base64
 import csv
-import json
 from io import BytesIO
 
 import charset_normalizer
 from flask import current_app
+from flask import json
 from flask import send_file
 from PIL import Image
 

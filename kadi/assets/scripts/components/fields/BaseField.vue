@@ -107,7 +107,7 @@ export default {
   mounted() {
     this.field.errors.forEach((error) => this.errors.push(error));
 
-    // Assuming the messages set via server-side validation are the same.
+    // This requires the messages set via server-side validation to be the same.
     if (this.field.validation.min && this.field.validation.max) {
       const message = $t('Field must be between {{minLength}} and {{maxLength}} characters long.', {
         minLength: this.field.validation.min,

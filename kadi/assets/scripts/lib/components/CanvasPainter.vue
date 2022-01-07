@@ -17,48 +17,49 @@
     <div ref="container">
       <div class="card toolbar" ref="toolbar">
         <div class="card-body px-0 py-1">
-          <button title="Pencil"
-                  type="button"
+          <button type="button"
+                  :title="$t('Pen')"
                   :class="toolbarBtnClasses + enabledToolClasses('pen')"
                   @click="tool = 'pen'">
             <i class="fas fa-pen"></i>
           </button>
-          <button title="Eraser"
-                  type="button"
+          <button type="button"
+                  :title="$t('Eraser')"
                   :class="toolbarBtnClasses + enabledToolClasses('eraser')"
                   @click="tool = 'eraser'">
             <i class="fas fa-eraser"></i>
           </button>
-          <button title="Eye dropper"
-                  type="button"
-                  :class="toolbarBtnClasses + enabledToolClasses('eyedropper')"
-                  @click="tool = 'eyedropper'">
+          <button type="button"
+                  :title="$t('Color picker')"
+                  :class="toolbarBtnClasses + enabledToolClasses('colorpicker')"
+                  @click="tool = 'colorpicker'">
             <i class="fas fa-eye-dropper"></i>
           </button>
-          <button title="Move canvas"
-                  type="button"
+          <button type="button"
+                  :title="$t('Move canvas')"
                   :class="toolbarBtnClasses + enabledToolClasses('move')"
                   @click="tool = 'move'">
             <i class="fas fa-arrows-alt"></i>
           </button>
-          <button title="Reset view" type="button" :class="toolbarBtnClasses" @click="resetView">
+          <button type="button" :title="$t('Reset view')" :class="toolbarBtnClasses" @click="resetView">
             <i class="fas fa-eye"></i>
           </button>
-          <button title="Toggle fullscreen" type="button" :class="toolbarBtnClasses" @click="toggleFullscreen">
+          <button type="button" :title="$t('Toggle fullscreen')" :class="toolbarBtnClasses" @click="toggleFullscreen">
             <i class="fas fa-expand"></i>
           </button>
-          <button title="Reset canvas" type="button" :class="toolbarBtnClasses" @click="resetCanvas">
+          <button type="button" :title="$t('Reset canvas')" :class="toolbarBtnClasses" @click="resetCanvas">
             <i class="fas fa-broom"></i>
           </button>
-          <span title="Color" class="color-picker" :style="{'background-color': color}" @click="pickColor"></span>
+          <span class="color-picker" :title="$t('Color')" :style="{'background-color': color}" @click="pickColor">
+          </span>
           <input class="color-input" type="color" v-model="color" ref="colorInput">
           <span class="d-inline-block mr-2">
-            <input title="Stroke width"
-                   type="range"
+            <input type="range"
                    class="stroke-width-input"
                    min="1"
                    max="31"
                    step="2"
+                   :title="$t('Stroke width')"
                    v-model.number="strokeWidth">
             <span class="stroke-width-display-container">
               <span class="stroke-width-display"
@@ -67,17 +68,17 @@
             </span>
           </span>
           <span class="d-inline-block my-1">
-            <input title="Width"
-                   class="form-control form-control-sm size-input"
+            <input class="form-control form-control-sm size-input"
+                   :title="$t('Width')"
                    v-model.number="width"
                    @change="updateCanvasSize">
             <i class="fas fa-xs fa-times"></i>
-            <input title="Height"
-                   class="form-control form-control-sm size-input"
+            <input class="form-control form-control-sm size-input"
+                   :title="$t('Height')"
                    v-model.number="height"
                    @change="updateCanvasSize">
           </span>
-          <button title="Reset canvas size" type="button" :class="toolbarBtnClasses" @click="resetCanvasSize">
+          <button type="button" :title="$t('Reset canvas size')" :class="toolbarBtnClasses" @click="resetCanvasSize">
             <i class="fas fa-undo"></i>
           </button>
         </div>
@@ -367,7 +368,7 @@ export default {
 
         this.resetView();
       };
-      image.onerror = () => kadi.alert('Error loading image.');
+      image.onerror = () => kadi.alert($t('Error loading image.'));
 
       image.src = url;
     },
@@ -496,7 +497,7 @@ export default {
       if (this.tool === 'pen' || this.tool === 'eraser') {
         this.draw();
         this.unsavedChanges_ = true;
-      } else if (this.tool === 'eyedropper') {
+      } else if (this.tool === 'colorpicker') {
         this.color = this.getCurrentPixelColor();
       }
     },
@@ -515,7 +516,7 @@ export default {
     pointerMove() {
       if (this.tool === 'pen' || this.tool === 'eraser') {
         this.draw();
-      } else if (this.tool === 'eyedropper') {
+      } else if (this.tool === 'colorpicker') {
         this.color = this.getCurrentPixelColor();
       } else if (this.tool === 'move') {
         this.originX -= this.currX - this.prevX;

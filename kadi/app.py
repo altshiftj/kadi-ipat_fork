@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import hashlib
-import json
 import logging
 import os
 import warnings
@@ -20,6 +19,7 @@ from logging.handlers import SMTPHandler
 
 import sentry_sdk
 from flask import Flask
+from flask import json
 from flask.logging import default_handler
 from pluggy import PluginManager
 from sentry_sdk.integrations.celery import CeleryIntegration

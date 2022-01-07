@@ -44,9 +44,9 @@
         <button type="button"
                 class="btn btn-link text-muted p-0"
                 tabindex="-1"
-                title="Add entry (Ctrl+I)"
+                :title="`${$t('Add entry')} (${$t('Ctrl')}+I)`"
                 @click="addExtra(null)">
-          <i class="fas fa-plus mr-1"></i> Add entry
+          <i class="fas fa-plus mr-1"></i> {{ $t('Add entry') }}
         </button>
       </div>
       <div class="col-xl-9">

@@ -19,18 +19,27 @@
     </div>
     <div v-else>
       <div class="toolbar mr-1" v-if="!loading">
-        <button title="Toggle wireframe" type="button" class="btn btn-link text-muted" @click="toggleWireframe">
+        <button type="button"
+                class="btn btn-link text-muted"
+                :title="$t('Toggle wireframe')"
+                @click="toggleWireframe">
           <i class="fas fa-cube"></i>
         </button>
-        <button title="Reset view" type="button" class="btn btn-link text-muted" @click="resetView">
+        <button type="button"
+                class="btn btn-link text-muted"
+                :title="$t('Reset view')"
+                @click="resetView">
           <i class="fas fa-eye"></i>
         </button>
-        <button title="Toggle fullscreen" type="button" class="btn btn-link text-muted" @click="toggleFullscreen">
+        <button type="button"
+                class="btn btn-link text-muted"
+                :title="$t('Toggle fullscreen')"
+                @click="toggleFullscreen">
           <i class="fas fa-expand"></i>
         </button>
       </div>
       <div class="text-muted ml-1" v-if="loading">
-        <i class="fas fa-circle-notch fa-spin mr-1"></i> Loading model...
+        <i class="fas fa-circle-notch fa-spin mr-1"></i> {{ $t('Loading model...') }}
       </div>
       <div class="render-container" ref="renderContainer"></div>
     </div>
@@ -145,13 +154,13 @@ export default {
     },
     onError(error) {
       this.loading = false;
-      this.error = 'Error loading model.';
+      this.error = $t('Error loading model.');
       console.error(error);
     },
   },
   mounted() {
     if (!WEBGL.isWebGLAvailable()) {
-      this.error = 'WebGL not available.';
+      this.error = $t('WebGL not available.');
       return;
     }
 

@@ -12,9 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import hashlib
-import json
 
 from flask import abort
+from flask import json
 from flask_login import current_user
 from streaming_form_data.parser import StreamingFormDataParser
 

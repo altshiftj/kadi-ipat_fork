@@ -41,7 +41,7 @@
             <div class="col-md-2 d-md-flex justify-content-end">
               <button type="button"
                       class="btn btn-sm btn-light"
-                      title="Remove link"
+                      :title="$t('Remove link')"
                       :disabled="resource.disabled"
                       @click="removeLink(resource)">
                 <i class="fas fa-trash"></i>
@@ -71,7 +71,7 @@ export default {
   },
   methods: {
     removeLink(resource) {
-      if (!window.confirm(`Are you sure you want to remove '${resource.title}'?`)) {
+      if (!window.confirm($t('Are you sure you want to remove this link?'))) {
         return;
       }
 
@@ -80,10 +80,10 @@ export default {
       axios.delete(resource._actions.remove_link)
         .then(() => {
           this.$refs.pagination.update();
-          kadi.alert('Link removed successfully.', {type: 'success', scrollTo: false});
+          kadi.alert($t('Link removed successfully.'), {type: 'success', scrollTo: false});
         })
         .catch((error) => {
-          kadi.alert('Error removing link.', {request: error.request});
+          kadi.alert($t('Error removing link.'), {request: error.request});
           resource.disabled = false;
         });
     },

@@ -34,9 +34,14 @@ export default {
   data() {
     return {
       input: this.field.data,
-      description: 'This field supports Markdown syntax. Note that HTML tags and external images are currently not'
-                   + ' supported.',
     };
+  },
+  computed: {
+    description() {
+      let text = $t('This field supports Markdown syntax.');
+      text += ` ${$t('Note that HTML tags and external images are currently not supported.')}`;
+      return text;
+    },
   },
   props: {
     field: Object,

@@ -15,92 +15,92 @@
 <template>
   <div class="mb-4" tabindex="-1" ref="editor">
     <div class="row mb-2">
-      <div class="col-lg-4">
+      <div class="col-xl-3">
         <collapse-item :id="id">{{ label }}</collapse-item>
       </div>
-      <div class="col-lg-8 d-lg-flex justify-content-end">
-        <div class="btn-group btn-group-sm">
+      <div class="col-xl-9 d-xl-flex justify-content-end">
+        <div class="btn-toolbar btn-group-sm">
           <button type="button"
                   class="btn btn-link text-primary"
-                  title="Undo (Ctrl+Z)"
                   tabindex="-1"
+                  :title="`${$t('Undo')} (${$t('Ctrl')}+Z)`"
                   :disabled="!undoable"
                   @click="undo">
-            <i class="fas fa-undo"></i> Undo
+            <i class="fas fa-undo"></i> {{ $t('Undo') }}
           </button>
           <button type="button"
                   class="btn btn-link text-primary"
-                  title="Redo (Ctrl+Y)"
                   tabindex="-1"
+                  :title="`${$t('Redo')} (${$t('Ctrl')}+Y)`"
                   :disabled="!redoable"
                   @click="redo">
-            <i class="fas fa-redo"></i> Redo
+            <i class="fas fa-redo"></i> {{ $t('Redo') }}
           </button>
           <button type="button"
                   class="btn btn-link text-primary d-none d-xl-block"
-                  :title="`Show ${toggleDuplicate ? 'remove' : 'duplicate'} button (Ctrl+B)`"
                   tabindex="-1"
+                  :title="toggleDuplicateTitle"
                   @click="toggleDuplicate = !toggleDuplicate">
             <span v-if="toggleDuplicate">
-              <i class="fas fa-times"></i> Remove
+              <i class="fas fa-times"></i> {{ $t('Remove') }}
             </span>
             <span v-else>
-              <i class="fas fa-copy"></i> Duplicate
+              <i class="fas fa-copy"></i> {{ $t('Duplicate') }}
             </span>
           </button>
           <button type="button"
                   class="btn btn-link text-primary"
-                  title="Reset editor"
                   tabindex="-1"
+                  :title="$t('Reset editor')"
                   @click="resetEditor">
-            <i class="fas fa-sync-alt"></i> Reset
+            <i class="fas fa-sync-alt"></i> {{ $t('Reset') }}
           </button>
           <button type="button"
                   class="btn btn-link text-primary"
-                  title="Toggle view (Ctrl+E)"
                   tabindex="-1"
+                  :title="`${$t('Toggle view')} (${$t('Ctrl')}+E)`"
                   @click="showTree = !showTree">
             <span v-if="showTree">
-              <i class="fas fa-pencil-alt"></i> Editor view
+              <i class="fas fa-pencil-alt"></i> {{ $t('Editor view') }}
             </span>
             <span v-else>
-              <i class="fas fa-list"></i> Tree view
+              <i class="fas fa-list"></i> {{ $t('Tree view') }}
             </span>
           </button>
           <button type="button"
                   class="btn btn-link"
                   tabindex="-1"
                   :class="{'text-primary': showValidation, 'text-muted': !showValidation}"
-                  :title="showValidation ? 'Hide validation' : 'Show validation'"
+                  :title="showValidation ? $t('Hide validation') : $t('Show validation')"
                   @click="showValidation = !showValidation"
                   v-if="!isTemplate">
             <span>
-              <i class="fas fa-check"></i> Validation
+              <i class="fas fa-check"></i> {{ $t('Validation') }}
             </span>
           </button>
         </div>
         <popover-toggle toggle-class="btn btn-sm btn-link text-muted">
           <template #toggle>
-            <i class="fas fa-question-circle"></i> Help
+            <i class="fas fa-question-circle"></i> {{ $t('Help') }}
           </template>
           <template #content>
             <p>
-              An entry's position can be changed by dragging an add-on of any input (e.g. the grey 'Key' label).
-              Additionally, the following keyboard shortcuts are supported as long as the editor is in focus:
+              {{ $t("An entry's position can be changed by dragging the label of any input (e.g. the 'Key' label).") }}
+              {{ $t('Additionally, the following keyboard shortcuts are supported:') }}
             </p>
             <dl class="row mb-0">
-              <dt class="col-3"><strong>Ctrl+Z</strong></dt>
-              <dd class="col-9">Undo the last step (up to 10 steps are recorded).</dd>
-              <dt class="col-3"><strong>Ctrl+Y</strong></dt>
-              <dd class="col-9">Redo the previous step (up to 10 steps are recorded).</dd>
-              <dt class="col-3"><strong>Ctrl+B</strong></dt>
-              <dd class="col-9">Toggle the duplicate/remove button.</dd>
-              <dt class="col-3"><strong>Ctrl+E</strong></dt>
-              <dd class="col-9">Toggle the tree/editor view.</dd>
-              <dt class="col-3"><strong>Ctrl+D</strong></dt>
-              <dd class="col-9">Toggle the validation menu of the current entry.</dd>
-              <dt class="col-3"><strong>Ctrl+I</strong></dt>
-              <dd class="col-9">Add a new entry in the same layer as the current entry.</dd>
+              <dt class="col-3"><strong>{{ $t('Ctrl') }}+Z</strong></dt>
+              <dd class="col-9">{{ $t('Undo the last step (up to 10 steps are recorded).') }}</dd>
+              <dt class="col-3"><strong>{{ $t('Ctrl') }}+Y</strong></dt>
+              <dd class="col-9">{{ $t('Redo the previous step (up to 10 steps are recorded).') }}</dd>
+              <dt class="col-3"><strong>{{ $t('Ctrl') }}+B</strong></dt>
+              <dd class="col-9">{{ $t('Toggle the duplicate/remove button.') }}</dd>
+              <dt class="col-3"><strong>{{ $t('Ctrl') }}+E</strong></dt>
+              <dd class="col-9">{{ $t('Toggle the tree/editor view.') }}</dd>
+              <dt class="col-3"><strong>{{ $t('Ctrl') }}+D</strong></dt>
+              <dd class="col-9">{{ $t('Toggle the validation menu of the current entry.') }}</dd>
+              <dt class="col-3"><strong>{{ $t('Ctrl') }}+I</strong></dt>
+              <dd class="col-9">{{ $t('Add a new entry in the same layer as the current entry.') }}</dd>
             </dl>
           </template>
         </popover-toggle>
@@ -115,8 +115,8 @@
                              ref="extras">
           <div class="form-row align-items-center" v-if="templateEndpoint">
             <div class="offset-xl-7 col-xl-5 mt-2 mt-xl-0">
-              <dynamic-selection placeholder="Select a metadata template"
-                                 container-classes="select2-single-sm"
+              <dynamic-selection container-classes="select2-single-sm"
+                                 :placeholder="$t('Select a metadata template')"
                                  :endpoint="templateEndpoint"
                                  :reset-on-select="true"
                                  @select="loadTemplate">
@@ -182,6 +182,11 @@ export default {
   computed: {
     serializedExtras() {
       return JSON.stringify(this.serializeExtras(this.extras));
+    },
+    toggleDuplicateTitle() {
+      const shortcut = `(${$t('Ctrl')}+B)`;
+      const text = this.toggleDuplicate ? $t('Show remove button') : $t('Show duplicate button');
+      return `${text} ${shortcut}`;
     },
   },
   methods: {
@@ -263,7 +268,7 @@ export default {
 
           this.$refs.extras.addExtras(response.data.data);
         })
-        .catch((error) => kadi.alert('Error loading template.', {request: error.request}));
+        .catch((error) => kadi.alert($t('Error loading template.'), {request: error.request}));
     },
     focusExtra(extra) {
       this.showTree = false;

@@ -11,9 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import json
-
 from defusedxml.ElementTree import parse
+from flask import json
 
 import kadi.lib.constants as const
 from kadi.modules.records.files import open_file

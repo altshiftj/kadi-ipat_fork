@@ -26,9 +26,9 @@
       <ul class="list-group" v-if="props.total > 0">
         <li class="list-group-item bg-light py-2">
           <div class="row">
-            <div class="col-lg-3">Name</div>
-            <div class="col-lg-3">Record</div>
-            <div class="col-lg-3">Created at</div>
+            <div class="col-lg-3">{{ $t('Name') }}</div>
+            <div class="col-lg-3">{{ $t('Record') }}</div>
+            <div class="col-lg-3">{{ $t('Created at') }}</div>
           </div>
         </li>
         <li class="list-group-item py-1" v-for="link in props.items" :key="link.id">
@@ -54,7 +54,7 @@
               <div class="btn-group">
                 <button type="button"
                         class="btn btn-sm btn-light"
-                        title="Edit link"
+                        :title="$t('Edit link')"
                         :disabled="link.disabled"
                         @click="editLink(link)">
                   <i class="fas fa-pencil-alt" v-if="!link.editing"></i>
@@ -62,7 +62,7 @@
                 </button>
                 <button type="button"
                         class="btn btn-sm btn-light"
-                        title="Remove link"
+                        :title="$t('Remove link')"
                         :disabled="link.disabled"
                         @click="removeLink(link)">
                   <i class="fas fa-trash"></i>
@@ -84,7 +84,7 @@ export default {
     direction: String,
     placeholder: {
       type: String,
-      default: 'No record links.',
+      default: $t('No record links.'),
     },
     perPage: {
       type: Number,

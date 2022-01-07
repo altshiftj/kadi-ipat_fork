@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_babel import lazy_gettext as _l
+
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import TimestampMixin
@@ -29,10 +31,10 @@ class Template(SimpleReprMixin, TimestampMixin, db.Model):
 
         permissions = {
             "actions": [
-                ("read", "View this template."),
-                ("update", "Edit this template."),
-                ("permissions", "Manage permissions of this template."),
-                ("delete", "Delete this template."),
+                ("read", _l("View this template.")),
+                ("update", _l("Edit this template.")),
+                ("permissions", _l("Manage permissions of this template.")),
+                ("delete", _l("Delete this template.")),
             ],
             "roles": [
                 ("member", ["read"]),

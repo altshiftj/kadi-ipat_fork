@@ -18,53 +18,55 @@
       <div class="col-sm-4 mb-2 mb-sm-0">
         <a class="btn btn-sm btn-light" :href="downloadEndpoint">
           <i class="fas fa-download"></i>
-          Download
+          {{ $t('Download') }}
         </a>
       </div>
       <div class="col-sm-8 d-sm-flex justify-content-end" v-if="isCustomizable">
         <button class="btn btn-sm btn-light mr-2" :disabled="loading" @click="updatePreview" v-if="showUpdateButton">
           <i class="fas fa-eye"></i>
-          Update preview
+          {{ $t('Update preview') }}
         </button>
         <collapse-item :id="`collapse-${suffix}`"
                        :is-collapsed="true"
                        class="btn btn-sm btn-light"
                        @collapse="showUpdateButton = !$event">
-          Customize
+          {{ $t('Customize') }}
         </collapse-item>
       </div>
     </div>
     <div class="card mb-4 collapse" :id="`collapse-${suffix}`" v-if="isCustomizable">
       <div class="card-body">
-        <strong>Export data to exclude</strong>
+        <strong>{{ $t('Export data to exclude') }}</strong>
         <hr class="mt-0">
         <div class="form-check form-check-inline">
           <input type="checkbox" class="form-check-input" :id="`user-${suffix}`" v-model="filter.user">
-          <label class="form-check-label" :for="`user-${suffix}`">User information</label>
+          <label class="form-check-label" :for="`user-${suffix}`">{{ $t('User information') }}</label>
         </div>
         <div v-if="resourceType === 'record'">
           <div class="form-check form-check-inline mt-2">
             <input type="checkbox" class="form-check-input" :id="`collections-${suffix}`" v-model="filter.collections">
-            <label class="form-check-label" :for="`collections-${suffix}`">Collections</label>
+            <label class="form-check-label" :for="`collections-${suffix}`">{{ $t('Collections') }}</label>
           </div>
           <br>
-          <label class="form-control-label mt-2" :for="`links-${suffix}`">Record links</label>
+          <label class="form-control-label mt-2" :for="`links-${suffix}`">{{ $t('Record links') }}</label>
           <select class="custom-select custom-select-sm" :id="`links-${suffix}`" v-model="filter.links">
             <option value=""></option>
-            <option value="out">Outgoing</option>
-            <option value="in">Incoming</option>
-            <option value="both">Both</option>
+            <option value="out">{{ $t('Outgoing') }}</option>
+            <option value="in">{{ $t('Incoming') }}</option>
+            <option value="both">{{ $t('Both') }}</option>
           </select>
           <div v-if="extras.length > 0">
             <div class="row mt-3 mb-2">
-              <div class="col-md-6">Extra metadata</div>
+              <div class="col-md-6">{{ $t('Extra metadata') }}</div>
               <div class="col-md-6 d-md-flex justify-content-end mt-2 mt-md-0" v-if="exportType === 'json'">
                 <div class="form-check form-check-inline">
                   <input type="checkbox"
                          class="form-check-input"
                          :id="`propagate-${suffix}`"
                          v-model="filter.propagate">
-                  <label class="form-check-label" :for="`propagate-${suffix}`">Propagate to linked records</label>
+                  <label class="form-check-label" :for="`propagate-${suffix}`">
+                    {{ $t('Apply to linked records') }}
+                  </label>
                 </div>
               </div>
             </div>

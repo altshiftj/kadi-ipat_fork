@@ -91,8 +91,23 @@ export default {
         },
       },
       language: {
+        inputTooLong(args) {
+          const overChars = args.input.length - args.maximum;
+          return overChars === 1
+            ? $t('Please delete {{chars}} character', {chars: overChars})
+            : $t('Please delete {{chars}} characters', {chars: overChars});
+        },
+        loadingMore() {
+          return $t('Loading...');
+        },
+        noResults() {
+          return $t('No results.');
+        },
         removeAllItems() {
           return $t('Clear selection');
+        },
+        searching() {
+          return $t('Searching...');
         },
       },
     });

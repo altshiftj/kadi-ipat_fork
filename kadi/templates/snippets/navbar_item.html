@@ -15,5 +15,7 @@
 <li class="nav-item {% if request.base_url.startswith(url) %}active{% endif %}">
   <a class="nav-link py-2 py-md-0"
      href="{{ url }}"
-     title="{% if key %}{{ '{} (Shift+{})'.format(title, key) }}{% else %}{{ title }}{% endif %}">{{ title }}</a>
+     title="{% if key %}{{ '{} ({}+{})'.format(title, _('Shift'), key) }}{% else %}{{ title }}{% endif %}">
+    {{ title }}
+  </a>
 </li>

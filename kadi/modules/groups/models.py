@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_babel import lazy_gettext as _l
 from sqlalchemy.dialects.postgresql import UUID
 
 from kadi.ext.db import db
@@ -37,10 +38,10 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
 
         permissions = {
             "actions": [
-                ("read", "View this group."),
-                ("update", "Edit this group."),
-                ("members", "Manage members of this group."),
-                ("delete", "Delete this group."),
+                ("read", _l("View this group.")),
+                ("update", _l("Edit this group.")),
+                ("members", _l("Manage members of this group.")),
+                ("delete", _l("Delete this group.")),
             ],
             "roles": [
                 ("member", ["read"]),

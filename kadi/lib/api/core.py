@@ -15,7 +15,6 @@ from functools import wraps
 
 from flask import abort
 from flask import current_app
-from flask import json
 from flask_login import current_user
 
 from .models import AccessToken
@@ -23,15 +22,13 @@ from .models import AccessTokenScope
 from .utils import get_access_token_scopes
 from kadi.ext.db import db
 from kadi.lib.api.utils import get_api_access_token
+from kadi.lib.utils import compact_json
 from kadi.lib.web import get_error_description
 from kadi.lib.web import get_error_message
 
 
 def json_response(status_code, body=None, headers=None):
     """Return a JSON response to a client.
-
-    Uses the JSON encoder provided by Flask, which can deal with some additional types
-    such as UUIDs.
 
     :param status_code: The HTTP status code of the response.
     :param body: (optional) The response body, which must be JSON serializable.
@@ -42,7 +39,7 @@ def json_response(status_code, body=None, headers=None):
     headers = headers if headers is not None else {}
 
     response = current_app.response_class(
-        response=json.dumps(body, ensure_ascii=False, separators=(",", ":")),
+        response=compact_json(body),
         status=status_code,
         mimetype="application/json",
     )
