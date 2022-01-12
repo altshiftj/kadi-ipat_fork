@@ -135,3 +135,10 @@ most if not all endpoints.
 405 (*Method Not Allowed*)
     This status code is relevant for every endpoint and will be returned if the HTTP
     method used for a request is not supported by the requested endpoint.
+
+429 (*Too Many Requests*)
+    This status code is relevant for every endpoint and will be returned if the rate
+    limit configured in the application has been reached, i.e. too many requests have
+    been sent in too short a time. In addition to the usual error response, some
+    additional HTTP headers will be returned, the most useful being **Retry-After**,
+    which specifies the amount of seconds to wait until another request may be sent.

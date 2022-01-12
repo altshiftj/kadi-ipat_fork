@@ -11,9 +11,9 @@ using a simple, single-machine setup. This type of setup should already be suffi
 for most cases to install a Kadi4Mat instance for light to medium use.
 
 The required hardware for this setup may vary for each use case, especially related to
-storage for the database and locally stored files. As a general rule of thumb for RAM
-and CPU, a minimum of **16 GB RAM** and a decent **CPU with 8 cores** should be
-sufficient.
+storage for the database, the search index and locally stored files. As a general rule
+of thumb for RAM and CPU, a minimum of **16 GB RAM** and a decent **CPU with 8 cores**
+should be sufficient.
 
 .. warning::
     Also keep in mind that, for production deployments, there are other aspects to
