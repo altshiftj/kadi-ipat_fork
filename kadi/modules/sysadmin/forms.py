@@ -122,18 +122,18 @@ class CustomizationConfigForm(BaseConfigForm):
         ),
     )
 
-    index_text = LFTextAreaField(
-        _l("Index text"),
-        filters=[empty_str],
-        description=_l("Shown on the index page next to the index image."),
-    )
-
     index_image = FileField(
         _l("Index image"),
         description=_l("Shown on the index page next to the index text."),
     )
 
     remove_image = BooleanField(_l("Remove current image"))
+
+    index_text = LFTextAreaField(
+        _l("Index text"),
+        filters=[empty_str],
+        description=_l("Shown on the index page next to the index image."),
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(

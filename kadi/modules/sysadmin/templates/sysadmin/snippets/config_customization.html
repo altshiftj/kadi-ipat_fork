@@ -17,7 +17,6 @@
 
   <markdown-field :field="{{ json_field(customization_form.broadcast_message) }}" :rows="5"></markdown-field>
   <nav-footer-field :field="{{ json_field(customization_form.nav_footer_items) }}"></nav-footer-field>
-  <markdown-field :field="{{ json_field(customization_form.index_text) }}" :rows="5"></markdown-field>
   <file-field :field="{{ json_field(customization_form.index_image) }}"
               :mimetypes="{{ config['IMAGE_MIMETYPES'] }}"
               :max-size="{{ config['MAX_IMAGE_SIZE'] }}"
@@ -29,5 +28,6 @@
     </checkbox-field>
   {% endif %}
 
+  <markdown-field :field="{{ json_field(customization_form.index_text) }}" :rows="5"></markdown-field>
   <submit-field :field="{{ json_field(customization_form.submit) }}"></submit-field>
 </submission-form>
