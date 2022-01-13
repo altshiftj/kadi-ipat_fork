@@ -176,6 +176,7 @@ export default class ChunkedUploadStorage extends BaseStorage {
 
         response.data.items.forEach((upload) => {
           upload.storageType = this.storageType;
+          upload.uploadType = this.uploadType;
           upload.replacedFile = upload.file;
           upload.file = null;
           upload.progress = this.getUploadProgress(upload);

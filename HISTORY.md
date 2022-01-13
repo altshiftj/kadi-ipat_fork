@@ -1,5 +1,11 @@
 # Release history
 
+## 0.22.0 (Unreleased)
+
+**Fixes**
+
+* Fixed resumable uploads not loading correctly anymore.
+
 ## 0.21.0 (2022-01-13)
 
 **Additions**
