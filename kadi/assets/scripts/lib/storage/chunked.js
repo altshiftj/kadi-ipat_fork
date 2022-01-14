@@ -175,19 +175,19 @@ export default class ChunkedUploadStorage extends BaseStorage {
         const uploads = [];
 
         response.data.items.forEach((upload) => {
-          upload.storageType = this.storageType;
-          upload.uploadType = this.uploadType;
+          upload.storageType = upload.storage_type;
+          upload.uploadType = upload.upload_type;
           upload.replacedFile = upload.file;
-          upload.file = null;
-          upload.progress = this.getUploadProgress(upload);
-          upload.source = null;
-          upload.chunkSize = response.data._meta.chunk_size;
           upload.chunkCount = upload.chunk_count;
           upload.createdAt = upload.created_at;
           upload.uploadChunkEndpoint = upload._actions.upload_chunk;
           upload.finishUploadEndpoint = upload._actions.finish_upload;
           upload.deleteUploadEndpoint = upload._actions.delete;
           upload.getStatusEndpoint = upload._links.status;
+          upload.chunkSize = response.data._meta.chunk_size;
+          upload.progress = this.getUploadProgress(upload);
+          upload.file = null;
+          upload.source = null;
           upload.viewFileEndpoint = null;
 
           if (upload.state === 'active') {

@@ -58,7 +58,7 @@
       </div>
     </div>
     <upload-dropzone @add-file="addFile"></upload-dropzone>
-    <input class="input" type="file" @change="inputChange" ref="input">
+    <input type="file" class="input" @change="resumeFileInputChange" ref="resumeFileInput">
     <div class="card bg-light py-2 px-4 mt-4 mb-3" v-if="uploads.length > 0">
       <div class="form-row align-items-center">
         <div class="col-xl-8">
@@ -326,7 +326,7 @@ export default {
       this.selectedStorage.uploadType = 'chunked';
     },
 
-    inputChange(e) {
+    resumeFileInputChange(e) {
       const file = e.target.files[0];
       const confirmMsg = $t('Do you still want to continue?');
 
@@ -521,7 +521,7 @@ export default {
         } else {
           // The upload was started in a previous session and is still missing chunks.
           this.resumedUpload = upload;
-          this.$refs.input.click();
+          this.$refs.resumeFileInput.click();
         }
       } else {
         // We only take the first case mentioned above into account for bulk resuming.

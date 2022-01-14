@@ -23,7 +23,7 @@
          @drop.stop.prevent="dropFiles">
       <div class="text-muted">{{ $t('Drop files here or click to upload.') }}</div>
     </div>
-    <input type="file" class="input" multiple @change="inputChange" ref="input">
+    <input multiple type="file" class="input" @change="inputChange" ref="input">
   </div>
 </template>
 
@@ -66,6 +66,9 @@ export default {
       for (const file of e.target.files) {
         this.$emit('add-file', file);
       }
+      // Clear the input afterwards, as otherwise some browsers only seem to trigger the change event again if a
+      // different file is selected the next time the input is used directly.
+      this.$refs.input.value = '';
     },
     dropFiles(e) {
       this.isDragging = false;

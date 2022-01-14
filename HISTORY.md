@@ -1,5 +1,12 @@
 # Release history
 
+## 0.22.0 (Unreleased)
+
+**Fixes**
+
+* Fixed the file upload dropzone not reacting to selected files in some
+  specific cases on some browsers.
+
 ## 0.21.1 (2022-01-13)
 
 **Fixes**
