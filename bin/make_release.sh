@@ -16,24 +16,25 @@ set -e
 
 cd "$(dirname $(readlink -f $0))/.."
 
-# Make sure the application is installed and all packages are up to date.
-pip install -e .[dev]
+# Install Node.js.
+apt update
+apt install -y curl
+curl -sL https://deb.nodesource.com/setup_14.x | bash -
+apt install -y nodejs
 
-# Build the assets and translations.
+# Install the application.
+pip3 install -e .[dev]
+
+# Use the development environment to pass the config value validation when
+# using the Kadi CLI.
+export FLASK_ENV="development"
+
+# Compile the assets and translations.
 kadi assets build
 kadi i18n compile
 
-# Remove all old build-related directories.
-rm -rf build
-rm -rf dist
-rm -rf kadi.egg-info
-
 # Build the wheel.
-python -m build --wheel
+python3 -m build --wheel
 
-# Rebuild the assets for development.
-kadi assets dev
-
-tput setaf 2
-echo "Wheel built successfully."
-tput sgr0
+# Upload the wheel to PyPI.
+twine upload dist/*

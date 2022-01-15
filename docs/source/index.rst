@@ -5,7 +5,7 @@ Welcome to Kadi4Mat's documentation!
 
 .. |pypi| image:: https://img.shields.io/pypi/v/kadi
     :target: https://pypi.org/project/kadi/
-    :alt: PyPi
+    :alt: PyPI
 
 .. |license| image:: https://img.shields.io/pypi/l/kadi
     :target: https://opensource.org/licenses/Apache-2.0

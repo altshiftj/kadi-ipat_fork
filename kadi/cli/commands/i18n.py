@@ -62,6 +62,13 @@ def _pybabel_extract(translations_path):
     os.chdir(cwd)
 
 
+def _load_plugins():
+    # Load all plugins, since they might specify a custom translations path.
+    current_app.plugin_manager.load_setuptools_entrypoints(
+        current_app.config["PLUGIN_ENTRYPOINT"]
+    )
+
+
 def _get_translations_path(plugin_name):
     if plugin_name is not None:
         plugin = current_app.plugin_manager.get_plugin(plugin_name)
@@ -93,6 +100,8 @@ def init(lang, plugin, i_am_sure):
         )
         sys.exit(1)
 
+    _load_plugins()
+
     translations_path = _get_translations_path(plugin)
     pot_path = os.path.join(translations_path, "messages.pot")
     cmd = ["pybabel", "init", "-i", pot_path, "-d", translations_path, "-l", lang]
@@ -108,6 +117,8 @@ def init(lang, plugin, i_am_sure):
 @check_env
 def update(plugin):
     """Update all existing backend translations."""
+    _load_plugins()
+
     translations_path = _get_translations_path(plugin)
     pot_path = os.path.join(translations_path, "messages.pot")
     cmd = ["pybabel", "update", "-N", "-i", pot_path, "-d", translations_path]
@@ -122,6 +133,8 @@ def update(plugin):
 @check_env
 def compile():
     """Compile all existing backend translations, including plugins."""
+    _load_plugins()
+
     translations_paths = [current_app.config["BACKEND_TRANSLATIONS_PATH"]] + run_hook(
         "kadi_get_translations_paths"
     )

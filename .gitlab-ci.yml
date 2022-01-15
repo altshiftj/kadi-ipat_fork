@@ -1,18 +1,19 @@
-image: python:3.9-buster
-
 variables:
   POSTGRES_DB: kadi
   POSTGRES_USER: kadi
   POSTGRES_PASSWORD: ""
   POSTGRES_HOST_AUTH_METHOD: trust
 
-before_script:
-  - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" > /.config.py
-  - export KADI_CONFIG_FILE=/.config.py
+default:
+  image: python:3.9-buster
+  before_script:
+    - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" > /.config.py
+    - export KADI_CONFIG_FILE="/.config.py"
 
 stages:
   - pre
   - test
+  - deploy
 
 pre-commit:
   stage: pre
@@ -123,3 +124,13 @@ test-docs:
   script:
     - pip install tox
     - tox -e docs
+
+release-pypi:
+  stage: deploy
+  tags:
+    - docker
+  script:
+    - export FLASK_ENV=development
+    - ./bin/make_release.sh
+  rules:
+    - if: '$CI_PROJECT_NAMESPACE == "iam-cms" && $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/'
