@@ -17,14 +17,14 @@ from flask import abort
 from flask import json
 from flask_login import current_user
 from streaming_form_data.parser import StreamingFormDataParser
+from streaming_form_data.targets import BaseTarget
+from streaming_form_data.targets import ValueTarget
 
-from .streaming_forms import KadiValueTarget
-from .streaming_forms import StorageTarget
-from .streaming_forms import value_to_int
-from .streaming_forms import value_to_string
 from kadi.ext.db import db
 from kadi.lib.api.core import json_error_response
 from kadi.lib.db import update_object
+from kadi.lib.exceptions import KadiFilesizeExceededError
+from kadi.lib.format import filesize
 from kadi.lib.storage.core import get_storage
 from kadi.lib.storage.core import get_storages
 from kadi.modules.records.api.utils import check_file_exists
@@ -34,6 +34,111 @@ from kadi.modules.records.models import File
 from kadi.modules.records.models import Upload
 from kadi.modules.records.schemas import UploadSchema
 from kadi.modules.records.uploads import complete_file_upload
+
+
+class KadiValueTarget(ValueTarget):
+    r"""Extended ``ValueTarget`` for use in streaming form data parsers.
+
+    :param \*args: Additional arguments to pass to the ``ValueTarget``.
+    :param on_finish: (optional) A callback that will be invoked with the parsed value
+        once the parser is done processing the respective input.
+    :param \**kwargs: Additional keyword arguments to pass to the ``ValueTarget``.
+    """
+
+    def __init__(self, *args, on_finish=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._on_finish = on_finish
+
+    @staticmethod
+    def to_string(value):
+        """Converts a value from a ``ValueTarget`` to string.
+
+        :param value: The value.
+        :return: The value as string.
+        """
+        return value.decode()
+
+    @staticmethod
+    def to_int(value):
+        """Converts a value from a ``ValueTarget`` to int.
+
+        :param value: The value.
+        :return: The value as int.
+        """
+        return int(KadiValueTarget.to_string(value))
+
+    def on_finish(self):
+        if self._on_finish is not None:
+            self._on_finish(self.value)
+
+
+class StorageTarget(BaseTarget):
+    r"""Extended ``BaseTarget`` for use in streaming form data parsers.
+
+    For use in file uploads to directly store received file data in a storage.
+
+    :param file_factory: A factory function that needs to return a tuple containing a
+        storage, an open file handle and the maximum allowed size of the file.
+    :param \*args: Additional arguments to pass to the ``BaseTarget``.
+    :param on_data_received: (optional) A callback that will be invoked with each
+        received chunk of the uploaded file.
+    :param on_upload_finished: (optional) A callback that will be invoked with the final
+        size of the uploaded file.
+    :param on_error: (optional) A callback that will be invoked with an error response
+        if an error during the upload occured.
+    :param \**kwargs: Additional keyword arguments to pass to the ``BaseTarget``.
+    """
+
+    def __init__(
+        self,
+        file_factory,
+        *args,
+        on_data_received=None,
+        on_upload_finished=None,
+        on_error=None,
+        **kwargs,
+    ):
+        super().__init__(*args, **kwargs)
+        self.file_factory = file_factory
+        self.size_uploaded = 0
+        self._response = None
+        self._on_data_received = on_data_received
+        self._on_upload_finished = on_upload_finished
+        self._on_error = on_error
+
+    def on_start(self):
+        self.storage, self.file, self.max_size = self.file_factory()
+
+    def on_data_received(self, chunk):
+        self.size_uploaded += len(chunk)
+
+        # Check if the file size exceeds the size provided in the form (which is already
+        # validated at this point), especially since we directly write to the file
+        # rather than letting the storage check this for us.
+        if self.size_uploaded > self.max_size:
+            description = f"Maximum upload size exceeded ({filesize(self.max_size)})."
+
+            # Store the response as the parser catches the raised exception. The
+            # response is passed later to the caller.
+            self._response = json_error_response(413, description=description)
+
+            raise KadiFilesizeExceededError
+
+        self.file.write(chunk)
+
+        if self._on_data_received is not None:
+            self._on_data_received(chunk)
+
+    def on_finish(self):
+        self.storage.close(self.file)
+
+        # Error occured.
+        if self._response is not None and self._on_error is not None:
+            self._on_error(self._response)
+            return
+
+        if self._on_upload_finished is not None:
+            self._on_upload_finished(self.size_uploaded)
 
 
 class StreamingForm:
@@ -82,7 +187,7 @@ def validate_storage_type(streaming_context):
     """
 
     def _validate_storage_type(value):
-        storage_type = value_to_string(value)
+        storage_type = KadiValueTarget.to_string(value)
         streaming_context.form.storage_type = storage_type
 
         response = (
@@ -105,7 +210,7 @@ def validate_filename(streaming_context):
     """
 
     def _validate_filename(value):
-        name = value_to_string(value)
+        name = KadiValueTarget.to_string(value)
         name = UploadSchema(only=["name"]).load_or_400({"name": name})["name"]
 
         streaming_context.form.name = name
@@ -132,7 +237,7 @@ def validate_filesize(streaming_context):
     """
 
     def _validate_filesize(value):
-        size = value_to_int(value)
+        size = KadiValueTarget.to_int(value)
         size = UploadSchema(only=["size"]).load_or_400({"size": size})["size"]
 
         streaming_context.form.size = size
@@ -155,7 +260,7 @@ def validate_mimetype(streaming_context):
 
     def _validate_mimetype(value):
         streaming_context.form.mimetype = UploadSchema(only=["mimetype"]).load_or_400(
-            {"mimetype": value_to_string(value)}
+            {"mimetype": KadiValueTarget.to_string(value)}
         )["mimetype"]
 
     return _validate_mimetype
@@ -169,7 +274,7 @@ def validate_checksum(streaming_context):
 
     def _validate_checksum(value):
         streaming_context.form.checksum = UploadSchema(only=["checksum"]).load_or_400(
-            {"checksum": value_to_string(value)}
+            {"checksum": KadiValueTarget.to_string(value)}
         )["checksum"]
 
     return _validate_checksum
@@ -260,7 +365,9 @@ def create_streaming_parser(headers, streaming_context):
     """
 
     def on_replace_file_received(value):
-        streaming_context.form.replace_file = value_to_string(value).lower() == "true"
+        streaming_context.form.replace_file = (
+            KadiValueTarget.to_string(value).lower() == "true"
+        )
 
     def on_data_received(chunk):
         streaming_context.calculated_checksum.update(chunk)

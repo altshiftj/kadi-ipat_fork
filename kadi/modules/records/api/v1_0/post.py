@@ -349,7 +349,7 @@ def purge_record(id):
 @status(413, "An upload quota was exceeded.")
 @experimental
 def upload_file(id):
-    """Upload a file to the record specified by the given *id*."""
+    """Directly upload a file to the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
 
     streaming_context = StreamingContext()

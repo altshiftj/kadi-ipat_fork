@@ -217,7 +217,7 @@ def _load_plugins(app):
     plugin_manager = PluginManager("kadi")
     plugin_manager.add_hookspecs(spec)
 
-    # Load all plugins that registered themselves via the entry point.
+    # Load all configured plugins that registered themselves via the plugin entry point.
     for plugin in app.config["PLUGINS"]:
         plugin_manager.load_setuptools_entrypoints(
             app.config["PLUGIN_ENTRYPOINT"], name=plugin

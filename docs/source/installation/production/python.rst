@@ -26,8 +26,8 @@ regenerate these files using the Kadi CLI:
 .. code-block:: bash
 
     sudo su - kadi    # Switch to the kadi user
-    kadi utils apache # Generate and print the basic content of an Apache configuration file
-    kadi utils uwsgi  # Generate and print the basic content of a uWSGI configuration file
+    kadi utils apache # Generate and print a basic configuration for Apache
+    kadi utils uwsgi  # Generate and print a basic configuration for uWSGI
 
 The generated content can then be compared with the corresponding configuration files in
 ``/etc/apache2/sites-available/kadi.conf`` and ``/etc/kadi-uwsgi.ini`` (when using the

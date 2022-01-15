@@ -34,7 +34,7 @@ def _get_max_len(header, requirements, key=None):
 
 @click.command()
 def check_requirements():
-    """Check all requirements for updates."""
+    """Check all Python dependencies for updates."""
     requirements = OrderedDict()
 
     # Parse the requirement files to collect all direct dependencies.

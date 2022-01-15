@@ -179,10 +179,6 @@ Records
     :members:
     :show-inheritance:
 
-.. automodule:: kadi.modules.records.streaming_forms
-    :members:
-    :show-inheritance:
-
 .. automodule:: kadi.modules.records.streaming_uploads
     :members:
     :show-inheritance:
