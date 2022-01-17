@@ -36,9 +36,7 @@ def index():
     preferred_locale = request.accept_languages.best_match(locales)
 
     if not current_user.is_authenticated:
-        return render_template(
-            "main/index.html", version=__version__, preferred_locale=preferred_locale
-        )
+        return render_template("main/index.html", preferred_locale=preferred_locale)
 
     records = (
         get_permitted_objects(current_user, "read", "record")
@@ -56,8 +54,10 @@ def index():
     return render_template(
         "main/home.html",
         title=_("Home"),
+        version=__version__,
         preferred_locale=preferred_locale,
         js_resources={
+            "version": __version__,
             "records": RecordSchema(many=True, _internal=True).dump(records),
             "collections": CollectionSchema(many=True, _internal=True).dump(
                 collections

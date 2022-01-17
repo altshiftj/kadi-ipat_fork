@@ -15,7 +15,7 @@
 <template>
   <div class="card" v-if="showBroadcastMsg">
     <div class="card-body pb-1">
-      <button type="button" class="close text-black" @click="dismissBroadcast">
+      <button type="button" class="close text-primary" @click="dismissBroadcast">
         <i class="fas fa-xs fa-times"></i>
       </button>
       <markdown-preview :input="message"></markdown-preview>
@@ -43,8 +43,8 @@ export default {
     },
   },
   mounted() {
-    // If the broadcast message is not empty, check if it changed since the last time it was shown based on its hash. If
-    // it did, show it and delete the old hash from the local storage.
+    // If the broadcast message is not empty, check if it changed since the last time it was dismissed based on its
+    // hash. If it did, show it and delete the old hash from the local storage, if applicable.
     if (this.message === '') {
       window.localStorage.removeItem(this.storageKey);
     } else if (window.localStorage.getItem(this.storageKey) !== this.hash) {

@@ -23,7 +23,7 @@
         <strong>{% trans %}Kadi4Mat version{% endtrans %}</strong>
       </div>
       <strong class="mr-3">
-        <a href="https://kadi4mat.readthedocs.io/en/stable/HISTORY.html">v{{ current_version }}</a>
+        <a href="{{ config['CHANGELOG_URL'] }}">v{{ current_version }}</a>
       </strong>
       <span class="text-muted">
         {% if latest_version is none %}
@@ -35,7 +35,7 @@
         {% else %}
           <i class="fas fa-info-circle"></i>
           <a href="https://kadi4mat.readthedocs.io/en/stable/installation/production/updating.html" class="text-muted">
-            <strong>{% trans version=latest_version%}Update to v{{ version }} available{% endtrans %}</strong>
+            <strong>{% trans version=latest_version %}Update to v{{ version }} available{% endtrans %}</strong>
           </a>
         {% endif %}
       </span>

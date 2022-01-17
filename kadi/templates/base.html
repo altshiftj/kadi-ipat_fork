@@ -212,7 +212,7 @@
                 </div>
               {% endif %}
 
-              {# Only show breadcrumbs if the respective block is used in a template. #}
+              {# Only show the container for breadcrumbs if the respective block is actually used in a template. #}
               {% if self.breadcrumbs() %}
                 <nav class="mb-4">
                   <ol class="breadcrumb custom-breadcrumb">
@@ -221,13 +221,10 @@
                 </nav>
               {% endif %}
 
-              {# As most pages use Vue, the wrapper below is inserted into every page. In cases where this is not needed
-                 or wanted, the content_wrapper block can be used instead. #}
-              {% block content_wrapper %}
-                <div id="vm" v-cloak>
-                  {% block content %}{% endblock %}
-                </div>
-              {% endblock %}
+              {# As most pages use Vue, the container below is inserted into every page. #}
+              <div id="vm" v-cloak>
+                {% block content %}{% endblock %}
+              </div>
             </div>
           </div>
 
@@ -283,13 +280,10 @@
     {{ render_js("app/base.js") }}
 
     {% block scripts %}
-      {# If using the content_wrapper block we do not need the following script. As the content block won't be defined
-         as well in this case, we can disable the script automatically like this. #}
-      {% if self.content() %}
-        <script nonce="{{ csp_nonce() }}">
-          new Vue({el: '#vm'});
-        </script>
-      {% endif %}
+      {# As most pages use Vue, the script below is inserted into every page (unless the block is overridden). #}
+      <script nonce="{{ csp_nonce() }}">
+        new Vue({el: '#vm'});
+      </script>
     {% endblock %}
   </body>
 </html>

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-01-07 15:55+0100\n"
+"POT-Creation-Date: 2022-01-17 17:05+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -332,8 +332,8 @@ msgstr "Login mit Shibboleth"
 #: modules/collections/templates/collections/snippets/manage_record_permissions.html:17
 #: modules/groups/templates/groups/snippets/manage_member_rules.html:17
 #: modules/main/templates/main/home.html:41
-#: modules/main/templates/main/index.html:43 modules/main/views.py:78
-#: templates/base.html:247
+#: modules/main/templates/main/index.html:43 modules/main/views.py:80
+#: templates/base.html:244
 msgid "Help"
 msgstr "Hilfe"
 
@@ -416,7 +416,7 @@ msgstr "Mitglied seit"
 #: modules/collections/templates/collections/manage_links.html:28
 #: modules/collections/templates/collections/snippets/view_overview.html:77
 #: modules/groups/templates/groups/view_group.html:29
-#: modules/main/templates/main/home.html:82
+#: modules/main/templates/main/home.html:93
 #: modules/records/templates/records/base.html:19
 #: modules/records/templates/records/manage_file_base.html:19
 #: modules/records/templates/records/manage_links.html:28
@@ -447,7 +447,7 @@ msgstr "Keine Records."
 #: modules/collections/templates/collections/manage_collection_base.html:19
 #: modules/collections/views.py:59
 #: modules/groups/templates/groups/view_group.html:35
-#: modules/main/templates/main/home.html:94 modules/records/export.py:468
+#: modules/main/templates/main/home.html:105 modules/records/export.py:468
 #: modules/records/forms.py:366
 #: modules/records/templates/records/manage_links.html:34
 #: modules/records/templates/records/snippets/view_links.html:69
@@ -1015,7 +1015,7 @@ msgstr "Bild"
 msgid "Create group"
 msgstr "Gruppe erstellen"
 
-#: modules/groups/forms.py:95 modules/sysadmin/forms.py:136
+#: modules/groups/forms.py:95 modules/sysadmin/forms.py:130
 msgid "Remove current image"
 msgstr "Aktuelles Bild entfernen"
 
@@ -1212,14 +1212,14 @@ msgstr "Mit dieser Gruppe geteilte Records"
 msgid "Templates shared with this group"
 msgstr "Mit dieser Gruppe geteilte Templates"
 
-#: modules/main/views.py:58 templates/base.html:57 templates/base.html:245
+#: modules/main/views.py:58 templates/base.html:57 templates/base.html:242
 #: templates/snippets/breadcrumb_home.html:16
 msgid "Home"
 msgstr "Home"
 
 #: modules/main/templates/main/home.html:38
-#: modules/main/templates/main/index.html:40 modules/main/views.py:72
-#: modules/settings/forms.py:65 templates/base.html:246
+#: modules/main/templates/main/index.html:40 modules/main/views.py:74
+#: modules/settings/forms.py:65 templates/base.html:243
 msgid "About"
 msgstr "Über"
 
@@ -1337,21 +1337,26 @@ msgstr "Willkommen bei Kadi4Mat."
 msgid "You are currently logged in as"
 msgstr "Sie sind momentan eingeloggt als"
 
-#: modules/main/templates/main/home.html:48
+#: modules/main/templates/main/home.html:53
+#, python-format
+msgid "See what's new in Kadi4Mat version %(version)s."
+msgstr "Sehen Sie, was neu ist in Kadi4Mat Version %(version)s."
+
+#: modules/main/templates/main/home.html:59
 msgid "Get started"
 msgstr "Starten"
 
-#: modules/main/templates/main/home.html:56
+#: modules/main/templates/main/home.html:67
 #: modules/records/templates/records/records.html:24
 #: modules/workflows/templates/workflows/workflows.html:31
 msgid "Create new record"
 msgstr "Neuen Record erstellen"
 
-#: modules/main/templates/main/home.html:60
+#: modules/main/templates/main/home.html:71
 msgid "Search existing records"
 msgstr "Vorhandene Records suchen"
 
-#: modules/main/templates/main/home.html:64
+#: modules/main/templates/main/home.html:75
 #: modules/records/templates/records/records.html:90
 msgid ""
 "Records are the basic components of Kadi4Mat, as they contain data and "
@@ -1360,7 +1365,7 @@ msgstr ""
 "Records sind die Grundkomponenten von Kadi4Mat, da sie Daten enthalten "
 "und diese mit Metadaten verknüpfen."
 
-#: modules/main/templates/main/home.html:67
+#: modules/main/templates/main/home.html:78
 #: modules/records/templates/records/records.html:93
 msgid ""
 "The data of a record can either consist of a single file or of multiple "
@@ -1370,12 +1375,12 @@ msgstr ""
 "aus mehreren Dateien bestehen (z.B. einer Reihe mehrerer Bilder), die "
 "alle dieselben Metadaten gemeinsam nutzen."
 
-#: modules/main/templates/main/home.html:77
+#: modules/main/templates/main/home.html:88
 msgid "Latest updates"
 msgstr "Neueste Updates"
 
-#: modules/main/templates/main/home.html:85
-#: modules/main/templates/main/home.html:97
+#: modules/main/templates/main/home.html:96
+#: modules/main/templates/main/home.html:108
 msgid "View all"
 msgstr "Alle anzeigen"
 
@@ -2147,20 +2152,20 @@ msgstr ""
 "Navigationselementen angezeigt."
 
 #: modules/sysadmin/forms.py:126
-msgid "Index text"
-msgstr "Indextext"
-
-#: modules/sysadmin/forms.py:128
-msgid "Shown on the index page next to the index image."
-msgstr "Wird auf der Startseite neben dem Indexbild angezeigt."
-
-#: modules/sysadmin/forms.py:132
 msgid "Index image"
 msgstr "Indexbild"
 
-#: modules/sysadmin/forms.py:133
+#: modules/sysadmin/forms.py:127
 msgid "Shown on the index page next to the index text."
 msgstr "Wird auf der Startseite neben dem Indextext angezeigt."
+
+#: modules/sysadmin/forms.py:133
+msgid "Index text"
+msgstr "Indextext"
+
+#: modules/sysadmin/forms.py:135
+msgid "Shown on the index page next to the index image."
+msgstr "Wird auf der Startseite neben dem Indexbild angezeigt."
 
 #: modules/sysadmin/forms.py:148
 msgid "Do not index website"
@@ -2518,14 +2523,14 @@ msgstr "Meine Ressourcen"
 msgid "Logout"
 msgstr "Ausloggen"
 
-#: templates/base.html:259
+#: templates/base.html:256
 msgid "Language"
 msgstr "Sprache"
 
-#: templates/base.html:262
+#: templates/base.html:259
 msgid "Select a language"
 msgstr "Wählen Sie eine Sprache"
 
-#: templates/base.html:277
+#: templates/base.html:274
 msgid "Karlsruhe Institute of Technology"
 msgstr "Karlsruher Institut für Technologie"

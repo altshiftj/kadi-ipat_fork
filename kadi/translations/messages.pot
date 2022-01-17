@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-01-07 15:55+0100\n"
+"POT-Creation-Date: 2022-01-17 17:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -323,8 +323,8 @@ msgstr ""
 #: modules/collections/templates/collections/snippets/manage_record_permissions.html:17
 #: modules/groups/templates/groups/snippets/manage_member_rules.html:17
 #: modules/main/templates/main/home.html:41
-#: modules/main/templates/main/index.html:43 modules/main/views.py:78
-#: templates/base.html:247
+#: modules/main/templates/main/index.html:43 modules/main/views.py:80
+#: templates/base.html:244
 msgid "Help"
 msgstr ""
 
@@ -401,7 +401,7 @@ msgstr ""
 #: modules/collections/templates/collections/manage_links.html:28
 #: modules/collections/templates/collections/snippets/view_overview.html:77
 #: modules/groups/templates/groups/view_group.html:29
-#: modules/main/templates/main/home.html:82
+#: modules/main/templates/main/home.html:93
 #: modules/records/templates/records/base.html:19
 #: modules/records/templates/records/manage_file_base.html:19
 #: modules/records/templates/records/manage_links.html:28
@@ -432,7 +432,7 @@ msgstr ""
 #: modules/collections/templates/collections/manage_collection_base.html:19
 #: modules/collections/views.py:59
 #: modules/groups/templates/groups/view_group.html:35
-#: modules/main/templates/main/home.html:94 modules/records/export.py:468
+#: modules/main/templates/main/home.html:105 modules/records/export.py:468
 #: modules/records/forms.py:366
 #: modules/records/templates/records/manage_links.html:34
 #: modules/records/templates/records/snippets/view_links.html:69
@@ -983,7 +983,7 @@ msgstr ""
 msgid "Create group"
 msgstr ""
 
-#: modules/groups/forms.py:95 modules/sysadmin/forms.py:136
+#: modules/groups/forms.py:95 modules/sysadmin/forms.py:130
 msgid "Remove current image"
 msgstr ""
 
@@ -1168,14 +1168,14 @@ msgstr ""
 msgid "Templates shared with this group"
 msgstr ""
 
-#: modules/main/views.py:58 templates/base.html:57 templates/base.html:245
+#: modules/main/views.py:58 templates/base.html:57 templates/base.html:242
 #: templates/snippets/breadcrumb_home.html:16
 msgid "Home"
 msgstr ""
 
 #: modules/main/templates/main/home.html:38
-#: modules/main/templates/main/index.html:40 modules/main/views.py:72
-#: modules/settings/forms.py:65 templates/base.html:246
+#: modules/main/templates/main/index.html:40 modules/main/views.py:74
+#: modules/settings/forms.py:65 templates/base.html:243
 msgid "About"
 msgstr ""
 
@@ -1272,40 +1272,45 @@ msgstr ""
 msgid "You are currently logged in as"
 msgstr ""
 
-#: modules/main/templates/main/home.html:48
+#: modules/main/templates/main/home.html:53
+#, python-format
+msgid "See what's new in Kadi4Mat version %(version)s."
+msgstr ""
+
+#: modules/main/templates/main/home.html:59
 msgid "Get started"
 msgstr ""
 
-#: modules/main/templates/main/home.html:56
+#: modules/main/templates/main/home.html:67
 #: modules/records/templates/records/records.html:24
 #: modules/workflows/templates/workflows/workflows.html:31
 msgid "Create new record"
 msgstr ""
 
-#: modules/main/templates/main/home.html:60
+#: modules/main/templates/main/home.html:71
 msgid "Search existing records"
 msgstr ""
 
-#: modules/main/templates/main/home.html:64
+#: modules/main/templates/main/home.html:75
 #: modules/records/templates/records/records.html:90
 msgid ""
 "Records are the basic components of Kadi4Mat, as they contain data and "
 "connect it with metadata."
 msgstr ""
 
-#: modules/main/templates/main/home.html:67
+#: modules/main/templates/main/home.html:78
 #: modules/records/templates/records/records.html:93
 msgid ""
 "The data of a record can either consist of a single file or of multiple "
 "files (e.g. a series of multiple images) all sharing the same metadata."
 msgstr ""
 
-#: modules/main/templates/main/home.html:77
+#: modules/main/templates/main/home.html:88
 msgid "Latest updates"
 msgstr ""
 
-#: modules/main/templates/main/home.html:85
-#: modules/main/templates/main/home.html:97
+#: modules/main/templates/main/home.html:96
+#: modules/main/templates/main/home.html:108
 msgid "View all"
 msgstr ""
 
@@ -2052,19 +2057,19 @@ msgid "Shown on all pages in the footer next to the existing navigation items."
 msgstr ""
 
 #: modules/sysadmin/forms.py:126
-msgid "Index text"
-msgstr ""
-
-#: modules/sysadmin/forms.py:128
-msgid "Shown on the index page next to the index image."
-msgstr ""
-
-#: modules/sysadmin/forms.py:132
 msgid "Index image"
 msgstr ""
 
-#: modules/sysadmin/forms.py:133
+#: modules/sysadmin/forms.py:127
 msgid "Shown on the index page next to the index text."
+msgstr ""
+
+#: modules/sysadmin/forms.py:133
+msgid "Index text"
+msgstr ""
+
+#: modules/sysadmin/forms.py:135
+msgid "Shown on the index page next to the index image."
 msgstr ""
 
 #: modules/sysadmin/forms.py:148
@@ -2413,14 +2418,14 @@ msgstr ""
 msgid "Logout"
 msgstr ""
 
-#: templates/base.html:259
+#: templates/base.html:256
 msgid "Language"
 msgstr ""
 
-#: templates/base.html:262
+#: templates/base.html:259
 msgid "Select a language"
 msgstr ""
 
-#: templates/base.html:277
+#: templates/base.html:274
 msgid "Karlsruhe Institute of Technology"
 msgstr ""

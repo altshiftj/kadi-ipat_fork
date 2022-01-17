@@ -146,6 +146,8 @@ class BaseConfig:
 
     BROADCAST_MESSAGE = ""
 
+    CHANGELOG_URL = "https://kadi4mat.readthedocs.io/en/stable/HISTORY.html"
+
     EXPERIMENTAL_FEATURES = True
 
     # Current export types with corresponding titles for different resources.

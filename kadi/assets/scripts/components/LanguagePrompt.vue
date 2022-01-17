@@ -14,7 +14,7 @@
 
 <template>
   <div class="card" v-if="showLangPrompt">
-    <div class="card-body">
+    <div class="card-body bg-light">
       <div class="row align-items-center">
         <div class="col-lg-9">
           Based on your browser settings, you seem to prefer a different language. Do you want to change the current

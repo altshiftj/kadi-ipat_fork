@@ -2,6 +2,11 @@
 
 ## 0.22.0 (Unreleased)
 
+**Additions**
+
+* Added a small "What's new" section to the homepage, which simply links to the
+  changelog.
+
 **Fixes**
 
 * Fixed the file upload dropzone not reacting to selected files in some
