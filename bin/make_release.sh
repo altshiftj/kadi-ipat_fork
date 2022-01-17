@@ -22,7 +22,7 @@ apt install -y curl
 curl -sL https://deb.nodesource.com/setup_14.x | bash -
 apt install -y nodejs
 
-# Install the application.
+# Install the application with all development requirements.
 pip3 install -e .[dev]
 
 # Use the development environment to pass the config value validation when

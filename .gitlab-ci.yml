@@ -130,7 +130,6 @@ release-pypi:
   tags:
     - docker
   script:
-    - export FLASK_ENV=development
     - ./bin/make_release.sh
   rules:
     - if: '$CI_PROJECT_NAMESPACE == "iam-cms" && $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/'
