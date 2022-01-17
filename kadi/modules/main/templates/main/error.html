@@ -14,17 +14,15 @@
 
 {% extends "base.html" %}
 
-{% block content_wrapper %}
-  <div class="row justify-content-center">
-    <div class="col-lg-6">
-      <h1 class="text-center">{{ status_code }}</h1>
-      <h5 class="text-center">{{ message }}</h5>
-      <p class="text-center">{{ description }}</p>
-      <p class="text-center">
-        <a href="{{ url_for('main.index') }}">
-          <strong>{% trans %}Return to the homepage.{% endtrans %}</strong>
-        </a>
-      </p>
-    </div>
+{% block content %}
+  <div class="text-center">
+    <h1>{{ status_code }}</h1>
+    <h5>{{ message }}</h5>
+    <hr>
+    {{ description }}
+    <hr>
+    <a href="{{ url_for('main.index') }}">
+      <strong>{% trans %}Return to the homepage.{% endtrans %}</strong>
+    </a>
   </div>
 {% endblock %}
