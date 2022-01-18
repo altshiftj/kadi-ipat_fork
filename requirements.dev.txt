@@ -6,7 +6,7 @@ pytest==6.2.5
 pytest-cov==3.0.0
 python-dotenv==0.19.2
 recommonmark==0.7.1
-Sphinx==4.3.2
+Sphinx==4.4.0
 sphinx-rtd-theme==1.0.0
 Sphinx-Substitution-Extensions==2020.09.30.0
 sphinxcontrib-httpdomain==1.8.0
