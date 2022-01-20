@@ -39,6 +39,7 @@ export default {
   methods: {
     dismiss() {
       axios.delete(this.notification._actions.dismiss)
+        .then(() => kadi.getNotifications())
         .catch((error) => kadi.alert($t('Error dismissing notification.'), {request: error.request}));
     },
   },

@@ -12,8 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import Visibility from 'visibilityjs';
-
 import BroadcastMessage from 'scripts/lib/components/base/BroadcastMessage.vue';
 import NotificationAlert from 'scripts/lib/components/base/NotificationAlert.vue';
 import NotificationToast from 'scripts/lib/components/base/NotificationToast.vue';
@@ -126,11 +124,15 @@ if (kadi.globals.user_active) {
       NotificationToast,
     },
     data: {
-      notifications: [],
       title: null,
+      notifications: [],
+      lastNotificationDate: null,
+      timeoutHandle: null,
     },
     methods: {
-      getNotifications(scrollTo = true) {
+      getNotifications(scrollTo = false) {
+        this.lastNotificationDate = new Date();
+
         axios.get('/api/notifications')
           .then((response) => {
             this.notifications = response.data;
@@ -147,12 +149,49 @@ if (kadi.globals.user_active) {
             }
           });
       },
+      beforeUnload() {
+        window.clearTimeout(this.timeoutHandle);
+      },
     },
     mounted() {
       this.title = document.title;
 
-      Visibility.every(5000, () => this.getNotifications(false));
-      this.getNotifications(false);
+      // Setup basic notification polling. If possible in the future, this should ideally be replaced using some kind of
+      // bidirectional communication.
+      let timeout = 5000;
+
+      const _getNotifications = () => {
+        this.timeoutHandle = window.setTimeout(_getNotifications, timeout);
+
+        // Slowly increase the polling timeout up to a maximum of 10 seconds.
+        if (timeout < 10000) {
+          timeout += 1000;
+        }
+
+        // Only actually retrieve the notifications if at least 5 seconds have passed since the last retrieval.
+        if (this.lastNotificationDate === null || new Date() - this.lastNotificationDate >= 5000) {
+          this.getNotifications();
+        }
+      };
+
+      // Do not poll the notifications at all when the window is not in focus.
+      window.addEventListener('blur', () => {
+        window.clearTimeout(this.timeoutHandle);
+      });
+      // Reset the timeout and start polling for notifications again when the window is in focus.
+      window.addEventListener('focus', () => {
+        timeout = 5000;
+        _getNotifications();
+      });
+
+      if (document.hasFocus()) {
+        _getNotifications();
+      }
+
+      window.addEventListener('beforeunload', this.beforeUnload);
+    },
+    beforeDestroy() {
+      window.removeEventListener('beforeunload', this.beforeUnload);
     },
   });
 
