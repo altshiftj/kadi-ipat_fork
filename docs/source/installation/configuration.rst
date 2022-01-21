@@ -105,7 +105,8 @@ Local
 
 Accounts based on local authentication are managed by Kadi4Mat itself. Therefore, this
 option requires separate accounts to use Kadi4Mat, but is also the easiest option to set
-up and use. Local users can also change their own password and email address.
+up and use. Local accounts can also change their own password and email address. Email
+addresses of local accounts are not confirmed by default.
 
 .. code-block:: python3
 
@@ -115,11 +116,11 @@ up and use. Local users can also change their own password and email address.
         # The title of the authentication provider that will be shown on the login page.
         "title": "Login with credentials",
         # Whether to allow users that can access the website of Kadi4Mat to register
-        # their own accounts by specifying their desired username, display name, email
-        # address and password.
+        # their own local accounts by specifying their desired username, display name,
+        # email address and password.
         "allow_registration": False,
-        # Whether email confirmation through the website of Kadi4Mat is required before
-        # any of its features can be used.
+        # Whether email confirmation through the website of Kadi4Mat is required for
+        # local accounts before any of its features can be used.
         "email_confirmation_required": False,
     }
 
@@ -141,7 +142,7 @@ LDAP
 
 Accounts based on LDAP authentication are managed by a directory service implementing
 the LDAP protocol. Therefore, this option allows to use existing user accounts. LDAP
-users cannot change their own email address, but may be able to change their password
+accounts cannot change their own email address, but may be able to change their password
 through Kadi4Mat. Email addresses of LDAP accounts are confirmed by default.
 
 .. code-block:: python3
@@ -208,7 +209,7 @@ Shibboleth
 ~~~~~~~~~~
 
 Accounts based on Shibboleth authentication are managed by one or more institutions.
-Therefore, this option allows to use existing user accounts. Shibboleth users cannot
+Therefore, this option allows to use existing user accounts. Shibboleth accounts cannot
 change their own email address or password. Email addresses of Shibboleth accounts are
 confirmed by default.
 
@@ -237,26 +238,6 @@ Customization
 
     |sysadmin-ui|
 
-.. data:: INDEX_IMAGE
-
-    An absolute path to a JPEG or PNG image file, which will be shown on the index page
-    next to the ``INDEX_TEXT``. For more complex customization needs, see also
-    :func:`kadi.plugins.spec.kadi_get_index_templates`.
-
-    Defaults to ``None``.
-
-    |sysadmin-ui|
-
-.. data:: INDEX_TEXT
-
-    Markdown formatted text, which will be shown on the index page next to the
-    ``INDEX_IMAGE``. For more complex customization needs, see also
-    :func:`kadi.plugins.spec.kadi_get_index_templates`.
-
-    Defaults to ``""``.
-
-    |sysadmin-ui|
-
 .. data:: NAV_FOOTER_ITEMS
 
     A list of additional navigation items, which are shown on all pages in the footer
@@ -274,6 +255,26 @@ Customization
     :func:`kadi.plugins.spec.kadi_get_nav_footer_items`.
 
     Defaults to ``[]``.
+
+    |sysadmin-ui|
+
+.. data:: INDEX_IMAGE
+
+    An absolute path to a JPEG or PNG image file, which will be shown on the index page
+    next to the ``INDEX_TEXT``. For more complex customization needs, see also
+    :func:`kadi.plugins.spec.kadi_get_index_templates`.
+
+    Defaults to ``None``.
+
+    |sysadmin-ui|
+
+.. data:: INDEX_TEXT
+
+    Markdown formatted text, which will be shown on the index page next to the
+    ``INDEX_IMAGE``. For more complex customization needs, see also
+    :func:`kadi.plugins.spec.kadi_get_index_templates`.
+
+    Defaults to ``""``.
 
     |sysadmin-ui|
 
@@ -338,8 +339,8 @@ Dependencies
 
     Defaults to ``None``.
 
-Mails
-~~~~~
+Emails
+~~~~~~
 
 .. data:: SMTP_HOST; SMTP_PORT; SMTP_USERNAME; SMTP_PASSWORD; SMTP_USE_TLS
 
@@ -359,6 +360,11 @@ Mails
     Defaults to ``"no-reply@<fqdn>"``, where ``<fqdn>`` is the fully qualified domain
     name of the server.
 
+.. tip::
+    Sysadmins can also test the sending of emails via the graphical sysadmin interface.
+    See the :ref:`Sysadmins <installation-configuration-sysadmins>` section on the use
+    of this interface.
+
 .. data:: MAIL_ERROR_LOGS
 
     A list of email addresses that will receive logs of unexpected/uncaught errors and
@@ -370,13 +376,6 @@ Mails
 
 Miscellaneous
 ~~~~~~~~~~~~~
-
-.. data:: EXPERIMENTAL_FEATURES
-
-    Enables or disables experimental features in a Kadi4Mat installation, currently only
-    related to workflow functionality.
-
-    Defaults to ``False``.
 
 .. data:: ROBOTS_NOINDEX
 
@@ -391,6 +390,13 @@ Miscellaneous
     Defaults to ``False``.
 
     |sysadmin-ui|
+
+
+.. data:: EXPERIMENTAL_FEATURES
+
+    Enables or disables experimental features in a Kadi4Mat installation.
+
+    Defaults to ``False``.
 
 Plugins
 ~~~~~~~

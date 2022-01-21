@@ -14,7 +14,7 @@ Preparations
     <installation-production-backup>` of at least the database before updating the
     application.
 
-Before performing the update, it is highly recommended to take a look at the
+**Before performing the update**, it is highly recommended to take a look at the
 :ref:`update notes <installation-production-update-notes>` below to be informed about
 any new installation requirements or other changes between versions. The current version
 that a Kadi4Mat installation uses can be retrieved in various ways:
@@ -49,6 +49,11 @@ Afterwards, the application can be updated:
     sudo su - kadi            # Switch to the kadi user
     pip install -U kadi[prod] # Update the application code
     kadi db upgrade           # Upgrade the database schema
+
+.. warning::
+    Make sure to actually run the database schema upgrade and that it runs through
+    successfully before continuing, as otherwise the database may be end up in an
+    inconsistent state.
 
 Finally, all services can be started again:
 
