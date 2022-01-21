@@ -21,7 +21,6 @@ from kadi.modules.accounts.providers.shib import ShibProvider
 from kadi.modules.permissions.core import apply_role_rule
 from kadi.modules.permissions.models import RoleRule
 from kadi.modules.records.core import purge_record
-from kadi.modules.records.files import package_files
 from kadi.modules.records.uploads import merge_chunks
 
 
@@ -165,36 +164,4 @@ def _merge_chunks_task(monkeypatch, db):
     monkeypatch.setattr(
         "kadi.modules.records.api.v1_0.post.start_merge_chunks_task",
         _start_merge_chunks_task,
-    )
-
-
-@pytest.fixture
-def package_files_task(monkeypatch, db, dummy_file):
-    """Fixture to patch the task "kadi.records.package_files".
-
-    Simulates the result the actual celery task would produce. The function to launch
-    the task is patched in all relevant modules where it is used.
-    """
-
-    def _start_package_files_task(record, user=None):
-        user = user if user is not None else current_user
-
-        task = Task.create(
-            name="kadi.records.package_files",
-            creator=user,
-            args=[record.id],
-            state="running",
-        )
-
-        temporary_file = package_files(record, user, task=task)
-        task.result = {"temporary_file_id": str(temporary_file.id)}
-
-        task.state = "success"
-        db.session.commit()
-
-        return task
-
-    monkeypatch.setattr(
-        "kadi.modules.records.api.internal.post.start_package_files_task",
-        _start_package_files_task,
     )

@@ -201,11 +201,6 @@ def view_record(id):
         "records/view_record.html",
         record=record,
         publication_providers=get_publication_providers(),
-        js_resources={
-            "download_files_endpoint": url_for(
-                "api.download_record_files", id=record.id
-            )
-        },
     )
 
 

@@ -50,6 +50,7 @@ from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.core import search_records
 from kadi.modules.records.export import get_export_data
 from kadi.modules.records.files import download_file as _download_file
+from kadi.modules.records.files import stream_files
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordLink
@@ -625,7 +626,7 @@ def get_file_by_name(record_id, filename):
 @scopes_required("record.read")
 @status(200, "Return the file as attachment.")
 def download_file(record_id, file_id):
-    """Download a file.
+    """Download a file of a record.
 
     Will return the file specified by the given *file_id* of the record specified by the
     given *record_id* as attachment.
@@ -642,6 +643,20 @@ def download_file(record_id, file_id):
         return response
 
     return json_error_response(404)
+
+
+@bp.get("/records/<int:id>/files/download")
+@permission_required("read", "record", "id")
+@scopes_required("record.read")
+@status(200, "Return the files as attachment.")
+def download_files(id):
+    """Download all files of a record.
+
+    Will return all files of the record specified by the given *id* as a compressed ZIP
+    archive as attachment.
+    """
+    record = Record.query.get_active_or_404(id)
+    return stream_files(record)
 
 
 @bp.get("/records/<int:id>/files/revisions")

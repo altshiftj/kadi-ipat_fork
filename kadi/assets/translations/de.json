@@ -77,7 +77,6 @@
   "Error removing record link.": "Fehler beim Entfernen des Record-Links.",
   "Error removing role.": "Fehler beim Entfernen der Rolle.",
   "Error removing upload.": "Fehler beim Entfernen des Uploads.",
-  "Error starting packaging task.": "Fehler beim Starten des Packaging-Tasks.",
   "Error updating upload status.": "Fehler beim Aktualisieren des Upload-Status.",
   "Error uploading chunk.": "Fehler beim Hochladen des Chunks.",
   "Exact matches for keys and string values can be required by using double quotes, e.g. \"key\".": "Genaue Übereinstimmungen für Schlüssel und String-Werte können durch die Verwendung von doppelten Anführungszeichen angefordert werden, z.B. \"Schlüssel\".",

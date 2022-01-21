@@ -39,7 +39,7 @@ export default {
     return {
       items: [],
       total: 0,
-      totalUnfiltered: null,
+      totalUnfiltered: 0,
       page: 1,
       filter: '',
       filterId: kadi.utils.randomAlnum(),

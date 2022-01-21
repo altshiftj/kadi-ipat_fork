@@ -204,7 +204,7 @@ export default class ChunkedUploadStorage extends BaseStorage {
   }
 
   finalizeUpload(upload) {
-    let timeout = 100;
+    let timeout = 0;
 
     const _updateStatus = () => {
       if (timeout < 30000) {
@@ -235,7 +235,7 @@ export default class ChunkedUploadStorage extends BaseStorage {
         });
     };
 
-    window.setTimeout(_updateStatus, timeout);
+    window.setTimeout(_updateStatus, 100);
   }
 
   uploadChunk(upload, blob, index) {

@@ -45,7 +45,7 @@ def test_create_archive(tmp_path):
     with open(filepath, mode="w", encoding="utf-8") as f:
         f.write(file_content)
 
-    entries = [{"path": filepath, "name": filename, "size": len(file_content)}]
+    entries = [{"path": filepath, "name": filename}]
 
     assert create_archive(archive_path, entries)
     assert get_archive_contents(archive_path, "application/zip") == [

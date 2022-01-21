@@ -7,6 +7,11 @@
 * Added a small "What's new" section to the homepage, which simply links to the
   changelog.
 
+**Changes**
+
+* Changed the bulk record file download functionality to directly return a
+  compressed ZIP archive as a stream, which can also be used via the API.
+
 **Fixes**
 
 * Fixed the file upload dropzone not reacting to selected files in some

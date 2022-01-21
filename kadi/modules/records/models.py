@@ -451,7 +451,12 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
 
 
 class TemporaryFile(SimpleReprMixin, TimestampMixin, db.Model):
-    """Model to represent temporary files."""
+    """Model to represent temporary files belonging to records.
+
+    Currently not used anymore, as the only previous usage, packaging multiple record
+    files for downloading them, has been replaced with zipping the files on the fly and
+    streaming the resulting archive to the client.
+    """
 
     class Meta:
         """Container to store meta class attributes."""
@@ -490,7 +495,11 @@ class TemporaryFile(SimpleReprMixin, TimestampMixin, db.Model):
     """The ID of the record the temporary file belongs to."""
 
     type = db.Column(db.Text, nullable=True)
-    """The optional type of the temporary file."""
+    """The optional type of the temporary file.
+
+    Can be used to distinguish different types of temporary files for different use
+    cases.
+    """
 
     name = db.Column(db.Text, nullable=False)
     """The name of the temporary file.

@@ -150,22 +150,20 @@ def _rename_duplicate_entry(filename, index):
 def create_archive(filename, entries, callback=None):
     """Create a ZIP archive containing specific files.
 
-    Files with a duplicate name will be renamed to
-    ``"<basename> (<index>)<extension>"``. The index starts at 1 and will be incremented
-    for each subsequent file having the same name.
+    Files with a duplicate name will be renamed to ``"<basename>_<index>.<extension>"``.
+    The index starts at 1 and will be incremented for each subsequent file having the
+    same name.
 
-    :param filename: The complete name of the new archive.
+    :param filename: The filename of the new archive.
     :param entries: A list of archive entries to include. Each entry must be a
-        dictionary containing the ``path``, the ``name`` (as it should appear in the
-        archive) and the ``size`` of the file to include.
+        dictionary containing the ``"path"`` of the file to include and the
+        corresponding ``"name"`` as it should appear in the archive.
     :param callback: (optional) A callback function that will be called after each entry
         that is written to the archive. The function will be called with the current
-        number of packaged files and the current size of the archive. The callback has
-        to return a boolean indicating whether the packaging process should continue
-        (``True``) or not (``False``).
+        number of packaged files. The callback has to return a boolean indicating
+        whether the packaging process should continue (``True``) or not (``False``).
     :return: ``True`` if the archive was created successfully, ``False`` otherwise.
     """
-    current_size = 0
     with zipfile.ZipFile(
         filename, mode="w", compression=zipfile.ZIP_DEFLATED
     ) as archive:
@@ -185,9 +183,8 @@ def create_archive(filename, entries, callback=None):
                     break
 
             archive.write(entry_path, arcname=entry_name)
-            current_size += entry["size"]
 
-            if callback is not None and not callback(count, current_size):
+            if callback is not None and not callback(count):
                 return False
 
     return True

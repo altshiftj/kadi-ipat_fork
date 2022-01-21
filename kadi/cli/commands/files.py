@@ -174,7 +174,7 @@ def check():
     for temporary_file in temporary_files_query.order_by("created_at"):
         filepath = storage.create_filepath(str(temporary_file.id))
 
-        # Active temporary files should exist in storage.
+        # Check if an active temporary file at least exists in storage.
         if temporary_file.state == "active" and not os.path.isfile(filepath):
             inconsistencies += 1
             inconsistent_items.append(temporary_file)

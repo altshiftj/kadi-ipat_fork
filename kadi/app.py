@@ -94,7 +94,6 @@ from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.models import Upload
 from kadi.modules.records.tasks import _clean_files_task
 from kadi.modules.records.tasks import _merge_chunks_task
-from kadi.modules.records.tasks import _package_files_task
 from kadi.modules.records.tasks import _publish_record_task
 from kadi.modules.records.tasks import _purge_record_task
 from kadi.modules.settings.blueprint import bp as settings_bp
@@ -159,11 +158,12 @@ def _load_config(app, flask_env, config):
     # Flask only sets this automatically when using an environment variable.
     app.config["ENV"] = flask_env
 
-    # Interpolate all values that use placeholders.
+    # Interpolate all values that use placeholders. Make sure that all paths are
+    # absolute, which does not always seem to be the case in some environments.
     interpolations = {
-        "instance_path": app.instance_path,
-        "root_path": app.root_path,
-        "static_path": app.static_folder,
+        "instance_path": os.path.abspath(app.instance_path),
+        "root_path": os.path.abspath(app.root_path),
+        "static_path": os.path.abspath(app.static_folder),
     }
 
     for key, value in app.config.items():
@@ -272,7 +272,6 @@ def _init_celery(app):
     celery.tasks.register(_clean_files_task)
     celery.tasks.register(_clean_resources_task)
     celery.tasks.register(_merge_chunks_task)
-    celery.tasks.register(_package_files_task)
     celery.tasks.register(_publish_record_task)
     celery.tasks.register(_purge_record_task)
     celery.tasks.register(_send_mail_task)

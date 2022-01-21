@@ -235,6 +235,15 @@ def test_download_file(api_client, dummy_access_token, dummy_file, dummy_record)
     response.close()
 
 
+def test_download_files(api_client, dummy_access_token, dummy_record):
+    """Test the "api.download_files" endpoint."""
+    response = api_client(dummy_access_token).get(
+        url_for("api.download_files", id=dummy_record.id)
+    )
+    check_api_response(response, content_type="application/zip")
+    response.close()
+
+
 def test_get_file_revisions(api_client, dummy_access_token, dummy_record):
     """Test the "api.get_file_revisions" endpoint."""
     response = api_client(dummy_access_token).get(

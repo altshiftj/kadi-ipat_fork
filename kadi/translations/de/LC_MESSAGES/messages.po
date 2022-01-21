@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-01-17 17:05+0100\n"
+"POT-Creation-Date: 2022-01-21 15:14+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -332,7 +332,7 @@ msgstr "Login mit Shibboleth"
 #: modules/collections/templates/collections/snippets/manage_record_permissions.html:17
 #: modules/groups/templates/groups/snippets/manage_member_rules.html:17
 #: modules/main/templates/main/home.html:41
-#: modules/main/templates/main/index.html:43 modules/main/views.py:80
+#: modules/main/templates/main/index.html:43 modules/main/views.py:78
 #: templates/base.html:244
 msgid "Help"
 msgstr "Hilfe"
@@ -655,7 +655,7 @@ msgstr "Diese Collection mit einem oder mehreren Records verlinken."
 #: modules/collections/templates/collections/view_collection.html:35
 #: modules/collections/views.py:276 modules/records/forms.py:222
 #: modules/records/templates/records/view_record.html:41
-#: modules/records/views.py:338
+#: modules/records/views.py:333
 #: modules/templates/templates/templates/view_template.html:29
 #: modules/templates/views.py:264
 msgid "Permissions"
@@ -745,9 +745,9 @@ msgstr "Neue Collection"
 #: modules/collections/views.py:214 modules/collections/views.py:244
 #: modules/collections/views.py:268 modules/groups/views.py:110
 #: modules/groups/views.py:150 modules/groups/views.py:164
-#: modules/records/views.py:174 modules/records/views.py:298
-#: modules/records/views.py:310 modules/records/views.py:333
-#: modules/records/views.py:458 modules/settings/views.py:95
+#: modules/records/views.py:174 modules/records/views.py:293
+#: modules/records/views.py:305 modules/records/views.py:328
+#: modules/records/views.py:453 modules/settings/views.py:95
 #: modules/sysadmin/views.py:123 modules/templates/views.py:184
 #: modules/templates/views.py:218 modules/templates/views.py:259
 msgid "Changes saved successfully."
@@ -758,7 +758,7 @@ msgid "Error editing collection."
 msgstr "Fehler beim Bearbeiten der Collection."
 
 #: modules/collections/views.py:137 modules/groups/views.py:121
-#: modules/records/views.py:185 modules/records/views.py:466
+#: modules/records/views.py:185 modules/records/views.py:461
 #: modules/templates/views.py:195 modules/templates/views.py:229
 msgid "Edit"
 msgstr "Bearbeiten"
@@ -766,12 +766,12 @@ msgstr "Bearbeiten"
 #: modules/collections/templates/collections/view_collection.html:29
 #: modules/collections/views.py:218
 #: modules/records/templates/records/view_record.html:35
-#: modules/records/views.py:314
+#: modules/records/views.py:309
 msgid "Links"
 msgstr "Links"
 
 #: modules/collections/views.py:295 modules/groups/views.py:192
-#: modules/records/views.py:384 modules/records/views.py:402
+#: modules/records/views.py:379 modules/records/views.py:397
 msgid "Revision"
 msgstr "Revision"
 
@@ -1212,13 +1212,13 @@ msgstr "Mit dieser Gruppe geteilte Records"
 msgid "Templates shared with this group"
 msgstr "Mit dieser Gruppe geteilte Templates"
 
-#: modules/main/views.py:58 templates/base.html:57 templates/base.html:242
+#: modules/main/views.py:56 templates/base.html:57 templates/base.html:242
 #: templates/snippets/breadcrumb_home.html:16
 msgid "Home"
 msgstr "Home"
 
 #: modules/main/templates/main/home.html:38
-#: modules/main/templates/main/index.html:40 modules/main/views.py:74
+#: modules/main/templates/main/index.html:40 modules/main/views.py:72
 #: modules/settings/forms.py:65 templates/base.html:243
 msgid "About"
 msgstr "Über"
@@ -1392,66 +1392,45 @@ msgstr "Karlsruher Dateninfrastruktur"
 msgid "for Materials Science"
 msgstr "für die Materialwissenschaften"
 
-#: modules/notifications/core.py:43
+#: modules/notifications/core.py:35
 msgid "Task"
 msgstr "Task"
 
-#: modules/notifications/core.py:46
+#: modules/notifications/core.py:38
 msgid "Waiting for available resources..."
 msgstr "Warten auf verfügbare Ressourcen..."
 
-#: modules/notifications/core.py:48
+#: modules/notifications/core.py:40
 msgid "Task running..."
 msgstr "Task läuft..."
 
-#: modules/notifications/core.py:50
+#: modules/notifications/core.py:42
 msgid "Task succeeded."
 msgstr "Task erfolgreich."
 
-#: modules/notifications/core.py:52
+#: modules/notifications/core.py:44
 msgid "Task failed."
 msgstr "Task fehlgeschlagen."
 
-#: modules/notifications/core.py:54
+#: modules/notifications/core.py:46
 msgid "Task revoked."
 msgstr "Task widerrufen."
 
-#: modules/notifications/core.py:58
-msgid "Packaging files"
-msgstr "Dateien verpacken"
-
-#: modules/notifications/core.py:77
-msgid "The download link has expired."
-msgstr "Der Download-Link ist abgelaufen."
-
-#: modules/notifications/core.py:84
-msgid "Error while packaging files."
-msgstr "Fehler beim Verpacken der Dateien."
-
-#: modules/notifications/core.py:88
+#: modules/notifications/core.py:50
 msgid "Publishing record"
 msgstr "Record publizieren"
 
-#: modules/notifications/core.py:97
+#: modules/notifications/core.py:61
 msgid "Unexpected error."
 msgstr "Unerwarteter Fehler."
-
-#: modules/notifications/templates/notifications/snippets/package_files_running.html:15
-msgid "Packaging files..."
-msgstr "Dateien verpacken..."
-
-#: modules/notifications/templates/notifications/snippets/package_files_running.html:17
-#: modules/notifications/templates/notifications/snippets/publish_record_running.html:17
-msgid "Press x to cancel."
-msgstr "Drücken Sie x, um abzubrechen."
-
-#: modules/notifications/templates/notifications/snippets/package_files_success.html:17
-msgid "Click here to start downloading."
-msgstr "Hier klicken, um den Download zu starten."
 
 #: modules/notifications/templates/notifications/snippets/publish_record_running.html:15
 msgid "Publishing record..."
 msgstr "Record publizieren..."
+
+#: modules/notifications/templates/notifications/snippets/publish_record_running.html:17
+msgid "Press x to cancel."
+msgstr "Drücken Sie x, um abzubrechen."
 
 #: modules/records/export.py:151 modules/records/forms.py:84
 #: modules/settings/templates/settings/manage_trash.html:52
@@ -1495,7 +1474,7 @@ msgstr "Keine Extra-Metadaten."
 #: modules/records/export.py:353
 #: modules/records/templates/records/snippets/view_files.html:23
 #: modules/records/templates/records/view_record.html:29
-#: modules/records/views.py:366
+#: modules/records/views.py:361
 msgid "Files"
 msgstr "Dateien"
 
@@ -1647,31 +1626,31 @@ msgstr "Fehler beim Erstellen des Records."
 msgid "Error editing record."
 msgstr "Fehler beim Bearbeiten des Records."
 
-#: modules/records/views.py:258
+#: modules/records/views.py:253
 msgid "A publishing task is already in progress."
 msgstr "Ein Publizierungs-Task läuft bereits."
 
-#: modules/records/views.py:264
+#: modules/records/views.py:259
 msgid "Error starting publishing task."
 msgstr "Fehler beim Starten des Publizierungs-Tasks."
 
-#: modules/records/views.py:266
+#: modules/records/views.py:261
 msgid "Publishing task started successfully."
 msgstr "Publizierungs-Task erfolgreich gestartet."
 
-#: modules/records/views.py:305
+#: modules/records/views.py:300
 msgid "Link already exists."
 msgstr "Link existiert bereits."
 
-#: modules/records/views.py:418
+#: modules/records/views.py:413
 msgid "Record deleted successfully."
 msgstr "Record erfolgreich gelöscht."
 
-#: modules/records/views.py:463
+#: modules/records/views.py:458
 msgid "Error editing file."
 msgstr "Fehler beim Bearbeiten der Datei."
 
-#: modules/records/views.py:485
+#: modules/records/views.py:480
 msgid "File deleted successfully."
 msgstr "Datei erfolgreich gelöscht."
 
@@ -1766,7 +1745,7 @@ msgstr ""
 "Diese Prüfsumme (MD5-Hash) kann verwendet werden, um die Integrität "
 "dieser Datei zu überprüfen."
 
-#: modules/records/templates/records/snippets/view_files.html:75
+#: modules/records/templates/records/snippets/view_files.html:73
 #: modules/records/templates/records/view_file.html:52
 msgid "Download"
 msgstr "Download"
@@ -1799,12 +1778,12 @@ msgid "File"
 msgstr "Datei"
 
 #: modules/records/templates/records/snippets/manage_file_menu.html:30
-#: modules/records/templates/records/snippets/view_files.html:60
+#: modules/records/templates/records/snippets/view_files.html:58
 msgid "Edit file"
 msgstr "Datei editieren"
 
 #: modules/records/templates/records/snippets/manage_file_menu.html:34
-#: modules/records/templates/records/snippets/view_files.html:63
+#: modules/records/templates/records/snippets/view_files.html:61
 msgid "Update data"
 msgstr "Daten aktualisieren"
 
@@ -1840,17 +1819,17 @@ msgstr "Als Datei hochladen"
 msgid "Inactive uploads will be deleted automatically after %(duration)s."
 msgstr "Inaktive Uploads werden nach %(duration)s automatisch gelöscht."
 
-#: modules/records/templates/records/snippets/view_files.html:32
+#: modules/records/templates/records/snippets/view_files.html:30
 msgid "Download all"
 msgstr "Alle herunterladen"
 
-#: modules/records/templates/records/snippets/view_files.html:54
+#: modules/records/templates/records/snippets/view_files.html:52
 #: modules/templates/templates/templates/templates.html:74
 #: modules/workflows/templates/workflows/workflows.html:68
 msgid "Last modified"
 msgstr "Zuletzt geändert"
 
-#: modules/records/templates/records/snippets/view_files.html:69
+#: modules/records/templates/records/snippets/view_files.html:67
 #: modules/settings/templates/settings/manage_trash.html:83
 msgid "Delete"
 msgstr "Löschen"

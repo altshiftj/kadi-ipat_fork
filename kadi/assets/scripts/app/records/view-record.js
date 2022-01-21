@@ -21,10 +21,9 @@ new Vue({
   },
   data: {
     currentTab: null,
-    requestInProgress: false,
+    renderLinksGraph: false,
     visualizeLinks: false,
     visualizeLinksParam: 'visualize',
-    renderLinksGraph: false,
     linkDirection: '',
     linkFilter: '',
   },
@@ -52,21 +51,6 @@ new Vue({
       }
 
       kadi.utils.replaceState(url);
-    },
-    downloadFiles() {
-      this.requestInProgress = true;
-
-      axios.post(kadi.js_resources.download_files_endpoint)
-        .then(() => kadi.getNotifications())
-        .catch((error) => {
-          if (error.request.status === 429) {
-            // Use the error message from the backend.
-            kadi.alert(error.response.data.description, {type: 'info'});
-          } else {
-            kadi.alert($t('Error starting packaging task.'), {request: error.request});
-          }
-        })
-        .finally(() => this.requestInProgress = false);
     },
     deleteFile(file) {
       if (!window.confirm($t('Are you sure you want to delete this file?'))) {

@@ -20,7 +20,6 @@ from sqlalchemy.exc import IntegrityError
 
 import kadi.lib.constants as const
 from .core import purge_record
-from .files import package_files
 from .files import remove_files
 from .files import remove_temporary_files
 from .models import File
@@ -107,63 +106,6 @@ def start_merge_chunks_task(upload, user=None):
 
     return launch_task(
         "kadi.records.merge_chunks", args=(str(upload.id),), user=user, keep=True
-    )
-
-
-@celery.task(
-    name="kadi.records.package_files", soft_time_limit=const.ONE_HOUR, bind=True
-)
-def _package_files_task(self, record_id, **kwargs):
-    task = Task.query.get(self.request.id)
-
-    if task.is_revoked:
-        return None
-
-    record = Record.query.get(record_id)
-    user = User.query.get(kwargs["_meta"]["user"])
-
-    temporary_file = None
-
-    try:
-        temporary_file = package_files(record, user, task=task)
-
-        if temporary_file is not None and not task.is_revoked:
-            task.result = {"temporary_file_id": str(temporary_file.id)}
-
-    # Catches time limit exceeded exceptions as well.
-    except Exception as e:
-        current_app.logger.exception(e)
-
-        db.session.rollback()
-        task.state = "failure"
-
-    db.session.commit()
-    return str(temporary_file.id) if temporary_file is not None else None
-
-
-def start_package_files_task(record, user=None):
-    """Package all local files of a record together in a background task.
-
-    Uses :func:`kadi.modules.records.files.package_files`. The created task will be kept
-    in the database and the user that started the task will get notified about its
-    current status as well.
-
-    Note that this function issues one or more database commits.
-
-    :param record: The record whose files should be packaged.
-    :param user: (optional) The user that started the task. Defaults to the current
-        user.
-    :return: The new task object if the task was started successfully, ``None``
-        otherwise.
-    """
-    user = user if user is not None else current_user
-
-    return launch_task(
-        "kadi.records.package_files",
-        args=(record.id,),
-        user=user,
-        keep=True,
-        notify=True,
     )
 
 

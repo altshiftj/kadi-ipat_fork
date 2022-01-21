@@ -24,13 +24,11 @@
         <span class="badge badge-pill badge-light text-muted border border-muted">{$ props.total $}</span>
       </div>
       <div>
-        <button type="button"
-                class="btn btn-sm btn-light text-primary"
-                :disabled="requestInProgress"
-                @click="downloadFiles"
-                v-if="props.totalUnfiltered > 0">
+        <a class="btn btn-sm btn-light"
+           href="{{ url_for('api.download_files', id=record.id) }}"
+           v-if="props.totalUnfiltered > 0">
           <i class="fas fa-download"></i> {% trans %}Download all{% endtrans %}
-        </button>
+        </a>
       </div>
     </div>
     <div class="card card-action mb-3" v-for="(file, index) in props.items" :key="file.id">

@@ -25,15 +25,6 @@ from tests.modules.utils import check_api_post_subject_resource_role
 from tests.utils import check_api_response
 
 
-def test_download_record_files(
-    client, dummy_file, dummy_record, dummy_user, package_files_task, user_session
-):
-    """Test the internal "api.download_record_files" endpoint."""
-    with user_session():
-        response = client.post(url_for("api.download_record_files", id=dummy_record.id))
-        check_api_response(response, status_code=202)
-
-
 def test_new_record(api_client, dummy_access_token):
     """Test the "api.new_record" endpoint."""
     response = api_client(dummy_access_token).post(

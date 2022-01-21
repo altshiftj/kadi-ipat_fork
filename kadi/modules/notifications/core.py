@@ -16,14 +16,6 @@ from flask_babel import gettext as _
 
 from kadi.ext.db import db
 from kadi.lib.tasks.models import Task
-from kadi.modules.records.models import TemporaryFile
-
-
-def _get_task_result(task, key):
-    if task.result is not None:
-        return task.result.get(key)
-
-    return None
 
 
 def create_notification_data(notification):
@@ -53,38 +45,8 @@ def create_notification_data(notification):
         elif task.state == "revoked":
             body = _("Task revoked.")
 
-        # Package files task.
-        if task.name == "kadi.records.package_files":
-            title = _("Packaging files")
-
-            if task.state == "running":
-                body = render_template(
-                    "notifications/snippets/package_files_running.html",
-                    progress=task.progress,
-                )
-            elif task.state == "success":
-                temporary_file_id = _get_task_result(task, "temporary_file_id")
-                temporary_file = None
-
-                if temporary_file_id is not None:
-                    temporary_file = TemporaryFile.query.get(temporary_file_id)
-
-                if (
-                    temporary_file is None
-                    or temporary_file.state != "active"
-                    or temporary_file.record.state != "active"
-                ):
-                    body = _("The download link has expired.")
-                else:
-                    body = render_template(
-                        "notifications/snippets/package_files_success.html",
-                        temporary_file=temporary_file,
-                    )
-            elif task.state == "failure":
-                body = _("Error while packaging files.")
-
         # Publish record task.
-        elif task.name == "kadi.records.publish_record":
+        if task.name == "kadi.records.publish_record":
             title = _("Publishing record")
 
             if task.state == "running":
@@ -93,7 +55,9 @@ def create_notification_data(notification):
                     progress=task.progress,
                 )
             elif task.state in ["success", "failure"]:
-                template = _get_task_result(task, "template")
+                template = (
+                    task.result.get("template") if task.result is not None else None
+                )
                 body = template if template is not None else _("Unexpected error.")
 
         title = f"{title} ({task.pretty_state})"

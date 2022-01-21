@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import functools
 import os
 import zipfile
 from io import BytesIO
@@ -20,9 +21,9 @@ from kadi.modules.records.files import delete_file
 from kadi.modules.records.files import get_custom_mimetype
 from kadi.modules.records.files import get_permitted_files
 from kadi.modules.records.files import open_file
-from kadi.modules.records.files import package_files
 from kadi.modules.records.files import remove_files
 from kadi.modules.records.files import remove_temporary_files
+from kadi.modules.records.files import stream_files
 from kadi.modules.records.files import update_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import TemporaryFile
@@ -88,6 +89,19 @@ def test_open_file(dummy_file, dummy_image):
         assert f.read() == dummy_image.getvalue()
 
 
+def test_stream_files(dummy_file, dummy_record):
+    """Test if streaming multiple files as a ZIP archive works correctly."""
+    response_stream = stream_files(dummy_record)
+    data = functools.reduce(lambda acc, val: acc + val, response_stream.response)
+
+    # pylint: disable=consider-using-with
+    zip_file = zipfile.ZipFile(BytesIO(data))
+    zip_item = zip_file.infolist()[0]
+
+    assert zip_item.filename == dummy_file.name
+    assert zip_item.file_size == dummy_file.size
+
+
 def test_get_custom_mimetype(new_file):
     """Test if determining custom MIME types works correctly.
 
@@ -104,32 +118,6 @@ def test_get_custom_mimetype(new_file):
         """
     )
     assert get_custom_mimetype(file) == "application/x-tool+xml"
-
-
-def test_package_files(dummy_file, dummy_record, dummy_user):
-    """Test if packaging files works correctly."""
-    storage = create_default_local_storage()
-
-    temporary_file = package_files(dummy_record, dummy_user)
-    filepath = storage.create_filepath(str(temporary_file.id))
-
-    with zipfile.ZipFile(filepath) as zip_file:
-        entries = zip_file.infolist()
-
-        assert len(entries) == 1
-        assert entries[0].filename == dummy_file.name
-        assert entries[0].file_size == dummy_file.size
-
-    # Test if the archive is "cached" correctly if no files of the record changed.
-    temporary_file2 = package_files(dummy_record, dummy_user)
-
-    assert temporary_file == temporary_file2
-
-    # Test if a new archive is created after a file of the record changed.
-    dummy_file.name = "test"
-    temporary_file2 = package_files(dummy_record, dummy_user)
-
-    assert temporary_file != temporary_file2
 
 
 def test_get_permitted_files(dummy_file, dummy_user, new_user):

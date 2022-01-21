@@ -272,7 +272,7 @@ class BaseConfig:
         "guest": {},
     }
 
-    TEMPORARY_FILES_MAX_AGE = 15 * const.ONE_MINUTE
+    TEMPORARY_FILES_MAX_AGE = const.ONE_HOUR
 
     UPLOAD_CHUNK_SIZE = 10 * const.ONE_MB
 

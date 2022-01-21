@@ -11,19 +11,19 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import zipfile
 from contextlib import contextmanager
 
 from flask import current_app
 from flask import send_file
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
+from zipstream import ZipStream
 
 from .models import File
 from .models import Record
-from .models import TemporaryFile
 from .models import Upload
 from kadi.ext.db import db
-from kadi.lib.archives import create_archive
 from kadi.lib.db import aquire_lock
 from kadi.lib.db import escape_like
 from kadi.lib.db import update_object
@@ -228,10 +228,10 @@ def download_file(file):
         return None
 
     # Passing a file path instead of an already opened file seems to be required to
-    # support range responses, which might require special handling for different
-    # storages in the future. Furthermore, the "conditional" flag seems to be only
-    # necessary when using the dev server to support range responses, otherwise the web
-    # server handles that via X-Sendfile.
+    # support range responses, which will probably require special handling for
+    # different storages in the future. Furthermore, the "conditional" flag seems to be
+    # only necessary when using the dev server to support range responses, otherwise the
+    # web server handles that via "X-Sendfile".
     return send_file(
         filepath,
         mimetype=file.mimetype,
@@ -239,6 +239,36 @@ def download_file(file):
         as_attachment=True,
         etag=False,
         conditional=current_app.env == "development",
+    )
+
+
+def stream_files(record):
+    """Stream all files of a record to a client for downloading.
+
+    All files will be compressed in a ZIP archive on the fly. Note that due to this, the
+    response will not include a "Content-Length" header, as the final size of the
+    archive is not known at this point in time, and "X-Sendfile" cannot be used either.
+
+    :param record: The record the files belong to.
+    :return: The response object.
+    """
+    zip_stream = ZipStream(compress_type=zipfile.ZIP_DEFLATED)
+
+    for file in record.active_files:
+        storage = get_storage(storage_type=file.storage_type)
+        filepath = storage.create_filepath(str(file.id))
+
+        # This will probably require special handling for different storages in the
+        # future.
+        zip_stream.add_path(filepath, arcname=file.name)
+
+    headers = {
+        "Cache-Control": "no-cache, max-age=0",
+        "Content-Disposition": f"attachment; filename={record.identifier}.zip",
+    }
+
+    return current_app.response_class(
+        zip_stream, mimetype="application/zip", headers=headers
     )
 
 
@@ -274,98 +304,6 @@ def get_custom_mimetype(file, base_mimetype=None):
         return None
 
     return custom_mimetype
-
-
-def package_files(record, creator, task=None):
-    """Package multiple local files of a record together in a ZIP archive.
-
-    If an up to date archive already exists, independent of its creator, no new archive
-    will be created. Uses :func:`kadi.lib.archives.create_archive` to create new
-    archives.
-
-    Note that this function issues one or more database commits.
-
-    :param record: The record the files belong to.
-    :param creator: The user that will be set as the creator of the archive.
-    :param task: (optional) A :class:`.Task` object that can be provided if this
-        function is executed in a task.
-    :return: The new or existing archive as a :class:`TemporaryFile` object or ``None``
-        if the archive could not be created successfully.
-    """
-    files = record.active_files.filter(File.storage_type == "local")
-
-    latest_file = files.order_by(File.last_modified.desc()).first()
-    latest_archive = (
-        TemporaryFile.query.filter(
-            TemporaryFile.type == "record_files",
-            TemporaryFile.state == "active",
-            TemporaryFile.record_id == record.id,
-        )
-        .order_by(TemporaryFile.last_modified.desc())
-        .first()
-    )
-
-    # Check if the latest archive is still newer than the timestamp of the latest file,
-    # as long as both of them exist.
-    if (
-        latest_file is not None
-        and latest_archive is not None
-        and latest_archive.last_modified > latest_file.last_modified
-    ):
-        if task:
-            task.update_progress(100)
-
-        # Update the name of the archive in case the identifier of the record changed.
-        # Note that in this case the timestamp of the archive is also updated.
-        latest_archive.name = f"{record.identifier}.zip"
-        db.session.commit()
-
-        return latest_archive
-
-    total_size = files.with_entities(db.func.sum(File.size)).scalar() or 0
-
-    archive = TemporaryFile.create(
-        creator=creator,
-        record=record,
-        name=f"{record.identifier}.zip",
-        size=total_size,
-        type="record_files",
-    )
-    db.session.commit()
-
-    storage = create_default_local_storage()
-    filepath = storage.create_filepath(str(archive.id))
-    storage.ensure_filepath_exists(filepath)
-
-    entries = [
-        {
-            "path": storage.create_filepath(str(file.id)),
-            "name": file.name,
-            "size": file.size,
-        }
-        for file in files
-    ]
-
-    def callback(count, current_size):
-        if task:
-            if task.is_revoked:
-                return False
-
-            if total_size > 0:
-                task.update_progress(current_size / total_size * 100)
-            else:
-                task.update_progress(100)
-
-            db.session.commit()
-
-        return True
-
-    if create_archive(filepath, entries, callback):
-        archive.state = "active"
-        db.session.commit()
-        return archive
-
-    return None
 
 
 def get_permitted_files(filter_term="", user=None):
