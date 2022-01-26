@@ -27,10 +27,10 @@
       <submission-form>
         {{ render_csrf() }}
 
-        <text-field :field="{{ json_field(form.name) }}"></text-field>
-        <text-field :field="{{ json_field(form.mimetype) }}"></text-field>
+        <text-field :field="{{ form.name }}"></text-field>
+        <text-field :field="{{ form.mimetype }}"></text-field>
         <div class="d-flex justify-content-between">
-          <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
+          <submit-field :field="{{ form.submit }}"></submit-field>
           <button type="button" class="btn btn-danger" @click="deleteFile">{% trans %}Delete file{% endtrans %}</button>
         </div>
       </submission-form>

@@ -45,25 +45,25 @@
       <submission-form enctype="multipart/form-data">
         {{ render_csrf() }}
 
-        <text-field :field="{{ json_field(form.displayname) }}"></text-field>
-        <text-field :field="{{ json_field(form.email) }}" {% if identity.type != "local" %}:disabled="true"{% endif %}>
+        <text-field :field="{{ form.displayname }}"></text-field>
+        <text-field :field="{{ form.email }}" {% if identity.type != "local" %}:disabled="true"{% endif %}>
         </text-field>
-        <checkbox-field :field="{{ json_field(form.show_email) }}"></checkbox-field>
-        <markdown-field :field="{{ json_field(form.about) }}"
+        <checkbox-field :field="{{ form.show_email }}"></checkbox-field>
+        <markdown-field :field="{{ form.about }}"
                         link-endpoint="{{ url_for('api.select_files') }}"
                         image-endpoint="{{ url_for('api.select_files', images=True) }}">
         </markdown-field>
-        <file-field :field="{{ json_field(form.image) }}"
+        <file-field :field="{{ form.image }}"
                     :mimetypes="{{ config['IMAGE_MIMETYPES'] }}"
                     :max-size="{{ config['MAX_IMAGE_SIZE'] }}"
                     :disabled="removeImage">
         </file-field>
 
         {% if current_user.image_name %}
-          <checkbox-field :field="{{ json_field(form.remove_image) }}" @change="removeImage = $event"></checkbox-field>
+          <checkbox-field :field="{{ form.remove_image }}" @change="removeImage = $event"></checkbox-field>
         {% endif %}
 
-        <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
+        <submit-field :field="{{ form.submit }}"></submit-field>
       </submission-form>
     </div>
   </div>

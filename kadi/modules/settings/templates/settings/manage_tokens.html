@@ -44,8 +44,8 @@
         {{ render_csrf() }}
 
         <div class="row">
-          <text-field class="col-lg-8" :field="{{ json_field(form.name) }}"></text-field>
-          <date-time-field class="col-lg-4" :field="{{ json_field(form.expires_at) }}"></date-time-field>
+          <text-field class="col-lg-8" :field="{{ form.name }}"></text-field>
+          <date-time-field class="col-lg-4" :field="{{ form.expires_at }}"></date-time-field>
         </div>
         <div class="mb-4">
           <collapse-item id="scopes" :is-collapsed="scopesCollapsed">
@@ -81,7 +81,7 @@
             </div>
           </div>
         </div>
-        <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
+        <submit-field :field="{{ form.submit }}"></submit-field>
       </submission-form>
       <hr>
       <dynamic-pagination endpoint="{{ url_for('api.get_access_tokens') }}"

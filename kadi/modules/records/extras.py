@@ -28,7 +28,6 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.conversion import strip
 from kadi.lib.format import pretty_type_name
-from kadi.lib.forms import DictFieldMixin
 from kadi.lib.forms import JSONField
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyString
@@ -328,7 +327,7 @@ class ExtraSchema(KadiSchema):
             raise ValidationError(validation_errors)
 
 
-class ExtrasField(JSONField, DictFieldMixin):
+class ExtrasField(JSONField):
     """Custom convenience field to process and validate extra record metadata.
 
     Uses :class:`ExtraSchema` for the validation of the metadata.

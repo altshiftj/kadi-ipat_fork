@@ -28,11 +28,11 @@
 
         {% include "groups/snippets/base_group_form.html" %}
 
-        <file-field :field="{{ json_field(form.image) }}"
+        <file-field :field="{{ form.image }}"
                     :mimetypes="{{ config['IMAGE_MIMETYPES'] }}"
                     :max-size="{{ config['MAX_IMAGE_SIZE'] }}">
         </file-field>
-        <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
+        <submit-field :field="{{ form.submit }}"></submit-field>
       </submission-form>
     </div>
   </div>

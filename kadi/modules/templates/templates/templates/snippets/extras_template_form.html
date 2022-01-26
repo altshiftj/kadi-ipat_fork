@@ -13,7 +13,7 @@
  # limitations under the License. #}
 
 <extras-field template-endpoint="{{ url_for('api.select_templates', type='extras') }}"
-              :field="{{ json_field(form.extras) }}"
+              :field="{{ form.extras }}"
               :edit-extra-keys="kadi.js_resources.edit_extra_keys"
               :is-template="true">
 </extras-field>

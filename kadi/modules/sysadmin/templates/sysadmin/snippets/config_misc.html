@@ -37,6 +37,6 @@
 <submission-form>
   {{ render_csrf() }}
 
-  <checkbox-field :field="{{ json_field(misc_form.robots_noindex) }}"></checkbox-field>
-  <submit-field :field="{{ json_field(misc_form.submit) }}"></submit-field>
+  <checkbox-field :field="{{ misc_form.robots_noindex }}"></checkbox-field>
+  <submit-field :field="{{ misc_form.submit }}"></submit-field>
 </submission-form>

@@ -37,18 +37,18 @@
 <submission-form>
   {{ render_csrf() }}
 
-  <select-field :field="{{ json_field(rules_form.role) }}"></select-field>
+  <select-field :field="{{ rules_form.role }}"></select-field>
   <div class="row">
     <div class="col-lg">
-      <select-field :field="{{ json_field(rules_form.identity_type) }}"></select-field>
+      <select-field :field="{{ rules_form.identity_type }}"></select-field>
     </div>
     <div class="col-lg">
-      <text-field prepend="@" :field="{{ json_field(rules_form.username) }}"></text-field>
+      <text-field prepend="@" :field="{{ rules_form.username }}"></text-field>
     </div>
   </div>
-  <checkbox-field :field="{{ json_field(rules_form.retroactive) }}"></checkbox-field>
+  <checkbox-field :field="{{ rules_form.retroactive }}"></checkbox-field>
   <div class="d-flex justify-content-between">
-    <submit-field :field="{{ json_field(rules_form.submit) }}"></submit-field>
+    <submit-field :field="{{ rules_form.submit }}"></submit-field>
     <roles-popover :roles="{{ get_object_roles('group') | escaped_json }}"></roles-popover>
   </div>
 </submission-form>

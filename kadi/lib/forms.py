@@ -17,6 +17,7 @@ from flask import json
 from flask_babel import gettext as _
 from flask_babel import ngettext
 from flask_wtf import FlaskForm
+from markupsafe import escape
 from wtforms import BooleanField as _BooleanField
 from wtforms import DateTimeField
 from wtforms import Field
@@ -59,7 +60,15 @@ class KadiForm(FlaskForm):
 
 
 class DictFieldMixin:
-    """Mixin class to add a common dictionary conversion method to custom fields."""
+    """Mixin class to add a common dictionary conversion to custom fields."""
+
+    def __call__(self):
+        """Render a JSON representation of this field for use in HTML templates.
+
+        :return: An escaped markup object representing the dictionary returned by
+            :meth:`to_dict` serialized as JSON.
+        """
+        return escape(compact_json(self.to_dict()))
 
     def to_dict(self):
         """Convert this field into a dictionary representation."""
@@ -91,27 +100,27 @@ class DictFieldMixin:
         return data
 
 
-class BooleanField(_BooleanField, DictFieldMixin):
+class BooleanField(DictFieldMixin, _BooleanField):
     """Regular boolean field inheriting from :class:`DictFieldMixin`."""
 
 
-class IntegerField(_IntegerField, DictFieldMixin):
+class IntegerField(DictFieldMixin, _IntegerField):
     """Regular integer field inheriting from :class:`DictFieldMixin`."""
 
 
-class PasswordField(_PasswordField, DictFieldMixin):
+class PasswordField(DictFieldMixin, _PasswordField):
     """Regular password field inheriting from :class:`DictFieldMixin`."""
 
 
-class StringField(_StringField, DictFieldMixin):
+class StringField(DictFieldMixin, _StringField):
     """Regular string field inheriting from :class:`DictFieldMixin`."""
 
 
-class SubmitField(_SubmitField, DictFieldMixin):
+class SubmitField(DictFieldMixin, _SubmitField):
     """Regular submit field inheriting from :class:`DictFieldMixin`."""
 
 
-class FileField(_FileField, DictFieldMixin):
+class FileField(DictFieldMixin, _FileField):
     """Custom file field."""
 
     def to_dict(self):
@@ -121,7 +130,7 @@ class FileField(_FileField, DictFieldMixin):
         return data
 
 
-class LFTextAreaField(TextAreaField, DictFieldMixin):
+class LFTextAreaField(DictFieldMixin, TextAreaField):
     """Custom text area field that converts *CRLF* to *LF*."""
 
     def process_formdata(self, valuelist):
@@ -132,7 +141,7 @@ class LFTextAreaField(TextAreaField, DictFieldMixin):
             self.data = self.data.replace("\r\n", "\n")
 
 
-class UTCDateTimeField(DateTimeField, DictFieldMixin):
+class UTCDateTimeField(DictFieldMixin, DateTimeField):
     """Custom timezone aware DateTimeField using UTC.
 
     :param date_format: (optional) The date format to use for parsing and serializing.
@@ -156,8 +165,8 @@ class UTCDateTimeField(DateTimeField, DictFieldMixin):
         return data
 
 
-class SelectField(_SelectField, DictFieldMixin):
-    """Regular select field inheriting from :class:`DictFieldMixin`."""
+class SelectField(DictFieldMixin, _SelectField):
+    """Custom select field."""
 
     def to_dict(self):
         data = super().to_dict()
@@ -170,7 +179,7 @@ class SelectField(_SelectField, DictFieldMixin):
         return data
 
 
-class DynamicSelectField(_SelectField, DictFieldMixin):
+class DynamicSelectField(DictFieldMixin, _SelectField):
     """Custom select field for dynamically generated selections.
 
     The instance variable ``initial`` can be used to set an initial value to prefill the
@@ -193,7 +202,7 @@ class DynamicSelectField(_SelectField, DictFieldMixin):
         return data
 
 
-class DynamicMultiSelectField(SelectMultipleField, DictFieldMixin):
+class DynamicMultiSelectField(DictFieldMixin, SelectMultipleField):
     """Custom multi select field for dynamically generated selections.
 
     The instance variable ``initial`` can be used to set initial values to prefill the
@@ -263,7 +272,7 @@ class TagsField(DynamicMultiSelectField):
         self.data = data
 
 
-class JSONField(Field, DictFieldMixin):
+class JSONField(DictFieldMixin, Field):
     """Custom field that processes its data as JSON."""
 
     def _value(self):
@@ -349,12 +358,3 @@ def check_duplicate_identifier(field, model, exclude=None):
 
         if obj_to_check is not None and (exclude is None or exclude != obj_to_check):
             raise StopValidation(_("Identifier is already in use."))
-
-
-def json_field(field):
-    """Convert a form field into a JSON representation.
-
-    :param field: The form field to convert.
-    :return: The converted form field.
-    """
-    return compact_json(field.to_dict())

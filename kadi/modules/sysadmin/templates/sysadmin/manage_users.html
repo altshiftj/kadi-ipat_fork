@@ -168,16 +168,16 @@
 
           <div class="row">
             <div class="col-lg-4">
-              <text-field :field="{{ json_field(form.username) }}"></text-field>
+              <text-field :field="{{ form.username }}"></text-field>
             </div>
             <div class="col-lg-4">
-              <text-field :field="{{ json_field(form.displayname) }}"></text-field>
+              <text-field :field="{{ form.displayname }}"></text-field>
             </div>
             <div class="col-lg-4">
-              <text-field :field="{{ json_field(form.email) }}"></text-field>
+              <text-field :field="{{ form.email }}"></text-field>
             </div>
           </div>
-          <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
+          <submit-field :field="{{ form.submit }}"></submit-field>
         </submission-form>
       {% endif %}
     </div>

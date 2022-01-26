@@ -15,41 +15,41 @@
 <text-field :field="titleField" @input="title = $event"></text-field>
 <div class="row">
   <div class="col-lg">
-    <identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
+    <identifier-field :field="{{ form.identifier }}" :input="title"></identifier-field>
   </div>
   <div class="col-lg">
     <dynamic-select-field endpoint="{{ url_for('api.select_record_types') }}"
                           placeholder="{% trans %}Enter or search for a record type{% endtrans %}"
                           container-classes="select2-single-sm"
-                          :field="{{ json_field(form.type) }}"
+                          :field="{{ form.type }}"
                           :tags="true">
     </dynamic-select-field>
   </div>
 </div>
 {% if record %}
-  <markdown-field :field="{{ json_field(form.description) }}"
+  <markdown-field :field="{{ form.description }}"
                   link-endpoint="{{ url_for('api.select_files', current_record=record.id) }}"
                   image-endpoint="{{ url_for('api.select_files', current_record=record.id, images=True) }}">
   </markdown-field>
 {% else %}
-  <markdown-field :field="{{ json_field(form.description) }}"
+  <markdown-field :field="{{ form.description }}"
                   link-endpoint="{{ url_for('api.select_files') }}"
                   image-endpoint="{{ url_for('api.select_files', images=True) }}">
   </markdown-field>
 {% endif %}
 <dynamic-select-field endpoint="{{ url_for('api.select_licenses') }}"
                       placeholder="{% trans %}Search for a license{% endtrans %}"
-                      :field="{{ json_field(form.license) }}">
+                      :field="{{ form.license }}">
 </dynamic-select-field>
-<select-field :field="{{ json_field(form.visibility) }}"></select-field>
+<select-field :field="{{ form.visibility }}"></select-field>
 <dynamic-select-field endpoint="{{ url_for('api.select_tags') }}"
                       placeholder="{% trans %}Enter or search for tags{% endtrans %}"
-                      :field="{{ json_field(form.tags) }}"
+                      :field="{{ form.tags }}"
                       :max-input-length="{{ form.tags.max_len }}"
                       :multiple="true"
                       :tags="true">
 </dynamic-select-field>
 <extras-field template-endpoint="{{ url_for('api.select_templates', type='extras') }}"
-              :field="{{ json_field(form.extras) }}"
+              :field="{{ form.extras }}"
               :edit-extra-keys="kadi.js_resources.edit_extra_keys">
 </extras-field>

@@ -29,19 +29,19 @@
 
         <dynamic-select-field endpoint="{{ url_for('api.select_users') }}"
                               placeholder="{% trans %}Search for users{% endtrans %}"
-                              :field="{{ json_field(form.users) }}"
+                              :field="{{ form.users }}"
                               :request-params="{resource_type: 'record', resource_id: {{ record.id }}}"
                               :multiple="true">
         </dynamic-select-field>
         <dynamic-select-field endpoint="{{ url_for('api.select_groups') }}"
                               placeholder="{% trans %}Search for groups{% endtrans %}"
-                              :field="{{ json_field(form.groups) }}"
+                              :field="{{ form.groups }}"
                               :request-params="{resource_type: 'record', resource_id: {{ record.id }}}"
                               :multiple="true">
         </dynamic-select-field>
-        <select-field :field="{{ json_field(form.role) }}"></select-field>
+        <select-field :field="{{ form.role }}"></select-field>
         <div class="d-flex justify-content-between">
-          <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
+          <submit-field :field="{{ form.submit }}"></submit-field>
           <roles-popover :roles="{{ get_object_roles('record') | escaped_json }}"></roles-popover>
         </div>
       </submission-form>

@@ -16,9 +16,9 @@
                  :check-dirty="false">
   {{ render_csrf() }}
 
-  <select-field :field="{{ json_field(form.idp) }}"
+  <select-field :field="{{ form.idp }}"
                 :enable-search="true"
                 search-placeholder="{% trans %}Please select your institution{% endtrans %}">
   </select-field>
-  <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
+  <submit-field :field="{{ form.submit }}"></submit-field>
 </submission-form>

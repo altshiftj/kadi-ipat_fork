@@ -13,9 +13,9 @@
  # limitations under the License. #}
 
 <text-field :field="titleField" @input="title = $event"></text-field>
-<identifier-field :field="{{ json_field(form.identifier) }}" :input="title"></identifier-field>
-<markdown-field :field="{{ json_field(form.description) }}"
+<identifier-field :field="{{ form.identifier }}" :input="title"></identifier-field>
+<markdown-field :field="{{ form.description }}"
                 link-endpoint="{{ url_for('api.select_files') }}"
                 image-endpoint="{{ url_for('api.select_files', images=True) }}">
 </markdown-field>
-<select-field :field="{{ json_field(form.visibility) }}"></select-field>
+<select-field :field="{{ form.visibility }}"></select-field>

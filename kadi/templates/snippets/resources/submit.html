@@ -15,10 +15,10 @@
 <div class="row">
   <div class="col-xl-8 {% if pos == 'bottom' %}order-2 order-xl-1{% endif %}">
     <submit-field class="{% if pos == 'top' %}btn-sm mb-2 mb-xl-0{% else %}mt-2 mt-xl-0{% endif %}"
-                  :field="{{ json_field(form.submit_quit) }}">
+                  :field="{{ form.submit_quit }}">
     </submit-field>
     <submit-field class="{% if pos == 'top' %}btn-sm mb-2 mb-xl-0{% else %}mt-2 mt-xl-0{% endif %}"
-                  :field="{{ json_field(form.submit) }}">
+                  :field="{{ form.submit }}">
     </submit-field>
   </div>
   <div class="col-xl-4 d-xl-flex justify-content-end {% if pos == 'bottom' %}order-1 order-xl-2{% endif %}">

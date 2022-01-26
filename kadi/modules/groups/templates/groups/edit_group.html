@@ -30,14 +30,14 @@
         {% snippet "resources/submit", resource=group, form=form, delete_text=_("Delete group"), pos="top" %}
         {% include "groups/snippets/base_group_form.html" %}
 
-        <file-field :field="{{ json_field(form.image) }}"
+        <file-field :field="{{ form.image }}"
                     :mimetypes="{{ config['IMAGE_MIMETYPES'] }}"
                     :max-size="{{ config['MAX_IMAGE_SIZE'] }}"
                     :disabled="removeImage">
         </file-field>
 
         {% if group.image_name %}
-          <checkbox-field :field="{{ json_field(form.remove_image) }}" @change="removeImage = $event"></checkbox-field>
+          <checkbox-field :field="{{ form.remove_image }}" @change="removeImage = $event"></checkbox-field>
         {% endif %}
 
         {% snippet "resources/submit", resource=group, form=form, delete_text=_("Delete group"), pos="bottom" %}

@@ -46,7 +46,6 @@ from kadi.lib.conversion import truncate
 from kadi.lib.db import TimestampMixin
 from kadi.lib.format import duration
 from kadi.lib.format import filesize
-from kadi.lib.forms import json_field
 from kadi.lib.licenses.models import License
 from kadi.lib.oauth.models import OAuth2Token
 from kadi.lib.revisions.core import setup_revisions
@@ -364,7 +363,6 @@ def _setup_jinja(app):
             "get_object_roles": get_object_roles,
             "get_sys_config": get_sys_config,
             "has_permission": has_permission,
-            "json_field": json_field,
             "json_user": json_user,
             "md5_hash": lambda x: hashlib.md5(x.encode()).hexdigest(),
             "registration_allowed": LocalProvider.registration_allowed,

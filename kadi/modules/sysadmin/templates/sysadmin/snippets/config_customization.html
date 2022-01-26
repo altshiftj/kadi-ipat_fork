@@ -15,19 +15,19 @@
 <submission-form enctype="multipart/form-data">
   {{ render_csrf() }}
 
-  <markdown-field :field="{{ json_field(customization_form.broadcast_message) }}" :rows="5"></markdown-field>
-  <nav-footer-field :field="{{ json_field(customization_form.nav_footer_items) }}"></nav-footer-field>
-  <file-field :field="{{ json_field(customization_form.index_image) }}"
+  <markdown-field :field="{{ customization_form.broadcast_message }}" :rows="5"></markdown-field>
+  <nav-footer-field :field="{{ customization_form.nav_footer_items }}"></nav-footer-field>
+  <file-field :field="{{ customization_form.index_image }}"
               :mimetypes="{{ config['IMAGE_MIMETYPES'] }}"
               :max-size="{{ config['MAX_IMAGE_SIZE'] }}"
               :disabled="removeImage">
   </file-field>
 
   {% if get_sys_config("INDEX_IMAGE", use_fallback=False) %}
-    <checkbox-field :field="{{ json_field(customization_form.remove_image) }}" @change="removeImage = $event">
+    <checkbox-field :field="{{ customization_form.remove_image }}" @change="removeImage = $event">
     </checkbox-field>
   {% endif %}
 
-  <markdown-field :field="{{ json_field(customization_form.index_text) }}" :rows="5"></markdown-field>
-  <submit-field :field="{{ json_field(customization_form.submit) }}"></submit-field>
+  <markdown-field :field="{{ customization_form.index_text }}" :rows="5"></markdown-field>
+  <submit-field :field="{{ customization_form.submit }}"></submit-field>
 </submission-form>

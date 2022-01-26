@@ -16,7 +16,7 @@
                  :check-dirty="false">
   {{ render_csrf() }}
 
-  <text-field :field="{{ json_field(form.username) }}"></text-field>
-  <password-field :field="{{ json_field(form.password) }}"></password-field>
-  <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
+  <text-field :field="{{ form.username }}"></text-field>
+  <password-field :field="{{ form.password }}"></password-field>
+  <submit-field :field="{{ form.submit }}"></submit-field>
 </submission-form>

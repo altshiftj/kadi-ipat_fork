@@ -17,13 +17,13 @@
 
   <dynamic-select-field endpoint="{{ url_for('api.select_users') }}"
                         placeholder="{% trans %}Search for users{% endtrans %}"
-                        :field="{{ json_field(members_form.users) }}"
+                        :field="{{ members_form.users }}"
                         :request-params="{resource_type: 'group', resource_id: {{ group.id }}}"
                         :multiple="true">
   </dynamic-select-field>
-  <select-field :field="{{ json_field(members_form.role) }}"></select-field>
+  <select-field :field="{{ members_form.role }}"></select-field>
   <div class="d-flex justify-content-between">
-    <submit-field :field="{{ json_field(members_form.submit) }}"></submit-field>
+    <submit-field :field="{{ members_form.submit }}"></submit-field>
     <roles-popover :roles="{{ get_object_roles('group') | escaped_json }}"></roles-popover>
   </div>
 </submission-form>

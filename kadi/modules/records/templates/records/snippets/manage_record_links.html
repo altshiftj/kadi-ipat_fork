@@ -17,16 +17,16 @@
 
   <dynamic-select-field placeholder="{% trans %}Search for records{% endtrans %}"
                         endpoint="{{ url_for('api.select_records') }}"
-                        :field="{{ json_field(record_form.record) }}"
+                        :field="{{ record_form.record }}"
                         :request-params="{action: 'link', exclude: {{ record.id }}}">
   </dynamic-select-field>
   <dynamic-select-field endpoint="{{ url_for('api.select_link_names') }}"
                         placeholder="{% trans %}Enter or search for a name{% endtrans %}"
-                        :field="{{ json_field(record_form.name) }}"
+                        :field="{{ record_form.name }}"
                         :tags="true">
   </dynamic-select-field>
-  <select-field :field="{{ json_field(record_form.link_direction) }}"></select-field>
-  <submit-field :field="{{ json_field(record_form.submit) }}"></submit-field>
+  <select-field :field="{{ record_form.link_direction }}"></select-field>
+  <submit-field :field="{{ record_form.submit }}"></submit-field>
 </submission-form>
 <hr>
 <record-links-editor endpoint="{{ url_for('api.get_record_links', id=record.id, action='link', direction='out') }}"

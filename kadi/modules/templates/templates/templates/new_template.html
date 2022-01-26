@@ -40,7 +40,7 @@
 
         {% include "templates/snippets/{}_template_form.html".format(type) %}
 
-        <submit-field :field="{{ json_field(form.submit) }}"></submit-field>
+        <submit-field :field="{{ form.submit }}"></submit-field>
       </submission-form>
     </div>
   </div>
