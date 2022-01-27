@@ -39,6 +39,7 @@ GitLab account.
 
 For **bugs** in particular, please use the provided `Bug` template when
 creating an issue, which also adds the `Bug` label to the issue automatically.
-For **security-related** issues or concerns, please prefer
-[contacting](https://kadi.iam-cms.kit.edu/#contact) one of the core developers
+For **security-related** issues or concerns, please prefer contacting one of
+the current
+[maintainers](https://gitlab.com/iam-cms/kadi/-/blob/master/AUTHORS.md)
 directly rather than creating a public issue.
