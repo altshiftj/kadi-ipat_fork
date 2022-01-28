@@ -62,7 +62,7 @@
 import * as THREE from 'three';
 import {STLLoader} from 'three/examples/jsm/loaders/STLLoader.js';
 import {TrackballControls} from 'three/examples/jsm/controls/TrackballControls.js';
-import {WEBGL} from 'three/examples/jsm/WebGL.js';
+import WebGLUtil from 'three/examples/jsm/capabilities/WebGL.js';
 
 export default {
   data() {
@@ -159,7 +159,7 @@ export default {
     },
   },
   mounted() {
-    if (!WEBGL.isWebGLAvailable()) {
+    if (!WebGLUtil.isWebGLAvailable()) {
       this.error = $t('WebGL not available.');
       return;
     }
