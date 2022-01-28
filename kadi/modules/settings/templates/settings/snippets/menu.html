@@ -28,9 +28,11 @@
                url=url_for("settings.manage_tokens"),
                body='<i class="fas fa-key"></i> {}'.format(_("Access tokens")) %}
 
-    {% snippet "nav_item",
-               url=url_for("settings.manage_services"),
-               body='<i class="fas fa-link"></i> {}'.format(_("Connected services")) %}
+    {% if has_oauth2_providers() %}
+      {% snippet "nav_item",
+                 url=url_for("settings.manage_services"),
+                 body='<i class="fas fa-link"></i> {}'.format(_("Connected services")) %}
+    {% endif %}
 
     {% snippet "nav_item",
                url=url_for("settings.manage_trash"),

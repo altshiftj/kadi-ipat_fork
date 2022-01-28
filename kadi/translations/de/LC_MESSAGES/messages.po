@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-01-21 15:14+0100\n"
+"POT-Creation-Date: 2022-01-28 12:39+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -62,22 +62,22 @@ msgstr "Woche"
 msgid "weeks"
 msgstr "Wochen"
 
-#: lib/forms.py:236
+#: lib/forms.py:245
 msgid "Tags must not be empty."
 msgstr "Tags dürfen nicht leer sein."
 
-#: lib/forms.py:241
+#: lib/forms.py:250
 #, python-format
 msgid "Tags cannot be longer than %(num)d character."
 msgid_plural "Tags cannot be longer than %(num)d characters."
 msgstr[0] "Tags können nicht länger als %(num)d Zeichen sein."
 msgstr[1] "Tags können nicht länger als %(num)d Zeichen sein."
 
-#: lib/forms.py:277
+#: lib/forms.py:286
 msgid "Invalid JSON data."
 msgstr "Ungültige JSON-Daten."
 
-#: lib/forms.py:351
+#: lib/forms.py:360
 msgid "Identifier is already in use."
 msgstr "Identifier wird bereits verwendet."
 
@@ -163,7 +163,7 @@ msgstr "Benutzername"
 #: modules/accounts/forms.py:66 modules/accounts/forms.py:127
 #: modules/accounts/forms.py:176
 #: modules/settings/templates/settings/snippets/menu.html:24
-#: modules/settings/views.py:128
+#: modules/settings/views.py:129
 msgid "Password"
 msgstr "Passwort"
 
@@ -257,11 +257,11 @@ msgstr "Ungültiger Identity Provider."
 msgid "Login failed"
 msgstr "Anmeldung fehlgeschlagen"
 
-#: modules/accounts/views.py:197 modules/settings/views.py:49
+#: modules/accounts/views.py:197 modules/settings/views.py:50
 msgid "A confirmation email has been sent."
 msgstr "Eine Bestätigungs-E-Mail wurde gesendet."
 
-#: modules/accounts/views.py:199 modules/settings/views.py:51
+#: modules/accounts/views.py:199 modules/settings/views.py:52
 msgid "Could not send confirmation email."
 msgstr "Bestätigungs-E-Mail konnte nicht gesendet werden."
 
@@ -294,7 +294,7 @@ msgstr "Eine E-Mail zum Zurücksetzen des Passworts wurde gesendet."
 msgid "Password reset request"
 msgstr "Anforderung zum Zurücksetzen des Passworts"
 
-#: modules/accounts/views.py:349 modules/settings/views.py:122
+#: modules/accounts/views.py:349 modules/settings/views.py:123
 msgid "Password changed successfully."
 msgstr "Passwort erfolgreich geändert."
 
@@ -564,7 +564,7 @@ msgstr "Bitte wählen Sie ihre Institution aus"
 
 #: modules/accounts/templates/accounts/snippets/view_user_menu.html:19
 #: modules/settings/templates/settings/snippets/menu.html:19
-#: modules/settings/views.py:102 templates/base.html:139
+#: modules/settings/views.py:103 templates/base.html:139
 msgid "Profile"
 msgstr "Profil"
 
@@ -747,7 +747,7 @@ msgstr "Neue Collection"
 #: modules/groups/views.py:150 modules/groups/views.py:164
 #: modules/records/views.py:174 modules/records/views.py:293
 #: modules/records/views.py:305 modules/records/views.py:328
-#: modules/records/views.py:453 modules/settings/views.py:95
+#: modules/records/views.py:453 modules/settings/views.py:96
 #: modules/sysadmin/views.py:123 modules/templates/views.py:184
 #: modules/templates/views.py:218 modules/templates/views.py:259
 msgid "Changes saved successfully."
@@ -1440,7 +1440,7 @@ msgstr "Typ"
 
 #: modules/records/export.py:163
 #: modules/records/templates/records/publish_record.html:69
-#: modules/settings/templates/settings/manage_services.html:58
+#: modules/settings/templates/settings/manage_services.html:57
 #: templates/snippets/resources/basic_info.html:44
 msgid "No description."
 msgstr "Keine Beschreibung."
@@ -1491,7 +1491,7 @@ msgstr "Record-Links"
 msgid "No record links."
 msgstr "Keine Record-Links."
 
-#: modules/records/extras.py:410
+#: modules/records/extras.py:409
 msgid "Invalid extra metadata."
 msgstr "Ungültige Extra-Metadaten."
 
@@ -1698,7 +1698,7 @@ msgstr ""
 "zu verwalten."
 
 #: modules/records/templates/records/publish_record.html:48
-#: modules/settings/templates/settings/manage_services.html:74
+#: modules/settings/templates/settings/manage_services.html:70
 msgid "Connect to service"
 msgstr "Mit Dienst verbinden"
 
@@ -1707,7 +1707,7 @@ msgid "Manage services"
 msgstr "Dienste verwalten"
 
 #: modules/records/templates/records/publish_record.html:61
-#: modules/settings/templates/settings/manage_services.html:50
+#: modules/settings/templates/settings/manage_services.html:49
 msgid "Visit website"
 msgstr "Website besuchen"
 
@@ -1921,47 +1921,47 @@ msgstr "Das standardmäßige Ablaufdatum beträgt %(num)d Wochen."
 msgid "Create token"
 msgstr "Token erstellen"
 
-#: modules/settings/views.py:99
+#: modules/settings/views.py:100
 msgid "Error updating profile."
 msgstr "Fehler beim Aktualisieren des Profils."
 
-#: modules/settings/views.py:125
+#: modules/settings/views.py:126
 msgid "Error changing password."
 msgstr "Fehler beim Ändern des Passworts."
 
-#: modules/settings/views.py:151
+#: modules/settings/views.py:152
 msgid "Access token created successfully."
 msgstr "Access Token erfolgreich erstellt."
 
-#: modules/settings/views.py:159
+#: modules/settings/views.py:160
 msgid "Error creating access token."
 msgstr "Fehler beim Erstellen des Access Tokens."
 
 #: modules/settings/templates/settings/manage_tokens.html:93
 #: modules/settings/templates/settings/snippets/menu.html:29
-#: modules/settings/views.py:163
+#: modules/settings/views.py:164
 msgid "Access tokens"
 msgstr "Access Tokens"
 
-#: modules/settings/views.py:186
+#: modules/settings/views.py:190
 msgid "Service disconnected successfully."
 msgstr "Dienst erfolgreich getrennt."
 
-#: modules/settings/templates/settings/snippets/menu.html:33
-#: modules/settings/views.py:193
+#: modules/settings/templates/settings/snippets/menu.html:34
+#: modules/settings/views.py:197
 msgid "Connected services"
 msgstr "Verbundene Dienste"
 
-#: modules/settings/views.py:233
+#: modules/settings/views.py:237
 msgid "Error connecting service."
 msgstr "Fehler beim Verbinden des Dienstes."
 
-#: modules/settings/views.py:246
+#: modules/settings/views.py:250
 msgid "Service connected successfully."
 msgstr "Dienst erfolgreich verbunden."
 
-#: modules/settings/templates/settings/snippets/menu.html:37
-#: modules/settings/views.py:254
+#: modules/settings/templates/settings/snippets/menu.html:39
+#: modules/settings/views.py:258
 msgid "Trash"
 msgstr "Papierkorb"
 
@@ -1978,7 +1978,7 @@ msgstr "Ihre E-Mail-Adresse wurde noch nicht bestätigt."
 msgid "Confirm email address"
 msgstr "E-Mail-Adresse bestätigen"
 
-#: modules/settings/templates/settings/manage_services.html:31
+#: modules/settings/templates/settings/manage_services.html:30
 msgid ""
 "Note that to completely disconnect a previously connected service, access"
 " must also be revoked on the service's website."
@@ -1987,17 +1987,13 @@ msgstr ""
 "Dienstes auch der Zugang auf der Website des Dienstes widerrufen werden "
 "muss."
 
-#: modules/settings/templates/settings/manage_services.html:43
+#: modules/settings/templates/settings/manage_services.html:42
 msgid "Connected"
 msgstr "Verbunden"
 
-#: modules/settings/templates/settings/manage_services.html:68
+#: modules/settings/templates/settings/manage_services.html:65
 msgid "Disconnect service"
 msgstr "Dienst trennen"
-
-#: modules/settings/templates/settings/manage_services.html:87
-msgid "No services have been registered yet with this application."
-msgstr "Für diese Anwendung wurden noch keine Dienste registriert."
 
 #: modules/settings/templates/settings/manage_tokens.html:30
 msgid "A new personal access token has been created."

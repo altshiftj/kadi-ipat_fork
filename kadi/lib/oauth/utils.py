@@ -88,6 +88,24 @@ def get_oauth2_token(name, user=None, delete_on_error=False, auto_refresh=False)
     return oauth2_token
 
 
+def has_oauth2_providers():
+    """Check if at least one OAuth2 provider is registered.
+
+    Uses the ``"kadi_get_oauth2_providers"`` plugin hook to check for potential OAuth2
+    providers.
+
+    :return: ``True`` if at least one OAuth2 provider is registered, ``False``
+        otherwise.
+    """
+    try:
+        providers = run_hook("kadi_get_oauth2_providers")
+    except Exception as e:
+        current_app.logger.exception(e)
+        return False
+
+    return bool(providers)
+
+
 def get_oauth2_providers(user=None):
     """Get a list of registered OAuth2 providers.
 

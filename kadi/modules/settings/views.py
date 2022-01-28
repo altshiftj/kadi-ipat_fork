@@ -34,6 +34,7 @@ from kadi.lib.db import update_object
 from kadi.lib.oauth.core import create_oauth2_token
 from kadi.lib.oauth.utils import get_oauth2_providers
 from kadi.lib.oauth.utils import get_oauth2_token
+from kadi.lib.oauth.utils import has_oauth2_providers
 from kadi.lib.utils import find_dict_in_list
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -175,6 +176,9 @@ def manage_tokens():
 @qparam("disconnect")
 def manage_services(qparams):
     """Page for a user to manage their connected services."""
+    if not has_oauth2_providers():
+        abort(404)
+
     if request.method == "POST":
         oauth2_token = get_oauth2_token(qparams["disconnect"], delete_on_error=True)
         db.session.commit()

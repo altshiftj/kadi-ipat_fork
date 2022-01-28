@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-01-21 15:14+0100\n"
+"POT-Creation-Date: 2022-01-28 12:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -61,22 +61,22 @@ msgstr ""
 msgid "weeks"
 msgstr ""
 
-#: lib/forms.py:236
+#: lib/forms.py:245
 msgid "Tags must not be empty."
 msgstr ""
 
-#: lib/forms.py:241
+#: lib/forms.py:250
 #, python-format
 msgid "Tags cannot be longer than %(num)d character."
 msgid_plural "Tags cannot be longer than %(num)d characters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/forms.py:277
+#: lib/forms.py:286
 msgid "Invalid JSON data."
 msgstr ""
 
-#: lib/forms.py:351
+#: lib/forms.py:360
 msgid "Identifier is already in use."
 msgstr ""
 
@@ -156,7 +156,7 @@ msgstr ""
 #: modules/accounts/forms.py:66 modules/accounts/forms.py:127
 #: modules/accounts/forms.py:176
 #: modules/settings/templates/settings/snippets/menu.html:24
-#: modules/settings/views.py:128
+#: modules/settings/views.py:129
 msgid "Password"
 msgstr ""
 
@@ -248,11 +248,11 @@ msgstr ""
 msgid "Login failed"
 msgstr ""
 
-#: modules/accounts/views.py:197 modules/settings/views.py:49
+#: modules/accounts/views.py:197 modules/settings/views.py:50
 msgid "A confirmation email has been sent."
 msgstr ""
 
-#: modules/accounts/views.py:199 modules/settings/views.py:51
+#: modules/accounts/views.py:199 modules/settings/views.py:52
 msgid "Could not send confirmation email."
 msgstr ""
 
@@ -285,7 +285,7 @@ msgstr ""
 msgid "Password reset request"
 msgstr ""
 
-#: modules/accounts/views.py:349 modules/settings/views.py:122
+#: modules/accounts/views.py:349 modules/settings/views.py:123
 msgid "Password changed successfully."
 msgstr ""
 
@@ -549,7 +549,7 @@ msgstr ""
 
 #: modules/accounts/templates/accounts/snippets/view_user_menu.html:19
 #: modules/settings/templates/settings/snippets/menu.html:19
-#: modules/settings/views.py:102 templates/base.html:139
+#: modules/settings/views.py:103 templates/base.html:139
 msgid "Profile"
 msgstr ""
 
@@ -726,7 +726,7 @@ msgstr ""
 #: modules/groups/views.py:150 modules/groups/views.py:164
 #: modules/records/views.py:174 modules/records/views.py:293
 #: modules/records/views.py:305 modules/records/views.py:328
-#: modules/records/views.py:453 modules/settings/views.py:95
+#: modules/records/views.py:453 modules/settings/views.py:96
 #: modules/sysadmin/views.py:123 modules/templates/views.py:184
 #: modules/templates/views.py:218 modules/templates/views.py:259
 msgid "Changes saved successfully."
@@ -1370,7 +1370,7 @@ msgstr ""
 
 #: modules/records/export.py:163
 #: modules/records/templates/records/publish_record.html:69
-#: modules/settings/templates/settings/manage_services.html:58
+#: modules/settings/templates/settings/manage_services.html:57
 #: templates/snippets/resources/basic_info.html:44
 msgid "No description."
 msgstr ""
@@ -1421,7 +1421,7 @@ msgstr ""
 msgid "No record links."
 msgstr ""
 
-#: modules/records/extras.py:410
+#: modules/records/extras.py:409
 msgid "Invalid extra metadata."
 msgstr ""
 
@@ -1614,7 +1614,7 @@ msgid ""
 msgstr ""
 
 #: modules/records/templates/records/publish_record.html:48
-#: modules/settings/templates/settings/manage_services.html:74
+#: modules/settings/templates/settings/manage_services.html:70
 msgid "Connect to service"
 msgstr ""
 
@@ -1623,7 +1623,7 @@ msgid "Manage services"
 msgstr ""
 
 #: modules/records/templates/records/publish_record.html:61
-#: modules/settings/templates/settings/manage_services.html:50
+#: modules/settings/templates/settings/manage_services.html:49
 msgid "Visit website"
 msgstr ""
 
@@ -1835,47 +1835,47 @@ msgstr ""
 msgid "Create token"
 msgstr ""
 
-#: modules/settings/views.py:99
+#: modules/settings/views.py:100
 msgid "Error updating profile."
 msgstr ""
 
-#: modules/settings/views.py:125
+#: modules/settings/views.py:126
 msgid "Error changing password."
 msgstr ""
 
-#: modules/settings/views.py:151
+#: modules/settings/views.py:152
 msgid "Access token created successfully."
 msgstr ""
 
-#: modules/settings/views.py:159
+#: modules/settings/views.py:160
 msgid "Error creating access token."
 msgstr ""
 
 #: modules/settings/templates/settings/manage_tokens.html:93
 #: modules/settings/templates/settings/snippets/menu.html:29
-#: modules/settings/views.py:163
+#: modules/settings/views.py:164
 msgid "Access tokens"
 msgstr ""
 
-#: modules/settings/views.py:186
+#: modules/settings/views.py:190
 msgid "Service disconnected successfully."
 msgstr ""
 
-#: modules/settings/templates/settings/snippets/menu.html:33
-#: modules/settings/views.py:193
+#: modules/settings/templates/settings/snippets/menu.html:34
+#: modules/settings/views.py:197
 msgid "Connected services"
 msgstr ""
 
-#: modules/settings/views.py:233
+#: modules/settings/views.py:237
 msgid "Error connecting service."
 msgstr ""
 
-#: modules/settings/views.py:246
+#: modules/settings/views.py:250
 msgid "Service connected successfully."
 msgstr ""
 
-#: modules/settings/templates/settings/snippets/menu.html:37
-#: modules/settings/views.py:254
+#: modules/settings/templates/settings/snippets/menu.html:39
+#: modules/settings/views.py:258
 msgid "Trash"
 msgstr ""
 
@@ -1892,22 +1892,18 @@ msgstr ""
 msgid "Confirm email address"
 msgstr ""
 
-#: modules/settings/templates/settings/manage_services.html:31
+#: modules/settings/templates/settings/manage_services.html:30
 msgid ""
 "Note that to completely disconnect a previously connected service, access"
 " must also be revoked on the service's website."
 msgstr ""
 
-#: modules/settings/templates/settings/manage_services.html:43
+#: modules/settings/templates/settings/manage_services.html:42
 msgid "Connected"
 msgstr ""
 
-#: modules/settings/templates/settings/manage_services.html:68
+#: modules/settings/templates/settings/manage_services.html:65
 msgid "Disconnect service"
-msgstr ""
-
-#: modules/settings/templates/settings/manage_services.html:87
-msgid "No services have been registered yet with this application."
 msgstr ""
 
 #: modules/settings/templates/settings/manage_tokens.html:30

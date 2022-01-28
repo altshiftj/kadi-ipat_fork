@@ -79,8 +79,12 @@ def test_manage_tokens(client, user_session):
         assert AccessToken.query.filter_by(name="test").one()
 
 
-def test_manage_services(client, db, dummy_user, user_session):
+def test_manage_services(monkeypatch, client, db, dummy_user, user_session):
     """Test the "settings.manage_services" endpoint."""
+    monkeypatch.setattr(
+        "kadi.modules.settings.views.has_oauth2_providers", lambda: True
+    )
+
     provider_name = "test"
     endpoint = url_for("settings.manage_services")
 

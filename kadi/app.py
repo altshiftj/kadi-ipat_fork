@@ -48,6 +48,7 @@ from kadi.lib.format import duration
 from kadi.lib.format import filesize
 from kadi.lib.licenses.models import License
 from kadi.lib.oauth.models import OAuth2Token
+from kadi.lib.oauth.utils import has_oauth2_providers
 from kadi.lib.revisions.core import setup_revisions
 from kadi.lib.revisions.models import Revision
 from kadi.lib.search.core import SearchableMixin
@@ -362,6 +363,7 @@ def _setup_jinja(app):
             "get_locale": get_locale,
             "get_object_roles": get_object_roles,
             "get_sys_config": get_sys_config,
+            "has_oauth2_providers": has_oauth2_providers,
             "has_permission": has_permission,
             "json_user": json_user,
             "md5_hash": lambda x: hashlib.md5(x.encode()).hexdigest(),
