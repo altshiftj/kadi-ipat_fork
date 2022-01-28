@@ -51,11 +51,11 @@ const alertsVm = new Vue({
       };
 
       if (settings.request !== null) {
-        if (settings.request.status !== 0) {
-          _message = `${message} (${settings.request.status})`;
-        } else {
+        if (settings.request.status === 0) {
           return;
         }
+
+        _message = `${message} (${settings.request.status})`;
       }
 
       this.alerts.push({
@@ -127,11 +127,19 @@ if (kadi.globals.user_active) {
       title: null,
       notifications: [],
       lastNotificationDate: null,
+      notificationTimeout: 5000,
       timeoutHandle: null,
     },
     methods: {
-      getNotifications(scrollTo = false) {
+      resetTimeout() {
+        this.notificationTimeout = 5000;
+      },
+      getNotifications(scrollTo = false, resetTimeout = true) {
         this.lastNotificationDate = new Date();
+
+        if (resetTimeout) {
+          this.resetTimeout();
+        }
 
         axios.get('/api/notifications')
           .then((response) => {
@@ -158,19 +166,17 @@ if (kadi.globals.user_active) {
 
       // Setup basic notification polling. If possible in the future, this should ideally be replaced using some kind of
       // bidirectional communication.
-      let timeout = 5000;
-
       const _getNotifications = () => {
-        this.timeoutHandle = window.setTimeout(_getNotifications, timeout);
+        this.timeoutHandle = window.setTimeout(_getNotifications, this.notificationTimeout);
 
         // Slowly increase the polling timeout up to a maximum of 10 seconds.
-        if (timeout < 10000) {
-          timeout += 1000;
+        if (this.notificationTimeout < 10000) {
+          this.notificationTimeout += 1000;
         }
 
         // Only actually retrieve the notifications if at least 5 seconds have passed since the last retrieval.
         if (this.lastNotificationDate === null || new Date() - this.lastNotificationDate >= 5000) {
-          this.getNotifications();
+          this.getNotifications(false, false);
         }
       };
 
@@ -180,7 +186,7 @@ if (kadi.globals.user_active) {
       });
       // Reset the timeout and start polling for notifications again when the window is in focus.
       window.addEventListener('focus', () => {
-        timeout = 5000;
+        this.resetTimeout();
         _getNotifications();
       });
 

@@ -13,10 +13,10 @@
    - limitations under the License. -->
 
 <template>
-  <div class="toast" data-autohide="false" ref="notification" style="min-width: 100%;">
+  <div class="toast" data-animation="false" data-autohide="false" data-delay="0" ref="toast" style="min-width: 100%;">
     <div class="toast-header bg-primary">
       <span class="mr-auto">{{ notification.data.title }}</span>
-      <button type="button" class="ml-2 close text-white" data-dismiss="toast" @click="dismiss(notification)">
+      <button type="button" class="ml-2 close text-white" @click="dismiss(notification)">
         <i class="fas fa-xs fa-times"></i>
       </button>
     </div>
@@ -39,15 +39,18 @@ export default {
   methods: {
     dismiss() {
       axios.delete(this.notification._actions.dismiss)
-        .then(() => kadi.getNotifications())
+        .then(() => {
+          $(this.$refs.toast).toast('dispose');
+          kadi.getNotifications();
+        })
         .catch((error) => kadi.alert($t('Error dismissing notification.'), {request: error.request}));
     },
   },
   mounted() {
-    $(this.$refs.notification).toast('show');
+    $(this.$refs.toast).toast('show');
   },
   beforeDestroy() {
-    $(this.$refs.notification).toast('dispose');
+    $(this.$refs.toast).toast('dispose');
   },
 };
 </script>
