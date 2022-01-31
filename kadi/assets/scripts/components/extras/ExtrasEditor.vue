@@ -311,7 +311,7 @@ export default {
 
       const checkpointData = [];
       // Save a deep copy of the extra metadata.
-      this.extras.forEach((extra) => checkpointData.push(this.$refs.extras.getExtraFormdata(extra)));
+      this.extras.forEach((extra) => checkpointData.push(this.$refs.extras.newExtra(extra)));
       return checkpointData;
     },
     restoreCheckpointData(data) {

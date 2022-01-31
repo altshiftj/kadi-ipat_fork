@@ -44,7 +44,7 @@ def preview_file(file):
     storage = get_storage(storage_type=file.storage_type)
     filepath = storage.create_filepath(str(file.id))
 
-    if filepath is None or storage is None or not storage.exists(filepath):
+    if filepath is None or not storage.exists(filepath):
         return None
 
     # See also ".files.download_file".

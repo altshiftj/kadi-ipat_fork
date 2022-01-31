@@ -125,7 +125,7 @@ class BaseRecordForm(KadiForm):
     def __init__(self, *args, record=None, template=None, **kwargs):
         data = None
 
-        # Prefill all simple fields using the data attribute.
+        # Prefill all simple fields using the "data" attribute.
         if record is not None:
             data = {
                 "title": record.title,
@@ -392,7 +392,7 @@ class AddPermissionsForm(KadiForm):
         return False
 
 
-class ChunkMetaForm(KadiForm):
+class ChunkForm(KadiForm):
     """A form for use in uploading file chunks.
 
     :param chunk_count: The total amount of chunks that the upload this chunk is part of

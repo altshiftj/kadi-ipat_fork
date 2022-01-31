@@ -795,7 +795,8 @@ def get_upload_status(record_id, upload_id):
             Task.state != "revoked",
         ).first()
 
-        # If no task exists, it was either revoked or the upload never got finished.
+        # If no task exists, it was either revoked, the upload never got finished or no
+        # task was required in the first place for processing the upload.
         if task is None:
             return json_error_response(404)
 

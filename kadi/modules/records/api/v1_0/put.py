@@ -31,7 +31,7 @@ from kadi.lib.storage.local import create_default_local_storage
 from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.api.utils import check_max_upload_size
 from kadi.modules.records.api.utils import check_upload_user_quota
-from kadi.modules.records.forms import ChunkMetaForm
+from kadi.modules.records.forms import ChunkForm
 from kadi.modules.records.models import Chunk
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
@@ -131,7 +131,7 @@ def upload_chunk(record_id, upload_id):
         return json_error_response(404)
 
     chunk_size = current_app.config["UPLOAD_CHUNK_SIZE"]
-    form = ChunkMetaForm(upload.chunk_count, chunk_size, meta={"csrf": False})
+    form = ChunkForm(upload.chunk_count, chunk_size, meta={"csrf": False})
 
     if not form.validate():
         return json_error_response(400, errors=form.errors)

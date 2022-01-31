@@ -32,8 +32,9 @@ class NavFooterField(JSONField):
     is valid.
     """
 
-    def _value(self):
-        return self.data if self.data else []
+    def __init__(self, *args, **kwargs):
+        kwargs["default"] = []
+        super().__init__(*args, **kwargs)
 
     def process_formdata(self, valuelist):
         super().process_formdata(valuelist)
@@ -45,8 +46,6 @@ class NavFooterField(JSONField):
             for item in self.data:
                 if not isinstance(item, list) or len(item) != 2:
                     raise ValueError(_("Invalid data."))
-        else:
-            self.data = []
 
 
 class BaseConfigForm(KadiForm):

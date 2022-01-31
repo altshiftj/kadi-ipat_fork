@@ -352,6 +352,11 @@ def test_extras_field():
     class _TestForm(KadiForm):
         test = ExtrasField(is_template=True)
 
+    form = _TestForm(formdata=MultiDict())
+
+    assert form.validate
+    assert form.test.data == []
+
     form = _TestForm(formdata=MultiDict({"test": [json.dumps(data)]}))
 
     assert form.validate()
@@ -366,10 +371,10 @@ def test_extras_field():
     assert "Invalid extra metadata." in form.errors["test"]
     assert form.test._value() == [
         {
-            "type": {"value": "str", "errors": []},
-            "key": {"value": "test", "errors": []},
-            "value": {"value": None, "errors": ["Value is required."]},
+            "type": {"value": data[0]["type"], "errors": []},
+            "key": {"value": data[0]["key"], "errors": []},
+            "value": {"value": data[0]["value"], "errors": ["Value is required."]},
             "unit": {"value": None, "errors": []},
-            "validation": {"value": {"required": True}, "errors": []},
+            "validation": {"value": data[0]["validation"], "errors": []},
         }
     ]

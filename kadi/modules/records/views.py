@@ -41,12 +41,12 @@ from .tasks import start_publish_record_task
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.exceptions import KadiValidationError
-from kadi.lib.publications import get_publication_providers
+from kadi.lib.publication import get_publication_provider
+from kadi.lib.publication import get_publication_providers
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
 from kadi.lib.resources.views import copy_roles
 from kadi.lib.tasks.models import Task
-from kadi.lib.utils import find_dict_in_list
 from kadi.lib.validation import validate_uuid
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -230,9 +230,7 @@ def export_record(id, export_type):
 def publish_record(id, provider):
     """Page to publish a record using a given provider."""
     record = Record.query.get_active_or_404(id)
-
-    publication_providers = get_publication_providers()
-    publication_provider = find_dict_in_list(publication_providers, "name", provider)
+    publication_provider = get_publication_provider(provider)
 
     if publication_provider is None:
         abort(404)
@@ -259,6 +257,8 @@ def publish_record(id, provider):
             flash(_("Error starting publishing task."), "danger")
         else:
             flash(_("Publishing task started successfully."), "success")
+
+        return redirect(endpoint)
 
     return render_template(
         "records/publish_record.html",

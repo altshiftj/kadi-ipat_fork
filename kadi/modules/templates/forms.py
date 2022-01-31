@@ -88,7 +88,7 @@ class BaseTemplateForm(KadiForm):
     )
 
     def __init__(self, *args, template=None, data=None, **kwargs):
-        # Prefill all simple fields using the data attribute, depending on whether any
+        # Prefill all simple fields using the "data" attribute, depending on whether any
         # existing data is passed in or not.
         if template is not None:
             new_data = {
@@ -165,7 +165,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
     def __init__(self, *args, template=None, **kwargs):
         data = None
 
-        # Prefill all simple fields using the data attribute.
+        # Prefill all simple fields using the "data" attribute.
         if template is not None:
             data = {
                 "record_title": template.data.get("title", ""),

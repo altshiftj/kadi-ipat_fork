@@ -33,7 +33,7 @@ from kadi.ext.db import db
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
-from kadi.lib.publications import publish_record
+from kadi.lib.publication import publish_record
 from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import utcnow
@@ -156,7 +156,7 @@ def start_publish_record_task(record, provider, user=None, force_locale=True):
     Note that this function issues one or more database commits.
 
     :param record: The record to publish.
-    :param provider: The provider to use for publishing.
+    :param provider: The unique name of the publication provider.
     :param user: (optional) The user that started the task. Defaults to the current
         user.
     :param force_locale: (optional) Flag indicating whether the current locale as
@@ -223,7 +223,8 @@ def clean_files(inside_task=False):
         seconds=current_app.config["UPLOADS_MAX_AGE"]
     )
     # Leave inactive uploads intact for at least a small amount of time, so their status
-    # can always be queried if something went wrong while processing it.
+    # can always be queried in case the upload required a task for processing it and
+    # something went wrong.
     inactive_expiration_date = utcnow() - timedelta(minutes=5)
     uploads = Upload.query.filter(
         db.or_(

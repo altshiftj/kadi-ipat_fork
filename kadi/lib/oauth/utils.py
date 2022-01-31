@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import warnings
+
 from flask import current_app
 from flask_login import current_user
 from markupsafe import Markup
@@ -20,6 +22,7 @@ from .models import OAuth2Token
 from kadi.ext.db import db
 from kadi.ext.oauth import oauth
 from kadi.lib.exceptions import KadiDecryptionKeyError
+from kadi.lib.utils import find_dict_in_list
 from kadi.plugins import run_hook
 
 
@@ -141,6 +144,8 @@ def get_oauth2_providers(user=None):
         return []
 
     oauth2_providers = []
+    provider_names = set()
+
     for provider in providers:
         if not isinstance(provider, dict):
             current_app.logger.error("Invalid OAuth2 provider format.")
@@ -149,8 +154,14 @@ def get_oauth2_providers(user=None):
         provider_name = provider.get("name")
 
         if provider_name is None or provider_name not in oauth._clients:
-            current_app.logger.error("Invalid OAuth2 provider.")
+            current_app.logger.error(f"Invalid OAuth2 provider '{provider_name}'.")
             continue
+
+        if provider_name in provider_names:
+            warnings.warn(f"Provider '{provider_name}' is already registered.")
+            continue
+
+        provider_names.add(provider_name)
 
         oauth2_token = get_oauth2_token(provider_name, user=user, delete_on_error=True)
         db.session.commit()
@@ -169,3 +180,20 @@ def get_oauth2_providers(user=None):
         oauth2_providers,
         key=lambda provider: (not provider["is_connected"], provider["name"]),
     )
+
+
+def get_oauth2_provider(provider, user=None):
+    """Get a specific, registered OAuth2 provider.
+
+    Note that this function may issue one or more database commits.
+
+    :param provider: The unique name of the OAuth2 provider.
+    :param user: (optional) See :func:`get_oauth2_providers`.
+    :return: The publication provider in a format as described in
+        :func:`get_oauth2_providers` or ``None`` if no provider with the given name
+        could be found.
+    """
+    user = user if user is not None else current_user
+
+    providers = get_oauth2_providers(user=user)
+    return find_dict_in_list(providers, "name", provider)

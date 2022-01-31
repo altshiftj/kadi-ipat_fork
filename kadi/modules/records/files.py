@@ -161,7 +161,7 @@ def remove_files(files, delete_from_db=True):
         storage = get_storage(storage_type=file.storage_type)
         filepath = storage.create_filepath(str(file.id))
 
-        if filepath is not None and storage is not None:
+        if filepath is not None:
             storage.delete(filepath)
 
             if file.storage_type == "local":
@@ -202,7 +202,7 @@ def open_file(file, mode="rb", encoding=None):
     storage = get_storage(storage_type=file.storage_type)
     filepath = storage.create_filepath(str(file.id))
 
-    if filepath is None or storage is None:
+    if filepath is None:
         yield None
         return
 
@@ -224,7 +224,7 @@ def download_file(file):
     storage = get_storage(storage_type=file.storage_type)
     filepath = storage.create_filepath(str(file.id))
 
-    if filepath is None or storage is None or not storage.exists(filepath):
+    if filepath is None or not storage.exists(filepath):
         return None
 
     # Passing a file path instead of an already opened file seems to be required to
@@ -258,9 +258,8 @@ def stream_files(record):
         storage = get_storage(storage_type=file.storage_type)
         filepath = storage.create_filepath(str(file.id))
 
-        # This will probably require special handling for different storages in the
-        # future.
-        zip_stream.add_path(filepath, arcname=file.name)
+        if filepath is not None:
+            zip_stream.add_path(filepath, arcname=file.name)
 
     headers = {
         "Cache-Control": "no-cache, max-age=0",
@@ -287,7 +286,7 @@ def get_custom_mimetype(file, base_mimetype=None):
         storage = get_storage(storage_type=file.storage_type)
         filepath = storage.create_filepath(str(file.id))
 
-        if storage is not None and filepath is not None:
+        if filepath is not None:
             base_mimetype = storage.get_mimetype(filepath)
 
     try:

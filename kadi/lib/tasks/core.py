@@ -60,8 +60,10 @@ def launch_task(name, args=(), kwargs=None, user=None, keep=False, notify=False)
     Note that this function issues one or more database commits if ``keep`` is ``True``.
 
     :param name: The name of the task.
-    :param args: (optional) Positional arguments to pass to the task as tuple.
-    :param kwargs: (optional) Keyword arguments to pass to the task as dictionary.
+    :param args: (optional) Positional arguments to pass to the task as tuple. All
+        arguments need to be JSON serializable.
+    :param kwargs: (optional) Keyword arguments to pass to the task as dictionary. All
+        arguments need to be JSON serializable.
     :param user: (optional) The user that started the task.
     :param keep: (optional) Flag indicating whether the task should be kept in the
         database. See also :class:`.Task`.

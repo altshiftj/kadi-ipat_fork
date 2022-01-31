@@ -138,10 +138,10 @@ PDF
     :members:
     :show-inheritance:
 
-Publications
-------------
+Publication
+-----------
 
-.. automodule:: kadi.lib.publications
+.. automodule:: kadi.lib.publication
     :members:
     :show-inheritance:
 

@@ -96,7 +96,7 @@ class BaseCollectionForm(KadiForm):
     def __init__(self, *args, collection=None, **kwargs):
         data = None
 
-        # Prefill all simple fields using the data attribute.
+        # Prefill all simple fields using the "data" attribute.
         if collection is not None:
             data = {
                 "title": collection.title,

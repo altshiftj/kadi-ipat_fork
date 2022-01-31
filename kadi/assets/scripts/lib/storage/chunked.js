@@ -300,7 +300,7 @@ export default class ChunkedUploadStorage extends BaseStorage {
           await this.uploadChunk(upload, blob, chunkIndex);
           break;
         } catch (error) {
-          // Check if the request was cancelled from outside.
+          // Check if the request was canceled from outside.
           if (axios.isCancel(error)) {
             return false;
           }

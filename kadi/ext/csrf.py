@@ -22,7 +22,7 @@ class KadiCSRFProtect(CSRFProtect):
     """Custom CSRF protection.
 
     Reimplements the original "_get_csrf_token" method, but checks the headers for the
-    CSRF token before the form to prevent the full read of the multipart/form-data when
+    CSRF token before the form to prevent the full read of the data input stream when
     the CSRF token can already be found in the HTTP headers.
 
     :param app: (optional) The application object.
@@ -40,7 +40,7 @@ class KadiCSRFProtect(CSRFProtect):
                 return csrf_token
 
         # Check the form for the token. Note that accessing the form via "request.form"
-        # (or "request.files") causes a full read of the input stream.
+        # causes a full read of the data input stream.
         field_name = current_app.config["WTF_CSRF_FIELD_NAME"]
         base_token = request.form.get(field_name)
 

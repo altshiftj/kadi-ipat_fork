@@ -24,6 +24,7 @@ from flask import current_app
 from flask import json
 from flask_login import current_user
 
+from kadi.ext.db import db
 from kadi.plugins import run_hook
 
 
@@ -203,6 +204,8 @@ def signal_resource_change(resource, user=None, created=False):
     Generally, it is supposed to be run after a resource was created or changed and the
     change triggered the creation of a new revision.
 
+    Note that this function may issue a database rollback.
+
     :param resource: The resource that was created or changed.
     :param user: (optional) The user that triggered the creation or change. Defaults to
         the current user.
@@ -216,6 +219,7 @@ def signal_resource_change(resource, user=None, created=False):
         )
     except Exception as e:
         current_app.logger.exception(e)
+        db.session.rollback()
 
 
 def flatten_list(values):

@@ -78,8 +78,8 @@ export default {
     },
   },
   methods: {
-    getExtraFormdata(extra = null, copyErrors = true) {
-      const extraFormdata = {
+    newExtra(extraToCopy = null, copyErrors = true) {
+      const extra = {
         // To prevent issues when reordering extras, using undo/redo, etc.
         id: kadi.utils.randomAlnum(),
         isDragging: false,
@@ -92,39 +92,41 @@ export default {
       };
 
       // Always perform a deep copy if an extra is to be copied.
-      if (extra) {
-        extraFormdata.editValidation = extra.editValidation || false;
+      if (extraToCopy) {
+        extra.editValidation = extraToCopy.editValidation || false;
 
         // Assume the extra is formatted as formdata if the type (which should always exist) is an object.
-        const isFormdata = typeof extra.type === 'object';
+        const isFormdata = typeof extraToCopy.type === 'object';
 
+        // Copy all properties completely except for the value, since it might be nested.
         for (const prop of ['type', 'key', 'value', 'unit', 'validation']) {
-          if (extra[prop]) {
-            const value = isFormdata ? extra[prop].value : extra[prop];
-            extraFormdata[prop].value = JSON.parse(JSON.stringify(value));
+          if (extraToCopy[prop]) {
+            if (prop !== 'value') {
+              const value = isFormdata ? extraToCopy[prop].value : extraToCopy[prop];
+              extra[prop].value = JSON.parse(JSON.stringify(value));
+            }
 
             if (isFormdata && copyErrors) {
-              extraFormdata[prop].errors = extra[prop].errors.slice();
+              extra[prop].errors = extraToCopy[prop].errors.slice();
             }
           }
         }
 
-        if (kadi.utils.isNestedType(extraFormdata.type.value)) {
-          extraFormdata.value.value = [];
+        // Copy the value (recursively, in case it is nested).
+        const value = isFormdata ? extraToCopy.value.value : extraToCopy.value;
 
-          const value = isFormdata ? extra.value.value : extra.value;
-          if (Array.isArray(value)) {
-            value.forEach((extra) => {
-              extraFormdata.value.value.push(this.getExtraFormdata(extra, copyErrors));
-            });
-          }
+        if (kadi.utils.isNestedType(extra.type.value)) {
+          extra.value.value = [];
+          value.forEach((nestedExtra) => extra.value.value.push(this.newExtra(nestedExtra, copyErrors)));
+        } else {
+          extra.value.value = value;
         }
       }
 
-      return extraFormdata;
+      return extra;
     },
     addExtra(extra, createCheckpoint = true) {
-      const newExtra = this.getExtraFormdata(extra, true);
+      const newExtra = this.newExtra(extra);
       this.extras.push(newExtra);
       if (createCheckpoint) {
         this.$emit('save-checkpoint');
@@ -151,7 +153,7 @@ export default {
     },
     duplicateExtra(extra) {
       const index = this.extras.indexOf(extra);
-      const copy = this.getExtraFormdata(extra, false);
+      const copy = this.newExtra(extra, false);
       this.extras.splice(index + 1, 0, copy);
       this.$emit('save-checkpoint');
     },
@@ -160,7 +162,7 @@ export default {
       kadi.utils.scrollIntoView(extra.input);
     },
     initNestedValue(extra) {
-      extra.value.value = [this.getExtraFormdata()];
+      extra.value.value = [this.newExtra()];
     },
     keydownHandler(e) {
       if (e.ctrlKey && e.key === 'i') {

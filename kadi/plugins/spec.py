@@ -69,8 +69,8 @@ def kadi_register_oauth2_providers(registry):
     """Hook for registering OAuth2 providers.
 
     Currently, only the authorization code grant is supported. Each provider needs to
-    register itself to the given registry provided by the Authlib library using a unique
-    name.
+    register itself to the given registry provided by the ``Authlib`` Python library
+    using a unique name.
 
     Needs to be used together with :func:`kadi_get_oauth2_providers`.
 
@@ -131,21 +131,23 @@ def kadi_publish_record(record, provider, client, token, task):
 
     Each plugin has to check the given provider and decide whether it should start the
     publishing process, otherwise it has to return ``None``. After performing the
-    publishing operation, the plugin has to return a tuple containing the result status
-    of the operation and a template further describing the result in a user-readable
-    manner, e.g. containing a link to view the published result if the operation was
-    successful.
+    publishing operation, the plugin has to return a tuple consisting of a flag
+    indicating whether the operation succeeded and a (HTML) template further describing
+    the result in a user-readable manner, e.g. containing a link to view the published
+    result if the operation was successful.
 
     Needs to be used together with :func:`kadi_get_publication_providers`. Note that the
     hook chain will stop after the first returned result that is not ``None``.
 
     :param record: The record to publish.
-    :param provider: The provider to use for publishing.
-    :param client: The OAuth2 client to use for publishing.
-    :param token: The OAuth2 token to use for publishing.
+    :param provider: The unique name of the publication provider.
+    :param client: The OAuth2 client to use for authenticated requests together with the
+        token.
+    :param token: The OAuth2 token to use for authenticated requests together with the
+        client.
     :param task: A :class:`.Task` object that may be provided if this hook is executed
         in a background task. Can be used to check whether the publishing operation was
-        cancelled and to update the current progress of the operation via the task.
+        canceled and to update the current progress of the operation via the task.
     """
 
 
@@ -253,8 +255,7 @@ def kadi_post_resource_change(resource, user, created):
     be retrieved via ``resource.ordered_revisions.first()``.
 
     :param resource: The resource that was created or changed.
-    :param user: The user that triggered the creation or change. Defaults to the current
-        user.
+    :param user: The user that triggered the creation or change.
     :param created: Flag indicating if the resource was newly created.
     """
 

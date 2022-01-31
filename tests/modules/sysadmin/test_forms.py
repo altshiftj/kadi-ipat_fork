@@ -27,6 +27,11 @@ def test_nav_footer_field():
     class _TestForm(KadiForm):
         test = NavFooterField("Test")
 
+    form = _TestForm(formdata=MultiDict())
+
+    assert form.validate
+    assert form.test.data == []
+
     form = _TestForm(formdata=MultiDict({"test": '[["foo", "bar"]]'}))
 
     assert form.validate

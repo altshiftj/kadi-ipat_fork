@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import warnings
+
 from flask import current_app
 from flask_babel import gettext as _
 from flask_login import current_user
@@ -62,18 +64,26 @@ def get_publication_providers(user=None):
     oauth2_providers = get_oauth2_providers(user=user)
 
     publication_providers = []
+    provider_names = set()
+
     for provider in providers:
         if not isinstance(provider, dict):
             current_app.logger.error("Invalid publication provider format.")
             continue
 
         provider_name = provider.get("name")
+        # More efficient here to use this over "get_oauth2_provider".
         oauth2_provider = find_dict_in_list(oauth2_providers, "name", provider_name)
 
         if provider_name is None or oauth2_provider is None:
-            current_app.logger.error("Invalid publication provider.")
+            current_app.logger.error(f"Invalid publication provider '{provider_name}'.")
             continue
 
+        if provider_name in provider_names:
+            warnings.warn(f"Provider '{provider_name}' is already registered.")
+            continue
+
+        provider_names.add(provider_name)
         publication_providers.append(
             {
                 "name": provider_name,
@@ -87,6 +97,23 @@ def get_publication_providers(user=None):
     return sorted(publication_providers, key=lambda provider: provider["name"])
 
 
+def get_publication_provider(provider, user=None):
+    """Get a specific, registered publication provider.
+
+    Note that this function may issue one or more database commits.
+
+    :param provider: The unique name of the publication provider.
+    :param user: (optional) See :func:`get_publication_providers`.
+    :return: The publication provider in a format as described in
+        :func:`get_publication_providers` or ``None`` if no provider with the given name
+        could be found.
+    """
+    user = user if user is not None else current_user
+
+    providers = get_publication_providers(user=user)
+    return find_dict_in_list(providers, "name", provider)
+
+
 def publish_record(record, provider, user=None, task=None):
     """Publish a record using a given provider.
 
@@ -96,13 +123,14 @@ def publish_record(record, provider, user=None, task=None):
     Note that this function issues one or more database commits.
 
     :param record: The record to publish.
-    :param provider: The provider to use for publishing.
-    :param user: (optional) The user that is publishing the record. Defaults to the
-        current user.
-    :param task: (optional) A :class:`.Task` object that can be provided if this
-        function is executed in a task.
+    :param provider: The unique name of the publication provider.
+    :param user: (optional) The user that started the publication process. Defaults to
+        the current user.
+    :param task: (optional) A :class:`.Task` object that that may be provided if this
+        function is executed in a background task.
     :return: A tuple consisting of a flag indicating whether the operation succeeded and
-        an HTML template further describing the result, depending on the provider.
+        a (HTML) template further describing the result in a user-readable manner,
+        depending on the provider.
     """
     user = user if user is not None else current_user
 
@@ -128,6 +156,8 @@ def publish_record(record, provider, user=None, task=None):
         )
     except Exception as e:
         current_app.logger.exception(e)
+
+        db.session.rollback()
         return False, _("The provider failed with an unexpected error.")
 
     if result is None or not isinstance(result, tuple) or len(result) < 2:

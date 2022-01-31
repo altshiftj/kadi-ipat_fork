@@ -336,9 +336,11 @@ class ExtrasField(JSONField):
     """
 
     def __init__(self, *args, is_template=False, **kwargs):
-        super().__init__(*args, **kwargs)
         self.is_template = is_template
         self._validation_errors = {}
+
+        kwargs["default"] = []
+        super().__init__(*args, **kwargs)
 
     def _extras_to_formdata(self, extras, errors):
         formdata = []
@@ -407,5 +409,3 @@ class ExtrasField(JSONField):
             except ValidationError as e:
                 self._validation_errors = e.messages
                 raise ValueError(_("Invalid extra metadata.")) from e
-        else:
-            self.data = []

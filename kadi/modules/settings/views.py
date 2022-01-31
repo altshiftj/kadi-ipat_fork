@@ -32,10 +32,10 @@ from kadi.lib.api.models import AccessToken
 from kadi.lib.api.utils import get_access_token_scopes
 from kadi.lib.db import update_object
 from kadi.lib.oauth.core import create_oauth2_token
+from kadi.lib.oauth.utils import get_oauth2_provider
 from kadi.lib.oauth.utils import get_oauth2_providers
 from kadi.lib.oauth.utils import get_oauth2_token
 from kadi.lib.oauth.utils import has_oauth2_providers
-from kadi.lib.utils import find_dict_in_list
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.providers import LocalProvider
@@ -203,8 +203,7 @@ def manage_services(qparams):
 @login_required
 def oauth2_login(provider):
     """Endpoint to initiate the OAuth2 flow to connect a service."""
-    oauth2_providers = get_oauth2_providers()
-    oauth2_provider = find_dict_in_list(oauth2_providers, "name", provider)
+    oauth2_provider = get_oauth2_provider(provider)
 
     if oauth2_provider is None:
         abort(404)
@@ -220,8 +219,7 @@ def oauth2_login(provider):
 @login_required
 def oauth2_authorize(provider):
     """Redirect endpoint to handle the OAuth2 authorization code."""
-    oauth2_providers = get_oauth2_providers()
-    oauth2_provider = find_dict_in_list(oauth2_providers, "name", provider)
+    oauth2_provider = get_oauth2_provider(provider)
 
     if oauth2_provider is None:
         abort(404)
