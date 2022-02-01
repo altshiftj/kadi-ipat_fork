@@ -14,7 +14,7 @@
 
 <template>
   <div class="socket"
-       :class="[type, socket.name, used ? 'used' : '', incompatible ? 'incompatible' : '']"
+       :class="[type, socket.name, used ? 'used' : '', compatible ? '' : 'incompatible']"
        @mouseenter.stop="mouseenter"
        @mouseleave.stop="mouseleave">
     <div v-if="multi">+</div>
@@ -121,7 +121,8 @@ export default {
   extends: VueRenderPlugin.Socket,
   data() {
     return {
-      incompatible: false,
+      id: kadi.utils.randomAlnum(),
+      compatible: true,
     };
   },
   props: {
@@ -131,21 +132,25 @@ export default {
   },
   methods: {
     mouseenter() {
-      this.editor.trigger('socketenter', this.socket);
+      this.editor.trigger('socketenter', {id: this.id, socket: this.socket, type: this.type});
     },
     mouseleave() {
       this.editor.trigger('socketleave');
     },
   },
   mounted() {
-    this.editor.on('socketenter', (socket) => {
-      if (this.type === 'input') {
-        this.incompatible = !socket.compatibleWith(this.socket);
+    this.editor.on('socketenter', ({id, socket, type}) => {
+      if (this.id === id) {
+        this.compatible = true;
+      } else if (this.type === type) {
+        this.compatible = false;
+      } else if (this.type === 'input') {
+        this.compatible = socket.compatibleWith(this.socket);
       } else {
-        this.incompatible = !this.socket.compatibleWith(socket);
+        this.compatible = this.socket.compatibleWith(socket);
       }
     });
-    this.editor.on('socketleave', () => this.incompatible = false);
+    this.editor.on('socketleave', () => this.compatible = true);
   },
 };
 </script>
