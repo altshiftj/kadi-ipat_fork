@@ -39,7 +39,7 @@ from kadi.lib.utils import is_special_float
 # also used for the extra metadata editor. This is not quite the whole long integer
 # range, but hopefully enough for most use cases. As a positive side effect, all integer
 # values are indexable by Elasticsearch.
-MAX_INTEGER = 2 ** 53 - 1
+MAX_INTEGER = 2**53 - 1
 
 
 def is_nested_type(value_type):
