@@ -31,6 +31,11 @@ that a Kadi4Mat installation uses can be retrieved in various ways:
         sudo su - kadi # Switch to the kadi user
         kadi --version # Get the current Kadi version
 
+Please also check whether any third party :ref:`plugins <installation-plugins>` that may
+be used are still compatible with the new Kadi4Mat version to be installed, as plugin
+hook specifications and especially internal APIs of Kadi4Mat that a plugin might use are
+subject to change.
+
 Performing the update
 ---------------------
 
