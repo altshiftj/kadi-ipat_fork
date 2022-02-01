@@ -33,6 +33,8 @@ def create_notification_data(notification):
 
         # Default task status notifications.
         title = _("Task")
+        if notification.data.get("task_notification", None):
+            title = notification.data["task_notification"].get("task_title", title)
 
         if task.state == "pending":
             body = _("Waiting for available resources...")
