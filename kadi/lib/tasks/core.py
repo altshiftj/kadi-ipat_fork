@@ -78,11 +78,13 @@ def launch_task(
     :param notify: (optional) Flag indicating whether the user that started the task
         should be notified about its status, in which case a new instance of
         :class:`.Notification` of type ``"task_status"`` will be created for that user.
-        This requires that a valid user is passed and ``keep`` must be ``True`` as
-        well.
-    :param notification_data: (optional) Dictionary with additional data which is passed
-        to the :class:`.Notification` instance. This requires that ``notify`` must be
-        ``True``.
+        The data of this notification consists of a dictionary, containing the ID of the
+        task as ``"task_id"``. This requires that a valid user is passed and ``keep``
+        must be ``True`` as well.
+    :param notification_data: (optional) Additional, JSON serializable data which is
+        passed to the data dictionary of the :class:`.Notification` as ``"task_meta"``.
+        Requires ``notify`` to be ``True``. See also
+        :func:`kadi.modules.notifications.core.create_notification_data`.
     :return: A boolean indicating whether the task was launched successfully or not if
         ``keep`` is ``False``. A new :class:`.Task` object or ``None`` if ``keep`` is
         ``True``.
@@ -119,8 +121,10 @@ def launch_task(
 
     if user is not None and keep and notify:
         data = {"task_id": str(task.id)}
+
         if notification_data:
-            data["task_notification"] = notification_data
+            data["task_meta"] = notification_data
+
         Notification.create(user=user, name="task_status", data=data)
         db.session.commit()
 

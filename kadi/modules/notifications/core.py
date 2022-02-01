@@ -21,8 +21,7 @@ from kadi.lib.tasks.models import Task
 def create_notification_data(notification):
     """Create a notification suitable for presenting it to a client.
 
-    :param notification: A :class:`.Notification` object, currently only of type
-        ``"task_status"``.
+    :param notification: A :class:`.Notification` object.
     :return: A tuple containing the title and the HTML body of the notification.
     """
     title = body = notification.name
@@ -30,11 +29,10 @@ def create_notification_data(notification):
     # Task status notifications.
     if notification.name == "task_status":
         task = Task.query.get(notification.data["task_id"])
+        task_meta = notification.data.get("task_meta")
 
         # Default task status notifications.
         title = _("Task")
-        if notification.data.get("task_notification", None):
-            title = notification.data["task_notification"].get("task_title", title)
 
         if task.state == "pending":
             body = _("Waiting for available resources...")
@@ -61,6 +59,11 @@ def create_notification_data(notification):
                     task.result.get("template") if task.result is not None else None
                 )
                 body = template if template is not None else _("Unexpected error.")
+
+        # Check if the additional task notification metadata contains a custom title,
+        # which overwrites previous values.
+        if isinstance(task_meta, dict) and "task_title" in task_meta:
+            title = task_meta["task_title"]
 
         title = f"{title} ({task.pretty_state})"
 
