@@ -54,7 +54,15 @@ def _task_postrun(task_id, state, **kwargs):
             db.session.commit()
 
 
-def launch_task(name, args=(), kwargs=None, user=None, keep=False, notify=False):
+def launch_task(
+    name,
+    args=(),
+    kwargs=None,
+    user=None,
+    keep=False,
+    notify=False,
+    notification_data=None,
+):
     """Launch a new celery task by name.
 
     Note that this function issues one or more database commits if ``keep`` is ``True``.
@@ -72,6 +80,9 @@ def launch_task(name, args=(), kwargs=None, user=None, keep=False, notify=False)
         :class:`.Notification` of type ``"task_status"`` will be created for that user.
         This requires that a valid user is passed and ``keep`` must be ``True`` as
         well.
+    :param notification_data: (optional) Dictionary with additional data which is passed
+        to the :class:`.Notification` instance. This requires that ``notify`` must be
+        ``True``.
     :return: A boolean indicating whether the task was launched successfully or not if
         ``keep`` is ``False``. A new :class:`.Task` object or ``None`` if ``keep`` is
         ``True``.
@@ -107,9 +118,10 @@ def launch_task(name, args=(), kwargs=None, user=None, keep=False, notify=False)
         return False
 
     if user is not None and keep and notify:
-        Notification.create(
-            user=user, name="task_status", data={"task_id": str(task.id)}
-        )
+        data = {"task_id": str(task.id)}
+        if notification_data:
+            data["task_notification"] = notification_data
+        Notification.create(user=user, name="task_status", data=data)
         db.session.commit()
 
     return task if keep else True
