@@ -34,44 +34,39 @@
         </small>
       </p>
       {% for provider in providers %}
-        <div class="row align-items-center">
-          <div class="col-md-8">
-            <span class="h5 mr-1">{{ provider.title }}</span>
-            {% if provider.is_connected %}
-              <span class="badge badge-light border border-muted font-weight-normal">
+        <div class="d-flex justify-content-between">
+          <span class="h5 font-weight-bold mr-2">{{ provider.title }}</span>
+          {% if provider.is_connected %}
+            <span>
+              <span class="badge badge-primary font-weight-normal">
                 {% trans %}Connected{% endtrans %}
               </span>
-            {% endif %}
-            {% if provider.website %}
-              <br>
-              <a href="{{ provider.website }}">
-                <small>
-                  <i class="fas fa-external-link-alt mr-1"></i> {% trans %}Visit website{% endtrans %}
-                </small>
-              </a>
-            {% endif %}
-            {% if provider.description %}
-              <div class="mt-2">{{ provider.description }}</div>
-            {% else %}
-              <div class="text-muted mt-2">
-                <em>{% trans %}No description.{% endtrans %}</em>
-              </div>
-            {% endif %}
+            </span>
+          {% endif %}
+        </div>
+        {% if provider.description %}
+          <div class="mt-2">{{ provider.description }}</div>
+        {% else %}
+          <div class="text-muted mt-2">
+            <em>{% trans %}No description.{% endtrans %}</em>
           </div>
-          <div class="col-md-4 mt-2 mt-md-0 d-md-flex justify-content-end">
-            {% if provider.is_connected %}
-              <submission-form action="?disconnect={{ provider.name }}" :check-dirty="false">
-                {{ render_csrf() }}
-                <input type="submit" class="btn btn-sm btn-danger" value="{% trans %}Disconnect service{% endtrans %}">
-              </submission-form>
-            {% else %}
-              <div>
-                <a href="{{ url_for('settings.oauth2_login', provider=provider.name) }}" class="btn btn-sm btn-primary">
-                  {% trans %}Connect to service{% endtrans %}
-                </a>
-              </div>
-            {% endif %}
-          </div>
+        {% endif %}
+        <div class="d-flex justify-content-between mt-3">
+          {% if provider.website %}
+            <a href="{{ provider.website }}" class="btn btn-sm btn-light">
+              <i class="fas fa-external-link-alt mr-1"></i> {% trans %}Visit website{% endtrans %}
+            </a>
+          {% endif %}
+          {% if provider.is_connected %}
+            <submission-form action="?disconnect={{ provider.name }}" :check-dirty="false">
+              {{ render_csrf() }}
+              <input type="submit" class="btn btn-sm btn-danger" value="{% trans %}Disconnect service{% endtrans %}">
+            </submission-form>
+          {% else %}
+            <a href="{{ url_for('settings.oauth2_login', provider=provider.name) }}" class="btn btn-sm btn-primary">
+              {% trans %}Connect service{% endtrans %}
+            </a>
+          {% endif %}
         </div>
 
         {% if not loop.last %}

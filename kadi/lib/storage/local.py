@@ -25,7 +25,7 @@ from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.format import filesize
-from kadi.lib.utils import get_truth
+from kadi.lib.utils import compare
 
 
 class LocalStorage(BaseStorage):
@@ -345,12 +345,12 @@ class LocalStorage(BaseStorage):
         :param filepath: The local storage path of the file.
         :param size: The size to compare the file with.
         :param op: (optional) The operator to use for comparison. See ``op`` in
-            :func:`kadi.lib.utils.get_truth` for possible values.
+            :func:`kadi.lib.utils.compare` for possible values.
         :raises KadiFilesizeMismatchError: If the validation failed.
         """
         filesize = self.get_size(filepath)
 
-        if not get_truth(filesize, op, size):
+        if not compare(filesize, op, size):
             raise KadiFilesizeMismatchError(
                 f"File size mismatch ({filesize} {op} {size})."
             )

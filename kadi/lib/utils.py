@@ -81,7 +81,7 @@ def find_dict_in_list(dict_list, key, value):
     return None
 
 
-def get_truth(left, op, right):
+def compare(left, op, right):
     """Compare two values with a given operator.
 
     :param left: The left value.

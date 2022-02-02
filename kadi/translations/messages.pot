@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-01-28 12:39+0100\n"
+"POT-Creation-Date: 2022-02-02 14:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -84,18 +84,17 @@ msgstr ""
 msgid "Generated at"
 msgstr ""
 
-#: lib/publications.py:115
-#: modules/records/templates/records/publish_record.html:41
+#: lib/publication.py:146
 msgid ""
 "This provider requires a service that is not yet connected to your "
 "account."
 msgstr ""
 
-#: lib/publications.py:131
+#: lib/publication.py:166
 msgid "The provider failed with an unexpected error."
 msgstr ""
 
-#: lib/publications.py:134
+#: lib/publication.py:169
 msgid "The provider is configured incorrectly."
 msgstr ""
 
@@ -655,7 +654,7 @@ msgstr ""
 #: modules/collections/forms.py:207 modules/groups/forms.py:97
 #: modules/records/forms.py:306 modules/records/forms.py:474
 #: modules/settings/forms.py:74 modules/settings/forms.py:118
-#: modules/sysadmin/forms.py:63 modules/templates/forms.py:328
+#: modules/sysadmin/forms.py:62 modules/templates/forms.py:328
 msgid "Save changes"
 msgstr ""
 
@@ -983,7 +982,7 @@ msgstr ""
 msgid "Create group"
 msgstr ""
 
-#: modules/groups/forms.py:95 modules/sysadmin/forms.py:130
+#: modules/groups/forms.py:95 modules/sysadmin/forms.py:129
 msgid "Remove current image"
 msgstr ""
 
@@ -1369,8 +1368,8 @@ msgid "Type"
 msgstr ""
 
 #: modules/records/export.py:163
-#: modules/records/templates/records/publish_record.html:69
-#: modules/settings/templates/settings/manage_services.html:57
+#: modules/records/templates/records/publish_record.html:63
+#: modules/settings/templates/settings/manage_services.html:51
 #: templates/snippets/resources/basic_info.html:44
 msgid "No description."
 msgstr ""
@@ -1421,7 +1420,7 @@ msgstr ""
 msgid "No record links."
 msgstr ""
 
-#: modules/records/extras.py:409
+#: modules/records/extras.py:411
 msgid "Invalid extra metadata."
 msgstr ""
 
@@ -1545,15 +1544,15 @@ msgstr ""
 msgid "Error editing record."
 msgstr ""
 
-#: modules/records/views.py:253
+#: modules/records/views.py:251
 msgid "A publishing task is already in progress."
 msgstr ""
 
-#: modules/records/views.py:259
+#: modules/records/views.py:257
 msgid "Error starting publishing task."
 msgstr ""
 
-#: modules/records/views.py:261
+#: modules/records/views.py:259
 msgid "Publishing task started successfully."
 msgstr ""
 
@@ -1609,25 +1608,26 @@ msgstr ""
 
 #: modules/records/templates/records/publish_record.html:42
 msgid ""
-"Click one of the buttons below to either connect your account directly to"
-" the service or to manage all your connected services."
+"This publication provider requires a service that is not yet connected to"
+" your account."
 msgstr ""
 
-#: modules/records/templates/records/publish_record.html:48
-#: modules/settings/templates/settings/manage_services.html:70
-msgid "Connect to service"
+#: modules/records/templates/records/publish_record.html:45
+msgid ""
+"Click one of the buttons below to either connect your account directly to"
+" the service or to manage all of your connected services."
 msgstr ""
 
 #: modules/records/templates/records/publish_record.html:51
+#: modules/settings/templates/settings/manage_services.html:67
+msgid "Connect service"
+msgstr ""
+
+#: modules/records/templates/records/publish_record.html:54
 msgid "Manage services"
 msgstr ""
 
-#: modules/records/templates/records/publish_record.html:61
-#: modules/settings/templates/settings/manage_services.html:49
-msgid "Visit website"
-msgstr ""
-
-#: modules/records/templates/records/publish_record.html:78
+#: modules/records/templates/records/publish_record.html:71
 msgid "Publish record"
 msgstr ""
 
@@ -1866,16 +1866,16 @@ msgstr ""
 msgid "Connected services"
 msgstr ""
 
-#: modules/settings/views.py:237
+#: modules/settings/views.py:235
 msgid "Error connecting service."
 msgstr ""
 
-#: modules/settings/views.py:250
+#: modules/settings/views.py:248
 msgid "Service connected successfully."
 msgstr ""
 
 #: modules/settings/templates/settings/snippets/menu.html:39
-#: modules/settings/views.py:258
+#: modules/settings/views.py:256
 msgid "Trash"
 msgstr ""
 
@@ -1902,7 +1902,11 @@ msgstr ""
 msgid "Connected"
 msgstr ""
 
-#: modules/settings/templates/settings/manage_services.html:65
+#: modules/settings/templates/settings/manage_services.html:57
+msgid "Visit website"
+msgstr ""
+
+#: modules/settings/templates/settings/manage_services.html:63
 msgid "Disconnect service"
 msgstr ""
 
@@ -2011,47 +2015,47 @@ msgstr ""
 msgid "Error deleting resource."
 msgstr ""
 
-#: modules/sysadmin/forms.py:43 modules/sysadmin/forms.py:47
-msgid "Invalid data."
+#: modules/sysadmin/forms.py:44 modules/sysadmin/forms.py:48
+msgid "Invalid data structure."
 msgstr ""
 
-#: modules/sysadmin/forms.py:113
+#: modules/sysadmin/forms.py:112
 msgid "Broadcast message"
 msgstr ""
 
-#: modules/sysadmin/forms.py:115
+#: modules/sysadmin/forms.py:114
 msgid "Shown at the top of all pages to all logged-in users."
 msgstr ""
 
-#: modules/sysadmin/forms.py:119
+#: modules/sysadmin/forms.py:118
 msgid "Navigation footer items"
 msgstr ""
 
-#: modules/sysadmin/forms.py:120
+#: modules/sysadmin/forms.py:119
 msgid "Shown on all pages in the footer next to the existing navigation items."
 msgstr ""
 
-#: modules/sysadmin/forms.py:126
+#: modules/sysadmin/forms.py:125
 msgid "Index image"
 msgstr ""
 
-#: modules/sysadmin/forms.py:127
+#: modules/sysadmin/forms.py:126
 msgid "Shown on the index page next to the index text."
 msgstr ""
 
-#: modules/sysadmin/forms.py:133
+#: modules/sysadmin/forms.py:132
 msgid "Index text"
 msgstr ""
 
-#: modules/sysadmin/forms.py:135
+#: modules/sysadmin/forms.py:134
 msgid "Shown on the index page next to the index image."
 msgstr ""
 
-#: modules/sysadmin/forms.py:148
+#: modules/sysadmin/forms.py:147
 msgid "Do not index website"
 msgstr ""
 
-#: modules/sysadmin/forms.py:149
+#: modules/sysadmin/forms.py:148
 msgid "Exclude this website from being indexed by all major search engines."
 msgstr ""
 

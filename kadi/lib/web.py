@@ -246,45 +246,29 @@ def static_url(filename):
     return url_for("static", filename=manifest_mapping.get(filename, filename))
 
 
-def download_stream(data, download_name, mimetype=None, as_attachment=True):
-    """Send a binary stream to a client as a file.
+def download_bytes(data, download_name, mimetype=None, as_attachment=True):
+    """Send binary data or a binary stream to a client as a file.
 
-    :param data: The binary stream to send, usually an in-memory bytes buffer.
+    :param data: The binary data or stream to send.
     :param download_name: The default name the browser should use when downloading the
         file.
     :param mimetype: (optional) The MIME type of the file. Defaults to a MIME type based
         on the given ``download_name`` or ``"application/octet-stream"`` if it cannot be
         guessed.
     :param as_attachment: (optional) Flag indicating whether the file should be
-        displayed in the browser instead of being downloaded. Should only be used for
-        trusted data or data that is safe for displaying.
+        displayed in the browser instead of being downloaded. Should only be disabled
+        for trusted data or data that is safe for displaying.
     :return: The response object.
     """
+    if isinstance(data, bytes):
+        data = BytesIO(data)
+
     if mimetype is None:
         mimetype = guess_type(download_name)[0] or "application/octet-stream"
 
     return send_file(
         data,
         download_name=download_name,
-        mimetype=mimetype,
-        as_attachment=as_attachment,
-    )
-
-
-def download_string(data, download_name, mimetype=None, as_attachment=True):
-    """Send a string to a client as an UTF-8 encoded text file.
-
-    Uses :func:`download_stream`.
-
-    :param data: The string to send.
-    :param download_name: See :func:`download_stream`.
-    :param mimetype: (optional) See :func:`download_stream`.
-    :param as_attachment: (optional) See :func:`download_stream`.
-    :return: The response object.
-    """
-    return download_stream(
-        BytesIO(data.encode()),
-        download_name,
         mimetype=mimetype,
         as_attachment=as_attachment,
     )

@@ -40,7 +40,7 @@ def test_nav_footer_field():
     form = _TestForm(formdata=MultiDict({"test": '{"foo": "bar"}'}))
 
     assert not form.validate()
-    assert "Invalid data." in form.errors["test"]
+    assert "Invalid data structure." in form.errors["test"]
 
 
 def test_base_config_form():

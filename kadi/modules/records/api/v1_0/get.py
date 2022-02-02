@@ -37,8 +37,7 @@ from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import compact_json
-from kadi.lib.web import download_stream
-from kadi.lib.web import download_string
+from kadi.lib.web import download_bytes
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -538,12 +537,9 @@ def get_record_export(id, export_type, qparams):
         export_filter["collections"] = True
 
     data = get_export_data(record, export_type, export_filter=export_filter)
+    file_ext = "png" if export_type == "qr" else export_type
 
-    if export_type == "json":
-        return download_string(data, f"{record.identifier}.json")
-
-    file_ext = "pdf" if export_type == "pdf" else "png"
-    return download_stream(data, f"{record.identifier}.{file_ext}")
+    return download_bytes(data, f"{record.identifier}.{file_ext}")
 
 
 @bp.get("/records/<int:id>/files")

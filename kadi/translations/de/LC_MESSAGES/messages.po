@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-01-28 12:39+0100\n"
+"POT-Creation-Date: 2022-02-02 14:48+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -85,8 +85,7 @@ msgstr "Identifier wird bereits verwendet."
 msgid "Generated at"
 msgstr "Generiert am"
 
-#: lib/publications.py:115
-#: modules/records/templates/records/publish_record.html:41
+#: lib/publication.py:146
 msgid ""
 "This provider requires a service that is not yet connected to your "
 "account."
@@ -94,11 +93,11 @@ msgstr ""
 "Dieser Provider erfordert einen Dienst, der noch nicht mit Ihrem Konto "
 "verbunden ist."
 
-#: lib/publications.py:131
+#: lib/publication.py:166
 msgid "The provider failed with an unexpected error."
 msgstr "Der Anbieter scheiterte mit einem unerwarteten Fehler."
 
-#: lib/publications.py:134
+#: lib/publication.py:169
 msgid "The provider is configured incorrectly."
 msgstr "Der Provider ist falsch konfiguriert."
 
@@ -676,7 +675,7 @@ msgstr "Collection erstellen"
 #: modules/collections/forms.py:207 modules/groups/forms.py:97
 #: modules/records/forms.py:306 modules/records/forms.py:474
 #: modules/settings/forms.py:74 modules/settings/forms.py:118
-#: modules/sysadmin/forms.py:63 modules/templates/forms.py:328
+#: modules/sysadmin/forms.py:62 modules/templates/forms.py:328
 msgid "Save changes"
 msgstr "Änderungen speichern"
 
@@ -1015,7 +1014,7 @@ msgstr "Bild"
 msgid "Create group"
 msgstr "Gruppe erstellen"
 
-#: modules/groups/forms.py:95 modules/sysadmin/forms.py:130
+#: modules/groups/forms.py:95 modules/sysadmin/forms.py:129
 msgid "Remove current image"
 msgstr "Aktuelles Bild entfernen"
 
@@ -1439,8 +1438,8 @@ msgid "Type"
 msgstr "Typ"
 
 #: modules/records/export.py:163
-#: modules/records/templates/records/publish_record.html:69
-#: modules/settings/templates/settings/manage_services.html:57
+#: modules/records/templates/records/publish_record.html:63
+#: modules/settings/templates/settings/manage_services.html:51
 #: templates/snippets/resources/basic_info.html:44
 msgid "No description."
 msgstr "Keine Beschreibung."
@@ -1491,7 +1490,7 @@ msgstr "Record-Links"
 msgid "No record links."
 msgstr "Keine Record-Links."
 
-#: modules/records/extras.py:409
+#: modules/records/extras.py:411
 msgid "Invalid extra metadata."
 msgstr "Ungültige Extra-Metadaten."
 
@@ -1626,15 +1625,15 @@ msgstr "Fehler beim Erstellen des Records."
 msgid "Error editing record."
 msgstr "Fehler beim Bearbeiten des Records."
 
-#: modules/records/views.py:253
+#: modules/records/views.py:251
 msgid "A publishing task is already in progress."
 msgstr "Ein Publizierungs-Task läuft bereits."
 
-#: modules/records/views.py:259
+#: modules/records/views.py:257
 msgid "Error starting publishing task."
 msgstr "Fehler beim Starten des Publizierungs-Tasks."
 
-#: modules/records/views.py:261
+#: modules/records/views.py:259
 msgid "Publishing task started successfully."
 msgstr "Publizierungs-Task erfolgreich gestartet."
 
@@ -1690,28 +1689,31 @@ msgstr "Aktuelles Record-Template:"
 
 #: modules/records/templates/records/publish_record.html:42
 msgid ""
-"Click one of the buttons below to either connect your account directly to"
-" the service or to manage all your connected services."
+"This publication provider requires a service that is not yet connected to"
+" your account."
 msgstr ""
-"Klicken Sie auf eine der Schaltflächen unten, um entweder Ihr Konto "
+"Dieser Publikations-Provider benötigt einen Dienst, der noch nicht mit "
+"Ihrem Konto verbunden ist."
+
+#: modules/records/templates/records/publish_record.html:45
+msgid ""
+"Click one of the buttons below to either connect your account directly to"
+" the service or to manage all of your connected services."
+msgstr ""
+"Klicken Sie auf eine der folgenden Schaltflächen, um Ihr Konto entweder "
 "direkt mit dem Dienst zu verbinden oder um alle Ihre verbundenen Dienste "
 "zu verwalten."
 
-#: modules/records/templates/records/publish_record.html:48
-#: modules/settings/templates/settings/manage_services.html:70
-msgid "Connect to service"
-msgstr "Mit Dienst verbinden"
-
 #: modules/records/templates/records/publish_record.html:51
+#: modules/settings/templates/settings/manage_services.html:67
+msgid "Connect service"
+msgstr "Dienst verbinden"
+
+#: modules/records/templates/records/publish_record.html:54
 msgid "Manage services"
 msgstr "Dienste verwalten"
 
-#: modules/records/templates/records/publish_record.html:61
-#: modules/settings/templates/settings/manage_services.html:49
-msgid "Visit website"
-msgstr "Website besuchen"
-
-#: modules/records/templates/records/publish_record.html:78
+#: modules/records/templates/records/publish_record.html:71
 msgid "Publish record"
 msgstr "Record publizieren"
 
@@ -1952,16 +1954,16 @@ msgstr "Dienst erfolgreich getrennt."
 msgid "Connected services"
 msgstr "Verbundene Dienste"
 
-#: modules/settings/views.py:237
+#: modules/settings/views.py:235
 msgid "Error connecting service."
 msgstr "Fehler beim Verbinden des Dienstes."
 
-#: modules/settings/views.py:250
+#: modules/settings/views.py:248
 msgid "Service connected successfully."
 msgstr "Dienst erfolgreich verbunden."
 
 #: modules/settings/templates/settings/snippets/menu.html:39
-#: modules/settings/views.py:258
+#: modules/settings/views.py:256
 msgid "Trash"
 msgstr "Papierkorb"
 
@@ -1991,7 +1993,11 @@ msgstr ""
 msgid "Connected"
 msgstr "Verbunden"
 
-#: modules/settings/templates/settings/manage_services.html:65
+#: modules/settings/templates/settings/manage_services.html:57
+msgid "Visit website"
+msgstr "Website besuchen"
+
+#: modules/settings/templates/settings/manage_services.html:63
 msgid "Disconnect service"
 msgstr "Dienst trennen"
 
@@ -2104,49 +2110,49 @@ msgstr "Ressource erfolgreich gelöscht."
 msgid "Error deleting resource."
 msgstr "Fehler beim Löschen der Ressource."
 
-#: modules/sysadmin/forms.py:43 modules/sysadmin/forms.py:47
-msgid "Invalid data."
-msgstr "Ungültige Daten."
+#: modules/sysadmin/forms.py:44 modules/sysadmin/forms.py:48
+msgid "Invalid data structure."
+msgstr "Ungültige Datenstruktur."
 
-#: modules/sysadmin/forms.py:113
+#: modules/sysadmin/forms.py:112
 msgid "Broadcast message"
 msgstr "Broadcast-Nachricht"
 
-#: modules/sysadmin/forms.py:115
+#: modules/sysadmin/forms.py:114
 msgid "Shown at the top of all pages to all logged-in users."
 msgstr "Wird oben auf allen Seiten für alle angemeldeten Benutzer angezeigt."
 
-#: modules/sysadmin/forms.py:119
+#: modules/sysadmin/forms.py:118
 msgid "Navigation footer items"
 msgstr "Fußzeilen-Navigationselemente"
 
-#: modules/sysadmin/forms.py:120
+#: modules/sysadmin/forms.py:119
 msgid "Shown on all pages in the footer next to the existing navigation items."
 msgstr ""
 "Wird auf allen Seiten in der Fußzeile neben den bestehenden "
 "Navigationselementen angezeigt."
 
-#: modules/sysadmin/forms.py:126
+#: modules/sysadmin/forms.py:125
 msgid "Index image"
 msgstr "Indexbild"
 
-#: modules/sysadmin/forms.py:127
+#: modules/sysadmin/forms.py:126
 msgid "Shown on the index page next to the index text."
 msgstr "Wird auf der Startseite neben dem Indextext angezeigt."
 
-#: modules/sysadmin/forms.py:133
+#: modules/sysadmin/forms.py:132
 msgid "Index text"
 msgstr "Indextext"
 
-#: modules/sysadmin/forms.py:135
+#: modules/sysadmin/forms.py:134
 msgid "Shown on the index page next to the index image."
 msgstr "Wird auf der Startseite neben dem Indexbild angezeigt."
 
-#: modules/sysadmin/forms.py:148
+#: modules/sysadmin/forms.py:147
 msgid "Do not index website"
 msgstr "Website nicht indizieren"
 
-#: modules/sysadmin/forms.py:149
+#: modules/sysadmin/forms.py:148
 msgid "Exclude this website from being indexed by all major search engines."
 msgstr ""
 "Diese Website von der Indizierung durch alle gängigen Suchmaschinen "

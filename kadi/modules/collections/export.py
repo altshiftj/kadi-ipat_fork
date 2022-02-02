@@ -55,7 +55,10 @@ def _get_json_data(collection, export_filter, user):
 
         collection_data["records"].append(record_data)
 
-    return json.dumps(collection_data, ensure_ascii=False, indent=2, sort_keys=True)
+    json_data = json.dumps(
+        collection_data, ensure_ascii=False, indent=2, sort_keys=True
+    )
+    return BytesIO(json_data.encode())
 
 
 def _get_qr_data(collection):
@@ -89,8 +92,8 @@ def get_export_data(collection, export_type, export_filter=None, user=None):
 
     :param user: (optional) The user to check for various access permissions when
         generating the export data. Defaults to the current user.
-    :return: The exported collection data, depending on the given export type, or
-        ``None`` if an unknown export type was given.
+    :return: The exported collection data as an in-memory byte stream or ``None`` if an
+        unknown export type was given.
     """
     export_filter = export_filter if export_filter is not None else {}
     user = user if user is not None else current_user

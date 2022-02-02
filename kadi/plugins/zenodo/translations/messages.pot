@@ -1,14 +1,14 @@
 # Translations template for Kadi4Mat.
-# Copyright (C) 2021 Karlsruhe Institute of Technology
+# Copyright (C) 2022 Karlsruhe Institute of Technology
 # This file is distributed under the same license as the Kadi4Mat project.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2021.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2022.
 #
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2021-10-19 17:17+0200\n"
+"POT-Creation-Date: 2022-02-02 14:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,91 +17,133 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.9.1\n"
 
-#: plugins/zenodo/plugin.py:118
+#: plugins/zenodo/plugin.py:132
+msgid "Invalid data structure."
+msgstr ""
+
+#: plugins/zenodo/plugin.py:144
+msgid "Package record files"
+msgstr ""
+
+#: plugins/zenodo/plugin.py:145
+msgid ""
+"Upload all record files in a single ZIP archive rather than invidiually, "
+"using the record identifier as base name."
+msgstr ""
+
+#: plugins/zenodo/plugin.py:152
+msgid "Include export data"
+msgstr ""
+
+#: plugins/zenodo/plugin.py:154
+msgid "No"
+msgstr ""
+
+#: plugins/zenodo/plugin.py:157
+msgid "Both"
+msgstr ""
+
+#: plugins/zenodo/plugin.py:159
+msgid ""
+"Upload exported record data in different formats as additional files, "
+"using the record identifier as base name."
+msgstr ""
+
+#: plugins/zenodo/plugin.py:285
 msgid "Please verify your email address first."
 msgstr ""
 
-#: plugins/zenodo/plugin.py:122
+#: plugins/zenodo/plugin.py:289
 msgid "Unknown error."
+msgstr ""
+
+#: plugins/zenodo/plugin.py:324
+msgid "Invalid form data."
+msgstr ""
+
+#: plugins/zenodo/plugin.py:399
+msgid "Upload canceled."
 msgstr ""
 
 #: plugins/zenodo/templates/zenodo/description_oauth.html:15
 msgid ""
 "Zenodo is a general-purpose open-access repository developed and operated"
-" by CERN. It allows researchers to deposit data sets, research software, "
-"reports, and any other research related digital artifacts. Connecting "
-"your account to Zenodo makes it possible to directly upload records to "
-"Zenodo."
+" by CERN."
 msgstr ""
 
-#: plugins/zenodo/templates/zenodo/description_publication.html:15
+#: plugins/zenodo/templates/zenodo/description_oauth.html:16
+msgid ""
+"It allows researchers to deposit and publish data sets, research "
+"software, reports, and any other research related digital objects."
+msgstr ""
+
+#: plugins/zenodo/templates/zenodo/description_oauth.html:20
+msgid ""
+"Connecting your account to Zenodo makes it possible to directly upload "
+"resources to Zenodo."
+msgstr ""
+
+#: plugins/zenodo/templates/zenodo/description_publication.html:17
 msgid ""
 "Note that records uploaded to Zenodo will not be published directly, i.e."
 " each record can be reviewed and edited via Zenodo before publishing."
 msgstr ""
 
-#: plugins/zenodo/templates/zenodo/description_publication.html:19
-msgid "The following metadata of a record will be used for the upload to Zenodo:"
-msgstr ""
-
 #: plugins/zenodo/templates/zenodo/description_publication.html:21
-msgid "Title"
-msgstr ""
-
-#: plugins/zenodo/templates/zenodo/description_publication.html:22
-msgid "License"
+#, python-format
+msgid "All records will be uploaded as type %(em_open)sDataset%(em_close)s."
 msgstr ""
 
 #: plugins/zenodo/templates/zenodo/description_publication.html:24
-msgid "Description"
+msgid ""
+"Furthermore, your current display name will be used as the first author "
+"in Zenodo."
 msgstr ""
 
 #: plugins/zenodo/templates/zenodo/description_publication.html:26
-msgid "Note that Zenodo only supports a limited amount of Markdown/HTML tags"
+msgid ""
+"Besides the files of this record, the following record metadata will "
+"always be used for the Zenodo upload:"
 msgstr ""
 
 #: plugins/zenodo/templates/zenodo/description_publication.html:30
+msgid "Title"
+msgstr ""
+
+#: plugins/zenodo/templates/zenodo/description_publication.html:31
+msgid "License"
+msgstr ""
+
+#: plugins/zenodo/templates/zenodo/description_publication.html:33
+msgid "Description"
+msgstr ""
+
+#: plugins/zenodo/templates/zenodo/description_publication.html:35
+msgid "Note that Zenodo only supports a limited amount of Markdown/HTML tags"
+msgstr ""
+
+#: plugins/zenodo/templates/zenodo/description_publication.html:39
 msgid "Tags"
 msgstr ""
 
-#: plugins/zenodo/templates/zenodo/description_publication.html:32
-msgid "Tags will be used as keywords in Zenodo"
+#: plugins/zenodo/templates/zenodo/description_publication.html:41
+msgid "Will be used as keywords in Zenodo"
 msgstr ""
 
-#: plugins/zenodo/templates/zenodo/description_publication.html:36
-msgid "Creator"
-msgstr ""
-
-#: plugins/zenodo/templates/zenodo/description_publication.html:38
-msgid ""
-"The display name of the record's creator will be used as the first author"
-" in Zenodo"
-msgstr ""
-
-#: plugins/zenodo/templates/zenodo/description_publication.html:42
-msgid "Extras"
-msgstr ""
-
-#: plugins/zenodo/templates/zenodo/description_publication.html:44
-msgid ""
-"Any extra metadata will be uploaded as a separate JSON file called "
-"\"_meta.json\""
-msgstr ""
-
-#: plugins/zenodo/templates/zenodo/description_publication.html:48
-msgid "All records will be uploaded as <em>Dataset</em>."
+#: plugins/zenodo/templates/zenodo/publication_form.html:22
+msgid "Customize export data"
 msgstr ""
 
 #: plugins/zenodo/templates/zenodo/upload_error.html:16
-msgid "Error uploading record."
+msgid "Error uploading resource."
 msgstr ""
 
 #: plugins/zenodo/templates/zenodo/upload_error.html:18
-msgid "The following error occured while uploading the record to Zenodo:"
+msgid "The following error occured while uploading the resource to Zenodo:"
 msgstr ""
 
 #: plugins/zenodo/templates/zenodo/upload_success.html:16
-msgid "Record uploaded successfully."
+msgid "Resource uploaded successfully."
 msgstr ""
 
 #: plugins/zenodo/templates/zenodo/upload_success.html:18

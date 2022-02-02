@@ -28,7 +28,7 @@ def test_get_export_data_json(dummy_collection, dummy_record, dummy_user):
 
     assert json_data is not None
 
-    collection_data = json.loads(json_data)
+    collection_data = json.loads(json_data.read().decode())
 
     assert "records" in collection_data
     assert "creator" not in collection_data

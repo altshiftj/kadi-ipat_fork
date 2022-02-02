@@ -16,15 +16,22 @@ import os
 
 from authlib.common.urls import add_params_to_qs
 from flask import Blueprint
-from flask import json
 from flask import render_template
 from flask_babel import gettext as _
+from flask_babel import lazy_gettext as _l
+from werkzeug.datastructures import MultiDict
+from zipstream import ZipStream
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.conversion import markdown_to_html
+from kadi.lib.forms import BooleanField
+from kadi.lib.forms import JSONField
+from kadi.lib.forms import KadiForm
+from kadi.lib.forms import SelectField
+from kadi.lib.storage.core import get_storage
+from kadi.modules.records.export import get_export_data
 from kadi.modules.records.files import open_file
-from kadi.modules.records.models import File
 from kadi.plugins import get_config
 from kadi.plugins import hookimpl
 
@@ -33,6 +40,7 @@ from kadi.plugins import hookimpl
 PLUGIN_NAME = "zenodo"
 
 
+# Currently only used for the custom template folder.
 bp = Blueprint(PLUGIN_NAME, __name__, template_folder="templates")
 
 
@@ -105,12 +113,171 @@ def kadi_get_publication_providers():
     }
 
 
-def _handle_deposit_error(message=None, response=None):
+class ExportFilterField(JSONField):
+    """Custom field to process and validate export filter data.
+
+    Only performs some basic validation to make sure the overall structure of the filter
+    is valid.
+    """
+
+    def __init__(self, *args, **kwargs):
+        kwargs["default"] = {}
+        super().__init__(*args, **kwargs)
+
+    def process_formdata(self, valuelist):
+        super().process_formdata(valuelist)
+
+        if valuelist:
+            if not isinstance(self.data, dict):
+                raise ValueError(_("Invalid data structure."))
+
+
+class ZenodoForm(KadiForm):
+    """A form for customizing the publishing of records via Zenodo."""
+
+    class Meta:
+        """Container to store meta class attributes."""
+
+        csrf = False
+
+    package_files = BooleanField(
+        _l("Package record files"),
+        description=_l(
+            "Upload all record files in a single ZIP archive rather than invidiually,"
+            " using the record identifier as base name."
+        ),
+    )
+
+    export_type = SelectField(
+        _l("Include export data"),
+        choices=[
+            ("", _l("No")),
+            ("json", "JSON"),
+            ("pdf", "PDF"),
+            ("both", _l("Both")),
+        ],
+        description=_l(
+            "Upload exported record data in different formats as additional files,"
+            " using the record identifier as base name."
+        ),
+    )
+
+    export_filter = ExportFilterField()
+
+
+@hookimpl
+def kadi_get_publication_form(provider, record):
+    if provider != PLUGIN_NAME:
+        return None
+
+    form = ZenodoForm()
+    return render_template("zenodo/publication_form.html", form=form, record=record)
+
+
+class UploadCanceledException(Exception):
+    """For exceptions related to canceled uploads."""
+
+
+class BaseStreamGenerator:
+    """Base helper class to handle streamed uploads.
+
+    Offers functionality to register a callback that is periodically invoked each time a
+    certain amount of data has been streamed.
+    """
+
+    def __init__(self, size, callback, threshold=10 * const.ONE_MB):
+        self.size = size
+        self.callback = callback
+        self.threshold = threshold
+
+        # Current size of the data that was streamed since the last time a check of the
+        # task was performed.
+        self._current_size = 0
+        # Total size of the data that was streamed so far.
+        self._total_size = 0
+
+    def _update_size(self, size):
+        self._current_size += size
+        self._total_size += size
+
+        if self._current_size >= self.threshold:
+            self._current_size = 0
+            self.callback(self._total_size)
+
+    def __len__(self):
+        return self.size
+
+
+class ZipStreamGenerator(BaseStreamGenerator):
+    """Helper class to handle ZIP stream uploads."""
+
+    def __init__(self, record, task):
+        # The ZIP stream needs to keep track of its size, since we need to specify the
+        # "Content-Length" header for the Zenodo upload to work correctly (see also
+        # https://github.com/zenodo/zenodo/issues/1986). Unfortunately, the archive
+        # cannot be compressed when doing this.
+        self.zip_stream = ZipStream(sized=True)
+
+        for file in record.active_files:
+            storage = get_storage(file.storage_type)
+            filepath = storage.create_filepath(str(file.id))
+
+            if filepath is not None:
+                self.zip_stream.add_path(filepath, arcname=file.name)
+
+        self.task = task
+
+        super().__init__(len(self.zip_stream), self._callback)
+
+    def _callback(self, total_size):
+        if self.task is not None:
+            if self.task.is_revoked:
+                raise UploadCanceledException
+
+            self.task.update_progress(total_size / len(self) * 100)
+            db.session.commit()
+
+    def __iter__(self):
+        for chunk in self.zip_stream:
+            self._update_size(len(chunk))
+
+            yield chunk
+
+
+class FileStreamGenerator(BaseStreamGenerator):
+    """Helper class to handle file stream uploads."""
+
+    def __init__(self, file, size, task):
+        self.file = file
+        self.task = task
+
+        super().__init__(size, self._callback)
+
+    def _callback(self, total_size):
+        if self.task is not None:
+            if self.task.is_revoked:
+                raise UploadCanceledException
+
+    def __iter__(self):
+        while True:
+            chunk = self.file.read(8192)
+
+            if not chunk:
+                break
+
+            self._update_size(len(chunk))
+
+            yield chunk
+
+
+def _make_error_template(message=None, response=None):
+    status = response.status_code if response is not None else None
+
     if message is None:
         try:
             # If the email address of the account is not confirmed yet, no deposits can
             # be created. Unfortunately, Zenodo only returns an HTML response in this
-            # case.
+            # case, so we try to catch that.
             if (
                 response.status_code == 403
                 and response.headers["Content-Type"] == "text/html; charset=utf-8"
@@ -121,20 +288,18 @@ def _handle_deposit_error(message=None, response=None):
         except:
             message = _("Unknown error.")
 
-    return False, render_template(
-        "zenodo/upload_error.html", status=response.status_code, message=message
-    )
+    return render_template("zenodo/upload_error.html", message=message, status=status)
 
 
-def _handle_revoked_task(deposit, client, token):
-    # If a given task was revoked, we attempt to delete the deposit again and just
-    # return an empty result.
-    client.delete(deposit, token=token)
-    return False, ""
+def _delete_deposit(deposit, client, token):
+    try:
+        client.delete(deposit["links"]["self"], token=token)
+    except:
+        pass
 
 
 @hookimpl
-def kadi_publish_record(record, provider, client, token, task):
+def kadi_publish_record(provider, record, form_data, user, client, token, task):
     if provider != PLUGIN_NAME:
         return None
 
@@ -146,61 +311,99 @@ def kadi_publish_record(record, provider, client, token, task):
         "metadata": {
             "upload_type": "dataset",
             "title": record.title,
-            "creators": [{"name": record.creator.identity.displayname}],
+            "creators": [{"name": user.identity.displayname}],
             "description": markdown_to_html(description),
             "license": record.license.name if record.license else "notspecified",
             "keywords": [tag.name for tag in record.tags],
         }
     }
 
+    form = ZenodoForm(formdata=MultiDict(form_data))
+
+    if not form.validate():
+        return False, _("Invalid form data.")
+
+    deposit = None
+
     try:
+        # Create a new deposit with the record metadata, which we can then use for
+        # uploading files.
         response = client.post("deposit/depositions", token=token, json=metadata)
+
         if response.status_code != 201:
-            return _handle_deposit_error(response=response)
+            return False, _make_error_template(response=response)
 
         deposit = response.json()
+        bucket_url = deposit["links"]["bucket"]
 
-        # Limited to local files at the moment.
-        files_query = record.active_files.filter(File.storage_type == "local")
-        num_files = files_query.count()
-
-        for index, file in enumerate(files_query):
-            if task is not None and task.is_revoked:
-                return _handle_revoked_task(deposit["links"]["self"], client, token)
-
-            # Zenodo supports file uploads up to 50GB.
-            if file.size > 50 * const.ONE_GB:
-                continue
-
-            with open_file(file) as f:
-                response = client.put(
-                    f"{deposit['links']['bucket']}/{file.name}", token=token, data=f
-                )
-                if response.status_code != 200:
-                    return _handle_deposit_error(response=response)
-
-            if task is not None:
-                task.update_progress((index + 1) / num_files * 100)
-                db.session.commit()
-
-        # Upload any extra metadata as JSON file called "_meta.json". If another file
-        # with that name exists, it will be overwritten, which we should probably handle
-        # better in the future.
-        if record.extras:
+        # Either upload all record files as a single ZIP archive or individually.
+        if form.package_files.data:
+            stream = ZipStreamGenerator(record, task)
             response = client.put(
-                f"{deposit['links']['bucket']}/_meta.json",
-                token=token,
-                data=json.dumps(record.extras, ensure_ascii=False, indent=2),
+                f"{bucket_url}/{record.identifier}.zip", token=token, data=stream
             )
+
             if response.status_code != 200:
-                return _handle_deposit_error(response=response)
+                _delete_deposit(deposit, client, token)
+                return False, _make_error_template(response=response)
+        else:
+            num_files = record.active_files.count()
 
-        if task is not None and task.is_revoked:
-            return _handle_revoked_task(deposit["links"]["self"], client, token)
+            for index, file in enumerate(record.active_files):
+                with open_file(file) as f:
+                    if f is None:
+                        continue
 
-        deposit_url = deposit["links"]["html"]
+                    stream = FileStreamGenerator(f, file.size, task)
+                    response = client.put(
+                        f"{bucket_url}/{file.name}", token=token, data=stream
+                    )
+
+                if task is not None:
+                    # This is not nearly as accurate as using the size of each file, but
+                    # it should suffice for now.
+                    task.update_progress((index + 1) / num_files * 100)
+                    db.session.commit()
+
+                if response.status_code != 200:
+                    _delete_deposit(deposit, client, token)
+                    return False, _make_error_template(response=response)
+
+        # Check whether exported record data should be uploaded as well.
+        if form.export_type.data:
+            export_types = (
+                [form.export_type.data]
+                if form.export_type.data != "both"
+                else ["json", "pdf"]
+            )
+
+            for export_type in export_types:
+                export_data = get_export_data(
+                    record,
+                    export_type,
+                    export_filter=form.export_filter.data,
+                    user=user,
+                )
+                response = client.put(
+                    f"{bucket_url}/{record.identifier}.{export_type}",
+                    token=token,
+                    data=export_data,
+                )
+
+                if response.status_code != 200:
+                    _delete_deposit(deposit, client, token)
+                    return False, _make_error_template(response=response)
+
+    except UploadCanceledException:
+        _delete_deposit(deposit, client, token)
+        return False, _("Upload canceled.")
 
     except Exception as e:
-        return _handle_deposit_error(message=repr(e))
+        if deposit is not None:
+            _delete_deposit(deposit, client, token)
 
-    return True, render_template("zenodo/upload_success.html", deposit_url=deposit_url)
+        return False, _make_error_template(message=repr(e))
+
+    return True, render_template(
+        "zenodo/upload_success.html", deposit_url=deposit["links"]["html"]
+    )

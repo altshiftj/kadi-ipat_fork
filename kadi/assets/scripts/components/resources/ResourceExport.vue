@@ -36,54 +36,18 @@
     </div>
     <div class="card mb-4 collapse" :id="`collapse-${suffix}`" v-if="isCustomizable">
       <div class="card-body">
-        <strong>{{ $t('Export data to exclude') }}</strong>
-        <hr class="mt-0">
-        <div class="form-check form-check-inline">
-          <input type="checkbox" class="form-check-input" :id="`user-${suffix}`" v-model="filter.user">
-          <label class="form-check-label" :for="`user-${suffix}`">{{ $t('User information') }}</label>
-        </div>
-        <div v-if="resourceType === 'record'">
-          <div class="form-check form-check-inline mt-2">
-            <input type="checkbox" class="form-check-input" :id="`collections-${suffix}`" v-model="filter.collections">
-            <label class="form-check-label" :for="`collections-${suffix}`">{{ $t('Collections') }}</label>
-          </div>
-          <br>
-          <label class="form-control-label mt-2" :for="`links-${suffix}`">{{ $t('Record links') }}</label>
-          <select class="custom-select custom-select-sm" :id="`links-${suffix}`" v-model="filter.links">
-            <option value=""></option>
-            <option value="out">{{ $t('Outgoing') }}</option>
-            <option value="in">{{ $t('Incoming') }}</option>
-            <option value="both">{{ $t('Both') }}</option>
-          </select>
-          <div v-if="extras.length > 0">
-            <div class="row mt-3 mb-2">
-              <div class="col-md-6">{{ $t('Extra metadata') }}</div>
-              <div class="col-md-6 d-md-flex justify-content-end mt-2 mt-md-0" v-if="exportType === 'json'">
-                <div class="form-check form-check-inline">
-                  <input type="checkbox"
-                         class="form-check-input"
-                         :id="`propagate-${suffix}`"
-                         v-model="filter.propagate">
-                  <label class="form-check-label" :for="`propagate-${suffix}`">
-                    {{ $t('Apply to linked records') }}
-                  </label>
-                </div>
-              </div>
-            </div>
-            <div class="card bg-light">
-              <div class="card-body">
-                <extras-selector :extras="extras" @select="filter.extras = $event"></extras-selector>
-              </div>
-            </div>
-          </div>
-        </div>
+        <resource-export-filter :resource-type="resourceType"
+                                :extras="extras"
+                                :allow-extras-propagation="exportType === 'json'"
+                                @filter="filter = $event">
+        </resource-export-filter>
       </div>
     </div>
     <div v-if="!loading" ref="preview">
       <div v-if="exportType === 'json'">
         <div class="card bg-light">
           <div class="mt-3 ml-3">
-            <pre class="text">{{ exportData }}</pre>
+            <pre class="text-preview">{{ exportData }}</pre>
           </div>
         </div>
       </div>
@@ -102,7 +66,7 @@
 </template>
 
 <style scoped>
-.text {
+.text-preview {
   max-height: 75vh;
 }
 </style>
@@ -115,13 +79,7 @@ export default {
       exportData: null,
       loading: true,
       showUpdateButton: false,
-      filter: {
-        user: false,
-        collections: false,
-        links: '',
-        extras: {},
-        propagate: false,
-      },
+      filter: {},
     };
   },
   props: {
@@ -135,42 +93,17 @@ export default {
   },
   computed: {
     downloadEndpoint() {
-      return `${this.endpoint}?download=true&filter=${this.getFilterString()}`;
+      return `${this.endpoint}?download=true&filter=${JSON.stringify(this.filter)}`;
     },
     isCustomizable() {
       return ['json', 'pdf'].includes(this.exportType);
     },
   },
   methods: {
-    getFilterString() {
-      const filter = {};
-
-      if (this.filter.user !== false) {
-        filter.user = this.filter.user;
-      }
-      if (this.filter.collections !== false) {
-        filter.collections = this.filter.collections;
-      }
-      if (this.filter.links !== '') {
-        filter.links = this.filter.links;
-
-        if (filter.links === 'both') {
-          filter.links = true;
-        }
-      }
-      if (Object.keys(this.filter.extras).length > 0) {
-        filter.extras = this.filter.extras;
-      }
-      if (this.filter.propagate) {
-        filter.propagate_extras = true;
-      }
-
-      return JSON.stringify(filter);
-    },
     updateExportData(scrollIntoView = false) {
       this.loading = true;
 
-      axios.get(this.endpoint, {params: {filter: this.getFilterString()}})
+      axios.get(this.endpoint, {params: {filter: JSON.stringify(this.filter)}})
         .then((response) => {
           this.exportData = response.data;
           this.loading = false;

@@ -23,8 +23,7 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.utils import compact_json
-from kadi.lib.web import download_stream
-from kadi.lib.web import download_string
+from kadi.lib.web import download_bytes
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.export import get_export_data
@@ -49,17 +48,11 @@ def get_collection_export_internal(id, export_type, qparams):
     if export_type not in export_types:
         return json_error_response(404)
 
-    if export_type == "json":
-        return download_string(
+    if export_type == "json" or qparams["preview"] or qparams["download"]:
+        file_ext = "png" if export_type == "qr" else export_type
+        return download_bytes(
             get_export_data(collection, export_type, export_filter=qparams["filter"]),
-            f"{collection.identifier}.json",
-            as_attachment=qparams["download"],
-        )
-
-    if qparams["preview"] or qparams["download"]:
-        return download_stream(
-            get_export_data(collection, export_type, export_filter=qparams["filter"]),
-            f"{collection.identifier}.png",
+            f"{collection.identifier}.{file_ext}",
             as_attachment=qparams["download"],
         )
 

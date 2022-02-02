@@ -6,11 +6,17 @@
 
 * Added a small "What's new" section to the homepage, which simply links to the
   changelog.
+* Added a new plugin hook `kadi_get_publication_form` to provide a custom form
+  template to be used when publishing records.
+* Added additional customization options when publishing records via the Zenodo
+  publication plugin.
 
 **Changes**
 
 * Changed the bulk record file download functionality to directly return a
   compressed ZIP archive as a stream, which can also be used via the API.
+* Adjusted the parameters of the `kadi_publish_record` plugin hook in relation
+  to the new `kadi_get_publication_form` hook.
 
 **Fixes**
 

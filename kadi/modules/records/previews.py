@@ -41,7 +41,7 @@ def preview_file(file):
     :return: The response object or ``None`` if the given file could not be found or has
         an incompatible storage type.
     """
-    storage = get_storage(storage_type=file.storage_type)
+    storage = get_storage(file.storage_type)
     filepath = storage.create_filepath(str(file.id))
 
     if filepath is None or not storage.exists(filepath):

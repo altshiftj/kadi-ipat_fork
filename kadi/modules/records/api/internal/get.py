@@ -28,8 +28,7 @@ from kadi.lib.db import escape_like
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.storage.core import get_storages
 from kadi.lib.utils import compact_json
-from kadi.lib.web import download_stream
-from kadi.lib.web import download_string
+from kadi.lib.web import download_bytes
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
@@ -64,16 +63,9 @@ def get_record_export_internal(id, export_type, qparams):
     if export_type not in export_types:
         return json_error_response(404)
 
-    if export_type == "json":
-        return download_string(
-            get_export_data(record, export_type, export_filter=qparams["filter"]),
-            f"{record.identifier}.json",
-            as_attachment=qparams["download"],
-        )
-
-    if qparams["preview"] or qparams["download"]:
-        file_ext = "pdf" if export_type == "pdf" else "png"
-        return download_stream(
+    if export_type == "json" or qparams["preview"] or qparams["download"]:
+        file_ext = "png" if export_type == "qr" else export_type
+        return download_bytes(
             get_export_data(record, export_type, export_filter=qparams["filter"]),
             f"{record.identifier}.{file_ext}",
             as_attachment=qparams["download"],

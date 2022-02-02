@@ -11,15 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from io import BytesIO
 from urllib.parse import urlparse
 
 from flask import current_app
 
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
-from kadi.lib.web import download_stream
-from kadi.lib.web import download_string
+from kadi.lib.web import download_bytes
 from kadi.lib.web import get_locale
 from kadi.lib.web import get_next_url
 from kadi.lib.web import make_next_url
@@ -118,32 +116,18 @@ def test_static_url(monkeypatch):
     assert static_url("foo") == f"{base_url}/static/bar"
 
 
-def test_download_stream(request_context):
+def test_download_bytes(request_context):
     """Test if downloading binary streams works correctly."""
     data = b"test"
-    filename = "test.dat"
-    response = download_stream(BytesIO(data), filename)
+    filename = "test.txt"
+    response = download_bytes(data, filename)
     response.direct_passthrough = False
 
     assert response.status_code == 200
     assert response.data == data
     assert response.content_length == len(data)
-    assert response.mimetype == "application/octet-stream"
-    assert response.headers["Content-Disposition"] == f"attachment; filename={filename}"
-
-
-def test_download_string(request_context):
-    """Test if downloading strings works correctly."""
-    data = "test"
-    filename = "test.txt"
-    response = download_string(data, filename, as_attachment=False)
-    response.direct_passthrough = False
-
-    assert response.status_code == 200
-    assert response.data.decode() == data
-    assert response.content_length == len(data)
     assert response.mimetype == "text/plain"
-    assert response.headers["Content-Disposition"] == f"inline; filename={filename}"
+    assert response.headers["Content-Disposition"] == f"attachment; filename={filename}"
 
 
 def test_get_locale(client):

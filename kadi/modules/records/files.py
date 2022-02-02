@@ -158,7 +158,7 @@ def remove_files(files, delete_from_db=True):
     for file in files:
         delete_file(file, create_revision=False)
 
-        storage = get_storage(storage_type=file.storage_type)
+        storage = get_storage(file.storage_type)
         filepath = storage.create_filepath(str(file.id))
 
         if filepath is not None:
@@ -199,7 +199,7 @@ def open_file(file, mode="rb", encoding=None):
     :param mode: (optional) The mode to open the file with.
     :param encoding: (optional) The encoding of the file if opening it in text mode.
     """
-    storage = get_storage(storage_type=file.storage_type)
+    storage = get_storage(file.storage_type)
     filepath = storage.create_filepath(str(file.id))
 
     if filepath is None:
@@ -221,7 +221,7 @@ def download_file(file):
     :return: The response object or ``None`` if the given file could not be found or has
         an incompatible storage type.
     """
-    storage = get_storage(storage_type=file.storage_type)
+    storage = get_storage(file.storage_type)
     filepath = storage.create_filepath(str(file.id))
 
     if filepath is None or not storage.exists(filepath):
@@ -255,7 +255,7 @@ def stream_files(record):
     zip_stream = ZipStream(compress_type=zipfile.ZIP_DEFLATED)
 
     for file in record.active_files:
-        storage = get_storage(storage_type=file.storage_type)
+        storage = get_storage(file.storage_type)
         filepath = storage.create_filepath(str(file.id))
 
         if filepath is not None:
@@ -283,7 +283,7 @@ def get_custom_mimetype(file, base_mimetype=None):
     :return: The custom MIME type or ``None`` if no valid custom MIME type was found.
     """
     if base_mimetype is None:
-        storage = get_storage(storage_type=file.storage_type)
+        storage = get_storage(file.storage_type)
         filepath = storage.create_filepath(str(file.id))
 
         if filepath is not None:

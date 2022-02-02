@@ -251,7 +251,7 @@ def publish_record(id, provider):
             flash(_("A publishing task is already in progress."), "info")
             return redirect(endpoint)
 
-        task = start_publish_record_task(record, provider)
+        task = start_publish_record_task(provider, record, dict(request.form))
 
         if not task:
             flash(_("Error starting publishing task."), "danger")

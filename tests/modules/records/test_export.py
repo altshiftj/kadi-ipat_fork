@@ -48,7 +48,7 @@ def test_get_export_data_json(dummy_collection, dummy_record, dummy_user, new_re
 
     assert json_data is not None
 
-    record_data = json.loads(json_data)
+    record_data = json.loads(json_data.read().decode())
 
     assert "files" in record_data
     assert "links" in record_data

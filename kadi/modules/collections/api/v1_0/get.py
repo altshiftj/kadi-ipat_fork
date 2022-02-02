@@ -33,8 +33,7 @@ from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
-from kadi.lib.web import download_stream
-from kadi.lib.web import download_string
+from kadi.lib.web import download_bytes
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -412,8 +411,6 @@ def get_collection_export(id, export_type, qparams):
         export_filter["user"] = True
 
     data = get_export_data(collection, export_type, export_filter=export_filter)
+    file_ext = "png" if export_type == "qr" else export_type
 
-    if export_type == "json":
-        return download_string(data, f"{collection.identifier}.json")
-
-    return download_stream(data, f"{collection.identifier}.png")
+    return download_bytes(data, f"{collection.identifier}.{file_ext}")

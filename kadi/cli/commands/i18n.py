@@ -63,7 +63,8 @@ def _pybabel_extract(translations_path):
 
 
 def _load_plugins():
-    # Load all plugins, since they might specify a custom translations path.
+    # Always load all plugins, even if not configured, since they might specify a custom
+    # translations path.
     current_app.plugin_manager.load_setuptools_entrypoints(
         current_app.config["PLUGIN_ENTRYPOINT"]
     )

@@ -112,7 +112,7 @@ def start_merge_chunks_task(upload, user=None):
 @celery.task(
     name="kadi.records.publish_record", soft_time_limit=const.ONE_HOUR, bind=True
 )
-def _publish_record_task(self, record_id, provider, locale, **kwargs):
+def _publish_record_task(self, provider, record_id, form_data, locale, **kwargs):
     task = Task.query.get(self.request.id)
 
     if task.is_revoked:
@@ -128,7 +128,9 @@ def _publish_record_task(self, record_id, provider, locale, **kwargs):
         # the user's locale the usual way, we instead force the locale that was given to
         # us.
         with force_locale(locale):
-            success, template = publish_record(record, provider, user=user, task=task)
+            success, template = publish_record(
+                provider, record, form_data=form_data, user=user, task=task
+            )
 
         if not task.is_revoked:
             if not success:
@@ -147,7 +149,9 @@ def _publish_record_task(self, record_id, provider, locale, **kwargs):
     return success
 
 
-def start_publish_record_task(record, provider, user=None, force_locale=True):
+def start_publish_record_task(
+    provider, record, form_data=None, user=None, force_locale=True
+):
     """Publish a record using a given provider in a background task.
 
     The created task will be kept in the database and the user that started the task
@@ -155,8 +159,10 @@ def start_publish_record_task(record, provider, user=None, force_locale=True):
 
     Note that this function issues one or more database commits.
 
-    :param record: The record to publish.
     :param provider: The unique name of the publication provider.
+    :param record: The record to publish.
+    :param form_data: (optional) Form data as dictionary to customize the publication
+        process.
     :param user: (optional) The user that started the task. Defaults to the current
         user.
     :param force_locale: (optional) Flag indicating whether the current locale as
@@ -166,6 +172,7 @@ def start_publish_record_task(record, provider, user=None, force_locale=True):
     :return: The new task object if the task was started successfully, ``None``
         otherwise.
     """
+    form_data = form_data if form_data is not None else {}
     user = user if user is not None else current_user
 
     if force_locale:
@@ -175,7 +182,7 @@ def start_publish_record_task(record, provider, user=None, force_locale=True):
 
     return launch_task(
         "kadi.records.publish_record",
-        args=(record.id, provider, locale),
+        args=(provider, record.id, form_data, locale),
         user=user,
         keep=True,
         notify=True,

@@ -41,11 +41,11 @@ class NavFooterField(JSONField):
 
         if valuelist:
             if not isinstance(self.data, list):
-                raise ValueError(_("Invalid data."))
+                raise ValueError(_("Invalid data structure."))
 
             for item in self.data:
                 if not isinstance(item, list) or len(item) != 2:
-                    raise ValueError(_("Invalid data."))
+                    raise ValueError(_("Invalid data structure."))
 
 
 class BaseConfigForm(KadiForm):

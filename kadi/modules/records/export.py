@@ -595,7 +595,8 @@ def _get_json_data(record, export_filter, user):
         schema = CollectionSchema(many=True, exclude=exclude_attrs)
         record_data["collections"] = schema.dump(collections)
 
-    return json.dumps(record_data, ensure_ascii=False, indent=2, sort_keys=True)
+    json_data = json.dumps(record_data, ensure_ascii=False, indent=2, sort_keys=True)
+    return BytesIO(json_data.encode())
 
 
 def _get_pdf_data(record, export_filter, user):
@@ -673,8 +674,8 @@ def get_export_data(record, export_type, export_filter=None, user=None):
 
     :param user: (optional) The user to check for various access permissions when
         generating the export data. Defaults to the current user.
-    :return: The exported record data, depending on the given export type, or ``None``
-        if an unknown export type was given.
+    :return: The exported record data as an in-memory byte stream or ``None`` if an
+        unknown export type was given.
     """
     export_filter = export_filter if export_filter is not None else {}
     user = user if user is not None else current_user

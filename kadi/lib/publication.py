@@ -114,7 +114,7 @@ def get_publication_provider(provider, user=None):
     return find_dict_in_list(providers, "name", provider)
 
 
-def publish_record(record, provider, user=None, task=None):
+def publish_record(provider, record, form_data=None, user=None, task=None):
     """Publish a record using a given provider.
 
     Uses the ``"kadi_publish_record"`` plugin hook to select the suitable publication
@@ -122,8 +122,10 @@ def publish_record(record, provider, user=None, task=None):
 
     Note that this function issues one or more database commits.
 
-    :param record: The record to publish.
     :param provider: The unique name of the publication provider.
+    :param record: The record to publish.
+    :param form_data: (optional) Form data as dictionary to customize the publication
+        process.
     :param user: (optional) The user that started the publication process. Defaults to
         the current user.
     :param task: (optional) A :class:`.Task` object that that may be provided if this
@@ -132,6 +134,7 @@ def publish_record(record, provider, user=None, task=None):
         a (HTML) template further describing the result in a user-readable manner,
         depending on the provider.
     """
+    form_data = form_data if form_data is not None else {}
     user = user if user is not None else current_user
 
     oauth2_token = get_oauth2_token(
@@ -148,8 +151,10 @@ def publish_record(record, provider, user=None, task=None):
     try:
         result = run_hook(
             "kadi_publish_record",
-            record=record,
             provider=provider,
+            record=record,
+            form_data=form_data,
+            user=user,
             client=oauth.create_client(provider),
             token=oauth2_token.to_token(),
             task=task,

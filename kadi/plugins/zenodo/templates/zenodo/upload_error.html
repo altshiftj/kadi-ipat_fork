@@ -13,7 +13,7 @@
  # limitations under the License. #}
 
 <i class="fas fa-exclamation-triangle"></i>
-<strong>{% trans %}Error uploading record.{% endtrans %}</strong>
+<strong>{% trans %}Error uploading resource.{% endtrans %}</strong>
 <br>
-{% trans %}The following error occured while uploading the record to Zenodo:{% endtrans %}
-<em>{{ message }}</em> ({{ status }})
+{% trans %}The following error occured while uploading the resource to Zenodo:{% endtrans %}
+<em>{{ message }}</em> {% if status %}({{ status }}){% endif %}

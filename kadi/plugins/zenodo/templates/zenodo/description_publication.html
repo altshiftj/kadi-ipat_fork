@@ -12,37 +12,33 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
+<p>
+  <i class="fas fa-exclamation-circle"></i>
+  {% trans trimmed %}
+    Note that records uploaded to Zenodo will not be published directly, i.e. each record can be reviewed and edited via
+    Zenodo before publishing.
+  {% endtrans %}
+  {% trans em_open="<em>" | safe, em_close="</em>" | safe, trimmed %}
+    All records will be uploaded as type {{ em_open }}Dataset{{ em_close }}.
+  {% endtrans %}
+  {% trans %}Furthermore, your current display name will be used as the first author in Zenodo.{% endtrans %}
+</p>
 {% trans trimmed %}
-  Note that records uploaded to Zenodo will not be published directly, i.e. each record can be reviewed and edited via
-  Zenodo before publishing.
+  Besides the files of this record, the following record metadata will always be used for the Zenodo upload:
 {% endtrans %}
-{% trans %}The following metadata of a record will be used for the upload to Zenodo:{% endtrans %}
 <ul>
   <li>{% trans %}Title{% endtrans %}</li>
   <li>{% trans %}License{% endtrans %}</li>
   <li>
     {% trans %}Description{% endtrans %}
-    <em class="text-muted">
+    <span class="text-muted">
       ({% trans %}Note that Zenodo only supports a limited amount of Markdown/HTML tags{% endtrans %})
-    </em>
+    </span>
   </li>
   <li>
     {% trans %}Tags{% endtrans %}
-    <em class="text-muted">
-      ({% trans %}Tags will be used as keywords in Zenodo{% endtrans %})
-    </em>
-  </li>
-  <li>
-    {% trans %}Creator{% endtrans %}
-    <em class="text-muted">
-      ({% trans %}The display name of the record's creator will be used as the first author in Zenodo{% endtrans %})
-    </em>
-  </li>
-  <li>
-    {% trans %}Extras{% endtrans %}
-    <em class="text-muted">
-      ({% trans %}Any extra metadata will be uploaded as a separate JSON file called "_meta.json"{% endtrans %})
-    </em>
+    <span class="text-muted">
+      ({% trans %}Will be used as keywords in Zenodo{% endtrans %})
+    </span>
   </li>
 </ul>
-{% trans %}All records will be uploaded as <em>Dataset</em>.{% endtrans %}

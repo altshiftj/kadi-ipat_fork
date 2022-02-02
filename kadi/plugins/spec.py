@@ -126,8 +126,24 @@ def kadi_get_publication_providers():
 
 
 @hookspec(firstresult=True)
-def kadi_publish_record(record, provider, client, token, task):
-    """Hook for publishing a record using a given provider.
+def kadi_get_publication_form(provider, record):
+    """Hook for collecting a record publication form template of a specific provider.
+
+    Each plugin has to check the given provider and decide whether it should return a
+    form template or not, otherwise it has to return ``None``. The data obtained via the
+    form will be passed into the :func:`kadi_publish_record` hook as ``form_data``,
+    where it may be used to further customize the publication process.
+
+    Needs to be used together with :func:`kadi_publish_record`.
+
+    :param provider: The unique name of the publication provider.
+    :param record: The record to publish.
+    """
+
+
+@hookspec(firstresult=True)
+def kadi_publish_record(provider, record, form_data, user, client, token, task):
+    """Hook for publishing a record using a specific provider.
 
     Each plugin has to check the given provider and decide whether it should start the
     publishing process, otherwise it has to return ``None``. After performing the
@@ -139,8 +155,11 @@ def kadi_publish_record(record, provider, client, token, task):
     Needs to be used together with :func:`kadi_get_publication_providers`. Note that the
     hook chain will stop after the first returned result that is not ``None``.
 
-    :param record: The record to publish.
     :param provider: The unique name of the publication provider.
+    :param record: The record to publish.
+    :param form_data: Form data as dictionary to customize the publication process, see
+        :func:`kadi_get_publication_form`.
+    :param user: The user that started the publication process.
     :param client: The OAuth2 client to use for authenticated requests together with the
         token.
     :param token: The OAuth2 token to use for authenticated requests together with the
