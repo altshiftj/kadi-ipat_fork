@@ -337,3 +337,16 @@ def kadi_get_storages():
     If a storage with the same ``storage_type`` is already registered, the newly
     returned storage is ignored.
     """
+
+
+@hookspec
+def kadi_register_capabilities():
+    """Hook for registering capabilities of a kadi instance.
+
+    A capability can be e.g. a installed external program or database extension that
+    must be present so that some plugins or internal kadi features work correctly.
+
+    Either a single or a list of strings representing the capabilities can be returned.
+    Ensure that the string identifying a capability is unique. Return ``None`` if
+    internal requirements for the capability are not met.
+    """

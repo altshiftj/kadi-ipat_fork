@@ -289,6 +289,18 @@ def _init_i18n(app):
     app.config["BABEL_TRANSLATION_DIRECTORIES"] = translations_path
 
 
+def _register_capabilities(app):
+    capabilities = []
+
+    for capability in flatten_list(run_hook("kadi_register_capabilities")):
+        if capability not in capabilities:
+            capabilities.append(capability)
+        else:
+            warnings.warn(f"Capability '{capability}' is already added.")
+
+    app.config["CAPABILITIES"].append(capabilities)
+
+
 def _register_storages(app):
     storages = {}
 
@@ -310,6 +322,7 @@ def _init_app(app):
     # Register miscellaneous plugin hooks and perform other miscellaneous
     # initializations.
     with app.app_context():
+        _register_capabilities(app)
         run_hook("kadi_register_oauth2_providers", registry=oauth)
         _init_i18n(app)
         _register_storages(app)

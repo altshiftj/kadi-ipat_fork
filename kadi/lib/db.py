@@ -19,6 +19,7 @@ from sqlalchemy.orm.properties import ColumnProperty
 from sqlalchemy.orm.properties import RelationshipProperty
 from sqlalchemy.schema import CheckConstraint
 from sqlalchemy.schema import Index
+from sqlalchemy.sql import text
 
 from kadi.ext.db import db
 from kadi.lib.utils import utcnow
@@ -392,3 +393,28 @@ def aquire_lock(obj):
         .filter(obj.__class__.id == obj.id)
         .first()
     )
+
+
+def has_extension(extension_name):
+    """Checks if a given database extension is installed.
+
+    Currently only supported for PostgreSQL databases.
+
+    :param extension_name: The name of the extension.
+    :return: ``True`` if the extension is installed, ``False`` if the extension is not
+        installed, the database is not reachable or the database is not PostgreSQL.
+    """
+    if db.engine.name != "postgresql":
+        return False
+
+    try:
+        with db.engine.connect() as connection:
+            return (
+                connection.execute(
+                    text("SELECT * FROM pg_extension where extname=:extname"),
+                    {"extname": extension_name},
+                ).first()
+                is not None
+            )
+    except:
+        return False

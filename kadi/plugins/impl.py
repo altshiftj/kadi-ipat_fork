@@ -15,6 +15,7 @@
 from flask import current_app
 from flask import render_template
 
+from kadi.lib.db import has_extension
 from kadi.lib.storage.local import LocalStorage
 from kadi.modules.records.previews import get_builtin_preview_data
 from kadi.modules.workflows.core import get_custom_mimetype
@@ -42,3 +43,8 @@ def kadi_get_storages():
         root_directory=current_app.config["STORAGE_PATH"],
         max_size=current_app.config["MAX_UPLOAD_SIZE"],
     )
+
+
+@hookimpl(tryfirst=True)
+def kadi_register_capabilities():
+    return "timescaledb" if has_extension("timescaledb") else None
