@@ -146,6 +146,8 @@ class BaseConfig:
 
     BROADCAST_MESSAGE = ""
 
+    CAPABILITIES = []
+
     CHANGELOG_URL = "https://kadi4mat.readthedocs.io/en/stable/HISTORY.html"
 
     EXPERIMENTAL_FEATURES = True

@@ -22,6 +22,7 @@ from kadi.lib.db import escape_like
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.db import get_class_of_relationship
 from kadi.lib.db import get_column_type
+from kadi.lib.db import has_extension
 from kadi.lib.db import is_column
 from kadi.lib.db import is_many_relationship
 from kadi.lib.db import is_relationship
@@ -200,3 +201,10 @@ def test_escape_like():
     assert escape_like("test") == "test"
     assert escape_like("test%_\\") == "test\\%\\_\\\\"
     assert escape_like("test%_/", escape="/") == "test/%/_//"
+
+
+def test_has_extension():
+    """Test if the "has_extension" function works correctly."""
+    # plpgsql is installed by default in PostgreSQL 9.0 and later.
+    assert has_extension("plpgsql") is True
+    assert has_extension("timescaledb") is False
