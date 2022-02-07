@@ -11,7 +11,7 @@
 * Added additional customization options when publishing records via the Zenodo
   publication plugin.
 * Added a plugin hook `kadi_register_capabilities` to register capabilities of
-  a kadi instance e.g. whether certain database extensions are installed.
+  a Kadi instance e.g. whether certain database extensions are installed.
 
 **Changes**
 

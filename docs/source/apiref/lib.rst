@@ -39,6 +39,13 @@ Cache
     :members:
     :show-inheritance:
 
+Capabilities
+------------
+
+.. automodule:: kadi.lib.capabilities
+    :members:
+    :show-inheritance:
+
 Config
 ------
 

@@ -277,18 +277,6 @@ def _init_celery(app):
     celery.tasks.register(_send_mail_task)
 
 
-def _init_i18n(app):
-    # See also "kadi.cli.commands.i18n".
-    translations_path = app.config["BACKEND_TRANSLATIONS_PATH"]
-    plugin_translations_paths = run_hook("kadi_get_translations_paths")
-
-    if plugin_translations_paths:
-        # List the main translations path last, so it will take precedence.
-        translations_path = f"{';'.join(plugin_translations_paths)};{translations_path}"
-
-    app.config["BABEL_TRANSLATION_DIRECTORIES"] = translations_path
-
-
 def _register_capabilities(app):
     capabilities = []
 
@@ -315,26 +303,38 @@ def _register_storages(app):
     app.config["STORAGES"] = storages
 
 
+def _init_i18n(app):
+    # See also "kadi.cli.commands.i18n".
+    translations_path = app.config["BACKEND_TRANSLATIONS_PATH"]
+    plugin_translations_paths = run_hook("kadi_get_translations_paths")
+
+    if plugin_translations_paths:
+        # List the main translations path last, so it will take precedence.
+        translations_path = f"{';'.join(plugin_translations_paths)};{translations_path}"
+
+    app.config["BABEL_TRANSLATION_DIRECTORIES"] = translations_path
+
+
 def _init_app(app):
     # Register custom URL converters.
     app.url_map.converters["identifier"] = IdentifierConverter
 
-    # Register miscellaneous plugin hooks and perform other miscellaneous
-    # initializations.
+    # Initialize Elasticsearch.
+    es.init_app(app)
+
+    if app.config["ELASTICSEARCH_HOSTS"]:
+        SearchableMixin.register_search_listeners()
+
+    # Perform all remaining initializations, starting with the capabilities.
     with app.app_context():
         _register_capabilities(app)
-        run_hook("kadi_register_oauth2_providers", registry=oauth)
-        _init_i18n(app)
         _register_storages(app)
+        _init_i18n(app)
+        run_hook("kadi_register_oauth2_providers", registry=oauth)
 
     setup_revisions()
     init_auth_providers(app)
-
     TimestampMixin.register_timestamp_listener()
-
-    es.init_app(app)
-    if app.config["ELASTICSEARCH_HOSTS"]:
-        SearchableMixin.register_search_listeners()
 
 
 def _register_blueprints(app):

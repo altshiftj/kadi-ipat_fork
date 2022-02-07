@@ -15,9 +15,9 @@ from flask import current_app
 
 
 def has_capabilities(*capabilities):
-    """Checks if the kadi instance has all given capabilities.
+    """Check if the current Kadi instance has all given capabilities.
 
-    :param capabilities: List of capabilities to check.
+    :param capabilities: One or more capabilities to check.
     :return: ``True`` if all given capabilities are available, ``False`` otherwise.
     """
     satisfied_capabilities = [

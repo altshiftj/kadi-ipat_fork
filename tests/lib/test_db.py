@@ -33,7 +33,9 @@ from kadi.lib.db import unique_constraint
 from kadi.lib.db import values_constraint
 from kadi.lib.resources.utils import add_link
 from kadi.lib.resources.utils import remove_link
+from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
+from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 
 
@@ -129,10 +131,7 @@ def test_unique_constraint():
 
 def test_check_constraint():
     """Test if check constraints are generated correctly."""
-    assert (
-        check_constraint("char_length(test) >= 0", "test_length").name
-        == "ck_test_length"
-    )
+    assert check_constraint("test", "test").name == "ck_test"
 
 
 def test_length_constraint():
@@ -169,28 +168,34 @@ def test_get_class_by_tablename():
 
 def test_get_class_of_relationship():
     """Test if determining the class of a relationship works correctly."""
+    assert get_class_of_relationship(Record, "creator") == User
+    assert get_class_of_relationship(Record, "files") == File
     assert get_class_of_relationship(Record, "collections") == Collection
 
 
 def test_get_column_type(db):
     """Test if determining the column type of a model works correctly."""
     assert isinstance(get_column_type(Record, "identifier"), db.Text)
+    assert get_column_type(Record, "files") is None
 
 
 def test_is_column():
     """Test if columns of a model are determined correctly."""
     assert is_column(Record, "identifier")
-    assert not is_column(Record, "collections")
+    assert not is_column(Record, "creator")
 
 
 def test_is_relationship():
     """Test if relationships of a model are determined correctly."""
+    assert is_relationship(Record, "creator")
+    assert is_relationship(Record, "files")
     assert is_relationship(Record, "collections")
     assert not is_relationship(Record, "identifier")
 
 
 def test_is_many_relationship():
     """Test if many-relationships of a model are determined correctly."""
+    assert is_many_relationship(Record, "files")
     assert is_many_relationship(Record, "collections")
     assert not is_many_relationship(Record, "creator")
     assert not is_many_relationship(Record, "identifier")
@@ -205,6 +210,6 @@ def test_escape_like():
 
 def test_has_extension():
     """Test if the "has_extension" function works correctly."""
-    # plpgsql is installed by default in PostgreSQL 9.0 and later.
-    assert has_extension("plpgsql") is True
     assert has_extension("timescaledb") is False
+    # "plpgsql" is installed by default in PostgreSQL 9.0 and later.
+    assert has_extension("plpgsql") is True

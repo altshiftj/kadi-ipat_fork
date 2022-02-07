@@ -162,23 +162,6 @@ variables that can be used, as their values differ by system and personal prefer
 Backend development
 -------------------
 
-Managing dependencies
-~~~~~~~~~~~~~~~~~~~~~
-
-All Python dependencies are currently specified via the ``requirements.txt`` files,
-which list all direct dependencies used in the project. All package versions are pinned
-in order to ensure installations that are mostly deterministic. In order to check for
-new package versions, the following helper script that is included in the Kadi4Mat
-source code can be used:
-
-.. code-block:: bash
-
-    ${HOME}/workspace/kadi/bin/check_requirements.py
-
-Especially in case of major updates, any updated dependencies should always be checked
-for potentially breaking changes beforehand and for any issues that may arise in the
-application after the update.
-
 .. _development-general-backend-db-models:
 
 Adjusting or adding database models
@@ -209,6 +192,23 @@ running the following command:
 
 Note that when adjusting existing models further steps may be necessary to migrate any
 existing data as well.
+
+Managing dependencies
+~~~~~~~~~~~~~~~~~~~~~
+
+All Python dependencies are currently specified via the ``requirements.txt`` files,
+which list all direct dependencies used in the project. All package versions are pinned
+in order to ensure installations that are mostly deterministic. In order to check for
+new package versions, the following helper script that is included in the Kadi4Mat
+source code can be used:
+
+.. code-block:: bash
+
+    ${HOME}/workspace/kadi/bin/check_requirements.py
+
+Especially in case of major updates, any updated dependencies should always be checked
+for potentially breaking changes beforehand and for any issues that may arise in the
+application after the update.
 
 Frontend development
 --------------------
@@ -243,8 +243,15 @@ manager of `Node.js <https://nodejs.org/en>`__. The corresponding ``npm`` comman
 the dependencies and configuration options as specified in the ``package.json`` file, so
 it must always be run somewhere inside the application's root directory. Additionally, a
 ``package-lock.json`` file is generated automatically each time the ``package.json``
-file is updated by ``npm`` to ensure deterministic installations. In order to check all
-dependencies for any updates, the following command can be used:
+file is updated by ``npm`` to ensure deterministic installations. In order to install a
+new dependency, the following command can be used.
+
+.. code-block:: bash
+
+    npm install <package>
+
+This will add the new dependency to ``package.json`` automatically. In order to check
+all existing dependencies for updates, the following command can be used:
 
 .. code-block:: bash
 
@@ -258,7 +265,7 @@ commands can be used:
 .. code-block:: bash
 
     npm update                  # Automatically update all packages with compatible versions
-    npm install <package>@x.y.z # Force the update of a package, e.g. for major version updates
+    npm install <package>@x.y.z # Install version x.y.z (e.g. a new major version) of a package
 
 Especially in case of major updates, any updated dependencies should always be checked
 for potentially breaking changes beforehand and for any issues that may arise in the
