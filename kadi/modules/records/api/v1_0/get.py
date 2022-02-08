@@ -240,7 +240,7 @@ def get_record_by_identifier(identifier):
     " order.",
 )
 def get_record_links(id, page, per_page, qparams):
-    """Get the record links of the record specified by the given *id*."""
+    """Get the direct record links of the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
 
     record_ids_query = (
@@ -301,8 +301,8 @@ def get_record_links(id, page, per_page, qparams):
 def get_record_link(record_id, link_id):
     """Get a record link.
 
-    Will return the (outgoing) record link specified by the given *link_id* from the
-    record specified by the given *record_id*.
+    Will return the direct (outgoing) record link specified by the given *link_id* from
+    the record specified by the given *record_id*.
     """
     record = Record.query.get_active_or_404(record_id)
     record_link = RecordLink.query.get_or_404(link_id)

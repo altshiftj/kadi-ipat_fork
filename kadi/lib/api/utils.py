@@ -65,11 +65,11 @@ def reqbody(data, description="", type="json"):
 
             {
                 "<field>": {
-                    "type": "integer",
-                    # Can be omitted, defaults to False.
+                    "type": "Integer",
+                    # Defaults to False.
                     "required": True,
                     # Flag indicating whether multiple values for the same key can be
-                    # given or not. Can be omitted, defaults to False.
+                    # given or not. Defaults to False.
                     "many": False,
                 }
             }
