@@ -25,19 +25,18 @@
   </csv-viewer>
 </div>
 <div v-if="previewData.type === 'image'">
-  <div class="border border-muted bg-light text-center">
-    <img class="img-fluid" :src="previewData.data">
-  </div>
+  <builtin-viewer :preview-type="previewData.type" :url="previewData.data" :file-size="{{ file.size }}">
+  </builtin-viewer>
 </div>
 <div v-if="previewData.type === 'markdown'">
   <markdown-viewer :lines="previewData.data.lines" :encoding="previewData.data.encoding"></markdown-viewer>
 </div>
 <div v-if="previewData.type === 'pdf'">
-  <iframe class="w-100 vh-75 border border-muted rounded" frameborder="0" allowfullscreen :src="previewData.data">
-  </iframe>
+  <builtin-viewer :preview-type="previewData.type" :url="previewData.data" :file-size="{{ file.size }}">
+  </builtin-viewer>
 </div>
 <div v-if="previewData.type === 'stl'">
-  <stl-viewer :model-url="previewData.data"></stl-viewer>
+  <stl-viewer :model-url="previewData.data" :file-size="{{ file.size }}"></stl-viewer>
 </div>
 <div v-if="previewData.type === 'video'">
   <video class="w-100" preload="metadata" controls :src="previewData.data"></video>

@@ -47,7 +47,7 @@ def preview_file(file):
     if filepath is None or not storage.exists(filepath):
         return None
 
-    # See also ".files.download_file".
+    # See ".files.download_file" for why we use a file path here.
     return send_file(
         filepath,
         mimetype=file.magic_mimetype,
@@ -192,10 +192,7 @@ def get_builtin_preview_data(file):
                 return "csv", preview_data
 
     # Images that can be previewed directly.
-    if (
-        file.magic_mimetype in current_app.config["IMAGE_MIMETYPES"]
-        and file.size <= current_app.config["PREVIEW_MAX_SIZE"]
-    ):
+    if file.magic_mimetype in current_app.config["IMAGE_MIMETYPES"]:
         return "image", url_for(
             "api.preview_file", record_id=file.record_id, file_id=file.id
         )
@@ -223,20 +220,20 @@ def get_builtin_preview_data(file):
             if preview_data is not None:
                 return "markdown", preview_data
 
-    if (
-        file.magic_mimetype == "application/pdf"
-        and file.size <= current_app.config["PREVIEW_MAX_SIZE"]
-    ):
+    if file.magic_mimetype == "application/pdf":
         return "pdf", url_for(
             "api.preview_file", record_id=file.record_id, file_id=file.id
         )
 
-    if (
-        file.magic_mimetype in ["text/plain", "application/octet-stream"]
-        and file.mimetype
-        in ["application/sla", "model/stl", "model/x.stl-ascii", "model/x.stl-binary"]
-        and file.size <= current_app.config["PREVIEW_MAX_SIZE"]
-    ):
+    if file.magic_mimetype in [
+        "text/plain",
+        "application/octet-stream",
+    ] and file.mimetype in [
+        "application/sla",
+        "model/stl",
+        "model/x.stl-ascii",
+        "model/x.stl-binary",
+    ]:
         return "stl", url_for(
             "api.download_file", record_id=file.record_id, file_id=file.id
         )

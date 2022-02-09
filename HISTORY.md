@@ -19,6 +19,9 @@
   compressed ZIP archive as a stream, which can also be used via the API.
 * Adjusted the parameters of the `kadi_publish_record` plugin hook in relation
   to the new `kadi_get_publication_form` hook.
+* Added a `file` parameter to the `kadi_get_preview_templates` plugin hook.
+* Added a button to some preview components to force the preview to be loaded
+  on demand for large files.
 
 **Fixes**
 

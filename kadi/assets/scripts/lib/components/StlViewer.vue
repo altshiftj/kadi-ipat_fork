@@ -13,35 +13,42 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card bg-light p-1" ref="container">
-    <div class="text-muted ml-1" v-if="error">
-      <i class="fas fa-exclamation-triangle mr-1"></i> {{ error }}
+  <div>
+    <div v-if="fileSize > maxFileSize && !forceLoad">
+      <button class="btn btn-sm btn-light mb-2" @click="loadFile">
+        <i class="fas fa-eye"></i> {{ $t('Load preview') }}
+      </button>
     </div>
-    <div v-else>
-      <div class="toolbar mr-1" v-if="!loading">
-        <button type="button"
-                class="btn btn-link text-muted"
-                :title="$t('Toggle wireframe')"
-                @click="toggleWireframe">
-          <i class="fas fa-cube"></i>
-        </button>
-        <button type="button"
-                class="btn btn-link text-muted"
-                :title="$t('Reset view')"
-                @click="resetView">
-          <i class="fas fa-eye"></i>
-        </button>
-        <button type="button"
-                class="btn btn-link text-muted"
-                :title="$t('Toggle fullscreen')"
-                @click="toggleFullscreen">
-          <i class="fas fa-expand"></i>
-        </button>
+    <div class="card bg-light p-1" ref="container" v-else>
+      <div class="text-muted ml-1" v-if="error">
+        <i class="fas fa-exclamation-triangle mr-1"></i> {{ error }}
       </div>
-      <div class="text-muted ml-1" v-if="loading">
-        <i class="fas fa-circle-notch fa-spin mr-1"></i> {{ $t('Loading model...') }}
+      <div v-else>
+        <div class="toolbar mr-1" v-if="!loading">
+          <button type="button"
+                  class="btn btn-link text-muted"
+                  :title="$t('Toggle wireframe')"
+                  @click="toggleWireframe">
+            <i class="fas fa-cube"></i>
+          </button>
+          <button type="button"
+                  class="btn btn-link text-muted"
+                  :title="$t('Reset view')"
+                  @click="resetView">
+            <i class="fas fa-eye"></i>
+          </button>
+          <button type="button"
+                  class="btn btn-link text-muted"
+                  :title="$t('Toggle fullscreen')"
+                  @click="toggleFullscreen">
+            <i class="fas fa-expand"></i>
+          </button>
+        </div>
+        <div class="text-muted ml-1" v-if="loading">
+          <i class="fas fa-circle-notch fa-spin mr-1"></i> {{ $t('Loading model...') }}
+        </div>
+        <div class="render-container" ref="renderContainer"></div>
       </div>
-      <div class="render-container" ref="renderContainer"></div>
     </div>
   </div>
 </template>
@@ -75,10 +82,13 @@ export default {
       distance: 0,
       loading: true,
       error: '',
+      forceLoad: false,
+      maxFileSize: 25 * (10 ** 6), // 25 MB.
     };
   },
   props: {
     modelUrl: String,
+    fileSize: Number,
   },
   methods: {
     isFullscreen() {
@@ -157,6 +167,11 @@ export default {
       this.error = $t('Error loading model.');
       console.error(error);
     },
+    async loadFile() {
+      this.forceLoad = true;
+      await this.$nextTick();
+      new STLLoader().load(this.modelUrl, this.onLoad, null, this.onError);
+    },
   },
   mounted() {
     if (!WebGLUtil.isWebGLAvailable()) {
@@ -164,7 +179,9 @@ export default {
       return;
     }
 
-    new STLLoader().load(this.modelUrl, this.onLoad, null, this.onError);
+    if (this.fileSize <= this.maxFileSize) {
+      this.loadFile();
+    }
   },
   beforeDestroy() {
     window.removeEventListener('resize', this.resizeView);

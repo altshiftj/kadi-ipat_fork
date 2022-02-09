@@ -161,7 +161,7 @@ class BaseConfig:
     # Path for fonts used outside the web browser context.
     FONTS_PATH = os.path.join("{root_path}", "assets", "fonts")
 
-    # Valid MIME types for direct image previews and user and group images.
+    # Supported MIME types for image uploads and direct image previews.
     IMAGE_MIMETYPES = ["image/jpeg", "image/png"]
 
     INACTIVE_FILES_MAX_AGE = const.ONE_DAY
@@ -204,9 +204,6 @@ class BaseConfig:
     MISC_UPLOADS_PATH = None
 
     NAV_FOOTER_ITEMS = []
-
-    # Maximum size in bytes for files sent directly to a client for preview.
-    PREVIEW_MAX_SIZE = 25 * const.ONE_MB
 
     PLUGIN_CONFIG = {}
 

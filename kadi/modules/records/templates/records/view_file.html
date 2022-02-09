@@ -81,7 +81,7 @@
       </div>
       <hr>
       <div v-if="previewData">
-        {{ template_hook("kadi_get_preview_templates") }}
+        {{ template_hook("kadi_get_preview_templates", file=file) }}
 
         <div v-if="previewData.type === 'text'">
           <text-viewer :lines="previewData.data.lines" :encoding="previewData.data.encoding"></text-viewer>

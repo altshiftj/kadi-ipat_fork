@@ -33,8 +33,8 @@ def kadi_get_preview_data(file):
 
 
 @hookimpl(tryfirst=True)
-def kadi_get_preview_templates():
-    return render_template("records/snippets/preview_file.html")
+def kadi_get_preview_templates(file):
+    return render_template("records/snippets/preview_file.html", file=file)
 
 
 @hookimpl(tryfirst=True)

@@ -132,11 +132,10 @@ def preview_file(record_id, file_id):
     if record.id != file.record_id:
         return json_error_response(404)
 
-    if (
-        file.magic_mimetype
-        in [*current_app.config["IMAGE_MIMETYPES"], "application/pdf"]
-        and file.size <= current_app.config["PREVIEW_MAX_SIZE"]
-    ):
+    if file.magic_mimetype in [
+        *current_app.config["IMAGE_MIMETYPES"],
+        "application/pdf",
+    ]:
         response = _preview_file(file)
 
         if response is not None:
@@ -280,12 +279,12 @@ def select_files(qparams):
     """
     files_query = get_permitted_files(filter_term=qparams["term"])
 
-    # Restrict the results to previewable, local image files.
     if qparams["images"]:
+        # Restrict the results to local image files that can always be previewd
+        # directly.
         files_query = files_query.filter(
             File.storage_type == "local",
             File.magic_mimetype.in_(current_app.config["IMAGE_MIMETYPES"]),
-            File.size <= current_app.config["PREVIEW_MAX_SIZE"],
         )
 
     order = [File.name]

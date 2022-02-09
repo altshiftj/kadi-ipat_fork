@@ -21,7 +21,7 @@ hookspec = HookspecMarker("kadi")
 def kadi_register_blueprints(app):
     """Hook for registering custom Flask blueprints.
 
-    An example Flask blueprint could look like the following:
+    An example Flask blueprint can look like the following:
 
     .. code-block:: python3
 
@@ -38,7 +38,7 @@ def kadi_register_blueprints(app):
     The optional parameters of this example blueprint specify a custom URL prefix, a
     folder for HTML templates and a folder for static files, respectively. The template
     and static folders should be relative to the blueprint's root path. In this example,
-    static files will be accessible using the path */my_plugin/static/<filename>*.
+    static files will be accessible using the path ``/my_plugin/static/<filename>``.
 
     :param app: The application object, which is used to register the blueprint via
         its ``register_blueprint`` method.
@@ -137,7 +137,7 @@ def kadi_get_publication_form(provider, record):
     Needs to be used together with :func:`kadi_publish_record`.
 
     :param provider: The unique name of the publication provider.
-    :param record: The record to publish.
+    :param record: The :class:`.Record` to publish.
     """
 
 
@@ -156,10 +156,10 @@ def kadi_publish_record(provider, record, form_data, user, client, token, task):
     hook chain will stop after the first returned result that is not ``None``.
 
     :param provider: The unique name of the publication provider.
-    :param record: The record to publish.
+    :param record: The :class:`.Record` to publish.
     :param form_data: Form data as dictionary to customize the publication process, see
         :func:`kadi_get_publication_form`.
-    :param user: The user that started the publication process.
+    :param user: The :class:`.User` who started the publication process.
     :param client: The OAuth2 client to use for authenticated requests together with the
         token.
     :param token: The OAuth2 token to use for authenticated requests together with the
@@ -205,7 +205,7 @@ def kadi_get_preview_data(file):
 
 
 @hookspec
-def kadi_get_preview_templates():
+def kadi_get_preview_templates(file):
     """Hook for collecting templates for rendering preview data.
 
     Each template should consist of an HTML snippet containing all necessary markup to
@@ -225,6 +225,8 @@ def kadi_get_preview_templates():
     In order to actually register the custom component via JavaScript,
     :func:`kadi_get_preview_scripts` needs to be used. Should also be used together with
     :func:`kadi_get_preview_data`.
+
+    :param file: The :class:`.File` to get the preview of.
     """
 
 
@@ -273,8 +275,9 @@ def kadi_post_resource_change(resource, user, created):
     e.g. ``isinstance(resource, Record)``, while the latest revision of a resource can
     be retrieved via ``resource.ordered_revisions.first()``.
 
-    :param resource: The resource that was created or changed.
-    :param user: The user that triggered the creation or change.
+    :param resource: The resource that was created or changed, either a
+        :class:`.Record`, :class:`.File`, :class:`.Collection` or :class:`.Group`.
+    :param user: The :class:`.User` who triggered the creation or change.
     :param created: Flag indicating if the resource was newly created.
     """
 
@@ -323,7 +326,9 @@ def kadi_get_resource_nav_items(resource):
     checked using ``isinstance``, e.g. ``isinstance(resource, Record)``. For ignored
     resources, ``None`` can be returned instead.
 
-    :param resource: The resource which the navigation menu belongs to.
+    :param resource: The resource which the navigation menu belongs to, either a
+        :class:`.Record`, :class:`.File`, :class:`.Collection`, :class:`.Group` or
+        :class:`.Template`.
     """
 
 
