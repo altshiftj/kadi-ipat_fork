@@ -73,7 +73,10 @@
           (_("Templates shared with this user"), url_for('api.get_user_templates', id=user.id, shared=True)),
         ] %}
           {% if not loop.last or user != current_user %}
-            <template-view title="{{ title }}" endpoint="{{ endpoint }}"></template-view>
+            <resource-view title="{{ title }}"
+                           placeholder="{% trans %}No templates.{% endtrans %}"
+                           endpoint="{{ endpoint }}">
+            </resource-view>
 
             {% if not loop.last and user != current_user %}
               <hr>
