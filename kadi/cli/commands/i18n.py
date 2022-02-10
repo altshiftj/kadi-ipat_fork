@@ -33,8 +33,9 @@ def i18n():
 
 def _pybabel_extract(translations_path):
     cwd = os.getcwd()
-    # Change to the application root path so all extracted strings will be shown as
-    # being relative to that path.
+    # Change the current working directory to the application root path for the
+    # extraction process. All configured paths in "babel.cfg" need to be relative to
+    # this path.
     os.chdir(current_app.root_path)
 
     babel_cfg = os.path.join(translations_path, "babel.cfg")
@@ -55,6 +56,8 @@ def _pybabel_extract(translations_path):
         "Karlsruhe Institute of Technology",
         "--project",
         "Kadi4Mat",
+        "--no-location",
+        "--sort-output",
         ".",
     ]
     run_command(cmd)
@@ -89,7 +92,7 @@ def _get_translations_path(plugin_name):
 
 @i18n.command()
 @click.argument("lang")
-@click.option("--plugin", help="The name of a plugin to use instead.")
+@click.option("-p", "--plugin", help="The name of a plugin to use instead.")
 @click.option("--i-am-sure", is_flag=True)
 @check_env
 def init(lang, plugin, i_am_sure):
@@ -114,7 +117,7 @@ def init(lang, plugin, i_am_sure):
 
 
 @i18n.command()
-@click.option("--plugin", help="The name of a plugin to use instead.")
+@click.option("-p", "--plugin", help="The name of a plugin to use instead.")
 @check_env
 def update(plugin):
     """Update all existing backend translations."""

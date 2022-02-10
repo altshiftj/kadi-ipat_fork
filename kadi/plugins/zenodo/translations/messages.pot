@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-02-02 14:48+0100\n"
+"POT-Creation-Date: 2022-02-10 17:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,135 +17,106 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.9.1\n"
 
-#: plugins/zenodo/plugin.py:132
-msgid "Invalid data structure."
-msgstr ""
-
-#: plugins/zenodo/plugin.py:144
-msgid "Package record files"
-msgstr ""
-
-#: plugins/zenodo/plugin.py:145
-msgid ""
-"Upload all record files in a single ZIP archive rather than invidiually, "
-"using the record identifier as base name."
-msgstr ""
-
-#: plugins/zenodo/plugin.py:152
-msgid "Include export data"
-msgstr ""
-
-#: plugins/zenodo/plugin.py:154
-msgid "No"
-msgstr ""
-
-#: plugins/zenodo/plugin.py:157
-msgid "Both"
-msgstr ""
-
-#: plugins/zenodo/plugin.py:159
-msgid ""
-"Upload exported record data in different formats as additional files, "
-"using the record identifier as base name."
-msgstr ""
-
-#: plugins/zenodo/plugin.py:285
-msgid "Please verify your email address first."
-msgstr ""
-
-#: plugins/zenodo/plugin.py:289
-msgid "Unknown error."
-msgstr ""
-
-#: plugins/zenodo/plugin.py:324
-msgid "Invalid form data."
-msgstr ""
-
-#: plugins/zenodo/plugin.py:399
-msgid "Upload canceled."
-msgstr ""
-
-#: plugins/zenodo/templates/zenodo/description_oauth.html:15
-msgid ""
-"Zenodo is a general-purpose open-access repository developed and operated"
-" by CERN."
-msgstr ""
-
-#: plugins/zenodo/templates/zenodo/description_oauth.html:16
-msgid ""
-"It allows researchers to deposit and publish data sets, research "
-"software, reports, and any other research related digital objects."
-msgstr ""
-
-#: plugins/zenodo/templates/zenodo/description_oauth.html:20
-msgid ""
-"Connecting your account to Zenodo makes it possible to directly upload "
-"resources to Zenodo."
-msgstr ""
-
-#: plugins/zenodo/templates/zenodo/description_publication.html:17
-msgid ""
-"Note that records uploaded to Zenodo will not be published directly, i.e."
-" each record can be reviewed and edited via Zenodo before publishing."
-msgstr ""
-
-#: plugins/zenodo/templates/zenodo/description_publication.html:21
 #, python-format
 msgid "All records will be uploaded as type %(em_open)sDataset%(em_close)s."
 msgstr ""
 
-#: plugins/zenodo/templates/zenodo/description_publication.html:24
-msgid ""
-"Furthermore, your current display name will be used as the first author "
-"in Zenodo."
-msgstr ""
-
-#: plugins/zenodo/templates/zenodo/description_publication.html:26
 msgid ""
 "Besides the files of this record, the following record metadata will "
 "always be used for the Zenodo upload:"
 msgstr ""
 
-#: plugins/zenodo/templates/zenodo/description_publication.html:30
-msgid "Title"
+msgid "Both"
 msgstr ""
 
-#: plugins/zenodo/templates/zenodo/description_publication.html:31
-msgid "License"
+msgid ""
+"Connecting your account to Zenodo makes it possible to directly upload "
+"resources to Zenodo."
 msgstr ""
 
-#: plugins/zenodo/templates/zenodo/description_publication.html:33
-msgid "Description"
-msgstr ""
-
-#: plugins/zenodo/templates/zenodo/description_publication.html:35
-msgid "Note that Zenodo only supports a limited amount of Markdown/HTML tags"
-msgstr ""
-
-#: plugins/zenodo/templates/zenodo/description_publication.html:39
-msgid "Tags"
-msgstr ""
-
-#: plugins/zenodo/templates/zenodo/description_publication.html:41
-msgid "Will be used as keywords in Zenodo"
-msgstr ""
-
-#: plugins/zenodo/templates/zenodo/publication_form.html:22
 msgid "Customize export data"
 msgstr ""
 
-#: plugins/zenodo/templates/zenodo/upload_error.html:16
+msgid "Description"
+msgstr ""
+
 msgid "Error uploading resource."
 msgstr ""
 
-#: plugins/zenodo/templates/zenodo/upload_error.html:18
-msgid "The following error occured while uploading the resource to Zenodo:"
+msgid ""
+"Furthermore, your current display name will be used as the first author "
+"in Zenodo."
 msgstr ""
 
-#: plugins/zenodo/templates/zenodo/upload_success.html:16
+msgid "Include export data"
+msgstr ""
+
+msgid "Invalid data structure."
+msgstr ""
+
+msgid "Invalid form data."
+msgstr ""
+
+msgid ""
+"It allows researchers to deposit and publish data sets, research "
+"software, reports, and any other research related digital objects."
+msgstr ""
+
+msgid "License"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "Note that Zenodo only supports a limited amount of Markdown/HTML tags"
+msgstr ""
+
+msgid ""
+"Note that records uploaded to Zenodo will not be published directly, i.e."
+" each record can be reviewed and edited via Zenodo before publishing."
+msgstr ""
+
+msgid "Package record files"
+msgstr ""
+
+msgid "Please verify your email address first."
+msgstr ""
+
 msgid "Resource uploaded successfully."
 msgstr ""
 
-#: plugins/zenodo/templates/zenodo/upload_success.html:18
+msgid "Tags"
+msgstr ""
+
+msgid "The following error occured while uploading the resource to Zenodo:"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
 msgid "To review and publish your upload via Zenodo, head to the following URL:"
+msgstr ""
+
+msgid "Unknown error."
+msgstr ""
+
+msgid ""
+"Upload all record files in a single ZIP archive rather than invidiually, "
+"using the record identifier as base name."
+msgstr ""
+
+msgid "Upload canceled."
+msgstr ""
+
+msgid ""
+"Upload exported record data in different formats as additional files, "
+"using the record identifier as base name."
+msgstr ""
+
+msgid "Will be used as keywords in Zenodo"
+msgstr ""
+
+msgid ""
+"Zenodo is a general-purpose open-access repository developed and operated"
+" by CERN."
 msgstr ""

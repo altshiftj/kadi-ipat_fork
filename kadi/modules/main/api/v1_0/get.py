@@ -15,6 +15,7 @@ from flask_login import current_user
 from flask_login import login_required
 from marshmallow.fields import DateTime
 
+from kadi import __version__
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
@@ -34,7 +35,6 @@ from kadi.modules.main.utils import get_licenses as _get_licenses
 from kadi.modules.main.utils import get_tags as _get_tags
 from kadi.modules.permissions.utils import get_object_roles
 from kadi.modules.records.models import Record
-from kadi.version import __version__
 
 
 @bp.get("")

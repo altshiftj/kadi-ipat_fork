@@ -14,7 +14,7 @@
 import os
 import sys
 
-from kadi.version import __version__
+from kadi import __version__
 
 
 # Use the development environment when importing the application.

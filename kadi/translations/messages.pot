@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-02-10 16:58+0100\n"
+"POT-Creation-Date: 2022-02-10 17:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,1246 +17,654 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.9.1\n"
 
-#: ext/login.py:89
-msgid "You have to be logged in to access this page."
-msgstr ""
-
-#: lib/format.py:30 lib/format.py:33
-msgid "seconds"
-msgstr ""
-
-#: lib/format.py:33
-msgid "second"
-msgstr ""
-
-#: lib/format.py:34
-msgid "minute"
-msgstr ""
-
-#: lib/format.py:34
-msgid "minutes"
-msgstr ""
-
-#: lib/format.py:35
-msgid "hour"
-msgstr ""
-
-#: lib/format.py:35
-msgid "hours"
-msgstr ""
-
-#: lib/format.py:36
-msgid "day"
-msgstr ""
-
-#: lib/format.py:36
-msgid "days"
-msgstr ""
-
-#: lib/format.py:37
-msgid "week"
-msgstr ""
-
-#: lib/format.py:37
-msgid "weeks"
-msgstr ""
-
-#: lib/forms.py:245
-msgid "Tags must not be empty."
-msgstr ""
-
-#: lib/forms.py:250
-#, python-format
-msgid "Tags cannot be longer than %(num)d character."
-msgid_plural "Tags cannot be longer than %(num)d characters."
-msgstr[0] ""
-msgstr[1] ""
-
-#: lib/forms.py:286
-msgid "Invalid JSON data."
-msgstr ""
-
-#: lib/forms.py:360
-msgid "Identifier is already in use."
-msgstr ""
-
-#: lib/pdf.py:95
-msgid "Generated at"
-msgstr ""
-
-#: lib/publication.py:146
-msgid ""
-"This provider requires a service that is not yet connected to your "
-"account."
-msgstr ""
-
-#: lib/publication.py:166
-msgid "The provider failed with an unexpected error."
-msgstr ""
-
-#: lib/publication.py:169
-msgid "The provider is configured incorrectly."
-msgstr ""
-
-#: lib/validation.py:56
-#, python-format
-msgid "Not a valid UUIDv%(version)s."
-msgstr ""
-
-#: lib/validation.py:72
-msgid ""
-"Not a valid identifier. Valid are lower case alphanumeric characters, "
-"hyphens and underscores."
-msgstr ""
-
-#: lib/validation.py:90
-msgid "Not a valid MIME type."
-msgstr ""
-
-#: lib/validation.py:104
-msgid ""
-"Not a valid username, valid are alphanumeric characters with single "
-"hyphens in between."
-msgstr ""
-
-#: lib/tasks/models.py:104
-msgid "Pending"
-msgstr ""
-
-#: lib/tasks/models.py:106
-msgid "Running"
-msgstr ""
-
-#: lib/tasks/models.py:108
-msgid "Success"
-msgstr ""
-
-#: lib/tasks/models.py:110
-msgid "Failure"
-msgstr ""
-
-#: lib/tasks/models.py:112
-msgid "Revoked"
-msgstr ""
-
-#: lib/tasks/models.py:114
-msgid "Unknown"
-msgstr ""
-
-#: modules/accounts/blueprint.py:59
-msgid "This account is currently inactive."
-msgstr ""
-
-#: modules/accounts/forms.py:63 modules/accounts/forms.py:91
-#: modules/accounts/forms.py:167 modules/groups/forms.py:142
-msgid "Username"
-msgstr ""
-
-#: modules/accounts/forms.py:66 modules/accounts/forms.py:127
-#: modules/accounts/forms.py:176
-#: modules/settings/templates/settings/snippets/menu.html:24
-#: modules/settings/views.py:129
-msgid "Password"
-msgstr ""
-
-#: modules/accounts/forms.py:68 modules/accounts/forms.py:84
-#: modules/accounts/views.py:65 modules/main/templates/main/index.html:52
-#: templates/base.html:168
-msgid "Login"
-msgstr ""
-
-#: modules/accounts/forms.py:79
-msgid "Institution"
-msgstr ""
-
-#: modules/accounts/forms.py:102
-msgid "Allowed are alphanumeric characters with single hyphens in between."
-msgstr ""
-
-#: modules/accounts/forms.py:107 modules/settings/forms.py:49
-msgid "Display name"
-msgstr ""
-
-#: modules/accounts/forms.py:118 modules/settings/forms.py:53
-msgid "Email"
-msgstr ""
-
-#: modules/accounts/forms.py:130 modules/accounts/forms.py:179
-msgid "Repeat password"
-msgstr ""
-
-#: modules/accounts/forms.py:131 modules/accounts/forms.py:180
-#: modules/settings/forms.py:114
-msgid "Passwords do not match."
-msgstr ""
-
-#: modules/accounts/forms.py:134
-#: modules/accounts/templates/accounts/register.html:29
-#: modules/accounts/templates/accounts/snippets/login_local.html:24
-#: modules/accounts/views.py:234
-msgid "Register"
-msgstr ""
-
-#: modules/accounts/forms.py:141
-msgid "Username is already in use."
-msgstr ""
-
-#: modules/accounts/forms.py:151
-msgid "Wrong email address? Enter your new email address here:"
-msgstr ""
-
-#: modules/accounts/forms.py:160
-msgid "Resend"
-msgstr ""
-
-#: modules/accounts/forms.py:170
-msgid "Submit request"
-msgstr ""
-
-#: modules/accounts/forms.py:183
-msgid "Save new password"
-msgstr ""
-
-#: modules/accounts/models.py:270
-msgid "Local"
-msgstr ""
-
-#: modules/accounts/models.py:426
-msgid "LDAP"
-msgstr ""
-
-#: modules/accounts/models.py:482
-msgid "Shibboleth"
-msgstr ""
-
-#: modules/accounts/views.py:110 modules/accounts/views.py:137
-msgid "Invalid credentials."
-msgstr ""
-
-#: modules/accounts/views.py:134 modules/accounts/views.py:170
-#: modules/accounts/views.py:232 modules/sysadmin/views.py:163
-#: modules/sysadmin/views.py:166
-msgid "Error registering user."
-msgstr ""
-
-#: modules/accounts/views.py:150 modules/accounts/views.py:188
-msgid "Invalid identity provider."
-msgstr ""
-
-#: modules/accounts/views.py:178
-msgid "Login failed"
-msgstr ""
-
-#: modules/accounts/views.py:197 modules/settings/views.py:50
 msgid "A confirmation email has been sent."
 msgstr ""
 
-#: modules/accounts/views.py:199 modules/settings/views.py:52
-msgid "Could not send confirmation email."
+msgid "A new personal access token has been created."
 msgstr ""
 
-#: modules/accounts/views.py:229
-msgid "You are now a registered user."
-msgstr ""
-
-#: modules/accounts/views.py:260
-msgid "Email confirmation"
-msgstr ""
-
-#: modules/accounts/views.py:281 modules/accounts/views.py:340
-msgid "Token invalid or expired."
-msgstr ""
-
-#: modules/accounts/views.py:289
-msgid "Email confirmed successfully."
-msgstr ""
-
-#: modules/accounts/views.py:312
-msgid "Could not send password reset email."
-msgstr ""
-
-#: modules/accounts/views.py:315
 msgid "A password reset email has been sent."
 msgstr ""
 
-#: modules/accounts/templates/accounts/request_password_reset.html:29
-#: modules/accounts/views.py:320
-msgid "Password reset request"
+msgid "A publishing task is already in progress."
 msgstr ""
 
-#: modules/accounts/views.py:349 modules/settings/views.py:123
-msgid "Password changed successfully."
+msgid "A test email has been sent."
 msgstr ""
 
-#: modules/accounts/views.py:353
-msgid "Password reset"
+msgid "AND"
 msgstr ""
 
-#: modules/accounts/templates/accounts/base.html:19
-#: modules/accounts/templates/accounts/view_user_base.html:19
-#: modules/accounts/views.py:380 modules/collections/forms.py:243
-#: modules/groups/forms.py:113 modules/records/forms.py:375
-#: modules/sysadmin/templates/sysadmin/manage_users.html:54
-#: modules/templates/forms.py:352 templates/base.html:67
-msgid "Users"
+msgid "About"
 msgstr ""
 
-#: modules/accounts/templates/accounts/snippets/view_user_menu.html:23
-#: modules/accounts/views.py:407 templates/base.html:142
-msgid "Resources"
+msgid "Access token created successfully."
 msgstr ""
 
-#: modules/accounts/templates/accounts/snippets/view_user_menu.html:28
-#: modules/accounts/views.py:416 templates/base.html:145
-msgid "Trash"
+msgid "Access tokens"
 msgstr ""
 
-#: modules/accounts/providers/ldap.py:38
-msgid "Login with LDAP"
-msgstr ""
-
-#: modules/accounts/providers/local.py:30
-msgid "Login with credentials"
-msgstr ""
-
-#: modules/accounts/providers/shib.py:38
-msgid "Login with Shibboleth"
-msgstr ""
-
-#: modules/accounts/templates/accounts/login.html:40
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:17
-#: modules/groups/templates/groups/snippets/manage_member_rules.html:17
-#: modules/main/templates/main/home.html:41
-#: modules/main/templates/main/index.html:43 modules/main/views.py:78
-#: templates/base.html:247
-msgid "Help"
-msgstr ""
-
-#: modules/accounts/templates/accounts/login.html:56
-msgid "No authentication providers have been registered."
-msgstr ""
-
-#: modules/accounts/templates/accounts/manage_trash.html:28
-msgid "No deleted resources."
-msgstr ""
-
-#: modules/accounts/templates/accounts/manage_trash.html:35
-msgid "Deleted resources"
-msgstr ""
-
-#: modules/accounts/templates/accounts/manage_trash.html:41
-#, python-format
-msgid "Resources will be deleted permanently after %(duration)s."
-msgstr ""
-
-#: modules/accounts/templates/accounts/manage_trash.html:50
-#: modules/collections/forms.py:57 modules/groups/forms.py:49
-#: modules/records/forms.py:73 modules/templates/forms.py:63
-#: modules/templates/forms.py:124
-msgid "Identifier"
-msgstr ""
-
-#: modules/accounts/templates/accounts/manage_trash.html:51
-#: modules/records/export.py:151 modules/records/forms.py:84
-#: modules/templates/forms.py:133
-msgid "Type"
-msgstr ""
-
-#: modules/accounts/templates/accounts/manage_trash.html:52
-msgid "Deleted at"
-msgstr ""
-
-#: modules/accounts/templates/accounts/manage_trash.html:74
-#: modules/accounts/templates/accounts/manage_trash.html:77
-msgid "Restore"
-msgstr ""
-
-#: modules/accounts/templates/accounts/manage_trash.html:81
-#: modules/records/templates/records/snippets/view_files.html:67
-msgid "Delete"
-msgstr ""
-
-#: modules/accounts/templates/accounts/manage_trash.html:103
-msgid "Are you sure you want to restore this resource?"
-msgstr ""
-
-#: modules/accounts/templates/accounts/manage_trash.html:112
-msgid "Resource restored successfully."
-msgstr ""
-
-#: modules/accounts/templates/accounts/manage_trash.html:115
-msgid "Error restoring resource."
-msgstr ""
-
-#: modules/accounts/templates/accounts/manage_trash.html:120
-msgid "Are you sure you want to permanently delete this resource?"
-msgstr ""
-
-#: modules/accounts/templates/accounts/manage_trash.html:129
-msgid "Resource deleted successfully."
-msgstr ""
-
-#: modules/accounts/templates/accounts/manage_trash.html:132
-msgid "Error deleting resource."
-msgstr ""
-
-#: modules/accounts/templates/accounts/request_email_confirmation.html:21
-msgid "Confirm your email address"
-msgstr ""
-
-#: modules/accounts/templates/accounts/request_email_confirmation.html:24
-#, python-format
-msgid ""
-"Your registered email address %(strong_open)s%(email)s%(strong_close)s "
-"needs to be confirmed before proceeding."
-msgstr ""
-
-#: modules/accounts/templates/accounts/request_email_confirmation.html:28
-msgid ""
-"If you have not received a confirmation email yet, please click the "
-"button below to resend it."
-msgstr ""
-
-#: modules/accounts/templates/accounts/request_password_reset.html:34
-msgid "Please enter your username below."
-msgstr ""
-
-#: modules/accounts/templates/accounts/request_password_reset.html:35
-msgid ""
-"Instructions on how to reset your password will be sent to the email "
-"associated with this username."
-msgstr ""
-
-#: modules/accounts/templates/accounts/reset_password.html:21
-msgid "Enter a new password"
-msgstr ""
-
-#: modules/accounts/templates/accounts/shib_missing_attributes.html:70
-#: modules/main/templates/main/error.html:25
-msgid "Return to the homepage."
-msgstr ""
-
-#: modules/accounts/templates/accounts/users.html:21
-msgid "Filter users by name"
-msgstr ""
-
-#: modules/accounts/templates/accounts/users.html:27
-#: modules/collections/templates/collections/snippets/manage_collection_permissions.html:38
-#: modules/collections/templates/collections/snippets/view_permissions.html:16
-#: modules/records/templates/records/manage_permissions.html:50
-#: modules/records/templates/records/snippets/view_permissions.html:16
-#: modules/sysadmin/templates/sysadmin/manage_users.html:46
-#: modules/templates/templates/templates/manage_permissions.html:50
-#: modules/templates/templates/templates/snippets/view_permissions.html:16
-msgid "No users."
-msgstr ""
-
-#: modules/accounts/templates/accounts/snippets/select_user.html:18
-#: modules/accounts/templates/accounts/users.html:47
-#: modules/accounts/templates/accounts/view_user.html:45
-#: modules/accounts/templates/accounts/view_user.html:121
-#: modules/groups/forms.py:139
 msgid "Account type"
 msgstr ""
 
-#: modules/accounts/templates/accounts/users.html:55
-#: modules/accounts/templates/accounts/view_user.html:96
-msgid "Member since"
+msgid "Active"
 msgstr ""
 
-#: modules/accounts/templates/accounts/view_resources.html:28
-#: modules/collections/forms.py:224 modules/collections/forms.py:270
-#: modules/collections/templates/collections/manage_links.html:28
-#: modules/collections/templates/collections/snippets/view_overview.html:77
-#: modules/groups/templates/groups/view_group.html:29
-#: modules/main/templates/main/home.html:93
-#: modules/records/templates/records/base.html:19
-#: modules/records/templates/records/manage_file_base.html:19
-#: modules/records/templates/records/manage_links.html:28
-#: modules/records/templates/records/manage_record_base.html:19
-#: modules/records/views.py:82 templates/base.html:63
-msgid "Records"
+msgid "Active only"
 msgstr ""
 
-#: modules/accounts/templates/accounts/view_resources.html:32
-msgid "Created records"
+msgid "Active users"
 msgstr ""
 
-#: modules/accounts/templates/accounts/view_resources.html:33
-msgid "Records shared with this user"
+msgid "Add files"
 msgstr ""
 
-#: modules/accounts/templates/accounts/view_resources.html:37
-#: modules/collections/templates/collections/snippets/manage_record_links.html:28
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:53
-#: modules/collections/templates/collections/snippets/view_overview.html:78
-#: modules/groups/templates/groups/snippets/view_records.html:16
-msgid "No records."
+msgid "Add members"
 msgstr ""
 
-#: modules/accounts/templates/accounts/view_resources.html:48
-#: modules/collections/forms.py:234
-#: modules/collections/templates/collections/base.html:19
-#: modules/collections/templates/collections/manage_collection_base.html:19
-#: modules/collections/views.py:59
-#: modules/groups/templates/groups/view_group.html:35
-#: modules/main/templates/main/home.html:105 modules/records/export.py:468
-#: modules/records/forms.py:366
-#: modules/records/templates/records/manage_links.html:34
-#: modules/records/templates/records/snippets/view_links.html:69
-#: templates/base.html:64
-msgid "Collections"
+msgid "Add permissions"
 msgstr ""
 
-#: modules/accounts/templates/accounts/view_resources.html:52
-msgid "Created collections"
+msgid "Add record"
 msgstr ""
 
-#: modules/accounts/templates/accounts/view_resources.html:53
-msgid "Collections shared with this user"
+msgid "Add rule"
 msgstr ""
 
-#: modules/accounts/templates/accounts/view_resources.html:57
-#: modules/collections/templates/collections/snippets/manage_collection_links.html:29
-#: modules/collections/templates/collections/snippets/view_links.html:34
-#: modules/groups/templates/groups/snippets/view_collections.html:16
-#: modules/records/export.py:486
-#: modules/records/templates/records/snippets/manage_collection_links.html:28
-#: modules/records/templates/records/snippets/view_links.html:70
-msgid "No collections."
+msgid "Additional settings"
 msgstr ""
 
-#: modules/accounts/templates/accounts/view_resources.html:68
-#: modules/groups/templates/groups/view_group.html:41
-#: modules/templates/templates/templates/base.html:19
-#: modules/templates/templates/templates/manage_template_base.html:19
-#: modules/templates/views.py:49 templates/base.html:66
-msgid "Templates"
+msgid "Advanced search"
 msgstr ""
 
-#: modules/accounts/templates/accounts/view_resources.html:72
-msgid "Created templates"
+msgid "All"
 msgstr ""
 
-#: modules/accounts/templates/accounts/view_resources.html:73
-msgid "Templates shared with this user"
+msgid "All links"
 msgstr ""
 
-#: modules/accounts/templates/accounts/view_resources.html:77
-#: modules/groups/templates/groups/snippets/view_templates.html:16
-#: modules/templates/templates/templates/templates.html:50
-msgid "No templates."
+msgid "Allowed are alphanumeric characters with single hyphens in between."
 msgstr ""
 
-#: modules/accounts/templates/accounts/view_resources.html:88
-#: modules/collections/forms.py:245
-#: modules/groups/templates/groups/base.html:19
-#: modules/groups/templates/groups/manage_group_base.html:19
-#: modules/groups/views.py:50 modules/records/forms.py:377
-#: modules/templates/forms.py:354 templates/base.html:65
-msgid "Groups"
-msgstr ""
-
-#: modules/accounts/templates/accounts/view_resources.html:92
-msgid "Created groups"
-msgstr ""
-
-#: modules/accounts/templates/accounts/view_resources.html:93
-msgid "Common groups"
-msgstr ""
-
-#: modules/accounts/templates/accounts/view_resources.html:97
-#: modules/collections/templates/collections/snippets/manage_collection_permissions.html:45
-#: modules/collections/templates/collections/snippets/view_permissions.html:22
-#: modules/records/templates/records/manage_permissions.html:57
-#: modules/records/templates/records/snippets/view_permissions.html:22
-#: modules/templates/templates/templates/manage_permissions.html:57
-#: modules/templates/templates/templates/snippets/view_permissions.html:22
-msgid "No groups."
-msgstr ""
-
-#: modules/accounts/templates/accounts/view_user.html:32
-msgid "Inactive"
-msgstr ""
-
-#: modules/accounts/templates/accounts/view_user.html:34
-msgid "Deleted"
-msgstr ""
-
-#: modules/accounts/templates/accounts/view_user.html:48
-#: modules/records/templates/records/view_file.html:36
-#: templates/snippets/resources/basic_info.html:36
-msgid "Persistent ID"
-msgstr ""
-
-#: modules/accounts/templates/accounts/view_user.html:54
-msgid "Only you can view your email address."
-msgstr ""
-
-#: modules/accounts/templates/accounts/view_user.html:65
-msgid "Confirmed"
-msgstr ""
-
-#: modules/accounts/templates/accounts/view_user.html:76
-msgid "No information provided."
-msgstr ""
-
-#: modules/accounts/templates/accounts/view_user.html:85
-msgid "Edit profile"
-msgstr ""
-
-#: modules/accounts/templates/accounts/view_user.html:108
 msgid "Also known as:"
 msgstr ""
 
-#: modules/accounts/templates/accounts/snippets/login_local.html:27
-msgid "Forgot your password?"
-msgstr ""
-
-#: modules/accounts/templates/accounts/snippets/login_local.html:29
-msgid "Click here to reset it."
-msgstr ""
-
-#: modules/accounts/templates/accounts/snippets/login_shib.html:21
-msgid "Please select your institution"
-msgstr ""
-
-#: modules/accounts/templates/accounts/snippets/view_user_menu.html:19
-#: modules/settings/templates/settings/snippets/menu.html:19
-#: modules/settings/views.py:103 templates/base.html:139
-msgid "Profile"
-msgstr ""
-
-#: modules/collections/forms.py:48 modules/groups/forms.py:40
-#: modules/records/forms.py:64 modules/templates/forms.py:54
-#: modules/templates/forms.py:116
-msgid "Title"
-msgstr ""
-
-#: modules/collections/forms.py:66
-msgid "Unique identifier of this collection."
-msgstr ""
-
-#: modules/collections/forms.py:70 modules/groups/forms.py:60
-#: modules/records/forms.py:91 modules/templates/forms.py:74
-#: modules/templates/forms.py:140
-msgid "Description"
-msgstr ""
-
-#: modules/collections/forms.py:80
-#: modules/collections/templates/collections/collections.html:30
-#: modules/groups/forms.py:68 modules/groups/templates/groups/groups.html:30
-#: modules/records/forms.py:109
-#: modules/records/templates/records/records.html:38
-#: modules/templates/forms.py:82
-msgid "Visibility"
-msgstr ""
-
-#: modules/collections/forms.py:81
-#: modules/collections/templates/collections/collections.html:32
-#: modules/groups/forms.py:69 modules/groups/templates/groups/groups.html:32
-#: modules/records/forms.py:110
-#: modules/records/templates/records/records.html:40
-#: modules/templates/forms.py:83
-msgid "Private"
-msgstr ""
-
-#: modules/collections/forms.py:81
-#: modules/collections/templates/collections/collections.html:33
-#: modules/groups/forms.py:69 modules/groups/templates/groups/groups.html:33
-#: modules/records/forms.py:110
-#: modules/records/templates/records/records.html:41
-#: modules/templates/forms.py:83
-msgid "Public"
-msgstr ""
-
-#: modules/collections/forms.py:82
-msgid ""
-"Public visibility automatically grants EVERY logged-in user read "
-"permissions for this collection."
-msgstr ""
-
-#: modules/collections/forms.py:89
-#: modules/collections/templates/collections/snippets/view_overview.html:64
-#: modules/records/export.py:207 modules/records/forms.py:118
-#: modules/templates/forms.py:158
-msgid "Tags"
-msgstr ""
-
-#: modules/collections/forms.py:91
 msgid "An optional list of keywords further describing the collection."
 msgstr ""
 
-#: modules/collections/forms.py:129
-#: modules/collections/templates/collections/manage_permissions.html:34
-#: modules/collections/templates/collections/snippets/manage_record_links.html:27
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:52
-msgid "Linked records"
+msgid "An optional list of keywords further describing the record."
 msgstr ""
 
-#: modules/collections/forms.py:131
-msgid "Link this collection with one or multiple records."
+msgid "Apply permissions"
 msgstr ""
 
-#: modules/collections/forms.py:135
-#: modules/collections/templates/collections/view_collection.html:35
-#: modules/collections/views.py:276 modules/records/forms.py:222
-#: modules/records/templates/records/view_record.html:41
-#: modules/records/views.py:333
-#: modules/templates/templates/templates/view_template.html:29
-#: modules/templates/views.py:264
-msgid "Permissions"
+msgid "Apply retroactively"
 msgstr ""
 
-#: modules/collections/forms.py:137
+msgid "Apply template"
+msgstr ""
+
+msgid "Are you sure you want to delete this file?"
+msgstr ""
+
+msgid "Are you sure you want to delete this template?"
+msgstr ""
+
+msgid "Are you sure you want to delete this user and all their resources?"
+msgstr ""
+
+msgid "Are you sure you want to move this collection to the trash?"
+msgstr ""
+
+msgid "Are you sure you want to move this group to the trash?"
+msgstr ""
+
+msgid "Are you sure you want to move this record to the trash?"
+msgstr ""
+
+msgid "Are you sure you want to permanently delete this resource?"
+msgstr ""
+
+msgid "Are you sure you want to remove this rule?"
+msgstr ""
+
+msgid "Are you sure you want to remove this token?"
+msgstr ""
+
+msgid "Are you sure you want to restore this resource?"
+msgstr ""
+
+msgid ""
+"At the same time, this opens up the possibility to easily branch out into"
+" other disciplines in the future."
+msgstr ""
+
+#, python-format
+msgid "Automatically set based on your %(type)s account."
+msgstr ""
+
+msgid "Broadcast message"
+msgstr ""
+
+msgid "Can create new resources."
+msgstr ""
+
+msgid "Can manage any resource."
+msgstr ""
+
+msgid "Changes saved successfully."
+msgstr ""
+
+msgid "Child collections"
+msgstr ""
+
+msgid "Click here to reset it."
+msgstr ""
+
+msgid ""
+"Click one of the buttons below to either connect your account directly to"
+" the service or to manage all of your connected services."
+msgstr ""
+
+msgid "Collection"
+msgstr ""
+
+msgid "Collection created successfully."
+msgstr ""
+
+msgid "Collection deleted successfully."
+msgstr ""
+
+msgid "Collections"
+msgstr ""
+
+msgid "Collections represent simple, logical groupings of multiple records."
+msgstr ""
+
+msgid "Collections shared with this group"
+msgstr ""
+
+msgid "Collections shared with this user"
+msgstr ""
+
+msgid "Common groups"
+msgstr ""
+
+msgid "Condition"
+msgstr ""
+
+msgid "Configuration"
+msgstr ""
+
+msgid "Confirm email address"
+msgstr ""
+
+msgid "Confirm your email address"
+msgstr ""
+
+msgid "Confirmed"
+msgstr ""
+
+msgid "Connect service"
+msgstr ""
+
+msgid "Connected"
+msgstr ""
+
+msgid "Connected services"
+msgstr ""
+
+msgid "Copy collection"
+msgstr ""
+
+msgid "Copy record"
+msgstr ""
+
+msgid "Copy template"
+msgstr ""
+
 msgid ""
 "Copy the permissions of another collection. Note that only group roles of"
 " readable groups are copied."
 msgstr ""
 
-#: modules/collections/forms.py:143
-msgid "Create Collection"
-msgstr ""
-
-#: modules/collections/forms.py:207 modules/groups/forms.py:97
-#: modules/records/forms.py:306 modules/records/forms.py:474
-#: modules/settings/forms.py:74 modules/settings/forms.py:118
-#: modules/sysadmin/forms.py:62 modules/templates/forms.py:328
-msgid "Save changes"
-msgstr ""
-
-#: modules/collections/forms.py:209 modules/groups/forms.py:99
-#: modules/records/forms.py:308 modules/templates/forms.py:330
-msgid "Save changes and quit"
-msgstr ""
-
-#: modules/collections/forms.py:227
-msgid "Link records"
-msgstr ""
-
-#: modules/collections/forms.py:237 modules/records/forms.py:369
-msgid "Link collections"
-msgstr ""
-
-#: modules/collections/forms.py:260 modules/collections/forms.py:273
-#: modules/groups/forms.py:116 modules/groups/forms.py:135
-#: modules/groups/templates/groups/snippets/manage_member_rules.html:69
-#: modules/records/forms.py:380 modules/templates/forms.py:357
-msgid "Role"
-msgstr ""
-
-#: modules/collections/forms.py:264 modules/records/forms.py:384
-#: modules/templates/forms.py:361
-msgid "Add permissions"
-msgstr ""
-
-#: modules/collections/forms.py:278
-msgid "Apply permissions"
-msgstr ""
-
-#: modules/collections/models.py:32
-#: modules/collections/templates/collections/manage_permissions.html:28
-#: modules/collections/templates/collections/snippets/manage_collection_menu.html:19
-#: templates/base.html:93
-msgid "Collection"
-msgstr ""
-
-#: modules/collections/models.py:60
-msgid "View this collection."
-msgstr ""
-
-#: modules/collections/models.py:61
-msgid "Manage links of this collection with other resources."
-msgstr ""
-
-#: modules/collections/models.py:62
-msgid "Edit this collection."
-msgstr ""
-
-#: modules/collections/models.py:63
-msgid "Manage permissions of this collection."
-msgstr ""
-
-#: modules/collections/models.py:64
-msgid "Delete this collection."
-msgstr ""
-
-#: modules/collections/views.py:90
-msgid "Collection created successfully."
-msgstr ""
-
-#: modules/collections/views.py:95
-msgid "Error creating collection."
-msgstr ""
-
-#: modules/collections/views.py:99
-msgid "New collection"
-msgstr ""
-
-#: modules/collections/views.py:122 modules/collections/views.py:199
-#: modules/collections/views.py:214 modules/collections/views.py:244
-#: modules/collections/views.py:268 modules/groups/views.py:110
-#: modules/groups/views.py:150 modules/groups/views.py:164
-#: modules/records/views.py:174 modules/records/views.py:293
-#: modules/records/views.py:305 modules/records/views.py:328
-#: modules/records/views.py:453 modules/settings/views.py:96
-#: modules/sysadmin/views.py:123 modules/templates/views.py:184
-#: modules/templates/views.py:218 modules/templates/views.py:259
-msgid "Changes saved successfully."
-msgstr ""
-
-#: modules/collections/views.py:133
-msgid "Error editing collection."
-msgstr ""
-
-#: modules/collections/views.py:137 modules/groups/views.py:121
-#: modules/records/views.py:185 modules/records/views.py:461
-#: modules/templates/views.py:195 modules/templates/views.py:229
-msgid "Edit"
-msgstr ""
-
-#: modules/collections/templates/collections/view_collection.html:29
-#: modules/collections/views.py:218
-#: modules/records/templates/records/view_record.html:35
-#: modules/records/views.py:309
-msgid "Links"
-msgstr ""
-
-#: modules/collections/views.py:295 modules/groups/views.py:192
-#: modules/records/views.py:379 modules/records/views.py:397
-msgid "Revision"
-msgstr ""
-
-#: modules/collections/views.py:311
-msgid "Collection deleted successfully."
-msgstr ""
-
-#: modules/collections/templates/collections/collections.html:23
-msgid "Create new collection"
-msgstr ""
-
-#: modules/collections/templates/collections/collections.html:31
-#: modules/groups/templates/groups/groups.html:31
-#: modules/records/templates/records/records.html:39
-msgid "All"
-msgstr ""
-
-#: modules/collections/templates/collections/collections.html:39
-#: modules/records/templates/records/records.html:69
-msgid "Filter by tag"
-msgstr ""
-
-#: modules/collections/templates/collections/collections.html:40
-#: modules/records/templates/records/records.html:70
-msgid "Select tags"
-msgstr ""
-
-#: modules/collections/templates/collections/collections.html:45
-#: modules/records/templates/records/records.html:75
-msgid "OR"
-msgstr ""
-
-#: modules/collections/templates/collections/collections.html:45
-#: modules/records/templates/records/records.html:75
-msgid "AND"
-msgstr ""
-
-#: modules/collections/templates/collections/collections.html:53
-msgid "Collections represent simple, logical groupings of multiple records."
-msgstr ""
-
-#: modules/collections/templates/collections/edit_collection.html:30
-#: modules/collections/templates/collections/edit_collection.html:35
-msgid "Delete collection"
-msgstr ""
-
-#: modules/collections/templates/collections/edit_collection.html:55
-msgid "Are you sure you want to move this collection to the trash?"
-msgstr ""
-
-#: modules/collections/templates/collections/manage_links.html:34
-#: modules/collections/templates/collections/snippets/view_links.html:33
-msgid "Child collections"
-msgstr ""
-
-#: modules/collections/templates/collections/new_collection.html:29
-#: modules/records/templates/records/new_record.html:69
-#: modules/templates/templates/templates/edit_template.html:32
-#: modules/templates/templates/templates/new_template.html:29
-msgid "Metadata"
-msgstr ""
-
-#: modules/collections/templates/collections/new_collection.html:34
-#: modules/records/templates/records/new_record.html:74
-msgid "Additional settings"
-msgstr ""
-
-#: modules/collections/templates/collections/new_collection.html:37
-#: modules/collections/templates/collections/snippets/manage_record_links.html:19
-#: modules/records/templates/records/new_record.html:83
-#: modules/records/templates/records/snippets/manage_record_links.html:18
-msgid "Search for records"
-msgstr ""
-
-#: modules/collections/templates/collections/new_collection.html:43
-#: modules/collections/templates/collections/snippets/manage_collection_links.html:19
-#: modules/records/templates/records/new_record.html:77
-#: modules/records/templates/records/snippets/manage_collection_links.html:19
-msgid "Search for collections"
-msgstr ""
-
-#: modules/collections/templates/collections/view_collection.html:23
-#: modules/groups/templates/groups/view_group.html:23
-#: modules/records/export.py:111
-#: modules/records/templates/records/view_record.html:23
-#: modules/templates/templates/templates/view_template.html:23
-msgid "Overview"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/view_revisions.html:15
-#: modules/collections/templates/collections/view_collection.html:41
-#: modules/groups/templates/groups/snippets/view_revisions.html:15
-#: modules/groups/templates/groups/view_group.html:47
-#: modules/records/templates/records/view_record.html:47
-msgid "Revisions"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/base_collection_form.html:27
-#: modules/records/templates/records/snippets/base_record_form.html:46
-#: modules/templates/templates/templates/snippets/record_template_form.html:42
-msgid "Enter or search for tags"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/manage_collection_links.html:28
-msgid "Linked child collections"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/manage_collection_menu.html:24
-msgid "Edit collection"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/manage_collection_menu.html:30
-#: modules/records/templates/records/snippets/manage_record_menu.html:34
-msgid "Manage links"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/manage_collection_menu.html:36
-#: modules/records/templates/records/snippets/manage_record_menu.html:40
-#: modules/templates/templates/templates/snippets/manage_template_menu.html:30
-msgid "Manage permissions"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/manage_collection_permissions.html:19
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:35
-#: modules/groups/templates/groups/snippets/manage_member_permissions.html:19
-#: modules/records/templates/records/manage_permissions.html:31
-#: modules/templates/templates/templates/manage_permissions.html:31
-msgid "Search for users"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/manage_collection_permissions.html:25
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:41
-#: modules/records/templates/records/manage_permissions.html:37
-#: modules/templates/templates/templates/manage_permissions.html:37
-msgid "Search for groups"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/manage_collection_permissions.html:37
-#: modules/collections/templates/collections/snippets/view_permissions.html:15
-#: modules/records/templates/records/manage_permissions.html:49
-#: modules/records/templates/records/snippets/view_permissions.html:15
-#: modules/templates/templates/templates/manage_permissions.html:49
-#: modules/templates/templates/templates/snippets/view_permissions.html:15
-msgid "User roles"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/manage_collection_permissions.html:44
-#: modules/collections/templates/collections/snippets/view_permissions.html:21
-#: modules/records/templates/records/manage_permissions.html:56
-#: modules/records/templates/records/snippets/view_permissions.html:21
-#: modules/templates/templates/templates/manage_permissions.html:56
-#: modules/templates/templates/templates/snippets/view_permissions.html:21
-msgid "Group roles"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:20
 msgid ""
-"This view allows easier management of access rights of records inside "
-"this collection."
+"Copy the permissions of another record. Note that only group roles of "
+"readable groups are copied."
 msgstr ""
 
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:21
-msgid ""
-"The selected role is applied to all records listed below, which are all "
-"linked records whose permissions can be changed by the current user."
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/manage_record_permissions.html:26
-msgid ""
-"When selecting an empty role, the existing roles of all selected users "
-"and groups are removed instead."
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/view_links.html:17
-msgid "Parent collections"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/view_overview.html:18
-#: modules/records/templates/records/snippets/view_overview.html:18
-msgid "Export"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/view_overview.html:36
-msgid "Add record"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/view_overview.html:41
-msgid "Existing record"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/view_overview.html:46
-#: modules/records/views.py:144
-msgid "New record"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/view_overview.html:55
-msgid "Copy collection"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/view_overview.html:84
-msgid "Advanced search"
-msgstr ""
-
-#: modules/collections/templates/collections/snippets/view_overview.html:92
-#: modules/records/templates/records/records.html:52
-msgid "Include child collections"
-msgstr ""
-
-#: modules/groups/forms.py:56
-msgid "Unique identifier of this group."
-msgstr ""
-
-#: modules/groups/forms.py:70
-msgid ""
-"Public visibility automatically grants EVERY logged-in user read "
-"permissions for this group."
-msgstr ""
-
-#: modules/groups/forms.py:76
-msgid "Image"
-msgstr ""
-
-#: modules/groups/forms.py:82
-msgid "Create group"
-msgstr ""
-
-#: modules/groups/forms.py:95 modules/sysadmin/forms.py:129
-msgid "Remove current image"
-msgstr ""
-
-#: modules/groups/forms.py:120
-msgid "Add members"
-msgstr ""
-
-#: modules/groups/forms.py:144
-msgid "Supports wildcards (e.g. *@*.example.edu)."
-msgstr ""
-
-#: modules/groups/forms.py:147
-msgid "Apply retroactively"
-msgstr ""
-
-#: modules/groups/forms.py:149
-msgid "Add rule"
-msgstr ""
-
-#: modules/groups/models.py:30
-#: modules/groups/templates/groups/snippets/manage_group_menu.html:19
-#: templates/base.html:98
-msgid "Group"
-msgstr ""
-
-#: modules/groups/models.py:44
-msgid "View this group."
-msgstr ""
-
-#: modules/groups/models.py:45
-msgid "Edit this group."
-msgstr ""
-
-#: modules/groups/models.py:46
-msgid "Manage members of this group."
-msgstr ""
-
-#: modules/groups/models.py:47
-msgid "Delete this group."
-msgstr ""
-
-#: modules/groups/views.py:74
-msgid "Group created successfully."
-msgstr ""
-
-#: modules/groups/views.py:77
-msgid "Error creating group."
-msgstr ""
-
-#: modules/groups/views.py:81
-msgid "New group"
-msgstr ""
-
-#: modules/groups/views.py:117
-msgid "Error editing group."
-msgstr ""
-
-#: modules/groups/views.py:168
 msgid "Could not apply rule retroactively."
 msgstr ""
 
-#: modules/groups/templates/groups/manage_members.html:28
-#: modules/groups/templates/groups/snippets/manage_member_permissions.html:31
-#: modules/groups/templates/groups/snippets/view_overview.html:24
-#: modules/groups/views.py:174
-msgid "Members"
+msgid "Could not retrieve latest version"
 msgstr ""
 
-#: modules/groups/views.py:206
-msgid "Group deleted successfully."
+msgid "Could not send confirmation email."
 msgstr ""
 
-#: modules/groups/templates/groups/edit_group.html:30
-#: modules/groups/templates/groups/edit_group.html:43
-msgid "Delete group"
+msgid "Could not send password reset email."
 msgstr ""
 
-#: modules/groups/templates/groups/edit_group.html:63
-msgid "Are you sure you want to move this group to the trash?"
+msgid "Could not send test email."
 msgstr ""
 
-#: modules/groups/templates/groups/groups.html:23
+msgid "Create Collection"
+msgstr ""
+
+msgid "Create group"
+msgstr ""
+
+msgid "Create new collection"
+msgstr ""
+
 msgid "Create new group"
 msgstr ""
 
-#: modules/groups/templates/groups/groups.html:37
-msgid "Show only groups with membership"
+msgid "Create new record"
 msgstr ""
 
-#: modules/groups/templates/groups/groups.html:44
-msgid ""
-"Groups can be used to group several users together, allowing for easier "
-"access management."
+msgid "Create new template"
 msgstr ""
 
-#: modules/groups/templates/groups/manage_members.html:34
-#: modules/groups/templates/groups/snippets/manage_member_rules.html:62
-msgid "Rules"
+msgid "Create record"
 msgstr ""
 
-#: modules/groups/templates/groups/manage_members.html:49
-msgid "Are you sure you want to remove this rule?"
+msgid "Create template"
 msgstr ""
 
-#: modules/groups/templates/groups/manage_members.html:58
-msgid "Rule removed successfully."
+msgid "Create token"
 msgstr ""
 
-#: modules/groups/templates/groups/manage_members.html:61
-msgid "Error removing rule."
+msgid "Created at"
 msgstr ""
 
-#: modules/groups/templates/groups/snippets/manage_group_menu.html:24
-msgid "Edit group"
+msgid "Created by"
 msgstr ""
 
-#: modules/groups/templates/groups/snippets/manage_group_menu.html:30
-msgid "Manage members"
+msgid "Created collections"
 msgstr ""
 
-#: modules/groups/templates/groups/snippets/manage_member_permissions.html:32
-#: modules/groups/templates/groups/snippets/view_overview.html:25
-msgid "No members."
+msgid "Created groups"
 msgstr ""
 
-#: modules/groups/templates/groups/snippets/manage_member_rules.html:20
-msgid ""
-"This view allows the automated assignment of roles within this group "
-"using rules with different conditions."
+msgid "Created records"
 msgstr ""
 
-#: modules/groups/templates/groups/snippets/manage_member_rules.html:23
+msgid "Created templates"
+msgstr ""
+
+msgid "Current password"
+msgstr ""
+
+msgid "Current record template:"
+msgstr ""
+
 msgid "Currently, only username conditions can be specified."
 msgstr ""
 
-#: modules/groups/templates/groups/snippets/manage_member_rules.html:24
-msgid ""
-"The selected role is applied to all users of the selected account type "
-"whose username matches the specified one."
+msgid "Customization"
 msgstr ""
 
-#: modules/groups/templates/groups/snippets/manage_member_rules.html:27
-msgid ""
-"Wildcards are supported in the username by using asterisks (*), each "
-"corresponding to a sequence of zero or more arbitrary characters."
+msgid "Delete"
 msgstr ""
 
-#: modules/groups/templates/groups/snippets/manage_member_rules.html:32
+msgid "Delete collection"
+msgstr ""
+
+msgid "Delete file"
+msgstr ""
+
+msgid "Delete group"
+msgstr ""
+
+msgid "Delete record"
+msgstr ""
+
+msgid "Delete template"
+msgstr ""
+
+msgid "Delete this collection."
+msgstr ""
+
+msgid "Delete this group."
+msgstr ""
+
+msgid "Delete this record."
+msgstr ""
+
+msgid "Delete this template."
+msgstr ""
+
+msgid "Delete user"
+msgstr ""
+
+msgid "Deleted"
+msgstr ""
+
+msgid "Deleted at"
+msgstr ""
+
+msgid "Deleted resources"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Disconnect service"
+msgstr ""
+
+msgid "Display name"
+msgstr ""
+
+msgid "Do not index website"
+msgstr ""
+
+msgid "Documentation:"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "Download all"
+msgstr ""
+
 msgid ""
 "Each rule is applied when a new user registers, but it can also be "
 "applied retroactively to all existing users."
 msgstr ""
 
-#: modules/groups/templates/groups/snippets/manage_member_rules.html:57
-msgid "No rules."
+msgid "Edit"
 msgstr ""
 
-#: modules/groups/templates/groups/snippets/manage_member_rules.html:68
-msgid "Condition"
+msgid "Edit collection"
 msgstr ""
 
-#: modules/groups/templates/groups/snippets/manage_member_rules.html:70
-#: modules/records/export.py:182
-#: modules/records/templates/records/view_file.html:66
-#: modules/settings/templates/settings/manage_tokens.html:100
-#: templates/snippets/resources/basic_info.html:55
-msgid "Created at"
+msgid "Edit file"
 msgstr ""
 
-#: modules/groups/templates/groups/snippets/manage_member_rules.html:89
-msgid "Remove rule"
+msgid "Edit group"
 msgstr ""
 
-#: modules/groups/templates/groups/snippets/view_collections.html:15
-msgid "Collections shared with this group"
+msgid "Edit profile"
 msgstr ""
 
-#: modules/groups/templates/groups/snippets/view_records.html:15
-msgid "Records shared with this group"
+msgid "Edit record"
 msgstr ""
 
-#: modules/groups/templates/groups/snippets/view_templates.html:15
-msgid "Templates shared with this group"
+msgid "Edit template"
 msgstr ""
 
-#: modules/main/views.py:56 templates/base.html:57 templates/base.html:245
-#: templates/snippets/breadcrumb_home.html:16
+msgid "Edit this collection."
+msgstr ""
+
+msgid "Edit this group."
+msgstr ""
+
+msgid "Edit this record and its files."
+msgstr ""
+
+msgid "Edit this template."
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Email confirmation"
+msgstr ""
+
+msgid "Email confirmed successfully."
+msgstr ""
+
+msgid "Enter a new password"
+msgstr ""
+
+msgid "Enter or search for a name"
+msgstr ""
+
+msgid "Enter or search for a record type"
+msgstr ""
+
+msgid "Enter or search for tags"
+msgstr ""
+
+msgid "Error changing password."
+msgstr ""
+
+msgid "Error changing role."
+msgstr ""
+
+msgid "Error changing state."
+msgstr ""
+
+msgid "Error connecting service."
+msgstr ""
+
+msgid "Error creating access token."
+msgstr ""
+
+msgid "Error creating collection."
+msgstr ""
+
+msgid "Error creating group."
+msgstr ""
+
+msgid "Error creating record."
+msgstr ""
+
+msgid "Error creating template."
+msgstr ""
+
+msgid "Error deleting resource."
+msgstr ""
+
+msgid "Error deleting user."
+msgstr ""
+
+msgid "Error editing collection."
+msgstr ""
+
+msgid "Error editing file."
+msgstr ""
+
+msgid "Error editing group."
+msgstr ""
+
+msgid "Error editing record."
+msgstr ""
+
+msgid "Error editing template."
+msgstr ""
+
+msgid "Error registering user."
+msgstr ""
+
+msgid "Error removing rule."
+msgstr ""
+
+msgid "Error removing token."
+msgstr ""
+
+msgid "Error restoring resource."
+msgstr ""
+
+msgid "Error starting publishing task."
+msgstr ""
+
+msgid "Error updating profile."
+msgstr ""
+
+msgid "Exclude this website from being indexed by all major search engines."
+msgstr ""
+
+msgid "Existing record"
+msgstr ""
+
+msgid "Expired"
+msgstr ""
+
+msgid "Expires at"
+msgstr ""
+
+msgid "Export"
+msgstr ""
+
+msgid "Export as template"
+msgstr ""
+
+msgid "Extra metadata"
+msgstr ""
+
+msgid "Extras"
+msgstr ""
+
+msgid "Failure"
+msgstr ""
+
+msgid "File"
+msgstr ""
+
+msgid "File deleted successfully."
+msgstr ""
+
+msgid "File revisions"
+msgstr ""
+
+msgid "Filename"
+msgstr ""
+
+msgid "Files"
+msgstr ""
+
+msgid "Filter by MIME type"
+msgstr ""
+
+msgid "Filter by collection"
+msgstr ""
+
+msgid "Filter by identifier"
+msgstr ""
+
+msgid "Filter by tag"
+msgstr ""
+
+msgid "Filter by type"
+msgstr ""
+
+msgid "Filter templates by title or identifier"
+msgstr ""
+
+msgid "Filter users by name"
+msgstr ""
+
+msgid "Forgot your password?"
+msgstr ""
+
+msgid "Full access"
+msgstr ""
+
+msgid "Further links"
+msgstr ""
+
+msgid "Generated at"
+msgstr ""
+
+msgid "Get started"
+msgstr ""
+
+msgid "Group"
+msgstr ""
+
+msgid "Group created successfully."
+msgstr ""
+
+msgid "Group deleted successfully."
+msgstr ""
+
+msgid "Group roles"
+msgstr ""
+
+msgid "Groups"
+msgstr ""
+
+msgid ""
+"Groups can be used to group several users together, allowing for easier "
+"access management."
+msgstr ""
+
+msgid "Help"
+msgstr ""
+
 msgid "Home"
 msgstr ""
 
-#: modules/main/templates/main/home.html:38
-#: modules/main/templates/main/index.html:40 modules/main/views.py:72
-#: modules/settings/forms.py:65 templates/base.html:246
-msgid "About"
+msgid "Identifier"
 msgstr ""
 
-#: modules/main/templates/main/about.html:34
-#: modules/main/templates/main/index.html:33
-#, python-format
+msgid "Identifier is already in use."
+msgstr ""
+
 msgid ""
-"Kadi4Mat is the %(strong_open)sKarlsruhe Data Infrastructure for "
-"Materials Science%(strong_close)s, an open source software for managing "
-"research data."
+"If you have not received a confirmation email yet, please click the "
+"button below to resend it."
 msgstr ""
 
-#: modules/main/templates/main/about.html:38
+msgid "Image"
+msgstr ""
+
+msgid "Inactive"
+msgstr ""
+
+#, python-format
+msgid "Inactive uploads will be deleted automatically after %(duration)s."
+msgstr ""
+
+msgid "Include child collections"
+msgstr ""
+
+msgid "Incoming"
+msgstr ""
+
+msgid "Incoming links"
+msgstr ""
+
+msgid "Incoming record links"
+msgstr ""
+
+msgid "Index image"
+msgstr ""
+
+msgid "Index text"
+msgstr ""
+
+msgid "Information"
+msgstr ""
+
+msgid "Initial user password"
+msgstr ""
+
+msgid "Institution"
+msgstr ""
+
+msgid ""
+"Instructions on how to reset your password will be sent to the email "
+"associated with this username."
+msgstr ""
+
+msgid "Invalid JSON data."
+msgstr ""
+
+msgid "Invalid credentials."
+msgstr ""
+
+msgid "Invalid data structure."
+msgstr ""
+
+msgid "Invalid extra metadata."
+msgstr ""
+
+msgid "Invalid identity provider."
+msgstr ""
+
 #, python-format
 msgid ""
 "It is being developed as part of several research projects at the "
@@ -1265,7 +673,690 @@ msgid ""
 "Karlsruhe Institute of Technology (KIT)%(strong_close)s."
 msgstr ""
 
-#: modules/main/templates/main/about.html:45
+msgid ""
+"Kadi4Mat is supposed to support a close cooperation between "
+"experimenters, theorists and simulators, especially in materials science,"
+" and enable the acquisition of new knowledge and the development of novel"
+" materials."
+msgstr ""
+
+#, python-format
+msgid ""
+"Kadi4Mat is the %(strong_open)sKarlsruhe Data Infrastructure for "
+"Materials Science%(strong_close)s, an open source software for managing "
+"research data."
+msgstr ""
+
+msgid "Kadi4Mat version"
+msgstr ""
+
+msgid "Karlsruhe Data Infrastructure"
+msgstr ""
+
+msgid "Karlsruhe Institute of Technology"
+msgstr ""
+
+msgid "LDAP"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Last modified"
+msgstr ""
+
+msgid "Last modified at"
+msgstr ""
+
+msgid "Last used:"
+msgstr ""
+
+msgid "Latest (reflecting the current state):"
+msgstr ""
+
+msgid "Latest updates"
+msgstr ""
+
+msgid "Latest version"
+msgstr ""
+
+msgid "License"
+msgstr ""
+
+msgid "Link already exists."
+msgstr ""
+
+msgid "Link collections"
+msgstr ""
+
+msgid "Link direction"
+msgstr ""
+
+msgid "Link record"
+msgstr ""
+
+msgid "Link records"
+msgstr ""
+
+msgid "Link this collection with one or multiple records."
+msgstr ""
+
+msgid "Link this record with one or multiple collections."
+msgstr ""
+
+msgid "Linked child collections"
+msgstr ""
+
+msgid "Linked collections"
+msgstr ""
+
+msgid "Linked records"
+msgstr ""
+
+msgid "Links"
+msgstr ""
+
+msgid "Local"
+msgstr ""
+
+#, python-format
+msgid "Local user '%(username)s' was registered with an initial password."
+msgstr ""
+
+msgid "Login"
+msgstr ""
+
+msgid "Login failed"
+msgstr ""
+
+msgid "Login with LDAP"
+msgstr ""
+
+msgid "Login with Shibboleth"
+msgstr ""
+
+msgid "Login with credentials"
+msgstr ""
+
+msgid "Logout"
+msgstr ""
+
+msgid "MIME type"
+msgstr ""
+
+msgid "Manage links"
+msgstr ""
+
+msgid "Manage links of this collection with other resources."
+msgstr ""
+
+msgid "Manage links of this record with other resources."
+msgstr ""
+
+msgid "Manage members"
+msgstr ""
+
+msgid "Manage members of this group."
+msgstr ""
+
+msgid "Manage permissions"
+msgstr ""
+
+msgid "Manage permissions of this collection."
+msgstr ""
+
+msgid "Manage permissions of this record."
+msgstr ""
+
+msgid "Manage permissions of this template."
+msgstr ""
+
+msgid "Manage services"
+msgstr ""
+
+msgid "Member since"
+msgstr ""
+
+msgid "Members"
+msgstr ""
+
+msgid "Metadata"
+msgstr ""
+
+msgid "Miscellaneous"
+msgstr ""
+
+msgid "More information:"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Name is already in use."
+msgstr ""
+
+msgid "Navigation footer items"
+msgstr ""
+
+msgid "Never"
+msgstr ""
+
+msgid "New collection"
+msgstr ""
+
+msgid "New extras template"
+msgstr ""
+
+msgid "New group"
+msgstr ""
+
+msgid "New password"
+msgstr ""
+
+msgid "New record"
+msgstr ""
+
+msgid "New record template"
+msgstr ""
+
+msgid "New resource"
+msgstr ""
+
+msgid "New template"
+msgstr ""
+
+msgid "No access tokens."
+msgstr ""
+
+msgid "No authentication providers have been registered."
+msgstr ""
+
+msgid "No collections."
+msgstr ""
+
+msgid "No deleted resources."
+msgstr ""
+
+msgid "No description."
+msgstr ""
+
+msgid "No extra metadata."
+msgstr ""
+
+msgid "No files."
+msgstr ""
+
+msgid "No groups."
+msgstr ""
+
+msgid "No information provided."
+msgstr ""
+
+msgid "No members."
+msgstr ""
+
+msgid "No preview available."
+msgstr ""
+
+msgid "No record links."
+msgstr ""
+
+msgid "No records."
+msgstr ""
+
+msgid "No rules."
+msgstr ""
+
+msgid "No templates."
+msgstr ""
+
+msgid "No users."
+msgstr ""
+
+msgid "Not a valid MIME type."
+msgstr ""
+
+#, python-format
+msgid "Not a valid UUIDv%(version)s."
+msgstr ""
+
+msgid ""
+"Not a valid identifier. Valid are lower case alphanumeric characters, "
+"hyphens and underscores."
+msgstr ""
+
+msgid "Not a valid license."
+msgstr ""
+
+msgid ""
+"Not a valid username, valid are alphanumeric characters with single "
+"hyphens in between."
+msgstr ""
+
+msgid ""
+"Note that a success message only indicates that the background task for "
+"sending emails was started successfully."
+msgstr ""
+
+msgid "Note that preview data may be truncated."
+msgstr ""
+
+msgid ""
+"Note that to completely disconnect a previously connected service, access"
+" must also be revoked on the service's website."
+msgstr ""
+
+msgid "OR"
+msgstr ""
+
+msgid "Only you can view your email address."
+msgstr ""
+
+msgid "Optional type of a record, e.g. dataset, device, etc."
+msgstr ""
+
+msgid "Optional type of this record, e.g. dataset, device, etc."
+msgstr ""
+
+msgid "Outgoing"
+msgstr ""
+
+msgid "Outgoing links"
+msgstr ""
+
+msgid "Outgoing record links"
+msgstr ""
+
+msgid "Overview"
+msgstr ""
+
+msgid "Parent collections"
+msgstr ""
+
+msgid "Password"
+msgstr ""
+
+msgid "Password changed successfully."
+msgstr ""
+
+msgid "Password reset"
+msgstr ""
+
+msgid "Password reset request"
+msgstr ""
+
+msgid "Passwords do not match."
+msgstr ""
+
+msgid "Pending"
+msgstr ""
+
+msgid "Permissions"
+msgstr ""
+
+msgid "Persistent ID"
+msgstr ""
+
+msgid "Please enter the username to confirm:"
+msgstr ""
+
+msgid "Please enter your username below."
+msgstr ""
+
+msgid "Please keep it somewhere safe as you will not be able to access it again."
+msgstr ""
+
+msgid "Please select your institution"
+msgstr ""
+
+msgid "Press x to cancel."
+msgstr ""
+
+msgid "Private"
+msgstr ""
+
+msgid "Profile"
+msgstr ""
+
+msgid "Profile picture"
+msgstr ""
+
+msgid "Public"
+msgstr ""
+
+msgid ""
+"Public visibility automatically grants EVERY logged-in user read "
+"permissions for this collection."
+msgstr ""
+
+msgid ""
+"Public visibility automatically grants EVERY logged-in user read "
+"permissions for this group."
+msgstr ""
+
+msgid ""
+"Public visibility automatically grants EVERY logged-in user read "
+"permissions for this record."
+msgstr ""
+
+msgid ""
+"Public visibility automatically grants EVERY logged-in user read "
+"permissions for this template."
+msgstr ""
+
+msgid "Publish"
+msgstr ""
+
+msgid "Publish record"
+msgstr ""
+
+msgid "Publishing record"
+msgstr ""
+
+msgid "Publishing record..."
+msgstr ""
+
+msgid "Publishing task started successfully."
+msgstr ""
+
+msgid "Read only access."
+msgstr ""
+
+msgid "Record"
+msgstr ""
+
+msgid "Record created successfully."
+msgstr ""
+
+msgid "Record deleted successfully."
+msgstr ""
+
+msgid "Record links"
+msgstr ""
+
+msgid "Record revisions"
+msgstr ""
+
+msgid "Records"
+msgstr ""
+
+msgid ""
+"Records are the basic components of Kadi4Mat, as they contain data and "
+"connect it with metadata."
+msgstr ""
+
+msgid "Records shared with this group"
+msgstr ""
+
+msgid "Records shared with this user"
+msgstr ""
+
+msgid "Register"
+msgstr ""
+
+msgid "Register a new local user"
+msgstr ""
+
+msgid "Remove current image"
+msgstr ""
+
+msgid "Remove current profile picture"
+msgstr ""
+
+msgid "Remove rule"
+msgstr ""
+
+msgid "Remove token"
+msgstr ""
+
+msgid "Repeat new password"
+msgstr ""
+
+msgid "Repeat password"
+msgstr ""
+
+msgid "Resend"
+msgstr ""
+
+msgid "Resource deleted successfully."
+msgstr ""
+
+msgid "Resource restored successfully."
+msgstr ""
+
+msgid "Resources"
+msgstr ""
+
+#, python-format
+msgid "Resources will be deleted permanently after %(duration)s."
+msgstr ""
+
+msgid "Restore"
+msgstr ""
+
+msgid "Return to the homepage."
+msgstr ""
+
+msgid "Revision"
+msgstr ""
+
+msgid "Revisions"
+msgstr ""
+
+msgid "Revoked"
+msgstr ""
+
+msgid "Role"
+msgstr ""
+
+msgid "Role changed successfully."
+msgstr ""
+
+msgid "Rule removed successfully."
+msgstr ""
+
+msgid "Rules"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Save changes"
+msgstr ""
+
+msgid "Save changes and quit"
+msgstr ""
+
+msgid "Save new password"
+msgstr ""
+
+msgid "Scopes"
+msgstr ""
+
+msgid "Scopes can restrict a token's access to specific resources or actions."
+msgstr ""
+
+msgid "Search existing records"
+msgstr ""
+
+msgid "Search for a license"
+msgstr ""
+
+msgid "Search for collections"
+msgstr ""
+
+msgid "Search for groups"
+msgstr ""
+
+msgid "Search for records"
+msgstr ""
+
+msgid "Search for users"
+msgstr ""
+
+#, python-format
+msgid "See what's new in Kadi4Mat version %(version)s."
+msgstr ""
+
+msgid "Select MIME types"
+msgstr ""
+
+msgid "Select a language"
+msgstr ""
+
+msgid "Select a record template"
+msgstr ""
+
+msgid "Select collections"
+msgstr ""
+
+msgid "Select tags"
+msgstr ""
+
+msgid "Select types"
+msgstr ""
+
+msgid ""
+"Send a test email to yourself using the email and SMTP settings the "
+"application is configured with."
+msgstr ""
+
+msgid "Send test email"
+msgstr ""
+
+msgid "Service connected successfully."
+msgstr ""
+
+msgid "Service disconnected successfully."
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Shibboleth"
+msgstr ""
+
+msgid "Shift"
+msgstr ""
+
+msgid "Show email address on profile"
+msgstr ""
+
+msgid "Show only groups with membership"
+msgstr ""
+
+msgid "Shown at the top of all pages to all logged-in users."
+msgstr ""
+
+msgid "Shown on all pages in the footer next to the existing navigation items."
+msgstr ""
+
+msgid "Shown on the index page next to the index image."
+msgstr ""
+
+msgid "Shown on the index page next to the index text."
+msgstr ""
+
+msgid "Source code:"
+msgstr ""
+
+msgid ""
+"Specifying an optional license can determine the conditions for the "
+"correct reuse of data and metadata when the record is published or simply"
+" shared with other users. A license can also be uploaded as a file, in "
+"which case one of the 'Other' licenses can be chosen."
+msgstr ""
+
+msgid "Stable (reflecting the latest release):"
+msgstr ""
+
+msgid "State changed successfully."
+msgstr ""
+
+msgid "Submit request"
+msgstr ""
+
+msgid "Success"
+msgstr ""
+
+msgid "Supports wildcards (e.g. *@*.example.edu)."
+msgstr ""
+
+msgid "Sysadmin"
+msgstr ""
+
+msgid "Sysadmins only"
+msgstr ""
+
+msgid "System role"
+msgstr ""
+
+msgid "System role permissions"
+msgstr ""
+
+msgid "Tags"
+msgstr ""
+
+#, python-format
+msgid "Tags cannot be longer than %(num)d character."
+msgid_plural "Tags cannot be longer than %(num)d characters."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Tags must not be empty."
+msgstr ""
+
+msgid "Task"
+msgstr ""
+
+msgid "Task failed."
+msgstr ""
+
+msgid "Task revoked."
+msgstr ""
+
+msgid "Task running..."
+msgstr ""
+
+msgid "Task succeeded."
+msgstr ""
+
+msgid "Template"
+msgstr ""
+
+msgid "Template created successfully."
+msgstr ""
+
+msgid "Template data"
+msgstr ""
+
+msgid "Template deleted successfully."
+msgstr ""
+
+msgid "Templates"
+msgstr ""
+
+msgid "Templates shared with this group"
+msgstr ""
+
+msgid "Templates shared with this user"
+msgstr ""
+
+msgid "Test email"
+msgstr ""
+
+msgid "The actual content of this template, depending on its type."
+msgstr ""
+
+msgid ""
+"The data of a record can either consist of a single file or of multiple "
+"files (e.g. a series of multiple images) all sharing the same metadata."
+msgstr ""
+
+#, python-format
+msgid "The default expiration date is %(num)d weeks."
+msgstr ""
+
 #, python-format
 msgid ""
 "The goal of this project is to combine the ability to manage and exchange"
@@ -1274,1136 +1365,256 @@ msgid ""
 " notebook (ELN)%(em_close)s."
 msgstr ""
 
-#: modules/main/templates/main/about.html:50
-msgid ""
-"Kadi4Mat is supposed to support a close cooperation between "
-"experimenters, theorists and simulators, especially in materials science,"
-" and enable the acquisition of new knowledge and the development of novel"
-" materials."
+msgid "The metadata of the template itself."
 msgstr ""
 
-#: modules/main/templates/main/about.html:55
+msgid "The name or type of the link."
+msgstr ""
+
+msgid "The provider failed with an unexpected error."
+msgstr ""
+
+msgid "The provider is configured incorrectly."
+msgstr ""
+
+msgid ""
+"The selected role is applied to all records listed below, which are all "
+"linked records whose permissions can be changed by the current user."
+msgstr ""
+
+msgid ""
+"The selected role is applied to all users of the selected account type "
+"whose username matches the specified one."
+msgstr ""
+
+msgid "This account is currently inactive."
+msgstr ""
+
+msgid "This checksum (MD5 hash) can be used to verify the integrity of this file."
+msgstr ""
+
 msgid ""
 "This is made possible by employing a modular and generic architecture, "
 "which allows to cover the specific needs of different scientists, each "
 "utilizing unique workflows."
 msgstr ""
 
-#: modules/main/templates/main/about.html:59
 msgid ""
-"At the same time, this opens up the possibility to easily branch out into"
-" other disciplines in the future."
+"This provider requires a service that is not yet connected to your "
+"account."
 msgstr ""
 
-#: modules/main/templates/main/about.html:64
-msgid "Further links"
-msgstr ""
-
-#: modules/main/templates/main/about.html:67
-msgid "More information:"
-msgstr ""
-
-#: modules/main/templates/main/about.html:73
-msgid "Source code:"
-msgstr ""
-
-#: modules/main/templates/main/about.html:79
-msgid "Documentation:"
-msgstr ""
-
-#: modules/main/templates/main/about.html:82
-msgid "Stable (reflecting the latest release):"
-msgstr ""
-
-#: modules/main/templates/main/about.html:88
-msgid "Latest (reflecting the current state):"
-msgstr ""
-
-#: modules/main/templates/main/home.html:31
-#: modules/main/templates/main/index.html:31
-msgid "Welcome to Kadi4Mat."
-msgstr ""
-
-#: modules/main/templates/main/home.html:33
-msgid "You are currently logged in as"
-msgstr ""
-
-#: modules/main/templates/main/home.html:53
-#, python-format
-msgid "See what's new in Kadi4Mat version %(version)s."
-msgstr ""
-
-#: modules/main/templates/main/home.html:59
-msgid "Get started"
-msgstr ""
-
-#: modules/main/templates/main/home.html:67
-#: modules/records/templates/records/records.html:24
-#: modules/workflows/templates/workflows/workflows.html:31
-msgid "Create new record"
-msgstr ""
-
-#: modules/main/templates/main/home.html:71
-msgid "Search existing records"
-msgstr ""
-
-#: modules/main/templates/main/home.html:75
-#: modules/records/templates/records/records.html:90
-msgid ""
-"Records are the basic components of Kadi4Mat, as they contain data and "
-"connect it with metadata."
-msgstr ""
-
-#: modules/main/templates/main/home.html:78
-#: modules/records/templates/records/records.html:93
-msgid ""
-"The data of a record can either consist of a single file or of multiple "
-"files (e.g. a series of multiple images) all sharing the same metadata."
-msgstr ""
-
-#: modules/main/templates/main/home.html:88
-msgid "Latest updates"
-msgstr ""
-
-#: modules/main/templates/main/home.html:96
-#: modules/main/templates/main/home.html:108
-msgid "View all"
-msgstr ""
-
-#: modules/main/templates/main/snippets/header.html:22
-msgid "Karlsruhe Data Infrastructure"
-msgstr ""
-
-#: modules/main/templates/main/snippets/header.html:24
-msgid "for Materials Science"
-msgstr ""
-
-#: modules/notifications/core.py:35
-msgid "Task"
-msgstr ""
-
-#: modules/notifications/core.py:38
-msgid "Waiting for available resources..."
-msgstr ""
-
-#: modules/notifications/core.py:40
-msgid "Task running..."
-msgstr ""
-
-#: modules/notifications/core.py:42
-msgid "Task succeeded."
-msgstr ""
-
-#: modules/notifications/core.py:44
-msgid "Task failed."
-msgstr ""
-
-#: modules/notifications/core.py:46
-msgid "Task revoked."
-msgstr ""
-
-#: modules/notifications/core.py:50
-msgid "Publishing record"
-msgstr ""
-
-#: modules/notifications/core.py:61
-msgid "Unexpected error."
-msgstr ""
-
-#: modules/notifications/templates/notifications/snippets/publish_record_running.html:15
-msgid "Publishing record..."
-msgstr ""
-
-#: modules/notifications/templates/notifications/snippets/publish_record_running.html:17
-msgid "Press x to cancel."
-msgstr ""
-
-#: modules/records/export.py:163
-#: modules/records/templates/records/publish_record.html:63
-#: modules/settings/templates/settings/manage_services.html:51
-#: templates/snippets/resources/basic_info.html:44
-msgid "No description."
-msgstr ""
-
-#: modules/records/export.py:170
-#: modules/records/templates/records/view_file.html:61
-#: modules/templates/templates/templates/templates.html:68
-#: modules/workflows/templates/workflows/workflows.html:62
-#: templates/snippets/resources/basic_info.html:51
-msgid "Created by"
-msgstr ""
-
-#: modules/records/export.py:197 modules/records/forms.py:99
-#: modules/records/templates/records/snippets/view_overview.html:59
-#: modules/templates/forms.py:148
-msgid "License"
-msgstr ""
-
-#: modules/records/export.py:214 modules/records/forms.py:123
-#: modules/records/templates/records/snippets/view_overview.html:90
-#: modules/records/templates/records/snippets/view_overview.html:103
-#: modules/templates/forms.py:163 modules/templates/forms.py:240
-msgid "Extra metadata"
-msgstr ""
-
-#: modules/records/export.py:223
-#: modules/records/templates/records/snippets/view_overview.html:106
-msgid "No extra metadata."
-msgstr ""
-
-#: modules/records/export.py:353
-#: modules/records/templates/records/snippets/view_files.html:23
-#: modules/records/templates/records/view_record.html:29
-#: modules/records/views.py:361
-msgid "Files"
-msgstr ""
-
-#: modules/records/export.py:393
-#: modules/records/templates/records/snippets/view_files.html:16
-msgid "No files."
-msgstr ""
-
-#: modules/records/export.py:397
-msgid "Record links"
-msgstr ""
-
-#: modules/records/export.py:464
-msgid "No record links."
-msgstr ""
-
-#: modules/records/extras.py:411
-msgid "Invalid extra metadata."
-msgstr ""
-
-#: modules/records/forms.py:80
-msgid "Unique identifier of this record."
-msgstr ""
-
-#: modules/records/forms.py:87
-msgid "Optional type of this record, e.g. dataset, device, etc."
-msgstr ""
-
-#: modules/records/forms.py:100 modules/templates/forms.py:149
-msgid ""
-"Specifying an optional license can determine the conditions for the "
-"correct reuse of data and metadata when the record is published or simply"
-" shared with other users. A license can also be uploaded as a file, in "
-"which case one of the 'Other' licenses can be chosen."
-msgstr ""
-
-#: modules/records/forms.py:111
-msgid ""
-"Public visibility automatically grants EVERY logged-in user read "
-"permissions for this record."
-msgstr ""
-
-#: modules/records/forms.py:120 modules/templates/forms.py:160
-msgid "An optional list of keywords further describing the record."
-msgstr ""
-
-#: modules/records/forms.py:201 modules/templates/forms.py:229
-msgid "Not a valid license."
-msgstr ""
-
-#: modules/records/forms.py:216
-#: modules/records/templates/records/snippets/manage_collection_links.html:27
-msgid "Linked collections"
-msgstr ""
-
-#: modules/records/forms.py:218
-msgid "Link this record with one or multiple collections."
-msgstr ""
-
-#: modules/records/forms.py:224
-msgid ""
-"Copy the permissions of another record. Note that only group roles of "
-"readable groups are copied."
-msgstr ""
-
-#: modules/records/forms.py:230
-msgid "Create record"
-msgstr ""
-
-#: modules/records/forms.py:326 modules/records/models.py:42
-#: modules/records/templates/records/snippets/manage_record_menu.html:19
-#: modules/templates/templates/templates/templates.html:27
-#: templates/base.html:88 templates/base.html:109
-msgid "Record"
-msgstr ""
-
-#: modules/records/forms.py:329 modules/settings/forms.py:125
-#: modules/settings/templates/settings/manage_tokens.html:99
-msgid "Name"
-msgstr ""
-
-#: modules/records/forms.py:335
-msgid "The name or type of the link."
-msgstr ""
-
-#: modules/records/forms.py:339
-msgid "Link direction"
-msgstr ""
-
-#: modules/records/forms.py:339
-msgid "Outgoing"
-msgstr ""
-
-#: modules/records/forms.py:339
-msgid "Incoming"
-msgstr ""
-
-#: modules/records/forms.py:342
-msgid "Link record"
-msgstr ""
-
-#: modules/records/forms.py:456
-#: modules/records/templates/records/snippets/upload_drawing.html:31
-#: modules/records/templates/records/snippets/upload_workflow.html:32
-msgid "Filename"
-msgstr ""
-
-#: modules/records/forms.py:465
-msgid "MIME type"
-msgstr ""
-
-#: modules/records/forms.py:491
-msgid "Name is already in use."
-msgstr ""
-
-#: modules/records/models.py:66
-msgid "View this record and its files."
-msgstr ""
-
-#: modules/records/models.py:67
-msgid "Manage links of this record with other resources."
-msgstr ""
-
-#: modules/records/models.py:68
-msgid "Edit this record and its files."
-msgstr ""
-
-#: modules/records/models.py:69
-msgid "Manage permissions of this record."
-msgstr ""
-
-#: modules/records/models.py:70
-msgid "Delete this record."
-msgstr ""
-
-#: modules/records/views.py:135
-msgid "Record created successfully."
-msgstr ""
-
-#: modules/records/views.py:140
-msgid "Error creating record."
-msgstr ""
-
-#: modules/records/views.py:181
-msgid "Error editing record."
-msgstr ""
-
-#: modules/records/views.py:251
-msgid "A publishing task is already in progress."
-msgstr ""
-
-#: modules/records/views.py:257
-msgid "Error starting publishing task."
-msgstr ""
-
-#: modules/records/views.py:259
-msgid "Publishing task started successfully."
-msgstr ""
-
-#: modules/records/views.py:300
-msgid "Link already exists."
-msgstr ""
-
-#: modules/records/views.py:413
-msgid "Record deleted successfully."
-msgstr ""
-
-#: modules/records/views.py:458
-msgid "Error editing file."
-msgstr ""
-
-#: modules/records/views.py:480
-msgid "File deleted successfully."
-msgstr ""
-
-#: modules/records/templates/records/add_files.html:31
-msgid "Upload files"
-msgstr ""
-
-#: modules/records/templates/records/add_files.html:37
-msgid "Upload drawing"
-msgstr ""
-
-#: modules/records/templates/records/edit_file.html:34
-msgid "Delete file"
-msgstr ""
-
-#: modules/records/templates/records/edit_file.html:52
-msgid "Are you sure you want to delete this file?"
-msgstr ""
-
-#: modules/records/templates/records/edit_record.html:30
-#: modules/records/templates/records/edit_record.html:32
-msgid "Delete record"
-msgstr ""
-
-#: modules/records/templates/records/edit_record.html:51
-msgid "Are you sure you want to move this record to the trash?"
-msgstr ""
-
-#: modules/records/templates/records/new_record.html:29
-#: modules/records/templates/records/records.html:26
-msgid "Select a record template"
-msgstr ""
-
-#: modules/records/templates/records/new_record.html:49
-msgid "Current record template:"
-msgstr ""
-
-#: modules/records/templates/records/publish_record.html:42
 msgid ""
 "This publication provider requires a service that is not yet connected to"
 " your account."
 msgstr ""
 
-#: modules/records/templates/records/publish_record.html:45
 msgid ""
-"Click one of the buttons below to either connect your account directly to"
-" the service or to manage all of your connected services."
+"This view allows easier management of access rights of records inside "
+"this collection."
 msgstr ""
 
-#: modules/records/templates/records/publish_record.html:51
-#: modules/settings/templates/settings/manage_services.html:67
-msgid "Connect service"
-msgstr ""
-
-#: modules/records/templates/records/publish_record.html:54
-msgid "Manage services"
-msgstr ""
-
-#: modules/records/templates/records/publish_record.html:71
-msgid "Publish record"
-msgstr ""
-
-#: modules/records/templates/records/records.html:47
-msgid "Filter by collection"
-msgstr ""
-
-#: modules/records/templates/records/records.html:48
-msgid "Select collections"
-msgstr ""
-
-#: modules/records/templates/records/records.html:62
-msgid "Filter by type"
-msgstr ""
-
-#: modules/records/templates/records/records.html:63
-msgid "Select types"
-msgstr ""
-
-#: modules/records/templates/records/records.html:83
-msgid "Filter by MIME type"
-msgstr ""
-
-#: modules/records/templates/records/records.html:84
-msgid "Select MIME types"
-msgstr ""
-
-#: modules/records/templates/records/view_file.html:41
-msgid "This checksum (MD5 hash) can be used to verify the integrity of this file."
-msgstr ""
-
-#: modules/records/templates/records/snippets/view_files.html:73
-#: modules/records/templates/records/view_file.html:52
-msgid "Download"
-msgstr ""
-
-#: modules/records/templates/records/view_file.html:74
-#: templates/snippets/resources/basic_info.html:62
-msgid "Last modified at"
-msgstr ""
-
-#: modules/records/templates/records/view_file.html:92
-msgid "Note that preview data may be truncated."
-msgstr ""
-
-#: modules/records/templates/records/view_file.html:96
-msgid "No preview available."
-msgstr ""
-
-#: modules/records/templates/records/snippets/base_record_form.html:22
-#: modules/templates/templates/templates/snippets/record_template_form.html:21
-msgid "Enter or search for a record type"
-msgstr ""
-
-#: modules/records/templates/records/snippets/base_record_form.html:41
-#: modules/templates/templates/templates/snippets/record_template_form.html:34
-msgid "Search for a license"
-msgstr ""
-
-#: modules/records/templates/records/snippets/manage_file_menu.html:25
-msgid "File"
-msgstr ""
-
-#: modules/records/templates/records/snippets/manage_file_menu.html:30
-#: modules/records/templates/records/snippets/view_files.html:58
-msgid "Edit file"
-msgstr ""
-
-#: modules/records/templates/records/snippets/manage_file_menu.html:34
-#: modules/records/templates/records/snippets/view_files.html:61
-msgid "Update data"
-msgstr ""
-
-#: modules/records/templates/records/snippets/manage_record_links.html:24
-msgid "Enter or search for a name"
-msgstr ""
-
-#: modules/records/templates/records/snippets/manage_record_links.html:33
-#: modules/records/templates/records/snippets/view_links.html:54
-msgid "Outgoing record links"
-msgstr ""
-
-#: modules/records/templates/records/snippets/manage_record_links.html:38
-#: modules/records/templates/records/snippets/view_links.html:64
-msgid "Incoming record links"
-msgstr ""
-
-#: modules/records/templates/records/snippets/manage_record_menu.html:24
-msgid "Add files"
-msgstr ""
-
-#: modules/records/templates/records/snippets/manage_record_menu.html:28
-msgid "Edit record"
-msgstr ""
-
-#: modules/records/templates/records/snippets/upload_drawing.html:27
-#: modules/records/templates/records/snippets/upload_workflow.html:28
-msgid "Upload as file"
-msgstr ""
-
-#: modules/records/templates/records/snippets/upload_files.html:24
-#, python-format
-msgid "Inactive uploads will be deleted automatically after %(duration)s."
-msgstr ""
-
-#: modules/records/templates/records/snippets/view_files.html:30
-msgid "Download all"
-msgstr ""
-
-#: modules/records/templates/records/snippets/view_files.html:52
-#: modules/templates/templates/templates/templates.html:74
-#: modules/workflows/templates/workflows/workflows.html:68
-msgid "Last modified"
-msgstr ""
-
-#: modules/records/templates/records/snippets/view_links.html:19
-msgid "View all links"
-msgstr ""
-
-#: modules/records/templates/records/snippets/view_links.html:26
-msgid "All links"
-msgstr ""
-
-#: modules/records/templates/records/snippets/view_links.html:27
-msgid "Outgoing links"
-msgstr ""
-
-#: modules/records/templates/records/snippets/view_links.html:28
-msgid "Incoming links"
-msgstr ""
-
-#: modules/records/templates/records/snippets/view_links.html:35
-msgid "Filter by identifier"
-msgstr ""
-
-#: modules/records/templates/records/snippets/view_links.html:58
-msgid "Visualize record links"
-msgstr ""
-
-#: modules/records/templates/records/snippets/view_overview.html:31
-msgid "Publish"
-msgstr ""
-
-#: modules/records/templates/records/snippets/view_overview.html:44
-msgid "Copy record"
-msgstr ""
-
-#: modules/records/templates/records/snippets/view_overview.html:97
-msgid "Export as template"
-msgstr ""
-
-#: modules/records/templates/records/snippets/view_revisions.html:17
-msgid "Record revisions"
-msgstr ""
-
-#: modules/records/templates/records/snippets/view_revisions.html:22
-msgid "File revisions"
-msgstr ""
-
-#: modules/settings/forms.py:62
-msgid "Show email address on profile"
-msgstr ""
-
-#: modules/settings/forms.py:70
-msgid "Profile picture"
-msgstr ""
-
-#: modules/settings/forms.py:72
-msgid "Remove current profile picture"
-msgstr ""
-
-#: modules/settings/forms.py:87
-#, python-format
-msgid "Automatically set based on your %(type)s account."
-msgstr ""
-
-#: modules/settings/forms.py:104
-msgid "Current password"
-msgstr ""
-
-#: modules/settings/forms.py:107
-msgid "New password"
-msgstr ""
-
-#: modules/settings/forms.py:111
-msgid "Repeat new password"
-msgstr ""
-
-#: modules/settings/forms.py:134
-#: modules/settings/templates/settings/manage_tokens.html:101
-msgid "Expires at"
-msgstr ""
-
-#: modules/settings/forms.py:136
-#, python-format
-msgid "The default expiration date is %(num)d weeks."
-msgstr ""
-
-#: modules/settings/forms.py:140
-msgid "Create token"
-msgstr ""
-
-#: modules/settings/views.py:100
-msgid "Error updating profile."
-msgstr ""
-
-#: modules/settings/views.py:126
-msgid "Error changing password."
-msgstr ""
-
-#: modules/settings/views.py:152
-msgid "Access token created successfully."
-msgstr ""
-
-#: modules/settings/views.py:160
-msgid "Error creating access token."
-msgstr ""
-
-#: modules/settings/templates/settings/manage_tokens.html:93
-#: modules/settings/templates/settings/snippets/menu.html:29
-#: modules/settings/views.py:164
-msgid "Access tokens"
-msgstr ""
-
-#: modules/settings/views.py:190
-msgid "Service disconnected successfully."
-msgstr ""
-
-#: modules/settings/templates/settings/snippets/menu.html:34
-#: modules/settings/views.py:197
-msgid "Connected services"
-msgstr ""
-
-#: modules/settings/views.py:235
-msgid "Error connecting service."
-msgstr ""
-
-#: modules/settings/views.py:248
-msgid "Service connected successfully."
-msgstr ""
-
-#: modules/settings/templates/settings/base.html:19
-#: modules/settings/templates/settings/base.html:24 templates/base.html:149
-msgid "Settings"
-msgstr ""
-
-#: modules/settings/templates/settings/edit_profile.html:31
-msgid "Your email address has not yet been confirmed."
-msgstr ""
-
-#: modules/settings/templates/settings/edit_profile.html:36
-msgid "Confirm email address"
-msgstr ""
-
-#: modules/settings/templates/settings/manage_services.html:30
 msgid ""
-"Note that to completely disconnect a previously connected service, access"
-" must also be revoked on the service's website."
+"This view allows the automated assignment of roles within this group "
+"using rules with different conditions."
 msgstr ""
 
-#: modules/settings/templates/settings/manage_services.html:42
-msgid "Connected"
+msgid "Title"
 msgstr ""
 
-#: modules/settings/templates/settings/manage_services.html:57
-msgid "Visit website"
+msgid "Token invalid or expired."
 msgstr ""
 
-#: modules/settings/templates/settings/manage_services.html:63
-msgid "Disconnect service"
-msgstr ""
-
-#: modules/settings/templates/settings/manage_tokens.html:30
-msgid "A new personal access token has been created."
-msgstr ""
-
-#: modules/settings/templates/settings/manage_tokens.html:31
-#: modules/sysadmin/templates/sysadmin/manage_users.html:33
-msgid "Please keep it somewhere safe as you will not be able to access it again."
-msgstr ""
-
-#: modules/settings/templates/settings/manage_tokens.html:33
-msgid "Your personal access token"
-msgstr ""
-
-#: modules/settings/templates/settings/manage_tokens.html:52
-#: modules/settings/templates/settings/manage_tokens.html:102
-msgid "Scopes"
-msgstr ""
-
-#: modules/settings/templates/settings/manage_tokens.html:56
-msgid "Scopes can restrict a token's access to specific resources or actions."
-msgstr ""
-
-#: modules/settings/templates/settings/manage_tokens.html:88
-msgid "No access tokens."
-msgstr ""
-
-#: modules/settings/templates/settings/manage_tokens.html:110
-msgid "Expired"
-msgstr ""
-
-#: modules/settings/templates/settings/manage_tokens.html:127
-#: modules/settings/templates/settings/manage_tokens.html:150
-msgid "Never"
-msgstr ""
-
-#: modules/settings/templates/settings/manage_tokens.html:135
-msgid "Full access"
-msgstr ""
-
-#: modules/settings/templates/settings/manage_tokens.html:140
-msgid "Remove token"
-msgstr ""
-
-#: modules/settings/templates/settings/manage_tokens.html:149
-msgid "Last used:"
-msgstr ""
-
-#: modules/settings/templates/settings/manage_tokens.html:173
-msgid "Are you sure you want to remove this token?"
-msgstr ""
-
-#: modules/settings/templates/settings/manage_tokens.html:182
 msgid "Token removed successfully."
 msgstr ""
 
-#: modules/settings/templates/settings/manage_tokens.html:185
-msgid "Error removing token."
+msgid "Total number of collections"
 msgstr ""
 
-#: modules/sysadmin/forms.py:44 modules/sysadmin/forms.py:48
-msgid "Invalid data structure."
+msgid "Total number of groups"
 msgstr ""
 
-#: modules/sysadmin/forms.py:112
-msgid "Broadcast message"
+msgid "Total number of record files"
 msgstr ""
 
-#: modules/sysadmin/forms.py:114
-msgid "Shown at the top of all pages to all logged-in users."
+msgid "Total number of records"
 msgstr ""
 
-#: modules/sysadmin/forms.py:118
-msgid "Navigation footer items"
+msgid "Total number of templates"
 msgstr ""
 
-#: modules/sysadmin/forms.py:119
-msgid "Shown on all pages in the footer next to the existing navigation items."
+msgid "Total size of record files"
 msgstr ""
 
-#: modules/sysadmin/forms.py:125
-msgid "Index image"
+msgid "Trash"
 msgstr ""
 
-#: modules/sysadmin/forms.py:126
-msgid "Shown on the index page next to the index text."
+msgid "Type"
 msgstr ""
 
-#: modules/sysadmin/forms.py:132
-msgid "Index text"
+msgid "Unexpected error."
 msgstr ""
 
-#: modules/sysadmin/forms.py:134
-msgid "Shown on the index page next to the index image."
+msgid "Unique identifier of a record."
 msgstr ""
 
-#: modules/sysadmin/forms.py:147
-msgid "Do not index website"
+msgid "Unique identifier of this collection."
 msgstr ""
 
-#: modules/sysadmin/forms.py:148
-msgid "Exclude this website from being indexed by all major search engines."
+msgid "Unique identifier of this group."
 msgstr ""
 
-#: modules/sysadmin/templates/sysadmin/snippets/menu.html:19
-#: modules/sysadmin/views.py:72
-msgid "Information"
+msgid "Unique identifier of this record."
 msgstr ""
 
-#: modules/sysadmin/views.py:111
-msgid "A test email has been sent."
+msgid "Unique identifier of this template."
 msgstr ""
 
-#: modules/sysadmin/views.py:113
-msgid "Could not send test email."
+msgid "Unknown"
 msgstr ""
 
-#: modules/sysadmin/templates/sysadmin/snippets/menu.html:23
-#: modules/sysadmin/views.py:128
-msgid "Configuration"
+msgid "Update data"
 msgstr ""
 
-#: modules/sysadmin/views.py:157
-msgid "User created successfully."
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/snippets/menu.html:27
-#: modules/sysadmin/views.py:170
-msgid "User management"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/base.html:19
-#: modules/sysadmin/templates/sysadmin/base.html:24
-#: modules/sysadmin/templates/sysadmin/manage_users.html:142
-#: templates/base.html:153
-msgid "Sysadmin"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/information.html:23
-msgid "Kadi4Mat version"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/information.html:31
-msgid "Could not retrieve latest version"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/information.html:34
-msgid "Latest version"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/information.html:38
 #, python-format
 msgid "Update to v%(version)s available"
 msgstr ""
 
-#: modules/sysadmin/templates/sysadmin/information.html:44
+msgid "Upload as file"
+msgstr ""
+
+msgid "Upload drawing"
+msgstr ""
+
+msgid "Upload files"
+msgstr ""
+
 msgid "Usage statistics"
 msgstr ""
 
-#: modules/sysadmin/templates/sysadmin/information.html:47
-msgid "Active users"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/information.html:48
-msgid "Total number of records"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/information.html:49
-msgid "Total number of record files"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/information.html:50
-msgid "Total size of record files"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/information.html:51
-msgid "Total number of collections"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/information.html:52
-msgid "Total number of groups"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/information.html:53
-msgid "Total number of templates"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_config.html:28
-msgid "Customization"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_config.html:34
-msgid "Miscellaneous"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:30
-#, python-format
-msgid "Local user '%(username)s' was registered with an initial password."
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:35
-msgid "Initial user password"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:57
-#: modules/sysadmin/templates/sysadmin/manage_users.html:60
-msgid "System role permissions"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:67
-msgid "Can manage any resource."
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:73
-msgid "Can create new resources."
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:79
-msgid "Read only access."
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:87
 msgid "User"
 msgstr ""
 
-#: modules/sysadmin/templates/sysadmin/manage_users.html:88
-msgid "System role"
+msgid "User created successfully."
 msgstr ""
 
-#: modules/sysadmin/templates/sysadmin/manage_users.html:92
-msgid "Active only"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:98
-msgid "Sysadmins only"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:129
-msgid "Active"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:149
-msgid "Delete user"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:164
-msgid "Register a new local user"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:200
-msgid "Role changed successfully."
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:201
-msgid "Error changing role."
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:210
-msgid "State changed successfully."
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:212
-msgid "Error changing state."
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:216
-msgid "Are you sure you want to delete this user and all their resources?"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:217
-msgid "Please enter the username to confirm:"
-msgstr ""
-
-#: modules/sysadmin/templates/sysadmin/manage_users.html:229
 msgid "User deleted successfully."
 msgstr ""
 
-#: modules/sysadmin/templates/sysadmin/manage_users.html:232
-msgid "Error deleting user."
+msgid "User management"
 msgstr ""
 
-#: modules/sysadmin/templates/sysadmin/snippets/config_misc.html:20
-msgid "Test email"
+msgid "User roles"
 msgstr ""
 
-#: modules/sysadmin/templates/sysadmin/snippets/config_misc.html:22
-msgid ""
-"Send a test email to yourself using the email and SMTP settings the "
-"application is configured with."
+msgid "Username"
 msgstr ""
 
-#: modules/sysadmin/templates/sysadmin/snippets/config_misc.html:25
-msgid ""
-"Note that a success message only indicates that the background task for "
-"sending emails was started successfully."
+msgid "Username is already in use."
 msgstr ""
 
-#: modules/sysadmin/templates/sysadmin/snippets/config_misc.html:32
-msgid "Send test email"
+msgid "Users"
 msgstr ""
 
-#: modules/templates/forms.py:70
-msgid "Unique identifier of this template."
+msgid "View all"
 msgstr ""
 
-#: modules/templates/forms.py:84
-msgid ""
-"Public visibility automatically grants EVERY logged-in user read "
-"permissions for this template."
+msgid "View all links"
 msgstr ""
 
-#: modules/templates/forms.py:129
-msgid "Unique identifier of a record."
+msgid "View this collection."
 msgstr ""
 
-#: modules/templates/forms.py:136
-msgid "Optional type of a record, e.g. dataset, device, etc."
+msgid "View this group."
 msgstr ""
 
-#: modules/templates/forms.py:271
-msgid "Create template"
+msgid "View this record and its files."
 msgstr ""
 
-#: modules/templates/models.py:29
-#: modules/templates/templates/templates/snippets/manage_template_menu.html:19
-msgid "Template"
-msgstr ""
-
-#: modules/templates/models.py:37
 msgid "View this template."
 msgstr ""
 
-#: modules/templates/models.py:38
-msgid "Edit this template."
+msgid "Visibility"
 msgstr ""
 
-#: modules/templates/models.py:39
-msgid "Manage permissions of this template."
+msgid "Visit website"
 msgstr ""
 
-#: modules/templates/models.py:40
-msgid "Delete this template."
+msgid "Visualize record links"
 msgstr ""
 
-#: modules/templates/views.py:103 modules/templates/views.py:132
-msgid "Template created successfully."
+msgid "Waiting for available resources..."
 msgstr ""
 
-#: modules/templates/views.py:106 modules/templates/views.py:135
-msgid "Error creating template."
+msgid "Welcome to Kadi4Mat."
 msgstr ""
 
-#: modules/templates/views.py:110
-msgid "New record template"
+msgid ""
+"When selecting an empty role, the existing roles of all selected users "
+"and groups are removed instead."
 msgstr ""
 
-#: modules/templates/views.py:139
-msgid "New extras template"
+msgid ""
+"Wildcards are supported in the username by using asterisks (*), each "
+"corresponding to a sequence of zero or more arbitrary characters."
 msgstr ""
 
-#: modules/templates/views.py:191 modules/templates/views.py:225
-msgid "Error editing template."
-msgstr ""
-
-#: modules/templates/views.py:282
-msgid "Template deleted successfully."
-msgstr ""
-
-#: modules/templates/templates/templates/edit_template.html:30
-#: modules/templates/templates/templates/edit_template.html:45
-msgid "Delete template"
-msgstr ""
-
-#: modules/templates/templates/templates/edit_template.html:33
-#: modules/templates/templates/templates/new_template.html:30
-msgid "The metadata of the template itself."
-msgstr ""
-
-#: modules/templates/templates/templates/edit_template.html:38
-#: modules/templates/templates/templates/new_template.html:35
-#: modules/templates/templates/templates/snippets/view_overview.html:35
-msgid "Template data"
-msgstr ""
-
-#: modules/templates/templates/templates/edit_template.html:40
-#: modules/templates/templates/templates/new_template.html:37
-msgid "The actual content of this template, depending on its type."
-msgstr ""
-
-#: modules/templates/templates/templates/edit_template.html:64
-msgid "Are you sure you want to delete this template?"
-msgstr ""
-
-#: modules/templates/templates/templates/templates.html:23
-msgid "Create new template"
-msgstr ""
-
-#: modules/templates/templates/templates/templates.html:30
-#: templates/base.html:112
-msgid "Extras"
-msgstr ""
-
-#: modules/templates/templates/templates/templates.html:42
-msgid "Filter templates by title or identifier"
-msgstr ""
-
-#: modules/templates/templates/templates/snippets/manage_template_menu.html:24
-msgid "Edit template"
-msgstr ""
-
-#: modules/templates/templates/templates/snippets/view_overview.html:18
-msgid "Apply template"
-msgstr ""
-
-#: modules/templates/templates/templates/snippets/view_overview.html:24
-msgid "Copy template"
-msgstr ""
-
-#: modules/workflows/templates/workflows/base.html:19
-#: modules/workflows/views.py:25 templates/base.html:70
 msgid "Workflows"
 msgstr ""
 
-#: templates/base.html:57 templates/snippets/navbar_item.html:18
-msgid "Shift"
+msgid "Wrong email address? Enter your new email address here:"
 msgstr ""
 
-#: templates/base.html:84
-msgid "New resource"
+msgid "You are currently logged in as"
 msgstr ""
 
-#: templates/base.html:106
-msgid "New template"
+msgid "You are now a registered user."
 msgstr ""
 
-#: templates/base.html:158 templates/base.html:166
-msgid "Logout"
+msgid "You have to be logged in to access this page."
 msgstr ""
 
-#: templates/base.html:259
-msgid "Language"
+msgid "Your email address has not yet been confirmed."
 msgstr ""
 
-#: templates/base.html:262
-msgid "Select a language"
+msgid "Your personal access token"
 msgstr ""
 
-#: templates/base.html:278
-msgid "Karlsruhe Institute of Technology"
+#, python-format
+msgid ""
+"Your registered email address %(strong_open)s%(email)s%(strong_close)s "
+"needs to be confirmed before proceeding."
+msgstr ""
+
+msgid "day"
+msgstr ""
+
+msgid "days"
+msgstr ""
+
+msgid "for Materials Science"
+msgstr ""
+
+msgid "hour"
+msgstr ""
+
+msgid "hours"
+msgstr ""
+
+msgid "minute"
+msgstr ""
+
+msgid "minutes"
+msgstr ""
+
+msgid "second"
+msgstr ""
+
+msgid "seconds"
+msgstr ""
+
+msgid "week"
+msgstr ""
+
+msgid "weeks"
 msgstr ""

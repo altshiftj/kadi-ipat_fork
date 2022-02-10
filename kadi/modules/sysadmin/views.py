@@ -26,6 +26,7 @@ from .forms import MiscConfigForm
 from .utils import delete_index_image
 from .utils import save_index_image
 from .utils import sysadmin_required
+from kadi import __version__
 from kadi.ext.db import db
 from kadi.lib.utils import random_alnum
 from kadi.lib.web import qparam
@@ -39,7 +40,6 @@ from kadi.modules.notifications.mails import send_test_mail
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.templates.models import Template
-from kadi.version import __version__
 
 
 @bp.get("")

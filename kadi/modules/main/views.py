@@ -18,12 +18,12 @@ from flask_babel import gettext as _
 from flask_login import current_user
 
 from .blueprint import bp
+from kadi import __version__
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
-from kadi.version import __version__
 
 
 @bp.get("/")

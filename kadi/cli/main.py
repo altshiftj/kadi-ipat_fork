@@ -19,8 +19,8 @@ from flask.cli import routes_command
 from flask.cli import shell_command
 
 from .utils import echo
+from kadi import __version__
 from kadi.app import create_app
-from kadi.version import __version__
 
 
 class KadiGroup(FlaskGroup):
