@@ -27,6 +27,9 @@ class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
     class Meta:
         """Container to store meta class attributes."""
 
+        pretty_name = _l("Group")
+        """Human-readable name of this model."""
+
         representation = ["id", "user_id", "identifier", "visibility", "state"]
         """See :class:`.SimpleReprMixin`."""
 

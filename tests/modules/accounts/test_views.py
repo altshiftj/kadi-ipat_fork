@@ -219,3 +219,10 @@ def test_view_resources(client, dummy_user, user_session):
     with user_session():
         response = client.get(url_for("accounts.view_resources", id=dummy_user.id))
         check_view_response(response)
+
+
+def test_manage_trash(client, user_session):
+    """Test the "accounts.manage_trash" endpoint."""
+    with user_session():
+        response = client.get(url_for("accounts.manage_trash"))
+        check_view_response(response)

@@ -11,21 +11,29 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_login import current_user
 from flask_login import login_required
+from marshmallow.fields import DateTime
 
+from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
+from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import normalize
+from kadi.lib.db import escape_like
 from kadi.lib.licenses.schemas import LicenseSchema
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
+from kadi.modules.collections.models import Collection
+from kadi.modules.groups.models import Group
 from kadi.modules.main.utils import get_licenses as _get_licenses
 from kadi.modules.main.utils import get_tags as _get_tags
 from kadi.modules.permissions.utils import get_object_roles
+from kadi.modules.records.models import Record
 from kadi.version import __version__
 
 
@@ -85,7 +93,7 @@ def get_resource_roles():
 )
 @status(200, "Return a paginated list of tags, sorted by name in ascending order.")
 def get_tags(page, per_page, qparams):
-    """Get all tags."""
+    """Get all tags of resources the current user can access."""
     paginated_tags = _get_tags(
         filter_term=qparams["filter"], resource_type=qparams["type"]
     ).paginate(page, per_page, False)
@@ -119,6 +127,76 @@ def get_licenses(page, per_page, qparams):
         "items": LicenseSchema(many=True).dump(paginated_licenses.items),
         **create_pagination_data(
             paginated_licenses.total, page, per_page, "api.get_licenses", **qparams
+        ),
+    }
+
+    return json_response(200, data)
+
+
+@bp.get("/trash")
+@login_required
+@scopes_required("misc.manage_trash")
+@paginated
+@qparam(
+    "filter",
+    parse=normalize,
+    description="A query to filter the deleted resources by their identifier.",
+)
+@status(
+    200,
+    "Return a paginated list of deleted resources, sorted by deletion date in"
+    " descending order.",
+)
+def get_trash(page, per_page, qparams):
+    """Get all deleted resources the current user created.
+
+    Only the ``id`` and ``identifier`` of the resources are returned. Additionally, each
+    resource contains its resource type (``type``), its deletion date (``deleted_at``)
+    as well as endpoints to restore (``_actions.restore``) or purge (``_actions.purge``)
+    the resource.
+    """
+    queries = []
+    for model in [Record, Collection, Group]:
+        resources_query = model.query.filter(
+            model.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
+            model.user_id == current_user.id,
+            model.state == "deleted",
+        ).with_entities(
+            model.id,
+            model.identifier,
+            model.last_modified.label("deleted_at"),
+            db.literal(model.__tablename__).label("type"),
+            db.literal(str(model.Meta.pretty_name)).label("pretty_type"),
+        )
+        queries.append(resources_query)
+
+    paginated_resources = (
+        queries[0]
+        .union(*queries[1:])
+        .order_by(db.desc("deleted_at"))
+        .paginate(page, per_page, False)
+    )
+
+    items = []
+    for resource in paginated_resources.items:
+        item = {
+            "id": resource.id,
+            "identifier": resource.identifier,
+            "type": resource.type,
+            "pretty_type": resource.pretty_type,
+            "deleted_at": DateTime().serialize("deleted_at", resource),
+            "_actions": {
+                "restore": url_for(f"api.restore_{resource.type}", id=resource.id),
+                "purge": url_for(f"api.purge_{resource.type}", id=resource.id),
+            },
+        }
+
+        items.append(item)
+
+    data = {
+        "items": items,
+        **create_pagination_data(
+            paginated_resources.total, page, per_page, "api.get_trash"
         ),
     }
 

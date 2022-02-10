@@ -14,6 +14,7 @@
 import pytest
 
 from kadi.lib.web import url_for
+from kadi.modules.records.core import delete_record
 from tests.utils import check_api_response
 
 
@@ -27,10 +28,22 @@ def test_internal_endpoints(endpoint, client, user_session):
         check_api_response(response)
 
 
+def test_get_trash(api_client, dummy_access_token, dummy_record, user_context):
+    """Test the "api.get_trash" endpoint."""
+    with user_context():
+        delete_record(dummy_record)
+        response = api_client(dummy_access_token).get(url_for("api.get_trash"))
+        data = response.get_json()
+
+        check_api_response(response)
+        assert len(data["items"]) == 1
+        assert data["items"][0]["id"] == dummy_record.id
+
+
 @pytest.mark.parametrize(
     "endpoint", ["index", "get_info", "get_resource_roles", "get_tags", "get_licenses"]
 )
 def test_public_endpoints(endpoint, api_client, dummy_access_token):
-    """Test all public endpoints."""
+    """Test all remaining public endpoints."""
     response = api_client(dummy_access_token).get(url_for(f"api.{endpoint}"))
     check_api_response(response)

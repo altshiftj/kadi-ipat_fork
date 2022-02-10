@@ -21,5 +21,11 @@
     {% snippet "nav_item",
                url=url_for("accounts.view_resources", id=user.id),
                body='<i class="fas fa-database"></i> {}'.format(_("Resources")) %}
+
+    {% if user == current_user %}
+      {% snippet "nav_item",
+                 url=url_for("accounts.manage_trash"),
+                 body='<i class="fas fa-trash"></i> {}'.format(_("Trash")) %}
+    {% endif %}
   </ul>
 </div>

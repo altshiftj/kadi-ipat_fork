@@ -14,7 +14,26 @@
 
 <h4 id="users">Users</h4>
 <p>
-  In this view all registered users of the current Kadi4Mat instance can be viewed. A click on a user leads to their
-  profile page, similar to one's own profile. Besides viewing the resources a user created, it is also possible to view
-  all resources that were (explicitely) shared with a user, either directly or via groups.
+  In this view, all registered users of the current Kadi4Mat instance are shown. Clicking on a user leads to a separate
+  page, which contains another navigation menu. The respective menu items are briefly described below.
 </p>
+<dl class="row">
+  <dt class="col-xl-2">Profile</dt>
+  <dd class="col-xl-10">
+    In this view it is possible to see the basic information of a user, such as username and account type. Users are
+    able to control some of the information shown on this page via the <a href="#settings"><strong>Settings</strong></a>
+    menu.
+  </dd>
+  <dt class="col-xl-2">Resources</dt>
+  <dd class="col-xl-10">
+    This view shows all accessible resources that a user created. When looking at other users, it is also possible to
+    view all resources that were (explicitely) shared with a user, either directly or via groups.
+  </dd>
+  <dt class="col-xl-2">Trash</dt>
+  <dd class="col-xl-10">
+    This is where deleted resources can be found, namely deleted records, collections or groups. Resources can either be
+    restored or deleted completely. The latter will also happen automatically after
+    {{ config["RESOURCES_MAX_AGE"] | duration }}. Note that only the creator of a resource can restore or completely
+    delete them, which is why this menu is only shown for the own user.
+  </dd>
+</dl>

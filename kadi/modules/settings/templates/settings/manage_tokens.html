@@ -58,25 +58,25 @@
         </div>
         <div id="scopes" class="collapse hide mb-4">
           <div class="d-md-flex justify-content-between">
-            <div class="mt-4 mt-md-0" v-for="(actions, model) in scopes" :key="model">
+            <div class="mt-4 mt-md-0" v-for="(actions, object) in scopes" :key="object">
               <p>
                 <input type="checkbox"
                        class="align-middle"
-                       :id="model"
-                       :checked="allScopesChecked(model)"
-                       @click="checkAllScopes(model, $event)">
-                <label :for="model">
-                  <strong>{$ model | capitalize $}</strong>
+                       :id="object"
+                       :checked="allScopesChecked(object)"
+                       @click="checkAllScopes(object, $event)">
+                <label :for="object">
+                  <strong>{$ object | capitalize $}</strong>
                 </label>
               </p>
-              <div v-for="(obj, action) in actions" :key="`${model}.${action}`">
+              <div v-for="(actionModel, action) in actions" :key="`${object}.${action}`">
                 <input type="checkbox"
                        class="align-middle"
                        name="scopes"
-                       v-model="obj.checked"
-                       :id="`${model}.${action}`"
-                       :value="`${model}.${action}`">
-                <label :for="`${model}.${action}`">{$ action $}</label>
+                       v-model="actionModel.checked"
+                       :id="`${object}.${action}`"
+                       :value="`${object}.${action}`">
+                <label :for="`${object}.${action}`">{$ action $}</label>
               </div>
             </div>
           </div>
@@ -186,14 +186,14 @@
               token.disabled = false;
             });
         },
-        checkAllScopes(model, e) {
-          for (const action in this.scopes[model]) {
-            this.scopes[model][action].checked = e.target.checked;
+        checkAllScopes(object, e) {
+          for (const action in this.scopes[object]) {
+            this.scopes[object][action].checked = e.target.checked;
           }
         },
-        allScopesChecked(model) {
-          for (const action in this.scopes[model]) {
-            if (!this.scopes[model][action].checked) {
+        allScopesChecked(object) {
+          for (const action in this.scopes[object]) {
+            if (!this.scopes[object][action].checked) {
               return false;
             }
           }
@@ -205,16 +205,16 @@
         const currentScopes = kadi.js_resources.current_scopes;
         const scopes = {};
 
-        for (const model in accessTokenScopes) {
-          scopes[model] = {};
+        for (const object in accessTokenScopes) {
+          scopes[object] = {};
 
-          accessTokenScopes[model].forEach((action) => {
+          accessTokenScopes[object].forEach((action) => {
             let checked = false;
-            if (currentScopes.includes(`${model}.${action}`)) {
+            if (currentScopes.includes(`${object}.${action}`)) {
               checked = true;
               this.scopesCollapsed = false;
             }
-            scopes[model][action] = {checked};
+            scopes[object][action] = {checked};
           });
         }
         this.scopes = scopes;

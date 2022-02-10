@@ -15,7 +15,7 @@
 <h4 id="settings">Settings</h4>
 <p>
   The settings allow managing everything not directly related to the actual creation and management of resources.
-  Similar to managing resources, there are multiple menu items to navigate to different views:
+  Similar to managing resources, there are multiple menu items to navigate to different views.
 </p>
 <dl class="row">
   <dt class="col-xl-2">Profile</dt>
@@ -39,13 +39,6 @@
   <dd class="col-xl-10">
     In this menu, users can manage their connections with different third party services. Each service has to be
     registered as a plugin in the application and can be used for different tasks, e.g. publishing resources. Note that
-    if no services are available, this menu is hidden.
-  </dd>
-  <dt class="col-xl-2">Trash</dt>
-  <dd class="col-xl-10">
-    This is where deleted resources can be found, namely deleted records, collections or groups. Resources can either be
-    restored or deleted completely. The latter will happen automatically after
-    {{ config["RESOURCES_MAX_AGE"] | duration }}. Note that only the creator of a resource can restore or completely
-    delete them.
+    if no services are available in the current Kadi4Mat instance, this menu item is hidden.
   </dd>
 </dl>

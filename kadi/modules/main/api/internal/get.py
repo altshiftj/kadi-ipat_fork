@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
 from marshmallow.fields import DateTime
@@ -89,13 +88,6 @@ def search_resources(qparams):
     :class:`.Record`, :class:`.Collection`, :class:`.Group` and :class:`.Template`. The
     attributes that will be searched depend on the resource.
     """
-    resource_types = {
-        "record": _("Record"),
-        "collection": _("Collection"),
-        "group": _("Group"),
-        "template": _("Template"),
-    }
-
     resource_queries = []
     for model, endpoint in [
         (Record, "records.view_record"),
@@ -110,7 +102,7 @@ def search_resources(qparams):
             model.title,
             model.identifier,
             model.last_modified.label("last_modified"),
-            db.literal(model.__tablename__).label("type"),
+            db.literal(str(model.Meta.pretty_name)).label("type"),
             db.literal(endpoint).label("endpoint"),
         )
 
@@ -138,7 +130,7 @@ def search_resources(qparams):
         data.append(
             {
                 "identifier": f"@{resource.identifier}",
-                "type": resource_types[resource.type],
+                "type": resource.type,
                 "timestamp": DateTime().serialize("last_modified", resource),
                 "endpoint": url_for(resource.endpoint, id=resource.id),
             }

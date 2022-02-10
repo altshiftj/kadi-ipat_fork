@@ -22,6 +22,8 @@
 * Added a `file` parameter to the `kadi_get_preview_templates` plugin hook.
 * Added a button to some preview components to force the preview to be loaded
   on demand for large files.
+* Moved the "Trash" submenu from the "Settings" menu to the "Users" menu of the
+  current user.
 
 **Fixes**
 

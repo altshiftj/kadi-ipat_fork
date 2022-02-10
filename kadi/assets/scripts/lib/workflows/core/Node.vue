@@ -27,7 +27,7 @@
             <i :class="getExecutionProfileIcon(executionProfile)"></i>
           </button>
           <div class="dropdown-menu m-0 p-0">
-            <div class="dropdown-header px-2 py-1">Execution profile</div>
+            <div class="dropdown-header text-black px-2 py-1">Execution profile</div>
             <div class="dropdown-divider my-0"></div>
             <button type="button"
                     class="dropdown-item px-2"
@@ -89,10 +89,6 @@ $bg-env: #478e59;
 $bg-program: #2c3e50;
 
 $io-margin: 5px;
-
-.dropdown-header {
-  color: black;
-}
 
 .dropdown-menu {
   min-width: 0;

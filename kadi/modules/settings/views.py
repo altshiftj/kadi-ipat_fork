@@ -247,10 +247,3 @@ def oauth2_authorize(provider):
 
     flash(_("Service connected successfully."), "success")
     return redirect(url_for("settings.manage_services"))
-
-
-@bp.get("/trash")
-@login_required
-def manage_trash():
-    """Page for a user to manage their deleted resources."""
-    return render_template("settings/manage_trash.html", title=_("Trash"))

@@ -51,7 +51,7 @@ from kadi.modules.templates.schemas import TemplateSchema
     " descending order.",
 )
 def get_templates(page, per_page, qparams):
-    """Get all templates."""
+    """Get all templates the current user can access."""
     paginated_templates = (
         get_permitted_objects(current_user, "read", "template")
         .filter(

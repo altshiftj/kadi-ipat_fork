@@ -131,7 +131,7 @@ def _parse_extra_search_queries(extras_str):
 )
 @status(200, "Return a paginated list of records.")
 def get_records(page, per_page, qparams):
-    """Get all records.
+    """Get all records the current user can access.
 
     See :func:`kadi.modules.records.core.search_records` for a more detailed description
     of some of the query parameters (in Python syntax).
@@ -745,7 +745,7 @@ def get_file_revision(record_id, revision_id):
 def get_uploads(id):
     """Get all uploads of the record specified by the given *id*.
 
-    Only uploads owned by the current user will be returned.
+    Only uploads created by the current user will be returned.
     """
     record = Record.query.get_active_or_404(id)
     uploads = current_user.uploads.filter(

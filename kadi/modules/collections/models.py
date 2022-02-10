@@ -29,6 +29,9 @@ class Collection(
     class Meta:
         """Container to store meta class attributes."""
 
+        pretty_name = _l("Collection")
+        """Human-readable name of this model."""
+
         representation = [
             "id",
             "user_id",

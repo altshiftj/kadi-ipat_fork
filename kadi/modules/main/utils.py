@@ -23,7 +23,7 @@ from kadi.modules.records.models import Record
 
 
 def get_tags(filter_term="", resource_type=None, user=None):
-    """Get all distinct tags that are currently in use.
+    """Get all distinct tags of resources a user can access.
 
     :param filter_term: (optional) A (case insensitive) term to filter the tags by their
         name.

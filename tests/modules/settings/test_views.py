@@ -116,10 +116,3 @@ def test_oauth2_authorize(client, user_session):
     with user_session():
         response = client.get(url_for("settings.oauth2_authorize", provider="test"))
         check_view_response(response, status_code=404)
-
-
-def test_manage_trash(client, user_session):
-    """Test the "settings.manage_trash" endpoint."""
-    with user_session():
-        response = client.get(url_for("settings.manage_trash"))
-        check_view_response(response)

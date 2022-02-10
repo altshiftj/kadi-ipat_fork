@@ -73,7 +73,7 @@ from kadi.modules.records.schemas import RecordSchema
 )
 @status(200, "Return a paginated list of collections.")
 def get_collections(page, per_page, qparams):
-    """Get all collections.
+    """Get all collections the current user can access.
 
     See :func:`kadi.modules.collections.core.search_collections` for a more detailed
     explanation of some of the query parameters (in Python syntax).

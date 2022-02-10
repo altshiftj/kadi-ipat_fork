@@ -42,7 +42,7 @@ from kadi.modules.workflows.core import parse_tool_file
     " descending order.",
 )
 def get_workflows(page, per_page, qparams):
-    """Get all local workflow files.
+    """Get all local workflow files the current user can access.
 
     For convenience, each file additionally contains the identifier of its record as
     ``record_identifier``.
@@ -86,7 +86,7 @@ def get_workflows(page, per_page, qparams):
     " descending order.",
 )
 def get_workflow_tools(page, per_page, qparams):
-    """Get all local workflow tool files.
+    """Get all local workflow tool files the current user can access.
 
     For convenience, each file additionally contains the identifier of its record as
     ``record_identifier`` and the parsed tool content as ``tool``.

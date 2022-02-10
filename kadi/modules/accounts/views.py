@@ -406,3 +406,12 @@ def view_resources(id):
     return render_template(
         "accounts/view_resources.html", title=_("Resources"), user=user
     )
+
+
+@bp.get("/users/trash")
+@login_required
+def manage_trash():
+    """Page for the current user to manage their deleted resources."""
+    return render_template(
+        "accounts/manage_trash.html", title=_("Trash"), user=current_user
+    )

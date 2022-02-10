@@ -138,6 +138,11 @@ main {
   content: 'Datei auswählen';
 }
 
+.dropdown-item {
+  @extend .dropdown-item;
+  color: $primary;
+}
+
 // To be used for buttons/links/etc. that should still be clickable inside a stretched link.
 .elevated {
   position: relative;
