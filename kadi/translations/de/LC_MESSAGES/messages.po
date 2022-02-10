@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-02-02 14:48+0100\n"
+"POT-Creation-Date: 2022-02-10 16:58+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -168,7 +168,7 @@ msgstr "Passwort"
 
 #: modules/accounts/forms.py:68 modules/accounts/forms.py:84
 #: modules/accounts/views.py:65 modules/main/templates/main/index.html:52
-#: templates/base.html:165
+#: templates/base.html:168
 msgid "Login"
 msgstr "Anmelden"
 
@@ -311,9 +311,14 @@ msgid "Users"
 msgstr "Benutzer"
 
 #: modules/accounts/templates/accounts/snippets/view_user_menu.html:23
-#: modules/accounts/views.py:407
+#: modules/accounts/views.py:407 templates/base.html:142
 msgid "Resources"
 msgstr "Ressourcen"
+
+#: modules/accounts/templates/accounts/snippets/view_user_menu.html:28
+#: modules/accounts/views.py:416 templates/base.html:145
+msgid "Trash"
+msgstr "Papierkorb"
 
 #: modules/accounts/providers/ldap.py:38
 msgid "Login with LDAP"
@@ -332,13 +337,77 @@ msgstr "Login mit Shibboleth"
 #: modules/groups/templates/groups/snippets/manage_member_rules.html:17
 #: modules/main/templates/main/home.html:41
 #: modules/main/templates/main/index.html:43 modules/main/views.py:78
-#: templates/base.html:244
+#: templates/base.html:247
 msgid "Help"
 msgstr "Hilfe"
 
 #: modules/accounts/templates/accounts/login.html:56
 msgid "No authentication providers have been registered."
 msgstr "Es wurden keine Authentifizierungsprovider registriert."
+
+#: modules/accounts/templates/accounts/manage_trash.html:28
+msgid "No deleted resources."
+msgstr "Keine gelöschten Ressourcen."
+
+#: modules/accounts/templates/accounts/manage_trash.html:35
+msgid "Deleted resources"
+msgstr "Gelöschte Ressourcen"
+
+#: modules/accounts/templates/accounts/manage_trash.html:41
+#, python-format
+msgid "Resources will be deleted permanently after %(duration)s."
+msgstr "Ressourcen werden nach %(duration)s dauerhaft gelöscht."
+
+#: modules/accounts/templates/accounts/manage_trash.html:50
+#: modules/collections/forms.py:57 modules/groups/forms.py:49
+#: modules/records/forms.py:73 modules/templates/forms.py:63
+#: modules/templates/forms.py:124
+msgid "Identifier"
+msgstr "Identifier"
+
+#: modules/accounts/templates/accounts/manage_trash.html:51
+#: modules/records/export.py:151 modules/records/forms.py:84
+#: modules/templates/forms.py:133
+msgid "Type"
+msgstr "Typ"
+
+#: modules/accounts/templates/accounts/manage_trash.html:52
+msgid "Deleted at"
+msgstr "Gelöscht am"
+
+#: modules/accounts/templates/accounts/manage_trash.html:74
+#: modules/accounts/templates/accounts/manage_trash.html:77
+msgid "Restore"
+msgstr "Wiederherstellen"
+
+#: modules/accounts/templates/accounts/manage_trash.html:81
+#: modules/records/templates/records/snippets/view_files.html:67
+msgid "Delete"
+msgstr "Löschen"
+
+#: modules/accounts/templates/accounts/manage_trash.html:103
+msgid "Are you sure you want to restore this resource?"
+msgstr "Möchten Sie diese Ressource wirklich wiederherstellen?"
+
+#: modules/accounts/templates/accounts/manage_trash.html:112
+msgid "Resource restored successfully."
+msgstr "Ressource erfolgreich wiederhergestellt."
+
+#: modules/accounts/templates/accounts/manage_trash.html:115
+msgid "Error restoring resource."
+msgstr "Fehler beim Wiederherstellen der Ressource."
+
+#: modules/accounts/templates/accounts/manage_trash.html:120
+msgid "Are you sure you want to permanently delete this resource?"
+msgstr "Möchten Sie diese Ressource wirklich dauerhaft löschen?"
+
+#: modules/accounts/templates/accounts/manage_trash.html:129
+msgid "Resource deleted successfully."
+msgstr "Ressource erfolgreich gelöscht."
+
+#: modules/accounts/templates/accounts/manage_trash.html:132
+msgid "Error deleting resource."
+msgstr "Fehler beim Löschen der Ressource."
 
 #: modules/accounts/templates/accounts/request_email_confirmation.html:21
 msgid "Confirm your email address"
@@ -488,7 +557,13 @@ msgstr "Erstellte Templates"
 msgid "Templates shared with this user"
 msgstr "Mit diesem Benutzer geteilte Templates"
 
-#: modules/accounts/templates/accounts/view_resources.html:85
+#: modules/accounts/templates/accounts/view_resources.html:77
+#: modules/groups/templates/groups/snippets/view_templates.html:16
+#: modules/templates/templates/templates/templates.html:50
+msgid "No templates."
+msgstr "Keine Templates."
+
+#: modules/accounts/templates/accounts/view_resources.html:88
 #: modules/collections/forms.py:245
 #: modules/groups/templates/groups/base.html:19
 #: modules/groups/templates/groups/manage_group_base.html:19
@@ -497,15 +572,15 @@ msgstr "Mit diesem Benutzer geteilte Templates"
 msgid "Groups"
 msgstr "Gruppen"
 
-#: modules/accounts/templates/accounts/view_resources.html:89
+#: modules/accounts/templates/accounts/view_resources.html:92
 msgid "Created groups"
 msgstr "Erstellte Gruppen"
 
-#: modules/accounts/templates/accounts/view_resources.html:90
+#: modules/accounts/templates/accounts/view_resources.html:93
 msgid "Common groups"
 msgstr "Gemeinsame Gruppen"
 
-#: modules/accounts/templates/accounts/view_resources.html:94
+#: modules/accounts/templates/accounts/view_resources.html:97
 #: modules/collections/templates/collections/snippets/manage_collection_permissions.html:45
 #: modules/collections/templates/collections/snippets/view_permissions.html:22
 #: modules/records/templates/records/manage_permissions.html:57
@@ -568,18 +643,10 @@ msgid "Profile"
 msgstr "Profil"
 
 #: modules/collections/forms.py:48 modules/groups/forms.py:40
-#: modules/records/forms.py:64
-#: modules/settings/templates/settings/manage_trash.html:50
-#: modules/templates/forms.py:54 modules/templates/forms.py:116
+#: modules/records/forms.py:64 modules/templates/forms.py:54
+#: modules/templates/forms.py:116
 msgid "Title"
 msgstr "Titel"
-
-#: modules/collections/forms.py:57 modules/groups/forms.py:49
-#: modules/records/forms.py:73
-#: modules/settings/templates/settings/manage_trash.html:51
-#: modules/templates/forms.py:63 modules/templates/forms.py:124
-msgid "Identifier"
-msgstr "Identifier"
 
 #: modules/collections/forms.py:66
 msgid "Unique identifier of this collection."
@@ -708,23 +775,30 @@ msgstr "Zugriffsrechte hinzufügen"
 msgid "Apply permissions"
 msgstr "Zugriffsrechte anwenden"
 
-#: modules/collections/models.py:57
+#: modules/collections/models.py:32
+#: modules/collections/templates/collections/manage_permissions.html:28
+#: modules/collections/templates/collections/snippets/manage_collection_menu.html:19
+#: templates/base.html:93
+msgid "Collection"
+msgstr "Collection"
+
+#: modules/collections/models.py:60
 msgid "View this collection."
 msgstr "Diese Collection lesen."
 
-#: modules/collections/models.py:58
+#: modules/collections/models.py:61
 msgid "Manage links of this collection with other resources."
 msgstr "Links dieser Collection mit anderen Ressourcen verwalten."
 
-#: modules/collections/models.py:59
+#: modules/collections/models.py:62
 msgid "Edit this collection."
 msgstr "Diese Collection bearbeiten."
 
-#: modules/collections/models.py:60
+#: modules/collections/models.py:63
 msgid "Manage permissions of this collection."
 msgstr "Zugriffsrechte dieser Collection verwalten."
 
-#: modules/collections/models.py:61
+#: modules/collections/models.py:64
 msgid "Delete this collection."
 msgstr "Diese Collection löschen."
 
@@ -827,12 +901,6 @@ msgstr "Möchten Sie diese Collection wirklich in den Papierkorb verschieben?"
 #: modules/collections/templates/collections/snippets/view_links.html:33
 msgid "Child collections"
 msgstr "Kind-Collections"
-
-#: modules/collections/templates/collections/manage_permissions.html:28
-#: modules/collections/templates/collections/snippets/manage_collection_menu.html:19
-#: modules/main/api/internal/get.py:94 templates/base.html:93
-msgid "Collection"
-msgstr "Collection"
 
 #: modules/collections/templates/collections/new_collection.html:29
 #: modules/records/templates/records/new_record.html:69
@@ -1034,19 +1102,25 @@ msgstr "Rückwirkend anwenden"
 msgid "Add rule"
 msgstr "Regel hinzufügen"
 
-#: modules/groups/models.py:41
+#: modules/groups/models.py:30
+#: modules/groups/templates/groups/snippets/manage_group_menu.html:19
+#: templates/base.html:98
+msgid "Group"
+msgstr "Gruppe"
+
+#: modules/groups/models.py:44
 msgid "View this group."
 msgstr "Diese Gruppe lesen."
 
-#: modules/groups/models.py:42
+#: modules/groups/models.py:45
 msgid "Edit this group."
 msgstr "Diese Gruppe bearbeiten."
 
-#: modules/groups/models.py:43
+#: modules/groups/models.py:46
 msgid "Manage members of this group."
 msgstr "Mitglieder dieser Gruppe verwalten."
 
-#: modules/groups/models.py:44
+#: modules/groups/models.py:47
 msgid "Delete this group."
 msgstr "Diese Gruppe löschen."
 
@@ -1122,11 +1196,6 @@ msgstr "Regel erfolgreich entfernt."
 #: modules/groups/templates/groups/manage_members.html:61
 msgid "Error removing rule."
 msgstr "Fehler beim Entfernen der Regel."
-
-#: modules/groups/templates/groups/snippets/manage_group_menu.html:19
-#: modules/main/api/internal/get.py:95 templates/base.html:98
-msgid "Group"
-msgstr "Gruppe"
 
 #: modules/groups/templates/groups/snippets/manage_group_menu.html:24
 msgid "Edit group"
@@ -1211,28 +1280,16 @@ msgstr "Mit dieser Gruppe geteilte Records"
 msgid "Templates shared with this group"
 msgstr "Mit dieser Gruppe geteilte Templates"
 
-#: modules/main/views.py:56 templates/base.html:57 templates/base.html:242
+#: modules/main/views.py:56 templates/base.html:57 templates/base.html:245
 #: templates/snippets/breadcrumb_home.html:16
 msgid "Home"
 msgstr "Home"
 
 #: modules/main/templates/main/home.html:38
 #: modules/main/templates/main/index.html:40 modules/main/views.py:72
-#: modules/settings/forms.py:65 templates/base.html:243
+#: modules/settings/forms.py:65 templates/base.html:246
 msgid "About"
 msgstr "Über"
-
-#: modules/main/api/internal/get.py:93 modules/records/forms.py:326
-#: modules/records/templates/records/snippets/manage_record_menu.html:19
-#: modules/templates/templates/templates/templates.html:27
-#: templates/base.html:88 templates/base.html:109
-msgid "Record"
-msgstr "Record"
-
-#: modules/main/api/internal/get.py:96
-#: modules/templates/templates/templates/snippets/manage_template_menu.html:19
-msgid "Template"
-msgstr "Template"
 
 #: modules/main/templates/main/about.html:34
 #: modules/main/templates/main/index.html:33
@@ -1250,13 +1307,13 @@ msgstr ""
 #, python-format
 msgid ""
 "It is being developed as part of several research projects at the "
-"%(strong_open)sInstitute for Applied Materials - Computational Materials "
-"Science (IAM-CMS)%(strong_close)s of the %(strong_open)sKarlsruhe "
-"Institute of Technology (KIT)%(strong_close)s."
+"%(strong_open)sInstitute for Applied Materials - Microstructure Modelling"
+" and Simulation (IAM-MMS)%(strong_close)s of the %(strong_open)s "
+"Karlsruhe Institute of Technology (KIT)%(strong_close)s."
 msgstr ""
 "Es wird im Rahmen mehrerer Forschungsprojekte am %(strong_open)sInstitut "
-"für Angewandte Materialien - Computational Materials Science (IAM-"
-"CMS)%(strong_close)s des %(strong_open)sKarlsruher Instituts für "
+"für Angewandte Materialien - Mikrostrukturmodellierung und Simulation "
+"(IAM-MMS)%(strong_close)s des %(strong_open)sKarlsruher Instituts für "
 "Technologie (KIT)%(strong_close)s entwickelt."
 
 #: modules/main/templates/main/about.html:45
@@ -1431,12 +1488,6 @@ msgstr "Record publizieren..."
 msgid "Press x to cancel."
 msgstr "Drücken Sie x, um abzubrechen."
 
-#: modules/records/export.py:151 modules/records/forms.py:84
-#: modules/settings/templates/settings/manage_trash.html:52
-#: modules/templates/forms.py:133
-msgid "Type"
-msgstr "Typ"
-
 #: modules/records/export.py:163
 #: modules/records/templates/records/publish_record.html:63
 #: modules/settings/templates/settings/manage_services.html:51
@@ -1554,6 +1605,13 @@ msgstr ""
 msgid "Create record"
 msgstr "Record erstellen"
 
+#: modules/records/forms.py:326 modules/records/models.py:42
+#: modules/records/templates/records/snippets/manage_record_menu.html:19
+#: modules/templates/templates/templates/templates.html:27
+#: templates/base.html:88 templates/base.html:109
+msgid "Record"
+msgstr "Record"
+
 #: modules/records/forms.py:329 modules/settings/forms.py:125
 #: modules/settings/templates/settings/manage_tokens.html:99
 msgid "Name"
@@ -1593,23 +1651,23 @@ msgstr "MIME-Typ"
 msgid "Name is already in use."
 msgstr "Name wird bereits verwendet."
 
-#: modules/records/models.py:63
+#: modules/records/models.py:66
 msgid "View this record and its files."
 msgstr "Diesen Record und seine Dateien lesen."
 
-#: modules/records/models.py:64
+#: modules/records/models.py:67
 msgid "Manage links of this record with other resources."
 msgstr "Links dieses Records mit anderen Ressourcen verwalten."
 
-#: modules/records/models.py:65
+#: modules/records/models.py:68
 msgid "Edit this record and its files."
 msgstr "Diesen Record und seine Dateien bearbeiten."
 
-#: modules/records/models.py:66
+#: modules/records/models.py:69
 msgid "Manage permissions of this record."
 msgstr "Zugriffsrechte dieses Records verwalten."
 
-#: modules/records/models.py:67
+#: modules/records/models.py:70
 msgid "Delete this record."
 msgstr "Diesen Record löschen."
 
@@ -1831,11 +1889,6 @@ msgstr "Alle herunterladen"
 msgid "Last modified"
 msgstr "Zuletzt geändert"
 
-#: modules/records/templates/records/snippets/view_files.html:67
-#: modules/settings/templates/settings/manage_trash.html:83
-msgid "Delete"
-msgstr "Löschen"
-
 #: modules/records/templates/records/snippets/view_links.html:19
 msgid "View all links"
 msgstr "Alle Links anzeigen"
@@ -1962,13 +2015,8 @@ msgstr "Fehler beim Verbinden des Dienstes."
 msgid "Service connected successfully."
 msgstr "Dienst erfolgreich verbunden."
 
-#: modules/settings/templates/settings/snippets/menu.html:39
-#: modules/settings/views.py:256
-msgid "Trash"
-msgstr "Papierkorb"
-
 #: modules/settings/templates/settings/base.html:19
-#: modules/settings/templates/settings/base.html:24 templates/base.html:145
+#: modules/settings/templates/settings/base.html:24 templates/base.html:149
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -2064,52 +2112,6 @@ msgstr "Token erfolgreich entfernt."
 msgid "Error removing token."
 msgstr "Fehler beim Entfernen des Tokens."
 
-#: modules/settings/templates/settings/manage_trash.html:28
-msgid "No deleted resources."
-msgstr "Keine gelöschten Ressourcen."
-
-#: modules/settings/templates/settings/manage_trash.html:35
-msgid "Deleted resources"
-msgstr "Gelöschte Ressourcen"
-
-#: modules/settings/templates/settings/manage_trash.html:41
-#, python-format
-msgid "Resources will be deleted permanently after %(duration)s."
-msgstr "Ressourcen werden nach %(duration)s dauerhaft gelöscht."
-
-#: modules/settings/templates/settings/manage_trash.html:53
-msgid "Deleted at"
-msgstr "Gelöscht am"
-
-#: modules/settings/templates/settings/manage_trash.html:76
-#: modules/settings/templates/settings/manage_trash.html:79
-msgid "Restore"
-msgstr "Wiederherstellen"
-
-#: modules/settings/templates/settings/manage_trash.html:105
-msgid "Are you sure you want to restore this resource?"
-msgstr "Möchten Sie diese Ressource wirklich wiederherstellen?"
-
-#: modules/settings/templates/settings/manage_trash.html:114
-msgid "Resource restored successfully."
-msgstr "Ressource erfolgreich wiederhergestellt."
-
-#: modules/settings/templates/settings/manage_trash.html:117
-msgid "Error restoring resource."
-msgstr "Fehler beim Wiederherstellen der Ressource."
-
-#: modules/settings/templates/settings/manage_trash.html:122
-msgid "Are you sure you want to permanently delete this resource?"
-msgstr "Möchten Sie diese Ressource wirklich dauerhaft löschen?"
-
-#: modules/settings/templates/settings/manage_trash.html:131
-msgid "Resource deleted successfully."
-msgstr "Ressource erfolgreich gelöscht."
-
-#: modules/settings/templates/settings/manage_trash.html:134
-msgid "Error deleting resource."
-msgstr "Fehler beim Löschen der Ressource."
-
 #: modules/sysadmin/forms.py:44 modules/sysadmin/forms.py:48
 msgid "Invalid data structure."
 msgstr "Ungültige Datenstruktur."
@@ -2188,7 +2190,7 @@ msgstr "Benutzerverwaltung"
 #: modules/sysadmin/templates/sysadmin/base.html:19
 #: modules/sysadmin/templates/sysadmin/base.html:24
 #: modules/sysadmin/templates/sysadmin/manage_users.html:142
-#: templates/base.html:150
+#: templates/base.html:153
 msgid "Sysadmin"
 msgstr "Sysadmin"
 
@@ -2385,19 +2387,24 @@ msgstr "Optionaler Typ eines Records, z.B. Datensatz, Gerät usw."
 msgid "Create template"
 msgstr "Template erstellen"
 
-#: modules/templates/models.py:34
+#: modules/templates/models.py:29
+#: modules/templates/templates/templates/snippets/manage_template_menu.html:19
+msgid "Template"
+msgstr "Template"
+
+#: modules/templates/models.py:37
 msgid "View this template."
 msgstr "Dieses Template lesen."
 
-#: modules/templates/models.py:35
+#: modules/templates/models.py:38
 msgid "Edit this template."
 msgstr "Dieses Template bearbeiten."
 
-#: modules/templates/models.py:36
+#: modules/templates/models.py:39
 msgid "Manage permissions of this template."
 msgstr "Zugriffsrechte dieses Templates verwalten."
 
-#: modules/templates/models.py:37
+#: modules/templates/models.py:40
 msgid "Delete this template."
 msgstr "Dieses Template löschen."
 
@@ -2463,10 +2470,6 @@ msgstr "Extras"
 msgid "Filter templates by title or identifier"
 msgstr "Templates nach Titel oder Identifier filtern"
 
-#: modules/templates/templates/templates/templates.html:50
-msgid "No templates."
-msgstr "Keine Templates."
-
 #: modules/templates/templates/templates/snippets/manage_template_menu.html:24
 msgid "Edit template"
 msgstr "Template bearbeiten"
@@ -2496,22 +2499,18 @@ msgstr "Neue Ressource"
 msgid "New template"
 msgstr "Neues Template"
 
-#: templates/base.html:142
-msgid "My resources"
-msgstr "Meine Ressourcen"
-
-#: templates/base.html:155 templates/base.html:163
+#: templates/base.html:158 templates/base.html:166
 msgid "Logout"
 msgstr "Ausloggen"
 
-#: templates/base.html:256
+#: templates/base.html:259
 msgid "Language"
 msgstr "Sprache"
 
-#: templates/base.html:259
+#: templates/base.html:262
 msgid "Select a language"
 msgstr "Wählen Sie eine Sprache"
 
-#: templates/base.html:274
+#: templates/base.html:278
 msgid "Karlsruhe Institute of Technology"
 msgstr "Karlsruher Institut für Technologie"
