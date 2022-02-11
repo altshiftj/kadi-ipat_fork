@@ -19,7 +19,7 @@
       <div class="input-group">
         <div class="input-group-prepend" v-if="fileSelected">
           <button type="button" class="btn btn-sm clear-btn" @click="clearFiles">
-            <i class="fas fa-times"></i>
+            <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
         <div class="custom-file">

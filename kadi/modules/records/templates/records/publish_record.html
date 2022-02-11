@@ -27,7 +27,7 @@
       <ul class="nav nav-pills card-header-pills">
         {% snippet "nav_item",
                    url=url_for("records.view_record", id=record.id),
-                   body='<i class="fas fa-chevron-left"></i>' %}
+                   body='<i class="fa-solid fa-chevron-left"></i>' %}
 
         {% snippet "nav_item",
                    url=url_for("records.publish_record", id=record.id, provider=provider.name),
@@ -38,7 +38,7 @@
       {% if not provider.is_connected %}
 
         <p>
-          <i class="fas fa-info-circle"></i>
+          <i class="fa-solid fa-circle-info"></i>
           {% trans trimmed  %}
             This publication provider requires a service that is not yet connected to your account.
           {% endtrans %}

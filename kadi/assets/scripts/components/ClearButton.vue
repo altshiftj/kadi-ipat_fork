@@ -15,8 +15,8 @@
 <template>
   <div class="input-group-append" v-if="input">
     <button type="button" class="btn btn-sm clear-btn" :class="classes" @click="clearInput">
-      <i class="fas fa-sm fa-times" v-if="small"></i>
-      <i class="fas fa-times" v-else></i>
+      <i class="fa-solid fa-xmark fa-sm" v-if="small"></i>
+      <i class="fa-solid fa-xmark" v-else></i>
     </button>
   </div>
 </template>

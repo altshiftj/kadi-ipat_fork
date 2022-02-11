@@ -17,7 +17,7 @@
     <div class="toast-header bg-primary">
       <span class="mr-auto">{{ notification.data.title }}</span>
       <button type="button" class="ml-2 close text-white" @click="dismiss(notification)">
-        <i class="fas fa-xs fa-times"></i>
+        <i class="fa-solid fa-xmark fa-xs"></i>
       </button>
     </div>
     <div class="toast-body py-2">

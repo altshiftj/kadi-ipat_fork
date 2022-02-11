@@ -21,34 +21,34 @@
                   :title="$t('Pen')"
                   :class="toolbarBtnClasses + enabledToolClasses('pen')"
                   @click="tool = 'pen'">
-            <i class="fas fa-pen"></i>
+            <i class="fa-solid fa-pencil"></i>
           </button>
           <button type="button"
                   :title="$t('Eraser')"
                   :class="toolbarBtnClasses + enabledToolClasses('eraser')"
                   @click="tool = 'eraser'">
-            <i class="fas fa-eraser"></i>
+            <i class="fa-solid fa-eraser"></i>
           </button>
           <button type="button"
                   :title="$t('Color picker')"
                   :class="toolbarBtnClasses + enabledToolClasses('colorpicker')"
                   @click="tool = 'colorpicker'">
-            <i class="fas fa-eye-dropper"></i>
+            <i class="fa-solid fa-eye-dropper"></i>
           </button>
           <button type="button"
                   :title="$t('Move canvas')"
                   :class="toolbarBtnClasses + enabledToolClasses('move')"
                   @click="tool = 'move'">
-            <i class="fas fa-arrows-alt"></i>
+            <i class="fa-solid fa-up-down-left-right"></i>
           </button>
           <button type="button" :title="$t('Reset view')" :class="toolbarBtnClasses" @click="resetView">
-            <i class="fas fa-eye"></i>
+            <i class="fa-solid fa-eye"></i>
           </button>
           <button type="button" :title="$t('Toggle fullscreen')" :class="toolbarBtnClasses" @click="toggleFullscreen">
-            <i class="fas fa-expand"></i>
+            <i class="fa-solid fa-expand"></i>
           </button>
           <button type="button" :title="$t('Reset canvas')" :class="toolbarBtnClasses" @click="resetCanvas">
-            <i class="fas fa-broom"></i>
+            <i class="fa-solid fa-broom"></i>
           </button>
           <span class="color-picker" :title="$t('Color')" :style="{'background-color': color}" @click="pickColor">
           </span>
@@ -72,14 +72,14 @@
                    :title="$t('Width')"
                    v-model.number="width"
                    @change="updateCanvasSize">
-            <i class="fas fa-xs fa-times"></i>
+            <i class="fa-solid fa-xmark fa-sm text-muted"></i>
             <input class="form-control form-control-sm size-input"
                    :title="$t('Height')"
                    v-model.number="height"
                    @change="updateCanvasSize">
           </span>
           <button type="button" :title="$t('Reset canvas size')" :class="toolbarBtnClasses" @click="resetCanvasSize">
-            <i class="fas fa-undo"></i>
+            <i class="fa-solid fa-rotate-left"></i>
           </button>
         </div>
       </div>

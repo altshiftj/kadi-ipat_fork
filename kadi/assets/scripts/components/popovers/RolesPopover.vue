@@ -15,7 +15,7 @@
 <template>
   <popover-toggle toggle-class="btn btn-light" :title="$t('Role permissions')" v-if="roles.length > 0">
     <template #toggle>
-      <i class="fas fa-info-circle"></i> {{ $t('Role permissions') }}
+      <i class="fa-solid fa-circle-info"></i> {{ $t('Role permissions') }}
     </template>
     <template #content>
       <div v-for="(role, index) in roles" :key="role.name">

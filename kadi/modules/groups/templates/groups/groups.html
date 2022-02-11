@@ -20,7 +20,7 @@
     <div class="col-xl-4">
       {% if has_permission(current_user, "create", "group", None) %}
         <a class="btn btn-primary btn-block mb-4" href="{{ url_for('groups.new_group') }}">
-          <i class="fas fa-plus-square"></i> {% trans %}Create new group{% endtrans %}
+          <i class="fa-solid fa-square-plus"></i> {% trans %}Create new group{% endtrans %}
         </a>
       {% endif %}
 
@@ -40,7 +40,7 @@
       </search-toggle>
       <div class="card mb-4">
         <div class="card-body text-muted">
-          <i class="fas fa-question-circle"></i>
+          <i class="fa-solid fa-circle-question"></i>
           {% trans trimmed %}
             Groups can be used to group several users together, allowing for easier access management.
           {% endtrans %}

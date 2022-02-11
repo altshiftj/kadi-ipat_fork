@@ -19,14 +19,14 @@
         <li v-for="entry in entries_" :key="entry.id">
           <div class="d-flex justify-content-between entry px-1" v-if="!entry.is_dir">
             <div>
-              <i class="fas fa-file"></i> {{ entry.name }}
+              <i class="fa-solid fa-file"></i> {{ entry.name }}
             </div>
             <small>{{ entry.size | filesize }}</small>
           </div>
           <div v-if="entry.is_dir">
             <collapse-item class="px-1"
-                           show-icon-class="fas fa-folder"
-                           hide-icon-class="fas fa-folder-open"
+                           show-icon-class="fa-solid fa-folder"
+                           hide-icon-class="fa-solid fa-folder-open"
                            :id="entry.id">
               <strong>{{ entry.name }}</strong>
             </collapse-item>

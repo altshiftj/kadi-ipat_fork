@@ -26,7 +26,7 @@
     <div class="card-body">
       {% if local_provider_registered and new_username %}
         <p>
-          <i class="fas fa-info-circle"></i>
+          <i class="fa-solid fa-circle-info"></i>
           {% trans trimmed username=new_username %}
             Local user '{{ username }}' was registered with an initial password.
           {% endtrans %}
@@ -57,7 +57,7 @@
             <popover-toggle title="{% trans %}System role permissions{% endtrans %}"
                             toggle-class="btn btn-sm btn-light">
               <template #toggle>
-                <i class="fas fa-info-circle"></i> {% trans %}System role permissions{% endtrans %}
+                <i class="fa-solid fa-circle-info"></i> {% trans %}System role permissions{% endtrans %}
               </template>
               <template #content>
                 <div class="row">
@@ -149,7 +149,7 @@
                           title="{% trans %}Delete user{% endtrans %}"
                           :disabled="user.disabled || user.id === {{ current_user.id }}"
                           @click="deleteUser(user)">
-                    <i class="fas fa-trash"></i>
+                    <i class="fa-solid fa-trash"></i>
                   </button>
                 </div>
               </div>

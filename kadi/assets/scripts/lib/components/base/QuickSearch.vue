@@ -18,12 +18,12 @@
       <input class="form-control custom-input" :placeholder="$t('Quick search')" v-model="query" ref="input">
       <div class="input-group-append" v-if="query">
         <button type="button" class="btn btn-sm clear-btn input-group-append-content" @click.stop="clearQuery">
-          <i class="fas fa-times"></i>
+          <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <div class="input-group-append" v-else>
         <span class="search-btn input-group-text input-group-append-content">
-          <i class="fas fa-sm fa-search"></i>
+          <i class="fa-solid fa-magnifying-glass fa-sm"></i>
         </span>
       </div>
     </div>
@@ -47,7 +47,7 @@
           <div class="dropdown-divider m-0" v-if="index < items.length - 1"></div>
         </div>
       </div>
-      <i class="fas fa-circle-notch fa-spin text-muted p-2" v-if="!initialized"></i>
+      <i class="fa-solid fa-circle-notch fa-spin text-muted p-2" v-if="!initialized"></i>
     </div>
   </div>
 </template>

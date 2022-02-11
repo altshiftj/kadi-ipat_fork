@@ -38,14 +38,14 @@
                   class="btn btn-light"
                   :title="$t('Add item')"
                   @click="addItem(index)">
-            <i class="fas fa-plus"></i>
+            <i class="fa-solid fa-plus"></i>
           </button>
           <button type="button"
                   class="btn btn-light"
                   :title="$t('Remove item')"
                   @click="removeItem(index)"
                   v-if="items.length > 1">
-            <i class="fas fa-times"></i>
+            <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
       </div>

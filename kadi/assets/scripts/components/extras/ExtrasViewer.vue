@@ -25,13 +25,13 @@
                     class="btn btn-link text-muted py-0 pl-0"
                     :disabled="isCollapsing"
                     @click.prevent="collapseExtras(extras_, true)">
-              <i class="fas fa-minus-square"></i> {{ $t('Collapse all') }}
+              <i class="fa-solid fa-square-minus"></i> {{ $t('Collapse all') }}
             </button>
             <button type="button"
                     class="btn btn-link text-muted py-0 pr-0"
                     :disabled="isCollapsing"
                     @click.prevent="collapseExtras(extras_, false)">
-              <i class="fas fa-plus-square"></i> {{ $t('Expand all') }}
+              <i class="fa-solid fa-square-plus"></i> {{ $t('Expand all') }}
             </button>
           </div>
         </div>
@@ -73,7 +73,7 @@
                  :class="toolbarBtnClasses"
                  :href="getEditLink(extra, index)"
                  v-if="editEndpoint">
-                <i class="fas fa-pencil-alt"></i>
+                <i class="fa-solid fa-pencil"></i>
                 <span class="d-md-none">{{ $t('Edit extra') }}</span>
               </a>
             </div>
@@ -117,7 +117,7 @@
                  :class="toolbarBtnClasses"
                  :href="getEditLink(extra, index)"
                  v-if="editEndpoint">
-                <i class="fas fa-pencil-alt"></i>
+                <i class="fa-solid fa-pencil"></i>
                 <span class="d-md-none">{{ $t('Edit extra') }}</span>
               </a>
               <button type="button"
@@ -126,8 +126,8 @@
                       :class="toolbarBtnClasses"
                       @click="extra.showValidation = !extra.showValidation"
                       v-if="showValidation && extra.validation">
-                <i class="fas fa-chevron-up" v-if="extra.showValidation"></i>
-                <i class="fas fa-chevron-down" v-else></i>
+                <i class="fa-solid fa-chevron-up" v-if="extra.showValidation"></i>
+                <i class="fa-solid fa-chevron-down" v-else></i>
                 <span class="d-md-none">{{ $t('Toggle validation') }}</span>
               </button>
             </div>

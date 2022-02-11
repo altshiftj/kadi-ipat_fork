@@ -19,7 +19,7 @@
         <a :href="props.item._links.view" class="stretched-link">
           <p>
             <small>
-              <i class="fas mr-1"
+              <i class="fa-solid mr-1"
                  :class="{'fa-lock-open': props.item.visibility === 'public',
                           'fa-lock': props.item.visibility === 'private'}">
               </i>

@@ -35,10 +35,10 @@
             </div>
             <div class="col-sm-2 btn-group btn-group-sm">
               <button type="button" class="btn btn-light" @click="addOption(null, index)">
-                <i class="fas fa-plus"></i>
+                <i class="fa-solid fa-plus"></i>
               </button>
               <button type="button" class="btn btn-light" @click="removeOption(index)" v-if="options.length > 1">
-                <i class="fas fa-times"></i>
+                <i class="fa-solid fa-xmark"></i>
               </button>
             </div>
           </div>

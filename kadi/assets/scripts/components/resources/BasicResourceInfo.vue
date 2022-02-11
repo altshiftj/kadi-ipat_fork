@@ -15,7 +15,7 @@
 <template>
   <span>
     <small>
-      <i class="fas mr-1"
+      <i class="fa-solid mr-1"
          :class="{'fa-lock-open': resource.visibility === 'public', 'fa-lock': resource.visibility === 'private'}">
       </i>
     </small>

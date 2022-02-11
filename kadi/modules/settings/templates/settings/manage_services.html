@@ -26,7 +26,7 @@
     <div class="card-body">
       <p>
         <small class="text-muted">
-          <i class="fas fa-info-circle"></i>
+          <i class="fa-solid fa-circle-info"></i>
           {% trans trimmed %}
             Note that to completely disconnect a previously connected service, access must also be revoked on the
             service's website.
@@ -54,7 +54,7 @@
         <div class="d-flex justify-content-between mt-3">
           {% if provider.website %}
             <a href="{{ provider.website }}" class="btn btn-sm btn-light">
-              <i class="fas fa-external-link-alt mr-1"></i> {% trans %}Visit website{% endtrans %}
+              <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> {% trans %}Visit website{% endtrans %}
             </a>
           {% endif %}
           {% if provider.is_connected %}

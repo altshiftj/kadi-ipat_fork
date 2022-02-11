@@ -17,7 +17,7 @@
 {% block content %}
   <div class="card mb-4">
     <div class="card-body">
-      <i class="fas fa-exclamation-circle"></i>
+      <i class="fa-solid fa-circle-info"></i>
       Workflows are represented as record files. As such, new workflows can be added directly to existing records via
       the <em>Add files > Upload workflow</em> menu. Existing workflow files are displayed separately below, but cannot
       yet be executed via the web interface.
@@ -28,7 +28,7 @@
     {% if has_permission(current_user, "create", "record", None) %}
       <div class="col-lg-4 mb-4 mb-lg-0">
         <a class="btn btn-primary btn-block" href="{{ url_for('records.new_record', redirect='workflow') }}">
-          <i class="fas fa-plus-square"></i> {% trans %}Create new record{% endtrans %}
+          <i class="fa-solid fa-square-plus"></i> {% trans %}Create new record{% endtrans %}
         </a>
       </div>
       <div class="col-lg-8">

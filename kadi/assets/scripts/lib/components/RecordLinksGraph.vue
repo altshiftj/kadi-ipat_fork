@@ -15,13 +15,13 @@
 <template>
   <div class="card" ref="container">
     <div class="toolbar mt-1 mr-1">
-      <i class="fas fa-circle-notch fa-spin text-muted mr-2" v-if="loading"></i>
+      <i class="fa-solid fa-circle-notch fa-spin text-muted mr-2" v-if="loading"></i>
       <button type="button"
               :title="$t('Decrease link depth')"
               :class="toolbarBtnClasses"
               :disabled="depth <= 1"
               @click="depth--">
-        <i class="fas fa-chevron-left"></i>
+        <i class="fa-solid fa-chevron-left"></i>
       </button>
       <strong class="text-muted">{{ $t('Link depth:') }} {{ depth }}</strong>
       <button type="button"
@@ -29,22 +29,22 @@
               :class="toolbarBtnClasses"
               :disabled="depth >= 3"
               @click="depth++">
-        <i class="fas fa-chevron-right"></i>
+        <i class="fa-solid fa-chevron-right"></i>
       </button>
       <button type="button"
               :title="$t('Toggle forces')"
               :class="toolbarBtnClasses + (forceDisabled ? ' border-active' : '')"
               @click="forceDisabled = !forceDisabled">
-        <i class="fas fa-thumbtack"></i>
+        <i class="fa-solid fa-thumbtack"></i>
       </button>
       <button type="button" :title="$t('Download graph')" :class="toolbarBtnClasses" @click="downloadGraph">
-        <i class="fas fa-download"></i>
+        <i class="fa-solid fa-download"></i>
       </button>
       <button type="button" :title="$t('Reset view')" :class="toolbarBtnClasses" @click="resetView">
-        <i class="fas fa-eye"></i>
+        <i class="fa-solid fa-eye"></i>
       </button>
       <button type="button" :title="$t('Toggle fullscreen')" :class="toolbarBtnClasses" @click="toggleFullscreen">
-        <i class="fas fa-expand"></i>
+        <i class="fa-solid fa-expand"></i>
       </button>
     </div>
     <div ref="svgContainer"></div>

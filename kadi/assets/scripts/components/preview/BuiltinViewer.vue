@@ -16,7 +16,7 @@
   <div>
     <div v-if="fileSize > maxFileSize && !forceLoad">
       <button class="btn btn-sm btn-light mb-2" @click="forceLoad = true">
-        <i class="fas fa-eye"></i> {{ $t('Load preview') }}
+        <i class="fa-solid fa-eye"></i> {{ $t('Load preview') }}
       </button>
     </div>
     <div v-else>

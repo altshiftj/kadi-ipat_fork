@@ -77,7 +77,7 @@
             {% if any([can_create_records, can_create_collections, can_create_groups, can_create_templates]) %}
               <li class="nav-item dropdown align-self-center mr-3 mr-md-1 mr-xl-3">
                 <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
-                  <i class="fas fa-plus-square"></i>
+                  <i class="fa-solid fa-square-plus"></i>
                 </a>
                 <div class="dropdown-menu dropdown-menu-left dropdown-menu-md-right dropdown-menu-xl-left">
                   <div class="dropdown-header text-black">
@@ -125,7 +125,7 @@
                 {% if current_user.image_name %}
                   <img class="rounded" width="30" src="{{ url_for('api.preview_user_image', id=current_user.id) }}">
                 {% else %}
-                  <i class="fas fa-user"></i>
+                  <i class="fa-solid fa-user"></i>
                 {% endif %}
               </a>
               <div class="dropdown-menu dropdown-menu-right">
@@ -136,26 +136,26 @@
                 </div>
                 <div class="dropdown-divider"></div>
                 <a class="dropdown-item" href="{{ url_for('accounts.view_user', id=current_user.id) }}">
-                  <i class="fas fa-xs fa-user"></i> {% trans %}Profile{% endtrans %}
+                  <i class="fa-solid fa-user fa-xs"></i> {% trans %}Profile{% endtrans %}
                 </a>
                 <a class="dropdown-item" href="{{ url_for('accounts.view_resources', id=current_user.id) }}">
-                  <i class="fas fa-xs fa-database"></i> {% trans %}Resources{% endtrans %}
+                  <i class="fa-solid fa-database fa-xs"></i> {% trans %}Resources{% endtrans %}
                 </a>
                 <a class="dropdown-item" href="{{ url_for('accounts.manage_trash') }}">
-                  <i class="fas fa-xs fa-trash"></i> {% trans %}Trash{% endtrans %}
+                  <i class="fa-solid fa-trash fa-xs"></i> {% trans %}Trash{% endtrans %}
                 </a>
                 <div class="dropdown-divider"></div>
                 <a class="dropdown-item" href="{{ url_for('settings.edit_profile') }}">
-                  <i class="fas fa-xs fa-cog"></i> {% trans %}Settings{% endtrans %}
+                  <i class="fa-solid fa-gear fa-xs"></i> {% trans %}Settings{% endtrans %}
                 </a>
                 {% if current_user.is_sysadmin %}
                   <a class="dropdown-item" href="{{ url_for('sysadmin.view_information') }}">
-                    <i class="fas fa-xs fa-tools"></i> {% trans %}Sysadmin{% endtrans %}
+                    <i class="fa-solid fa-screwdriver-wrench fa-xs"></i> {% trans %}Sysadmin{% endtrans %}
                   </a>
                 {% endif %}
                 <div class="dropdown-divider"></div>
                 <a class="dropdown-item" href="{{ url_for('accounts.logout') }}">
-                  <i class="fas fa-xs fa-sign-out-alt"></i> {% trans %}Logout{% endtrans %}
+                  <i class="fa-solid fa-arrow-right-from-bracket fa-xs"></i> {% trans %}Logout{% endtrans %}
                 </a>
               </div>
             </li>
@@ -256,7 +256,7 @@
         <div class="float-lg-right d-flex d-lg-block justify-content-between">
           <span class="dropup mr-4">
             <a class="text-white dropdown-toggle" href="#" data-toggle="dropdown">
-              <i class="fas fa-globe"></i> {% trans %}Language{% endtrans %}
+              <i class="fa-solid fa-globe"></i> {% trans %}Language{% endtrans %}
             </a>
             <div class="dropdown-menu">
               <strong class="dropdown-header text-black">{% trans %}Select a language{% endtrans %}</strong>
@@ -266,7 +266,7 @@
                   {{ language }}
                   {% if locale == get_locale() %}
                     <span class="float-right">
-                      <i class="fas fa-xs fa-check"></i>
+                      <i class="fa-solid fa-check fa-sm"></i>
                     </span>
                   {% endif %}
                 </a>

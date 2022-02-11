@@ -16,7 +16,7 @@
   <div class="card" v-if="showBroadcastMsg">
     <div class="card-body pb-1">
       <button type="button" class="close text-primary" @click="dismissBroadcast">
-        <i class="fas fa-xs fa-times"></i>
+        <i class="fa-solid fa-xmark fa-xs"></i>
       </button>
       <markdown-preview :input="message"></markdown-preview>
     </div>

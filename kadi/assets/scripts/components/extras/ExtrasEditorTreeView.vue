@@ -19,8 +19,8 @@
         <div class="col-md-9">
           <div class="d-flex align-items-center">
             <collapse-item class="mr-2"
-                           show-icon-class="fas fa-plus-square"
-                           hide-icon-class="fas fa-minus-square"
+                           show-icon-class="fa-solid fa-square-plus"
+                           hide-icon-class="fa-solid fa-square-minus"
                            :id="extra.id"
                            v-if="kadi.utils.isNestedType(extra.type.value)">
               <span></span>

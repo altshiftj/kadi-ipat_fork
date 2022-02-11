@@ -27,7 +27,7 @@
       <ul class="nav nav-pills card-header-pills">
         {% snippet "nav_item",
                    url=url_for("records.view_record", id=record.id),
-                   body='<i class="fas fa-chevron-left"></i>' %}
+                   body='<i class="fa-solid fa-chevron-left"></i>' %}
 
         {% snippet "nav_item",
                    url=url_for("records.export_record", id=record.id, export_type=export_type),

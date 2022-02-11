@@ -20,7 +20,7 @@
     <div class="col-xl-4">
       {% if has_permission(current_user, "create", "collection", None) %}
         <a class="btn btn-primary btn-block mb-4" href="{{ url_for('collections.new_collection') }}">
-          <i class="fas fa-plus-square"></i> {% trans %}Create new collection{% endtrans %}
+          <i class="fa-solid fa-square-plus"></i> {% trans %}Create new collection{% endtrans %}
         </a>
       {% endif %}
 
@@ -49,7 +49,7 @@
       </search-filter>
       <div class="card mb-4">
         <div class="card-body text-muted">
-          <i class="fas fa-question-circle"></i>
+          <i class="fa-solid fa-circle-question"></i>
           {% trans %}Collections represent simple, logical groupings of multiple records.{% endtrans %}
         </div>
       </div>

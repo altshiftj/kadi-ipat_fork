@@ -44,7 +44,7 @@
                       :title="$t('Remove link')"
                       :disabled="resource.disabled"
                       @click="removeLink(resource)">
-                <i class="fas fa-trash"></i>
+                <i class="fa-solid fa-trash"></i>
               </button>
             </div>
           </div>

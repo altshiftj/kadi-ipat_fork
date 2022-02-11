@@ -20,7 +20,7 @@
                 @upload-canceled="uploadCanceled"
                 ref="uploadManager">
   <small class="text-muted">
-    <i class="fas fa-exclamation-circle"></i>
+    <i class="fa-solid fa-circle-info"></i>
     {% trans duration=config["UPLOADS_MAX_AGE"] | duration, trimmed %}
       Inactive uploads will be deleted automatically after {{ duration }}.
     {% endtrans %}

@@ -24,7 +24,7 @@
           <clear-button :input="query" :input-id="queryId" @clear-input="query = ''"></clear-button>
           <div class="input-group-append">
             <button type="button" class="btn btn-light" @click="search">
-              <i class="fas fa-search"></i> {{ $t('Search') }}
+              <i class="fa-solid fa-magnifying-glass"></i> {{ $t('Search') }}
             </button>
           </div>
         </div>

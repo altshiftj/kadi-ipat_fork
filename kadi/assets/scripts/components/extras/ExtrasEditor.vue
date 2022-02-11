@@ -26,7 +26,7 @@
                   :title="`${$t('Undo')} (${$t('Ctrl')}+Z)`"
                   :disabled="!undoable"
                   @click="undo">
-            <i class="fas fa-undo"></i> {{ $t('Undo') }}
+            <i class="fa-solid fa-rotate-left"></i> {{ $t('Undo') }}
           </button>
           <button type="button"
                   class="btn btn-link text-primary"
@@ -34,7 +34,7 @@
                   :title="`${$t('Redo')} (${$t('Ctrl')}+Y)`"
                   :disabled="!redoable"
                   @click="redo">
-            <i class="fas fa-redo"></i> {{ $t('Redo') }}
+            <i class="fa-solid fa-rotate-right"></i> {{ $t('Redo') }}
           </button>
           <button type="button"
                   class="btn btn-link text-primary d-none d-xl-block"
@@ -42,10 +42,10 @@
                   :title="toggleDuplicateTitle"
                   @click="toggleDuplicate = !toggleDuplicate">
             <span v-if="toggleDuplicate">
-              <i class="fas fa-times"></i> {{ $t('Remove') }}
+              <i class="fa-solid fa-xmark"></i> {{ $t('Remove') }}
             </span>
             <span v-else>
-              <i class="fas fa-copy"></i> {{ $t('Duplicate') }}
+              <i class="fa-solid fa-copy"></i> {{ $t('Duplicate') }}
             </span>
           </button>
           <button type="button"
@@ -53,7 +53,7 @@
                   tabindex="-1"
                   :title="$t('Reset editor')"
                   @click="resetEditor">
-            <i class="fas fa-sync-alt"></i> {{ $t('Reset') }}
+            <i class="fa-solid fa-rotate"></i> {{ $t('Reset') }}
           </button>
           <button type="button"
                   class="btn btn-link text-primary"
@@ -61,10 +61,10 @@
                   :title="`${$t('Toggle view')} (${$t('Ctrl')}+E)`"
                   @click="showTree = !showTree">
             <span v-if="showTree">
-              <i class="fas fa-pencil-alt"></i> {{ $t('Editor view') }}
+              <i class="fa-solid fa-pencil"></i> {{ $t('Editor view') }}
             </span>
             <span v-else>
-              <i class="fas fa-list"></i> {{ $t('Tree view') }}
+              <i class="fa-solid fa-bars-staggered"></i> {{ $t('Tree view') }}
             </span>
           </button>
           <button type="button"
@@ -75,13 +75,13 @@
                   @click="showValidation = !showValidation"
                   v-if="!isTemplate">
             <span>
-              <i class="fas fa-check"></i> {{ $t('Validation') }}
+              <i class="fa-solid fa-check"></i> {{ $t('Validation') }}
             </span>
           </button>
         </div>
         <popover-toggle toggle-class="btn btn-sm btn-link text-muted">
           <template #toggle>
-            <i class="fas fa-question-circle"></i> {{ $t('Help') }}
+            <i class="fa-solid fa-circle-question"></i> {{ $t('Help') }}
           </template>
           <template #content>
             <p>

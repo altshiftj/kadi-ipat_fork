@@ -63,7 +63,7 @@
       <div class="form-row align-items-center">
         <div class="col-xl-8">
           {{ uploadsCompletedText }}
-          <i class="fas fa-xs fa-check ml-2" v-if="completedUploadsCount === uploads.length"></i>
+          <i class="fa-solid fa-check fa-sm ml-2" v-if="completedUploadsCount === uploads.length"></i>
         </div>
         <div class="col-xl-2 d-xl-flex justify-content-end">
           <small class="text-muted">{{ totalUploadSize | filesize }}</small>
@@ -75,21 +75,21 @@
                     :title="$t('Resume all uploads')"
                     :disabled="!resumable"
                     @click="resumeUploads(null)">
-              <i class="fas fa-play"></i>
+              <i class="fa-solid fa-play"></i>
             </button>
             <button type="button"
                     class="btn btn-primary"
                     :title="$t('Pause all uploads')"
                     :disabled="!pausable"
                     @click="pauseUploads(false)">
-              <i class="fas fa-pause"></i>
+              <i class="fa-solid fa-pause"></i>
             </button>
             <button type="button"
                     class="btn btn-primary"
                     :title="$t('Cancel all uploads')"
                     :disabled="!cancelable"
                     @click="cancelUploads(false)">
-              <i class="fas fa-ban"></i>
+              <i class="fa-solid fa-ban"></i>
             </button>
           </div>
         </div>
@@ -124,29 +124,29 @@
             </div>
           </div>
           <div class="col-xl-2 mt-2 mt-xl-0 d-xl-flex justify-content-end">
-            <i class="fas fa-circle-notch fa-spin" v-if="upload.state === 'processing'"></i>
+            <i class="fa-solid fa-circle-notch fa-spin" v-if="upload.state === 'processing'"></i>
             <div class="btn-group btn-group-sm">
               <button type="button"
                       class="btn btn-light"
                       :title="$t('Pause upload')"
                       @click="pauseUploads(false, upload)"
                       v-if="isPausable(upload)">
-                <i class="fas fa-pause"></i>
+                <i class="fa-solid fa-pause"></i>
               </button>
               <button type="button"
                       class="btn btn-light"
                       :title="$t('Resume upload')"
                       @click="resumeUploads(upload)"
                       v-if="upload.state === 'paused'">
-                <i class="fas fa-play" v-if="isResumable(upload)"></i>
-                <i class="fas fa-folder-open" v-else></i>
+                <i class="fa-solid fa-play" v-if="isResumable(upload)"></i>
+                <i class="fa-solid fa-folder-open" v-else></i>
               </button>
               <button type="button"
                       class="btn btn-light"
                       :title="$t('Cancel upload')"
                       @click="cancelUploads(false, upload)"
                       v-if="['pending', 'paused', 'uploading'].includes(upload.state)">
-                <i class="fas fa-ban"></i>
+                <i class="fa-solid fa-ban"></i>
               </button>
             </div>
           </div>

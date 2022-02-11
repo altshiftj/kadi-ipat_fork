@@ -17,13 +17,13 @@
     <div class="row mb-2">
       <div class="col-sm-4 mb-2 mb-sm-0">
         <a class="btn btn-sm btn-light" :href="downloadEndpoint">
-          <i class="fas fa-download"></i>
+          <i class="fa-solid fa-download"></i>
           {{ $t('Download') }}
         </a>
       </div>
       <div class="col-sm-8 d-sm-flex justify-content-end" v-if="isCustomizable">
         <button class="btn btn-sm btn-light mr-2" :disabled="loading" @click="updatePreview" v-if="showUpdateButton">
-          <i class="fas fa-eye"></i>
+          <i class="fa-solid fa-eye"></i>
           {{ $t('Update preview') }}
         </button>
         <collapse-item :id="`collapse-${suffix}`"
@@ -61,7 +61,7 @@
         </div>
       </div>
     </div>
-    <i class="fas fa-circle-notch fa-spin mt-3" v-else></i>
+    <i class="fa-solid fa-circle-notch fa-spin mt-3" v-else></i>
   </div>
 </template>
 

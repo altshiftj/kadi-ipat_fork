@@ -95,8 +95,8 @@
                     class="input-group-text btn"
                     :title="$t('Toggle validation')"
                     @click="extra.editValidation = !extra.editValidation">
-              <i class="fas fa-chevron-up" v-if="extra.editValidation"></i>
-              <i class="fas fa-chevron-down" v-else></i>
+              <i class="fa-solid fa-chevron-up" v-if="extra.editValidation"></i>
+              <i class="fa-solid fa-chevron-down" v-else></i>
             </button>
           </div>
         </div>
@@ -125,8 +125,8 @@
                   tabindex="-1"
                   :title="toggleDuplicate ? $t('Duplicate') : $t('Remove')"
                   @click="toggleDuplicate ? $emit('duplicate-extra') : $emit('remove-extra')">
-            <i class="fas fa-times" v-if="!toggleDuplicate"></i>
-            <i class="fas fa-copy" v-else></i>
+            <i class="fa-solid fa-xmark" v-if="!toggleDuplicate"></i>
+            <i class="fa-solid fa-copy" v-else></i>
             <span class="d-xl-none pl-1">
               <span v-if="!toggleDuplicate">{{ $t('Remove') }}</span>
               <span v-else>{{ $t('Duplicate') }}</span>
@@ -139,14 +139,14 @@
                   tabindex="-1"
                   :title="$t('Remove')"
                   @click="$emit('remove-extra')">
-            <i class="fas fa-times pr-1"></i> {{ $t('Remove') }}
+            <i class="fa-solid fa-xmark pr-1"></i> {{ $t('Remove') }}
           </button>
           <button type="button"
                   class="btn btn-sm btn-light"
                   tabindex="-1"
                   :title="$t('Duplicate')"
                   @click="$emit('duplicate-extra')">
-            <i class="fas fa-copy pr-1"></i> {{ $t('Duplicate') }}
+            <i class="fa-solid fa-copy pr-1"></i> {{ $t('Duplicate') }}
           </button>
         </div>
       </div>

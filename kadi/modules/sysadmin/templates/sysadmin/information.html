@@ -27,13 +27,13 @@
       </strong>
       <span class="text-muted">
         {% if latest_version is none %}
-          <i class="fas fa-exclamation-triangle"></i>
+          <i class="fa-solid fa-triangle-exclamation"></i>
           {% trans %}Could not retrieve latest version{% endtrans %}
         {% elif current_version == latest_version %}
-          <i class="fas fa-check"></i>
+          <i class="fa-solid fa-check"></i>
           {% trans %}Latest version{% endtrans %}
         {% else %}
-          <i class="fas fa-info-circle"></i>
+          <i class="fa-solid fa-circle-info"></i>
           <a href="https://kadi4mat.readthedocs.io/en/stable/installation/production/updating.html" class="text-muted">
             <strong>{% trans version=latest_version %}Update to v{{ version }} available{% endtrans %}</strong>
           </a>

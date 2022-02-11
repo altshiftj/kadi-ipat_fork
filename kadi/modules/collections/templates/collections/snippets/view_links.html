@@ -17,13 +17,13 @@
     <strong>{% trans %}Parent collections{% endtrans %}</strong>
   </p>
   <div class="border border-muted rounded bg-light p-3 mb-4">
-    <i class="fas fa-sitemap mr-2 d-none d-sm-inline"></i>
+    <i class="fa-solid fa-sitemap mr-2 d-none d-sm-inline"></i>
     {% for parent in reversed(parents) %}
       <div class="d-sm-inline">
         <a href="{{ url_for('collections.view_collection', id=parent.id) }}" title="{{ parent.title }}">
           {{ parent.title | truncate(50) }}
         </a>
-        <i class="fas fa-chevron-right mx-2"></i>
+        <i class="fa-solid fa-chevron-right mx-2"></i>
       </div>
     {% endfor %}
     <strong>{{ collection.title | truncate(50) }}</strong>

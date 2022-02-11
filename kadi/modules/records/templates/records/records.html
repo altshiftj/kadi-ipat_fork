@@ -21,7 +21,7 @@
       {% if has_permission(current_user, "create", "record", None) %}
         <div class="mb-4">
           <a class="btn btn-primary btn-block mb-2" :href="newRecordEndpoint">
-            <i class="fas fa-plus-square"></i> {% trans %}Create new record{% endtrans %}
+            <i class="fa-solid fa-square-plus"></i> {% trans %}Create new record{% endtrans %}
           </a>
           <dynamic-selection placeholder="{% trans %}Select a record template{% endtrans %}"
                              endpoint="{{ url_for('api.select_templates', type='record') }}"
@@ -86,7 +86,7 @@
       </search-filter>
       <div class="card mb-4">
         <div class="card-body text-muted">
-          <i class="fas fa-question-circle"></i>
+          <i class="fa-solid fa-circle-question"></i>
           {% trans trimmed %}
             Records are the basic components of Kadi4Mat, as they contain data and connect it with metadata.
           {% endtrans %}

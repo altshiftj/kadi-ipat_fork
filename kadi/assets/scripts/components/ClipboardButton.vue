@@ -15,7 +15,7 @@
 <template>
   <button type="button" class="btn" @click="copy" ref="trigger">
     <slot>
-      <i class="fas fa-copy"></i>
+      <i class="fa-solid fa-copy"></i>
     </slot>
   </button>
 </template>

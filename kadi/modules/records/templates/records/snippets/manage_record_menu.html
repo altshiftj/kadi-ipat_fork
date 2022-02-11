@@ -21,23 +21,23 @@
     {% if has_permission(current_user, "update", "record", record.id) %}
       {% snippet "nav_item",
                  url=url_for("records.add_files", id=record.id),
-                 body='<i class="fas fa-file"></i> {}'.format(_("Add files")) %}
+                 body='<i class="fa-solid fa-file"></i> {}'.format(_("Add files")) %}
 
       {% snippet "nav_item",
                  url=url_for("records.edit_record", id=record.id),
-                 body='<i class="fas fa-pencil-alt"></i> {}'.format(_("Edit record")) %}
+                 body='<i class="fa-solid fa-pencil"></i> {}'.format(_("Edit record")) %}
     {% endif %}
 
     {% if has_permission(current_user, "link", "record", record.id) %}
       {% snippet "nav_item",
                  url=url_for("records.manage_links", id=record.id),
-                 body='<i class="fas fa-link"></i> {}'.format(_("Manage links")) %}
+                 body='<i class="fa-solid fa-link"></i> {}'.format(_("Manage links")) %}
     {% endif %}
 
     {% if has_permission(current_user, "permissions", "record", record.id) %}
       {% snippet "nav_item",
                  url=url_for("records.manage_permissions", id=record.id),
-                 body='<i class="fas fa-shield-alt"></i> {}'.format(_("Manage permissions")) %}
+                 body='<i class="fa-solid fa-shield"></i> {}'.format(_("Manage permissions")) %}
     {% endif %}
 
     {{ template_hook("kadi_get_resource_nav_items", resource=record) }}

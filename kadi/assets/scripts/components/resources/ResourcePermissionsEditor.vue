@@ -61,7 +61,7 @@
                       :title="$t('Remove role')"
                       :disabled="subject.disabled"
                       @click="removeRole(subject)">
-                <i class="fas fa-trash"></i>
+                <i class="fa-solid fa-trash"></i>
               </button>
             </div>
           </div>

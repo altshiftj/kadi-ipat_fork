@@ -16,12 +16,12 @@
   <div>
     <div v-if="fileSize > maxFileSize && !forceLoad">
       <button class="btn btn-sm btn-light mb-2" @click="loadFile">
-        <i class="fas fa-eye"></i> {{ $t('Load preview') }}
+        <i class="fa-solid fa-eye"></i> {{ $t('Load preview') }}
       </button>
     </div>
     <div class="card bg-light p-1" ref="container" v-else>
       <div class="text-muted ml-1" v-if="error">
-        <i class="fas fa-exclamation-triangle mr-1"></i> {{ error }}
+        <i class="fa-solid fa-triangle-exclamation mr-1"></i> {{ error }}
       </div>
       <div v-else>
         <div class="toolbar mr-1" v-if="!loading">
@@ -29,23 +29,23 @@
                   class="btn btn-link text-muted"
                   :title="$t('Toggle wireframe')"
                   @click="toggleWireframe">
-            <i class="fas fa-cube"></i>
+            <i class="fa-solid fa-cube"></i>
           </button>
           <button type="button"
                   class="btn btn-link text-muted"
                   :title="$t('Reset view')"
                   @click="resetView">
-            <i class="fas fa-eye"></i>
+            <i class="fa-solid fa-eye"></i>
           </button>
           <button type="button"
                   class="btn btn-link text-muted"
                   :title="$t('Toggle fullscreen')"
                   @click="toggleFullscreen">
-            <i class="fas fa-expand"></i>
+            <i class="fa-solid fa-expand"></i>
           </button>
         </div>
         <div class="text-muted ml-1" v-if="loading">
-          <i class="fas fa-circle-notch fa-spin mr-1"></i> {{ $t('Loading model...') }}
+          <i class="fa-solid fa-circle-notch fa-spin mr-1"></i> {{ $t('Loading model...') }}
         </div>
         <div class="render-container" ref="renderContainer"></div>
       </div>

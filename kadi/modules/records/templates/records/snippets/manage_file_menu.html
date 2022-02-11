@@ -18,7 +18,7 @@
   <ul class="nav nav-pills card-header-pills">
     {% snippet "nav_item",
                url=url_for("records.view_record", id=record.id, tab="files"),
-               body='<i class="fas fa-chevron-left"></i>' %}
+               body='<i class="fa-solid fa-chevron-left"></i>' %}
 
     {% snippet "nav_item",
                url=url_for("records.view_file", record_id=record.id, file_id=file.id),
@@ -27,11 +27,11 @@
     {% if has_permission(current_user, "update", "record", record.id) %}
       {% snippet "nav_item",
                  url=url_for("records.edit_file", record_id=record.id, file_id=file.id),
-                 body='<i class="fas fa-pencil-alt"></i> {}'.format(_("Edit file")) %}
+                 body='<i class="fa-solid fa-pencil"></i> {}'.format(_("Edit file")) %}
 
       {% snippet "nav_item",
                  url=url_for("records.add_files", id=record.id, file=file.id),
-                 body='<i class="fas fa-upload"></i> {}'.format(_("Update data")) %}
+                 body='<i class="fa-solid fa-upload"></i> {}'.format(_("Update data")) %}
     {% endif %}
 
     {{ template_hook("kadi_get_resource_nav_items", resource=file) }}

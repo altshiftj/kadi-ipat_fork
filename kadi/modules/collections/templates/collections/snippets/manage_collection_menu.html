@@ -21,19 +21,19 @@
     {% if has_permission(current_user, "update", "collection", collection.id) %}
       {% snippet "nav_item",
                  url=url_for("collections.edit_collection", id=collection.id),
-                 body='<i class="fas fa-pencil-alt"></i> {}'.format(_("Edit collection")) %}
+                 body='<i class="fa-solid fa-pencil"></i> {}'.format(_("Edit collection")) %}
     {% endif %}
 
     {% if has_permission(current_user, "link", "collection", collection.id) %}
       {% snippet "nav_item",
                  url=url_for("collections.manage_links", id=collection.id),
-                 body='<i class="fas fa-link"></i> {}'.format(_("Manage links")) %}
+                 body='<i class="fa-solid fa-link"></i> {}'.format(_("Manage links")) %}
     {% endif %}
 
     {% if has_permission(current_user, "permissions", "collection", collection.id) %}
       {% snippet "nav_item",
                  url=url_for("collections.manage_permissions", id=collection.id),
-                 body='<i class="fas fa-shield-alt"></i> {}'.format(_("Manage permissions")) %}
+                 body='<i class="fa-solid fa-shield"></i> {}'.format(_("Manage permissions")) %}
     {% endif %}
 
     {{ template_hook("kadi_get_resource_nav_items", resource=collection) }}

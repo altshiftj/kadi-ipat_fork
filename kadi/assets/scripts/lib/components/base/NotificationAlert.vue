@@ -41,13 +41,13 @@ export default {
   },
   mounted() {
     if (this.type === 'info') {
-      this.icon = 'exclamation-circle';
+      this.icon = 'circle-info';
     } else if (this.type === 'danger') {
-      this.icon = 'times-circle';
+      this.icon = 'circle-xmark';
     } else if (this.type === 'warning') {
-      this.icon = 'exclamation-triangle';
+      this.icon = 'triangle-exclamation';
     } else if (this.type === 'success') {
-      this.icon = 'check-circle';
+      this.icon = 'circle-check';
     }
 
     if (this.timeout !== null) {

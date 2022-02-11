@@ -57,15 +57,15 @@
                         :title="$t('Edit link')"
                         :disabled="link.disabled"
                         @click="editLink(link)">
-                  <i class="fas fa-pencil-alt" v-if="!link.editing"></i>
-                  <i class="fas fa-check" v-else></i>
+                  <i class="fa-solid fa-pencil" v-if="!link.editing"></i>
+                  <i class="fa-solid fa-check" v-else></i>
                 </button>
                 <button type="button"
                         class="btn btn-sm btn-light"
                         :title="$t('Remove link')"
                         :disabled="link.disabled"
                         @click="removeLink(link)">
-                  <i class="fas fa-trash"></i>
+                  <i class="fa-solid fa-trash"></i>
                 </button>
               </div>
             </div>

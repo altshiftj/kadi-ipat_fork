@@ -27,7 +27,7 @@
         <a class="btn btn-sm btn-light"
            href="{{ url_for('api.download_files', id=record.id) }}"
            v-if="props.totalUnfiltered > 0">
-          <i class="fas fa-download"></i> {% trans %}Download all{% endtrans %}
+          <i class="fa-solid fa-download"></i> {% trans %}Download all{% endtrans %}
         </a>
       </div>
     </div>
@@ -55,22 +55,22 @@
           {% if has_permission(current_user, "update", "record", record.id) %}
             <div class="col-lg-6 d-lg-flex justify-content-between">
               <a class="btn btn-sm btn-link text-primary p-0 mr-4" :href="file._links.edit_file">
-                <i class="fas fa-pencil-alt"></i> {% trans %}Edit file{% endtrans %}
+                <i class="fa-solid fa-pencil"></i> {% trans %}Edit file{% endtrans %}
               </a>
               <a class="btn btn-sm btn-link text-primary p-0 mr-4" :href="file._links.update_content">
-                <i class="fas fa-upload"></i> {% trans %}Update data{% endtrans %}
+                <i class="fa-solid fa-upload"></i> {% trans %}Update data{% endtrans %}
               </a>
               <button type="button"
                       class="btn btn-sm btn-link text-primary p-0 mr-4"
                       :disabled="file.disabled"
                       @click="deleteFile(file)">
-                <i class="fas fa-trash"></i> {% trans %}Delete{% endtrans %}
+                <i class="fa-solid fa-trash"></i> {% trans %}Delete{% endtrans %}
               </button>
           {% else %}
             <div class="col-lg-6 d-lg-flex justify-content-end">
           {% endif %}
               <a class="btn btn-sm btn-link text-primary p-0" :href="file._links.download">
-                <i class="fas fa-download"></i> {% trans %}Download{% endtrans %}
+                <i class="fa-solid fa-download"></i> {% trans %}Download{% endtrans %}
               </a>
             </div>
         </div>

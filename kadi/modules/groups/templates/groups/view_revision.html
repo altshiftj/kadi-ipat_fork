@@ -29,7 +29,7 @@
       <ul class="nav nav-pills card-header-pills">
         {% snippet "nav_item",
                    url=url_for("groups.view_group", id=group.id, tab="revisions"),
-                   body='<i class="fas fa-chevron-left"></i>' %}
+                   body='<i class="fa-solid fa-chevron-left"></i>' %}
 
         {% snippet "nav_item",
                    url=url_for("groups.view_revision", group_id=group.id, revision_id=revision.id),

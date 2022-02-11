@@ -33,21 +33,21 @@
                 :class="toolbarBtnClasses + (linkSelectionActive ? ' border-active' : '')"
                 :disabled="previewActive"
                 @click="insertLink(true)">
-          <i class="fas fa-link"></i>
+          <i class="fa-solid fa-link"></i>
         </button>
         <button type="button"
                 :title="$t('Image')"
                 :class="toolbarBtnClasses + (imageSelectionActive ? ' border-active' : '')"
                 :disabled="previewActive"
                 @click="insertImage">
-          <i class="fas fa-image"></i>
+          <i class="fa-solid fa-image"></i>
         </button>
         <span class="separator"></span>
         <button type="button"
                 :title="`${$t('Preview')} (${$t('Ctrl')}+P)`"
                 :class="toolbarBtnClasses + (previewActive ? ' border-active' : '')"
                 @click="previewActive = !previewActive">
-          <i class="fas fa-eye"></i>
+          <i class="fa-solid fa-eye"></i>
         </button>
         <span class="separator"></span>
         <button type="button"
@@ -55,21 +55,21 @@
                 :class="toolbarBtnClasses"
                 :disabled="!undoable"
                 @click="undo">
-          <i class="fas fa-undo"></i>
+          <i class="fa-solid fa-rotate-left"></i>
         </button>
         <button type="button"
                 :title="`${$t('Redo')} (${$t('Ctrl')}+Y)`"
                 :class="toolbarBtnClasses"
                 :disabled="!redoable"
                 @click="redo">
-          <i class="fas fa-redo"></i>
+          <i class="fa-solid fa-rotate-right"></i>
         </button>
         <div class="mb-2" v-if="linkSelectionActive && !previewActive" key="link">
           <hr class="mt-0 mb-2">
           <div class="form-row">
             <div class="col-md-4 mb-2 mb-md-0">
               <button type="button" class="btn btn-sm btn-block btn-light" @click="insertLink(false)">
-                <i class="fas fa-link"></i> {{ $t('Insert link placeholder') }}
+                <i class="fa-solid fa-link"></i> {{ $t('Insert link placeholder') }}
               </button>
             </div>
             <div class="col-md-8">
@@ -178,68 +178,68 @@ export default {
       undoStackDepth: 25,
       toolbar: [
         {
-          icon: 'fas fa-bold',
+          icon: 'fa-solid fa-bold',
           title: `${$t('Bold')} (${$t('Ctrl')}+B)`,
           handler: this.toggleBold,
           shortcut: 'b',
         },
         {
-          icon: 'fas fa-italic',
+          icon: 'fa-solid fa-italic',
           title: `${$t('Italic')} (${$t('Ctrl')}+I)`,
           handler: this.toggleItalic,
           shortcut: 'i',
         },
         {
-          icon: 'fas fa-strikethrough',
+          icon: 'fa-solid fa-strikethrough',
           title: `${$t('Strikethrough')} (${$t('Ctrl')}+S)`,
           handler: this.toggleStrikethrough,
           shortcut: 's',
         },
         {
-          icon: 'fas fa-superscript',
+          icon: 'fa-solid fa-superscript',
           title: `${$t('Superscript')} (${$t('Ctrl')}+1)`,
           handler: this.toggleSuperscript,
           shortcut: '1',
         },
         {
-          icon: 'fas fa-subscript',
+          icon: 'fa-solid fa-subscript',
           title: `${$t('Subscript')} (${$t('Ctrl')}+2)`,
           handler: this.toggleSubscript,
           shortcut: '2',
         },
         {
-          icon: 'fas fa-code',
+          icon: 'fa-solid fa-code',
           title: `${$t('Code')} (${$t('Ctrl')}+D)`,
           handler: this.toggleCode,
           shortcut: 'd',
         },
         '|',
         {
-          icon: 'fas fa-heading',
+          icon: 'fa-solid fa-heading',
           title: `${$t('Heading')} (${$t('Ctrl')}+H)`,
           handler: this.toggleHeading,
           shortcut: 'h',
         },
         {
-          icon: 'fas fa-list-ul',
+          icon: 'fa-solid fa-list-ul',
           title: `${$t('Unordered list')} (${$t('Ctrl')}+U)`,
           handler: this.toggleUnorderedList,
           shortcut: 'u',
         },
         {
-          icon: 'fas fa-list-ol',
+          icon: 'fa-solid fa-list-ol',
           title: `${$t('Ordered list')} (${$t('Ctrl')}+O)`,
           handler: this.toggleOrderedList,
           shortcut: 'o',
         },
         '|',
         {
-          icon: 'fas fa-minus',
+          icon: 'fa-solid fa-minus',
           title: $t('Horizontal rule'),
           handler: this.insertHorizontalRule,
         },
         {
-          icon: 'fas fa-table',
+          icon: 'fa-solid fa-table',
           title: $t('Table'),
           handler: this.insertTable,
         },

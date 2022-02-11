@@ -21,13 +21,13 @@
     {% if has_permission(current_user, "update", "group", group.id) %}
       {% snippet "nav_item",
                  url=url_for("groups.edit_group", id=group.id),
-                 body='<i class="fas fa-pencil-alt"></i> {}'.format(_("Edit group")) %}
+                 body='<i class="fa-solid fa-pencil"></i> {}'.format(_("Edit group")) %}
     {% endif %}
 
     {% if has_permission(current_user, "members", "group", group.id) %}
       {% snippet "nav_item",
                  url=url_for("groups.manage_members", id=group.id),
-                 body='<i class="fas fa-users"></i> {}'.format(_("Manage members")) %}
+                 body='<i class="fa-solid fa-users"></i> {}'.format(_("Manage members")) %}
     {% endif %}
 
     {{ template_hook("kadi_get_resource_nav_items", resource=group) }}

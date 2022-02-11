@@ -189,9 +189,9 @@ export default {
     return {
       executionProfile: this.node.executionProfile,
       executionProfileIcons: {
-        Default: 'fas fa-play',
-        Skip: 'fas fa-ban',
-        Detached: 'fas fa-unlink',
+        Default: 'fa-solid fa-play',
+        Skip: 'fa-solid fa-ban',
+        Detached: 'fa-solid fa-link-slash',
       },
     };
   },
@@ -200,7 +200,7 @@ export default {
   },
   methods: {
     getExecutionProfileIcon(profile) {
-      return this.executionProfileIcons[profile] || 'fas fa-question';
+      return this.executionProfileIcons[profile] || 'fa-solid fa-question';
     },
     updateExecutionProfile(profile) {
       if (this.executionProfile !== profile) {

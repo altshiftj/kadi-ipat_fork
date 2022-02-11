@@ -38,17 +38,17 @@
             {% trans %}About{% endtrans %}
           </a>
           <a href="{{ url_for('main.help') }}" class="btn btn-sm btn-block btn-light">
-            <i class="fas fa-question-circle"></i> {% trans %}Help{% endtrans %}
+            <i class="fa-solid fa-circle-question"></i> {% trans %}Help{% endtrans %}
           </a>
         </div>
       </div>
     </div>
     <div class="card-footer" v-if="showVersionMsg">
       <button type="button" class="close text-primary" @click="dismissVersion">
-        <i class="fas fa-xs fa-times"></i>
+        <i class="fa-solid fa-xmark fa-xs"></i>
       </button>
       <a href="{{ config['CHANGELOG_URL'] }}">
-        <i class="fas fa-rocket"></i>
+        <i class="fa-solid fa-rocket"></i>
         <strong>
           {% trans version=version %}See what's new in Kadi4Mat version {{ version }}.{% endtrans %}
         </strong>
@@ -64,11 +64,11 @@
         <div class="col-xl-4 mb-4 mb-xl-0">
           {% if has_permission(current_user, "create", "record", None) %}
             <a class="btn btn-sm btn-primary btn-block" href="{{ url_for('records.new_record') }}">
-              <i class="fas fa-plus-square"></i> {% trans %}Create new record{% endtrans %}
+              <i class="fa-solid fa-square-plus"></i> {% trans %}Create new record{% endtrans %}
             </a>
           {% endif %}
           <a class="btn btn-sm btn-light btn-block" href="{{ url_for('records.records') }}">
-            <i class="fas fa-search"></i> {% trans %}Search existing records{% endtrans %}
+            <i class="fa-solid fa-magnifying-glass"></i> {% trans %}Search existing records{% endtrans %}
           </a>
         </div>
         <div class="col-xl-8">

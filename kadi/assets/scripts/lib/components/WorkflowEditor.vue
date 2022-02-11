@@ -32,7 +32,7 @@
                       <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
                     </div>
                     <button type="button" class="close" data-dismiss="modal">
-                      <i class="fas fa-xs fa-times"></i>
+                      <i class="fa-solid fa-xmark fa-xs"></i>
                     </button>
                   </div>
                   <ul class="list-group" v-if="props.total > 0">
@@ -60,7 +60,7 @@
                         <div class="col-lg-2 d-lg-flex justify-content-end">
                           <div>
                             <button type="button" class="btn btn-light btn-sm" @click="addTool(item.tool)">
-                              <i class="fas fa-plus"></i>
+                              <i class="fa-solid fa-plus"></i>
                             </button>
                           </div>
                         </div>
@@ -77,13 +77,13 @@
     <div class="card editor-container" :class="{'bg-light': !editable}" ref="editorContainer">
       <div class="editor-toolbar mt-1 mr-1" ref="editorToolbar">
         <button type="button" title="Reset view" :class="toolbarBtnClasses" @click="resetView">
-          <i class="fas fa-eye"></i>
+          <i class="fa-solid fa-eye"></i>
         </button>
         <button type="button" title="Toggle fullscreen" :class="toolbarBtnClasses" @click="toggleFullscreen">
-          <i class="fas fa-expand"></i>
+          <i class="fa-solid fa-expand"></i>
         </button>
         <button type="button" title="Reset editor" :class="toolbarBtnClasses" v-if="editable" @click="resetEditor">
-          <i class="fas fa-broom"></i>
+          <i class="fa-solid fa-broom"></i>
         </button>
       </div>
       <div ref="editor"></div>

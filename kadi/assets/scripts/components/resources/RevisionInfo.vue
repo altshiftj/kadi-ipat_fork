@@ -70,7 +70,7 @@
         <br>
       </div>
     </div>
-    <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
+    <i class="fa-solid fa-circle-notch fa-spin" v-if="!initialized"></i>
   </div>
 </template>
 

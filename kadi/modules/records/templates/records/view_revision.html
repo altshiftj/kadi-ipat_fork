@@ -35,7 +35,7 @@
       <ul class="nav nav-pills card-header-pills">
         {% snippet "nav_item",
                    url=url_for("records.view_record", id=record.id, tab="revisions"),
-                   body='<i class="fas fa-chevron-left"></i>' %}
+                   body='<i class="fa-solid fa-chevron-left"></i>' %}
 
         {% if revision.model_class.__tablename__ == "record" %}
           {% snippet "nav_item",

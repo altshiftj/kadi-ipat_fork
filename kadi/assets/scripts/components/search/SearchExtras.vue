@@ -23,7 +23,7 @@
                           placement="bottom"
                           v-if="index === 0">
             <template #toggle>
-              <i class="fas fa-question-circle"></i> {{ $t('Help') }}
+              <i class="fa-solid fa-circle-question"></i> {{ $t('Help') }}
             </template>
             <template #content>
               {{ $t('This menu allows searching the generic extra metadata of records, including keys, types and \
@@ -127,14 +127,14 @@ starting at 1.') }}
         </div>
         <div class="btn-group btn-group-sm col-xl-1">
           <button type="button" class="btn btn-light" :title="$t('Add search field')" @click="addQuery(null, index)">
-            <i class="fas fa-plus"></i>
+            <i class="fa-solid fa-plus"></i>
           </button>
           <button type="button"
                   class="btn btn-light"
                   :title="$t('Remove search field')"
                   @click="removeQuery(index)"
                   v-if="queries.length > 1">
-            <i class="fas fa-times"></i>
+            <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
       </div>

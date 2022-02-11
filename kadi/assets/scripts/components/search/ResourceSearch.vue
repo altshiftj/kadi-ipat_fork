@@ -18,7 +18,7 @@
       <div class="d-flex justify-content-between align-items-center">
         <span v-if="initialized">{{ searchResultsText }}</span>
         <span v-else>{{ $t('Loading...') }}</span>
-        <i class="fas fa-circle-notch fa-spin" v-if="loading"></i>
+        <i class="fa-solid fa-circle-notch fa-spin" v-if="loading"></i>
       </div>
     </div>
     <div class="card-body results">
@@ -33,7 +33,7 @@
                 <div class="row mb-2 mb-sm-0">
                   <div class="col-sm-7">
                     <small>
-                      <i class="fas mr-1"
+                      <i class="fa-solid mr-1"
                          :class="{'fa-lock-open': resource.visibility === 'public',
                                   'fa-lock': resource.visibility === 'private'}">
                       </i>

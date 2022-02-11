@@ -16,7 +16,7 @@
   <div>
     <slot :items="items" :paginated-items="paginatedItems"></slot>
     <em class="text-muted" v-if="initialized && total === 0">{{ placeholder }}</em>
-    <i class="fas fa-circle-notch fa-spin" v-if="!initialized"></i>
+    <i class="fa-solid fa-circle-notch fa-spin" v-if="!initialized"></i>
     <div class="row align-items-end"
          :class="{'mt-4': total > perPage || (enableFilter && initialized && items.length > 1)}">
       <div class="col-sm-8 mb-2 mb-sm-0" v-show="total > perPage">

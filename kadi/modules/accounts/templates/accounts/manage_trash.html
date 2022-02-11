@@ -37,7 +37,7 @@
             </div>
             <div class="col-lg-8 d-lg-flex justify-content-end">
               <small class="text-muted">
-                <i class="fas fa-exclamation-circle"></i>
+                <i class="fa-solid fa-circle-info"></i>
                 {% trans duration=config["RESOURCES_MAX_AGE"] | duration, trimmed %}
                   Resources will be deleted permanently after {{ duration }}.
                 {% endtrans %}
@@ -74,14 +74,14 @@
                             title="{% trans %}Restore{% endtrans %}"
                             :disabled="resource.disabled"
                             @click="restoreResource(resource)">
-                      <i class="fas fa-trash-restore"></i> {% trans %}Restore{% endtrans %}
+                      <i class="fa-solid fa-trash-arrow-up"></i> {% trans %}Restore{% endtrans %}
                     </button>
                     <button type="button"
                             class="btn btn-sm btn-danger"
                             title="{% trans %}Delete{% endtrans %}"
                             :disabled="resource.disabled"
                             @click="purgeResource(resource)">
-                      <i class="fas fa-trash"></i>
+                      <i class="fa-solid fa-trash"></i>
                     </button>
                   </div>
                 </div>
