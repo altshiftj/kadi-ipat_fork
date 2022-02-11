@@ -75,10 +75,17 @@ module.exports = {
         ],
       },
       {
-        test: /\.(woff2?|ttf|eot|svg)$/,
+        test: /fa-.*\.(ttf|woff2)$/,
         type: 'asset/resource',
         generator: {
-          filename: 'fonts/[name][ext]',
+          filename: 'fonts/[name]-v6.0.0[ext]',
+        },
+      },
+      {
+        test: /lato-.*\.woff2?$/,
+        type: 'asset/resource',
+        generator: {
+          filename: 'fonts/[name]-v3.0.0[ext]',
         },
       },
     ],
