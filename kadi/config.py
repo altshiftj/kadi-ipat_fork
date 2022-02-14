@@ -152,7 +152,7 @@ class BaseConfig:
 
     EXPERIMENTAL_FEATURES = True
 
-    # Current export types with corresponding titles for different resources.
+    # Current supported export types with corresponding titles for different resources.
     EXPORT_TYPES = {
         "record": OrderedDict([("json", "JSON"), ("pdf", "PDF"), ("qr", "QR Code")]),
         "collection": OrderedDict([("json", "JSON"), ("qr", "QR Code")]),

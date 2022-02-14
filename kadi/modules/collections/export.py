@@ -20,10 +20,8 @@ from flask_login import current_user
 from .schemas import CollectionSchema
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.web import url_for
-from kadi.modules.records.models import File
+from kadi.modules.records.export import _get_dict_data as get_record_export_data
 from kadi.modules.records.models import Record
-from kadi.modules.records.schemas import FileSchema
-from kadi.modules.records.schemas import RecordSchema
 
 
 def _get_json_data(collection, export_filter, user):
@@ -38,22 +36,17 @@ def _get_json_data(collection, export_filter, user):
     schema = CollectionSchema(exclude=exclude_attrs)
     collection_data = schema.dump(collection)
 
-    # Include all records the collection contains as "records". Only the basic metadata
-    # is included for each record as well as their files as "files".
-    records = get_linked_resources(Record, collection.records, user=user).order_by(
-        Record.last_modified.desc()
-    )
-    collection_data["records"] = []
+    # If not excluded, include all records the collection contains as "records" by
+    # reusing the record export functionality.
+    if not export_filter.get("records", False):
+        collection_data["records"] = []
 
-    record_schema = RecordSchema(exclude=exclude_attrs)
-    file_schema = FileSchema(many=True, exclude=exclude_attrs)
-
-    for record in records:
-        files = record.active_files.order_by(File.last_modified.desc())
-        record_data = record_schema.dump(record)
-        record_data["files"] = file_schema.dump(files)
-
-        collection_data["records"].append(record_data)
+        records = get_linked_resources(Record, collection.records, user=user).order_by(
+            Record.last_modified.desc()
+        )
+        for record in records:
+            record_data = get_record_export_data(record, export_filter, user)
+            collection_data["records"].append(record_data)
 
     json_data = json.dumps(
         collection_data, ensure_ascii=False, indent=2, sort_keys=True
@@ -88,6 +81,13 @@ def get_export_data(collection, export_type, export_filter=None, user=None):
                 # Whether user information about the creator of the collection or any
                 # linked resource should be excluded.
                 "user": False,
+                # Whether to exclude information about records that are part of the
+                # collection.
+                "records": False,
+                # When record information is not excluded, whether to exclude all
+                # (True), outgoing ("out") or incoming ("in") links of records with
+                # other records.
+                "links": False,
             }
 
     :param user: (optional) The user to check for various access permissions when

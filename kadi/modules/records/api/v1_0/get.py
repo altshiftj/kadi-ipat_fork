@@ -530,11 +530,9 @@ def get_record_export(id, export_type, qparams):
 
     export_filter = qparams["filter"]
 
-    # Always exclude certain information if the access token scopes are insufficient.
+    # Always exclude the user information if the access token scopes are insufficient.
     if not check_access_token_scopes("user.read"):
         export_filter["user"] = True
-    if not check_access_token_scopes("collection.read"):
-        export_filter["collections"] = True
 
     data = get_export_data(record, export_type, export_filter=export_filter)
     file_ext = "png" if export_type == "qr" else export_type

@@ -30,10 +30,7 @@ from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.format import filesize
 from kadi.lib.format import pretty_type_name
 from kadi.lib.pdf import PDF
-from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.web import url_for
-from kadi.modules.collections.models import Collection
-from kadi.modules.collections.schemas import CollectionSchema
 
 
 class RecordPDF(PDF):
@@ -48,8 +45,6 @@ class RecordPDF(PDF):
     :param exclude_links: (optional) Either a flag or a string indicating whether to
         exclude all (``True``), outgoing (``"out"``) or incoming (``"in"``) links of
         the given record with other records.
-    :param exclude_collections: (optional) Flag indicating whether to exclude
-        information about collections the given record is part of.
     :param user: (optional) The user to check for various access permissions when
         generating the PDF. Defaults to the current user.
     """
@@ -60,13 +55,11 @@ class RecordPDF(PDF):
         extras=None,
         exclude_creator=False,
         exclude_links=False,
-        exclude_collections=False,
         user=None,
     ):
         self.record = record
         self.extras = extras if extras is not None else record.extras
         self.exclude_creator = exclude_creator
-        self.exclude_collections = exclude_collections
         self.exclude_links = exclude_links
         self.user = user if user is not None else current_user
 
@@ -81,10 +74,6 @@ class RecordPDF(PDF):
         if self.exclude_links is not True:
             self.ln(h=15)
             self.print_record_links()
-
-        if not self.exclude_collections:
-            self.ln(h=15)
-            self.print_collections()
 
     def _print_heading(self, txt):
         # Basic heuristic to try avoiding widowed headings.
@@ -463,28 +452,6 @@ class RecordPDF(PDF):
             self.ln(h=5)
             self._print_placeholder(txt=_("No record links."))
 
-    def print_collections(self):
-        """Print the collections the record is part of."""
-        self._print_heading(_("Collections"))
-
-        collections = get_linked_resources(
-            Collection, self.record.collections, user=self.user
-        ).order_by(Collection.last_modified.desc())
-
-        if collections.count() > 0:
-            self.set_font()
-
-            for collection in collections:
-                self.ln(h=5)
-                self.write(
-                    txt=f"@{collection.identifier}",
-                    link=url_for("collections.view_collection", id=collection.id),
-                )
-                self.ln()
-        else:
-            self.ln(h=5)
-            self._print_placeholder(txt=_("No collections."))
-
 
 def _filter_extras(extras, exclude_extras):
     filtered_extras = []
@@ -516,7 +483,7 @@ def _filter_extras(extras, exclude_extras):
     return filtered_extras
 
 
-def _get_json_data(record, export_filter, user):
+def _get_dict_data(record, export_filter, user):
     # Unnecessary meta attributes to exclude in all resources, also depending on whether
     # user information should be excluded.
     if export_filter.get("user", False):
@@ -585,18 +552,7 @@ def _get_json_data(record, export_filter, user):
 
             record_data["links"].append(link_data)
 
-    # If not excluded, include all collections the record is part of as "collections".
-    # Only the basic metadata is included for each collection.
-    if not export_filter.get("collections", False):
-        collections = get_linked_resources(
-            Collection, record.collections, user=user
-        ).order_by(Collection.last_modified.desc())
-
-        schema = CollectionSchema(many=True, exclude=exclude_attrs)
-        record_data["collections"] = schema.dump(collections)
-
-    json_data = json.dumps(record_data, ensure_ascii=False, indent=2, sort_keys=True)
-    return BytesIO(json_data.encode())
+    return record_data
 
 
 def _get_pdf_data(record, export_filter, user):
@@ -616,7 +572,6 @@ def _get_pdf_data(record, export_filter, user):
         extras=extras,
         exclude_creator=export_filter.get("user", False),
         exclude_links=exclude_links,
-        exclude_collections=export_filter.get("collections", False),
         user=user,
     )
 
@@ -654,9 +609,6 @@ def get_export_data(record, export_type, export_filter=None, user=None):
                 # Whether user information about the creator of the record or any linked
                 # resource should be excluded.
                 "user": False,
-                # Whether to exclude information about collections the record is part
-                # of.
-                "collections": False,
                 # Whether to exclude all (True), outgoing ("out") or incoming ("in")
                 # links of the record with other records.
                 "links": False,
@@ -681,7 +633,11 @@ def get_export_data(record, export_type, export_filter=None, user=None):
     user = user if user is not None else current_user
 
     if export_type == "json":
-        return _get_json_data(record, export_filter, user)
+        record_data = _get_dict_data(record, export_filter, user)
+        json_data = json.dumps(
+            record_data, ensure_ascii=False, indent=2, sort_keys=True
+        )
+        return BytesIO(json_data.encode())
 
     if export_type == "pdf":
         return _get_pdf_data(record, export_filter, user)

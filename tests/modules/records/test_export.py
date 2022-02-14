@@ -13,7 +13,6 @@
 # limitations under the License.
 from flask import json
 
-from kadi.lib.resources.utils import add_link
 from kadi.modules.records.export import get_export_data
 from kadi.modules.records.links import create_record_link
 
@@ -31,13 +30,11 @@ def test_get_export_data_json(dummy_collection, dummy_record, dummy_user, new_re
     dummy_record.extras = [extra_1]
     record = new_record(extras=[extra_2, extra_1])
 
-    add_link(dummy_record.collections, dummy_collection, user=dummy_user)
     create_record_link("out", dummy_record, record, user=dummy_user)
     create_record_link("in", record, dummy_record, user=dummy_user)
 
     export_filter = {
         "user": True,
-        "collections": True,
         "links": "in",
         "extras": {"test": {"test": {}}},
         "propagate_extras": True,
@@ -50,18 +47,17 @@ def test_get_export_data_json(dummy_collection, dummy_record, dummy_user, new_re
 
     record_data = json.loads(json_data.read().decode())
 
+    assert "creator" not in record_data
     assert "files" in record_data
     assert "links" in record_data
-    assert "creator" not in record_data
-    assert "collections" not in record_data
     assert len(record_data["links"]) == 1
     assert record_data["extras"] == [filtered_extra_1]
 
     link_data = record_data["links"][0]["record_to"]
 
+    assert "creator" not in link_data
     assert "files" not in link_data
     assert "links" not in link_data
-    assert "creator" not in link_data
     assert link_data["extras"] == [extra_2, filtered_extra_1]
 
 

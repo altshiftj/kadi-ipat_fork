@@ -11,7 +11,7 @@
 * Added additional customization options when publishing records via the Zenodo
   publication plugin.
 * Added a plugin hook `kadi_register_capabilities` to register capabilities of
-  a Kadi instance e.g. whether certain database extensions are installed.
+  a Kadi instance, e.g. whether certain database extensions are installed.
 
 **Changes**
 
@@ -24,11 +24,18 @@
   on demand for large files.
 * Moved the "Trash" submenu from the "Settings" menu to the "Users" menu of the
   current user.
+* Exported JSON and PDF record data now always excludes linked collections, as
+  these usually do not contain relevant information currently.
+* Exported JSON collection data now includes additional, customizable record
+  data.
 
 **Fixes**
 
 * Fixed the file upload dropzone not reacting to selected files in some
   specific cases on some browsers.
+* Record information is not included anymore when using the collection JSON
+  export via the API if a scoped personal access token does not include the
+  `record.read` scope.
 
 ## 0.21.1 (2022-01-13)
 
