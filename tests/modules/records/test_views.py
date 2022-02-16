@@ -78,15 +78,13 @@ def test_export_record(export_type, client, dummy_record, user_session):
 
 def test_publish_record(client, dummy_record, user_session):
     """Test the "records.publish_record" endpoint."""
+    endpoint = url_for("records.publish_record", id=dummy_record.id, provider="test")
+
     with user_session():
-        response = client.get(
-            url_for("records.publish_record", id=dummy_record.id, provider="test")
-        )
+        response = client.get(endpoint)
         check_view_response(response, status_code=404)
 
-        response = client.post(
-            url_for("records.publish_record", id=dummy_record.id, provider="test")
-        )
+        response = client.post(endpoint)
         check_view_response(response, status_code=404)
 
 

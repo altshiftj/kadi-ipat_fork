@@ -81,6 +81,22 @@ def test_export_collection(export_type, client, dummy_collection, user_session):
         check_view_response(response)
 
 
+def test_publish_collection(client, dummy_collection, user_session):
+    """Test the "collections.publish_collection" endpoint."""
+    endpoint = url_for(
+        "collections.publish_collection",
+        id=dummy_collection.id,
+        provider="test",
+    )
+
+    with user_session():
+        response = client.get(endpoint)
+        check_view_response(response, status_code=404)
+
+        response = client.post(endpoint)
+        check_view_response(response, status_code=404)
+
+
 def test_manage_links_records(client, dummy_collection, dummy_record, user_session):
     """Test the "records" tab of the "collections.manage_links" endpoint."""
     endpoint = url_for(

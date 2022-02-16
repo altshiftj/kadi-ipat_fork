@@ -13,25 +13,25 @@
 # limitations under the License.
 # pylint: disable=missing-function-docstring
 import os
+from functools import reduce
 
 from authlib.common.urls import add_params_to_qs
 from flask import Blueprint
 from flask import render_template
 from flask_babel import gettext as _
-from flask_babel import lazy_gettext as _l
 from werkzeug.datastructures import MultiDict
-from zipstream import ZipStream
 
-import kadi.lib.constants as const
+from .utils import CollectionZenodoForm
+from .utils import FileStreamGenerator
+from .utils import RecordZenodoForm
+from .utils import UploadCanceledException
+from .utils import ZipStreamGenerator
 from kadi.ext.db import db
 from kadi.lib.conversion import markdown_to_html
-from kadi.lib.forms import BooleanField
-from kadi.lib.forms import JSONField
-from kadi.lib.forms import KadiForm
-from kadi.lib.forms import SelectField
-from kadi.lib.storage.core import get_storage
+from kadi.lib.resources.utils import get_linked_resources
 from kadi.modules.records.export import get_export_data
 from kadi.modules.records.files import open_file
+from kadi.modules.records.models import Record
 from kadi.plugins import get_config
 from kadi.plugins import hookimpl
 
@@ -106,168 +106,34 @@ def kadi_get_oauth2_providers():
 
 
 @hookimpl
-def kadi_get_publication_providers():
+def kadi_get_publication_providers(resource):
     return {
         "name": PLUGIN_NAME,
-        "description": render_template("zenodo/description_publication.html"),
+        "description": render_template(
+            "zenodo/description_publication.html",
+            resource_type=resource.__class__.__tablename__,
+        ),
     }
 
 
-class ExportFilterField(JSONField):
-    """Custom field to process and validate export filter data.
-
-    Only performs some basic validation to make sure the overall structure of the filter
-    is valid.
-    """
-
-    def __init__(self, *args, **kwargs):
-        kwargs["default"] = {}
-        super().__init__(*args, **kwargs)
-
-    def process_formdata(self, valuelist):
-        super().process_formdata(valuelist)
-
-        if valuelist:
-            if not isinstance(self.data, dict):
-                raise ValueError(_("Invalid data structure."))
-
-
-class ZenodoForm(KadiForm):
-    """A form for customizing the publishing of records via Zenodo."""
-
-    class Meta:
-        """Container to store meta class attributes."""
-
-        csrf = False
-
-    package_files = BooleanField(
-        _l("Package record files"),
-        description=_l(
-            "Upload all record files in a single ZIP archive rather than invidiually,"
-            " using the record identifier as base name."
-        ),
-    )
-
-    export_type = SelectField(
-        _l("Include export data"),
-        choices=[
-            ("", _l("No")),
-            ("json", "JSON"),
-            ("pdf", "PDF"),
-            ("both", _l("Both")),
-        ],
-        description=_l(
-            "Upload exported record data in different formats as additional files,"
-            " using the record identifier as base name."
-        ),
-    )
-
-    export_filter = ExportFilterField()
-
-
 @hookimpl
-def kadi_get_publication_form(provider, record):
+def kadi_get_publication_form(provider, resource):
     if provider != PLUGIN_NAME:
         return None
 
-    form = ZenodoForm()
-    return render_template("zenodo/publication_form.html", form=form, record=record)
+    if isinstance(resource, Record):
+        form = RecordZenodoForm()
+    else:
+        form = CollectionZenodoForm()
+
+    return render_template("zenodo/publication_form.html", form=form, resource=resource)
 
 
-class UploadCanceledException(Exception):
-    """For exceptions related to canceled uploads."""
-
-
-class BaseStreamGenerator:
-    """Base helper class to handle streamed uploads.
-
-    Offers functionality to register a callback that is periodically invoked each time a
-    certain amount of data has been streamed.
-    """
-
-    def __init__(self, size, callback, threshold=10 * const.ONE_MB):
-        self.size = size
-        self.callback = callback
-        self.threshold = threshold
-
-        # Current size of the data that was streamed since the last time a check of the
-        # task was performed.
-        self._current_size = 0
-        # Total size of the data that was streamed so far.
-        self._total_size = 0
-
-    def _update_size(self, size):
-        self._current_size += size
-        self._total_size += size
-
-        if self._current_size >= self.threshold:
-            self._current_size = 0
-            self.callback(self._total_size)
-
-    def __len__(self):
-        return self.size
-
-
-class ZipStreamGenerator(BaseStreamGenerator):
-    """Helper class to handle ZIP stream uploads."""
-
-    def __init__(self, record, task):
-        # The ZIP stream needs to keep track of its size, since we need to specify the
-        # "Content-Length" header for the Zenodo upload to work correctly (see also
-        # https://github.com/zenodo/zenodo/issues/1986). Unfortunately, the archive
-        # cannot be compressed when doing this.
-        self.zip_stream = ZipStream(sized=True)
-
-        for file in record.active_files:
-            storage = get_storage(file.storage_type)
-            filepath = storage.create_filepath(str(file.id))
-
-            if filepath is not None:
-                self.zip_stream.add_path(filepath, arcname=file.name)
-
-        self.task = task
-
-        super().__init__(len(self.zip_stream), self._callback)
-
-    def _callback(self, total_size):
-        if self.task is not None:
-            if self.task.is_revoked:
-                raise UploadCanceledException
-
-            self.task.update_progress(total_size / len(self) * 100)
-            db.session.commit()
-
-    def __iter__(self):
-        for chunk in self.zip_stream:
-            self._update_size(len(chunk))
-
-            yield chunk
-
-
-class FileStreamGenerator(BaseStreamGenerator):
-    """Helper class to handle file stream uploads."""
-
-    def __init__(self, file, size, task):
-        self.file = file
-        self.task = task
-
-        super().__init__(size, self._callback)
-
-    def _callback(self, total_size):
-        if self.task is not None:
-            if self.task.is_revoked:
-                raise UploadCanceledException
-
-    def __iter__(self):
-        while True:
-            chunk = self.file.read(8192)
-
-            if not chunk:
-                break
-
-            self._update_size(len(chunk))
-
-            yield chunk
+def _delete_deposit(deposit, client, token):
+    try:
+        client.delete(deposit["links"]["self"], token=token)
+    except:
+        pass
 
 
 def _make_error_template(message=None, response=None):
@@ -291,44 +157,58 @@ def _make_error_template(message=None, response=None):
     return render_template("zenodo/upload_error.html", message=message, status=status)
 
 
-def _delete_deposit(deposit, client, token):
-    try:
-        client.delete(deposit["links"]["self"], token=token)
-    except:
-        pass
+def _upload_error(response, deposit, client, token):
+    _delete_deposit(deposit, client, token)
+    return False, _make_error_template(response=response)
 
 
 @hookimpl
-def kadi_publish_record(provider, record, form_data, user, client, token, task):
+def kadi_publish_resource(provider, resource, form_data, user, client, token, task):
     if provider != PLUGIN_NAME:
         return None
 
     # Zenodo requires at least 4 characters for the description.
     description = (
-        record.description if len(record.description) >= 4 else "*No description.*"
+        resource.description if len(resource.description) >= 4 else "*No description.*"
     )
-    metadata = {
+    # The basic metadata to use independent of resource type.
+    json_data = {
         "metadata": {
             "upload_type": "dataset",
-            "title": record.title,
+            "title": resource.title,
             "creators": [{"name": user.identity.displayname}],
             "description": markdown_to_html(description),
-            "license": record.license.name if record.license else "notspecified",
-            "keywords": [tag.name for tag in record.tags],
+            "license": "CC-BY-4.0",
+            "keywords": [tag.name for tag in resource.tags],
         }
     }
 
-    form = ZenodoForm(formdata=MultiDict(form_data))
+    if isinstance(resource, Record):
+        form = RecordZenodoForm(formdata=MultiDict(form_data))
+
+        # Add the license as well for records, if applicable.
+        if resource.license:
+            json_data["metadata"]["license"] = resource.license.name
+    else:
+        form = CollectionZenodoForm(formdata=MultiDict(form_data))
 
     if not form.validate():
         return False, _("Invalid form data.")
 
     deposit = None
+    export_types = []
+
+    if form.export_type.data:
+        export_types = (
+            [form.export_type.data]
+            if form.export_type.data != "both"
+            else ["json", "pdf"]
+        )
 
     try:
-        # Create a new deposit with the record metadata, which we can then use for
+        # Create a new deposit using the JSON metadata, which we can then use for
         # uploading files.
-        response = client.post("deposit/depositions", token=token, json=metadata)
+        response = client.post("deposit/depositions", token=token, json=json_data)
 
         if response.status_code != 201:
             return False, _make_error_template(response=response)
@@ -336,63 +216,96 @@ def kadi_publish_record(provider, record, form_data, user, client, token, task):
         deposit = response.json()
         bucket_url = deposit["links"]["bucket"]
 
-        # Either upload all record files as a single ZIP archive or individually.
-        if form.package_files.data:
-            stream = ZipStreamGenerator(record, task)
+        # Package the uploaded data. For records, a single ZIP archive is created
+        # containing all files and exported data. For collections, a single ZIP archive
+        # is created containing a folder for each record with the same data as for
+        # record uploads.
+        if form.package_data.data:
+            if isinstance(resource, Record):
+                records = resource
+            else:
+                records = get_linked_resources(Record, resource.records, user=user)
+
+            stream = ZipStreamGenerator(
+                records, export_types, form.export_filter.data, user, task
+            )
             response = client.put(
-                f"{bucket_url}/{record.identifier}.zip", token=token, data=stream
+                f"{bucket_url}/{resource.identifier}.zip", token=token, data=stream
             )
 
             if response.status_code != 200:
-                _delete_deposit(deposit, client, token)
-                return False, _make_error_template(response=response)
+                return _upload_error(response, deposit, client, token)
+
+        # Do not package the uploaded data. For records, all files and exported data are
+        # uploaded individually. For collections, a ZIP archive is created for each
+        # record containing all files and exported data of the record.
         else:
-            num_files = record.active_files.count()
+            if isinstance(resource, Record):
+                num_files = resource.active_files.count()
 
-            for index, file in enumerate(record.active_files):
-                with open_file(file) as f:
-                    if f is None:
-                        continue
+                for index, file in enumerate(resource.active_files):
+                    with open_file(file) as f:
+                        if f is None:
+                            continue
 
-                    stream = FileStreamGenerator(f, file.size, task)
+                        stream = FileStreamGenerator(f, file.size, task)
+                        response = client.put(
+                            f"{bucket_url}/{file.name}", token=token, data=stream
+                        )
+
+                        if response.status_code != 200:
+                            return _upload_error(response, deposit, client, token)
+
+                        if task is not None:
+                            # This is not nearly as accurate as using the size of each
+                            # file (and does not include potential export data), but it
+                            # should suffice for rough progress indication.
+                            task.update_progress((index + 1) / num_files * 100)
+                            db.session.commit()
+
+                for export_type in export_types:
+                    export_data = get_export_data(
+                        resource,
+                        export_type,
+                        export_filter=form.export_filter.data,
+                        user=user,
+                    )
                     response = client.put(
-                        f"{bucket_url}/{file.name}", token=token, data=stream
+                        f"{bucket_url}/{resource.identifier}.{export_type}",
+                        token=token,
+                        data=export_data,
                     )
 
-                if task is not None:
-                    # This is not nearly as accurate as using the size of each file, but
-                    # it should suffice for now.
-                    task.update_progress((index + 1) / num_files * 100)
-                    db.session.commit()
+                    if response.status_code != 200:
+                        return _upload_error(response, deposit, client, token)
+            else:
+                streams = []
+                records = get_linked_resources(Record, resource.records, user=user)
 
-                if response.status_code != 200:
-                    _delete_deposit(deposit, client, token)
-                    return False, _make_error_template(response=response)
+                for record in records:
+                    stream = ZipStreamGenerator(
+                        record,
+                        export_types,
+                        form.export_filter.data,
+                        user,
+                        task,
+                        update_task=False,
+                    )
+                    streams.append((record.identifier, stream))
 
-        # Check whether exported record data should be uploaded as well.
-        if form.export_type.data:
-            export_types = (
-                [form.export_type.data]
-                if form.export_type.data != "both"
-                else ["json", "pdf"]
-            )
+                total_size = reduce(lambda a, b: a + len(b[1]), streams, 0)
 
-            for export_type in export_types:
-                export_data = get_export_data(
-                    record,
-                    export_type,
-                    export_filter=form.export_filter.data,
-                    user=user,
-                )
-                response = client.put(
-                    f"{bucket_url}/{record.identifier}.{export_type}",
-                    token=token,
-                    data=export_data,
-                )
+                for identifier, stream in streams:
+                    response = client.put(
+                        f"{bucket_url}/{identifier}.zip", token=token, data=stream
+                    )
 
-                if response.status_code != 200:
-                    _delete_deposit(deposit, client, token)
-                    return False, _make_error_template(response=response)
+                    if response.status_code != 200:
+                        return _upload_error(response, deposit, client, token)
+
+                    if task is not None:
+                        task.update_progress(len(stream) / total_size * 100)
+                        db.session.commit()
 
     except UploadCanceledException:
         _delete_deposit(deposit, client, token)

@@ -94,10 +94,6 @@ Groups
 Main
 ----
 
-.. automodule:: kadi.modules.main.tasks
-    :members:
-    :show-inheritance:
-
 .. automodule:: kadi.modules.main.utils
     :members:
     :show-inheritance:

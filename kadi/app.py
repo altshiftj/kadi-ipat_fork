@@ -49,6 +49,8 @@ from kadi.lib.format import filesize
 from kadi.lib.licenses.models import License
 from kadi.lib.oauth.models import OAuth2Token
 from kadi.lib.oauth.utils import has_oauth2_providers
+from kadi.lib.resources.tasks import _clean_resources_task
+from kadi.lib.resources.tasks import _publish_resource_task
 from kadi.lib.revisions.core import setup_revisions
 from kadi.lib.revisions.models import Revision
 from kadi.lib.search.core import SearchableMixin
@@ -75,7 +77,6 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.groups.blueprint import bp as groups_bp
 from kadi.modules.groups.models import Group
 from kadi.modules.main.blueprint import bp as main_bp
-from kadi.modules.main.tasks import _clean_resources_task
 from kadi.modules.notifications.blueprint import bp as notifications_bp
 from kadi.modules.notifications.models import Notification
 from kadi.modules.notifications.tasks import _send_mail_task
@@ -94,7 +95,6 @@ from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.models import Upload
 from kadi.modules.records.tasks import _clean_files_task
 from kadi.modules.records.tasks import _merge_chunks_task
-from kadi.modules.records.tasks import _publish_record_task
 from kadi.modules.records.tasks import _purge_record_task
 from kadi.modules.settings.blueprint import bp as settings_bp
 from kadi.modules.sysadmin.blueprint import bp as sysadmin_bp
@@ -272,7 +272,7 @@ def _init_celery(app):
     celery.tasks.register(_clean_files_task)
     celery.tasks.register(_clean_resources_task)
     celery.tasks.register(_merge_chunks_task)
-    celery.tasks.register(_publish_record_task)
+    celery.tasks.register(_publish_resource_task)
     celery.tasks.register(_purge_record_task)
     celery.tasks.register(_send_mail_task)
 

@@ -37,16 +37,15 @@ from .links import create_record_link
 from .models import File
 from .models import Record
 from .previews import get_preview_scripts
-from .tasks import start_publish_record_task
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.exceptions import KadiValidationError
 from kadi.lib.publication import get_publication_provider
 from kadi.lib.publication import get_publication_providers
+from kadi.lib.resources.tasks import start_publish_resource_task
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
 from kadi.lib.resources.views import copy_roles
-from kadi.lib.tasks.models import Task
 from kadi.lib.validation import validate_uuid
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -200,7 +199,7 @@ def view_record(id):
     return render_template(
         "records/view_record.html",
         record=record,
-        publication_providers=get_publication_providers(),
+        publication_providers=get_publication_providers(record),
     )
 
 
@@ -230,7 +229,7 @@ def export_record(id, export_type):
 def publish_record(id, provider):
     """Page to publish a record using a given provider."""
     record = Record.query.get_active_or_404(id)
-    publication_provider = get_publication_provider(provider)
+    publication_provider = get_publication_provider(provider, record)
 
     if publication_provider is None:
         abort(404)
@@ -241,19 +240,11 @@ def publish_record(id, provider):
         if not publication_provider["is_connected"]:
             return redirect(endpoint)
 
-        task = Task.query.filter(
-            Task.name == "kadi.records.publish_record",
-            Task.state.in_(["pending", "running"]),
-            Task.user_id == current_user.id,
-        ).first()
+        status, task = start_publish_resource_task(provider, record, dict(request.form))
 
-        if task:
+        if not status:
             flash(_("A publishing task is already in progress."), "info")
-            return redirect(endpoint)
-
-        task = start_publish_record_task(provider, record, dict(request.form))
-
-        if not task:
+        elif not task:
             flash(_("Error starting publishing task."), "danger")
         else:
             flash(_("Publishing task started successfully."), "success")

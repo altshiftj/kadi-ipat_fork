@@ -26,7 +26,7 @@ from kadi.lib.utils import find_dict_in_list
 from kadi.plugins import run_hook
 
 
-def get_publication_providers(user=None):
+def get_publication_providers(resource, user=None):
     """Get a list of registered publication providers.
 
     Uses the ``"kadi_get_publication_providers"`` plugin hook to collect potential
@@ -35,6 +35,8 @@ def get_publication_providers(user=None):
 
     Note that this function may issue one or more database commits.
 
+    :param resource: The resource to eventually publish, an instance of :class:`.Record`
+        or :class:`.Collection`.
     :param user: (optional) The user that should be checked for whether they are
         connected with the OAuth2 provider the publication provider uses, in which case
         ``"is_connected"`` will be set to ``True`` for the respective provider. Defaults
@@ -56,7 +58,7 @@ def get_publication_providers(user=None):
     user = user if user is not None else current_user
 
     try:
-        providers = run_hook("kadi_get_publication_providers")
+        providers = run_hook("kadi_get_publication_providers", resource=resource)
     except Exception as e:
         current_app.logger.exception(e)
         return []
@@ -97,12 +99,14 @@ def get_publication_providers(user=None):
     return sorted(publication_providers, key=lambda provider: provider["name"])
 
 
-def get_publication_provider(provider, user=None):
+def get_publication_provider(provider, resource, user=None):
     """Get a specific, registered publication provider.
 
     Note that this function may issue one or more database commits.
 
     :param provider: The unique name of the publication provider.
+    :param resource: The resource to eventually publish, an instance of :class:`.Record`
+        or :class:`.Collection`.
     :param user: (optional) See :func:`get_publication_providers`.
     :return: The publication provider in a format as described in
         :func:`get_publication_providers` or ``None`` if no provider with the given name
@@ -110,20 +114,20 @@ def get_publication_provider(provider, user=None):
     """
     user = user if user is not None else current_user
 
-    providers = get_publication_providers(user=user)
+    providers = get_publication_providers(resource, user=user)
     return find_dict_in_list(providers, "name", provider)
 
 
-def publish_record(provider, record, form_data=None, user=None, task=None):
-    """Publish a record using a given provider.
+def publish_resource(provider, resource, form_data=None, user=None, task=None):
+    """Publish a resource using a given provider.
 
-    Uses the ``"kadi_publish_record"`` plugin hook to select the suitable publication
-    provider if possible.
+    Uses the ``"kadi_publish_resource"`` plugin hook.
 
     Note that this function issues one or more database commits.
 
     :param provider: The unique name of the publication provider.
-    :param record: The record to publish.
+    :param resource: The resource to publish, an instance of :class:`.Record` or
+        :class:`.Collection`.
     :param form_data: (optional) Form data as dictionary to customize the publication
         process.
     :param user: (optional) The user that started the publication process. Defaults to
@@ -150,9 +154,9 @@ def publish_record(provider, record, form_data=None, user=None, task=None):
 
     try:
         result = run_hook(
-            "kadi_publish_record",
+            "kadi_publish_resource",
             provider=provider,
-            record=record,
+            resource=resource,
             form_data=form_data,
             user=user,
             client=oauth.create_client(provider),

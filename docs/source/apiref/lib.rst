@@ -159,6 +159,10 @@ Resources
     :members:
     :show-inheritance:
 
+.. automodule:: kadi.lib.resources.tasks
+    :members:
+    :show-inheritance:
+
 .. automodule:: kadi.lib.resources.utils
     :members:
     :show-inheritance:

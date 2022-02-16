@@ -28,8 +28,8 @@
   <div class="card-body">
     <resource-export-field resource-type="record"
                            name="{{ form.export_filter.name }}"
-                           :extras="{{ record.extras | escaped_json }}">
+                           {% if resource.extras %}:extras="{{ resource.extras | escaped_json }}"{% endif %}>
     </resource-export-field>
   </div>
 </div>
-<checkbox-field :field="{{ form.package_files }}"></checkbox-field>
+<checkbox-field :field="{{ form.package_data }}"></checkbox-field>

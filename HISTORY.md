@@ -6,19 +6,19 @@
 
 * Added a small "What's new" section to the homepage, which simply links to the
   changelog.
-* Added a new plugin hook `kadi_get_publication_form` to provide a custom form
-  template to be used when publishing records.
-* Added additional customization options when publishing records via the Zenodo
-  publication plugin.
 * Added a plugin hook `kadi_register_capabilities` to register capabilities of
   a Kadi instance, e.g. whether certain database extensions are installed.
+* Added functionality to publish collections via Zenodo in addition to
+  individual records.
+* Added a new plugin hook `kadi_get_publication_form` to provide a custom form
+  template to be used when publishing resources.
+* Added additional customization options when publishing resources via the
+  Zenodo integration.
 
 **Changes**
 
 * Changed the bulk record file download functionality to directly return a
   compressed ZIP archive as a stream, which can also be used via the API.
-* Adjusted the parameters of the `kadi_publish_record` plugin hook in relation
-  to the new `kadi_get_publication_form` hook.
 * Added a `file` parameter to the `kadi_get_preview_templates` plugin hook.
 * Added a button to some preview components to force the preview to be loaded
   on demand for large files.
@@ -28,6 +28,11 @@
   these usually do not contain relevant information currently.
 * Exported JSON collection data now includes additional, customizable record
   data.
+* Added a `resource` parameter to the `kadi_get_publication_providers` plugin
+  hook.
+* Renamed the `kadi_publish_record` hook to `kadi_publish_resource` and
+  adjusted its parameters accordingly, including changes in relation to the new
+  `kadi_get_publication_form` hook.
 
 **Fixes**
 

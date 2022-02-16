@@ -555,6 +555,12 @@ def _get_dict_data(record, export_filter, user):
     return record_data
 
 
+def _get_json_data(record, export_filter, user):
+    record_data = _get_dict_data(record, export_filter, user)
+    json_data = json.dumps(record_data, ensure_ascii=False, indent=2, sort_keys=True)
+    return BytesIO(json_data.encode())
+
+
 def _get_pdf_data(record, export_filter, user):
     extras = record.extras
     exclude_extras = export_filter.get("extras")
@@ -633,11 +639,7 @@ def get_export_data(record, export_type, export_filter=None, user=None):
     user = user if user is not None else current_user
 
     if export_type == "json":
-        record_data = _get_dict_data(record, export_filter, user)
-        json_data = json.dumps(
-            record_data, ensure_ascii=False, indent=2, sort_keys=True
-        )
-        return BytesIO(json_data.encode())
+        return _get_json_data(record, export_filter, user)
 
     if export_type == "pdf":
         return _get_pdf_data(record, export_filter, user)

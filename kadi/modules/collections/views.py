@@ -36,6 +36,9 @@ from .models import Collection
 from .utils import get_parent_collections
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.lib.publication import get_publication_provider
+from kadi.lib.publication import get_publication_providers
+from kadi.lib.resources.tasks import start_publish_resource_task
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
 from kadi.lib.resources.views import copy_roles
@@ -149,6 +152,7 @@ def view_collection(id):
     return render_template(
         "collections/view_collection.html",
         collection=collection,
+        publication_providers=get_publication_providers(collection),
         parents=get_parent_collections(collection),
         num_children=collection.children.filter(Collection.state == "active").count(),
         js_resources={
@@ -180,6 +184,45 @@ def export_collection(id, export_type):
         title=export_types[export_type],
         collection=collection,
         export_type=export_type,
+    )
+
+
+@bp.route("/<int:id>/publish/<provider>", methods=["GET", "POST"])
+@permission_required("read", "collection", "id")
+def publish_collection(id, provider):
+    """Page to publish a collection using a given provider."""
+    collection = Collection.query.get_active_or_404(id)
+    publication_provider = get_publication_provider(provider, collection)
+
+    if publication_provider is None:
+        abort(404)
+
+    if request.method == "POST":
+        endpoint = url_for(
+            "collections.publish_collection", id=collection.id, provider=provider
+        )
+
+        if not publication_provider["is_connected"]:
+            return redirect(endpoint)
+
+        status, task = start_publish_resource_task(
+            provider, collection, dict(request.form)
+        )
+
+        if not status:
+            flash(_("A publishing task is already in progress."), "info")
+        elif not task:
+            flash(_("Error starting publishing task."), "danger")
+        else:
+            flash(_("Publishing task started successfully."), "success")
+
+        return redirect(endpoint)
+
+    return render_template(
+        "collections/publish_collection.html",
+        title=publication_provider["title"],
+        collection=collection,
+        provider=publication_provider,
     )
 
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-02-10 17:29+0100\n"
+"POT-Creation-Date: 2022-02-16 12:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,12 @@ msgstr ""
 "Generated-By: Babel 2.9.1\n"
 
 #, python-format
-msgid "All records will be uploaded as type %(em_open)sDataset%(em_close)s."
+msgid "All resources will be uploaded as type %(em_open)sDataset%(em_close)s."
+msgstr ""
+
+msgid ""
+"Besides the (directly linked) records of this collection, the following "
+"collection metadata will always be used for the Zenodo upload:"
 msgstr ""
 
 msgid ""
@@ -72,11 +77,15 @@ msgid "Note that Zenodo only supports a limited amount of Markdown/HTML tags"
 msgstr ""
 
 msgid ""
-"Note that records uploaded to Zenodo will not be published directly, i.e."
-" each record can be reviewed and edited via Zenodo before publishing."
+"Note that resources uploaded to Zenodo will not be published directly, "
+"i.e. each upload can be reviewed and adjusted via Zenodo before "
+"publishing."
 msgstr ""
 
-msgid "Package record files"
+msgid "Package collection data"
+msgstr ""
+
+msgid "Package record data"
 msgstr ""
 
 msgid "Please verify your email address first."
@@ -101,8 +110,11 @@ msgid "Unknown error."
 msgstr ""
 
 msgid ""
-"Upload all record files in a single ZIP archive rather than invidiually, "
-"using the record identifier as base name."
+"Upload all collection data in a single ZIP archive rather than using an "
+"invidiual archive for each record."
+msgstr ""
+
+msgid "Upload all record data in a single ZIP archive rather than invidiually."
 msgstr ""
 
 msgid "Upload canceled."
@@ -110,7 +122,7 @@ msgstr ""
 
 msgid ""
 "Upload exported record data in different formats as additional files, "
-"using the record identifier as base name."
+"using the record identifier as base name for each exported file."
 msgstr ""
 
 msgid "Will be used as keywords in Zenodo"

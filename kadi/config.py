@@ -44,7 +44,7 @@ class BaseConfig:
             "schedule": crontab(minute=[0, 15, 30, 45]),
         },
         "clean-resources-periodically": {
-            "task": "kadi.main.clean_resources",
+            "task": "kadi.resources.clean_resources",
             "schedule": crontab(minute=[7, 22, 37, 52]),
         },
     }

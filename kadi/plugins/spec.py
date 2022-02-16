@@ -68,8 +68,8 @@ def kadi_get_translations_paths():
 def kadi_register_oauth2_providers(registry):
     """Hook for registering OAuth2 providers.
 
-    Currently, only the authorization code grant is supported. Each provider needs to
-    register itself to the given registry provided by the ``Authlib`` Python library
+    Currently, only the authorization code grant type is supported. Each provider needs
+    to register itself to the given registry provided by the ``Authlib`` Python library
     using a unique name.
 
     Needs to be used together with :func:`kadi_get_oauth2_providers`.
@@ -103,13 +103,14 @@ def kadi_get_oauth2_providers():
 
 
 @hookspec
-def kadi_get_publication_providers():
+def kadi_get_publication_providers(resource):
     """Hook for collecting publication providers.
 
     Each publication provider has to be returned as a dictionary containing all
     necessary information about the provider. A provider must at least provide the
     unique name that was also used to register the OAuth2 provider that this provider
-    should use.
+    should use. The given resource can be used to adjust the returned information based
+    on the resource type.
 
     **Example:**
 
@@ -122,28 +123,31 @@ def kadi_get_publication_providers():
 
     Needs to be used together with :func:`kadi_register_oauth2_providers` and
     :func:`kadi_get_oauth2_providers`.
+
+    :param resource: The :class:`.Record` or :class:`.Collection` to eventually publish.
     """
 
 
 @hookspec(firstresult=True)
-def kadi_get_publication_form(provider, record):
-    """Hook for collecting a record publication form template of a specific provider.
+def kadi_get_publication_form(provider, resource):
+    """Hook for collecting a publication form template of a specific provider.
 
-    Each plugin has to check the given provider and decide whether it should return a
-    form template or not, otherwise it has to return ``None``. The data obtained via the
-    form will be passed into the :func:`kadi_publish_record` hook as ``form_data``,
-    where it may be used to further customize the publication process.
+    Each plugin has to check the given provider and type of the given resource to decide
+    whether it should return a form template or not, otherwise it has to return
+    ``None``. The data obtained via the form will be passed into the
+    :func:`publish_resource` hook as ``form_data``, where it may be used to further
+    customize the publication process.
 
-    Needs to be used together with :func:`kadi_publish_record`.
+    Needs to be used together with :func:`publish_resource`.
 
     :param provider: The unique name of the publication provider.
-    :param record: The :class:`.Record` to publish.
+    :param resource: The :class:`.Record` or :class:`.Collection` to eventually publish.
     """
 
 
 @hookspec(firstresult=True)
-def kadi_publish_record(provider, record, form_data, user, client, token, task):
-    """Hook for publishing a record using a specific provider.
+def kadi_publish_resource(provider, resource, form_data, user, client, token, task):
+    """Hook for publishing a resource using a specific provider.
 
     Each plugin has to check the given provider and decide whether it should start the
     publishing process, otherwise it has to return ``None``. After performing the
@@ -156,7 +160,7 @@ def kadi_publish_record(provider, record, form_data, user, client, token, task):
     hook chain will stop after the first returned result that is not ``None``.
 
     :param provider: The unique name of the publication provider.
-    :param record: The :class:`.Record` to publish.
+    :param resource: The :class:`.Record` or :class:`.Collection` to publish.
     :param form_data: Form data as dictionary to customize the publication process, see
         :func:`kadi_get_publication_form`.
     :param user: The :class:`.User` who started the publication process.
@@ -189,9 +193,9 @@ def kadi_get_custom_mimetype(file, base_mimetype):
 
 @hookspec(firstresult=True)
 def kadi_get_preview_data(file):
-    """Hook for obtaining preview data of a file object to be passed to the frontend.
+    """Hook for obtaining preview data of a file to be passed to the frontend.
 
-    Each plugin has to check if preview data should be returned for the given file,
+    Each plugin has to check whether preview data should be returned for the given file,
     based on e.g. its storage type, size or MIME types, otherwise it has to return
     ``None``. The preview data must consist of a tuple containing the preview type and
     the actual preview data used for rendering the preview later.
@@ -266,14 +270,11 @@ def kadi_get_preview_scripts():
 def kadi_post_resource_change(resource, user, created):
     """Hook to run operations after a resource was created or changed.
 
-    Currently, this includes all revisioned resources, namely records, files,
-    collections and groups.
-
     Note that the hook is only executed after all changes have been persisted in the
-    database and the creation or change triggered the creation of a new revision. For
-    reacting to specific changes, the resource type can be checked using ``isinstance``,
-    e.g. ``isinstance(resource, Record)``, while the latest revision of a resource can
-    be retrieved via ``resource.ordered_revisions.first()``.
+    database and the creation or change triggered the creation of a new revision of the
+    given resource. The type of the given resource can also be used to react to specific
+    changes, while the latest revision of the resource can be retrieved via
+    ``resource.ordered_revisions.first()``.
 
     :param resource: The resource that was created or changed, either a
         :class:`.Record`, :class:`.File`, :class:`.Collection` or :class:`.Group`.
@@ -319,12 +320,8 @@ def kadi_get_about_templates():
 def kadi_get_resource_nav_items(resource):
     """Hook for collecting templates for navigation menu items of resources.
 
-    Currently, this includes the menus of records, files, collections, groups and
-    templates.
-
-    For limiting the returned items to a specific resource, the resource type can be
-    checked using ``isinstance``, e.g. ``isinstance(resource, Record)``. For ignored
-    resources, ``None`` can be returned instead.
+    For resource types where no navigation items should be collected, ``None`` can be
+    returned instead.
 
     :param resource: The resource which the navigation menu belongs to, either a
         :class:`.Record`, :class:`.File`, :class:`.Collection`, :class:`.Group` or

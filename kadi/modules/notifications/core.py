@@ -45,13 +45,13 @@ def create_notification_data(notification):
         elif task.state == "revoked":
             body = _("Task revoked.")
 
-        # Publish record task.
-        if task.name == "kadi.records.publish_record":
-            title = _("Publishing record")
+        # Publish resource task.
+        if task.name == "kadi.resources.publish_resource":
+            title = _("Publish resource")
 
             if task.state == "running":
                 body = render_template(
-                    "notifications/snippets/publish_record_running.html",
+                    "notifications/snippets/publish_resource_running.html",
                     progress=task.progress,
                 )
             elif task.state in ["success", "failure"]:

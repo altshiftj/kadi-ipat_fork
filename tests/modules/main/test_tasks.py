@@ -13,12 +13,12 @@
 # limitations under the License.
 from flask import current_app
 
+from kadi.lib.resources.tasks import clean_resources
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.core import delete_collection
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.core import delete_group
 from kadi.modules.groups.models import Group
-from kadi.modules.main.tasks import clean_resources
 from kadi.modules.records.core import delete_record
 from kadi.modules.records.models import Record
 
