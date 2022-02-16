@@ -53,7 +53,7 @@
         </div>
       {% else %}
         <span class="text-muted">
-          {% trans %}No authentication providers have been registered.{% endtrans %}
+          {% trans %}No authentication providers have been configured.{% endtrans %}
         </span>
       {% endif %}
     </div>
@@ -67,6 +67,9 @@
       data: {
         tabs: kadi.js_resources.providers,
         tabParam: 'tab',
+        storageKey: 'shib_idp',
+        saveIdp: false,
+        selectedIdp: null,
       },
       methods: {
         changeTab(tab) {
@@ -74,6 +77,13 @@
           kadi.utils.replaceState(url);
 
           $(this.$refs[`${tab}-trigger`]).tab('show');
+        },
+        submitShib() {
+          if (this.saveIdp && this.selectedIdp) {
+            window.localStorage.setItem(this.storageKey, this.selectedIdp);
+          } else {
+            window.localStorage.removeItem(this.storageKey);
+          }
         },
       },
       mounted() {
@@ -87,6 +97,14 @@
         }
 
         $(this.$refs[`${currentTab}-trigger`]).tab('show');
+
+        // Restore the saved IDP, if applicable.
+        const idp = window.localStorage.getItem(this.storageKey);
+
+        if (idp && this.$refs.idpSelection) {
+          this.$nextTick(() => this.$refs.idpSelection.selectValue(idp));
+          this.saveIdp = true;
+        }
       },
     });
   </script>

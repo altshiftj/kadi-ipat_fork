@@ -32,6 +32,7 @@
 export default {
   data() {
     return {
+      select: null,
       input: null,
       initialValueSet: false,
     };
@@ -74,9 +75,28 @@ export default {
       }
     },
   },
+  methods: {
+    selectValue(value) {
+      for (const choice of this.field.choices) {
+        if (choice[0] === value) {
+          this.input = value;
+
+          if (this.select) {
+            this.select.val(this.input);
+            this.select.trigger('change');
+          }
+
+          return;
+        }
+      }
+
+      // Fall back to the first option value.
+      this.selectValue(this.field.choices[0][0]);
+    },
+  },
   mounted() {
     if (this.enableSearch) {
-      const select = $(this.$refs.select).select2({
+      this.select = $(this.$refs.select).select2({
         containerCssClass: this.searchContainerClasses,
         placeholder: this.searchPlaceholder,
         dropdownParent: this.searchDropdownParent ? $(this.searchDropdownParent) : null,
@@ -91,23 +111,17 @@ export default {
         },
       });
 
-      select.on('select2:select', (e) => this.input = e.params.data.id);
+      // Keep the input value in sync, which will also trigger the watcher.
+      this.select.on('select2:select', (e) => this.input = e.params.data.id);
 
       // Workaround for the search input not receiving focus using the newest jQuery version.
-      select.on('select2:open', () => {
+      this.select.on('select2:open', () => {
         const searchInput = document.querySelector(`[aria-controls=select2-${this.field.id}-results]`);
         searchInput.focus();
       });
     }
 
-    for (const choice of this.field.choices) {
-      if (choice[0] === this.field.data) {
-        this.input = this.field.data;
-        return;
-      }
-    }
-
-    this.input = this.field.choices[0][0];
+    this.selectValue(this.field.data);
   },
   beforeDestroy() {
     if (this.enableSearch) {

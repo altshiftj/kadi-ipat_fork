@@ -14,6 +14,8 @@
   template to be used when publishing resources.
 * Added additional customization options when publishing resources via the
   Zenodo integration.
+* Added the option to save a previously selected Identity Provider when logging
+  in via Shibboleth.
 
 **Changes**
 

@@ -13,12 +13,21 @@
  # limitations under the License. #}
 
 <submission-form action="{{ url_for('accounts.login_with_provider', provider=form._provider, next=next_url) }}"
-                 :check-dirty="false">
+                 :check-dirty="false"
+                 @submit="submitShib">
   {{ render_csrf() }}
 
   <select-field :field="{{ form.idp }}"
                 :enable-search="true"
-                search-placeholder="{% trans %}Please select your institution{% endtrans %}">
+                search-placeholder="{% trans %}Please select your institution{% endtrans %}"
+                @select="selectedIdp = $event"
+                ref="idpSelection">
   </select-field>
-  <submit-field :field="{{ form.submit }}"></submit-field>
+  <div class="d-flex justify-content-between">
+    <submit-field :field="{{ form.submit }}"></submit-field>
+    <div class="form-check form-check-inline">
+      <input id="save-selection" type="checkbox" class="form-check-input" v-model="saveIdp">
+      <label for="save-selection" class="form-check-label">{% trans %}Save selection{% endtrans %}</label>
+    </div>
+  </div>
 </submission-form>

@@ -13,7 +13,12 @@
    - limitations under the License. -->
 
 <template>
-  <form :action="action" :method="method" :enctype="enctype" @change="unsavedChanges = true" ref="form">
+  <form :action="action"
+        :method="method"
+        :enctype="enctype"
+        @change="unsavedChanges = true"
+        @submit="submit"
+        ref="form">
     <slot></slot>
   </form>
 </template>
@@ -22,6 +27,7 @@
 export default {
   data() {
     return {
+      isSubmitted: false,
       unsavedChanges: false,
     };
   },
@@ -45,29 +51,27 @@ export default {
   },
   methods: {
     beforeUnload(e) {
-      const isSubmitInput = window._lastClicked instanceof HTMLInputElement && window._lastClicked.type === 'submit';
-      const withinOffset = (new Date().getTime() - window._lastClickedTime) < 100;
-
-      if (this.unsavedChanges && !(isSubmitInput && withinOffset)) {
+      if (this.unsavedChanges && !this.isSubmitted) {
         e.preventDefault();
         (e || window.event).returnValue = '';
         return '';
       }
       return null;
     },
+    submit() {
+      this.isSubmitted = true;
+      this.$emit('submit');
+    },
   },
   mounted() {
     if (this.checkDirty) {
-      this.$refs.form.addEventListener('click', (e) => {
-        window._lastClicked = e.target;
-        window._lastClickedTime = new Date().getTime();
-      });
-
       window.addEventListener('beforeunload', this.beforeUnload);
     }
   },
   beforeDestroy() {
-    window.removeEventListener('beforeunload', this.beforeUnload);
+    if (this.checkDirty) {
+      window.removeEventListener('beforeunload', this.beforeUnload);
+    }
   },
 };
 </script>
