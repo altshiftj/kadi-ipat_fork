@@ -39,13 +39,9 @@ class BaseConfig:
     CELERY_WORKER_REDIRECT_STDOUTS = False
 
     CELERY_BEAT_SCHEDULE = {
-        "clean-files-periodically": {
-            "task": "kadi.records.clean_files",
-            "schedule": crontab(minute=[0, 15, 30, 45]),
-        },
         "clean-resources-periodically": {
             "task": "kadi.resources.clean_resources",
-            "schedule": crontab(minute=[7, 22, 37, 52]),
+            "schedule": crontab(minute="*/15"),
         },
     }
 

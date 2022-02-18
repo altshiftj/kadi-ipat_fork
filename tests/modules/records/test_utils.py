@@ -17,8 +17,8 @@ from kadi.modules.records.files import delete_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.models import Upload
-from kadi.modules.records.tasks import clean_files
 from kadi.modules.records.uploads import delete_upload
+from kadi.modules.records.utils import clean_files
 
 
 def test_clean_files(

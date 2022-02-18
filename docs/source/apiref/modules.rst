@@ -187,6 +187,10 @@ Records
     :members:
     :show-inheritance:
 
+.. automodule:: kadi.modules.records.utils
+    :members:
+    :show-inheritance:
+
 Settings
 --------
 

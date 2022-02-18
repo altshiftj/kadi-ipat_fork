@@ -11,22 +11,15 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from datetime import timedelta
-
 from flask import current_app
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
 import kadi.lib.constants as const
 from .core import purge_record
-from .files import remove_files
-from .files import remove_temporary_files
-from .models import File
 from .models import Record
-from .models import TemporaryFile
 from .models import Upload
 from .uploads import merge_chunks
-from .uploads import remove_uploads
 from kadi.ext.celery import celery
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiChecksumMismatchError
@@ -34,7 +27,6 @@ from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
-from kadi.lib.utils import utcnow
 
 
 @celery.task(
@@ -130,73 +122,3 @@ def start_purge_record_task(record):
     :param record: The record to purge.
     """
     return launch_task("kadi.records.purge_record", args=(record.id,))
-
-
-def clean_files(inside_task=False):
-    """Clean all deleted and expired files.
-
-    Note that this function may issue one or more database commits.
-
-    :param inside_task: (optional) A flag indicating whether the function is executed in
-        a task. In that case, additional information will be logged.
-    """
-
-    # Delete expired and inactive uploads.
-    active_expiration_date = utcnow() - timedelta(
-        seconds=current_app.config["UPLOADS_MAX_AGE"]
-    )
-    # Leave inactive uploads intact for at least a small amount of time, so their status
-    # can always be queried in case the upload required a task for processing it and
-    # something went wrong.
-    inactive_expiration_date = utcnow() - timedelta(minutes=5)
-    uploads = Upload.query.filter(
-        db.or_(
-            db.and_(
-                Upload.state == "active", Upload.last_modified < active_expiration_date
-            ),
-            db.and_(
-                Upload.state == "inactive",
-                Upload.last_modified < inactive_expiration_date,
-            ),
-        )
-    )
-
-    if inside_task and uploads.count() > 0:
-        current_app.logger.info(
-            f"Deleting {uploads.count()} expired or inactive upload(s)."
-        )
-
-    remove_uploads(uploads)
-
-    # Delete expired temporary files.
-    expiration_date = utcnow() - timedelta(
-        seconds=current_app.config["TEMPORARY_FILES_MAX_AGE"]
-    )
-    temporary_files = TemporaryFile.query.filter(
-        TemporaryFile.last_modified < expiration_date
-    )
-
-    if inside_task and temporary_files.count() > 0:
-        current_app.logger.info(
-            f"Deleting {temporary_files.count()} expired temporary file(s)."
-        )
-
-    remove_temporary_files(temporary_files)
-
-    # Delete expired inactive files.
-    expiration_date = utcnow() - timedelta(
-        seconds=current_app.config["INACTIVE_FILES_MAX_AGE"]
-    )
-    files = File.query.filter(
-        File.state == "inactive", File.last_modified < expiration_date
-    )
-
-    if inside_task and files.count() > 0:
-        current_app.logger.info(f"Deleting {files.count()} inactive file(s).")
-
-    remove_files(files, delete_from_db=False)
-
-
-@celery.task(name="kadi.records.clean_files")
-def _clean_files_task(**kwargs):
-    clean_files(inside_task=True)

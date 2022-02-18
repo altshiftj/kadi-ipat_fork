@@ -34,6 +34,7 @@ from kadi.modules.groups.core import purge_group
 from kadi.modules.groups.models import Group
 from kadi.modules.records.core import purge_record
 from kadi.modules.records.models import Record
+from kadi.modules.records.utils import clean_files
 
 
 def clean_resources(inside_task=False):
@@ -47,6 +48,17 @@ def clean_resources(inside_task=False):
     expiration_date = utcnow() - timedelta(
         seconds=current_app.config["RESOURCES_MAX_AGE"]
     )
+
+    # Purge deleted users.
+    users = User.query.filter(User.state == "deleted")
+
+    if inside_task and users.count() > 0:
+        current_app.logger.info(f"Purging {users.count()} deleted user(s).")
+
+    for user in users:
+        purge_user(user)
+
+    db.session.commit()
 
     # Purge expired records.
     records = Record.query.filter(
@@ -83,21 +95,11 @@ def clean_resources(inside_task=False):
 
     db.session.commit()
 
-    # Purge deleted users.
-    users = User.query.filter(User.state == "deleted")
-
-    if inside_task and users.count() > 0:
-        current_app.logger.info(f"Purging {users.count()} deleted user(s).")
-
-    for user in users:
-        purge_user(user)
-
-    db.session.commit()
-
 
 @celery.task(name="kadi.resources.clean_resources")
 def _clean_resources_task(**kwargs):
     clean_resources(inside_task=True)
+    clean_files(inside_task=True)
 
 
 @celery.task(
