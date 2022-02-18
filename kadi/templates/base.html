@@ -26,24 +26,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="msapplication-TileColor" content="#00aba9">
-    <meta name="theme-color" content="#ffffff">
-    {% if get_sys_config("ROBOTS_NOINDEX") %}<meta name="robots" content="noindex, nofollow">{% endif %}
-
-    <link rel="apple-touch-icon" href="{{ static_url('favicons/apple-touch-icon.png') }}" sizes="180x180">
-    <link rel="icon" href="{{ static_url('favicons/favicon-32x32.png') }}" sizes="32x32" type="image/png">
-    <link rel="icon" href="{{ static_url('favicons/favicon-16x16.png') }}" sizes="16x16" type="image/png">
-    <link rel="manifest" href="{{ static_url('favicons/site.webmanifest') }}">
-    <link rel="mask-icon" href="{{ static_url('favicons/safari-pinned-tab.svg') }}" color="#5bbad5">
-    <link rel="stylesheet" href="{{ static_url('dist/main.css') }}" type="text/css">
-
-    {{ preload_font("fa-solid-900-v6.0.0") }}
-    {{ preload_font("lato-bold-italic-v3.0.0") }}
-    {{ preload_font("lato-bold-v3.0.0") }}
-    {{ preload_font("lato-normal-italic-v3.0.0") }}
-    {{ preload_font("lato-normal-v3.0.0") }}
+    {% include "snippets/base/meta.html" %}
 
     {% block head %}{% endblock %}
 
@@ -51,129 +34,11 @@
   </head>
   <body>
     <header>
-      <nav id="navbar" class="navbar navbar-expand navbar-dark bg-primary flex-column flex-md-row">
-        <a class="navbar-brand mr-4"
-           href="{{ url_for('main.index') }}"
-           title="{% trans %}Home{% endtrans %}{% if user_active %} ({% trans %}Shift{% endtrans %}+H){% endif %}">
-          {% include "snippets/logo.html" %}
-        </a>
-
-        <ul class="navbar-nav d-flex flex-wrap justify-content-center">
-          {% if user_active %}
-            {% snippet "navbar_item", url=url_for("records.records"), title=_("Records"), key="R" %}
-            {% snippet "navbar_item", url=url_for("collections.collections"), title=_("Collections"), key="C" %}
-            {% snippet "navbar_item", url=url_for("groups.groups"), title=_("Groups"), key="G" %}
-            {% snippet "navbar_item", url=url_for("templates.templates"), title=_("Templates"), key="T" %}
-            {% snippet "navbar_item", url=url_for("accounts.users"), title=_("Users"), key="U" %}
-
-            {% if config["EXPERIMENTAL_FEATURES"] %}
-              {% snippet "navbar_item", url=url_for("workflows.workflows"), title=_("Workflows") %}
-            {% endif %}
-          {% endif %}
-        </ul>
-
-        <ul class="navbar-nav ml-md-auto">
-          {% if user_active %}
-            {% if any([can_create_records, can_create_collections, can_create_groups, can_create_templates]) %}
-              <li class="nav-item dropdown align-self-center mr-3 mr-md-1 mr-xl-3">
-                <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
-                  <i class="fa-solid fa-square-plus"></i>
-                </a>
-                <div class="dropdown-menu dropdown-menu-left dropdown-menu-md-right dropdown-menu-xl-left">
-                  <div class="dropdown-header text-black">
-                    <strong>{% trans %}New resource{% endtrans %}</strong>
-                  </div>
-                  {% if can_create_records %}
-                    <a class="dropdown-item" href="{{ url_for('records.new_record') }}">
-                      {% trans %}Record{% endtrans %}
-                    </a>
-                  {% endif %}
-                  {% if can_create_collections %}
-                    <a class="dropdown-item" href="{{ url_for('collections.new_collection') }}">
-                      {% trans %}Collection{% endtrans %}
-                    </a>
-                  {% endif %}
-                  {% if can_create_groups %}
-                    <a class="dropdown-item" href="{{ url_for('groups.new_group') }}">
-                      {% trans %}Group{% endtrans %}
-                    </a>
-                  {% endif %}
-                  {% if can_create_templates %}
-                    {% if any([can_create_records, can_create_collections, can_create_groups]) %}
-                      <div class="dropdown-divider"></div>
-                    {% endif %}
-                    <div class="dropdown-header text-black">
-                      <strong>{% trans %}New template{% endtrans %}</strong>
-                    </div>
-                    <a class="dropdown-item" href="{{ url_for('templates.new_template', type='record') }}">
-                      {% trans %}Record{% endtrans %}
-                    </a>
-                    <a class="dropdown-item" href="{{ url_for('templates.new_template', type='extras') }}">
-                      {% trans %}Extras{% endtrans %}
-                    </a>
-                  {% endif %}
-                </div>
-              </li>
-            {% endif %}
-
-            <li id="quick-search" class="nav-item dropdown align-self-center mr-4 d-flex d-md-none d-xl-flex" v-cloak>
-              <quick-search endpoint="{{ url_for('api.search_resources') }}"></quick-search>
-            </li>
-
-            <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
-                {% if current_user.image_name %}
-                  <img class="rounded" width="30" src="{{ url_for('api.preview_user_image', id=current_user.id) }}">
-                {% else %}
-                  <i class="fa-solid fa-user"></i>
-                {% endif %}
-              </a>
-              <div class="dropdown-menu dropdown-menu-right">
-                <div class="dropdown-header ws-normal">
-                  <strong class="text-black">{{ current_user.identity.displayname }}</strong>
-                  <br>
-                  @{{ current_user.identity.username }}
-                </div>
-                <div class="dropdown-divider"></div>
-                <a class="dropdown-item" href="{{ url_for('accounts.view_user', id=current_user.id) }}">
-                  <i class="fa-solid fa-user fa-xs"></i> {% trans %}Profile{% endtrans %}
-                </a>
-                <a class="dropdown-item" href="{{ url_for('accounts.view_resources', id=current_user.id) }}">
-                  <i class="fa-solid fa-database fa-xs"></i> {% trans %}Resources{% endtrans %}
-                </a>
-                <a class="dropdown-item" href="{{ url_for('accounts.manage_trash') }}">
-                  <i class="fa-solid fa-trash fa-xs"></i> {% trans %}Trash{% endtrans %}
-                </a>
-                <div class="dropdown-divider"></div>
-                <a class="dropdown-item" href="{{ url_for('settings.edit_profile') }}">
-                  <i class="fa-solid fa-gear fa-xs"></i> {% trans %}Settings{% endtrans %}
-                </a>
-                {% if current_user.is_sysadmin %}
-                  <a class="dropdown-item" href="{{ url_for('sysadmin.view_information') }}">
-                    <i class="fa-solid fa-screwdriver-wrench fa-xs"></i> {% trans %}Sysadmin{% endtrans %}
-                  </a>
-                {% endif %}
-                <div class="dropdown-divider"></div>
-                <a class="dropdown-item" href="{{ url_for('accounts.logout') }}">
-                  <i class="fa-solid fa-arrow-right-from-bracket fa-xs"></i> {% trans %}Logout{% endtrans %}
-                </a>
-              </div>
-            </li>
-
-          {% else %}
-
-            {% if current_user.is_authenticated %}
-              {% snippet "navbar_item", url=url_for("accounts.logout"), title=_("Logout") %}
-            {% else %}
-              {% snippet "navbar_item", url=url_for("accounts.login"), title=_("Login") %}
-            {% endif %}
-
-          {% endif %}
-        </ul>
-      </nav>
+      {% include "snippets/base/header.html" %}
     </header>
+
     <main>
-      {# js_resources is used as a uniform way to easily pass JSON serializable data directly to the frontend. #}
+      {# "js_resources" is used as a uniform way to easily pass JSON serializable data directly to the frontend. #}
       <script nonce="{{ csp_nonce() }}">
         const kadi = {
           js_resources: {{ (js_resources or {}) | tojson }},
@@ -240,51 +105,15 @@
         </div>
       </div>
     </main>
+
     <footer class="footer bg-primary">
-      <div class="container-fluid py-2">
-        <a class="text-white mr-4" href="{{ url_for('main.index') }}">{% trans %}Home{% endtrans %}</a>
-        <a class="text-white mr-4" href="{{ url_for('main.about') }}">{% trans %}About{% endtrans %}</a>
-        <a class="text-white mr-4" href="{{ url_for('main.help') }}">{% trans %}Help{% endtrans %}</a>
-
-        {% for title, url in get_sys_config("NAV_FOOTER_ITEMS") %}
-          <a class="text-white mr-4" href="{{ url }}">{{ title }}</a>
-        {% endfor %}
-
-        {{ template_hook("kadi_get_nav_footer_items") }}
-
-        <hr class="d-block d-lg-none my-2">
-        <div class="float-lg-right d-flex d-lg-block justify-content-between">
-          <span class="dropup mr-4">
-            <a class="text-white dropdown-toggle" href="#" data-toggle="dropdown">
-              <i class="fa-solid fa-globe"></i> {% trans %}Language{% endtrans %}
-            </a>
-            <div class="dropdown-menu">
-              <strong class="dropdown-header text-black">{% trans %}Select a language{% endtrans %}</strong>
-              <div class="dropdown-divider mt-0"></div>
-              {% for locale, language in config["LOCALES"].items() %}
-                <a class="dropdown-item" href="?locale={{ locale }}">
-                  {{ language }}
-                  {% if locale == get_locale() %}
-                    <span class="float-right">
-                      <i class="fa-solid fa-check fa-sm"></i>
-                    </span>
-                  {% endif %}
-                </a>
-              {% endfor %}
-            </div>
-          </span>
-
-          <a class="text-white" href="https://www.kit.edu">
-            <small>© 2022 {% trans %}Karlsruhe Institute of Technology{% endtrans %}</small>
-          </a>
-        </div>
-      </div>
+      {% include "snippets/base/footer.html" %}
     </footer>
 
     {{ render_js("app/base.js") }}
 
     {% block scripts %}
-      {# As most pages use Vue, the script below is inserted into every page (unless the block is overridden). #}
+      {# As most pages use Vue, the script below is inserted into every page per default. #}
       <script nonce="{{ csp_nonce() }}">
         new Vue({el: '#vm'});
       </script>
