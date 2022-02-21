@@ -119,7 +119,8 @@ most if not all endpoints.
 401 (*Unauthorized*)
     This status code is relevant for every endpoint and will be returned if either no
     valid PAT is included in the request, it has expired or its scope is insufficient
-    for the requested endpoint.
+    for the requested endpoint. For the last case, all scopes the endpoint requires will
+    be included as an array in the error response object in the ``scopes`` property.
 
 403 (*Forbidden*)
     This status code is relevant for any endpoint that requires certain permission(s) to

@@ -202,7 +202,9 @@ def scopes_required(*scopes, operator="and"):
             if not check_access_token_scopes(*scopes, operator=operator):
                 abort(
                     json_error_response(
-                        401, description="Access token has insufficient scope."
+                        401,
+                        description="Access token has insufficient scope.",
+                        scopes=scopes,
                     )
                 )
 

@@ -227,11 +227,11 @@ def download_file(file):
     if filepath is None or not storage.exists(filepath):
         return None
 
-    # Passing a file path instead of an already opened file seems to be required to
-    # support range responses, which will probably require special handling for
-    # different storages in the future. Furthermore, the "conditional" flag seems to be
-    # only necessary when using the dev server to support range responses, otherwise the
-    # web server handles that via "X-Sendfile".
+    # Passing a file path instead of an already opened file is required to use
+    # "X-Sendfile", which will probably require special handling for different storages
+    # in the future. Furthermore, the "conditional" flag seems to be only necessary when
+    # using the dev server to support range responses, otherwise the web server handles
+    # that via "X-Sendfile".
     return send_file(
         filepath,
         mimetype=file.mimetype,
@@ -265,7 +265,6 @@ def stream_files(record):
         "Cache-Control": "no-cache, max-age=0",
         "Content-Disposition": f"attachment; filename={record.identifier}.zip",
     }
-
     return current_app.response_class(
         zip_stream, mimetype="application/zip", headers=headers
     )

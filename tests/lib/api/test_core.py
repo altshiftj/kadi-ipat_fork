@@ -124,37 +124,26 @@ def test_scopes_required(
     # Test the session without any token.
     with user_session():
         response = client.get(endpoint)
-
         check_api_response(response)
-        assert response.get_json()["creator"]
 
     # Test a token with full access.
     token = new_access_token()
     response = api_client(token).get(endpoint)
-
     check_api_response(response)
-    assert response.get_json()["creator"]
 
     # Test a scoped token without access.
     token = new_access_token(scopes=["collection.read"])
     response = api_client(token).get(endpoint)
+    data = response.get_json()
 
     check_api_response(response, status_code=401)
-    assert "Access token has insufficient scope." in response.get_json()["description"]
+    assert data["description"] == "Access token has insufficient scope."
+    assert data["scopes"] == ["record.read"]
 
-    # Test a scoped token with a scope to read only the record itself.
+    # Test a scoped token with access.
     token = new_access_token(scopes=["record.read"])
     response = api_client(token).get(endpoint)
-
     check_api_response(response)
-    assert not response.get_json().get("creator")
-
-    # Test a scoped token with a scope to read the record and its creator.
-    token = new_access_token(scopes=["record.read", "user.read"])
-    response = api_client(token).get(endpoint)
-
-    check_api_response(response)
-    assert response.get_json()["creator"]
 
 
 def test_internal(api_client, client, dummy_access_token, register_view):

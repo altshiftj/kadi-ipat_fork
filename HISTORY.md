@@ -1,5 +1,12 @@
 # Release history
 
+## 0.23.0 (Unreleased)
+
+**Changes**
+
+* Error responses related to insufficient access token scopes now include the
+  required scopes in the `scopes` property.
+
 ## 0.22.0 (2022-02-16)
 
 **Additions**
