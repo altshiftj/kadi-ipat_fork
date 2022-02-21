@@ -55,12 +55,13 @@
 
       <div class="container-fluid mb-4">
         <div class="form-row">
-          <div class="col-lg-2 order-1 order-lg-1">
+          <div class="col-xl-2 order-1 order-xl-1">
             <div id="notification-alerts" class="container" v-cloak>
               {% for category, message in get_flashed_messages(with_categories=true) %}
-                <notification-alert message="{{ message }}" type="{{ category }}"></notification-alert>
+                <notification-alert class="mb-4" message="{{ message }}" type="{{ category }}"></notification-alert>
               {% endfor %}
-              <notification-alert v-for="alert in alerts"
+              <notification-alert class="mb-4"
+                                  v-for="alert in alerts"
                                   :key="alert.id"
                                   :message="alert.message"
                                   :type="alert.type"
@@ -69,7 +70,7 @@
             </div>
           </div>
 
-          <div class="col-lg-8 order-3 order-lg-2">
+          <div class="col-xl-8 order-3 order-xl-2">
             <div class="container">
               {% if user_active %}
                 <div id="broadcast-message" v-cloak>
@@ -96,9 +97,9 @@
             </div>
           </div>
 
-          <div class="col-lg-2 order-2 order-lg-3">
+          <div class="col-xl-2 order-2 order-xl-3">
             <div id="notification-toasts" class="container" v-cloak>
-              <notification-toast class="mb-3" :notification="n" v-for="n in notifications" :key="n.id">
+              <notification-toast class="mb-4" v-for="n in notifications" :key="n.id" :notification="n">
               </notification-toast>
             </div>
           </div>
@@ -106,7 +107,7 @@
       </div>
     </main>
 
-    <footer class="footer bg-primary">
+    <footer>
       {% include "snippets/base/footer.html" %}
     </footer>
 

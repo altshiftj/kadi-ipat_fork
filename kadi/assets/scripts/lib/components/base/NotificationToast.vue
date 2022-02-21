@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="toast" data-animation="false" data-autohide="false" data-delay="0" ref="toast" style="min-width: 100%;">
+  <div class="toast mw-100" data-animation="false" data-autohide="false" data-delay="0" ref="toast">
     <div class="toast-header bg-primary">
       <span class="mr-auto">{{ notification.data.title }}</span>
       <button type="button" class="ml-2 close text-white" @click="dismiss(notification)">
@@ -21,7 +21,7 @@
       </button>
     </div>
     <div class="toast-body py-2">
-      <div v-html="notification.data.body"></div>
+      <div class="wb-break-all" v-html="notification.data.body"></div>
       <div class="mt-1">
         <small class="text-muted">
           <from-now :timestamp="notification.created_at"></from-now>

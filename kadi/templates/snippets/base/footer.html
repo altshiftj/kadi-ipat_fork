@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<div class="container-fluid py-2">
+<div class="container-fluid bg-primary py-2">
   <a class="text-white mr-4" href="{{ url_for('main.index') }}">{% trans %}Home{% endtrans %}</a>
   <a class="text-white mr-4" href="{{ url_for('main.about') }}">{% trans %}About{% endtrans %}</a>
   <a class="text-white mr-4" href="{{ url_for('main.help') }}">{% trans %}Help{% endtrans %}</a>
@@ -29,7 +29,7 @@
       <a class="text-white dropdown-toggle" href="#" data-toggle="dropdown">
         <i class="fa-solid fa-globe"></i> {% trans %}Language{% endtrans %}
       </a>
-      <div class="dropdown-menu">
+      <div class="dropdown-menu mb-3">
         <strong class="dropdown-header text-black">{% trans %}Select a language{% endtrans %}</strong>
         <div class="dropdown-divider mt-0"></div>
         {% for locale, language in config["LOCALES"].items() %}

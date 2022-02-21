@@ -128,6 +128,10 @@ main {
   text-decoration: line-through;
 }
 
+.cursor-pointer {
+  cursor: pointer;
+}
+
 .custom-breadcrumb {
   background-color: #f7f7f7;
   border: solid #dfdfdf;
@@ -268,6 +272,10 @@ main {
 
 .vh-75 {
   height: 75vh !important;
+}
+
+.wb-break-all {
+  word-break: break-all;
 }
 
 .ws-normal {

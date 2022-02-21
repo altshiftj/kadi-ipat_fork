@@ -15,7 +15,7 @@
 <template>
   <!-- Prevent newlines from getting rendered as space. -->
   <span><!--
- --><a tabindex="-1" data-toggle="popover" style="cursor: pointer;" :class="toggleClass" ref="toggle"><!--
+ --><a tabindex="-1" data-toggle="popover" class="cursor-pointer" :class="toggleClass" ref="toggle"><!--
    --><slot name="toggle"></slot><!--
  --></a><!--
  --><span class="d-none" ref="popoverContent"><!--
