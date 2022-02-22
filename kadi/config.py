@@ -27,6 +27,13 @@ class BaseConfig:
     # Celery #
     ##########
 
+    CELERY_BEAT_SCHEDULE = {
+        "clean-resources-periodically": {
+            "task": "kadi.resources.clean_resources",
+            "schedule": crontab(minute="*/15"),
+        },
+    }
+
     CELERY_BROKER_TRANSPORT_OPTIONS = {
         "max_retries": 3,
         "interval_start": 0,
@@ -36,14 +43,9 @@ class BaseConfig:
 
     CELERY_BROKER_URL = "redis://localhost:6379/0"
 
-    CELERY_WORKER_REDIRECT_STDOUTS = False
+    CELERY_WORKER_CANCEL_LONG_RUNNING_TASKS_ON_CONNECTION_LOSS = True
 
-    CELERY_BEAT_SCHEDULE = {
-        "clean-resources-periodically": {
-            "task": "kadi.resources.clean_resources",
-            "schedule": crontab(minute="*/15"),
-        },
-    }
+    CELERY_WORKER_REDIRECT_STDOUTS = False
 
     #########
     # Flask #
