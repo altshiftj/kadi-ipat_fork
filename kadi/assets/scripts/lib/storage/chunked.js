@@ -116,12 +116,14 @@ export default class ChunkedUploadStorage extends BaseStorage {
       return;
     }
 
-    // eslint-disable-next-line require-atomic-updates
+    /* eslint-disable require-atomic-updates */
     upload.state = 'processing';
 
     try {
       await axios.post(upload.finishUploadEndpoint);
     } catch (error) {
+      upload.state = 'uploading';
+
       if (error.request.status === 413) {
         // Use the error message from the backend.
         kadi.alert(error.response.data.description, {type: 'warning'});
@@ -133,6 +135,7 @@ export default class ChunkedUploadStorage extends BaseStorage {
     }
 
     this.finalizeUpload(upload);
+    /* eslint-disable require-atomic-updates */
   }
 
   /* eslint-disable class-methods-use-this */
