@@ -7,6 +7,11 @@
 * Error responses related to insufficient access token scopes now include the
   required scopes in the `scopes` property.
 
+**Fixes**
+
+* Fixed Celery workers sometimes not consuming tasks anymore after reconnecting
+  with Redis.
+
 ## 0.22.0 (2022-02-16)
 
 **Additions**

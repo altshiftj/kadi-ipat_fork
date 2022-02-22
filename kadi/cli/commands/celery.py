@@ -38,5 +38,10 @@ def celery(ctx):
     db.engine.connect()
     db.engine.dispose()
 
+    # Temporary workaround to hopefully deal with Celery workers not consuming tasks
+    # anymore after reconnecting with Redis
+    # (https://github.com/celery/kombu/pull/1477#issuecomment-1029634011).
+    args = ["--without-heartbeat", "--without-gossip", "--without-mingle"]
+
     # pylint: disable=no-value-for-parameter
-    celery_cmd(["--app", "kadi.ext.celery:celery", *ctx.args])
+    celery_cmd(["--app", "kadi.ext.celery:celery", *ctx.args, *args])
