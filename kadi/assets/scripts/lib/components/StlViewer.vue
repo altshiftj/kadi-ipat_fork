@@ -140,7 +140,7 @@ export default {
       this.scene = new THREE.Scene();
       this.scene.background = new THREE.Color(0xf7f7f7);
 
-      this.camera = new THREE.PerspectiveCamera(45, 1, 1, 1000);
+      this.camera = new THREE.PerspectiveCamera();
       this.scene.add(this.camera);
 
       this.controls = new TrackballControls(this.camera, this.renderer.domElement);
@@ -150,11 +150,18 @@ export default {
       this.mesh.geometry.center();
       this.scene.add(this.mesh);
 
-      // Calculate a good default distance along the z-axis for the camera relative to the size of the rendered object.
+      // Calculate a good default distance along the z-axis for the camera relative to the size of the object.
       const boundingBox = new THREE.Box3().setFromObject(this.mesh);
       const length = boundingBox.getSize(new THREE.Vector3()).length();
       const fov = this.camera.fov / 2 * (Math.PI / 180);
+
       this.distance = length / 2 / Math.tan(fov);
+
+      // Check if the object would be even visible using the calculacted distance. If not, attempt to calculate a new
+      // distance where at least part of the object should be visible.
+      if (this.distance - this.camera.far > boundingBox.max.z) {
+        this.distance = this.camera.far + boundingBox.max.z - (boundingBox.max.z / 10);
+      }
 
       this.resizeView();
       this.resetView();
