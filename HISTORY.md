@@ -2,6 +2,10 @@
 
 ## 0.23.0 (Unreleased)
 
+**Additions**
+
+* Added a basic sorting functionality to the CSV preview.
+
 **Changes**
 
 * Error responses related to insufficient access token scopes now include the
