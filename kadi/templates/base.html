@@ -19,8 +19,8 @@
 {% if user_active %}
   {% set can_create_records = has_permission(current_user, "create", "record", None) %}
   {% set can_create_collections = has_permission(current_user, "create", "collection", None) %}
-  {% set can_create_groups = has_permission(current_user, "create", "group", None) %}
   {% set can_create_templates = has_permission(current_user, "create", "template", None) %}
+  {% set can_create_groups = has_permission(current_user, "create", "group", None) %}
 {% endif %}
 
 <!DOCTYPE html>

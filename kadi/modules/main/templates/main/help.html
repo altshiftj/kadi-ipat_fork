@@ -45,13 +45,6 @@
               <a class="nav-link ml-3 my-1" href="#new-collection">Creating a new collection</a>
               <a class="nav-link ml-3 my-1" href="#manage-collection">Managing existing collections</a>
             </nav>
-            <a class="nav-link my-1" href="#groups">
-              <strong>Groups</strong>
-            </a>
-            <nav class="nav nav-pills flex-column">
-              <a class="nav-link ml-3 my-1" href="#new-group">Creating a new group</a>
-              <a class="nav-link ml-3 my-1" href="#manage-group">Managing existing groups</a>
-            </nav>
             <a class="nav-link my-1" href="#templates">
               <strong>Templates</strong>
             </a>
@@ -62,6 +55,13 @@
             <a class="nav-link my-1" href="#users">
               <strong>Users</strong>
             </a>
+            <a class="nav-link my-1" href="#groups">
+              <strong>Groups</strong>
+            </a>
+            <nav class="nav nav-pills flex-column">
+              <a class="nav-link ml-3 my-1" href="#new-group">Creating a new group</a>
+              <a class="nav-link ml-3 my-1" href="#manage-group">Managing existing groups</a>
+            </nav>
             <a class="nav-link my-1" href="#settings">
               <strong>Settings</strong>
             </a>
@@ -79,11 +79,11 @@
             <hr>
             {% include "main/snippets/help/collections.html" %}
             <hr>
-            {% include "main/snippets/help/groups.html" %}
-            <hr>
             {% include "main/snippets/help/templates.html" %}
             <hr>
             {% include "main/snippets/help/users.html" %}
+            <hr>
+            {% include "main/snippets/help/groups.html" %}
             <hr>
             {% include "main/snippets/help/settings.html" %}
           </div>

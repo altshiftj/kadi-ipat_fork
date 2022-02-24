@@ -64,8 +64,8 @@ def view_information():
     num_files = files_query.count()
     file_size = files_query.with_entities(db.func.sum(File.size)).scalar() or 0
     num_collections = Collection.query.count()
-    num_groups = Group.query.count()
     num_templates = Template.query.count()
+    num_groups = Group.query.count()
 
     return render_template(
         "sysadmin/information.html",
@@ -77,8 +77,8 @@ def view_information():
         num_files=num_files,
         file_size=file_size,
         num_collections=num_collections,
-        num_groups=num_groups,
         num_templates=num_templates,
+        num_groups=num_groups,
     )
 
 

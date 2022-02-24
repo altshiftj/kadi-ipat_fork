@@ -92,8 +92,8 @@ def search_resources(qparams):
     for model, endpoint in [
         (Record, "records.view_record"),
         (Collection, "collections.view_collection"),
-        (Group, "groups.view_group"),
         (Template, "templates.view_template"),
+        (Group, "groups.view_group"),
     ]:
         resources_query = get_permitted_objects(
             current_user, "read", model.__tablename__

@@ -257,14 +257,14 @@ class BaseConfig:
         "admin": {
             "record": ["create", "read", "update", "link", "permissions", "delete"],
             "collection": ["create", "read", "update", "link", "permissions", "delete"],
-            "group": ["create", "read", "update", "members", "delete"],
             "template": ["create", "read", "update", "permissions", "delete"],
+            "group": ["create", "read", "update", "members", "delete"],
         },
         "member": {
             "record": ["create"],
             "collection": ["create"],
-            "group": ["create"],
             "template": ["create"],
+            "group": ["create"],
         },
         "guest": {},
     }

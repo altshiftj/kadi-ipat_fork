@@ -107,8 +107,8 @@ class UserSchema(KadiSchema):
             "identities": url_for("api.get_user_identities", id=obj.id),
             "records": url_for("api.get_user_records", id=obj.id),
             "collections": url_for("api.get_user_collections", id=obj.id),
-            "groups": url_for("api.get_user_groups", id=obj.id),
             "templates": url_for("api.get_user_templates", id=obj.id),
+            "groups": url_for("api.get_user_groups", id=obj.id),
         }
 
         if self._internal:

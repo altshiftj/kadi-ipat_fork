@@ -80,9 +80,9 @@ if (kadi.globals.user_active) {
     'H': '',
     'R': 'records',
     'C': 'collections',
-    'G': 'groups',
     'T': 'templates',
     'U': 'users',
+    'G': 'groups',
   };
 
   window.addEventListener('keydown', (e) => {

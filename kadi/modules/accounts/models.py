@@ -127,11 +127,9 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         "Collection", lazy="dynamic", back_populates="creator"
     )
 
-    groups = db.relationship("Group", lazy="dynamic", back_populates="creator")
-
-    revisions = db.relationship("Revision", lazy="dynamic", back_populates="user")
-
     templates = db.relationship("Template", lazy="dynamic", back_populates="creator")
+
+    groups = db.relationship("Group", lazy="dynamic", back_populates="creator")
 
     workflows = db.relationship(
         "Workflow",
@@ -139,6 +137,8 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         back_populates="creator",
         cascade="all, delete-orphan",
     )
+
+    revisions = db.relationship("Revision", lazy="dynamic", back_populates="user")
 
     tasks = db.relationship(
         "Task",
