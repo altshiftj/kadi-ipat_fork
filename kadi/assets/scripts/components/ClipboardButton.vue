@@ -27,24 +27,7 @@ export default {
   },
   methods: {
     copy() {
-      if (window.clipboardData && window.clipboardData.setData) {
-        window.clipboardData.setData('Text', this.content);
-      } else if (document.queryCommandSupported && document.queryCommandSupported('copy')) {
-        const textarea = document.createElement('textarea');
-        textarea.textContent = this.content;
-        textarea.style.position = 'fixed';
-
-        document.body.appendChild(textarea);
-        textarea.select();
-
-        try {
-          document.execCommand('copy');
-        } catch (error) {
-          console.warn('Cannot copy to clipboard.', error);
-        } finally {
-          document.body.removeChild(textarea);
-        }
-      }
+      navigator.clipboard.writeText(this.content).catch(() => console.warn('Cannot copy to clipboard.'));
     },
   },
   mounted() {
