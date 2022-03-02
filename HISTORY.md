@@ -11,6 +11,8 @@
 * Error responses related to insufficient access token scopes now include the
   required scopes in the `scopes` property.
 * Moved the "Groups" navigation item next to "Users".
+* The legend is now always included when exporting the record link
+  visualization as SVG.
 
 **Fixes**
 

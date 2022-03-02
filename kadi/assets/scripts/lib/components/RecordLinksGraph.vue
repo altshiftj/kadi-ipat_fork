@@ -167,23 +167,29 @@ export default {
       }));
     },
     downloadGraph() {
-      const svg = this.svg.node().cloneNode();
-      const graph = this.graphContainer.node().cloneNode(true);
-      const defs = this.svg.node().getElementsByTagName('defs')[0].cloneNode(true);
+      const svg = this.svg.node().cloneNode(true);
+      const graph = svg.getElementById('graph');
 
-      svg.append(graph);
-      svg.append(defs);
+      // Use the existing containers for this, as the element needs to be part of the DOM to determine the bounding box.
+      const graphBBox = this.graphContainer.node().getBBox();
+      const legendBBox = this.legendContainer.node().getBBox();
+      // Additional margin used on all sites for the graph.
+      const graphMargin = 20;
+      // Additional margin used between the legend and the graph.
+      const legendMargin = 10;
 
-      const margin = 15;
-      const bbox = this.graphContainer.node().getBBox();
+      // Specify the size of the SVG.
+      svg.setAttribute('width', graphBBox.width + (graphMargin * 2) + legendBBox.width + legendMargin);
+      svg.setAttribute('height', Math.max(graphBBox.height + (graphMargin * 2), legendBBox.height));
 
-      svg.setAttribute('width', bbox.width + (margin * 2));
-      svg.setAttribute('height', bbox.height + (margin * 2));
-      graph.setAttribute('transform', `translate(${-bbox.x + margin},${-bbox.y + margin}) scale(1)`);
+      // Translate the graph so it is completely visible inside the SVG.
+      const translateX = -graphBBox.x + graphMargin + legendBBox.width + legendMargin;
+      const translateY = -graphBBox.y + graphMargin;
+      graph.setAttribute('transform', `translate(${translateX},${translateY}) scale(1)`);
 
+      // Convert and download the SVG.
       const xmlString = `<?xml version="1.0" encoding="utf-8"?>${new XMLSerializer().serializeToString(svg)}`;
       const svgData = `data:image/svg+xml;base64,${this.b64EncodeUnicode(xmlString)}`;
-
       const startNode = this.getStartNode();
       const filename = `${startNode ? startNode.identifier_full : 'links'}.svg`;
 
@@ -536,8 +542,8 @@ export default {
   },
   mounted() {
     this.svg = d3.select(this.$refs.svgContainer).append('svg');
-    this.graphContainer = this.svg.append('g');
-    this.legendContainer = this.svg.append('g');
+    this.graphContainer = this.svg.append('g').attr('id', 'graph');
+    this.legendContainer = this.svg.append('g').attr('id', 'legend');
 
     // Definition for the arrow heads of the links.
     const defs = this.svg.append('defs');
