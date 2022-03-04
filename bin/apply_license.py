@@ -93,9 +93,9 @@ FILE_TYPE_CONFIG = {
 def apply_license(paths, exclude, apply):
     """Check for Apache 2.0 license headers in one or multiple files.
 
-    The given PATHS can be either files and/or paths that will be searched recursively
-    for suitable file types to apply the header on. The supported file types are: *.py,
-    *.js, *.css, *.scss, *.vue and *.html.
+    The given paths can be either single files and/or directories that will be searched
+    recursively for suitable file types to apply the header on. The supported file types
+    are: *.py, *.js, *.css, *.scss, *.vue and *.html.
     """
     file_lists = []
     found_missing_headers = False

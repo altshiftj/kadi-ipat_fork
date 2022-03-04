@@ -53,9 +53,9 @@ from kadi.modules.records.uploads import save_chunk
 )
 @status(413, "An upload quota was exceeded.")
 def edit_file_data(record_id, file_id, schema):
-    """Change the data of a file of a record.
+    """Change the data of a file of a record via a new chunked upload.
 
-    Will initiate a new upload in the record specified by the given *record_id*
+    Will initiate a new chunked upload in the record specified by the given *record_id*
     replacing the data of the file specified by the given *file_id*. Once the new upload
     is initiated, the actual file chunks can be uploaded by sending one or more *PUT*
     requests to the endpoint specified in the ``_actions.upload_chunk`` property of the

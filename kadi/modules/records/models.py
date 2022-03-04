@@ -623,7 +623,7 @@ class Upload(SimpleReprMixin, TimestampMixin, db.Model):
     """
 
     chunk_count = db.Column(db.Integer, nullable=False)
-    """Number of chunks an upload is split into.
+    """Number of chunks an upload is split into, if applicable.
 
     Must be a value >= 1.
     """

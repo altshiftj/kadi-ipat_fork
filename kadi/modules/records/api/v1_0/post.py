@@ -176,7 +176,7 @@ def add_record_group_role(id, schema):
 )
 @status(413, "An upload quota was exceeded.")
 def new_upload(id, schema):
-    """Initiate a new upload in the record specified by the given *id*.
+    """Initiate a new chunked upload in the record specified by the given *id*.
 
     Once the new upload is initiated, the actual file chunks can be uploaded by sending
     one or more *PUT* requests to the endpoint specified in the
