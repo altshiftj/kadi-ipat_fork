@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import zipfile
 from contextlib import contextmanager
 
 from flask import current_app
@@ -243,16 +242,12 @@ def download_file(file):
 
 
 def stream_files(record):
-    """Stream all files of a record to a client for downloading.
-
-    All files will be compressed in a ZIP archive on the fly. Note that due to this, the
-    response will not include a "Content-Length" header, as the final size of the
-    archive is not known at this point in time, and "X-Sendfile" cannot be used either.
+    """Stream all files of a record to a client as ZIP archive for downloading.
 
     :param record: The record the files belong to.
     :return: The response object.
     """
-    zip_stream = ZipStream(compress_type=zipfile.ZIP_DEFLATED)
+    zip_stream = ZipStream(sized=True)
 
     for file in record.active_files:
         storage = get_storage(file.storage_type)
@@ -261,9 +256,11 @@ def stream_files(record):
         if filepath is not None:
             zip_stream.add_path(filepath, arcname=file.name)
 
+    # Manually build the response to include the correct "Content-Length" header.
     headers = {
         "Cache-Control": "no-cache, max-age=0",
         "Content-Disposition": f"attachment; filename={record.identifier}.zip",
+        "Content-Length": len(zip_stream),
     }
     return current_app.response_class(
         zip_stream, mimetype="application/zip", headers=headers

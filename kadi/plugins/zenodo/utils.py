@@ -141,10 +141,6 @@ class ZipStreamGenerator(BaseStreamGenerator):
         task,
         update_task=True,
     ):
-        # The ZIP stream needs to keep track of its size, since we need to specify the
-        # "Content-Length" header for the Zenodo upload to work correctly (see also
-        # https://github.com/zenodo/zenodo/issues/1986). Unfortunately, the archive
-        # cannot be compressed when doing this.
         self.zip_stream = ZipStream(sized=True)
         self.task = task
         self.update_task = update_task
