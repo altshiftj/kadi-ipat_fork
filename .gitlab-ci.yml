@@ -35,7 +35,7 @@ npm-audit:
   stage: pre
   tags:
     - docker
-  image: node:14-buster
+  image: node:16-buster
   script:
     - npm install
     - npm run audit
@@ -112,7 +112,7 @@ test-assets:
   stage: test
   tags:
     - docker
-  image: node:14-buster
+  image: node:16-buster
   script:
     - npm install
     - npm run build

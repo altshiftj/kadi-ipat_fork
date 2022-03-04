@@ -15,13 +15,13 @@ Node.js
 ~~~~~~~
 
 `Node.js <https://nodejs.org/en>`__, including `npm <https://www.npmjs.com>`__, are used
-for managing the frontend dependencies and building/compiling the asset bundles. They
-can be installed using:
+for managing the frontend dependencies and building/compiling the asset bundles. The
+current LTS version can be installed using:
 
 .. code-block:: bash
 
     sudo apt install curl
-    curl -sL https://deb.nodesource.com/setup_14.x | sudo bash -
+    curl -fsSL https://deb.nodesource.com/setup_16.x | sudo bash -
     sudo apt install nodejs
 
 Elasticsearch
