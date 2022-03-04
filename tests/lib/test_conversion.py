@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from kadi.lib.conversion import clamp
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_boolean_string
@@ -60,6 +61,18 @@ def test_recode_string():
         recode_string(b"\xc3\x83\xc2\xb6".decode(), from_encoding="latin-1").encode()
         == b"\xc3\xb6"
     )
+
+
+def test_clamp():
+    """Test is values are clamped correctly."""
+    min_value = 1
+    max_value = 10
+
+    assert clamp(0, min_value, max_value) == 1
+    assert clamp(1, min_value, max_value) == 1
+    assert clamp(2, min_value, max_value) == 2
+    assert clamp(10, min_value, max_value) == 10
+    assert clamp(11, min_value, max_value) == 10
 
 
 def test_parse_datetime_string():

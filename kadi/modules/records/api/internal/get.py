@@ -86,14 +86,13 @@ def get_record_export_internal(id, export_type, qparams):
 @bp.get("/records/<int:id>/records/graph", v=None)
 @permission_required("read", "record", "id")
 @internal
-@qparam("depth", default=1, parse=int)
+@qparam("depth", default=1, parse=[int, lambda x: clamp(x, 1, 3)])
 @qparam("direction")
 def get_record_links_graph(id, qparams):
     """Get all links of a record for visualizing them in a graph."""
     record = Record.query.get_active_or_404(id)
-    depth = clamp(qparams["depth"], 1, 3)
 
-    data = _get_record_links_graph(record, depth, qparams["direction"])
+    data = _get_record_links_graph(record, qparams["depth"], qparams["direction"])
     return json_response(200, data)
 
 

@@ -113,13 +113,7 @@ def clamp(value, min_value, max_value):
     :param max_value: The maximum value.
     :return: The clamped or unmodified value.
     """
-    if value < min_value:
-        return min_value
-
-    if value > max_value:
-        return max_value
-
-    return value
+    return min(max(value, min_value), max_value)
 
 
 def none(value):
