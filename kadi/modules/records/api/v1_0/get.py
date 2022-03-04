@@ -589,10 +589,7 @@ def get_file(record_id, file_id):
     given *record_id*.
     """
     record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_active_or_404(file_id)
-
-    if record.id != file.record_id:
-        return json_error_response(404)
+    file = record.active_files.filter(File.id == file_id).first_or_404()
 
     return json_response(200, FileSchema().dump(file))
 
@@ -608,9 +605,7 @@ def get_file_by_name(record_id, filename):
     the given *record_id*.
     """
     record = Record.query.get_active_or_404(record_id)
-    file = record.files.filter(
-        File.name == filename, File.state == "active"
-    ).first_or_404()
+    file = record.active_files.filter(File.name == filename).first_or_404()
 
     return json_response(200, FileSchema().dump(file))
 
@@ -626,10 +621,7 @@ def download_file(record_id, file_id):
     given *record_id* as attachment.
     """
     record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_active_or_404(file_id)
-
-    if record.id != file.record_id:
-        return json_error_response(404)
+    file = record.active_files.filter(File.id == file_id).first_or_404()
 
     response = _download_file(file)
 

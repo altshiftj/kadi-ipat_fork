@@ -133,10 +133,7 @@ def delete_file(record_id, file_id):
     given *record_id*.
     """
     record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_active_or_404(file_id)
-
-    if record.id != file.record_id:
-        return json_error_response(404)
+    file = record.active_files.filter(File.id == file_id).first_or_404()
 
     _delete_file(file)
     return json_response(204)

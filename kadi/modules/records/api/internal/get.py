@@ -108,10 +108,7 @@ def get_file_preview(record_id, file_id):
     preview the file using the returned URL.
     """
     record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_active_or_404(file_id)
-
-    if record.id != file.record_id:
-        return json_error_response(404)
+    file = record.active_files.filter(File.id == file_id).first_or_404()
 
     preview_data = get_preview_data(file)
 
@@ -127,10 +124,7 @@ def get_file_preview(record_id, file_id):
 def preview_file(record_id, file_id):
     """Preview a file directly in the browser."""
     record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_active_or_404(file_id)
-
-    if record.id != file.record_id:
-        return json_error_response(404)
+    file = record.active_files.filter(File.id == file_id).first_or_404()
 
     if file.magic_mimetype in [
         *current_app.config["IMAGE_MIMETYPES"],

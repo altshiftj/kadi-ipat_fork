@@ -62,9 +62,9 @@ def edit_file_data(record_id, file_id, schema):
     upload.
     """
     record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_active_or_404(file_id)
+    file = record.active_files.filter(File.id == file_id).first_or_404()
 
-    if record.id != file.record_id or file.storage_type != "local":
+    if file.storage_type != "local":
         return json_error_response(404)
 
     data = schema.load_or_400()

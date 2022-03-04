@@ -410,10 +410,7 @@ def delete_record(id):
 def view_file(record_id, file_id):
     """Page to view a file of a record."""
     record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_active_or_404(file_id)
-
-    if record.id != file.record_id:
-        abort(404)
+    file = record.active_files.filter(File.id == file_id).first_or_404()
 
     return render_template(
         "records/view_file.html",
@@ -433,10 +430,7 @@ def view_file(record_id, file_id):
 def edit_file(record_id, file_id):
     """Page to edit the metadata of an an existing file of a record."""
     record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_active_or_404(file_id)
-
-    if record.id != file.record_id:
-        abort(404)
+    file = record.active_files.filter(File.id == file_id).first_or_404()
 
     form = EditFileForm(file)
     if form.validate_on_submit():
@@ -461,10 +455,7 @@ def delete_file(record_id, file_id):
     Does basically the same as the corresponding API endpoint.
     """
     record = Record.query.get_active_or_404(record_id)
-    file = File.query.get_active_or_404(file_id)
-
-    if record.id != file.record_id:
-        abort(404)
+    file = record.active_files.filter(File.id == file_id).first_or_404()
 
     _delete_file(file)
 
