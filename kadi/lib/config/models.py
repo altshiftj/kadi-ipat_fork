@@ -17,11 +17,11 @@ from sqlalchemy.exc import IntegrityError
 from kadi.ext.db import db
 from kadi.lib.db import composite_index
 from kadi.lib.db import NestedTransaction
-from kadi.lib.db import TimestampMixin
+from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.utils import SimpleReprMixin
 
 
-class ConfigItem(SimpleReprMixin, TimestampMixin, db.Model):
+class ConfigItem(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """Model to store global or user-specific config items."""
 
     class Meta:

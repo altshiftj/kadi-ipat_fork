@@ -15,14 +15,14 @@ from flask_babel import lazy_gettext as _l
 
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
-from kadi.lib.db import TimestampMixin
+from kadi.lib.db import StateTimestampMixin
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.tags.core import TaggingMixin
 from kadi.lib.utils import SimpleReprMixin
 
 
 class Collection(
-    SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.Model
+    SimpleReprMixin, SearchableMixin, StateTimestampMixin, TaggingMixin, db.Model
 ):
     """Model to represent record collections."""
 

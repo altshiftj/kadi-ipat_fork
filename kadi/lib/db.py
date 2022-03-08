@@ -52,8 +52,8 @@ class UTCDateTime(db.TypeDecorator):
         return value.replace(tzinfo=timezone.utc)
 
 
-class TimestampMixin:
-    """Mixin for SQLAlchemy models to add timestamp columns."""
+class BaseTimestampMixin:
+    """Base mixin class for SQLAlchemy models to add timestamp columns."""
 
     created_at = db.Column(UTCDateTime, default=utcnow, nullable=False)
     """The date and time an object has been created at.
@@ -64,41 +64,11 @@ class TimestampMixin:
     last_modified = db.Column(UTCDateTime, default=utcnow, nullable=False)
     """The date and time an object was last modified.
 
-    After calling :meth:`register_timestamp_listener` this timestamp will automatically
-    get updated if any column (including multivalued relationships) of the model using
-    this mixin is updated. Always uses the current UTC time as initial value.
+    After calling :meth:`register_timestamp_listener` for an inheriting mixin class,
+    this timestamp can automatically get updated by implementing
+    "_before_flush_timestamp" as a class method. Always uses the current UTC time as
+    initial value.
     """
-
-    @classmethod
-    def _before_flush_timestamp(cls, session, flush_context, instances):
-        for obj in session.dirty:
-            if isinstance(obj, cls) and session.is_modified(obj):
-                update_timestamp = True
-
-                # Do not update the timestamp if the state of the object (if present) is
-                # not active, except for when it just changed.
-                if getattr(obj, "state", "active") != "active":
-                    history = db.inspect(obj).attrs.state.load_history()
-
-                    if not history.deleted or history.deleted[0] != "active":
-                        # Do not return here, as that seems to break the event chain.
-                        update_timestamp = False
-
-                if update_timestamp:
-                    # Do not update the timestamp if only changes in relationships
-                    # occured and none of the related objects' state (if present) is
-                    # active.
-                    for attr in db.inspect(obj).attrs:
-                        history = attr.load_history()
-                        items = list(history.added) + list(history.deleted)
-
-                        for item in items:
-                            if (
-                                not isinstance(item, db.Model)
-                                or getattr(item, "state", "active") == "active"
-                            ):
-                                obj.last_modified = utcnow()
-                                break
 
     @classmethod
     def register_timestamp_listener(cls):
@@ -113,7 +83,76 @@ class TimestampMixin:
 
     def update_timestamp(self):
         """Manually trigger an update to the last modification timestamp."""
-        if getattr(self, "state", "active") == "active":
+        self.last_modified = utcnow()
+
+
+class SimpleTimestampMixin(BaseTimestampMixin):
+    """Timestamp mixin class which updates the timestamp based on regular columns.
+
+    Regular columns refers to all columns which are not relationships, i.e. changes in
+    relationship-based collections are ignored.
+    """
+
+    @classmethod
+    def _before_flush_timestamp(cls, session, flush_context, instances):
+        for obj in session.dirty:
+            if isinstance(obj, cls) and session.is_modified(obj):
+                for attr in db.inspect(obj).attrs:
+                    history = attr.load_history()
+
+                    if history.has_changes() and is_column(obj.__class__, attr.key):
+                        obj.last_modified = utcnow()
+                        break
+
+
+class StateTimestampMixin(BaseTimestampMixin):
+    """Timestamp mixin class which updates the timestamp based on an object's state.
+
+    Both changes in regular columns as well as relationship-based collections are
+    considered, however, changes in objects that are not "active" are ignored. An object
+    being "active" refers to the value of its ``state`` attribute, which needs to be
+    present in an inheriting model.
+    """
+
+    @classmethod
+    def _before_flush_timestamp(cls, session, flush_context, instances):
+        for obj in session.dirty:
+            if isinstance(obj, cls) and session.is_modified(obj):
+                # Do not update the timestamp if the state of the object (if present) is
+                # not active, except for when it just changed.
+                if obj.state != "active":
+                    history = db.inspect(obj).attrs.state.load_history()
+
+                    if not history.deleted or history.deleted[0] != "active":
+                        continue
+
+                timestamp_updated = False
+
+                # Do not update the timestamp if only changes in relationship-based
+                # collections occured and none of the related objects' state, if
+                # present, is active.
+                for attr in db.inspect(obj).attrs:
+                    if timestamp_updated:
+                        break
+
+                    history = attr.load_history()
+                    items = list(history.added) + list(history.deleted)
+
+                    for item in items:
+                        if (
+                            not isinstance(item, db.Model)
+                            or getattr(item, "state", "active") == "active"
+                        ):
+                            obj.last_modified = utcnow()
+                            timestamp_updated = True
+                            break
+
+    def update_timestamp(self):
+        """Manually trigger an update to the last modification timestamp.
+
+        Only actually triggers the update if the ``state`` of the object is "active".
+        """
+        if self.state == "active":
             self.last_modified = utcnow()
 
 
@@ -314,7 +353,7 @@ def get_class_of_relationship(model, attr):
 
 
 def is_column(model, attr):
-    """Check if a models attribute is a normal column.
+    """Check if a model's attribute is a regular column.
 
     :param model: The model that contains the column.
     :param attr: Name of the attribute.
@@ -328,7 +367,8 @@ def get_column_type(model, attr):
 
     :param model: The model that contains the column.
     :param attr: Name of the column.
-    :return: The type of the column or ``None`` if the attribute is not a normal column.
+    :return: The type of the column or ``None`` if the attribute is not a regular
+        column.
     """
     if is_column(model, attr):
         return getattr(model, attr).property.columns[0].type
@@ -337,7 +377,7 @@ def get_column_type(model, attr):
 
 
 def is_relationship(model, attr):
-    """Check if a models attribute is a relationship.
+    """Check if a model's attribute is a relationship.
 
     :param model: The model that contains the column.
     :param attr: Name of the attribute.
@@ -347,7 +387,7 @@ def is_relationship(model, attr):
 
 
 def is_many_relationship(model, attr):
-    """Check if a models attribute is a many-relationship.
+    """Check if a model's attribute is a many-relationship.
 
     :param model: The model that contains the column.
     :param attr: Name of the attribute.

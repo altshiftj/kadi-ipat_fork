@@ -16,12 +16,12 @@ from sqlalchemy.dialects.postgresql import UUID
 
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
-from kadi.lib.db import TimestampMixin
+from kadi.lib.db import StateTimestampMixin
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.utils import SimpleReprMixin
 
 
-class Group(SimpleReprMixin, SearchableMixin, TimestampMixin, db.Model):
+class Group(SimpleReprMixin, SearchableMixin, StateTimestampMixin, db.Model):
     """Model to represent user groups."""
 
     class Meta:

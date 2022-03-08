@@ -20,13 +20,13 @@ from werkzeug.security import generate_password_hash
 import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
-from kadi.lib.db import TimestampMixin
+from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.jwt import decode_jwt
 from kadi.lib.jwt import encode_jwt
 from kadi.lib.utils import SimpleReprMixin
 
 
-class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
+class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     """Model to represent users.
 
     In general, every resource that a user "owns" should be linked to this model. Each
@@ -217,7 +217,7 @@ class User(SimpleReprMixin, TimestampMixin, UserMixin, db.Model):
         return user
 
 
-class Identity(SimpleReprMixin, TimestampMixin, db.Model):
+class Identity(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """Model to represent base identities.
 
     This model uses its :attr:`type` column to specify different types of identities.

@@ -40,7 +40,7 @@ from kadi.modules.records.models import Record
 
 
 def test_utc_date_time(db, dummy_record):
-    """Test if the custom UTCDateTime type for dates works correctly."""
+    """Test if the custom "UTCDateTime" type for dates works correctly."""
     current_local_time = datetime.now()
     dummy_record.created_at = current_local_time
 
@@ -51,8 +51,33 @@ def test_utc_date_time(db, dummy_record):
     assert dummy_record.created_at.tzinfo == timezone.utc
 
 
-def test_timestamp_mixin(db, dummy_collection, dummy_record, dummy_user):
-    """Test if timestamps of database objects update correctly."""
+def test_simple_timestamp_mixin(db, dummy_user, new_record):
+    """Test if the "SimpleTimestampMixin" works correctly."""
+
+    # Check if the timestamp gets updated when manually updating it.
+    prev_timestamp = dummy_user.last_modified
+    dummy_user.update_timestamp()
+
+    assert dummy_user.last_modified != prev_timestamp
+
+    # Check if the timestamp gets updated when changing a user attribute.
+    prev_timestamp = dummy_user.last_modified
+    dummy_user.about = "test"
+    db.session.commit()
+
+    assert dummy_user.last_modified != prev_timestamp
+
+    # Check if the timestamp stays unchanged when modifying a relationship by creating a
+    # new record with the dummy user as creator.
+    prev_timestamp = dummy_user.last_modified
+    new_record()
+    db.session.commit()
+
+    assert dummy_user.last_modified == prev_timestamp
+
+
+def test_state_timestamp_mixin(db, dummy_collection, dummy_record, dummy_user):
+    """Test if the "StateTimestampMixin" works correctly."""
 
     # Check if the timestamp gets updated when setting the state to deleted.
     prev_timestamp = dummy_record.last_modified
@@ -182,6 +207,7 @@ def test_get_column_type(db):
 def test_is_column():
     """Test if columns of a model are determined correctly."""
     assert is_column(Record, "identifier")
+    assert is_column(Record, "user_id")
     assert not is_column(Record, "creator")
 
 
@@ -191,6 +217,7 @@ def test_is_relationship():
     assert is_relationship(Record, "files")
     assert is_relationship(Record, "collections")
     assert not is_relationship(Record, "identifier")
+    assert not is_relationship(Record, "user_id")
 
 
 def test_is_many_relationship():
@@ -199,6 +226,7 @@ def test_is_many_relationship():
     assert is_many_relationship(Record, "collections")
     assert not is_many_relationship(Record, "creator")
     assert not is_many_relationship(Record, "identifier")
+    assert not is_many_relationship(Record, "user_id")
 
 
 def test_escape_like():

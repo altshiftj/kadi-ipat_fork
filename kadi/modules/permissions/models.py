@@ -17,7 +17,7 @@ from sqlalchemy.orm import validates
 from kadi.ext.db import db
 from kadi.lib.db import check_constraint
 from kadi.lib.db import composite_index
-from kadi.lib.db import TimestampMixin
+from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import unique_constraint
 from kadi.lib.utils import SimpleReprMixin
 
@@ -193,7 +193,7 @@ class Role(SimpleReprMixin, db.Model):
         return role
 
 
-class RoleRule(SimpleReprMixin, TimestampMixin, db.Model):
+class RoleRule(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """Model to represent role rules.
 
     Role rules can be used to automate permission management by automatically granting

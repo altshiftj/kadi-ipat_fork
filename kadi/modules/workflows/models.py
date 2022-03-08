@@ -15,11 +15,11 @@ from sqlalchemy.dialects.postgresql import JSONB
 
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
-from kadi.lib.db import TimestampMixin
+from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.utils import SimpleReprMixin
 
 
-class Workflow(SimpleReprMixin, TimestampMixin, db.Model):
+class Workflow(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """Model to represent workflows.
 
     Currently not used anymore, as workflows are represented as record files.

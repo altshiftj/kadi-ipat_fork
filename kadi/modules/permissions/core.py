@@ -20,10 +20,10 @@ from .models import Role
 from .models import RoleRule
 from kadi.ext.db import db
 from kadi.lib.cache import memoize_request
+from kadi.lib.db import BaseTimestampMixin
 from kadi.lib.db import escape_like
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.db import NestedTransaction
-from kadi.lib.db import TimestampMixin
 from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
@@ -198,7 +198,7 @@ def add_role(subject, object_name, object_id, role_name, update_timestamp=True):
     :param role_name: The name of the role.
     :param update_timestamp: (optional) Flag indicating whether the timestamp of the
         underlying object should be updated or not. The object needs to implement
-        :class:`.TimestampMixin` in that case.
+        :class:`.BaseTimestampMixin` in that case.
     :return: ``True`` if the role was added successfully, ``False`` if the subject
         already has a role related to the given object.
     :raises ValueError: If no object or role with the given arguments exists or when
@@ -230,7 +230,11 @@ def add_role(subject, object_name, object_id, role_name, update_timestamp=True):
     with NestedTransaction(exc=IntegrityError) as t:
         subject.roles.append(role)
 
-    if t.success and update_timestamp and isinstance(object_instance, TimestampMixin):
+    if (
+        t.success
+        and update_timestamp
+        and isinstance(object_instance, BaseTimestampMixin)
+    ):
         object_instance.update_timestamp()
 
     return t.success
@@ -244,7 +248,7 @@ def remove_role(subject, object_name, object_id, update_timestamp=True):
     :param object_id: The ID of the object.
     :param update_timestamp: (optional) Flag indicating whether the timestamp of the
         underlying object should be updated or not. The object needs to implement
-        :class:`.TimestampMixin` in that case.
+        :class:`.BaseTimestampMixin` in that case.
     :return: ``True`` if the role was removed successfully, ``False`` if there was no
         role to remove.
     :raises ValueError: If no object with the given arguments exists.
@@ -269,7 +273,11 @@ def remove_role(subject, object_name, object_id, update_timestamp=True):
         for role in roles:
             subject.roles.remove(role)
 
-    if t.success and update_timestamp and isinstance(object_instance, TimestampMixin):
+    if (
+        t.success
+        and update_timestamp
+        and isinstance(object_instance, BaseTimestampMixin)
+    ):
         object_instance.update_timestamp()
 
     return t.success
@@ -386,7 +394,7 @@ def create_role_rule(
     :param condition: The condition of the role rule.
     :param update_timestamp: (optional) Flag indicating whether the timestamp of the
         underlying object should be updated or not. The object needs to implement
-        :class:`.TimestampMixin` in that case.
+        :class:`.BaseTimestampMixin` in that case.
     :return: The created role rule or ``None`` if the role rule could not be created.
     """
     model = get_class_by_tablename(object_name)
@@ -406,7 +414,7 @@ def create_role_rule(
     if not isinstance(condition, dict):
         return None
 
-    if update_timestamp and isinstance(object_instance, TimestampMixin):
+    if update_timestamp and isinstance(object_instance, BaseTimestampMixin):
         object_instance.update_timestamp()
 
     return RoleRule.create(role=role, type=rule_type, condition=condition)
@@ -418,14 +426,14 @@ def remove_role_rule(role_rule, update_timestamp=True):
     :param role_role: The role rule to remove.
     :param update_timestamp: (optional) Flag indicating whether the timestamp of the
         underlying object should be updated or not. The object needs to implement
-        :class:`.TimestampMixin` in that case.
+        :class:`.BaseTimestampMixin` in that case.
     """
     role = role_rule.role
 
     model = get_class_by_tablename(role.object)
     object_instance = model.query.get(role.object_id)
 
-    if update_timestamp and isinstance(object_instance, TimestampMixin):
+    if update_timestamp and isinstance(object_instance, BaseTimestampMixin):
         object_instance.update_timestamp()
 
     db.session.delete(role_rule)

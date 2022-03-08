@@ -43,7 +43,8 @@ from kadi.lib.api.models import AccessTokenScope
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.config.models import ConfigItem
 from kadi.lib.conversion import truncate
-from kadi.lib.db import TimestampMixin
+from kadi.lib.db import SimpleTimestampMixin
+from kadi.lib.db import StateTimestampMixin
 from kadi.lib.format import duration
 from kadi.lib.format import filesize
 from kadi.lib.licenses.models import License
@@ -105,6 +106,7 @@ from kadi.plugins import impl
 from kadi.plugins import run_hook
 from kadi.plugins import spec
 from kadi.plugins import template_hook
+
 
 # This warning can happen when accessing the server the application runs on directly by
 # IP address. Werkzeug will just return an invalid match (404) in this case, triggering
@@ -332,7 +334,9 @@ def _init_app(app):
 
     setup_revisions()
     init_auth_providers(app)
-    TimestampMixin.register_timestamp_listener()
+
+    SimpleTimestampMixin.register_timestamp_listener()
+    StateTimestampMixin.register_timestamp_listener()
 
 
 def _register_blueprints(app):

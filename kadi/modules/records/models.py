@@ -26,14 +26,17 @@ from .extras import ExtrasJSONB
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import NestedTransaction
-from kadi.lib.db import TimestampMixin
+from kadi.lib.db import SimpleTimestampMixin
+from kadi.lib.db import StateTimestampMixin
 from kadi.lib.db import unique_constraint
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.tags.core import TaggingMixin
 from kadi.lib.utils import SimpleReprMixin
 
 
-class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.Model):
+class Record(
+    SimpleReprMixin, SearchableMixin, StateTimestampMixin, TaggingMixin, db.Model
+):
     """Model to represent records."""
 
     class Meta:
@@ -263,7 +266,7 @@ class Record(SimpleReprMixin, SearchableMixin, TimestampMixin, TaggingMixin, db.
         return record
 
 
-class RecordLink(SimpleReprMixin, TimestampMixin, db.Model):
+class RecordLink(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """Model to represent directional links between records containing metadata."""
 
     class Meta:
@@ -319,7 +322,7 @@ class RecordLink(SimpleReprMixin, TimestampMixin, db.Model):
         return record_link
 
 
-class File(SimpleReprMixin, TimestampMixin, db.Model):
+class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     """Model to represent files belonging to records."""
 
     class Meta:
@@ -453,7 +456,7 @@ class File(SimpleReprMixin, TimestampMixin, db.Model):
         return file
 
 
-class TemporaryFile(SimpleReprMixin, TimestampMixin, db.Model):
+class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
     """Model to represent temporary files belonging to records.
 
     Currently not used anymore, as the only previous usage, packaging multiple record
@@ -568,7 +571,7 @@ class TemporaryFile(SimpleReprMixin, TimestampMixin, db.Model):
         return temporary_file
 
 
-class Upload(SimpleReprMixin, TimestampMixin, db.Model):
+class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     """Model to represent uploads of local files belonging to records."""
 
     class Meta:

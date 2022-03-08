@@ -15,12 +15,12 @@ from flask_babel import lazy_gettext as _l
 
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
-from kadi.lib.db import TimestampMixin
+from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.utils import SimpleReprMixin
 from kadi.modules.records.extras import ExtrasJSONB
 
 
-class Template(SimpleReprMixin, TimestampMixin, db.Model):
+class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """Model to represent generic templates."""
 
     class Meta:

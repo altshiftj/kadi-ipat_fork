@@ -20,11 +20,11 @@ from sqlalchemy.dialects.postgresql import UUID
 from kadi.ext.db import db
 from kadi.lib.db import composite_index
 from kadi.lib.db import generate_check_constraints
-from kadi.lib.db import TimestampMixin
+from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.utils import SimpleReprMixin
 
 
-class Task(SimpleReprMixin, TimestampMixin, db.Model):
+class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """Model to represent tasks."""
 
     class Meta:
