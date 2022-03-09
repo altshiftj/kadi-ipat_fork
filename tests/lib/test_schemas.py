@@ -25,40 +25,57 @@ from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
 
-def test_kadi_schema(request_context):
+@pytest.mark.parametrize(
+    "data,is_valid",
+    [(None, False), ({"title": "test"}, False), ({"identifier": "test"}, True)],
+)
+def test_kadi_schema(data, is_valid, request_context):
     """Test if the custom schema base class works correctly."""
     schema = RecordSchema(only=["identifier"])
-
     assert not schema._internal
 
-    schema.load_or_400({"identifier": "test"})
-
-    with pytest.raises(HTTPException):
-        schema.load_or_400(data=None)
-
-    with pytest.raises(HTTPException):
-        schema.load_or_400(data={"title": "test"})
+    if is_valid:
+        schema.load_or_400(data)
+    else:
+        with pytest.raises(HTTPException):
+            schema.load_or_400(data)
 
 
-def test_non_empty_string():
+@pytest.mark.parametrize(
+    "data,filters,result",
+    [
+        (None, [], None),
+        (" ", [], None),
+        ("test", [], "test"),
+        (" test ", [], " test "),
+        (" Test ", [lower, strip], "test"),
+    ],
+)
+def test_non_empty_string(data, filters, result):
     """Test if the custom "NonEmptyString" fields works correctly."""
-    assert NonEmptyString().deserialize("test") == "test"
-    assert NonEmptyString().deserialize(" test ") == " test "
-    assert NonEmptyString(filters=[lower, strip]).deserialize(" Test ") == "test"
+    field = NonEmptyString(filters=filters)
 
-    with pytest.raises(ValidationError):
-        NonEmptyString().deserialize(" ")
+    if result is not None:
+        assert field.deserialize(data) == result
+    else:
+        with pytest.raises(ValidationError):
+            NonEmptyString().deserialize(data)
 
 
-def test_sorted_pluck():
+@pytest.mark.parametrize(
+    "data,many,result",
+    [
+        (None, False, None),
+        ({"name": "test"}, False, "test"),
+        ([{"name": "b"}, {"name": "a"}, {"name": "c"}], True, ["a", "b", "c"]),
+    ],
+)
+def test_sorted_pluck(data, many, result):
     """Test if the custom "SortedPluck" fields works correctly."""
     assert (
-        SortedPluck(TagSchema, "name")._serialize({"name": "test"}, "name", None)
-        == "test"
+        SortedPluck(TagSchema, "name", many=many)._serialize(data, "name", None)
+        == result
     )
-    assert SortedPluck(TagSchema, "name", many=True)._serialize(
-        [{"name": "b"}, {"name": "a"}, {"name": "c"}], "name", None
-    ) == ["a", "b", "c"]
 
 
 def test_check_duplicate_identifier(dummy_record):

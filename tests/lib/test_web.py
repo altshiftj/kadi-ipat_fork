@@ -29,6 +29,7 @@ from kadi.lib.web import url_for
 
 def test_qparam():
     """Test if the "qparam" decorator works correctly."""
+
     # pylint: disable=no-value-for-parameter
     @qparam("var_1", location="param_1", multiple=True, parse=int)
     @qparam("param_2", multiple=True, default="ignored", parse=[float, int])
@@ -56,6 +57,7 @@ def test_qparam():
 
 def test_paginated():
     """Test if the "paginated" decorator works correctly."""
+
     # pylint: disable=no-value-for-parameter
     @paginated
     def _paginated_func(page, per_page):
@@ -89,10 +91,12 @@ def test_url_for(api_client, client, dummy_access_token):
 
     # Test the API versioning with a request context.
     with api_client(dummy_access_token) as _api_client:
+        # Make a request to a non-versioned endpoint.
         _api_client.get(url_for("api.index"))
 
         assert url_for("api.index") == f"{base_url}/api"
 
+        # Make a request to a versioned endpoint.
         _api_client.get(url_for("api.index_v1_0"))
 
         assert url_for("api.index") == f"{base_url}/api/v1.0"

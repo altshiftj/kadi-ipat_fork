@@ -44,6 +44,7 @@ class ExportFilterField(JSONField):
 
         if valuelist:
             if not isinstance(self.data, dict):
+                self.data = self.default
                 raise ValueError(_("Invalid data structure."))
 
 

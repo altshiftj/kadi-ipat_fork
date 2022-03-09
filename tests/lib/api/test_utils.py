@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
+
 from kadi.lib.api.models import AccessToken
 from kadi.lib.api.utils import get_api_access_token
 from kadi.lib.api.utils import get_api_version
@@ -19,43 +21,46 @@ from kadi.lib.api.utils import is_internal_api_request
 from kadi.lib.web import url_for
 
 
-def test_is_api_request(client, user_session):
+@pytest.mark.parametrize(
+    "endpoint,result",
+    [("main.index", False), ("api.index", True), ("api.index_v1_0", True)],
+)
+def test_is_api_request(endpoint, result, client, user_session):
     """Test if API requests are detected correctly."""
     with user_session():
-        client.get(url_for("main.index"))
-        assert not is_api_request()
-
-        client.get(url_for("api.index"))
-        assert is_api_request()
-
-        client.get(url_for("api.index_v1_0"))
-        assert is_api_request()
+        client.get(url_for(endpoint))
+        assert is_api_request() is result
 
 
-def test_is_internal_api_request(client, user_session):
+@pytest.mark.parametrize(
+    "endpoint,internal,result",
+    [
+        ("api.index", False, False),
+        ("main.index", True, False),
+        ("api.index", True, True),
+    ],
+)
+def test_is_internal_api_request(endpoint, internal, result, client, user_session):
     """Test if internal API requests are detected correctly."""
     with user_session():
-        client.get(url_for("api.index"))
-        assert not is_internal_api_request()
-
-        client.get(url_for("main.index", _internal=True))
-        assert not is_internal_api_request()
-
-        client.get(url_for("api.index", _internal=True))
-        assert is_internal_api_request()
+        values = {"_internal": True} if internal else {}
+        client.get(url_for(endpoint, **values))
+        assert is_internal_api_request() is result
 
 
-def test_get_api_version(client, user_session):
+@pytest.mark.parametrize(
+    "endpoint,version",
+    [
+        ("api.index", None),
+        ("main.index", None),
+        ("api.index_v1_0", "1.0"),
+    ],
+)
+def test_get_api_version(endpoint, version, client, user_session):
     """Test if API versions are determined correctly."""
     with user_session():
-        client.get(url_for("api.index"))
-        assert get_api_version() is None
-
-        client.get(url_for("main.index"))
-        assert get_api_version() is None
-
-        client.get(url_for("api.index_v1_0"))
-        assert get_api_version() == "1.0"
+        client.get(url_for(endpoint))
+        assert get_api_version() == version
 
 
 def test_get_api_access_token(api_client, dummy_access_token):

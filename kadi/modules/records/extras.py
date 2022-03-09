@@ -343,6 +343,8 @@ class ExtrasField(JSONField):
         super().__init__(*args, **kwargs)
 
     def _extras_to_formdata(self, extras, errors):
+        # Try to merge the given extras and validation errors into suitable form data,
+        # as far as possible.
         formdata = []
 
         for index, extra in enumerate(extras):
@@ -381,7 +383,9 @@ class ExtrasField(JSONField):
         return formdata
 
     def _value(self):
+        # Always try to use the raw form data first, if applicable.
         if self.raw_data:
+            # Verify the basic structure of the raw data again.
             try:
                 extras = json.loads(self.raw_data[0])
             except:
@@ -390,9 +394,9 @@ class ExtrasField(JSONField):
             if not isinstance(extras, list):
                 return []
 
-            # Merge the validation errors into the formdata, as far as possible.
             return self._extras_to_formdata(extras, self._validation_errors)
 
+        # Otherwise, use the data that was directly supplied, if applicable.
         if self.data:
             return self._extras_to_formdata(self.data, {})
 
@@ -408,4 +412,5 @@ class ExtrasField(JSONField):
 
             except ValidationError as e:
                 self._validation_errors = e.messages
+                self.data = self.default
                 raise ValueError(_("Invalid extra metadata.")) from e

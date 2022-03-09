@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
 from werkzeug.datastructures import MultiDict
 
 from kadi.lib.config.core import get_sys_config
@@ -21,26 +22,31 @@ from kadi.modules.sysadmin.forms import BaseConfigForm
 from kadi.modules.sysadmin.forms import NavFooterField
 
 
-def test_nav_footer_field():
+@pytest.mark.parametrize(
+    "data,is_valid,result",
+    [
+        (None, True, []),
+        ({"test": '[["foo", "bar"]]'}, True, [["foo", "bar"]]),
+        ({"test": '["foo", "bar"}'}, False, "Invalid JSON data."),
+        ({"test": '["foo", "bar"]'}, False, "Invalid data structure."),
+        ({"test": '{"foo": "bar"}'}, False, "Invalid data structure."),
+    ],
+)
+def test_nav_footer_field(data, is_valid, result):
     """Test if the custom "NavFooterField" works correctly."""
 
     class _TestForm(KadiForm):
         test = NavFooterField("Test")
 
-    form = _TestForm(formdata=MultiDict())
+    form = _TestForm(formdata=MultiDict(data))
 
-    assert form.validate
-    assert form.test.data == []
+    assert form.validate() is is_valid
 
-    form = _TestForm(formdata=MultiDict({"test": '[["foo", "bar"]]'}))
-
-    assert form.validate
-    assert form.test.data == [["foo", "bar"]]
-
-    form = _TestForm(formdata=MultiDict({"test": '{"foo": "bar"}'}))
-
-    assert not form.validate()
-    assert "Invalid data structure." in form.errors["test"]
+    if is_valid:
+        assert form.test.data == result
+    else:
+        assert form.test.data == []
+        assert result in form.errors["test"]
 
 
 def test_base_config_form():

@@ -338,43 +338,59 @@ def test_extra_schema_error(data, is_template):
         ExtraSchema(is_template=is_template).load(data)
 
 
-def test_extras_field():
+@pytest.mark.parametrize(
+    "data,is_valid,result,formdata",
+    [
+        (None, True, [], []),
+        ("[", False, "Invalid JSON data.", []),
+        (
+            [{"type": "str", "key": "test"}],
+            True,
+            [{"type": "str", "key": "test", "value": None}],
+            [
+                {
+                    "type": {"value": "str", "errors": []},
+                    "key": {"value": "test", "errors": []},
+                    "value": {"value": None, "errors": []},
+                    "unit": {"value": None, "errors": []},
+                    "validation": {"value": None, "errors": []},
+                }
+            ],
+        ),
+        (
+            [{"type": "str", "key": "test", "validation": {"required": True}}],
+            False,
+            "Invalid extra metadata.",
+            [
+                {
+                    "type": {"value": "str", "errors": []},
+                    "key": {"value": "test", "errors": []},
+                    "value": {"value": None, "errors": ["Value is required."]},
+                    "unit": {"value": None, "errors": []},
+                    "validation": {"value": {"required": True}, "errors": []},
+                }
+            ],
+        ),
+    ],
+)
+def test_extras_field(data, is_valid, result, formdata):
     """Test if the extras form field works correctly."""
-    data = [
-        {
-            "type": "str",
-            "key": "test",
-            "value": None,
-            "validation": {"required": True},
-        }
-    ]
 
     class _TestForm(KadiForm):
-        test = ExtrasField(is_template=True)
+        test = ExtrasField(is_template=False)
 
-    form = _TestForm(formdata=MultiDict())
+    if isinstance(data, list):
+        data = {"test": json.dumps(data)}
+    elif data is not None:
+        data = {"test": data}
 
-    assert form.validate
-    assert form.test.data == []
+    form = _TestForm(formdata=MultiDict(data))
 
-    form = _TestForm(formdata=MultiDict({"test": [json.dumps(data)]}))
+    assert form.validate() is is_valid
+    assert form.test._value() == formdata
 
-    assert form.validate()
-    assert form.test.data == data
-
-    class _TestForm(KadiForm):
-        test = ExtrasField()
-
-    form = _TestForm(formdata=MultiDict({"test": [json.dumps(data)]}))
-
-    assert not form.validate()
-    assert "Invalid extra metadata." in form.errors["test"]
-    assert form.test._value() == [
-        {
-            "type": {"value": data[0]["type"], "errors": []},
-            "key": {"value": data[0]["key"], "errors": []},
-            "value": {"value": data[0]["value"], "errors": ["Value is required."]},
-            "unit": {"value": None, "errors": []},
-            "validation": {"value": data[0]["validation"], "errors": []},
-        }
-    ]
+    if is_valid:
+        assert form.test.data == result
+    else:
+        assert form.test.data == []
+        assert result in form.errors["test"]

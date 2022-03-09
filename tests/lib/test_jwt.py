@@ -11,16 +11,21 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
+
 from kadi.lib.jwt import decode_jwt
 from kadi.lib.jwt import encode_jwt
 
 
-def test_encode_decode_jwt():
+@pytest.mark.parametrize(
+    "expires_in,is_valid", [(None, True), (1000, True), (-1000, False)]
+)
+def test_encode_decode_jwt(expires_in, is_valid):
     """Test if encoding and decoding JWTs works correctly."""
     payload = {"test": "test"}
+    jwt = encode_jwt(payload, expires_in=expires_in)
 
-    jwt = encode_jwt(payload)
-    assert decode_jwt(jwt) == payload
-
-    jwt = encode_jwt(payload, expires_in=-10)
-    assert decode_jwt(jwt) is None
+    if is_valid:
+        assert decode_jwt(jwt) == payload
+    else:
+        assert decode_jwt(jwt) is None

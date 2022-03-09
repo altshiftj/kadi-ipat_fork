@@ -14,7 +14,9 @@
 from datetime import datetime
 from datetime import timezone
 
+import pytest
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.types import Text
 
 from kadi.lib.db import check_constraint
 from kadi.lib.db import composite_index
@@ -185,59 +187,97 @@ def test_values_constraint():
     assert str(constraint.sqltext) == "test IN ('test1', 'test2')"
 
 
-def test_get_class_by_tablename():
+@pytest.mark.parametrize("tablename,cls", [("record", Record), ("test", None)])
+def test_get_class_by_tablename(tablename, cls):
     """Test if determining a class by tablename works correctly."""
-    assert get_class_by_tablename("record") == Record
-    assert get_class_by_tablename("test") is None
+    assert get_class_by_tablename(tablename) == cls
 
 
-def test_get_class_of_relationship():
-    """Test if determining the class of a relationship works correctly."""
-    assert get_class_of_relationship(Record, "creator") == User
-    assert get_class_of_relationship(Record, "files") == File
-    assert get_class_of_relationship(Record, "collections") == Collection
-
-
-def test_get_column_type(db):
-    """Test if determining the column type of a model works correctly."""
-    assert isinstance(get_column_type(Record, "identifier"), db.Text)
-    assert get_column_type(Record, "files") is None
-
-
-def test_is_column():
+@pytest.mark.parametrize(
+    "attr,result",
+    [
+        ("identifier", True),
+        ("user_id", True),
+        ("creator", False),
+    ],
+)
+def test_is_column(attr, result):
     """Test if columns of a model are determined correctly."""
-    assert is_column(Record, "identifier")
-    assert is_column(Record, "user_id")
-    assert not is_column(Record, "creator")
+    assert is_column(Record, attr) is result
 
 
-def test_is_relationship():
+@pytest.mark.parametrize("attr,col_type", [("identifier", Text), ("files", type(None))])
+def test_get_column_type(attr, col_type):
+    """Test if determining the column type of a model works correctly."""
+    assert isinstance(get_column_type(Record, attr), col_type)
+
+
+@pytest.mark.parametrize(
+    "attr,result",
+    [
+        ("creator", True),
+        ("files", True),
+        ("collections", True),
+        ("identifier", False),
+        ("user_id", False),
+    ],
+)
+def test_is_relationship(attr, result):
     """Test if relationships of a model are determined correctly."""
-    assert is_relationship(Record, "creator")
-    assert is_relationship(Record, "files")
-    assert is_relationship(Record, "collections")
-    assert not is_relationship(Record, "identifier")
-    assert not is_relationship(Record, "user_id")
+    assert is_relationship(Record, attr) is result
 
 
-def test_is_many_relationship():
+@pytest.mark.parametrize(
+    "attr,result",
+    [
+        ("files", True),
+        ("collections", True),
+        ("creator", False),
+        ("identifier", False),
+        ("user_id", False),
+    ],
+)
+def test_is_many_relationship(attr, result):
     """Test if many-relationships of a model are determined correctly."""
-    assert is_many_relationship(Record, "files")
-    assert is_many_relationship(Record, "collections")
-    assert not is_many_relationship(Record, "creator")
-    assert not is_many_relationship(Record, "identifier")
-    assert not is_many_relationship(Record, "user_id")
+    assert is_many_relationship(Record, attr) is result
 
 
-def test_escape_like():
+@pytest.mark.parametrize(
+    "attr,cls",
+    [
+        ("identifier", None),
+        ("creator", User),
+        ("files", File),
+        ("collections", Collection),
+    ],
+)
+def test_get_class_of_relationship(attr, cls):
+    """Test if determining the class of a relationship works correctly."""
+    assert get_class_of_relationship(Record, attr) == cls
+
+
+@pytest.mark.parametrize(
+    "value,escape,expected",
+    [
+        ("test", "\\", "test"),
+        ("test%_\\", "\\", "test\\%\\_\\\\"),
+        ("test%_/", "/", "test/%/_//"),
+    ],
+)
+def test_escape_like(value, escape, expected):
     """Test if strings for use in LIKE queries are escaped correctly."""
-    assert escape_like("test") == "test"
-    assert escape_like("test%_\\") == "test\\%\\_\\\\"
-    assert escape_like("test%_/", escape="/") == "test/%/_//"
+    assert escape_like(value, escape=escape) == expected
 
 
-def test_has_extension():
+@pytest.mark.parametrize(
+    "extension,result",
+    [
+        ("test", False),
+        ("timescaledb", False),
+        # "plpgsql" is installed by default in PostgreSQL 9.0 and later.
+        ("plpgsql", True),
+    ],
+)
+def test_has_extension(extension, result):
     """Test if the "has_extension" function works correctly."""
-    assert has_extension("timescaledb") is False
-    # "plpgsql" is installed by default in PostgreSQL 9.0 and later.
-    assert has_extension("plpgsql") is True
+    assert has_extension(extension) is result

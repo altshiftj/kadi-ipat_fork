@@ -41,10 +41,12 @@ class NavFooterField(JSONField):
 
         if valuelist:
             if not isinstance(self.data, list):
+                self.data = self.default
                 raise ValueError(_("Invalid data structure."))
 
             for item in self.data:
                 if not isinstance(item, list) or len(item) != 2:
+                    self.data = self.default
                     raise ValueError(_("Invalid data structure."))
 
 

@@ -19,7 +19,7 @@ from tests.utils import check_api_response
 def check_api_post_subject_resource_role(
     client, endpoint, subject, obj, new_role="member"
 ):
-    """Common function to test adding new roles to resources."""
+    """Helper function to test adding new roles to resources."""
     response = client.post(
         endpoint,
         json={
@@ -45,7 +45,7 @@ def check_api_patch_subject_resource_role(
     old_role="member",
     new_role="editor",
 ):
-    """Common function to test changing existing roles of resources."""
+    """Helper function to test changing existing roles of resources."""
     add_role(subject, obj.__class__.__tablename__, obj.id, old_role)
 
     # Check that changing the creator role does not work, if applicable.
@@ -66,7 +66,7 @@ def check_api_patch_subject_resource_role(
 def check_api_delete_subject_resource_role(
     client, endpoint, subject, obj, remove_creator_endpoint=None, role="member"
 ):
-    """Common function to test changing existing roles of resources."""
+    """Helper function to test changing existing roles of resources."""
     add_role(subject, obj.__class__.__tablename__, obj.id, role)
 
     # Check that changing the creator role does not work, if applicable.

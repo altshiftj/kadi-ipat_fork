@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
+
 import kadi.lib.constants as const
 from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.format import duration
@@ -20,30 +22,42 @@ from kadi.lib.format import timestamp
 from kadi.modules.records.models import Record
 
 
-def test_duration():
+@pytest.mark.parametrize(
+    "value,result",
+    [
+        (0, "0 seconds"),
+        (1, "1 second"),
+        (const.ONE_MINUTE, "1 minute"),
+        (const.ONE_HOUR, "1 hour"),
+        (const.ONE_DAY, "1 day"),
+        (const.ONE_WEEK, "1 week"),
+        (
+            const.ONE_WEEK + const.ONE_DAY + const.ONE_HOUR + const.ONE_MINUTE + 1,
+            "1 week, 1 day, 1 hour, 1 minute, 1 second",
+        ),
+    ],
+)
+def test_duration(value, result):
     """Test if durations are formatted correctly."""
-    assert duration(0) == "0 seconds"
-    assert duration(1) == "1 second"
-    assert duration(const.ONE_MINUTE) == "1 minute"
-    assert duration(const.ONE_HOUR) == "1 hour"
-    assert duration(const.ONE_DAY) == "1 day"
-    assert duration(const.ONE_WEEK) == "1 week"
-    assert (
-        duration(const.ONE_WEEK + const.ONE_DAY + const.ONE_HOUR + const.ONE_MINUTE + 1)
-        == "1 week, 1 day, 1 hour, 1 minute, 1 second"
-    )
+    assert duration(value) == result
 
 
-def test_filesize():
+@pytest.mark.parametrize(
+    "value,result",
+    [
+        (0, "0 Bytes"),
+        (1, "1 Byte"),
+        ("150.5", "150 Bytes"),
+        (const.ONE_KB, "1.0 kB"),
+        (const.ONE_MB, "1.0 MB"),
+        (const.ONE_GB, "1.0 GB"),
+        (const.ONE_TB, "1.0 TB"),
+        (1e10 * const.ONE_TB, f"{1e10 / 1e3} PB"),
+    ],
+)
+def test_filesize(value, result):
     """Test if file sizes are formatted correctly."""
-    assert filesize(0) == "0 Bytes"
-    assert filesize(1) == "1 Byte"
-    assert filesize("150.5") == "150 Bytes"
-    assert filesize(const.ONE_KB) == "1.0 kB"
-    assert filesize(const.ONE_MB) == "1.0 MB"
-    assert filesize(const.ONE_GB) == "1.0 GB"
-    assert filesize(const.ONE_TB) == "1.0 TB"
-    assert filesize(1e10 * const.ONE_TB) == f"{1e10 / 1e3} PB"
+    assert filesize(value) == result
 
 
 def test_timestamp():
@@ -54,9 +68,15 @@ def test_timestamp():
     assert timestamp(date_time=date_time, include_micro=True) == "20200101123456789000"
 
 
-def test_pretty_type_name():
+@pytest.mark.parametrize(
+    "value,result",
+    [
+        ("str", "string"),
+        (str, "string"),
+        ("record", "record"),
+        (Record, "Record"),
+    ],
+)
+def test_pretty_type_name(value, result):
     """Test if type names are prettified correctly."""
-    assert pretty_type_name("str") == "string"
-    assert pretty_type_name(str) == "string"
-    assert pretty_type_name("Record") == "Record"
-    assert pretty_type_name(Record) == "Record"
+    assert pretty_type_name(value) == result

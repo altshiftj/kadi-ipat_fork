@@ -342,21 +342,11 @@ def get_class_by_tablename(tablename):
     return None
 
 
-def get_class_of_relationship(model, attr):
-    """Get the class of a relationship.
-
-    :param model: The model that contains the relationship.
-    :param attr: Name of the relationship.
-    :return: The class reference.
-    """
-    return getattr(model, attr).property.mapper.class_
-
-
 def is_column(model, attr):
     """Check if a model's attribute is a regular column.
 
     :param model: The model that contains the column.
-    :param attr: Name of the attribute.
+    :param attr: Name of the column attribute.
     :return: ``True`` if the attribute is a column, ``False`` otherwise.
     """
     return isinstance(getattr(model, attr).property, ColumnProperty)
@@ -366,7 +356,7 @@ def get_column_type(model, attr):
     """Get the type of a column.
 
     :param model: The model that contains the column.
-    :param attr: Name of the column.
+    :param attr: Name of the column attribute.
     :return: The type of the column or ``None`` if the attribute is not a regular
         column.
     """
@@ -380,7 +370,7 @@ def is_relationship(model, attr):
     """Check if a model's attribute is a relationship.
 
     :param model: The model that contains the column.
-    :param attr: Name of the attribute.
+    :param attr: Name of the relationship attribute.
     :return: ``True`` if the attribute is a relationship, ``False`` otherwise.
     """
     return isinstance(getattr(model, attr).property, RelationshipProperty)
@@ -390,13 +380,26 @@ def is_many_relationship(model, attr):
     """Check if a model's attribute is a many-relationship.
 
     :param model: The model that contains the column.
-    :param attr: Name of the attribute.
+    :param attr: Name of the relationship attribute.
     :return: ``True`` if the attribute is a many-relationship, ``False`` otherwise.
     """
-    if not is_relationship(model, attr):
-        return False
+    if is_relationship(model, attr):
+        return getattr(model, attr).property.uselist
 
-    return getattr(model, attr).property.uselist
+    return False
+
+
+def get_class_of_relationship(model, attr):
+    """Get the class of a relationship.
+
+    :param model: The model that contains the relationship.
+    :param attr: Name of the relationship attribute.
+    :return: The class reference  or ``None`` if the attribute is not a relationship.
+    """
+    if is_relationship(model, attr):
+        return getattr(model, attr).property.mapper.class_
+
+    return None
 
 
 def escape_like(value, escape="\\"):

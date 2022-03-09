@@ -55,8 +55,7 @@ class KadiForm(FlaskForm):
 
         if _suffix is not None:
             for field in self._fields.values():
-                field.id = f"{field.id}_{_suffix}"
-                field.label.field_id = field.id
+                field.id = field.label.field_id = f"{field.id}_{_suffix}"
 
 
 class DictFieldMixin:
@@ -134,7 +133,6 @@ class LFTextAreaField(DictFieldMixin, TextAreaField):
     """Custom text area field that converts *CRLF* to *LF*."""
 
     def process_formdata(self, valuelist):
-        r"""Convert each occurence of \\r\\n to \\n."""
         super().process_formdata(valuelist)
 
         if self.data is not None:
@@ -152,7 +150,6 @@ class UTCDateTimeField(DictFieldMixin, DateTimeField):
         super().__init__(*args, **kwargs)
 
     def process_formdata(self, valuelist):
-        """Replace the missing timezone with UTC."""
         super().process_formdata(valuelist)
 
         if self.data is not None:
@@ -228,6 +225,9 @@ class DynamicMultiSelectField(DictFieldMixin, SelectMultipleField):
 class TagsField(DynamicMultiSelectField):
     """Custom dynamic multi select field specifically for tags.
 
+    Tags must not be empty, are automatically converted to lowercase and whitespaces are
+    stripped and normalized. Additionally, duplicate tags are filtered out.
+
     :param max_len: (optional) The maximum length of each tag.
     """
 
@@ -235,36 +235,28 @@ class TagsField(DynamicMultiSelectField):
         super().__init__(*args, **kwargs)
         self.max_len = max_len
 
-    def post_validate(self, form, validation_stopped):
-        """Validate each tag.
+    def process_formdata(self, valuelist):
+        super().process_formdata(valuelist)
 
-        Does not allow empty tags and optionally checks their maximum length as well.
-        """
+        data = []
+
         for value in self.data:
+            for converter in [lower, normalize]:
+                value = converter(value)
+
             if not value:
-                self.errors = [_("Tags must not be empty.")]
-                return False
+                self.data = self.default
+                raise ValueError(_("Tags must not be empty."))
 
             if self.max_len is not None and len(value) > self.max_len:
-                self.errors = [
+                self.data = self.default
+                raise ValueError(
                     ngettext(
                         "Tags cannot be longer than %(num)d character.",
                         "Tags cannot be longer than %(num)d characters.",
                         num=self.max_len,
                     )
-                ]
-                return False
-
-        return True
-
-    def process_formdata(self, valuelist):
-        """Convert each tag to lowercase and remove/normalize whitespace."""
-        super().process_formdata(valuelist)
-
-        data = []
-        for value in self.data:
-            for converter in [lower, normalize]:
-                value = converter(value)
+                )
 
             if value not in data:
                 data.append(value)

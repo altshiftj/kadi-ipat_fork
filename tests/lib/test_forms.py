@@ -30,115 +30,149 @@ from kadi.lib.utils import named_tuple
 from kadi.modules.records.models import Record
 
 
-def test_kadi_form():
+@pytest.mark.parametrize("suffix", [None, "test"])
+def test_kadi_form(suffix):
     """Test if the custom form base class works correctly."""
 
     class _TestForm(KadiForm):
         test = StringField()
 
-    form = _TestForm()
-    assert form.test.id == form.test.label.field_id == "test"
+    form = _TestForm(_suffix=suffix)
 
-    form = _TestForm(_suffix="suffix")
-    assert form.test.label.field_id == form.test.label.field_id == "test_suffix"
+    assert (
+        form.test.id
+        == form.test.label.field_id
+        == ("test" if suffix is None else f"test_{suffix}")
+    )
 
 
-def test_dynamic_select_field():
+@pytest.mark.parametrize(
+    "data,is_valid,result",
+    [(None, True, None), ({"test": "1"}, True, 1), ({"test": "test"}, False, None)],
+)
+def test_dynamic_select_field(data, is_valid, result):
     """Test if the custom "DynamicSelectField" works correctly."""
 
     class _TestForm(KadiForm):
         test = DynamicSelectField("Test", coerce=int)
 
-    form = _TestForm(formdata=MultiDict({"test": "1"}))
+    form = _TestForm(formdata=MultiDict(data))
 
-    assert form.validate()
-    assert form.test.data == 1
-
-    form = _TestForm(formdata=MultiDict({"test": "test"}))
-
-    assert not form.validate()
-    assert form.test.data is None
+    assert form.validate() is is_valid
+    assert form.test.data == result
 
 
-def test_dynamic_multi_select_field():
+@pytest.mark.parametrize(
+    "data,is_valid,result",
+    [
+        (None, True, []),
+        ({"test": ["1", "2"]}, True, [1, 2]),
+        ({"test": ["1", "test"]}, False, []),
+    ],
+)
+def test_dynamic_multi_select_field(data, is_valid, result):
     """Test if the custom "DynamicMultiSelectField" works correctly."""
 
     class _TestForm(KadiForm):
         test = DynamicMultiSelectField("Test", coerce=int)
 
-    form = _TestForm(formdata=MultiDict({"test": ["1", "2"]}))
+    form = _TestForm(formdata=MultiDict(data))
 
-    assert form.validate()
-    assert form.test.data == [1, 2]
-
-    form = _TestForm(formdata=MultiDict({"test": ["1", "test"]}))
-
-    assert not form.validate()
-    assert form.test.data == []
+    assert form.validate() is is_valid
+    assert form.test.data == result
 
 
-def test_tags_field():
+@pytest.mark.parametrize(
+    "data,is_valid,result",
+    [
+        (None, True, []),
+        ({"test": [" A ", "a", "a   b"]}, True, ["a", "a b"]),
+        ({"test": ["abcd"]}, False, "Tags cannot be longer than 3 characters."),
+        ({"test": [" "]}, False, "Tags must not be empty."),
+    ],
+)
+def test_tags_field(data, is_valid, result):
     """Test if the custom "TagsField" works correctly."""
-    max_len = 3
 
     class _TestForm(KadiForm):
-        test = TagsField("Test", max_len=max_len)
+        test = TagsField("Test", max_len=3)
 
-    form = _TestForm(formdata=MultiDict({"test": [" A ", "a", "a   b"]}))
+    form = _TestForm(formdata=MultiDict(data))
 
-    assert form.validate()
-    assert form.test.data == ["a", "a b"]
+    assert form.validate() is is_valid
 
-    form = _TestForm(formdata=MultiDict({"test": ["abcd"]}))
-
-    assert not form.validate()
-    assert f"Tags cannot be longer than {max_len} characters." in form.errors["test"]
-
-    form = _TestForm(formdata=MultiDict({"test": [" "]}))
-
-    assert not form.validate()
-    assert "Tags must not be empty." in form.errors["test"]
+    if is_valid:
+        assert form.test.data == result
+    else:
+        assert form.test.data == []
+        assert result in form.errors["test"]
 
 
-def test_lf_text_area_field():
+@pytest.mark.parametrize(
+    "data,result",
+    [
+        (None, None),
+        ({"test": "a\nb"}, "a\nb"),
+        ({"test": "a\r\nb"}, "a\nb"),
+    ],
+)
+def test_lf_text_area_field(data, result):
     """Test if the custom "LFTextAreaField" works correctly."""
 
     class _TestForm(KadiForm):
         test = LFTextAreaField("Test")
 
-    form = _TestForm(formdata=MultiDict({"test": "a\r\nb"}))
+    form = _TestForm(formdata=MultiDict(data))
 
     assert form.validate()
-    assert form.test.data == "a\nb"
+    assert form.test.data == result
 
 
-def test_utc_date_time_field():
+@pytest.mark.parametrize(
+    "data,is_valid",
+    [
+        (None, True),
+        ({"test": "test"}, False),
+        ({"test": "2020-01-01T00:00:00.000Z"}, True),
+    ],
+)
+def test_utc_date_time_field(data, is_valid):
     """Test if the custom "UTCDateTimeField" works correctly."""
 
     class _TestForm(KadiForm):
         test = UTCDateTimeField("Test")
 
-    form = _TestForm(formdata=MultiDict({"test": "2020-01-01T00:00:00.000Z"}))
+    form = _TestForm(formdata=MultiDict(data))
 
-    assert form.validate()
-    assert form.test.data.tzinfo == timezone.utc
+    assert form.validate() is is_valid
+
+    if form.test.data is not None:
+        assert form.test.data.tzinfo == timezone.utc
 
 
-def test_json_field():
+@pytest.mark.parametrize(
+    "data,is_valid,result",
+    [
+        (None, True, None),
+        ({"test": "[]"}, True, []),
+        ({"test": "["}, False, "Invalid JSON data."),
+    ],
+)
+def test_json_field(data, is_valid, result):
     """Test if the custom "JSONField" works correctly."""
 
     class _TestForm(KadiForm):
         test = JSONField("Test")
 
-    form = _TestForm(formdata=MultiDict({"test": "[]"}))
+    form = _TestForm(formdata=MultiDict(data))
 
-    assert form.validate
-    assert form.test.data == []
+    assert form.validate() is is_valid
 
-    form = _TestForm(formdata=MultiDict({"test": "["}))
-
-    assert not form.validate()
-    assert "Invalid JSON data." in form.errors["test"]
+    if is_valid:
+        assert form.test.data == result
+    else:
+        assert form.test.data is None
+        assert result in form.errors["test"]
 
 
 def test_check_duplicate_identifier(dummy_record):

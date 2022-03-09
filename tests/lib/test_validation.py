@@ -22,48 +22,75 @@ from kadi.lib.validation import validate_username
 from kadi.lib.validation import validate_uuid
 
 
-def test_validate_uuid():
+def _validate_value(validator, value, is_valid):
+    if is_valid:
+        validator(value)
+    else:
+        with pytest.raises(KadiValidationError):
+            validator(value)
+
+
+@pytest.mark.parametrize("value,is_valid", [(str(uuid4()), True), ("test", False)])
+def test_validate_uuid(value, is_valid):
     """Test if UUIDs are validated correctly."""
-    validate_uuid(str(uuid4()))
-
-    with pytest.raises(KadiValidationError):
-        validate_uuid("test")
+    _validate_value(validate_uuid, value, is_valid)
 
 
-def test_validate_identifier():
+@pytest.mark.parametrize(
+    "value,is_valid",
+    [
+        ("-", True),
+        ("_", True),
+        ("a", True),
+        ("0", True),
+        ("0-9_a-_z", True),
+        ("", False),
+        (" ", False),
+        (" a", False),
+        ("A", False),
+        ("!", False),
+    ],
+)
+def test_validate_identifier(value, is_valid):
     """Test if identifiers are validated correctly."""
-    valid_identifiers = ["-", "_", "a", "0", "0-9_a-_z"]
-
-    for identifier in valid_identifiers:
-        validate_identifier(identifier)
-
-    invalid_identifiers = ["", " ", " a", "A", "!"]
-
-    for identifier in invalid_identifiers:
-        with pytest.raises(KadiValidationError):
-            validate_identifier(identifier)
+    _validate_value(validate_identifier, value, is_valid)
 
 
-def test_validate_mimetype():
+@pytest.mark.parametrize(
+    "value,is_valid",
+    [
+        ("a/bc", True),
+        ("a/b-z+0.9", True),
+        ("", False),
+        (" ", False),
+        ("/a", False),
+        ("0/a", False),
+        ("a/A", False),
+        ("a/!", False),
+    ],
+)
+def test_validate_mimetype(value, is_valid):
     """Test if MIME types are validated correctly."""
-    validate_mimetype("abc/a-z+0.9")
-
-    invalid_mimetypes = ["", " ", "/a", "0/a", "a/A", "a/!"]
-
-    for mimetype in invalid_mimetypes:
-        with pytest.raises(KadiValidationError):
-            validate_mimetype(mimetype)
+    _validate_value(validate_mimetype, value, is_valid)
 
 
-def test_validate_username():
+@pytest.mark.parametrize(
+    "value,is_valid",
+    [
+        ("a", True),
+        ("0", True),
+        ("a-z-0-9", True),
+        ("", False),
+        (" ", False),
+        (" a", False),
+        ("A", False),
+        ("!", False),
+        ("-", False),
+        ("a-", False),
+        ("-a", False),
+        ("a--0", False),
+    ],
+)
+def test_validate_username(value, is_valid):
     """Test if local usernames are validated correctly."""
-    valid_usernames = ["a", "0", "a-z-0-9"]
-
-    for username in valid_usernames:
-        validate_username(username)
-
-    invalid_usernames = ["", " ", " a", "A", "!", "-", "a-", "-a", "a--0"]
-
-    for username in invalid_usernames:
-        with pytest.raises(KadiValidationError):
-            validate_username(username)
+    _validate_value(validate_username, value, is_valid)

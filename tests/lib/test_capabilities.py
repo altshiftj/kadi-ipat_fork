@@ -11,19 +11,24 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
 from flask import current_app
 
 from kadi.lib.capabilities import has_capabilities
 
 
-def test_has_capabilities(monkeypatch, request_context):
-    """Test if the "has_capabilities" function works correctly."""
+@pytest.mark.parametrize(
+    "capabilities,result",
+    [
+        (["a"], True),
+        (["a", "b"], True),
+        (["a", "b", "c"], True),
+        (["d"], False),
+        (["a", "d"], False),
+        (["a", "b", "c", "d"], False),
+    ],
+)
+def test_has_capabilities(capabilities, result, monkeypatch, request_context):
+    """Test if capabilities are determined correctly."""
     monkeypatch.setitem(current_app.config, "CAPABILITIES", ["a", "b", "c"])
-
-    assert has_capabilities("a") is True
-    assert has_capabilities("a", "b") is True
-    assert has_capabilities("a", "b", "c") is True
-
-    assert has_capabilities("d") is False
-    assert has_capabilities("a", "d") is False
-    assert has_capabilities("a", "b", "c", "d") is False
+    assert has_capabilities(*capabilities) is result

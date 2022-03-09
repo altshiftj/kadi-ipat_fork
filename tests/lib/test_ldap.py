@@ -11,11 +11,19 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
+
 from kadi.lib.ldap import make_upn
 
 
-def test_make_upn():
+@pytest.mark.parametrize(
+    "username,dn,result",
+    [
+        ("user", "ou=test,DC=kit,dc=edu", "user@kit.edu"),
+        ("user", "ou=test", None),
+        ("user", "", None),
+    ],
+)
+def test_make_upn(username, dn, result):
     """Test if creating UPNs for Active Directories works correctly."""
-    assert make_upn("user", "ou=test,DC=kit,dc=edu") == "user@kit.edu"
-    assert make_upn("user", "ou=test") is None
-    assert make_upn("user", "") is None
+    assert make_upn(username, dn) == result

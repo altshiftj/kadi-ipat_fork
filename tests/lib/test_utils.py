@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
+
 from kadi.lib.utils import find_dict_in_list
 from kadi.lib.utils import flatten_list
 from kadi.lib.utils import get_class_by_name
@@ -60,24 +62,39 @@ def test_rgetattr():
     assert rgetattr(test_obj, "a.b.c", "default") == "default"
 
 
-def test_get_class_by_name():
+@pytest.mark.parametrize(
+    "name,cls",
+    [("kadi.modules.records.models.Record", Record), ("kadi.invalid.name", None)],
+)
+def test_get_class_by_name(name, cls):
     """Test if getting a class by its name works correctly."""
-    assert get_class_by_name("kadi.modules.records.models.Record") == Record
-    assert get_class_by_name("kadi.invalid.module") is None
+    assert get_class_by_name(name) == cls
 
 
-def test_is_iterable():
+@pytest.mark.parametrize(
+    "value,include_string,result",
+    [
+        (1, False, False),
+        ("test", False, False),
+        ("test", True, True),
+        ([], False, True),
+        ({}, False, True),
+    ],
+)
+def test_is_iterable(value, include_string, result):
     """Test if iterables are detected correctly."""
-    assert not is_iterable(1)
-    assert not is_iterable("test")
-    assert is_iterable("test", include_string=True)
-    assert is_iterable([])
-    assert is_iterable({})
+    assert is_iterable(value, include_string=include_string) is result
 
 
-def test_flatten_list():
+@pytest.mark.parametrize(
+    "value,result",
+    [
+        ([], []),
+        ([1, 2, 3], [1, 2, 3]),
+        ([1, 2, [3]], [1, 2, 3]),
+        ([[1, 2], [3]], [1, 2, 3]),
+    ],
+)
+def test_flatten_list(value, result):
     """Test if lists are flattened correctly."""
-    assert flatten_list([]) == []
-    assert flatten_list([1, 2, 3]) == [1, 2, 3]
-    assert flatten_list([1, 2, [3]]) == [1, 2, 3]
-    assert flatten_list([[1, 2], [3]]) == [1, 2, 3]
+    assert flatten_list(value) == result
