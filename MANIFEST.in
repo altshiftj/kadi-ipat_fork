@@ -1,5 +1,5 @@
 graft kadi
-global-exclude *.pkl *.pyc __pycache__
+global-exclude *.pyc __pycache__
 
 # Only required for tox as it uses a source distribution.
 include requirements.txt

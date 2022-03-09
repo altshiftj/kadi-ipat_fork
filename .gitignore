@@ -1,5 +1,4 @@
 # Assets
-/kadi/assets/fonts/*.pkl
 /kadi/static/dist/
 node_modules/
 

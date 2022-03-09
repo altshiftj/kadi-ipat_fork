@@ -28,33 +28,29 @@ class PDF(FPDF):
     """
 
     def __init__(self, title=""):
+        super().__init__()
+
         self.title = title
         self.generated_at = utcnow()
 
         fonts_path = current_app.config["FONTS_PATH"]
-        super().__init__(font_cache_dir=fonts_path)
 
         self.add_font(
-            "DejaVuSans",
-            fname=os.path.join(fonts_path, "dejavu", "DejaVuSans.ttf"),
-            uni=True,
+            "DejaVuSans", fname=os.path.join(fonts_path, "dejavu", "DejaVuSans.ttf")
         )
         self.add_font(
             "DejaVuSans",
             fname=os.path.join(fonts_path, "dejavu", "DejaVuSans-Bold.ttf"),
-            uni=True,
             style="B",
         )
         self.add_font(
             "DejaVuSans",
             fname=os.path.join(fonts_path, "dejavu", "DejaVuSans-Oblique.ttf"),
-            uni=True,
             style="I",
         )
         self.add_font(
             "DejaVuSansMono",
             fname=os.path.join(fonts_path, "dejavu", "DejaVuSansMono.ttf"),
-            uni=True,
         )
 
         self.set_font(size=10, family="DejaVuSans")
