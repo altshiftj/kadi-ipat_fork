@@ -151,7 +151,7 @@ def build(prefix):
     """
     _clean_assets()
 
-    _run_npm(["install", "--silent", "--no-audit", "--no-fund"], prefix=prefix)
+    _run_npm(["install"], prefix=prefix)
     _run_npm(["run", "build"], prefix=prefix)
 
     _compile_assets()
@@ -170,7 +170,7 @@ def dev(prefix):
     """
     _clean_assets()
 
-    _run_npm(["install", "--silent", "--no-audit", "--no-fund"], prefix=prefix)
+    _run_npm(["install"], prefix=prefix)
     _run_npm(["run", "dev"], prefix=prefix)
 
     success("Assets built successfully.")
@@ -187,5 +187,5 @@ def watch(prefix):
     """
     _clean_assets()
 
-    _run_npm(["install", "--silent", "--no-audit", "--no-fund"], prefix=prefix)
+    _run_npm(["install"], prefix=prefix)
     _run_npm(["run", "watch"], prefix=prefix)
