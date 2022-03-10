@@ -43,8 +43,12 @@ catalogs for use in the application:
 
     kadi i18n compile
 
-The Kadi CLI can also be used to add new languages to the backend translations and for
-managing backend translations provided by plugins.
+Note that a manual restart of the development server might be required to reload the
+compiled message catalogs.
+
+.. tip::
+    The ``i18n`` commands of the Kadi CLI can also be used to add new languages to the
+    backend translations and for managing backend translations provided by plugins.
 
 Frontend
 ~~~~~~~~
