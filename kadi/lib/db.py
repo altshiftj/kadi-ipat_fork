@@ -21,6 +21,7 @@ from sqlalchemy.schema import CheckConstraint
 from sqlalchemy.schema import Index
 
 from kadi.ext.db import db
+from kadi.lib.utils import rgetattr
 from kadi.lib.utils import utcnow
 
 
@@ -53,7 +54,21 @@ class UTCDateTime(db.TypeDecorator):
 
 
 class BaseTimestampMixin:
-    """Base mixin class for SQLAlchemy models to add timestamp columns."""
+    """Base mixin class for SQLAlchemy models to add timestamp columns.
+
+    In all current implementations, changes in columns and relationship-based
+    collections can be ignored by specifying the ``Meta.timestamp_exclude`` attribute in
+    the inheriting class. It should be a list of strings specifying the attribute names
+    to exclude.
+
+    **Example:**
+
+    .. code-block:: python3
+
+        class Foo:
+            class Meta:
+                timestamp_exclude = ["bar", "baz"]
+    """
 
     created_at = db.Column(UTCDateTime, default=utcnow, nullable=False)
     """The date and time an object has been created at.
@@ -64,10 +79,10 @@ class BaseTimestampMixin:
     last_modified = db.Column(UTCDateTime, default=utcnow, nullable=False)
     """The date and time an object was last modified.
 
-    After calling :meth:`register_timestamp_listener` for an inheriting mixin class,
-    this timestamp can automatically get updated by implementing
-    "_before_flush_timestamp" as a class method. Always uses the current UTC time as
-    initial value.
+    Always uses the current UTC time as initial value. After calling
+    :meth:`register_timestamp_listener` for an inheriting mixin class, this timestamp
+    can automatically get updated by implementing "_before_flush_timestamp" as a class
+    method.
     """
 
     @classmethod
@@ -87,31 +102,29 @@ class BaseTimestampMixin:
 
 
 class SimpleTimestampMixin(BaseTimestampMixin):
-    """Timestamp mixin class which updates the timestamp based on regular columns.
-
-    Regular columns refers to all columns which are not relationships, i.e. changes in
-    relationship-based collections are ignored.
-    """
+    """Timestamp mixin class which triggers on all changes."""
 
     @classmethod
     def _before_flush_timestamp(cls, session, flush_context, instances):
         for obj in session.dirty:
             if isinstance(obj, cls) and session.is_modified(obj):
-                for attr in db.inspect(obj).attrs:
-                    history = attr.load_history()
+                excluded_attrs = rgetattr(obj.__class__, "Meta.timestamp_exclude", [])
 
-                    if history.has_changes() and is_column(obj.__class__, attr.key):
+                for attr in db.inspect(obj).attrs:
+                    if attr.key in excluded_attrs:
+                        continue
+
+                    if attr.load_history().has_changes():
                         obj.last_modified = utcnow()
                         break
 
 
 class StateTimestampMixin(BaseTimestampMixin):
-    """Timestamp mixin class which updates the timestamp based on an object's state.
+    """Timestamp mixin class which only triggers on changes in active objects.
 
-    Both changes in regular columns as well as relationship-based collections are
-    considered, however, changes in objects that are not "active" are ignored. An object
-    being "active" refers to the value of its ``state`` attribute, which needs to be
-    present in an inheriting model.
+    An object is considered active if its ``state`` attribute, which needs to be present
+    in an inheriting model, is ``"active"``. Besides the object itself, changes in
+    relationship-based collections consisting of inactive objects only are also ignored.
     """
 
     @classmethod
@@ -126,6 +139,7 @@ class StateTimestampMixin(BaseTimestampMixin):
                     if not history.deleted or history.deleted[0] != "active":
                         continue
 
+                excluded_attrs = rgetattr(obj.__class__, "Meta.timestamp_exclude", [])
                 timestamp_updated = False
 
                 # Do not update the timestamp if only changes in relationship-based
@@ -134,6 +148,9 @@ class StateTimestampMixin(BaseTimestampMixin):
                 for attr in db.inspect(obj).attrs:
                     if timestamp_updated:
                         break
+
+                    if attr.key in excluded_attrs:
+                        continue
 
                     history = attr.load_history()
                     items = list(history.added) + list(history.deleted)

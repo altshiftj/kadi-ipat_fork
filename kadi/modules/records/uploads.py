@@ -119,7 +119,8 @@ def save_chunk(*, upload, file_object, index, size, checksum=None):
         raise
 
     finally:
-        # Update the upload's timestamp so it does not expire.
+        # Always update the upload's timestamp since the timestamp is used for the
+        # expiration date.
         upload.update_timestamp()
         db.session.commit()
 

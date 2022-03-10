@@ -51,6 +51,9 @@ class Record(
         search_mapping = "kadi.modules.records.mappings.RecordMapping"
         """See :class:`.SearchableMixin`."""
 
+        timestamp_exclude = ["temporary_files", "uploads"]
+        """See :class:`.StateTimestampMixin`."""
+
         revision = [
             "identifier",
             "title",
@@ -185,6 +188,12 @@ class Record(
     license = db.relationship("License", back_populates="records")
 
     files = db.relationship("File", lazy="dynamic", back_populates="record")
+
+    temporary_files = db.relationship(
+        "TemporaryFile", lazy="dynamic", back_populates="record"
+    )
+
+    uploads = db.relationship("Upload", lazy="dynamic", back_populates="record")
 
     tags = db.relationship(
         "Tag", secondary="record_tag", lazy="dynamic", back_populates="records"
@@ -339,6 +348,9 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         ]
         """See :class:`.SimpleReprMixin`."""
 
+        timestamp_exclude = ["uploads"]
+        """See :class:`.StateTimestampMixin`."""
+
         revision = ["name", "size", "mimetype", "checksum", "state"]
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""
 
@@ -411,6 +423,8 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     creator = db.relationship("User", back_populates="files")
 
     record = db.relationship("Record", back_populates="files")
+
+    uploads = db.relationship("Upload", lazy="dynamic", back_populates="file")
 
     @classmethod
     def create(
@@ -533,9 +547,7 @@ class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
 
     creator = db.relationship("User", back_populates="temporary_files")
 
-    # Not a linked relationship, so the timestamp of a related record does not
-    # automatically update when the collection changes.
-    record = db.relationship("Record")
+    record = db.relationship("Record", back_populates="temporary_files")
 
     @classmethod
     def create(
@@ -669,13 +681,9 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
 
     creator = db.relationship("User", back_populates="uploads")
 
-    # Not a linked relationship, so the timestamp of a related record does not
-    # automatically update when the collection changes.
-    record = db.relationship("Record")
+    record = db.relationship("Record", back_populates="uploads")
 
-    # Not a linked relationship, so the timestamp of a related file does not
-    # automatically update when the collection changes.
-    file = db.relationship("File")
+    file = db.relationship("File", back_populates="uploads")
 
     chunks = db.relationship("Chunk", lazy="dynamic", back_populates="upload")
 

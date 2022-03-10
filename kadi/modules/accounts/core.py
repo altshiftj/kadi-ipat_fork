@@ -11,8 +11,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from sqlalchemy.inspection import inspect
+
 from .models import User
 from kadi.ext.db import db
+from kadi.lib.db import is_many_relationship
 from kadi.modules.accounts.utils import delete_user_image
 from kadi.modules.collections.core import purge_collection
 from kadi.modules.groups.core import purge_group
@@ -70,25 +73,13 @@ def merge_users(first_user, second_user):
     """
     delete_user_image(second_user)
 
-    # Relationships to migrate.
-    relationships = [
-        "identities",
-        "records",
-        "files",
-        "temporary_files",
-        "uploads",
-        "collections",
-        "templates",
-        "groups",
-        "workflows",
-        "revisions",
-        "tasks",
-        "notifications",
-        "access_tokens",
-        "oauth2_tokens",
-    ]
-    for relationship in relationships:
-        getattr(second_user, relationship).update({"user_id": first_user.id})
+    # All many-relationships are migrated, except for permissions and roles.
+    for relationship in inspect(User).relationships.keys():
+        if is_many_relationship(User, relationship) and relationship not in [
+            "permissions",
+            "roles",
+        ]:
+            getattr(second_user, relationship).update({"user_id": first_user.id})
 
     old_system_role = first_user.roles.filter(
         Role.object.is_(None), Role.object_id.is_(None)

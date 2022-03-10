@@ -62,15 +62,16 @@ def test_simple_timestamp_mixin(db, dummy_user, new_record):
 
     assert dummy_user.last_modified != prev_timestamp
 
-    # Check if the timestamp gets updated when changing a user attribute.
+    # Check if the timestamp gets updated when changing an attribute that is not
+    # ignored.
     prev_timestamp = dummy_user.last_modified
     dummy_user.about = "test"
     db.session.commit()
 
     assert dummy_user.last_modified != prev_timestamp
 
-    # Check if the timestamp stays unchanged when modifying a relationship by creating a
-    # new record with the dummy user as creator.
+    # Check if the timestamp stays unchanged when changing an excluded relationship by
+    # creating a new record with the dummy user as creator.
     prev_timestamp = dummy_user.last_modified
     new_record()
     db.session.commit()
@@ -78,49 +79,75 @@ def test_simple_timestamp_mixin(db, dummy_user, new_record):
     assert dummy_user.last_modified == prev_timestamp
 
 
-def test_state_timestamp_mixin(db, dummy_collection, dummy_record, dummy_user):
+def test_state_timestamp_mixin(
+    db, dummy_collection, dummy_record, dummy_user, new_upload
+):
     """Test if the "StateTimestampMixin" works correctly."""
 
-    # Check if the timestamp gets updated when setting the state to deleted.
+    # Check if the timestamp gets updated when manually updating it.
     prev_timestamp = dummy_record.last_modified
-    dummy_record.state = "deleted"
-    db.session.commit()
-
-    assert dummy_record.last_modified != prev_timestamp
-
-    # Check if the timestamp stays unchanged if the state is set to deleted.
-    prev_timestamp = dummy_record.last_modified
-    dummy_record.identifier = "test"
-    db.session.commit()
-
-    assert dummy_record.last_modified == prev_timestamp
-
-    # Check if the timestamp also stays unchanged when trying to update it manually.
     dummy_record.update_timestamp()
-    assert dummy_record.last_modified == prev_timestamp
 
-    # Check if the timestamp gets updated again when setting the state to active.
-    prev_timestamp = dummy_record.last_modified
-    dummy_record.state = "active"
+    assert dummy_record.last_modified != prev_timestamp
+
+    # Check if the timestamp gets updated when changing an attribute that is not
+    # ignored.
+    prev_timestamp = dummy_user.last_modified
+    dummy_record.title = "test"
     db.session.commit()
 
     assert dummy_record.last_modified != prev_timestamp
 
-    # Check if the timestamp gets updated when modifying a relationship.
+    # Check if the timestamp gets updated when changing a relationship that is not
+    # ignored.
     prev_timestamp = dummy_record.last_modified
     add_link(dummy_record.collections, dummy_collection, user=dummy_user)
     db.session.commit()
 
     assert dummy_record.last_modified != prev_timestamp
 
-    # Check if the timestamp stays unchanged when modifying a relationship only
-    # referencing deleted resources.
+    # Check if the timestamp stays unchanged when changing a relationship that is
+    # referencing a deleted resource.
     prev_timestamp = dummy_record.last_modified
     dummy_collection.state = "deleted"
     remove_link(dummy_record.collections, dummy_collection, user=dummy_user)
     db.session.commit()
 
     assert dummy_record.last_modified == prev_timestamp
+
+    # Check if the timestamp stays unchanged when changing a relationship that is
+    # ignored by creating a new upload related to the dummy record.
+    new_upload()
+    db.session.commit()
+
+    assert dummy_record.last_modified == prev_timestamp
+
+    # Check if the timestamp gets updated when setting the state of the record to
+    # "deleted".
+    dummy_record.state = "deleted"
+    db.session.commit()
+
+    assert dummy_record.last_modified != prev_timestamp
+
+    # Check if the timestamp now stays unchanged when trying to update it manually.
+    prev_timestamp = dummy_record.last_modified
+    dummy_record.update_timestamp()
+
+    assert dummy_record.last_modified == prev_timestamp
+
+    # Check if the timestamp stays unchanged when changing an attribute that is not
+    # ignored, but the state of the record is "deleted".
+    dummy_record.identifier = "test"
+    db.session.commit()
+
+    assert dummy_record.last_modified == prev_timestamp
+
+    # Check if the timestamp gets updated again when setting the state of the record to
+    # "active".
+    dummy_record.state = "active"
+    db.session.commit()
+
+    assert dummy_record.last_modified != prev_timestamp
 
 
 def test_nested_transaction(db, dummy_record, new_record):

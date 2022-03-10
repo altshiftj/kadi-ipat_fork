@@ -36,6 +36,9 @@ class Group(SimpleReprMixin, SearchableMixin, StateTimestampMixin, db.Model):
         search_mapping = "kadi.modules.groups.mappings.GroupMapping"
         """See :class:`.SearchableMixin`."""
 
+        timestamp_exclude = ["permissions", "roles"]
+        """See :class:`.StateTimestampMixin`."""
+
         revision = ["identifier", "title", "description", "visibility", "state"]
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""
 

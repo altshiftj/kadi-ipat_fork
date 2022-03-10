@@ -46,6 +46,26 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
         ]
         """See :class:`.SimpleReprMixin`."""
 
+        timestamp_exclude = [
+            "identities",
+            "records",
+            "files",
+            "temporary_files",
+            "uploads",
+            "collections",
+            "templates",
+            "groups",
+            "workflows",
+            "revisions",
+            "tasks",
+            "notifications",
+            "access_tokens",
+            "oauth2_tokens",
+            "permissions",
+            "roles",
+        ]
+        """See :class:`.SimpleTimestampMixin`."""
+
         check_constraints = {
             "about": {"length": {"max": 10000}},
             "state": {"values": ["active", "inactive", "deleted"]},
