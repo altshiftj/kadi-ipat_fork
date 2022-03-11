@@ -51,7 +51,7 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """The ID of the task, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
-    """The ID of the user that started the task."""
+    """The optional ID of the user that started the task."""
 
     name = db.Column(db.Text, nullable=False)
     """The name/type of the task."""

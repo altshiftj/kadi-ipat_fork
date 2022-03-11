@@ -325,7 +325,7 @@ class LocalIdentity(Identity):
     """
 
     password_hash = db.Column(db.Text, nullable=True)
-    """Hashed password using PBKDF2 with SHA256 and a salt of 8 chars."""
+    """Hashed password using PBKDF2 with SHA256 and a salt value of 16 chars."""
 
     email_confirmed = db.Column(db.Boolean, default=False, nullable=False)
     """Indicates whether the user's email has been confirmed or not."""

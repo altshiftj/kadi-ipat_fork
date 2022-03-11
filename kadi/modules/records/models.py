@@ -148,7 +148,7 @@ class Record(
     """
 
     license_id = db.Column(db.Integer, db.ForeignKey("license.id"), nullable=True)
-    """The ID of the optional license of the record."""
+    """The optional ID of the license of the record."""
 
     extras = db.Column(ExtrasJSONB, nullable=False)
     """The extra metadata of the record.
@@ -629,7 +629,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     """The ID of the record the upload belongs to."""
 
     file_id = db.Column(UUID(as_uuid=True), db.ForeignKey("file.id"), nullable=True)
-    """The ID of a file to be overwritten the upload belongs to."""
+    """The optional ID of a file to be overwritten the upload belongs to."""
 
     name = db.Column(db.Text, nullable=False)
     """The filename of the upload.
@@ -650,13 +650,13 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     """
 
     checksum = db.Column(db.Text, nullable=True)
-    """Optional MD5 checksum to verify the integrity of the upload.
+    """Optional MD5 checksum that can be provided to verify the integrity of the upload.
 
     Restricted to a maximum length of 256 characters.
     """
 
     calculated_checksum = db.Column(db.Text, nullable=True)
-    """Optional MD5 checksum that is automatically calculated during the upload.
+    """Actual MD5 checksum that may be automatically calculated during the upload.
 
     Restricted to a maximum length of 256 characters.
     """
