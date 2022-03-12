@@ -1,5 +1,5 @@
 {
-  "allowlist": ["i18next-scanner", "vinyl-fs", "glob-stream", "glob-parent"],
+  "allowlist": ["i18next-scanner", "vinyl-fs", "glob-stream", "glob-parent", 1067223],
   "low": true,
   "package-manager": "npm"
 }
