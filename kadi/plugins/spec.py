@@ -46,6 +46,31 @@ def kadi_register_blueprints(app):
 
 
 @hookspec
+def kadi_register_capabilities():
+    """Hook for registering capabilities of a kadi instance.
+
+    A capability can be e.g. a installed external program or database extension that
+    must be present so that some plugins or internal kadi features work correctly.
+
+    Either a single or a list of strings representing the capabilities can be returned.
+    Ensure that the string identifying a capability is unique. Return ``None`` if
+    internal requirements for the capability are not met.
+    """
+
+
+@hookspec
+def kadi_get_storages():
+    """Experimental hook for collecting storage providers.
+
+    Either a single storage or a list of storages can be returned by each plugin. Each
+    storage must be a concrete instance of a class derived from :class:`.BaseStorage`.
+
+    If a storage with the same ``storage_type`` is already registered, the newly
+    returned storage is ignored.
+    """
+
+
+@hookspec
 def kadi_get_translations_paths():
     """Hook for collecting translation paths used for backend translations.
 
@@ -284,6 +309,19 @@ def kadi_post_resource_change(resource, user, created):
 
 
 @hookspec
+def kadi_get_resource_nav_items(resource):
+    """Hook for collecting templates for navigation menu items of resources.
+
+    For resource types where no navigation items should be collected, ``None`` can be
+    returned instead.
+
+    :param resource: The resource which the navigation menu belongs to, either a
+        :class:`.Record`, :class:`.File`, :class:`.Collection`, :class:`.Group` or
+        :class:`.Template`.
+    """
+
+
+@hookspec
 def kadi_get_nav_footer_items():
     """Hook for collecting templates for navigation items shown in the footer.
 
@@ -313,42 +351,4 @@ def kadi_get_about_templates():
 
     The contents collected by this hook will be shown below the existing content on the
     about page.
-    """
-
-
-@hookspec
-def kadi_get_resource_nav_items(resource):
-    """Hook for collecting templates for navigation menu items of resources.
-
-    For resource types where no navigation items should be collected, ``None`` can be
-    returned instead.
-
-    :param resource: The resource which the navigation menu belongs to, either a
-        :class:`.Record`, :class:`.File`, :class:`.Collection`, :class:`.Group` or
-        :class:`.Template`.
-    """
-
-
-@hookspec
-def kadi_get_storages():
-    """Experimental hook for collecting storage providers.
-
-    Either a single storage or a list of storages can be returned by each plugin. Each
-    storage must be a concrete instance of a class derived from :class:`.BaseStorage`.
-
-    If a storage with the same ``storage_type`` is already registered, the newly
-    returned storage is ignored.
-    """
-
-
-@hookspec
-def kadi_register_capabilities():
-    """Hook for registering capabilities of a kadi instance.
-
-    A capability can be e.g. a installed external program or database extension that
-    must be present so that some plugins or internal kadi features work correctly.
-
-    Either a single or a list of strings representing the capabilities can be returned.
-    Ensure that the string identifying a capability is unique. Return ``None`` if
-    internal requirements for the capability are not met.
     """

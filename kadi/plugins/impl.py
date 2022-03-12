@@ -23,6 +23,19 @@ from kadi.plugins import hookimpl
 
 
 @hookimpl(tryfirst=True)
+def kadi_register_capabilities():
+    return "timescaledb" if has_extension("timescaledb") else None
+
+
+@hookimpl(tryfirst=True)
+def kadi_get_storages():
+    return LocalStorage(
+        root_directory=current_app.config["STORAGE_PATH"],
+        max_size=current_app.config["MAX_UPLOAD_SIZE"],
+    )
+
+
+@hookimpl(tryfirst=True)
 def kadi_get_custom_mimetype(file, base_mimetype):
     return get_custom_mimetype(file, base_mimetype)
 
@@ -35,16 +48,3 @@ def kadi_get_preview_data(file):
 @hookimpl(tryfirst=True)
 def kadi_get_preview_templates(file):
     return render_template("records/snippets/preview_file.html", file=file)
-
-
-@hookimpl(tryfirst=True)
-def kadi_get_storages():
-    return LocalStorage(
-        root_directory=current_app.config["STORAGE_PATH"],
-        max_size=current_app.config["MAX_UPLOAD_SIZE"],
-    )
-
-
-@hookimpl(tryfirst=True)
-def kadi_register_capabilities():
-    return "timescaledb" if has_extension("timescaledb") else None
