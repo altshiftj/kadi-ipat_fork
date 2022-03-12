@@ -37,7 +37,6 @@ from kadi.ext.login import login
 from kadi.ext.migrate import migrate
 from kadi.ext.oauth import oauth
 from kadi.ext.talisman import talisman
-from kadi.lib.api.blueprint import bp as api_bp
 from kadi.lib.api.models import AccessToken
 from kadi.lib.api.models import AccessTokenScope
 from kadi.lib.config.core import get_sys_config
@@ -64,7 +63,6 @@ from kadi.lib.web import get_locale
 from kadi.lib.web import IdentifierConverter
 from kadi.lib.web import static_url
 from kadi.lib.web import url_for
-from kadi.modules.accounts.blueprint import bp as accounts_bp
 from kadi.modules.accounts.models import Identity
 from kadi.modules.accounts.models import LDAPIdentity
 from kadi.modules.accounts.models import LocalIdentity
@@ -73,12 +71,8 @@ from kadi.modules.accounts.models import User
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.providers.core import init_auth_providers
 from kadi.modules.accounts.utils import json_user
-from kadi.modules.collections.blueprint import bp as collections_bp
 from kadi.modules.collections.models import Collection
-from kadi.modules.groups.blueprint import bp as groups_bp
 from kadi.modules.groups.models import Group
-from kadi.modules.main.blueprint import bp as main_bp
-from kadi.modules.notifications.blueprint import bp as notifications_bp
 from kadi.modules.notifications.models import Notification
 from kadi.modules.notifications.tasks import _send_mail_task
 from kadi.modules.permissions.core import has_permission
@@ -87,7 +81,6 @@ from kadi.modules.permissions.models import Role
 from kadi.modules.permissions.models import RoleRule
 from kadi.modules.permissions.tasks import _apply_role_rules_task
 from kadi.modules.permissions.utils import get_object_roles
-from kadi.modules.records.blueprint import bp as records_bp
 from kadi.modules.records.models import Chunk
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
@@ -96,11 +89,7 @@ from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.models import Upload
 from kadi.modules.records.tasks import _merge_chunks_task
 from kadi.modules.records.tasks import _purge_record_task
-from kadi.modules.settings.blueprint import bp as settings_bp
-from kadi.modules.sysadmin.blueprint import bp as sysadmin_bp
-from kadi.modules.templates.blueprint import bp as templates_bp
 from kadi.modules.templates.models import Template
-from kadi.modules.workflows.blueprint import bp as workflows_bp
 from kadi.modules.workflows.models import Workflow
 from kadi.plugins import impl
 from kadi.plugins import run_hook
@@ -139,7 +128,6 @@ def create_app(flask_env=None, config=None):
     _init_extensions(app)
     _init_celery(app)
     _init_app(app)
-    _register_blueprints(app)
     _setup_jinja(app)
     _setup_logging(app)
     _setup_shell_context(app)
@@ -269,12 +257,15 @@ def _init_celery(app):
     celery.Task = ContextTask
 
     # Manually register all tasks.
-    celery.tasks.register(_apply_role_rules_task)
-    celery.tasks.register(_clean_resources_task)
-    celery.tasks.register(_merge_chunks_task)
-    celery.tasks.register(_publish_resource_task)
-    celery.tasks.register(_purge_record_task)
-    celery.tasks.register(_send_mail_task)
+    for task in [
+        _apply_role_rules_task,
+        _clean_resources_task,
+        _merge_chunks_task,
+        _publish_resource_task,
+        _purge_record_task,
+        _send_mail_task,
+    ]:
+        celery.tasks.register(task)
 
 
 def _register_capabilities(app):
@@ -330,6 +321,8 @@ def _init_app(app):
         _register_capabilities(app)
         _register_storages(app)
         _init_i18n(app)
+
+        run_hook("kadi_register_blueprints", app=app)
         run_hook("kadi_register_oauth2_providers", registry=oauth)
 
     setup_revisions()
@@ -339,37 +332,33 @@ def _init_app(app):
     StateTimestampMixin.register_timestamp_listener()
 
 
-def _register_blueprints(app):
-    # Register experimental blueprints.
-    if app.config["EXPERIMENTAL_FEATURES"]:
-        import kadi.modules.workflows.api  # pylint: disable=unused-import
-
-        app.register_blueprint(workflows_bp, url_prefix="/workflows")
-
-    # Register plugin blueprints.
-    with app.app_context():
-        run_hook("kadi_register_blueprints", app=app)
-
-    # Register all other blueprints.
-    app.register_blueprint(api_bp, url_prefix="/api")
-    app.register_blueprint(accounts_bp)
-    app.register_blueprint(collections_bp, url_prefix="/collections")
-    app.register_blueprint(groups_bp, url_prefix="/groups")
-    app.register_blueprint(main_bp)
-    app.register_blueprint(notifications_bp)
-    app.register_blueprint(records_bp, url_prefix="/records")
-    app.register_blueprint(settings_bp, url_prefix="/settings")
-    app.register_blueprint(sysadmin_bp, url_prefix="/sysadmin")
-    app.register_blueprint(templates_bp, url_prefix="/templates")
-
-
 def _setup_jinja(app):
     # Provide access to some useful builtins in all templates.
-    builtins = [abs, all, any, bool, dict, enumerate, filter, float, getattr, hasattr]
-    builtins += [int, isinstance, len, list, max, min, repr, reversed, setattr, sorted]
-    builtins += [str, sum, zip]
-
-    for builtin in builtins:
+    for builtin in [
+        abs,
+        all,
+        any,
+        bool,
+        dict,
+        enumerate,
+        filter,
+        float,
+        getattr,
+        hasattr,
+        int,
+        isinstance,
+        len,
+        list,
+        max,
+        min,
+        repr,
+        reversed,
+        setattr,
+        sorted,
+        str,
+        sum,
+        zip,
+    ]:
         app.jinja_env.globals[builtin.__name__] = builtin
 
     # Register all other globally used functions.
@@ -444,36 +433,42 @@ def _setup_logging(app):
 def _setup_shell_context(app):
     @app.shell_context_processor
     def _shell_context():
-        # The listed names will be imported automatically when running "flask shell" or
+        # The listed values will be imported automatically when running "flask shell" or
         # "kadi shell".
-        return {
+        imports = {
             "db": db,
             "es": es,
-            "AccessToken": AccessToken,
-            "AccessTokenScope": AccessTokenScope,
-            "Chunk": Chunk,
-            "Collection": Collection,
-            "ConfigItem": ConfigItem,
-            "File": File,
-            "Group": Group,
-            "Identity": Identity,
-            "LDAPIdentity": LDAPIdentity,
-            "License": License,
-            "LocalIdentity": LocalIdentity,
-            "Template": Template,
-            "Notification": Notification,
-            "OAuth2Token": OAuth2Token,
-            "Permission": Permission,
-            "Record": Record,
-            "RecordLink": RecordLink,
-            "Revision": Revision,
-            "Role": Role,
-            "RoleRule": RoleRule,
-            "ShibIdentity": ShibIdentity,
-            "Tag": Tag,
-            "Task": Task,
-            "TemporaryFile": TemporaryFile,
-            "Upload": Upload,
-            "User": User,
-            "Workflow": Workflow,
         }
+
+        for model in [
+            AccessToken,
+            AccessTokenScope,
+            Chunk,
+            Collection,
+            ConfigItem,
+            File,
+            Group,
+            Identity,
+            LDAPIdentity,
+            License,
+            LocalIdentity,
+            Template,
+            Notification,
+            OAuth2Token,
+            Permission,
+            Record,
+            RecordLink,
+            Revision,
+            Role,
+            RoleRule,
+            ShibIdentity,
+            Tag,
+            Task,
+            TemporaryFile,
+            Upload,
+            User,
+            Workflow,
+        ]:
+            imports[model.__name__] = model
+
+        return imports
