@@ -67,8 +67,8 @@ Afterwards, the application can be installed like this:
     kadi $ pip install kadi[prod]
 
 Using the ``[prod]`` modifier will also install `uWSGI
-<https://uwsgi-docs.readthedocs.io/en/latest>`, which is the application server used to
-serve the actual Python application.
+<https://uwsgi-docs.readthedocs.io/en/latest>`__, which is the application server used
+to serve the actual Python application.
 
 Configuration
 -------------
