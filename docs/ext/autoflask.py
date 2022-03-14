@@ -12,11 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import itertools
+import json
 import re
 from collections import OrderedDict
 
 from docutils.parsers.rst import directives
 from marshmallow import fields
+from marshmallow import missing
 from sphinxcontrib.autohttp.common import import_object
 from sphinxcontrib.autohttp.flask import AutoflaskDirective
 from sphinxcontrib.autohttp.flask_base import AutoflaskBase as _AutoflaskBase
@@ -68,12 +70,15 @@ def _reqbody_field(name, meta, indent=4):
     line = f"{indent * ' '}* **{name}**"
 
     if meta.get("required", False):
-        line += " (*required*)"
+        line += " (*Required*)"
 
     if meta.get("many", False):
         line += f" - [{meta['type']}]"
     else:
         line += f" - {meta['type']}"
+
+    if meta.get("default", missing) != missing:
+        line += f" (*Default:* ``{json.dumps(meta['default'])}``)"
 
     yield line
 
@@ -106,6 +111,7 @@ def _get_reqschema_fields(schema):
             field_meta = {
                 "type": type_mapping.get(field.__class__, "Object"),
                 "required": field.required,
+                "default": field.load_default,
             }
 
             if schema.partial is True or (
@@ -177,22 +183,26 @@ def http_directive(method, paths, docstring, apidoc_meta):
         pagination_meta = apidoc_meta.get("pagination")
 
         if pagination_meta:
-            page = "    * **page** - The current result page."
+            page = "    * **page** - The current result page"
 
             if pagination_meta["page_max"]:
-                page += f" Limited to a maximum of ``{pagination_meta['page_max']}``."
+                page += f", limited to a maximum of ``{pagination_meta['page_max']}``."
+            else:
+                page += "."
 
-            page += " Defaults to ``1``."
+            page += " (*Default:* ``1``)"
             yield page
 
-            per_page = "    * **per_page** - Number of results per page."
+            per_page = "    * **per_page** - Number of results per page"
 
             if pagination_meta["per_page_max"]:
                 per_page += (
-                    f" Limited to a maximum of ``{pagination_meta['per_page_max']}``."
+                    f", limited to a maximum of ``{pagination_meta['per_page_max']}``."
                 )
+            else:
+                page += "."
 
-            per_page += " Defaults to ``10``."
+            per_page += " (*Default:* ``10``)"
             yield per_page
 
         # Others.
@@ -200,13 +210,13 @@ def http_directive(method, paths, docstring, apidoc_meta):
             qparam = f"    * **{name}** - {qparam_meta['description']}"
 
             if qparam_meta["multiple"]:
-                qparam += " (Can be specified more than once.)"
+                qparam += " (*Can be specified more than once.*)"
             else:
                 default = qparam_meta["default"]
 
-                # Ignore None values and empty strings, which are the default value.
+                # Ignore None values and empty strings.
                 if default is not None and default != "":
-                    qparam += f" Defaults to ``{default}``."
+                    qparam += f" (*Default:* ``{default}``)"
 
             yield qparam
 
