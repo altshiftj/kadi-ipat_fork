@@ -39,7 +39,7 @@ def get_oauth2_token(name, user=None, delete_on_error=False, auto_refresh=False)
         should be refreshed automatically if it is expired. This requires that the
         OAuth2 provider used to create the token is registered with the application and
         that a valid refresh token is stored as well.
-    :return: The OAuth2 token or ``None`` if no token could be retrieved.
+    :return: The OAuth2 token or ``None`` if no token could be retrieved or refreshed.
     """
     user = user if user is not None else current_user
     oauth2_token_query = user.oauth2_tokens.filter(OAuth2Token.name == name)

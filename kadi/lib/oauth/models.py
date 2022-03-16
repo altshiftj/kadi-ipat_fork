@@ -22,7 +22,7 @@ from kadi.lib.utils import utcnow
 
 
 class OAuth2Token(SimpleReprMixin, db.Model):
-    """Model to represent OAuth2 bearer tokens.
+    """Model to represent OAuth2 client bearer tokens.
 
     Note that this model uses encrypted fields and can potentially raise a
     :class:`.KadiDecryptionKeyError` when a value cannot be decrypted.
