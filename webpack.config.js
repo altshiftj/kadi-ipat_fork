@@ -78,7 +78,7 @@ module.exports = {
         test: /fa-.*\.(ttf|woff2)$/,
         type: 'asset/resource',
         generator: {
-          filename: 'fonts/[name]-v6.0.0[ext]',
+          filename: 'fonts/[name]-v6.1.0[ext]',
         },
       },
       {

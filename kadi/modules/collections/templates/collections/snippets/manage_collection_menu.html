@@ -33,7 +33,7 @@
     {% if has_permission(current_user, "permissions", "collection", collection.id) %}
       {% snippet "nav_item",
                  url=url_for("collections.manage_permissions", id=collection.id),
-                 body='<i class="fa-solid fa-shield"></i> {}'.format(_("Manage permissions")) %}
+                 body='<i class="fa-solid fa-shield-halved"></i> {}'.format(_("Manage permissions")) %}
     {% endif %}
 
     {{ template_hook("kadi_get_resource_nav_items", resource=collection) }}
