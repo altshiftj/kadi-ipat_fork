@@ -18,6 +18,7 @@ import magic
 from defusedxml.ElementTree import parse
 from flask import current_app
 from flask import json
+from flask_babel import lazy_gettext as _l
 
 import kadi.lib.constants as const
 from .core import BaseStorage
@@ -61,6 +62,7 @@ class LocalStorage(BaseStorage):
         self.dir_len = dir_len
         self.num_dirs = num_dirs
         self._root_directory = os.path.realpath(root_directory)
+        self._storage_name = _l("Local")
 
     @staticmethod
     def filepath_from_name(filename, dir_len=2, num_dirs=3):

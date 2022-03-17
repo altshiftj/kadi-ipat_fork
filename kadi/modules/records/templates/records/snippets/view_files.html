@@ -35,11 +35,14 @@
       <a :href="file._links.view">
         <div class="card-body py-3">
           <div class="form-row align-items-center">
-            <div class="col-lg-6">
+            <div class="col-lg-5">
               <strong>{$ file.name $}</strong>
             </div>
             <div class="col-lg-4">{$ file.mimetype $}</div>
             <div class="col-lg-2 d-lg-flex justify-content-end">
+                <small class="text-muted">{$ file.storage.display_name $}</small>
+            </div>
+            <div class="col-lg-1 d-lg-flex justify-content-end">
               <small class="text-muted">{$ file.size | filesize $}</small>
             </div>
           </div>

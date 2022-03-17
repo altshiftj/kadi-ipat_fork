@@ -31,10 +31,10 @@ export default class ChunkedUploadStorage extends BaseStorage {
     if (!_endpoint) {
       _endpoint = upload.newUploadEndpoint;
       requestFunc = axios.post;
-      data = {name: upload.name, size: upload.size};
+      data = {name: upload.name, size: upload.size, storage: {storage_type: upload.storageType}};
     } else {
       requestFunc = axios.put;
-      data = {size: upload.size};
+      data = {size: upload.size, storage: {storage_type: upload.storageType}};
     }
 
     return requestFunc(_endpoint, data)
@@ -178,8 +178,8 @@ export default class ChunkedUploadStorage extends BaseStorage {
         const uploads = [];
 
         response.data.items.forEach((upload) => {
-          upload.storageType = upload.storage_type;
-          upload.uploadType = upload.upload_type;
+          upload.storageType = upload.storage.storage_type;
+          upload.uploadType = upload.storage.upload_type;
           upload.replacedFile = upload.file;
           upload.chunkCount = upload.chunk_count;
           upload.createdAt = upload.created_at;

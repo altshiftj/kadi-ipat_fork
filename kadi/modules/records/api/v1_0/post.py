@@ -29,7 +29,6 @@ from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
-from kadi.lib.storage.local import create_default_local_storage
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
@@ -186,6 +185,7 @@ def new_upload(id, schema):
     data = schema.load_or_400()
 
     response = check_file_exists(record, data["name"])
+
     if response is not None:
         return response
 
@@ -197,14 +197,8 @@ def new_upload(id, schema):
     if response is not None:
         return response
 
-    storage = create_default_local_storage()
-
     upload = Upload.create(
-        creator=current_user,
-        record=record,
-        storage_type=storage.storage_type,
-        upload_type=storage.upload_type,
-        **data
+        creator=current_user, record=record, upload_type="chunked", **data
     )
     db.session.commit()
 

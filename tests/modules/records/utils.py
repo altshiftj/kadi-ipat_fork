@@ -29,7 +29,12 @@ def initiate_upload(
     size = size if size is not None else len(file_data)
     checksum = checksum if checksum is not None else hashlib.md5(file_data).hexdigest()
 
-    payload = {"mimetype": mimetype, "size": size, "checksum": checksum}
+    payload = {
+        "mimetype": mimetype,
+        "size": size,
+        "checksum": checksum,
+        "storage": {"storage_type": "local"},
+    }
 
     if replaces_file:
         response = client.put(endpoint, json=payload)

@@ -27,9 +27,10 @@ from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.format import filesize
-from kadi.lib.storage.local import create_default_local_storage
+from kadi.lib.storage.core import get_storage
 from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.api.utils import check_max_upload_size
+from kadi.modules.records.api.utils import check_storage_compatibility
 from kadi.modules.records.api.utils import check_upload_user_quota
 from kadi.modules.records.forms import ChunkForm
 from kadi.modules.records.models import Chunk
@@ -64,10 +65,15 @@ def edit_file_data(record_id, file_id, schema):
     record = Record.query.get_active_or_404(record_id)
     file = record.active_files.filter(File.id == file_id).first_or_404()
 
-    if file.storage_type != "local":
-        return json_error_response(404)
-
     data = schema.load_or_400()
+
+    response = check_storage_compatibility(
+        get_storage(file.storage_type),
+        get_storage(data["storage"]["storage_type"]),
+    )
+
+    if response is not None:
+        return response
 
     response = check_max_upload_size(data["size"])
     if response is not None:
@@ -78,13 +84,10 @@ def edit_file_data(record_id, file_id, schema):
     if response is not None:
         return response
 
-    storage = create_default_local_storage()
-
     upload = Upload.create(
         creator=current_user,
         record=record,
-        storage_type=storage.storage_type,
-        upload_type=storage.upload_type,
+        upload_type="chunked",
         file=file,
         name=file.name,
         **data,

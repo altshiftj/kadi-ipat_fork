@@ -47,10 +47,9 @@
       </div>
       <div class="col-lg-3 d-flex justify-content-end mb-2 mb-lg-0">
         <div class="w-100" v-if="experimentalFeatures">
-          <dynamic-selection placeholder="Select a storage type."
+          <dynamic-selection :placeholder="$t('Select storage (optional)')"
                              container-classes="select2-single-sm"
                              :endpoint="getStorageTypesEndpoint"
-                             :initial-values="[['local', 'local']]"
                              @select="selectStorage"
                              @unselect="unselectStorage">
           </dynamic-selection>
@@ -407,7 +406,11 @@ export default {
         // Use the error message from the backend.
         kadi.alert(error.response.data.description, {type: 'warning'});
       } else {
-        kadi.alert($t('Error initiating upload.'), {request: error.request});
+        const errorMsg = error.response.data.description
+          ? error.response.data.description
+          : $t('Error initiating upload.');
+
+        kadi.alert(errorMsg, {request: error.request});
       }
 
       this.cancelUploads(true, upload);
