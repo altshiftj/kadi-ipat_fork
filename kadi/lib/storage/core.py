@@ -33,6 +33,7 @@ class BaseStorage(ABC):
         self.max_size = max_size
         self._storage_type = storage_type
         self._upload_type = upload_type
+        self._storage_name = storage_type
 
     @property
     def storage_type(self):
@@ -41,6 +42,10 @@ class BaseStorage(ABC):
     @property
     def upload_type(self):
         return self._upload_type
+
+    @property
+    def storage_name(self):
+        return self._storage_name
 
     @abstractmethod
     def exists(self, filepath):
@@ -99,9 +104,9 @@ def get_storage(storage_type):
     """Get a registered storage for a given storage type.
 
     :param storage_type: The storage type.
-    :return: The storage.
+    :return: The storage or ``None`` if no storage could be found.
     """
-    return current_app.config["STORAGES"][storage_type]
+    return current_app.config["STORAGES"].get(storage_type)
 
 
 def get_storages():

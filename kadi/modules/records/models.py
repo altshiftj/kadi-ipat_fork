@@ -700,7 +700,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         record,
         name,
         size,
-        storage_type,
+        storage,
         upload_type,
         file=None,
         chunk_count=None,
@@ -715,7 +715,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         :param record: The record the upload belongs to.
         :param name: The name of the upload.
         :param size: The total size of the upload in bytes.
-        :param storage_type: The storage type of the upload.
+        :param storage: The storage of the upload.
         :param upload_type: The upload type.
         :param file: (optional) A file the upload should replace.
         :param chunk_count: (optional) The number of chunks of the upload. If not
@@ -731,6 +731,12 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         if chunk_count is None:
             chunksize = current_app.config["UPLOAD_CHUNK_SIZE"]
             chunk_count = math.ceil(size / chunksize) if size > 0 else 1
+
+        storage_type = (
+            storage["storage_type"]
+            if isinstance(storage, dict)
+            else storage.storage_type
+        )
 
         upload = cls(
             record=record,

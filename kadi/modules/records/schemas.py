@@ -35,6 +35,8 @@ from kadi.lib.schemas import SortedPluck
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.schemas import validate_mimetype
 from kadi.lib.schemas import ValidateUUID
+from kadi.lib.storage.core import get_storage
+from kadi.lib.storage.schemas import StorageSchema
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
@@ -284,6 +286,8 @@ class FileSchema(KadiSchema):
 
     creator = fields.Nested(UserSchema, dump_only=True)
 
+    storage = fields.Method("_serialize_storage", dump_only=True)
+
     _links = fields.Method("_generate_links")
 
     _actions = fields.Method("_generate_actions")
@@ -315,6 +319,9 @@ class FileSchema(KadiSchema):
 
         return data
 
+    def _serialize_storage(self, obj):
+        return StorageSchema().dump(get_storage(obj.storage_type))
+
     def _generate_links(self, obj):
         links = {
             "self": url_for("api.get_file", record_id=obj.record_id, file_id=obj.id),
@@ -345,12 +352,10 @@ class FileSchema(KadiSchema):
             "edit_metadata": url_for(
                 "api.edit_file_metadata", record_id=obj.record_id, file_id=obj.id
             ),
-        }
-
-        if obj.storage_type == "local":
-            actions["edit_data"] = url_for(
+            "edit_data": url_for(
                 "api.edit_file_data", record_id=obj.record_id, file_id=obj.id
-            )
+            ),
+        }
 
         return actions
 
@@ -414,9 +419,11 @@ class UploadSchema(KadiSchema):
 
     chunks = fields.Nested(ChunkSchema, many=True, dump_only=True)
 
-    storage_type = fields.String(dump_only=True)
-
-    upload_type = fields.String(dump_only=True)
+    storage = fields.Method(
+        "_serialize_storage",
+        deserialize="_deserialize_storage",
+        load_default={"storage_type": "local"},
+    )
 
     _links = fields.Method("_generate_links")
 
@@ -428,6 +435,12 @@ class UploadSchema(KadiSchema):
             del data["creator"]
 
         return data
+
+    def _serialize_storage(self, obj):
+        return StorageSchema().dump(get_storage(obj.storage_type))
+
+    def _deserialize_storage(self, value):
+        return StorageSchema().load(value)
 
     def _generate_links(self, obj):
         return {

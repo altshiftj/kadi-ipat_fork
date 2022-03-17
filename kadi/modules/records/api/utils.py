@@ -98,3 +98,22 @@ def check_file_exists(record, name):
         )
 
     return None
+
+
+def check_storage_compatibility(current_storage, new_storage):
+    """Check if two storages are compatible.
+
+    :param current_storage: The current storage the file is stored in.
+    :param new_storage: The new storage the file should be stored in.
+    :return: An error response or ``None`` if the two storages are compatible.
+    """
+    if not current_storage.storage_type == new_storage.storage_type:
+        return json_error_response(
+            400,
+            description=(
+                "Replacing a file stored in a different storage is currently not "
+                "supported. Please delete file manually."
+            ),
+        )
+
+    return None

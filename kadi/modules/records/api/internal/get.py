@@ -368,7 +368,7 @@ def select_storage_types(qparams):
         data["results"].append(
             {
                 "id": storage.storage_type,
-                "text": storage.storage_type,
+                "text": storage.storage_name,
                 "upload_type": storage.upload_type,
             }
         )

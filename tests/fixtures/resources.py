@@ -193,7 +193,7 @@ def new_upload(db, dummy_record, dummy_user):
             record=record,
             size=size,
             file=file,
-            storage_type=storage.storage_type,
+            storage=storage,
             upload_type=storage.upload_type,
             name=f"dummy_{count}.txt",
             **kwargs,
@@ -214,8 +214,8 @@ def dummy_upload(db, dummy_record, dummy_user):
         creator=dummy_user,
         record=dummy_record,
         size=0,
-        storage_type=storage.storage_type,
-        upload_type=storage.upload_type,
+        storage=storage,
+        upload_type="chunked",
         name="dummy.txt",
     )
 

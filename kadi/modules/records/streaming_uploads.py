@@ -29,6 +29,7 @@ from kadi.lib.storage.core import get_storage
 from kadi.lib.storage.core import get_storages
 from kadi.modules.records.api.utils import check_file_exists
 from kadi.modules.records.api.utils import check_max_upload_size
+from kadi.modules.records.api.utils import check_storage_compatibility
 from kadi.modules.records.api.utils import check_upload_user_quota
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Upload
@@ -217,15 +218,24 @@ def validate_filename(streaming_context):
 
         response = check_file_exists(streaming_context.record, name)
 
+        replaced_file = json.loads(response.data)["file"] if response else None
+
         if response is not None:
             streaming_context.file_exists = True
+
+            abort_if_not_none(
+                check_storage_compatibility(
+                    get_storage(replaced_file["storage"]["storage_type"]),
+                    get_storage(streaming_context.form.storage_type),
+                )
+            )
 
             if not streaming_context.form.replace_file:
                 abort_if_not_none(response)
             else:
                 # Store the replaced file so in the case of a force replace we can show
                 # that a file is replaced.
-                streaming_context.replaced_file = json.loads(response.data)["file"]
+                streaming_context.replaced_file = replaced_file
 
     return _validate_filename
 
@@ -299,7 +309,7 @@ def file_factory(streaming_context):
             record=streaming_context.record,
             name=file_name,
             size=file_size,
-            storage_type=storage.storage_type,
+            storage=storage,
             upload_type=storage.upload_type,
             mimetype=streaming_context.form.mimetype,
             checksum=streaming_context.form.checksum,

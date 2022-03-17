@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-02-16 15:57+0100\n"
+"POT-Creation-Date: 2022-03-16 15:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -928,6 +928,9 @@ msgstr ""
 msgid "Not a valid license."
 msgstr ""
 
+msgid "Not a valid storage type."
+msgstr ""
+
 msgid ""
 "Not a valid username, valid are alphanumeric characters with single "
 "hyphens in between."
@@ -1271,6 +1274,9 @@ msgid "Stable (reflecting the latest release):"
 msgstr ""
 
 msgid "State changed successfully."
+msgstr ""
+
+msgid "Storage type"
 msgstr ""
 
 msgid "Submit request"
