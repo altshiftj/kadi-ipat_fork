@@ -105,7 +105,7 @@ def test_stream_files(dummy_file, dummy_record):
 def test_get_custom_mimetype(new_file):
     """Test if determining custom MIME types works correctly.
 
-    Based on the builtin custom MIME types.
+    Based on the built-in custom MIME types.
     """
     file = new_file(file_data=b'{"nodes":[], "connections":[]}')
     assert get_custom_mimetype(file) == "application/x-flow+json"

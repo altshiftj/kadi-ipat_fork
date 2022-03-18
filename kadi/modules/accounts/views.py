@@ -317,7 +317,7 @@ def request_password_reset():
 
     return render_template(
         "accounts/request_password_reset.html",
-        title=_("Password reset request"),
+        title=_("Password reset"),
         form=form,
     )
 

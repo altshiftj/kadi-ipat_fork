@@ -18,22 +18,11 @@
   {% endif %}
 
   <span class="h5 font-weight-bold mr-2">{{ resource.title }}</span>
-
-  {% if resource.__class__.__tablename__ == "record" and resource.type %}
-    <a href="{{ url_for('records.records', type=resource.type) }}"
-       class="badge badge-primary type-badge font-weight-normal">
-      {{ resource.type }}
-    </a>
-  {% endif %}
-
-  {% if resource.__class__.__tablename__ == "template" %}
-    <span class="badge badge-primary type-badge font-weight-normal">{{ resource.type | capitalize }}</span>
-  {% endif %}
 </p>
 <p>
   @{{ resource.identifier }}
   <br>
-  <small class="text-muted">{% trans %}Persistent ID{% endtrans %}: {{ resource.id }}</small>
+  <small class="text-muted">{% trans %}Persistent ID:{% endtrans %} {{ resource.id }}</small>
 </p>
 <br>
 <div class="my-3">
@@ -48,11 +37,13 @@
 <br>
 <div class="d-md-flex justify-content-between align-items-end">
   <div class="mb-3 mb-md-0">
-    {% trans %}Created by{% endtrans %} <identity-popover :user="{{ json_user(resource.creator) }}"></identity-popover>
+    {% trans %}Created by{% endtrans %}
+    <identity-popover :user="{{ json_user(resource.creator) }}"></identity-popover>
   </div>
   <div>
     <small>
-      {% trans %}Created at{% endtrans %} <local-timestamp timestamp="{{ resource.created_at }}"></local-timestamp>
+      {% trans %}Created at{% endtrans %}
+      <local-timestamp timestamp="{{ resource.created_at }}"></local-timestamp>
       <span class="text-muted">
         (<from-now timestamp="{{ resource.created_at }}"></from-now>)
       </span>

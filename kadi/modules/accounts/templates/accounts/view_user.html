@@ -42,10 +42,10 @@
       <p class="mt-2">
         @{{ user.identity.username }}
         <span class="text-muted">
-          ({% trans %}Account type{% endtrans %}: {{ user.identity.Meta.identity_type["name"] }})
+          ({% trans %}Account type:{% endtrans %} {{ user.identity.Meta.identity_type["name"] }})
         </span>
         <br>
-        <small class="text-muted">{% trans %}Persistent ID{% endtrans %}: {{ user.id }}</small>
+        <small class="text-muted">{% trans %}Persistent ID:{% endtrans %} {{ user.id }}</small>
       </p>
 
       {% if user == current_user or not user.email_is_private %}
@@ -104,9 +104,7 @@
 
       {% if user.identities.count() > 1 %}
         <hr>
-        <div class="mb-2">
-          <strong>{% trans %}Also known as:{% endtrans %}</strong>
-        </div>
+        <div class="mb-2">{% trans %}Also known as:{% endtrans %}</div>
         <ul class="list-group">
           {% for identity in user.identities %}
             {% if identity != user.identity %}
@@ -118,7 +116,7 @@
                   <div class="col-md-4 d-md-flex justify-content-center">@{{ identity.username }}</div>
                   <div class="col-md-4 d-md-flex justify-content-end">
                     <span class="text-muted">
-                      {% trans %}Account type{% endtrans %}: {{ identity.Meta.identity_type["name"] }}
+                      {% trans %}Account type:{% endtrans %} {{ identity.Meta.identity_type["name"] }}
                     </span>
                   </div>
                 </div>

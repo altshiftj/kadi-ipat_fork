@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask import flash
 from flask import redirect
 from flask import render_template
@@ -55,6 +54,7 @@ def templates():
 @qparam("record", default=None, parse=int)
 def new_template(type, qparams):
     """Page to create a new template."""
+    template_type = type
     template = None
     record = None
 
@@ -67,31 +67,28 @@ def new_template(type, qparams):
         if qparams["record"] is not None:
             record = Record.query.get_active(qparams["record"])
 
-    if type == "record":
-        return _new_record_template(template)
-    if type == "extras":
-        return _new_extras_template(template, record)
-
-    abort(404)
-
-
-def _new_record_template(template):
-    form = NewRecordTemplateForm(template=template)
+    if template_type == "record":
+        form = NewRecordTemplateForm(template=template)
+    else:
+        form = NewExtrasTemplateForm(template=template, record=record)
 
     if request.method == "POST":
         if form.validate():
-            data = {
-                "title": form.record_title.data,
-                "identifier": form.record_identifier.data,
-                "type": form.record_type.data,
-                "description": form.record_description.data,
-                "license": form.record_license.data,
-                "tags": form.record_tags.data,
-                "extras": form.record_extras.data,
-            }
+            if template_type == "record":
+                data = {
+                    "title": form.record_title.data,
+                    "identifier": form.record_identifier.data,
+                    "type": form.record_type.data,
+                    "description": form.record_description.data,
+                    "license": form.record_license.data,
+                    "tags": form.record_tags.data,
+                    "extras": form.record_extras.data,
+                }
+            else:
+                data = form.extras.data
 
             template = create_template(
-                type="record",
+                type=template_type,
                 title=form.title.data,
                 identifier=form.identifier.data,
                 description=form.description.data,
@@ -107,37 +104,8 @@ def _new_record_template(template):
 
     return render_template(
         "templates/new_template.html",
-        title=_("New record template"),
-        type="record",
-        form=form,
-        js_resources={"title_field": form.title.to_dict()},
-    )
-
-
-def _new_extras_template(template, record):
-    form = NewExtrasTemplateForm(template=template, record=record)
-
-    if request.method == "POST":
-        if form.validate():
-            template = create_template(
-                type="extras",
-                title=form.title.data,
-                identifier=form.identifier.data,
-                description=form.description.data,
-                visibility=form.visibility.data,
-                data=form.extras.data,
-            )
-
-            if template:
-                flash(_("Template created successfully."), "success")
-                return redirect(url_for("templates.view_template", id=template.id))
-
-        flash(_("Error creating template."), "danger")
-
-    return render_template(
-        "templates/new_template.html",
-        title=_("New extras template"),
-        type="extras",
+        title=_("New template"),
+        type=template_type,
         form=form,
         js_resources={"title_field": form.title.to_dict()},
     )
@@ -151,27 +119,24 @@ def edit_template(id, qparams):
     template = Template.query.get_or_404(id)
 
     if template.type == "record":
-        return _edit_record_template(template, qparams)
-    if template.type == "extras":
-        return _edit_extras_template(template, qparams)
-
-    abort(404)
-
-
-def _edit_record_template(template, qparams):
-    form = EditRecordTemplateForm(template)
+        form = EditRecordTemplateForm(template)
+    else:
+        form = EditExtrasTemplateForm(template)
 
     if request.method == "POST":
         if form.validate():
-            data = {
-                "title": form.record_title.data,
-                "identifier": form.record_identifier.data,
-                "type": form.record_type.data,
-                "description": form.record_description.data,
-                "license": form.record_license.data,
-                "tags": form.record_tags.data,
-                "extras": form.record_extras.data,
-            }
+            if template.type == "record":
+                data = {
+                    "title": form.record_title.data,
+                    "identifier": form.record_identifier.data,
+                    "type": form.record_type.data,
+                    "description": form.record_description.data,
+                    "license": form.record_license.data,
+                    "tags": form.record_tags.data,
+                    "extras": form.record_extras.data,
+                }
+            else:
+                data = form.extras.data
 
             if update_template(
                 template,
@@ -192,41 +157,7 @@ def _edit_record_template(template, qparams):
 
     return render_template(
         "templates/edit_template.html",
-        title=_("Edit"),
-        template=template,
-        form=form,
-        js_resources={
-            "title_field": form.title.to_dict(),
-            "edit_extra_keys": qparams["key"],
-        },
-    )
-
-
-def _edit_extras_template(template, qparams):
-    form = EditExtrasTemplateForm(template)
-
-    if request.method == "POST":
-        if form.validate():
-            if update_template(
-                template,
-                title=form.title.data,
-                identifier=form.identifier.data,
-                description=form.description.data,
-                visibility=form.visibility.data,
-                data=form.extras.data,
-            ):
-                flash(_("Changes saved successfully."), "success")
-
-                if form.submit_quit.data:
-                    return redirect(url_for("templates.view_template", id=template.id))
-
-                return redirect(url_for("templates.edit_template", id=template.id))
-
-        flash(_("Error editing template."), "danger")
-
-    return render_template(
-        "templates/edit_template.html",
-        title=_("Edit"),
+        title=_("Edit template"),
         template=template,
         form=form,
         js_resources={
@@ -261,7 +192,7 @@ def manage_permissions(id):
 
     return render_template(
         "templates/manage_permissions.html",
-        title=_("Permissions"),
+        title=_("Manage permissions"),
         template=template,
         form=form,
     )

@@ -186,7 +186,7 @@ main {
       border: 1px solid #d8d8d8;
     }
 
-    @include media-breakpoint-down(sm) {
+    @include media-breakpoint-down(md) {
       display: inline-grid;
       margin: 0;
       min-width: 100%;
@@ -207,7 +207,7 @@ main {
       }
     }
 
-    @include media-breakpoint-down(sm) {
+    @include media-breakpoint-down(md) {
       display: inline-grid;
       margin: 0;
       min-width: 100%;

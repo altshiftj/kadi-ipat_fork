@@ -48,10 +48,10 @@ class APIBlueprint(Blueprint):
         * api.get_records_v2_0 -> /api/v2.0/records
         * api.get_records -> /api/records
 
-        Alternatively, the version can be set to ``None`` explicitely, in which case
-        this decorator will behave like the standard ``route`` decorator, i.e. no
-        versioning will be used at all. This is especially useful for internal endpoints
-        where versioning is unnecessary.
+        Alternatively, the version can be set to ``None`` explicitly, in which case this
+        decorator will behave like the standard ``route`` decorator, i.e. no versioning
+        will be used at all. This is especially useful for internal endpoints where
+        versioning is unnecessary.
 
         The version is also used when generating the API documentation.
 

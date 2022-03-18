@@ -212,7 +212,7 @@ def _load_plugins(app):
             app.config["PLUGIN_ENTRYPOINT"], name=plugin
         )
 
-    # Register all builtin hook implementations.
+    # Register all built-in hook implementations.
     plugin_manager.register(impl)
 
     # Simply store the plugin manager instance on the application instance.

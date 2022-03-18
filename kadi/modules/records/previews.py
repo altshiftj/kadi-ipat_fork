@@ -150,11 +150,11 @@ def _get_text_preview(file, encoding):
 
 
 def get_builtin_preview_data(file):
-    """Get the preview data of a file based on all builtin preview types.
+    """Get the preview data of a file based on all built-in preview types.
 
     :param file: The :class:`.File` to get the preview data of.
     :return: The preview type and preview data as tuple or `None`` if none of the
-        builtin preview types are suitable.
+        built-in preview types are suitable.
     """
     if (
         file.magic_mimetype

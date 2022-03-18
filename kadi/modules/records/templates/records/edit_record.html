@@ -16,13 +16,14 @@
 
 {% block breadcrumbs %}
   {{ super() }}
+  {% snippet "breadcrumb", url=url_for("records.view_record", id=record.id), title=record.title %}
   {% snippet "breadcrumb", url=url_for("records.edit_record", id=record.id), title=title %}
 {% endblock %}
 
 {% block content %}
-  <div class="card">
-    {% include "records/snippets/manage_record_menu.html" %}
+  {% snippet "back_to_record", _module="records", record=record, tab="overview" %}
 
+  <div class="card">
     <div class="card-body">
       <submission-form>
         {{ render_csrf() }}

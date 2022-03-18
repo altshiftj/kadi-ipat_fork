@@ -15,11 +15,5 @@
 {% extends "groups/base.html" %}
 
 {% block title %}
-  {% if title %}{{ title }} -{% endif %}
-  {{ group.title | truncate(50) }} - {% trans %}Groups{% endtrans %} - Kadi4Mat
-{% endblock %}
-
-{% block breadcrumbs %}
-  {{ super() }}
-  {% snippet "breadcrumb", url=url_for("groups.view_group", id=group.id), title=group.title %}
+  {% if title %}{{ title }} ·{% endif %} {{ group.title | truncate(50) }} · {% trans %}Groups{% endtrans %} · Kadi4Mat
 {% endblock %}

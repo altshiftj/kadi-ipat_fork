@@ -78,7 +78,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
         node = component.fromFlow(flowNode);
       } else {
         const component = this.components.get(flowNode.model.name);
-        // Continue if the builtin component is missing.
+        // Continue if the built-in component is missing.
         if (component) {
           node = component.fromFlow(flowNode);
         } else {

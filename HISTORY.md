@@ -13,6 +13,13 @@
 * Moved the "Groups" navigation item next to "Users".
 * The legend is now always included when exporting the record link
   visualization as SVG.
+* Completely overhauled the navigation for managing different resources by
+  removing the respective top navigation bars. The links that the old
+  navigation bar offered were moved to the different navigation tabs, together
+  with all other links and actions in a context-sensitive manner.
+* Replaced the `kadi_get_resource_nav_items` plugin hook with a new hook
+  `kadi_get_resource_overview_templates` to add additional contents to the
+  overview pages of resources.
 
 **Fixes**
 
@@ -132,7 +139,7 @@
 * Added experimental plugin hook `kadi_get_storages` to register custom storage
   providers.
 * Added an API endpoint to retrieve all tags.
-* Added a new builtin user input node in experimental workflow editor.
+* Added a new built-in user input node in experimental workflow editor.
 * Added node execution profiles in experimental workflow editor.
 * Added a new "Collaborator" role to records and collections, which grants
   "read" and "link" permissions.
@@ -357,7 +364,7 @@
   If `firstname_attr` and `lastname_attr` are specified, they always take
   precedence over `displayname_attr`.
 * Added a tabular preview for CSV files.
-* Updated builtin user input nodes in experimental workflow editor.
+* Updated built-in user input nodes in experimental workflow editor.
 * Included links to potential parent and child revisions in relevant API
   endpoints.
 * Added a description field to templates.
@@ -400,7 +407,7 @@
 * Added some sections and revised many existing chapters in the documentation.
 * Changed ordering of returned resources in record/collection link API
   endpoints.
-* Updated builtin nodes in experimental workflow editor.
+* Updated built-in nodes in experimental workflow editor.
 
 ## 0.10.0 (2021-04-02)
 
@@ -420,7 +427,7 @@
 
 **Changes**
 
-* Updated builtin nodes in experimental workflow editor.
+* Updated built-in nodes in experimental workflow editor.
 * Reintroduced basic keyboard shortcuts to easily switch to the different
   resource overview pages.
 * Added the ability to specify optional validation instructions for the generic

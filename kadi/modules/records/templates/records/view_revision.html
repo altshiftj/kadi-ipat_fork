@@ -16,6 +16,8 @@
 
 {% block breadcrumbs %}
   {{ super() }}
+  {% snippet "breadcrumb", url=url_for("records.view_record", id=record.id, tab="revisions"), title=record.title %}
+
   {% if revision.model_class.__tablename__ == "record" %}
     {% snippet "breadcrumb",
                url=url_for("records.view_record_revision", record_id=record.id, revision_id=revision.id),
@@ -28,26 +30,9 @@
 {% endblock %}
 
 {% block content %}
+  {% snippet "back_to_record", _module="records", record=record, tab="revisions" %}
+
   <div class="card">
-    {% include "records/snippets/manage_record_menu.html" %}
-
-    <div class="card-header">
-      <ul class="nav nav-pills card-header-pills">
-        {% snippet "nav_item",
-                   url=url_for("records.view_record", id=record.id, tab="revisions"),
-                   body='<i class="fa-solid fa-chevron-left"></i>' %}
-
-        {% if revision.model_class.__tablename__ == "record" %}
-          {% snippet "nav_item",
-                     url=url_for("records.view_record_revision", record_id=record.id, revision_id=revision.id),
-                     body="<strong>{}</strong>".format(title) %}
-        {% else %}
-          {% snippet "nav_item",
-                     url=url_for("records.view_file_revision", record_id=record.id, revision_id=revision.id),
-                     body="<strong>{}</strong>".format(title) %}
-        {% endif %}
-      </ul>
-    </div>
     <div class="card-body">
       {% if revision.model_class.__tablename__ == "record" %}
         <revision-info endpoint="{{ url_for('api.get_record_revision', record_id=record.id,

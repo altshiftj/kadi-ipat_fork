@@ -18,7 +18,7 @@
   <search-form class="mb-4" :extras-search="true" @search="search"></search-form>
   <div class="row">
     <div class="col-xl-4">
-      {% if has_permission(current_user, "create", "record", None) %}
+      {% if can_create_records %}
         <div class="mb-4">
           <a class="btn btn-primary btn-block mb-2" :href="newRecordEndpoint">
             <i class="fa-solid fa-square-plus"></i> {% trans %}Create new record{% endtrans %}

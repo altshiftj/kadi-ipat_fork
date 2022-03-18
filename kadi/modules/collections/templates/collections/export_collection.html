@@ -17,25 +17,17 @@
 {% block breadcrumbs %}
   {{ super() }}
   {% snippet "breadcrumb",
+             url=url_for("collections.view_collection", id=collection.id),
+             title=collection.title %}
+  {% snippet "breadcrumb",
              url=url_for("collections.export_collection", id=collection.id, export_type=export_type),
              title=title %}
 {% endblock %}
 
 {% block content %}
+  {% snippet "back_to_collection", _module="collections", collection=collection, tab="overview" %}
+
   <div class="card">
-    {% include "collections/snippets/manage_collection_menu.html" %}
-
-    <div class="card-header">
-      <ul class="nav nav-pills card-header-pills">
-        {% snippet "nav_item",
-                   url=url_for("collections.view_collection", id=collection.id),
-                   body='<i class="fa-solid fa-chevron-left"></i>' %}
-
-        {% snippet "nav_item",
-                   url=url_for("collections.export_collection", id=collection.id, export_type=export_type),
-                   body="<strong>{}</strong>".format(title) %}
-      </ul>
-    </div>
     <div class="card-body">
       <resource-export resource-type="collection"
                        export-type="{{ export_type }}"

@@ -21,7 +21,7 @@
               :class="toolbarBtnClasses"
               :disabled="depth <= 1"
               @click="depth--">
-        <i class="fa-solid fa-chevron-left"></i>
+        <i class="fa-solid fa-angle-left"></i>
       </button>
       <strong class="text-muted">{{ $t('Link depth:') }} {{ depth }}</strong>
       <button type="button"
@@ -29,7 +29,7 @@
               :class="toolbarBtnClasses"
               :disabled="depth >= 3"
               @click="depth++">
-        <i class="fa-solid fa-chevron-right"></i>
+        <i class="fa-solid fa-angle-right"></i>
       </button>
       <button type="button"
               :title="$t('Toggle forces')"

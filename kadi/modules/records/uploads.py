@@ -226,7 +226,7 @@ def complete_file_upload(storage, upload):
         custom_mimetype = get_custom_mimetype(file, base_mimetype=base_mimetype)
         magic_mimetype = base_mimetype if custom_mimetype is None else custom_mimetype
 
-        # Determine the regular MIME type. If no MIME type was given explicitely for the
+        # Determine the regular MIME type. If no MIME type was given explicitly for the
         # upload, the custom MIME type is taken, if applicable. Otherwhise, try to guess
         # the regular MIME type from the filename and fall back to the magic MIME type.
         mimetype = upload.mimetype

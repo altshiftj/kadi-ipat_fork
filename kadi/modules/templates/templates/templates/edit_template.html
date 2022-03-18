@@ -16,13 +16,14 @@
 
 {% block breadcrumbs %}
   {{ super() }}
+  {% snippet "breadcrumb", url=url_for("templates.view_template", id=template.id), title=template.title %}
   {% snippet "breadcrumb", url=url_for("templates.edit_template", id=template.id), title=title %}
 {% endblock %}
 
 {% block content %}
-  <div class="card">
-    {% include "templates/snippets/manage_template_menu.html" %}
+  {% snippet "back_to_template", _module="templates", template=template, tab="overview" %}
 
+  <div class="card">
     <div class="card-body">
       <submission-form>
         {{ render_csrf() }}

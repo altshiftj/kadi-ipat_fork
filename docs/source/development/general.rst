@@ -296,7 +296,7 @@ When modifying Python code that is run as part of a background task via celery a
 celery worker itself is already running, it needs to be restarted to pick up any new
 changes.
 
-There is currently no builtin way to automatically restart the worker on code changes.
+There is currently no built-in way to automatically restart the worker on code changes.
 However, the code that is actually executed in the task should generally be runnable
 outside of a task as well. Doing so may be more convenient at first before testing the
 celery integration.

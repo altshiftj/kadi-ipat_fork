@@ -12,20 +12,22 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<h4 id="records">Records</h4>
+<h4 id="records">
+  <strong>Records</strong>
+</h4>
 <p>
   Records are the basic components of Kadi4Mat, as they contain data and connect it with metadata. The data of a record
   can either consist of a single file or multiple files (e.g. a series of multiple images) all sharing the same
   metadata. Records can also be grouped into collections or linked to other records, as described later.
 </p>
-<h5 id="new-record">Creating a new record</h5>
+<h5 id="new-record">Creating new records</h5>
 <p>
   Creating a new record first requires entering its metadata. This includes basic information, such as title, (unique)
-  identifier and description. Additional, arbitrary, extra metadata can also be specified, specific for each different
-  kind of record. This generic metadata consists of key-value pairs, where each entry has at least a unique key, a type
-  and a corresponding value with optional validation instructions. It is also possible to create templates for the
-  generic metadata, as described in <a href="#templates"><strong>Templates</strong></a>. The following values types can
-  be used for this metadata:
+  identifier and description. Additionally, generic extra metadata can be specified, specific for each different kind of
+  record. This metadata consists of key-value pairs, where each entry has at least a unique key, a type and a
+  corresponding value with optional validation instructions. It is also possible to create templates for the generic
+  metadata, as described in <a href="#templates"><strong>Templates</strong></a>. The following values types can be used
+  for this metadata:
 </p>
 <dl class="row mb-0">
   <dt class="col-xl-2"><strong>String</strong></dt>
@@ -37,7 +39,7 @@
     A single floating point value. Float values can optionally have a unit further describing them.
   </dd>
   <dt class="col-xl-2"><strong>Boolean</strong></dt>
-  <dd class="col-xl-10">A single boolean value which can either be true or false.</dd>
+  <dd class="col-xl-10">A single boolean value which can either be <em>true</em> or <em>false</em>.</dd>
   <dt class="col-xl-2"><strong>Date</strong></dt>
   <dd class="col-xl-10">A date and time value which can be selected from a date picker.</dd>
   <dt class="col-xl-2"><strong>Dictionary</strong></dt>
@@ -51,68 +53,67 @@
   Aside from the metadata, it is possible to set the visibility of a record to either <em>private</em> or
   <em>public</em>, the latter giving every logged-in user the ability to search for the record and view its contents
   without requiring explicit read permissions to do so. Finally, a record can be linked to one or more collections while
-  creating it, which of course may also be done later on instead.
+  creating it, which of course may also be done later.
 </p>
 <p>
-  Once the metadata of a record has been created, the actual data of the record can be added in a separate view, which
-  the application will redirect to automatically. This view is just one part of the record menu, the next section
-  describes the purpose of the others.
+  Once the metadata of a record has been created, the actual data (i.e. files) of the record can be added in a separate
+  view, which the application will redirect to automatically. This is just one part of the various views to manage
+  records, the next section describes the purpose of the others, which can be selected after going back to the record
+  overview page.
 </p>
 <h5 id="manage-record">Managing existing records</h5>
 <p>
-  Aside from managing the files of a record there are also some other views, each of which can be accessed through the
-  respective item in the navigation menu of a record. The menu items are briefly described below.
+  On the record overview page, different views are available, each of which can be accessed through the respective tab
+  in the navigation menu of a record. The individual tabs and their contents are briefly described below.
 </p>
 <dl class="row">
-  <dt class="col-xl-2">Record</dt>
+  <dt class="col-xl-2">Overview</dt>
   <dd class="col-xl-10">
     <p>
-      This view gives an overview of the whole record, divided into different tabs, including all of its metadata and
-      files, linked resources, access permissions and metadata revisions. On the main overview tab it is also possible
-      to export, publish or copy a record. Publishing records is only available if at least one publication provider has
-      been registered with the application.
+      This tab provides an overview of a record, mainly related to its metadata. Here, it is possible to edit or copy a
+      record, if the corresponding permissions are fulfilled, where editing a record also allows deleting it.
+      Furthermore, records can be exported in various formats or published. Note that the publishing functionality is
+      only available if at least one publication provider has been registered with the application.
     </p>
-    Each file of a record also has another navigation menu similar to that of a record, accessed by clicking on the
-    respective file. This menu provides the following two views:
-    <dl class="row mt-2">
-      <dt class="col-xl-3">File</dt>
-      <dd class="col-xl-9">
-        Shows an overview about the file and its metadata. Additionally, many file types also include a basic preview
-        functionality.
-      </dd>
-      <dt class="col-xl-3">Edit file</dt>
-      <dd class="col-xl-9">Allows editing the basic metadata of a file or deleting it.</dd>
-      <dt class="col-xl-3">Update data</dt>
-      <dd class="col-xl-9">
-        Allows editing the actual data of a file. Some file types may offer direct editing of the data, otherwise the
-        regular upload functionality can be used.
-      </dd>
-    </dl>
   </dd>
-  <dt class="col-xl-2">Add files</dt>
+  <dt class="col-xl-2">Files</dt>
   <dd class="col-xl-10">
-    This view allows adding one or more files to a record, usually by uploading locally stored files. Certain types of
-    files may also be created directly via the web interface.
+    <p>
+      This tab provides an overview of the files associated with a record. Given the corresponding permissions, new
+      files can be added, which is usually done by uploading locally stored files. However, certain types of files may
+      also be created directly via the web interface. Existing files can either be downloaded in bulk or individually
+      using the quick navigation menu of each file. Depending on permissions, this navigation also shows additional
+      actions to quickly manage files.
+    </p>
+    Clicking on a file leads to a separate overview page of the corresponding file, which shows all additional file
+    metadata. Furthermore, many file types also include a built-in preview functionality. Here, it is also possible to
+    edit a file's metadata, including its deletion, or content, similar to the actions the quick navigation in the
+    previous view provides. Some file types may offer direct editing of the actual file content, otherwise the regular
+    upload functionality can be used.
   </dd>
-  <dt class="col-xl-2">Edit record</dt>
+  <dt class="col-xl-2">Links</dt>
   <dd class="col-xl-10">
-    This view allows editing the metadata of a record, which is mostly identical to creating a record. The main
-    difference is that it is also possible to delete the record.
+    This tab provides an overview of the resources a record is linked with, which includes other records as well as
+    collections. Collections are simple, logical groupings of multiple records, while links between records can specify
+    their relationship. The latter can also contain additional metadata, which currently includes the name/type of the
+    link and a timestamp. Furthermore, record links can be visualized in an interactive graph. Linking resources
+    requires link permission in both resources that should be linked together. Note that users still won't be able to
+    view any linked resources if they have no explicit permission to do so.
   </dd>
-  <dt class="col-xl-2">Manage links</dt>
+  <dt class="col-xl-2">Permissions</dt>
   <dd class="col-xl-10">
-    In this view, a record can be linked to other records or collections using the respective tab. Collections are
-    simple, logical groupings of multiple records, while links between records can specify their relationship. The
-    latter can also contain additional metadata, which currently includes the name/type of the link and a timestamp.
-    Linking resources requires link permission in both resources that should be linked together. Note that users still
-    won't be able to view any linked resources if they have no explicit permission to do so.
+    This tab provides an overview of the access permissions granted to individual users or groups of multiple users for
+    a specific record. New permissions can be granted if the corresponding permissions to do so are fulfilled, which
+    currently works by using predefined roles. Details about the specific permissions and actions each role provides can
+    be found using the <em>Role permissions</em> popover which is shown when managing permissions. Note that group roles
+    are always shown to users being able to manage permissions, even if the group would normally not be visible. This
+    way, existing group roles can always be changed and/or removed. Such group roles only contain very limited
+    information about the group itself.
   </dd>
-  <dt class="col-xl-2">Manage permissions</dt>
+  <dt class="col-xl-2">Revisions</dt>
   <dd class="col-xl-10">
-    This view allows explicitly setting access permissions for a record to individual users or groups of users.
-    Currently, this works by using predefined roles. Details about the specific actions each role provides can be found
-    using the <em>Role permissions</em> popover in this view. Note that group roles are always shown to users being able
-    to manage permissions, even if the group would normally not be visible. This way, existing group roles can always be
-    changed and/or removed. Such group roles only contain very limited information about the group itself.
+    This tab provides a history of changes to a record's metadata and its files. By clicking on <em>View revision</em>
+    of a revision item, a separate view will open, providing a detailed overview of the changes that prompted the
+    creation of this revision.
   </dd>
 </dl>

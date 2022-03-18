@@ -12,39 +12,61 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<div class="float-md-right mb-3 mb-md-0 ml-0 ml-md-3">
-  <div class="btn-group">
-    <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">
-      {% trans %}Export{% endtrans %}
-    </button>
-    <div class="dropdown-menu">
-      {% for export_type, title in config["EXPORT_TYPES"]["record"].items() %}
-        <a href="{{ url_for('records.export_record', id=record.id, export_type=export_type) }}" class="dropdown-item">
-          {{ title }}
-        </a>
-      {% endfor %}
-    </div>
+{% set can_update_record = has_permission(current_user, "update", "record", record.id) %}
+
+<div class="d-flex justify-content-between">
+  <div>
+    <a href="{{ url_for('records.edit_record', id=record.id) }}"
+       class="btn btn-sm btn-primary my-1{% if not can_update_record %} disabled{% endif %}">
+      <i class="fa-solid fa-pencil"></i> {% trans %}Edit record{% endtrans %}
+    </a>
+    <a href="{{ url_for('records.new_record', record=record.id) }}"
+       class="btn btn-sm btn-primary my-1{% if not can_create_records %} disabled{% endif %}">
+      <i class="fa-solid fa-copy"></i> {% trans %}Copy record{% endtrans %}
+    </a>
   </div>
-  {% if publication_providers %}
-    <div class="btn-group">
+  <div class="text-right">
+    <div class="btn-group my-1">
       <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">
-        {% trans %}Publish{% endtrans %}
+        {% trans %}Export as{% endtrans %}
       </button>
       <div class="dropdown-menu">
-        {% for provider in publication_providers %}
-          <a href="{{ url_for('records.publish_record', id=record.id, provider=provider.name) }}" class="dropdown-item">
-            {{ provider.title }}
+        {% for export_type, title in config["EXPORT_TYPES"]["record"].items() %}
+          <a href="{{ url_for('records.export_record', id=record.id, export_type=export_type) }}" class="dropdown-item">
+            {{ title }}
           </a>
         {% endfor %}
       </div>
     </div>
-  {% endif %}
-  {% if has_permission(current_user, "create", "record", None) %}
-    <a href="{{ url_for('records.new_record', record=record.id) }}" class="btn btn-sm btn-primary">
-      {% trans %}Copy record{% endtrans %}
-    </a>
-  {% endif %}
+    {% if publication_providers %}
+      <div class="btn-group my-1">
+        <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">
+          {% trans %}Publish via{% endtrans %}
+        </button>
+        <div class="dropdown-menu">
+          {% for provider in publication_providers %}
+            <a href="{{ url_for('records.publish_record', id=record.id, provider=provider.name) }}"
+               class="dropdown-item">
+              {{ provider.title }}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
 </div>
+<hr>
+
+{{ template_hook("kadi_get_resource_overview_templates", resource=record) }}
+
+{% if record.type %}
+  <h5 class="float-right ml-4">
+    <a href="{{ url_for('records.records', type=record.type) }}"
+       class="badge badge-primary type-badge font-weight-normal">
+      {{ record.type }}
+    </a>
+  </h5>
+{% endif %}
 
 {% snippet "resources/basic_info", resource=record %}
 
@@ -80,21 +102,18 @@
 <hr>
 
 {% if record.extras %}
-  {% set can_update = has_permission(current_user, "update", "record", record.id) %}
-
-  <extras-viewer {% if can_update %}edit-endpoint="{{ url_for('records.edit_record', id=record.id) }}"{% endif %}
+  <extras-viewer {% if can_update_record %}edit-endpoint="{{ url_for('records.edit_record', id=record.id) }}"{% endif %}
                  :extras="{{ record.extras | escaped_json }}">
     <p>
       <strong>{% trans %}Extra metadata{% endtrans %}</strong>
       <span class="badge badge-pill badge-light text-muted border border-muted">{{ len(record.extras) }}</span>
     </p>
   </extras-viewer>
-  {% if has_permission(current_user, "create", "template", None) %}
-    <div class="mt-3">
-      <a href="{{ url_for('templates.new_template', type='extras', record=record.id) }}" class="btn btn-sm btn-primary">
-        {% trans %}Export as template{% endtrans %}
-      </a>
-    </div>
+  {% if can_create_templates %}
+    <a href="{{ url_for('templates.new_template', type='extras', record=record.id) }}"
+       class="btn btn-sm btn-primary mt-2">
+      {% trans %}Export as template{% endtrans %}
+    </a>
   {% endif %}
 {% else %}
   <p>

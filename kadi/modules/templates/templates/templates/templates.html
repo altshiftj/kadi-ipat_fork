@@ -16,7 +16,7 @@
 
 {% block content %}
   <div class="row">
-    {% if has_permission(current_user, "create", "template", None) %}
+    {% if can_create_templates %}
       <div class="col-lg-4 mb-4 mb-lg-0">
         <div class="dropdown">
           <button type="button" class="btn btn-primary btn-block dropdown-toggle" data-toggle="dropdown">

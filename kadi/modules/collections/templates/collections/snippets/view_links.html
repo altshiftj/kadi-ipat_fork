@@ -12,6 +12,14 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
+{% set can_link_collection = has_permission(current_user, "link", "collection", collection.id) %}
+
+<a href="{{ url_for('collections.manage_links', id=collection.id) }}"
+   class="btn btn-sm btn-primary my-1{% if not can_link_collection %} disabled{% endif %}">
+  <i class="fa-solid fa-link"></i> {% trans %}Manage links{% endtrans %}
+</a>
+<hr>
+
 {% if parents %}
   <p>
     <strong>{% trans %}Parent collections{% endtrans %}</strong>
@@ -23,7 +31,7 @@
         <a href="{{ url_for('collections.view_collection', id=parent.id) }}" title="{{ parent.title }}">
           {{ parent.title | truncate(50) }}
         </a>
-        <i class="fa-solid fa-chevron-right mx-2"></i>
+        <i class="fa-solid fa-angle-right mx-2"></i>
       </div>
     {% endfor %}
     <strong>{{ collection.title | truncate(50) }}</strong>

@@ -57,12 +57,12 @@
             <identity-popover :user="revision.revision.user"></identity-popover>
             <span v-if="revision.data.state === activeState">
               <span v-if="revision.diff.state">
-                <span v-if="revision.diff.state.prev === null">{{ $t('created') }}</span>
+                <span v-if="revision.diff.state.prev === null">{{ $t('created', {context: 'revision'}) }}</span>
                 <span v-else>restored</span>
               </span>
-              <span v-if="!revision.diff.state">{{ $t('updated') }}</span>
+              <span v-if="!revision.diff.state">{{ $t('updated', {context: 'revision'}) }}</span>
             </span>
-            <span v-if="revision.data.state === deletedState">{{ $t('deleted') }}</span>
+            <span v-if="revision.data.state === deletedState">{{ $t('deleted', {context: 'revision'}) }}</span>
             <slot :revision="revision">
               <strong>{{ revision.data.title }}</strong>
             </slot>

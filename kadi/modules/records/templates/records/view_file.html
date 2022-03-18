@@ -14,52 +14,70 @@
 
 {% extends "records/manage_file_base.html" %}
 
-{% block content %}
-  <div class="card">
-    {% include "records/snippets/manage_file_menu.html" %}
+{% set can_update_record = has_permission(current_user, "update", "record", record.id) %}
 
+{% block content %}
+  {% snippet "back_to_record", _module="records", record=record, tab="files" %}
+
+  <div class="card">
     <div class="card-body">
+      <div class="d-flex justify-content-between">
+        <div>
+          <a href="{{ url_for('records.edit_file', record_id=record.id, file_id=file.id) }}"
+             class="btn btn-sm btn-primary my-1{% if not can_update_record %} disabled{% endif %}">
+            <i class="fa-solid fa-pencil"></i> {% trans %}Edit file{% endtrans %}
+          </a>
+          <a href="{{ url_for('records.add_files', id=record.id, file=file.id) }}"
+             class="btn btn-sm btn-primary my-1{% if not can_update_record %} disabled{% endif %}">
+            <i class="fa-solid fa-upload"></i> {% trans %}Update data{% endtrans %}
+          </a>
+        </div>
+        <div>
+          <a href="{{ url_for('api.download_file', record_id=record.id, file_id=file.id) }}"
+             class="btn btn-sm btn-light my-1"
+             @click="initialized = true">
+            <i class="fa-solid fa-download"></i> {% trans %}Download{% endtrans %}
+          </a>
+        </div>
+      </div>
+      <hr>
+
+      {{ template_hook("kadi_get_resource_overview_templates", resource=file) }}
+
       <div class="row">
-        <div class="col-lg-6 mb-2 mb-lg-0">
+        <div class="col-lg-7 mb-2 mb-lg-0">
           <h5>
             <strong>{{ file.name }}</strong>
-          </h5>
-          <strong class="text-muted mr-2">{{ file.size | filesize }}</strong>
-          <h5 class="d-inline">
             <a href="{{ url_for('records.records', mimetype=file.mimetype ) }}"
-               class="badge badge-light border border-muted font-weight-normal"
+               class="badge badge-light border border-muted font-weight-normal ml-2"
                title="{{ file.mimetype }}">
               {{ file.mimetype | truncate(50) }}
             </a>
           </h5>
+          <strong class="text-muted">{{ file.size | filesize }}</strong>
           <br>
-          <small class="text-muted">{% trans %}Persistent ID{% endtrans %}: {{ file.id }}</small>
+          <small class="text-muted">{% trans %}Persistent ID:{% endtrans %} {{ file.id }}</small>
           <br>
-          <small class="text-muted"> {% trans %}Storage type{% endtrans %}: {{ storage.storage_name }}</small>
         </div>
-        <div class="col-lg-6 d-lg-flex justify-content-end">
+        <div class="col-lg-5 d-lg-flex justify-content-end">
           <div>
-            <div class="mb-2">
-              <tooltip-item title="{% trans %}This checksum (MD5 hash) can be used to verify the integrity of this file.{% endtrans %}"
-                            container="#vm">
-                <small>
-                  <strong>md5:</strong>{{ file.checksum }}
-                </small>
-              </tooltip-item>
+            <div class="text-lg-right mb-2">
+              {% trans %}Storage type:{% endtrans %} <strong>{{ storage.storage_name }}</strong>
             </div>
-            <div class="float-lg-right">
-              <a class="btn btn-sm btn-light"
-                 href="{{ url_for('api.download_file', record_id=record.id, file_id=file.id) }}"
-                 @click="initialized = true">
-                <i class="fa-solid fa-download"></i> {% trans %}Download{% endtrans %}
-              </a>
-            </div>
+            <tooltip-item container="#vm"
+                          title="{% trans trimmed %}
+                                 This checksum (MD5 hash) can be used to verify the integrity of this file.
+                                 {% endtrans %}">
+              <pre class="d-inline text-muted"><strong>md5:</strong>{{ file.checksum }}</pre>
+            </tooltip-item>
+            <clipboard-button content="{{ file.checksum }}" class="btn btn-sm btn-light text-muted ml-1 py-0">
+            </clipboard-button>
           </div>
         </div>
       </div>
       <br>
-      <div class="d-md-flex justify-content-between align-items-end">
-        <div class="mb-3 mb-md-0">
+      <div class="d-lg-flex justify-content-between align-items-end">
+        <div class="mb-3 mb-lg-0">
           {% trans %}Created by{% endtrans %}
           <identity-popover :user="{{ json_user(file.creator) }}"></identity-popover>
         </div>

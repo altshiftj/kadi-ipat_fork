@@ -18,7 +18,7 @@ from collections import namedtuple
 from datetime import datetime
 from datetime import timezone
 from importlib import import_module
-from random import SystemRandom
+from secrets import SystemRandom
 
 from flask import current_app
 from flask import json
@@ -180,7 +180,6 @@ def random_alnum(length=16):
     :param length: (optional) The length of the string.
     :return: The generated string.
     """
-
     alphanum = string.ascii_letters + string.digits
     return "".join(SystemRandom().choice(alphanum) for _ in range(length))
 

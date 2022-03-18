@@ -47,8 +47,8 @@
       </div>
       <div class="col-lg-3 d-flex justify-content-end mb-2 mb-lg-0">
         <div class="w-100" v-if="experimentalFeatures">
-          <dynamic-selection :placeholder="$t('Select storage (optional)')"
-                             container-classes="select2-single-sm"
+          <dynamic-selection container-classes="select2-single-sm"
+                             :placeholder="$t('Select storage (optional)')"
                              :endpoint="getStorageTypesEndpoint"
                              @select="selectStorage"
                              @unselect="unselectStorage">

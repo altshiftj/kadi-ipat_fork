@@ -168,7 +168,7 @@ def _get_user_resources(user, model, qparams):
         resource_creator = current_user
         resource_viewer = user
 
-    # Do not check the default permissions when retrieving the (explicitely) shared
+    # Do not check the default permissions when retrieving the (explicitly) shared
     # resources.
     object_ids_query = get_permitted_objects(
         resource_viewer,
@@ -206,7 +206,7 @@ def _get_user_resources(user, model, qparams):
     default=False,
     parse=parse_boolean_string,
     description="Flag indicating whether records the user created should be returned or"
-    " records created by the current user that were explicitely shared with the user.",
+    " records created by the current user that were explicitly shared with the user.",
 )
 @status(
     200,
@@ -257,7 +257,7 @@ def get_user_records(id, page, per_page, qparams):
     default=False,
     parse=parse_boolean_string,
     description="Flag indicating whether collections the user created should be"
-    " returned or collections created by the current user that were explicitely shared"
+    " returned or collections created by the current user that were explicitly shared"
     " with the user.",
 )
 @status(
@@ -311,7 +311,7 @@ def get_user_collections(id, page, per_page, qparams):
     default=False,
     parse=parse_boolean_string,
     description="Flag indicating whether templates the user created should be returned"
-    " or templates created by the current user that were explicitely shared with the"
+    " or templates created by the current user that were explicitly shared with the"
     " user.",
 )
 @status(

@@ -62,7 +62,7 @@
     <div class="card-body">
       <div class="row d-flex align-items-center">
         <div class="col-xl-4 mb-4 mb-xl-0">
-          {% if has_permission(current_user, "create", "record", None) %}
+          {% if can_create_records %}
             <a class="btn btn-sm btn-primary btn-block" href="{{ url_for('records.new_record') }}">
               <i class="fa-solid fa-square-plus"></i> {% trans %}Create new record{% endtrans %}
             </a>

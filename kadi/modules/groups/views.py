@@ -118,7 +118,7 @@ def edit_group(id):
 
     return render_template(
         "groups/edit_group.html",
-        title=_("Edit"),
+        title=_("Edit group"),
         form=form,
         group=group,
         js_resources={"title_field": form.title.to_dict()},
@@ -171,7 +171,7 @@ def manage_members(id, qparams):
 
     return render_template(
         "groups/manage_members.html",
-        title=_("Members"),
+        title=_("Manage members"),
         members_form=members_form,
         rules_form=rules_form,
         group=group,

@@ -18,7 +18,7 @@
   <search-form class="mb-4" @search="search"></search-form>
   <div class="row">
     <div class="col-xl-4">
-      {% if has_permission(current_user, "create", "group", None) %}
+      {% if can_create_groups %}
         <a class="btn btn-primary btn-block mb-4" href="{{ url_for('groups.new_group') }}">
           <i class="fa-solid fa-square-plus"></i> {% trans %}Create new group{% endtrans %}
         </a>

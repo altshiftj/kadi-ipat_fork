@@ -57,7 +57,7 @@ Using virtual environments
 
 Since the virtualenv version installed via APT may not work properly with the newly
 installed Python version, and installing Python packages globally is usually not a good
-idea, the builtin ``venv`` module can be used to create virtual environments instead:
+idea, the built-in ``venv`` module can be used to create virtual environments instead:
 
 .. code-block:: bash
 

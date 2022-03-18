@@ -719,8 +719,8 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         :param upload_type: The upload type.
         :param file: (optional) A file the upload should replace.
         :param chunk_count: (optional) The number of chunks of the upload. If not
-            provided explicitely it will be calculated based on the upload's size and
-            the chunk size configured in the application's configuration.
+            provided explicitly it will be calculated based on the upload's size and the
+            chunk size configured in the application's configuration.
         :param checksum: (optional) The checksum of the upload.
         :param calculated_checksum: (optional) The checksum calculated during the
             upload.

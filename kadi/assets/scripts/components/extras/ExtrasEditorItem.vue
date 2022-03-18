@@ -95,8 +95,8 @@
                     class="input-group-text btn"
                     :title="$t('Toggle validation')"
                     @click="extra.editValidation = !extra.editValidation">
-              <i class="fa-solid fa-chevron-up" v-if="extra.editValidation"></i>
-              <i class="fa-solid fa-chevron-down" v-else></i>
+              <i class="fa-solid fa-angle-up" v-if="extra.editValidation"></i>
+              <i class="fa-solid fa-angle-down" v-else></i>
             </button>
           </div>
         </div>
@@ -313,6 +313,8 @@ export default {
     },
     changeString(prop, value) {
       const oldValue = this.extra[prop].value;
+      // Set the value to the given value as is first, as otherwise the view is not updated correctly if the converted
+      // value ('newValue') is the same as before.
       this.extra[prop].value = value;
 
       let newValue = value.trim();
@@ -327,6 +329,7 @@ export default {
     },
     changeValue(value) {
       const oldValue = this.extra.value.value;
+      // See comment in 'changeString'.
       this.extra.value.value = value;
 
       const newValue = this.convertValue(value);

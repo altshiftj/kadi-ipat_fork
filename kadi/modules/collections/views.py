@@ -137,7 +137,7 @@ def edit_collection(id):
 
     return render_template(
         "collections/edit_collection.html",
-        title=_("Edit"),
+        title=_("Edit collection"),
         form=form,
         collection=collection,
         js_resources={"title_field": form.title.to_dict()},
@@ -258,7 +258,7 @@ def manage_links(id, qparams):
 
     return render_template(
         "collections/manage_links.html",
-        title=_("Links"),
+        title=_("Manage links"),
         records_form=records_form,
         collections_form=collections_form,
         collection=collection,
@@ -316,7 +316,7 @@ def manage_permissions(id, qparams):
 
     return render_template(
         "collections/manage_permissions.html",
-        title=_("Permissions"),
+        title=_("Manage permissions"),
         collection_form=collection_form,
         records_form=records_form,
         collection=collection,

@@ -15,11 +15,6 @@
 {% extends "templates/base.html" %}
 
 {% block title %}
-  {% if title %}{{ title }} -{% endif %}
-  {{ template.title | truncate(50) }} - {% trans %}Templates{% endtrans %} - Kadi4Mat
-{% endblock %}
-
-{% block breadcrumbs %}
-  {{ super() }}
-  {% snippet "breadcrumb", url=url_for("templates.view_template", id=template.id), title=template.title %}
+  {% if title %}{{ title }} ·{% endif %}
+  {{ template.title | truncate(50) }} · {% trans %}Templates{% endtrans %} · Kadi4Mat
 {% endblock %}

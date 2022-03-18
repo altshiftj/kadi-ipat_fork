@@ -16,13 +16,14 @@
 
 {% block breadcrumbs %}
   {{ super() }}
+  {% snippet "breadcrumb", url=url_for("groups.view_group", id=group.id), title=group.title %}
   {% snippet "breadcrumb", url=url_for("groups.edit_group", id=group.id), title=title %}
 {% endblock %}
 
 {% block content %}
-  <div class="card">
-    {% include "groups/snippets/manage_group_menu.html" %}
+  {% snippet "back_to_group", _module="groups", group=group, tab="overview" %}
 
+  <div class="card">
     <div class="card-body">
       <submission-form enctype="multipart/form-data">
         {{ render_csrf() }}

@@ -12,6 +12,13 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
+{% set can_manage_permissions = has_permission(current_user, "permissions", "template", template.id) %}
+
+<a href="{{ url_for('templates.manage_permissions', id=template.id) }}"
+   class="btn btn-sm btn-primary my-1{% if not can_manage_permissions %} disabled{% endif %}">
+  <i class="fa-solid fa-shield-halved"></i> {% trans %}Manage permissions{% endtrans %}
+</a>
+<hr>
 <resource-permissions-view title="{% trans %}User roles{% endtrans %}"
                            placeholder="{% trans %}No users.{% endtrans %}"
                            endpoint="{{ url_for('api.get_template_user_roles', id=template.id) }}"

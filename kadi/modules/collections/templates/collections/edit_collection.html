@@ -16,13 +16,14 @@
 
 {% block breadcrumbs %}
   {{ super() }}
+  {% snippet "breadcrumb", url=url_for("collections.view_collection", id=collection.id), title=collection.title %}
   {% snippet "breadcrumb", url=url_for("collections.edit_collection", id=collection.id), title=title %}
 {% endblock %}
 
 {% block content %}
-  <div class="card">
-    {% include "collections/snippets/manage_collection_menu.html" %}
+  {% snippet "back_to_collection", _module="collections", collection=collection, tab="overview" %}
 
+  <div class="card">
     <div class="card-body">
       <submission-form>
         {{ render_csrf() }}

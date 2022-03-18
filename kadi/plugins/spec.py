@@ -309,15 +309,16 @@ def kadi_post_resource_change(resource, user, created):
 
 
 @hookspec
-def kadi_get_resource_nav_items(resource):
-    """Hook for collecting templates for navigation menu items of resources.
+def kadi_get_resource_overview_templates(resource):
+    """Hook for collecting templates shown on the overview pages of resources.
 
-    For resource types where no navigation items should be collected, ``None`` can be
-    returned instead.
+    The contents collected by this hook will be shown below the existing actions and
+    links on the respective resource overview page. For resource types where no
+    templates should be collected, ``None`` can be returned instead.
 
-    :param resource: The resource which the navigation menu belongs to, either a
-        :class:`.Record`, :class:`.File`, :class:`.Collection`, :class:`.Group` or
-        :class:`.Template`.
+    :param resource: The resource which the overview page belongs to, either a
+        :class:`.Record`, :class:`.File`, :class:`.Collection`, :class:`.Template` or
+        :class:`.Group`.
     """
 
 

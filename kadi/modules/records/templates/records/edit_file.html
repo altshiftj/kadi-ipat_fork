@@ -20,9 +20,9 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card">
-    {% include "records/snippets/manage_file_menu.html" %}
+  {% snippet "back_to_record", _module="records", record=record, file=file, tab="files" %}
 
+  <div class="card">
     <div class="card-body">
       <submission-form>
         {{ render_csrf() }}

@@ -56,7 +56,7 @@ export const commonOutputs = {
 
 const executionProfiles = ['Default', 'Skip', 'Detached'];
 
-// Builtin input keys/port types of tool nodes that require special handling.
+// Built-in input keys/port types of tool nodes that require special handling.
 const builtinInputKeys = [commonInputs.dep.key, commonInputs.pipe.key, commonInputs.env.key];
 
 class BaseComponent extends Rete.Component {
@@ -297,7 +297,7 @@ export class ToolComponent extends BaseComponent {
           node.inputs.set(`in${inputIndex++}`, {connections: []});
         }
       } else {
-        // Tool nodes only use builtin outputs so far.
+        // Tool nodes only use built-in outputs so far.
         node.outputs.set(port.type, {connections: []});
       }
     }

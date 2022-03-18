@@ -182,7 +182,7 @@ def edit_record(id, qparams):
 
     return render_template(
         "records/edit_record.html",
-        title=_("Edit"),
+        title=_("Edit record"),
         form=form,
         record=record,
         js_resources={
@@ -298,7 +298,7 @@ def manage_links(id, qparams):
 
     return render_template(
         "records/manage_links.html",
-        title=_("Links"),
+        title=_("Manage links"),
         record_form=record_form,
         collections_form=collections_form,
         record=record,
@@ -322,7 +322,7 @@ def manage_permissions(id):
 
     return render_template(
         "records/manage_permissions.html",
-        title=_("Permissions"),
+        title=_("Manage permissions"),
         form=form,
         record=record,
     )
@@ -334,24 +334,26 @@ def manage_permissions(id):
 def add_files(id, qparams):
     """Page to add files to a record."""
     record = Record.query.get_active_or_404(id)
+
+    current_file = None
     current_file_endpoint = None
 
     try:
-        file_id = qparams["file"]
-        validate_uuid(file_id)
-        file = File.query.get(file_id)
+        validate_uuid(qparams["file"])
+        current_file = record.active_files.filter(File.id == qparams["file"]).first()
 
-        if file is not None and file.state == "active" and file.record_id == record.id:
+        if current_file is not None:
             current_file_endpoint = url_for(
-                "api.get_file", record_id=record.id, file_id=file.id
+                "api.get_file", record_id=record.id, file_id=current_file.id
             )
     except KadiValidationError:
         pass
 
     return render_template(
         "records/add_files.html",
-        title=_("Files"),
+        title=_("Add files"),
         record=record,
+        current_file=current_file,
         js_resources={"current_file_endpoint": current_file_endpoint},
     )
 
@@ -445,7 +447,11 @@ def edit_file(record_id, file_id):
         flash(_("Error editing file."), "danger")
 
     return render_template(
-        "records/edit_file.html", title=_("Edit"), form=form, record=record, file=file
+        "records/edit_file.html",
+        title=_("Edit file"),
+        form=form,
+        record=record,
+        file=file,
     )
 
 

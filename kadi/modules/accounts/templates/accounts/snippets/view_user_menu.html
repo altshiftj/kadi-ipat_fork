@@ -16,7 +16,7 @@
   <ul class="nav nav-pills card-header-pills">
     {% snippet "nav_item",
                url=url_for("accounts.view_user", id=user.id),
-               body="<strong>{}</strong>".format(_("Profile")) %}
+               body="<i class='fa-solid fa-user'></i> {}".format(_("Profile")) %}
 
     {% snippet "nav_item",
                url=url_for("accounts.view_resources", id=user.id),

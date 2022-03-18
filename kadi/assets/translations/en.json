@@ -238,13 +238,16 @@
   "Workflow uploaded successfully.": "",
   "Yes": "",
   "created": "",
+  "created_revision": "",
   "deleted": "",
+  "deleted_revision": "",
   "false": "",
   "of": "",
   "result found": "",
   "results found": "",
   "true": "",
   "updated": "",
+  "updated_revision": "",
   "upload completed": "",
   "uploads completed": ""
 }

@@ -15,29 +15,25 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="row justify-content-center">
-    <div class="col-lg-6">
-      <div class="card">
-        <div class="card-header">{% trans %}Confirm your email address{% endtrans %}</div>
-        <div class="card-body">
-          <p>
-            {% trans strong_open="<strong>" | safe, strong_close="</strong>" | safe, trimmed %}
-              Your registered email address {{ strong_open }}{{ email }}{{ strong_close }} needs to be confirmed before
-              proceeding.
-            {% endtrans %}
-            {% trans trimmed %}
-              If you have not received a confirmation email yet, please click the button below to resend it.
-            {% endtrans %}
-          </p>
-          <hr>
-          <submission-form>
-            {{ render_csrf() }}
+  <div class="card">
+    <div class="card-header">{% trans %}Confirm your email address{% endtrans %}</div>
+    <div class="card-body">
+      <p>
+        {% trans strong_open="<strong>" | safe, strong_close="</strong>" | safe, trimmed %}
+          Your registered email address {{ strong_open }}{{ email }}{{ strong_close }} needs to be confirmed before
+          proceeding.
+        {% endtrans %}
+        {% trans trimmed %}
+          If you have not received a confirmation email yet, please click the button below to resend it.
+        {% endtrans %}
+      </p>
+      <hr>
+      <submission-form>
+        {{ render_csrf() }}
 
-            <text-field :field="{{ form.email }}"></text-field>
-            <submit-field :field="{{ form.submit }}"></submit-field>
-          </submission-form>
-        </div>
-      </div>
+        <text-field :field="{{ form.email }}"></text-field>
+        <submit-field :field="{{ form.submit }}"></submit-field>
+      </submission-form>
     </div>
   </div>
 {% endblock %}

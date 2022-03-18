@@ -21,53 +21,57 @@
 
 {% block content %}
   <div class="card">
-    <span class="card-header">
-      {% if show_template_selection %}
-        <div class="row d-flex align-items-center">
-          <div class="col-sm-6 mb-2 mb-sm-0">{{ title }}</div>
-          <div class="col-sm-6">
-            <dynamic-selection placeholder="{% trans %}Select a record template{% endtrans %}"
-                               endpoint="{{ url_for('api.select_templates', type='record') }}"
-                               container-classes="select2-single-sm"
-                               :reset-on-select="true"
-                               @select="selectTemplate">
-            </dynamic-selection>
-          </div>
-        </div>
-      {% else %}
-        {{ title }}
-      {% endif %}
-
-      {% if
-          current_template
+    {% if current_template is not none
           and current_template.type == "record"
-          and has_permission(current_user, "read", "template", current_template.id)
-      %}
-        <hr>
-        <div class="row align-items-center">
-          <div class="{% if current_template.description %}col-md-10{% else %}col-md-12{% endif %}">
-            <strong>{% trans %}Current record template:{% endtrans %}</strong>
-            <a href="{{ url_for('templates.view_template', id=current_template.id) }}">{{ current_template.title }}</a>
+          and has_permission(current_user, "read", "template", current_template.id)  %}
+      <div class="card-header">
+        <div class="row">
+          <div class="col-md-6">
+            {% trans %}Current record template:{% endtrans %}
+            <a href="{{ url_for('templates.view_template', id=current_template.id) }}">
+              <strong>{{ current_template.title }}</strong>
+            </a>
           </div>
-          {% if current_template.description %}
-            <div class="col-md-2 d-md-flex justify-content-end mt-2 mt-md-0">
+          <div class="col-md-6 d-md-flex justify-content-end">
+            {% if current_template.description %}
               <collapse-item id="template-description"></collapse-item>
-            </div>
-          {% endif %}
+            {% endif %}
+          </div>
         </div>
         {% if current_template.description %}
-          <div id="template-description" class="collapse show mt-4">
-            <markdown-preview input="{{ current_template.description }}"></markdown-preview>
+          <div id="template-description" class="collapse show mt-2">
+            <div class="card">
+              <div class="card-body pb-1">
+                <markdown-preview input="{{ current_template.description }}"></markdown-preview>
+              </div>
+            </div>
           </div>
         {% endif %}
-      {% endif %}
-    </span>
+      </div>
+    {% endif %}
+
     <div class="card-body">
       <submission-form action="?redirect={{ redirect }}">
         {{ render_csrf() }}
 
-        <h5 class="font-weight-bold">{% trans %}Metadata{% endtrans %}</h5>
-        <hr class="mt-0">
+        <div class="row">
+          <div class="col-md-6 d-flex align-items-end order-2 order-md-1">
+            <h5 class="font-weight-bold{% if show_template_selection %} mb-0{% endif %}">
+              {% trans %}Metadata{% endtrans %}
+            </h5>
+          </div>
+          <div class="col-md-6 mb-3 mb-md-0 order-1 order-md-2">
+            {% if show_template_selection %}
+              <dynamic-selection placeholder="{% trans %}Select a record template{% endtrans %}"
+                                 endpoint="{{ url_for('api.select_templates', type='record') }}"
+                                 container-classes="select2-single-sm"
+                                 :reset-on-select="true"
+                                 @select="selectTemplate">
+              </dynamic-selection>
+            {% endif %}
+          </div>
+        </div>
+        <hr class="{% if not show_template_selection %}mt-0{% endif %}">
 
         {% include "records/snippets/base_record_form.html" %}
 

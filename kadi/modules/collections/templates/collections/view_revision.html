@@ -17,26 +17,17 @@
 {% block breadcrumbs %}
   {{ super() }}
   {% snippet "breadcrumb",
+             url=url_for("collections.view_collection", id=collection.id, tab="revisions"),
+             title=collection.title %}
+  {% snippet "breadcrumb",
              url=url_for("collections.view_revision", collection_id=collection.id, revision_id=revision.id),
              title=title %}
 {% endblock %}
 
 {% block content %}
+  {% snippet "back_to_collection", _module="collections", collection=collection, tab="revisions" %}
+
   <div class="card">
-    {% include "collections/snippets/manage_collection_menu.html" %}
-
-    <div class="card-header">
-      <ul class="nav nav-pills card-header-pills">
-        {% snippet "nav_item",
-                   url=url_for("collections.view_collection", id=collection.id, tab="revisions"),
-                   body='<i class="fa-solid fa-chevron-left"></i>' %}
-
-        {% snippet "nav_item",
-                   url=url_for("collections.view_revision", collection_id=collection.id,
-                               revision_id=revision.id),
-                   body="<strong>{}</strong>".format(title) %}
-      </ul>
-    </div>
     <div class="card-body">
       <revision-info endpoint="{{ url_for('api.get_collection_revision', collection_id=collection.id,
                                           revision_id=revision.id) }}">

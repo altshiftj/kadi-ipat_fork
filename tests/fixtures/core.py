@@ -207,7 +207,7 @@ def _db(_app):
     yield database
 
     with _app.app_context():
-        # Close the session explicitely, otherwise the database can hang.
+        # Close the session explicitly, otherwise the database can hang.
         database.session.close()
 
         with open(os.devnull, mode="w") as f:

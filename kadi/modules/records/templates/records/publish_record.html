@@ -16,24 +16,14 @@
 
 {% block breadcrumbs %}
   {{ super() }}
+  {% snippet "breadcrumb", url=url_for("records.view_record", id=record.id), title=record.title %}
   {% snippet "breadcrumb", url=url_for("records.publish_record", id=record.id, provider=provider.name), title=title %}
 {% endblock %}
 
 {% block content %}
+  {% snippet "back_to_record", _module="records", record=record, tab="overview" %}
+
   <div class="card">
-    {% include "records/snippets/manage_record_menu.html" %}
-
-    <div class="card-header">
-      <ul class="nav nav-pills card-header-pills">
-        {% snippet "nav_item",
-                   url=url_for("records.view_record", id=record.id),
-                   body='<i class="fa-solid fa-chevron-left"></i>' %}
-
-        {% snippet "nav_item",
-                   url=url_for("records.publish_record", id=record.id, provider=provider.name),
-                   body="<strong>{}</strong>".format(title) %}
-      </ul>
-    </div>
     <div class="card-body">
       {% snippet "resources/publish_resource", provider=provider, resource=record, render_csrf=render_csrf %}
     </div>

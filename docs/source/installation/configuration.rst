@@ -48,18 +48,20 @@ services for any changes to take effect, similar to performing an :ref:`update
 Sysadmins
 ---------
 
-Some configurations can also be made via a graphical sysadmin interface. To initially
-set a user as sysadmin, the Kadi CLI can be used after installing and configuring
-Kadi4Mat successfully:
+Some configurations can also be made via a graphical sysadmin interface, which can be
+found below the *Settings* menu item in the dropdown menu on the far right of the
+navigation bar, once a user is set as a sysadmin. To initially set a user as sysadmin,
+the Kadi CLI can be used after installing and configuring Kadi4Mat successfully:
 
 .. code-block:: bash
 
     sudo su - kadi                # Switch to the kadi user (in production environments)
     kadi users sysadmin <user_id> # Set the user given by <user_id> as sysadmin
 
-The graphical sysadmin interface provides convenient ways to manage users and to
-configure certain aspects of Kadi4Mat. Doing the latter also does not require a restart
-of the application, in contrast to when the configuration file is changed.
+The graphical sysadmin interface provides convenient ways to manage users, including
+their sysadmin status, and to configure certain aspects of Kadi4Mat. Doing the latter
+also does not require a restart of the application, in contrast to when the
+configuration file is changed.
 
 .. note::
     When a certain configuration value is both set via the configuration file and the

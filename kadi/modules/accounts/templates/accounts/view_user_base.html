@@ -15,8 +15,8 @@
 {% extends "accounts/base.html" %}
 
 {% block title %}
-  {% if title %}{{ title }} -{% endif %}
-  {{ user.identity.displayname | truncate(50) }} - {% trans %}Users{% endtrans %} - Kadi4Mat
+  {% if title %}{{ title }} ·{% endif %}
+  {{ user.identity.displayname | truncate(50) }} · {% trans %}Users{% endtrans %} · Kadi4Mat
 {% endblock %}
 
 {% block breadcrumbs %}

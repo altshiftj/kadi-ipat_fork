@@ -41,7 +41,7 @@
         </div>
       </div>
       <hr>
-      <div v-for="(value, prop) in revision.data" :key="prop">
+      <div v-for="(value, prop, index) in revision.data" :key="prop">
         <!-- First line, containing the property and either the unchanged value or the potential previous value. -->
         <div class="row">
           <span class="col-md-2">
@@ -67,7 +67,7 @@
             <pre class="text-muted d-inline" v-else><em>null</em></pre>
           </div>
         </div>
-        <br>
+        <br v-if="index < Object.keys(revision.data).length - 1">
       </div>
     </div>
     <i class="fa-solid fa-circle-notch fa-spin" v-if="!initialized"></i>

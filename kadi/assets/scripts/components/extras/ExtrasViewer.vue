@@ -126,8 +126,8 @@
                       :class="toolbarBtnClasses"
                       @click="extra.showValidation = !extra.showValidation"
                       v-if="showValidation && extra.validation">
-                <i class="fa-solid fa-chevron-up" v-if="extra.showValidation"></i>
-                <i class="fa-solid fa-chevron-down" v-else></i>
+                <i class="fa-solid fa-angle-up" v-if="extra.showValidation"></i>
+                <i class="fa-solid fa-angle-down" v-else></i>
                 <span class="d-md-none">{{ $t('Toggle validation') }}</span>
               </button>
             </div>

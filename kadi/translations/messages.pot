@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-03-16 15:13+0100\n"
+"POT-Creation-Date: 2022-03-18 11:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -45,6 +45,9 @@ msgid "Access tokens"
 msgstr ""
 
 msgid "Account type"
+msgstr ""
+
+msgid "Account type:"
 msgstr ""
 
 msgid "Active"
@@ -141,6 +144,21 @@ msgstr ""
 
 #, python-format
 msgid "Automatically set based on your %(type)s account."
+msgstr ""
+
+msgid "Back to collection"
+msgstr ""
+
+msgid "Back to file"
+msgstr ""
+
+msgid "Back to group"
+msgstr ""
+
+msgid "Back to record"
+msgstr ""
+
+msgid "Back to template"
 msgstr ""
 
 msgid "Broadcast message"
@@ -373,9 +391,6 @@ msgid ""
 "applied retroactively to all existing users."
 msgstr ""
 
-msgid "Edit"
-msgstr ""
-
 msgid "Edit collection"
 msgstr ""
 
@@ -505,7 +520,7 @@ msgstr ""
 msgid "Expires at"
 msgstr ""
 
-msgid "Export"
+msgid "Export as"
 msgstr ""
 
 msgid "Export as template"
@@ -518,9 +533,6 @@ msgid "Extras"
 msgstr ""
 
 msgid "Failure"
-msgstr ""
-
-msgid "File"
 msgstr ""
 
 msgid "File deleted successfully."
@@ -844,9 +856,6 @@ msgstr ""
 msgid "New collection"
 msgstr ""
 
-msgid "New extras template"
-msgstr ""
-
 msgid "New group"
 msgstr ""
 
@@ -854,9 +863,6 @@ msgid "New password"
 msgstr ""
 
 msgid "New record"
-msgstr ""
-
-msgid "New record template"
 msgstr ""
 
 msgid "New resource"
@@ -985,9 +991,6 @@ msgstr ""
 msgid "Password reset"
 msgstr ""
 
-msgid "Password reset request"
-msgstr ""
-
 msgid "Passwords do not match."
 msgstr ""
 
@@ -997,7 +1000,7 @@ msgstr ""
 msgid "Permissions"
 msgstr ""
 
-msgid "Persistent ID"
+msgid "Persistent ID:"
 msgstr ""
 
 msgid "Please enter the username to confirm:"
@@ -1047,10 +1050,10 @@ msgid ""
 "permissions for this template."
 msgstr ""
 
-msgid "Publish"
+msgid "Publish resource"
 msgstr ""
 
-msgid "Publish resource"
+msgid "Publish via"
 msgstr ""
 
 msgid "Publishing resource..."
@@ -1276,7 +1279,7 @@ msgstr ""
 msgid "State changed successfully."
 msgstr ""
 
-msgid "Storage type"
+msgid "Storage type:"
 msgstr ""
 
 msgid "Submit request"

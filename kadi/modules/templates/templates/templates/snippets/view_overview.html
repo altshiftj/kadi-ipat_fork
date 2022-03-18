@@ -12,23 +12,35 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<div class="float-md-right mb-3 mb-md-0 ml-0 ml-md-3">
-  {% if template.type in ["record", "extras"] and has_permission(current_user, "create", "record", None) %}
-    <a href="{{ url_for('records.new_record', template=template.id) }}" class="btn btn-sm btn-primary">
+{% set can_update_template = has_permission(current_user, "update", "template", template.id) %}
+
+<div class="d-flex justify-content-between">
+  <div>
+    <a href="{{ url_for('templates.edit_template', id=template.id) }}"
+       class="btn btn-sm btn-primary my-1{% if not can_update_template %} disabled{% endif %}">
+      <i class="fa-solid fa-pencil"></i> {% trans %}Edit template{% endtrans %}
+    </a>
+    <a href="{{ url_for('templates.new_template', type=template.type, template=template.id) }}"
+       class="btn btn-sm btn-primary my-1{% if not can_create_templates %} disabled{% endif %}">
+      <i class="fa-solid fa-copy"></i> {% trans %}Copy template{% endtrans %}
+    </a>
+  </div>
+  <div>
+    <a href="{{ url_for('records.new_record', template=template.id) }}"
+       class="btn btn-sm btn-primary my-1{% if not can_create_records %} disabled{% endif %}">
       {% trans %}Apply template{% endtrans %}
     </a>
-  {% endif %}
-  {% if has_permission(current_user, "create", "template", None) %}
-    <a href="{{ url_for('templates.new_template', type=template.type, template=template.id) }}"
-       class="btn btn-sm btn-primary">
-      {% trans %}Copy template{% endtrans %}
-    </a>
-  {% endif %}
+  </div>
 </div>
+<hr>
+
+{{ template_hook("kadi_get_resource_overview_templates", resource=template) }}
+
+<h5 class="d-inline float-right ml-4">
+  <span class="badge badge-primary type-badge font-weight-normal">{{ template.type | capitalize }}</span>
+</h5>
 
 {% snippet "resources/basic_info", resource=template %}
-
-{% set can_update = has_permission(current_user, "update", "template", template.id) %}
 
 <hr>
 <p>
@@ -69,7 +81,7 @@
       </div>
 
       {% if template.data.get("extras") %}
-        <extras-viewer {% if can_update %}
+        <extras-viewer {% if can_update_template %}
                        edit-endpoint="{{ url_for('templates.edit_template', id=template.id) }}"
                        {% endif %}
                        :extras="{{ template.data.extras | escaped_json }}"
@@ -81,7 +93,7 @@
     {% elif template.type == "extras" %}
 
       {% if template.data %}
-        <extras-viewer {% if can_update %}
+        <extras-viewer {% if can_update_template %}
                        edit-endpoint="{{ url_for('templates.edit_template', id=template.id) }}"
                        {% endif %}
                        :extras="{{ template.data | escaped_json }}"

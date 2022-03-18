@@ -15,12 +15,12 @@
 {% extends "records/base.html" %}
 
 {% block title %}
-  {% if title %}{{ title }} -{% endif %}
-  {{ file.name | truncate(50) }} - {{ record.title | truncate(50) }} - {% trans %}Records{% endtrans %} - Kadi4Mat
+  {% if title %}{{ title }} ·{% endif %}
+  {{ file.name | truncate(50) }} · {{ record.title | truncate(50) }} · {% trans %}Records{% endtrans %} · Kadi4Mat
 {% endblock %}
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("records.view_record", id=record.id), title=record.title %}
+  {% snippet "breadcrumb", url=url_for("records.view_record", id=record.id, tab="files"), title=record.title %}
   {% snippet "breadcrumb", url=url_for("records.view_file", record_id=record.id, file_id=file.id), title=file.name %}
 {% endblock %}

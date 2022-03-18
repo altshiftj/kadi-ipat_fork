@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-03-16 15:13+0100\n"
+"POT-Creation-Date: 2022-03-18 11:54+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -47,6 +47,9 @@ msgstr "Access Tokens"
 
 msgid "Account type"
 msgstr "Kontotyp"
+
+msgid "Account type:"
+msgstr "Kontotyp:"
 
 msgid "Active"
 msgstr "Aktiv"
@@ -151,6 +154,21 @@ msgstr ""
 #, python-format
 msgid "Automatically set based on your %(type)s account."
 msgstr "Automatisch festgelegt auf der Grundlage Ihres %(type)s-Kontos."
+
+msgid "Back to collection"
+msgstr "Zurück zur Collection"
+
+msgid "Back to file"
+msgstr "Zurück zur Datei"
+
+msgid "Back to group"
+msgstr "Zurück zur Gruppe"
+
+msgid "Back to record"
+msgstr "Zurück zum Record"
+
+msgid "Back to template"
+msgstr "Zurück zum Template"
 
 msgid "Broadcast message"
 msgstr "Broadcast-Nachricht"
@@ -394,9 +412,6 @@ msgstr ""
 "sie kann aber auch rückwirkend auf alle bestehenden Benutzer angewandt "
 "werden."
 
-msgid "Edit"
-msgstr "Bearbeiten"
-
 msgid "Edit collection"
 msgstr "Collection bearbeiten"
 
@@ -528,8 +543,8 @@ msgstr "Abgelaufen"
 msgid "Expires at"
 msgstr "Läuft ab am"
 
-msgid "Export"
-msgstr "Exportieren"
+msgid "Export as"
+msgstr "Exportieren als"
 
 msgid "Export as template"
 msgstr "Als Template exportieren"
@@ -542,9 +557,6 @@ msgstr "Extras"
 
 msgid "Failure"
 msgstr "Fehlgeschlagen"
-
-msgid "File"
-msgstr "Datei"
 
 msgid "File deleted successfully."
 msgstr "Datei erfolgreich gelöscht."
@@ -886,9 +898,6 @@ msgstr "Nie"
 msgid "New collection"
 msgstr "Neue Collection"
 
-msgid "New extras template"
-msgstr "Neues Extras-Template"
-
 msgid "New group"
 msgstr "Neue Gruppe"
 
@@ -897,9 +906,6 @@ msgstr "Neues Passwort"
 
 msgid "New record"
 msgstr "Neuer Record"
-
-msgid "New record template"
-msgstr "Neues Record-Template"
 
 msgid "New resource"
 msgstr "Neue Ressource"
@@ -1036,9 +1042,6 @@ msgstr "Passwort erfolgreich geändert."
 msgid "Password reset"
 msgstr "Passwort zurücksetzen"
 
-msgid "Password reset request"
-msgstr "Anforderung zum Zurücksetzen des Passworts"
-
 msgid "Passwords do not match."
 msgstr "Passwörter stimmen nicht überein."
 
@@ -1048,8 +1051,8 @@ msgstr "Ausstehend"
 msgid "Permissions"
 msgstr "Zugriffsrechte"
 
-msgid "Persistent ID"
-msgstr "Persistente ID"
+msgid "Persistent ID:"
+msgstr "Persistente ID:"
 
 msgid "Please enter the username to confirm:"
 msgstr "Bitte geben Sie den Benutzernamen zur Bestätigung ein:"
@@ -1108,11 +1111,11 @@ msgstr ""
 "Öffentliche Sichtbarkeit gewährt JEDEM angemeldeten Benutzer automatisch "
 "Leserechte für dieses Template."
 
-msgid "Publish"
-msgstr "Publizieren"
-
 msgid "Publish resource"
 msgstr "Ressource publizieren"
+
+msgid "Publish via"
+msgstr "Publizieren via"
 
 msgid "Publishing resource..."
 msgstr "Ressource wird publiziert..."
@@ -1350,8 +1353,8 @@ msgstr "Stable (entspricht dem neuesten Release):"
 msgid "State changed successfully."
 msgstr "Zustand erfolgreich geändert."
 
-msgid "Storage type"
-msgstr "Speichertyp"
+msgid "Storage type:"
+msgstr "Speichertyp:"
 
 msgid "Submit request"
 msgstr "Anfrage absenden"

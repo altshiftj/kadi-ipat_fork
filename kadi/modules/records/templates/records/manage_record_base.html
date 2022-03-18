@@ -15,11 +15,5 @@
 {% extends "records/base.html" %}
 
 {% block title %}
-  {% if title %}{{ title }} -{% endif %}
-  {{ record.title | truncate(50) }} - {% trans %}Records{% endtrans %} - Kadi4Mat
-{% endblock %}
-
-{% block breadcrumbs %}
-  {{ super() }}
-  {% snippet "breadcrumb", url=url_for("records.view_record", id=record.id), title=record.title %}
+  {% if title %}{{ title }} ·{% endif %} {{ record.title | truncate(50) }} · {% trans %}Records{% endtrans %} · Kadi4Mat
 {% endblock %}
