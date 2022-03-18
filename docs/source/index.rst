@@ -18,12 +18,14 @@ Welcome to Kadi4Mat's documentation!
 **Kadi4Mat** is the **Karlsruhe Data Infrastructure for Materials Science**, an open
 source software for managing research data.
 
-This documentation contains instructions on how to install and configure Kadi4Mat, some
-general topics about developing or contributing to Kadi4Mat, information about the HTTP
-API Kadi4Mat provides as well as an overview and API reference of the source code
-itself. For more information about Kadi4Mat, check out its `website
-<https://kadi.iam-cms.kit.edu>`__. The source code of the project can be found `here
-<https://gitlab.com/iam-cms/kadi>`__.
+This documentation is mainly focused on the administration and development of Kadi4Mat.
+It contains instructions on how to install and configure Kadi4Mat, some general topics
+about developing or contributing to Kadi4Mat, information about the HTTP API Kadi4Mat
+provides as well as an overview and API reference of the source code itself.
+
+For more information about Kadi4Mat, especially from a user perspective, check out its
+`website <https://kadi.iam-cms.kit.edu>`__. The source code of the project can be found
+`here <https://gitlab.com/iam-cms/kadi>`__.
 
 .. toctree::
     :name: installation

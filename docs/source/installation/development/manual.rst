@@ -29,14 +29,16 @@ Elasticsearch
 
 .. note::
     As Elasticsearch requires quite a few system resources, especially memory,
-    installation is optional for development. Note that some of the search features,
-    mainly related to records, collections and groups, may be limited or disabled if not
-    installed.
+    installation is optional for development. **If you opt not to install it at the
+    moment, this whole section may be skipped completely.** Note that some of the search
+    features, mainly related to records, collections and groups, may be limited or
+    disabled if not installed.
 
-    If Elasticsearch is needed, especially when developing related search functionality,
-    it can also be installed later using the instructions below (outside this box).
-    Remember to initialize the search indices after the installation using the Kadi CLI,
-    as explained later on.
+    If Elasticsearch is required, especially when developing related search
+    functionality, it can also be installed later on using the instructions outside this
+    box. Remember to initialize the search indices after the installation using the Kadi
+    CLI, as explained in :ref:`Setting up the application
+    <installation-development-manual-setup>`.
 
     Alternatively, even if installed now, Elasticsearch can always be stopped until
     needed again using:
@@ -47,7 +49,7 @@ Elasticsearch
         sudo systemctl stop elasticsearch    # Stop Elasticsearch
         sudo systemctl start elasticsearch   # When needed, start it again
 
-    Once Elasticsearch is running again, the Kadi CLI may be required to reindex
+    Once Elasticsearch is running again, using the Kadi CLI may be required to reindex
     existing data if the search indices went out of sync with the database, which
     happens when creating or updating resources while Elasticsearch is not running:
 
@@ -155,6 +157,8 @@ the configuration file itself and its values. Also, check out the manual
 installation for an example and ``kadi/config.py`` to see all default configuration
 values for the different environments (grouped via different classes).
 
+.. _installation-development-manual-setup:
+
 Setting up the application
 --------------------------
 
@@ -172,8 +176,8 @@ the directory that contains this file.**
     kadi db init      # Initialize the database
     kadi i18n compile # Compile the backend translations
 
-If Elasticsearch was installed, the following command has to be run additionally to
-initialize the search indices:
+If Elasticsearch was installed previously, the following command has to be run
+additionally to initialize the search indices:
 
 .. code-block:: bash
 
