@@ -128,6 +128,9 @@ def _get_reqschema_fields(schema):
             elif isinstance(field, fields.Nested):
                 field_meta["many"] = field.many
                 field_meta["nested"] = _get_reqschema_fields(field.schema)
+                # For nested types, we only care about the default value in the
+                # innermost schema.
+                field_meta["default"] = missing
 
             fields_meta[name] = field_meta
 

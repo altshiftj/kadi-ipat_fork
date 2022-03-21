@@ -345,7 +345,7 @@ class FileSchema(KadiSchema):
         return links
 
     def _generate_actions(self, obj):
-        actions = {
+        return {
             "delete": url_for(
                 "api.delete_file", record_id=obj.record_id, file_id=obj.id
             ),
@@ -356,8 +356,6 @@ class FileSchema(KadiSchema):
                 "api.edit_file_data", record_id=obj.record_id, file_id=obj.id
             ),
         }
-
-        return actions
 
 
 class ChunkSchema(KadiSchema):
@@ -419,28 +417,21 @@ class UploadSchema(KadiSchema):
 
     chunks = fields.Nested(ChunkSchema, many=True, dump_only=True)
 
-    storage = fields.Method(
-        "_serialize_storage",
-        deserialize="_deserialize_storage",
-        load_default={"storage_type": "local"},
-    )
+    storage = fields.Nested(StorageSchema, load_default={"storage_type": "local"})
 
     _links = fields.Method("_generate_links")
 
     _actions = fields.Method("_generate_actions")
 
-    @post_dump
-    def _post_dump(self, data, **kwargs):
+    @post_dump(pass_original=True)
+    def _post_dump(self, data, obj, **kwargs):
         if "creator" in data and not check_access_token_scopes("user.read"):
             del data["creator"]
 
+        if "storage" in self.dump_fields:
+            data["storage"] = StorageSchema().dump(get_storage(obj.storage_type))
+
         return data
-
-    def _serialize_storage(self, obj):
-        return StorageSchema().dump(get_storage(obj.storage_type))
-
-    def _deserialize_storage(self, value):
-        return StorageSchema().load(value)
 
     def _generate_links(self, obj):
         return {
