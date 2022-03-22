@@ -23,8 +23,6 @@ from PIL import Image
 
 from .files import open_file
 from kadi.lib.archives import get_archive_contents
-from kadi.lib.storage.core import get_storage
-from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.utils import flatten_list
 from kadi.lib.web import url_for
 from kadi.plugins import run_hook
@@ -41,7 +39,7 @@ def preview_file(file):
     :return: The response object or ``None`` if the given file could not be found or has
         an incompatible storage type.
     """
-    storage = get_storage(file.storage_type)
+    storage = file.storage
     filepath = storage.create_filepath(str(file.id))
 
     if filepath is None or not storage.exists(filepath):
@@ -156,19 +154,16 @@ def get_builtin_preview_data(file):
     :return: The preview type and preview data as tuple or `None`` if none of the
         built-in preview types are suitable.
     """
-    if (
-        file.magic_mimetype
-        in [
-            "application/gzip",
-            "application/x-bzip2",
-            "application/x-tar",
-            "application/zip",
-        ]
-        and file.storage_type == "local"
-    ):
-        storage = create_default_local_storage()
-        filepath = storage.create_filepath(str(file.id))
-        return "archive", get_archive_contents(filepath, file.magic_mimetype)
+    if file.magic_mimetype in [
+        "application/gzip",
+        "application/x-bzip2",
+        "application/x-tar",
+        "application/zip",
+    ]:
+        filepath = file.storage.create_filepath(str(file.id))
+
+        if filepath is not None:
+            return "archive", get_archive_contents(filepath, file.magic_mimetype)
 
     if file.magic_mimetype in [
         "audio/flac",

@@ -23,7 +23,6 @@ from kadi.lib.forms import BooleanField
 from kadi.lib.forms import JSONField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import SelectField
-from kadi.lib.storage.core import get_storage
 from kadi.lib.utils import is_iterable
 from kadi.modules.records.export import get_export_data
 
@@ -157,8 +156,7 @@ class ZipStreamGenerator(BaseStreamGenerator):
         for record in record_or_records:
             # Add all record files to the ZIP stream.
             for file in record.active_files:
-                storage = get_storage(file.storage_type)
-                filepath = storage.create_filepath(str(file.id))
+                filepath = file.storage.create_filepath(str(file.id))
 
                 if filepath is not None:
                     arcname = file.name

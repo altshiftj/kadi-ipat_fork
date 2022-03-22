@@ -100,6 +100,14 @@ class BaseStorage(ABC):
         pass
 
 
+def get_storages():
+    """Get all registered storages.
+
+    :return: The storages.
+    """
+    return current_app.config["STORAGES"]
+
+
 def get_storage(storage_type):
     """Get a registered storage for a given storage type.
 
@@ -107,11 +115,3 @@ def get_storage(storage_type):
     :return: The storage or ``None`` if no storage could be found.
     """
     return current_app.config["STORAGES"].get(storage_type)
-
-
-def get_storages():
-    """Get all registered storages.
-
-    :return: The storages.
-    """
-    return current_app.config["STORAGES"]

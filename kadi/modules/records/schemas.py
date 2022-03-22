@@ -35,7 +35,6 @@ from kadi.lib.schemas import SortedPluck
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.schemas import validate_mimetype
 from kadi.lib.schemas import ValidateUUID
-from kadi.lib.storage.core import get_storage
 from kadi.lib.storage.schemas import StorageSchema
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
@@ -286,7 +285,7 @@ class FileSchema(KadiSchema):
 
     creator = fields.Nested(UserSchema, dump_only=True)
 
-    storage = fields.Method("_serialize_storage", dump_only=True)
+    storage = fields.Nested(StorageSchema, dump_only=True)
 
     _links = fields.Method("_generate_links")
 
@@ -318,9 +317,6 @@ class FileSchema(KadiSchema):
                 raise ValidationError("Name is already in use.", "name")
 
         return data
-
-    def _serialize_storage(self, obj):
-        return StorageSchema().dump(get_storage(obj.storage_type))
 
     def _generate_links(self, obj):
         links = {
@@ -427,9 +423,6 @@ class UploadSchema(KadiSchema):
     def _post_dump(self, data, obj, **kwargs):
         if "creator" in data and not check_access_token_scopes("user.read"):
             del data["creator"]
-
-        if "storage" in self.dump_fields:
-            data["storage"] = StorageSchema().dump(get_storage(obj.storage_type))
 
         return data
 

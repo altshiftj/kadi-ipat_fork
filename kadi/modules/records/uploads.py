@@ -23,7 +23,6 @@ from kadi.ext.db import db
 from kadi.lib.db import update_object
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.revisions.core import create_revision
-from kadi.lib.storage.core import get_storage
 from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import signal_resource_change
@@ -55,7 +54,7 @@ def remove_uploads(uploads):
         delete_upload(upload)
         db.session.commit()
 
-        storage = get_storage(upload.storage_type)
+        storage = upload.storage
         filepath = storage.create_filepath(str(upload.id))
 
         # Remove the chunks of the upload.
@@ -196,7 +195,7 @@ def complete_file_upload(storage, upload):
                 name=upload.name,
                 size=upload.size,
                 checksum=calculated_checksum,
-                storage_type=upload.storage_type,
+                storage=upload.storage,
             )
             # Commit here already, so the file can be referenced and deleted later if
             # something went wrong.

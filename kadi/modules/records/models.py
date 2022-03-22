@@ -30,6 +30,7 @@ from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import StateTimestampMixin
 from kadi.lib.db import unique_constraint
 from kadi.lib.search.core import SearchableMixin
+from kadi.lib.storage.core import get_storage
 from kadi.lib.tags.core import TaggingMixin
 from kadi.lib.utils import SimpleReprMixin
 
@@ -412,7 +413,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     """MIME type based on magic numbers in a file's content."""
 
     storage_type = db.Column(db.Text, nullable=False)
-    """Storage type of the file."""
+    """The storage type of the file."""
 
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the file.
@@ -426,6 +427,24 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
 
     uploads = db.relationship("Upload", lazy="dynamic", back_populates="file")
 
+    @property
+    def storage(self):
+        """Get the storage of this file.
+
+        :setter: Set the storage of this file by passing either an instance of
+            :class:`.BaseStorage` or a corresponding dictionary containing at least the
+            ``"storage_type"``.
+        """
+        return get_storage(self.storage_type)
+
+    @storage.setter
+    def storage(self, storage):
+        self.storage_type = (
+            storage["storage_type"]
+            if isinstance(storage, dict)
+            else storage.storage_type
+        )
+
     @classmethod
     def create(
         cls,
@@ -434,10 +453,10 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         record,
         name,
         size,
+        storage=None,
         checksum=None,
         mimetype="application/octet-stream",
         magic_mimetype=None,
-        storage_type="local",
         state="inactive",
     ):
         """Create a new file and add it to the database session.
@@ -446,28 +465,311 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         :param record: The record the file belongs to.
         :param name: The name of the file.
         :param size: The size of the file in bytes.
+        :param storage (optional): The storage of the file, see :attr:`storage`. If not
+            given, defaults to the ``"local"`` storage.
         :param checksum: (optional) The checksum of the file.
         :param mimetype: (optional) The regular MIME type of the file.
         :param magic_mimetype: (optional) The MIME type of the file based on its
             content.
-        :param storage_type: (optional) The storage type of the file.
         :param state: (optional) The state of the file.
         :return: The new :class:`.File` object.
         """
+        if storage is None:
+            storage = {"storage_type": "local"}
+
         file = cls(
             creator=creator,
             record=record,
             name=name,
             size=size,
+            storage=storage,
             checksum=checksum,
             mimetype=mimetype,
             magic_mimetype=magic_mimetype,
-            storage_type=storage_type,
             state=state,
         )
 
         db.session.add(file)
         return file
+
+
+class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
+    """Model to represent uploads of local files belonging to records."""
+
+    class Meta:
+        """Container to store meta class attributes."""
+
+        representation = [
+            "id",
+            "user_id",
+            "record_id",
+            "file_id",
+            "name",
+            "chunk_count",
+            "size",
+            "mimetype",
+            "storage_type",
+            "upload_type",
+            "state",
+        ]
+        """See :class:`.SimpleReprMixin`."""
+
+        check_constraints = {
+            "name": {"length": {"max": 256}},
+            "size": {"range": {"min": 0}},
+            "chunk_count": {"range": {"min": 1}},
+            "mimetype": {"length": {"max": 256}},
+            "state": {"values": ["active", "inactive", "processing"]},
+            "checksum": {"length": {"max": 256}},
+            "calculated_checksum": {"length": {"max": 256}},
+        }
+        """See :func:`kadi.lib.db.generate_check_constraints`."""
+
+    __tablename__ = "upload"
+
+    __table_args__ = generate_check_constraints(Meta.check_constraints)
+
+    id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid4)
+    """The UUID of the upload."""
+
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    """The ID of the user that initiated the upload."""
+
+    record_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
+    """The ID of the record the upload belongs to."""
+
+    file_id = db.Column(UUID(as_uuid=True), db.ForeignKey("file.id"), nullable=True)
+    """The optional ID of a file to be overwritten the upload belongs to."""
+
+    name = db.Column(db.Text, nullable=False)
+    """The filename of the upload.
+
+    Restricted to a maximum length of 256 characters.
+    """
+
+    chunk_count = db.Column(db.Integer, nullable=False)
+    """Number of chunks an upload is split into, if applicable.
+
+    Must be a value >= 1.
+    """
+
+    size = db.Column(db.BigInteger, nullable=False)
+    """The total size of the upload in bytes.
+
+    Must be a value >= 0.
+    """
+
+    checksum = db.Column(db.Text, nullable=True)
+    """Optional MD5 checksum that can be provided to verify the integrity of the upload.
+
+    Restricted to a maximum length of 256 characters.
+    """
+
+    calculated_checksum = db.Column(db.Text, nullable=True)
+    """Actual MD5 checksum that may be automatically calculated during the upload.
+
+    Restricted to a maximum length of 256 characters.
+    """
+
+    mimetype = db.Column(db.Text, nullable=False)
+    """MIME type of the upload, possibly user-provided.
+
+    Restricted to a maximum length of 256 characters.
+    """
+
+    state = db.Column(db.Text, index=True, nullable=False)
+    """The state of the upload.
+
+    One of ``"active"``,  ``"inactive"`` or ``"processing"``.
+    """
+
+    storage_type = db.Column(db.Text, nullable=False)
+    """The storage type of the upload."""
+
+    upload_type = db.Column(db.Text, nullable=False)
+    """The type of the upload."""
+
+    creator = db.relationship("User", back_populates="uploads")
+
+    record = db.relationship("Record", back_populates="uploads")
+
+    file = db.relationship("File", back_populates="uploads")
+
+    chunks = db.relationship("Chunk", lazy="dynamic", back_populates="upload")
+
+    @property
+    def active_chunks(self):
+        """Get all active chunks of this upload as query."""
+        return self.chunks.filter(Chunk.state == "active")
+
+    @property
+    def storage(self):
+        """Get the storage of this upload.
+
+        :setter: Set the storage of this upload by passing either an instance of
+            :class:`.BaseStorage` or a corresponding dictionary containing at least the
+            ``"storage_type"``.
+        """
+        return get_storage(self.storage_type)
+
+    @storage.setter
+    def storage(self, storage):
+        self.storage_type = (
+            storage["storage_type"]
+            if isinstance(storage, dict)
+            else storage.storage_type
+        )
+
+    @classmethod
+    def create(
+        cls,
+        *,
+        creator,
+        record,
+        name,
+        size,
+        upload_type,
+        storage=None,
+        file=None,
+        chunk_count=None,
+        checksum=None,
+        calculated_checksum=None,
+        mimetype="application/octet-stream",
+        state="active",
+    ):
+        """Create a new upload and add it to the database session.
+
+        :param creator: The user that initiated the upload.
+        :param record: The record the upload belongs to.
+        :param name: The name of the upload.
+        :param size: The total size of the upload in bytes.
+        :param upload_type: The upload type.
+        :param storage (optional): The storage of the upload, see :attr:`storage`. If
+            not given, defaults to the ``"local"`` storage.
+        :param file: (optional) A file the upload should replace.
+        :param chunk_count: (optional) The number of chunks of the upload. If not
+            provided explicitly it will be calculated based on the upload's size and the
+            chunk size configured in the application's configuration.
+        :param checksum: (optional) The checksum of the upload.
+        :param calculated_checksum: (optional) The checksum calculated during the
+            upload.
+        :param mimetype: (optional) The MIME type of the upload.
+        :param state: The state of the upload.
+        :return: The new :class:`.Upload` object.
+        """
+        if storage is None:
+            storage = {"storage_type": "local"}
+
+        if chunk_count is None:
+            chunksize = current_app.config["UPLOAD_CHUNK_SIZE"]
+            chunk_count = math.ceil(size / chunksize) if size > 0 else 1
+
+        upload = cls(
+            record=record,
+            creator=creator,
+            name=name,
+            size=size,
+            upload_type=upload_type,
+            storage=storage,
+            file=file,
+            chunk_count=chunk_count,
+            checksum=checksum,
+            calculated_checksum=calculated_checksum,
+            mimetype=mimetype,
+            state=state,
+        )
+
+        db.session.add(upload)
+        return upload
+
+
+class Chunk(SimpleReprMixin, db.Model):
+    """Model to represent file chunks."""
+
+    class Meta:
+        """Container to store meta class attributes."""
+
+        representation = ["id", "upload_id", "index", "size", "state"]
+        """See :class:`.SimpleReprMixin`."""
+
+        check_constraints = {
+            "state": {"values": ["active", "inactive"]},
+            "index": {"range": {"min": 0}},
+            "size": {"range": {"min": 0}},
+        }
+        """See :func:`kadi.lib.db.generate_check_constraints`."""
+
+    __tablename__ = "chunk"
+
+    __table_args__ = generate_check_constraints(Meta.check_constraints) + (
+        unique_constraint("chunk", "upload_id", "index"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    """The ID of the chunk, auto incremented."""
+
+    upload_id = db.Column(
+        UUID(as_uuid=True), db.ForeignKey("upload.id"), nullable=False
+    )
+    """The ID of the upload the chunk belongs to."""
+
+    index = db.Column(db.Integer, nullable=False)
+    """The index of the chunk inside its upload.
+
+    Must be a value >= 0.
+    """
+
+    size = db.Column(db.Integer, nullable=False)
+    """The size of the chunk in bytes.
+
+    Must be a value >= 0.
+    """
+
+    state = db.Column(db.Text, default="inactive", index=True, nullable=False)
+    """The state of the chunk.
+
+    One of ``"active"`` or ``"inactive"``.
+    """
+
+    upload = db.relationship("Upload", back_populates="chunks")
+
+    @classmethod
+    def create(cls, *, upload, index, size, state="inactive"):
+        """Create a new chunk and add it to the database session.
+
+        :param upload: The upload the chunk belongs to.
+        :param index: The index of the chunk.
+        :param size: The size of the chunk in bytes.
+        :param state: (optional) The state of the chunk.
+        :return: The new :class:`.Chunk` object.
+        """
+        chunk = cls(upload=upload, index=index, size=size, state=state)
+
+        db.session.add(chunk)
+        return chunk
+
+    @classmethod
+    def update_or_create(cls, *, upload, index, size, state="inactive"):
+        """Update an existing chunk or create one if it does not exist yet.
+
+        See :meth:`create` for an explanation of the parameters.
+
+        :return: The new or updated :class:`.Chunk` object.
+        """
+        chunk_query = cls.query.filter_by(upload=upload, index=index)
+        chunk = chunk_query.first()
+
+        if not chunk:
+            with NestedTransaction(exc=IntegrityError) as t:
+                chunk = cls.create(upload=upload, index=index, size=size, state=state)
+
+            if not t.success:
+                chunk = chunk_query.first()
+
+        chunk.size = size
+        chunk.state = state
+
+        return chunk
 
 
 class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
@@ -581,269 +883,6 @@ class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
 
         db.session.add(temporary_file)
         return temporary_file
-
-
-class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
-    """Model to represent uploads of local files belonging to records."""
-
-    class Meta:
-        """Container to store meta class attributes."""
-
-        representation = [
-            "id",
-            "user_id",
-            "record_id",
-            "file_id",
-            "name",
-            "chunk_count",
-            "size",
-            "mimetype",
-            "storage_type",
-            "upload_type",
-            "state",
-        ]
-        """See :class:`.SimpleReprMixin`."""
-
-        check_constraints = {
-            "name": {"length": {"max": 256}},
-            "size": {"range": {"min": 0}},
-            "chunk_count": {"range": {"min": 1}},
-            "mimetype": {"length": {"max": 256}},
-            "state": {"values": ["active", "inactive", "processing"]},
-            "checksum": {"length": {"max": 256}},
-            "calculated_checksum": {"length": {"max": 256}},
-        }
-        """See :func:`kadi.lib.db.generate_check_constraints`."""
-
-    __tablename__ = "upload"
-
-    __table_args__ = generate_check_constraints(Meta.check_constraints)
-
-    id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid4)
-    """The UUID of the upload."""
-
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user that initiated the upload."""
-
-    record_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
-    """The ID of the record the upload belongs to."""
-
-    file_id = db.Column(UUID(as_uuid=True), db.ForeignKey("file.id"), nullable=True)
-    """The optional ID of a file to be overwritten the upload belongs to."""
-
-    name = db.Column(db.Text, nullable=False)
-    """The filename of the upload.
-
-    Restricted to a maximum length of 256 characters.
-    """
-
-    chunk_count = db.Column(db.Integer, nullable=False)
-    """Number of chunks an upload is split into, if applicable.
-
-    Must be a value >= 1.
-    """
-
-    size = db.Column(db.BigInteger, nullable=False)
-    """The total size of the upload in bytes.
-
-    Must be a value >= 0.
-    """
-
-    checksum = db.Column(db.Text, nullable=True)
-    """Optional MD5 checksum that can be provided to verify the integrity of the upload.
-
-    Restricted to a maximum length of 256 characters.
-    """
-
-    calculated_checksum = db.Column(db.Text, nullable=True)
-    """Actual MD5 checksum that may be automatically calculated during the upload.
-
-    Restricted to a maximum length of 256 characters.
-    """
-
-    mimetype = db.Column(db.Text, nullable=False)
-    """MIME type of the upload, possibly user-provided.
-
-    Restricted to a maximum length of 256 characters.
-    """
-
-    state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the upload.
-
-    One of ``"active"``,  ``"inactive"`` or ``"processing"``.
-    """
-
-    storage_type = db.Column(db.Text, nullable=False)
-    """Storage type of the upload."""
-
-    upload_type = db.Column(db.Text, nullable=False)
-    """The upload type."""
-
-    creator = db.relationship("User", back_populates="uploads")
-
-    record = db.relationship("Record", back_populates="uploads")
-
-    file = db.relationship("File", back_populates="uploads")
-
-    chunks = db.relationship("Chunk", lazy="dynamic", back_populates="upload")
-
-    @property
-    def active_chunks(self):
-        """Get all active chunks of an upload as query."""
-        return self.chunks.filter(Chunk.state == "active")
-
-    @classmethod
-    def create(
-        cls,
-        *,
-        creator,
-        record,
-        name,
-        size,
-        storage,
-        upload_type,
-        file=None,
-        chunk_count=None,
-        checksum=None,
-        calculated_checksum=None,
-        mimetype="application/octet-stream",
-        state="active",
-    ):
-        """Create a new upload and add it to the database session.
-
-        :param creator: The user that initiated the upload.
-        :param record: The record the upload belongs to.
-        :param name: The name of the upload.
-        :param size: The total size of the upload in bytes.
-        :param storage: The storage of the upload.
-        :param upload_type: The upload type.
-        :param file: (optional) A file the upload should replace.
-        :param chunk_count: (optional) The number of chunks of the upload. If not
-            provided explicitly it will be calculated based on the upload's size and the
-            chunk size configured in the application's configuration.
-        :param checksum: (optional) The checksum of the upload.
-        :param calculated_checksum: (optional) The checksum calculated during the
-            upload.
-        :param mimetype: (optional) The MIME type of the upload.
-        :param state: The state of the upload.
-        :return: The new :class:`.Upload` object.
-        """
-        if chunk_count is None:
-            chunksize = current_app.config["UPLOAD_CHUNK_SIZE"]
-            chunk_count = math.ceil(size / chunksize) if size > 0 else 1
-
-        storage_type = (
-            storage["storage_type"]
-            if isinstance(storage, dict)
-            else storage.storage_type
-        )
-
-        upload = cls(
-            record=record,
-            creator=creator,
-            name=name,
-            size=size,
-            storage_type=storage_type,
-            upload_type=upload_type,
-            file=file,
-            chunk_count=chunk_count,
-            checksum=checksum,
-            calculated_checksum=calculated_checksum,
-            mimetype=mimetype,
-            state=state,
-        )
-
-        db.session.add(upload)
-        return upload
-
-
-class Chunk(SimpleReprMixin, db.Model):
-    """Model to represent file chunks."""
-
-    class Meta:
-        """Container to store meta class attributes."""
-
-        representation = ["id", "upload_id", "index", "size", "state"]
-        """See :class:`.SimpleReprMixin`."""
-
-        check_constraints = {
-            "state": {"values": ["active", "inactive"]},
-            "index": {"range": {"min": 0}},
-            "size": {"range": {"min": 0}},
-        }
-        """See :func:`kadi.lib.db.generate_check_constraints`."""
-
-    __tablename__ = "chunk"
-
-    __table_args__ = generate_check_constraints(Meta.check_constraints) + (
-        unique_constraint("chunk", "upload_id", "index"),
-    )
-
-    id = db.Column(db.Integer, primary_key=True)
-    """The ID of the chunk, auto incremented."""
-
-    upload_id = db.Column(
-        UUID(as_uuid=True), db.ForeignKey("upload.id"), nullable=False
-    )
-    """The ID of the upload the chunk belongs to."""
-
-    index = db.Column(db.Integer, nullable=False)
-    """The index of the chunk inside its upload.
-
-    Must be a value >= 0.
-    """
-
-    size = db.Column(db.Integer, nullable=False)
-    """The size of the chunk in bytes.
-
-    Must be a value >= 0.
-    """
-
-    state = db.Column(db.Text, default="inactive", index=True, nullable=False)
-    """The state of the chunk.
-
-    One of ``"active"`` or ``"inactive"``.
-    """
-
-    upload = db.relationship("Upload", back_populates="chunks")
-
-    @classmethod
-    def create(cls, *, upload, index, size, state="inactive"):
-        """Create a new chunk and add it to the database session.
-
-        :param upload: The upload the chunk belongs to.
-        :param index: The index of the chunk.
-        :param size: The size of the chunk in bytes.
-        :param state: (optional) The state of the chunk.
-        :return: The new :class:`.Chunk` object.
-        """
-        chunk = cls(upload=upload, index=index, size=size, state=state)
-
-        db.session.add(chunk)
-        return chunk
-
-    @classmethod
-    def update_or_create(cls, *, upload, index, size, state="inactive"):
-        """Update an existing chunk or create one if it does not exist yet.
-
-        See :meth:`create` for an explanation of the parameters.
-
-        :return: The new or updated :class:`.Chunk` object.
-        """
-        chunk_query = cls.query.filter_by(upload=upload, index=index)
-        chunk = chunk_query.first()
-
-        if not chunk:
-            with NestedTransaction(exc=IntegrityError) as t:
-                chunk = cls.create(upload=upload, index=index, size=size, state=state)
-
-            if not t.success:
-                chunk = chunk_query.first()
-
-        chunk.size = size
-        chunk.state = state
-
-        return chunk
 
 
 # Auxiliary table to link records with collections.

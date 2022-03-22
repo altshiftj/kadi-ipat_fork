@@ -68,10 +68,8 @@ def edit_file_data(record_id, file_id, schema):
     data = schema.load_or_400()
 
     response = check_storage_compatibility(
-        get_storage(file.storage_type),
-        get_storage(data["storage"]["storage_type"]),
+        file.storage, get_storage(data["storage"]["storage_type"])
     )
-
     if response is not None:
         return response
 
