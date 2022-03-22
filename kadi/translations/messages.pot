@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-03-18 11:54+0100\n"
+"POT-Creation-Date: 2022-03-22 10:19+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,6 +18,9 @@ msgstr ""
 "Generated-By: Babel 2.9.1\n"
 
 msgid "A confirmation email has been sent."
+msgstr ""
+
+msgid "A file with that name already exists."
 msgstr ""
 
 msgid "A new personal access token has been created."
@@ -168,6 +171,10 @@ msgid "Can create new resources."
 msgstr ""
 
 msgid "Can manage any resource."
+msgstr ""
+
+#, python-format
+msgid "Cannot be used together with %(type)s."
 msgstr ""
 
 msgid "Changes saved successfully."
@@ -384,6 +391,9 @@ msgid "Download"
 msgstr ""
 
 msgid "Download all"
+msgstr ""
+
+msgid "Duplicate value."
 msgstr ""
 
 msgid ""
@@ -677,6 +687,9 @@ msgstr ""
 msgid "Invalid identity provider."
 msgstr ""
 
+msgid "Invalid value."
+msgstr ""
+
 #, python-format
 msgid ""
 "It is being developed as part of several research projects at the "
@@ -826,6 +839,14 @@ msgstr ""
 msgid "Manage services"
 msgstr ""
 
+#, python-format
+msgid "Maximum upload quota exceeded (%(filesize)s)."
+msgstr ""
+
+#, python-format
+msgid "Maximum upload size exceeded (%(filesize)s)."
+msgstr ""
+
 msgid "Member since"
 msgstr ""
 
@@ -839,6 +860,10 @@ msgid "Miscellaneous"
 msgstr ""
 
 msgid "More information:"
+msgstr ""
+
+#, python-format
+msgid "Must be one of: %(options)s."
 msgstr ""
 
 msgid "Name"
@@ -919,6 +944,10 @@ msgstr ""
 msgid "No users."
 msgstr ""
 
+#, python-format
+msgid "Not a valid %(type)s."
+msgstr ""
+
 msgid "Not a valid MIME type."
 msgstr ""
 
@@ -940,6 +969,10 @@ msgstr ""
 msgid ""
 "Not a valid username, valid are alphanumeric characters with single "
 "hyphens in between."
+msgstr ""
+
+#, python-format
+msgid "Not all values are a valid %(type)s."
 msgstr ""
 
 msgid ""
@@ -1116,6 +1149,11 @@ msgid "Repeat new password"
 msgstr ""
 
 msgid "Repeat password"
+msgstr ""
+
+msgid ""
+"Replacing a file stored in a different storage is currently not "
+"supported, please delete the file first."
 msgstr ""
 
 msgid "Resend"
@@ -1523,6 +1561,9 @@ msgid "Username is already in use."
 msgstr ""
 
 msgid "Users"
+msgstr ""
+
+msgid "Value is required."
 msgstr ""
 
 msgid "View all"

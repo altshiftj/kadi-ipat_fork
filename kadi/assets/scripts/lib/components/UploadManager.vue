@@ -401,17 +401,14 @@ export default {
         return replaceFile;
       }
 
-      // Some quota was exceeded.
-      if (error.request.status === 413) {
-        // Use the error message from the backend.
-        kadi.alert(error.response.data.description, {type: 'warning'});
-      } else {
-        const errorMsg = error.response.data.description
-          ? error.response.data.description
-          : $t('Error initiating upload.');
+      // Check if some quota was exceeded or some other error occured.
+      const errorType = error.request.status === 413 ? 'warning' : 'danger';
+      // If applicable, use the error message from the backend.
+      const errorMsg = error.response.data.description
+        ? error.response.data.description
+        : $t('Error initiating upload.');
 
-        kadi.alert(errorMsg, {request: error.request});
-      }
+      kadi.alert(errorMsg, {request: error.request, type: errorType});
 
       this.cancelUploads(true, upload);
       return false;

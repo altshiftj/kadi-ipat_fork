@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import current_app
+from flask_babel import gettext as _
 from flask_login import current_user
 
 from kadi.ext.db import db
@@ -34,7 +35,11 @@ def check_max_upload_size(size):
 
     if max_size is not None and size > max_size:
         return json_error_response(
-            413, description=f"Maximum upload size exceeded ({filesize(max_size)})."
+            413,
+            description=_(
+                "Maximum upload size exceeded (%(filesize)s).",
+                filesize=filesize(max_size),
+            ),
         )
 
     return None
@@ -75,7 +80,10 @@ def check_upload_user_quota(user=None, additional_size=0):
         if (total_size + additional_size) > max_quota:
             return json_error_response(
                 413,
-                description=f"Maximum upload quota exceeded ({filesize(max_quota)}).",
+                description=_(
+                    "Maximum upload quota exceeded (%(filesize)s).",
+                    filesize=filesize(max_quota),
+                ),
             )
 
     return None
@@ -93,7 +101,7 @@ def check_file_exists(record, name):
     if file is not None:
         return json_error_response(
             409,
-            description="A file with that name already exists.",
+            description=_("A file with that name already exists."),
             file=FileSchema().dump(file),
         )
 
@@ -103,16 +111,18 @@ def check_file_exists(record, name):
 def check_storage_compatibility(current_storage, new_storage):
     """Check if two storages are compatible.
 
-    :param current_storage: The current storage the file is stored in.
-    :param new_storage: The new storage the file should be stored in.
+    :param current_storage: The current storage a file is stored in.
+    :param new_storage: The new storage a file should be stored in.
     :return: An error response or ``None`` if the two storages are compatible.
     """
     if not current_storage.storage_type == new_storage.storage_type:
         return json_error_response(
             400,
             description=(
-                "Replacing a file stored in a different storage is currently not "
-                "supported. Please delete file manually."
+                _(
+                    "Replacing a file stored in a different storage is currently not"
+                    " supported, please delete the file first."
+                )
             ),
         )
 

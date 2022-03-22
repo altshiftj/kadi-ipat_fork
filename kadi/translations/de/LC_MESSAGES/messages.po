@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-03-18 11:54+0100\n"
+"POT-Creation-Date: 2022-03-22 10:19+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -20,6 +20,9 @@ msgstr ""
 
 msgid "A confirmation email has been sent."
 msgstr "Eine Bestätigungs-E-Mail wurde gesendet."
+
+msgid "A file with that name already exists."
+msgstr "Eine Datei mit diesem Namen existiert bereits."
 
 msgid "A new personal access token has been created."
 msgstr "Ein neues persönliches Access Token wurde erstellt."
@@ -178,6 +181,10 @@ msgstr "Kann neue Ressourcen erstellen."
 
 msgid "Can manage any resource."
 msgstr "Kann jede Ressource verwalten."
+
+#, python-format
+msgid "Cannot be used together with %(type)s."
+msgstr "Kann nicht zusammen mit diesem Typ verwendet werden."
 
 msgid "Changes saved successfully."
 msgstr "Änderungen erfolgreich gespeichert."
@@ -403,6 +410,9 @@ msgstr "Download"
 
 msgid "Download all"
 msgstr "Alle herunterladen"
+
+msgid "Duplicate value."
+msgstr "Doppelter Wert."
 
 msgid ""
 "Each rule is applied when a new user registers, but it can also be "
@@ -706,6 +716,9 @@ msgstr "Ungültige Extra-Metadaten."
 msgid "Invalid identity provider."
 msgstr "Ungültiger Identity Provider."
 
+msgid "Invalid value."
+msgstr "Ungültiger Wert."
+
 #, python-format
 msgid ""
 "It is being developed as part of several research projects at the "
@@ -868,6 +881,14 @@ msgstr "Zugriffsrechte dieses Templates verwalten."
 msgid "Manage services"
 msgstr "Dienste verwalten"
 
+#, python-format
+msgid "Maximum upload quota exceeded (%(filesize)s)."
+msgstr "Maximale Upload-Quote überschritten (%(filesize)s)."
+
+#, python-format
+msgid "Maximum upload size exceeded (%(filesize)s)."
+msgstr "Maximale Upload-Größe überschritten (%(filesize)s)."
+
 msgid "Member since"
 msgstr "Mitglied seit"
 
@@ -882,6 +903,10 @@ msgstr "Sonstiges"
 
 msgid "More information:"
 msgstr "Mehr Informationen:"
+
+#, python-format
+msgid "Must be one of: %(options)s."
+msgstr "Muss einer der folgenden Werte sein: %(options)s."
 
 msgid "Name"
 msgstr "Name"
@@ -961,6 +986,10 @@ msgstr "Keine Templates."
 msgid "No users."
 msgstr "Keine Benutzer."
 
+#, python-format
+msgid "Not a valid %(type)s."
+msgstr "Kein gültiger Typ."
+
 msgid "Not a valid MIME type."
 msgstr "Kein gültiger MIME-Typ."
 
@@ -987,6 +1016,10 @@ msgid ""
 msgstr ""
 "Kein gültiger Benutzername, gültig sind alphanumerische Zeichen mit "
 "einzelnen Bindestrichen dazwischen."
+
+#, python-format
+msgid "Not all values are a valid %(type)s."
+msgstr "Nicht alle Werte sind gültige Typen."
 
 msgid ""
 "Note that a success message only indicates that the background task for "
@@ -1180,6 +1213,13 @@ msgstr "Neues Passwort wiederholen"
 
 msgid "Repeat password"
 msgstr "Passwort wiederholen"
+
+msgid ""
+"Replacing a file stored in a different storage is currently not "
+"supported, please delete the file first."
+msgstr ""
+"Das Ersetzen einer Datei, die in einem anderen Speicher liegt, wird "
+"derzeit nicht unterstützt, bitte löschen Sie die Datei zuerst."
 
 msgid "Resend"
 msgstr "Erneut senden"
@@ -1624,6 +1664,9 @@ msgstr "Benutzername wird bereits verwendet."
 
 msgid "Users"
 msgstr "Benutzer"
+
+msgid "Value is required."
+msgstr "Wert ist erforderlich."
 
 msgid "View all"
 msgstr "Alle anzeigen"

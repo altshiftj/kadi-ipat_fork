@@ -116,7 +116,7 @@ def _validate_value(value, value_type):
     elif type(value).__name__ == value_type:
         return value
 
-    raise ValueError(f"Not a valid {pretty_type_name(value_type)}.")
+    raise ValueError(_("Not a valid %(type)s.", type=pretty_type_name(value_type)))
 
 
 class _ValidationSchema(KadiSchema):
@@ -149,7 +149,10 @@ class _ValidationSchema(KadiSchema):
 
         if self.value_type not in ["str", "int", "float"]:
             raise ValidationError(
-                f"Cannot be used together with {pretty_type_name(self.value_type)}.",
+                _(
+                    "Cannot be used together with %(type)s.",
+                    type=pretty_type_name(self.value_type),
+                ),
                 "options",
             )
 
@@ -163,7 +166,10 @@ class _ValidationSchema(KadiSchema):
 
             except ValueError as e:
                 raise ValidationError(
-                    f"Not all values are a valid {pretty_type_name(self.value_type)}.",
+                    _(
+                        "Not all values are a valid %(type)s.",
+                        type=pretty_type_name(self.value_type),
+                    ),
                     "options",
                 ) from e
 
@@ -207,7 +213,7 @@ class ExtraSchema(KadiSchema):
         validation = extra["validation"]
 
         if not self.is_template and validation.get("required") and value is None:
-            self._add_validation_error(errors, index, "value", "Value is required.")
+            self._add_validation_error(errors, index, "value", _("Value is required."))
 
         # None values always pass the validation. If that is not desirable, "required"
         # can be used in combination with the "options".
@@ -220,7 +226,10 @@ class ExtraSchema(KadiSchema):
                 errors,
                 index,
                 "value",
-                f"Must be one of: {', '.join(str(v) for v in validation['options'])}.",
+                _(
+                    "Must be one of: %(options)s.",
+                    options=", ".join(str(v) for v in validation["options"]),
+                ),
             )
 
     @validates_schema(pass_many=True, skip_on_field_errors=False)
@@ -265,8 +274,10 @@ class ExtraSchema(KadiSchema):
                             validation_errors,
                             index,
                             "validation",
-                            "Cannot be used together with"
-                            f" {pretty_type_name(value_type)}.",
+                            _(
+                                "Cannot be used together with %(type)s.",
+                                type=pretty_type_name(value_type),
+                            ),
                         )
 
                 else:
@@ -303,8 +314,10 @@ class ExtraSchema(KadiSchema):
                             validation_errors,
                             index,
                             "unit",
-                            "Cannot be used together with"
-                            f" {pretty_type_name(value_type)}.",
+                            _(
+                                "Cannot be used together with %(type)s.",
+                                type=pretty_type_name(value_type),
+                            ),
                         )
 
                     # Do not include the default unit value if it cannot be given.
@@ -312,13 +325,13 @@ class ExtraSchema(KadiSchema):
                         del extra["unit"]
             else:
                 self._add_validation_error(
-                    validation_errors, index, "type", "Invalid value."
+                    validation_errors, index, "type", _("Invalid value.")
                 )
 
             key = extra.get("key")
             if key in prev_keys:
                 self._add_validation_error(
-                    validation_errors, index, "key", "Duplicate value."
+                    validation_errors, index, "key", _("Duplicate value.")
                 )
             if key:
                 prev_keys.add(key)
