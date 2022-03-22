@@ -443,14 +443,18 @@ class UploadSchema(KadiSchema):
         }
 
     def _generate_actions(self, obj):
-        return {
-            "upload_chunk": url_for(
-                "api.upload_chunk", record_id=obj.record_id, upload_id=obj.id
-            ),
-            "finish_upload": url_for(
-                "api.finish_upload", record_id=obj.record_id, upload_id=obj.id
-            ),
+        _actions = {
             "delete": url_for(
                 "api.delete_upload", record_id=obj.record_id, upload_id=obj.id
-            ),
+            )
         }
+
+        if obj.upload_type == "chunked":
+            _actions["upload_chunk"] = url_for(
+                "api.upload_chunk", record_id=obj.record_id, upload_id=obj.id
+            )
+            _actions["finish_upload"] = url_for(
+                "api.finish_upload", record_id=obj.record_id, upload_id=obj.id
+            )
+
+        return _actions
