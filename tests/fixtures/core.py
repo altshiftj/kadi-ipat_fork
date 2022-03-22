@@ -74,10 +74,10 @@ def _patch_config_storage_paths(monkeypatch, tmp_path):
     Executed automatically for each test.
     """
     storage_path = os.path.join(tmp_path, "storage")
-    misc_upload_path = os.path.join(tmp_path, "uploads")
+    misc_uploads_path = os.path.join(tmp_path, "uploads")
 
     monkeypatch.setitem(current_app.config, "STORAGE_PATH", storage_path)
-    monkeypatch.setitem(current_app.config, "MISC_UPLOADS_PATH", misc_upload_path)
+    monkeypatch.setitem(current_app.config, "MISC_UPLOADS_PATH", misc_uploads_path)
 
     monkeypatch.setattr(
         current_app.config["STORAGES"]["local"], "_root_directory", storage_path

@@ -60,7 +60,6 @@ def test_delete_file(dummy_file, dummy_record, new_upload, user_context):
 def test_remove_files(db, new_file, new_upload):
     """Test if removing files works correctly."""
     file_data = 10 * b"x"
-    storage = create_default_local_storage()
 
     file = new_file()
     upload = new_upload(file=file, size=len(file_data))
@@ -75,7 +74,7 @@ def test_remove_files(db, new_file, new_upload):
     assert file.state == "deleted"
     assert file.revisions.count() == 1
     assert not Upload.query.all()
-    assert not os.listdir(storage.root_directory)
+    assert not os.listdir(file.storage.root_directory)
 
     remove_files(file, delete_from_db=True)
     db.session.commit()

@@ -21,7 +21,6 @@ from kadi.lib.api.core import create_access_token
 from kadi.lib.api.models import AccessToken
 from kadi.lib.licenses.models import License
 from kadi.lib.revisions.core import create_revision
-from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.storage.local import LocalStorage
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
@@ -128,9 +127,9 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
         )
         db.session.flush()
 
-        storage = create_default_local_storage()
-        filepath = storage.create_filepath(str(file.id))
+        storage = file.storage
 
+        filepath = storage.create_filepath(str(file.id))
         storage.save(filepath, file_data)
 
         file.size = storage.get_size(filepath)
@@ -162,10 +161,11 @@ def dummy_file(db, dummy_image, dummy_record, dummy_user):
     )
     db.session.flush()
 
-    storage = create_default_local_storage()
-    filepath = storage.create_filepath(str(file.id))
+    storage = file.storage
 
+    filepath = storage.create_filepath(str(file.id))
     storage.save(filepath, dummy_image)
+
     file.size = storage.get_size(filepath)
 
     create_revision(file, user=dummy_user)
@@ -176,7 +176,7 @@ def dummy_file(db, dummy_image, dummy_record, dummy_user):
 
 @pytest.fixture
 def new_upload(db, dummy_record, dummy_user):
-    """Fixture to create a new upload factory."""
+    """Fixture to create a new chunked upload factory."""
     count = 0
 
     def _new_upload(creator=None, record=None, size=0, file=None, **kwargs):
@@ -186,15 +186,12 @@ def new_upload(db, dummy_record, dummy_user):
         creator = creator if creator is not None else dummy_user
         record = record if record is not None else dummy_record
 
-        storage = create_default_local_storage()
-
         upload = Upload.create(
             creator=creator,
             record=record,
             size=size,
             file=file,
-            storage=storage,
-            upload_type=storage.upload_type,
+            upload_type="chunked",
             name=f"dummy_{count}.txt",
             **kwargs,
         )
@@ -207,14 +204,11 @@ def new_upload(db, dummy_record, dummy_user):
 
 @pytest.fixture
 def dummy_upload(db, dummy_record, dummy_user):
-    """Fixture to create a new dummy upload."""
-    storage = create_default_local_storage()
-
+    """Fixture to create a new chunked dummy upload."""
     upload = Upload.create(
         creator=dummy_user,
         record=dummy_record,
         size=0,
-        storage=storage,
         upload_type="chunked",
         name="dummy.txt",
     )
