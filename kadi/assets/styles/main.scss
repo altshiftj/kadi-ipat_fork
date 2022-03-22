@@ -172,6 +172,10 @@ main {
   display: block;
 }
 
+.max-vh-75 {
+  max-height: 75vh !important;
+}
+
 .modal {
   z-index: 2010;
 }

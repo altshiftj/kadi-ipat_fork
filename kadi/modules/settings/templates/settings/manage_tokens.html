@@ -51,24 +51,22 @@
           <collapse-item id="scopes" :is-collapsed="scopesCollapsed">
             <strong>{% trans %}Scopes{% endtrans %}</strong>
           </collapse-item>
-          <span class="text-muted ml-3">
+          <span class="text-muted ml-0 ml-lg-3 mt-2 mt-lg-0 d-block d-lg-inline">
             <i class="fa-solid fa-circle-info"></i>
             {% trans %}Scopes can restrict a token's access to specific resources or actions.{% endtrans %}
           </span>
         </div>
         <div id="scopes" class="collapse hide mb-4">
-          <div class="d-md-flex justify-content-between">
-            <div class="mt-4 mt-md-0" v-for="(actions, object) in scopes" :key="object">
-              <p>
-                <input type="checkbox"
-                       class="align-middle"
-                       :id="object"
-                       :checked="allScopesChecked(object)"
-                       @click="checkAllScopes(object, $event)">
-                <label :for="object">
-                  <strong>{$ object | capitalize $}</strong>
-                </label>
-              </p>
+          <div class="d-lg-flex justify-content-between">
+            <div :class="{'mt-4 mt-lg-0': index > 0}" v-for="(actions, object, index) in scopes" :key="object">
+              <input type="checkbox"
+                     class="align-middle"
+                     :id="object"
+                     :checked="allScopesChecked(object)"
+                     @click="checkAllScopes(object, $event)">
+              <label :for="object">
+                <strong>{$ object | capitalize $}</strong>
+              </label>
               <div v-for="(actionModel, action) in actions" :key="`${object}.${action}`">
                 <input type="checkbox"
                        class="align-middle"
@@ -124,7 +122,9 @@
                       (<from-now :timestamp="token.expires_at"></from-now>)
                     </small>
                   </div>
-                  <span v-if="!token.expires_at">{% trans %}Never{% endtrans %}</span>
+                  <span v-if="!token.expires_at">
+                    <em>{% trans %}Never{% endtrans %}</em>
+                  </span>
                 </div>
                 <div class="col-md-3 mb-2 mb-md-0">
                   <div v-if="token.scopes.length > 0">
@@ -132,7 +132,9 @@
                       {$ `${scope.object}.${scope.action}` $}<span v-if="index < token.scopes.length - 1">,</span>
                     </span>
                   </div>
-                  <span v-if="token.scopes.length === 0">{% trans %}Full access{% endtrans %}</span>
+                  <span v-if="token.scopes.length === 0">
+                    <em>{% trans %}Full access{% endtrans %}</em>
+                  </span>
                 </div>
                 <div class="col-md-1 d-md-flex justify-content-end">
                   <button type="button"
@@ -147,7 +149,9 @@
               <small class="text-muted">
                 <i class="fa-solid fa-circle-info"></i>
                 {% trans %}Last used:{% endtrans %}
-                <span v-if="token.last_used === null">{% trans %}Never{% endtrans %}</span>
+                <span v-if="token.last_used === null">
+                  <em>{% trans %}Never{% endtrans %}</em>
+                </span>
                 <span v-else>
                   <local-timestamp :timestamp="token.last_used"></local-timestamp>
                 </span>

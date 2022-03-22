@@ -47,7 +47,7 @@
       <div v-if="exportType === 'json'">
         <div class="card bg-light">
           <div class="mt-3 ml-3">
-            <pre class="text-preview">{{ exportData }}</pre>
+            <pre class="max-vh-75">{{ exportData }}</pre>
           </div>
         </div>
       </div>
@@ -64,12 +64,6 @@
     <i class="fa-solid fa-circle-notch fa-spin mt-3" v-else></i>
   </div>
 </template>
-
-<style scoped>
-.text-preview {
-  max-height: 75vh;
-}
-</style>
 
 <script>
 export default {
