@@ -13,23 +13,23 @@
  # limitations under the License. #}
 
 <workflow-editor tools-endpoint="{{ url_for('api.select_workflow_tools') }}"
-                 :unsaved-changes="unsavedChangesWorkflow"
-                 :workflow-url="workflowUrl"
+                 :unsaved-changes="workflow.unsavedChanges"
+                 :workflow-url="workflow.currentFileUrl"
                  :is-rendered="currentTab === 'workflow'"
-                 @unsaved-changes="unsavedChangesWorkflow = $event">
+                 @unsaved-changes="workflow.unsavedChanges = $event">
   <template #default="props">
     <div class="row align-items-center mt-2">
       <div class="col-md-4 mb-md-0 mb-2">
         <button type="button"
                 class="btn btn-block btn-light"
-                :disabled="uploadingWorkflow || !filenameWorkflow || filenameWorkflow.length > 256"
+                :disabled="workflow.uploading || !workflow.filename || workflow.filename.length > 256"
                 @click="saveWorkflow(props.editor)">
           <i class="fa-solid fa-upload"></i>
           {% trans %}Upload as file{% endtrans %}
         </button>
       </div>
       <div class="col-md-8">
-        <input class="form-control" placeholder="{% trans %}Filename{% endtrans %}" v-model.trim="filenameWorkflow">
+        <input class="form-control" placeholder="{% trans %}Filename{% endtrans %}" v-model.trim="workflow.filename">
       </div>
     </div>
   </template>

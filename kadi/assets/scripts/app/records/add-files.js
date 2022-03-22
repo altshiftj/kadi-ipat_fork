@@ -25,18 +25,22 @@ new Vue({
   },
   data: {
     currentTab: null,
-    originDrawing: 'drawing',
-    originWorkflow: 'workflow',
-    currentDrawing: null,
-    currentWorkflow: null,
-    drawingUrl: null,
-    workflowUrl: null,
-    filenameDrawing: '',
-    filenameWorkflow: '',
-    unsavedChangesDrawing: false,
-    unsavedChangesWorkflow: false,
-    uploadingDrawing: false,
-    uploadingWorkflow: false,
+    drawing: {
+      origin: 'drawing',
+      filename: '',
+      currentFile: null,
+      currentFileUrl: null,
+      unsavedChanges: false,
+      uploading: false,
+    },
+    workflow: {
+      origin: 'workflow',
+      filename: '',
+      currentFile: null,
+      currentFileUrl: null,
+      unsavedChanges: false,
+      uploading: false,
+    },
   },
   methods: {
     changeTab(tab) {
@@ -48,19 +52,19 @@ new Vue({
       kadi.utils.replaceState(url);
     },
     updateUploadState(origin) {
-      if (origin === this.originDrawing) {
-        this.uploadingDrawing = false;
-      } else if (origin === this.originWorkflow) {
-        this.uploadingWorkflow = false;
+      if (origin === this.drawing.origin) {
+        this.drawing.uploading = false;
+      } else if (origin === this.workflow.origin) {
+        this.workflow.uploading = false;
       }
     },
     uploadCompleted(file, origin) {
-      if (origin === this.originDrawing) {
-        this.currentDrawing = file;
+      if (origin === this.drawing.origin) {
+        this.drawing.currentFile = file;
         this.updateUrl(file);
         kadi.alert($t('Drawing uploaded successfully.'), {type: 'success', scrollTo: false});
-      } else if (origin === this.originWorkflow) {
-        this.currentWorkflow = file;
+      } else if (origin === this.workflow.origin) {
+        this.workflow.currentFile = file;
         this.updateUrl(file);
         kadi.alert($t('Workflow uploaded successfully.'), {type: 'success', scrollTo: false});
       }
@@ -108,34 +112,34 @@ new Vue({
       return new File([u8arr], filename);
     },
     saveDrawing(canvas) {
-      let filename = this.filenameDrawing;
+      let filename = this.drawing.filename;
       if (!filename.endsWith('.png')) {
         filename += '.png';
       }
 
       const _uploadImage = () => {
         const file = this.dataURLtoFile(canvas.toDataURL(), filename);
-        this.uploadFile(this.currentDrawing, file, this.originDrawing);
-        this.uploadingDrawing = true;
-        this.unsavedChangesDrawing = false;
+        this.uploadFile(this.drawing.currentFile, file, this.drawing.origin);
+        this.drawing.uploading = true;
+        this.drawing.unsavedChanges = false;
       };
 
-      this.checkFile(this.currentDrawing, filename, _uploadImage);
+      this.checkFile(this.drawing.currentFile, filename, _uploadImage);
     },
     saveWorkflow(editor) {
-      let filename = this.filenameWorkflow;
+      let filename = this.workflow.filename;
       if (!filename.endsWith('.flow')) {
         filename += '.flow';
       }
 
       const _uploadWorkflow = () => {
         const file = new File([JSON.stringify(editor.toFlow())], filename);
-        this.uploadFile(this.currentWorkflow, file, this.originWorkflow);
-        this.uploadingWorkflow = true;
-        this.unsavedChangesWorkflow = false;
+        this.uploadFile(this.workflow.currentFile, file, this.workflow.origin);
+        this.workflow.uploading = true;
+        this.workflow.unsavedChanges = false;
       };
 
-      this.checkFile(this.currentWorkflow, filename, _uploadWorkflow);
+      this.checkFile(this.workflow.currentFile, filename, _uploadWorkflow);
     },
   },
   mounted() {
@@ -143,16 +147,20 @@ new Vue({
       axios.get(kadi.js_resources.current_file_endpoint)
         .then((response) => {
           const data = response.data;
+          let uploadType = null;
+
           if (['image/jpeg', 'image/png'].includes(data.magic_mimetype)) {
-            this.currentDrawing = data;
-            this.filenameDrawing = data.name;
-            this.drawingUrl = data._links.download;
-            this.$refs.navTabs.changeTab('drawing');
+            uploadType = 'drawing';
           } else if (data.magic_mimetype === 'application/x-flow+json') {
-            this.currentWorkflow = data;
-            this.filenameWorkflow = data.name;
-            this.workflowUrl = data._links.download;
-            this.$refs.navTabs.changeTab('workflow');
+            uploadType = 'workflow';
+          }
+
+          if (uploadType !== null) {
+            this[uploadType].currentFile = data;
+            this[uploadType].currentFileUrl = data._links.download;
+            this[uploadType].filename = data.name;
+
+            this.$refs.navTabs.changeTab(uploadType);
           }
         })
         .catch((error) => kadi.alert($t('Error loading file.'), {request: error.request}));
