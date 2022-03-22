@@ -21,6 +21,8 @@ from kadi.lib.schemas import NonEmptyString
 
 
 def _validate_license_name(name):
+    # Validating the existence of a license is especially useful when using the schema
+    # in a nested context, e.g. for record licenses.
     if License.query.filter_by(name=name).first() is None:
         raise ValidationError("Not a valid license.")
 

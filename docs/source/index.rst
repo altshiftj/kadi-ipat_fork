@@ -18,6 +18,8 @@ Welcome to Kadi4Mat's documentation!
 **Kadi4Mat** is the **Karlsruhe Data Infrastructure for Materials Science**, an open
 source software for managing research data.
 
+------------------------------------
+
 This documentation is mainly focused on the administration and development of Kadi4Mat.
 It contains instructions on how to install and configure Kadi4Mat, some general topics
 about developing or contributing to Kadi4Mat, information about the HTTP API Kadi4Mat

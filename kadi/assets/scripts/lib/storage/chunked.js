@@ -27,7 +27,7 @@ export default class ChunkedUploadStorage extends BaseStorage {
     let requestFunc = null;
     let data = null;
 
-    // Initial request to retrieve the upload infos.
+    // Initial request to initiate the upload process and to retrieve the upload infos.
     if (!_endpoint) {
       _endpoint = upload.newUploadEndpoint;
       requestFunc = axios.post;

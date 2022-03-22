@@ -44,6 +44,8 @@ from kadi.modules.records.extras import ExtraSchema
 
 
 def _validate_record_id(record_id):
+    # Validating the existence of a record is especially useful when using the schema in
+    # a nested context, e.g. when linking records.
     if Record.query.get_active(record_id) is None:
         raise ValidationError("No record with this ID exists.")
 

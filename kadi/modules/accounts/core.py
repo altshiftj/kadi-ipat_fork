@@ -98,15 +98,15 @@ def merge_users(first_user, second_user):
 
     second_user.roles = []
 
-    # In case both users had different system roles and/or resource roles, the new user
-    # could have multiple of such roles. Since roles are simply groupings of permissions
-    # and only the permissions themselves are checked, this does not really matter. We
-    # still set at least the system role to the one of the first user. Other roles would
-    # be unified once they are removed or changed (except for the creator's role of a
-    # resource, which should always grant all permissions anyways).
+    # In case both users had different system roles and/or resource roles, the first
+    # user could have multiple of such roles. Since roles are simply groupings of
+    # permissions and only the permissions themselves are checked, this does not really
+    # matter. We still set at least the system role to the one of the first user. Other
+    # roles would be unified once they are removed or changed (except for the creator's
+    # role of a resource, which should always grant all permissions anyways).
     set_system_role(first_user, old_system_role.name)
 
-    # Make sure to remove the reference to the merged user's current identity and to set
-    # the ID of the new user, marking the old user as merged.
+    # Remove the reference to the second user's current identity and set the ID of the
+    # first user ("new_user_id"), marking the second user as merged.
     second_user.identity = None
     second_user.new_user_id = first_user.id

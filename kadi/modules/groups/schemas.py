@@ -32,6 +32,8 @@ from kadi.modules.accounts.schemas import UserSchema
 
 
 def _validate_group_id(group_id):
+    # Validating the existence of a group is specially useful when using the schema in a
+    # nested context, e.g. when managing group roles.
     if Group.query.get_active(group_id) is None:
         raise ValidationError("No group with this ID exists.")
 

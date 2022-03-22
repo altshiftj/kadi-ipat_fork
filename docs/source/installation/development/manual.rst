@@ -14,9 +14,9 @@ installation as well.
 Node.js
 ~~~~~~~
 
-`Node.js <https://nodejs.org/en>`__, including `npm <https://www.npmjs.com>`__, are used
-for managing the frontend dependencies and building/compiling the asset bundles. The
-current LTS version can be installed using:
+`Node.js <https://nodejs.org/en>`__ and `npm <https://www.npmjs.com>`__ are used for
+managing the frontend dependencies and building/compiling the asset bundles. The current
+LTS version can be installed using:
 
 .. code-block:: bash
 

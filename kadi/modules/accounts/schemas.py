@@ -60,6 +60,8 @@ class IdentitySchema(KadiSchema):
 
 
 def _validate_user_id(user_id):
+    # Validating the existence of a user is especially useful when using the schema in a
+    # nested context, e.g. when managing user roles.
     if User.query.get_active(user_id) is None:
         raise ValidationError("No user with this ID exists.")
 

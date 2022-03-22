@@ -415,7 +415,7 @@ def create_default_local_storage(root_directory=None, max_size=None):
 
     Useful to create a general local storage with potentially different settings than
     the registered local storage obtained via :func:`kadi.lib.storage.core.get_storage`,
-    especially for cases where only local storages are relevant.
+    as well as for cases where only local storages are relevant.
 
     :param root_directory: (optional) Root directory of storage. If ``None``, the
         ``STORAGE_PATH`` from the application's configuration is used.

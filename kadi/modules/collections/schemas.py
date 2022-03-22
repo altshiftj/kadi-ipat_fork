@@ -37,6 +37,8 @@ from kadi.modules.permissions.core import has_permission
 
 
 def _validate_collection_id(collection_id):
+    # Validating the existence of a collection is especially useful when using the
+    # schema in a nested context, e.g. when linking collections.
     if Collection.query.get_active(collection_id) is None:
         raise ValidationError("No collection with this ID exists.")
 

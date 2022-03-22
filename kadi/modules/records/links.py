@@ -91,8 +91,8 @@ def update_record_link(record_link, name, user=None):
         .first()
     )
 
-    # Disallow duplicate links. Note that this constraint is not enforced on the
-    # database level.
+    # Disallow duplicate links. Note that this constraint is not strictly enforced on
+    # the database level, so race conditions might be possible.
     if previous_link is not None and previous_link.id != record_link.id:
         raise ValueError("Link already exists.")
 
