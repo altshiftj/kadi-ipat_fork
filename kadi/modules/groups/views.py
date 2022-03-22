@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask import flash
 from flask import redirect
 from flask import render_template
@@ -183,10 +182,9 @@ def manage_members(id, qparams):
 def view_revision(group_id, revision_id):
     """Page to view a specific revision of a group."""
     group = Group.query.get_active_or_404(group_id)
-    revision = Group.revision_class.query.get_or_404(revision_id)
-
-    if group.id != revision.group_id:
-        abort(404)
+    revision = group.revisions.filter(
+        Group.revision_class.id == revision_id
+    ).first_or_404()
 
     return render_template(
         "groups/view_revision.html", title=_("Revision"), group=group, revision=revision

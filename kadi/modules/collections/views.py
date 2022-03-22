@@ -328,10 +328,9 @@ def manage_permissions(id, qparams):
 def view_revision(collection_id, revision_id):
     """Page to view a specific revision of a collection."""
     collection = Collection.query.get_active_or_404(collection_id)
-    revision = Collection.revision_class.query.get_or_404(revision_id)
-
-    if collection.id != revision.collection_id:
-        abort(404)
+    revision = collection.revisions.filter(
+        Collection.revision_class.id == revision_id
+    ).first_or_404()
 
     return render_template(
         "collections/view_revision.html",

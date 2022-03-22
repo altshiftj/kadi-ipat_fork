@@ -362,10 +362,9 @@ def add_files(id, qparams):
 def view_record_revision(record_id, revision_id):
     """Page to view a specific revision of a record."""
     record = Record.query.get_active_or_404(record_id)
-    revision = Record.revision_class.query.get_or_404(revision_id)
-
-    if record.id != revision.record_id:
-        abort(404)
+    revision = record.revisions.filter(
+        Record.revision_class.id == revision_id
+    ).first_or_404()
 
     return render_template(
         "records/view_revision.html",

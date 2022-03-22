@@ -55,14 +55,11 @@ def delete_record(id):
 def remove_record_link(record_id, link_id):
     """Remove a record link.
 
-    Will remove the (outgoing) record link specified by the given *link_id* from the
-    record specified by the given *record_id*.
+    Will remove the direct (outgoing) record link specified by the given *link_id* from
+    the record specified by the given *record_id*.
     """
     record = Record.query.get_active_or_404(record_id)
-    record_link = RecordLink.query.get_or_404(link_id)
-
-    if record.id != record_link.record_from_id:
-        return json_error_response(404)
+    record_link = record.links_to.filter(RecordLink.id == link_id).first_or_404()
 
     try:
         _remove_record_link(record_link)
@@ -150,10 +147,11 @@ def delete_upload(record_id, upload_id):
     the given *record_id*. Only uploads owned by the current user can be deleted.
     """
     record = Record.query.get_active_or_404(record_id)
-    upload = Upload.query.get_active_or_404(upload_id)
-
-    if record.id != upload.record_id or upload.creator != current_user:
-        return json_error_response(404)
+    upload = record.uploads.filter(
+        Upload.id == upload_id,
+        Upload.user_id == current_user.id,
+        Upload.state == "active",
+    ).first_or_404()
 
     _delete_upload(upload)
     db.session.commit()

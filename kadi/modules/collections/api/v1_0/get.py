@@ -365,10 +365,9 @@ def get_collection_revision(collection_id, revision_id):
     specified by the given *collection_id*.
     """
     collection = Collection.query.get_active_or_404(collection_id)
-    revision = Collection.revision_class.query.get_or_404(revision_id)
-
-    if collection.id != revision.collection_id:
-        return json_error_response(404)
+    revision = collection.revisions.filter(
+        Collection.revision_class.id == revision_id
+    ).first_or_404()
 
     schema = ObjectRevisionSchema(
         schema=CollectionSchema,

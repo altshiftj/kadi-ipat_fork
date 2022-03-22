@@ -34,10 +34,10 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         """See :class:`.SimpleReprMixin`."""
 
         check_constraints = {
+            "progress": {"range": {"min": 0, "max": 100}},
             "state": {
                 "values": ["pending", "running", "revoked", "success", "failure"],
             },
-            "progress": {"range": {"min": 0, "max": 100}},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 

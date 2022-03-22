@@ -87,8 +87,8 @@ def new_record(schema):
 def add_record_link(id, schema):
     """Create a new record link.
 
-    Will create a new (outgoing) record link from the record specified by the given
-    *id*.
+    Will create a new direct (outgoing) record link from the record specified by the
+    given *id*.
     """
     record = Record.query.get_active_or_404(id)
     data = schema.load_or_400()

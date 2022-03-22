@@ -70,14 +70,11 @@ def edit_record(id):
 def edit_record_link(record_id, link_id, schema):
     """Update a record link.
 
-    Will update the (outgoing) record link specified by the given *link_id* from the
-    record specified by the given *record_id*.
+    Will update the direct (outgoing) record link specified by the given *link_id* from
+    the record specified by the given *record_id*.
     """
     record = Record.query.get_active_or_404(record_id)
-    record_link = RecordLink.query.get_or_404(link_id)
-
-    if record.id != record_link.record_from_id:
-        return json_error_response(404)
+    record_link = record.links_to.filter(RecordLink.id == link_id).first_or_404()
 
     name = schema.load_or_400()["name"]
 

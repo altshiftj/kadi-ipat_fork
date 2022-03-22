@@ -196,10 +196,9 @@ def get_group_revision(group_id, revision_id):
     by the given *group_id*.
     """
     group = Group.query.get_active_or_404(group_id)
-    revision = Group.revision_class.query.get_or_404(revision_id)
-
-    if group.id != revision.group_id:
-        return json_error_response(404)
+    revision = group.revisions.filter(
+        Group.revision_class.id == revision_id
+    ).first_or_404()
 
     schema = ObjectRevisionSchema(
         schema=GroupSchema,

@@ -143,10 +143,9 @@ def preview_file(record_id, file_id):
 def download_temporary_file(record_id, temporary_file_id):
     """Download a temporary file."""
     record = Record.query.get_active_or_404(record_id)
-    temporary_file = TemporaryFile.query.get_active_or_404(temporary_file_id)
-
-    if record.id != temporary_file.record_id:
-        return json_error_response(404)
+    temporary_file = record.temporary_files.filter(
+        TemporaryFile.id == temporary_file_id, TemporaryFile.state == "active"
+    ).first_or_404()
 
     response = _download_temporary_file(temporary_file)
 

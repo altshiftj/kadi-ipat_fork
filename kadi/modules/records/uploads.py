@@ -21,7 +21,6 @@ from .models import Chunk
 from .models import File
 from kadi.ext.db import db
 from kadi.lib.db import update_object
-from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.utils import is_iterable
@@ -57,17 +56,19 @@ def remove_uploads(uploads):
         storage = upload.storage
         filepath = storage.create_filepath(str(upload.id))
 
-        # Remove the chunks of the upload.
-        for chunk in upload.chunks:
-            chunk_filepath = f"{filepath}-{chunk.index}"
-            storage.delete(chunk_filepath)
+        if filepath is not None:
+            # Remove the chunks of the upload.
+            for chunk in upload.chunks:
+                chunk_filepath = f"{filepath}-{chunk.index}"
+                storage.delete(chunk_filepath)
 
-            db.session.delete(chunk)
+                db.session.delete(chunk)
 
-        storage.delete(filepath)
-        storage.remove_empty_parent_dirs(filepath)
+            storage.delete(filepath)
+            storage.remove_empty_parent_dirs(filepath)
 
-        db.session.delete(upload)
+            db.session.delete(upload)
+
         db.session.commit()
 
 
@@ -270,8 +271,7 @@ def complete_file_upload(storage, upload):
             try:
                 filepath = storage.create_filepath(str(upload.file.id))
                 storage.validate_checksum(filepath, upload.file.checksum)
-
-            except KadiChecksumMismatchError:
+            except:
                 from .files import delete_file
 
                 delete_file(upload.file, revision_user=upload.creator)

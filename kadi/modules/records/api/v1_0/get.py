@@ -305,10 +305,7 @@ def get_record_link(record_id, link_id):
     the record specified by the given *record_id*.
     """
     record = Record.query.get_active_or_404(record_id)
-    record_link = RecordLink.query.get_or_404(link_id)
-
-    if record.id != record_link.record_from_id:
-        return json_error_response(404)
+    record_link = record.links_to.filter(RecordLink.id == link_id).first_or_404()
 
     if not has_permission(current_user, "read", "record", record_link.record_to_id):
         return json_error_response(403)
@@ -489,10 +486,9 @@ def get_record_revision(record_id, revision_id):
     specified by the given *record_id*.
     """
     record = Record.query.get_active_or_404(record_id)
-    revision = Record.revision_class.query.get_or_404(revision_id)
-
-    if record.id != revision.record_id:
-        return json_error_response(404)
+    revision = record.revisions.filter(
+        Record.revision_class.id == revision_id
+    ).first_or_404()
 
     schema = ObjectRevisionSchema(
         schema=RecordSchema,

@@ -213,15 +213,13 @@ def validate_filename(streaming_context):
     def _validate_filename(value):
         name = KadiValueTarget.to_string(value)
         name = UploadSchema(only=["name"]).load_or_400({"name": name})["name"]
-
         streaming_context.form.name = name
 
         response = check_file_exists(streaming_context.record, name)
 
-        replaced_file = json.loads(response.data)["file"] if response else None
-
         if response is not None:
             streaming_context.file_exists = True
+            replaced_file = json.loads(response.data)["file"]
 
             abort_if_not_none(
                 check_storage_compatibility(
