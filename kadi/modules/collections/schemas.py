@@ -164,6 +164,7 @@ class CollectionSchema(KadiSchema):
             "edit": url_for("api.edit_collection", id=obj.id),
             "delete": url_for("api.delete_collection", id=obj.id),
             "link_record": url_for("api.add_collection_record", id=obj.id),
+            "link_collection": url_for("api.add_child_collection", id=obj.id),
             "add_user_role": url_for("api.add_collection_user_role", id=obj.id),
             "add_group_role": url_for("api.add_collection_group_role", id=obj.id),
         }
