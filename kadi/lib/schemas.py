@@ -19,7 +19,6 @@ from marshmallow import ValidationError
 from werkzeug.exceptions import BadRequest
 
 from .validation import validate_identifier as _validate_identifier
-from .validation import validate_mimetype as _validate_mimetype
 from .validation import validate_uuid
 from .validation import validator
 from kadi.lib.api.core import json_error_response
@@ -130,17 +129,6 @@ def validate_identifier(value):
     :param value: The field value.
     """
     _validate_identifier(value)
-
-
-@validator(ValidationError)
-def validate_mimetype(value):
-    """Validate a MIME type in a schema field.
-
-    Uses :func:`kadi.lib.validation.validate_mimetype`.
-
-    :param value: The field value.
-    """
-    _validate_mimetype(value)
 
 
 def check_duplicate_identifier(data, model, exclude=None):

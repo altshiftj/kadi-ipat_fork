@@ -35,8 +35,6 @@ from wtforms.validators import StopValidation
 from .conversion import lower
 from .conversion import normalize
 from .validation import validate_identifier as _validate_identifier
-from .validation import validate_mimetype as _validate_mimetype
-from .validation import validate_username as _validate_username
 from .validation import validate_uuid
 from .validation import validator
 from kadi.lib.utils import compact_json
@@ -308,30 +306,6 @@ def validate_identifier(form, field):
     :param field: The field object.
     """
     _validate_identifier(field.data)
-
-
-@validator(StopValidation)
-def validate_mimetype(form, field):
-    """Validate a MIME type in a form field.
-
-    Uses :func:`kadi.lib.validation.validate_mimetype`.
-
-    :param form: The form object.
-    :param field: The field object.
-    """
-    _validate_mimetype(field.data)
-
-
-@validator(StopValidation)
-def validate_username(form, field):
-    """Validate a local username in a form field.
-
-    Uses :func:`kadi.lib.validation.validate_username`.
-
-    :param form: The form object.
-    :param field: The field object.
-    """
-    _validate_username(field.data)
 
 
 def check_duplicate_identifier(field, model, exclude=None):

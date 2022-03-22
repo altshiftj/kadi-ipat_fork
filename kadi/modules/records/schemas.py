@@ -33,10 +33,11 @@ from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyString
 from kadi.lib.schemas import SortedPluck
 from kadi.lib.schemas import validate_identifier
-from kadi.lib.schemas import validate_mimetype
 from kadi.lib.schemas import ValidateUUID
 from kadi.lib.storage.schemas import StorageSchema
 from kadi.lib.tags.schemas import TagSchema
+from kadi.lib.validation import validate_mimetype
+from kadi.lib.validation import validator
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.records.extras import ExtraSchema
@@ -45,6 +46,11 @@ from kadi.modules.records.extras import ExtraSchema
 def _validate_record_id(record_id):
     if Record.query.get_active(record_id) is None:
         raise ValidationError("No record with this ID exists.")
+
+
+@validator(ValidationError)
+def _validate_mimetype(value):
+    validate_mimetype(value)
 
 
 class RecordSchema(KadiSchema):
@@ -266,7 +272,7 @@ class FileSchema(KadiSchema):
         filters=[lower, normalize],
         validate=[
             Length(max=File.Meta.check_constraints["mimetype"]["length"]["max"]),
-            validate_mimetype,
+            _validate_mimetype,
         ],
     )
 
@@ -390,7 +396,7 @@ class UploadSchema(KadiSchema):
         filters=[lower, normalize],
         validate=[
             Length(max=Upload.Meta.check_constraints["mimetype"]["length"]["max"]),
-            validate_mimetype,
+            _validate_mimetype,
         ],
     )
 

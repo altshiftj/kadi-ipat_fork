@@ -19,14 +19,7 @@ from .core import get_storage
 from kadi.lib.schemas import KadiSchema
 
 
-def validate_storage(value):
-    """Validate a storage type in a schema field.
-
-    A storage type is only valid when a corresponding storage is registered in the app.
-
-    :param value: The field value.
-    :raises ValidationError: If the validation fails.
-    """
+def _validate_storage(value):
     if not get_storage(value):
         raise ValidationError(_("Not a valid storage type."))
 
@@ -37,7 +30,7 @@ class StorageSchema(KadiSchema):
     See :class:`.BaseStorage`.
     """
 
-    storage_type = fields.String(load_default="local", validate=validate_storage)
+    storage_type = fields.String(load_default="local", validate=_validate_storage)
 
     upload_type = fields.String(dump_only=True)
 

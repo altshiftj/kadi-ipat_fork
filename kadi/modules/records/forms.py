@@ -18,6 +18,7 @@ from wtforms.validators import DataRequired
 from wtforms.validators import InputRequired
 from wtforms.validators import Length
 from wtforms.validators import NumberRange
+from wtforms.validators import StopValidation
 from wtforms.validators import ValidationError
 
 from .extras import ExtrasField
@@ -44,12 +45,18 @@ from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.forms import TagsField
 from kadi.lib.forms import validate_identifier
-from kadi.lib.forms import validate_mimetype
 from kadi.lib.licenses.models import License
 from kadi.lib.tags.models import Tag
+from kadi.lib.validation import validate_mimetype
+from kadi.lib.validation import validator
 from kadi.modules.collections.models import Collection
 from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.permissions.core import has_permission
+
+
+@validator(StopValidation)
+def _validate_mimetype(form, field):
+    validate_mimetype(field.data)
 
 
 class BaseRecordForm(KadiForm):
@@ -467,7 +474,7 @@ class EditFileForm(KadiForm):
         validators=[
             DataRequired(),
             Length(max=File.Meta.check_constraints["mimetype"]["length"]["max"]),
-            validate_mimetype,
+            _validate_mimetype,
         ],
     )
 
