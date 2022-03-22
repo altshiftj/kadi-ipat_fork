@@ -117,7 +117,7 @@ def edit_file_data(record_id, file_id, schema):
 @status(200, "Return the updated upload.")
 @status(413, "An upload quota was exceeded.")
 def upload_chunk(record_id, upload_id):
-    """Upload a chunk of an upload.
+    """Upload a chunk of a chunked upload.
 
     Will upload a chunk of the upload specified by the given *upload_id* of the record
     specified by the given *record_id*. Once all chunks have been uploaded, the upload
@@ -126,10 +126,12 @@ def upload_chunk(record_id, upload_id):
     user can be updated.
     """
     record = Record.query.get_active_or_404(record_id)
-    upload = Upload.query.get_active_or_404(upload_id)
-
-    if record.id != upload.record_id or upload.creator != current_user:
-        return json_error_response(404)
+    upload = record.uploads.filter(
+        Upload.id == upload_id,
+        Upload.user_id == current_user.id,
+        Upload.state == "active",
+        Upload.upload_type == "chunked",
+    ).first_or_404()
 
     chunk_size = current_app.config["UPLOAD_CHUNK_SIZE"]
     form = ChunkForm(upload.chunk_count, chunk_size, meta={"csrf": False})

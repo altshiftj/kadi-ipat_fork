@@ -733,13 +733,15 @@ def get_file_revision(record_id, revision_id):
     " property.",
 )
 def get_uploads(id):
-    """Get all uploads of the record specified by the given *id*.
+    """Get all chunked uploads of the record specified by the given *id*.
 
     Only uploads created by the current user will be returned.
     """
     record = Record.query.get_active_or_404(id)
-    uploads = current_user.uploads.filter(
-        Upload.record_id == record.id, Upload.state != "inactive"
+    uploads = record.uploads.filter(
+        Upload.user_id == current_user.id,
+        Upload.state != "inactive",
+        Upload.upload_type == "chunked",
     ).order_by(Upload.created_at)
 
     data = {
@@ -760,17 +762,18 @@ def get_uploads(id):
     " the state of the upload.",
 )
 def get_upload_status(record_id, upload_id):
-    """Get the status of an upload.
+    """Get the status of a chunked upload.
 
     Will return the status of the upload specified by the given *upload_id* of the
     record specified by the given *record_id*. Only the status of uploads owned by the
     current user can be queried.
     """
     record = Record.query.get_active_or_404(record_id)
-    upload = Upload.query.get_or_404(upload_id)
-
-    if record.id != upload.record_id or upload.creator != current_user:
-        return json_error_response(404)
+    upload = record.uploads.filter(
+        Upload.id == upload_id,
+        Upload.user_id == current_user.id,
+        Upload.upload_type == "chunked",
+    ).first_or_404()
 
     data = UploadSchema().dump(upload)
 

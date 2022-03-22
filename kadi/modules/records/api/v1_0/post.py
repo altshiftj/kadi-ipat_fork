@@ -221,7 +221,7 @@ def new_upload(id, schema):
     " this case.",
 )
 def finish_upload(record_id, upload_id):
-    """Finish an upload.
+    """Finish a chunked upload.
 
     Will finish the upload specified by the given *upload_id* in the record specified by
     the given *record_id*. A background task will be started, which will process and
@@ -230,10 +230,12 @@ def finish_upload(record_id, upload_id):
     current user can be finished.
     """
     record = Record.query.get_active_or_404(record_id)
-    upload = Upload.query.get_active_or_404(upload_id)
-
-    if record.id != upload.record_id or upload.creator != current_user:
-        return json_error_response(404)
+    upload = record.uploads.filter(
+        Upload.id == upload_id,
+        Upload.user_id == current_user.id,
+        Upload.state == "active",
+        Upload.upload_type == "chunked",
+    ).first_or_404()
 
     if upload.active_chunks.count() != upload.chunk_count:
         return json_error_response(
