@@ -1,5 +1,12 @@
 # Release history
 
+## 0.24.0 (Unreleased)
+
+**Fixes**
+
+* Fixed celery wrapper command not working anymore for subcommands other than
+  the celery worker.
+
 ## 0.23.0 (2022-03-23)
 
 **Additions**
@@ -23,7 +30,7 @@
 
 **Fixes**
 
-* Fixed Celery workers sometimes not consuming tasks anymore after reconnecting
+* Fixed celery workers sometimes not consuming tasks anymore after reconnecting
   with Redis.
 
 ## 0.22.0 (2022-02-16)
