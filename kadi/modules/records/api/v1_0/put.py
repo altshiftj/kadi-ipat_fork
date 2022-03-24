@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import current_app
-from flask import request
 from flask_login import current_user
 
 from kadi.ext.db import db
@@ -158,7 +157,7 @@ def upload_chunk(record_id, upload_id):
     try:
         save_chunk(
             upload=upload,
-            file_object=request.files[form.blob.name],
+            file_object=form.blob.data,
             index=form.index.data,
             size=form.size.data,
             checksum=form.checksum.data,
