@@ -13,8 +13,8 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card" v-if="showLangPrompt">
-    <div class="card-body bg-light">
+  <div class="card bg-light" v-if="showLangPrompt">
+    <div class="card-body py-3">
       <div class="row align-items-center">
         <div class="col-lg-9">
           Based on your browser settings, you seem to prefer a different language. Do you want to change the current
@@ -22,8 +22,8 @@
         </div>
         <div class="col-lg-3 mt-2 mt-lg-0 d-lg-flex justify-content-end">
           <div>
-            <button class="btn btn-primary" @click="switchLanguage">Yes</button>
-            <button class="btn btn-light" @click="dismissPrompt">No</button>
+            <button class="btn btn-sm btn-primary" @click="switchLanguage">Yes</button>
+            <button class="btn btn-sm btn-light" @click="dismissPrompt">No</button>
           </div>
         </div>
       </div>

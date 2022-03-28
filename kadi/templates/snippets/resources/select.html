@@ -12,14 +12,13 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
+{% if resource.__class__.__tablename__ == "record" and resource.type %}
+  <span class="badge badge-primary font-weight-normal float-right ml-4">{{ resource.type | truncate(25) }}</span>
+{% endif %}
+
 <small>
   <i class="fa-solid {% if resource.visibility == 'public' %}fa-lock-open{% else %}fa-lock{% endif %} mr-1"></i>
 </small>
-<strong class="mr-2">{{ resource.title }}</strong>
-
-{% if resource.__class__.__tablename__ == "record" and resource.type %}
-  <span class="badge badge-primary type-badge font-weight-normal">{{ resource.type | truncate(25) }}</span>
-{% endif %}
-
+<strong>{{ resource.title }}</strong>
 <br>
 <small>@{{ resource.identifier }}</small>

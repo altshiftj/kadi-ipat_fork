@@ -14,17 +14,17 @@
 
 <template>
   <span>
+    <span class="badge badge-primary font-weight-normal float-right ml-4" v-if="resource.type">
+      <!-- Kind of a hacky check whether we are dealing with a template or not. -->
+      <span v-if="resource.data">{{ resource.type | capitalize }}</span>
+      <span v-else>{{ resource.type | truncate(25) }}</span>
+    </span>
     <small>
       <i class="fa-solid mr-1"
          :class="{'fa-lock-open': resource.visibility === 'public', 'fa-lock': resource.visibility === 'private'}">
       </i>
     </small>
-    <strong :class="{'mr-2': resource.type}">{{ resource.title }}</strong>
-    <span class="badge badge-primary type-badge font-weight-normal" v-if="resource.type">
-      <!-- Kind of a hacky check whether we are dealing with a template or not. -->
-      <span v-if="resource.data">{{ resource.type | capitalize }}</span>
-      <span v-else>{{ resource.type | truncate(25) }}</span>
-    </span>
+    <strong>{{ resource.title }}</strong>
     <br>
     <small>@{{ resource.identifier }}</small>
     <span v-if="enableDescription">

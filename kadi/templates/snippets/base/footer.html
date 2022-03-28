@@ -30,7 +30,7 @@
         <i class="fa-solid fa-globe"></i> {% trans %}Language{% endtrans %}
       </a>
       <div class="dropdown-menu mb-3">
-        <strong class="dropdown-header text-black">{% trans %}Select a language{% endtrans %}</strong>
+        <strong class="dropdown-header text-default">{% trans %}Select a language{% endtrans %}</strong>
         <div class="dropdown-divider mt-0"></div>
         {% for locale, language in config["LOCALES"].items() %}
           <a class="dropdown-item" href="?locale={{ locale }}">

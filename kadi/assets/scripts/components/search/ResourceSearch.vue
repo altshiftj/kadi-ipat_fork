@@ -61,10 +61,10 @@
                   <em v-else>{{ $t('No description.') }}</em>
                 </div>
                 <div class="row align-items-end">
-                  <div :class="{'col-sm-9': hasExtras(resource), 'col-sm-12': !hasExtras(resource)}">
+                  <div :class="{'col-sm-8': hasExtras(resource), 'col-sm-12': !hasExtras(resource)}">
                     {{ $t('Created by') }} <identity-popover :user="resource.creator"></identity-popover>
                   </div>
-                  <div class="col-sm-3 mt-2 mt-sm-0 d-flex justify-content-sm-end align-items-end"
+                  <div class="col-sm-4 mt-2 mt-sm-0 d-flex justify-content-sm-end align-items-end"
                        v-if="hasExtras(resource)">
                     <collapse-item :id="`extras-${resource.id}`" :is-collapsed="true">
                       {{ $t('Extra metadata') }}

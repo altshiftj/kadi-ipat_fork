@@ -79,27 +79,23 @@
       </div>
       <br>
       <div class="row align-items-end">
+        <div class="col-md-8">
+          <small>
+            {% trans %}Member since{% endtrans %}
+            <local-timestamp timestamp="{{ user.created_at }}"></local-timestamp>
+            <span class="text-muted">
+              (<from-now timestamp="{{ user.created_at }}"></from-now>)
+            </span>
+          </small>
+        </div>
+
         {% if user == current_user %}
-          <div class="col-4">
+          <div class="col-md-4 d-md-flex justify-content-end mt-2 mt-md-0">
             <a href="{{ url_for('settings.edit_profile') }}" class="btn btn-sm btn-light">
               <i class="fa-solid fa-pencil"></i> {% trans %}Edit profile{% endtrans %}
             </a>
           </div>
         {% endif %}
-
-        {% if user == current_user %}
-          <div class="col-8 d-flex justify-content-end">
-        {% else %}
-          <div class="col-12">
-        {% endif %}
-            <small>
-              {% trans %}Member since{% endtrans %}
-              <local-timestamp timestamp="{{ user.created_at }}"></local-timestamp>
-              <span class="text-muted">
-                (<from-now timestamp="{{ user.created_at }}"></from-now>)
-              </span>
-            </small>
-          </div>
       </div>
 
       {% if user.identities.count() > 1 %}

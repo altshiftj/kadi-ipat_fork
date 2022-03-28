@@ -16,7 +16,7 @@
   <div class="mb-4" tabindex="-1" ref="editor">
     <div class="row mb-2">
       <div class="col-xl-3">
-        <collapse-item :id="id">{{ label }}</collapse-item>
+        <collapse-item class="text-default" :id="id">{{ label }}</collapse-item>
       </div>
       <div class="col-xl-9 d-xl-flex justify-content-end">
         <div class="btn-toolbar btn-group-sm">

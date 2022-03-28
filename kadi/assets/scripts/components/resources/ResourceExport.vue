@@ -14,7 +14,7 @@
 
 <template>
   <div>
-    <div class="row mb-2">
+    <div class="row mb-4">
       <div class="col-sm-4 mb-2 mb-sm-0">
         <a class="btn btn-sm btn-light" :href="downloadEndpoint">
           <i class="fa-solid fa-download"></i>
@@ -61,7 +61,7 @@
         </div>
       </div>
     </div>
-    <i class="fa-solid fa-circle-notch fa-spin mt-3" v-else></i>
+    <i class="fa-solid fa-circle-notch fa-spin" v-else></i>
   </div>
 </template>
 

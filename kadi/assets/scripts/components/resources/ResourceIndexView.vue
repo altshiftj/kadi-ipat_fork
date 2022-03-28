@@ -17,6 +17,9 @@
     <template #default="props">
       <div class="card-body">
         <a :href="props.item._links.view" class="stretched-link">
+          <span class="badge badge-primary font-weight-normal float-right ml-4" v-if="props.item.type">
+            {{ props.item.type | truncate(25) }}
+          </span>
           <p>
             <small>
               <i class="fa-solid mr-1"
@@ -24,10 +27,7 @@
                           'fa-lock': props.item.visibility === 'private'}">
               </i>
             </small>
-            <strong :class="{'mr-2': props.item.type}">{{ props.item.title }}</strong>
-            <span class="badge badge-primary type-badge font-weight-normal" v-if="props.item.type">
-              {{ props.item.type | truncate(25) }}
-            </span>
+            <strong>{{ props.item.title }}</strong>
             <br>
             @{{ props.item.identifier }}
           </p>
