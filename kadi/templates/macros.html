@@ -14,8 +14,7 @@
 
 {# Preload a WOFF2 font with the given filename. #}
 {% macro preload_font(filename) %}
-  {# Do not use the manifest mapping because the regular font file is referenced in the style sheets. #}
-  <link href="{{ url_for('static', filename='dist/fonts/{}.woff2'.format(filename)) }}"
+  <link href="{{ static_url('dist/fonts/{}.woff2'.format(filename)) }}"
         rel="preload"
         as="font"
         type="font/woff2"

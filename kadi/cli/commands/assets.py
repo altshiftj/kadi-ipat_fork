@@ -58,10 +58,6 @@ from kadi.lib.utils import compact_json
 # SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-DIGESTED_FILE_REGEX = r"-[a-f\d]{32}"
-FONT_FILE_REGEX = r"\.(ttf|woff2?)$"
-
-
 @kadi.group()
 def assets():
     """Utility commands for asset management."""
@@ -81,14 +77,16 @@ def _run_npm(args, prefix):
 
 
 def _is_compiled_file(filepath):
+    return re.search(r"-[a-f\d]{32}", os.path.basename(filepath))
+
+
+def _skip_file(filepath):
     return (
-        re.search(DIGESTED_FILE_REGEX, os.path.basename(filepath))
-        or filepath == current_app.config["MANIFEST_PATH"]
+        _is_compiled_file(filepath)
+        or re.search(r"\.(ttf|woff2?)$", filepath)
+        or filepath.endswith(".map")
+        or filepath.endswith(".LICENSE.txt")
     )
-
-
-def _is_font_file(filepath):
-    return re.search(FONT_FILE_REGEX, filepath)
 
 
 def _compile_assets():
@@ -99,11 +97,7 @@ def _compile_assets():
     files = []
 
     for item in glob.iglob(search_path, recursive=True):
-        if (
-            os.path.isfile(item)
-            and not _is_compiled_file(item)
-            and not _is_font_file(item)
-        ):
+        if os.path.isfile(item) and not _skip_file(item):
             files.append(item)
 
     # Generate the manifest, which maps the original files to their compiled
@@ -137,7 +131,6 @@ def _clean_assets():
             os.remove(item)
 
     try:
-        # The manifest file might have already been deleted in the previous step.
         os.remove(current_app.config["MANIFEST_PATH"])
     except FileNotFoundError:
         pass
