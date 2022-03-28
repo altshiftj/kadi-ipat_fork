@@ -36,6 +36,9 @@ $web-font-path: false;
 @import '~select2/dist/css/select2';
 @import '~@ttskch/select2-bootstrap4-theme/dist/select2-bootstrap4';
 
+@import '~katex/dist/katex';
+@import '~markdown-it-texmath/css/texmath';
+
 a {
   background-color: transparent;
   color: $primary;
@@ -384,6 +387,19 @@ main {
         .min-#{$abbrev}#{$infix}-#{$size} { min-#{$prop}: $length !important; }
       }
     }
+  }
+}
+
+/* KaTeX */
+
+.katex {
+  > .katex-html {
+    white-space: normal;
+  }
+
+  .base {
+    margin-bottom: 2px;
+    margin-top: 2px;
   }
 }
 

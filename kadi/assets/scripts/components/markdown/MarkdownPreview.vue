@@ -20,6 +20,7 @@
 import markdownit from 'markdown-it';
 import markdownitSub from 'markdown-it-sub';
 import markdownitSup from 'markdown-it-sup';
+import markdownitTexmath from 'markdown-it-texmath';
 
 export default {
   data() {
@@ -48,7 +49,10 @@ export default {
     },
   },
   mounted() {
-    this.renderer = markdownit().use(markdownitSub).use(markdownitSup);
+    this.renderer = markdownit()
+      .use(markdownitSub)
+      .use(markdownitSup)
+      .use(markdownitTexmath, {outerSpace: true, katexOptions: {output: 'html', maxSize: 10, maxExpand: 100}});
 
     // Customize some of the rendering rules.
     this.renderer.renderer.rules.heading_open = (tokens, idx) => {

@@ -1,5 +1,10 @@
 # Release history
 
+## 0.24.0 (Unreleased)
+
+* Added functionality to write mathematical equations rendered via KaTeX in all
+  places where Markdown input is supported.
+
 ## 0.23.1 (2022-03-23)
 
 **Fixes**
@@ -110,13 +115,13 @@
 * Hyperlinks in the record link visualization now directly link to the
   visualization page of the respective record.
 * Files of the current record are now listed first when selecting them in the
-  markdown editor, if applicable.
+  Markdown editor, if applicable.
 * Renamed the `FOOTER_NAV_ITEMS` configuration item to `NAV_FOOTER_ITEMS`.
   Please see the relevant update notes in the documentation.
 
 **Fixes**
 
-* Improved inconsistent scrolling behaviour in markdown editor on different
+* Improved inconsistent scrolling behaviour in Markdown editor on different
   browsers.
 * Fixed range responses for files not working anymore, which are used e.g. when
   previewing multimedia files.
@@ -250,7 +255,7 @@
 
 **Fixes**
 
-* Fixed markdown and CSV previews not working if a file's content was not
+* Fixed Markdown and CSV previews not working if a file's content was not
   detected as `text/plain`.
 
 ## 0.16.0 (2021-07-26)
@@ -262,7 +267,7 @@
 * Added an additional button to the resource edit pages to save changes without
   leaving the edit page and added the submit buttons to the top as well.
 * Added a separate section for update notes in the documentation.
-* Added a direct selection of record files as links to all markdown fields.
+* Added a direct selection of record files as links to all Markdown fields.
 * Added a dismissable prompt for changing the language to the browser's
   preferred one, if possible.
 * Added a CLI command to list all existing search indices.
@@ -341,7 +346,7 @@
 * Added previews for some common multimedia formats.
 * Show an overview of the currently used record template when creating new
   records.
-* Added a direct selection of image record files to all markdown fields.
+* Added a direct selection of image record files to all Markdown fields.
 * Added additional allowed socket combinations and the ability to view them
   when hovering over a socket in experimental workflow editor.
 * Added a new configuration value `ELASTICSEARCH_CONFIG` to further customize
@@ -421,7 +426,7 @@
 **Changes**
 
 * Updated some preview components and added a toggle to view the source text of
-  markdown files.
+  Markdown files.
 * Renamed "Copy" functionality to "Duplicate" in metadata editor.
 * Added a preview for STL model files.
 

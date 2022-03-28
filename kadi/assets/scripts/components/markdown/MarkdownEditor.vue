@@ -17,7 +17,7 @@
     <div class="card toolbar">
       <div class="card-body px-0 py-0">
         <span v-for="tool in toolbar" :key="tool.title">
-          <span class="separator" v-if="tool === '|'"></span>
+          <span class="separator d-none d-md-inline" v-if="tool === '|'"></span>
           <button type="button"
                   :class="toolbarBtnClasses"
                   :title="tool.title"
@@ -27,7 +27,7 @@
             <i :class="tool.icon"></i>
           </button>
         </span>
-        <span class="separator"></span>
+        <span class="separator d-none d-md-inline"></span>
         <button type="button"
                 :title="$t('Link')"
                 :class="toolbarBtnClasses + (linkSelectionActive ? ' border-active' : '')"
@@ -42,28 +42,29 @@
                 @click="insertImage">
           <i class="fa-solid fa-image"></i>
         </button>
-        <span class="separator"></span>
-        <button type="button"
-                :title="`${$t('Preview')} (${$t('Ctrl')}+P)`"
-                :class="toolbarBtnClasses + (previewActive ? ' border-active' : '')"
-                @click="previewActive = !previewActive">
-          <i class="fa-solid fa-eye"></i>
-        </button>
-        <span class="separator"></span>
-        <button type="button"
-                :title="`${$t('Undo')} (${$t('Ctrl')}+Z)`"
-                :class="toolbarBtnClasses"
-                :disabled="!undoable"
-                @click="undo">
-          <i class="fa-solid fa-rotate-left"></i>
-        </button>
-        <button type="button"
-                :title="`${$t('Redo')} (${$t('Ctrl')}+Y)`"
-                :class="toolbarBtnClasses"
-                :disabled="!redoable"
-                @click="redo">
-          <i class="fa-solid fa-rotate-right"></i>
-        </button>
+        <div class="float-lg-right">
+          <button type="button"
+                  :title="`${$t('Preview')} (${$t('Ctrl')}+P)`"
+                  :class="toolbarBtnClasses + (previewActive ? ' border-active' : '')"
+                  @click="previewActive = !previewActive">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+          <span class="separator"></span>
+          <button type="button"
+                  :title="`${$t('Undo')} (${$t('Ctrl')}+Z)`"
+                  :class="toolbarBtnClasses"
+                  :disabled="!undoable"
+                  @click="undo">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+          <button type="button"
+                  :title="`${$t('Redo')} (${$t('Ctrl')}+Y)`"
+                  :class="toolbarBtnClasses"
+                  :disabled="!redoable"
+                  @click="redo">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
         <div class="mb-2" v-if="linkSelectionActive && !previewActive" key="link">
           <hr class="mt-0 mb-2">
           <div class="form-row">
@@ -107,6 +108,19 @@
                 @keydown.enter.prevent
                 ref="editor">
       </textarea>
+      <div class="card bg-light footer">
+        <small class="text-muted">
+          {{ $t('This editor supports Markdown, including math written in LaTeX syntax rendered with') }}
+          <a class="text-muted ml-1"
+             href="https://katex.org/docs/supported.html"
+             target="_blank"
+             rel="noopener noreferrer">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <strong>KaTeX</strong>.
+          </a>
+          {{ $t('Note that HTML tags and external images are not supported.') }}
+        </small>
+      </div>
     </div>
     <div v-show="previewActive">
       <div class="card preview" tabindex="-1" ref="preview">
@@ -124,12 +138,21 @@
 }
 
 .editor {
-  border-top-left-radius: 0px;
-  border-top-right-radius: 0px;
+  border-radius: 0px;
   box-shadow: none;
   font-family: monospace, monospace;
   font-size: 10pt;
   position: relative;
+  z-index: 1;
+}
+
+.footer {
+  border-color: #ced4da;
+  border-top-left-radius: 0px;
+  border-top-right-radius: 0px;
+  margin-top: -1px;
+  padding-left: 10px;
+  padding-right: 10px;
 }
 
 .preview {
@@ -178,6 +201,12 @@ export default {
       undoStackDepth: 25,
       toolbar: [
         {
+          icon: 'fa-solid fa-heading',
+          title: `${$t('Heading')} (${$t('Ctrl')}+H)`,
+          handler: this.toggleHeading,
+          shortcut: 'h',
+        },
+        {
           icon: 'fa-solid fa-bold',
           title: `${$t('Bold')} (${$t('Ctrl')}+B)`,
           handler: this.toggleBold,
@@ -207,19 +236,20 @@ export default {
           handler: this.toggleSubscript,
           shortcut: '2',
         },
+        '|',
         {
           icon: 'fa-solid fa-code',
           title: `${$t('Code')} (${$t('Ctrl')}+D)`,
           handler: this.toggleCode,
           shortcut: 'd',
         },
-        '|',
         {
-          icon: 'fa-solid fa-heading',
-          title: `${$t('Heading')} (${$t('Ctrl')}+H)`,
-          handler: this.toggleHeading,
-          shortcut: 'h',
+          icon: 'fa-solid fa-square-root-variable',
+          title: `${$t('Math')} (${$t('Ctrl')}+M)`,
+          handler: this.toggleMath,
+          shortcut: 'm',
         },
+        '|',
         {
           icon: 'fa-solid fa-list-ul',
           title: `${$t('Unordered list')} (${$t('Ctrl')}+U)`,
@@ -507,35 +537,6 @@ export default {
       this.saveCheckpoint();
     },
 
-    toggleBold() {
-      this.toggleBlock('**', '**');
-    },
-
-    toggleItalic() {
-      this.toggleBlock('*', '*');
-    },
-
-    toggleSuperscript() {
-      this.toggleBlock('^', '^');
-    },
-
-    toggleSubscript() {
-      this.toggleBlock('~', '~');
-    },
-
-    toggleStrikethrough() {
-      this.toggleBlock('~~', '~~');
-    },
-
-    toggleCode() {
-      const selectedRows = this.getSelectedRows();
-      if (selectedRows.rows.length === 1) {
-        this.toggleBlock('`', '`');
-      } else {
-        this.toggleBlock('```\n', '\n```');
-      }
-    },
-
     toggleHeading() {
       this.togglePrefix((selectedRows, selectionStart, selectionEnd) => {
         let start = selectionStart;
@@ -565,6 +566,44 @@ export default {
 
         return {start, end};
       });
+    },
+
+    toggleBold() {
+      this.toggleBlock('**', '**');
+    },
+
+    toggleItalic() {
+      this.toggleBlock('*', '*');
+    },
+
+    toggleStrikethrough() {
+      this.toggleBlock('~~', '~~');
+    },
+
+    toggleSuperscript() {
+      this.toggleBlock('^', '^');
+    },
+
+    toggleSubscript() {
+      this.toggleBlock('~', '~');
+    },
+
+    toggleCode() {
+      const selectedRows = this.getSelectedRows();
+      if (selectedRows.rows.length === 1) {
+        this.toggleBlock('`', '`');
+      } else {
+        this.toggleBlock('```\n', '\n```');
+      }
+    },
+
+    toggleMath() {
+      const selectedRows = this.getSelectedRows();
+      if (selectedRows.rows.length === 1) {
+        this.toggleBlock('$', '$');
+      } else {
+        this.toggleBlock('$$\n', '\n$$');
+      }
     },
 
     toggleUnorderedList() {

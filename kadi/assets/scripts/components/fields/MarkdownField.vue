@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <base-field :field="field" :description="description" ref="base">
+  <base-field :field="field" ref="base">
     <template #default="props">
       <markdown-editor :id="field.id"
                        :name="field.name"
@@ -35,13 +35,6 @@ export default {
     return {
       input: this.field.data,
     };
-  },
-  computed: {
-    description() {
-      let text = $t('This field supports Markdown syntax.');
-      text += ` ${$t('Note that HTML tags and external images are currently not supported.')}`;
-      return text;
-    },
   },
   props: {
     field: Object,

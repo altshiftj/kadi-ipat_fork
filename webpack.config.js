@@ -62,7 +62,7 @@ module.exports = {
           'vue-style-loader',
           {loader: 'css-loader', options: {esModule: false}},
           'postcss-loader',
-          {loader: 'sass-loader', options: {sassOptions: {quietDeps: true}}},
+          'sass-loader',
         ],
       },
       {
@@ -71,7 +71,8 @@ module.exports = {
           MiniCssExtractPlugin.loader,
           {loader: 'css-loader', options: {esModule: false}},
           'postcss-loader',
-          {loader: 'sass-loader', options: {sassOptions: {quietDeps: true}}},
+          'resolve-url-loader',
+          'sass-loader',
         ],
       },
       {
@@ -86,6 +87,13 @@ module.exports = {
         type: 'asset/resource',
         generator: {
           filename: 'fonts/[name]-v3.0.0[ext]',
+        },
+      },
+      {
+        test: /KaTeX_.*\.(ttf|woff2?)$/,
+        type: 'asset/resource',
+        generator: {
+          filename: 'fonts/[name]-v0.15.3[ext]',
         },
       },
     ],
