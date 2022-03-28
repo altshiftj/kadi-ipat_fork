@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import glob
+import hashlib
 import os
 import re
 import shutil
@@ -25,7 +26,6 @@ from kadi.cli.utils import check_env
 from kadi.cli.utils import danger
 from kadi.cli.utils import run_command
 from kadi.cli.utils import success
-from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.utils import compact_json
 
 
@@ -59,6 +59,7 @@ from kadi.lib.utils import compact_json
 
 
 DIGESTED_FILE_REGEX = r"-[a-f\d]{32}"
+FONT_FILE_REGEX = r"\.(ttf|woff2?)$"
 
 
 @kadi.group()
@@ -86,30 +87,42 @@ def _is_compiled_file(filepath):
     )
 
 
+def _is_font_file(filepath):
+    return re.search(FONT_FILE_REGEX, filepath)
+
+
 def _compile_assets():
     static_path = current_app.static_folder
     search_path = os.path.join(static_path, "**", "*")
-    storage = create_default_local_storage(root_directory=static_path)
 
     # Collect all static files to "compile".
     files = []
+
     for item in glob.iglob(search_path, recursive=True):
-        if os.path.isfile(item) and not _is_compiled_file(item):
+        if (
+            os.path.isfile(item)
+            and not _is_compiled_file(item)
+            and not _is_font_file(item)
+        ):
             files.append(item)
 
+    # Generate the manifest, which maps the original files to their compiled
+    # counterpart.
     manifest = {}
-    # Generate the manifest.
-    for file in files:
-        rel_filepath = os.path.relpath(file, static_path).replace("\\", "/")
+
+    for filepath in files:
+        rel_filepath = os.path.relpath(filepath, static_path).replace("\\", "/")
         filename, file_extension = os.path.splitext(rel_filepath)
-        digest = storage.get_checksum(file)
+
+        with open(filepath, mode="rb") as f:
+            digest = hashlib.md5(f.read()).hexdigest()
 
         digested_filepath = f"{filename}-{digest}{file_extension}"
         manifest[rel_filepath] = digested_filepath
 
         # Copy the file while preserving permissions and metadata if supported.
         full_digested_filepath = os.path.join(static_path, digested_filepath)
-        shutil.copy2(file, full_digested_filepath)
+        shutil.copy2(filepath, full_digested_filepath)
 
     # Finally, save the manifest in a file.
     with open(current_app.config["MANIFEST_PATH"], mode="w", encoding="utf-8") as f:
