@@ -61,8 +61,7 @@
 
 {% if record.type %}
   <h5 class="float-right ml-4">
-    <a href="{{ url_for('records.records', type=record.type) }}"
-       class="badge badge-primary type-badge font-weight-normal">
+    <a href="{{ url_for('records.records', type=record.type) }}" class="badge badge-primary font-weight-normal">
       {{ record.type }}
     </a>
   </h5>

@@ -85,6 +85,16 @@ main {
   }
 }
 
+.badge-mt-minus {
+  margin-top: -0.2em;
+  vertical-align: middle;
+}
+
+.badge-mt-plus {
+  margin-top: 0.2em;
+  vertical-align: middle;
+}
+
 .bg-light {
   background-color: #f7f7f7 !important;
 }
@@ -270,11 +280,6 @@ main {
 
 .text-default {
   color: #212529 !important;
-}
-
-.type-badge {
-  margin-top: -0.4em;
-  vertical-align: middle;
 }
 
 .vh-75 {

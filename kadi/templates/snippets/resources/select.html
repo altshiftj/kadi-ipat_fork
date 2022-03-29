@@ -13,7 +13,9 @@
  # limitations under the License. #}
 
 {% if resource.__class__.__tablename__ == "record" and resource.type %}
-  <span class="badge badge-primary font-weight-normal float-right ml-4">{{ resource.type | truncate(25) }}</span>
+  <span class="badge badge-primary badge-mt-plus font-weight-normal float-right ml-3">
+    {{ resource.type | truncate(25) }}
+  </span>
 {% endif %}
 
 <small>

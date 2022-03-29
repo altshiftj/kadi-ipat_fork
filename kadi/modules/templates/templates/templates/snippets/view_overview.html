@@ -36,8 +36,8 @@
 
 {{ template_hook("kadi_get_resource_overview_templates", resource=template) }}
 
-<h5 class="d-inline float-right ml-4">
-  <span class="badge badge-primary type-badge font-weight-normal">{{ template.type | capitalize }}</span>
+<h5 class="float-right ml-4">
+  <span class="badge badge-primary font-weight-normal">{{ template.type | capitalize }}</span>
 </h5>
 
 {% snippet "resources/basic_info", resource=template %}

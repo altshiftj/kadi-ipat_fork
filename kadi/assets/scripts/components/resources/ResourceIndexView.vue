@@ -17,7 +17,7 @@
     <template #default="props">
       <div class="card-body">
         <a :href="props.item._links.view" class="stretched-link">
-          <span class="badge badge-primary font-weight-normal float-right ml-4" v-if="props.item.type">
+          <span class="badge badge-primary badge-mt-plus font-weight-normal float-right ml-3" v-if="props.item.type">
             {{ props.item.type | truncate(25) }}
           </span>
           <p>
