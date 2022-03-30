@@ -256,15 +256,15 @@ def get_record_links(id, page, per_page, qparams):
             .intersect(record_ids_query)
         )
 
-    if qparams["direction"] == "out":
-        schema = RecordLinkSchema(many=True, exclude=["record_from"])
-        record_links = record.links_to.join(RecordLink.record_to).filter(
-            RecordLink.record_to_id.in_(record_ids_query)
-        )
-    else:
+    if qparams["direction"] == "in":
         schema = RecordLinkSchema(many=True, exclude=["record_to"])
         record_links = record.linked_from.join(RecordLink.record_from).filter(
             RecordLink.record_from_id.in_(record_ids_query)
+        )
+    else:
+        schema = RecordLinkSchema(many=True, exclude=["record_from"])
+        record_links = record.links_to.join(RecordLink.record_to).filter(
+            RecordLink.record_to_id.in_(record_ids_query)
         )
 
     record_links = (
