@@ -334,31 +334,7 @@ def _init_app(app):
 
 def _setup_jinja(app):
     # Provide access to some useful builtins in all templates.
-    for builtin in [
-        abs,
-        all,
-        any,
-        bool,
-        dict,
-        enumerate,
-        filter,
-        float,
-        getattr,
-        hasattr,
-        int,
-        isinstance,
-        len,
-        list,
-        max,
-        min,
-        repr,
-        reversed,
-        setattr,
-        sorted,
-        str,
-        sum,
-        zip,
-    ]:
+    for builtin in [any, len, list, reversed, sorted]:
         app.jinja_env.globals[builtin.__name__] = builtin
 
     # Register all other globally used functions.
@@ -378,7 +354,7 @@ def _setup_jinja(app):
         }
     )
 
-    # Register all globally used filters.
+    # Register all globally used custom filters.
     app.jinja_env.filters.update(
         {
             "duration": duration,

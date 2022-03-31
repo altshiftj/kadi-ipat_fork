@@ -13,10 +13,7 @@
  # limitations under the License. #}
 
 <p>
-  {% if hasattr(resource, "visibility") %}
-    <i class="fa-solid {% if resource.visibility == 'public' %}fa-lock-open{% else %}fa-lock{% endif %} mr-1"></i>
-  {% endif %}
-
+  <i class="fa-solid mr-1 {% if resource.visibility == 'public' %}fa-lock-open{% else %}fa-lock{% endif %}"></i>
   <span class="h5 font-weight-bold mr-2">{{ resource.title }}</span>
 </p>
 <p>
