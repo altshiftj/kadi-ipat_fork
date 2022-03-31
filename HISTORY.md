@@ -2,8 +2,14 @@
 
 ## 0.24.0 (Unreleased)
 
+**Additions**
+
 * Added functionality to write mathematical equations rendered via KaTeX in all
   places where Markdown input is supported.
+
+**Fixes**
+
+* Fixed CSV preview missing the first row if no header was detected.
 
 ## 0.23.1 (2022-03-23)
 

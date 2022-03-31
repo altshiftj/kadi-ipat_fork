@@ -24,14 +24,14 @@
         <thead class="bg-light" v-if="hasHeader">
           <tr>
             <th v-for="(value, index) in headerRow" :key="index">
-              <div class="cursor-pointer" @click="sortRow(index)">
-                <span class="mr-2" v-if="sort.index === index">
-                  <i class="fa-solid fa-up-long" v-if="sort.direction === 'desc'"></i>
-                  <i class="fa-solid fa-down-long" v-if="sort.direction === 'asc'"></i>
-                </span>
+              <div class="cursor-pointer d-flex justify-content-between" @click="sortRow(index)">
                 <strong>
                   <pre class="d-inline">{{ value }}</pre>
                 </strong>
+                <span class="ml-2" v-if="sort.index === index">
+                  <i class="fa-solid fa-angle-up" v-if="sort.direction === 'desc'"></i>
+                  <i class="fa-solid fa-angle-down" v-if="sort.direction === 'asc'"></i>
+                </span>
               </div>
             </th>
           </tr>
@@ -129,11 +129,11 @@ export default {
     },
   },
   mounted() {
-    if (this.rows.length > 0) {
+    if (this.hasHeader) {
       this.headerRow = this.rows[0];
-    }
-    if (this.rows.length > 1) {
       this.dataRows = this.displayedDataRows = this.rows.slice(1, this.rows.length);
+    } else {
+      this.dataRows = this.displayedDataRows = this.rows;
     }
   },
 };
