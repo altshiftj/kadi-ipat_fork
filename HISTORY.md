@@ -6,6 +6,13 @@
 
 * Added functionality to write mathematical equations rendered via KaTeX in all
   places where Markdown input is supported.
+* Added some new configuration items to directly specify various legal notices,
+  namely the terms of use (`TERMS_OF_USE`), a privacy policy (`PRIVACY_POLICY`)
+  and a legal notice (`LEGAL_NOTICE`), which are also configurable via the
+  graphical sysadmin interface.
+* Added a new configuration item `ENFORCE_LEGALS` to force users to accept the
+  terms of use and/or the privacy policy before proceeding, which is also
+  configurable via the graphical sysadmin interface.
 
 **Fixes**
 

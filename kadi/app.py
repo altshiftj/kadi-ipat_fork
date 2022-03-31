@@ -334,7 +334,7 @@ def _init_app(app):
 
 def _setup_jinja(app):
     # Provide access to some useful builtins in all templates.
-    for builtin in [any, len, list, reversed, sorted]:
+    for builtin in [any, bool, len, list, reversed, sorted]:
         app.jinja_env.globals[builtin.__name__] = builtin
 
     # Register all other globally used functions.

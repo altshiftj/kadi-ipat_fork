@@ -142,6 +142,45 @@ class CustomizationConfigForm(BaseConfigForm):
         )
 
 
+class LegalsConfigForm(BaseConfigForm):
+    """A form for use in setting global config items related to legal notices."""
+
+    terms_of_use = LFTextAreaField(
+        _l("Terms of use"),
+        filters=[empty_str],
+        description=_l(
+            "A corresponding shortcut in the navigation footer will be created"
+            " automatically."
+        ),
+    )
+
+    privacy_policy = LFTextAreaField(
+        _l("Privacy policy"),
+        filters=[empty_str],
+        description=_l(
+            "A corresponding shortcut in the navigation footer will be created"
+            " automatically."
+        ),
+    )
+
+    enforce_legals = BooleanField(
+        _l("Enforce legal notices"),
+        description=_l(
+            "Require all users to accept the terms of use and/or privacy policy, if at"
+            " least one of them is configured."
+        ),
+    )
+
+    legal_notice = LFTextAreaField(
+        _l("Legal notice"),
+        filters=[empty_str],
+        description=_l(
+            "A corresponding shortcut in the navigation footer will be created"
+            " automatically."
+        ),
+    )
+
+
 class MiscConfigForm(BaseConfigForm):
     """A form for use in setting miscellaneous global config items."""
 

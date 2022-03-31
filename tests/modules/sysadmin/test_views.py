@@ -37,11 +37,27 @@ def test_manage_config_customization(client, dummy_user, user_session):
         response = client.get(endpoint)
         check_view_response(response)
 
-        response = client.post(endpoint, data={"index_text": "test"})
+        response = client.post(endpoint, data={"broadcast_message": "Test"})
 
         check_view_response(response, status_code=302)
         assert response.location == endpoint
-        assert get_sys_config("INDEX_TEXT", use_fallback=False) == "test"
+        assert get_sys_config("BROADCAST_MESSAGE", use_fallback=False) == "Test"
+
+
+def test_manage_config_legals(client, dummy_user, user_session):
+    """Test the "legals" tab of the "sysadmin.manage_config" endpoint."""
+    dummy_user.is_sysadmin = True
+    endpoint = url_for("sysadmin.manage_config", tab="legals")
+
+    with user_session():
+        response = client.get(endpoint)
+        check_view_response(response)
+
+        response = client.post(endpoint, data={"terms_of_use": "Test"})
+
+        check_view_response(response, status_code=302)
+        assert response.location == endpoint
+        assert get_sys_config("TERMS_OF_USE", use_fallback=False) == "Test"
 
 
 def test_manage_config_misc(client, dummy_user, user_session):

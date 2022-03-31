@@ -74,7 +74,7 @@ def test_base_config_form():
     assert form.testing.data == "true"
 
     # Test actually populating the config based on the form data, which should only work
-    # for the config key that actually exists.
+    # for the config key that actually exists ("TESTING").
     form = _TestForm(formdata=MultiDict({"foo": "baz", "testing": "false"}))
     form.set_config_values()
 

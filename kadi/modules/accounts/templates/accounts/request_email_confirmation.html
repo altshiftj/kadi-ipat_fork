@@ -16,17 +16,13 @@
 
 {% block content %}
   <div class="card">
-    <div class="card-header">{% trans %}Confirm your email address{% endtrans %}</div>
     <div class="card-body">
-      <p>
-        {% trans strong_open="<strong>" | safe, strong_close="</strong>" | safe, trimmed %}
-          Your registered email address {{ strong_open }}{{ email }}{{ strong_close }} needs to be confirmed before
-          proceeding.
-        {% endtrans %}
-        {% trans trimmed %}
-          If you have not received a confirmation email yet, please click the button below to resend it.
-        {% endtrans %}
-      </p>
+      {% trans email="<strong>{}</strong>".format(email) | safe, trimmed %}
+        Before proceeding, your registered email address {{ email }} needs to be confirmed.
+      {% endtrans %}
+      {% trans trimmed %}
+        If you have not received a confirmation email yet, please click the button below to resend it.
+      {% endtrans %}
       <hr>
       <submission-form>
         {{ render_csrf() }}

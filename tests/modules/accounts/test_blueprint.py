@@ -15,6 +15,7 @@ from flask import current_app
 from flask import get_flashed_messages
 from flask_login import current_user
 
+from kadi.lib.config.core import set_sys_config
 from kadi.lib.web import url_for
 from tests.utils import check_api_response
 from tests.utils import check_view_response
@@ -37,20 +38,28 @@ def test_before_app_request_session(monkeypatch, client, dummy_user, user_sessio
             assert not current_user.is_authenticated
 
     # Check if an unconfirmed email is handled correctly.
-    monkeypatch.setitem(
-        current_app.config["AUTH_PROVIDERS"]["local"],
-        "email_confirmation_required",
-        True,
-    )
+    with monkeypatch.context() as m:
+        m.setitem(
+            current_app.config["AUTH_PROVIDERS"]["local"],
+            "email_confirmation_required",
+            True,
+        )
+
+        with user_session():
+            response = client.get(endpoint)
+
+            check_view_response(response, status_code=302)
+            assert response.location == url_for("accounts.request_email_confirmation")
+
+    # Check if enforced legal notices that were not accepted are handled correctly.
+    set_sys_config("TERMS_OF_USE", "Test")
+    set_sys_config("ENFORCE_LEGALS", True)
 
     with user_session():
-        response = client.get(url_for("accounts.request_email_confirmation"))
-        check_view_response(response)
-
         response = client.get(endpoint)
 
         check_view_response(response, status_code=302)
-        assert response.location == url_for("accounts.request_email_confirmation")
+        assert response.location == url_for("accounts.request_legals_acceptance")
 
 
 def test_before_app_request_api(
@@ -71,13 +80,25 @@ def test_before_app_request_api(
         )
 
     # Check if an unconfirmed email is handled correctly.
-    monkeypatch.setitem(
-        current_app.config["AUTH_PROVIDERS"]["local"],
-        "email_confirmation_required",
-        True,
-    )
+    with monkeypatch.context() as m:
+        m.setitem(
+            current_app.config["AUTH_PROVIDERS"]["local"],
+            "email_confirmation_required",
+            True,
+        )
+
+        response = api_client(dummy_access_token).get(endpoint)
+
+        check_api_response(response, status_code=401)
+        assert (
+            "Please confirm your email address." in response.get_json()["description"]
+        )
+
+    # Check if enforced legal notices that were not accepted are handled correctly.
+    set_sys_config("TERMS_OF_USE", "Test")
+    set_sys_config("ENFORCE_LEGALS", True)
 
     response = api_client(dummy_access_token).get(endpoint)
 
     check_api_response(response, status_code=401)
-    assert "Please confirm your email address." in response.get_json()["description"]
+    assert "Please accept all legal notices." in response.get_json()["description"]

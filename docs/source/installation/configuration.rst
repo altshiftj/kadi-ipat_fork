@@ -249,8 +249,7 @@ Customization
     .. code-block:: python3
 
         NAV_FOOTER_ITEMS = [
-           ["Legals", "https://example.com/legals"],
-           ["Privacy policy", "/privacy_policy"],
+           ["My Link", "https://example.com"],
         ]
 
     For more complex customization needs, see also
@@ -354,6 +353,11 @@ Emails
 
     Defaults to ``"localhost"``, ``25``, ``""``, ``""`` and ``False``.
 
+.. tip::
+    Sysadmins can also test the sending of emails via the graphical sysadmin interface.
+    See the :ref:`Sysadmins <installation-configuration-sysadmins>` section on the use
+    of this interface.
+
 .. data:: MAIL_NO_REPLY
 
     The email address that will be used to send no-reply emails from, e.g. for
@@ -361,11 +365,6 @@ Emails
 
     Defaults to ``"no-reply@<fqdn>"``, where ``<fqdn>`` is the fully qualified domain
     name of the server.
-
-.. tip::
-    Sysadmins can also test the sending of emails via the graphical sysadmin interface.
-    See the :ref:`Sysadmins <installation-configuration-sysadmins>` section on the use
-    of this interface.
 
 .. data:: MAIL_ERROR_LOGS
 
@@ -375,6 +374,52 @@ Emails
     error monitoring.
 
     Defaults to ``[]``.
+
+Legals
+~~~~~~
+
+.. data:: ENFORCE_LEGALS
+
+    Require all users to accept the terms of use and/or privacy policy, if at least one
+    of them is configured. If registration of new local users is enabled, a
+    corresponding checkbox will be shown in the registration form to accept the
+    configured legal notices. Users which had their account created via different means,
+    as well as existing users, will be prompted to accept the configured legal notices
+    on their next Kadi4Mat interaction instead.
+
+    Defaults to ``False``.
+
+    |sysadmin-ui|
+
+.. data:: LEGAL_NOTICE
+
+    Markdown formatted text to specify a legal notice. Once set, the legal notice is
+    available on a separate page (``/legal_notice``). A corresponding shortcut to this
+    page is automatically created in the navigation footer.
+
+    Defaults to ``""``.
+
+    |sysadmin-ui|
+
+.. data:: PRIVACY_POLICY
+
+    Markdown formatted text to specify a privacy policy. Once set, the privacy policy is
+    available on a separate page (``/privacy_policy``). A corresponding shortcut to this
+    page is automatically created in the navigation footer.
+
+    Defaults to ``""``.
+
+    |sysadmin-ui|
+
+.. data:: TERMS_OF_USE
+
+    Markdown formatted text to specify terms of use. Once set, the terms of use are
+    available on a separate page (``/terms_of_use``). A corresponding shortcut to this
+    page is automatically created in the navigation footer.
+
+    Defaults to ``""``.
+
+    |sysadmin-ui|
 
 Miscellaneous
 ~~~~~~~~~~~~~
@@ -396,7 +441,8 @@ Miscellaneous
 
 .. data:: EXPERIMENTAL_FEATURES
 
-    Enables or disables experimental features in a Kadi4Mat installation.
+    Enable experimental features, **which may not yet be feature complete or fully
+    tested.**
 
     Defaults to ``False``.
 

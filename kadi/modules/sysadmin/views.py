@@ -22,6 +22,7 @@ from flask_login import current_user
 
 from .blueprint import bp
 from .forms import CustomizationConfigForm
+from .forms import LegalsConfigForm
 from .forms import MiscConfigForm
 from .utils import delete_index_image
 from .utils import save_index_image
@@ -31,7 +32,7 @@ from kadi.ext.db import db
 from kadi.lib.utils import random_alnum
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
-from kadi.modules.accounts.forms import RegistrationForm
+from kadi.modules.accounts.forms import NewUserForm
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.models import Collection
@@ -91,6 +92,7 @@ def manage_config(qparams):
     post_success = False
 
     customization_form = CustomizationConfigForm(_suffix="customization")
+    legals_form = LegalsConfigForm(_suffix="legals")
     misc_form = MiscConfigForm(_suffix="misc")
 
     if qparams["tab"] == "customization" and customization_form.validate_on_submit():
@@ -103,8 +105,12 @@ def manage_config(qparams):
             delete_index_image(keep_config=True)
             save_index_image(request.files[customization_form.index_image.name])
 
-    elif qparams["tab"] == "misc":
-        if request.method == "POST" and qparams["action"] == "test_email":
+    elif qparams["tab"] == "legals" and legals_form.validate_on_submit():
+        post_success = True
+        legals_form.set_config_values()
+
+    elif qparams["tab"] == "misc" and request.method == "POST":
+        if qparams["action"] == "test_email":
             if send_test_mail(
                 current_user.identity.email, current_user.identity.displayname
             ):
@@ -114,7 +120,7 @@ def manage_config(qparams):
 
             return redirect(url_for("sysadmin.manage_config", tab=qparams["tab"]))
 
-        if misc_form.validate_on_submit():
+        if misc_form.validate():
             post_success = True
             misc_form.set_config_values()
 
@@ -127,6 +133,7 @@ def manage_config(qparams):
         "sysadmin/manage_config.html",
         title=_("Configuration"),
         customization_form=customization_form,
+        legals_form=legals_form,
         misc_form=misc_form,
     )
 
@@ -139,9 +146,7 @@ def manage_users():
     new_password = None
     local_provider_registered = LocalProvider.is_registered()
 
-    form = RegistrationForm()
-    del form.password
-    del form.password2
+    form = NewUserForm()
 
     if request.method == "POST" and local_provider_registered:
         if form.validate():

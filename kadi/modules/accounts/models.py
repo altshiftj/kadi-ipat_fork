@@ -24,6 +24,7 @@ from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.jwt import decode_jwt
 from kadi.lib.jwt import encode_jwt
 from kadi.lib.utils import SimpleReprMixin
+from kadi.modules.sysadmin.utils import legals_acceptance_required
 
 
 class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
@@ -116,6 +117,9 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     System administrators are allowed to perform certain administrative actions
     separately from any permissions.
     """
+
+    legals_accepted = db.Column(db.Boolean, default=False, nullable=False)
+    """Flag indicating whether a user accepted the legal notices, if configured."""
 
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the user.
@@ -223,6 +227,15 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
         from .providers.local import LocalProvider
 
         return not self.email_confirmed and LocalProvider.email_confirmation_required()
+
+    @property
+    def needs_legals_acceptance(self):
+        """Check if a user needs to accept the legal notices.
+
+        This is the case if accepting the legal notices is enforced and the user did not
+        accept them yet.
+        """
+        return not self.legals_accepted and legals_acceptance_required()
 
     @classmethod
     def create(cls, state="active"):

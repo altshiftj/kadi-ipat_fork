@@ -14,7 +14,9 @@
 
 {% from "macros.html" import preload_font, render_csrf, render_js %}
 
-{% set user_active = current_user.is_authenticated and not current_user.needs_email_confirmation %}
+{% set user_active = current_user.is_authenticated
+                     and not current_user.needs_email_confirmation
+                     and not current_user.needs_legals_acceptance %}
 
 {% if user_active %}
   {% set can_create_records = has_permission(current_user, "create", "record", None) %}

@@ -411,7 +411,7 @@ class ChunkForm(KadiForm):
 
     index = IntegerField(
         validators=[
-            InputRequired("Missing data for required field."),
+            InputRequired(message="Missing data for required field."),
             NumberRange(
                 min=Chunk.Meta.check_constraints["index"]["range"]["min"],
                 message="Must be greater than or equal to %(min)s.",
@@ -421,7 +421,7 @@ class ChunkForm(KadiForm):
 
     size = IntegerField(
         validators=[
-            InputRequired("Missing data for required field."),
+            InputRequired(message="Missing data for required field."),
             NumberRange(
                 min=Chunk.Meta.check_constraints["size"]["range"]["min"],
                 message="Must be greater than or equal to %(min)s.",

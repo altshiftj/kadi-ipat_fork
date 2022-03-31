@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-03-22 10:19+0100\n"
+"POT-Creation-Date: 2022-03-31 17:44+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,6 +18,11 @@ msgstr ""
 "Generated-By: Babel 2.9.1\n"
 
 msgid "A confirmation email has been sent."
+msgstr ""
+
+msgid ""
+"A corresponding shortcut in the navigation footer will be created "
+"automatically."
 msgstr ""
 
 msgid "A file with that name already exists."
@@ -39,6 +44,9 @@ msgid "AND"
 msgstr ""
 
 msgid "About"
+msgstr ""
+
+msgid "Accept legal notices"
 msgstr ""
 
 msgid "Access token created successfully."
@@ -164,6 +172,16 @@ msgstr ""
 msgid "Back to template"
 msgstr ""
 
+#, python-format
+msgid "Before proceeding, you must accept our %(legal_notices)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"Before proceeding, your registered email address %(email)s needs to be "
+"confirmed."
+msgstr ""
+
 msgid "Broadcast message"
 msgstr ""
 
@@ -224,9 +242,6 @@ msgstr ""
 msgid "Confirm email address"
 msgstr ""
 
-msgid "Confirm your email address"
-msgstr ""
-
 msgid "Confirmed"
 msgstr ""
 
@@ -237,6 +252,9 @@ msgid "Connected"
 msgstr ""
 
 msgid "Connected services"
+msgstr ""
+
+msgid "Continue"
 msgstr ""
 
 msgid "Copy collection"
@@ -440,6 +458,9 @@ msgstr ""
 msgid "Email confirmed successfully."
 msgstr ""
 
+msgid "Enforce legal notices"
+msgstr ""
+
 msgid "Enter a new password"
 msgstr ""
 
@@ -619,6 +640,10 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
+#, python-format
+msgid "I accept the %(legal_notices)s."
+msgstr ""
+
 msgid "Identifier"
 msgstr ""
 
@@ -745,6 +770,12 @@ msgstr ""
 msgid "Latest version"
 msgstr ""
 
+msgid "Legal notice"
+msgstr ""
+
+msgid "Legals"
+msgstr ""
+
 msgid "License"
 msgstr ""
 
@@ -779,6 +810,11 @@ msgid "Linked records"
 msgstr ""
 
 msgid "Links"
+msgstr ""
+
+msgid ""
+"Links to all legal notices can also be found in the navigation footer at "
+"any time."
 msgstr ""
 
 msgid "Local"
@@ -1051,6 +1087,9 @@ msgstr ""
 msgid "Press x to cancel."
 msgstr ""
 
+msgid "Privacy policy"
+msgstr ""
+
 msgid "Private"
 msgstr ""
 
@@ -1154,6 +1193,11 @@ msgstr ""
 msgid ""
 "Replacing a file stored in a different storage is currently not "
 "supported, please delete the file first."
+msgstr ""
+
+msgid ""
+"Require all users to accept the terms of use and/or privacy policy, if at"
+" least one of them is configured."
 msgstr ""
 
 msgid "Resend"
@@ -1387,6 +1431,9 @@ msgid "Templates shared with this group"
 msgstr ""
 
 msgid "Templates shared with this user"
+msgstr ""
+
+msgid "Terms of use"
 msgstr ""
 
 msgid "Test email"
@@ -1630,10 +1677,7 @@ msgstr ""
 msgid "Your personal access token"
 msgstr ""
 
-#, python-format
-msgid ""
-"Your registered email address %(strong_open)s%(email)s%(strong_close)s "
-"needs to be confirmed before proceeding."
+msgid "and"
 msgstr ""
 
 msgid "day"

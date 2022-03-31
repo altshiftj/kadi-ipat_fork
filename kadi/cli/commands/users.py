@@ -21,7 +21,7 @@ from kadi.cli.utils import echo
 from kadi.cli.utils import success
 from kadi.ext.db import db
 from kadi.lib.utils import random_alnum
-from kadi.modules.accounts.forms import RegistrationForm
+from kadi.modules.accounts.forms import NewUserForm
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.providers import LocalProvider
 
@@ -51,7 +51,7 @@ def create():
     displayname = click.prompt(displayname_field.capitalize(), default=username)
     email = click.prompt(email_field.capitalize())
 
-    form = RegistrationForm(
+    form = NewUserForm(
         meta={"csrf": False},
         data={
             username_field: username,
@@ -59,8 +59,6 @@ def create():
             email_field: email,
         },
     )
-    del form.password
-    del form.password2
 
     if not form.validate():
         _print_validation_error(form, username_field)

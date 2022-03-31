@@ -60,26 +60,37 @@ def _before_app_request():
             return redirect(url)
 
         # The listed endpoints should still work even if the current user does require
-        # email confirmation.
+        # email confirmation or needs to accept the legal notices before proceeding.
+        # This list should probably be adjustable in the future.
         excluded_endpoints = [
             "accounts.request_email_confirmation",
             "accounts.confirm_email",
+            "accounts.request_legals_acceptance",
             "accounts.logout",
             "main.about",
             "main.help",
+            "main.terms_of_use",
+            "main.privacy_policy",
+            "main.legal_notice",
             "static",
         ]
 
-        if (
-            current_user.needs_email_confirmation
-            and request.endpoint not in excluded_endpoints
-        ):
-            if is_api_request():
-                return json_error_response(
-                    401, description="Please confirm your email address."
-                )
+        if request.endpoint not in excluded_endpoints:
+            if current_user.needs_email_confirmation:
+                if is_api_request():
+                    return json_error_response(
+                        401, description="Please confirm your email address."
+                    )
 
-            return redirect(url_for("accounts.request_email_confirmation"))
+                return redirect(url_for("accounts.request_email_confirmation"))
+
+            if current_user.needs_legals_acceptance:
+                if is_api_request():
+                    return json_error_response(
+                        401, description="Please accept all legal notices."
+                    )
+
+                return redirect(url_for("accounts.request_legals_acceptance"))
 
 
 from . import views  # pylint: disable=unused-import

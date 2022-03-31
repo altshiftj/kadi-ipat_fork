@@ -11,6 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
+
+from kadi.lib.config.core import set_sys_config
 from kadi.lib.web import url_for
 from tests.utils import check_view_response
 
@@ -36,4 +39,20 @@ def test_about(client):
 def test_help(client):
     """Test the "main.help" endpoint."""
     response = client.get(url_for("main.help"))
+    check_view_response(response)
+
+
+@pytest.mark.parametrize(
+    "endpoint,config_item",
+    [
+        ("terms_of_use", "TERMS_OF_USE"),
+        ("privacy_policy", "PRIVACY_POLICY"),
+        ("legal_notice", "LEGAL_NOTICE"),
+    ],
+)
+def test_legals(endpoint, config_item, client):
+    """Test the endpoints related to displaying legal notices."""
+    set_sys_config(config_item, "Test")
+
+    response = client.get(url_for(f"main.{endpoint}"))
     check_view_response(response)

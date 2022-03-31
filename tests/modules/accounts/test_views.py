@@ -11,10 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
 from flask import current_app
 from flask import get_flashed_messages
 from flask_login import current_user
 
+from kadi.lib.config.core import set_sys_config
 from kadi.lib.web import get_next_url
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import LocalIdentity
@@ -99,22 +101,35 @@ def test_login_with_provider_shib(client, request_context):
         assert current_user.is_authenticated
 
 
-def test_register(client):
+@pytest.mark.parametrize("enforce_legals", [True, False])
+def test_register(enforce_legals, client):
     """Test the "accounts.register" endpoint."""
+    set_sys_config("TERMS_OF_USE", "Test")
+    set_sys_config("ENFORCE_LEGALS", enforce_legals)
+
+    username = "test"
     response = client.post(
         url_for("accounts.register"),
         data={
-            "username": "test",
-            "displayname": "test",
+            "username": username,
+            "displayname": username,
             "email": "test@example.com",
             "password": "test1234",
             "password2": "test1234",
         },
     )
 
-    check_view_response(response, status_code=302)
-    assert response.location == url_for("accounts.login", tab="local")
-    assert LocalIdentity.query.filter_by(username="test").one()
+    if enforce_legals:
+        check_view_response(response)
+        assert not LocalIdentity.query.filter_by(username=username).first()
+    else:
+        check_view_response(response, status_code=302)
+        assert response.location == url_for("accounts.login", tab="local")
+        assert (
+            not LocalIdentity.query.filter_by(username=username)
+            .one()
+            .user.legals_accepted
+        )
 
 
 def test_request_email_confirmation(monkeypatch, client, user_session):
@@ -154,6 +169,29 @@ def test_confirm_email(monkeypatch, client, dummy_user):
 
     assert dummy_user.email_confirmed
     assert dummy_user.identity.email == email
+
+
+@pytest.mark.parametrize("enforce_legals", [True, False])
+def test_request_legals_acceptance(enforce_legals, client, dummy_user, user_session):
+    """Test the "accounts.request_legals_acceptance" endpoint."""
+    set_sys_config("TERMS_OF_USE", "Test")
+    set_sys_config("ENFORCE_LEGALS", enforce_legals)
+
+    endpoint = url_for("accounts.request_legals_acceptance")
+
+    with user_session():
+        response = client.get(endpoint)
+
+        if not enforce_legals:
+            check_view_response(response, status_code=302)
+        else:
+            check_view_response(response)
+            assert not dummy_user.legals_accepted
+
+            response = client.post(endpoint, data={"accept_legals": True})
+
+            check_view_response(response, status_code=302)
+            assert dummy_user.legals_accepted
 
 
 def test_request_password_reset(client, dummy_user):

@@ -27,6 +27,7 @@ from .providers.shib import ShibProvider
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.forms import BooleanField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import PasswordField
 from kadi.lib.forms import SelectField
@@ -91,8 +92,8 @@ class ShibLoginForm(KadiForm):
     submit = SubmitField(_l("Login"))
 
 
-class RegistrationForm(KadiForm):
-    """A form for use in registering new local users."""
+class NewUserForm(KadiForm):
+    """A form for use in creating new local users."""
 
     username = StringField(
         _l("Username"),
@@ -131,13 +132,6 @@ class RegistrationForm(KadiForm):
         ],
     )
 
-    password = PasswordField(_l("Password"), validators=[DataRequired(), Length(min=8)])
-
-    password2 = PasswordField(
-        _l("Repeat password"),
-        validators=[DataRequired(), EqualTo("password", _l("Passwords do not match."))],
-    )
-
     submit = SubmitField(_l("Register"))
 
     def validate_username(self, username):
@@ -148,23 +142,17 @@ class RegistrationForm(KadiForm):
             raise ValidationError(_("Username is already in use."))
 
 
-class EmailConfirmationForm(KadiForm):
-    """A form for use in mandatory email confirmation for local users.
+class RegistrationForm(NewUserForm):
+    """A form for use in registering new local users."""
 
-    Offers an optional email field to let a user change their current email address.
-    """
+    password = PasswordField(_l("Password"), validators=[DataRequired(), Length(min=8)])
 
-    email = StringField(
-        _l("Wrong email address? Enter your new email address here:"),
-        filters=[strip],
-        validators=[
-            Optional(),
-            Email(),
-            Length(max=LocalIdentity.Meta.check_constraints["email"]["length"]["max"]),
-        ],
+    password2 = PasswordField(
+        _l("Repeat password"),
+        validators=[DataRequired(), EqualTo("password", _l("Passwords do not match."))],
     )
 
-    submit = SubmitField(_l("Resend"))
+    accept_legals = BooleanField(validators=[DataRequired()])
 
 
 class RequestPasswordResetForm(KadiForm):
@@ -188,3 +176,30 @@ class ResetPasswordForm(KadiForm):
     )
 
     submit = SubmitField(_l("Save new password"))
+
+
+class EmailConfirmationForm(KadiForm):
+    """A form for use in mandatory email confirmation for local users.
+
+    Offers an optional email field to let a user change their current email address.
+    """
+
+    email = StringField(
+        _l("Wrong email address? Enter your new email address here:"),
+        filters=[strip],
+        validators=[
+            Optional(),
+            Email(),
+            Length(max=LocalIdentity.Meta.check_constraints["email"]["length"]["max"]),
+        ],
+    )
+
+    submit = SubmitField(_l("Resend"))
+
+
+class LegalsAcceptanceForm(KadiForm):
+    """A form for use in mandatory acceptance of legal notices."""
+
+    accept_legals = BooleanField(validators=[DataRequired()])
+
+    submit = SubmitField(_l("Continue"))

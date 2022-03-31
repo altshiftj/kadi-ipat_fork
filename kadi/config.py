@@ -148,6 +148,8 @@ class BaseConfig:
 
     CHANGELOG_URL = "https://kadi4mat.readthedocs.io/en/stable/HISTORY.html"
 
+    ENFORCE_LEGALS = False
+
     EXPERIMENTAL_FEATURES = True
 
     # Current supported export types with corresponding titles for different resources.
@@ -167,6 +169,8 @@ class BaseConfig:
     INDEX_IMAGE = None
 
     INDEX_TEXT = ""
+
+    LEGAL_NOTICE = ""
 
     # Default URL from which license metadata is retrieved.
     LICENSES_URL = "https://licenses.opendefinition.org/licenses/groups/all.json"
@@ -208,6 +212,8 @@ class BaseConfig:
     PLUGIN_ENTRYPOINT = "kadi_plugins"
 
     PLUGINS = []
+
+    PRIVACY_POLICY = ""
 
     PROXY_FIX_ENABLE = False
 
@@ -270,6 +276,8 @@ class BaseConfig:
     }
 
     TEMPORARY_FILES_MAX_AGE = const.ONE_HOUR
+
+    TERMS_OF_USE = ""
 
     UPLOAD_CHUNK_SIZE = 10 * const.ONE_MB
 

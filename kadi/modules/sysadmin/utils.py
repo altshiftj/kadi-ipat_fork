@@ -76,3 +76,19 @@ def delete_index_image(keep_config=False):
 
     if not keep_config:
         remove_sys_config("INDEX_IMAGE")
+
+
+def legals_acceptance_required():
+    """Check whether users need to accept the configured legal notices.
+
+    :return: ``True`` if any of the legal notices are configured and accepting them is
+        enforced, ``False`` otherwise.
+    """
+    if not get_sys_config("ENFORCE_LEGALS"):
+        return False
+
+    for config_item in ["TERMS_OF_USE", "PRIVACY_POLICY"]:
+        if get_sys_config(config_item):
+            return True
+
+    return False

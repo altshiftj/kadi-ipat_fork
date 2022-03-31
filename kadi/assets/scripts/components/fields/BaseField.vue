@@ -16,7 +16,7 @@
   <div class="form-group" :class="{'required': field.validation.required}">
     <label class="form-control-label" :for="field.id">{{ field.label }}</label>
     <slot :errors="errors" :has-error="hasError"></slot>
-    <div v-for="error in errors" :key="error" class="invalid-feedback">{{ error }}</div>
+    <div class="invalid-feedback" v-for="error in errors" :key="error">{{ error }}</div>
     <small class="form-text text-muted" v-if="errors.length === 0">{{ field.description }}</small>
   </div>
 </template>

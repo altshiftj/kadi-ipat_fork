@@ -16,9 +16,12 @@
   <div class="mb-3">
     <div class="form-check form-check-inline">
       <input type="checkbox" :id="field.id" :name="field.name" :disabled="disabled" :class="classes" v-model="input">
-      <label class="form-check-label" :for="field.id">{{ field.label }}</label>
+      <label class="form-check-label" :for="field.id">
+        <slot>{{ field.label }}</slot>
+      </label>
     </div>
-    <small class="form-text text-muted mt-0">{{ field.description }}</small>
+    <div class="invalid-feedback mt-0" v-for="error in field.errors" :key="error">{{ error }}</div>
+    <small class="form-text text-muted mt-0" v-if="field.errors.length === 0">{{ field.description }}</small>
   </div>
 </template>
 

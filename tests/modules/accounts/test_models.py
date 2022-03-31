@@ -13,17 +13,18 @@
 # limitations under the License.
 from flask import current_app
 
+from kadi.lib.config.core import set_sys_config
+
 
 def test_user_email_confirmed(dummy_user):
     """Test if the "email_confirmed" property of users works correctly."""
     assert not dummy_user.email_confirmed
 
     dummy_user.identity.email_confirmed = True
-
     assert dummy_user.email_confirmed
 
 
-def test_user_needs_email_confirmation(monkeypatch, dummy_user, new_user):
+def test_user_needs_email_confirmation(monkeypatch, dummy_user):
     """Test if the "needs_email_confirmation" property of users works correctly."""
     assert not dummy_user.needs_email_confirmation
 
@@ -32,9 +33,21 @@ def test_user_needs_email_confirmation(monkeypatch, dummy_user, new_user):
         "email_confirmation_required",
         True,
     )
-
     assert dummy_user.needs_email_confirmation
 
     dummy_user.identity.email_confirmed = True
-
     assert not dummy_user.needs_email_confirmation
+
+
+def test_user_needs_legals_acceptance(dummy_user):
+    """Test if the "needs_legals_acceptance" property of users works correctly."""
+    assert not dummy_user.needs_legals_acceptance
+
+    set_sys_config("TERMS_OF_USE", "Test")
+    assert not dummy_user.needs_legals_acceptance
+
+    set_sys_config("ENFORCE_LEGALS", True)
+    assert dummy_user.needs_legals_acceptance
+
+    dummy_user.legals_accepted = True
+    assert not dummy_user.needs_legals_acceptance

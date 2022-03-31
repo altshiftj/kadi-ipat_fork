@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-03-22 10:19+0100\n"
+"POT-Creation-Date: 2022-03-31 17:44+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -20,6 +20,13 @@ msgstr ""
 
 msgid "A confirmation email has been sent."
 msgstr "Eine Bestätigungs-E-Mail wurde gesendet."
+
+msgid ""
+"A corresponding shortcut in the navigation footer will be created "
+"automatically."
+msgstr ""
+"Eine entsprechende Verknüpfung wird automatisch in der "
+"Navigationsfußzeile erstellt."
 
 msgid "A file with that name already exists."
 msgstr "Eine Datei mit diesem Namen existiert bereits."
@@ -41,6 +48,9 @@ msgstr "UND"
 
 msgid "About"
 msgstr "Über"
+
+msgid "Accept legal notices"
+msgstr "Rechtliche Hinweise akzeptieren"
 
 msgid "Access token created successfully."
 msgstr "Access Token erfolgreich erstellt."
@@ -173,6 +183,18 @@ msgstr "Zurück zum Record"
 msgid "Back to template"
 msgstr "Zurück zum Template"
 
+#, python-format
+msgid "Before proceeding, you must accept our %(legal_notices)s."
+msgstr "Bevor Sie fortfahren, müssen Sie unsere %(legal_notices)s akzeptieren."
+
+#, python-format
+msgid ""
+"Before proceeding, your registered email address %(email)s needs to be "
+"confirmed."
+msgstr ""
+"Bevor Sie fortfahren, müssen Sie Ihre registrierte E-Mail-Adresse "
+"%(email)s bestätigen."
+
 msgid "Broadcast message"
 msgstr "Broadcast-Nachricht"
 
@@ -238,9 +260,6 @@ msgstr "Konfiguration"
 msgid "Confirm email address"
 msgstr "E-Mail-Adresse bestätigen"
 
-msgid "Confirm your email address"
-msgstr "Bestätigen Sie ihre E-Mail-Adresse"
-
 msgid "Confirmed"
 msgstr "Bestätigt"
 
@@ -252,6 +271,9 @@ msgstr "Verbunden"
 
 msgid "Connected services"
 msgstr "Verbundene Dienste"
+
+msgid "Continue"
+msgstr "Weiter"
 
 msgid "Copy collection"
 msgstr "Collection kopieren"
@@ -461,6 +483,9 @@ msgstr "E-Mail-Bestätigung"
 msgid "Email confirmed successfully."
 msgstr "E-Mail erfolgreich bestätigt."
 
+msgid "Enforce legal notices"
+msgstr "Rechtliche Hinweise durchsetzen"
+
 msgid "Enter a new password"
 msgstr "Geben Sie ein neues Passwort ein"
 
@@ -644,6 +669,10 @@ msgstr "Hilfe"
 msgid "Home"
 msgstr "Home"
 
+#, python-format
+msgid "I accept the %(legal_notices)s."
+msgstr "Ich akzeptiere die %(legal_notices)s."
+
 msgid "Identifier"
 msgstr "Identifier"
 
@@ -785,6 +814,12 @@ msgstr "Neueste Updates"
 msgid "Latest version"
 msgstr "Neueste Version"
 
+msgid "Legal notice"
+msgstr "Impressum"
+
+msgid "Legals"
+msgstr "Rechtliches"
+
 msgid "License"
 msgstr "Lizenz"
 
@@ -820,6 +855,13 @@ msgstr "Verlinkte Records"
 
 msgid "Links"
 msgstr "Links"
+
+msgid ""
+"Links to all legal notices can also be found in the navigation footer at "
+"any time."
+msgstr ""
+"Links zu allen rechtlichen Hinweisen können auch jederzeit in der "
+"Navigationsfußzeile gefunden werden."
 
 msgid "Local"
 msgstr "Lokal"
@@ -1104,6 +1146,9 @@ msgstr "Bitte wählen Sie ihre Institution aus"
 msgid "Press x to cancel."
 msgstr "Drücken Sie x, um abzubrechen."
 
+msgid "Privacy policy"
+msgstr "Datenschutzerklärung"
+
 msgid "Private"
 msgstr "Privat"
 
@@ -1220,6 +1265,14 @@ msgid ""
 msgstr ""
 "Das Ersetzen einer Datei, die in einem anderen Speicher liegt, wird "
 "derzeit nicht unterstützt, bitte löschen Sie die Datei zuerst."
+
+msgid ""
+"Require all users to accept the terms of use and/or privacy policy, if at"
+" least one of them is configured."
+msgstr ""
+"Verlangen Sie von allen Nutzern, dass sie die Nutzungsbedingungen "
+"und/oder die Datenschutzerklärung akzeptieren, wenn mindestens eine von "
+"diesen konfiguriert ist."
 
 msgid "Resend"
 msgstr "Erneut senden"
@@ -1464,6 +1517,9 @@ msgstr "Mit dieser Gruppe geteilte Templates"
 
 msgid "Templates shared with this user"
 msgstr "Mit diesem Benutzer geteilte Templates"
+
+msgid "Terms of use"
+msgstr "Nutzungsbedingungen"
 
 msgid "Test email"
 msgstr "Test-E-Mail"
@@ -1737,13 +1793,8 @@ msgstr "Ihre E-Mail-Adresse wurde noch nicht bestätigt."
 msgid "Your personal access token"
 msgstr "Ihr persönliches Access Token"
 
-#, python-format
-msgid ""
-"Your registered email address %(strong_open)s%(email)s%(strong_close)s "
-"needs to be confirmed before proceeding."
-msgstr ""
-"Ihre registrierte E-Mail-Adresse %(strong_open)s%(email)s%(strong_close)s"
-" muss bestätigt werden, bevor Sie fortfahren können."
+msgid "and"
+msgstr "und"
 
 msgid "day"
 msgstr "Tag"

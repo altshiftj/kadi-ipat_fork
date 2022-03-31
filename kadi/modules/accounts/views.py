@@ -25,6 +25,7 @@ from flask_login import logout_user
 from .blueprint import bp
 from .forms import EmailConfirmationForm
 from .forms import get_login_form
+from .forms import LegalsAcceptanceForm
 from .forms import RegistrationForm
 from .forms import RequestPasswordResetForm
 from .forms import ResetPasswordForm
@@ -42,6 +43,7 @@ from kadi.lib.web import get_next_url
 from kadi.lib.web import url_for
 from kadi.modules.notifications.mails import send_email_confirmation_mail
 from kadi.modules.notifications.mails import send_password_reset_mail
+from kadi.modules.sysadmin.utils import legals_acceptance_required
 
 
 @bp.get("/login")
@@ -209,6 +211,11 @@ def register():
         return redirect(url_for("main.index"))
 
     form = RegistrationForm()
+    enforce_legals = legals_acceptance_required()
+
+    if not enforce_legals:
+        del form.accept_legals
+
     if request.method == "POST":
         if form.validate():
             identity = LocalProvider.register(
@@ -226,69 +233,21 @@ def register():
                         identity.get_email_confirmation_token(),
                     )
 
+                if enforce_legals:
+                    identity.user.legals_accepted = True
+                    db.session.commit()
+
                 flash(_("You are now a registered user."), "success")
                 return redirect(url_for("accounts.login", tab="local"))
 
         flash(_("Error registering user."), "danger")
 
-    return render_template("accounts/register.html", title=_("Register"), form=form)
-
-
-@bp.route("/confirm_email", methods=["GET", "POST"])
-@login_required
-def request_email_confirmation():
-    """Page to request a confirmation for a local user's email address."""
-    if not LocalProvider.is_registered():
-        abort(404)
-
-    if not current_user.needs_email_confirmation:
-        return redirect(url_for("main.index"))
-
-    identity = current_user.identity
-    email = identity.email
-
-    form = EmailConfirmationForm()
-    if form.validate_on_submit():
-        email = form.email.data or email
-        token = identity.get_email_confirmation_token(email=email)
-
-        _send_email_confirmation_mail(email, identity.displayname, token)
-        return redirect(url_for("accounts.request_email_confirmation"))
-
     return render_template(
-        "accounts/request_email_confirmation.html",
-        title=_("Email confirmation"),
+        "accounts/register.html",
+        title=_("Register"),
         form=form,
-        email=email,
+        enforce_legals=enforce_legals,
     )
-
-
-@bp.get("/confirm_email/<token>")
-def confirm_email(token):
-    """Page to confirm a local user's email address.
-
-    The token to confirm the email address must be a JWT obtained from
-    :func:`request_email_confirmation`.
-    """
-    if not LocalProvider.is_registered():
-        abort(404)
-
-    if current_user.is_authenticated and current_user.email_confirmed:
-        return redirect(url_for("main.index"))
-
-    payload = LocalIdentity.decode_email_confirmation_token(token)
-    if not payload:
-        flash(_("Token invalid or expired."), "danger")
-        return redirect(url_for("main.index"))
-
-    identity = LocalIdentity.query.get(payload["id"])
-    if identity and not identity.email_confirmed:
-        update_object(identity, email=payload["email"], email_confirmed=True)
-        db.session.commit()
-
-        flash(_("Email confirmed successfully."), "success")
-
-    return redirect(url_for("main.index"))
 
 
 @bp.route("/reset_password", methods=["GET", "POST"])
@@ -301,6 +260,7 @@ def request_password_reset():
         return redirect(url_for("main.index"))
 
     form = RequestPasswordResetForm()
+
     if form.validate_on_submit():
         identity = LocalIdentity.query.filter_by(username=form.username.data).first()
 
@@ -336,11 +296,13 @@ def reset_password(token):
         return redirect(url_for("main.index"))
 
     payload = LocalIdentity.decode_password_reset_token(token)
+
     if not payload:
         flash(_("Token invalid or expired."), "danger")
         return redirect(url_for("main.index"))
 
     form = ResetPasswordForm()
+
     if form.validate_on_submit():
         identity = LocalIdentity.query.get(payload["id"])
         identity.set_password(form.password.data)
@@ -351,6 +313,87 @@ def reset_password(token):
 
     return render_template(
         "accounts/reset_password.html", title=_("Password reset"), form=form
+    )
+
+
+@bp.route("/confirm_email", methods=["GET", "POST"])
+@login_required
+def request_email_confirmation():
+    """Page to request confirmation for a local user's email address."""
+    if not LocalProvider.is_registered():
+        abort(404)
+
+    if not current_user.needs_email_confirmation:
+        return redirect(url_for("main.index"))
+
+    identity = current_user.identity
+    email = identity.email
+
+    form = EmailConfirmationForm()
+
+    if form.validate_on_submit():
+        email = form.email.data or email
+        token = identity.get_email_confirmation_token(email=email)
+
+        _send_email_confirmation_mail(email, identity.displayname, token)
+        return redirect(url_for("accounts.request_email_confirmation"))
+
+    return render_template(
+        "accounts/request_email_confirmation.html",
+        title=_("Email confirmation"),
+        form=form,
+        email=email,
+    )
+
+
+@bp.get("/confirm_email/<token>")
+def confirm_email(token):
+    """Page to confirm a local user's email address.
+
+    The token to confirm the email address must be a JWT obtained from
+    :func:`request_email_confirmation`.
+    """
+    if not LocalProvider.is_registered():
+        abort(404)
+
+    if current_user.is_authenticated and current_user.email_confirmed:
+        return redirect(url_for("main.index"))
+
+    payload = LocalIdentity.decode_email_confirmation_token(token)
+
+    if not payload:
+        flash(_("Token invalid or expired."), "danger")
+        return redirect(url_for("main.index"))
+
+    identity = LocalIdentity.query.get(payload["id"])
+
+    if identity and not identity.email_confirmed:
+        update_object(identity, email=payload["email"], email_confirmed=True)
+        db.session.commit()
+
+        flash(_("Email confirmed successfully."), "success")
+
+    return redirect(url_for("main.index"))
+
+
+@bp.route("/accept_legals", methods=["GET", "POST"])
+@login_required
+def request_legals_acceptance():
+    """Page to request acceptance of all legal notices."""
+    if not current_user.needs_legals_acceptance:
+        return redirect(url_for("main.index"))
+
+    form = LegalsAcceptanceForm()
+
+    if form.validate_on_submit():
+        current_user.legals_accepted = True
+        db.session.commit()
+        return redirect(url_for("main.index"))
+
+    return render_template(
+        "accounts/request_legals_acceptance.html",
+        title=_("Accept legal notices"),
+        form=form,
     )
 
 
