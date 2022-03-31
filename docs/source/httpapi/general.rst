@@ -84,11 +84,11 @@ Two other common properties include the ``_links`` property and the ``_actions``
 property. These properties consist of different endpoints that can be used to either get
 additional information about a resource (e.g. ``_links.revisions`` to get the revisions
 of a record) or to perform certain actions relating to a resource (e.g.
-``_actions.delete`` to delete a record). These properties can either be included as
-additional property of a resource, or as additional meta property like the
-``_pagination`` property in the above example, outside of each item. This is mostly for
-convenience, so any related endpoints can be retrieved from the data itself, instead of
-building them manually.
+``_actions.delete`` to delete a record). Both properties can either be included as an
+additional property of a resource (including in a ``_pagination``), or as an additional
+meta property, similar to the ``_pagination`` property itself in the example above. This
+is mostly for convenience, so any related endpoints can be retrieved from the data
+itself withouth needing to build them manually.
 
 Whenever some error occurs, i.e. a status code greater than or equal to ``400`` is
 returned, a corresponding error object will be returned as well. This object always
