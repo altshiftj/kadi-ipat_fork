@@ -129,37 +129,20 @@ class LocalStorage(BaseStorage):
 
         return filepath
 
-    def remove_empty_parent_dirs(self, path, num_dirs=None):
-        """Remove empty parent directories given a file name.
-
-        Especially useful in tandem with :meth:`create_filepath` to remove unneeded
-        directories.
-
-        :param path: The path to use as base.
-        :param num_dirs: (optional) The maximum number of parent directories to remove.
-            Defaults to ``num_dirs`` as specified when creating the storage.
-        """
-        num_dirs = num_dirs if num_dirs is not None else self.num_dirs
-        current_dir = os.path.dirname(self._make_absolute(path))
-        iteration = 0
+    def _remove_empty_parent_dirs(self, filepath):
+        current_dir = os.path.dirname(self._make_absolute(filepath))
 
         while (
             # Path is a directory.
             os.path.isdir(current_dir)
-            # Path must be a subdirectory of the root directory.
-            and self._is_subdirectory_of_root(current_dir)
-            # Do not delete the root directory.
-            and not os.path.samefile(self.root_directory, current_dir)
             # Directory should be empty.
             and not os.listdir(current_dir)
+            # Do not delete the root directory.
+            and not os.path.samefile(self.root_directory, current_dir)
         ):
-            if iteration >= num_dirs:
-                break
-
             try:
                 os.rmdir(current_dir)
                 current_dir = os.path.dirname(current_dir)
-                iteration += 1
             except OSError:
                 break
 
@@ -276,10 +259,16 @@ class LocalStorage(BaseStorage):
     def delete(self, filepath):
         """Delete a file if it exists.
 
+        Will also remove all empty parent directories of the file, up to the root
+        directory of the storage.
+
         :param filepath: The local storage path of the file.
         """
+        absolute_filepath = self._make_absolute(filepath)
+
         try:
-            os.remove(self._make_absolute(filepath))
+            os.remove(absolute_filepath)
+            self._remove_empty_parent_dirs(absolute_filepath)
         except FileNotFoundError:
             pass
 

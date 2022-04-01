@@ -237,6 +237,10 @@ def check():
                         f"[{inconsistencies}] Found orphaned chunk data at '{path}'."
                     )
 
+        elif not os.listdir(path):
+            warning(f"Found unexpected empty directory at '{path}'.")
+            continue
+
     if inconsistencies == 0:
         success("Files checked successfully.")
     else:
@@ -265,6 +269,5 @@ def check():
 
                 elif isinstance(item, str):
                     storage.delete(item)
-                    storage.remove_empty_parent_dirs(item)
 
             success("Inconsistencies resolved successfully.")

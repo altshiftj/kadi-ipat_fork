@@ -99,6 +99,4 @@ def delete_thumbnail(image_identifier):
         return False
 
     storage.delete(filepath)
-    storage.remove_empty_parent_dirs(filepath)
-
     return True

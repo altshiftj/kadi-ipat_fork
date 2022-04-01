@@ -145,14 +145,9 @@ def remove_files(files, delete_from_db=True):
         filepath = storage.create_filepath(str(file.id))
 
         if filepath is not None:
+            # Remove any uploads related to the file as well.
+            remove_uploads(file.uploads)
             storage.delete(filepath)
-
-            # Check if there are any uploads attached to the file and remove them as
-            # well.
-            uploads = Upload.query.filter(Upload.file_id == file.id)
-            remove_uploads(uploads)
-
-            storage.remove_empty_parent_dirs(filepath)
 
             if delete_from_db:
                 delete_revisions(file)
@@ -353,10 +348,9 @@ def remove_temporary_files(temporary_files):
         db.session.commit()
 
         storage = create_default_local_storage()
-        filepath = storage.create_filepath(str(temporary_file.id))
 
+        filepath = storage.create_filepath(str(temporary_file.id))
         storage.delete(filepath)
-        storage.remove_empty_parent_dirs(filepath)
 
         db.session.delete(temporary_file)
         db.session.commit()

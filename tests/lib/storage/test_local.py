@@ -23,113 +23,107 @@ from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.storage.local import LocalStorage
 
 
-def test_filepath_from_name():
-    """Test if creating a filepath from a name works correctly."""
+def test_local_storage_filepath_from_name():
+    """Test if creating a filepath from a name works correctly in the local storage."""
     assert LocalStorage.filepath_from_name("abcdef", dir_len=2, num_dirs=3) is None
     assert LocalStorage.filepath_from_name(
         "abcdefg", dir_len=2, num_dirs=3
     ) == os.path.join("ab", "cd", "ef", "g")
 
 
-def test_remove_empty_parent_dirs(tmp_path):
-    """Test if removing empty parent directories works correctly."""
-    relative_path = os.path.join("0", "1", "2", "3")
-    absolute_path = os.path.join(tmp_path, relative_path)
-    os.makedirs(absolute_path, exist_ok=True)
-
-    storage = LocalStorage(root_directory=tmp_path, num_dirs=1)
-
-    storage.remove_empty_parent_dirs(relative_path)
-    storage.remove_empty_parent_dirs(absolute_path)
-    assert os.path.isdir(absolute_path)
-
-    # Remove the child directory so we can actually remove the parent paths.
-    os.rmdir(absolute_path)
-
-    # Use a relative path.
-    storage.remove_empty_parent_dirs(relative_path)
-    parent_path = os.path.dirname(absolute_path)
-
-    assert not os.path.isdir(parent_path)
-    assert os.path.isdir(os.path.dirname(parent_path))
-
-    # Use an absolute path.
-    storage.remove_empty_parent_dirs(parent_path)
-    parent_path = os.path.dirname(parent_path)
-
-    assert not os.path.isdir(parent_path)
-    assert os.path.isdir(os.path.dirname(parent_path))
-
-
-def test_local_storage(tmp_path):
-    """Test if the local storage works correctly."""
-    file_data = 10 * b"x"
-    storage = LocalStorage(root_directory=tmp_path, max_size=len(file_data))
-
-    relative_path = os.path.join("test", "test.txt")
-    filepath = os.path.join(tmp_path, relative_path)
-    tmp_filepath = os.path.join(tmp_path, "test", "tmp.txt")
-
-    # Try creating a storage with non absolute root directory.
-    with pytest.raises(ValueError):
-        LocalStorage(root_directory="test")
+def test_local_storage_make_absolute(tmp_path):
+    """Test if creating an absolute directory works correctly in the local storage."""
+    storage = LocalStorage(root_directory=tmp_path)
 
     # Try creating an absolute path from a relative path.
-    assert storage._make_absolute(relative_path) == filepath
+    assert storage._make_absolute("test.txt") == os.path.join(
+        storage.root_directory, "test.txt"
+    )
 
     # Try creating an absolute path that is the root directory.
-    assert storage._make_absolute("") == str(tmp_path)
+    assert storage._make_absolute("") == storage.root_directory
 
     # Try creating a path outside of the root directory with an absolute path.
     with pytest.raises(ValueError):
-        storage._make_absolute(os.path.join(tmp_path, "..", "test.txt"))
+        storage._make_absolute(os.path.join(storage.root_directory, "..", "test.txt"))
 
     # Try creating a path outside of the root directory with a relative path.
     with pytest.raises(ValueError):
         storage._make_absolute(os.path.join("..", "..", "test.txt"))
 
+
+def test_local_storage(tmp_path):
+    """Test if the local storage itself works correctly."""
+
+    # Try creating a storage with non absolute root directory.
+    with pytest.raises(ValueError):
+        LocalStorage(root_directory="test")
+
+    file_data = 10 * b"x"
+    storage = LocalStorage(root_directory=tmp_path, max_size=len(file_data))
+
+    first_filepath = os.path.join(storage.root_directory, "test", "first.txt")
+    second_filepath = os.path.join(storage.root_directory, "test", "second.txt")
+
     # Try saving too much data.
     with pytest.raises(KadiFilesizeExceededError):
-        storage.save(filepath, BytesIO(file_data + b"x"))
+        storage.save(first_filepath, BytesIO(file_data + b"x"))
 
-    # Try saving and copying some data.
-    storage.save(filepath, BytesIO(file_data[: len(file_data) // 2]))
-    storage.save(tmp_filepath, filepath)
-    storage.save(tmp_filepath, filepath, append=True)
+    # Try saving, copying and appending some data to both files.
+    storage.save(first_filepath, BytesIO(file_data[: len(file_data) // 2]))
+    storage.save(second_filepath, first_filepath)
+    storage.save(second_filepath, first_filepath, append=True)
 
-    # Try checking if both files exist.
-    storage.exists(filepath)
-    storage.exists(tmp_filepath)
+    assert os.path.isfile(first_filepath)
+    assert os.path.isfile(second_filepath)
 
-    # Try moving a file
-    storage.move(tmp_filepath, filepath)
+    # Try checking if both files exist according to the storage as well.
+    storage.exists(first_filepath)
+    storage.exists(second_filepath)
 
-    # Try opening and reading from a file.
-    file = storage.open(filepath)
+    # Try moving the second file in the place of the first file.
+    storage.move(second_filepath, first_filepath)
+
+    assert os.path.isfile(first_filepath)
+    assert not os.path.isfile(second_filepath)
+
+    # Try opening and reading from the first file.
+    file = storage.open(first_filepath)
     assert file.read() == file_data
 
-    # Try closing a file.
+    # Try closing the first file after opening it.
     storage.close(file)
     assert file.closed
 
-    # Try determining the MIME type of a file.
-    assert storage.get_mimetype(filepath) == "text/plain"
+    # Try determining the MIME type of the first file.
+    assert storage.get_mimetype(first_filepath) == "text/plain"
 
-    # Try determining and validating the size of a file.
-    assert storage.get_size(filepath) == len(file_data)
+    # Try determining and validating the size of the first file.
+    assert storage.get_size(first_filepath) == len(file_data)
 
-    storage.validate_size(filepath, len(file_data), "==")
+    storage.validate_size(first_filepath, len(file_data), "==")
     with pytest.raises(KadiFilesizeMismatchError):
-        storage.validate_size(filepath, len(file_data), "!=")
+        storage.validate_size(first_filepath, len(file_data), "!=")
 
-    # Try determining and validating the checksum of a file.
+    # Try determining and validating the checksum of the first file.
     checksum = hashlib.md5(file_data).hexdigest()
-    assert storage.get_checksum(filepath) == checksum
+    assert storage.get_checksum(first_filepath) == checksum
 
-    storage.validate_checksum(filepath, checksum)
+    storage.validate_checksum(first_filepath, checksum)
     with pytest.raises(KadiChecksumMismatchError):
-        storage.validate_checksum(filepath, "test")
+        storage.validate_checksum(first_filepath, "test")
 
-    # Try deleting a file.
-    storage.delete(filepath)
-    assert not os.path.isfile(filepath)
+    # Restore the second file, then try deleting the files one by one, checking if empty
+    # parent directories are deleted accordingly.
+    storage.move(first_filepath, second_filepath)
+    storage.delete(first_filepath)
+
+    assert not os.path.isfile(first_filepath)
+    assert os.path.isfile(second_filepath)
+    assert os.listdir(storage.root_directory)
+
+    storage.delete(second_filepath)
+
+    assert not os.path.isfile(second_filepath)
+    assert not os.listdir(storage.root_directory)
+    assert os.path.isdir(storage.root_directory)
