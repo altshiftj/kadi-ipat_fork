@@ -487,8 +487,8 @@ Storage
 
 .. data:: MAX_UPLOAD_SIZE
 
-    The maximum size of a single locally stored file upload in bytes. Setting this
-    configuration value to ``None`` will remove the size limit altogether.
+    The maximum size of a single file upload in bytes. Setting this configuration value
+    to ``None`` will remove the size limit altogether.
 
     Defaults to ``1000000000`` (1GB).
 

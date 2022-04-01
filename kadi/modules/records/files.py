@@ -212,8 +212,8 @@ def download_file(file):
     # Passing a file path instead of an already opened file is required to use
     # "X-Sendfile", which will probably require special handling for different storages
     # in the future. Furthermore, the "conditional" flag seems to be only necessary when
-    # using the dev server to support range responses, otherwise the web server handles
-    # that via "X-Sendfile".
+    # using the development server to support range responses, otherwise the web server
+    # handles that via "X-Sendfile".
     return send_file(
         filepath,
         mimetype=file.mimetype,

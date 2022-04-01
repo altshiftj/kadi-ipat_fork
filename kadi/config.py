@@ -59,24 +59,24 @@ class BaseConfig:
 
     SESSION_COOKIE_NAME = "kadi_session"
 
-    ###########
-    # Limiter #
-    ###########
+    #################
+    # Flask-Limiter #
+    #################
 
     RATELIMIT_HEADERS_ENABLED = True
 
     RATELIMIT_STORAGE_URI = "redis://localhost:6379/0"
 
-    #########
-    # Login #
-    #########
+    ###############
+    # Flask-Login #
+    ###############
 
     # Makes a stolen cookie much harder to use by using a session identifier.
     SESSION_PROTECTION = "strong"
 
-    ##############
-    # SQLAlchemy #
-    ##############
+    ####################
+    # Flask-SQLAlchemy #
+    ####################
 
     SQLALCHEMY_DATABASE_URI = None
 
@@ -85,9 +85,9 @@ class BaseConfig:
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    ############
-    # Talisman #
-    ############
+    ##################
+    # Flask-Talisman #
+    ##################
 
     # Some options are only turned off since they are handled separately already.
     FLASK_TALISMAN_OPTIONS = {
@@ -103,9 +103,9 @@ class BaseConfig:
         "session_cookie_secure": False,
     }
 
-    ###########
-    # WTForms #
-    ###########
+    #################
+    # Flask-WTForms #
+    #################
 
     WTF_CSRF_TIME_LIMIT = None
 
@@ -326,9 +326,9 @@ class DevelopmentConfig(BaseConfig):
 
     SERVER_NAME = "localhost:5000"
 
-    ##############
-    # SQLAlchemy #
-    ##############
+    ####################
+    # Flask-SQLAlchemy #
+    ####################
 
     SQLALCHEMY_DATABASE_URI = "postgresql://kadi:kadi@localhost/kadi"
 
@@ -374,21 +374,21 @@ class TestingConfig(BaseConfig):
 
     TESTING = True
 
-    ###########
-    # Limiter #
-    ###########
+    #################
+    # Flask-Limiter #
+    #################
 
     RATELIMIT_STORAGE_URI = "memory://"
 
-    ##############
-    # SQLAlchemy #
-    ##############
+    ####################
+    # Flask-SQLAlchemy #
+    ####################
 
     SQLALCHEMY_DATABASE_URI = "postgresql://kadi_test:kadi_test@localhost/kadi_test"
 
-    ###########
-    # WTForms #
-    ###########
+    #################
+    # Flask-WTForms #
+    #################
 
     WTF_CSRF_ENABLED = False
 

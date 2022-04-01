@@ -42,16 +42,19 @@ def test_session_cookie(client, user_session):
 
     with user_session():
         client.get("/")
+
         session_cookie = get_cookie(client, session_cookie_name)
         session_cookie_dict = _decode_session_cookie(session_cookie.value)
 
-        for key in session_cookie_dict.keys():
-            # Flask-Login values and the CSRF token from Flask-WTF.
-            assert key in ["_id", "_fresh", "_user_id", "csrf_token"]
+        assert len(session_cookie_dict) == 4
+
+        # Flask-Login values and the CSRF token from Flask-WTF.
+        for key in ["_id", "_fresh", "_user_id", "csrf_token"]:
+            assert key in session_cookie_dict
 
     session_cookie = get_cookie(client, session_cookie_name)
     session_cookie_dict = _decode_session_cookie(session_cookie.value)
 
-    for key in session_cookie_dict.keys():
-        # Only the CSRF token should remain.
-        assert key in ["csrf_token"]
+    assert len(session_cookie_dict) == 1
+    # Only the CSRF token should remain.
+    assert "csrf_token" in session_cookie_dict

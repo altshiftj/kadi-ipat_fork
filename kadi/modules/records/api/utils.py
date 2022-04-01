@@ -24,7 +24,7 @@ from kadi.modules.records.schemas import FileSchema
 
 
 def check_max_upload_size(size):
-    """Check the maximum configured size of a single upload.
+    """Check the configured maximum size of a single upload.
 
     Uses the value ``MAX_UPLOAD_SIZE`` in the application's configuration.
 
@@ -46,7 +46,7 @@ def check_max_upload_size(size):
 
 
 def check_upload_user_quota(user=None, additional_size=0):
-    """Check the maximum configured size of a user's upload quota.
+    """Check the configured maximum quota of a user's locally stored file uploads.
 
     Uses the value ``MAX_UPLOAD_USER_QUOTA`` in the application's configuration.
 
