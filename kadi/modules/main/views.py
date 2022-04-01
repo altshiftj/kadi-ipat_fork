@@ -80,7 +80,7 @@ def help():
     return render_template("main/help.html", title=_("Help"))
 
 
-@bp.get("/terms_of_use")
+@bp.get("/terms-of-use")
 def terms_of_use():
     """Page showing the terms of use, if configured."""
     config_item = "TERMS_OF_USE"
@@ -96,7 +96,7 @@ def terms_of_use():
     )
 
 
-@bp.get("/privacy_policy")
+@bp.get("/privacy-policy")
 def privacy_policy():
     """Page showing the privacy policy, if configured."""
     config_item = "PRIVACY_POLICY"
@@ -112,7 +112,7 @@ def privacy_policy():
     )
 
 
-@bp.get("/legal_notice")
+@bp.get("/legal-notice")
 def legal_notice():
     """Page showing the legal notice, if configured."""
     config_item = "LEGAL_NOTICE"

@@ -137,7 +137,7 @@ def preview_file(record_id, file_id):
     return json_error_response(404)
 
 
-@bp.get("/records/<int:record_id>/temporary_files/<uuid:temporary_file_id>", v=None)
+@bp.get("/records/<int:record_id>/temporary-files/<uuid:temporary_file_id>", v=None)
 @permission_required("read", "record", "record_id")
 @internal
 def download_temporary_file(record_id, temporary_file_id):

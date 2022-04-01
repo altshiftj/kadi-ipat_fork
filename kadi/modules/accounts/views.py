@@ -250,7 +250,7 @@ def register():
     )
 
 
-@bp.route("/reset_password", methods=["GET", "POST"])
+@bp.route("/reset-password", methods=["GET", "POST"])
 def request_password_reset():
     """Page to request a reset for a local user's password."""
     if not LocalProvider.is_registered():
@@ -282,7 +282,7 @@ def request_password_reset():
     )
 
 
-@bp.route("/reset_password/<token>", methods=["GET", "POST"])
+@bp.route("/reset-password/<token>", methods=["GET", "POST"])
 def reset_password(token):
     """Page to reset a local user's password.
 
@@ -316,7 +316,7 @@ def reset_password(token):
     )
 
 
-@bp.route("/confirm_email", methods=["GET", "POST"])
+@bp.route("/confirm-email", methods=["GET", "POST"])
 @login_required
 def request_email_confirmation():
     """Page to request confirmation for a local user's email address."""
@@ -346,7 +346,7 @@ def request_email_confirmation():
     )
 
 
-@bp.get("/confirm_email/<token>")
+@bp.get("/confirm-email/<token>")
 def confirm_email(token):
     """Page to confirm a local user's email address.
 
@@ -376,7 +376,7 @@ def confirm_email(token):
     return redirect(url_for("main.index"))
 
 
-@bp.route("/accept_legals", methods=["GET", "POST"])
+@bp.route("/accept-legals", methods=["GET", "POST"])
 @login_required
 def request_legals_acceptance():
     """Page to request acceptance of all legal notices."""

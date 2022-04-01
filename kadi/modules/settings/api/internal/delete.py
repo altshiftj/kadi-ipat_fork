@@ -22,7 +22,7 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.models import AccessToken
 
 
-@bp.delete("/settings/access_tokens/<int:id>", v=None)
+@bp.delete("/settings/access-tokens/<int:id>", v=None)
 @login_required
 @internal
 def remove_access_token(id):

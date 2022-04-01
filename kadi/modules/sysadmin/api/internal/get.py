@@ -23,7 +23,7 @@ from kadi.lib.config.core import get_sys_config
 from kadi.lib.storage.misc import create_misc_storage
 
 
-@bp.get("/config/index_image", v=None)
+@bp.get("/config/index-image", v=None)
 @internal
 def preview_index_image():
     """Preview the configured index image directly in the browser."""

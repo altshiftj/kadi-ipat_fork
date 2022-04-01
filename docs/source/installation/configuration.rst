@@ -316,8 +316,8 @@ Dependencies
     in the form of ``"redis://<user>:<password>@<host>:<port>/<db>"``.
 
     This value only needs to be changed when running Redis on a different machine/port
-    and using authentication or when using another Redis database. It should be safe to
-    use the same Redis connection as for ``RATELIMIT_STORAGE_URI``.
+    and using authentication or when using another Redis database. It should be no
+    problem to use the same Redis connection as for ``RATELIMIT_STORAGE_URI``.
 
     Defaults to ``"redis://localhost:6379/0"``.
 
@@ -328,8 +328,8 @@ Dependencies
     ``"redis://<user>:<password>@<host>:<port>/<db>"``.
 
     This value only needs to be changed when running Redis on a different machine/port
-    and using authentication or when using another Redis database. It should be safe to
-    use the same Redis connection as for ``CELERY_BROKER_URL``.
+    and using authentication or when using another Redis database. It should be no
+    problem to use the same Redis connection as for ``CELERY_BROKER_URL``.
 
     Defaults to ``"redis://localhost:6379/0"``.
 
@@ -378,6 +378,26 @@ Emails
 Legals
 ~~~~~~
 
+.. data:: TERMS_OF_USE
+
+    Markdown formatted text to specify terms of use. Once set, the terms of use are
+    available on a separate page (``/terms-of-use``). A corresponding shortcut to this
+    page is automatically created in the navigation footer.
+
+    Defaults to ``""``.
+
+    |sysadmin-ui|
+
+.. data:: PRIVACY_POLICY
+
+    Markdown formatted text to specify a privacy policy. Once set, the privacy policy is
+    available on a separate page (``/privacy-policy``). A corresponding shortcut to this
+    page is automatically created in the navigation footer.
+
+    Defaults to ``""``.
+
+    |sysadmin-ui|
+
 .. data:: ENFORCE_LEGALS
 
     Require all users to accept the terms of use and/or privacy policy, if at least one
@@ -394,27 +414,7 @@ Legals
 .. data:: LEGAL_NOTICE
 
     Markdown formatted text to specify a legal notice. Once set, the legal notice is
-    available on a separate page (``/legal_notice``). A corresponding shortcut to this
-    page is automatically created in the navigation footer.
-
-    Defaults to ``""``.
-
-    |sysadmin-ui|
-
-.. data:: PRIVACY_POLICY
-
-    Markdown formatted text to specify a privacy policy. Once set, the privacy policy is
-    available on a separate page (``/privacy_policy``). A corresponding shortcut to this
-    page is automatically created in the navigation footer.
-
-    Defaults to ``""``.
-
-    |sysadmin-ui|
-
-.. data:: TERMS_OF_USE
-
-    Markdown formatted text to specify terms of use. Once set, the terms of use are
-    available on a separate page (``/terms_of_use``). A corresponding shortcut to this
+    available on a separate page (``/legal-notice``). A corresponding shortcut to this
     page is automatically created in the navigation footer.
 
     Defaults to ``""``.

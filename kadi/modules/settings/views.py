@@ -130,7 +130,7 @@ def change_password():
     )
 
 
-@bp.route("/access_tokens", methods=["GET", "POST"])
+@bp.route("/access-tokens", methods=["GET", "POST"])
 @login_required
 def manage_tokens():
     """Page for a user to manage their personal access tokens."""

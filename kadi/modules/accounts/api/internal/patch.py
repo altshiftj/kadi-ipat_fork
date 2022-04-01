@@ -22,7 +22,7 @@ from kadi.modules.permissions.schemas import RoleSchema
 from kadi.modules.sysadmin.utils import sysadmin_required
 
 
-@bp.patch("/users/<int:id>/system_role", v=None)
+@bp.patch("/users/<int:id>/system-role", v=None)
 @sysadmin_required
 @internal
 def change_system_role(id):

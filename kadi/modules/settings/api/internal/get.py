@@ -23,7 +23,7 @@ from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.web import paginated
 
 
-@bp.get("/settings/access_tokens", v=None)
+@bp.get("/settings/access-tokens", v=None)
 @login_required
 @internal
 @paginated

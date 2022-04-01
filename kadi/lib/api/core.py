@@ -179,7 +179,7 @@ def scopes_required(*scopes, operator="and"):
 
     .. code-block:: python3
 
-        @route("/records")
+        @blueprint.route("/records")
         @login_required
         @scopes_required("record.read")
         def get_records():

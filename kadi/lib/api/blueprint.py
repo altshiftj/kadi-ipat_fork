@@ -29,7 +29,7 @@ class APIBlueprint(Blueprint):
 
         .. code-block:: python3
 
-            @route("/records", v=["1.0", "2.0"])
+            @blueprint.route("/records", v=["1.0", "2.0"])
             def get_records():
                 pass
 
