@@ -15,11 +15,11 @@ from mimetypes import guess_type
 
 from flask import current_app
 
-from .files import aquire_file_lock
 from .files import get_custom_mimetype
 from .models import Chunk
 from .models import File
 from kadi.ext.db import db
+from kadi.lib.db import acquire_lock
 from kadi.lib.db import update_object
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.storage.local import create_default_local_storage
@@ -158,7 +158,7 @@ def merge_chunks(upload, task=None):
 def complete_file_upload(storage, upload):
     """Performs necessary steps to complete a file upload.
 
-    Note that this function aquires a lock on the file being replaced by the given
+    Note that this function acquires a lock on the file being replaced by the given
     upload, if applicable, and issues one or more database commits or rollbacks.
 
     :param storage: The storage used to store the file.
@@ -206,7 +206,7 @@ def complete_file_upload(storage, upload):
         else:
             # Lock the file to make sure replacing the metadata and actual file data
             # happens in a single transaction.
-            file = aquire_file_lock(upload.file)
+            file = acquire_lock(upload.file)
 
             # Check if the file still exists and is active.
             if file is None or file.state != "active":

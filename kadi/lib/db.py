@@ -435,11 +435,11 @@ def escape_like(value, escape="\\"):
     )
 
 
-def aquire_lock(obj):
-    """Aquire a database lock on a given object.
+def acquire_lock(obj):
+    """Acquire a database lock on a given object.
 
     The database row corresponding to the given object will be locked using ``FOR
-    UPDATE`` until the session is committed or rolled back. Once the lock is aquired,
+    UPDATE`` until the session is committed or rolled back. Once the lock is acquired,
     the given object is also refreshed. Should only be used if strictly necessary, e.g.
     to prevent certain race conditions.
 

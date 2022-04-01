@@ -19,7 +19,7 @@ from .models import Revision
 from .utils import get_revision_columns
 from kadi.ext.db import db
 from kadi.lib.conversion import to_primitive_type
-from kadi.lib.db import aquire_lock
+from kadi.lib.db import acquire_lock
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.db import get_column_type
 from kadi.lib.db import is_many_relationship
@@ -79,7 +79,7 @@ def create_revision(obj, user=None):
     If none of the revisioned values changed, no new revision will be created. See also
     :func:`kadi.lib.revisions.core.setup_revisions`.
 
-    Note that this function aquires a lock on the given object.
+    Note that this function acquires a lock on the given object.
 
     :param obj: The object to create a new revision for.
     :param user: (optional) The user that triggered the revision. Defaults to the
@@ -88,9 +88,9 @@ def create_revision(obj, user=None):
     """
     user = user if user is not None else current_user
 
-    # Aquire a lock on the given object to ensure that the parent revision is always the
-    # latest one.
-    obj = aquire_lock(obj)
+    # Acquire a lock on the given object to ensure that the parent revision is always
+    # the latest one.
+    obj = acquire_lock(obj)
 
     columns, relationships = get_revision_columns(obj.__class__)
     parent_revision = obj.ordered_revisions.first()

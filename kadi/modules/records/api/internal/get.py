@@ -272,11 +272,8 @@ def select_files(qparams):
     files_query = get_permitted_files(filter_term=qparams["term"])
 
     if qparams["images"]:
-        # Restrict the results to local image files that can always be previewd
-        # directly.
         files_query = files_query.filter(
-            File.storage_type == "local",
-            File.magic_mimetype.in_(current_app.config["IMAGE_MIMETYPES"]),
+            File.magic_mimetype.in_(current_app.config["IMAGE_MIMETYPES"])
         )
 
     order = [File.name]

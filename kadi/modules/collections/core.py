@@ -18,7 +18,7 @@ from sqlalchemy.exc import IntegrityError
 from .models import Collection
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
-from kadi.lib.db import aquire_lock
+from kadi.lib.db import acquire_lock
 from kadi.lib.db import update_object
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.resources.utils import search_resources
@@ -190,7 +190,7 @@ def purge_collection(collection):
 def link_collections(parent_collection, child_collection, user=None):
     """Link two collections together.
 
-    Note that this function aquires a lock on the given collections.
+    Note that this function acquires a lock on the given collections.
 
     :param parent_collection: The parent collection.
     :param child_collection: The child collection.
@@ -210,10 +210,10 @@ def link_collections(parent_collection, child_collection, user=None):
     ) or not has_permission(user, "link", "collection", child_collection.id):
         raise KadiPermissionError("No permission to link collections.")
 
-    # Aquire a lock on the given collections to ensure that all cycle checks use up to
+    # Acquire a lock on the given collections to ensure that all cycle checks use up to
     # date values.
-    parent_collection = aquire_lock(parent_collection)
-    child_collection = aquire_lock(child_collection)
+    parent_collection = acquire_lock(parent_collection)
+    child_collection = acquire_lock(child_collection)
 
     if child_collection == parent_collection:
         return False

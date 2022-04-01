@@ -37,10 +37,7 @@ def select_workflow_tools(page, per_page, qparams):
     """
     paginated_files = (
         get_permitted_files(filter_term=qparams["filter"])
-        .filter(
-            File.storage_type == "local",
-            File.magic_mimetype == "application/x-tool+xml",
-        )
+        .filter(File.magic_mimetype == "application/x-tool+xml")
         .order_by(File.name)
         .paginate(page, per_page, False)
     )

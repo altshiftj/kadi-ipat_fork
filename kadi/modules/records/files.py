@@ -23,7 +23,7 @@ from .models import File
 from .models import Record
 from .models import Upload
 from kadi.ext.db import db
-from kadi.lib.db import aquire_lock
+from kadi.lib.db import acquire_lock
 from kadi.lib.db import escape_like
 from kadi.lib.db import update_object
 from kadi.lib.revisions.core import create_revision as _create_revision
@@ -36,25 +36,10 @@ from kadi.modules.permissions.core import get_permitted_objects
 from kadi.plugins import run_hook
 
 
-def aquire_file_lock(file):
-    """Aquire a lock on the given file and refresh it.
-
-    Only relevant for local files, as locks are used for updating existing local files'
-    data in a consistent manner.
-
-    :param file: The file to aquire a lock from.
-    :return: The refreshed file.
-    """
-    if file.storage_type != "local":
-        return file
-
-    return aquire_lock(file)
-
-
 def update_file(file, **kwargs):
     r"""Update an existing file.
 
-    Note that this function aquires a lock on the given file and issues a database
+    Note that this function acquires a lock on the given file and issues a database
     commit or rollback.
 
     :param file: The file to update.
@@ -62,7 +47,7 @@ def update_file(file, **kwargs):
         :func:`kadi.lib.db.update_object`.
     :return: ``True`` if the file was updated successfully, ``False`` otherwise.
     """
-    file = aquire_file_lock(file)
+    file = acquire_lock(file)
 
     if file.state != "active" or file.record.state != "active":
         return False
@@ -98,7 +83,7 @@ def delete_file(file, create_revision=True, revision_user=None):
     """Delete an existing file.
 
     This will mark the file for deletion, i.e. the file's state will be set to
-    ``"inactive"``. Note that this function aquires a lock on the given file and issues
+    ``"inactive"``. Note that this function acquires a lock on the given file and issues
     one or more database commits.
 
     :param file: The file to delete.
@@ -111,7 +96,7 @@ def delete_file(file, create_revision=True, revision_user=None):
 
     revision_user = revision_user if revision_user is not None else current_user
 
-    file = aquire_file_lock(file)
+    file = acquire_lock(file)
     file.state = "inactive"
 
     update_timestamp = False
@@ -162,13 +147,12 @@ def remove_files(files, delete_from_db=True):
         if filepath is not None:
             storage.delete(filepath)
 
-            if file.storage_type == "local":
-                # Check if there are any uploads attached to the file and remove them as
-                # well.
-                uploads = Upload.query.filter(Upload.file_id == file.id)
-                remove_uploads(uploads)
+            # Check if there are any uploads attached to the file and remove them as
+            # well.
+            uploads = Upload.query.filter(Upload.file_id == file.id)
+            remove_uploads(uploads)
 
-                storage.remove_empty_parent_dirs(filepath)
+            storage.remove_empty_parent_dirs(filepath)
 
             if delete_from_db:
                 delete_revisions(file)
