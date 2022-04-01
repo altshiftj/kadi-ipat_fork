@@ -78,7 +78,7 @@
 {% if record.license %}
   <p>
     <strong class="mr-3">{% trans %}License{% endtrans %}</strong>
-    <a href="{{ record.license.url or '' }}">
+    <a href="{{ record.license.url or '' }}" target="_blank" rel="noopener noreferrer">
       <i class="fa-solid fa-arrow-up-right-from-square fa-sm mr-1"></i>
       <strong>{{ record.license.title }}</strong>
     </a>
