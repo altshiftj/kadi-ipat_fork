@@ -37,15 +37,15 @@ After the PAT has been created, it has to be included as bearer token in an
 ``Authorization`` header for each request that should use the token. In the end, the
 header should look like the following: ``Authorization: Bearer <token>``. Without this
 header, including the valid PAT, all endpoints will return a ``401`` status code. See
-the section below about other common error status codes.
+the later section about other common error status codes.
 
 Common request formats
 ----------------------
 
 As is the case for most REST-like HTTP APIs, the JSON format is used for most requests
 where data needs to be sent as part of the request body. Accordingly, for most requests
-the ``Content-Type`` header has to be set to ``application/json``. When a file should be
-included in the request, the ``multipart/form-data`` content type is used instead,
+the ``Content-Type`` header should be set to ``application/json``. When a file is
+included in a request, the ``multipart/form-data`` content type should be used instead,
 including the actual file data as well as any additional metadata. Note that many
 clients will set such headers automatically, depending on the request body being sent.
 

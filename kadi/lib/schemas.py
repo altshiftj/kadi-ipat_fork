@@ -54,12 +54,13 @@ class KadiSchema(Schema):
         :return: The deserialized input.
         """
         try:
-            data = data if data is not None else request.get_json()
+            # Always try to parse the data, even if no correct "Content-Type" header is
+            # set, which makes handling JSON data more consistent with other content
+            # types and also ensures that the input stream is always consumed (even if
+            # that should only matter when using the development server).
+            data = data if data is not None else request.get_json(force=True)
         except BadRequest as e:
             abort(json_error_response(400, description=e.description))
-
-        if data is None:
-            abort(json_error_response(400, description="Missing JSON body."))
 
         try:
             data = self.load(data)
