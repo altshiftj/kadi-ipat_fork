@@ -21,7 +21,6 @@ from zipstream import ZipStream
 
 from .models import File
 from .models import Record
-from .models import Upload
 from kadi.ext.db import db
 from kadi.lib.db import acquire_lock
 from kadi.lib.db import escape_like
@@ -110,10 +109,8 @@ def delete_file(file, create_revision=True, revision_user=None):
     if update_timestamp:
         file.record.update_timestamp()
 
-    # Check if there are any uploads attached to the file and mark them for deletion as
-    # well.
-    uploads = Upload.query.filter(Upload.file_id == file.id)
-    for upload in uploads:
+    # Mark any uploads related to the file for deletion as well.
+    for upload in file.uploads:
         delete_upload(upload)
 
     # Releases the file lock as well.

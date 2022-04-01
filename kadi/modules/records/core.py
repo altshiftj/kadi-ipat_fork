@@ -19,8 +19,6 @@ from .files import remove_files
 from .files import remove_temporary_files
 from .models import File
 from .models import Record
-from .models import TemporaryFile
-from .models import Upload
 from .uploads import remove_uploads
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
@@ -204,12 +202,8 @@ def purge_record(record):
     :param record: The record to delete.
     """
     remove_files(record.files)
-
-    temporary_files = TemporaryFile.query.filter(TemporaryFile.record_id == record.id)
-    remove_temporary_files(temporary_files)
-
-    uploads = Upload.query.filter(Upload.record_id == record.id)
-    remove_uploads(uploads)
+    remove_uploads(record.uploads)
+    remove_temporary_files(record.temporary_files)
 
     delete_revisions(record)
     delete_permissions("record", record.id)

@@ -57,7 +57,7 @@ def remove_uploads(uploads):
         filepath = storage.create_filepath(str(upload.id))
 
         if filepath is not None:
-            # Remove any chunks related to the file as well.
+            # Remove any chunks related to the upload as well.
             for chunk in upload.chunks:
                 storage.delete(f"{filepath}-{chunk.index}")
                 db.session.delete(chunk)
