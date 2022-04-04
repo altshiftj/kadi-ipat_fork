@@ -297,9 +297,12 @@ class LocalStorage(BaseStorage):
         except:
             return "application/octet-stream"
 
-        # Both MIME types are interchangeable, but we prefer the returned one.
+        # Check some common interchangeable MIME types and return the recommended one,
+        # if applicable.
         if mimetype == "text/xml":
             return "application/xml"
+        if mimetype == "application/csv":
+            return "text/csv"
 
         # Improve the detection of some common formats for reasonably small files that
         # "libmagic" may just detect as plain text.
