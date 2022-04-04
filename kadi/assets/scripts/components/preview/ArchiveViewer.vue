@@ -13,12 +13,12 @@
    - limitations under the License. -->
 
 <template>
-  <div :class="{'card bg-light': !isNested}">
+  <div :class="{'card bg-light max-vh-75 overflow-auto': !isNested}">
     <div :class="{'mt-3 mr-4': !isNested}">
       <ul>
         <li v-for="entry in entries_" :key="entry.id">
           <div class="d-flex justify-content-between entry px-1" v-if="!entry.is_dir">
-            <div>
+            <div class="max-w-75">
               <i class="fa-solid fa-file"></i> {{ entry.name }}
             </div>
             <small>{{ entry.size | filesize }}</small>

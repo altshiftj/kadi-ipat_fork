@@ -18,9 +18,9 @@
       <small class="text-muted">{{ $t('Detected encoding:') }} {{ encoding.toUpperCase() }}</small>
     </div>
     <div :class="{'card bg-light': showBorder}">
-      <div :class="{'mt-3 ml-3': showBorder}">
+      <div class="mt-1 ml-2 mr-0">
         <!-- eslint-disable-next-line max-len -->
-        <pre class="text"><span v-for="(line, index) in lines" :key="index" class="line"><span class="text-muted">{{ lineNum(index) }}  </span>{{ `${line}\n` }}</span></pre>
+        <pre class="max-vh-75 mb-1"><span v-for="(line, index) in lines" :key="index" class="line"><span class="text-muted">{{ lineNum(index) }}  </span>{{ `${line}\n` }}</span></pre>
       </div>
     </div>
   </div>
@@ -29,10 +29,6 @@
 <style scoped>
 .line:hover {
   background-color: #d9d9d9;
-}
-
-.text {
-  max-height: 75vh;
 }
 </style>
 

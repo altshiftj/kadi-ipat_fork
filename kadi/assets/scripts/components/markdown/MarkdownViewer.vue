@@ -29,11 +29,11 @@
         <small class="text-muted">{{ $t('Detected encoding:') }} {{ encoding.toUpperCase() }}</small>
       </div>
     </div>
-    <div class="card bg-light">
+    <div class="card bg-light" :class="{'max-vh-75 overflow-auto': showMarkdown}">
       <div class="mt-3 mx-3" v-show="showMarkdown">
         <markdown-preview :input="lines.join('\n')"></markdown-preview>
       </div>
-      <div class="mt-3 ml-3" v-show="!showMarkdown">
+      <div v-show="!showMarkdown">
         <text-viewer :lines="lines" :show-border="false"></text-viewer>
       </div>
     </div>

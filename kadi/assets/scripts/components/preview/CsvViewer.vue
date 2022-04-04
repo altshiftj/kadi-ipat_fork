@@ -19,7 +19,7 @@
       <clear-button :input-id="filterId" :input="filter" :small="true" @clear-input="filter = ''"></clear-button>
     </div>
     <small class="text-muted" v-if="encoding">{{ $t('Detected encoding:') }} {{ encoding.toUpperCase() }}</small>
-    <div class="table-responsive mt-2">
+    <div class="table-responsive max-vh-75 mt-2">
       <table class="table table-sm table-bordered table-hover">
         <thead class="bg-light" v-if="hasHeader">
           <tr>
