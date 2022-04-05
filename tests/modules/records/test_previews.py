@@ -17,24 +17,29 @@ from kadi.modules.records.previews import get_preview_data
 
 def test_get_preview_data(dummy_file, new_file):
     """Test some of the built-in preview types."""
-    text_file = new_file(file_data=b"test\r\n")
-    csv_file = new_file(file_data=b"f;o;o\r\n;;\n\n", mimetype="text/csv")
+    csv_file = new_file(file_data=b"f;o;o\r\n1;2;3\n\n", mimetype="text/csv")
+    markdown_file = new_file(
+        file_data=b"**foo**\n*bar*\r\nbaz", mimetype="text/markdown"
+    )
 
+    assert get_preview_data(csv_file) == (
+        "csv",
+        {
+            "rows": [["f", "o", "o"], ["1", "2", "3"]],
+            "encoding": "ascii",
+            "has_header": True,
+        },
+    )
+    assert get_preview_data(markdown_file) == (
+        "markdown",
+        {
+            "lines": ["**foo**", "*bar*", "baz"],
+            "encoding": "ascii",
+        },
+    )
     assert get_preview_data(dummy_file) == (
         "image",
         url_for(
             "api.preview_file", record_id=dummy_file.record_id, file_id=dummy_file.id
         ),
-    )
-    assert get_preview_data(text_file) == (
-        "text",
-        {"lines": ["test"], "encoding": "ascii"},
-    )
-    assert get_preview_data(csv_file) == (
-        "csv",
-        {
-            "rows": [["f", "o", "o"], ["", "", ""]],
-            "encoding": "ascii",
-            "has_header": True,
-        },
     )

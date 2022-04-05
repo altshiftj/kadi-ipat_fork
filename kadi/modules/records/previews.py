@@ -55,14 +55,16 @@ def preview_file(file):
     )
 
 
-def _get_encoding(file):
+def _get_text_content(file):
     encoding = None
+    data = None
 
     with open_file(file, mode="rb") as f:
         if f is None:
             return None
 
-        # Limit the amount of bytes to use for the encoding detection.
+        # Limit the amount of bytes to use for the encoding detection, as it may be
+        # quite slow otherwise.
         result = charset_normalizer.detect(f.read(16384))
 
         if result["encoding"] is not None:
@@ -71,46 +73,40 @@ def _get_encoding(file):
 
     if encoding is not None:
         try:
-            # If an encoding was found, we try to actually read something from the file
-            # using that encoding.
             with open_file(file, mode="r", encoding=encoding) as f:
-                f.read(1)
+                data = f.read(100000)
         except:
             return None
 
-    return encoding
+    return data, encoding
 
 
-def _get_csv_preview(file, encoding):
+def _get_text_preview(data, encoding):
+    return {"lines": data.rstrip().splitlines(), "encoding": encoding}
+
+
+def _get_csv_preview(data, encoding):
+    rows = []
+    sniffer = csv.Sniffer()
+
     try:
-        with open_file(file, mode="r", encoding=encoding) as f:
-            if f is None:
-                return None
-
-            data = f.read(16384)
-
-        sniffer = csv.Sniffer()
         dialect = sniffer.sniff(data)
         has_header = sniffer.has_header(data)
 
-        rows = []
         for row in csv.reader(data.splitlines(), dialect=dialect):
             # Ignore completely empty rows.
             if len(row) > 0:
                 rows.append(row)
 
-            if len(rows) >= 50:
+            if len(rows) >= 100:
                 break
-
-        return {"rows": rows, "encoding": encoding, "has_header": has_header}
-
     except:
-        pass
+        return None
 
-    return None
+    return {"rows": rows, "encoding": encoding, "has_header": has_header}
 
 
-def _get_image_thumbnail(file):
+def _get_image_preview(file):
     image_data = BytesIO()
 
     with open_file(file) as f:
@@ -133,20 +129,6 @@ def _get_image_thumbnail(file):
     return f"data:image/png;base64,{image_data}"
 
 
-def _get_text_preview(file, encoding):
-    try:
-        with open_file(file, mode="r", encoding=encoding) as f:
-            if f is None:
-                return None
-
-            data = f.read(16384)
-            return {"lines": data.splitlines(), "encoding": encoding}
-    except:
-        pass
-
-    return None
-
-
 def get_builtin_preview_data(file):
     """Get the preview data of a file based on all built-in preview types.
 
@@ -154,6 +136,8 @@ def get_builtin_preview_data(file):
     :return: The preview type and preview data as tuple or `None`` if none of the
         built-in preview types are suitable.
     """
+
+    # Archive preview, which consists of a list of archive contents.
     if file.magic_mimetype in [
         "application/gzip",
         "application/x-bzip2",
@@ -165,6 +149,7 @@ def get_builtin_preview_data(file):
         if filepath is not None:
             return "archive", get_archive_contents(filepath, file.magic_mimetype)
 
+    # Audio preview, which just returns the download link of the file.
     if file.magic_mimetype in [
         "audio/flac",
         "audio/mpeg",
@@ -176,23 +161,27 @@ def get_builtin_preview_data(file):
             "api.download_file", record_id=file.record_id, file_id=file.id
         )
 
-    # Allow all text-based mimetypes as base.
+    # CSV preview, which consists of tabular text data as well as some additional
+    # metadata (encoding and whether a header is detected). Note that all text-based
+    # mimetypes are allowed as base.
     if file.magic_mimetype.startswith("text/") and file.mimetype == "text/csv":
-        encoding = _get_encoding(file)
+        content = _get_text_content(file)
 
-        if encoding is not None:
-            preview_data = _get_csv_preview(file, encoding)
+        if content is not None:
+            csv_data = _get_csv_preview(content[0], content[1])
 
-            if preview_data is not None:
-                return "csv", preview_data
+            if csv_data is not None:
+                return "csv", csv_data
 
-    # Images that can be previewed directly.
+    # Image preview for images that can be previewed directly, in which case the direct
+    # preview link to the file is returned.
     if file.magic_mimetype in current_app.config["IMAGE_MIMETYPES"]:
         return "image", url_for(
             "api.preview_file", record_id=file.record_id, file_id=file.id
         )
 
-    # Images that need to be converted before previewing them.
+    # Image preview for images that cannot be previewed directly. These images are
+    # converted to a base64 encoded PNG thumbnail.
     if file.magic_mimetype in [
         "image/bmp",
         "image/gif",
@@ -200,26 +189,26 @@ def get_builtin_preview_data(file):
         "image/x-bmp",
         "image/x-ms-bmp",
     ]:
-        thumbnail = _get_image_thumbnail(file)
+        image_data = _get_image_preview(file)
 
-        if thumbnail is not None:
-            return "image", thumbnail
+        if image_data is not None:
+            return "image", image_data
 
-    # Allow all text-based MIME types as base.
+    # Markdown preview, which consists of lines of text and the corresponding encoding.
+    # Note that all text-based mimetypes are allowed as base.
     if file.magic_mimetype.startswith("text/") and file.mimetype == "text/markdown":
-        encoding = _get_encoding(file)
+        content = _get_text_content(file)
 
-        if encoding is not None:
-            preview_data = _get_text_preview(file, encoding)
+        if content is not None:
+            return "markdown", _get_text_preview(content[0], content[1])
 
-            if preview_data is not None:
-                return "markdown", preview_data
-
+    # PDF preview, which just returns the direct preview link of the file.
     if file.magic_mimetype == "application/pdf":
         return "pdf", url_for(
             "api.preview_file", record_id=file.record_id, file_id=file.id
         )
 
+    # STL preview, which just returns the download link of the file.
     if file.magic_mimetype in [
         "text/plain",
         "application/octet-stream",
@@ -233,11 +222,13 @@ def get_builtin_preview_data(file):
             "api.download_file", record_id=file.record_id, file_id=file.id
         )
 
+    # Video preview, which just returns the download link of the file.
     if file.magic_mimetype == "video/mp4":
         return "video", url_for(
             "api.download_file", record_id=file.record_id, file_id=file.id
         )
 
+    # Workflow preview, which just returns the download link of the file.
     if file.magic_mimetype == "application/x-flow+json":
         return "workflow", url_for(
             "api.download_file", record_id=file.record_id, file_id=file.id
@@ -253,11 +244,14 @@ def get_preview_data(file, use_fallback=True):
 
     :param file: The :class:`.File` to get the preview data of.
     :param use_fallback: (optional) Flag indicating whether the file should be checked
-        for textual data as fallback by trying to detect its encoding.
+        for textual data as fallback.
     :return: The preview type and preview data as tuple, which are always guaranteed to
         be JSON serializable. If either the preview type or data could not be
         determined, ``None`` is returned.
     """
+    if file.size == 0:
+        return None
+
     try:
         preview_data = run_hook("kadi_get_preview_data", file=file)
     except Exception as e:
@@ -280,13 +274,10 @@ def get_preview_data(file, use_fallback=True):
             return None
 
     if preview_data is None and use_fallback:
-        encoding = _get_encoding(file)
+        content = _get_text_content(file)
 
-        if encoding is not None:
-            preview_data = _get_text_preview(file, encoding)
-
-            if preview_data is not None:
-                return "text", preview_data
+        if content is not None:
+            return "text", _get_text_preview(content[0], content[1])
 
     return preview_data
 
