@@ -19,6 +19,7 @@ from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 from zipstream import ZipStream
 
+import kadi.lib.constants as const
 from .models import File
 from .models import Record
 from kadi.ext.db import db
@@ -273,6 +274,41 @@ def get_custom_mimetype(file, base_mimetype=None):
         return None
 
     return custom_mimetype
+
+
+def get_direct_upload_type(file):
+    """Get the direct upload type of a file.
+
+    This type can be used to determine whether a file can be directly edited via a
+    corresponding editor in the frontend. Such files must have a certain format and must
+    not exceed a size of 10 MB.
+
+    :param file: The file to get the direct upload type of.
+    :return: The direct upload type or ``None`` if no suitable type can be determined.
+    """
+    if file.size <= 10 * const.ONE_MB:
+        if file.magic_mimetype in current_app.config["IMAGE_MIMETYPES"]:
+            return "drawing"
+
+        if file.magic_mimetype.startswith("text/") or file.magic_mimetype in [
+            "application/json",
+            "application/xml",
+            "application/x-tool+xml",
+        ]:
+            try:
+                # As only UTF-8 encoded files are supported for direct editing, try to
+                # read a decent amount of data using this encoding first.
+                with open_file(file, mode="r") as f:
+                    if f is not None:
+                        f.read(const.ONE_MB)
+                        return "text"
+            except:
+                pass
+
+        elif file.magic_mimetype == "application/x-flow+json":
+            return "workflow"
+
+    return None
 
 
 def get_permitted_files(filter_term="", user=None):

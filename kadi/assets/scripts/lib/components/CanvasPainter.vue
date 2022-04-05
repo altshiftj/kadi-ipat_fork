@@ -205,7 +205,7 @@ export default {
       originY: 0, // Current Y coordinate of the origin of the visible canvas in relation to the actual canvas.
       width: 0, // Current width of the actual canvas.
       height: 0, // Current height of the actual canvas.
-      maxSize: 9999,
+      maxSize: 5000,
       tool: 'pen',
       color: '#000000',
       strokeWidth: 3,
@@ -235,7 +235,7 @@ export default {
   },
   watch: {
     imageUrl() {
-      this.loadFromUrl(this.imageUrl);
+      this.loadImage(this.imageUrl);
     },
     unsavedChanges() {
       this.unsavedChanges_ = this.unsavedChanges;
@@ -345,7 +345,7 @@ export default {
       return `#${(`000000${((data[0] << 16) | (data[1] << 8) | data[2]).toString(16)}`).slice(-6)}`;
     },
 
-    loadFromUrl(url) {
+    loadImage(url) {
       const image = new Image();
 
       image.onload = () => {
@@ -585,12 +585,12 @@ export default {
     this.width = this.memCanvas.width = this.canvas.width;
     this.height = this.memCanvas.height = this.canvas.height;
 
-    if (this.imageUrl) {
-      this.loadFromUrl(this.imageUrl);
-    } else {
-      this.clearCanvas();
-    }
+    this.clearCanvas();
     this.updateCursor();
+
+    if (this.imageUrl) {
+      this.loadImage(this.imageUrl);
+    }
 
     window.addEventListener('resize', this.resizeVisibleCanvas);
     window.addEventListener('beforeunload', this.beforeUnload);

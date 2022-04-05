@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-04-01 15:11+0200\n"
+"POT-Creation-Date: 2022-04-05 11:25+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1581,6 +1581,9 @@ msgid "Upload drawing"
 msgstr ""
 
 msgid "Upload files"
+msgstr ""
+
+msgid "Upload text"
 msgstr ""
 
 msgid "Usage statistics"

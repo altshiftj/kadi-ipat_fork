@@ -169,7 +169,7 @@ export default {
   },
   watch: {
     workflowUrl() {
-      this.loadWorkflow();
+      this.loadWorkflow(this.workflowUrl);
     },
     unsavedChanges() {
       this.unsavedChanges_ = this.unsavedChanges;
@@ -223,12 +223,8 @@ export default {
         this.resetView();
       }
     },
-    loadWorkflow() {
-      if (!this.workflowUrl) {
-        return;
-      }
-
-      axios.get(this.workflowUrl)
+    loadWorkflow(url) {
+      axios.get(url)
         .then((response) => {
           // Catch errors in the custom conversion function as well.
           try {
@@ -384,7 +380,10 @@ export default {
 
     // Finish initializion.
     this.resizeView();
-    this.loadWorkflow();
+
+    if (this.workflowUrl) {
+      this.loadWorkflow(this.workflowUrl);
+    }
 
     window.addEventListener('resize', this.resizeView);
     window.addEventListener('beforeunload', this.beforeUnload);

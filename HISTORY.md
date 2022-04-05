@@ -13,6 +13,7 @@
 * Added a new configuration item `ENFORCE_LEGALS` to force users to accept the
   terms of use and/or the privacy policy before proceeding, which is also
   configurable via the graphical sysadmin interface.
+* Added a simple text editor to directly create and edit text-based files.
 
 **Fixes**
 

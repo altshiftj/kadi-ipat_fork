@@ -12,8 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import Rete from 'rete';
 import {v4 as uuidv4} from 'uuid';
+import Rete from 'rete';
 
 import Node from 'scripts/lib/workflows/core/Node.vue';
 

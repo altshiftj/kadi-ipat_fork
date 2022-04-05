@@ -12,23 +12,31 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<canvas-painter :unsaved-changes="drawing.unsavedChanges"
-                :image-url="drawing.currentFileUrl"
+<canvas-painter :image-url="fileTypes.drawing.fileUrl"
                 :is-rendered="currentTab === 'drawing'"
-                @unsaved-changes="drawing.unsavedChanges = $event">
+                :unsaved-changes="fileTypes.drawing.unsavedChanges"
+                @unsaved-changes="fileTypes.drawing.unsavedChanges = $event">
   <template #default="props">
-    <div class="row align-items-center mt-2">
+    <div class="form-row mt-1">
       <div class="col-md-4 mb-md-0 mb-2">
         <button type="button"
-                class="btn btn-block btn-light"
-                :disabled="drawing.uploading || !drawing.filename || drawing.filename.length > 256"
+                class="btn btn-sm btn-block btn-primary"
+                :disabled="fileTypes.drawing.uploading
+                           || !fileTypes.drawing.filename
+                           || fileTypes.drawing.filename.length > 256"
                 @click="saveDrawing(props.canvas)">
-          <i class="fa-solid fa-upload"></i>
-          {% trans %}Upload as file{% endtrans %}
+          <i class="fa-solid fa-upload"></i> {% trans %}Upload as file{% endtrans %}
         </button>
       </div>
       <div class="col-md-8">
-        <input class="form-control" placeholder="{% trans %}Filename{% endtrans %}" v-model.trim="drawing.filename">
+        <div class="input-group input-group-sm">
+          <input class="form-control"
+                 placeholder="{% trans %}Filename{% endtrans %}"
+                 v-model.trim="fileTypes.drawing.filename">
+          <div class="input-group-append">
+            <span class="input-group-text">.png</span>
+          </div>
+        </div>
       </div>
     </div>
   </template>

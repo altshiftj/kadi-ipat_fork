@@ -399,6 +399,24 @@ pre {
   }
 }
 
+/* CodeMirror */
+
+.cm-editor {
+  height: 100%;
+
+  &.cm-focused {
+    outline: 0 !important;
+  }
+}
+
+.cm-gutters {
+  background-color: #f7f7f7 !important;
+}
+
+.cm-scroller {
+  overflow: auto;
+}
+
 /* KaTeX */
 
 .katex {

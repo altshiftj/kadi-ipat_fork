@@ -26,6 +26,7 @@ from .core import create_record
 from .core import delete_record as _delete_record
 from .core import update_record
 from .files import delete_file as _delete_file
+from .files import get_direct_upload_type
 from .files import update_file
 from .forms import AddPermissionsForm
 from .forms import EditFileForm
@@ -37,6 +38,7 @@ from .links import create_record_link
 from .models import File
 from .models import Record
 from .previews import get_preview_scripts
+from .schemas import FileSchema
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.exceptions import KadiValidationError
@@ -334,26 +336,26 @@ def add_files(id, qparams):
     """Page to add files to a record."""
     record = Record.query.get_active_or_404(id)
 
+    file_upload_type = None
     current_file = None
-    current_file_endpoint = None
+    current_file_data = None
 
     try:
         validate_uuid(qparams["file"])
         current_file = record.active_files.filter(File.id == qparams["file"]).first()
-
-        if current_file is not None:
-            current_file_endpoint = url_for(
-                "api.get_file", record_id=record.id, file_id=current_file.id
-            )
+        file_upload_type = get_direct_upload_type(current_file)
     except KadiValidationError:
         pass
+
+    if file_upload_type is not None:
+        current_file_data = FileSchema().dump(current_file)
 
     return render_template(
         "records/add_files.html",
         title=_("Add files"),
         record=record,
         current_file=current_file,
-        js_resources={"current_file_endpoint": current_file_endpoint},
+        js_resources={"file_type": file_upload_type, "current_file": current_file_data},
     )
 
 
