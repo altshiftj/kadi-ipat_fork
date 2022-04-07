@@ -261,8 +261,8 @@ class LocalStorage(BaseStorage):
     def delete(self, filepath):
         """Delete a file if it exists.
 
-        Will also remove all empty parent directories of the file, up to the root
-        directory of the storage.
+        Will also remove all empty parent directories of the file, even if it does not
+        exist, up to the root directory of the storage.
 
         :param filepath: The local storage path of the file.
         """
@@ -270,9 +270,10 @@ class LocalStorage(BaseStorage):
 
         try:
             os.remove(absolute_filepath)
-            self._remove_empty_parent_dirs(absolute_filepath)
         except FileNotFoundError:
             pass
+
+        self._remove_empty_parent_dirs(absolute_filepath)
 
     def ensure_filepath_exists(self, filepath):
         """Ensures that the directory structure in the path exists.
