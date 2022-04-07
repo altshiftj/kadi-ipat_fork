@@ -15,6 +15,12 @@
   configurable via the graphical sysadmin interface.
 * Added a simple text editor to directly create and edit text-based files.
 
+**Changes**
+
+* Direct upload of files is now available in production. The frontend selects
+  automatically based on the file size if a file should be uploaded directly or in
+  chunks.
+
 **Fixes**
 
 * Fixed CSV preview missing the first row if no header was detected.

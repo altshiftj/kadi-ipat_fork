@@ -21,27 +21,20 @@ class BaseStorage(ABC):
     """Base class for all storage providers.
 
     :param storage_type: The name of storage. Should be unique.
-    :param upload_type: The type of the upload, currently either ``"chunked"`` or
-        ``"direct"``.
     :param max_size: (optional) The maximum file size for the storage to accept when
         saving files.
     """
 
     # pylint: disable=missing-function-docstring
 
-    def __init__(self, storage_type, upload_type, max_size=None):
+    def __init__(self, storage_type, max_size=None):
         self.max_size = max_size
         self._storage_type = storage_type
-        self._upload_type = upload_type
         self._storage_name = storage_type
 
     @property
     def storage_type(self):
         return self._storage_type
-
-    @property
-    def upload_type(self):
-        return self._upload_type
 
     @property
     def storage_name(self):

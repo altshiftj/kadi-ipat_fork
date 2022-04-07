@@ -363,20 +363,13 @@ def dummy_image():
 
 
 @pytest.fixture
-def dummy_direct_storage(monkeypatch, tmp_path):
-    """Fixture to create a new dummy storage for direct upload.
+def dummy_storage(monkeypatch, tmp_path):
+    """Fixture to create a new dummy storage.
 
     The storage will also be set as the sole registered storage in the application
     config.
     """
-
-    class _TestStorage(LocalStorage):
-        def __init__(self):
-            super().__init__(root_directory=tmp_path)
-            self._storage_type = "test-local"
-            self._upload_type = "direct"
-
-    storage = _TestStorage()
+    storage = LocalStorage(root_directory=tmp_path)
 
     monkeypatch.setitem(
         current_app.config,

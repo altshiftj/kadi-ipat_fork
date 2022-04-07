@@ -18,6 +18,7 @@ from flask_login import current_user
 from kadi.ext.db import db
 from kadi.lib.api.core import json_error_response
 from kadi.lib.format import filesize
+from kadi.lib.storage.local import LocalStorage
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Upload
 from kadi.modules.records.schemas import FileSchema
@@ -62,7 +63,9 @@ def check_upload_user_quota(user=None, additional_size=0):
 
     if max_quota is not None:
         total_file_size = (
-            user.files.filter(File.state == "active", File.storage_type == "local")
+            user.files.filter(
+                File.state == "active", File.storage_type == LocalStorage.storage_type
+            )
             .with_entities(db.func.sum(File.size))
             .scalar()
         )

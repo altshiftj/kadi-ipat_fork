@@ -27,6 +27,7 @@ from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.format import filesize
 from kadi.lib.storage.core import get_storage
 from kadi.lib.storage.core import get_storages
+from kadi.lib.storage.local import LocalStorage
 from kadi.modules.records.api.utils import check_file_exists
 from kadi.modules.records.api.utils import check_max_upload_size
 from kadi.modules.records.api.utils import check_storage_compatibility
@@ -48,29 +49,27 @@ class KadiValueTarget(ValueTarget):
 
     def __init__(self, *args, on_finish=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.index = 0
+        self.name = None
         self._on_finish = on_finish
 
-    @staticmethod
-    def to_string(value):
+    def to_string(self):
         """Converts a value from a ``ValueTarget`` to string.
 
-        :param value: The value.
         :return: The value as string.
         """
-        return value.decode()
+        return self.value.decode()
 
-    @staticmethod
-    def to_int(value):
+    def to_int(self):
         """Converts a value from a ``ValueTarget`` to int.
 
-        :param value: The value.
         :return: The value as int.
         """
-        return int(KadiValueTarget.to_string(value))
+        return int(self.to_string())
 
     def on_finish(self):
         if self._on_finish is not None:
-            self._on_finish(self.value)
+            self._on_finish(self)
 
 
 class StorageTarget(BaseTarget):
@@ -100,6 +99,8 @@ class StorageTarget(BaseTarget):
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
+        self.index = 0
+        self.name = None
         self.file_factory = file_factory
         self.size_uploaded = 0
         self._response = None
@@ -108,7 +109,7 @@ class StorageTarget(BaseTarget):
         self._on_error = on_error
 
     def on_start(self):
-        self.storage, self.file, self.max_size = self.file_factory()
+        self.storage, self.file, self.max_size = self.file_factory(self)
 
     def on_data_received(self, chunk):
         self.size_uploaded += len(chunk)
@@ -149,7 +150,7 @@ class StreamingForm:
     """
 
     def __init__(self):
-        self.storage_type = None
+        self.storage_type = LocalStorage.storage_type
         self.replace_file = False
         self.name = None
         self.size = 0
@@ -162,7 +163,6 @@ class StreamingContext:
 
     def __init__(self):
         self.form = StreamingForm()
-        self.storage = None
         self.upload_started = False
         self.replaced_file = None
         self.record = None
@@ -170,6 +170,7 @@ class StreamingContext:
         self.file = None
         self.file_exists = False
         self.calculated_checksum = hashlib.md5()
+        self.target_order = []
 
 
 def abort_if_not_none(response):
@@ -187,8 +188,8 @@ def validate_storage_type(streaming_context):
     :param streaming_context: The :class:`.StreamingContext`.
     """
 
-    def _validate_storage_type(value):
-        storage_type = KadiValueTarget.to_string(value)
+    def _validate_storage_type(target):
+        storage_type = target.to_string()
         streaming_context.form.storage_type = storage_type
 
         response = (
@@ -210,8 +211,8 @@ def validate_filename(streaming_context):
     :param streaming_context: The :class:`.StreamingContext`.
     """
 
-    def _validate_filename(value):
-        name = KadiValueTarget.to_string(value)
+    def _validate_filename(target):
+        name = target.to_string()
         name = UploadSchema(only=["name"]).load_or_400({"name": name})["name"]
         streaming_context.form.name = name
 
@@ -244,8 +245,8 @@ def validate_filesize(streaming_context):
     :param streaming_context: The :class:`.StreamingContext`.
     """
 
-    def _validate_filesize(value):
-        size = KadiValueTarget.to_int(value)
+    def _validate_filesize(target):
+        size = target.to_int()
         size = UploadSchema(only=["size"]).load_or_400({"size": size})["size"]
 
         streaming_context.form.size = size
@@ -266,9 +267,9 @@ def validate_mimetype(streaming_context):
     :param streaming_context: The :class:`.StreamingContext`.
     """
 
-    def _validate_mimetype(value):
+    def _validate_mimetype(target):
         streaming_context.form.mimetype = UploadSchema(only=["mimetype"]).load_or_400(
-            {"mimetype": KadiValueTarget.to_string(value)}
+            {"mimetype": target.to_string()}
         )["mimetype"]
 
     return _validate_mimetype
@@ -280,9 +281,9 @@ def validate_checksum(streaming_context):
     :param streaming_context: The :class:`.StreamingContext`.
     """
 
-    def _validate_checksum(value):
+    def _validate_checksum(target):
         streaming_context.form.checksum = UploadSchema(only=["checksum"]).load_or_400(
-            {"checksum": KadiValueTarget.to_string(value)}
+            {"checksum": target.to_string()}
         )["checksum"]
 
     return _validate_checksum
@@ -294,13 +295,12 @@ def file_factory(streaming_context):
     :param streaming_context: The :class:`.StreamingContext`.
     """
 
-    def _file_factory():
+    def _file_factory(target):
         storage_type = streaming_context.form.storage_type
         file_name = streaming_context.form.name
         file_size = streaming_context.form.size
 
         storage = get_storage(storage_type)
-        streaming_context.storage = storage
 
         upload = Upload.create(
             creator=current_user,
@@ -308,7 +308,7 @@ def file_factory(streaming_context):
             name=file_name,
             size=file_size,
             storage=storage,
-            upload_type=storage.upload_type,
+            upload_type="direct",
             mimetype=streaming_context.form.mimetype,
             checksum=streaming_context.form.checksum,
         )
@@ -356,11 +356,60 @@ def finish_upload(streaming_context):
 
         streaming_context.upload_started = False
 
-        streaming_context.file = complete_file_upload(
-            streaming_context.storage, streaming_context.upload
-        )
+        streaming_context.file = complete_file_upload(streaming_context.upload)
 
     return _finish_upload
+
+
+def check_order(on_field_received, streaming_context):
+    """Check if the order of the received field is correct.
+
+    When a required field is missing or a field is out of order, the request is aborted
+    with a status code of 400.
+
+    :param on_field_received: Function that should be called when the field is received.
+    :param streaming_context: The :class:`.StreamingContext`.
+    """
+
+    def _check_order(target):
+
+        for i in range(0, target.index):
+            info = streaming_context.target_order[i]
+
+            if info["required"] and not info["received"]:
+                if not info["received"]:
+                    abort(
+                        json_error_response(
+                            400,
+                            description=f"The field '{info['name']}' is missing",
+                        )
+                    )
+
+                abort(
+                    json_error_response(
+                        400,
+                        description=f"The field '{target.name}' is in wrong order",
+                    )
+                )
+
+        streaming_context.target_order[target.index]["received"] = True
+        return on_field_received(target)
+
+    return _check_order
+
+
+def check_required_fields_received(streaming_context):
+    """Check if all required fields are received.
+
+    :param streaming_context: The :class:`.StreamingContext`.
+    :return: An error response or ``None`` if all required fields are received.
+    """
+    for info in streaming_context.target_order:
+        if info["required"] and not info["received"]:
+            return json_error_response(
+                400,
+                description=f"The field '{info['name']}' is missing",
+            )
 
 
 def create_streaming_parser(headers, streaming_context):
@@ -372,10 +421,8 @@ def create_streaming_parser(headers, streaming_context):
     :param streaming_context: The :class:`.StreamingContext`.
     """
 
-    def on_replace_file_received(value):
-        streaming_context.form.replace_file = (
-            KadiValueTarget.to_string(value).lower() == "true"
-        )
+    def on_replace_file_received(target):
+        streaming_context.form.replace_file = target.to_string().lower() == "true"
 
     def on_data_received(chunk):
         streaming_context.calculated_checksum.update(chunk)
@@ -385,36 +432,80 @@ def create_streaming_parser(headers, streaming_context):
 
     parser = StreamingFormDataParser(headers=headers)
 
-    parser.register(
+    def register_target(name, target, required):
+        parser.register(name, target)
+
+        target.index = len(streaming_context.target_order)
+        target.name = name
+
+        streaming_context.target_order.append(
+            {"name": name, "required": required, "received": False}
+        )
+
+    # Order of registration matters.
+
+    register_target(
         "storage_type",
-        KadiValueTarget(on_finish=validate_storage_type(streaming_context)),
+        KadiValueTarget(
+            on_finish=check_order(
+                validate_storage_type(streaming_context), streaming_context
+            )
+        ),
+        required=False,
     )
-    parser.register(
+    register_target(
         "replace_file",
-        KadiValueTarget(on_finish=on_replace_file_received),
+        KadiValueTarget(
+            on_finish=check_order(on_replace_file_received, streaming_context)
+        ),
+        required=False,
     )
-    parser.register(
+    register_target(
+        "mimetype",
+        KadiValueTarget(
+            on_finish=check_order(
+                validate_mimetype(streaming_context), streaming_context
+            )
+        ),
+        required=False,
+    )
+    register_target(
+        "checksum",
+        KadiValueTarget(
+            on_finish=check_order(
+                validate_checksum(streaming_context), streaming_context
+            )
+        ),
+        required=False,
+    )
+    register_target(
         "name",
-        KadiValueTarget(on_finish=validate_filename(streaming_context)),
+        KadiValueTarget(
+            on_finish=check_order(
+                validate_filename(streaming_context), streaming_context
+            )
+        ),
+        required=True,
     )
-    parser.register(
+    register_target(
         "size",
-        KadiValueTarget(on_finish=validate_filesize(streaming_context)),
+        KadiValueTarget(
+            on_finish=check_order(
+                validate_filesize(streaming_context), streaming_context
+            )
+        ),
+        required=True,
     )
-    parser.register(
-        "mimetype", KadiValueTarget(on_finish=validate_mimetype(streaming_context))
-    )
-    parser.register(
-        "checksum", KadiValueTarget(on_finish=validate_checksum(streaming_context))
-    )
-    parser.register(
+
+    register_target(
         "blob",
         StorageTarget(
-            file_factory(streaming_context),
+            check_order(file_factory(streaming_context), streaming_context),
             on_data_received=on_data_received,
             on_upload_finished=finish_upload(streaming_context),
             on_error=on_error,
         ),
+        required=True,
     )
 
     return parser

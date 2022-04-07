@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import hashlib
+from collections import OrderedDict
 from io import BytesIO
 
 
@@ -77,16 +78,19 @@ def upload_file(
     """Directly upload a file."""
     size = size if size is not None else len(data)
 
-    form_data = {
-        "storage_type": storage_type,
-        "replace_file": str(replace_file),
-        "name": file_name,
-        "size": str(size),
-    }
+    form_data = OrderedDict()
+
+    if storage_type is not None:
+        form_data["storage_type"] = storage_type
+
+    if replace_file is not None:
+        form_data["replace_file"] = str(replace_file)
 
     if checksum is not None:
         form_data["checksum"] = checksum
 
+    form_data["name"] = file_name
+    form_data["size"] = str(size)
     form_data["blob"] = (BytesIO(data), "test-file")
 
     response = client.post(

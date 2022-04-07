@@ -48,6 +48,7 @@ from kadi.lib.resources.tasks import start_publish_resource_task
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
 from kadi.lib.resources.views import copy_roles
+from kadi.lib.storage.core import get_storages
 from kadi.lib.validation import validate_uuid
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -355,7 +356,14 @@ def add_files(id, qparams):
         title=_("Add files"),
         record=record,
         current_file=current_file,
-        js_resources={"file_type": file_upload_type, "current_file": current_file_data},
+        js_resources={
+            "file_type": file_upload_type,
+            "current_file": current_file_data,
+            "storage_types": [
+                {"id": key, "text": value.storage_name}
+                for key, value in get_storages().items()
+            ],
+        },
     )
 
 

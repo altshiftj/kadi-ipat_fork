@@ -43,6 +43,8 @@ class LocalStorage(BaseStorage):
         :meth:`create_filepath`.
     """
 
+    storage_type = "local"
+
     def __init__(
         self,
         root_directory,
@@ -51,7 +53,7 @@ class LocalStorage(BaseStorage):
         dir_len=2,
         num_dirs=3,
     ):
-        super().__init__("local", "chunked", max_size=max_size)
+        super().__init__(LocalStorage.storage_type, max_size=max_size)
 
         if not os.path.isabs(root_directory):
             raise ValueError(
@@ -418,3 +420,14 @@ def create_default_local_storage(root_directory=None, max_size=None):
         root_directory = current_app.config["STORAGE_PATH"]
 
     return LocalStorage(root_directory=root_directory, max_size=max_size)
+
+
+def get_chunk_storage():
+    """Get a storage that stores uploaded chunks.
+
+    :return: The storage.
+    """
+    return LocalStorage(
+        root_directory=current_app.config["STORAGE_PATH"],
+        max_size=current_app.config["UPLOAD_CHUNK_SIZE"],
+    )

@@ -34,6 +34,7 @@ from kadi.lib.schemas import NonEmptyString
 from kadi.lib.schemas import SortedPluck
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.schemas import ValidateUUID
+from kadi.lib.storage.local import LocalStorage
 from kadi.lib.storage.schemas import StorageSchema
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.validation import validate_mimetype
@@ -186,6 +187,7 @@ class RecordSchema(KadiSchema):
             "edit": url_for("api.edit_record", id=obj.id),
             "delete": url_for("api.delete_record", id=obj.id),
             "new_upload": url_for("api.new_upload", id=obj.id),
+            "upload_file": url_for("api.upload_file", id=obj.id),
             "link_record": url_for("api.add_record_link", id=obj.id),
             "link_collection": url_for("api.add_record_collection", id=obj.id),
             "add_user_role": url_for("api.add_record_user_role", id=obj.id),
@@ -421,7 +423,11 @@ class UploadSchema(KadiSchema):
 
     chunks = fields.Nested(ChunkSchema, many=True, dump_only=True)
 
-    storage = fields.Nested(StorageSchema, load_default={"storage_type": "local"})
+    storage = fields.Nested(
+        StorageSchema, load_default={"storage_type": LocalStorage.storage_type}
+    )
+
+    upload_type = fields.String(dump_only=True)
 
     _links = fields.Method("_generate_links")
 

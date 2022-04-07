@@ -281,6 +281,8 @@ class BaseConfig:
 
     UPLOAD_CHUNK_SIZE = 10 * const.ONE_MB
 
+    UPLOAD_CHUNKED_BOUNDARY = 50 * const.ONE_MB
+
     UPLOADS_MAX_AGE = const.ONE_DAY
 
 

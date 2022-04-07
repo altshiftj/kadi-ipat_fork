@@ -26,7 +26,6 @@ from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.resources.api import get_selected_resources
-from kadi.lib.storage.core import get_storages
 from kadi.lib.utils import compact_json
 from kadi.lib.web import download_bytes
 from kadi.lib.web import qparam
@@ -338,35 +337,5 @@ def select_link_names(qparams):
     data = {"results": [], "pagination": {"more": paginated_record_links.has_next}}
     for record_link in paginated_record_links.items:
         data["results"].append({"id": record_link.name, "text": record_link.name})
-
-    return json_response(200, data)
-
-
-@bp.get("/records/storages/select", v=None)
-@login_required
-@internal
-@qparam("term", parse=normalize)
-def select_storage_types(qparams):
-    """Search storage types in dynamic selections.
-
-    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. All registered
-    storages types are taken into account.
-    """
-
-    # We currently never paginate, as the amount of values should be manageable without.
-    data = {"results": [], "pagination": {"more": False}}
-
-    for storage in (
-        storage
-        for storage_type, storage in get_storages().items()
-        if qparams["term"] in storage_type
-    ):
-        data["results"].append(
-            {
-                "id": storage.storage_type,
-                "text": storage.storage_name,
-                "upload_type": storage.upload_type,
-            }
-        )
 
     return json_response(200, data)

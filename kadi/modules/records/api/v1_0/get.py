@@ -560,7 +560,10 @@ def get_files(id, page, per_page, qparams):
 
     data = {
         "items": FileSchema(many=True).dump(paginated_files.items),
-        "_actions": {"new_upload": url_for("api.new_upload", id=record.id)},
+        "_actions": {
+            "new_upload": url_for("api.new_upload", id=record.id),
+            "upload_file": url_for("api.upload_file", id=record.id),
+        },
         **create_pagination_data(
             paginated_files.total,
             page,

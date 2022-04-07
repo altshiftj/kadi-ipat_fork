@@ -12,9 +12,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import BaseStorage from 'scripts/lib/storage/core.js';
+import BaseUpload from 'scripts/lib/upload/core.js';
 
-export default class ChunkedUploadStorage extends BaseStorage {
+export default class ChunkedUpload extends BaseUpload {
   constructor(newUploadEndpoint, getUploadsEndpoint) {
     super();
     this.uploadType = 'chunked';
@@ -69,8 +69,8 @@ export default class ChunkedUploadStorage extends BaseStorage {
     return upload.chunks.reduce((acc, chunk) => (chunk.state === 'active' ? acc += chunk.size : acc), 0);
   }
 
-  open(config) {
-    const upload = super.open(config);
+  create(config) {
+    const upload = super.create(config);
 
     upload.file = config.file;
     upload.size = config.size;
@@ -86,11 +86,11 @@ export default class ChunkedUploadStorage extends BaseStorage {
     return upload;
   }
 
-  async save(upload) {
+  async upload(upload) {
     // Check if the upload was already initiated. We could check any property that will be set from the backend.
     if (!upload.chunkCount) {
       try {
-        await ChunkedUploadStorage.initiateUpload(upload);
+        await ChunkedUpload.initiateUpload(upload);
       } catch (error) {
         if (!await this.errorCallback(error, upload)) {
           return;
@@ -100,7 +100,7 @@ export default class ChunkedUploadStorage extends BaseStorage {
         if (error.request.status === 409) {
           try {
             // Restart the upload.
-            await ChunkedUploadStorage.initiateUpload(upload, error.response.data.file._actions.edit_data);
+            await ChunkedUpload.initiateUpload(upload, error.response.data.file._actions.edit_data);
 
             // eslint-disable-next-line require-atomic-updates
             upload.replacedFile = error.response.data.file;
@@ -152,7 +152,7 @@ export default class ChunkedUploadStorage extends BaseStorage {
     if (upload.size === 0) {
       return (upload.chunks.length > 0 && upload.chunks[0].state === 'active') ? 100 : 0;
     }
-    return ((ChunkedUploadStorage.getTotalChunkSize(upload) + additionalSize) / upload.size) * 100;
+    return ((ChunkedUpload.getTotalChunkSize(upload) + additionalSize) / upload.size) * 100;
   }
 
   isPausable(upload) {
@@ -168,7 +168,7 @@ export default class ChunkedUploadStorage extends BaseStorage {
     }
 
     return upload.state === 'paused'
-      && (upload.file !== null || ChunkedUploadStorage.getTotalChunkSize(upload) === upload.size);
+      && (upload.file !== null || ChunkedUpload.getTotalChunkSize(upload) === upload.size);
   }
 
   loadUploads() {
@@ -178,7 +178,7 @@ export default class ChunkedUploadStorage extends BaseStorage {
 
         response.data.items.forEach((upload) => {
           upload.storageType = upload.storage.storage_type;
-          upload.uploadType = upload.storage.upload_type;
+          upload.uploadType = upload.upload_type;
           upload.replacedFile = upload.file;
           upload.chunkCount = upload.chunk_count;
           upload.createdAt = upload.created_at;
@@ -278,7 +278,7 @@ export default class ChunkedUploadStorage extends BaseStorage {
       }
 
       // Find the next chunk index to upload.
-      const chunkIndex = ChunkedUploadStorage.findNextChunkIndex(upload);
+      const chunkIndex = ChunkedUpload.findNextChunkIndex(upload);
 
       // No index for the next chunk could be found, so we are done uploading.
       if (chunkIndex === null) {

@@ -32,6 +32,4 @@ class StorageSchema(KadiSchema):
 
     storage_type = fields.String(load_default="local", validate=_validate_storage)
 
-    upload_type = fields.String(dump_only=True)
-
     storage_name = fields.String(dump_only=True)
