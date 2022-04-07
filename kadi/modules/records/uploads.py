@@ -13,8 +13,6 @@
 # limitations under the License.
 from mimetypes import guess_type
 
-from flask import current_app
-
 from .files import get_custom_mimetype
 from .models import Chunk
 from .models import File
@@ -22,7 +20,7 @@ from kadi.ext.db import db
 from kadi.lib.db import acquire_lock
 from kadi.lib.db import update_object
 from kadi.lib.revisions.core import create_revision
-from kadi.lib.storage.local import create_default_local_storage
+from kadi.lib.storage.local import get_chunk_storage
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import signal_resource_change
 
@@ -49,19 +47,24 @@ def remove_uploads(uploads):
     if not is_iterable(uploads):
         uploads = [uploads]
 
+    chunk_storage = get_chunk_storage()
+
     for upload in uploads:
         delete_upload(upload)
         db.session.commit()
+
+        chunk_base_path = chunk_storage.create_filepath(str(upload.id))
+
+        if chunk_base_path is not None:
+            # Remove the chunks of the upload.
+            for chunk in upload.chunks:
+                chunk_storage.delete(f"{chunk_base_path}-{chunk.index}")
+                db.session.delete(chunk)
 
         storage = upload.storage
         filepath = storage.create_filepath(str(upload.id))
 
         if filepath is not None:
-            # Remove any chunks related to the upload as well.
-            for chunk in upload.chunks:
-                storage.delete(f"{filepath}-{chunk.index}")
-                db.session.delete(chunk)
-
             storage.delete(filepath)
             db.session.delete(upload)
 
@@ -94,9 +97,7 @@ def save_chunk(*, upload, file_object, index, size, checksum=None):
     chunk = Chunk.update_or_create(upload=upload, index=index, size=size)
     db.session.commit()
 
-    storage = create_default_local_storage(
-        max_size=current_app.config["UPLOAD_CHUNK_SIZE"]
-    )
+    storage = get_chunk_storage()
 
     filename = f"{upload.id}-{index}"
     filepath = storage.create_filepath(filename)
@@ -133,31 +134,39 @@ def merge_chunks(upload, task=None):
     :return: The resulting new or updated local file or ``None`` if a file to be
         replaced by the upload has already been deleted.
     """
-    storage = create_default_local_storage(
-        max_size=current_app.config["MAX_UPLOAD_SIZE"],
-    )
+    chunk_storage = get_chunk_storage()
+    chunk_path = chunk_storage.create_filepath(str(upload.id))
+
+    storage = upload.storage
     upload_path = storage.create_filepath(str(upload.id))
+
+    storage.ensure_filepath_exists(upload_path)
+    file = storage.open(upload_path, mode="wb")
 
     # Merge the uploaded chunks.
     chunks = upload.active_chunks.order_by(Chunk.index.asc())
     for index, chunk in enumerate(chunks):
-        chunk_filepath = f"{upload_path}-{chunk.index}"
-        storage.save(upload_path, chunk_filepath, append=True)
+        chunk = chunk_storage.open(f"{chunk_path}-{chunk.index}")
+
+        file.write(chunk.read())
+
+        chunk_storage.close(chunk)
 
         if task is not None:
             task.update_progress((index + 1) / upload.chunk_count * 100)
             db.session.commit()
 
-    return complete_file_upload(storage, upload)
+    storage.close(file)
+
+    return complete_file_upload(upload)
 
 
-def complete_file_upload(storage, upload):
+def complete_file_upload(upload):
     """Performs necessary steps to complete a file upload.
 
     Note that this function acquires a lock on the file being replaced by the given
     upload, if applicable, and issues one or more database commits or rollbacks.
 
-    :param storage: The storage used to store the file.
     :param upload: The :class:`.Upload` the file belong to.
     :return: The resulting new or updated local file or ``None`` if a file to be
         replaced by the upload has already been deleted.
@@ -169,6 +178,7 @@ def complete_file_upload(storage, upload):
         checksum of the file object.
     """
     try:
+        storage = upload.storage
         upload_path = storage.create_filepath(str(upload.id))
 
         storage.validate_size(upload_path, upload.size)

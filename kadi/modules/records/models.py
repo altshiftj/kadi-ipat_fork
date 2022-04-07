@@ -31,6 +31,7 @@ from kadi.lib.db import StateTimestampMixin
 from kadi.lib.db import unique_constraint
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.storage.core import get_storage
+from kadi.lib.storage.local import LocalStorage
 from kadi.lib.tags.core import TaggingMixin
 from kadi.lib.utils import SimpleReprMixin
 
@@ -475,7 +476,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         :return: The new :class:`.File` object.
         """
         if storage is None:
-            storage = {"storage_type": "local"}
+            storage = {"storage_type": LocalStorage.storage_type}
 
         file = cls(
             creator=creator,
@@ -659,7 +660,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         :return: The new :class:`.Upload` object.
         """
         if storage is None:
-            storage = {"storage_type": "local"}
+            storage = {"storage_type": LocalStorage.storage_type}
 
         if chunk_count is None:
             chunksize = current_app.config["UPLOAD_CHUNK_SIZE"]

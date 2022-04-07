@@ -12,23 +12,23 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import BaseStorage from 'scripts/lib/storage/core.js';
+import BaseUpload from 'scripts/lib/upload/core.js';
 
-export default class DirectUploadStorage extends BaseStorage {
+export default class DirectUpload extends BaseUpload {
   constructor(uploadEndpoint) {
     super();
     this.uploadType = 'direct';
     this.uploadEndpoint = uploadEndpoint;
   }
 
-  open(config) {
-    const upload = super.open(config);
+  create(config) {
+    const upload = super.create(config);
     upload.file = config.file;
     upload.size = config.size;
     return upload;
   }
 
-  async save(upload) {
+  async upload(upload) {
     const formData = new FormData();
     formData.append('storage_type', upload.storageType);
     formData.append('replace_file', upload.forceReplace || false);

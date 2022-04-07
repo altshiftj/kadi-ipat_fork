@@ -15,15 +15,16 @@ from flask import current_app
 from flask import request
 from flask_login import current_user
 from flask_login import login_required
+from streaming_form_data import ParseFailedException
 from werkzeug.exceptions import HTTPException
 from werkzeug.wsgi import make_line_iter
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
-from kadi.lib.api.core import experimental
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
+from kadi.lib.api.utils import reqbody
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiPermissionError
@@ -49,6 +50,7 @@ from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import RecordLinkSchema
 from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.records.schemas import UploadSchema
+from kadi.modules.records.streaming_uploads import check_required_fields_received
 from kadi.modules.records.streaming_uploads import create_streaming_parser
 from kadi.modules.records.streaming_uploads import StreamingContext
 from kadi.modules.records.tasks import start_merge_chunks_task
@@ -180,6 +182,10 @@ def new_upload(id, schema):
     Once the new upload is initiated, the actual file chunks can be uploaded by sending
     one or more *PUT* requests to the endpoint specified in the
     ``_actions.upload_chunk`` property of the upload.
+
+    Use this endpoint to upload larger files or when resumable uploads are required.
+    A recommendation is that files larger then the ``UPLOAD_CHUNKED_BOUNDARY``
+    defined in the config should be uploaded via this endpoint.
     """
     record = Record.query.get_active_or_404(id)
     data = schema.load_or_400()
@@ -343,31 +349,67 @@ def purge_record(id):
     " part of the error response as the ``file`` property.",
 )
 @status(413, "An upload quota was exceeded.")
-@experimental
+@reqbody(
+    {
+        "storage_type": {"type": "String"},
+        "replace_file": {"type": "Boolean"},
+        "mimetype": {"type": "String"},
+        "checksum": {"type": "String"},
+        "name": {"type": "String", "required": True},
+        "size": {"type": "Integer", "required": True},
+        "blob": {"type": "File", "required": True},
+    },
+    type="form",
+    description="The actual metadata and data of the upload. Since the data is streamed"
+    " , the order of the required fields must match the order in the description."
+    " Optional fields must be at the beginning, but can be in any order.",
+)
 def upload_file(id):
-    """Directly upload a file to the record specified by the given *id*."""
+    """Directly upload a file to the record specified by the given *id*.
+
+    Use this endpoint to upload smaller files. A recommendation is that files that
+    smaller then the `UPLOAD_CHUNKED_BOUNDARY` defined in the config should be uploaded
+    via this endpoint. This upload method does not support resumable uploads.
+    """
+    if (
+        request.content_length is not None
+        and request.content_length > current_app.config["MAX_CONTENT_LENGTH"]
+    ):
+        return json_error_response(413)
+
     record = Record.query.get_active_or_404(id)
 
     streaming_context = StreamingContext()
     streaming_context.record = record
 
-    parser = create_streaming_parser(request.headers, streaming_context)
-
     try:
+        parser = create_streaming_parser(request.headers, streaming_context)
+
         for chunk in make_line_iter(request.stream):
             parser.data_received(chunk)
     except Exception as upload_error:
+        if current_app.env == "development":
+            request.stream.exhaust()
+
         try:
             if streaming_context.upload is not None:
                 delete_upload(streaming_context.upload)
                 db.session.commit()
 
             raise upload_error
+        except ParseFailedException:
+            return json_error_response(400)
         except HTTPException:
             raise
         except Exception as e:
             current_app.logger.exception(e)
             return json_error_response(500, description="Error uploading file.")
+
+    # Check again if all required fields are received. The parser can not catch a
+    # missing field if the field is expected at the end.
+    response = check_required_fields_received(streaming_context)
+    if response is not None:
+        return response
 
     data = FileSchema().dump(streaming_context.file)
 

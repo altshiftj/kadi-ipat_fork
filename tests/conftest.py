@@ -27,12 +27,12 @@ from .fixtures.core import user_context
 from .fixtures.core import user_session
 from .fixtures.resources import dummy_access_token
 from .fixtures.resources import dummy_collection
-from .fixtures.resources import dummy_direct_storage
 from .fixtures.resources import dummy_file
 from .fixtures.resources import dummy_group
 from .fixtures.resources import dummy_image
 from .fixtures.resources import dummy_license
 from .fixtures.resources import dummy_record
+from .fixtures.resources import dummy_storage
 from .fixtures.resources import dummy_template
 from .fixtures.resources import dummy_upload
 from .fixtures.resources import dummy_user

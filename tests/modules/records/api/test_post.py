@@ -11,6 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from collections import OrderedDict
+from io import BytesIO
+
 import pytest
 from flask import current_app
 
@@ -190,7 +193,7 @@ def test_purge_record(api_client, db, dummy_access_token, dummy_record, user_con
 
 
 def test_direct_upload_success(
-    api_client, dummy_access_token, dummy_direct_storage, dummy_record
+    api_client, dummy_access_token, dummy_storage, dummy_record
 ):
     """Test the success behaviour of the "api.upload_file" endpoint."""
     client = api_client(dummy_access_token)
@@ -198,7 +201,7 @@ def test_direct_upload_success(
     response = upload_file(
         client=client,
         endpoint=url_for("api.upload_file", id=dummy_record.id),
-        storage_type=dummy_direct_storage.storage_type,
+        storage_type=dummy_storage.storage_type,
         file_name="test-file",
         data=b"Kadi direct upload test",
     )
@@ -212,17 +215,17 @@ def test_direct_upload_success(
         # Storage-type. Does not exist.
         ("not-existing-storage", "test-file", b"x", 1, 400),
         # File name. No value specified.
-        ("test-local", "", b"x", 1, 400),
+        ("local", "", b"x", 1, 400),
         # File size. Zero.
-        ("test-local", "", b"x", 0, 400),
+        ("local", "", b"x", 0, 400),
         # File size. Negative.
-        ("test-local", "", b"x", -1, 400),
+        ("local", "", b"x", -1, 400),
         # Max-upload size. Data too big.
-        ("test-local", "test-file", b"xxxxx", 5, 413),
+        ("local", "test-file", b"xxxxx", 5, 413),
         # Max-upload size. Data too big, size fits.
-        ("test-local", "test-file", b"xxxxx", 1, 413),
+        ("local", "test-file", b"xxxxx", 1, 413),
         # Max-upload size. Data fits, size exceeds max.
-        ("test-local", "test-file", b"xxxx", 5, 413),
+        ("local", "test-file", b"xxxx", 5, 413),
         # Everything wrong.
         ("not-existing-storage", "", b"xxxxxx", 5, 400),
     ],
@@ -236,14 +239,14 @@ def test_direct_upload_error(
     monkeypatch,
     api_client,
     dummy_access_token,
-    dummy_direct_storage,
+    dummy_storage,
     dummy_record,
 ):
     """Test the error behaviour of the "api.upload_file" endpoint."""
     client = api_client(dummy_access_token)
 
     monkeypatch.setitem(current_app.config, "MAX_UPLOAD_SIZE", 4)
-    monkeypatch.setattr(dummy_direct_storage, "max_size", 4)
+    monkeypatch.setattr(dummy_storage, "max_size", 4)
 
     response = upload_file(
         client,
@@ -263,7 +266,7 @@ def test_direct_upload_file_exists(
     status_code,
     api_client,
     dummy_access_token,
-    dummy_direct_storage,
+    dummy_storage,
     dummy_record,
 ):
     """Test the behaviour of the "api.upload_file" endpoint for existing files."""
@@ -273,7 +276,7 @@ def test_direct_upload_file_exists(
     response = upload_file(
         client,
         url_for("api.upload_file", id=dummy_record.id),
-        dummy_direct_storage.storage_type,
+        dummy_storage.storage_type,
         "test-file",
         b"Kadi direct upload test",
     )
@@ -284,7 +287,7 @@ def test_direct_upload_file_exists(
     response = upload_file(
         client,
         url_for("api.upload_file", id=dummy_record.id),
-        dummy_direct_storage.storage_type,
+        dummy_storage.storage_type,
         "test-file",
         b"Kadi direct upload test",
         replace_file=replace_file,
@@ -309,7 +312,7 @@ def test_direct_upload_checksum(
     status_code,
     api_client,
     dummy_access_token,
-    dummy_direct_storage,
+    dummy_storage,
     dummy_record,
 ):
     """Test the checksum handling of the "api.upload_file" endpoint."""
@@ -318,10 +321,110 @@ def test_direct_upload_checksum(
     response = upload_file(
         client,
         url_for("api.upload_file", id=dummy_record.id),
-        dummy_direct_storage.storage_type,
+        dummy_storage.storage_type,
         "test_file",
         data=b"xxxx",
         checksum=checksum,
+    )
+
+    check_api_response(response, status_code=status_code)
+
+
+@pytest.mark.parametrize(
+    "form, status_code",
+    [
+        # Success. Only required fields.
+        (
+            OrderedDict(
+                [("name", "test.txt"), ("size", 4), ("blob", BytesIO(b"xxxx"))]
+            ),
+            201,
+        ),
+        # Success. All fields.
+        (
+            OrderedDict(
+                [
+                    ("storage_type", "local"),
+                    ("replace_file", False),
+                    ("mimetype", "application/octet-stream"),
+                    ("checksum", "ea416ed0759d46a8de58f63a59077499"),
+                    ("name", "test.txt"),
+                    ("size", 4),
+                    ("blob", BytesIO(b"xxxx")),
+                ]
+            ),
+            201,
+        ),
+        # Success. All fields, but optional fields in arbitary order.
+        (
+            OrderedDict(
+                [
+                    ("checksum", "ea416ed0759d46a8de58f63a59077499"),
+                    ("mimetype", "application/octet-stream"),
+                    ("replace_file", False),
+                    ("storage_type", "local"),
+                    ("name", "test.txt"),
+                    ("size", 4),
+                    ("blob", BytesIO(b"xxxx")),
+                ]
+            ),
+            201,
+        ),
+        # Fail. Empty form.
+        (None, 400),
+        # Fail. Only required fields, but in wrong order.
+        (
+            OrderedDict(
+                [("size", 4), ("name", "test.txt"), ("blob", BytesIO(b"xxxx"))]
+            ),
+            400,
+        ),
+        # Fail. All fields, but in wrong order.
+        (
+            OrderedDict(
+                [
+                    ("storage_type", "local"),
+                    ("size", 4),
+                    ("mimetype", "application/octet-stream"),
+                    ("replace_file", False),
+                    ("name", "test.txt"),
+                    ("checksum", "ea416ed0759d46a8de58f63a59077499"),
+                    ("blob", BytesIO(b"xxxx")),
+                ]
+            ),
+            400,
+        ),
+        # Fail. Missing required field at the beginning.
+        (
+            OrderedDict([("size", 4), ("blob", BytesIO(b"xxxx"))]),
+            400,
+        ),
+        # Fail. Missing required field in the middle.
+        (
+            OrderedDict([("name", "test.txt"), ("blob", BytesIO(b"xxxx"))]),
+            400,
+        ),
+        # Fail. Missing required field at the end
+        (
+            OrderedDict([("name", "test.txt"), ("size", 4)]),
+            400,
+        ),
+    ],
+)
+def test_direct_upload_form(
+    api_client,
+    dummy_access_token,
+    dummy_record,
+    form,
+    status_code,
+):
+    """Test the general form handling of the "api.upload_file" endpoint."""
+    client = api_client(dummy_access_token)
+
+    response = client.post(
+        url_for("api.upload_file", id=dummy_record.id),
+        data=form,
+        content_type="multipart/form-data",
     )
 
     check_api_response(response, status_code=status_code)

@@ -107,7 +107,6 @@ def test_download_temporary_file(
         "select_mimetypes",
         "select_files",
         "select_link_names",
-        "select_storage_types",
     ],
 )
 def test_select_endpoints(endpoint, client, user_session):

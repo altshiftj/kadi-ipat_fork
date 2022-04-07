@@ -15,6 +15,7 @@ import hashlib
 import logging
 import os
 import warnings
+from collections import OrderedDict
 from logging.handlers import SMTPHandler
 
 import sentry_sdk
@@ -160,8 +161,13 @@ def _load_config(app, flask_env, config):
             app.config[key] = value.format(**interpolations)
 
     # Allow for the maximum content length to be at least the configured upload chunk
-    # size and maximum image size plus some additional padding of 1 MB.
-    max_size = max(app.config["UPLOAD_CHUNK_SIZE"], app.config["MAX_IMAGE_SIZE"])
+    # size, maximum size for direct uploads and maximum image size plus some additional
+    # padding of 1 MB.
+    max_size = max(
+        app.config["UPLOAD_CHUNK_SIZE"],
+        app.config["UPLOAD_CHUNKED_BOUNDARY"],
+        app.config["MAX_IMAGE_SIZE"],
+    )
     app.config["MAX_CONTENT_LENGTH"] = max_size + const.ONE_MB
 
     # Set up the manifest mapping, see also "kadi.cli.commands.assets".
@@ -281,7 +287,7 @@ def _register_capabilities(app):
 
 
 def _register_storages(app):
-    storages = {}
+    storages = OrderedDict()
 
     for storage in flatten_list(run_hook("kadi_get_storages")):
         storage_type = storage.storage_type

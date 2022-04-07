@@ -12,12 +12,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-export default class BaseStorage {
+export default class BaseUpload {
   constructor() {
     this.uploadType = null;
   }
 
-  open(config) {
+  create(config) {
     return {
       storageType: config.storageType,
       uploadType: this.uploadType,
@@ -35,26 +35,26 @@ export default class BaseStorage {
     };
   }
 
-  save() {
-    throw new Error(`Implement abstract method "save" to save files in storage '${this.uploadType}'.`);
+  upload() {
+    throw new Error(`Implement abstract method "upload" to upload files to kadi '${this.uploadType}'.`);
   }
 
   cancel() {
-    throw new Error(`Implement abstract method "cancel" to cancel uploads to storage '${this.uploadType}'.`);
+    throw new Error(`Implement abstract method "cancel" to cancel uploads to kadi '${this.uploadType}'.`);
   }
 
   getUploadProgress() {
-    throw new Error('Implement abstract method "getUploadProgress" to get the progress of uploads for storage'
-                     + ` '${this.storageType}'.`);
+    throw new Error('Implement abstract method "getUploadProgress" to get the progress of uploads of type'
+                     + ` '${this.uploadType}'.`);
   }
 
   isPausable() {
-    throw new Error(`Implement abstract method "isPausable" to check if an upload to storage '${this.uploadType}' can`
+    throw new Error(`Implement abstract method "isPausable" to check if an upload of type '${this.uploadType}' can`
                     + ' be paused.');
   }
 
   isResumable() {
-    throw new Error(`Implement abstract method "isResumable" to check if an upload to storage '${this.uploadType}' can`
+    throw new Error(`Implement abstract method "isResumable" to check if an upload of '${this.uploadType}' can`
                      + ' be resumed.');
   }
 
