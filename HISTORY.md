@@ -14,12 +14,9 @@
   terms of use and/or the privacy policy before proceeding, which is also
   configurable via the graphical sysadmin interface.
 * Added a simple text editor to directly create and edit text-based files.
-
-**Changes**
-
-* Direct upload of files is now available in production. The frontend selects
-  automatically based on the file size if a file should be uploaded directly or in
-  chunks.
+* Files can now be uploaded directly (without chunking) via the API up to a
+  certain size. The upload frontend selects the upload type automatically based
+  on the file size.
 
 **Fixes**
 
