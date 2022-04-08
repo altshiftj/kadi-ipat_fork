@@ -24,6 +24,7 @@ from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
+from kadi.lib.api.utils import check_max_content_length
 from kadi.lib.api.utils import reqbody
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
@@ -371,11 +372,7 @@ def upload_file(id):
     smaller then the `UPLOAD_CHUNKED_BOUNDARY` defined in the config should be uploaded
     via this endpoint. This upload method does not support resumable uploads.
     """
-    if (
-        request.content_length is not None
-        and request.content_length > current_app.config["MAX_CONTENT_LENGTH"]
-    ):
-        return json_error_response(413)
+    check_max_content_length()
 
     record = Record.query.get_active_or_404(id)
 
@@ -388,6 +385,7 @@ def upload_file(id):
         for chunk in make_line_iter(request.stream):
             parser.data_received(chunk)
     except Exception as upload_error:
+        # Make sure to explicitely exhaust the stream when using the development server.
         if current_app.env == "development":
             request.stream.exhaust()
 

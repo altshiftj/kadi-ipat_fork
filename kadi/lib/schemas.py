@@ -22,6 +22,7 @@ from .validation import validate_identifier as _validate_identifier
 from .validation import validate_uuid
 from .validation import validator
 from kadi.lib.api.core import json_error_response
+from kadi.lib.api.utils import check_max_content_length
 from kadi.lib.api.utils import is_internal_api_request
 
 
@@ -53,6 +54,8 @@ class KadiSchema(Schema):
             the current request.
         :return: The deserialized input.
         """
+        check_max_content_length()
+
         try:
             # Always try to parse the data, even if no correct "Content-Type" header is
             # set, which makes handling JSON data more consistent with other content

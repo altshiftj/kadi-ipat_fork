@@ -16,6 +16,7 @@ import re
 from collections import OrderedDict
 from functools import wraps
 
+from flask import abort
 from flask import current_app
 from flask import has_request_context
 from flask import request
@@ -284,3 +285,26 @@ def create_pagination_data(total, page, per_page, endpoint, **kwargs):
         data["_pagination"]["_links"]["prev"] = url_for(page=page - 1, **url_args)
 
     return data
+
+
+def check_max_content_length():
+    """Check whether the current request exceeds the maximum configured content length.
+
+    This can be used in places where the content length is not checked automatically,
+    which currently is only done when parsing form data.
+
+    Will make use of the ``MAX_CONTENT_LENGTH`` in the application's configuration. If
+    the content length is exceeded, automatically aborts the current request with a JSON
+    error response and status code 413.
+    """
+    from .core import json_error_response
+
+    if (
+        request.content_length is not None
+        and request.content_length > current_app.config["MAX_CONTENT_LENGTH"]
+    ):
+        # Make sure to explicitely exhaust the stream when using the development server.
+        if current_app.env == "development":
+            request.stream.exhaust()
+
+        abort(json_error_response(413))

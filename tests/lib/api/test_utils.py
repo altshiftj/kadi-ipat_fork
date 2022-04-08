@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import pytest
+from flask import current_app
 
 from kadi.lib.api.models import AccessToken
 from kadi.lib.api.utils import get_api_access_token
@@ -19,6 +20,7 @@ from kadi.lib.api.utils import get_api_version
 from kadi.lib.api.utils import is_api_request
 from kadi.lib.api.utils import is_internal_api_request
 from kadi.lib.web import url_for
+from tests.utils import check_api_response
 
 
 @pytest.mark.parametrize(
@@ -77,3 +79,13 @@ def test_get_api_access_token(api_client, dummy_access_token):
 
         assert access_token
         assert access_token.token_hash == AccessToken.hash_token(dummy_access_token)
+
+
+def test_check_max_content_length(monkeypatch, api_client, dummy_access_token):
+    """Check if the maximum content length is handled correctly."""
+    monkeypatch.setitem(current_app.config, "MAX_CONTENT_LENGTH", 1)
+
+    response = api_client(dummy_access_token).post(
+        url_for("api.new_record"), json="test"
+    )
+    check_api_response(response, status_code=413)
