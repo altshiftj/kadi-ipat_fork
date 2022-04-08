@@ -372,7 +372,7 @@ def check_field(on_field_received, streaming_context):
                     json_error_response(
                         400,
                         errors={
-                            target_info["name"]: "Missing data for required field."
+                            target_info["name"]: ["Missing data for required field."]
                         },
                     )
                 )
@@ -392,7 +392,7 @@ def check_required_fields_received(streaming_context):
     for target_info in streaming_context.targets:
         if target_info["required"] and not target_info["received"]:
             return json_error_response(
-                400, errors={target_info["name"]: "Missing data for required field."}
+                400, errors={target_info["name"]: ["Missing data for required field."]}
             )
 
 
