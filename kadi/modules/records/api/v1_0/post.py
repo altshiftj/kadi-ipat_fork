@@ -397,10 +397,10 @@ def upload_file(id):
                 db.session.commit()
 
             raise upload_error
-        except ParseFailedException:
-            return json_error_response(400)
         except HTTPException:
             raise
+        except ParseFailedException:
+            return json_error_response(400)
         except Exception as e:
             current_app.logger.exception(e)
             return json_error_response(500, description="Error uploading file.")
