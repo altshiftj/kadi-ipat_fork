@@ -96,7 +96,10 @@
     </div>
     {% if current_user.is_authenticated %}
       <div class="card-footer">
-        <a href="{{ config['CHANGELOG_URL'] }}" class="badge badge-primary font-weight-normal">
+        <a class="badge badge-primary font-weight-normal"
+           href="{{ config['CHANGELOG_URL'] }}"
+           target="_blank"
+           rel="noopener noreferrer">
           Kadi4Mat v{{ version }}
         </a>
       </div>
