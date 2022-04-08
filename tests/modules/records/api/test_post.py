@@ -302,7 +302,7 @@ def test_direct_upload_file_exists(
         # Correct checksum.
         ("ea416ed0759d46a8de58f63a59077499", 201),
         # Wrong checksum.
-        ("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 500),
+        ("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 400),
         # No checksum.
         (None, 201),
     ],

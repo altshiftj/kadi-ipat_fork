@@ -24,7 +24,9 @@ from kadi.ext.db import db
 from kadi.lib.api.core import json_error_response
 from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.db import update_object
+from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
+from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.format import filesize
 from kadi.lib.storage.core import get_storage
 from kadi.lib.storage.local import LocalStorage
@@ -113,9 +115,8 @@ class StorageTarget(BaseTarget):
     def on_data_received(self, chunk):
         self.size_uploaded += len(chunk)
 
-        # Check if the file size exceeds the size provided in the form (which is already
-        # validated at this point), especially since we directly write to the file
-        # rather than letting the storage check this for us.
+        # Check if the file size exceeds the size provided in the form, which itself is
+        # already known not to exceed the maximum upload size.
         if self.size_uploaded > self.max_size:
             description = f"Maximum upload size exceeded ({filesize(self.max_size)})."
 
@@ -139,7 +140,7 @@ class StorageTarget(BaseTarget):
             return
 
         if self._on_upload_finished is not None:
-            self._on_upload_finished(self.size_uploaded)
+            self._on_upload_finished()
 
 
 class StreamingForm:
@@ -333,21 +334,26 @@ def finish_upload(streaming_context):
     :param streaming_context: The :class:`.StreamingContext`.
     """
 
-    def _finish_upload(size_uploaded):
-        streaming_context.form.size = size_uploaded
-
+    def _finish_upload():
         upload = streaming_context.upload
         checksum = upload.checksum or streaming_context.calculated_checksum.hexdigest()
 
         update_object(
             upload,
-            size=size_uploaded,
             calculated_checksum=streaming_context.calculated_checksum.hexdigest(),
             checksum=checksum,
         )
 
         streaming_context.upload_started = False
-        streaming_context.file = complete_file_upload(streaming_context.upload)
+
+        try:
+            streaming_context.file = complete_file_upload(streaming_context.upload)
+        except (
+            KadiFilesizeExceededError,
+            KadiFilesizeMismatchError,
+            KadiChecksumMismatchError,
+        ) as e:
+            abort(json_error_response(400, description=str(e)))
 
     return _finish_upload
 
