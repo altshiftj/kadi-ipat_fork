@@ -360,8 +360,8 @@ def add_files(id, qparams):
             "file_type": file_upload_type,
             "current_file": current_file_data,
             "storage_types": [
-                {"id": key, "text": value.storage_name}
-                for key, value in get_storages().items()
+                {"id": key, "title": storage.storage_name}
+                for key, storage in get_storages().items()
             ],
         },
     )

@@ -15,10 +15,11 @@
 import BaseUpload from 'scripts/lib/upload/core.js';
 
 export default class DirectUpload extends BaseUpload {
-  constructor(uploadEndpoint) {
-    super();
-    this.uploadType = 'direct';
+  constructor(uploadEndpoint, onSuccess, onError) {
+    super('direct');
     this.uploadEndpoint = uploadEndpoint;
+    this.successCallback = onSuccess;
+    this.errorCallback = onError;
   }
 
   create(config) {
@@ -30,6 +31,7 @@ export default class DirectUpload extends BaseUpload {
 
   async upload(upload) {
     const formData = new FormData();
+
     formData.append('storage_type', upload.storageType);
     formData.append('replace_file', upload.forceReplace || false);
     formData.append('name', upload.file.name);
@@ -45,21 +47,10 @@ export default class DirectUpload extends BaseUpload {
   }
 
   /* eslint-disable class-methods-use-this */
-  cancel() {
+  // eslint-disable-next-line no-unused-vars
+  cancel(upload) {
     // We have nothing storage specific to cancel here.
     return Promise.resolve();
-  }
-
-  getUploadProgress(upload) {
-    return upload.progress;
-  }
-
-  isPausable() {
-    return false;
-  }
-
-  isResumable() {
-    return false;
   }
 
   async uploadFile(upload, formData) {
@@ -79,31 +70,38 @@ export default class DirectUpload extends BaseUpload {
       replaceFile: false,
     };
 
-    await axios.post(this.uploadEndpoint, formData, config)
-      .then((response) => {
-        const data = response.data;
-        upload.createdAt = data.created_at;
-        upload.viewFileEndpoint = data._links.view;
-        upload.state = 'completed';
+    try {
+      const response = await axios.post(this.uploadEndpoint, formData, config);
 
-        if (data._meta) {
-          upload.replacedFile = data._meta.replaced_file || null;
-        }
+      const data = response.data;
+      upload.createdAt = data.created_at;
+      upload.viewFileEndpoint = data._links.view;
+      upload.state = 'completed';
 
-        this.uploadCompleteCallback(upload, data);
-      })
-      .catch(async(error) => {
-        const errorResult = await this.errorCallback(error, upload);
+      if (data._meta) {
+        upload.replacedFile = data._meta.replaced_file || null;
+      }
 
-        if (error.request.status === 409 && errorResult) {
-          uploadState.replaceFile = true;
-          uploadState.retryUpload = true;
+      this.successCallback(upload, data);
+    } catch (error) {
+      // Check if the request was canceled.
+      if (axios.isCancel(error)) {
+        return uploadState;
+      }
 
-          // eslint-disable-next-line require-atomic-updates
-          upload.replacedFile = error.response.data.file;
-        }
-      })
-      .finally(() => upload.source = null);
+      const errorResult = await this.errorCallback(error, upload);
+
+      if (error.request.status === 409 && errorResult) {
+        uploadState.replaceFile = true;
+        uploadState.retryUpload = true;
+
+        // eslint-disable-next-line require-atomic-updates
+        upload.replacedFile = error.response.data.file;
+      }
+    } finally {
+      // eslint-disable-next-line require-atomic-updates
+      upload.source = null;
+    }
 
     return uploadState;
   }

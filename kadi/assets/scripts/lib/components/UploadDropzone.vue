@@ -21,7 +21,7 @@
          @dragenter.stop.prevent="isDragging = true"
          @dragleave.stop.prevent="isDragging = false"
          @drop.stop.prevent="dropFiles">
-      <div class="text-muted">{{ $t('Drop files here or click to upload.') }}</div>
+      <div class="text-muted mx-3">{{ $t('Drop files here or click to upload.') }}</div>
     </div>
     <input multiple type="file" class="input" @change="inputChange" ref="input">
   </div>

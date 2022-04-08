@@ -13,8 +13,9 @@
  * limitations under the License. */
 
 export default class BaseUpload {
-  constructor() {
-    this.uploadType = null;
+  constructor(uploadType, resumable = false) {
+    this.uploadType = uploadType;
+    this.resumable = resumable;
   }
 
   create(config) {
@@ -35,42 +36,27 @@ export default class BaseUpload {
     };
   }
 
-  upload() {
-    throw new Error(`Implement abstract method "upload" to upload files to kadi '${this.uploadType}'.`);
+  /* eslint-disable no-unused-vars */
+  upload(upload) {
+    throw new Error(`Not implemented for upload type '${this.uploadType}'.`);
   }
 
-  cancel() {
-    throw new Error(`Implement abstract method "cancel" to cancel uploads to kadi '${this.uploadType}'.`);
+  cancel(upload) {
+    throw new Error(`Not implemented for upload type '${this.uploadType}'.`);
   }
 
-  getUploadProgress() {
-    throw new Error('Implement abstract method "getUploadProgress" to get the progress of uploads of type'
-                     + ` '${this.uploadType}'.`);
+  isPausable(upload) {
+    if (this.resumable) {
+      throw new Error(`Not implemented for upload type '${this.uploadType}'.`);
+    }
+    return false;
   }
 
-  isPausable() {
-    throw new Error(`Implement abstract method "isPausable" to check if an upload of type '${this.uploadType}' can`
-                    + ' be paused.');
+  isResumable(upload) {
+    if (this.resumable) {
+      throw new Error(`Not implemented for upload type '${this.uploadType}'.`);
+    }
+    return false;
   }
-
-  isResumable() {
-    throw new Error(`Implement abstract method "isResumable" to check if an upload of '${this.uploadType}' can`
-                     + ' be resumed.');
-  }
-
-  onPause(pauseCallback) {
-    this.pauseCallback = pauseCallback;
-  }
-
-  onCancel(cancelCallback) {
-    this.cancelCallback = cancelCallback;
-  }
-
-  onComplete(uploadCompleteCallback) {
-    this.uploadCompleteCallback = uploadCompleteCallback;
-  }
-
-  onError(errorCallback) {
-    this.errorCallback = errorCallback;
-  }
+  /* eslint-enable no-unused-vars */
 }

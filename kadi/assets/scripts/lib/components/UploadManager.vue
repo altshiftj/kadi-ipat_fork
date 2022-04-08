@@ -41,17 +41,15 @@
         </div>
       </div>
     </div>
-    <div class="row align-items-end mb-3">
-      <div class="col-lg-6 mb-2 mb-lg-0">
+    <div class="row align-items-center mb-2">
+      <div class="col-lg-8 mb-2 mb-lg-0">
         <slot></slot>
       </div>
-      <div class="col-lg-6 d-lg-flex justify-content-end mb-2 mb-lg-0 align-items-center">
-        <span class="text-muted">{{ $t('Storage type:') }}</span>
-        <select class="custom-select custom-select-sm w-50 ml-2"
-                v-model="selectedStorage">
-          <option v-for="storageType in storageTypes"
-                  :value="storageType.id"
-                  :key="storageType.id">{{ storageType.text }}
+      <div class="col-lg-4 d-flex align-items-center mb-2 mb-lg-0">
+        <span class="text-muted flex-shrink-0 mr-2">{{ $t('Storage type:') }}</span>
+        <select class="custom-select custom-select-sm" v-model="selectedStorage">
+          <option v-for="storageType in storageTypes" :value="storageType.id" :key="storageType.id">
+            {{ storageType.title }}
           </option>
         </select>
       </div>
@@ -72,21 +70,21 @@
             <button type="button"
                     class="btn btn-primary"
                     :title="$t('Resume all uploads')"
-                    :disabled="!resumable"
+                    :disabled="!uploadsResumable"
                     @click="resumeUploads(null)">
               <i class="fa-solid fa-play"></i>
             </button>
             <button type="button"
                     class="btn btn-primary"
                     :title="$t('Pause all uploads')"
-                    :disabled="!pausable"
+                    :disabled="!uploadsPausable"
                     @click="pauseUploads(false)">
               <i class="fa-solid fa-pause"></i>
             </button>
             <button type="button"
                     class="btn btn-primary"
                     :title="$t('Cancel all uploads')"
-                    :disabled="!cancelable"
+                    :disabled="!uploadsCancelable"
                     @click="cancelUploads(false)">
               <i class="fa-solid fa-ban"></i>
             </button>
@@ -95,8 +93,8 @@
       </div>
     </div>
     <div class="card"
-         :class="{'mb-3': index < uploads.length - 1}"
          v-for="(upload, index) in paginatedUploads"
+         :class="{'mb-3': index < uploads.length - 1}"
          :key="upload.id">
       <div class="card-body py-2">
         <div class="form-row align-items-center" :class="{'mb-2': upload.state !== 'completed'}">
@@ -129,14 +127,14 @@
                       class="btn btn-light"
                       :title="$t('Pause upload')"
                       @click="pauseUploads(false, upload)"
-                      v-if="isPausable(upload)">
+                      v-if="supportsResuming(upload) && isPausable(upload)">
                 <i class="fa-solid fa-pause"></i>
               </button>
               <button type="button"
                       class="btn btn-light"
                       :title="$t('Resume upload')"
                       @click="resumeUploads(upload)"
-                      v-if="upload.state === 'paused'">
+                      v-if="supportsResuming(upload) && upload.state === 'paused'">
                 <i class="fa-solid fa-play" v-if="isResumable(upload)"></i>
                 <i class="fa-solid fa-folder-open" v-else></i>
               </button>
@@ -185,9 +183,9 @@
 </style>
 
 <script>
-import UploadDropzone from 'scripts/lib/components/UploadDropzone.vue';
 import ChunkedUpload from 'scripts/lib/upload/chunked.js';
 import DirectUpload from 'scripts/lib/upload/direct.js';
+import UploadDropzone from 'scripts/lib/components/UploadDropzone.vue';
 
 export default {
   components: {
@@ -219,10 +217,6 @@ export default {
     directUploadEndpoint: String,
     storageTypes: Array,
     chunkedUploadBoundary: Number,
-    experimentalFeatures: {
-      type: Boolean,
-      default: kadi.globals.experimental_features,
-    },
     perPage: {
       type: Number,
       default: 5,
@@ -243,13 +237,13 @@ export default {
     uploadInProgress() {
       return this.uploads.slice().some((upload) => upload.state === 'uploading');
     },
-    pausable() {
-      return this.uploads.slice().some((upload) => this.uploadTypes[upload.uploadType].isPausable(upload));
+    uploadsResumable() {
+      return this.uploads.slice().some((upload) => this.supportsResuming(upload) && this.isResumable(upload));
     },
-    resumable() {
-      return this.uploads.slice().some((upload) => this.isResumable(upload));
+    uploadsPausable() {
+      return this.uploads.slice().some((upload) => this.supportsResuming(upload) && this.isPausable(upload));
     },
-    cancelable() {
+    uploadsCancelable() {
       return this.uploads.slice().some((upload) => ['pending', 'uploading', 'paused'].includes(upload.state));
     },
     uploadsCompletedText() {
@@ -343,6 +337,7 @@ export default {
     },
 
     async handleFileReplacement(upload) {
+      // Check if an existing file should be replaced without asking for confirmation.
       if (upload.forceReplace) {
         return true;
       }
@@ -373,7 +368,7 @@ export default {
     },
 
     async handleFileExists(upload) {
-      // Existing file should not be replaced.
+      // Check if an existing file should not be replaced without asking for confirmation.
       if (upload.skipReplace) {
         this.cancelUploads(true, upload);
         return false;
@@ -385,8 +380,11 @@ export default {
     },
 
     async handleError(error, upload) {
+      // Handle file already existing.
       if (error.request.status === 409) {
-        // Handle file already existing.
+        // Reset the progress of the upload, in case the actual upload process was already started.
+        upload.progress = 0;
+
         const replaceFile = await this.handleFileExists(upload);
         return replaceFile;
       }
@@ -420,11 +418,11 @@ export default {
 
       upload.state = 'uploading';
 
-      // Start the actual upload of the file.
+      // Start the provider specific upload.
       await this.uploadTypes[upload.uploadType].upload(upload);
 
-      // Remove the upload from the queue regardless of whether it was successful or not. At this point, the storage
-      // tried its best to upload the file, so we are done.
+      // Remove the upload from the queue regardless of whether it was successful or not. At this point, the upload
+      // provider tried its best to upload the file, so we are done.
       kadi.utils.removeFromList(this.uploadQueue, upload);
     },
 
@@ -462,7 +460,7 @@ export default {
           _upload.source = null;
         }
 
-        // Cancel the storage specific upload.
+        // Cancel the provider specific upload.
         this.uploadTypes[_upload.uploadType].cancel(_upload)
           .then(() => _removeUpload(_upload))
           .catch((error) => {
@@ -484,9 +482,7 @@ export default {
       }
 
       for (const _upload of uploads) {
-        const storage = this.uploadTypes[_upload.uploadType];
-
-        if (!storage.isPausable(_upload)) {
+        if (!this.supportsResuming(_upload) || !this.isPausable(_upload)) {
           continue;
         }
 
@@ -504,19 +500,21 @@ export default {
 
     resumeUploads(upload = null) {
       if (upload !== null) {
-        if (this.isResumable(upload)) {
-          // The upload was started in the current session or has no missing chunks.
-          upload.state = 'pending';
-          this.uploadQueue.push(upload);
-        } else {
-          // The upload was started in a previous session and is still missing chunks.
-          this.resumedUpload = upload;
-          this.$refs.resumeFileInput.click();
+        if (this.supportsResuming(upload)) {
+          if (this.isResumable(upload)) {
+            // The upload is directly resumable.
+            upload.state = 'pending';
+            this.uploadQueue.push(upload);
+          } else {
+            // The upload was started in a previous session, so a new file needs to be selected.
+            this.resumedUpload = upload;
+            this.$refs.resumeFileInput.click();
+          }
         }
       } else {
-        // We only take the first case mentioned above into account for bulk resuming.
+        // For bulk resuming, we only take uploads that are directly resumable into account.
         for (const _upload of this.uploads.slice()) {
-          if (this.isResumable(_upload)) {
+          if (this.supportsResuming(_upload) && this.isResumable(_upload)) {
             _upload.state = 'pending';
             this.uploadQueue.push(_upload);
           }
@@ -524,12 +522,16 @@ export default {
       }
     },
 
+    supportsResuming(upload) {
+      return this.uploadTypes[upload.uploadType].resumable;
+    },
+
     isResumable(upload) {
       return this.uploadTypes[upload.uploadType].isResumable(upload);
     },
 
     isPausable(upload) {
-      return ['pending', 'uploading'].includes(upload.state) && upload.uploadType === 'chunked';
+      return this.uploadTypes[upload.uploadType].isPausable(upload);
     },
 
     beforeUnload(e) {
@@ -542,32 +544,33 @@ export default {
     },
   },
   mounted() {
-    const chunkedUploadStorage = new ChunkedUpload(this.newUploadEndpoint, this.getUploadsEndpoint);
+    const chunkedUploadProvider = new ChunkedUpload(
+      this.newUploadEndpoint,
+      this.getUploadsEndpoint,
+      (upload, data) => this.$emit('upload-completed', data._meta.file, upload.origin),
+      this.handleError,
+      this.cancelUploads,
+      this.pauseUploads,
+    );
 
-    chunkedUploadStorage.onComplete((upload, data) => this.$emit('upload-completed', data._meta.file, upload.origin));
-    chunkedUploadStorage.onPause(this.pauseUploads);
-    chunkedUploadStorage.onCancel(this.cancelUploads);
-    chunkedUploadStorage.onError(this.handleError);
+    this.uploadTypes.chunked = chunkedUploadProvider;
 
-    this.uploadTypes.chunked = chunkedUploadStorage;
-
-    const directUploadStorage = new DirectUpload(this.directUploadEndpoint);
-
-    directUploadStorage.onComplete((upload, data) => this.$emit('upload-completed', data, upload.origin));
-    directUploadStorage.onPause(this.pauseUploads);
-    directUploadStorage.onCancel(this.cancelUploads);
-    directUploadStorage.onError(this.handleError);
-
-    this.uploadTypes.direct = directUploadStorage;
-
-    // Get the active uploads so the user can resume them.
-    chunkedUploadStorage.loadUploads()
+    // Get all incomplete uploads so the user can resume them.
+    chunkedUploadProvider.loadUploads()
       .then((fetchedUploads) => {
         this.uploads = this.uploads.concat(fetchedUploads);
       })
       .catch((error) => {
         kadi.alert($t('Error loading uploads.'), {request: error.request});
       });
+
+    const directUploadProvider = new DirectUpload(
+      this.directUploadEndpoint,
+      (upload, data) => this.$emit('upload-completed', data, upload.origin),
+      this.handleError,
+    );
+
+    this.uploadTypes.direct = directUploadProvider;
 
     window.addEventListener('beforeunload', this.beforeUnload);
 

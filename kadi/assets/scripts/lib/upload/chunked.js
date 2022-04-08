@@ -15,11 +15,14 @@
 import BaseUpload from 'scripts/lib/upload/core.js';
 
 export default class ChunkedUpload extends BaseUpload {
-  constructor(newUploadEndpoint, getUploadsEndpoint) {
-    super();
-    this.uploadType = 'chunked';
+  constructor(newUploadEndpoint, getUploadsEndpoint, onSuccess, onError, onCancel, onPause) {
+    super('chunked', true);
     this.newUploadEndpoint = newUploadEndpoint;
     this.getUploadsEndpoint = getUploadsEndpoint;
+    this.successCallback = onSuccess;
+    this.errorCallback = onError;
+    this.cancelCallback = onCancel;
+    this.pauseCallback = onPause;
   }
 
   static initiateUpload(upload, endpoint = null) {
@@ -67,6 +70,14 @@ export default class ChunkedUpload extends BaseUpload {
   static getTotalChunkSize(upload) {
     // eslint-disable-next-line no-param-reassign
     return upload.chunks.reduce((acc, chunk) => (chunk.state === 'active' ? acc += chunk.size : acc), 0);
+  }
+
+  static getUploadProgress(upload, additionalSize = 0) {
+    // Special case for files with a size of 0.
+    if (upload.size === 0) {
+      return (upload.chunks.length > 0 && upload.chunks[0].state === 'active') ? 100 : 0;
+    }
+    return ((ChunkedUpload.getTotalChunkSize(upload) + additionalSize) / upload.size) * 100;
   }
 
   create(config) {
@@ -138,21 +149,12 @@ export default class ChunkedUpload extends BaseUpload {
   }
 
   /* eslint-disable class-methods-use-this */
-
   cancel(upload) {
     if (upload.deleteUploadEndpoint) {
       return axios.delete(upload.deleteUploadEndpoint);
     }
 
     return Promise.resolve();
-  }
-
-  getUploadProgress(upload, additionalSize = 0) {
-    // Special case for files with a size of 0.
-    if (upload.size === 0) {
-      return (upload.chunks.length > 0 && upload.chunks[0].state === 'active') ? 100 : 0;
-    }
-    return ((ChunkedUpload.getTotalChunkSize(upload) + additionalSize) / upload.size) * 100;
   }
 
   isPausable(upload) {
@@ -187,7 +189,7 @@ export default class ChunkedUpload extends BaseUpload {
           upload.deleteUploadEndpoint = upload._actions.delete;
           upload.getStatusEndpoint = upload._links.status;
           upload.chunkSize = response.data._meta.chunk_size;
-          upload.progress = this.getUploadProgress(upload);
+          upload.progress = ChunkedUpload.getUploadProgress(upload);
           upload.file = null;
           upload.source = null;
           upload.viewFileEndpoint = null;
@@ -205,41 +207,6 @@ export default class ChunkedUpload extends BaseUpload {
       });
   }
 
-  finalizeUpload(upload) {
-    let timeout = 0;
-
-    const _updateStatus = () => {
-      if (timeout < 30000) {
-        timeout += 1000;
-      }
-
-      axios.get(upload.getStatusEndpoint)
-        .then((response) => {
-          const data = response.data;
-          if (data._meta.file) {
-            // The upload finished successfully.
-            upload.state = 'completed';
-            upload.viewFileEndpoint = data._meta.file._links.view;
-
-            this.uploadCompleteCallback(upload, data);
-          } else if (data._meta.error) {
-            // The upload finished with an error.
-            kadi.alert(data._meta.error);
-
-            this.cancelCallback(true, upload);
-          } else {
-            // The upload is still processing.
-            window.setTimeout(_updateStatus, timeout);
-          }
-        })
-        .catch((error) => {
-          kadi.alert($t('Error updating upload status.'), {request: error.request});
-        });
-    };
-
-    window.setTimeout(_updateStatus, 100);
-  }
-
   uploadChunk(upload, blob, index) {
     // The chunk and its metadata is uploaded using multipart/form-data encoding.
     const chunkFormData = new FormData();
@@ -254,7 +221,10 @@ export default class ChunkedUpload extends BaseUpload {
     const config = {
       onUploadProgress: (e) => {
         // Stop the progress from jumping around when pausing the upload.
-        upload.progress = Math.max(this.getUploadProgress(upload, Math.min(e.loaded, blob.size)), upload.progress);
+        upload.progress = Math.max(
+          ChunkedUpload.getUploadProgress(upload, Math.min(e.loaded, blob.size)),
+          upload.progress,
+        );
       },
       cancelToken: source.token,
     };
@@ -262,7 +232,7 @@ export default class ChunkedUpload extends BaseUpload {
     return axios.put(upload.uploadChunkEndpoint, chunkFormData, config)
       .then((response) => {
         upload.chunks = response.data.chunks;
-        upload.progress = this.getUploadProgress(upload);
+        upload.progress = ChunkedUpload.getUploadProgress(upload);
       })
       .finally(() => upload.source = null);
   }
@@ -302,7 +272,7 @@ export default class ChunkedUpload extends BaseUpload {
           await this.uploadChunk(upload, blob, chunkIndex);
           break;
         } catch (error) {
-          // Check if the request was canceled from outside.
+          // Check if the request was canceled.
           if (axios.isCancel(error)) {
             return false;
           }
@@ -329,5 +299,39 @@ export default class ChunkedUpload extends BaseUpload {
     return true;
   }
 
+  finalizeUpload(upload) {
+    let timeout = 0;
+
+    const _updateStatus = () => {
+      if (timeout < 30000) {
+        timeout += 1000;
+      }
+
+      axios.get(upload.getStatusEndpoint)
+        .then((response) => {
+          const data = response.data;
+          if (data._meta.file) {
+            // The upload finished successfully.
+            upload.state = 'completed';
+            upload.viewFileEndpoint = data._meta.file._links.view;
+
+            this.successCallback(upload, data);
+          } else if (data._meta.error) {
+            // The upload finished with an error.
+            kadi.alert(data._meta.error);
+
+            this.cancelCallback(true, upload);
+          } else {
+            // The upload is still processing.
+            window.setTimeout(_updateStatus, timeout);
+          }
+        })
+        .catch((error) => {
+          kadi.alert($t('Error updating upload status.'), {request: error.request});
+        });
+    };
+
+    window.setTimeout(_updateStatus, 100);
+  }
   /* eslint-enable class-methods-use-this */
 }
