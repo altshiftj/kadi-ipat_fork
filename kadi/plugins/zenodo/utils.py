@@ -156,6 +156,10 @@ class ZipStreamGenerator(BaseStreamGenerator):
         for record in record_or_records:
             # Add all record files to the ZIP stream.
             for file in record.active_files:
+                # Ignore empty files.
+                if file.size == 0:
+                    continue
+
                 filepath = file.storage.create_filepath(str(file.id))
 
                 if filepath is not None:

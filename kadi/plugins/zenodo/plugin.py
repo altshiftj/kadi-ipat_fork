@@ -244,6 +244,10 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
                 num_files = resource.active_files.count()
 
                 for index, file in enumerate(resource.active_files):
+                    # Ignore empty files.
+                    if file.size == 0:
+                        continue
+
                     with open_file(file) as f:
                         if f is None:
                             continue
