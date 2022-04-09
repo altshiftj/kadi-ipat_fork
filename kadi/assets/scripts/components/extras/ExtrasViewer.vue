@@ -42,101 +42,83 @@
           :class="{'extra-nested': depth % 2 == 1}"
           v-for="(extra, index) in extras_"
           :key="extra.id">
-        <div v-if="kadi.utils.isNestedType(extra.type)">
-          <div class="row align-items-center" :class="{'mb-1': extra.value.length > 0 && !extra.isCollapsed}">
-            <div :class="{'col-md-4': showToolbar, 'col-md-5': !showToolbar}">
-              <collapse-item show-icon-class=""
-                             hide-icon-class=""
-                             :id="extra.id"
-                             :is-collapsed="extra.isCollapsed"
-                             @collapse="extra.isCollapsed = $event">
-                <strong>{{ extra.key || `(${index + 1})` }}</strong>
-              </collapse-item>
-            </div>
-            <div :class="{'col-md-4': showToolbar, 'col-md-5': !showToolbar}">
-              <collapse-item show-icon-class=""
-                             hide-icon-class=""
-                             :id="extra.id"
-                             :is-collapsed="extra.isCollapsed"
-                             @collapse="extra.isCollapsed = $event"
-                             v-if="extra.isCollapsed && extra.value.length > 0">
-                <strong>{...}</strong>
-              </collapse-item>
-            </div>
-            <div class="col-md-2 d-md-flex justify-content-end">
-              <small class="text-muted" :class="{'mr-3': !showToolbar}">
-                {{ extra.type | prettyTypeName | capitalize }}
-              </small>
-            </div>
-            <div class="col-md-2 d-md-flex justify-content-end" v-if="showToolbar">
-              <a :title="$t('Edit extra')"
-                 :class="toolbarBtnClasses"
-                 :href="getEditLink(extra, index)"
-                 v-if="editEndpoint">
-                <i class="fa-solid fa-pencil"></i>
-                <span class="d-md-none">{{ $t('Edit extra') }}</span>
-              </a>
-            </div>
+        <div class="row align-items-center"
+             :class="{'mb-1': kadi.utils.isNestedType(extra.type) && extra.value.length > 0 && !extra.isCollapsed}">
+          <!-- Key. -->
+          <div class="col-md-4">
+            <span v-if="!kadi.utils.isNestedType(extra.type)">{{ extra.key || `(${index + 1})` }}</span>
+            <collapse-item show-icon-class=""
+                           hide-icon-class=""
+                           :id="extra.id"
+                           :is-collapsed="extra.isCollapsed"
+                           @collapse="extra.isCollapsed = $event"
+                           v-if="kadi.utils.isNestedType(extra.type)">
+              <strong>{{ extra.key || `(${index + 1})` }}</strong>
+            </collapse-item>
           </div>
-          <div v-if="extra.value.length > 0">
-            <div :id="extra.id" class="collapse show">
-              <extras-viewer :extras="extra.value"
-                             :edit-endpoint="editEndpoint"
-                             :show-validation="showValidation"
-                             :nested-type="extra.type"
-                             :nested-keys="[...nestedKeys, extra.key || index]"
-                             :depth="depth + 1">
-              </extras-viewer>
-            </div>
-          </div>
-        </div>
-        <div v-if="!kadi.utils.isNestedType(extra.type)">
-          <div class="row align-items-center">
-            <div :class="{'col-md-4': showToolbar, 'col-md-5': !showToolbar}">
-              {{ extra.key || `(${index + 1})` }}
-            </div>
-            <div :class="{'col-md-4': showToolbar, 'col-md-5': !showToolbar}">
-              <span v-if="extra.value !== null">
-                <span v-if="extra.type === 'date'">
-                  <local-timestamp :timestamp="extra.value"></local-timestamp>
-                </span>
-                <span v-else>{{ extra.value }}</span>
-              </span>
+          <!-- Value and unit. -->
+          <div class="col-md-5">
+            <div v-if="!kadi.utils.isNestedType(extra.type)">
               <span v-if="extra.value === null">
                 <em>null</em>
               </span>
+              <span v-else>
+                <span v-if="extra.type !== 'date'">{{ extra.value }}</span>
+                <local-timestamp :timestamp="extra.value" v-else></local-timestamp>
+              </span>
               <span class="text-muted">{{ extra.unit }}</span>
             </div>
-            <div class="col-md-2 d-md-flex justify-content-end">
-              <small class="text-muted" :class="{'mr-3': !showToolbar}">
-                {{ extra.type | prettyTypeName | capitalize }}
-              </small>
-            </div>
-            <div class="col-md-2 d-md-flex justify-content-end" v-if="showToolbar">
-              <a :title="$t('Edit extra')"
-                 :class="toolbarBtnClasses"
-                 :href="getEditLink(extra, index)"
-                 v-if="editEndpoint">
-                <i class="fa-solid fa-pencil"></i>
-                <span class="d-md-none">{{ $t('Edit extra') }}</span>
-              </a>
-              <button type="button"
-                      class="d-block d-md-inline"
-                      :title="$t('Toggle validation')"
-                      :class="toolbarBtnClasses"
-                      @click="extra.showValidation = !extra.showValidation"
-                      v-if="showValidation && extra.validation">
-                <i class="fa-solid fa-angle-up" v-if="extra.showValidation"></i>
-                <i class="fa-solid fa-angle-down" v-else></i>
-                <span class="d-md-none">{{ $t('Toggle validation') }}</span>
-              </button>
-            </div>
+            <collapse-item show-icon-class=""
+                           hide-icon-class=""
+                           :id="extra.id"
+                           :is-collapsed="extra.isCollapsed"
+                           @collapse="extra.isCollapsed = $event"
+                           v-if="kadi.utils.isNestedType(extra.type) && extra.isCollapsed && extra.value.length > 0">
+              <strong>{...}</strong>
+            </collapse-item>
           </div>
-          <div class="mt-3" v-if="extra.showValidation">
-            <div class="row text-muted mb-2 mb-md-0" v-for="(value, key) in extra.validation" :key="key">
-              <div :class="{'col-md-4': showToolbar, 'col-md-5': !showToolbar}">{{ key | capitalize }}</div>
-              <div :class="{'col-md-4': showToolbar, 'col-md-5': !showToolbar}">{{ value }}</div>
-            </div>
+          <!-- Type. -->
+          <div class="col-md-2 d-md-flex justify-content-end">
+            <small class="text-muted mr-3">
+              {{ extra.type | prettyTypeName | capitalize }}
+            </small>
+          </div>
+          <!-- Edit link and validation toggle. -->
+          <div class="col-md-1 d-md-flex justify-content-end">
+            <button type="button"
+                    class="float-right mr-3 mr-md-0"
+                    :title="$t('Toggle validation')"
+                    :class="toolbarBtnClasses"
+                    @click="extra.showValidation = !extra.showValidation"
+                    v-if="extra.validation">
+              <i class="fa-solid fa-angle-up" v-if="extra.showValidation"></i>
+              <i class="fa-solid fa-angle-down" v-else></i>
+              <span class="d-md-none">{{ $t('Toggle validation') }}</span>
+            </button>
+            <a :title="$t('Edit extra')"
+               :class="toolbarBtnClasses"
+               :href="getEditLink(extra, index)"
+               v-if="editEndpoint">
+              <i class="fa-solid fa-pencil"></i>
+              <span class="d-md-none">{{ $t('Edit extra') }}</span>
+            </a>
+          </div>
+        </div>
+        <div v-if="extra.showValidation">
+          <hr class="my-1">
+          <div class="row text-muted mb-2 mb-md-0" v-for="(value, key) in extra.validation" :key="key">
+            <div class="col-md-4">{{ key | capitalize }}</div>
+            <div class="col-md-8">{{ value }}</div>
+          </div>
+        </div>
+        <div v-if="kadi.utils.isNestedType(extra.type) && extra.value.length > 0">
+          <div :id="extra.id" class="collapse show">
+            <extras-viewer :extras="extra.value"
+                           :edit-endpoint="editEndpoint"
+                           :nested-type="extra.type"
+                           :nested-keys="[...nestedKeys, extra.key || index]"
+                           :depth="depth + 1">
+            </extras-viewer>
           </div>
         </div>
       </li>
@@ -176,10 +158,6 @@ export default {
       type: String,
       default: 'key',
     },
-    showValidation: {
-      type: Boolean,
-      default: false,
-    },
     nestedType: {
       type: String,
       default: null,
@@ -196,9 +174,6 @@ export default {
   computed: {
     toolbarBtnClasses() {
       return 'btn btn-sm text-toolbar py-0 px-0 px-md-2 mr-1';
-    },
-    showToolbar() {
-      return this.editEndpoint !== null || this.showValidation;
     },
     hasNestedType() {
       for (const extra of this.extras_) {

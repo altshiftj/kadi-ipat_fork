@@ -16,6 +16,7 @@
 <template>
   <div class="form-group mb-4">
     <div class="form-row" :class="{'drag-extra': extra.isDragging}">
+      <!-- Type selection. -->
       <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}">
         <select class="custom-select custom-select-sm"
                 tabindex="-1"
@@ -35,6 +36,7 @@
           <div class="invalid-feedback" v-for="error in extra.type.errors" :key="error">{{ error }}</div>
         </div>
       </div>
+      <!-- Key input. -->
       <div class="col-xl-4 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
@@ -53,6 +55,7 @@
           <div class="invalid-feedback" v-for="error in extra.key.errors" :key="error">{{ error }}</div>
         </div>
       </div>
+      <!-- Value input or selection and validation toggle. -->
       <div class="mb-1 mb-xl-0" :class="{'col-xl-3': showUnit, 'col-xl-5': !showUnit, 'mr-3 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
@@ -104,6 +107,7 @@
           <div class="invalid-feedback" v-for="error in extra.value.errors" :key="error">{{ error }}</div>
         </div>
       </div>
+      <!-- Unit input. -->
       <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}" v-show="showUnit">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
@@ -118,6 +122,7 @@
           <div class="invalid-feedback" v-for="error in extra.unit.errors" :key="error">{{ error }}</div>
         </div>
       </div>
+      <!-- Remove and/or duplication buttons. -->
       <div class="col-xl-1" :class="{'mr-3 mr-xl-0': nestedType}">
         <div class="d-none d-xl-block pr-2">
           <button type="button"
@@ -308,7 +313,7 @@ export default {
       }
 
       this.prevType = this.extra.type.value;
-      // No need to create a checkpoint here, since changing a type also triggers the "validation" function, which will
+      // No need to create a checkpoint here, since changing a type also triggers the "validate" function, which will
       // create the checkpoint only after possible changes in the validation based on the type have occured as well.
     },
     changeString(prop, value) {

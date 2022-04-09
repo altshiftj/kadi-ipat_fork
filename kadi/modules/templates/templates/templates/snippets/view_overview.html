@@ -84,8 +84,7 @@
         <extras-viewer {% if can_update_template %}
                        edit-endpoint="{{ url_for('templates.edit_template', id=template.id) }}"
                        {% endif %}
-                       :extras="{{ template.data.extras | escaped_json }}"
-                       :show-validation="true">
+                       :extras="{{ template.data.extras | escaped_json }}">
           <strong>Extras</strong>
         </extras-viewer>
       {% endif %}
@@ -96,8 +95,7 @@
         <extras-viewer {% if can_update_template %}
                        edit-endpoint="{{ url_for('templates.edit_template', id=template.id) }}"
                        {% endif %}
-                       :extras="{{ template.data | escaped_json }}"
-                       :show-validation="true">
+                       :extras="{{ template.data | escaped_json }}">
           <strong>Extras</strong>
         </extras-viewer>
       {% else %}
