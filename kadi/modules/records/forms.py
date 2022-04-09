@@ -407,7 +407,10 @@ class ChunkForm(KadiForm):
     :param chunk_size: The configured chunk size.
     """
 
-    blob = FileField(validators=[DataRequired()])
+    checksum = StringField(
+        filters=[strip],
+        validators=[Length(max=File.Meta.check_constraints["name"]["length"]["max"])],
+    )
 
     index = IntegerField(
         validators=[
@@ -429,10 +432,7 @@ class ChunkForm(KadiForm):
         ],
     )
 
-    checksum = StringField(
-        filters=[strip],
-        validators=[Length(max=File.Meta.check_constraints["name"]["length"]["max"])],
-    )
+    blob = FileField(validators=[DataRequired()])
 
     def __init__(self, chunk_count, chunk_size, *args, **kwargs):
         self.chunk_count = chunk_count

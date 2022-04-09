@@ -66,35 +66,46 @@ from kadi.lib.schemas import NonEmptyString
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-def _reqbody_field(name, meta, indent=4):
-    line = f"{indent * ' '}* **{name}**"
+def _reqform(form_data):
+    for name, meta in form_data:
+        line = f"    * **{name}**"
 
-    if meta.get("required", False):
-        line += " (*Required*)"
+        if "required" in meta:
+            line += " (*Required*)"
 
-    if meta.get("many", False):
-        line += f" - [{meta['type']}]"
-    else:
-        line += f" - {meta['type']}"
+        line += f" - {meta.get('type', 'String')}"
 
-    if meta.get("default", missing) != missing:
-        line += f" (*Default:* ``{json.dumps(meta['default'])}``)"
+        if "default" in meta:
+            line += f" (*Default:* ``{meta['default']}``)"
 
-    yield line
+        yield line
 
 
 def _reqschema(fields, indent=4):
-    for name, reqschema_meta in fields.items():
-        yield from _reqbody_field(name, reqschema_meta, indent=indent)
+    for name, meta in fields.items():
+        line = f"{indent * ' '}* **{name}**"
 
-        if "nested" in reqschema_meta:
+        if meta.get("required", False):
+            line += " (*Required*)"
+
+        if meta.get("many", False):
+            line += f" - [{meta['type']}]"
+        else:
+            line += f" - {meta['type']}"
+
+        if meta.get("default", missing) != missing:
+            line += f" (*Default:* ``{json.dumps(meta['default'])}``)"
+
+        yield line
+
+        if "nested" in meta:
             yield ""
-            yield from _reqschema(reqschema_meta["nested"], indent + 2)
+            yield from _reqschema(meta["nested"], indent + 2)
             yield ""
 
 
 def _get_reqschema_fields(schema):
-    # If a type is not included here, we currently just use "object" as fallback.
+    # If a type is not included here, we currently just use "Object" as fallback.
     type_mapping = {
         NonEmptyString: "String",
         fields.String: "String",
@@ -223,25 +234,34 @@ def http_directive(method, paths, docstring, apidoc_meta):
 
             yield qparam
 
-    # Request body, either given directly or via schema.
-    if "reqbody" in apidoc_meta or "reqschema" in apidoc_meta:
-        reqbody_meta = apidoc_meta.get("reqbody") or apidoc_meta["reqschema"]
-        reqbody_types = {"form": "form data", "json": "JSON object"}
+    # JSON request body via a marshmallow schema.
+    if "reqschema" in apidoc_meta:
+        reqschema_meta = apidoc_meta["reqschema"]
 
         yield ""
-        yield f"  **Request {reqbody_types[reqbody_meta.get('type', 'json')]}**"
+        yield "  **Request JSON object**"
         yield ""
 
-        if reqbody_meta["description"]:
-            yield f"    {reqbody_meta['description']}"
+        if reqschema_meta["description"]:
+            yield f"    {reqschema_meta['description']}"
             yield ""
 
-        if "reqbody" in apidoc_meta:
-            for name, meta in reqbody_meta["data"].items():
-                yield from _reqbody_field(name, meta)
-        else:
-            fields = _get_reqschema_fields(reqbody_meta["schema"])
-            yield from _reqschema(fields)
+        fields = _get_reqschema_fields(reqschema_meta["schema"])
+        yield from _reqschema(fields)
+
+    # Form request body.
+    if "reqform" in apidoc_meta:
+        reqform_meta = apidoc_meta["reqform"]
+
+        yield ""
+        yield f"  **Request form data** (Encoding: ``{reqform_meta['enctype']}``)"
+        yield ""
+
+        if reqform_meta["description"]:
+            yield f"    {reqform_meta['description']}"
+            yield ""
+
+        yield from _reqform(reqform_meta["form_data"])
 
     # Status codes.
     if "status_codes" in apidoc_meta:
@@ -366,7 +386,7 @@ class AutoflaskBase(_AutoflaskBase):
             ):
                 continue
 
-            # Filter out endpoints not being in the specificed packages.
+            # Filter out endpoints not being in the specified packages.
             skip_endpoint = True
 
             if self.packages:
@@ -395,7 +415,7 @@ class AutoflaskBase(_AutoflaskBase):
             ):
                 continue
 
-            # Filter out endpoints not allowing token access.
+            # Filter out endpoints that are not usable via access tokens.
             scopes_meta = getattr(view_func, "_scope", None)
 
             if scopes_meta is not None and len(scopes_meta["scopes"]) == 0:
@@ -405,7 +425,7 @@ class AutoflaskBase(_AutoflaskBase):
             if self.version:
                 if not re.match(f"^.*_v{self.version.replace('.', '_')}$", endpoint):
                     continue
-            # Otherwise skip all versioned endpoints.
+            # Otherwise, skip all versioned endpoints.
             else:
                 if re.match("^.*_v[0-9]+_[0-9]+$", endpoint):
                     continue

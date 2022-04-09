@@ -210,9 +210,9 @@ Flask includes a lightweight development server, which can be run using the Flas
 
     flask run
 
-When using the ``.env`` file and the application cannot be found, make sure to run the
-command in the correct directory, i.e. the project's root directory. Afterwards the
-application should run locally on port 5000:
+**When using the** ``.env`` **file and the application cannot be found, make sure to run
+the command in the correct directory, i.e. the project's root directory.** Afterwards
+the application should run locally on port 5000:
 
 .. code-block:: bash
 

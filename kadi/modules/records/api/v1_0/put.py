@@ -19,7 +19,7 @@ from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
-from kadi.lib.api.utils import reqbody
+from kadi.lib.api.utils import reqform
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiChecksumMismatchError
@@ -102,16 +102,15 @@ def edit_file_data(record_id, file_id, schema):
 @bp.put("/records/<int:record_id>/uploads/<uuid:upload_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
-@reqbody(
-    {
-        "blob": {"type": "File", "required": True},
-        "index": {"type": "Integer", "required": True},
-        "size": {"type": "Integer", "required": True},
-        "checksum": {"type": "String"},
-    },
-    type="form",
+@reqform(
+    [
+        ("checksum", {"type": "String"}),
+        ("index", {"type": "Integer", "required": True}),
+        ("size", {"type": "Integer", "required": True}),
+        ("blob", {"type": "File", "required": True}),
+    ],
     description="The actual data and metadata of the chunk to upload. Indices start at"
-    " ``0`` for each file and are incremented in order of the file chunks.",
+    " ``0`` for each file and need to be incremented in order of the file chunks.",
 )
 @status(200, "Return the updated upload.")
 @status(413, "An upload quota was exceeded.")

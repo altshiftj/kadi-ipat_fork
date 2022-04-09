@@ -55,52 +55,10 @@ def status(status_code, description):
     return decorator
 
 
-def reqbody(data, description="", type="json"):
-    """Decorator to add request body information to an API endpoint.
-
-    This information is currently only used when generating the API documentation.
-
-    :param data: The request body information as dictionary in the following form:
-
-        .. code-block:: python3
-
-            {
-                "<field>": {
-                    "type": "Integer",
-                    # Defaults to False.
-                    "required": True,
-                    # Flag indicating whether multiple values for the same key can be
-                    # given or not. Defaults to False.
-                    "many": False,
-                }
-            }
-
-    :param description: (optional) Additional description of the request body. Supports
-        reST syntax.
-    :param type: (optional) The type of the request body, one of ``"json"`` or
-        ``"form"``.
-    """
-
-    def decorator(func):
-        apidoc_meta = {"data": data, "description": description, "type": type}
-
-        if hasattr(func, "_apidoc"):
-            func._apidoc["reqbody"] = apidoc_meta
-        else:
-            func._apidoc = {"reqbody": apidoc_meta}
-
-        return func
-
-    return decorator
-
-
 def reqschema(schema, description="", bind=True):
     """Decorator to add request body information to an API endpoint using a schema.
 
-    Similar to :func:`reqbody`, but the information about the request body is inferred
-    automatically based on the given schema.
-
-    This information is also used when generating the API documentation.
+    This information is mainly used when generating the API documentation.
 
     :param schema: The schema instance to use as base for the request body information.
     :param description: (optional) Additional description of the request body. Supports
@@ -126,6 +84,53 @@ def reqschema(schema, description="", bind=True):
             return func(*args, **kwargs)
 
         return decorated_view
+
+    return decorator
+
+
+def reqform(form_data, description="", enctype="multipart/form-data"):
+    """Decorator to add request body information to an API endpoint using form data.
+
+    This information is currently only used when generating the API documentation.
+
+    :param form_data: The request body information as a list of tuples in the following
+        form:
+
+        .. code-block:: python3
+
+            [
+                (
+                    "<field>",
+                    {
+                        # Defaults to "String".
+                        "type": "Integer",
+                        # Defaults to False.
+                        "required": True,
+                        # The default value will be converted to a string.
+                        "default": 1,
+                    }
+
+                )
+            ]
+
+    :param description: (optional) Additional description of the request body. Supports
+        reST syntax.
+    :param enctype: (optional) The encoding type of the form data.
+    """
+
+    def decorator(func):
+        apidoc_meta = {
+            "form_data": form_data,
+            "description": description,
+            "enctype": enctype,
+        }
+
+        if hasattr(func, "_apidoc"):
+            func._apidoc["reqform"] = apidoc_meta
+        else:
+            func._apidoc = {"reqform": apidoc_meta}
+
+        return func
 
     return decorator
 

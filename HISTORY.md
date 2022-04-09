@@ -15,8 +15,8 @@
   configurable via the graphical sysadmin interface.
 * Added a simple text editor to directly create and edit text-based files.
 * Files can now be uploaded directly (without chunking) via the API up to a
-  certain size. The upload frontend selects the upload type automatically based
-  on the file size.
+  certain size, which was previously an experimental feature. The upload
+  frontend selects a suitable upload type automatically based on the file size.
 
 **Fixes**
 

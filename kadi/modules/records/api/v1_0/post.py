@@ -25,12 +25,13 @@ from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import check_max_content_length
-from kadi.lib.api.utils import reqbody
+from kadi.lib.api.utils import reqform
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
+from kadi.lib.storage.local import LocalStorage
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
@@ -184,9 +185,9 @@ def new_upload(id, schema):
     one or more *PUT* requests to the endpoint specified in the
     ``_actions.upload_chunk`` property of the upload.
 
-    Use this endpoint to upload larger files or when resumable uploads are required.
-    A recommendation is that files larger then the ``UPLOAD_CHUNKED_BOUNDARY``
-    defined in the config should be uploaded via this endpoint.
+    This endpoint can be used to upload files larger than the configured
+    ``UPLOAD_CHUNKED_BOUNDARY`` (which defaults to 50 MB) or when resumable uploads are
+    required.
     """
     record = Record.query.get_active_or_404(id)
     data = schema.load_or_400()
@@ -350,27 +351,27 @@ def purge_record(id):
     " part of the error response as the ``file`` property.",
 )
 @status(413, "An upload quota was exceeded.")
-@reqbody(
-    {
-        "storage_type": {"type": "String"},
-        "replace_file": {"type": "Boolean"},
-        "mimetype": {"type": "String"},
-        "checksum": {"type": "String"},
-        "name": {"type": "String", "required": True},
-        "size": {"type": "Integer", "required": True},
-        "blob": {"type": "File", "required": True},
-    },
-    type="form",
-    description="The actual metadata and data of the upload. Since the data is streamed"
-    " , the order of the required fields must match the order in the description."
-    " Optional fields must be at the beginning, but can be in any order.",
+@reqform(
+    [
+        ("storage_type", {"type": "String", "default": LocalStorage.storage_type}),
+        ("replace_file", {"type": "Boolean", "default": False}),
+        ("mimetype", {"type": "String"}),
+        ("checksum", {"type": "String"}),
+        ("name", {"type": "String", "required": True}),
+        ("size", {"type": "Integer", "required": True}),
+        ("blob", {"type": "File", "required": True}),
+    ],
+    description="The actual metadata and data of the file to upload. Since the data is"
+    " streamed, the order of the required fields must match the order in the"
+    " description. Optional fields should be at the beginning, but can be in any"
+    " order.",
 )
 def upload_file(id):
     """Directly upload a file to the record specified by the given *id*.
 
-    Use this endpoint to upload smaller files. A recommendation is that files that
-    smaller then the `UPLOAD_CHUNKED_BOUNDARY` defined in the config should be uploaded
-    via this endpoint. This upload method does not support resumable uploads.
+    This endpoint can be used to upload files smaller than the configured
+    ``UPLOAD_CHUNKED_BOUNDARY`` (which defaults to 50 MB), but it does not support
+    resumable uploads.
     """
     check_max_content_length()
 

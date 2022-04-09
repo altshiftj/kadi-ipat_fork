@@ -375,6 +375,55 @@ Emails
 
     Defaults to ``[]``.
 
+Files
+~~~~~
+
+.. data:: STORAGE_PATH
+
+    The path that all local files and uploads of records are stored in, e.g.
+    ``"/opt/kadi/storage"``. Permissions for this directory should to be set
+    accordingly, depending on the user under which the application is running, e.g.:
+
+    .. code-block:: bash
+
+        sudo chown kadi:www-data /opt/kadi/storage
+        sudo chmod 750 /opt/kadi/storage
+
+    Defaults to ``None``.
+
+.. data:: MISC_UPLOADS_PATH
+
+    The path that all miscellaneous uploads are stored in, like profile or group
+    pictures, e.g. ``"/opt/kadi/uploads"``. Permissions for this directory should be set
+    accordingly, depending on the user under which the application is running, e.g.:
+
+    .. code-block:: bash
+
+        sudo chown kadi:www-data /opt/kadi/uploads
+        sudo chmod 750 /opt/kadi/uploads
+
+    Defaults to ``None``.
+
+.. data:: MAX_UPLOAD_SIZE
+
+    The maximum size of a single file upload in bytes. Setting this configuration value
+    to ``None`` will remove the size limit altogether.
+
+    Defaults to ``1000000000`` (1 GB).
+
+.. data:: MAX_UPLOAD_USER_QUOTA
+
+    The maximum total size of (active) locally stored files a single user can upload.
+    Setting this configuration value to ``None`` will remove the size limit altogether.
+
+    Defaults to ``10000000000`` (10 GB).
+
+.. data:: UPLOAD_CHUNKED_BOUNDARY
+
+    The maximum size of a single file that can be uploaded directly without chunking.
+
+    Defaults to ``50000000`` (50 MB).
+
 Legals
 ~~~~~~
 
@@ -455,49 +504,6 @@ Plugins
     <installation-plugins>` section for more information.
 
     Defaults to ``[]`` and ``{}``.
-
-Storage
-~~~~~~~
-
-.. data:: STORAGE_PATH
-
-    The path that all local files and uploads of records are stored in, e.g.
-    ``"/opt/kadi/storage"``. Permissions for this directory should to be set
-    accordingly, depending on the user under which the application is running, e.g.:
-
-    .. code-block:: bash
-
-        sudo chown kadi:www-data /opt/kadi/storage
-        sudo chmod 750 /opt/kadi/storage
-
-    Defaults to ``None``.
-
-.. data:: MISC_UPLOADS_PATH
-
-    The path that all miscellaneous uploads are stored in, like profile or group
-    pictures, e.g. ``"/opt/kadi/uploads"``. Permissions for this directory should be set
-    accordingly, depending on the user under which the application is running, e.g.:
-
-    .. code-block:: bash
-
-        sudo chown kadi:www-data /opt/kadi/uploads
-        sudo chmod 750 /opt/kadi/uploads
-
-    Defaults to ``None``.
-
-.. data:: MAX_UPLOAD_SIZE
-
-    The maximum size of a single file upload in bytes. Setting this configuration value
-    to ``None`` will remove the size limit altogether.
-
-    Defaults to ``1000000000`` (1GB).
-
-.. data:: MAX_UPLOAD_USER_QUOTA
-
-    The maximum total size of (active) locally stored files a single user can upload.
-    Setting this configuration value to ``None`` will remove the size limit altogether.
-
-    Defaults to ``10000000000`` (10GB).
 
 System
 ~~~~~~
