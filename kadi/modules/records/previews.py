@@ -36,13 +36,12 @@ def preview_file(file):
     set the content type of the response (see :attr:`.File.magic_mimetype`).
 
     :param file: The :class:`.File` to send to the client.
-    :return: The response object or ``None`` if the given file could not be found or has
-        an incompatible storage type.
+    :return: The response object or ``None`` if the given file could not be found.
     """
     storage = file.storage
     filepath = storage.create_filepath(str(file.id))
 
-    if filepath is None or not storage.exists(filepath):
+    if not storage.exists(filepath):
         return None
 
     # See ".files.download_file" for why we use a file path here.
@@ -60,9 +59,6 @@ def _get_text_content(file):
     data = None
 
     with open_file(file, mode="rb") as f:
-        if f is None:
-            return None
-
         # Limit the amount of bytes to use for the encoding detection, as it may be
         # quite slow otherwise.
         result = charset_normalizer.detect(f.read(16384))
@@ -110,9 +106,6 @@ def _get_image_preview(file):
     image_data = BytesIO()
 
     with open_file(file) as f:
-        if f is None:
-            return None
-
         try:
             with Image.open(f) as image:
                 # Special handling to support 16 bit TIFF images.
@@ -145,9 +138,7 @@ def get_builtin_preview_data(file):
         "application/zip",
     ]:
         filepath = file.storage.create_filepath(str(file.id))
-
-        if filepath is not None:
-            return "archive", get_archive_contents(filepath, file.magic_mimetype)
+        return "archive", get_archive_contents(filepath, file.magic_mimetype)
 
     # Audio preview, which just returns the download link of the file.
     if file.magic_mimetype in [

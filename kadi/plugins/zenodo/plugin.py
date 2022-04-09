@@ -249,9 +249,6 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
                         continue
 
                     with open_file(file) as f:
-                        if f is None:
-                            continue
-
                         stream = FileStreamGenerator(f, file.size, task)
                         response = client.put(
                             f"{bucket_url}/{file.name}", token=token, data=stream

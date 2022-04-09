@@ -16,7 +16,6 @@ from flask import request
 from flask_login import current_user
 from flask_login import login_required
 from streaming_form_data import ParseFailedException
-from werkzeug.exceptions import HTTPException
 from werkzeug.wsgi import make_line_iter
 
 from kadi.ext.db import db
@@ -396,13 +395,8 @@ def upload_file(id):
                 db.session.commit()
 
             raise upload_error
-        except HTTPException:
-            raise
         except ParseFailedException:
             return json_error_response(400)
-        except Exception as e:
-            current_app.logger.exception(e)
-            return json_error_response(500, description="Error uploading file.")
 
     # Check again if all required fields are received. The parser can not catch a
     # missing field if the field is expected at the end.

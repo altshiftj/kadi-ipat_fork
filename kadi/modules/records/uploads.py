@@ -20,7 +20,7 @@ from kadi.ext.db import db
 from kadi.lib.db import acquire_lock
 from kadi.lib.db import update_object
 from kadi.lib.revisions.core import create_revision
-from kadi.lib.storage.local import get_chunk_storage
+from kadi.lib.storage.local import create_chunk_storage
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import signal_resource_change
 
@@ -43,31 +43,28 @@ def remove_uploads(uploads):
 
     :param uploads: A single :class:`.Upload` or an iterable of uploads.
     """
+    chunk_storage = create_chunk_storage()
 
     if not is_iterable(uploads):
         uploads = [uploads]
 
-    chunk_storage = get_chunk_storage()
-
     for upload in uploads:
+        upload_storage = upload.storage
+
         delete_upload(upload)
         db.session.commit()
 
-        chunk_base_path = chunk_storage.create_filepath(str(upload.id))
+        # Remove any chunks related to the upload as well.
+        for chunk in upload.chunks:
+            filepath = chunk_storage.create_filepath(f"{upload.id}-{chunk.index}")
+            chunk_storage.delete(filepath)
 
-        if chunk_base_path is not None:
-            # Remove the chunks of the upload.
-            for chunk in upload.chunks:
-                chunk_storage.delete(f"{chunk_base_path}-{chunk.index}")
-                db.session.delete(chunk)
+            db.session.delete(chunk)
 
-        storage = upload.storage
-        filepath = storage.create_filepath(str(upload.id))
+        filepath = upload_storage.create_filepath(str(upload.id))
+        upload_storage.delete(filepath)
 
-        if filepath is not None:
-            storage.delete(filepath)
-            db.session.delete(upload)
-
+        db.session.delete(upload)
         db.session.commit()
 
 
@@ -97,17 +94,16 @@ def save_chunk(*, upload, file_object, index, size, checksum=None):
     chunk = Chunk.update_or_create(upload=upload, index=index, size=size)
     db.session.commit()
 
-    storage = get_chunk_storage()
-
-    filename = f"{upload.id}-{index}"
-    filepath = storage.create_filepath(filename)
+    chunk_storage = create_chunk_storage()
 
     try:
-        storage.save(filepath, file_object)
-        storage.validate_size(filepath, size)
+        filepath = chunk_storage.create_filepath(f"{upload.id}-{index}")
+
+        chunk_storage.save(filepath, file_object)
+        chunk_storage.validate_size(filepath, size)
 
         if checksum:
-            storage.validate_checksum(filepath, checksum)
+            chunk_storage.validate_checksum(filepath, checksum)
 
         chunk.state = "active"
 
@@ -134,29 +130,28 @@ def merge_chunks(upload, task=None):
     :return: The resulting new or updated local file or ``None`` if a file to be
         replaced by the upload has already been deleted.
     """
-    chunk_storage = get_chunk_storage()
-    chunk_path = chunk_storage.create_filepath(str(upload.id))
+    chunk_storage = create_chunk_storage()
+    upload_storage = upload.storage
 
-    storage = upload.storage
-    upload_path = storage.create_filepath(str(upload.id))
+    upload_path = upload_storage.create_filepath(str(upload.id))
+    upload_storage.ensure_filepath_exists(upload_path)
 
-    storage.ensure_filepath_exists(upload_path)
-    file = storage.open(upload_path, mode="wb")
+    upload_file = upload_storage.open(upload_path, mode="wb")
 
     # Merge the uploaded chunks.
-    chunks = upload.active_chunks.order_by(Chunk.index.asc())
-    for index, chunk in enumerate(chunks):
-        chunk = chunk_storage.open(f"{chunk_path}-{chunk.index}")
+    for chunk in upload.active_chunks.order_by(Chunk.index.asc()):
+        chunk_path = chunk_storage.create_filepath(f"{upload.id}-{chunk.index}")
+        chunk_file = chunk_storage.open(chunk_path)
 
-        file.write(chunk.read())
+        upload_file.write(chunk_file.read())
 
-        chunk_storage.close(chunk)
+        chunk_storage.close(chunk_file)
 
         if task is not None:
-            task.update_progress((index + 1) / upload.chunk_count * 100)
+            task.update_progress((chunk.index + 1) / upload.chunk_count * 100)
             db.session.commit()
 
-    storage.close(file)
+    upload_storage.close(upload_file)
 
     return complete_file_upload(upload)
 
@@ -177,8 +172,9 @@ def complete_file_upload(upload):
     :raises KadiChecksumMismatchError: If the actual checksum does not match the
         checksum of the file object.
     """
+    storage = upload.storage
+
     try:
-        storage = upload.storage
         upload_path = storage.create_filepath(str(upload.id))
 
         storage.validate_size(upload_path, upload.size)

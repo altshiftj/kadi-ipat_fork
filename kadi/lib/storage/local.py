@@ -249,10 +249,11 @@ class LocalStorage(BaseStorage):
         src = self._make_absolute(src)
         dst = self._make_absolute(dst)
 
+        self.ensure_filepath_exists(dst)
+
         try:
             # Try renaming the file first, which only works if both files are on the
             # same file system.
-            self.ensure_filepath_exists(dst)
             os.rename(src, dst)
         except OSError:
             self.save(dst, src)
@@ -402,11 +403,15 @@ class LocalStorage(BaseStorage):
         filepath = LocalStorage.filepath_from_name(
             file_identifier, dir_len=self.dir_len, num_dirs=self.num_dirs
         )
-        return self._make_absolute(filepath)
+
+        if filepath is not None:
+            return self._make_absolute(filepath)
+
+        return None
 
 
 def create_default_local_storage(root_directory=None, max_size=None):
-    """Creates a default local storage.
+    """Create a default local storage.
 
     Useful to create a general local storage with potentially different settings than
     the registered local storage obtained via :func:`kadi.lib.storage.core.get_storage`,
@@ -423,8 +428,8 @@ def create_default_local_storage(root_directory=None, max_size=None):
     return LocalStorage(root_directory=root_directory, max_size=max_size)
 
 
-def get_chunk_storage():
-    """Get a storage that stores uploaded chunks.
+def create_chunk_storage():
+    """Create a local storage for storing uploaded chunks.
 
     :return: The storage.
     """

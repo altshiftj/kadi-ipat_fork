@@ -161,14 +161,12 @@ class ZipStreamGenerator(BaseStreamGenerator):
                     continue
 
                 filepath = file.storage.create_filepath(str(file.id))
+                arcname = file.name
 
-                if filepath is not None:
-                    arcname = file.name
+                if use_folders:
+                    arcname = os.path.join(record.identifier, arcname)
 
-                    if use_folders:
-                        arcname = os.path.join(record.identifier, arcname)
-
-                    self.zip_stream.add_path(filepath, arcname=arcname)
+                self.zip_stream.add_path(filepath, arcname=arcname)
 
             # Add all record export data to the ZIP stream.
             for export_type in export_types:

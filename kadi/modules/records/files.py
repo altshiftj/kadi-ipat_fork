@@ -137,21 +137,21 @@ def remove_files(files, delete_from_db=True):
         files = [files]
 
     for file in files:
+        storage = file.storage
+
         delete_file(file, create_revision=False)
 
-        storage = file.storage
+        # Remove any uploads related to the file as well.
+        remove_uploads(file.uploads)
+
         filepath = storage.create_filepath(str(file.id))
+        storage.delete(filepath)
 
-        if filepath is not None:
-            # Remove any uploads related to the file as well.
-            remove_uploads(file.uploads)
-            storage.delete(filepath)
-
-            if delete_from_db:
-                delete_revisions(file)
-                db.session.delete(file)
-            else:
-                file.state = "deleted"
+        if delete_from_db:
+            delete_revisions(file)
+            db.session.delete(file)
+        else:
+            file.state = "deleted"
 
         db.session.commit()
 
@@ -159,9 +159,6 @@ def remove_files(files, delete_from_db=True):
 @contextmanager
 def open_file(file, mode="rb", encoding=None):
     """Context manager that yields an open file.
-
-    Note that this context manager yields ``None`` if the file has an incompatible
-    storage type.
 
     **Example:**
 
@@ -177,10 +174,6 @@ def open_file(file, mode="rb", encoding=None):
     storage = file.storage
     filepath = storage.create_filepath(str(file.id))
 
-    if filepath is None:
-        yield None
-        return
-
     f = storage.open(filepath, mode=mode, encoding=encoding)
 
     try:
@@ -193,13 +186,12 @@ def download_file(file):
     """Send a file to a client for downloading.
 
     :param file: The :class:`.File` to download.
-    :return: The response object or ``None`` if the given file could not be found or has
-        an incompatible storage type.
+    :return: The response object or ``None`` if the given file could not be found.
     """
     storage = file.storage
     filepath = storage.create_filepath(str(file.id))
 
-    if filepath is None or not storage.exists(filepath):
+    if not storage.exists(filepath):
         return None
 
     # Passing a file path instead of an already opened file is required to use
@@ -227,9 +219,7 @@ def stream_files(record):
 
     for file in record.active_files:
         filepath = file.storage.create_filepath(str(file.id))
-
-        if filepath is not None:
-            zip_stream.add_path(filepath, arcname=file.name)
+        zip_stream.add_path(filepath, arcname=file.name)
 
     # Manually build the response to include the correct "Content-Length" header.
     headers = {
@@ -255,10 +245,9 @@ def get_custom_mimetype(file, base_mimetype=None):
     """
     if base_mimetype is None:
         storage = file.storage
-        filepath = storage.create_filepath(str(file.id))
 
-        if filepath is not None:
-            base_mimetype = storage.get_mimetype(filepath)
+        filepath = storage.create_filepath(str(file.id))
+        base_mimetype = storage.get_mimetype(filepath)
 
     try:
         custom_mimetype = run_hook(
@@ -299,9 +288,8 @@ def get_direct_upload_type(file):
                 # As only UTF-8 encoded files are supported for direct editing, try to
                 # read a decent amount of data using this encoding first.
                 with open_file(file, mode="r") as f:
-                    if f is not None:
-                        f.read(const.ONE_MB)
-                        return "text"
+                    f.read(const.ONE_MB)
+                    return "text"
             except:
                 pass
 

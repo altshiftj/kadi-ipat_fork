@@ -26,13 +26,13 @@ def get_custom_mimetype(file, base_mimetype):
         MIME type.
     :return: The custom MIME type or ``None`` if no custom MIME type was found.
     """
-    if file.size > 10 * const.ONE_MB:
+    if file.size > 10 * const.ONE_MB or base_mimetype not in [
+        "application/json",
+        "application/xml",
+    ]:
         return None
 
     with open_file(file) as f:
-        if f is None:
-            return None
-
         if base_mimetype == "application/json":
             try:
                 data = json.load(f)
@@ -78,9 +78,6 @@ def parse_tool_file(file):
         return None
 
     with open_file(file) as f:
-        if f is None:
-            return None
-
         try:
             tree = parse(f)
             root = tree.getroot()
