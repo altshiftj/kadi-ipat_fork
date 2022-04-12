@@ -14,99 +14,59 @@
 import pytest
 from flask import current_app
 
+from .utils import initiate_upload
+from .utils import upload_chunk
 from kadi.lib.web import url_for
-from tests.modules.records.utils import initiate_upload
-from tests.modules.records.utils import upload_chunk
 from tests.utils import check_api_response
 
 
-def test_edit_file_data_success(
-    api_client, dummy_access_token, dummy_file, dummy_record
+@pytest.mark.parametrize("user_quota,status_code", [(10, 201), (5, 413)])
+def test_edit_file_data(
+    user_quota,
+    status_code,
+    monkeypatch,
+    api_client,
+    dummy_access_token,
+    dummy_file,
+    dummy_record,
 ):
-    """Test the success behaviour of the "api.edit_file_data" endpoint."""
+    """Test the "api.edit_file_data" endpoint."""
+    monkeypatch.setitem(current_app.config, "MAX_UPLOAD_USER_QUOTA", user_quota)
+
+    # The fact that the dummy file exceeds the quota already should not matter, since it
+    # is replaced.
     response = initiate_upload(
         api_client(dummy_access_token),
         url_for("api.edit_file_data", record_id=dummy_record.id, file_id=dummy_file.id),
         file_data=10 * b"x",
         replaces_file=True,
     )
-    check_api_response(response, status_code=201)
+    check_api_response(response, status_code=status_code)
 
 
-@pytest.mark.parametrize("conf_key", ["MAX_UPLOAD_SIZE", "MAX_UPLOAD_USER_QUOTA"])
-def test_edit_file_data_error(
-    conf_key,
+@pytest.mark.parametrize(
+    "chunk_size,chunk_checksum,status_code",
+    [(None, None, 200), (10, None, 400), (None, "test", 400)],
+)
+def test_upload_chunk(
+    chunk_size,
+    chunk_checksum,
+    status_code,
     monkeypatch,
     api_client,
     dummy_access_token,
     dummy_record,
-    new_file,
 ):
-    """Test the error behaviour of the "api.edit_file_data" endpoint."""
-    monkeypatch.setitem(current_app.config, conf_key, 10)
-
-    file = new_file(file_data=10 * b"")
-
-    response = initiate_upload(
-        api_client(dummy_access_token),
-        url_for("api.edit_file_data", record_id=dummy_record.id, file_id=file.id),
-        replaces_file=True,
-        file_data=11 * b"x",
-    )
-    check_api_response(response, status_code=413)
-
-
-def test_upload_chunk_success(
-    monkeypatch, api_client, dummy_access_token, dummy_record
-):
-    """Test the success behaviour of the "api.upload_chunk" endpoint."""
-    monkeypatch.setitem(current_app.config, "UPLOAD_CHUNK_SIZE", 10)
-
-    client = api_client(dummy_access_token)
-    file_data = 15 * b"x"
-
-    data = initiate_upload(
-        client, url_for("api.new_upload", id=dummy_record.id), file_data=file_data
-    ).get_json()
-
-    for index in range(data["chunk_count"]):
-        chunk_size = current_app.config["UPLOAD_CHUNK_SIZE"]
-        chunk_data = file_data[index * chunk_size : (index + 1) * chunk_size]
-
-        response = upload_chunk(
-            client, data["_actions"]["upload_chunk"], chunk_data=chunk_data, index=index
-        )
-        check_api_response(response)
-
-
-@pytest.mark.parametrize(
-    "chunk_size,chunk_checksum,error_description",
-    [
-        (10, None, "Chunk does not match supplied size."),
-        (None, "test", "Chunk does not match supplied checksum."),
-    ],
-)
-def test_upload_chunk_error(
-    chunk_size,
-    chunk_checksum,
-    error_description,
-    api_client,
-    dummy_access_token,
-    dummy_record,
-):
-    """Test the error behaviour of the "api.upload_chunk" endpoint."""
+    """Test the "api.upload_chunk" endpoint."""
     client = api_client(dummy_access_token)
 
-    data = initiate_upload(
-        client, url_for("api.new_upload", id=dummy_record.id)
-    ).get_json()
+    response = initiate_upload(client, url_for("api.new_upload", id=dummy_record.id))
+    data = response.get_json()
+
     response = upload_chunk(
         client,
         data["_actions"]["upload_chunk"],
-        chunk_data=b"x",
         size=chunk_size,
         checksum=chunk_checksum,
     )
-
-    check_api_response(response, status_code=400)
-    assert error_description == response.get_json()["description"]
+    check_api_response(response, status_code=status_code)

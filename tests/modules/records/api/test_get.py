@@ -11,15 +11,16 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import pytest
-from flask import current_app
+from io import BytesIO
 
+import pytest
+
+from .utils import initiate_upload
+from .utils import upload_chunk
 from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.web import url_for
 from kadi.modules.records.links import create_record_link
 from kadi.modules.records.models import TemporaryFile
-from tests.modules.records.utils import initiate_upload
-from tests.modules.records.utils import upload_chunk
 from tests.utils import check_api_response
 
 
@@ -67,25 +68,22 @@ def test_preview_file(client, dummy_file, dummy_record, user_session):
         response.close()
 
 
-def test_download_temporary_file(
-    client, db, dummy_file, dummy_record, dummy_user, user_session
-):
+def test_download_temporary_file(client, db, dummy_record, dummy_user, user_session):
     """Test the internal "api.download_temporary_file" endpoint."""
+    file_data = 10 * b"x"
+    storage = create_default_local_storage()
+
     temporary_file = TemporaryFile.create(
         creator=dummy_user,
         record=dummy_record,
-        name=dummy_file.name,
-        size=dummy_file.size,
-        mimetype=dummy_file.mimetype,
+        name="test.txt",
+        size=len(file_data),
         state="active",
     )
     db.session.commit()
 
-    storage = create_default_local_storage()
-
-    dst = storage.create_filepath(str(temporary_file.id))
-    src = storage.create_filepath(str(dummy_file.id))
-    storage.save(dst, src)
+    filepath = storage.create_filepath(str(temporary_file.id))
+    storage.save(filepath, BytesIO(file_data))
 
     with user_session():
         response = client.get(
@@ -95,7 +93,7 @@ def test_download_temporary_file(
                 temporary_file_id=temporary_file.id,
             )
         )
-        check_api_response(response, content_type="image/jpeg")
+        check_api_response(response, content_type="text/plain; charset=utf-8")
         response.close()
 
 
@@ -279,26 +277,17 @@ def test_get_upload_status(api_client, dummy_access_token, dummy_record):
     response = initiate_upload(
         client, url_for("api.new_upload", id=dummy_record.id), file_data=file_data
     )
-    response = client.get(
-        url_for(
-            "api.get_upload_status",
-            record_id=dummy_record.id,
-            upload_id=response.get_json()["id"],
-        )
-    )
+    data = response.get_json()
+
+    response = client.get(data["_links"]["status"])
     data = response.get_json()
 
     check_api_response(response)
     assert "_meta" not in data
 
-    for index in range(data["chunk_count"]):
-        chunk_size = current_app.config["UPLOAD_CHUNK_SIZE"]
-        chunk_data = file_data[index * chunk_size : (index + 1) * chunk_size]
-
-        upload_chunk(
-            client, data["_actions"]["upload_chunk"], chunk_data=chunk_data, index=index
-        )
-
+    upload_chunk(
+        client, data["_actions"]["upload_chunk"], chunk_data=file_data, index=0
+    )
     client.post(data["_actions"]["finish_upload"])
     response = client.get(data["_links"]["status"])
     data = response.get_json()

@@ -404,13 +404,6 @@ Files
 
     Defaults to ``None``.
 
-.. data:: MAX_UPLOAD_SIZE
-
-    The maximum size of a single file upload in bytes. Setting this configuration value
-    to ``None`` will remove the size limit altogether.
-
-    Defaults to ``1000000000`` (1 GB).
-
 .. data:: MAX_UPLOAD_USER_QUOTA
 
     The maximum total size of (active) locally stored files a single user can upload.

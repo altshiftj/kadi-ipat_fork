@@ -19,23 +19,22 @@ from io import BytesIO
 def initiate_upload(
     client,
     endpoint,
-    file_data=b"",
     name="test.txt",
-    mimetype="text/plain",
     size=None,
+    mimetype="text/plain",
     checksum=None,
+    storage_type=None,
+    file_data=b"",
     replaces_file=False,
 ):
-    """Initiate a new upload or an upload to replace an existing file."""
+    """Initiate a new chunked upload."""
     size = size if size is not None else len(file_data)
     checksum = checksum if checksum is not None else hashlib.md5(file_data).hexdigest()
 
-    payload = {
-        "mimetype": mimetype,
-        "size": size,
-        "checksum": checksum,
-        "storage": {"storage_type": "local"},
-    }
+    payload = {"size": size, "mimetype": mimetype, "checksum": checksum}
+
+    if storage_type is not None:
+        payload["storage"] = {"storage_type": storage_type}
 
     if replaces_file:
         response = client.put(endpoint, json=payload)
@@ -46,8 +45,8 @@ def initiate_upload(
     return response
 
 
-def upload_chunk(client, endpoint, chunk_data=b"", index=0, size=None, checksum=None):
-    """Upload a chunk of an existing upload."""
+def upload_chunk(client, endpoint, checksum=None, index=0, size=None, chunk_data=b""):
+    """Upload a chunk of an existing chunked upload."""
     size = size if size is not None else len(chunk_data)
     checksum = checksum if checksum is not None else hashlib.md5(chunk_data).hexdigest()
 
@@ -61,22 +60,22 @@ def upload_chunk(client, endpoint, chunk_data=b"", index=0, size=None, checksum=
         },
         content_type="multipart/form-data",
     )
-
     return response
 
 
 def upload_file(
     client,
     endpoint,
-    storage_type,
-    file_name,
-    data=b"",
-    size=None,
+    storage_type=None,
     replace_file=False,
+    mimetype=None,
     checksum=None,
+    file_name="test.txt",
+    size=None,
+    file_data=b"",
 ):
     """Directly upload a file."""
-    size = size if size is not None else len(data)
+    size = size if size is not None else len(file_data)
 
     form_data = OrderedDict()
 
@@ -86,17 +85,19 @@ def upload_file(
     if replace_file is not None:
         form_data["replace_file"] = str(replace_file)
 
+    if mimetype is not None:
+        form_data["mimetype"] = mimetype
+
     if checksum is not None:
         form_data["checksum"] = checksum
 
     form_data["name"] = file_name
     form_data["size"] = str(size)
-    form_data["blob"] = (BytesIO(data), "test-file")
+    form_data["blob"] = (BytesIO(file_data), "file")
 
     response = client.post(
         endpoint,
         data=form_data,
         content_type="multipart/form-data",
     )
-
     return response

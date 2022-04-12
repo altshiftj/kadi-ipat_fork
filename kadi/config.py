@@ -197,8 +197,6 @@ class BaseConfig:
     # Maximum size in bytes for user and group images.
     MAX_IMAGE_SIZE = 10 * const.ONE_MB
 
-    MAX_UPLOAD_SIZE = const.ONE_GB
-
     MAX_UPLOAD_USER_QUOTA = 10 * const.ONE_GB
 
     MIGRATIONS_PATH = os.path.join("{root_path}", "migrations")

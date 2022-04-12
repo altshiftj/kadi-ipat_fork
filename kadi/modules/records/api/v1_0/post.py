@@ -39,12 +39,10 @@ from kadi.modules.permissions.schemas import GroupRoleSchema
 from kadi.modules.permissions.schemas import UserRoleSchema
 from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.api.utils import check_file_exists
-from kadi.modules.records.api.utils import check_max_upload_size
 from kadi.modules.records.api.utils import check_upload_user_quota
 from kadi.modules.records.core import create_record
 from kadi.modules.records.core import restore_record as _restore_record
 from kadi.modules.records.links import create_record_link
-from kadi.modules.records.models import Chunk
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import Upload
 from kadi.modules.records.schemas import FileSchema
@@ -243,11 +241,6 @@ def new_upload(id, schema):
     data = schema.load_or_400()
 
     response = check_file_exists(record, data["name"])
-
-    if response is not None:
-        return response
-
-    response = check_max_upload_size(data["size"])
     if response is not None:
         return response
 
@@ -295,32 +288,22 @@ def finish_upload(record_id, upload_id):
         Upload.upload_type == "chunked",
     ).first_or_404()
 
+    # Perform a basic check whether at least the amount of uploaded chunks is correct.
     if upload.active_chunks.count() != upload.chunk_count:
         return json_error_response(
             400, description="Number of chunks does not match expected chunk count."
         )
 
-    size = upload.active_chunks.with_entities(db.func.sum(Chunk.size)).scalar() or 0
-    if size != upload.size:
-        return json_error_response(
-            400, description="Total chunk size does not match upload size."
-        )
+    # Check the quota again before actually finishing the upload. If the upload replaces
+    # a file, the quota check needs to take this into account.
+    response = check_upload_user_quota(
+        additional_size=-upload.file.size if upload.file else 0
+    )
+    if response is not None:
+        return response
 
     upload.state = "processing"
     db.session.commit()
-
-    additional_size = 0
-    # If the upload replaces a file the quota check needs to take this into account. The
-    # processing upload already counts to the total, so only the size of the replaced
-    # file needs to be subtracted.
-    if upload.file is not None:
-        additional_size = -upload.file.size
-
-    response = check_upload_user_quota(additional_size=additional_size)
-    if response is not None:
-        upload.state = "active"
-        db.session.commit()
-        return response
 
     task = start_merge_chunks_task(upload)
 

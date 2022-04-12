@@ -11,17 +11,16 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import hashlib
 from io import BytesIO
 
 import pytest
-from flask import current_app
 from PIL import Image
 
 from kadi.lib.api.core import create_access_token
 from kadi.lib.api.models import AccessToken
 from kadi.lib.licenses.models import License
 from kadi.lib.revisions.core import create_revision
-from kadi.lib.storage.local import LocalStorage
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
 from kadi.modules.groups.core import create_group
@@ -117,11 +116,14 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
         record = record if record is not None else dummy_record
         file_data = BytesIO(file_data) if file_data is not None else dummy_image
 
+        buffer = file_data.getbuffer()
+
         file = File.create(
             creator=creator,
             record=record,
             name=f"dummy_{count}.jpg",
-            size=0,
+            size=len(buffer),
+            checksum=hashlib.md5(buffer).hexdigest(),
             state="active",
             **kwargs,
         )
@@ -132,7 +134,6 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
         filepath = storage.create_filepath(str(file.id))
         storage.save(filepath, file_data)
 
-        file.size = storage.get_size(filepath)
         if file.magic_mimetype is None:
             file.magic_mimetype = storage.get_mimetype(filepath)
 
@@ -150,11 +151,14 @@ def dummy_file(db, dummy_image, dummy_record, dummy_user):
 
     The content of the file consists of the content of the "dummy_image" fixture.
     """
+    buffer = dummy_image.getbuffer()
+
     file = File.create(
         creator=dummy_user,
         record=dummy_record,
         name="dummy.jpg",
-        size=0,
+        size=len(buffer),
+        checksum=hashlib.md5(buffer).hexdigest(),
         mimetype="image/jpeg",
         magic_mimetype="image/jpeg",
         state="active",
@@ -166,8 +170,6 @@ def dummy_file(db, dummy_image, dummy_record, dummy_user):
     filepath = storage.create_filepath(str(file.id))
     storage.save(filepath, dummy_image)
 
-    file.size = storage.get_size(filepath)
-
     create_revision(file, user=dummy_user)
 
     db.session.commit()
@@ -176,10 +178,12 @@ def dummy_file(db, dummy_image, dummy_record, dummy_user):
 
 @pytest.fixture
 def new_upload(db, dummy_record, dummy_user):
-    """Fixture to create a new chunked upload factory."""
+    """Fixture to create a new upload factory."""
     count = 0
 
-    def _new_upload(creator=None, record=None, size=0, file=None, **kwargs):
+    def _new_upload(
+        creator=None, record=None, upload_type="chunked", size=0, file=None, **kwargs
+    ):
         nonlocal count
         count += 1
 
@@ -191,7 +195,7 @@ def new_upload(db, dummy_record, dummy_user):
             record=record,
             size=size,
             file=file,
-            upload_type="chunked",
+            upload_type=upload_type,
             name=f"dummy_{count}.txt",
             **kwargs,
         )
@@ -360,21 +364,3 @@ def dummy_image():
     image_data.seek(0)
 
     return image_data
-
-
-@pytest.fixture
-def dummy_storage(monkeypatch, tmp_path):
-    """Fixture to create a new dummy storage.
-
-    The storage will also be set as the sole registered storage in the application
-    config.
-    """
-    storage = LocalStorage(root_directory=tmp_path)
-
-    monkeypatch.setitem(
-        current_app.config,
-        "STORAGES",
-        {storage.storage_type: storage},
-    )
-
-    return storage

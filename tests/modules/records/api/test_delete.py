@@ -11,12 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from .utils import initiate_upload
 from kadi.lib.resources.utils import add_link
 from kadi.lib.web import url_for
 from kadi.modules.records.links import create_record_link
 from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import Upload
-from tests.modules.records.utils import initiate_upload
 from tests.modules.utils import check_api_delete_subject_resource_role
 from tests.utils import check_api_response
 

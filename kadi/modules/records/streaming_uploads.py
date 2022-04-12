@@ -27,12 +27,10 @@ from kadi.lib.db import update_object
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
-from kadi.lib.format import filesize
 from kadi.lib.storage.core import get_storage
 from kadi.lib.storage.local import LocalStorage
 from kadi.lib.storage.schemas import StorageSchema
 from kadi.modules.records.api.utils import check_file_exists
-from kadi.modules.records.api.utils import check_max_upload_size
 from kadi.modules.records.api.utils import check_storage_compatibility
 from kadi.modules.records.api.utils import check_upload_user_quota
 from kadi.modules.records.models import File
@@ -80,14 +78,12 @@ class StorageTarget(BaseTarget):
     For use in file uploads to directly store received file data in a storage.
 
     :param file_factory: A factory function that needs to return a tuple containing a
-        storage, an open file handle and the maximum allowed size of the file.
+        storage and an open file handle.
     :param \*args: Additional arguments to pass to the ``BaseTarget``.
     :param on_data_received: (optional) A callback that will be invoked with each
         received chunk of the uploaded file.
     :param on_upload_finished: (optional) A callback that will be invoked with the final
         size of the uploaded file.
-    :param on_error: (optional) A callback that will be invoked with an error response
-        if an error during the upload occured.
     :param \**kwargs: Additional keyword arguments to pass to the ``BaseTarget``.
     """
 
@@ -97,35 +93,18 @@ class StorageTarget(BaseTarget):
         *args,
         on_data_received=None,
         on_upload_finished=None,
-        on_error=None,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
         self.index = 0
         self.file_factory = file_factory
-        self.size_uploaded = 0
-        self._response = None
         self._on_data_received = on_data_received
         self._on_upload_finished = on_upload_finished
-        self._on_error = on_error
 
     def on_start(self):
-        self.storage, self.file, self.max_size = self.file_factory(self)
+        self.storage, self.file = self.file_factory(self)
 
     def on_data_received(self, chunk):
-        self.size_uploaded += len(chunk)
-
-        # Check if the file size exceeds the size provided in the form, which itself is
-        # already known not to exceed the maximum upload size.
-        if self.size_uploaded > self.max_size:
-            description = f"Maximum upload size exceeded ({filesize(self.max_size)})."
-
-            # Store the response as the parser catches the raised exception. The
-            # response is passed later to the caller.
-            self._response = json_error_response(413, description=description)
-
-            raise KadiFilesizeExceededError
-
         self.file.write(chunk)
 
         if self._on_data_received is not None:
@@ -133,11 +112,6 @@ class StorageTarget(BaseTarget):
 
     def on_finish(self):
         self.storage.close(self.file)
-
-        # An error occured.
-        if self._response is not None and self._on_error is not None:
-            self._on_error(self._response)
-            return
 
         if self._on_upload_finished is not None:
             self._on_upload_finished()
@@ -275,7 +249,6 @@ def validate_filesize(streaming_context):
         if streaming_context.replaced_file is not None:
             additional_size -= streaming_context.replaced_file["size"]
 
-        abort_if_not_none(check_max_upload_size(size))
         abort_if_not_none(check_upload_user_quota(additional_size=additional_size))
 
     return _validate_filesize
@@ -320,7 +293,7 @@ def file_factory(streaming_context):
 
         streaming_context.upload_started = True
 
-        return (storage, storage.open(filepath, "wb"), file_size)
+        return (storage, storage.open(filepath, "wb"))
 
     return _file_factory
 
@@ -416,9 +389,6 @@ def create_streaming_parser(headers, streaming_context):
     def _on_data_received(chunk):
         streaming_context.calculated_checksum.update(chunk)
 
-    def _on_error(response):
-        abort_if_not_none(response)
-
     parser = StreamingFormDataParser(headers=headers)
 
     def _register_target(name, target, required):
@@ -488,7 +458,6 @@ def create_streaming_parser(headers, streaming_context):
             check_field(file_factory(streaming_context), streaming_context),
             on_data_received=_on_data_received,
             on_upload_finished=finish_upload(streaming_context),
-            on_error=_on_error,
         ),
         required=True,
     )

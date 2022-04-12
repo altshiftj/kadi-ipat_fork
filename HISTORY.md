@@ -18,6 +18,11 @@
   certain size, which was previously an experimental feature. The upload
   frontend selects a suitable upload type automatically based on the file size.
 
+**Changes**
+
+* Removed the `MAX_UPLOAD_SIZE` configuration item, as it did not add much
+  value compared to the existing `MAX_UPLOAD_USER_QUOTA` configuration item.
+
 **Fixes**
 
 * Fixed CSV preview missing the first row if no header was detected.

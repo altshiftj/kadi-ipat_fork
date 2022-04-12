@@ -25,14 +25,11 @@ from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
-from kadi.lib.format import filesize
 from kadi.lib.storage.core import get_storage
 from kadi.modules.permissions.utils import permission_required
-from kadi.modules.records.api.utils import check_max_upload_size
 from kadi.modules.records.api.utils import check_storage_compatibility
 from kadi.modules.records.api.utils import check_upload_user_quota
 from kadi.modules.records.forms import ChunkForm
-from kadi.modules.records.models import Chunk
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import Upload
@@ -72,11 +69,7 @@ def edit_file_data(record_id, file_id, schema):
     if response is not None:
         return response
 
-    response = check_max_upload_size(data["size"])
-    if response is not None:
-        return response
-
-    # If the upload replaces a file the quota check needs to take this into account.
+    # Since the upload replaces a file, the quota check needs to take this into account.
     response = check_upload_user_quota(additional_size=data["size"] - file.size)
     if response is not None:
         return response
@@ -137,19 +130,11 @@ def upload_chunk(record_id, upload_id):
     if not form.validate():
         return json_error_response(400, errors=form.errors)
 
-    size = (
-        upload.active_chunks.with_entities(db.func.sum(Chunk.size)).scalar() or 0
-    ) + form.size.data
-
-    response = check_max_upload_size(size)
-    if response is not None:
-        return response
-
-    # If the upload replaces a file the quota check needs to take this into account.
-    if upload.file is not None:
-        size -= upload.file.size
-
-    response = check_upload_user_quota(additional_size=size)
+    # Check the quota again when uploading chunks. If the upload replaces a file, the
+    # quota check needs to take this into account.
+    response = check_upload_user_quota(
+        additional_size=-upload.file.size if upload.file else 0
+    )
     if response is not None:
         return response
 
@@ -161,21 +146,10 @@ def upload_chunk(record_id, upload_id):
             size=form.size.data,
             checksum=form.checksum.data,
         )
-
         return json_response(200, UploadSchema().dump(upload))
-
-    except KadiFilesizeExceededError:
-        return json_error_response(
-            413,
-            description=f"Maximum chunk size exceeded ({filesize(chunk_size)}).",
-        )
-
-    except KadiFilesizeMismatchError:
-        return json_error_response(
-            400, description="Chunk does not match supplied size."
-        )
-
-    except KadiChecksumMismatchError:
-        return json_error_response(
-            400, description="Chunk does not match supplied checksum."
-        )
+    except (
+        KadiFilesizeExceededError,
+        KadiFilesizeMismatchError,
+        KadiChecksumMismatchError,
+    ) as e:
+        return json_error_response(400, description=str(e))

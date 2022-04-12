@@ -16,9 +16,10 @@ import os
 from io import BytesIO
 
 import pytest
-from sqlalchemy.exc import IntegrityError
 
-from kadi.lib.storage.local import create_default_local_storage
+from kadi.lib.exceptions import KadiChecksumMismatchError
+from kadi.lib.exceptions import KadiFilesizeMismatchError
+from kadi.lib.storage.local import create_chunk_storage
 from kadi.modules.records.models import Upload
 from kadi.modules.records.uploads import delete_upload
 from kadi.modules.records.uploads import merge_chunks
@@ -48,31 +49,50 @@ def test_remove_uploads(db, new_upload):
     assert not Upload.query.all()
     assert not os.listdir(upload.storage.root_directory)
 
-    chunk_storage = create_default_local_storage()
+    chunk_storage = create_chunk_storage()
 
     assert not os.listdir(chunk_storage.root_directory)
 
 
-def test_save_chunk(new_upload):
-    """Test if saving chunks works correctly."""
+def test_save_chunk_success(dummy_upload):
+    """Test if saving valid chunks works correctly."""
     file_data = 10 * b"x"
     index = 0
 
-    upload = new_upload(size=len(file_data))
     save_chunk(
-        upload=upload, file_object=BytesIO(file_data), index=index, size=len(file_data)
+        upload=dummy_upload,
+        file_object=BytesIO(file_data),
+        index=index,
+        size=len(file_data),
     )
-    identifier = str(upload.id)
 
-    assert os.listdir(upload.storage.root_directory)[0] == identifier[:2]
+    chunk_storage = create_chunk_storage()
 
-    chunk_storage = create_default_local_storage()
+    filepath = chunk_storage.create_filepath(f"{dummy_upload.id}-{index}")
+    assert chunk_storage.exists(filepath)
 
-    assert os.path.isfile(chunk_storage.create_filepath(f"{identifier}-{index}"))
+
+@pytest.mark.parametrize(
+    "file_data,size,checksum,exception",
+    [
+        (b"xx", 1, None, KadiFilesizeMismatchError),
+        (b"x", 1, "test", KadiChecksumMismatchError),
+    ],
+)
+def test_save_chunk_error(file_data, size, checksum, exception, dummy_upload):
+    """Test if saving invalid chunks works correctly."""
+    with pytest.raises(exception):
+        save_chunk(
+            upload=dummy_upload,
+            file_object=BytesIO(file_data),
+            index=0,
+            size=size,
+            checksum=checksum,
+        )
 
 
 def test_merge_chunks_success(dummy_record, new_upload):
-    """Test if merging chunk data works correctly."""
+    """Test if merging valid chunks works correctly."""
     file_data = 10 * b"x"
     prev_timestamp = dummy_record.last_modified
 
@@ -86,16 +106,16 @@ def test_merge_chunks_success(dummy_record, new_upload):
     )
     file = merge_chunks(upload)
 
+    assert dummy_record.last_modified > prev_timestamp
     assert upload.state == "inactive"
     assert file.state == "active"
     assert file.mimetype == "test/test"
     assert file.magic_mimetype == "text/plain"
     assert file.revisions.count() == 1
-    assert dummy_record.last_modified > prev_timestamp
-    assert str(file.id)[:2] in os.listdir(file.storage.root_directory)
+    assert file.storage.exists(file.storage.create_filepath(str(file.id)))
 
     # Replace the previous file.
-    file_data = b'{"foo": [], "bar": ["baz"]}'
+    file_data = b'{"foo": [], "bar": "baz"}'
     prev_timestamp = dummy_record.last_modified
     prev_file_id = file.id
 
@@ -107,27 +127,40 @@ def test_merge_chunks_success(dummy_record, new_upload):
     )
     file = merge_chunks(upload)
 
+    assert dummy_record.last_modified > prev_timestamp
     assert upload.state == "inactive"
     assert file.state == "active"
     assert file.mimetype == "text/plain"
     assert file.magic_mimetype == "application/json"
     assert file.revisions.count() == 2
+    assert file.storage.exists(file.storage.create_filepath(str(file.id)))
     assert file.id == prev_file_id
-    assert dummy_record.last_modified > prev_timestamp
-    assert str(file.id)[:2] in os.listdir(file.storage.root_directory)
 
 
-def test_merge_chunks_error(db, dummy_file, new_upload):
-    """Test if merging erroneous chunk data works correctly."""
-    upload = new_upload()
-    upload.name = dummy_file.name
-    save_chunk(upload=upload, file_object=BytesIO(b""), index=0, size=0)
+@pytest.mark.parametrize(
+    "file_data,upload_size,checksum,exception",
+    [
+        (b"xx", 1, None, KadiFilesizeMismatchError),
+        (b"x", 1, "test", KadiChecksumMismatchError),
+    ],
+)
+def test_merge_chunks_error(
+    file_data, upload_size, checksum, exception, db, dummy_file, new_upload
+):
+    """Test if merging invalid chunks works correctly."""
+    upload = new_upload(size=upload_size, checksum=checksum, file=dummy_file)
+    save_chunk(
+        upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data)
+    )
 
     # Start a new savepoint, so only the latest changes are rolled back.
     db.session.begin_nested()
-    with pytest.raises(IntegrityError):
+    with pytest.raises(exception):
         merge_chunks(upload)
 
     assert upload.state == "inactive"
     assert dummy_file.state == "active"
     assert dummy_file.revisions.count() == 1
+    assert dummy_file.storage.exists(
+        dummy_file.storage.create_filepath(str(dummy_file.id))
+    )
