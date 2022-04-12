@@ -128,10 +128,12 @@ def test_parse_datetime_string(value, is_valid):
 @pytest.mark.parametrize(
     "value,result",
     [
+        (True, True),
         ("TRUE", True),
         ("t", True),
         ("Yes", True),
         ("Y", True),
+        ("On", True),
         ("1", True),
         ("FALSE", False),
         ("test", False),
@@ -156,7 +158,28 @@ def test_parse_json_object(value, result):
     assert parse_json_object(value) == result
 
 
-@pytest.mark.parametrize("value,result", [("# a", "a"), ("*<b>a</b>*", "<b>a</b>")])
+@pytest.mark.parametrize(
+    "value,result",
+    [
+        ("# a", "a"),
+        ("**a**", "a"),
+        ("*a*", "a"),
+        ("`a`", "a"),
+        ("1. a", "a"),
+        ("* a", "a"),
+        ("---", ""),
+        ("|a|b|\n|-|-|\n|1|2|", "a b 1 2"),
+        ('[text](url "title")', "text"),
+        ('![alt text](url "title")', ""),
+        # Not supported by the markdown renderer.
+        ("~~a~~", "~~a~~"),
+        ("a^2^", "a^2^"),
+        ("a~2~", "a~2~"),
+        ("$a$", "$a$"),
+        # Existing HTML should be left intact.
+        ("*<b>a</b>*", "<b>a</b>"),
+    ],
+)
 def test_strip_markdown(value, result):
     """Test if markdown is stripped correctly from strings."""
     assert strip_markdown(value) == result

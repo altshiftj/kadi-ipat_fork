@@ -46,8 +46,7 @@ def test_save_index_image(dummy_image):
     image_identifier = get_sys_config("INDEX_IMAGE", use_fallback=False)
 
     assert image_identifier is not None
-    assert os.listdir(storage.root_directory)[0] == image_identifier[:2]
-    assert os.path.isfile(storage.create_filepath(image_identifier))
+    assert storage.exists(storage.create_filepath(image_identifier))
 
 
 def test_delete_index_image(dummy_image):

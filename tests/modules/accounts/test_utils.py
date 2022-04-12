@@ -36,10 +36,8 @@ def test_save_user_image(dummy_image, dummy_user):
     storage = create_misc_storage()
 
     save_user_image(dummy_user, dummy_image)
-    image_identifier = str(dummy_user.image_name)
 
-    assert os.listdir(storage.root_directory)[0] == image_identifier[:2]
-    assert os.path.isfile(storage.create_filepath(image_identifier))
+    assert storage.exists(storage.create_filepath(str(dummy_user.image_name)))
 
 
 def test_delete_user_image(dummy_image, dummy_user):

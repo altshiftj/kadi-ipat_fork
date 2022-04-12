@@ -48,7 +48,7 @@ def check_api_patch_subject_resource_role(
     """Helper function to test changing existing roles of resources."""
     add_role(subject, obj.__class__.__tablename__, obj.id, old_role)
 
-    # Check that changing the creator role does not work, if applicable.
+    # Check that changing the creator's role does not work, if applicable.
     if change_creator_endpoint is not None:
         response = client.patch(change_creator_endpoint, json={"name": new_role})
         check_api_response(response, status_code=409)
@@ -69,7 +69,7 @@ def check_api_delete_subject_resource_role(
     """Helper function to test changing existing roles of resources."""
     add_role(subject, obj.__class__.__tablename__, obj.id, role)
 
-    # Check that changing the creator role does not work, if applicable.
+    # Check that changing the creator's role does not work, if applicable.
     if remove_creator_endpoint is not None:
         response = client.delete(remove_creator_endpoint)
         check_api_response(response, status_code=409)

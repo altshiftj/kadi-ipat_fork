@@ -162,6 +162,57 @@ def add_record_group_role(id, schema):
     return add_role(group, record, data["role"]["name"])
 
 
+@bp.post("/records/<int:id>/restore")
+@login_required
+@scopes_required("misc.manage_trash")
+@status(200, "Return the restored record.")
+def restore_record(id):
+    """Restore the deleted record specified by the given *id*.
+
+    Only the creator of a record can restore it.
+    """
+    record = Record.query.get_or_404(id)
+
+    if record.state != "deleted" or record.creator != current_user:
+        return json_error_response(404)
+
+    _restore_record(record)
+
+    return json_response(200, RecordSchema().dump(record))
+
+
+@bp.post("/records/<int:id>/purge")
+@login_required
+@scopes_required("misc.manage_trash")
+@status(202, "The purge record task was started successfully.")
+@status(
+    503,
+    "The purge record task could not be started. The record will remain deleted in this"
+    " case.",
+)
+def purge_record(id):
+    """Purge a deleted record specified by the given *id*.
+
+    Will delete the record permanently, including all of its files. The actual deletion
+    process will happen in a background task. Only the creator of a record can
+    permanently delete it.
+    """
+    record = Record.query.get_or_404(id)
+
+    if record.state != "deleted" or record.creator != current_user:
+        return json_error_response(404)
+
+    # In case it takes longer to actually purge the record, this way it will not show up
+    # as a deleted resource anymore.
+    record.state = "purged"
+
+    if not start_purge_record_task(record):
+        return json_error_response(503, description="Error starting purge record task.")
+
+    db.session.commit()
+    return json_response(202)
+
+
 @bp.post("/records/<int:id>/uploads")
 @permission_required("update", "record", "id")
 @scopes_required("record.update")
@@ -284,57 +335,6 @@ def finish_upload(record_id, upload_id):
     return json_response(202)
 
 
-@bp.post("/records/<int:id>/restore")
-@login_required
-@scopes_required("misc.manage_trash")
-@status(200, "Return the restored record.")
-def restore_record(id):
-    """Restore the deleted record specified by the given *id*.
-
-    Only the creator of a record can restore it.
-    """
-    record = Record.query.get_or_404(id)
-
-    if record.state != "deleted" or record.creator != current_user:
-        return json_error_response(404)
-
-    _restore_record(record)
-
-    return json_response(200, RecordSchema().dump(record))
-
-
-@bp.post("/records/<int:id>/purge")
-@login_required
-@scopes_required("misc.manage_trash")
-@status(202, "The purge record task was started successfully.")
-@status(
-    503,
-    "The purge record task could not be started. The record will remain deleted in this"
-    " case.",
-)
-def purge_record(id):
-    """Purge a deleted record specified by the given *id*.
-
-    Will delete the record permanently, including all of its files. The actual deletion
-    process will happen in a background task. Only the creator of a record can
-    permanently delete it.
-    """
-    record = Record.query.get_or_404(id)
-
-    if record.state != "deleted" or record.creator != current_user:
-        return json_error_response(404)
-
-    # In case it takes longer to actually purge the record, this way it will not show up
-    # as a deleted resource anymore.
-    record.state = "purged"
-
-    if not start_purge_record_task(record):
-        return json_error_response(503, description="Error starting purge record task.")
-
-    db.session.commit()
-    return json_response(202)
-
-
 @bp.post("/records/<int:id>/files")
 @permission_required("update", "record", "id")
 @scopes_required("record.update")
@@ -353,7 +353,7 @@ def purge_record(id):
 @reqform(
     [
         ("storage_type", {"type": "String", "default": LocalStorage.storage_type}),
-        ("replace_file", {"type": "Boolean", "default": False}),
+        ("replace_file", {"type": "Boolean", "default": "false"}),
         ("mimetype", {"type": "String"}),
         ("checksum", {"type": "String"}),
         ("name", {"type": "String", "required": True}),
@@ -368,7 +368,7 @@ def purge_record(id):
 def upload_file(id):
     """Directly upload a file to the record specified by the given *id*.
 
-    This endpoint can be used to upload files smaller than the configured
+    This endpoint can be used to directly upload files smaller than the configured
     ``UPLOAD_CHUNKED_BOUNDARY`` (which defaults to 50 MB), but it does not support
     resumable uploads.
     """
@@ -384,7 +384,7 @@ def upload_file(id):
 
         for chunk in make_line_iter(request.stream):
             parser.data_received(chunk)
-    except Exception as upload_error:
+    except:
         # Make sure to explicitely exhaust the stream when using the development server.
         if current_app.env == "development":
             request.stream.exhaust()
@@ -394,7 +394,7 @@ def upload_file(id):
                 delete_upload(streaming_context.upload)
                 db.session.commit()
 
-            raise upload_error
+            raise
         except ParseFailedException:
             return json_error_response(400)
 

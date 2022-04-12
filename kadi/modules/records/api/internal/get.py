@@ -128,10 +128,7 @@ def preview_file(record_id, file_id):
         *current_app.config["IMAGE_MIMETYPES"],
         "application/pdf",
     ]:
-        response = _preview_file(file)
-
-        if response is not None:
-            return response
+        return _preview_file(file)
 
     return json_error_response(404)
 
@@ -146,12 +143,7 @@ def download_temporary_file(record_id, temporary_file_id):
         TemporaryFile.id == temporary_file_id, TemporaryFile.state == "active"
     ).first_or_404()
 
-    response = _download_temporary_file(temporary_file)
-
-    if response is not None:
-        return response
-
-    return json_error_response(404)
+    return _download_temporary_file(temporary_file)
 
 
 @bp.get("/records/select", v=None)

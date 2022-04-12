@@ -17,6 +17,7 @@ from marshmallow import ValidationError
 
 from .core import get_storage
 from kadi.lib.schemas import KadiSchema
+from kadi.lib.storage.local import LocalStorage
 
 
 def _validate_storage(value):
@@ -30,6 +31,8 @@ class StorageSchema(KadiSchema):
     See :class:`.BaseStorage`.
     """
 
-    storage_type = fields.String(load_default="local", validate=_validate_storage)
+    storage_type = fields.String(
+        load_default=LocalStorage.storage_type, validate=_validate_storage
+    )
 
     storage_name = fields.String(dump_only=True)

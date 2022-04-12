@@ -409,6 +409,12 @@ class UploadSchema(KadiSchema):
         validate=Length(max=Upload.Meta.check_constraints["checksum"]["length"]["max"]),
     )
 
+    storage = fields.Nested(
+        StorageSchema, load_default={"storage_type": LocalStorage.storage_type}
+    )
+
+    upload_type = fields.String(dump_only=True)
+
     chunk_count = fields.Integer(dump_only=True)
 
     state = fields.String(dump_only=True)
@@ -422,12 +428,6 @@ class UploadSchema(KadiSchema):
     file = fields.Nested(FileSchema, dump_only=True)
 
     chunks = fields.Nested(ChunkSchema, many=True, dump_only=True)
-
-    storage = fields.Nested(
-        StorageSchema, load_default={"storage_type": LocalStorage.storage_type}
-    )
-
-    upload_type = fields.String(dump_only=True)
 
     _links = fields.Method("_generate_links")
 

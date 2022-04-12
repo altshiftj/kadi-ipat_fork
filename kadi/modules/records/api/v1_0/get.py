@@ -622,12 +622,7 @@ def download_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = record.active_files.filter(File.id == file_id).first_or_404()
 
-    response = _download_file(file)
-
-    if response is not None:
-        return response
-
-    return json_error_response(404)
+    return _download_file(file)
 
 
 @bp.get("/records/<int:id>/files/download")

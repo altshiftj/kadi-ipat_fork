@@ -240,6 +240,9 @@ def validate_filename(streaming_context):
         response = check_file_exists(streaming_context.record, name)
 
         if response is not None:
+            if not streaming_context.form.replace_file:
+                abort(response)
+
             streaming_context.file_exists = True
             replaced_file = json.loads(response.data)["file"]
 
@@ -250,12 +253,8 @@ def validate_filename(streaming_context):
                 )
             )
 
-            if not streaming_context.form.replace_file:
-                abort_if_not_none(response)
-            else:
-                # Store the replaced file so in the case of a force replace we can show
-                # that a file is replaced.
-                streaming_context.replaced_file = replaced_file
+            # Store the replaced file so it can be referenced again later, if necessary.
+            streaming_context.replaced_file = replaced_file
 
     return _validate_filename
 

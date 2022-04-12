@@ -19,6 +19,7 @@ from io import BytesIO
 from kadi.lib.storage.local import create_default_local_storage
 from kadi.modules.records.files import delete_file
 from kadi.modules.records.files import get_custom_mimetype
+from kadi.modules.records.files import get_direct_upload_type
 from kadi.modules.records.files import get_permitted_files
 from kadi.modules.records.files import open_file
 from kadi.modules.records.files import remove_files
@@ -87,6 +88,8 @@ def test_open_file(dummy_file, dummy_image):
     with open_file(dummy_file) as f:
         assert f.read() == dummy_image.getvalue()
 
+    assert f.closed
+
 
 def test_stream_files(dummy_file, dummy_record):
     """Test if streaming multiple files as a ZIP archive works correctly."""
@@ -119,6 +122,12 @@ def test_get_custom_mimetype(new_file):
     assert get_custom_mimetype(file) == "application/x-tool+xml"
 
 
+def test_get_direct_upload_type(new_file):
+    """Test if direct upload types are determined correctly."""
+    file = new_file(file_data=b"test")
+    assert get_direct_upload_type(file) == "text"
+
+
 def test_get_permitted_files(dummy_file, dummy_user, new_user):
     """Test if permitted files are determined correctly."""
     user = new_user()
@@ -144,8 +153,8 @@ def test_remove_temporary_files(db, dummy_record, dummy_user):
     )
     db.session.commit()
 
-    dst = storage.create_filepath(str(temporary_file.id))
-    storage.save(dst, BytesIO(file_data))
+    filepath = storage.create_filepath(str(temporary_file.id))
+    storage.save(filepath, BytesIO(file_data))
 
     remove_temporary_files(temporary_file)
     db.session.commit()

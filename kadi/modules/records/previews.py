@@ -36,13 +36,10 @@ def preview_file(file):
     set the content type of the response (see :attr:`.File.magic_mimetype`).
 
     :param file: The :class:`.File` to send to the client.
-    :return: The response object or ``None`` if the given file could not be found.
+    :return: The response object.
     """
     storage = file.storage
     filepath = storage.create_filepath(str(file.id))
-
-    if not storage.exists(filepath):
-        return None
 
     # See ".files.download_file" for why we use a file path here.
     return send_file(

@@ -71,14 +71,14 @@
                     class="btn btn-primary"
                     :title="$t('Resume all uploads')"
                     :disabled="!uploadsResumable"
-                    @click="resumeUploads(null)">
+                    @click="resumeUploads()">
               <i class="fa-solid fa-play"></i>
             </button>
             <button type="button"
                     class="btn btn-primary"
                     :title="$t('Pause all uploads')"
                     :disabled="!uploadsPausable"
-                    @click="pauseUploads(false)">
+                    @click="pauseUploads()">
               <i class="fa-solid fa-pause"></i>
             </button>
             <button type="button"
@@ -126,7 +126,7 @@
               <button type="button"
                       class="btn btn-light"
                       :title="$t('Pause upload')"
-                      @click="pauseUploads(false, upload)"
+                      @click="pauseUploads(upload)"
                       v-if="supportsResuming(upload) && isPausable(upload)">
                 <i class="fa-solid fa-pause"></i>
               </button>
@@ -473,7 +473,7 @@ export default {
       }
     },
 
-    pauseUploads(force, upload = null) {
+    pauseUploads(upload = null) {
       let uploads = [];
       if (upload === null) {
         uploads = this.uploads.slice();

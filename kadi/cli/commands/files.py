@@ -40,7 +40,7 @@ from kadi.modules.records.uploads import remove_uploads
 
 @kadi.group()
 def files():
-    """Utility commands for local file management."""
+    """Utility commands for file management."""
 
 
 def _remove_path(path):
@@ -56,8 +56,8 @@ def _remove_path(path):
 def clean(i_am_sure):
     """Remove all files in the configured local storage paths.
 
-    Aside from the files stored in STORAGE_PATH, this command will also delete all
-    general user uploads stored in MISC_UPLOADS_PATH.
+    Aside from the files stored in the configured local storage path (STORAGE_PATH),
+    this command will also delete all general user uploads (MISC_UPLOADS_PATH).
 
     Should preferably only be run while the application and celery are not running.
     """
@@ -82,28 +82,28 @@ def clean(i_am_sure):
 
 @files.command()
 def check():
-    """Check the configured local storage path for inconsistencies.
+    """Check the database and storage for inconsistencies.
 
-    Each local file, temporary file and upload from the database will be checked for
-    corresponding data in the configured storage path (STORAGE_PATH) and vice versa.
+    Each file, upload and temporary file from the database as well as the configured
+    local storage path (STORAGE_PATH) will be checked for inconsistencies.
 
     Should preferably only be run while the application and celery are not running.
     """
     inconsistencies = 0
     inconsistent_items = []
-    storage = create_default_local_storage()
 
-    # Check local files.
-    files_query = File.query.filter_by(storage_type="local")
-    echo(f"Checking {files_query.count()} local files in database...")
+    # Check files.
+    files_query = File.query
+    echo(f"Checking {files_query.count()} files in database...")
 
     for file in files_query.order_by("created_at"):
+        storage = file.storage
         filepath = storage.create_filepath(str(file.id))
 
         # If an active file exists in storage, we validate its integrity by verifying
         # its checksum, otherwise there is an inconsistency.
         if file.state == "active":
-            if os.path.isfile(filepath):
+            if storage.exists(filepath):
                 try:
                     storage.validate_checksum(filepath, file.checksum)
                 except KadiChecksumMismatchError:
@@ -127,7 +127,7 @@ def check():
             pass
 
         # Deleted file objects should not have any data associated with them anymore.
-        elif file.state == "deleted" and os.path.isfile(filepath):
+        elif file.state == "deleted" and storage.exists(filepath):
             inconsistencies += 1
             inconsistent_items.append(file)
             danger(
@@ -140,8 +140,8 @@ def check():
     echo(f"Checking {uploads_query.count()} uploads in database...")
 
     for upload in uploads_query.order_by("created_at"):
-        # Active uploads will either be handled if they are finished, be it successful
-        # or not, or by the periodic cleanup task eventually.
+        # Active uploads will either be handled once they are finished or by the
+        # periodic cleanup task eventually.
         if upload.state == "active":
             pass
 
@@ -149,9 +149,10 @@ def check():
         elif upload.state == "inactive":
             pass
 
-        # If an upload is still processing, check if the corresponding task is still
-        # pending. If so, it is up to the task to decide if the processing should
-        # complete or not, otherwise the task may have been canceled forcefully.
+        # If an upload is still processing (which is only relevant for chunked uploads),
+        # check if the corresponding task is still pending. If so, it is up to the task
+        # to decide if the processing should complete or not, otherwise the task may
+        # have been canceled forcefully.
         elif upload.state == "processing":
             task = Task.query.filter(
                 Task.name == "kadi.records.merge_chunks",
@@ -172,10 +173,11 @@ def check():
     echo(f"Checking {temporary_files_query.count()} temporary files in database...")
 
     for temporary_file in temporary_files_query.order_by("created_at"):
+        storage = create_default_local_storage()
         filepath = storage.create_filepath(str(temporary_file.id))
 
         # Check if an active temporary file at least exists in storage.
-        if temporary_file.state == "active" and not os.path.isfile(filepath):
+        if temporary_file.state == "active" and not storage.exists(filepath):
             inconsistencies += 1
             inconsistent_items.append(temporary_file)
             danger(
@@ -188,7 +190,7 @@ def check():
         elif temporary_file.state == "inactive":
             pass
 
-    # Check file storage.
+    # Check the configured local storage path.
     storage_path = current_app.config["STORAGE_PATH"]
     filename_re = re.compile(
         "^([0-9a-f]{{2}}{sep}[0-9a-f]{{2}}{sep}[0-9a-f]{{2}}{sep}[0-9a-f]{{2}}"
@@ -247,7 +249,7 @@ def check():
 
         if click.confirm(
             "Do you want to resolve all inconsistencies automatically by deleting all"
-            " inconsistent data and/or database entries?"
+            " inconsistent data and/or database objects?"
         ):
             for item in inconsistent_items:
                 if isinstance(item, File):
@@ -260,10 +262,14 @@ def check():
                     remove_temporary_files(item)
 
                 elif isinstance(item, Task):
+                    # Cancel all file upload related tasks that may be in an
+                    # inconsistent state as well.
                     item.revoke()
                     db.session.commit()
 
                 elif isinstance(item, str):
-                    storage.delete(item)
+                    # Note that this might potentially leave some empty directories
+                    # behind.
+                    os.remove(item)
 
             success("Inconsistencies resolved successfully.")

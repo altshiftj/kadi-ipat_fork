@@ -25,8 +25,7 @@ def test_save_as_thumbnail(dummy_image):
     image_identifier = str(uuid4())
 
     assert save_as_thumbnail(image_identifier, dummy_image)
-    assert os.listdir(storage.root_directory)[0] == image_identifier[:2]
-    assert os.path.isfile(storage.create_filepath(image_identifier))
+    assert storage.exists(storage.create_filepath(image_identifier))
 
 
 def test_delete_thumbnail(dummy_image):

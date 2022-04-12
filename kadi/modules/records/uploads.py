@@ -84,12 +84,12 @@ def save_chunk(*, upload, file_object, index, size, checksum=None):
     :param size: The size of the chunk in bytes.
     :param checksum: (optional) The MD5 checksum of the chunk. If given it will be used
         to verify the checksum after saving the chunk.
-    :raises KadiFilesizeExceededError: If the chunk exceeds the chunk size configured in
-        ``UPLOAD_CHUNK_SIZE`` in the application's configuration.
-    :raises KadiFilesizeMismatchError: If the file size does not match the provided
-        size.
-    :raises KadiChecksumMismatchError: If the calculated checksum does not match the
-        provided one.
+    :raises KadiFilesizeExceededError: If the chunk exceeds the maximum size of its
+        storage.
+    :raises KadiFilesizeMismatchError: If the actual size of the chunk does not match
+        the provided size.
+    :raises KadiChecksumMismatchError: If the actual checksum of the chunk does not
+        match the provided checksum.
     """
     chunk = Chunk.update_or_create(upload=upload, index=index, size=size)
     db.session.commit()
@@ -165,18 +165,17 @@ def complete_file_upload(upload):
     :param upload: The :class:`.Upload` the file belong to.
     :return: The resulting new or updated local file or ``None`` if a file to be
         replaced by the upload has already been deleted.
-    :raises KadiFilesizeExceededError: If the file exceeds the file size configured in
-        ``MAX_UPLOAD_SIZE`` in the application's configuration.
-    :raises KadiFilesizeMismatchError: If the actual file size does not match the size
-        of the file object.
-    :raises KadiChecksumMismatchError: If the actual checksum does not match the
-        checksum of the file object.
+    :raises KadiFilesizeExceededError: If the upload exceeds the maximum size of its
+        storage.
+    :raises KadiFilesizeMismatchError: If the actual size of the upload does not match
+        the provided size.
+    :raises KadiChecksumMismatchError: If the actual checksum of the upload does not
+        match the provided checksum.
     """
     storage = upload.storage
 
     try:
         upload_path = storage.create_filepath(str(upload.id))
-
         storage.validate_size(upload_path, upload.size)
 
         checksum = upload.checksum
@@ -242,19 +241,14 @@ def complete_file_upload(upload):
         update_object(
             file, mimetype=mimetype, magic_mimetype=magic_mimetype, state="active"
         )
+        upload.state = "inactive"
 
-        update_timestamp = False
         if db.session.is_modified(file):
-            update_timestamp = True
+            file.record.update_timestamp()
 
         # Note that the creator of the upload will be used for the revision. The
         # original creator of the file will stay the same.
         revision_created = create_revision(file, user=upload.creator)
-
-        if update_timestamp:
-            file.record.update_timestamp()
-
-        upload.state = "inactive"
 
         # Releases the file lock as well.
         db.session.commit()

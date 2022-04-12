@@ -37,10 +37,8 @@ def test_save_group_image(dummy_image, dummy_group):
     storage = create_misc_storage()
 
     save_group_image(dummy_group, dummy_image)
-    image_identifier = str(dummy_group.image_name)
 
-    assert os.listdir(storage.root_directory)[0] == image_identifier[:2]
-    assert os.path.isfile(storage.create_filepath(image_identifier))
+    assert storage.exists(storage.create_filepath(str(dummy_group.image_name)))
 
 
 def test_delete_group_image(dummy_image, dummy_group):

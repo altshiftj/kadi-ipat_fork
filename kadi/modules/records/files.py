@@ -54,9 +54,8 @@ def update_file(file, **kwargs):
 
     update_object(file, **kwargs)
 
-    update_timestamp = False
     if db.session.is_modified(file):
-        update_timestamp = True
+        file.record.update_timestamp()
 
     try:
         db.session.flush()
@@ -65,10 +64,6 @@ def update_file(file, **kwargs):
         return False
 
     revision_created = _create_revision(file)
-
-    # Only update the timestamp of the record if the file actually changed.
-    if update_timestamp:
-        file.record.update_timestamp()
 
     # Releases the file lock as well.
     db.session.commit()
@@ -99,16 +94,12 @@ def delete_file(file, create_revision=True, revision_user=None):
     file = acquire_lock(file)
     file.state = "inactive"
 
-    update_timestamp = False
     if db.session.is_modified(file):
-        update_timestamp = True
+        file.record.update_timestamp()
 
     revision_created = False
     if create_revision:
         revision_created = _create_revision(file, user=revision_user)
-
-    if update_timestamp:
-        file.record.update_timestamp()
 
     # Mark any uploads related to the file for deletion as well.
     for upload in file.uploads:
@@ -186,13 +177,10 @@ def download_file(file):
     """Send a file to a client for downloading.
 
     :param file: The :class:`.File` to download.
-    :return: The response object or ``None`` if the given file could not be found.
+    :return: The response object.
     """
     storage = file.storage
     filepath = storage.create_filepath(str(file.id))
-
-    if not storage.exists(filepath):
-        return None
 
     # Passing a file path instead of an already opened file is required to use
     # "X-Sendfile", which will probably require special handling for different storages
@@ -335,17 +323,13 @@ def download_temporary_file(temporary_file):
     """Send a temporary file to a client as attachment for download.
 
     :param temporary_file: The :class:`.TemporaryFile` to download.
-    :return: The response object or ``None`` if the given temporary file could not be
-        found.
+    :return: The response object.
     """
     storage = create_default_local_storage()
     filepath = storage.create_filepath(str(temporary_file.id))
 
-    if not storage.exists(filepath):
-        return None
-
     return send_file(
-        storage.open(filepath),
+        filepath,
         mimetype=temporary_file.mimetype,
         download_name=temporary_file.name,
         as_attachment=True,

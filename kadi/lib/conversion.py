@@ -176,8 +176,9 @@ def parse_boolean_string(value):
     """Parse a boolean string.
 
     The given string is parsed based on typical values used for thruthness, including
-    "true", "t", "yes", "y" and "1" (case insensitive), instead of using Python's
-    ``bool`` conversion. All other values are considered false.
+    ``True``, ``"true"``, ``"t"``, ``"yes"``, ``"y"``, ``"on"`` and ``"1"`` (case
+    insensitive for all string values), instead of using Python's ``bool`` conversion.
+    All other values are considered false.
 
     :param value: The boolean string to parse.
     :return: ``True`` if the given string is considered truthy, ``False`` otherwise.
@@ -185,7 +186,7 @@ def parse_boolean_string(value):
     if isinstance(value, str):
         value = value.lower()
 
-    return value in {"true", "t", "yes", "y", "1"}
+    return value in {True, "true", "t", "yes", "y", "on", "1"}
 
 
 def parse_json_object(value):

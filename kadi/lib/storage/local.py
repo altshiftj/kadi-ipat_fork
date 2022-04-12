@@ -41,6 +41,7 @@ class LocalStorage(BaseStorage):
         :meth:`create_filepath`.
     :param num_dirs: (optional) Number of directories for file paths generated via
         :meth:`create_filepath`.
+    :raises ValueError: If the given root directory is not an absolute path.
     """
 
     storage_type = "local"
@@ -175,25 +176,26 @@ class LocalStorage(BaseStorage):
         file.close()
 
     def _copy_file_content(self, dst, file, mode):
-        dst_filesize = 0
+        if self.max_size is not None:
+            dst_filesize = 0
 
-        if mode == "a":
+            if mode == "a":
+                try:
+                    dst_filesize = self.get_size(dst)
+                except FileNotFoundError:
+                    pass
+
             try:
-                dst_filesize = self.get_size(dst)
-            except FileNotFoundError:
-                pass
+                # Assume the file exists on the file system at first, otherwise fall
+                # back to checking the size of the binary stream.
+                src_filesize = os.fstat(file.fileno()).st_size
+            except:
+                src_filesize = file.getbuffer().nbytes
 
-        try:
-            # Assume the file exists on the file system at first, otherwise fall back to
-            # checking the size of the binary stream.
-            src_filesize = os.fstat(file.fileno()).st_size
-        except:
-            src_filesize = file.getbuffer().nbytes
-
-        if self.max_size is not None and (dst_filesize + src_filesize > self.max_size):
-            raise KadiFilesizeExceededError(
-                f"File is larger than {filesize(self.max_size)}."
-            )
+            if (dst_filesize + src_filesize) > self.max_size:
+                raise KadiFilesizeExceededError(
+                    f"Maximum file size exceeded ({filesize(self.max_size)})."
+                )
 
         # pylint: disable=unspecified-encoding
         with open(self._make_absolute(dst), mode=f"{mode}b") as f:
@@ -249,6 +251,11 @@ class LocalStorage(BaseStorage):
         src = self._make_absolute(src)
         dst = self._make_absolute(dst)
 
+        if self.max_size is not None and self.get_size(src) > self.max_size:
+            raise KadiFilesizeExceededError(
+                f"Maximum file size exceeded ({filesize(self.max_size)})."
+            )
+
         self.ensure_filepath_exists(dst)
 
         try:
@@ -267,14 +274,14 @@ class LocalStorage(BaseStorage):
 
         :param filepath: The local storage path of the file.
         """
-        absolute_filepath = self._make_absolute(filepath)
+        filepath = self._make_absolute(filepath)
 
         try:
-            os.remove(absolute_filepath)
+            os.remove(filepath)
         except FileNotFoundError:
             pass
 
-        self._remove_empty_parent_dirs(absolute_filepath)
+        self._remove_empty_parent_dirs(filepath)
 
     def ensure_filepath_exists(self, filepath):
         """Ensures that the directory structure in the path exists.
@@ -283,8 +290,7 @@ class LocalStorage(BaseStorage):
 
         :param filepath: The local storage path of the file.
         """
-        absolute_filepath = self._make_absolute(filepath)
-        os.makedirs(os.path.dirname(absolute_filepath), exist_ok=True)
+        os.makedirs(os.path.dirname(self._make_absolute(filepath)), exist_ok=True)
 
     def get_mimetype(self, filepath):
         """Get the MIME type of a file.
@@ -381,11 +387,11 @@ class LocalStorage(BaseStorage):
         :param actual: (Optional) The actual checksum calculated during the upload.
         :raises KadiChecksumMismatchError: If the checksums did not match.
         """
-        checksum = actual if actual is not None else self.get_checksum(filepath)
+        actual = actual if actual is not None else self.get_checksum(filepath)
 
-        if checksum != expected:
+        if actual != expected:
             raise KadiChecksumMismatchError(
-                f"File checksum mismatch (expected: {expected}, actual: {checksum})."
+                f"File checksum mismatch (expected: {expected}, actual: {actual})."
             )
 
     def create_filepath(self, file_identifier):
@@ -433,7 +439,6 @@ def create_chunk_storage():
 
     :return: The storage.
     """
-    return LocalStorage(
-        root_directory=current_app.config["STORAGE_PATH"],
-        max_size=current_app.config["UPLOAD_CHUNK_SIZE"],
+    return create_default_local_storage(
+        max_size=current_app.config["UPLOAD_CHUNK_SIZE"]
     )

@@ -467,7 +467,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         :param name: The name of the file.
         :param size: The size of the file in bytes.
         :param storage (optional): The storage of the file, see :attr:`storage`. If not
-            given, defaults to the ``"local"`` storage.
+            given, defaults to the local storage.
         :param checksum: (optional) The checksum of the file.
         :param mimetype: (optional) The regular MIME type of the file.
         :param magic_mimetype: (optional) The MIME type of the file based on its
@@ -646,7 +646,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         :param size: The total size of the upload in bytes.
         :param upload_type: The upload type.
         :param storage (optional): The storage of the upload, see :attr:`storage`. If
-            not given, defaults to the ``"local"`` storage.
+            not given, defaults to the local storage.
         :param file: (optional) A file the upload should replace.
         :param chunk_count: (optional) The number of chunks of the upload, if
             applicable. If not provided explicitly it will be calculated based on the

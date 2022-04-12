@@ -140,7 +140,7 @@ export default class ChunkedUpload extends BaseUpload {
       } else {
         kadi.alert($t('Error finishing upload.'), {request: error.request});
       }
-      this.pauseCallback(true, upload);
+      this.pauseCallback(upload);
       return;
     }
 
@@ -281,7 +281,7 @@ export default class ChunkedUpload extends BaseUpload {
           if (error.request.status === 413) {
             // Use the error message from the backend.
             kadi.alert(error.response.data.description, {type: 'warning'});
-            this.pauseCallback(false, upload);
+            this.pauseCallback(upload);
             return false;
           }
 
