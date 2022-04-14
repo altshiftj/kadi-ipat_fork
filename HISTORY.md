@@ -17,6 +17,7 @@
 * Files can now be uploaded directly (without chunking) via the API up to a
   certain size, which was previously an experimental feature. The upload
   frontend selects a suitable upload type automatically based on the file size.
+* Added a new plugin hook `kadi_get_licenses` to add custom licenses.
 
 **Changes**
 

@@ -11,43 +11,59 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import requests
+import json
+import os
+
 from flask import current_app
 
-from .models import License
-from kadi.lib.db import update_object
+from kadi.plugins import run_hook
 
 
-def update_licenses(licenses_url=None, catch_errors=True):
-    """Update the licenses stored in the database.
+def get_builtin_licenses():
+    """Get all built-in licenses.
 
-    The expected license format is a dictionary, mapping the ID of each license to some
-    additional information about the license, namely its title and (possibly empty) URL.
-
-    :param licenses_url: (optional) The URL to get the licenses from. Defaults to
-        ``LICENSES_URL`` as specified in the application's configuration.
-    :param catch_errors: (optional) Flag indicating whether to catch any errors while
-        retrieving or updating the licenses.
+    :return: The licenses as dictionary, mapping the unique name of each license to
+        another dictionary, containing the title (``"title"``) and url (``"url"``) of
+        each license.
     """
-    if licenses_url is None:
-        licenses_url = current_app.config["LICENSES_URL"]
+    resources_path = current_app.config["RESOURCES_PATH"]
+
+    with open(
+        os.path.join(resources_path, "opendefinition.json"), encoding="utf-8"
+    ) as f:
+        return json.loads(f.read())
+
+
+def get_plugin_licenses():
+    """Get all licenses added via plugins.
+
+    Uses the ``"kadi_get_licenses"`` plugin hook to collect the licenses. Invalid
+    licenses will be ignored.
+
+    :return: The licenses as dictionary, in the same format as returned via
+        :func:`get_builtin_licenses`.
+    """
+    plugin_licenses = {}
 
     try:
-        licenses = requests.get(
-            licenses_url, timeout=current_app.config["REQUESTS_TIMEOUT"]
-        ).json()
+        license_data = run_hook("kadi_get_licenses")
+    except Exception as e:
+        current_app.logger.exception(e)
+        return plugin_licenses
 
-        for name, license_dict in licenses.items():
-            title = license_dict["title"]
-            url = license_dict["url"] or None
+    for licenses in license_data:
+        if not isinstance(licenses, dict):
+            current_app.logger.error("Invalid license data format.")
+            continue
 
-            license = License.query.filter_by(name=name).first()
+        for name, license_meta in licenses.items():
+            if not isinstance(license_meta, dict) or not "title" in license_meta:
+                current_app.logger.error(f"Invalid license metadata for '{name}'.")
+                continue
 
-            if license is not None:
-                update_object(license, title=title, url=url)
-            else:
-                license = License.create(name=name, title=title, url=url)
+            plugin_licenses[name] = {
+                "title": license_meta["title"],
+                "url": license_meta.get("url"),
+            }
 
-    except:
-        if not catch_errors:
-            raise
+    return plugin_licenses

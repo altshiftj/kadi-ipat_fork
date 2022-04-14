@@ -90,6 +90,36 @@ def kadi_get_translations_paths():
 
 
 @hookspec
+def kadi_get_licenses():
+    """Hook for collecting custom licenses.
+
+    All licenses have to be returned as a dictionary, mapping the unique name of a
+    license to another dictionary, containing its title and an optional url further
+    describing the license.
+
+    **Example:**
+
+    .. code-block:: python3
+
+        {
+            "my_license": {
+                "title": "My license",
+                # Specifying an URL is optional, but recommended.
+                "url": "https://example.com",
+            },
+        }
+
+    Before any custom licenses can be used, they have to be added to the database. This
+    can be done using the Kadi CLI, which also allows updating and/or deleting licenses
+    that have been added previously:
+
+    .. code-block:: bash
+
+        kadi db licenses --help
+    """
+
+
+@hookspec
 def kadi_register_oauth2_providers(registry):
     """Hook for registering OAuth2 providers.
 

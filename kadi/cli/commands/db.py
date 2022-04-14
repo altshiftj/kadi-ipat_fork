@@ -25,8 +25,10 @@ from kadi.cli.utils import echo
 from kadi.cli.utils import success
 from kadi.cli.utils import warning
 from kadi.ext.db import db as database
+from kadi.lib.db import update_object
 from kadi.lib.licenses.models import License
-from kadi.lib.licenses.utils import update_licenses
+from kadi.lib.licenses.utils import get_builtin_licenses
+from kadi.lib.licenses.utils import get_plugin_licenses
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
 from kadi.modules.groups.core import create_group
@@ -39,12 +41,6 @@ def db():
     """Utility commands for database management."""
 
 
-def _update_licenses():
-    prev_license_count = License.query.count()
-    update_licenses(catch_errors=False)
-    return License.query.count() - prev_license_count
-
-
 def _initialize_db():
     for role_name in current_app.config["SYSTEM_ROLES"]:
         role = initialize_system_role(role_name)
@@ -52,12 +48,15 @@ def _initialize_db():
         if role is not None:
             echo(f"Initialized system role '{role_name}'.")
 
-    if License.query.first() is None:
-        try:
-            num_licenses = _update_licenses()
-            echo(f"Initialized {num_licenses} license(s).")
-        except Exception as e:
-            warning(f"Error initializing licenses: {e!r}")
+    if License.query.count() == 0:
+        licenses = get_builtin_licenses()
+
+        for name, license_meta in licenses.items():
+            License.create(
+                name=name, title=license_meta["title"], url=license_meta["url"]
+            )
+
+        echo("Initialized licenses.")
 
 
 @db.command()
@@ -65,16 +64,9 @@ def _initialize_db():
 def upgrade(revision):
     """Upgrade the database schema to a specified revision.
 
-    The default behaviour is to upgrade to the latest revision. Will also update the
-    licenses stored in the database.
+    The default behaviour is to upgrade to the latest revision.
     """
     upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision=revision)
-
-    try:
-        num_licenses = _update_licenses()
-        echo(f"Added {num_licenses} license(s).")
-    except Exception as e:
-        warning(f"Error updating licenses: {e!r}")
 
     database.session.commit()
     success("Upgrade completed successfully.")
@@ -105,10 +97,7 @@ def downgrade(revision, i_am_sure):
 
 @db.command()
 def init():
-    """Initialize the database.
-
-    Will also initialize the licenses stored in the database.
-    """
+    """Initialize the database."""
     upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision="head")
     _initialize_db()
 
@@ -139,12 +128,46 @@ def reset(i_am_sure):
 
 @db.command()
 def licenses():
-    """Update the licenses stored in the database."""
-    try:
-        num_licenses = _update_licenses()
-        echo(f"Added {num_licenses} license(s).")
-    except Exception as e:
-        warning(f"Error updating licenses: {e!r}")
+    """Update the plugin licenses stored in the database.
+
+    Note that plugin licenses that have previously been added to the database, but are
+    not included in the current plugin licenses anymore, will only be deleted if they
+    are not in use by any record.
+    """
+    builtin_licenses = get_builtin_licenses()
+    plugin_licenses = get_plugin_licenses()
+
+    for license in License.query.order_by(License.name):
+        # Check if the current license is a deprecated plugin license.
+        if license.name not in builtin_licenses and license.name not in plugin_licenses:
+            current_records = license.records.count()
+
+            warning(
+                f"Found deprecated license '{license.name}' in database, which is"
+                f" currently used by {current_records} record(s)."
+            )
+
+            # Keep licenses that are still in use.
+            if current_records == 0:
+                database.session.delete(license)
+                echo(f"Deleted license '{license.name}'.")
+
+    # Update the current plugin licenses.
+    for name, license_meta in plugin_licenses.items():
+        license = License.query.filter_by(name=name).first()
+
+        title = license_meta["title"]
+        url = license_meta["url"]
+
+        if license is None:
+            License.create(name=name, title=title, url=url)
+            echo(f"Added new license '{name}'.")
+        else:
+            if name in builtin_licenses:
+                warning(f"License '{name}' is built-in and cannot be changed.")
+            else:
+                update_object(license, title=title, url=url)
+                echo(f"Updated license '{name}'.")
 
     database.session.commit()
     success("Licenses updated successfully.")

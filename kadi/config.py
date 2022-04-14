@@ -172,9 +172,6 @@ class BaseConfig:
 
     LEGAL_NOTICE = ""
 
-    # Default URL from which license metadata is retrieved.
-    LICENSES_URL = "https://licenses.opendefinition.org/licenses/groups/all.json"
-
     LOCALES = OrderedDict(
         [
             ("en", "English"),
@@ -238,6 +235,9 @@ class BaseConfig:
     REQUESTS_TIMEOUT = 5
 
     RESOURCES_MAX_AGE = const.ONE_WEEK
+
+    # Path for miscellaneous resources used outside the web browser context.
+    RESOURCES_PATH = os.path.join("{root_path}", "assets", "resources")
 
     ROBOTS_NOINDEX = False
 
