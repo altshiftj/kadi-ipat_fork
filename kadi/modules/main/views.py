@@ -50,7 +50,7 @@ def index():
         get_permitted_objects(current_user, "read", "collection")
         .filter(Collection.state == "active")
         .order_by(Collection.last_modified.desc())
-        .limit(6)
+        .limit(4)
     )
 
     return render_template(

@@ -84,18 +84,6 @@
                      placeholder="{% trans %}Select MIME types{% endtrans %}"
                      @search="search">
       </search-filter>
-      <div class="card mb-4">
-        <div class="card-body text-muted">
-          <i class="fa-solid fa-circle-question"></i>
-          {% trans trimmed %}
-            Records are the basic components of Kadi4Mat, as they contain data and connect it with metadata.
-          {% endtrans %}
-          {% trans trimmed %}
-            The data of a record can either consist of a single file or of multiple files (e.g. a series of multiple
-            images) all sharing the same metadata.
-          {% endtrans %}
-        </div>
-      </div>
     </div>
     <div class="col-xl-8">
       <resource-search endpoint="{{ url_for('api.get_records') }}" ref="search"></resource-search>

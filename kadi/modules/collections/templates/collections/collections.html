@@ -47,12 +47,6 @@
           </search-selection>
         </div>
       </search-filter>
-      <div class="card mb-4">
-        <div class="card-body text-muted">
-          <i class="fa-solid fa-circle-question"></i>
-          {% trans %}Collections represent simple, logical groupings of multiple records.{% endtrans %}
-        </div>
-      </div>
     </div>
     <div class="col-xl-8">
       <resource-search endpoint="{{ url_for('api.get_collections') }}" ref="search"></resource-search>

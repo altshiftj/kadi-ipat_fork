@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-04-14 14:26+0200\n"
+"POT-Creation-Date: 2022-04-14 15:05+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -216,9 +216,6 @@ msgid "Collection deleted successfully."
 msgstr ""
 
 msgid "Collections"
-msgstr ""
-
-msgid "Collections represent simple, logical groupings of multiple records."
 msgstr ""
 
 msgid "Collections shared with this group"
@@ -596,6 +593,12 @@ msgstr ""
 msgid "Filter users by name"
 msgstr ""
 
+#, python-format
+msgid ""
+"For more information about records and other types of resources, see the "
+"%(help)s page."
+msgstr ""
+
 msgid "Forgot your password?"
 msgstr ""
 
@@ -624,11 +627,6 @@ msgid "Group roles"
 msgstr ""
 
 msgid "Groups"
-msgstr ""
-
-msgid ""
-"Groups can be used to group several users together, allowing for easier "
-"access management."
 msgstr ""
 
 msgid "Help"
@@ -1150,7 +1148,7 @@ msgstr ""
 
 msgid ""
 "Records are the basic components of Kadi4Mat, as they contain data and "
-"connect it with metadata."
+"connect it with corresponding metadata."
 msgstr ""
 
 msgid "Records shared with this group"
@@ -1436,8 +1434,8 @@ msgid "The actual content of this template, depending on its type."
 msgstr ""
 
 msgid ""
-"The data of a record can either consist of a single file or of multiple "
-"files (e.g. a series of multiple images) all sharing the same metadata."
+"The data of a record can consist of an arbitrary number of different "
+"files, all sharing the same metadata, as well as metadata only."
 msgstr ""
 
 #, python-format
