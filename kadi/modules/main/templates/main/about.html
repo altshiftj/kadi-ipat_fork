@@ -23,10 +23,10 @@
   <div class="card">
     <div class="card-body">
       <div class="d-flex justify-content-between align-items-end">
-        <a href="https://www.kit.edu" class="mr-5">
+        <a href="https://www.kit.edu" target="_blank" rel="noopener noreferrer">
           <img class="img-fluid mb-4" src="{{ static_url('images/kit.png') }}" width="140">
         </a>
-        <a href="https://www.iam.kit.edu">
+        <a href="https://www.iam.kit.edu" target="_blank" rel="noopener noreferrer">
           <img class="img-fluid mb-4" src="{{ static_url('images/iam.png') }}" width="120">
         </a>
       </div>
@@ -65,13 +65,13 @@
       <ul class="mb-0 pl-4">
         <li>
           {% trans %}More information:{% endtrans %}
-          <a href="https://kadi.iam-cms.kit.edu">
+          <a href="https://kadi.iam-cms.kit.edu" target="_blank" rel="noopener noreferrer">
             <strong>https://kadi.iam-cms.kit.edu</strong>
           </a>
         </li>
         <li>
           {% trans %}Source code:{% endtrans %}
-          <a href="https://gitlab.com/iam-cms/kadi">
+          <a href="https://gitlab.com/iam-cms/kadi" target="_blank" rel="noopener noreferrer">
             <strong>https://gitlab.com/iam-cms/kadi</strong>
           </a>
         </li>
@@ -80,13 +80,13 @@
           <ul class="mb-0 pl-4">
             <li>
               {% trans %}Stable (reflecting the latest release):{% endtrans %}
-              <a href="https://kadi4mat.readthedocs.io/en/stable">
+              <a href="https://kadi4mat.readthedocs.io/en/stable" target="_blank" rel="noopener noreferrer">
                 <strong>https://kadi4mat.readthedocs.io/en/stable</strong>
               </a>
             </li>
             <li>
               {% trans %}Latest (reflecting the current state):{% endtrans %}
-              <a href="https://kadi4mat.readthedocs.io/en/latest">
+              <a href="https://kadi4mat.readthedocs.io/en/latest" target="_blank" rel="noopener noreferrer">
                 <strong>https://kadi4mat.readthedocs.io/en/latest</strong>
               </a>
             </li>
@@ -97,7 +97,7 @@
     {% if current_user.is_authenticated %}
       <div class="card-footer">
         <a class="badge badge-primary font-weight-normal"
-           href="{{ config['CHANGELOG_URL'] }}"
+           href="https://kadi4mat.readthedocs.io/en/stable/HISTORY.html"
            target="_blank"
            rel="noopener noreferrer">
           Kadi4Mat v{{ version }}

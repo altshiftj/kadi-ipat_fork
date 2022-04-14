@@ -146,8 +146,6 @@ class BaseConfig:
 
     CAPABILITIES = []
 
-    CHANGELOG_URL = "https://kadi4mat.readthedocs.io/en/stable/HISTORY.html"
-
     ENFORCE_LEGALS = False
 
     EXPERIMENTAL_FEATURES = True
