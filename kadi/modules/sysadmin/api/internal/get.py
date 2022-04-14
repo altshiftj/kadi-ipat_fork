@@ -13,17 +13,19 @@
 # limitations under the License.
 import os
 
+import requests
 from flask import current_app
 from flask import send_file
 
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
+from kadi.lib.api.core import json_response
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.storage.misc import create_misc_storage
 
 
-@bp.get("/config/index-image", v=None)
+@bp.get("/sysadmin/config/index-image", v=None)
 @internal
 def preview_index_image():
     """Preview the configured index image directly in the browser."""
@@ -48,3 +50,18 @@ def preview_index_image():
         return send_file(filepath, mimetype="image/jpeg", download_name="index.jpg")
 
     return json_error_response(404)
+
+
+@bp.get("/sysadmin/latest-version", v=None)
+@internal
+def get_latest_version():
+    """Get the latest released Kadi version via PyPI."""
+    latest_version = None
+
+    try:
+        response = requests.get(current_app.config["RELEASE_URL"], timeout=5)
+        latest_version = response.json()["info"]["version"]
+    except Exception as e:
+        current_app.logger.exception(e)
+
+    return json_response(200, {"latest_version": latest_version})

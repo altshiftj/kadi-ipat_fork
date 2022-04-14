@@ -43,3 +43,10 @@ def test_preview_index_image(monkeypatch, tmp_path, client, dummy_image, user_se
         response = client.get(endpoint)
         check_api_response(response, content_type="image/jpeg")
         response.close()
+
+
+def test_get_latest_version(client, user_session):
+    """Test the internal "api.get_latest_version" endpoint."""
+    with user_session():
+        response = client.get(url_for("api.get_latest_version"))
+        check_api_response(response)

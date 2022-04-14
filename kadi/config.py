@@ -231,9 +231,6 @@ class BaseConfig:
     # URL from which the latest published Kadi version is retrieved.
     RELEASE_URL = "https://pypi.org/pypi/kadi/json"
 
-    # Global timeout for external requests in seconds.
-    REQUESTS_TIMEOUT = 5
-
     RESOURCES_MAX_AGE = const.ONE_WEEK
 
     # Path for miscellaneous resources used outside the web browser context.

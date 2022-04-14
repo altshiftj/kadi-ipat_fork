@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import requests
-from flask import current_app
 from flask import flash
 from flask import redirect
 from flask import render_template
@@ -29,6 +27,7 @@ from .utils import save_index_image
 from .utils import sysadmin_required
 from kadi import __version__
 from kadi.ext.db import db
+from kadi.lib.storage.local import LocalStorage
 from kadi.lib.utils import random_alnum
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -47,39 +46,38 @@ from kadi.modules.templates.models import Template
 @sysadmin_required
 def view_information():
     """Page for sysadmins to view general information."""
-    latest_version = None
-    try:
-        response = requests.get(
-            current_app.config["RELEASE_URL"],
-            timeout=current_app.config["REQUESTS_TIMEOUT"],
-        )
-        latest_version = response.json()["info"]["version"]
-    except Exception as e:
-        current_app.logger.exception(e)
-
-    active_users = User.query.filter(
-        User.new_user_id.is_(None), User.state == "active"
+    num_users = User.query.filter(
+        User.state == "active", User.new_user_id.is_(None)
     ).count()
-    num_records = Record.query.count()
-    files_query = File.query.filter(File.state != "deleted")
+
+    num_records = Record.query.filter(Record.state == "active").count()
+    num_collections = Collection.query.filter(Collection.state == "active").count()
+    num_templates = Template.query.filter().count()
+    num_groups = Group.query.filter(Group.state == "active").count()
+
+    files_query = File.query.filter(File.state == "active")
     num_files = files_query.count()
-    file_size = files_query.with_entities(db.func.sum(File.size)).scalar() or 0
-    num_collections = Collection.query.count()
-    num_templates = Template.query.count()
-    num_groups = Group.query.count()
+    local_file_size = (
+        files_query.filter(File.storage_type == LocalStorage.storage_type)
+        .with_entities(db.func.sum(File.size))
+        .scalar()
+        or 0
+    )
 
     return render_template(
         "sysadmin/information.html",
         title=_("Information"),
-        current_version=__version__,
-        latest_version=latest_version,
-        active_users=active_users,
+        version=__version__,
+        num_users=num_users,
         num_records=num_records,
-        num_files=num_files,
-        file_size=file_size,
         num_collections=num_collections,
         num_templates=num_templates,
         num_groups=num_groups,
+        num_files=num_files,
+        local_file_size=local_file_size,
+        js_resources={
+            "get_latest_version_endpoint": url_for("api.get_latest_version"),
+        },
     )
 
 

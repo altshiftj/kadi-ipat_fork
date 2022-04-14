@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-04-05 11:25+0200\n"
+"POT-Creation-Date: 2022-04-14 14:26+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -65,9 +65,6 @@ msgid "Active"
 msgstr ""
 
 msgid "Active only"
-msgstr ""
-
-msgid "Active users"
 msgstr ""
 
 msgid "Add files"
@@ -879,10 +876,6 @@ msgstr ""
 msgid "Maximum upload quota exceeded (%(filesize)s)."
 msgstr ""
 
-#, python-format
-msgid "Maximum upload size exceeded (%(filesize)s)."
-msgstr ""
-
 msgid "Member since"
 msgstr ""
 
@@ -1522,22 +1515,25 @@ msgstr ""
 msgid "Token removed successfully."
 msgstr ""
 
-msgid "Total number of collections"
+msgid "Total amount of active collections"
 msgstr ""
 
-msgid "Total number of groups"
+msgid "Total amount of active files"
 msgstr ""
 
-msgid "Total number of record files"
+msgid "Total amount of active groups"
 msgstr ""
 
-msgid "Total number of records"
+msgid "Total amount of active records"
 msgstr ""
 
-msgid "Total number of templates"
+msgid "Total amount of active users"
 msgstr ""
 
-msgid "Total size of record files"
+msgid "Total amount of templates"
+msgstr ""
+
+msgid "Total size of locally stored files"
 msgstr ""
 
 msgid "Trash"
@@ -1567,11 +1563,10 @@ msgstr ""
 msgid "Unknown"
 msgstr ""
 
-msgid "Update data"
+msgid "Update available"
 msgstr ""
 
-#, python-format
-msgid "Update to v%(version)s available"
+msgid "Update data"
 msgstr ""
 
 msgid "Upload as file"

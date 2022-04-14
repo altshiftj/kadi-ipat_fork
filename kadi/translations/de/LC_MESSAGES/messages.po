@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-04-05 11:25+0200\n"
+"POT-Creation-Date: 2022-04-14 14:26+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -69,9 +69,6 @@ msgstr "Aktiv"
 
 msgid "Active only"
 msgstr "Nur Aktive"
-
-msgid "Active users"
-msgstr "Aktive Benutzer"
 
 msgid "Add files"
 msgstr "Dateien hinzufügen"
@@ -928,10 +925,6 @@ msgstr "Dienste verwalten"
 msgid "Maximum upload quota exceeded (%(filesize)s)."
 msgstr "Maximale Upload-Quote überschritten (%(filesize)s)."
 
-#, python-format
-msgid "Maximum upload size exceeded (%(filesize)s)."
-msgstr "Maximale Upload-Größe überschritten (%(filesize)s)."
-
 msgid "Member since"
 msgstr "Mitglied seit"
 
@@ -1634,23 +1627,26 @@ msgstr "Token ungültig oder abgelaufen."
 msgid "Token removed successfully."
 msgstr "Token erfolgreich entfernt."
 
-msgid "Total number of collections"
-msgstr "Gesamtzahl der Collections"
+msgid "Total amount of active collections"
+msgstr "Gesamtzahl der aktiven Collections"
 
-msgid "Total number of groups"
-msgstr "Gesamtzahl der Gruppen"
+msgid "Total amount of active files"
+msgstr "Gesamtzahl der aktiven Dateien"
 
-msgid "Total number of record files"
-msgstr "Gesamtzahl der Record-Dateien"
+msgid "Total amount of active groups"
+msgstr "Gesamtzahl der aktiven Gruppen"
 
-msgid "Total number of records"
-msgstr "Gesamtzahl der Records"
+msgid "Total amount of active records"
+msgstr "Gesamtzahl der aktiven Records"
 
-msgid "Total number of templates"
+msgid "Total amount of active users"
+msgstr "Gesamtzahl der aktiven Benutzer"
+
+msgid "Total amount of templates"
 msgstr "Gesamtzahl der Templates"
 
-msgid "Total size of record files"
-msgstr "Gesamtgröße der Record-Dateien"
+msgid "Total size of locally stored files"
+msgstr "Gesamtgröße der lokal gespeicherten Dateien"
 
 msgid "Trash"
 msgstr "Papierkorb"
@@ -1679,12 +1675,11 @@ msgstr "Eindeutiger Identifier dieses Templates."
 msgid "Unknown"
 msgstr "Unbekannt"
 
+msgid "Update available"
+msgstr "Update verfügbar"
+
 msgid "Update data"
 msgstr "Daten aktualisieren"
-
-#, python-format
-msgid "Update to v%(version)s available"
-msgstr "Update auf v%(version)s verfügbar"
 
 msgid "Upload as file"
 msgstr "Als Datei hochladen"
