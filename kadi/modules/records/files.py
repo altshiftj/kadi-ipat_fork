@@ -275,7 +275,7 @@ def get_direct_upload_type(file):
             try:
                 # As only UTF-8 encoded files are supported for direct editing, try to
                 # read a decent amount of data using this encoding first.
-                with open_file(file, mode="r") as f:
+                with open_file(file, mode="r", encoding="utf-8") as f:
                     f.read(const.ONE_MB)
                     return "text"
             except:
