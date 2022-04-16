@@ -16,6 +16,11 @@ repos:
     hooks:
       - id: pyupgrade
         args: ["--py37-plus"]
+  - repo: https://gitlab.com/iam-cms/pre-commit-hooks
+    rev: v0.1.0
+    hooks:
+      - id: apache-license
+        args: ["-x", "bin", "-x", "docker", "-x", "kadi/migrations", "-m", "html", "jinja"]
   - repo: https://github.com/asottile/reorder_python_imports
     rev: v3.0.1
     hooks:
@@ -29,21 +34,8 @@ repos:
     rev: v8.13.0
     hooks:
       - id: eslint
-        types: [file]
-        files: \.(js|vue|html)$
         args: ["--quiet", "--fix"]
         additional_dependencies:
           - eslint@8.13.0
           - eslint-plugin-html@6.2.0
           - eslint-plugin-vue@8.6.0
-  - repo: local
-    hooks:
-      - id: apply-license
-        name: Apply Apache 2.0 License
-        language: python
-        entry: ./bin/apply_license.py
-        types: [file]
-        files: \.(py|js|css|scss|vue|html)$
-        args: ["-a", "-x", "bin", "-x", "kadi/migrations"]
-        additional_dependencies:
-          - click==8.1.2
