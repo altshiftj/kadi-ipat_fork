@@ -15,18 +15,18 @@ from datetime import timedelta
 
 from flask import current_app
 
-from .files import remove_files
-from .files import remove_temporary_files
+from .files import remove_file
+from .files import remove_temporary_file
 from .models import File
 from .models import TemporaryFile
 from .models import Upload
-from .uploads import remove_uploads
+from .uploads import remove_upload
 from kadi.ext.db import db
 from kadi.lib.utils import utcnow
 
 
 def clean_files(inside_task=False):
-    """Clean all deleted and/or expired uploads and/or record files.
+    """Clean all deleted and/or expired uploads and/or files.
 
     Note that this function may issue one or more database commits.
 
@@ -59,7 +59,22 @@ def clean_files(inside_task=False):
             f"Deleting {uploads.count()} expired or inactive upload(s)."
         )
 
-    remove_uploads(uploads)
+    for upload in uploads:
+        remove_upload(upload)
+
+    # Delete expired inactive files.
+    expiration_date = utcnow() - timedelta(
+        seconds=current_app.config["INACTIVE_FILES_MAX_AGE"]
+    )
+    files = File.query.filter(
+        File.state == "inactive", File.last_modified < expiration_date
+    )
+
+    if inside_task and files.count() > 0:
+        current_app.logger.info(f"Deleting {files.count()} inactive file(s).")
+
+    for file in files:
+        remove_file(file, delete_from_db=False)
 
     # Delete expired temporary files.
     expiration_date = utcnow() - timedelta(
@@ -74,17 +89,5 @@ def clean_files(inside_task=False):
             f"Deleting {temporary_files.count()} expired temporary file(s)."
         )
 
-    remove_temporary_files(temporary_files)
-
-    # Delete expired inactive files.
-    expiration_date = utcnow() - timedelta(
-        seconds=current_app.config["INACTIVE_FILES_MAX_AGE"]
-    )
-    files = File.query.filter(
-        File.state == "inactive", File.last_modified < expiration_date
-    )
-
-    if inside_task and files.count() > 0:
-        current_app.logger.info(f"Deleting {files.count()} inactive file(s).")
-
-    remove_files(files, delete_from_db=False)
+    for temporary_file in temporary_files:
+        remove_temporary_file(temporary_file)

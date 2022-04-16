@@ -21,7 +21,6 @@ from kadi.lib.db import acquire_lock
 from kadi.lib.db import update_object
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.storage.local import create_chunk_storage
-from kadi.lib.utils import is_iterable
 from kadi.lib.utils import signal_resource_change
 
 
@@ -36,36 +35,31 @@ def delete_upload(upload):
     upload.state = "inactive"
 
 
-def remove_uploads(uploads):
-    """Remove multiple uploads from local storage.
+def remove_upload(upload):
+    """Remove an upload from storage and from the database.
 
-    Note that this function may issue one or more database commits.
+    Note that this function issues one or more database commits.
 
-    :param uploads: A single :class:`.Upload` or an iterable of uploads.
+    :param upload: The upload to remove.
     """
     chunk_storage = create_chunk_storage()
+    upload_storage = upload.storage
 
-    if not is_iterable(uploads):
-        uploads = [uploads]
+    delete_upload(upload)
+    db.session.commit()
 
-    for upload in uploads:
-        upload_storage = upload.storage
+    # Remove any chunks related to the upload as well.
+    for chunk in upload.chunks:
+        filepath = chunk_storage.create_filepath(f"{upload.id}-{chunk.index}")
+        chunk_storage.delete(filepath)
 
-        delete_upload(upload)
-        db.session.commit()
+        db.session.delete(chunk)
 
-        # Remove any chunks related to the upload as well.
-        for chunk in upload.chunks:
-            filepath = chunk_storage.create_filepath(f"{upload.id}-{chunk.index}")
-            chunk_storage.delete(filepath)
+    filepath = upload_storage.create_filepath(str(upload.id))
+    upload_storage.delete(filepath)
 
-            db.session.delete(chunk)
-
-        filepath = upload_storage.create_filepath(str(upload.id))
-        upload_storage.delete(filepath)
-
-        db.session.delete(upload)
-        db.session.commit()
+    db.session.delete(upload)
+    db.session.commit()
 
 
 def save_chunk(*, upload, file_object, index, size, checksum=None):
@@ -78,7 +72,7 @@ def save_chunk(*, upload, file_object, index, size, checksum=None):
 
     Note that this function issues one or more database commits.
 
-    :param upload: The :class:`.Upload` the chunk belongs to.
+    :param upload: The upload the chunk belongs to.
     :param file_object: A file-like object representing the actual uploaded file.
     :param index: The index of the chunk.
     :param size: The size of the chunk in bytes.
@@ -123,7 +117,7 @@ def merge_chunks(upload, task=None):
 
     Uses :func:`complete_file_upload` to complete the file upload process.
 
-    :param upload: The :class:`.Upload` the chunks belong to.
+    :param upload: The upload the chunks belong to.
     :param task: (optional) A :class:`.Task` object that can be provided if this
         function is executed in a task. In that case, the progress of the given task
         will be updated.
@@ -162,7 +156,7 @@ def complete_file_upload(upload):
     Note that this function acquires a lock on the file being replaced by the given
     upload, if applicable, and issues one or more database commits or rollbacks.
 
-    :param upload: The :class:`.Upload` the file belong to.
+    :param upload: The upload the file belong to.
     :return: The resulting new or updated local file or ``None`` if a file to be
         replaced by the upload has already been deleted.
     :raises KadiFilesizeExceededError: If the upload exceeds the maximum size of its

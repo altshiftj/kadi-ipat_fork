@@ -22,8 +22,8 @@ from kadi.modules.records.files import get_custom_mimetype
 from kadi.modules.records.files import get_direct_upload_type
 from kadi.modules.records.files import get_permitted_files
 from kadi.modules.records.files import open_file
-from kadi.modules.records.files import remove_files
-from kadi.modules.records.files import remove_temporary_files
+from kadi.modules.records.files import remove_file
+from kadi.modules.records.files import remove_temporary_file
 from kadi.modules.records.files import stream_files
 from kadi.modules.records.files import update_file
 from kadi.modules.records.models import File
@@ -58,7 +58,7 @@ def test_delete_file(dummy_file, dummy_record, new_upload, user_context):
         assert upload.state == "inactive"
 
 
-def test_remove_files(db, new_file, new_upload):
+def test_remove_file(db, new_file, new_upload):
     """Test if removing files works correctly."""
     file_data = 10 * b"x"
 
@@ -69,7 +69,7 @@ def test_remove_files(db, new_file, new_upload):
     )
     db.session.commit()
 
-    remove_files(file, delete_from_db=False)
+    remove_file(file, delete_from_db=False)
     db.session.commit()
 
     assert file.state == "deleted"
@@ -77,7 +77,7 @@ def test_remove_files(db, new_file, new_upload):
     assert not Upload.query.all()
     assert not os.listdir(file.storage.root_directory)
 
-    remove_files(file, delete_from_db=True)
+    remove_file(file, delete_from_db=True)
     db.session.commit()
 
     assert not File.query.all()
@@ -139,7 +139,7 @@ def test_get_permitted_files(dummy_file, dummy_user, new_user):
     assert not get_permitted_files(user=user).all()
 
 
-def test_remove_temporary_files(db, dummy_record, dummy_user):
+def test_remove_temporary_file(db, dummy_record, dummy_user):
     """Test if removing temporary files works correctly."""
     file_data = 10 * b"x"
     storage = create_default_local_storage()
@@ -156,7 +156,7 @@ def test_remove_temporary_files(db, dummy_record, dummy_user):
     filepath = storage.create_filepath(str(temporary_file.id))
     storage.save(filepath, BytesIO(file_data))
 
-    remove_temporary_files(temporary_file)
+    remove_temporary_file(temporary_file)
     db.session.commit()
 
     assert not TemporaryFile.query.all()

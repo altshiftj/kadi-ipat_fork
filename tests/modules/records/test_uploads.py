@@ -23,7 +23,7 @@ from kadi.lib.storage.local import create_chunk_storage
 from kadi.modules.records.models import Upload
 from kadi.modules.records.uploads import delete_upload
 from kadi.modules.records.uploads import merge_chunks
-from kadi.modules.records.uploads import remove_uploads
+from kadi.modules.records.uploads import remove_upload
 from kadi.modules.records.uploads import save_chunk
 
 
@@ -33,7 +33,7 @@ def test_delete_upload(dummy_upload):
     assert dummy_upload.state == "inactive"
 
 
-def test_remove_uploads(db, new_upload):
+def test_remove_upload(db, new_upload):
     """Test if removing uploads works correctly."""
     file_data = 10 * b"x"
 
@@ -43,7 +43,7 @@ def test_remove_uploads(db, new_upload):
     )
     db.session.commit()
 
-    remove_uploads(upload)
+    remove_upload(upload)
     db.session.commit()
 
     assert not Upload.query.all()

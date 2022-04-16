@@ -30,12 +30,12 @@ from kadi.ext.db import db
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.tasks.models import Task
-from kadi.modules.records.files import remove_files
-from kadi.modules.records.files import remove_temporary_files
+from kadi.modules.records.files import remove_file
+from kadi.modules.records.files import remove_temporary_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.models import Upload
-from kadi.modules.records.uploads import remove_uploads
+from kadi.modules.records.uploads import remove_upload
 
 
 @kadi.group()
@@ -253,13 +253,13 @@ def check():
         ):
             for item in inconsistent_items:
                 if isinstance(item, File):
-                    remove_files(item)
+                    remove_file(item)
 
                 elif isinstance(item, Upload):
-                    remove_uploads(item)
+                    remove_upload(item)
 
                 elif isinstance(item, TemporaryFile):
-                    remove_temporary_files(item)
+                    remove_temporary_file(item)
 
                 elif isinstance(item, Task):
                     # Cancel all file upload related tasks that may be in an

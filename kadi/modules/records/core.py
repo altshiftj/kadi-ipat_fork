@@ -15,11 +15,11 @@ from elasticsearch_dsl import Q
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
-from .files import remove_files
-from .files import remove_temporary_files
+from .files import remove_file
+from .files import remove_temporary_file
 from .models import File
 from .models import Record
-from .uploads import remove_uploads
+from .uploads import remove_upload
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
@@ -201,9 +201,14 @@ def purge_record(record):
 
     :param record: The record to delete.
     """
-    remove_files(record.files)
-    remove_uploads(record.uploads)
-    remove_temporary_files(record.temporary_files)
+    for file in record.files:
+        remove_file(file)
+
+    for upload in record.uploads:
+        remove_upload(upload)
+
+    for temporary_file in record.temporary_files:
+        remove_temporary_file(temporary_file)
 
     delete_revisions(record)
     delete_permissions("record", record.id)

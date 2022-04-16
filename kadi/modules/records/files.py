@@ -29,7 +29,6 @@ from kadi.lib.db import update_object
 from kadi.lib.revisions.core import create_revision as _create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.storage.local import create_default_local_storage
-from kadi.lib.utils import is_iterable
 from kadi.lib.utils import signal_resource_change
 from kadi.lib.validation import validate_mimetype
 from kadi.modules.permissions.core import get_permitted_objects
@@ -112,39 +111,36 @@ def delete_file(file, create_revision=True, revision_user=None):
         signal_resource_change(file, user=revision_user)
 
 
-def remove_files(files, delete_from_db=True):
-    """Remove multiple files from storage.
+def remove_file(file, delete_from_db=True):
+    """Remove a file from storage and optionally from the database.
 
-    Note that this function may issue one or more database commits.
+    Note that this function issues one or more database commits.
 
-    :param files: A single :class:`.File` or an iterable of files.
+    :param file: The file to remove.
     :param delete_from_db: (optional) A flag indicating whether the file should be
-        deleted from the database as well, instead of just doing a soft deletion (i.e.
-        setting the file's state to ``"deleted"``).
+        deleted from the database as well, instead of just doing a soft deletion, i.e.
+        setting the file's state to ``"deleted"``.
     """
-    from .uploads import remove_uploads
+    from .uploads import remove_upload
 
-    if not is_iterable(files):
-        files = [files]
+    delete_file(file, create_revision=False)
 
-    for file in files:
-        storage = file.storage
+    # Remove any uploads related to the file as well.
+    for upload in file.uploads:
+        remove_upload(upload)
 
-        delete_file(file, create_revision=False)
+    storage = file.storage
+    filepath = storage.create_filepath(str(file.id))
 
-        # Remove any uploads related to the file as well.
-        remove_uploads(file.uploads)
+    storage.delete(filepath)
 
-        filepath = storage.create_filepath(str(file.id))
-        storage.delete(filepath)
+    if delete_from_db:
+        delete_revisions(file)
+        db.session.delete(file)
+    else:
+        file.state = "deleted"
 
-        if delete_from_db:
-            delete_revisions(file)
-            db.session.delete(file)
-        else:
-            file.state = "deleted"
-
-        db.session.commit()
+    db.session.commit()
 
 
 @contextmanager
@@ -158,7 +154,7 @@ def open_file(file, mode="rb", encoding=None):
         with open_file(file) as file_object:
             pass
 
-    :param file: The :class:`.File` to open.
+    :param file: The file to open.
     :param mode: (optional) The mode to open the file with.
     :param encoding: (optional) The encoding of the file if opening it in text mode.
     """
@@ -176,7 +172,7 @@ def open_file(file, mode="rb", encoding=None):
 def download_file(file):
     """Send a file to a client for downloading.
 
-    :param file: The :class:`.File` to download.
+    :param file: The file to download.
     :return: The response object.
     """
     storage = file.storage
@@ -337,25 +333,20 @@ def download_temporary_file(temporary_file):
     )
 
 
-def remove_temporary_files(temporary_files):
-    """Remove multiple temporary files from storage.
+def remove_temporary_file(temporary_file):
+    """Remove a temporary file from storage and from the database.
 
     Note that this function may issue one or more database commits.
 
-    :param temporary_files: A single :class:`.TemporaryFile` or an iterable of temporary
-        files.
+    :param temporary_file: The :class:`.TemporaryFile` to remove.
     """
-    if not is_iterable(temporary_files):
-        temporary_files = [temporary_files]
+    temporary_file.state = "inactive"
+    db.session.commit()
 
-    for temporary_file in temporary_files:
-        temporary_file.state = "inactive"
-        db.session.commit()
+    storage = create_default_local_storage()
+    filepath = storage.create_filepath(str(temporary_file.id))
 
-        storage = create_default_local_storage()
+    storage.delete(filepath)
 
-        filepath = storage.create_filepath(str(temporary_file.id))
-        storage.delete(filepath)
-
-        db.session.delete(temporary_file)
-        db.session.commit()
+    db.session.delete(temporary_file)
+    db.session.commit()
