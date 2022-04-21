@@ -15,17 +15,28 @@ repos:
     rev: v2.32.0
     hooks:
       - id: pyupgrade
-        args: ["--py37-plus"]
+        args:
+          - "--py37-plus"
   - repo: https://gitlab.com/iam-cms/pre-commit-hooks
     rev: v0.1.0
     hooks:
       - id: apache-license
-        args: ["-x", "bin", "-x", "docker", "-x", "kadi/migrations", "-m", "html", "jinja"]
+        args:
+          - "-m"
+          - "html"
+          - "jinja"
+          - "-x"
+          - "bin"
+          - "-x"
+          - "docker"
+          - "-x"
+          - "kadi/migrations"
   - repo: https://github.com/asottile/reorder_python_imports
     rev: v3.0.1
     hooks:
       - id: reorder-python-imports
-        args: ["--py37-plus"]
+        args:
+          - "--py37-plus"
   - repo: https://github.com/psf/black
     rev: 22.3.0
     hooks:
@@ -34,7 +45,12 @@ repos:
     rev: v8.13.0
     hooks:
       - id: eslint
-        args: ["--quiet", "--fix"]
+        types:
+          - file
+        files: \.(js|vue|html)$
+        args:
+          - "--quiet"
+          - "--fix"
         additional_dependencies:
           - eslint@8.13.0
           - eslint-plugin-html@6.2.0

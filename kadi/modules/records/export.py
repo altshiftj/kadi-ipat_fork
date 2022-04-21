@@ -18,6 +18,7 @@ import qrcode
 from flask import json
 from flask_babel import gettext as _
 from flask_login import current_user
+from fpdf import YPos
 
 from .extras import is_nested_type
 from .links import get_permitted_record_links
@@ -225,7 +226,7 @@ class RecordPDF(PDF):
         if depth % 2 == 1:
             self.set_fill_color(r=240, g=240, b=240)
         else:
-            self.set_fill_color(r=256, g=256, b=256)
+            self.set_fill_color(r=255, g=255, b=255)
 
     def _print_extra(self, index, extra, depth):
         nested_margin = 5
@@ -370,7 +371,7 @@ class RecordPDF(PDF):
                         "records.view_file", record_id=self.record.id, file_id=file.id
                     ),
                     align="L",
-                    ln=3,
+                    new_y=YPos.TOP,
                 )
                 self.set_text_color(r=150, g=150, b=150)
                 self.multi_cell(size_width, txt=size_txt, align="R")
@@ -430,11 +431,13 @@ class RecordPDF(PDF):
                     txt=f"@{record_link.record_from.identifier}",
                     link=url_for("records.view_record", id=record_link.record_from.id),
                     align="L",
-                    ln=3,
+                    new_y=YPos.TOP,
                 )
                 self.set_font()
                 self.set_text_color(r=150, g=150, b=150)
-                self.multi_cell(link_width, txt=record_link.name, align="L", ln=3)
+                self.multi_cell(
+                    link_width, txt=record_link.name, align="C", new_y=YPos.TOP
+                )
                 self.set_text_color(r=0, g=0, b=0)
 
                 if record_link.record_to == self.record:
@@ -444,7 +447,7 @@ class RecordPDF(PDF):
                     record_width,
                     txt=f"@{record_link.record_to.identifier}",
                     link=url_for("records.view_record", id=record_link.record_to.id),
-                    align="L",
+                    align="R",
                 )
                 self.set_y(cursor_y)
                 self.ln(h=max_height)

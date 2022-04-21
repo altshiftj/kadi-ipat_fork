@@ -61,8 +61,10 @@ def test_get_export_data_json(dummy_collection, dummy_record, dummy_user, new_re
     assert link_data["extras"] == [extra_2, filtered_extra_1]
 
 
-def test_record_pdf(dummy_record, dummy_user):
+def test_get_export_data_pdf(dummy_file, dummy_record, dummy_user, new_record):
     """Test if the record PDF export works correctly."""
+    record = new_record()
+    create_record_link("test", dummy_record, record, user=dummy_user)
 
     # Check handling of unicode characters and some extra metadata with a date.
     dummy_record.description = b"\xf0\x9f\x90\xb1".decode()

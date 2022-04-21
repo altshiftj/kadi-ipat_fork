@@ -56,12 +56,17 @@
 </style>
 
 <script>
-import {indentLess, indentMore} from '@codemirror/commands';
-import {gutter, highlightActiveLineGutter, lineNumbers} from '@codemirror/gutter';
-import {history, historyKeymap} from '@codemirror/history';
+import {history, historyKeymap, indentLess, indentMore} from '@codemirror/commands';
 import {indentUnit} from '@codemirror/language';
 import {EditorState, Compartment} from '@codemirror/state';
-import {EditorView, highlightActiveLine, keymap} from '@codemirror/view';
+import {
+  EditorView,
+  gutter,
+  highlightActiveLine,
+  highlightActiveLineGutter,
+  keymap,
+  lineNumbers,
+} from '@codemirror/view';
 import {detectNewlineGraceful} from 'detect-newline';
 import detectIndent from 'detect-indent';
 
