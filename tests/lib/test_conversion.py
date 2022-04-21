@@ -164,18 +164,18 @@ def test_parse_json_object(value, result):
         ("# a", "a"),
         ("**a**", "a"),
         ("*a*", "a"),
+        ("~~a~~", "a"),
         ("`a`", "a"),
+        ("$a$", "a"),
         ("1. a", "a"),
         ("* a", "a"),
         ("---", ""),
         ("|a|b|\n|-|-|\n|1|2|", "a b 1 2"),
-        ('[text](url "title")', "text"),
-        ('![alt text](url "title")', ""),
-        # Not supported by the markdown renderer.
-        ("~~a~~", "~~a~~"),
+        ("[text](https://)", "text"),
+        ("![alt text](https://)", ""),
+        # Currently not supported by the markdown renderer.
         ("a^2^", "a^2^"),
         ("a~2~", "a~2~"),
-        ("$a$", "$a$"),
         # Existing HTML should be left intact.
         ("*<b>a</b>*", "<b>a</b>"),
     ],

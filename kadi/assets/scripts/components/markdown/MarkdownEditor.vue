@@ -691,13 +691,13 @@ export default {
         this.imageSelectionActive = false;
         this.linkSelectionActive = !this.linkSelectionActive;
       } else {
-        const link = `[${$t('Link text')}](https:// "${$t('Title')}")`;
+        const link = `[${$t('Link text')}](https://)`;
         this.insertText(link);
       }
     },
 
     selectLink(file) {
-      const link = `[${file.text}](${file.view_endpoint} "${file.text}")`;
+      const link = `[${file.text}](${file.view_endpoint})`;
       this.insertText(link);
     },
 
@@ -706,13 +706,13 @@ export default {
         this.linkSelectionActive = false;
         this.imageSelectionActive = !this.imageSelectionActive;
       } else {
-        const image = `![${$t('Alternative text')}](https:// "${$t('Title')}")`;
+        const image = `![${$t('Alternative text')}](https://)`;
         this.insertText(image);
       }
     },
 
     selectImage(file) {
-      const imageText = `![${file.text}](${file.preview_endpoint} "${file.text}")`;
+      const imageText = `![${file.text}](${file.preview_endpoint})`;
       this.insertText(imageText);
     },
 

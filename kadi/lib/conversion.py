@@ -13,11 +13,13 @@
 # limitations under the License.
 from datetime import timezone
 
+from flask import current_app
 from flask import json
-from markdown import markdown
+from markdown_it import MarkdownIt
 from markupsafe import Markup
 from marshmallow import ValidationError
 from marshmallow.fields import DateTime
+from mdit_py_plugins.texmath import texmath_plugin
 
 
 def strip(value):
@@ -207,13 +209,19 @@ def parse_json_object(value):
 def markdown_to_html(value):
     """Render a markdown string as HTML.
 
-    Note that the resulting HTML is not safe for rendering it directly on a page.
+    Note that the resulting HTML is not safe for rendering it directly on a page as
+    HTML.
 
     :param value: The string to render.
     :return: The rendered string or ``None`` if the input was ``None`` as well.
     """
     if value is not None:
-        value = markdown(value, extensions=["tables"])
+        md = MarkdownIt("js-default").use(texmath_plugin)
+
+        try:
+            value = md.render(value)
+        except Exception as e:
+            current_app.logger.exception(e)
 
     return value
 
@@ -221,8 +229,8 @@ def markdown_to_html(value):
 def strip_markdown(value):
     """Strip a string of its markdown directives.
 
-    May not strip all tags, since some allowed (i.e. rendered) tags may not be standard
-    markdown and are therefore not included in the library used to render the tags here.
+    May not strip all directives, since some may not be supported by the used markdown
+    renderer.
 
     :param value: The string to strip.
     :return: The stripped string copy or ``None`` if the input was ``None`` as well.
@@ -230,7 +238,7 @@ def strip_markdown(value):
     if value is not None:
         # First, escape the string to preserve manually entered HTML.
         value = Markup.escape(value)
-        # Second, render markdown tags.
+        # Second, render markdown directives.
         value = markdown_to_html(value)
         # Third, strip resulting HTML tags, newlines and normalize whitespace.
         value = Markup.striptags(value)
