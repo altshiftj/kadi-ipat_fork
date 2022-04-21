@@ -59,6 +59,7 @@ const executionProfiles = ['Default', 'Skip', 'Detached'];
 // Built-in input keys/port types of tool nodes that require special handling.
 const builtinInputKeys = [commonInputs.dep.key, commonInputs.pipe.key, commonInputs.env.key];
 
+/** Base class for all custom components. */
 class BaseComponent extends Rete.Component {
   constructor(name, type) {
     super(name);
@@ -84,7 +85,7 @@ class BaseComponent extends Rete.Component {
       node.id = `{${uuidv4()}}`;
     }
 
-    // Retrieve any potential properties from flow nodes and delete them from the data property.
+    // Retrieve any additional properties from Flow nodes and delete them from the data property afterwards.
     if (node.data._meta) {
       for (const [key, value] of Object.entries(node.data._meta)) {
         node[key] = value;
@@ -92,6 +93,7 @@ class BaseComponent extends Rete.Component {
       delete node.data._meta;
     }
 
+    // Initialize the custom execution profile, if not already done in the previous step.
     if (!node.executionProfile) {
       node.executionProfile = executionProfiles[0];
     }
@@ -101,8 +103,8 @@ class BaseComponent extends Rete.Component {
     const node = {
       id: flowNode.id,
       name: flowNode.model.name,
-      // Only some properties are passed to the created node and therefore the builder function, so we use the data
-      // property to pass additional meta properties from a flow node.
+      // Only some properties are passed to the created node and therefore the "builder" method, so we use the data
+      // property to pass additional meta properties from a Flow node.
       data: {_meta: {
         executionProfile: flowNode.model.executionProfile,
       }},
@@ -130,6 +132,7 @@ class BaseComponent extends Rete.Component {
   /* eslint-enable class-methods-use-this */
 }
 
+/** Class for all (static) built-in components. */
 export class BuiltinComponent extends BaseComponent {
   constructor(name, type, menu, inputs = [], outputs = []) {
     super(name, type);
@@ -163,6 +166,7 @@ export class BuiltinComponent extends BaseComponent {
   }
 }
 
+/** Class for all (dynamic) tool components. */
 export class ToolComponent extends BaseComponent {
   constructor(tool) {
     super(ToolComponent.nameFromTool(tool), tool.type);

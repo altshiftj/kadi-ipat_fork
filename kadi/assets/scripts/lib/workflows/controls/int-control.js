@@ -15,6 +15,7 @@
 import {BaseControl} from 'core';
 import VueIntControl from 'IntControl.vue';
 
+/** Custom control for integer values using a formatted text input. */
 export default class IntControl extends BaseControl {
   constructor(key) {
     super(key, VueIntControl, 0);

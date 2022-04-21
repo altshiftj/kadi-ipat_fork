@@ -120,7 +120,7 @@ def init(lang, plugin, i_am_sure):
 @click.option("-p", "--plugin", help="The name of a plugin to use instead.")
 @check_env
 def update(plugin):
-    """Update all existing backend translations."""
+    """Update the existing backend translations."""
     _load_plugins()
 
     translations_path = _get_translations_path(plugin)
@@ -136,7 +136,7 @@ def update(plugin):
 @i18n.command()
 @check_env
 def compile():
-    """Compile all existing backend translations, including plugins."""
+    """Compile the existing backend translations, including plugins."""
     _load_plugins()
 
     translations_paths = [current_app.config["BACKEND_TRANSLATIONS_PATH"]] + run_hook(

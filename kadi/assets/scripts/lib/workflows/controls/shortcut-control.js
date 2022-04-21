@@ -15,6 +15,7 @@
 import {BaseControl} from 'core';
 import VueShortcutControl from 'ShortcutControl.vue';
 
+/** Custom control for shortcut boolean values using a checkbox. */
 export default class ShortcutControl extends BaseControl {
   constructor(key) {
     super(key, VueShortcutControl, false);

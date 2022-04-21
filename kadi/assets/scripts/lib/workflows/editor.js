@@ -16,6 +16,7 @@ import Rete from 'rete';
 
 import {ToolComponent} from 'components/core';
 
+/** Custom node editor class representing the workflow editor. */
 export default class WorkflowEditor extends Rete.NodeEditor {
   constructor(id, container) {
     super(id, container);
@@ -56,6 +57,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
     return null;
   }
 
+  /** Restore the contents of the editor using the custom Flow JSON format. */
   fromFlow(flowData) {
     const data = {
       id: flowData.id || this.id,
@@ -117,6 +119,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
     return this.fromJSON(data);
   }
 
+  /** Save the contents of the editor using the custom Flow JSON format. */
   toFlow() {
     const flowData = {
       id: this.id,

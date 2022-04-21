@@ -80,6 +80,7 @@ const userInputPeriodicTable = new BuiltinComponent(
   [commonOutputs.dep, {key: 'selectedElements', title: 'Selected elements', socket: sockets.str, multi: true}],
 );
 
+/** Choose component that supports dynamically removing/adding option inputs. */
 class ChooseComponent extends BuiltinComponent {
   constructor() {
     super(

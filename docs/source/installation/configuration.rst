@@ -406,8 +406,8 @@ Files
 
 .. data:: MAX_UPLOAD_USER_QUOTA
 
-    The maximum total size of (active) locally stored files a single user can upload.
-    Setting this configuration value to ``None`` will remove the size limit altogether.
+    The maximum total size of locally stored files a single user can upload. Setting
+    this configuration value to ``None`` will remove the size limit altogether.
 
     Defaults to ``10000000000`` (10 GB).
 

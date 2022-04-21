@@ -14,6 +14,7 @@
 
 import Rete from 'rete';
 
+/** Base class for all custom controls. */
 export class BaseControl extends Rete.Control {
   constructor(key, component, defaultValue) {
     super(key);
@@ -23,6 +24,7 @@ export class BaseControl extends Rete.Control {
   }
 }
 
+/** Mixin to add common basic functionality to custom control Vue components. */
 export const InputControlMixin = {
   props: {
     getData: Function,

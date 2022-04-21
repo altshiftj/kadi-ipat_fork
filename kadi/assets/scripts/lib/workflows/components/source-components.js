@@ -18,6 +18,7 @@ import FloatControl from 'scripts/lib/workflows/controls/float-control';
 import IntControl from 'scripts/lib/workflows/controls/int-control';
 import TextControl from 'scripts/lib/workflows/controls/text-control';
 
+/** Class for all source components, which contain different controls and widgets for their input. */
 class SourceComponent extends BuiltinComponent {
   constructor(name, socket, widget) {
     super(name, 'source', 'Source', [], [{key: 'out', title: name, socket, multi: true}]);

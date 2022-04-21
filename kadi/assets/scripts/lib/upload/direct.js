@@ -14,6 +14,7 @@
 
 import BaseUpload from 'scripts/lib/upload/core.js';
 
+/** Upload provider for direct uploads. */
 export default class DirectUpload extends BaseUpload {
   constructor(uploadEndpoint, onSuccess, onError) {
     super('direct');

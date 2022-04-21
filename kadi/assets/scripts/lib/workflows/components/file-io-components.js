@@ -26,6 +26,7 @@ const fileInput = new BuiltinComponent(
   [commonOutputs.dep, commonOutputs.pipe],
 );
 
+/** File output component that contains an additional shortcut control. */
 class FileOutputComponent extends BuiltinComponent {
   constructor() {
     super(

@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
+/** Base class for all upload providers. */
 export default class BaseUpload {
   constructor(uploadType, resumable = false) {
     this.uploadType = uploadType;

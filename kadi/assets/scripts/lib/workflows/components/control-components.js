@@ -66,6 +66,7 @@ const loop = new BuiltinComponent(
   ],
 );
 
+/** Branch component that supports dynamically removing/adding branch outputs. */
 class BranchComponent extends BuiltinComponent {
   constructor() {
     super(

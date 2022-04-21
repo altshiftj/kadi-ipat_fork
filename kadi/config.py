@@ -113,6 +113,7 @@ class BaseConfig:
     # Kadi #
     ########
 
+    # Additional API scopes not tied to any permissions.
     API_SCOPES = {
         "user": ["read"],
         "misc": ["manage_trash"],

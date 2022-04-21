@@ -15,6 +15,7 @@
 import {BaseControl} from 'core';
 import VueTextControl from 'TextControl.vue';
 
+/** Custom control for text values using a regular text input. */
 export default class TextControl extends BaseControl {
   constructor(key) {
     super(key, VueTextControl, '');

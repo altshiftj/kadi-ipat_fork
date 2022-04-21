@@ -14,6 +14,7 @@
 
 import BaseUpload from 'scripts/lib/upload/core.js';
 
+/** Upload provider for chunked uploads. */
 export default class ChunkedUpload extends BaseUpload {
   constructor(newUploadEndpoint, getUploadsEndpoint, onSuccess, onError, onCancel, onPause) {
     super('chunked', true);

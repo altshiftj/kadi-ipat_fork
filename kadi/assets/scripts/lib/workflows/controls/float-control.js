@@ -15,6 +15,7 @@
 import {BaseControl} from 'core';
 import VueFloatControl from 'FloatControl.vue';
 
+/** Custom control for float values using a formatted text input. */
 export default class FloatControl extends BaseControl {
   constructor(key) {
     super(key, VueFloatControl, 0);
