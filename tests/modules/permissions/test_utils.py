@@ -13,18 +13,18 @@
 # limitations under the License.
 from flask import current_app
 
+from kadi.lib.permissions.core import add_role
+from kadi.lib.permissions.models import Permission
+from kadi.lib.permissions.models import Role
+from kadi.lib.permissions.models import RoleRule
+from kadi.lib.permissions.utils import create_username_role_rule
+from kadi.lib.permissions.utils import get_group_roles
+from kadi.lib.permissions.utils import get_role_rules
+from kadi.lib.permissions.utils import get_user_roles
+from kadi.lib.permissions.utils import initialize_system_role
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import add_role
-from kadi.modules.permissions.models import Permission
-from kadi.modules.permissions.models import Role
-from kadi.modules.permissions.models import RoleRule
-from kadi.modules.permissions.utils import create_username_role_rule
-from kadi.modules.permissions.utils import get_group_roles
-from kadi.modules.permissions.utils import get_role_rules
-from kadi.modules.permissions.utils import get_user_roles
-from kadi.modules.permissions.utils import initialize_system_role
 from tests.utils import check_view_response
 
 

@@ -29,6 +29,8 @@ from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
+from kadi.lib.permissions.core import has_permission
+from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.resources.utils import get_linked_resources
@@ -42,8 +44,6 @@ from kadi.modules.collections.export import get_export_data
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.collections.utils import get_child_collection_records
-from kadi.modules.permissions.core import has_permission
-from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 

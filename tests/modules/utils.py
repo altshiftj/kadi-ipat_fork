@@ -11,8 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from kadi.modules.permissions.core import add_role
-from kadi.modules.permissions.models import Role
+from kadi.lib.permissions.core import add_role
+from kadi.lib.permissions.models import Role
 from tests.utils import check_api_response
 
 

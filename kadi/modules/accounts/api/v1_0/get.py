@@ -28,6 +28,7 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
+from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -41,7 +42,6 @@ from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.groups.utils import get_user_groups as _get_user_groups
-from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.templates.models import Template

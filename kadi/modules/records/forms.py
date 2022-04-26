@@ -46,12 +46,12 @@ from kadi.lib.forms import SubmitField
 from kadi.lib.forms import TagsField
 from kadi.lib.forms import validate_identifier
 from kadi.lib.licenses.models import License
+from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.permissions.core import has_permission
 from kadi.lib.tags.models import Tag
 from kadi.lib.validation import validate_mimetype
 from kadi.lib.validation import validator
 from kadi.modules.collections.models import Collection
-from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.core import has_permission
 
 
 @validator(StopValidation)

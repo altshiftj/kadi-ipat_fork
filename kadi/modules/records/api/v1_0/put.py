@@ -25,8 +25,8 @@ from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
+from kadi.lib.permissions.utils import permission_required
 from kadi.lib.storage.core import get_storage
-from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.api.utils import check_storage_compatibility
 from kadi.modules.records.api.utils import check_upload_user_quota
 from kadi.modules.records.forms import ChunkForm

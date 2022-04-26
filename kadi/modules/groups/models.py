@@ -65,7 +65,7 @@ class Group(SimpleReprMixin, SearchableMixin, StateTimestampMixin, db.Model):
         }
         """Possible permissions and roles for groups.
 
-        See :mod:`kadi.modules.permissions`.
+        See :mod:`kadi.lib.permissions`.
         """
 
         check_constraints = {

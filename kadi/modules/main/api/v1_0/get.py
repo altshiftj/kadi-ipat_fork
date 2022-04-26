@@ -25,6 +25,7 @@ from kadi.lib.api.utils import status
 from kadi.lib.conversion import normalize
 from kadi.lib.db import escape_like
 from kadi.lib.licenses.schemas import LicenseSchema
+from kadi.lib.permissions.utils import get_object_roles
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
@@ -33,7 +34,6 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
 from kadi.modules.main.utils import get_licenses as _get_licenses
 from kadi.modules.main.utils import get_tags as _get_tags
-from kadi.modules.permissions.utils import get_object_roles
 from kadi.modules.records.models import Record
 
 

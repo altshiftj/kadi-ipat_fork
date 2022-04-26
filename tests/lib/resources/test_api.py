@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from kadi.lib.permissions.core import add_role as add_role_core
+from kadi.lib.permissions.models import Role
 from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role as add_role_api
 from kadi.lib.resources.api import change_role
@@ -18,8 +20,6 @@ from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.resources.api import remove_link
 from kadi.lib.resources.api import remove_role
-from kadi.modules.permissions.core import add_role as add_role_core
-from kadi.modules.permissions.models import Role
 from tests.utils import check_api_response
 
 

@@ -29,12 +29,12 @@ from .forms import NewExtrasTemplateForm
 from .forms import NewRecordTemplateForm
 from .models import Template
 from kadi.ext.db import db
+from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.views import add_roles
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.models import Record
 
 

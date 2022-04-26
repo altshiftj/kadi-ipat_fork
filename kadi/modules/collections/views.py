@@ -36,6 +36,8 @@ from .models import Collection
 from .utils import get_parent_collections
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.permissions.utils import permission_required
 from kadi.lib.publication import get_publication_provider
 from kadi.lib.publication import get_publication_providers
 from kadi.lib.resources.tasks import start_publish_resource_task
@@ -47,8 +49,6 @@ from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.models import Record
 
 

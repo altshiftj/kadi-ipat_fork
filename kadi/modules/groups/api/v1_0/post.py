@@ -21,6 +21,8 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
+from kadi.lib.permissions.schemas import UserRoleSchema
+from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import add_role
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.core import create_group
@@ -28,8 +30,6 @@ from kadi.modules.groups.core import purge_group as _purge_group
 from kadi.modules.groups.core import restore_group as _restore_group
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
-from kadi.modules.permissions.schemas import UserRoleSchema
-from kadi.modules.permissions.utils import permission_required
 
 
 @bp.post("/groups")

@@ -29,10 +29,10 @@ from kadi.lib.db import update_object
 from kadi.lib.licenses.models import License
 from kadi.lib.licenses.utils import get_builtin_licenses
 from kadi.lib.licenses.utils import get_plugin_licenses
+from kadi.lib.permissions.utils import initialize_system_role
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
 from kadi.modules.groups.core import create_group
-from kadi.modules.permissions.utils import initialize_system_role
 from kadi.modules.records.core import create_record
 
 

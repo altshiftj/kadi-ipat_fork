@@ -22,17 +22,17 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.conversion import normalize
 from kadi.lib.db import get_class_by_tablename
+from kadi.lib.permissions.core import has_permission
+from kadi.lib.permissions.models import RoleRule
+from kadi.lib.permissions.schemas import RoleRuleSchema
+from kadi.lib.permissions.utils import get_group_roles
+from kadi.lib.permissions.utils import get_role_rules
+from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.storage.misc import create_misc_storage
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import has_permission
-from kadi.modules.permissions.models import RoleRule
-from kadi.modules.permissions.schemas import RoleRuleSchema
-from kadi.modules.permissions.utils import get_group_roles
-from kadi.modules.permissions.utils import get_role_rules
-from kadi.modules.permissions.utils import permission_required
 
 
 @bp.get("/groups/<int:id>/image", v=None)

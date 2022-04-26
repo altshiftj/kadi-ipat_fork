@@ -81,7 +81,7 @@ class Collection(
         }
         """Possible permissions and roles for collections.
 
-        See :mod:`kadi.modules.permissions`.
+        See :mod:`kadi.lib.permissions`.
         """
 
         check_constraints = {

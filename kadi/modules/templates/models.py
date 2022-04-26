@@ -55,7 +55,7 @@ class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         }
         """Possible permissions and roles for templates.
 
-        See :mod:`kadi.modules.permissions`.
+        See :mod:`kadi.lib.permissions`.
         """
 
         check_constraints = {

@@ -17,14 +17,14 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
+from kadi.lib.permissions.schemas import RoleSchema
+from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import change_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.core import update_collection
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.schemas import RoleSchema
-from kadi.modules.permissions.utils import permission_required
 
 
 @bp.patch("/collections/<int:id>")

@@ -22,13 +22,13 @@ from kadi.lib.api.core import json_response
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
+from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
 from kadi.modules.main.utils import get_licenses as _get_licenses
 from kadi.modules.main.utils import get_tags as _get_tags
-from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.records.models import Record
 from kadi.modules.templates.models import Template
 

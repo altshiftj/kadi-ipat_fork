@@ -21,9 +21,9 @@ from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import normalize
 from kadi.lib.db import escape_like
+from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
-from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.templates.models import Template
 
 

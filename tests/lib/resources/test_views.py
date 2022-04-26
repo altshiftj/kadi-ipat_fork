@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from kadi.lib.permissions.core import add_role
+from kadi.lib.permissions.models import Role
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
 from kadi.lib.resources.views import copy_roles
@@ -18,8 +20,6 @@ from kadi.lib.resources.views import remove_roles
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import add_role
-from kadi.modules.permissions.models import Role
 
 
 def test_add_links(dummy_record, dummy_user, new_collection, new_user):

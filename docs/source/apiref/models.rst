@@ -26,6 +26,10 @@ General
     :members:
     :show-inheritance:
 
+.. automodule:: kadi.lib.permissions.models
+    :members:
+    :show-inheritance:
+
 .. automodule:: kadi.lib.revisions.models
     :members:
     :show-inheritance:
@@ -54,10 +58,6 @@ Modules
     :show-inheritance:
 
 .. automodule:: kadi.modules.notifications.models
-    :members:
-    :show-inheritance:
-
-.. automodule:: kadi.modules.permissions.models
     :members:
     :show-inheritance:
 

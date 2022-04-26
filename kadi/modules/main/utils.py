@@ -16,9 +16,9 @@ from flask_login import current_user
 from kadi.ext.db import db
 from kadi.lib.db import escape_like
 from kadi.lib.licenses.models import License
+from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.tags.models import Tag
 from kadi.modules.collections.models import Collection
-from kadi.modules.permissions.core import get_permitted_objects
 from kadi.modules.records.models import Record
 
 

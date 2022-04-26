@@ -11,13 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from kadi.lib.permissions.core import add_role
 from kadi.modules.groups.core import create_group
 from kadi.modules.groups.core import delete_group
 from kadi.modules.groups.core import purge_group
 from kadi.modules.groups.core import restore_group
 from kadi.modules.groups.core import update_group
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import add_role
 
 
 def test_create_group(dummy_user):

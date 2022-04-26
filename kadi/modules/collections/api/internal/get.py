@@ -21,6 +21,8 @@ from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_json_object
+from kadi.lib.permissions.core import has_permission
+from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.utils import compact_json
 from kadi.lib.web import download_bytes
@@ -29,8 +31,6 @@ from kadi.lib.web import url_for
 from kadi.modules.collections.export import get_export_data
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.utils import get_parent_collections
-from kadi.modules.permissions.core import has_permission
-from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.models import Record
 
 

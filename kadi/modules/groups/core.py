@@ -20,15 +20,15 @@ from .utils import delete_group_image
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
+from kadi.lib.permissions.core import add_role
+from kadi.lib.permissions.core import delete_permissions
+from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.permissions.core import setup_permissions
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.utils import signal_resource_change
 from kadi.modules.groups.utils import get_user_groups
-from kadi.modules.permissions.core import add_role
-from kadi.modules.permissions.core import delete_permissions
-from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.core import setup_permissions
 
 
 def create_group(

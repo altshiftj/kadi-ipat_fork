@@ -13,9 +13,9 @@
 # limitations under the License.
 import pytest
 
+from kadi.lib.permissions.models import Role
 from kadi.lib.web import url_for
 from kadi.modules.accounts.utils import save_user_image
-from kadi.modules.permissions.models import Role
 from tests.utils import check_api_response
 
 

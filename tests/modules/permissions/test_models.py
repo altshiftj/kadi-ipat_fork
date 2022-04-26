@@ -13,8 +13,8 @@
 # limitations under the License.
 import pytest
 
-from kadi.modules.permissions.models import Permission
-from kadi.modules.permissions.models import Role
+from kadi.lib.permissions.models import Permission
+from kadi.lib.permissions.models import Role
 
 
 def test_role_validate_permission():

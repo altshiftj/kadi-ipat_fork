@@ -16,11 +16,11 @@ from sqlalchemy.inspection import inspect
 from .models import User
 from kadi.ext.db import db
 from kadi.lib.db import is_many_relationship
+from kadi.lib.permissions.core import set_system_role
+from kadi.lib.permissions.models import Role
 from kadi.modules.accounts.utils import delete_user_image
 from kadi.modules.collections.core import purge_collection
 from kadi.modules.groups.core import purge_group
-from kadi.modules.permissions.core import set_system_role
-from kadi.modules.permissions.models import Role
 from kadi.modules.records.core import purge_record
 from kadi.modules.templates.core import delete_template
 

@@ -13,11 +13,11 @@
 # limitations under the License.
 import os
 
+from kadi.lib.permissions.core import add_role
 from kadi.lib.storage.misc import create_misc_storage
 from kadi.modules.groups.utils import delete_group_image
 from kadi.modules.groups.utils import get_user_groups
 from kadi.modules.groups.utils import save_group_image
-from kadi.modules.permissions.core import add_role
 
 
 def test_get_user_groups(dummy_group, dummy_user, new_user):

@@ -25,6 +25,7 @@ from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.permissions.core import has_permission
 from kadi.lib.schemas import check_duplicate_identifier
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyString
@@ -33,7 +34,6 @@ from kadi.lib.schemas import validate_identifier
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
-from kadi.modules.permissions.core import has_permission
 
 
 def _validate_collection_id(collection_id):

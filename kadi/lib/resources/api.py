@@ -21,19 +21,19 @@ from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.db import escape_like
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.lib.permissions.core import add_role as _add_role
+from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.permissions.core import has_permission
+from kadi.lib.permissions.core import remove_role as _remove_role
+from kadi.lib.permissions.models import Role
+from kadi.lib.permissions.schemas import GroupRoleSchema
+from kadi.lib.permissions.schemas import UserRoleSchema
+from kadi.lib.permissions.utils import get_group_roles
+from kadi.lib.permissions.utils import get_object_roles
+from kadi.lib.permissions.utils import get_user_roles
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.utils import get_filtered_user_ids
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import add_role as _add_role
-from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.core import has_permission
-from kadi.modules.permissions.core import remove_role as _remove_role
-from kadi.modules.permissions.models import Role
-from kadi.modules.permissions.schemas import GroupRoleSchema
-from kadi.modules.permissions.schemas import UserRoleSchema
-from kadi.modules.permissions.utils import get_group_roles
-from kadi.modules.permissions.utils import get_object_roles
-from kadi.modules.permissions.utils import get_user_roles
 
 
 def add_link(relationship, resource, user=None):
@@ -90,14 +90,14 @@ def add_role(subject, resource, role_name, user=None):
     """Convenience function to add an existing role to a user or group.
 
     For ease of use in API endpoints. Uses
-    :func:`kadi.modules.permissions.utils.add_role`.
+    :func:`kadi.lib.permissions.utils.add_role`.
 
     Note that this function may issue a database commit.
 
-    :param subject: See :func:`kadi.modules.permissions.utils.add_role`.
+    :param subject: See :func:`kadi.lib.permissions.utils.add_role`.
     :param resource: The resource the role refers to, an instance of :class:`.Record`,
         :class:`.Collection`, :class:`.Group` or :class:`.Template`.
-    :param role_name: See :func:`kadi.modules.permissions.utils.add_role`.
+    :param role_name: See :func:`kadi.lib.permissions.utils.add_role`.
     :param user: (optional) The user performing the operation. Defaults to the current
         user.
     :return: A JSON response depending on the success of the operation.
@@ -128,12 +128,12 @@ def remove_role(subject, resource):
     """Convenience function to remove an existing role of a user or group.
 
     For ease of use in API endpoints. Uses
-    :func:`kadi.modules.permissions.utils.remove_role`. If the given subject is the
+    :func:`kadi.lib.permissions.utils.remove_role`. If the given subject is the
     creator of the given resource, the role will not be removed.
 
     Note that this function may issue a database commit.
 
-    :param subject: See :func:`kadi.modules.permissions.utils.remove_role`.
+    :param subject: See :func:`kadi.lib.permissions.utils.remove_role`.
     :param resource: The resource the role refers to, an instance of :class:`.Record`,
         :class:`.Collection`, :class:`.Group` or :class:`.Template`.
     :return: A JSON response depending on the success of the operation.
@@ -153,8 +153,8 @@ def change_role(subject, resource, role_name):
 
     For ease of use in API endpoints. If the given subject is the creator of the given
     resource, the role will not be changed. Uses
-    :func:`kadi.modules.permissions.utils.remove_role` and
-    :func:`kadi.modules.permissions.utils.add_role`.
+    :func:`kadi.lib.permissions.utils.remove_role` and
+    :func:`kadi.lib.permissions.utils.add_role`.
 
     Note that this function may issue a database commit or rollback.
 

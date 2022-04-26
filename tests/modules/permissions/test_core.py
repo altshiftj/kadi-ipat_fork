@@ -13,18 +13,18 @@
 # limitations under the License.
 import pytest
 
-from kadi.modules.permissions.core import add_role
-from kadi.modules.permissions.core import apply_role_rule
-from kadi.modules.permissions.core import create_role_rule
-from kadi.modules.permissions.core import delete_permissions
-from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.core import has_permission
-from kadi.modules.permissions.core import remove_role
-from kadi.modules.permissions.core import remove_role_rule
-from kadi.modules.permissions.core import set_system_role
-from kadi.modules.permissions.models import Permission
-from kadi.modules.permissions.models import Role
-from kadi.modules.permissions.models import RoleRule
+from kadi.lib.permissions.core import add_role
+from kadi.lib.permissions.core import apply_role_rule
+from kadi.lib.permissions.core import create_role_rule
+from kadi.lib.permissions.core import delete_permissions
+from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.permissions.core import has_permission
+from kadi.lib.permissions.core import remove_role
+from kadi.lib.permissions.core import remove_role_rule
+from kadi.lib.permissions.core import set_system_role
+from kadi.lib.permissions.models import Permission
+from kadi.lib.permissions.models import Role
+from kadi.lib.permissions.models import RoleRule
 
 
 def test_has_permission(dummy_group, dummy_record, dummy_user, new_record, new_user):

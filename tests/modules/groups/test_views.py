@@ -11,9 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from kadi.lib.permissions.models import Role
 from kadi.lib.web import url_for
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.models import Role
 from tests.utils import check_view_response
 
 

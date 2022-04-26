@@ -32,9 +32,9 @@ from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.forms import TagsField
 from kadi.lib.forms import validate_identifier
+from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.permissions.core import has_permission
 from kadi.lib.tags.models import Tag
-from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.core import has_permission
 from kadi.modules.records.models import Record
 
 

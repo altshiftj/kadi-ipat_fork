@@ -14,7 +14,7 @@
 import pytest
 
 from kadi.lib.exceptions import KadiPermissionError
-from kadi.modules.permissions.core import add_role
+from kadi.lib.permissions.core import add_role
 from kadi.modules.records.links import create_record_link
 from kadi.modules.records.links import get_permitted_record_links
 from kadi.modules.records.links import get_record_links_graph

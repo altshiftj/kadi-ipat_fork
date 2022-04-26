@@ -11,9 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from kadi.lib.permissions.core import create_role_rule
+from kadi.lib.permissions.models import RoleRule
 from kadi.lib.web import url_for
-from kadi.modules.permissions.core import create_role_rule
-from kadi.modules.permissions.models import RoleRule
 from tests.modules.utils import check_api_delete_subject_resource_role
 from tests.utils import check_api_response
 

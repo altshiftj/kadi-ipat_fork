@@ -117,25 +117,6 @@ Notifications
     :members:
     :show-inheritance:
 
-Permissions
------------
-
-.. automodule:: kadi.modules.permissions.core
-    :members:
-    :show-inheritance:
-
-.. automodule:: kadi.modules.permissions.schemas
-    :members:
-    :show-inheritance:
-
-.. automodule:: kadi.modules.permissions.tasks
-    :members:
-    :show-inheritance:
-
-.. automodule:: kadi.modules.permissions.utils
-    :members:
-    :show-inheritance:
-
 Records
 -------
 

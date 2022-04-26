@@ -138,6 +138,25 @@ OAuth
     :members:
     :show-inheritance:
 
+Permissions
+-----------
+
+.. automodule:: kadi.lib.permissions.core
+    :members:
+    :show-inheritance:
+
+.. automodule:: kadi.lib.permissions.schemas
+    :members:
+    :show-inheritance:
+
+.. automodule:: kadi.lib.permissions.tasks
+    :members:
+    :show-inheritance:
+
+.. automodule:: kadi.lib.permissions.utils
+    :members:
+    :show-inheritance:
+
 PDF
 ---
 

@@ -11,12 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from kadi.lib.permissions.core import add_role
 from kadi.lib.resources.utils import add_link
 from kadi.modules.collections.core import link_collections
 from kadi.modules.collections.utils import get_child_collection_records
 from kadi.modules.collections.utils import get_child_collections
 from kadi.modules.collections.utils import get_parent_collections
-from kadi.modules.permissions.core import add_role
 
 
 def test_get_parent_collections(dummy_user, new_collection, new_user):

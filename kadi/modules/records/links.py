@@ -18,9 +18,9 @@ from .models import RecordLink
 from kadi.ext.db import db
 from kadi.lib.conversion import truncate
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.permissions.core import has_permission
 from kadi.lib.web import url_for
-from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.core import has_permission
 
 
 def create_record_link(name, record_from, record_to, user=None):

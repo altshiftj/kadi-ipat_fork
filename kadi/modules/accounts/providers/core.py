@@ -20,10 +20,10 @@ from flask import current_app
 from sqlalchemy.exc import IntegrityError
 
 from kadi.ext.db import db
+from kadi.lib.permissions.core import set_system_role
+from kadi.lib.permissions.tasks import start_apply_role_rules_task
 from kadi.lib.utils import get_class_by_name
 from kadi.modules.accounts.models import User
-from kadi.modules.permissions.core import set_system_role
-from kadi.modules.permissions.tasks import start_apply_role_rules_task
 
 
 class BaseProvider(ABC):

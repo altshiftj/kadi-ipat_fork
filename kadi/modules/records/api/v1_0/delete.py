@@ -20,12 +20,12 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import remove_link
 from kadi.lib.resources.api import remove_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.core import delete_record as _delete_record
 from kadi.modules.records.files import delete_file as _delete_file
 from kadi.modules.records.links import remove_record_link as _remove_record_link

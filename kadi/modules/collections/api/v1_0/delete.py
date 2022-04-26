@@ -15,13 +15,13 @@ from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import status
+from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import remove_link
 from kadi.lib.resources.api import remove_role
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.core import delete_collection as _delete_collection
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.models import Record
 
 

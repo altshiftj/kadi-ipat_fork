@@ -37,8 +37,8 @@ from kadi.lib.forms import SubmitField
 from kadi.lib.forms import TagsField
 from kadi.lib.forms import validate_identifier
 from kadi.lib.licenses.models import License
+from kadi.lib.permissions.core import has_permission
 from kadi.lib.tags.models import Tag
-from kadi.modules.permissions.core import has_permission
 from kadi.modules.records.extras import ExtrasField
 from kadi.modules.records.extras import is_nested_type
 from kadi.modules.records.models import Record

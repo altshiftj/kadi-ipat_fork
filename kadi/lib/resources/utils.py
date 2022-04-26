@@ -19,8 +19,8 @@ from sqlalchemy.orm.exc import StaleDataError
 
 from kadi.lib.db import NestedTransaction
 from kadi.lib.exceptions import KadiPermissionError
-from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.core import has_permission
+from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.permissions.core import has_permission
 
 
 def add_link(relationship, resource, user=None):

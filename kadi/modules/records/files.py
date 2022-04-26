@@ -26,12 +26,12 @@ from kadi.ext.db import db
 from kadi.lib.db import acquire_lock
 from kadi.lib.db import escape_like
 from kadi.lib.db import update_object
+from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.revisions.core import create_revision as _create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.utils import signal_resource_change
 from kadi.lib.validation import validate_mimetype
-from kadi.modules.permissions.core import get_permitted_objects
 from kadi.plugins import run_hook
 
 

@@ -24,6 +24,10 @@ from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
 from kadi.lib.licenses.models import License
+from kadi.lib.permissions.core import add_role
+from kadi.lib.permissions.core import delete_permissions
+from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.permissions.core import setup_permissions
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
@@ -31,10 +35,6 @@ from kadi.lib.tags.models import Tag
 from kadi.lib.utils import signal_resource_change
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.utils import get_child_collections
-from kadi.modules.permissions.core import add_role
-from kadi.modules.permissions.core import delete_permissions
-from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.core import setup_permissions
 
 
 def create_record(

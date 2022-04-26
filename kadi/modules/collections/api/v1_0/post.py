@@ -22,6 +22,9 @@ from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.lib.permissions.schemas import GroupRoleSchema
+from kadi.lib.permissions.schemas import UserRoleSchema
+from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
 from kadi.modules.accounts.models import User
@@ -32,9 +35,6 @@ from kadi.modules.collections.core import restore_collection as _restore_collect
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.schemas import GroupRoleSchema
-from kadi.modules.permissions.schemas import UserRoleSchema
-from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 

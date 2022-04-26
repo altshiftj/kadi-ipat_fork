@@ -15,11 +15,11 @@ from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import status
+from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import remove_role
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.core import delete_group as _delete_group
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.utils import permission_required
 
 
 @bp.delete("/groups/<int:id>")

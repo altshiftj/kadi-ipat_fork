@@ -28,6 +28,9 @@ from kadi.lib.api.utils import reqform
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.lib.permissions.schemas import GroupRoleSchema
+from kadi.lib.permissions.schemas import UserRoleSchema
+from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
 from kadi.lib.storage.local import LocalStorage
@@ -35,9 +38,6 @@ from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.schemas import GroupRoleSchema
-from kadi.modules.permissions.schemas import UserRoleSchema
-from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.api.utils import check_file_exists
 from kadi.modules.records.api.utils import check_upload_user_quota
 from kadi.modules.records.core import create_record

@@ -14,7 +14,7 @@
 from flask_login import current_user
 
 from .models import Collection
-from kadi.modules.permissions.core import get_permitted_objects
+from kadi.lib.permissions.core import get_permitted_objects
 from kadi.modules.records.models import Record
 
 

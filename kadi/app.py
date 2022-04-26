@@ -50,6 +50,12 @@ from kadi.lib.format import filesize
 from kadi.lib.licenses.models import License
 from kadi.lib.oauth.models import OAuth2Token
 from kadi.lib.oauth.utils import has_oauth2_providers
+from kadi.lib.permissions.core import has_permission
+from kadi.lib.permissions.models import Permission
+from kadi.lib.permissions.models import Role
+from kadi.lib.permissions.models import RoleRule
+from kadi.lib.permissions.tasks import _apply_role_rules_task
+from kadi.lib.permissions.utils import get_object_roles
 from kadi.lib.resources.tasks import _clean_resources_task
 from kadi.lib.resources.tasks import _publish_resource_task
 from kadi.lib.revisions.core import setup_revisions
@@ -76,12 +82,6 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
 from kadi.modules.notifications.models import Notification
 from kadi.modules.notifications.tasks import _send_mail_task
-from kadi.modules.permissions.core import has_permission
-from kadi.modules.permissions.models import Permission
-from kadi.modules.permissions.models import Role
-from kadi.modules.permissions.models import RoleRule
-from kadi.modules.permissions.tasks import _apply_role_rules_task
-from kadi.modules.permissions.utils import get_object_roles
 from kadi.modules.records.models import Chunk
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record

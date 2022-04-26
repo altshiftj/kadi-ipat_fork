@@ -16,10 +16,10 @@ from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
+from kadi.lib.permissions.core import remove_role_rule
+from kadi.lib.permissions.models import RoleRule
+from kadi.lib.permissions.utils import permission_required
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import remove_role_rule
-from kadi.modules.permissions.models import RoleRule
-from kadi.modules.permissions.utils import permission_required
 
 
 @bp.delete("/groups/<int:group_id>/rules/<int:rule_id>", v=None)

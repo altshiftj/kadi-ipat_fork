@@ -14,12 +14,12 @@
 import pytest
 from flask_login import current_user
 
+from kadi.lib.permissions.core import apply_role_rule
+from kadi.lib.permissions.models import RoleRule
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import named_tuple
 from kadi.modules.accounts.providers.ldap import LDAPProvider
 from kadi.modules.accounts.providers.shib import ShibProvider
-from kadi.modules.permissions.core import apply_role_rule
-from kadi.modules.permissions.models import RoleRule
 from kadi.modules.records.core import purge_record
 from kadi.modules.records.uploads import merge_chunks
 

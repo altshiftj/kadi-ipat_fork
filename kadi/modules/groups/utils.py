@@ -16,9 +16,9 @@ from uuid import uuid4
 from flask_login import current_user
 
 from .models import Group
+from kadi.lib.permissions.models import Role
 from kadi.lib.storage.misc import delete_thumbnail
 from kadi.lib.storage.misc import save_as_thumbnail
-from kadi.modules.permissions.models import Role
 
 
 def get_user_groups(user=None):

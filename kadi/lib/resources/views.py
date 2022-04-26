@@ -15,14 +15,14 @@ from flask_login import current_user
 
 from .utils import add_link
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.lib.permissions.core import add_role
+from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.permissions.core import has_permission
+from kadi.lib.permissions.core import remove_role
+from kadi.lib.permissions.utils import get_group_roles
+from kadi.lib.permissions.utils import get_user_roles
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.core import add_role
-from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.core import has_permission
-from kadi.modules.permissions.core import remove_role
-from kadi.modules.permissions.utils import get_group_roles
-from kadi.modules.permissions.utils import get_user_roles
 
 
 def add_links(relationship, model, resource_ids, user=None):
@@ -55,7 +55,7 @@ def add_roles(model, subject_ids, resource, role_name, user=None):
     """Convenience function to add an existing role to users or groups.
 
     For ease of use in view functions. Uses
-    :func:`kadi.modules.permissions.utils.add_role` but silently ignores any errors.
+    :func:`kadi.lib.permissions.utils.add_role` but silently ignores any errors.
 
     :param model: The model of the subject, one of :class:`.User` or :class:`.Group`.
     :param subject_ids: A list of subject IDs that the role should be added to.
@@ -63,7 +63,7 @@ def add_roles(model, subject_ids, resource, role_name, user=None):
         :class:`.Collection`, :class:`.Group` or :class:`.Template`.
     :param user: (optional) The user performing the operation. Defaults to the current
         user.
-    :param role_name: See :func:`kadi.modules.permissions.utils.add_role`.
+    :param role_name: See :func:`kadi.lib.permissions.utils.add_role`.
     """
     user = user if user is not None else current_user
 
@@ -89,7 +89,7 @@ def remove_roles(model, subject_ids, resource):
     """Convenience function to remove roles of users or groups.
 
     For ease of use in view functions. Uses
-    :func:`kadi.modules.permissions.utils.remove_role`. In case of users, the resource
+    :func:`kadi.lib.permissions.utils.remove_role`. In case of users, the resource
     creator's role will always stay intact.
 
     :param model: The model of the subject, one of :class:`.User` or :class:`.Group`.

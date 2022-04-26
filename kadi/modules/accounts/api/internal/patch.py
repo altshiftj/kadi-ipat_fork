@@ -16,9 +16,9 @@ from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
+from kadi.lib.permissions.core import set_system_role
+from kadi.lib.permissions.schemas import RoleSchema
 from kadi.modules.accounts.models import User
-from kadi.modules.permissions.core import set_system_role
-from kadi.modules.permissions.schemas import RoleSchema
 from kadi.modules.sysadmin.utils import sysadmin_required
 
 

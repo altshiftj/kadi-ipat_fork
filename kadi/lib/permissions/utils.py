@@ -38,11 +38,11 @@ def permission_required(action, object_name, object_id_identifier, status_code=4
     check do not exist, the request will automatically get aborted with a 404 status
     code.
 
-    Uses :func:`kadi.modules.permissions.core.has_permission` to check for access
+    Uses :func:`kadi.lib.permissions.core.has_permission` to check for access
     permissions.
 
-    :param action: See :func:`kadi.modules.permissions.core.has_permission`.
-    :param object_name: See :func:`kadi.modules.permissions.core.has_permission`.
+    :param action: See :func:`kadi.lib.permissions.core.has_permission`.
+    :param object_name: See :func:`kadi.lib.permissions.core.has_permission`.
     :param object_id_identifier: The name of the variable to use as ``object_id``, which
         needs to be part of the keyword arguments of the decorated function. May also be
         ``None``.
@@ -248,12 +248,12 @@ def create_username_role_rule(
     pattern may include one or more wildcards using ``"*"``, which match a sequence of
     zero or more characters.
 
-    :param object_name: See :func:`kadi.modules.permissions.core.create_role_rule`.
-    :param object_id: See :func:`kadi.modules.permissions.core.create_role_rule`.
-    :param role_name: See :func:`kadi.modules.permissions.core.create_role_rule`.
+    :param object_name: See :func:`kadi.lib.permissions.core.create_role_rule`.
+    :param object_id: See :func:`kadi.lib.permissions.core.create_role_rule`.
+    :param role_name: See :func:`kadi.lib.permissions.core.create_role_rule`.
     :param identity_type: The identity type of the condition.
     :param pattern: The pattern expression of the condition.
-    :return: See :func:`kadi.modules.permissions.core.create_role_rule`.
+    :return: See :func:`kadi.lib.permissions.core.create_role_rule`.
     """
     provider = current_app.config["AUTH_PROVIDERS"].get(identity_type)
 

@@ -26,12 +26,12 @@ from kadi.lib.api.core import json_response
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.db import get_class_by_tablename
+from kadi.lib.permissions.core import has_permission
+from kadi.lib.permissions.utils import get_user_roles
 from kadi.lib.storage.misc import create_misc_storage
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
-from kadi.modules.permissions.core import has_permission
-from kadi.modules.permissions.utils import get_user_roles
 
 
 @bp.get("/users/<int:id>/image", v=None)

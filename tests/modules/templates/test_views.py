@@ -13,8 +13,8 @@
 # limitations under the License.
 import pytest
 
+from kadi.lib.permissions.models import Role
 from kadi.lib.web import url_for
-from kadi.modules.permissions.models import Role
 from kadi.modules.templates.models import Template
 from tests.utils import check_view_response
 

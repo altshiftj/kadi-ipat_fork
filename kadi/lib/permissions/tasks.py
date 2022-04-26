@@ -14,9 +14,9 @@
 from .core import apply_role_rule
 from kadi.ext.celery import celery
 from kadi.ext.db import db
+from kadi.lib.permissions.models import RoleRule
 from kadi.lib.tasks.core import launch_task
 from kadi.modules.accounts.models import User
-from kadi.modules.permissions.models import RoleRule
 
 
 @celery.task(name="kadi.permissions.apply_role_rules")

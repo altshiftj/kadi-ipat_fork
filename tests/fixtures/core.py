@@ -25,11 +25,11 @@ from flask_migrate import upgrade
 
 from kadi.app import create_app
 from kadi.ext.db import db as database
+from kadi.lib.permissions.utils import initialize_system_role
 from kadi.lib.search.elasticsearch import Elasticsearch
 from kadi.lib.storage.local import LocalStorage
 from kadi.lib.web import url_for
 from kadi.modules.accounts.utils import login_user
-from kadi.modules.permissions.utils import initialize_system_role
 
 
 @pytest.fixture

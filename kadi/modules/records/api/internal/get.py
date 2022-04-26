@@ -25,15 +25,15 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
+from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.permissions.core import has_permission
+from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.utils import compact_json
 from kadi.lib.web import download_bytes
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
-from kadi.modules.permissions.core import get_permitted_objects
-from kadi.modules.permissions.core import has_permission
-from kadi.modules.permissions.utils import permission_required
 from kadi.modules.records.export import get_export_data
 from kadi.modules.records.files import (
     download_temporary_file as _download_temporary_file,

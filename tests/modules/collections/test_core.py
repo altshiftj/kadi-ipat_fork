@@ -14,6 +14,7 @@
 import pytest
 
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.lib.permissions.core import add_role
 from kadi.lib.resources.utils import add_link
 from kadi.lib.tags.models import Tag
 from kadi.modules.collections.core import create_collection
@@ -23,7 +24,6 @@ from kadi.modules.collections.core import purge_collection
 from kadi.modules.collections.core import restore_collection
 from kadi.modules.collections.core import update_collection
 from kadi.modules.collections.models import Collection
-from kadi.modules.permissions.core import add_role
 
 
 def test_create_collection(dummy_user):

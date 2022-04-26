@@ -17,9 +17,9 @@ from marshmallow import post_dump
 from marshmallow.validate import ValidationError
 
 from .models import User
+from kadi.lib.permissions.models import Role
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
-from kadi.modules.permissions.models import Role
 
 
 class IdentitySchema(KadiSchema):

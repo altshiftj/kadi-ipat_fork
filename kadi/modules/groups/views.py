@@ -30,13 +30,13 @@ from .models import Group
 from .utils import delete_group_image
 from .utils import save_group_image
 from kadi.ext.db import db
+from kadi.lib.permissions.tasks import start_apply_role_rules_task
+from kadi.lib.permissions.utils import create_username_role_rule
+from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.views import add_roles
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
-from kadi.modules.permissions.tasks import start_apply_role_rules_task
-from kadi.modules.permissions.utils import create_username_role_rule
-from kadi.modules.permissions.utils import permission_required
 
 
 @bp.get("")

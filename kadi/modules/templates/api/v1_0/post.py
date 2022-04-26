@@ -17,12 +17,12 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
+from kadi.lib.permissions.schemas import GroupRoleSchema
+from kadi.lib.permissions.schemas import UserRoleSchema
+from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import add_role
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
-from kadi.modules.permissions.schemas import GroupRoleSchema
-from kadi.modules.permissions.schemas import UserRoleSchema
-from kadi.modules.permissions.utils import permission_required
 from kadi.modules.templates.core import create_template
 from kadi.modules.templates.models import Template
 from kadi.modules.templates.schemas import TemplateSchema

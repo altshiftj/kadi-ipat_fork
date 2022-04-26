@@ -95,7 +95,7 @@ class Record(
         }
         """Possible permissions and roles for records.
 
-        See :mod:`kadi.modules.permissions`.
+        See :mod:`kadi.lib.permissions`.
         """
 
         check_constraints = {
