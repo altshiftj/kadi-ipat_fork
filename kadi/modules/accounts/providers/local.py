@@ -67,7 +67,15 @@ class LocalProvider(BaseProvider):
 
     @classmethod
     def register(
-        cls, *, username, email, displayname, password, system_role=None, **kwargs
+        cls,
+        *,
+        username,
+        email,
+        displayname,
+        password,
+        system_role=None,
+        apply_role_rules=True,
+        **kwargs,
     ):
         """Register a new local user.
 
@@ -78,6 +86,8 @@ class LocalProvider(BaseProvider):
         :param displayname: The user's display name.
         :param password: The user's password.
         :param system_role: (optional) The user's system role. Defaults to ``"member"``.
+        :param apply_role_rules: (optional) Flag indicating whether to apply all
+            existing role rules to the newly registered user.
         :return: A new :class:`.LocalIdentity` object linked with a new user or ``None``
             if the identity could not be created or if this provider is not registered
             in the application.
@@ -94,6 +104,7 @@ class LocalProvider(BaseProvider):
         return cls.create_identity(
             system_role=system_role,
             identity_model=LocalIdentity,
+            apply_role_rules=apply_role_rules,
             username=username,
             email=email,
             displayname=displayname,

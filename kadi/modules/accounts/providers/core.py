@@ -71,7 +71,9 @@ class BaseProvider(ABC):
             self.data = data
 
     @classmethod
-    def create_identity(cls, *, system_role, identity_model, **kwargs):
+    def create_identity(
+        cls, *, system_role, identity_model, apply_role_rules=True, **kwargs
+    ):
         r"""Create a new user and a corresponding identity.
 
         The latest identity of the user will be set to the newly created one
@@ -83,6 +85,8 @@ class BaseProvider(ABC):
         :param system_role: The system role of the user.
         :param identity_model: The identity model to use for creating the user's
             identity.
+        :param apply_role_rules: (optional) Flag indicating whether to apply all
+            existing role rules to the newly registered user.
         :param \**kwargs: Additional keyword arguments to pass to the identity model's
             ``create`` method.
         :return: The newly created identity or ``None`` if it could not be created.
@@ -103,8 +107,8 @@ class BaseProvider(ABC):
         user.identity = identity
         db.session.commit()
 
-        # Apply all existing role rules to the newly registered user.
-        start_apply_role_rules_task(user=user)
+        if apply_role_rules:
+            start_apply_role_rules_task(user=user)
 
         return identity
 

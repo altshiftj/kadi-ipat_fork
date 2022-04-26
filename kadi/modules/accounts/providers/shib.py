@@ -235,7 +235,16 @@ class ShibProvider(BaseProvider):
         }
 
     @classmethod
-    def register(cls, *, username, email, displayname, system_role=None, **kwargs):
+    def register(
+        cls,
+        *,
+        username,
+        email,
+        displayname,
+        system_role=None,
+        apply_role_rules=True,
+        **kwargs,
+    ):
         """Register a new Shibboleth user.
 
         If an identity with the given ``username`` already exists, that identity will be
@@ -247,6 +256,8 @@ class ShibProvider(BaseProvider):
         :param email: The user's email address.
         :param displayname: The user's display name.
         :param system_role: (optional) The user's system role. Defaults to ``"member"``.
+        :param apply_role_rules: (optional) Flag indicating whether to apply all
+            existing role rules to the newly registered user.
         :return: A new :class:`.ShibIdentity` object linked with a new user or an
             existing, updated :class:`.ShibIdentity`. Returns ``None`` if the identity
             could not be created or if this provider is not registered in the
@@ -269,6 +280,7 @@ class ShibProvider(BaseProvider):
         return cls.create_identity(
             system_role=system_role,
             identity_model=ShibIdentity,
+            apply_role_rules=apply_role_rules,
             username=username,
             email=email,
             displayname=displayname,

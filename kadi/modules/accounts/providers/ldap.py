@@ -96,7 +96,16 @@ class LDAPProvider(BaseProvider):
         return cls.get_config()["allow_password_change"]
 
     @classmethod
-    def register(cls, *, username, email, displayname, system_role=None, **kwargs):
+    def register(
+        cls,
+        *,
+        username,
+        email,
+        displayname,
+        system_role=None,
+        apply_role_rules=True,
+        **kwargs,
+    ):
         """Register a new LDAP user.
 
         If an identity with the given ``username`` already exists, that identity will be
@@ -108,6 +117,8 @@ class LDAPProvider(BaseProvider):
         :param email: The user's email address.
         :param displayname: The user's display name.
         :param system_role: (optional) The user's system role. Defaults to ``"member"``.
+        :param apply_role_rules: (optional) Flag indicating whether to apply all
+            existing role rules to the newly registered user.
         :return: A new :class:`.LDAPIdentity` object linked with a new user or an
             existing, updated :class:`.LDAPIdentity`. Returns ``None`` if the identity
             could not be created or if this provider is not registered in the
@@ -130,6 +141,7 @@ class LDAPProvider(BaseProvider):
         return cls.create_identity(
             system_role=system_role,
             identity_model=LDAPIdentity,
+            apply_role_rules=apply_role_rules,
             username=username,
             email=email,
             displayname=displayname,

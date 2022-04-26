@@ -202,6 +202,7 @@ def test_data(i_am_sure):
         displayname="Admin",
         password="admin123",
         system_role="admin",
+        apply_role_rules=False,
     )
 
     # Setup a guest user with read-only access.
@@ -211,6 +212,7 @@ def test_data(i_am_sure):
         displayname="Guest",
         password="guest123",
         system_role="guest",
+        apply_role_rules=False,
     )
 
     # Set up a normal user that can create new resources.
@@ -220,6 +222,7 @@ def test_data(i_am_sure):
         displayname="Member",
         password="member123",
         system_role="member",
+        apply_role_rules=False,
     )
 
     # Setup additional local sample users and resources, the latter belonging to the
@@ -232,6 +235,7 @@ def test_data(i_am_sure):
             email=f"user-{i}@example.com",
             displayname=f"User {i}",
             password=f"user{i}123",
+            apply_role_rules=False,
         )
 
         create_record(
