@@ -19,7 +19,7 @@ Running them will return a list of all available subcommands. The first CLI come
 Flask itself (see `Command Line Interface <https://flask.palletsprojects.com/cli>`__ and
 also `Working with the Shell <https://flask.palletsprojects.com/shell>`__) and also
 includes commands added by Flask extensions, while the Kadi CLI contains all
-application-specific commands. See also :ref:`cli <apiref-structure-cli>`.
+application-specific commands. See also :ref:`cli <development-overview-cli>`.
 
 The Kadi CLI also ensures that each command runs inside the context of the application,
 which is why it always needs access to the Kadi configuration file. The configuration
@@ -175,8 +175,8 @@ administrator to run the script and get the same incremental updates in their da
 
 When adding a new model or adjusting an existing one, a new migration script has to be
 created to perform the necessary upgrades (see also :ref:`migrations
-<apiref-structure-migrations>`). To automatically generate such a script, the following
-command can be used:
+<development-overview-migrations>`). To automatically generate such a script, the
+following command can be used:
 
 .. code-block:: bash
 
@@ -218,11 +218,12 @@ Frontend development
 Writing frontend code
 ~~~~~~~~~~~~~~~~~~~~~
 
-To process and package all frontend assets into individual JavaScript bundles runnable
-in a browser context, `webpack <https://webpack.js.org>`__ is used. The main webpack
-configuration file can be found in ``webpack.config.js``, while a few other relevant
-global settings can be found in ``kadi/assets/scripts/main.js``. When writing frontend
-code, it is necessary to run the following in a separate terminal:
+To process and package all frontend assets, including Vue.js components, into individual
+JavaScript bundles runnable in a browser context, `webpack <https://webpack.js.org>`__
+is used. The main webpack configuration file can be found in ``webpack.config.js``,
+while a few other relevant global settings can be found in
+``kadi/assets/scripts/main.js``. When writing frontend code, it is necessary to run the
+following in a separate terminal:
 
 .. code-block:: bash
 
@@ -231,7 +232,8 @@ code, it is necessary to run the following in a separate terminal:
 This way, changes to existing files will be detected and the resulting bundles in
 ``kadi/static/dist`` will be rebuilt automatically. When adding new files, the command
 might have to be restarted to pick them up, depending on which directory the files
-reside in. See also :ref:`assets <apiref-structure-assets>`.
+reside in. See also :ref:`assets <development-overview-assets>` and :ref:`static
+<development-overview-static>`.
 
 .. _development-general-frontend-dependencies:
 

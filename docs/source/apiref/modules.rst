@@ -3,11 +3,22 @@
 Modules
 =======
 
-This section contains all API references of the :mod:`kadi.modules` package that are not
-already listed in other sections.
+This section contains a complete API reference of the :mod:`kadi.modules` Python module.
 
 Accounts
 --------
+
+.. automodule:: kadi.modules.accounts.core
+    :members:
+    :show-inheritance:
+
+.. automodule:: kadi.modules.accounts.forms
+    :members:
+    :show-inheritance:
+
+.. automodule:: kadi.modules.accounts.models
+    :members:
+    :show-inheritance:
 
 .. automodule:: kadi.modules.accounts.providers.core
     :members:
@@ -22,14 +33,6 @@ Accounts
     :show-inheritance:
 
 .. automodule:: kadi.modules.accounts.providers.shib
-    :members:
-    :show-inheritance:
-
-.. automodule:: kadi.modules.accounts.core
-    :members:
-    :show-inheritance:
-
-.. automodule:: kadi.modules.accounts.forms
     :members:
     :show-inheritance:
 
@@ -60,6 +63,10 @@ Collections
     :members:
     :show-inheritance:
 
+.. automodule:: kadi.modules.collections.models
+    :members:
+    :show-inheritance:
+
 .. automodule:: kadi.modules.collections.schemas
     :members:
     :show-inheritance:
@@ -80,6 +87,10 @@ Groups
     :show-inheritance:
 
 .. automodule:: kadi.modules.groups.mappings
+    :members:
+    :show-inheritance:
+
+.. automodule:: kadi.modules.groups.models
     :members:
     :show-inheritance:
 
@@ -106,6 +117,10 @@ Notifications
     :show-inheritance:
 
 .. automodule:: kadi.modules.notifications.mails
+    :members:
+    :show-inheritance:
+
+.. automodule:: kadi.modules.notifications.models
     :members:
     :show-inheritance:
 
@@ -145,6 +160,10 @@ Records
     :show-inheritance:
 
 .. automodule:: kadi.modules.records.mappings
+    :members:
+    :show-inheritance:
+
+.. automodule:: kadi.modules.records.models
     :members:
     :show-inheritance:
 
@@ -194,6 +213,10 @@ Templates
 ---------
 
 .. automodule:: kadi.modules.templates.core
+    :members:
+    :show-inheritance:
+
+.. automodule:: kadi.modules.templates.models
     :members:
     :show-inheritance:
 

@@ -50,6 +50,7 @@ the :ref:`development <installation-development>` instructions.
     :caption: Development
     :maxdepth: 1
 
+    development/overview
     development/general
     development/testing
     development/documentation
@@ -88,15 +89,12 @@ sending suitable HTTP requests to the different endpoints the API provides.
     :caption: API reference
     :maxdepth: 1
 
-    apiref/structure
-    apiref/models
     apiref/lib
     apiref/modules
     apiref/plugins
 
 This chapter serves as an API reference for the source code of Kadi4Mat, currently
-focused on the backend code, and also gives a brief overview of the project's general
-:ref:`structure <apiref-structure>`.
+focused on the backend code.
 
 .. toctree::
     :name: release-history

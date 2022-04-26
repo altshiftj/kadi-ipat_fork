@@ -3,8 +3,7 @@
 Lib
 ===
 
-This section contains all API references of the :mod:`kadi.lib` package that are not
-already listed in other sections.
+This section contains a complete API reference of the :mod:`kadi.lib` Python module.
 
 API
 ---
@@ -14,6 +13,10 @@ API
     :show-inheritance:
 
 .. automodule:: kadi.lib.api.core
+    :members:
+    :show-inheritance:
+
+.. automodule:: kadi.lib.api.models
     :members:
     :show-inheritance:
 
@@ -50,6 +53,10 @@ Config
 ------
 
 .. automodule:: kadi.lib.config.core
+    :members:
+    :show-inheritance:
+
+.. automodule:: kadi.lib.config.models
     :members:
     :show-inheritance:
 
@@ -105,6 +112,10 @@ JWT
 Licenses
 --------
 
+.. automodule:: kadi.lib.licenses.models
+    :members:
+    :show-inheritance:
+
 .. automodule:: kadi.lib.licenses.schemas
     :members:
     :show-inheritance:
@@ -134,6 +145,10 @@ OAuth
     :members:
     :show-inheritance:
 
+.. automodule:: kadi.lib.oauth.models
+    :members:
+    :show-inheritance:
+
 .. automodule:: kadi.lib.oauth.utils
     :members:
     :show-inheritance:
@@ -142,6 +157,10 @@ Permissions
 -----------
 
 .. automodule:: kadi.lib.permissions.core
+    :members:
+    :show-inheritance:
+
+.. automodule:: kadi.lib.permissions.models
     :members:
     :show-inheritance:
 
@@ -197,6 +216,10 @@ Revisions
     :members:
     :show-inheritance:
 
+.. automodule:: kadi.lib.revisions.models
+    :members:
+    :show-inheritance:
+
 .. automodule:: kadi.lib.revisions.schemas
     :members:
     :show-inheritance:
@@ -249,6 +272,10 @@ Tags
     :members:
     :show-inheritance:
 
+.. automodule:: kadi.lib.tags.models
+    :members:
+    :show-inheritance:
+
 .. automodule:: kadi.lib.tags.schemas
     :members:
     :show-inheritance:
@@ -257,6 +284,10 @@ Tasks
 -----
 
 .. automodule:: kadi.lib.tasks.core
+    :members:
+    :show-inheritance:
+
+.. automodule:: kadi.lib.tasks.models
     :members:
     :show-inheritance:
 

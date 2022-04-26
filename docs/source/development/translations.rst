@@ -1,7 +1,7 @@
-.. _development-translations:
-
 Translations
 ============
+
+.. _development-translations-backend:
 
 Backend
 ~~~~~~~
@@ -49,6 +49,8 @@ compiled message catalogs.
 .. tip::
     The ``i18n`` commands of the Kadi CLI can also be used to add new languages to the
     backend translations and for managing backend translations provided by plugins.
+
+.. _development-translations-frontend:
 
 Frontend
 ~~~~~~~~
