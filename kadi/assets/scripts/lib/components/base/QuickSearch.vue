@@ -107,7 +107,7 @@ export default {
       items: [],
       dropdownActive: false,
       initialized: false,
-      timeoutHandle: null,
+      searchTimeoutHandle: null,
     };
   },
   props: {
@@ -120,11 +120,8 @@ export default {
   },
   methods: {
     search() {
-      if (this.timeoutHandle !== null) {
-        window.clearTimeout(this.timeoutHandle);
-      }
-
-      this.timeoutHandle = window.setTimeout(() => {
+      window.clearTimeout(this.searchTimeoutHandle);
+      this.searchTimeoutHandle = window.setTimeout(() => {
         axios.get(`${this.endpoint}?query=${this.query}`)
           .then((response) => {
             this.items = response.data;

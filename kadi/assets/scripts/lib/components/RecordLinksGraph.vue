@@ -86,7 +86,7 @@ export default {
       linkStrength: 0.25,
       forceDisabled: false,
       loading: true,
-      timeoutHandle: null,
+      updateTimeoutHandle: null,
       colors: {
         link: '#c9c9c9',
         linkHover: '#8a8a8a',
@@ -118,11 +118,8 @@ export default {
     depth() {
       this.loading = true;
 
-      if (this.timeoutHandle !== null) {
-        window.clearTimeout(this.timeoutHandle);
-      }
-
-      this.timeoutHandle = window.setTimeout(() => {
+      window.clearTimeout(this.updateTimeoutHandle);
+      this.updateTimeoutHandle = window.setTimeout(() => {
         this.updateData().then(() => this.forceDisabled = false);
       }, 500);
     },

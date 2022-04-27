@@ -45,7 +45,7 @@ export default {
       filterId: kadi.utils.randomAlnum(),
       initialized: false,
       loading: false,
-      timeoutHandle: null,
+      updateTimeoutHandle: null,
     };
   },
   props: {
@@ -113,11 +113,8 @@ export default {
       if (forceUpdate) {
         _updateData();
       } else {
-        if (this.timeoutHandle !== null) {
-          window.clearTimeout(this.timeoutHandle);
-        }
-
-        this.timeoutHandle = window.setTimeout(_updateData, 500);
+        window.clearTimeout(this.updateTimeoutHandle);
+        this.updateTimeoutHandle = window.setTimeout(_updateData, 500);
       }
     },
     // Convenience function for forcing an update from outside.

@@ -198,7 +198,7 @@ export default {
       selectedStorage: 'local',
       uploads: [],
       uploadQueue: [],
-      addedFileTimeoutHandle: null,
+      uploadTimeoutHandle: null,
       resumedUpload: null,
       replaceApplyAll: false,
       page: 1,
@@ -254,11 +254,8 @@ export default {
   watch: {
     uploadQueue() {
       // When adding lots of files simultaneously, wait until they have all been added to the queue before uploading.
-      if (this.addedFileTimeoutHandle !== null) {
-        window.clearTimeout(this.addedFileTimeoutHandle);
-      }
-
-      this.addedFileTimeoutHandle = window.setTimeout(() => this.uploadNextFile(), 100);
+      window.clearTimeout(this.uploadTimeoutHandle);
+      this.uploadTimeoutHandle = window.setTimeout(() => this.uploadNextFile(), 100);
     },
   },
   methods: {

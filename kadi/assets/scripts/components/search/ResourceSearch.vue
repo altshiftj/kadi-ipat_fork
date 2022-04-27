@@ -112,7 +112,7 @@ export default {
       pageParam: 'page',
       initialized: false,
       loading: false,
-      timeoutHandle: null,
+      searchTimeoutHandle: null,
     };
   },
   props: {
@@ -172,11 +172,8 @@ export default {
           });
       };
 
-      if (this.timeoutHandle !== null) {
-        window.clearTimeout(this.timeoutHandle);
-      }
-
-      this.timeoutHandle = window.setTimeout(_updateData, 500);
+      window.clearTimeout(this.searchTimeoutHandle);
+      this.searchTimeoutHandle = window.setTimeout(_updateData, 500);
     },
   },
   mounted() {

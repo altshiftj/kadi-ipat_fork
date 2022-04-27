@@ -128,7 +128,7 @@ if (kadi.globals.user_active) {
       notifications: [],
       lastNotificationDate: null,
       notificationTimeout: 5000,
-      timeoutHandle: null,
+      pollTimeoutHandle: null,
     },
     methods: {
       resetTimeout() {
@@ -158,7 +158,7 @@ if (kadi.globals.user_active) {
           });
       },
       beforeUnload() {
-        window.clearTimeout(this.timeoutHandle);
+        window.clearTimeout(this.pollTimeoutHandle);
       },
     },
     mounted() {
@@ -167,7 +167,7 @@ if (kadi.globals.user_active) {
       // Setup basic notification polling. If possible in the future, this should ideally be replaced using some kind of
       // bidirectional communication.
       const pollNotifications = () => {
-        this.timeoutHandle = window.setTimeout(pollNotifications, this.notificationTimeout);
+        this.pollTimeoutHandle = window.setTimeout(pollNotifications, this.notificationTimeout);
 
         // Slowly increase the polling timeout up to a maximum of 10 seconds.
         if (this.notificationTimeout < 10000) {
@@ -182,12 +182,12 @@ if (kadi.globals.user_active) {
 
       // Do not poll the notifications at all when the window is not in focus.
       window.addEventListener('blur', () => {
-        window.clearTimeout(this.timeoutHandle);
+        window.clearTimeout(this.pollTimeoutHandle);
       });
       // Reset the timeout and start polling for notifications again when the window is in focus.
       window.addEventListener('focus', () => {
         // Also clear any previous timeout again, just in case.
-        window.clearTimeout(this.timeoutHandle);
+        window.clearTimeout(this.pollTimeoutHandle);
         this.resetTimeout();
         pollNotifications();
       });

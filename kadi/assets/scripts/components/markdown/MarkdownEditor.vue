@@ -22,7 +22,7 @@
                   :class="toolbarBtnClasses"
                   :title="tool.title"
                   :disabled="previewActive"
-                  @click="handleToolbarButton(tool.handler)"
+                  @click="tool.handler"
                   v-else>
             <i :class="tool.icon"></i>
           </button>
@@ -197,7 +197,7 @@ export default {
       previewActive: false,
       linkSelectionActive: false,
       imageSelectionActive: false,
-      checkpointTimeoutHandle: null,
+      inputTimeoutHandle: null,
       undoStackDepth: 25,
       toolbar: [
         {
@@ -323,11 +323,8 @@ export default {
     input() {
       this.$emit('input', this.input);
 
-      if (this.checkpointTimeoutHandle !== null) {
-        window.clearTimeout(this.checkpointTimeoutHandle);
-      }
-
-      this.checkpointTimeoutHandle = window.setTimeout(() => {
+      window.clearTimeout(this.inputTimeoutHandle);
+      this.inputTimeoutHandle = window.setTimeout(() => {
         this.saveCheckpoint();
       }, 500);
     },
@@ -531,12 +528,6 @@ export default {
       this.selectRange(selectionEnd + text.length);
     },
 
-    handleToolbarButton(handler) {
-      this.forceSaveCheckpoint();
-      handler();
-      this.saveCheckpoint();
-    },
-
     toggleHeading() {
       this.togglePrefix((selectedRows, selectionStart, selectionEnd) => {
         let start = selectionStart;
@@ -716,13 +707,6 @@ export default {
       this.insertText(imageText);
     },
 
-    forceSaveCheckpoint() {
-      if (this.checkpointTimeoutHandle !== null) {
-        window.clearTimeout(this.checkpointTimeoutHandle);
-        this.saveCheckpoint();
-      }
-    },
-
     getCheckpointData() {
       return {
         input: this.input,
@@ -746,9 +730,11 @@ export default {
     },
 
     undo() {
-      // Custom undo function to correctly handle the timeout.
+      // Force a checkpoint of the current state before undoing.
+      window.clearTimeout(this.inputTimeoutHandle);
+      this.saveCheckpoint();
+
       if (this.undoable) {
-        this.forceSaveCheckpoint();
         this.undoStackIndex--;
         this.restoreCheckpointData(this.undoStack[this.undoStackIndex]);
       }
