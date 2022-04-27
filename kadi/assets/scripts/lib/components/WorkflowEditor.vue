@@ -306,7 +306,7 @@ export default {
     }
 
     // Register plugins.
-    this.editor.use(AreaPlugin);
+    this.editor.use(AreaPlugin, {snap: {size: 16, dynamic: true}});
     this.editor.use(ConnectionPlugin);
     this.editor.use(VueRenderPlugin);
     this.editor.use(ContextMenuPlugin, {
