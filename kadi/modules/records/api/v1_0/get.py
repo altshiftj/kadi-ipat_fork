@@ -632,8 +632,8 @@ def download_file(record_id, file_id):
 def download_files(id):
     """Download all files of a record.
 
-    Will return all files of the record specified by the given *id* as a compressed ZIP
-    archive as attachment.
+    Will return all files of the record specified by the given *id* as a ZIP archive as
+    attachment.
     """
     record = Record.query.get_active_or_404(id)
     return stream_files(record)

@@ -80,8 +80,8 @@
 
 **Changes**
 
-* Changed the bulk record file download functionality to directly return a
-  compressed ZIP archive as a stream, which can also be used via the API.
+* Changed the bulk record file download functionality to directly return a ZIP
+  archive as a stream, which can also be used via the API.
 * Added a `file` parameter to the `kadi_get_preview_templates` plugin hook.
 * Added a button to some preview components to force the preview to be loaded
   on demand for large files.
