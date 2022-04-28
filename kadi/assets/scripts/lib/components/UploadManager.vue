@@ -149,7 +149,7 @@
           </div>
         </div>
       </div>
-      <div class="card-footer bg-white py-1" v-if="upload.replacedFile !== null || upload.createdAt !== null">
+      <div class="card-footer py-1" v-if="upload.replacedFile !== null || upload.createdAt !== null">
         <div class="d-flex justify-content-between">
           <div>
             <div v-if="upload.replacedFile !== null">

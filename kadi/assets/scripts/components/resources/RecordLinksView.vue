@@ -32,12 +32,11 @@
           <div class="card-body py-2">
             <a :href="direction === 'out' ? props.item.record_to._links.view : props.item.record_from._links.view"
                class="stretched-link">
-              <basic-resource-info :resource="direction === 'out' ? props.item.record_to : props.item.record_from"
-                                   :enable-description="enableDescription">
+              <basic-resource-info :resource="direction === 'out' ? props.item.record_to : props.item.record_from">
               </basic-resource-info>
             </a>
           </div>
-          <div class="card-footer bg-white py-1">
+          <div class="card-footer py-1">
             <small class="text-muted">
               {{ $t('Created at') }} <local-timestamp :timestamp="props.item.created_at"></local-timestamp>
             </small>

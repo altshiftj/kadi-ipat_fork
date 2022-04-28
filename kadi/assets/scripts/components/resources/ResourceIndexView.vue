@@ -37,7 +37,7 @@
           <em class="text-muted" v-else>{{ $t('No description.') }}</em>
         </a>
       </div>
-      <div class="card-footer bg-white py-1">
+      <div class="card-footer py-1">
         <small class="text-muted">
           {{ $t('Last modified') }} <from-now :timestamp="props.item.last_modified"></from-now>
         </small>

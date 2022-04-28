@@ -35,29 +35,27 @@
                      width="75"
                      :src="props.item.user._links.image"
                      v-if="props.item.user._links.image">
-                <p>
-                  <strong>{{ props.item.user.identity.displayname }}</strong>
-                  <span v-if="props.item.user && creator === props.item.user.id">(Creator)</span>
-                  <br>
-                  <small>
-                    @{{ props.item.user.identity.username }}
-                    <span class="text-muted">
-                      ({{ $t('Account type:') }} {{ props.item.user.identity.identity_name }})
-                    </span>
-                  </small>
-                </p>
+                <strong>{{ props.item.user.identity.displayname }}</strong>
+                <br>
+                <small>@{{ props.item.user.identity.username }}</small>
+                <br>
+                <small class="text-muted">{{ $t('Account type:') }} {{ props.item.user.identity.identity_name }}</small>
               </div>
               <div v-if="props.item.group">
                 <img class="img-thumbnail float-xl-right mb-2 ml-xl-2"
                      width="75"
                      :src="props.item.group._links.image"
                      v-if="props.item.group._links.image">
-                <p>
-                  <basic-resource-info :resource="props.item.group"></basic-resource-info>
-                </p>
+                <basic-resource-info :resource="props.item.group"></basic-resource-info>
               </div>
-              <strong>{{ props.item.role.name | capitalize }}</strong>
             </a>
+          </div>
+          <div class="card-footer d-flex justify-content-between align-items-center py-1">
+            <strong class="text-primary">{{ props.item.role.name | capitalize }}</strong>
+            <span class="badge badge-light border border-muted font-weight-normal"
+                  v-if="props.item.user && creator === props.item.user.id">
+              {{ $t('Creator') }}
+            </span>
           </div>
         </template>
       </card-deck>

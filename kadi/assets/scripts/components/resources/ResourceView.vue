@@ -34,13 +34,10 @@
                    width="75"
                    :src="props.item._links.image"
                    v-if="props.item._links.image">
-              <p>
-                <basic-resource-info :resource="props.item" :enable-description="enableDescription">
-                </basic-resource-info>
-              </p>
+              <basic-resource-info :resource="props.item" :compact-layout="compactLayout"></basic-resource-info>
             </a>
           </div>
-          <div class="card-footer bg-white py-1">
+          <div class="card-footer py-1">
             <small class="text-muted">
               {{ $t('Last modified') }} <from-now :timestamp="props.item.last_modified"></from-now>
             </small>
@@ -65,9 +62,9 @@ export default {
       type: Boolean,
       default: true,
     },
-    enableDescription: {
+    compactLayout: {
       type: Boolean,
-      default: true,
+      default: false,
     },
   },
 };
