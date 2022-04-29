@@ -205,10 +205,10 @@ def test_view_file(client, dummy_file, dummy_record, user_session):
         check_view_response(response)
 
 
-def test_edit_file(client, dummy_file, dummy_record, user_session):
-    """Test the "records.edit_file" endpoint."""
+def test_edit_file_metadata(client, dummy_file, dummy_record, user_session):
+    """Test the "records.edit_file_metadata" endpoint."""
     endpoint = url_for(
-        "records.edit_file", record_id=dummy_record.id, file_id=dummy_file.id
+        "records.edit_file_metadata", record_id=dummy_record.id, file_id=dummy_file.id
     )
 
     with user_session():

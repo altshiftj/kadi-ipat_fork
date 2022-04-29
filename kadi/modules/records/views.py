@@ -438,7 +438,7 @@ def view_file(record_id, file_id):
 
 @bp.route("/<int:record_id>/files/<uuid:file_id>/edit", methods=["GET", "POST"])
 @permission_required("update", "record", "record_id")
-def edit_file(record_id, file_id):
+def edit_file_metadata(record_id, file_id):
     """Page to edit the metadata of an an existing file of a record."""
     record = Record.query.get_active_or_404(record_id)
     file = record.active_files.filter(File.id == file_id).first_or_404()
@@ -454,8 +454,8 @@ def edit_file(record_id, file_id):
         flash(_("Error editing file."), "danger")
 
     return render_template(
-        "records/edit_file.html",
-        title=_("Edit file"),
+        "records/edit_file_metadata.html",
+        title=_("Edit metadata"),
         form=form,
         record=record,
         file=file,

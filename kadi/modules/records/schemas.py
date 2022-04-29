@@ -341,10 +341,10 @@ class FileSchema(KadiSchema):
             links["view"] = url_for(
                 "records.view_file", record_id=obj.record_id, file_id=obj.id
             )
-            links["edit_file"] = url_for(
-                "records.edit_file", record_id=obj.record_id, file_id=obj.id
+            links["edit_metadata"] = url_for(
+                "records.edit_file_metadata", record_id=obj.record_id, file_id=obj.id
             )
-            links["update_content"] = url_for(
+            links["update_data"] = url_for(
                 "records.add_files", id=obj.record_id, file=obj.id
             )
 

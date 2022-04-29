@@ -69,11 +69,11 @@
           {% if has_permission(current_user, "update", "record", record.id) %}
             <div class="col-lg-6 d-lg-flex justify-content-between">
               <a class="btn btn-sm btn-link text-primary p-0 mr-4 d-block d-lg-inline text-left"
-                 :href="file._links.edit_file">
-                <i class="fa-solid fa-pencil"></i> {% trans %}Edit file{% endtrans %}
+                 :href="file._links.edit_metadata">
+                <i class="fa-solid fa-pencil"></i> {% trans %}Edit metadata{% endtrans %}
               </a>
               <a class="btn btn-sm btn-link text-primary p-0 mr-4 d-block d-lg-inline text-left"
-                 :href="file._links.update_content">
+                 :href="file._links.update_data">
                 <i class="fa-solid fa-upload"></i> {% trans %}Update data{% endtrans %}
               </a>
               <button type="button"
