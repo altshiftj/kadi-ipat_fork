@@ -119,7 +119,7 @@ new Vue({
     },
     saveText(document, newline) {
       let filename = this.fileTypes.text.filename;
-      // Only do a very basic check, since we can't be sure of the file extension.
+      // Only do a very basic check whether any file extension exists at all.
       if (!filename.includes('.')) {
         filename += '.txt';
       }

@@ -22,7 +22,8 @@
       <div class="col-md-4 mb-md-0 mb-2">
         <button type="button"
                 class="btn btn-sm btn-block btn-primary"
-                :disabled="fileTypes.workflow.uploading
+                :disabled="!fileTypes.workflow.unsavedChanges
+                           || fileTypes.workflow.uploading
                            || !fileTypes.workflow.filename
                            || fileTypes.workflow.filename.length > 256"
                 @click="saveWorkflow(props.editor)">

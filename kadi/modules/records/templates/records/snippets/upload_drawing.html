@@ -21,7 +21,8 @@
       <div class="col-md-4 mb-md-0 mb-2">
         <button type="button"
                 class="btn btn-sm btn-block btn-primary"
-                :disabled="fileTypes.drawing.uploading
+                :disabled="!fileTypes.drawing.unsavedChanges
+                           || fileTypes.drawing.uploading
                            || !fileTypes.drawing.filename
                            || fileTypes.drawing.filename.length > 256"
                 @click="saveDrawing(props.canvas)">
