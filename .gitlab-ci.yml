@@ -50,10 +50,7 @@ test-py37:
   script:
     - pip install tox
     - tox -e py37
-  artifacts:
-    when: always
-    reports:
-      junit: report.xml
+  coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-py38:
   stage: test
@@ -65,10 +62,7 @@ test-py38:
   script:
     - pip install tox
     - tox -e py38
-  artifacts:
-    when: always
-    reports:
-      junit: report.xml
+  coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-py39:
   stage: test
@@ -80,10 +74,7 @@ test-py39:
   script:
     - pip install tox
     - tox -e py39
-  artifacts:
-    when: always
-    reports:
-      junit: report.xml
+  coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-py310:
   stage: test
@@ -95,10 +86,7 @@ test-py310:
   script:
     - pip install tox
     - tox -e py310
-  artifacts:
-    when: always
-    reports:
-      junit: report.xml
+  coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-i18n:
   stage: test
