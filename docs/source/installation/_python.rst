@@ -64,6 +64,8 @@ idea, the built-in ``venv`` module can be used to create virtual environments in
     python3.x -m venv my_venv   # Instead of "virtualenv -p python3 my_venv"
     source my_venv/bin/activate
     pip install wheel
+    pip install -U pip
 
 Note that the ``wheel`` package needs to be installed separately after activating the
-virtual environment, which virtualenv normally would have done automatically.
+virtual environment, while updating pip ensures that its most recent version is used,
+both of which virtualenv normally would have done automatically.

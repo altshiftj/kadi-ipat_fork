@@ -16,6 +16,7 @@ installation instructions:
     python3.x -m venv ${HOME}/venv   # Create the new virtual environment
     source ${HOME}/venv/bin/activate # Activate the new virtual environment
     pip install wheel                # Install the wheel package
+    pip install -U pip               # Update pip
     pip install kadi[prod]           # Install Kadi again
 
 When using server configuration files such as described in the installation instructions
