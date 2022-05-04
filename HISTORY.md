@@ -1,5 +1,12 @@
 # Release history
 
+## 0.25.0 (Unreleased)
+
+**Fixes**
+
+* Fixed keyboard shortcuts not being suppressed while using the simple text
+  editor.
+
 ## 0.24.0 (2022-04-27)
 
 **Additions**
