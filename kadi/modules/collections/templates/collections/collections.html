@@ -25,28 +25,35 @@
       {% endif %}
 
       <search-per-page class="mb-4" @search="search"></search-per-page>
-      <search-selection class="mb-4"
-                        param="visibility"
-                        title="{% trans %}Visibility{% endtrans %}"
-                        :choices="[['', '{% trans %}All{% endtrans %}'],
-                                   ['private', '{% trans %}Private{% endtrans %}'],
-                                   ['public', '{% trans %}Public{% endtrans %}']]"
-                        @search="search">
-      </search-selection>
-      <search-filter class="mb-4"
-                     param="tag"
-                     endpoint="{{ url_for('api.select_tags', type='collection') }}"
-                     title="{% trans %}Filter by tag{% endtrans %}"
-                     placeholder="{% trans %}Select tags{% endtrans %}"
-                     @search="search">
-        <div class="card-footer py-2 px-3">
-          <search-selection param="tag_operator"
-                            :show-border="false"
-                            :choices="[['or', '{% trans %}OR{% endtrans %}'], ['and', '{% trans %}AND{% endtrans %}']]"
-                            @search="search">
-          </search-selection>
-        </div>
-      </search-filter>
+      <div class="mb-2">
+        <collapse-item class="btn btn-sm btn-block btn-light" id="filter-toggle">
+          {% trans %}Toggle filters{% endtrans %}
+        </collapse-item>
+      </div>
+      <div id="filter-toggle" class="collapse show">
+        <search-selection class="mb-4"
+                          param="visibility"
+                          title="{% trans %}Visibility{% endtrans %}"
+                          :choices="[['', '{% trans %}All{% endtrans %}'],
+                                     ['private', '{% trans %}Private{% endtrans %}'],
+                                     ['public', '{% trans %}Public{% endtrans %}']]"
+                          @search="search">
+        </search-selection>
+        <search-filter class="mb-4"
+                       param="tag"
+                       endpoint="{{ url_for('api.select_tags', type='collection') }}"
+                       title="{% trans %}Filter by tag{% endtrans %}"
+                       placeholder="{% trans %}Select tags{% endtrans %}"
+                       @search="search">
+          <div class="card-footer py-2 px-3">
+            <search-selection param="tag_operator"
+                              :show-border="false"
+                              :choices="[['or', '{% trans %}OR{% endtrans %}'], ['and', '{% trans %}AND{% endtrans %}']]"
+                              @search="search">
+            </search-selection>
+          </div>
+        </search-filter>
+      </div>
     </div>
     <div class="col-xl-8">
       <resource-search endpoint="{{ url_for('api.get_collections') }}" ref="search"></resource-search>

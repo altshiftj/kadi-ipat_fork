@@ -25,19 +25,26 @@
       {% endif %}
 
       <search-per-page class="mb-4" @search="search"></search-per-page>
-      <search-selection class="mb-4"
-                        param="visibility"
-                        title="{% trans %}Visibility{% endtrans %}"
-                        :choices="[['', '{% trans %}All{% endtrans %}'],
-                                   ['private', '{% trans %}Private{% endtrans %}'],
-                                   ['public', '{% trans %}Public{% endtrans %}']]"
-                        @search="search">
-      </search-selection>
-      <search-toggle class="mb-4"
-                     label="{% trans %}Show only groups with membership{% endtrans %}"
-                     param="member_only"
-                     @search="search">
-      </search-toggle>
+      <div class="mb-2">
+        <collapse-item class="btn btn-sm btn-block btn-light" id="filter-toggle">
+          {% trans %}Toggle filters{% endtrans %}
+        </collapse-item>
+      </div>
+      <div id="filter-toggle" class="collapse show">
+        <search-selection class="mb-4"
+                          param="visibility"
+                          title="{% trans %}Visibility{% endtrans %}"
+                          :choices="[['', '{% trans %}All{% endtrans %}'],
+                                     ['private', '{% trans %}Private{% endtrans %}'],
+                                     ['public', '{% trans %}Public{% endtrans %}']]"
+                          @search="search">
+        </search-selection>
+        <search-toggle class="mb-4"
+                       label="{% trans %}Show only groups with membership{% endtrans %}"
+                       param="member_only"
+                       @search="search">
+        </search-toggle>
+      </div>
     </div>
 
     <div class="col-xl-8">

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-04-29 15:49+0200\n"
+"POT-Creation-Date: 2022-05-05 15:54+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1505,6 +1505,9 @@ msgid ""
 msgstr ""
 
 msgid "Title"
+msgstr ""
+
+msgid "Toggle filters"
 msgstr ""
 
 msgid "Token invalid or expired."
