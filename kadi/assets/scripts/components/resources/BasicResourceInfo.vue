@@ -25,7 +25,7 @@
          :class="{'fa-lock-open': resource.visibility === 'public', 'fa-lock': resource.visibility === 'private'}">
       </i>
     </small>
-    <strong>{{ resource.title }}</strong>
+    <strong class="wb-break-all">{{ resource.title }}</strong>
     <br>
     <small>@{{ resource.identifier }}</small>
     <span v-if="!compactLayout">

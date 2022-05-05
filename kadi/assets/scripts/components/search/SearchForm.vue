@@ -44,7 +44,7 @@
                        :id="extrasId"
                        :is-collapsed="!extrasSearchActive"
                        @collapse="extrasSearchActive = !$event">
-          {{ $t('Search extras') }}
+          {{ $t('Extras') }}
         </collapse-item>
       </div>
     </div>

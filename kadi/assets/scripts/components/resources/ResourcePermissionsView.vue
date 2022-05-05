@@ -15,34 +15,27 @@
 <template>
   <dynamic-pagination :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage" :enable-filter="enableFilter">
     <template #default="paginationProps">
-      <div class="row">
-        <div class="col-lg-4">
-          <p>
-            <strong>{{ title }}</strong>
-            <span class="badge badge-pill badge-light text-muted border border-muted">{{ paginationProps.total }}</span>
-          </p>
-        </div>
-        <div class="col-lg-8">
-          <slot></slot>
-        </div>
-      </div>
+      <p>
+        <strong>{{ title }}</strong>
+        <span class="badge badge-pill badge-light text-muted border border-muted">{{ paginationProps.total }}</span>
+      </p>
       <card-deck :items="paginationProps.items">
         <template #default="props">
           <div class="card-body py-2">
             <a :is="getLink(props.item) ? 'a' : 'div'" :href="getLink(props.item)" :class="getLinkClass(props.item)">
               <div v-if="props.item.user">
-                <img class="img-thumbnail float-xl-right mb-2 ml-xl-2"
+                <img class="img-thumbnail float-right ml-2"
                      width="75"
                      :src="props.item.user._links.image"
                      v-if="props.item.user._links.image">
-                <strong>{{ props.item.user.identity.displayname }}</strong>
+                <strong class="wb-break-all">{{ props.item.user.identity.displayname }}</strong>
                 <br>
                 <small>@{{ props.item.user.identity.username }}</small>
                 <br>
                 <small class="text-muted">{{ $t('Account type:') }} {{ props.item.user.identity.identity_name }}</small>
               </div>
               <div v-if="props.item.group">
-                <img class="img-thumbnail float-xl-right mb-2 ml-xl-2"
+                <img class="img-thumbnail float-right ml-2"
                      width="75"
                      :src="props.item.group._links.image"
                      v-if="props.item.group._links.image">

@@ -19,17 +19,10 @@
                       :enable-filter="enableFilter"
                       ref="pagination">
     <template #default="props">
-      <div class="row">
-        <div class="col-lg-4">
-          <p>
-            <strong>{{ title }}</strong>
-            <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
-          </p>
-        </div>
-        <div class="col-lg-8">
-          <slot></slot>
-        </div>
-      </div>
+      <p>
+        <strong>{{ title }}</strong>
+        <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
+      </p>
       <ul class="list-group">
         <li class="list-group-item py-1" v-for="resource in props.items" :key="resource.id">
           <div class="row align-items-center">

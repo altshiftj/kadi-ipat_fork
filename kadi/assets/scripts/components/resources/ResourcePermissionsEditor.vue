@@ -18,21 +18,14 @@
                       :per-page="perPage"
                       :enable-filter="enableFilter"
                       ref="pagination">
-    <template #default="paginationProps">
-      <div class="row">
-        <div class="col-lg-4">
-          <p>
-            <strong>{{ title }}</strong>
-            <span class="badge badge-pill badge-light text-muted border border-muted">{{ paginationProps.total }}</span>
-          </p>
-        </div>
-        <div class="col-lg-8">
-          <slot></slot>
-        </div>
-      </div>
+    <template #default="props">
+      <p>
+        <strong>{{ title }}</strong>
+        <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
+      </p>
       <ul class="list-group">
         <li class="list-group-item py-1"
-            v-for="subject in paginationProps.items"
+            v-for="subject in props.items"
             :key="subject.user ? subject.user.id : subject.group.id">
           <div class="row align-items-center">
             <div class="col-md-7 mb-2 mb-md-0" v-if="subject.user">
