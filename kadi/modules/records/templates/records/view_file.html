@@ -17,11 +17,14 @@
 {% set can_update_record = has_permission(current_user, "update", "record", record.id) %}
 
 {% block content %}
-  {% snippet "back_to_record", _module="records", record=record, tab="files" %}
-
-  {% if prev_file or next_file %}
-    <div class="card bg-light mb-4">
-      <div class="card-body py-2">
+  <div class="card bg-light mb-4">
+    <div class="card-body py-2">
+      <a href="{{ url_for('records.view_record', id=record.id, tab='files') }}">
+        <i class="fas fa-angle-left mr-2"></i>
+        <strong>{% trans %}Back to record{% endtrans %}</strong>
+      </a>
+      {% if prev_file or next_file %}
+        <hr class="my-2">
         <div class="row">
           <div class="col-sm-6">
             {% if prev_file %}
@@ -40,10 +43,9 @@
             {% endif %}
           </div>
         </div>
-      </div>
+      {% endif %}
     </div>
-  {% endif %}
-
+  </div>
   <div class="card">
     <div class="card-body">
       <div class="d-flex justify-content-between">
