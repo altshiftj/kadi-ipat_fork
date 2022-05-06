@@ -39,6 +39,14 @@
                                      ['public', '{% trans %}Public{% endtrans %}']]"
                           @search="search">
         </search-selection>
+        <search-filter class="mb-4"
+                       param="user"
+                       endpoint="{{ url_for('api.select_users') }}"
+                       title="{% trans %}Filter by creator{% endtrans %}"
+                       placeholder="{% trans %}Select users{% endtrans %}"
+                       :initial-values="kadi.js_resources.users"
+                       @search="search">
+        </search-filter>
         <search-toggle class="mb-4"
                        label="{% trans %}Show only groups with membership{% endtrans %}"
                        param="member_only"

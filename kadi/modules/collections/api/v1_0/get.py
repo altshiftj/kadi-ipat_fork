@@ -60,6 +60,12 @@ from kadi.modules.records.schemas import RecordSchema
     " or ``public``.",
 )
 @qparam(
+    "user",
+    multiple=True,
+    parse=int,
+    description="User IDs to filter the collections with in relation to their creator.",
+)
+@qparam(
     "tag",
     multiple=True,
     parse=[lower, normalize],
@@ -82,6 +88,7 @@ def get_collections(page, per_page, qparams):
         qparams["query"],
         sort=qparams["sort"],
         visibility=qparams["visibility"],
+        users=qparams["user"],
         tags=qparams["tag"],
         tag_operator=qparams["tag_operator"],
         page=page,

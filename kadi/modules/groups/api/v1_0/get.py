@@ -56,6 +56,12 @@ from kadi.modules.templates.schemas import TemplateSchema
     " ``public``.",
 )
 @qparam(
+    "user",
+    multiple=True,
+    parse=int,
+    description="User IDs to filter the groups with in relation to their creator.",
+)
+@qparam(
     "member_only",
     default=False,
     parse=parse_boolean_string,
@@ -73,6 +79,7 @@ def get_groups(page, per_page, qparams):
         qparams["query"],
         sort=qparams["sort"],
         visibility=qparams["visibility"],
+        users=qparams["user"],
         member_only=qparams["member_only"],
         page=page,
         per_page=per_page,

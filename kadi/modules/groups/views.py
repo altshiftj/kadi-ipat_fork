@@ -41,12 +41,22 @@ from kadi.modules.accounts.models import User
 
 @bp.get("")
 @login_required
-def groups():
+@qparam("user", multiple=True, parse=int)
+def groups(qparams):
     """Group overview page.
 
     Allows users to search and filter for groups or create new ones.
     """
-    return render_template("groups/groups.html", title=_("Groups"))
+    users = []
+
+    if qparams["user"]:
+        users = User.query.filter(User.id.in_(qparams["user"]))
+
+    return render_template(
+        "groups/groups.html",
+        title=_("Groups"),
+        js_resources={"users": [(u.id, f"@{u.identity.username}") for u in users]},
+    )
 
 
 @bp.route("/new", methods=["GET", "POST"])

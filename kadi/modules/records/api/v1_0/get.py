@@ -93,6 +93,12 @@ def _parse_extra_search_queries(extras_str):
     " ``public``.",
 )
 @qparam(
+    "user",
+    multiple=True,
+    parse=int,
+    description="User IDs to filter the records with in relation to their creator.",
+)
+@qparam(
     "collection",
     multiple=True,
     parse=int,
@@ -160,6 +166,7 @@ def get_records(page, per_page, qparams):
             extras=qparams["extras"],
             sort=qparams["sort"],
             visibility=qparams["visibility"],
+            users=qparams["user"],
             collections=qparams["collection"],
             child_collections=qparams["child_collections"],
             record_types=qparams["type"],

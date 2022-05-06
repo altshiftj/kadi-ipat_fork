@@ -54,12 +54,22 @@ from kadi.modules.records.models import Record
 
 @bp.get("")
 @login_required
-def collections():
+@qparam("user", multiple=True, parse=int)
+def collections(qparams):
     """Collection overview page.
 
     Allows users to search and filter for collections or create new ones.
     """
-    return render_template("collections/collections.html", title=_("Collections"))
+    users = []
+
+    if qparams["user"]:
+        users = User.query.filter(User.id.in_(qparams["user"]))
+
+    return render_template(
+        "collections/collections.html",
+        title=_("Collections"),
+        js_resources={"users": [(u.id, f"@{u.identity.username}") for u in users]},
+    )
 
 
 @bp.route("/new", methods=["GET", "POST"])

@@ -241,6 +241,7 @@ def search_collections(
     query,
     sort="_score",
     visibility=None,
+    users=None,
     tags=None,
     tag_operator="or",
     page=1,
@@ -255,6 +256,8 @@ def search_collections(
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param visibility: (optional) A value to filter the visibility of the searched
         collections with. One of ``"private"`` or ``"public"``.
+    :param users: (optional) A list of user IDs the searched collections need to be
+        created by. All given users are filtered using an *OR* operation.
     :param tags: (optional) A list of tag names to filter the collections with before
         searching. All given tags are filtered using the operator specified via
         ``tag_operator``.
@@ -273,6 +276,9 @@ def search_collections(
         collections_query = collections_query.filter(
             Collection.visibility == visibility
         )
+
+    if users:
+        collections_query = collections_query.filter(Collection.user_id.in_(users))
 
     if tags:
         if tag_operator == "and":

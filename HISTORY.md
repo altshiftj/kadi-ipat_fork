@@ -1,5 +1,13 @@
 # Release history
 
+## 0.25.0 (Unreleased)
+
+**Additions**
+
+* Added a `user` query parameter to the full-text search interfaces and API
+  endpoints of records, collections and groups to specify one or more user IDs
+  to filter the resources by their creator.
+
 ## 0.24.1 (2022-05-04)
 
 **Fixes**

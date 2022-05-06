@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-05-05 15:54+0200\n"
+"POT-Creation-Date: 2022-05-06 10:26+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -602,6 +602,9 @@ msgstr "Nach MIME-Typ filtern"
 
 msgid "Filter by collection"
 msgstr "Nach Collection filtern"
+
+msgid "Filter by creator"
+msgstr "Nach Ersteller filtern"
 
 msgid "Filter by identifier"
 msgstr "Nach Identifier filtern"
@@ -1369,6 +1372,9 @@ msgstr "Tags auswählen"
 
 msgid "Select types"
 msgstr "Typen auswählen"
+
+msgid "Select users"
+msgstr "Benutzer auswählen"
 
 msgid ""
 "Send a test email to yourself using the email and SMTP settings the "

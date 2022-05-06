@@ -62,13 +62,18 @@ from kadi.modules.templates.models import Template
 
 @bp.get("")
 @login_required
+@qparam("user", multiple=True, parse=int)
 @qparam("collection", multiple=True, parse=int)
 def records(qparams):
     """Record overview page.
 
     Allows users to search and filter for records or create new ones.
     """
+    users = []
     collections = []
+
+    if qparams["user"]:
+        users = User.query.filter(User.id.in_(qparams["user"]))
 
     if qparams["collection"]:
         collections = (
@@ -84,6 +89,7 @@ def records(qparams):
         title=_("Records"),
         js_resources={
             "new_record_endpoint": url_for("records.new_record"),
+            "users": [(u.id, f"@{u.identity.username}") for u in users],
             "collections": [(c.id, f"@{c.identifier}") for c in collections],
         },
     )

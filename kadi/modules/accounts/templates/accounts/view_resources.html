@@ -28,81 +28,89 @@
         {% trans %}Records{% endtrans %}
       </template>
       <template #records-body>
-        {% for title, endpoint in [
-          (_("Created records"), url_for('api.get_user_records', id=user.id)),
-          (_("Records shared with this user"), url_for('api.get_user_records', id=user.id, shared=True)),
-        ] %}
-          {% if not loop.last or user != current_user %}
-            <resource-view title="{{ title }}"
-                           placeholder="{% trans %}No records.{% endtrans %}"
-                           endpoint="{{ endpoint }}">
-            </resource-view>
-
-            {% if not loop.last and user != current_user %}
-              <hr>
-            {% endif %}
-          {% endif %}
-        {% endfor %}
+        <resource-view title="{% trans %}Created records{% endtrans %}"
+                       placeholder="{% trans %}No records.{% endtrans %}"
+                       endpoint="{{ url_for('api.get_user_records', id=user.id) }}">
+          <template #default="props">
+            <div class="col-md-4 offset-md-4 mb-4 mb-md-0" v-if="props.total > 0">
+              <a class="btn btn-sm btn-block btn-light" href="{{ url_for('records.records', user=user.id) }}">
+                <i class="fa-solid fa-magnifying-glass"></i> {% trans %}Advanced search{% endtrans %}
+              </a>
+            </div>
+          </template>
+        </resource-view>
+        {% if user != current_user %}
+          <hr>
+          <resource-view title="{% trans %}Records shared with this user{% endtrans %}"
+                         placeholder="{% trans %}No records.{% endtrans %}"
+                         endpoint="{{ url_for('api.get_user_records', id=user.id, shared=True) }}">
+          </resource-view>
+        {% endif %}
       </template>
+
       <template #collections-head>
         {% trans %}Collections{% endtrans %}
       </template>
       <template #collections-body>
-        {% for title, endpoint in [
-          (_("Created collections"), url_for('api.get_user_collections', id=user.id)),
-          (_("Collections shared with this user"), url_for('api.get_user_collections', id=user.id, shared=True)),
-        ] %}
-          {% if not loop.last or user != current_user %}
-            <resource-view title="{{ title }}"
-                           placeholder="{% trans %}No collections.{% endtrans %}"
-                           endpoint="{{ endpoint }}">
-            </resource-view>
-
-            {% if not loop.last and user != current_user %}
-              <hr>
-            {% endif %}
-          {% endif %}
-        {% endfor %}
+        <resource-view title="{% trans %}Created collections{% endtrans %}"
+                       placeholder="{% trans %}No collections.{% endtrans %}"
+                       endpoint="{{ url_for('api.get_user_collections', id=user.id) }}">
+          <template #default="props">
+            <div class="col-md-4 offset-md-4 mb-4 mb-md-0" v-if="props.total > 0">
+              <a class="btn btn-sm btn-block btn-light" href="{{ url_for('collections.collections', user=user.id) }}">
+                <i class="fa-solid fa-magnifying-glass"></i> {% trans %}Advanced search{% endtrans %}
+              </a>
+            </div>
+          </template>
+        </resource-view>
+        {% if user != current_user %}
+          <hr>
+          <resource-view title="{% trans %}Collections shared with this user{% endtrans %}"
+                         placeholder="{% trans %}No collections.{% endtrans %}"
+                         endpoint="{{ url_for('api.get_user_collections', id=user.id, shared=True) }}">
+          </resource-view>
+        {% endif %}
       </template>
+
       <template #templates-head>
         {% trans %}Templates{% endtrans %}
       </template>
       <template #templates-body>
-        {% for title, endpoint in [
-          (_("Created templates"), url_for('api.get_user_templates', id=user.id)),
-          (_("Templates shared with this user"), url_for('api.get_user_templates', id=user.id, shared=True)),
-        ] %}
-          {% if not loop.last or user != current_user %}
-            <resource-view title="{{ title }}"
-                           placeholder="{% trans %}No templates.{% endtrans %}"
-                           endpoint="{{ endpoint }}">
-            </resource-view>
-
-            {% if not loop.last and user != current_user %}
-              <hr>
-            {% endif %}
-          {% endif %}
-        {% endfor %}
+        <resource-view title="{% trans %}Created templates{% endtrans %}"
+                       placeholder="{% trans %}No templates.{% endtrans %}"
+                       endpoint="{{ url_for('api.get_user_templates', id=user.id) }}">
+        </resource-view>
+        {% if user != current_user %}
+          <hr>
+          <resource-view title="{% trans %}Templates shared with this user{% endtrans %}"
+                         placeholder="{% trans %}No templates.{% endtrans %}"
+                         endpoint="{{ url_for('api.get_user_templates', id=user.id, shared=True) }}">
+          </resource-view>
+        {% endif %}
       </template>
+
       <template #groups-head>
         {% trans %}Groups{% endtrans %}
       </template>
       <template #groups-body>
-        {% for title, endpoint in [
-          (_("Created groups"), url_for('api.get_user_groups', id=user.id)),
-          (_("Common groups"), url_for('api.get_user_groups', id=user.id, common=True)),
-        ] %}
-          {% if not loop.last or user != current_user %}
-            <resource-view title="{{ title }}"
-                           placeholder="{% trans %}No groups.{% endtrans %}"
-                           endpoint="{{ endpoint }}">
-            </resource-view>
-
-            {% if not loop.last and user != current_user %}
-              <hr>
-            {% endif %}
-          {% endif %}
-        {% endfor %}
+        <resource-view title="{% trans %}Created groups{% endtrans %}"
+                       placeholder="{% trans %}No groups.{% endtrans %}"
+                       endpoint="{{ url_for('api.get_user_groups', id=user.id) }}">
+          <template #default="props">
+            <div class="col-md-4 offset-md-4 mb-4 mb-md-0" v-if="props.total > 0">
+              <a class="btn btn-sm btn-block btn-light" href="{{ url_for('groups.groups', user=user.id) }}">
+                <i class="fa-solid fa-magnifying-glass"></i> {% trans %}Advanced search{% endtrans %}
+              </a>
+            </div>
+          </template>
+        </resource-view>
+        {% if user != current_user %}
+          <hr>
+          <resource-view title="{% trans %}Common groups{% endtrans %}"
+                         placeholder="{% trans %}No groups.{% endtrans %}"
+                         endpoint="{{ url_for('api.get_user_groups', id=user.id, common=True) }}">
+          </resource-view>
+        {% endif %}
       </template>
     </nav-tabs>
   </div>

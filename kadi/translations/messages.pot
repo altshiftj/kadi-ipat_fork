@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-05-05 15:54+0200\n"
+"POT-Creation-Date: 2022-05-06 10:26+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -576,6 +576,9 @@ msgid "Filter by MIME type"
 msgstr ""
 
 msgid "Filter by collection"
+msgstr ""
+
+msgid "Filter by creator"
 msgstr ""
 
 msgid "Filter by identifier"
@@ -1293,6 +1296,9 @@ msgid "Select tags"
 msgstr ""
 
 msgid "Select types"
+msgstr ""
+
+msgid "Select users"
 msgstr ""
 
 msgid ""

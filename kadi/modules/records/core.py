@@ -373,6 +373,7 @@ def search_records(
     extras=None,
     sort="_score",
     visibility=None,
+    users=None,
     collections=None,
     child_collections=False,
     record_types=None,
@@ -430,6 +431,8 @@ def search_records(
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param visibility: (optional) A value to filter the visibility of the searched
         records with. One of ``"private"`` or ``"public"``.
+    :param users: (optional) A list of user IDs the searched records need to be created
+        by. All given users are filtered using an *OR* operation.
     :param collections: (optional) A list of collection IDs the searched records need to
         belong to. All given collections are filtered using an *OR* operation.
     :param child_collections: (optional) Flag indicating whether the records of the
@@ -455,6 +458,9 @@ def search_records(
 
     if visibility in ["private", "public"]:
         records_query = records_query.filter(Record.visibility == visibility)
+
+    if users:
+        records_query = records_query.filter(Record.user_id.in_(users))
 
     if collections:
         if child_collections:
