@@ -7,6 +7,8 @@
 * Added a `user` query parameter to the full-text search interfaces and API
   endpoints of records, collections and groups to specify one or more user IDs
   to filter the resources by their creator.
+* Added an additional navigation to the file overview pages to quickly switch
+  to the previous/next file, if applicable.
 
 ## 0.24.1 (2022-05-04)
 

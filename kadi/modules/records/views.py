@@ -429,10 +429,23 @@ def view_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = record.active_files.filter(File.id == file_id).first_or_404()
 
+    prev_file = (
+        record.active_files.filter(File.last_modified > file.last_modified)
+        .order_by(File.last_modified.asc())
+        .first()
+    )
+    next_file = (
+        record.active_files.filter(File.last_modified < file.last_modified)
+        .order_by(File.last_modified.desc())
+        .first()
+    )
+
     return render_template(
         "records/view_file.html",
         record=record,
         file=file,
+        prev_file=prev_file,
+        next_file=next_file,
         preview_scripts=get_preview_scripts(),
         js_resources={
             "get_file_preview_endpoint": url_for(
