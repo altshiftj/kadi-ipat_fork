@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-05-06 10:26+0200\n"
+"POT-Creation-Date: 2022-05-11 12:40+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -973,6 +973,9 @@ msgstr "Neue Ressource"
 msgid "New template"
 msgstr "Neues Template"
 
+msgid "Next file"
+msgstr "Nächste Datei"
+
 msgid "No access tokens."
 msgstr "Keine Access Tokens."
 
@@ -1138,6 +1141,9 @@ msgstr "Bitte wählen Sie ihre Institution aus"
 
 msgid "Press x to cancel."
 msgstr "Drücken Sie x, um abzubrechen."
+
+msgid "Previous file"
+msgstr "Vorherige Datei"
 
 msgid "Privacy policy"
 msgstr "Datenschutzerklärung"
