@@ -18,7 +18,6 @@ import qrcode
 from flask import json
 from flask_babel import gettext as _
 from flask_login import current_user
-from fpdf import YPos
 
 from .extras import is_nested_type
 from .links import get_permitted_record_links
@@ -371,7 +370,7 @@ class RecordPDF(PDF):
                         "records.view_file", record_id=self.record.id, file_id=file.id
                     ),
                     align="L",
-                    new_y=YPos.TOP,
+                    new_y="TOP",
                 )
                 self.set_text_color(r=150, g=150, b=150)
                 self.multi_cell(size_width, txt=size_txt, align="R")
@@ -431,12 +430,12 @@ class RecordPDF(PDF):
                     txt=f"@{record_link.record_from.identifier}",
                     link=url_for("records.view_record", id=record_link.record_from.id),
                     align="L",
-                    new_y=YPos.TOP,
+                    new_y="TOP",
                 )
                 self.set_font()
                 self.set_text_color(r=150, g=150, b=150)
                 self.multi_cell(
-                    link_width, txt=record_link.name, align="C", new_y=YPos.TOP
+                    link_width, txt=record_link.name, align="C", new_y="TOP"
                 )
                 self.set_text_color(r=0, g=0, b=0)
 
