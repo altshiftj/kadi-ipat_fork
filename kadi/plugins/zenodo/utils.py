@@ -78,7 +78,7 @@ class RecordZenodoForm(BaseZenodoForm):
     package_data = BooleanField(
         _l("Package record data"),
         description=_l(
-            "Upload all record data in a single ZIP archive rather than invidiually."
+            "Upload all record data in a single ZIP archive rather than individually."
         ),
     )
 
@@ -90,7 +90,7 @@ class CollectionZenodoForm(BaseZenodoForm):
         _l("Package collection data"),
         description=_l(
             "Upload all collection data in a single ZIP archive rather than using an"
-            " invidiual archive for each record."
+            " individual archive for each record."
         ),
     )
 
