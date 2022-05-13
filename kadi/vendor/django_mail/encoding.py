@@ -15,14 +15,9 @@ import datetime
 from decimal import Decimal
 
 
-# pylint: disable=missing-class-docstring, raise-missing-from
-
-
-# The following code is taken almost verbatim from Django's encoding module which is
-# available at the following URL:
-# https://github.com/django/django/blob/stable/3.2.x/django/utils/encoding.py
-#
-# Django is licensed under the three-clause BSD license:
+# The following code is taken almost verbatim from Django's encoding utilities, which
+# are licensed under the three-clause BSD license and available at the following URL:
+# https://github.com/django/django/blob/4.0.4/django/utils/encoding.py
 #
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.
@@ -53,6 +48,9 @@ from decimal import Decimal
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
+# pylint: disable=missing-class-docstring
+
+
 DEFAULT_CHARSET = "utf-8"
 
 
@@ -62,11 +60,7 @@ class DjangoUnicodeDecodeError(UnicodeDecodeError):
         super().__init__(*args)
 
     def __str__(self):
-        return "{}. You passed in {!r} ({})".format(
-            super().__str__(),
-            self.obj,
-            type(self.obj),
-        )
+        return f"{super().__str__()}. You passed in {self.obj!r} ({type(self.obj)})"
 
 
 _PROTECTED_TYPES = (
@@ -84,7 +78,7 @@ def is_protected_type(obj):
     """Determine if the object instance is of a protected type.
 
     Objects of protected types are preserved as-is when passed to
-    force_text(strings_only=True).
+    force_str(strings_only=True).
     """
     return isinstance(obj, _PROTECTED_TYPES)
 
@@ -93,6 +87,7 @@ def force_str(s, encoding="utf-8", strings_only=False, errors="strict"):
     """
     Similar to smart_str(), except that lazy instances are resolved to
     strings, rather than kept as lazy objects.
+
     If strings_only is True, don't convert (some) non-string-like objects.
     """
     # Handle the common case first for performance reasons.
@@ -106,7 +101,7 @@ def force_str(s, encoding="utf-8", strings_only=False, errors="strict"):
         else:
             s = str(s)
     except UnicodeDecodeError as e:
-        raise DjangoUnicodeDecodeError(s, *e.args)
+        raise DjangoUnicodeDecodeError(s, *e.args) from e
     return s
 
 

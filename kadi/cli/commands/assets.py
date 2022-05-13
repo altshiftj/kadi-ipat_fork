@@ -30,9 +30,8 @@ from kadi.lib.utils import compact_json
 
 
 # The following code is a slightly modified version of flask-static-digest, which is
-# available at the following URL: https://github.com/nickjj/flask-static-digest
-#
-# flask-static-digest is licensed under the MIT license:
+# licensed under the MIT license and available at the following URL:
+# https://github.com/nickjj/flask-static-digest/tree/v0.2.1
 #
 # The MIT License (MIT)
 #
@@ -114,7 +113,7 @@ def _compile_assets():
         digested_filepath = f"{filename}-{digest}{file_extension}"
         manifest[rel_filepath] = digested_filepath
 
-        # Copy the file while preserving permissions and metadata if supported.
+        # Copy the file while preserving permissions and metadata, if supported.
         full_digested_filepath = os.path.join(static_path, digested_filepath)
         shutil.copy2(filepath, full_digested_filepath)
 

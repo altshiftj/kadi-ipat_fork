@@ -22,14 +22,9 @@ from .message import sanitize_address
 from .utils import DNS_NAME
 
 
-# pylint: disable=missing-function-docstring, too-many-instance-attributes
-
-
-# The following code is taken almost verbatim from Django's email module which is
-# available at the following URL:
-# https://github.com/django/django/tree/stable/3.2.x/django/core/mail
-#
-# Django is licensed under the three-clause BSD license:
+# The following code is taken almost verbatim from Django's email module, which is
+# licensed under the three-clause BSD license and available at the following URL:
+# https://github.com/django/django/tree/4.0.4/django/core/mail/backends
 #
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.
@@ -58,6 +53,9 @@ from .utils import DNS_NAME
 # ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+# pylint: disable=missing-function-docstring
 
 
 class BaseEmailBackend:
@@ -150,12 +148,17 @@ class EmailBackend(BaseEmailBackend):
         self.use_tls = (
             current_app.config["SMTP_USE_TLS"] if use_tls is None else use_tls
         )
+        self.use_ssl = use_ssl
         self.timeout = (
             current_app.config["SMTP_TIMEOUT"] if timeout is None else timeout
         )
-        self.use_ssl = None
-        self.ssl_keyfile = None
-        self.ssl_certfile = None
+        self.ssl_keyfile = ssl_keyfile
+        self.ssl_certfile = ssl_certfile
+        if self.use_ssl and self.use_tls:
+            raise ValueError(
+                "use_tls/use_ssl are mutually exclusive, so only set one of those"
+                " settings to True."
+            )
         self.connection = None
         self._lock = threading.RLock()
 
@@ -180,7 +183,10 @@ class EmailBackend(BaseEmailBackend):
             connection_params["timeout"] = self.timeout
         if self.use_ssl:
             connection_params.update(
-                {"keyfile": self.ssl_keyfile, "certfile": self.ssl_certfile}
+                {
+                    "keyfile": self.ssl_keyfile,
+                    "certfile": self.ssl_certfile,
+                }
             )
         try:
             self.connection = self.connection_class(

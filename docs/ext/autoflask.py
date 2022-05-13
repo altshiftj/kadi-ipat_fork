@@ -30,14 +30,10 @@ from kadi.config import BaseConfig
 from kadi.lib.schemas import NonEmptyString
 
 
-# pylint: disable=missing-class-docstring, missing-function-docstring
-
-
 # The following code is a slightly modified version of httpdomain's autoflask directive
-# and helper functions, which are available at the following URL:
-# https://github.com/sphinx-contrib/httpdomain/tree/1.7/sphinxcontrib/autohttp
-#
-# httpdomain is licensed under the two-clause BSD license:
+# and helper functions, which are licensed under the two-clause BSD license and
+# available at the following URL:
+# https://github.com/sphinx-contrib/httpdomain/tree/1.8.0/sphinxcontrib/autohttp
 #
 # Copyright (c) 2010 by the contributors (see AUTHORS file).
 # All rights reserved.
@@ -64,6 +60,9 @@ from kadi.lib.schemas import NonEmptyString
 # THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+# pylint: disable=missing-class-docstring, missing-function-docstring
 
 
 def _reqform(form_data):

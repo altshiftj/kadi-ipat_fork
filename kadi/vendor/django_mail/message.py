@@ -39,15 +39,9 @@ from .encoding import punycode
 from .utils import DNS_NAME
 
 
-# pylint: disable=missing-class-docstring, missing-function-docstring
-# pylint: disable=raise-missing-from, too-many-instance-attributes
-
-
-# The following code is taken almost verbatim from Django's email module which is
-# available at the following URL:
-# https://github.com/django/django/tree/stable/3.2.x/django/core/mail
-#
-# Django is licensed under the three-clause BSD license:
+# The following code is taken almost verbatim from Django's email module, which is
+# licensed under the three-clause BSD license and available at the following URL:
+# https://github.com/django/django/tree/4.0.4/django/core/mail
 #
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.
@@ -76,6 +70,9 @@ from .utils import DNS_NAME
 # ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+# pylint: disable=missing-class-docstring, missing-function-docstring
 
 
 # Don't BASE64-encode UTF-8 messages so that we avoid unwanted attention from
@@ -144,8 +141,8 @@ def sanitize_address(addr, encoding):
         addr = force_str(addr)
         try:
             token, rest = parser.get_mailbox(addr)
-        except (HeaderParseError, ValueError, IndexError):
-            raise ValueError('Invalid address "%s"' % addr)
+        except (HeaderParseError, ValueError, IndexError) as e:
+            raise ValueError(f'Invalid address "{addr}"') from e
         else:
             if rest:
                 # The entire email address must be parsed.
@@ -252,7 +249,7 @@ class EmailMessage:
 
     content_subtype = "plain"
     mixed_subtype = "mixed"
-    encoding = None  # None => use settings default
+    encoding = None  # None => use default
 
     def __init__(
         self,
@@ -370,11 +367,15 @@ class EmailMessage:
         mimetype to DEFAULT_ATTACHMENT_MIME_TYPE and don't decode the content.
         """
         if isinstance(filename, MIMEBase):
-            assert content is None
-            assert mimetype is None
+            if content is not None or mimetype is not None:
+                raise ValueError(
+                    "content and mimetype must not be given when a MIMEBase "
+                    "instance is provided."
+                )
             self.attachments.append(filename)
+        elif content is None:
+            raise ValueError("content must be provided.")
         else:
-            assert content is not None
             mimetype = (
                 mimetype
                 or mimetypes.guess_type(filename)[0]
@@ -528,8 +529,8 @@ class EmailMultiAlternatives(EmailMessage):
 
     def attach_alternative(self, content, mimetype):
         """Attach an alternative content representation."""
-        assert content is not None
-        assert mimetype is not None
+        if content is None or mimetype is None:
+            raise ValueError("Both content and mimetype must be provided.")
         self.alternatives.append((content, mimetype))
 
     def _create_message(self, msg):

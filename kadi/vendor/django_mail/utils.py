@@ -16,14 +16,9 @@ import socket
 from .encoding import punycode
 
 
-# pylint: disable=missing-class-docstring, missing-function-docstring
-
-
-# The following code is taken almost verbatim from Django's email module which is
-# available at the following URL:
-# https://github.com/django/django/tree/stable/3.2.x/django/core/mail
-#
-# Django is licensed under the three-clause BSD license:
+# The following code is taken almost verbatim from Django's email module, which is
+# licensed under the three-clause BSD license and available at the following URL:
+# https://github.com/django/django/tree/4.0.4/django/core/mail
 #
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.
@@ -52,6 +47,9 @@ from .encoding import punycode
 # ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+# pylint: disable=missing-class-docstring, missing-function-docstring
 
 
 # Cache the hostname, but do it lazily: socket.getfqdn() can take a couple of
