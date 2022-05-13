@@ -15,7 +15,7 @@
 <template>
   <div>
     <div v-for="(extra, index) in extras" :key="extra.id">
-      <div class="row mb-2 mb-md-0">
+      <div class="row mb-2 mb-md-0 align-items-center">
         <div class="col-md-9">
           <div class="d-flex align-items-center">
             <collapse-item class="mr-2"

@@ -41,7 +41,7 @@
 
 <style scoped>
 .entry:hover {
-  background-color: #d9d9d9;
+  background-color: #dee6ed;
 }
 </style>
 

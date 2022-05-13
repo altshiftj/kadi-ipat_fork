@@ -17,18 +17,29 @@
     <div class="mb-2" v-if="encoding">
       <small class="text-muted">{{ $t('Detected encoding:') }} {{ encoding.toUpperCase() }}</small>
     </div>
-    <div :class="{'card bg-light': showBorder}">
-      <div class="mt-1 ml-2 mr-0">
-        <!-- eslint-disable-next-line max-len -->
-        <pre class="max-vh-75 mb-1"><span v-for="(line, index) in lines" :key="index" class="line"><span class="text-muted">{{ lineNum(index) }}  </span>{{ `${line}\n` }}</span></pre>
+    <div class="max-vh-75 overflow-auto" :class="{'card bg-light': showBorder}">
+      <div class="my-1 ml-2 mr-0">
+        <pre class="mb-0"><!--
+       --><div v-for="(line, index) in lines" :key="index"><!--
+         --><div class="line" :data-line-number="getLineNumber(index)">{{ line === '' ? '\n' : line }}</div><!--
+       --></div><!--
+     --></pre>
       </div>
     </div>
   </div>
 </template>
 
-<style scoped>
-.line:hover {
-  background-color: #d9d9d9;
+<style lang="scss" scoped>
+.line {
+  &::before {
+    color: #95a5a6;
+    content: attr(data-line-number);
+    margin-right: 15px;
+  }
+
+  &:hover {
+    background-color: #dee6ed;
+  }
 }
 </style>
 
@@ -46,7 +57,7 @@ export default {
     },
   },
   methods: {
-    lineNum(index) {
+    getLineNumber(index) {
       return `${' '.repeat(this.lines.length.toString().length - (index + 1).toString().length)}${index + 1}`;
     },
   },

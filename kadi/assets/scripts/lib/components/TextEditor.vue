@@ -58,7 +58,7 @@
 <script>
 import {history, historyKeymap, indentLess, indentMore} from '@codemirror/commands';
 import {indentUnit} from '@codemirror/language';
-import {EditorState, Compartment} from '@codemirror/state';
+import {Compartment, EditorState} from '@codemirror/state';
 import {
   EditorView,
   gutter,
