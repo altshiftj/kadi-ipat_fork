@@ -93,13 +93,14 @@
             <div class="text-lg-right mb-2">
               {% trans %}Storage type:{% endtrans %} <strong>{{ file.storage.storage_name }}</strong>
             </div>
-            <tooltip-item container="#vm"
+            <tooltip-item class="mr-1"
+                          container="#vm"
                           title="{% trans trimmed %}
                                  This checksum (MD5 hash) can be used to verify the integrity of this file.
                                  {% endtrans %}">
               <pre class="d-inline text-muted"><strong>md5:</strong>{{ file.checksum }}</pre>
             </tooltip-item>
-            <clipboard-button content="{{ file.checksum }}" class="btn btn-sm btn-light text-muted ml-1 py-0">
+            <clipboard-button content="{{ file.checksum }}" class="btn btn-sm btn-light text-muted py-0">
             </clipboard-button>
           </div>
         </div>
