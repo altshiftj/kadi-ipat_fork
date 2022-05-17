@@ -54,7 +54,7 @@
                         image-endpoint="{{ url_for('api.select_files', images=True) }}">
         </markdown-field>
         <file-field :field="{{ form.image }}"
-                    :mimetypes="{{ config['IMAGE_MIMETYPES'] }}"
+                    :mimetypes="{{ config['IMAGE_MIMETYPES'] | escaped_json }}"
                     :max-size="{{ config['MAX_IMAGE_SIZE'] }}"
                     :disabled="removeImage">
         </file-field>
