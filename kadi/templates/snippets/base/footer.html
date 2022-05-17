@@ -36,29 +36,23 @@
   {{ template_hook("kadi_get_nav_footer_items") }}
 
   <hr class="d-block d-lg-none my-2">
-  <div class="float-lg-right d-flex d-lg-block justify-content-between">
-    <span class="dropup mr-4">
-      <a class="text-white dropdown-toggle" href="#" data-toggle="dropdown">
-        <i class="fa-solid fa-globe"></i> {% trans %}Language{% endtrans %}
-      </a>
-      <div class="dropdown-menu mb-3">
-        <strong class="dropdown-header text-default">{% trans %}Select a language{% endtrans %}</strong>
-        <div class="dropdown-divider mt-0"></div>
-        {% for locale, language in config["LOCALES"].items() %}
-          <a class="dropdown-item" href="?locale={{ locale }}">
-            {{ language }}
-            {% if locale == get_locale() %}
-              <span class="float-right">
-                <i class="fa-solid fa-check fa-sm"></i>
-              </span>
-            {% endif %}
-          </a>
-        {% endfor %}
-      </div>
-    </span>
-
-    <a class="text-white" href="https://www.kit.edu" target="_blank" rel="noopener noreferrer">
-      <small>© 2022 {% trans %}Karlsruhe Institute of Technology{% endtrans %}</small>
+  <div class="dropup float-lg-right">
+    <a class="text-white dropdown-toggle" href="#" data-toggle="dropdown">
+      <i class="fa-solid fa-globe"></i> {% trans %}Language{% endtrans %}
     </a>
+    <div class="dropdown-menu dropdown-menu-right mb-3">
+      <strong class="dropdown-header text-default">{% trans %}Select a language{% endtrans %}</strong>
+      <div class="dropdown-divider mt-0"></div>
+      {% for locale, language in config["LOCALES"].items() %}
+        <a class="dropdown-item" href="?locale={{ locale }}">
+          {{ language }}
+          {% if locale == get_locale() %}
+            <span class="float-right">
+              <i class="fa-solid fa-check fa-sm"></i>
+            </span>
+          {% endif %}
+        </a>
+      {% endfor %}
+    </div>
   </div>
 </div>
