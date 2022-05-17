@@ -13,6 +13,8 @@
 # limitations under the License.
 import os
 import sys
+from datetime import datetime
+from datetime import timezone
 
 from kadi import __version__
 
@@ -37,7 +39,7 @@ sys.path.append(os.path.abspath(".."))
 # -- Project information -----------------------------------------------------
 
 project = "Kadi4Mat"
-copyright = "2022, Karlsruhe Institute of Technology"
+copyright = f"{datetime.now(timezone.utc).year}, Karlsruhe Institute of Technology"
 author = "Karlsruhe Institute of Technology"
 
 # The full version, including alpha/beta/rc tags
