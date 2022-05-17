@@ -123,10 +123,10 @@ correct configuration. Those can be set either directly on the command line each
 or, more conveniently, in a ``.env`` file, which is read each time the application is
 started.
 
-This file should reside in the project's root directory, i.e.
-``${HOME}/workspace/kadi/.env`` when following along with the example directory
+The file has to be created first, and should reside in the project's root directory,
+i.e. ``${HOME}/workspace/kadi/.env`` when following along with the example directory
 structure. After creating it, the following content needs to be added, again, assuming
-the example directory structure:
+the example directory structure is used:
 
 .. code-block:: none
 
