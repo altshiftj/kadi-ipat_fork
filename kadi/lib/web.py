@@ -28,6 +28,7 @@ from werkzeug.exceptions import default_exceptions
 from werkzeug.http import HTTP_STATUS_CODES
 from werkzeug.routing import BaseConverter
 
+import kadi.lib.constants as const
 from kadi.lib.cache import memoize_request
 
 
@@ -253,8 +254,8 @@ def download_bytes(data, download_name, mimetype=None, as_attachment=True):
     :param download_name: The default name the browser should use when downloading the
         file.
     :param mimetype: (optional) The MIME type of the file. Defaults to a MIME type based
-        on the given ``download_name`` or ``"application/octet-stream"`` if it cannot be
-        guessed.
+        on the given ``download_name`` or the default MIME type as defined in
+        :const:`kadi.lib.constants.MIMETYPE_DEFAULT` if it cannot be guessed.
     :param as_attachment: (optional) Flag indicating whether the file should be
         displayed in the browser instead of being downloaded. Should only be disabled
         for trusted data or data that is safe for displaying.
@@ -264,7 +265,7 @@ def download_bytes(data, download_name, mimetype=None, as_attachment=True):
         data = BytesIO(data)
 
     if mimetype is None:
-        mimetype = guess_type(download_name)[0] or "application/octet-stream"
+        mimetype = guess_type(download_name)[0] or const.MIMETYPE_DEFAULT
 
     return send_file(
         data,

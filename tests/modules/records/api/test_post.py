@@ -17,10 +17,10 @@ from io import BytesIO
 import pytest
 from flask import current_app
 
+import kadi.lib.constants as const
 from .utils import initiate_upload
 from .utils import upload_chunk
 from .utils import upload_file
-from kadi.lib.storage.local import LocalStorage
 from kadi.lib.web import url_for
 from kadi.modules.records.core import delete_record
 from kadi.modules.records.models import Record
@@ -295,7 +295,7 @@ def test_direct_upload_form(
 ):
     """Test the general form handling of the "api.upload_file" endpoint."""
     default_form_data = {
-        "storage_type": LocalStorage.storage_type,
+        "storage_type": const.STORAGE_TYPE_LOCAL,
         "replace_file": False,
         "mimetype": "text/plain",
         "checksum": "9dd4e461268c8034f5c8564e155c67a6",

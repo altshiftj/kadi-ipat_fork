@@ -12,9 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import pytest
-from flask import current_app
 from werkzeug.routing import BuildError
 
+import kadi.lib.constants as const
 from kadi.lib.web import url_for
 from tests.utils import check_api_response
 
@@ -28,7 +28,7 @@ def test_api_versioning(api_client, client, dummy_access_token, user_session):
     response = api_client(dummy_access_token).get(url_for("api.index"))
     check_api_response(response)
 
-    for version in current_app.config["API_VERSIONS"]:
+    for version in const.API_VERSIONS:
         endpoint = url_for(f"api.index_v{version.replace('.', '_')}")
 
         response = api_client(dummy_access_token).get(endpoint)
@@ -42,6 +42,6 @@ def test_api_versioning(api_client, client, dummy_access_token, user_session):
         response = client.get(endpoint)
         check_api_response(response)
 
-        for version in current_app.config["API_VERSIONS"]:
+        for version in const.API_VERSIONS:
             with pytest.raises(BuildError):
                 url_for(f"api.search_resources_v{version.replace('.', '_')}")

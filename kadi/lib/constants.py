@@ -29,3 +29,33 @@ ONE_MINUTE = 60  # Amount of seconds.
 ONE_HOUR = 60 * ONE_MINUTE
 ONE_DAY = 24 * ONE_HOUR
 ONE_WEEK = 7 * ONE_DAY
+
+
+# Preferred MIME type for CSV files.
+MIMETYPE_CSV = "text/csv"
+# Default MIME type for unspecified binary files.
+MIMETYPE_DEFAULT = "application/octet-stream"
+# Custom MIME type for flow files to define workflows.
+MIMETYPE_FLOW = "application/x-flow+json"
+# Preferred MIME type for JSON files.
+MIMETYPE_JSON = "application/json"
+# Custom MIME type for tool files to be used within workflows.
+MIMETYPE_TOOL = "application/x-tool+xml"
+# Preferred MIME type for XML files.
+MIMETYPE_XML = "application/xml"
+
+
+# URL from which the latest released Kadi version is retrieved.
+URL_PYPI = "https://pypi.org/pypi/kadi/json"
+# URLs where the documentation is hosted.
+URL_RTD_STABLE = "https://kadi4mat.readthedocs.io/en/stable"
+URL_RTD_LATEST = "https://kadi4mat.readthedocs.io/en/latest"
+
+
+# Local storage type for uploads and files, which is used as default.
+STORAGE_TYPE_LOCAL = "local"
+
+
+# All API versions that are currently available. Defined here, as these are also used in
+# places where no application context is available.
+API_VERSIONS = ["1.0"]

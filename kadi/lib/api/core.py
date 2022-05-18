@@ -17,6 +17,7 @@ from flask import abort
 from flask import current_app
 from flask_login import current_user
 
+import kadi.lib.constants as const
 from .models import AccessToken
 from .models import AccessTokenScope
 from .utils import get_access_token_scopes
@@ -39,9 +40,7 @@ def json_response(status_code, body=None, headers=None):
     headers = headers if headers is not None else {}
 
     response = current_app.response_class(
-        response=compact_json(body),
-        status=status_code,
-        mimetype="application/json",
+        response=compact_json(body), status=status_code, mimetype=const.MIMETYPE_JSON
     )
 
     for key, value in headers.items():

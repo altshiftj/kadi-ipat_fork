@@ -20,23 +20,10 @@ constants defined in the Kadi4Mat source code (using the *kadi* Python package):
 .. code-block:: python3
 
     import kadi.lib.constants as const
-    SOME_KEY = 10 * const.ONE_GB
+
+    SOME_KEY = const.ONE_GB
+    ANOTHER_KEY = 5 * const.ONE_DAY
     # Rest of the config file.
-
-.. raw:: html
-
-    <details>
-        <summary>
-            <a>kadi/lib/constants.py</a>
-        </summary>
-
-.. literalinclude:: ../constants.py
-    :language: python3
-
-.. raw:: html
-
-   </details>
-   <br>
 
 Whenever changing the configuration file in production environments once Kadi4Mat is
 installed successfully, it may be necessary to restart the application and/or dependent

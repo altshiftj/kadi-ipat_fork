@@ -16,6 +16,7 @@ import os
 import zipfile
 from io import BytesIO
 
+import kadi.lib.constants as const
 from kadi.lib.storage.local import create_default_local_storage
 from kadi.modules.records.files import delete_file
 from kadi.modules.records.files import get_custom_mimetype
@@ -110,7 +111,7 @@ def test_get_custom_mimetype(new_file):
     Based on the built-in custom MIME types.
     """
     file = new_file(file_data=b'{"nodes":[], "connections":[]}')
-    assert get_custom_mimetype(file) == "application/x-flow+json"
+    assert get_custom_mimetype(file) == const.MIMETYPE_FLOW
 
     file = new_file(
         file_data=b"""
@@ -119,7 +120,7 @@ def test_get_custom_mimetype(new_file):
         </program>
         """
     )
-    assert get_custom_mimetype(file) == "application/x-tool+xml"
+    assert get_custom_mimetype(file) == const.MIMETYPE_TOOL
 
 
 def test_get_direct_upload_type(new_file):

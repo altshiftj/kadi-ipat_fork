@@ -19,6 +19,7 @@ from marshmallow.validate import OneOf
 from marshmallow.validate import Range
 from marshmallow.validate import ValidationError
 
+import kadi.lib.constants as const
 from .models import File
 from .models import Record
 from .models import RecordLink
@@ -34,7 +35,6 @@ from kadi.lib.schemas import NonEmptyString
 from kadi.lib.schemas import SortedPluck
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.schemas import ValidateUUID
-from kadi.lib.storage.local import LocalStorage
 from kadi.lib.storage.schemas import StorageSchema
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.validation import validate_mimetype
@@ -410,7 +410,7 @@ class UploadSchema(KadiSchema):
     )
 
     storage = fields.Nested(
-        StorageSchema, load_default={"storage_type": LocalStorage.storage_type}
+        StorageSchema, load_default={"storage_type": const.STORAGE_TYPE_LOCAL}
     )
 
     upload_type = fields.String(dump_only=True)

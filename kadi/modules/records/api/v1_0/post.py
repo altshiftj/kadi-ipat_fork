@@ -18,6 +18,7 @@ from flask_login import login_required
 from streaming_form_data import ParseFailedException
 from werkzeug.wsgi import make_line_iter
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
@@ -33,7 +34,6 @@ from kadi.lib.permissions.schemas import UserRoleSchema
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
-from kadi.lib.storage.local import LocalStorage
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
@@ -335,7 +335,7 @@ def finish_upload(record_id, upload_id):
 @status(413, "An upload quota was exceeded.")
 @reqform(
     [
-        ("storage_type", {"type": "String", "default": LocalStorage.storage_type}),
+        ("storage_type", {"type": "String", "default": const.STORAGE_TYPE_LOCAL}),
         ("replace_file", {"type": "Boolean", "default": "false"}),
         ("mimetype", {"type": "String"}),
         ("checksum", {"type": "String"}),

@@ -13,6 +13,7 @@
 # limitations under the License.
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
@@ -49,7 +50,7 @@ def get_workflows(page, per_page, qparams):
     """
     paginated_files = (
         get_permitted_files(filter_term=qparams["filter"])
-        .filter(File.magic_mimetype == "application/x-flow+json")
+        .filter(File.magic_mimetype == const.MIMETYPE_FLOW)
         .order_by(File.last_modified.desc())
         .paginate(page, per_page, False)
     )
@@ -90,7 +91,7 @@ def get_workflow_tools(page, per_page, qparams):
     """
     paginated_files = (
         get_permitted_files(filter_term=qparams["filter"])
-        .filter(File.magic_mimetype == "application/x-tool+xml")
+        .filter(File.magic_mimetype == const.MIMETYPE_TOOL)
         .order_by(File.last_modified.desc())
         .paginate(page, per_page, False)
     )

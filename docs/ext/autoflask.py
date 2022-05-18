@@ -26,7 +26,7 @@ from sphinxcontrib.autohttp.flask_base import get_routes
 from sphinxcontrib.autohttp.flask_base import prepare_docstring
 from werkzeug.http import HTTP_STATUS_CODES
 
-from kadi.config import BaseConfig
+import kadi.lib.constants as const
 from kadi.lib.schemas import NonEmptyString
 
 
@@ -169,9 +169,9 @@ def http_directive(method, paths, docstring, apidoc_meta):
 
     # Versions.
     yield ""
-    versions = apidoc_meta.get("versions", BaseConfig.API_VERSIONS)
+    versions = apidoc_meta.get("versions", const.API_VERSIONS)
     versions = [
-        f"``{v}``" + (" (*latest*)" if v == BaseConfig.API_VERSIONS[-1] else "")
+        f"``{v}``" + (" (*latest*)" if v == const.API_VERSIONS[-1] else "")
         for v in versions
     ]
     versions.reverse()

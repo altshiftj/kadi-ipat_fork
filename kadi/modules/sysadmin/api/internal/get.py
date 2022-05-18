@@ -17,6 +17,7 @@ import requests
 from flask import current_app
 from flask import send_file
 
+import kadi.lib.constants as const
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
@@ -59,7 +60,7 @@ def get_latest_version():
     latest_version = None
 
     try:
-        response = requests.get(current_app.config["RELEASE_URL"], timeout=5)
+        response = requests.get(const.URL_PYPI, timeout=5)
         latest_version = response.json()["info"]["version"]
     except Exception as e:
         current_app.logger.exception(e)

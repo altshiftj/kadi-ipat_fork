@@ -11,13 +11,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import kadi.lib.constants as const
 from kadi.lib.web import url_for
 from kadi.modules.records.previews import get_preview_data
 
 
 def test_get_preview_data(dummy_file, new_file):
     """Test some of the built-in preview types."""
-    csv_file = new_file(file_data=b"f;o;o\r\n1;2;3\n\n", mimetype="text/csv")
+    csv_file = new_file(file_data=b"f;o;o\r\n1;2;3\n\n", mimetype=const.MIMETYPE_CSV)
     markdown_file = new_file(
         file_data=b"**foo**\n*bar*\r\nbaz", mimetype="text/markdown"
     )

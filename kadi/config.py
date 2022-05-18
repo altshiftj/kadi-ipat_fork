@@ -113,13 +113,11 @@ class BaseConfig:
     # Kadi #
     ########
 
-    # Additional API scopes not tied to any permissions.
+    # Additional API scopes that are not tied to any resource permissions.
     API_SCOPES = {
         "user": ["read"],
         "misc": ["manage_trash"],
     }
-
-    API_VERSIONS = ["1.0"]
 
     AUTH_PROVIDERS = [{"type": "local"}]
 
@@ -151,7 +149,8 @@ class BaseConfig:
 
     EXPERIMENTAL_FEATURES = True
 
-    # Current supported export types with corresponding titles for different resources.
+    # Currently supported export types with corresponding titles for different
+    # resources.
     EXPORT_TYPES = {
         "record": OrderedDict([("json", "JSON"), ("pdf", "PDF"), ("qr", "QR Code")]),
         "collection": OrderedDict([("json", "JSON"), ("qr", "QR Code")]),
@@ -226,9 +225,6 @@ class BaseConfig:
     RATELIMIT_AUTHENTICATED_USER = "500/minute;25/second"
 
     RATELIMIT_IP_WHITELIST = ["127.0.0.1"]
-
-    # URL from which the latest published Kadi version is retrieved.
-    RELEASE_URL = "https://pypi.org/pypi/kadi/json"
 
     RESOURCES_MAX_AGE = const.ONE_WEEK
 

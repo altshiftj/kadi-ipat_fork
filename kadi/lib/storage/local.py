@@ -44,8 +44,6 @@ class LocalStorage(BaseStorage):
     :raises ValueError: If the given root directory is not an absolute path.
     """
 
-    storage_type = "local"
-
     def __init__(
         self,
         root_directory,
@@ -54,7 +52,7 @@ class LocalStorage(BaseStorage):
         dir_len=2,
         num_dirs=3,
     ):
-        super().__init__(LocalStorage.storage_type, max_size=max_size)
+        super().__init__(const.STORAGE_TYPE_LOCAL, max_size=max_size)
 
         if not os.path.isabs(root_directory):
             raise ValueError(
@@ -305,14 +303,14 @@ class LocalStorage(BaseStorage):
         try:
             mimetype = magic.from_file(filepath, mime=True)
         except:
-            return "application/octet-stream"
+            return const.MIMETYPE_DEFAULT
 
         # Check some common interchangeable MIME types and return the recommended one,
         # if applicable.
         if mimetype == "text/xml":
-            return "application/xml"
+            return const.MIMETYPE_XML
         if mimetype == "application/csv":
-            return "text/csv"
+            return const.MIMETYPE_CSV
 
         # Improve the detection of some common formats for reasonably small files that
         # "libmagic" may just detect as plain text.
@@ -321,7 +319,7 @@ class LocalStorage(BaseStorage):
                 with open(filepath, mode="rb") as f:
                     json.load(f)
 
-                return "application/json"
+                return const.MIMETYPE_JSON
             except:
                 pass
 
@@ -329,7 +327,7 @@ class LocalStorage(BaseStorage):
                 with open(filepath, mode="rb") as f:
                     parse(f)
 
-                return "application/xml"
+                return const.MIMETYPE_XML
             except:
                 pass
 

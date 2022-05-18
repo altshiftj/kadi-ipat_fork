@@ -13,6 +13,7 @@
 # limitations under the License.
 from mimetypes import guess_type
 
+import kadi.lib.constants as const
 from .files import get_custom_mimetype
 from .models import Chunk
 from .models import File
@@ -226,7 +227,7 @@ def complete_file_upload(upload):
         # the regular MIME type from the filename and fall back to the magic MIME type.
         mimetype = upload.mimetype
 
-        if mimetype == "application/octet-stream":
+        if mimetype == const.MIMETYPE_DEFAULT:
             if custom_mimetype is not None:
                 mimetype = custom_mimetype
             else:

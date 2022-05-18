@@ -15,9 +15,9 @@ from flask_babel import gettext as _
 from marshmallow import fields
 from marshmallow import ValidationError
 
+import kadi.lib.constants as const
 from .core import get_storage
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.storage.local import LocalStorage
 
 
 def _validate_storage(value):
@@ -32,7 +32,7 @@ class StorageSchema(KadiSchema):
     """
 
     storage_type = fields.String(
-        load_default=LocalStorage.storage_type, validate=_validate_storage
+        load_default=const.STORAGE_TYPE_LOCAL, validate=_validate_storage
     )
 
     storage_name = fields.String(dump_only=True)

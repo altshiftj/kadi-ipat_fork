@@ -21,6 +21,7 @@ from flask import json
 from flask import send_file
 from PIL import Image
 
+import kadi.lib.constants as const
 from .files import open_file
 from kadi.lib.archives import get_archive_contents
 from kadi.lib.utils import flatten_list
@@ -152,7 +153,7 @@ def get_builtin_preview_data(file):
     # CSV preview, which consists of tabular text data as well as some additional
     # metadata (encoding and whether a header is detected). Note that all text-based
     # mimetypes are allowed as base.
-    if file.magic_mimetype.startswith("text/") and file.mimetype == "text/csv":
+    if file.magic_mimetype.startswith("text/") and file.mimetype == const.MIMETYPE_CSV:
         content = _get_text_content(file)
 
         if content is not None:
@@ -198,8 +199,8 @@ def get_builtin_preview_data(file):
 
     # STL preview, which just returns the download link of the file.
     if file.magic_mimetype in [
+        const.MIMETYPE_DEFAULT,
         "text/plain",
-        "application/octet-stream",
     ] and file.mimetype in [
         "application/sla",
         "model/stl",
@@ -217,7 +218,7 @@ def get_builtin_preview_data(file):
         )
 
     # Workflow preview, which just returns the download link of the file.
-    if file.magic_mimetype == "application/x-flow+json":
+    if file.magic_mimetype == const.MIMETYPE_FLOW:
         return "workflow", url_for(
             "api.download_file", record_id=file.record_id, file_id=file.id
         )

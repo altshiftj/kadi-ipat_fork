@@ -20,6 +20,7 @@ from streaming_form_data.parser import StreamingFormDataParser
 from streaming_form_data.targets import BaseTarget
 from streaming_form_data.targets import ValueTarget
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.api.core import json_error_response
 from kadi.lib.conversion import parse_boolean_string
@@ -28,7 +29,6 @@ from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.storage.core import get_storage
-from kadi.lib.storage.local import LocalStorage
 from kadi.lib.storage.schemas import StorageSchema
 from kadi.modules.records.api.utils import check_file_exists
 from kadi.modules.records.api.utils import check_storage_compatibility
@@ -124,9 +124,9 @@ class StreamingForm:
     """
 
     def __init__(self):
-        self.storage_type = LocalStorage.storage_type
+        self.storage_type = const.STORAGE_TYPE_LOCAL
         self.replace_file = False
-        self.mimetype = "application/octet-stream"
+        self.mimetype = const.MIMETYPE_DEFAULT
         self.checksum = None
         self.name = None
         self.size = 0

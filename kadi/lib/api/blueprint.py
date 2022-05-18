@@ -13,7 +13,7 @@
 # limitations under the License.
 from flask import Blueprint
 
-from kadi.config import BaseConfig
+import kadi.lib.constants as const
 
 
 class APIBlueprint(Blueprint):
@@ -33,12 +33,13 @@ class APIBlueprint(Blueprint):
             def get_records():
                 pass
 
-        The specified API version has to be valid, i.e. it has to be listed in the
-        ``API_VERSIONS`` value in the application's configuration. If no versions are
-        given, the endpoint defaults to all versions given in ``API_VERSIONS``, i.e. if
-        an endpoint did not change between versions it does not have to be modified or
-        duplicated. In any case, the normal endpoint without any version will be created
-        as well, pointing to the same function as the endpoint with the latest version.
+        The specified API version has to be valid, i.e. it has to be listed in the list
+        of available API versions as defined in
+        :const:`kadi.lib.constants.API_VERSIONS`. If no versions are given, the endpoint
+        defaults to all versions, i.e. if an endpoint did not change between versions it
+        does not have to be modified or duplicated. In any case, the normal endpoint
+        without any version will be created as well, pointing to the same function as
+        the endpoint with the latest version.
 
         For example, the above code would lead to the following endpoints and URLs
         (assuming an URL prefix of ``"/api"``), where the last two endpoints would point
@@ -64,12 +65,8 @@ class APIBlueprint(Blueprint):
         """
 
         def decorator(func):
-            # Since we are working outside of an application context here, this is the
-            # only way to access the application's configuration.
-            api_versions = BaseConfig.API_VERSIONS
-
             endpoint = options.pop("endpoint", func.__name__)
-            versions = options.pop("v", api_versions)
+            versions = options.pop("v", const.API_VERSIONS)
 
             if versions is None:
                 apidoc_meta = None
@@ -78,7 +75,7 @@ class APIBlueprint(Blueprint):
                 apidoc_meta = []
 
                 for version in versions:
-                    if version not in api_versions:
+                    if version not in const.API_VERSIONS:
                         continue
 
                     apidoc_meta.append(version)
@@ -90,7 +87,7 @@ class APIBlueprint(Blueprint):
                         **options,
                     )
 
-                    if version == api_versions[-1]:
+                    if version == const.API_VERSIONS[-1]:
                         self.add_url_rule(rule, endpoint, func, **options)
 
             if hasattr(func, "_apidoc"):

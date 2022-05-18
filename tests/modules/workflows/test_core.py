@@ -11,13 +11,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import kadi.lib.constants as const
 from kadi.modules.workflows.core import parse_tool_file
 
 
 def test_parse_tool(new_file):
     """Test if tools are parsed correctly."""
     file = new_file(
-        magic_mimetype="application/x-tool+xml",
+        magic_mimetype=const.MIMETYPE_TOOL,
         file_data=b"""
         <program name="test" version="1.0.0">
             <param name="test" type="string" char="t" required="true"></param>

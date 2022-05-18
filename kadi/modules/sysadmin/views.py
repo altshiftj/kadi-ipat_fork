@@ -18,6 +18,7 @@ from flask import request
 from flask_babel import gettext as _
 from flask_login import current_user
 
+import kadi.lib.constants as const
 from .blueprint import bp
 from .forms import CustomizationConfigForm
 from .forms import LegalsConfigForm
@@ -27,7 +28,6 @@ from .utils import save_index_image
 from .utils import sysadmin_required
 from kadi import __version__
 from kadi.ext.db import db
-from kadi.lib.storage.local import LocalStorage
 from kadi.lib.utils import random_alnum
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -58,7 +58,7 @@ def view_information():
     files_query = File.query.filter(File.state == "active")
     num_files = files_query.count()
     local_file_size = (
-        files_query.filter(File.storage_type == LocalStorage.storage_type)
+        files_query.filter(File.storage_type == const.STORAGE_TYPE_LOCAL)
         .with_entities(db.func.sum(File.size))
         .scalar()
         or 0

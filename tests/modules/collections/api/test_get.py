@@ -13,6 +13,7 @@
 # limitations under the License.
 import pytest
 
+import kadi.lib.constants as const
 from kadi.lib.web import url_for
 from tests.utils import check_api_response
 
@@ -69,7 +70,7 @@ def test_get_collection_revision(api_client, dummy_access_token, dummy_collectio
 
 
 @pytest.mark.parametrize(
-    "export_type,content_type", [("json", "application/json"), ("qr", "image/png")]
+    "export_type,content_type", [("json", const.MIMETYPE_JSON), ("qr", "image/png")]
 )
 def test_get_collection_export(
     export_type, content_type, client, dummy_collection, user_session

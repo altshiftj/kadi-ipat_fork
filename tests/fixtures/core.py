@@ -23,11 +23,11 @@ from flask_login import logout_user
 from flask_migrate import downgrade
 from flask_migrate import upgrade
 
+import kadi.lib.constants as const
 from kadi.app import create_app
 from kadi.ext.db import db as database
 from kadi.lib.permissions.utils import initialize_system_role
 from kadi.lib.search.elasticsearch import Elasticsearch
-from kadi.lib.storage.local import LocalStorage
 from kadi.lib.web import url_for
 from kadi.modules.accounts.utils import login_user
 
@@ -81,7 +81,7 @@ def _patch_config_storage_paths(monkeypatch, tmp_path):
     monkeypatch.setitem(current_app.config, "MISC_UPLOADS_PATH", misc_uploads_path)
 
     monkeypatch.setattr(
-        current_app.config["STORAGES"][LocalStorage.storage_type],
+        current_app.config["STORAGES"][const.STORAGE_TYPE_LOCAL],
         "_root_directory",
         storage_path,
     )

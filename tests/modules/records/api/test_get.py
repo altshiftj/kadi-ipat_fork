@@ -15,6 +15,7 @@ from io import BytesIO
 
 import pytest
 
+import kadi.lib.constants as const
 from .utils import initiate_upload
 from .utils import upload_chunk
 from kadi.lib.storage.local import create_default_local_storage
@@ -159,7 +160,7 @@ def test_get_record_revision(api_client, dummy_access_token, dummy_record):
 
 @pytest.mark.parametrize(
     "export_type,content_type",
-    [("json", "application/json"), ("pdf", "application/pdf"), ("qr", "image/png")],
+    [("json", const.MIMETYPE_JSON), ("pdf", "application/pdf"), ("qr", "image/png")],
 )
 def test_get_record_export(
     export_type, content_type, client, dummy_record, user_session

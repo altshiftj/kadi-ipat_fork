@@ -17,6 +17,7 @@ from io import BytesIO
 
 import pytest
 
+import kadi.lib.constants as const
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.storage.local import create_chunk_storage
@@ -131,7 +132,7 @@ def test_merge_chunks_success(dummy_record, new_upload):
     assert upload.state == "inactive"
     assert file.state == "active"
     assert file.mimetype == "text/plain"
-    assert file.magic_mimetype == "application/json"
+    assert file.magic_mimetype == const.MIMETYPE_JSON
     assert file.revisions.count() == 2
     assert file.storage.exists(file.storage.create_filepath(str(file.id)))
     assert file.id == prev_file_id

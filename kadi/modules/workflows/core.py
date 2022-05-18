@@ -27,13 +27,13 @@ def get_custom_mimetype(file, base_mimetype):
     :return: The custom MIME type or ``None`` if no custom MIME type was found.
     """
     if file.size > 10 * const.ONE_MB or base_mimetype not in [
-        "application/json",
-        "application/xml",
+        const.MIMETYPE_JSON,
+        const.MIMETYPE_XML,
     ]:
         return None
 
     with open_file(file) as f:
-        if base_mimetype == "application/json":
+        if base_mimetype == const.MIMETYPE_JSON:
             try:
                 data = json.load(f)
             except:
@@ -45,9 +45,9 @@ def get_custom_mimetype(file, base_mimetype):
                 and isinstance(data.get("nodes"), list)
                 and isinstance(data.get("connections"), list)
             ):
-                return "application/x-flow+json"
+                return const.MIMETYPE_FLOW
 
-        if base_mimetype == "application/xml":
+        if base_mimetype == const.MIMETYPE_XML:
             try:
                 tree = parse(f)
                 root = tree.getroot()
@@ -61,7 +61,7 @@ def get_custom_mimetype(file, base_mimetype):
                         ):
                             return None
 
-                return "application/x-tool+xml"
+                return const.MIMETYPE_TOOL
             except:
                 return None
 
@@ -74,7 +74,7 @@ def parse_tool_file(file):
     :param file: The file whose contents should be parsed.
     :return: The parsed tool file as dictionary or ``None`` if it could not be parsed.
     """
-    if file.magic_mimetype != "application/x-tool+xml":
+    if file.magic_mimetype != const.MIMETYPE_TOOL:
         return None
 
     with open_file(file) as f:

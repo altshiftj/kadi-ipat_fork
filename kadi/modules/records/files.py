@@ -264,9 +264,9 @@ def get_direct_upload_type(file):
             return "drawing"
 
         if file.magic_mimetype.startswith("text/") or file.magic_mimetype in [
-            "application/json",
-            "application/xml",
-            "application/x-tool+xml",
+            const.MIMETYPE_JSON,
+            const.MIMETYPE_XML,
+            const.MIMETYPE_TOOL,
         ]:
             try:
                 # As only UTF-8 encoded files are supported for direct editing, try to
@@ -277,7 +277,7 @@ def get_direct_upload_type(file):
             except:
                 pass
 
-        elif file.magic_mimetype == "application/x-flow+json":
+        elif file.magic_mimetype == const.MIMETYPE_FLOW:
             return "workflow"
 
     return None

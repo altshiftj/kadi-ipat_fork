@@ -22,6 +22,7 @@ from sqlalchemy import Index
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.exc import IntegrityError
 
+import kadi.lib.constants as const
 from .extras import ExtrasJSONB
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
@@ -31,7 +32,6 @@ from kadi.lib.db import StateTimestampMixin
 from kadi.lib.db import unique_constraint
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.storage.core import get_storage
-from kadi.lib.storage.local import LocalStorage
 from kadi.lib.tags.core import TaggingMixin
 from kadi.lib.utils import SimpleReprMixin
 
@@ -456,7 +456,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         size,
         storage=None,
         checksum=None,
-        mimetype="application/octet-stream",
+        mimetype=const.MIMETYPE_DEFAULT,
         magic_mimetype=None,
         state="inactive",
     ):
@@ -476,7 +476,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         :return: The new :class:`.File` object.
         """
         if storage is None:
-            storage = {"storage_type": LocalStorage.storage_type}
+            storage = {"storage_type": const.STORAGE_TYPE_LOCAL}
 
         file = cls(
             creator=creator,
@@ -635,7 +635,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         chunk_count=None,
         checksum=None,
         calculated_checksum=None,
-        mimetype="application/octet-stream",
+        mimetype=const.MIMETYPE_DEFAULT,
         state="active",
     ):
         """Create a new upload and add it to the database session.
@@ -660,7 +660,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         :return: The new :class:`.Upload` object.
         """
         if storage is None:
-            storage = {"storage_type": LocalStorage.storage_type}
+            storage = {"storage_type": const.STORAGE_TYPE_LOCAL}
 
         if chunk_count is None:
             chunksize = current_app.config["UPLOAD_CHUNK_SIZE"]
@@ -865,13 +865,13 @@ class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
         :param size: The size of the temporary file in bytes.
         :param type: (optional) The type of the temporary file.
         :param mimetype: (optional) The MIME type of the temporary file. Defaults to a
-            MIME type based on the filename or ``"application/octet-stream"`` if it
-            cannot be guessed.
+            MIME type based on the filename or the default MIME type as defined in
+            :const:`kadi.lib.constants.MIMETYPE_DEFAULT` if it cannot be guessed.
         :param state: (optional) The state of the temporary file.
         :return: The new :class:`.TemporaryFile` object.
         """
         if mimetype is None:
-            mimetype = guess_type(name)[0] or "application/octet-stream"
+            mimetype = guess_type(name)[0] or const.MIMETYPE_DEFAULT
 
         temporary_file = cls(
             creator=creator,

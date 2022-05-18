@@ -80,14 +80,14 @@
           <ul class="mb-0 pl-4">
             <li>
               {% trans %}Stable (reflecting the latest release):{% endtrans %}
-              <a href="https://kadi4mat.readthedocs.io/en/stable" target="_blank" rel="noopener noreferrer">
-                <strong>https://kadi4mat.readthedocs.io/en/stable</strong>
+              <a href="{{ const.URL_RTD_STABLE }}" target="_blank" rel="noopener noreferrer">
+                <strong>{{ const.URL_RTD_STABLE }}</strong>
               </a>
             </li>
             <li>
               {% trans %}Latest (reflecting the current state):{% endtrans %}
-              <a href="https://kadi4mat.readthedocs.io/en/latest" target="_blank" rel="noopener noreferrer">
-                <strong>https://kadi4mat.readthedocs.io/en/latest</strong>
+              <a href="{{ const.URL_RTD_LATEST }}" target="_blank" rel="noopener noreferrer">
+                <strong>{{ const.URL_RTD_LATEST }}</strong>
               </a>
             </li>
           </ul>
@@ -97,7 +97,7 @@
     {% if current_user.is_authenticated %}
       <div class="card-footer">
         <a class="badge badge-primary font-weight-normal"
-           href="https://kadi4mat.readthedocs.io/en/stable/HISTORY.html"
+           href="{{ const.URL_RTD_STABLE }}/HISTORY.html"
            target="_blank"
            rel="noopener noreferrer">
           Kadi4Mat v{{ version }}

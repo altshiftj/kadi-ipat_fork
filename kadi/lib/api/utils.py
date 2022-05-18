@@ -21,6 +21,7 @@ from flask import current_app
 from flask import has_request_context
 from flask import request
 
+import kadi.lib.constants as const
 from .models import AccessToken
 from kadi.ext.db import db
 from kadi.lib.cache import memoize_request
@@ -167,13 +168,12 @@ def get_api_version():
         request or no valid version is found.
     """
     if is_api_request():
-        api_versions = current_app.config["API_VERSIONS"]
-
         parts = request.path[1:].split("/")
+
         if len(parts) > 1 and re.match(r"^v[0-9]+\.[0-9]+$", parts[1]):
             api_version = parts[1][1:]
 
-            if api_version in api_versions:
+            if api_version in const.API_VERSIONS:
                 return api_version
 
     return None
@@ -203,17 +203,19 @@ def get_access_token_scopes():
 
     The possible scopes are currently combined from the ones set explicitly in
     ``API_SCOPES`` in the application's configuration and from the possible permissions
-    of the different models.
+    of the different resources.
 
     :return: A dictionary mapping a scope's object to its respective actions.
     """
-    api_scopes = current_app.config["API_SCOPES"]
-    results = {}
+    explicit_scopes = current_app.config["API_SCOPES"]
+    api_scopes = {}
 
-    for object_name in set(list(db.metadata.tables.keys()) + list(api_scopes.keys())):
+    for object_name in set(
+        list(db.metadata.tables.keys()) + list(explicit_scopes.keys())
+    ):
         actions = []
-
         model = get_class_by_tablename(object_name)
+
         if model is not None:
             permissions = rgetattr(model, "Meta.permissions", {})
 
@@ -223,14 +225,14 @@ def get_access_token_scopes():
                 if action not in actions:
                     actions.append(action)
 
-        for action in api_scopes.get(object_name, []):
+        for action in explicit_scopes.get(object_name, []):
             if action not in actions:
                 actions.append(action)
 
         if actions:
-            results[object_name] = actions
+            api_scopes[object_name] = actions
 
-    return results
+    return api_scopes
 
 
 def create_pagination_data(total, page, per_page, endpoint, **kwargs):

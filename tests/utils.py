@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import kadi.lib.constants as const
 
 
 def _check_response(response, status_code, content_type):
@@ -25,7 +26,7 @@ def check_view_response(
     _check_response(response, status_code, content_type)
 
 
-def check_api_response(response, status_code=200, content_type="application/json"):
+def check_api_response(response, status_code=200, content_type=const.MIMETYPE_JSON):
     """Check the status code and content type of an API response."""
     _check_response(response, status_code, content_type)
 
