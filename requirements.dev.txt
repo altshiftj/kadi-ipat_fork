@@ -1,5 +1,5 @@
 black==22.3.0
-build==0.7.0
+build==0.8.0
 myst-parser==0.17.2
 pre-commit==2.19.0
 pylint==2.13.9
