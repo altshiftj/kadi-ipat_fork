@@ -29,5 +29,5 @@ def test_parse_tool(new_file):
         "name": "test",
         "version": "1.0.0",
         "type": "program",
-        "param": [{"name": "test", "type": "string", "char": "t", "required": True}],
+        "params": [{"name": "test", "type": "string", "char": "t", "required": True}],
     }

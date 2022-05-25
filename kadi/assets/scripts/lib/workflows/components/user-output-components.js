@@ -21,7 +21,7 @@ const userOutputText = new BuiltinComponent(
   'UserOutputText',
   type,
   menu,
-  [commonInputs.dep, {key: 'file', title: 'Text File', socket: sockets.str}],
+  [commonInputs.dep, {key: 'file', title: 'Text File', socket: sockets.str, required: true}],
   [commonOutputs.dep],
 );
 

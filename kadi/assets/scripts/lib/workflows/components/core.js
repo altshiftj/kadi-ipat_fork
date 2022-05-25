@@ -68,12 +68,14 @@ class BaseComponent extends Rete.Component {
     this.data.props = {executionProfiles};
   }
 
-  static makeInput(input) {
-    return new Rete.Input(input.key, input.title, input.socket, input.multi || false);
+  static makeInput(inputData) {
+    const input = new Rete.Input(inputData.key, inputData.title, inputData.socket, inputData.multi || false);
+    input.required = inputData.required || false;
+    return input;
   }
 
-  static makeOutput(output) {
-    return new Rete.Output(output.key, output.title, output.socket, output.multi || false);
+  static makeOutput(outputData) {
+    return new Rete.Output(outputData.key, outputData.title, outputData.socket, outputData.multi || false);
   }
 
   /* eslint-disable class-methods-use-this */
@@ -144,22 +146,22 @@ export class BuiltinComponent extends BaseComponent {
   builder(node) {
     super.builder(node);
 
-    for (const input of this.inputs) {
-      node.addInput(BuiltinComponent.makeInput(input));
+    for (const inputData of this.inputs) {
+      node.addInput(BuiltinComponent.makeInput(inputData));
     }
-    for (const output of this.outputs) {
-      node.addOutput(BuiltinComponent.makeOutput(output));
+    for (const outputData of this.outputs) {
+      node.addOutput(BuiltinComponent.makeOutput(outputData));
     }
   }
 
   fromFlow(flowNode) {
     const node = super.fromFlow(flowNode);
 
-    for (const input of this.inputs) {
-      node.inputs.set(input.key, {connections: []});
+    for (const inputData of this.inputs) {
+      node.inputs.set(inputData.key, {connections: []});
     }
-    for (const output of this.outputs) {
-      node.outputs.set(output.key, {connections: []});
+    for (const outputData of this.outputs) {
+      node.outputs.set(outputData.key, {connections: []});
     }
 
     return node;
@@ -188,7 +190,7 @@ export class ToolComponent extends BaseComponent {
       name: flowTool.name,
       version: flowTool.version,
       path: flowTool.path,
-      param: [],
+      params: [],
     };
 
     for (const port of flowNode.model.tool.ports) {
@@ -199,11 +201,48 @@ export class ToolComponent extends BaseComponent {
           type: port.type,
           required: port.required || false,
         };
-        tool.param.push(param);
+        tool.params.push(param);
       }
     }
 
     return tool;
+  }
+
+  static inputFromParam(param, index) {
+    const paramName = param.name || `arg${index}`;
+
+    let title = null;
+    let socket = null;
+
+    switch (param.type) {
+    case 'string':
+      title = `String: ${paramName}`;
+      socket = sockets.str;
+      break;
+    case 'int':
+    case 'long':
+      title = `Integer: ${paramName}`;
+      socket = sockets.int;
+      break;
+    case 'float':
+    case 'real':
+      title = `Float: ${paramName}`;
+      socket = sockets.float;
+      break;
+    case 'bool':
+    case 'flag':
+      title = `Boolean: ${paramName}`;
+      socket = sockets.bool;
+      break;
+    default:
+      title = `${kadi.utils.capitalize(param.type)}: ${paramName}`;
+      socket = sockets.str;
+    }
+
+    const input = BaseComponent.makeInput({key: `in${index}`, title, socket, required: param.required});
+    // Store a reference to the parameter data so it can be reused later when exporting to the Flow format.
+    input.param = param;
+    return input;
   }
 
   static makeFlowPort(io, direction, index) {
@@ -235,44 +274,9 @@ export class ToolComponent extends BaseComponent {
     if (this.type === 'program') {
       node.addInput(ToolComponent.makeInput(commonInputs.dep));
     }
-
-    for (let i = 0; i < this.tool.param.length; i++) {
-      const param = this.tool.param[i];
-      const paramName = param.name || `arg${i}`;
-
-      let title = null;
-      let socket = null;
-
-      switch (param.type) {
-      case 'string':
-        title = `String: ${paramName}`;
-        socket = sockets.str;
-        break;
-      case 'int':
-      case 'long':
-        title = `Integer: ${paramName}`;
-        socket = sockets.int;
-        break;
-      case 'float':
-      case 'real':
-        title = `Float: ${paramName}`;
-        socket = sockets.float;
-        break;
-      case 'bool':
-      case 'flag':
-        title = `Boolean: ${paramName}`;
-        socket = sockets.bool;
-        break;
-      default:
-        title = `${kadi.utils.capitalize(param.type)}: ${paramName}`;
-        socket = sockets.str;
-      }
-
-      const input = new Rete.Input(`in${i}`, title, socket);
-      input.param = param;
-      node.addInput(input);
+    for (let index = 0; index < this.tool.params.length; index++) {
+      node.addInput(ToolComponent.inputFromParam(this.tool.params[index], index));
     }
-
     if (this.type === 'program') {
       node.addInput(ToolComponent.makeInput(commonInputs.env));
       node.addInput(ToolComponent.makeInput(commonInputs.pipe));

@@ -86,11 +86,11 @@ def parse_tool_file(file):
                 "name": root.attrib["name"],
                 "version": root.attrib.get("version"),
                 "type": root.tag,
-                "param": [],
+                "params": [],
             }
 
             for param in root:
-                tool["param"].append(
+                tool["params"].append(
                     {
                         "name": param.attrib["name"],
                         "type": param.attrib["type"],

@@ -56,7 +56,7 @@
                   :multi="input.multipleConnections">
           </socket>
           <span :title="input.name">
-            {{ input.name }} <strong v-if="input.param && input.param.required">*</strong>
+            {{ input.name }} <strong v-if="input.required">*</strong>
           </span>
         </div>
       </div>

@@ -20,7 +20,7 @@ function getControl(connection) {
   return connection.output.node.controls.values().next().value;
 }
 
-/** Custom control for predefined values using a dynamically populated select input. */
+/** Custom control for predefined values using a dynamically populated select input. Currently unused. */
 export default class SelectControl extends BaseControl {
   constructor(key) {
     super(key, VueSelectControl, null);
