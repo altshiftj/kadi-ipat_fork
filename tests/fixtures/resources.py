@@ -29,6 +29,7 @@ from kadi.modules.records.models import File
 from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Upload
 from kadi.modules.templates.core import create_template
+from kadi.modules.templates.models import TemplateType
 
 
 @pytest.fixture
@@ -289,7 +290,7 @@ def new_template(db, dummy_user):
     """Fixture to create a new template factory."""
     count = 0
 
-    def _new_template(creator=None, type="record", data=None, **kwargs):
+    def _new_template(creator=None, type=TemplateType.RECORD, data=None, **kwargs):
         nonlocal count
         count += 1
 
@@ -313,7 +314,7 @@ def dummy_template(db, dummy_user):
     """Fixture to create a new dummy record template."""
     template = create_template(
         creator=dummy_user,
-        type="record",
+        type=TemplateType.RECORD,
         data={"title": "test"},
         identifier="dummy-template",
         title="Dummy template",

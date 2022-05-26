@@ -27,6 +27,12 @@ class TemplateVisibility(StringEnum):
     __values__ = ["private", "public"]
 
 
+class TemplateType(StringEnum):
+    """String enum containing all type values for templates."""
+
+    __values__ = ["record", "extras"]
+
+
 class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """Model to represent templates."""
 
@@ -70,7 +76,7 @@ class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
             "title": {"length": {"max": 150}},
             "description": {"length": {"max": 10000}},
             "visibility": {"values": TemplateVisibility.__values__},
-            "type": {"values": ["record", "extras"]},
+            "type": {"values": TemplateType.__values__},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
@@ -113,10 +119,7 @@ class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """The default visibility of the template."""
 
     type = db.Column(db.Text, index=True, nullable=False)
-    """The type of the template.
-
-    One of ``"record"`` or ``"extras"``.
-    """
+    """The type of the template."""
 
     data = db.Column(ExtrasJSONB, nullable=False)
     """The data of the template depending on its type.

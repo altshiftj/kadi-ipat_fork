@@ -19,6 +19,7 @@ from marshmallow.validate import Length
 from marshmallow.validate import OneOf
 
 from .models import Template
+from .models import TemplateType
 from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
@@ -113,7 +114,7 @@ class TemplateSchema(KadiSchema):
         current_type = data.get("type") or self.template_type
 
         try:
-            if current_type == "record":
+            if current_type == TemplateType.RECORD:
                 data["data"] = RecordSchema(
                     check_identifier=False,
                     is_template=True,
@@ -137,7 +138,7 @@ class TemplateSchema(KadiSchema):
                     if key not in data["data"]:
                         data["data"][key] = value
 
-            elif current_type == "extras":
+            elif current_type == TemplateType.EXTRAS:
                 data["data"] = ExtraSchema(is_template=True, many=True).load(
                     data["data"]
                 )

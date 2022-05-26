@@ -55,6 +55,7 @@ from kadi.lib.validation import validate_mimetype
 from kadi.lib.validation import validator
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
+from kadi.modules.templates.models import TemplateType
 
 
 @validator(StopValidation)
@@ -148,14 +149,14 @@ class BaseRecordForm(KadiForm):
                 "extras": record.extras,
             }
         elif template is not None:
-            if template.type == "record":
+            if template.type == TemplateType.RECORD:
                 data = {
                     "title": template.data.get("title", ""),
                     "identifier": template.data.get("identifier", ""),
                     "description": template.data.get("description", ""),
                     "extras": template.data.get("extras", []),
                 }
-            elif template.type == "extras":
+            elif template.type == TemplateType.EXTRAS:
                 data = {"extras": template.data}
 
         super().__init__(*args, data=data, **kwargs)
@@ -188,7 +189,7 @@ class BaseRecordForm(KadiForm):
                 (tag.name, tag.name) for tag in record.tags.order_by("name")
             ]
 
-        elif template is not None and template.type == "record":
+        elif template is not None and template.type == TemplateType.RECORD:
             if template.data.get("type") is not None:
                 self._fields["type"].initial = (
                     template.data["type"],

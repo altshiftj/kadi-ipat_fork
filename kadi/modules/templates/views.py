@@ -37,6 +37,7 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 from kadi.modules.records.models import Record
+from kadi.modules.templates.models import TemplateType
 
 
 @bp.get("")
@@ -68,14 +69,14 @@ def new_template(type, qparams):
         if qparams["record"] is not None:
             record = Record.query.get_active(qparams["record"])
 
-    if template_type == "record":
+    if template_type == TemplateType.RECORD:
         form = NewRecordTemplateForm(template=template)
     else:
         form = NewExtrasTemplateForm(template=template, record=record)
 
     if request.method == "POST":
         if form.validate():
-            if template_type == "record":
+            if template_type == TemplateType.RECORD:
                 data = {
                     "title": form.record_title.data,
                     "identifier": form.record_identifier.data,
@@ -119,14 +120,14 @@ def edit_template(id, qparams):
     """Page to edit an existing template."""
     template = Template.query.get_or_404(id)
 
-    if template.type == "record":
+    if template.type == TemplateType.RECORD:
         form = EditRecordTemplateForm(template)
     else:
         form = EditExtrasTemplateForm(template)
 
     if request.method == "POST":
         if form.validate():
-            if template.type == "record":
+            if template.type == TemplateType.RECORD:
                 data = {
                     "title": form.record_title.data,
                     "identifier": form.record_identifier.data,
@@ -173,7 +174,9 @@ def edit_template(id, qparams):
 def view_template(id):
     """Page to view a template."""
     template = Template.query.get_or_404(id)
-    return render_template("templates/view_template.html", template=template)
+    return render_template(
+        "templates/view_template.html", template=template, TemplateType=TemplateType
+    )
 
 
 @bp.route("/<int:id>/permissions", methods=["GET", "POST"])

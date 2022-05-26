@@ -14,6 +14,7 @@
 import pytest
 from marshmallow import ValidationError
 
+from kadi.modules.templates.models import TemplateType
 from kadi.modules.templates.schemas import TemplateSchema
 
 
@@ -32,7 +33,7 @@ def test_template_schema_post_load_record():
     schema = TemplateSchema(only=["data", "type"])
     assert schema.load({"data": {}, "type": "record"})["data"] == default_data
 
-    schema = TemplateSchema(only=["data"], template_type="record")
+    schema = TemplateSchema(only=["data"], template_type=TemplateType.RECORD)
     assert schema.load({"data": {"title": "test"}})["data"] == {
         **default_data,
         "title": "test",
@@ -44,7 +45,7 @@ def test_template_schema_post_load_extras():
     schema = TemplateSchema(only=["data", "type"])
     assert schema.load({"data": [], "type": "extras"})["data"] == []
 
-    schema = TemplateSchema(only=["data"], template_type="extras")
+    schema = TemplateSchema(only=["data"], template_type=TemplateType.EXTRAS)
     assert schema.load({"data": [{"type": "str", "key": "test"}]})["data"] == [
         {"type": "str", "key": "test", "value": None}
     ]

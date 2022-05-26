@@ -16,6 +16,7 @@ import pytest
 from kadi.lib.permissions.models import Role
 from kadi.lib.web import url_for
 from kadi.modules.templates.models import Template
+from kadi.modules.templates.models import TemplateType
 from kadi.modules.templates.models import TemplateVisibility
 from tests.utils import check_view_response
 
@@ -27,7 +28,7 @@ def test_templates(client, user_session):
         check_view_response(response)
 
 
-@pytest.mark.parametrize("type", ["record", "extras"])
+@pytest.mark.parametrize("type", [TemplateType.RECORD, TemplateType.EXTRAS])
 def test_new_template(type, client, user_session):
     """Test the "templates.new_template" endpoint."""
     endpoint = url_for("templates.new_template", type=type)

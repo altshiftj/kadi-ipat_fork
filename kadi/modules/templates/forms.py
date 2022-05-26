@@ -21,6 +21,7 @@ from wtforms.validators import Length
 from wtforms.validators import ValidationError
 
 from .models import Template
+from .models import TemplateType
 from .models import TemplateVisibility
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
@@ -291,7 +292,7 @@ class NewRecordTemplateForm(NewTemplateFormMixin, BaseRecordTemplateForm):
         user = user if user is not None else current_user
 
         if template is not None and (
-            template.type != "record"
+            template.type != TemplateType.RECORD
             or not has_permission(user, "read", "template", template.id)
         ):
             template = None
@@ -312,7 +313,7 @@ class NewExtrasTemplateForm(NewTemplateFormMixin, BaseExtrasTemplateForm):
         user = user if user is not None else current_user
 
         if template is not None and (
-            template.type != "extras"
+            template.type != TemplateType.EXTRAS
             or not has_permission(user, "read", "template", template.id)
         ):
             template = None

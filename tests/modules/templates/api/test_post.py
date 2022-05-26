@@ -15,11 +15,14 @@ import pytest
 
 from kadi.lib.web import url_for
 from kadi.modules.templates.models import Template
+from kadi.modules.templates.models import TemplateType
 from tests.modules.utils import check_api_post_subject_resource_role
 from tests.utils import check_api_response
 
 
-@pytest.mark.parametrize("type,data", [("record", {}), ("extras", [])])
+@pytest.mark.parametrize(
+    "type,data", [(TemplateType.RECORD, {}), (TemplateType.EXTRAS, [])]
+)
 def test_new_template(type, data, api_client, dummy_access_token):
     """Test the "api.new_template" endpoint."""
     response = api_client(dummy_access_token).post(

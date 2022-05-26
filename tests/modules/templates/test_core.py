@@ -17,10 +17,13 @@ from kadi.modules.templates.core import create_template
 from kadi.modules.templates.core import delete_template
 from kadi.modules.templates.core import update_template
 from kadi.modules.templates.models import Template
+from kadi.modules.templates.models import TemplateType
 from kadi.modules.templates.models import TemplateVisibility
 
 
-@pytest.mark.parametrize("type,data", [("record", {}), ("extras", [])])
+@pytest.mark.parametrize(
+    "type,data", [(TemplateType.RECORD, {}), (TemplateType.EXTRAS, [])]
+)
 def test_create_template(type, data, dummy_user):
     """Test if templates are created correctly."""
     template = create_template(

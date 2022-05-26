@@ -62,6 +62,7 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
 from kadi.modules.groups.models import Group
 from kadi.modules.templates.models import Template
+from kadi.modules.templates.models import TemplateType
 
 
 @bp.get("")
@@ -158,6 +159,7 @@ def new_record(qparams):
         form=form,
         current_template=template if record is None else None,
         show_template_selection=record is None,
+        TemplateType=TemplateType,
         redirect=qparams["redirect"],
         js_resources={"title_field": form.title.to_dict()},
     )

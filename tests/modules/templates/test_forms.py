@@ -13,6 +13,7 @@
 # limitations under the License.
 from kadi.modules.templates.forms import NewExtrasTemplateForm
 from kadi.modules.templates.forms import NewRecordTemplateForm
+from kadi.modules.templates.models import TemplateType
 
 
 def test_new_record_template_form(
@@ -40,7 +41,7 @@ def test_new_record_template_form(
 def test_new_extras_template_form_template(dummy_user, new_template):
     """Test if prefilling a "NewExtrasTemplateForm" with a template works correctly."""
     template = new_template(
-        type="extras", data=[{"type": "str", "key": "test", "value": "test"}]
+        type=TemplateType.EXTRAS, data=[{"type": "str", "key": "test", "value": "test"}]
     )
     form = NewExtrasTemplateForm(template=template, user=dummy_user)
 

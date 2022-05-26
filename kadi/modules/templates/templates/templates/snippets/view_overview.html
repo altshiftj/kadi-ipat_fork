@@ -48,7 +48,7 @@
 </p>
 <div class="card bg-light">
   <div class="card-body">
-    {% if template.type == "record" %}
+    {% if template.type == TemplateType.RECORD %}
 
       <div class="row">
         {% for key, value in sorted(template.data.items()) %}
@@ -89,7 +89,7 @@
         </extras-viewer>
       {% endif %}
 
-    {% elif template.type == "extras" %}
+    {% elif template.type == TemplateType.EXTRAS %}
 
       {% if template.data %}
         <extras-viewer {% if can_update_template %}
