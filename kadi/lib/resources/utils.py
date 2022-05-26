@@ -17,6 +17,7 @@ from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 
+import kadi.lib.constants as const
 from kadi.lib.db import NestedTransaction
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import get_permitted_objects
@@ -102,7 +103,7 @@ def get_linked_resources(model, relationship, actions=None, user=None):
 
     object_ids_query = (
         get_permitted_objects(user, "read", object_name)
-        .filter(model.state == "active")
+        .filter(model.state == const.MODEL_STATE_ACTIVE)
         .with_entities(model.id)
     )
 

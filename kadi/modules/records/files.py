@@ -21,7 +21,10 @@ from zipstream import ZipStream
 
 import kadi.lib.constants as const
 from .models import File
+from .models import FileState
 from .models import Record
+from .models import RecordState
+from .models import TemporaryFileState
 from kadi.ext.db import db
 from kadi.lib.db import acquire_lock
 from kadi.lib.db import escape_like
@@ -48,7 +51,7 @@ def update_file(file, **kwargs):
     """
     file = acquire_lock(file)
 
-    if file.state != "active" or file.record.state != "active":
+    if file.state != FileState.ACTIVE or file.record.state != RecordState.ACTIVE:
         return False
 
     update_object(file, **kwargs)
@@ -76,9 +79,9 @@ def update_file(file, **kwargs):
 def delete_file(file, create_revision=True, revision_user=None):
     """Delete an existing file.
 
-    This will mark the file for deletion, i.e. the file's state will be set to
-    ``"inactive"``. Note that this function acquires a lock on the given file and issues
-    one or more database commits.
+    This will mark the file for deletion, i.e. only the file's state will be changed.
+    Note that this function acquires a lock on the given file and issues one or more
+    database commits.
 
     :param file: The file to delete.
     :param create_revision: (optional) Flag indicating whether a revision should be
@@ -91,7 +94,7 @@ def delete_file(file, create_revision=True, revision_user=None):
     revision_user = revision_user if revision_user is not None else current_user
 
     file = acquire_lock(file)
-    file.state = "inactive"
+    file.state = FileState.INACTIVE
 
     if db.session.is_modified(file):
         file.record.update_timestamp()
@@ -118,8 +121,7 @@ def remove_file(file, delete_from_db=True):
 
     :param file: The file to remove.
     :param delete_from_db: (optional) A flag indicating whether the file should be
-        deleted from the database as well, instead of just doing a soft deletion, i.e.
-        setting the file's state to ``"deleted"``.
+        deleted from the database as well, instead of just doing a soft deletion.
     """
     from .uploads import remove_upload
 
@@ -138,7 +140,7 @@ def remove_file(file, delete_from_db=True):
         delete_revisions(file)
         db.session.delete(file)
     else:
-        file.state = "deleted"
+        file.state = FileState.DELETED
 
     db.session.commit()
 
@@ -299,12 +301,12 @@ def get_permitted_files(filter_term="", user=None):
 
     record_ids_query = (
         get_permitted_objects(user, "read", "record")
-        .filter(Record.state == "active")
+        .filter(Record.state == RecordState.ACTIVE)
         .with_entities(Record.id)
     )
 
     files_query = File.query.join(Record).filter(
-        File.state == "active",
+        File.state == FileState.ACTIVE,
         Record.id.in_(record_ids_query),
         db.or_(
             File.name.ilike(f"%{escape_like(filter_term)}%"),
@@ -340,7 +342,7 @@ def remove_temporary_file(temporary_file):
 
     :param temporary_file: The :class:`.TemporaryFile` to remove.
     """
-    temporary_file.state = "inactive"
+    temporary_file.state = TemporaryFileState.INACTIVE
     db.session.commit()
 
     storage = create_default_local_storage()

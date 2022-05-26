@@ -24,6 +24,7 @@ from kadi.modules.collections.core import purge_collection
 from kadi.modules.collections.core import restore_collection
 from kadi.modules.collections.core import update_collection
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.models import CollectionState
 
 
 def test_create_collection(dummy_user):
@@ -61,7 +62,7 @@ def test_delete_collection(dummy_collection, user_context):
     with user_context():
         delete_collection(dummy_collection)
 
-        assert dummy_collection.state == "deleted"
+        assert dummy_collection.state == CollectionState.DELETED
         assert dummy_collection.revisions.count() == 2
 
 
@@ -71,7 +72,7 @@ def test_restore_collection(dummy_collection, user_context):
         delete_collection(dummy_collection)
         restore_collection(dummy_collection)
 
-        assert dummy_collection.state == "active"
+        assert dummy_collection.state == CollectionState.ACTIVE
         assert dummy_collection.revisions.count() == 3
 
 

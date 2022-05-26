@@ -24,6 +24,7 @@ from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import is_api_request
 from kadi.lib.web import danger
 from kadi.lib.web import url_for
+from kadi.modules.accounts.models import UserState
 
 
 bp = Blueprint("accounts", __name__, template_folder="templates")
@@ -35,7 +36,7 @@ def _before_app_request():
         auth_providers = current_app.config["AUTH_PROVIDERS"]
 
         if (
-            current_user.state != "active"
+            current_user.state != UserState.ACTIVE
             or current_user.is_merged
             or current_user.identity is None
             or current_user.identity.type not in auth_providers

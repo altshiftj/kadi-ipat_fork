@@ -17,6 +17,7 @@ from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.modules.accounts.models import User
+from kadi.modules.accounts.models import UserState
 from kadi.modules.sysadmin.utils import sysadmin_required
 
 
@@ -30,7 +31,7 @@ def delete_user(id):
     if user.is_merged:
         return json_error_response(404)
 
-    user.state = "deleted"
+    user.state = UserState.DELETED
     db.session.commit()
 
     return json_response(204)

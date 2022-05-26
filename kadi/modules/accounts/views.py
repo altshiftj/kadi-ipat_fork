@@ -30,6 +30,7 @@ from .forms import RequestPasswordResetForm
 from .forms import ResetPasswordForm
 from .models import LocalIdentity
 from .models import User
+from .models import UserState
 from .providers import LDAPProvider
 from .providers import LocalProvider
 from .providers import ShibProvider
@@ -433,7 +434,7 @@ def view_user(id):
     if user.is_merged:
         return redirect(url_for("accounts.view_user", id=user.new_user_id), code=301)
 
-    return render_template("accounts/view_user.html", user=user)
+    return render_template("accounts/view_user.html", user=user, UserState=UserState)
 
 
 @bp.get("/users/<int:id>/resources")

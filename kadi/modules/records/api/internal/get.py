@@ -41,9 +41,12 @@ from kadi.modules.records.files import (
 from kadi.modules.records.files import get_permitted_files
 from kadi.modules.records.links import get_record_links_graph as _get_record_links_graph
 from kadi.modules.records.models import File
+from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordLink
+from kadi.modules.records.models import RecordState
 from kadi.modules.records.models import TemporaryFile
+from kadi.modules.records.models import TemporaryFileState
 from kadi.modules.records.previews import get_preview_data
 from kadi.modules.records.previews import preview_file as _preview_file
 
@@ -140,7 +143,8 @@ def download_temporary_file(record_id, temporary_file_id):
     """Download a temporary file."""
     record = Record.query.get_active_or_404(record_id)
     temporary_file = record.temporary_files.filter(
-        TemporaryFile.id == temporary_file_id, TemporaryFile.state == "active"
+        TemporaryFile.id == temporary_file_id,
+        TemporaryFile.state == TemporaryFileState.ACTIVE,
     ).first_or_404()
 
     return _download_temporary_file(temporary_file)
@@ -171,7 +175,7 @@ def select_records(qparams):
             current_user, "read", "collection", collection.id
         ):
             record_ids_query = collection.records.filter(
-                Record.state == "active"
+                Record.state == RecordState.ACTIVE
             ).with_entities(Record.id)
             exclude += [r.id for r in record_ids_query]
 
@@ -198,7 +202,7 @@ def select_record_types(qparams):
     paginated_record_types = (
         get_permitted_objects(current_user, "read", "record")
         .filter(
-            Record.state == "active",
+            Record.state == RecordState.ACTIVE,
             Record.type.is_not(None),
             Record.type.ilike(f"%{escape_like(qparams['term'])}%"),
         )
@@ -230,8 +234,8 @@ def select_mimetypes(qparams):
         get_permitted_objects(current_user, "read", "record")
         .join(Record.files)
         .filter(
-            Record.state == "active",
-            File.state == "active",
+            Record.state == RecordState.ACTIVE,
+            File.state == FileState.ACTIVE,
             File.mimetype.ilike(f"%{escape_like(qparams['term'])}%"),
         )
         .distinct()
@@ -310,7 +314,7 @@ def select_link_names(qparams):
     """
     record_ids_query = (
         get_permitted_objects(current_user, "read", "record")
-        .filter(Record.state == "active")
+        .filter(Record.state == RecordState.ACTIVE)
         .with_entities(Record.id)
     )
 

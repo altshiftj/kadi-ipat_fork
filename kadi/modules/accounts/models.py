@@ -24,7 +24,14 @@ from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.jwt import decode_jwt
 from kadi.lib.jwt import encode_jwt
 from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.utils import StringEnum
 from kadi.modules.sysadmin.utils import legals_acceptance_required
+
+
+class UserState(StringEnum):
+    """String enum containing all state values for users."""
+
+    __values__ = [const.MODEL_STATE_ACTIVE, "inactive", "deleted"]
 
 
 class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
@@ -69,7 +76,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
 
         check_constraints = {
             "about": {"length": {"max": 10000}},
-            "state": {"values": ["active", "inactive", "deleted"]},
+            "state": {"values": UserState.__values__},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
@@ -122,10 +129,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     """Flag indicating whether a user accepted the legal notices, if configured."""
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the user.
-
-    One of ``"active"``, ``"inactive"`` or ``"deleted"``.
-    """
+    """The state of the user."""
 
     identity = db.relationship("Identity", foreign_keys="User.latest_identity_id")
 
@@ -238,7 +242,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
         return not self.legals_accepted and legals_acceptance_required()
 
     @classmethod
-    def create(cls, state="active"):
+    def create(cls, state=UserState.ACTIVE):
         """Create a new user and add it to the database session.
 
         :param state: (optional) The state of the user.

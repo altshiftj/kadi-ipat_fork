@@ -14,6 +14,7 @@
 from flask_login import current_user
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
@@ -37,6 +38,7 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.core import search_groups
 from kadi.modules.groups.models import Group
+from kadi.modules.groups.models import GroupState
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
@@ -112,7 +114,9 @@ def get_group(id):
 @status(200, "Return the group.")
 def get_group_by_identifier(identifier):
     """Get the group specified by the given *identifier*."""
-    group = Group.query.filter_by(identifier=identifier, state="active").first_or_404()
+    group = Group.query.filter_by(
+        identifier=identifier, state=GroupState.ACTIVE
+    ).first_or_404()
 
     if not has_permission(current_user, "read", "group", group.id):
         return json_error_response(403)
@@ -238,7 +242,7 @@ def _get_shared_resources(group, model, filter_term):
     )
 
     if hasattr(model, "state"):
-        objects_query = objects_query.filter(model.state == "active")
+        objects_query = objects_query.filter(model.state == const.MODEL_STATE_ACTIVE)
 
     return objects_query.order_by(model.last_modified.desc())
 

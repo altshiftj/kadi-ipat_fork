@@ -33,6 +33,7 @@ from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import Upload
+from kadi.modules.records.models import UploadState
 from kadi.modules.records.uploads import delete_upload as _delete_upload
 
 
@@ -150,7 +151,7 @@ def delete_upload(record_id, upload_id):
     upload = record.uploads.filter(
         Upload.id == upload_id,
         Upload.user_id == current_user.id,
-        Upload.state == "active",
+        Upload.state == UploadState.ACTIVE,
     ).first_or_404()
 
     _delete_upload(upload)

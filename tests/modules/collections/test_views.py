@@ -17,6 +17,7 @@ from kadi.lib.permissions.models import Role
 from kadi.lib.resources.utils import add_link
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.models import CollectionState
 from tests.utils import check_view_response
 
 
@@ -263,4 +264,4 @@ def test_delete_collection(client, dummy_collection, user_session):
         )
 
         check_view_response(response, status_code=302)
-        assert dummy_collection.state == "deleted"
+        assert dummy_collection.state == CollectionState.DELETED

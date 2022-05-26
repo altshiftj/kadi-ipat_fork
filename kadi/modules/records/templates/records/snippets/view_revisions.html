@@ -21,7 +21,7 @@
   <div class="col-lg-6 mt-4 mt-lg-0">
     <revision-items title="{% trans %}File revisions{% endtrans %}"
                     endpoint="{{ url_for('api.get_file_revisions', id=record.id) }}"
-                    deleted-state="inactive"
+                    deleted-state="{{ FileState.INACTIVE }}"
                     ref="fileRevisionsPagination">
       <template #default="props">
         <strong>{$ props.revision.data.name $}</strong>

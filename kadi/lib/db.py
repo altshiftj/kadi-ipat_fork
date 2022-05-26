@@ -20,6 +20,7 @@ from sqlalchemy.orm.properties import RelationshipProperty
 from sqlalchemy.schema import CheckConstraint
 from sqlalchemy.schema import Index
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.utils import rgetattr
 from kadi.lib.utils import utcnow
@@ -122,9 +123,10 @@ class SimpleTimestampMixin(BaseTimestampMixin):
 class StateTimestampMixin(BaseTimestampMixin):
     """Timestamp mixin class which only triggers on changes in active objects.
 
-    An object is considered active if its ``state`` attribute, which needs to be present
-    in an inheriting model, is ``"active"``. Besides the object itself, changes in
-    relationship-based collections consisting of inactive objects only are also ignored.
+    An object is considered active if its marked as active via its ``state`` attribute,
+    which needs to be present in an inheriting model. Besides the object itself, changes
+    in relationship-based collections consisting of inactive objects only are also
+    ignored.
     """
 
     @classmethod
@@ -133,10 +135,13 @@ class StateTimestampMixin(BaseTimestampMixin):
             if isinstance(obj, cls) and session.is_modified(obj):
                 # Do not update the timestamp if the state of the object (if present) is
                 # not active, except for when it just changed.
-                if obj.state != "active":
+                if obj.state != const.MODEL_STATE_ACTIVE:
                     history = db.inspect(obj).attrs.state.load_history()
 
-                    if not history.deleted or history.deleted[0] != "active":
+                    if (
+                        not history.deleted
+                        or history.deleted[0] != const.MODEL_STATE_ACTIVE
+                    ):
                         continue
 
                 excluded_attrs = rgetattr(obj.__class__, "Meta.timestamp_exclude", [])
@@ -158,7 +163,8 @@ class StateTimestampMixin(BaseTimestampMixin):
                     for item in items:
                         if (
                             not isinstance(item, db.Model)
-                            or getattr(item, "state", "active") == "active"
+                            or getattr(item, "state", const.MODEL_STATE_ACTIVE)
+                            == const.MODEL_STATE_ACTIVE
                         ):
                             obj.last_modified = utcnow()
                             timestamp_updated = True
@@ -167,9 +173,9 @@ class StateTimestampMixin(BaseTimestampMixin):
     def update_timestamp(self):
         """Manually trigger an update to the last modification timestamp.
 
-        Only actually triggers the update if the ``state`` of the object is "active".
+        Only actually triggers the update if the object is marked as active.
         """
-        if self.state == "active":
+        if self.state == const.MODEL_STATE_ACTIVE:
             self.last_modified = utcnow()
 
 

@@ -30,6 +30,7 @@ from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.export import get_export_data
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.models import CollectionState
 from kadi.modules.collections.utils import get_parent_collections
 from kadi.modules.records.models import Record
 
@@ -96,7 +97,7 @@ def select_collections(qparams):
             current_user, "read", "record", record.id
         ):
             collection_ids_query = record.collections.filter(
-                Collection.state == "active"
+                Collection.state == CollectionState.ACTIVE
             ).with_entities(Collection.id)
             exclude += [c.id for c in collection_ids_query]
 

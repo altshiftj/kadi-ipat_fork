@@ -20,7 +20,9 @@ from kadi.ext.db import db
 from kadi.lib.api.core import json_error_response
 from kadi.lib.format import filesize
 from kadi.modules.records.models import File
+from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Upload
+from kadi.modules.records.models import UploadState
 from kadi.modules.records.schemas import FileSchema
 
 
@@ -83,7 +85,8 @@ def check_upload_user_quota(user=None, additional_size=0):
     if max_quota is not None:
         total_file_size = (
             user.files.filter(
-                File.storage_type == const.STORAGE_TYPE_LOCAL, File.state == "active"
+                File.storage_type == const.STORAGE_TYPE_LOCAL,
+                File.state == FileState.ACTIVE,
             )
             .with_entities(db.func.sum(File.size))
             .scalar()
@@ -94,7 +97,7 @@ def check_upload_user_quota(user=None, additional_size=0):
         total_upload_size = (
             user.uploads.filter(
                 Upload.storage_type == const.STORAGE_TYPE_LOCAL,
-                Upload.state in ["active", "processing"],
+                Upload.state in [UploadState.ACTIVE, UploadState.PROCESSING],
             )
             .with_entities(db.func.sum(Upload.size))
             .scalar()

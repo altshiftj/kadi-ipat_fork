@@ -14,6 +14,7 @@
 from kadi.lib.web import url_for
 from kadi.modules.collections.core import delete_collection
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.models import CollectionState
 from tests.modules.utils import check_api_post_subject_resource_role
 from tests.utils import check_api_response
 
@@ -91,7 +92,7 @@ def test_restore_collection(
         )
 
         check_api_response(response)
-        assert dummy_collection.state == "active"
+        assert dummy_collection.state == CollectionState.ACTIVE
 
 
 def test_purge_collection(

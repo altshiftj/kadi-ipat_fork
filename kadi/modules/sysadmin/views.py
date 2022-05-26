@@ -34,12 +34,17 @@ from kadi.lib.web import success
 from kadi.lib.web import url_for
 from kadi.modules.accounts.forms import NewUserForm
 from kadi.modules.accounts.models import User
+from kadi.modules.accounts.models import UserState
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.models import CollectionState
 from kadi.modules.groups.models import Group
+from kadi.modules.groups.models import GroupState
 from kadi.modules.notifications.mails import send_test_mail
 from kadi.modules.records.models import File
+from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordState
 from kadi.modules.templates.models import Template
 
 
@@ -48,15 +53,17 @@ from kadi.modules.templates.models import Template
 def view_information():
     """Page for sysadmins to view general information."""
     num_users = User.query.filter(
-        User.state == "active", User.new_user_id.is_(None)
+        User.state == UserState.ACTIVE, User.new_user_id.is_(None)
     ).count()
 
-    num_records = Record.query.filter(Record.state == "active").count()
-    num_collections = Collection.query.filter(Collection.state == "active").count()
+    num_records = Record.query.filter(Record.state == RecordState.ACTIVE).count()
+    num_collections = Collection.query.filter(
+        Collection.state == CollectionState.ACTIVE
+    ).count()
     num_templates = Template.query.filter().count()
-    num_groups = Group.query.filter(Group.state == "active").count()
+    num_groups = Group.query.filter(Group.state == GroupState.ACTIVE).count()
 
-    files_query = File.query.filter(File.state == "active")
+    files_query = File.query.filter(File.state == FileState.ACTIVE)
     num_files = files_query.count()
     local_file_size = (
         files_query.filter(File.storage_type == const.STORAGE_TYPE_LOCAL)

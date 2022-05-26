@@ -42,6 +42,7 @@ from kadi.lib.web import url_for
 from kadi.modules.collections.core import search_collections
 from kadi.modules.collections.export import get_export_data
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.models import CollectionState
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.collections.utils import get_child_collection_records
 from kadi.modules.records.models import Record
@@ -123,7 +124,7 @@ def get_collection(id):
 def get_collection_by_identifier(identifier):
     """Get the collection specified by the given *identifier*."""
     collection = Collection.query.filter_by(
-        identifier=identifier, state="active"
+        identifier=identifier, state=CollectionState.ACTIVE
     ).first_or_404()
 
     if not has_permission(current_user, "read", "collection", collection.id):

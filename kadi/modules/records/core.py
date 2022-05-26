@@ -18,7 +18,9 @@ from sqlalchemy.exc import IntegrityError
 from .files import remove_file
 from .files import remove_temporary_file
 from .models import File
+from .models import FileState
 from .models import Record
+from .models import RecordState
 from .uploads import remove_upload
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
@@ -47,7 +49,7 @@ def create_record(
     license=None,
     extras=None,
     visibility="private",
-    state="active",
+    state=RecordState.ACTIVE,
     tags=None,
 ):
     """Create a new record.
@@ -121,7 +123,7 @@ def update_record(record, tags=None, **kwargs):
         ``license``, the reference to the license object will be updated accordingly.
     :return: ``True`` if the record was updated successfully, ``False`` otherwise.
     """
-    if record.state != "active":
+    if record.state != RecordState.ACTIVE:
         return False
 
     if "description" in kwargs:
@@ -154,8 +156,7 @@ def update_record(record, tags=None, **kwargs):
 def delete_record(record):
     """Delete an existing record.
 
-    This will perform a soft deletion, i.e. the record's state will be set to
-    ``"deleted"``.
+    This will perform a soft deletion, i.e. only the record's state will be changed.
 
     Note that this function issues a database commit.
 
@@ -163,8 +164,8 @@ def delete_record(record):
     """
     revision_created = False
 
-    if record.state == "active":
-        record.state = "deleted"
+    if record.state == RecordState.ACTIVE:
+        record.state = RecordState.DELETED
         revision_created = create_revision(record)
 
     db.session.commit()
@@ -182,8 +183,8 @@ def restore_record(record):
     """
     revision_created = False
 
-    if record.state == "deleted":
-        record.state = "active"
+    if record.state == RecordState.DELETED:
+        record.state = RecordState.ACTIVE
         revision_created = create_revision(record)
 
     db.session.commit()
@@ -453,7 +454,7 @@ def search_records(
         :func:`kadi.lib.resources.utils.search_resources`.
     """
     records_query = get_permitted_objects(current_user, "read", "record").filter(
-        Record.state == "active"
+        Record.state == RecordState.ACTIVE
     )
 
     if visibility in ["private", "public"]:
@@ -488,7 +489,7 @@ def search_records(
 
     if mimetypes:
         records_query = records_query.join(File).filter(
-            File.mimetype.in_(mimetypes), File.state == "active"
+            File.mimetype.in_(mimetypes), File.state == FileState.ACTIVE
         )
 
     record_ids = [r.id for r in records_query.with_entities(Record.id)]

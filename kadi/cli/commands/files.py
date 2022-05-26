@@ -30,11 +30,15 @@ from kadi.ext.db import db
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.tasks.models import Task
+from kadi.lib.tasks.models import TaskState
 from kadi.modules.records.files import remove_file
 from kadi.modules.records.files import remove_temporary_file
 from kadi.modules.records.models import File
+from kadi.modules.records.models import FileState
 from kadi.modules.records.models import TemporaryFile
+from kadi.modules.records.models import TemporaryFileState
 from kadi.modules.records.models import Upload
+from kadi.modules.records.models import UploadState
 from kadi.modules.records.uploads import remove_upload
 
 
@@ -102,7 +106,7 @@ def check():
 
         # If an active file exists in storage, we validate its integrity by verifying
         # its checksum, otherwise there is an inconsistency.
-        if file.state == "active":
+        if file.state == FileState.ACTIVE:
             if storage.exists(filepath):
                 try:
                     storage.validate_checksum(filepath, file.checksum)
@@ -123,11 +127,11 @@ def check():
                 )
 
         # Inactive files will be handled by the periodic cleanup task eventually.
-        elif file.state == "inactive":
+        elif file.state == FileState.INACTIVE:
             pass
 
         # Deleted file objects should not have any data associated with them anymore.
-        elif file.state == "deleted" and storage.exists(filepath):
+        elif file.state == FileState.DELETED and storage.exists(filepath):
             inconsistencies += 1
             inconsistent_items.append(file)
             danger(
@@ -142,24 +146,24 @@ def check():
     for upload in uploads_query.order_by("created_at"):
         # Active uploads will either be handled once they are finished or by the
         # periodic cleanup task eventually.
-        if upload.state == "active":
+        if upload.state == UploadState.ACTIVE:
             pass
 
         # Inactive uploads will be handled by the periodic cleanup task eventually.
-        elif upload.state == "inactive":
+        elif upload.state == UploadState.INACTIVE:
             pass
 
         # If an upload is still processing (which is only relevant for chunked uploads),
         # check if the corresponding task is still pending. If so, it is up to the task
         # to decide if the processing should complete or not, otherwise the task may
         # have been canceled forcefully.
-        elif upload.state == "processing":
+        elif upload.state == UploadState.PROCESSING:
             task = Task.query.filter(
                 Task.name == "kadi.records.merge_chunks",
                 Task.arguments["args"][0].astext == str(upload.id),
             ).first()
 
-            if task.state != "pending":
+            if task.state != TaskState.PENDING:
                 inconsistencies += 1
                 inconsistent_items.append(upload)
                 inconsistent_items.append(task)
@@ -177,7 +181,9 @@ def check():
         filepath = storage.create_filepath(str(temporary_file.id))
 
         # Check if an active temporary file at least exists in storage.
-        if temporary_file.state == "active" and not storage.exists(filepath):
+        if temporary_file.state == TemporaryFileState.ACTIVE and not storage.exists(
+            filepath
+        ):
             inconsistencies += 1
             inconsistent_items.append(temporary_file)
             danger(
@@ -187,7 +193,7 @@ def check():
 
         # Inactive temporary files will be handled by the periodic cleanup task
         # eventually.
-        elif temporary_file.state == "inactive":
+        elif temporary_file.state == TemporaryFileState.INACTIVE:
             pass
 
     # Check the configured local storage path.

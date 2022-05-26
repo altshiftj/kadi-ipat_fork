@@ -21,6 +21,7 @@ from marshmallow.validate import ValidationError
 
 import kadi.lib.constants as const
 from .models import File
+from .models import FileState
 from .models import Record
 from .models import RecordLink
 from .models import Upload
@@ -318,7 +319,7 @@ class FileSchema(KadiSchema):
         name = data.get("name")
         if name is not None and self.record is not None:
             file = self.record.files.filter(
-                File.state == "active", File.name == name
+                File.state == FileState.ACTIVE, File.name == name
             ).first()
 
             if file is not None and (

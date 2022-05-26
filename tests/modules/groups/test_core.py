@@ -18,6 +18,7 @@ from kadi.modules.groups.core import purge_group
 from kadi.modules.groups.core import restore_group
 from kadi.modules.groups.core import update_group
 from kadi.modules.groups.models import Group
+from kadi.modules.groups.models import GroupState
 
 
 def test_create_group(dummy_user):
@@ -52,7 +53,7 @@ def test_delete_group(dummy_group, user_context):
     with user_context():
         delete_group(dummy_group)
 
-        assert dummy_group.state == "deleted"
+        assert dummy_group.state == GroupState.DELETED
         assert dummy_group.revisions.count() == 2
 
 
@@ -62,7 +63,7 @@ def test_restore_group(dummy_group, user_context):
         delete_group(dummy_group)
         restore_group(dummy_group)
 
-        assert dummy_group.state == "active"
+        assert dummy_group.state == GroupState.ACTIVE
         assert dummy_group.revisions.count() == 3
 
 

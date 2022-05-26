@@ -15,8 +15,11 @@ from .utils import initiate_upload
 from kadi.lib.resources.utils import add_link
 from kadi.lib.web import url_for
 from kadi.modules.records.links import create_record_link
+from kadi.modules.records.models import FileState
 from kadi.modules.records.models import RecordLink
+from kadi.modules.records.models import RecordState
 from kadi.modules.records.models import Upload
+from kadi.modules.records.models import UploadState
 from tests.modules.utils import check_api_delete_subject_resource_role
 from tests.utils import check_api_response
 
@@ -28,7 +31,7 @@ def test_delete_record(api_client, dummy_access_token, dummy_record):
     )
 
     check_api_response(response, status_code=204)
-    assert dummy_record.state == "deleted"
+    assert dummy_record.state == RecordState.DELETED
 
 
 def test_remove_record_link(
@@ -113,7 +116,7 @@ def test_delete_file(api_client, dummy_access_token, dummy_file, dummy_record):
     )
 
     check_api_response(response, status_code=204)
-    assert dummy_file.state == "inactive"
+    assert dummy_file.state == FileState.INACTIVE
 
 
 def test_delete_upload(api_client, dummy_access_token, dummy_record):
@@ -127,4 +130,4 @@ def test_delete_upload(api_client, dummy_access_token, dummy_record):
     )
 
     check_api_response(response, status_code=204)
-    assert Upload.query.get(upload_id).state == "inactive"
+    assert Upload.query.get(upload_id).state == UploadState.INACTIVE

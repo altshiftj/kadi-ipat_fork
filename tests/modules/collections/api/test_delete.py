@@ -14,6 +14,7 @@
 from kadi.lib.resources.utils import add_link
 from kadi.lib.web import url_for
 from kadi.modules.collections.core import link_collections
+from kadi.modules.collections.models import CollectionState
 from tests.modules.utils import check_api_delete_subject_resource_role
 from tests.utils import check_api_response
 
@@ -25,7 +26,7 @@ def test_delete_collection(api_client, dummy_access_token, dummy_collection):
     )
 
     check_api_response(response, status_code=204)
-    assert dummy_collection.state == "deleted"
+    assert dummy_collection.state == CollectionState.DELETED
 
 
 def test_remove_collection_record(

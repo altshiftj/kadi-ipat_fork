@@ -34,6 +34,13 @@ from kadi.lib.search.core import SearchableMixin
 from kadi.lib.storage.core import get_storage
 from kadi.lib.tags.core import TaggingMixin
 from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.utils import StringEnum
+
+
+class RecordState(StringEnum):
+    """String enum containing all state values for records."""
+
+    __values__ = [const.MODEL_STATE_ACTIVE, "deleted", "purged"]
 
 
 class Record(
@@ -103,7 +110,7 @@ class Record(
             "title": {"length": {"max": 150}},
             "type": {"length": {"max": 50}},
             "description": {"length": {"max": 10000}},
-            "state": {"values": ["active", "deleted", "purged"]},
+            "state": {"values": RecordState.__values__},
             "visibility": {"values": ["private", "public"]},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
@@ -180,10 +187,7 @@ class Record(
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the record.
-
-    One of ``"active"``, ``"deleted"`` or ``"purged"``.
-    """
+    """The state of the record."""
 
     creator = db.relationship("User", back_populates="records")
 
@@ -227,7 +231,7 @@ class Record(
     @property
     def active_files(self):
         """Get all active files of a record as a query."""
-        return self.files.filter(File.state == "active")
+        return self.files.filter(File.state == FileState.ACTIVE)
 
     @classmethod
     def create(
@@ -242,7 +246,7 @@ class Record(
         license=None,
         extras=None,
         visibility="private",
-        state="active",
+        state=RecordState.ACTIVE,
     ):
         """Create a new record and add it to the database session.
 
@@ -278,7 +282,7 @@ class Record(
 
 
 class RecordLink(SimpleReprMixin, SimpleTimestampMixin, db.Model):
-    """Model to represent directional links between records containing metadata."""
+    """Model to represent directional links between records."""
 
     class Meta:
         """Container to store meta class attributes."""
@@ -333,8 +337,14 @@ class RecordLink(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         return record_link
 
 
+class FileState(StringEnum):
+    """String enum containing all state values for files."""
+
+    __values__ = [const.MODEL_STATE_ACTIVE, "inactive", "deleted"]
+
+
 class File(SimpleReprMixin, StateTimestampMixin, db.Model):
-    """Model to represent files belonging to records."""
+    """Model to represent files."""
 
     class Meta:
         """Container to store meta class attributes."""
@@ -360,7 +370,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
             "name": {"length": {"max": 256}},
             "size": {"range": {"min": 0}},
             "mimetype": {"length": {"max": 256}},
-            "state": {"values": ["active", "inactive", "deleted"]},
+            "state": {"values": FileState.__values__},
             "checksum": {"length": {"max": 256}},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
@@ -373,7 +383,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
             "record_id",
             "name",
             unique=True,
-            postgresql_where=Column("state") == "active",
+            postgresql_where=Column("state") == FileState.ACTIVE,
         ),
     )
 
@@ -417,10 +427,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     """The storage type of the file."""
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the file.
-
-    One of ``"active"``, ``"inactive"`` or ``"deleted"``.
-    """
+    """The state of the file."""
 
     creator = db.relationship("User", back_populates="files")
 
@@ -458,7 +465,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         checksum=None,
         mimetype=const.MIMETYPE_DEFAULT,
         magic_mimetype=None,
-        state="inactive",
+        state=FileState.INACTIVE,
     ):
         """Create a new file and add it to the database session.
 
@@ -494,8 +501,14 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         return file
 
 
+class UploadState(StringEnum):
+    """String enum containing all state values for uploads."""
+
+    __values__ = [const.MODEL_STATE_ACTIVE, "inactive", "processing"]
+
+
 class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
-    """Model to represent uploads of local files belonging to records."""
+    """Model to represent uploads."""
 
     class Meta:
         """Container to store meta class attributes."""
@@ -520,7 +533,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
             "size": {"range": {"min": 0}},
             "chunk_count": {"range": {"min": 1}},
             "mimetype": {"length": {"max": 256}},
-            "state": {"values": ["active", "inactive", "processing"]},
+            "state": {"values": UploadState.__values__},
             "checksum": {"length": {"max": 256}},
             "calculated_checksum": {"length": {"max": 256}},
         }
@@ -579,10 +592,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the upload.
-
-    One of ``"active"``,  ``"inactive"`` or ``"processing"``.
-    """
+    """The state of the upload."""
 
     storage_type = db.Column(db.Text, nullable=False)
     """The storage type of the upload."""
@@ -601,7 +611,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     @property
     def active_chunks(self):
         """Get all active chunks of this upload as query."""
-        return self.chunks.filter(Chunk.state == "active")
+        return self.chunks.filter(Chunk.state == ChunkState.ACTIVE)
 
     @property
     def storage(self):
@@ -636,7 +646,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         checksum=None,
         calculated_checksum=None,
         mimetype=const.MIMETYPE_DEFAULT,
-        state="active",
+        state=UploadState.ACTIVE,
     ):
         """Create a new upload and add it to the database session.
 
@@ -685,6 +695,12 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         return upload
 
 
+class ChunkState(StringEnum):
+    """String enum containing all state values for chunks."""
+
+    __values__ = [const.MODEL_STATE_ACTIVE, "inactive"]
+
+
 class Chunk(SimpleReprMixin, db.Model):
     """Model to represent file chunks."""
 
@@ -695,7 +711,7 @@ class Chunk(SimpleReprMixin, db.Model):
         """See :class:`.SimpleReprMixin`."""
 
         check_constraints = {
-            "state": {"values": ["active", "inactive"]},
+            "state": {"values": ChunkState.__values__},
             "index": {"range": {"min": 0}},
             "size": {"range": {"min": 0}},
         }
@@ -727,16 +743,13 @@ class Chunk(SimpleReprMixin, db.Model):
     Must be a value >= 0.
     """
 
-    state = db.Column(db.Text, default="inactive", index=True, nullable=False)
-    """The state of the chunk.
-
-    One of ``"active"`` or ``"inactive"``.
-    """
+    state = db.Column(db.Text, index=True, nullable=False)
+    """The state of the chunk."""
 
     upload = db.relationship("Upload", back_populates="chunks")
 
     @classmethod
-    def create(cls, *, upload, index, size, state="inactive"):
+    def create(cls, *, upload, index, size, state=ChunkState.INACTIVE):
         """Create a new chunk and add it to the database session.
 
         :param upload: The upload the chunk belongs to.
@@ -751,7 +764,7 @@ class Chunk(SimpleReprMixin, db.Model):
         return chunk
 
     @classmethod
-    def update_or_create(cls, *, upload, index, size, state="inactive"):
+    def update_or_create(cls, *, upload, index, size, state=ChunkState.INACTIVE):
         """Update an existing chunk or create one if it does not exist yet.
 
         See :meth:`create` for an explanation of the parameters.
@@ -774,8 +787,14 @@ class Chunk(SimpleReprMixin, db.Model):
         return chunk
 
 
+class TemporaryFileState(StringEnum):
+    """String enum containing all state values for temporary files."""
+
+    __values__ = [const.MODEL_STATE_ACTIVE, "inactive"]
+
+
 class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
-    """Model to represent temporary files belonging to records.
+    """Model to represent temporary files.
 
     Currently not used anymore, as the only previous usage, packaging multiple record
     files for downloading them, has been replaced with zipping the files on the fly and
@@ -801,7 +820,7 @@ class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
             "name": {"length": {"max": 256}},
             "size": {"range": {"min": 0}},
             "mimetype": {"length": {"max": 256}},
-            "state": {"values": ["active", "inactive"]},
+            "state": {"values": TemporaryFileState.__values__},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
@@ -844,10 +863,7 @@ class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the temporary file.
-
-    One of ``"active"`` or ``"inactive"``.
-    """
+    """The state of the temporary file."""
 
     creator = db.relationship("User", back_populates="temporary_files")
 
@@ -855,7 +871,15 @@ class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
 
     @classmethod
     def create(
-        cls, *, creator, record, name, size, type=None, mimetype=None, state="inactive"
+        cls,
+        *,
+        creator,
+        record,
+        name,
+        size,
+        type=None,
+        mimetype=None,
+        state=TemporaryFileState.INACTIVE,
     ):
         """Create a new temporary file and add it to the database session.
 

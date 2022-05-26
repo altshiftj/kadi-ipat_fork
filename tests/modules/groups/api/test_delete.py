@@ -14,6 +14,7 @@
 from kadi.lib.permissions.core import create_role_rule
 from kadi.lib.permissions.models import RoleRule
 from kadi.lib.web import url_for
+from kadi.modules.groups.models import GroupState
 from tests.modules.utils import check_api_delete_subject_resource_role
 from tests.utils import check_api_response
 
@@ -44,7 +45,7 @@ def test_delete_group(api_client, dummy_access_token, dummy_group):
     )
 
     check_api_response(response, status_code=204)
-    assert dummy_group.state == "deleted"
+    assert dummy_group.state == GroupState.DELETED
 
 
 def test_remove_group_member(

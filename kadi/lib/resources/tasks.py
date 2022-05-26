@@ -24,16 +24,21 @@ from kadi.lib.db import get_class_by_tablename
 from kadi.lib.publication import publish_resource
 from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
+from kadi.lib.tasks.models import TaskState
 from kadi.lib.utils import utcnow
 from kadi.lib.web import get_locale
 from kadi.modules.accounts.core import purge_user
 from kadi.modules.accounts.models import User
+from kadi.modules.accounts.models import UserState
 from kadi.modules.collections.core import purge_collection
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.models import CollectionState
 from kadi.modules.groups.core import purge_group
 from kadi.modules.groups.models import Group
+from kadi.modules.groups.models import GroupState
 from kadi.modules.records.core import purge_record
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordState
 from kadi.modules.records.utils import clean_files
 
 
@@ -50,7 +55,7 @@ def clean_resources(inside_task=False):
     )
 
     # Purge deleted users.
-    users = User.query.filter(User.state == "deleted")
+    users = User.query.filter(User.state == UserState.DELETED)
 
     if inside_task and users.count() > 0:
         current_app.logger.info(f"Purging {users.count()} deleted user(s).")
@@ -62,7 +67,7 @@ def clean_resources(inside_task=False):
 
     # Purge expired records.
     records = Record.query.filter(
-        Record.state == "deleted", Record.last_modified < expiration_date
+        Record.state == RecordState.DELETED, Record.last_modified < expiration_date
     )
 
     if inside_task and records.count() > 0:
@@ -73,7 +78,8 @@ def clean_resources(inside_task=False):
 
     # Purge expired collections.
     collections = Collection.query.filter(
-        Collection.state == "deleted", Collection.last_modified < expiration_date
+        Collection.state == CollectionState.DELETED,
+        Collection.last_modified < expiration_date,
     )
 
     if inside_task and collections.count() > 0:
@@ -84,7 +90,7 @@ def clean_resources(inside_task=False):
 
     # Purge expired groups.
     groups = Group.query.filter(
-        Group.state == "deleted", Group.last_modified < expiration_date
+        Group.state == GroupState.DELETED, Group.last_modified < expiration_date
     )
 
     if inside_task and groups.count() > 0:
@@ -129,7 +135,7 @@ def _publish_resource_task(
             )
 
         if not success:
-            task.state = "failure"
+            task.state = TaskState.FAILURE
 
         task.result = {"template": template}
 
@@ -138,7 +144,7 @@ def _publish_resource_task(
         current_app.logger.exception(e)
 
         db.session.rollback()
-        task.state = "failure"
+        task.state = TaskState.FAILURE
 
     db.session.commit()
     return success
@@ -174,7 +180,7 @@ def start_publish_resource_task(
 
     task = Task.query.filter(
         Task.name == "kadi.resources.publish_resource",
-        Task.state.in_(["pending", "running"]),
+        Task.state.in_([TaskState.PENDING, TaskState.RUNNING]),
         Task.user_id == user.id,
     ).first()
 

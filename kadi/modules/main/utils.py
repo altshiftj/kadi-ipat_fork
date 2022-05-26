@@ -13,6 +13,7 @@
 # limitations under the License.
 from flask_login import current_user
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import escape_like
 from kadi.lib.licenses.models import License
@@ -46,7 +47,7 @@ def get_tags(filter_term="", resource_type=None, user=None):
 
     for model in models:
         tags_query = Tag.query.join(model.tags).filter(
-            model.state == "active",
+            model.state == const.MODEL_STATE_ACTIVE,
             model.id.in_(
                 get_permitted_objects(
                     current_user, "read", model.__tablename__

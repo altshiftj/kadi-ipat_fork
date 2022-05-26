@@ -16,6 +16,7 @@ from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
 from .models import Group
+from .models import GroupState
 from .utils import delete_group_image
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
@@ -38,7 +39,7 @@ def create_group(
     creator=None,
     description="",
     visibility="private",
-    state="active",
+    state=GroupState.ACTIVE,
 ):
     """Create a new group.
 
@@ -95,7 +96,7 @@ def update_group(group, **kwargs):
         :func:`kadi.lib.db.update_object`.
     :return: ``True`` if the group was updated successfully, ``False`` otherwise.
     """
-    if group.state != "active":
+    if group.state != GroupState.ACTIVE:
         return False
 
     if "description" in kwargs:
@@ -121,8 +122,7 @@ def update_group(group, **kwargs):
 def delete_group(group):
     """Delete an existing group.
 
-    This will perform a soft deletion, i.e. the group's state will be set to
-    ``"deleted"``.
+    This will perform a soft deletion, i.e. only the group's state will be changed.
 
     Note that this function issues a database commit.
 
@@ -130,8 +130,8 @@ def delete_group(group):
     """
     revision_created = False
 
-    if group.state == "active":
-        group.state = "deleted"
+    if group.state == GroupState.ACTIVE:
+        group.state = GroupState.DELETED
         revision_created = create_revision(group)
 
     db.session.commit()
@@ -149,8 +149,8 @@ def restore_group(group):
     """
     revision_created = False
 
-    if group.state == "deleted":
-        group.state = "active"
+    if group.state == GroupState.DELETED:
+        group.state = GroupState.ACTIVE
         revision_created = create_revision(group)
 
     db.session.commit()
@@ -202,7 +202,7 @@ def search_groups(
         :func:`kadi.lib.resources.utils.search_resources`.
     """
     groups_query = get_permitted_objects(current_user, "read", "group").filter(
-        Group.state == "active"
+        Group.state == GroupState.ACTIVE
     )
 
     if visibility in ["private", "public"]:

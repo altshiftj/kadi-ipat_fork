@@ -15,6 +15,7 @@ from flask_login import current_user
 
 from .models import Record
 from .models import RecordLink
+from .models import RecordState
 from kadi.ext.db import db
 from kadi.lib.conversion import truncate
 from kadi.lib.exceptions import KadiPermissionError
@@ -137,7 +138,7 @@ def get_permitted_record_links(record_or_id, direction=None, user=None):
 
     record_ids_query = (
         get_permitted_objects(user, "read", "record")
-        .filter(Record.state == "active")
+        .filter(Record.state == RecordState.ACTIVE)
         .with_entities(Record.id)
     )
 

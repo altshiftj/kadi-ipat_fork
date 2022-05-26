@@ -15,6 +15,7 @@ from flask import current_app
 
 from kadi.lib.resources.tasks import clean_resources
 from kadi.modules.accounts.models import User
+from kadi.modules.accounts.models import UserState
 from kadi.modules.collections.core import delete_collection
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.core import delete_group
@@ -39,7 +40,7 @@ def test_clean_resources(
         assert Group.query.one()
         assert User.query.one()
 
-        dummy_user.state = "deleted"
+        dummy_user.state = UserState.DELETED
         monkeypatch.setitem(current_app.config, "RESOURCES_MAX_AGE", 0)
 
         clean_resources()

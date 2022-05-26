@@ -21,7 +21,9 @@ import kadi.lib.constants as const
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.storage.local import create_chunk_storage
+from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Upload
+from kadi.modules.records.models import UploadState
 from kadi.modules.records.uploads import delete_upload
 from kadi.modules.records.uploads import merge_chunks
 from kadi.modules.records.uploads import remove_upload
@@ -31,7 +33,7 @@ from kadi.modules.records.uploads import save_chunk
 def test_delete_upload(dummy_upload):
     """Test if deleting uploads works correctly."""
     delete_upload(dummy_upload)
-    assert dummy_upload.state == "inactive"
+    assert dummy_upload.state == UploadState.INACTIVE
 
 
 def test_remove_upload(db, new_upload):
@@ -108,8 +110,8 @@ def test_merge_chunks_success(dummy_record, new_upload):
     file = merge_chunks(upload)
 
     assert dummy_record.last_modified > prev_timestamp
-    assert upload.state == "inactive"
-    assert file.state == "active"
+    assert upload.state == UploadState.INACTIVE
+    assert file.state == FileState.ACTIVE
     assert file.mimetype == "test/test"
     assert file.magic_mimetype == "text/plain"
     assert file.revisions.count() == 1
@@ -129,8 +131,8 @@ def test_merge_chunks_success(dummy_record, new_upload):
     file = merge_chunks(upload)
 
     assert dummy_record.last_modified > prev_timestamp
-    assert upload.state == "inactive"
-    assert file.state == "active"
+    assert upload.state == UploadState.INACTIVE
+    assert file.state == FileState.ACTIVE
     assert file.mimetype == "text/plain"
     assert file.magic_mimetype == const.MIMETYPE_JSON
     assert file.revisions.count() == 2
@@ -159,8 +161,8 @@ def test_merge_chunks_error(
     with pytest.raises(exception):
         merge_chunks(upload)
 
-    assert upload.state == "inactive"
-    assert dummy_file.state == "active"
+    assert upload.state == UploadState.INACTIVE
+    assert dummy_file.state == FileState.ACTIVE
     assert dummy_file.revisions.count() == 1
     assert dummy_file.storage.exists(
         dummy_file.storage.create_filepath(str(dummy_file.id))

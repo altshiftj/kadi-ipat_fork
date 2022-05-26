@@ -28,8 +28,11 @@ from kadi.modules.records.files import remove_temporary_file
 from kadi.modules.records.files import stream_files
 from kadi.modules.records.files import update_file
 from kadi.modules.records.models import File
+from kadi.modules.records.models import FileState
 from kadi.modules.records.models import TemporaryFile
+from kadi.modules.records.models import TemporaryFileState
 from kadi.modules.records.models import Upload
+from kadi.modules.records.models import UploadState
 from kadi.modules.records.uploads import save_chunk
 
 
@@ -53,10 +56,10 @@ def test_delete_file(dummy_file, dummy_record, new_upload, user_context):
     with user_context():
         delete_file(dummy_file)
 
-        assert dummy_file.state == "inactive"
+        assert dummy_file.state == FileState.INACTIVE
         assert dummy_file.revisions.count() == 2
         assert dummy_record.last_modified != prev_timestamp
-        assert upload.state == "inactive"
+        assert upload.state == UploadState.INACTIVE
 
 
 def test_remove_file(db, new_file, new_upload):
@@ -73,7 +76,7 @@ def test_remove_file(db, new_file, new_upload):
     remove_file(file, delete_from_db=False)
     db.session.commit()
 
-    assert file.state == "deleted"
+    assert file.state == FileState.DELETED
     assert file.revisions.count() == 1
     assert not Upload.query.all()
     assert not os.listdir(file.storage.root_directory)
@@ -150,7 +153,7 @@ def test_remove_temporary_file(db, dummy_record, dummy_user):
         record=dummy_record,
         name="test.txt",
         size=len(file_data),
-        state="active",
+        state=TemporaryFileState.ACTIVE,
     )
     db.session.commit()
 

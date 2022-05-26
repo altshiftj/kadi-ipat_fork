@@ -33,6 +33,7 @@ from kadi.modules.collections.core import link_collections
 from kadi.modules.collections.core import purge_collection as _purge_collection
 from kadi.modules.collections.core import restore_collection as _restore_collection
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.models import CollectionState
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
 from kadi.modules.records.models import Record
@@ -149,7 +150,10 @@ def restore_collection(id):
     """
     collection = Collection.query.get_or_404(id)
 
-    if collection.state != "deleted" or collection.creator != current_user:
+    if (
+        collection.state != CollectionState.DELETED
+        or collection.creator != current_user
+    ):
         return json_error_response(404)
 
     _restore_collection(collection)
@@ -169,7 +173,10 @@ def purge_collection(id):
     """
     collection = Collection.query.get_or_404(id)
 
-    if collection.state != "deleted" or collection.creator != current_user:
+    if (
+        collection.state != CollectionState.DELETED
+        or collection.creator != current_user
+    ):
         return json_error_response(404)
 
     _purge_collection(collection)

@@ -19,6 +19,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import MetaData
 from sqlalchemy_utils.types.encrypted.encrypted_type import AesEngine
 
+import kadi.lib.constants as const
 from kadi.lib.exceptions import KadiDecryptionKeyError
 
 
@@ -58,7 +59,7 @@ class KadiModel(Model):
 class KadiBaseQuery(BaseQuery):
     """Custom SQLAlchemy query class."""
 
-    def get_active(self, ident, attr="state", value="active"):
+    def get_active(self, ident, attr="state", value=const.MODEL_STATE_ACTIVE):
         """Convenience method to get an active item.
 
         In this context active means having some state attribute set to a specific
@@ -80,7 +81,7 @@ class KadiBaseQuery(BaseQuery):
 
         return None
 
-    def get_active_or_404(self, ident, attr="state", value="active"):
+    def get_active_or_404(self, ident, attr="state", value=const.MODEL_STATE_ACTIVE):
         """Convenience method to get an active item or abort with 404.
 
         Uses :meth:`get_active`, but aborts with an exception if no active item was

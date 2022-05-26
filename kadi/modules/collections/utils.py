@@ -14,8 +14,10 @@
 from flask_login import current_user
 
 from .models import Collection
+from .models import CollectionState
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordState
 
 
 def get_parent_collections(collection, user=None):
@@ -35,7 +37,7 @@ def get_parent_collections(collection, user=None):
 
     collection_ids_query = (
         get_permitted_objects(user, "read", "collection")
-        .filter(Collection.state == "active")
+        .filter(Collection.state == CollectionState.ACTIVE)
         .with_entities(Collection.id)
     )
     collection_ids = {c.id for c in collection_ids_query}
@@ -69,7 +71,7 @@ def get_child_collections(collection, user=None):
 
     collection_ids_query = (
         get_permitted_objects(user, "read", "collection")
-        .filter(Collection.state == "active")
+        .filter(Collection.state == CollectionState.ACTIVE)
         .with_entities(Collection.id)
     )
     collection_ids = {c.id for c in collection_ids_query}
@@ -114,7 +116,7 @@ def get_child_collection_records(collection, actions=None, user=None):
     collection_ids = [collection.id] + [c.id for c in child_collections]
 
     records_query = get_permitted_objects(user, "read", "record").filter(
-        Record.state == "active"
+        Record.state == RecordState.ACTIVE
     )
 
     for action in set(actions):

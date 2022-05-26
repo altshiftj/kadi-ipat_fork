@@ -16,6 +16,7 @@ from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
 from .models import Collection
+from .models import CollectionState
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import acquire_lock
@@ -40,7 +41,7 @@ def create_collection(
     creator=None,
     description="",
     visibility="private",
-    state="active",
+    state=CollectionState.ACTIVE,
     tags=None,
 ):
     """Create a new collection.
@@ -106,7 +107,7 @@ def update_collection(collection, tags=None, **kwargs):
         :func:`kadi.lib.db.update_object`.
     :return: ``True`` if the collection was updated successfully, ``False`` otherwise.
     """
-    if collection.state != "active":
+    if collection.state != CollectionState.ACTIVE:
         return False
 
     if "description" in kwargs:
@@ -136,8 +137,7 @@ def update_collection(collection, tags=None, **kwargs):
 def delete_collection(collection):
     """Delete an existing collection.
 
-    This will perform a soft deletion, i.e. the collection's state will be set to
-    ``"deleted"``.
+    This will perform a soft deletion, i.e. only the collection's state will be changed.
 
     Note that this function issues a database commit.
 
@@ -145,8 +145,8 @@ def delete_collection(collection):
     """
     revision_created = False
 
-    if collection.state == "active":
-        collection.state = "deleted"
+    if collection.state == CollectionState.ACTIVE:
+        collection.state = CollectionState.DELETED
         revision_created = create_revision(collection)
 
     db.session.commit()
@@ -164,8 +164,8 @@ def restore_collection(collection):
     """
     revision_created = False
 
-    if collection.state == "deleted":
-        collection.state = "active"
+    if collection.state == CollectionState.DELETED:
+        collection.state = CollectionState.ACTIVE
         revision_created = create_revision(collection)
 
     db.session.commit()
@@ -270,7 +270,7 @@ def search_collections(
     """
     collections_query = get_permitted_objects(
         current_user, "read", "collection"
-    ).filter(Collection.state == "active")
+    ).filter(Collection.state == CollectionState.ACTIVE)
 
     if visibility in ["private", "public"]:
         collections_query = collections_query.filter(

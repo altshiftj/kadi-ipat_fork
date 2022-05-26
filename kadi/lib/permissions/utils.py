@@ -28,6 +28,7 @@ from kadi.lib.db import get_class_by_tablename
 from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
+from kadi.modules.groups.models import GroupState
 
 
 def permission_required(action, object_name, object_id_identifier, status_code=403):
@@ -172,7 +173,7 @@ def get_group_roles(object_name, object_id=None):
     group_roles_query = (
         db.session.query(Group, Role)
         .join(Group.roles)
-        .filter(Role.object == object_name, Group.state == "active")
+        .filter(Role.object == object_name, Group.state == GroupState.ACTIVE)
     )
 
     if object_id:

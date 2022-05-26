@@ -15,7 +15,9 @@ import pytest
 
 from kadi.lib.permissions.models import Role
 from kadi.lib.web import url_for
+from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordState
 from tests.utils import check_view_response
 
 
@@ -191,7 +193,7 @@ def test_delete_record(client, dummy_record, user_session):
         response = client.post(url_for("records.delete_record", id=dummy_record.id))
 
         check_view_response(response, status_code=302)
-        assert dummy_record.state == "deleted"
+        assert dummy_record.state == RecordState.DELETED
 
 
 def test_view_file(client, dummy_file, dummy_record, user_session):
@@ -231,4 +233,4 @@ def test_delete_file(client, dummy_file, dummy_record, user_session):
         )
 
         check_view_response(response, status_code=302)
-        assert dummy_file.state == "inactive"
+        assert dummy_file.state == FileState.INACTIVE

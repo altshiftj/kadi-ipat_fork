@@ -36,6 +36,7 @@ from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.tags.models import Tag
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordState
 
 
 class BaseCollectionForm(KadiForm):
@@ -155,7 +156,7 @@ class NewCollectionForm(BaseCollectionForm):
         record_ids_query = (
             get_permitted_objects(user, "read", "record")
             .intersect(get_permitted_objects(user, "link", "record"))
-            .filter(Record.state == "active")
+            .filter(Record.state == RecordState.ACTIVE)
             .with_entities(Record.id)
         )
 

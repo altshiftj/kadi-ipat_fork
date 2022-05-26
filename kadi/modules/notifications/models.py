@@ -21,7 +21,7 @@ from kadi.lib.utils import utcnow
 
 
 class Notification(SimpleReprMixin, db.Model):
-    """Model to represent user notifications."""
+    """Model to represent notifications."""
 
     class Meta:
         """Container to store meta class attributes."""

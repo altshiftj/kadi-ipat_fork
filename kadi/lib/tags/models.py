@@ -20,7 +20,7 @@ from kadi.lib.utils import SimpleReprMixin
 
 
 class Tag(SimpleReprMixin, db.Model):
-    """Model to represent object tags."""
+    """Model to represent tags."""
 
     class Meta:
         """Container to store meta class attributes."""

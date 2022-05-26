@@ -56,6 +56,10 @@ URL_RTD_LATEST = "https://kadi4mat.readthedocs.io/en/latest"
 STORAGE_TYPE_LOCAL = "local"
 
 
+# Active state value for all stateful models.
+MODEL_STATE_ACTIVE = "active"
+
+
 # All API versions that are currently available. Defined here, as these are also used in
 # places where no application context is available.
 API_VERSIONS = ["1.0"]

@@ -18,6 +18,7 @@ from flask import send_file
 from flask_login import current_user
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
@@ -32,6 +33,7 @@ from kadi.lib.storage.misc import create_misc_storage
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
+from kadi.modules.accounts.models import UserState
 
 
 @bp.get("/users/<int:id>/image", v=None)
@@ -89,7 +91,8 @@ def select_users(qparams):
 
         if (
             resource is not None
-            and getattr(resource, "state", "active") == "active"
+            and getattr(resource, "state", const.MODEL_STATE_ACTIVE)
+            == const.MODEL_STATE_ACTIVE
             and has_permission(current_user, "read", object_name, object_id)
         ):
             user_ids_query = get_user_roles(
@@ -108,7 +111,7 @@ def select_users(qparams):
                     model.username.ilike(f"%{escape_like(qparams['term'])}%"),
                 ),
                 User.id.notin_(excluded_ids),
-                User.state == "active",
+                User.state == UserState.ACTIVE,
             )
             .with_entities(
                 model.user_id,

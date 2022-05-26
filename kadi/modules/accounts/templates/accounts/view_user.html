@@ -25,10 +25,10 @@
              src="{{ url_for('api.preview_user_image', id=user.id) }}">
       {% endif %}
 
-      {% if user.state in ["inactive", "deleted"] %}
+      {% if user.state in [UserState.INACTIVE, UserState.DELETED] %}
         <h5>
           <span class="badge badge-danger">
-            {% if user.state == "inactive" %}
+            {% if user.state == UserState.INACTIVE %}
               {% trans %}Inactive{% endtrans %}
             {% else %}
               {% trans %}Deleted{% endtrans %}

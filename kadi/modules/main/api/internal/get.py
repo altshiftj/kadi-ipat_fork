@@ -15,6 +15,7 @@ from flask_login import current_user
 from flask_login import login_required
 from marshmallow.fields import DateTime
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
@@ -114,7 +115,9 @@ def search_resources(qparams):
         )
 
         if hasattr(model, "state"):
-            resources_query = resources_query.filter(model.state == "active")
+            resources_query = resources_query.filter(
+                model.state == const.MODEL_STATE_ACTIVE
+            )
 
         resource_queries.append(resources_query)
 

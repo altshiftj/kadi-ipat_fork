@@ -16,6 +16,7 @@ from uuid import uuid4
 from flask_login import current_user
 
 from .models import Group
+from .models import GroupState
 from kadi.lib.permissions.models import Role
 from kadi.lib.storage.misc import delete_thumbnail
 from kadi.lib.storage.misc import save_as_thumbnail
@@ -37,7 +38,9 @@ def get_user_groups(user=None):
     group_ids_query = user.roles.filter(Role.object == "group").with_entities(
         Role.object_id
     )
-    return Group.query.filter(Group.id.in_(group_ids_query), Group.state == "active")
+    return Group.query.filter(
+        Group.id.in_(group_ids_query), Group.state == GroupState.ACTIVE
+    )
 
 
 def save_group_image(group, file_object):

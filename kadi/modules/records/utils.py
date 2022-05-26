@@ -18,8 +18,10 @@ from flask import current_app
 from .files import remove_file
 from .files import remove_temporary_file
 from .models import File
+from .models import FileState
 from .models import TemporaryFile
 from .models import Upload
+from .models import UploadState
 from .uploads import remove_upload
 from kadi.ext.db import db
 from kadi.lib.utils import utcnow
@@ -45,10 +47,11 @@ def clean_files(inside_task=False):
     uploads = Upload.query.filter(
         db.or_(
             db.and_(
-                Upload.state == "active", Upload.last_modified < active_expiration_date
+                Upload.state == UploadState.ACTIVE,
+                Upload.last_modified < active_expiration_date,
             ),
             db.and_(
-                Upload.state == "inactive",
+                Upload.state == UploadState.INACTIVE,
                 Upload.last_modified < inactive_expiration_date,
             ),
         )
@@ -67,7 +70,7 @@ def clean_files(inside_task=False):
         seconds=current_app.config["INACTIVE_FILES_MAX_AGE"]
     )
     files = File.query.filter(
-        File.state == "inactive", File.last_modified < expiration_date
+        File.state == FileState.INACTIVE, File.last_modified < expiration_date
     )
 
     if inside_task and files.count() > 0:

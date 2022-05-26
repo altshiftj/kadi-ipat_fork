@@ -19,6 +19,7 @@ from kadi.lib.api.core import json_response
 from kadi.lib.permissions.core import set_system_role
 from kadi.lib.permissions.schemas import RoleSchema
 from kadi.modules.accounts.models import User
+from kadi.modules.accounts.models import UserState
 from kadi.modules.sysadmin.utils import sysadmin_required
 
 
@@ -49,10 +50,10 @@ def toggle_user_state(id):
     if user.is_merged:
         return json_error_response(404)
 
-    if user.state == "active":
-        user.state = "inactive"
-    elif user.state == "inactive":
-        user.state = "active"
+    if user.state == UserState.ACTIVE:
+        user.state = UserState.INACTIVE
+    elif user.state == UserState.INACTIVE:
+        user.state = UserState.ACTIVE
 
     db.session.commit()
     return json_response(204)

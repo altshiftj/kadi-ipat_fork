@@ -26,6 +26,7 @@ from kadi.modules.collections.core import create_collection
 from kadi.modules.groups.core import create_group
 from kadi.modules.records.core import create_record
 from kadi.modules.records.models import File
+from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Upload
 from kadi.modules.templates.core import create_template
 
@@ -124,7 +125,7 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
             name=f"dummy_{count}.jpg",
             size=len(buffer),
             checksum=hashlib.md5(buffer).hexdigest(),
-            state="active",
+            state=FileState.ACTIVE,
             **kwargs,
         )
         db.session.flush()
@@ -161,7 +162,7 @@ def dummy_file(db, dummy_image, dummy_record, dummy_user):
         checksum=hashlib.md5(buffer).hexdigest(),
         mimetype="image/jpeg",
         magic_mimetype="image/jpeg",
-        state="active",
+        state=FileState.ACTIVE,
     )
     db.session.flush()
 

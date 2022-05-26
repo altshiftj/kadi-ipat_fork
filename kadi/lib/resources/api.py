@@ -14,6 +14,7 @@
 from flask import render_template
 from flask_login import current_user
 
+import kadi.lib.constants as const
 from .utils import add_link as _add_link
 from .utils import remove_link as _remove_link
 from kadi.ext.db import db
@@ -228,7 +229,7 @@ def get_selected_resources(
             model.identifier.ilike(f"%{escape_like(filter_term)}%"),
         ),
         model.id.notin_(exclude),
-        model.state == "active",
+        model.state == const.MODEL_STATE_ACTIVE,
     )
 
     for action in set(actions):

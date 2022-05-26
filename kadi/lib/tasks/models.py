@@ -22,6 +22,13 @@ from kadi.lib.db import composite_index
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.utils import StringEnum
+
+
+class TaskState(StringEnum):
+    """String enum containing all state values for tasks."""
+
+    __values__ = ["pending", "running", "revoked", "success", "failure"]
 
 
 class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
@@ -35,9 +42,7 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
         check_constraints = {
             "progress": {"range": {"min": 0, "max": 100}},
-            "state": {
-                "values": ["pending", "running", "revoked", "success", "failure"],
-            },
+            "state": {"values": TaskState.__values__},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
@@ -79,10 +84,7 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """The optional result of the task, depending on the type of task."""
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the task.
-
-    One of ``"pending"``, ``"running"``, ``"revoked"``, ``"success"`` or ``"failure"``.
-    """
+    """The state of the task."""
 
     creator = db.relationship("User", back_populates="tasks")
 
@@ -95,26 +97,26 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         process).
         """
         db.session.refresh(self)
-        return self.state == "revoked"
+        return self.state == TaskState.REVOKED
 
     @property
     def pretty_state(self):
         """Return the state of a task in a human-readable and translated format."""
-        if self.state == "pending":
+        if self.state == TaskState.PENDING:
             return _("Pending")
-        if self.state == "running":
+        if self.state == TaskState.RUNNING:
             return _("Running")
-        if self.state == "success":
+        if self.state == TaskState.SUCCESS:
             return _("Success")
-        if self.state == "failure":
+        if self.state == TaskState.FAILURE:
             return _("Failure")
-        if self.state == "revoked":
+        if self.state == TaskState.REVOKED:
             return _("Revoked")
 
         return _("Unknown")
 
     @classmethod
-    def create(cls, *, creator, name, args=None, kwargs=None, state="pending"):
+    def create(cls, *, creator, name, args=None, kwargs=None, state=TaskState.PENDING):
         """Create a new task and add it to the database session.
 
         :param creator: The user that started the task.
@@ -135,13 +137,9 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         return task
 
     def revoke(self):
-        """Revoke a task.
-
-        Changes the task's state to ``"revoked"`` if the task is still ``"pending"`` or
-        ``"running"``.
-        """
-        if self.state in ["pending", "running"]:
-            self.state = "revoked"
+        """Revoke a task if it is still pending or running."""
+        if self.state in [TaskState.PENDING, TaskState.RUNNING]:
+            self.state = TaskState.REVOKED
 
     def update_progress(self, percent):
         """Update a tasks progress.

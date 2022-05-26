@@ -22,6 +22,7 @@ from elasticsearch_dsl import Search
 from elasticsearch_dsl import tokenizer
 from flask import current_app
 
+import kadi.lib.constants as const
 from .elasticsearch import es
 from kadi.ext.db import db
 from kadi.lib.format import timestamp
@@ -144,7 +145,10 @@ class SearchableMixin:
 
         for obj in session.dirty:
             if isinstance(obj, cls) and session.is_modified(obj):
-                if getattr(obj, "state", "active") == "active":
+                if (
+                    getattr(obj, "state", const.MODEL_STATE_ACTIVE)
+                    == const.MODEL_STATE_ACTIVE
+                ):
                     session._changes["add"].add(obj)
                     session._changes["remove"].discard(obj)
                 else:

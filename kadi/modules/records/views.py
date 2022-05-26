@@ -35,6 +35,7 @@ from .forms import LinkRecordForm
 from .forms import NewRecordForm
 from .links import create_record_link
 from .models import File
+from .models import FileState
 from .models import Record
 from .previews import get_preview_scripts
 from .schemas import FileSchema
@@ -58,6 +59,7 @@ from kadi.lib.web import success
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.models import CollectionState
 from kadi.modules.groups.models import Group
 from kadi.modules.templates.models import Template
 
@@ -81,7 +83,8 @@ def records(qparams):
         collections = (
             get_permitted_objects(current_user, "read", "collection")
             .filter(
-                Collection.state == "active", Collection.id.in_(qparams["collection"])
+                Collection.state == CollectionState.ACTIVE,
+                Collection.id.in_(qparams["collection"]),
             )
             .with_entities(Collection.id, Collection.identifier)
         )
@@ -211,6 +214,7 @@ def view_record(id):
         "records/view_record.html",
         record=record,
         publication_providers=get_publication_providers(record),
+        FileState=FileState,
     )
 
 

@@ -14,6 +14,7 @@
 from kadi.lib.web import url_for
 from kadi.modules.groups.core import delete_group
 from kadi.modules.groups.models import Group
+from kadi.modules.groups.models import GroupState
 from tests.modules.utils import check_api_post_subject_resource_role
 from tests.utils import check_api_response
 
@@ -48,7 +49,7 @@ def test_restore_group(api_client, db, dummy_access_token, dummy_group, user_con
         )
 
         check_api_response(response)
-        assert dummy_group.state == "active"
+        assert dummy_group.state == GroupState.ACTIVE
 
 
 def test_purge_group(api_client, db, dummy_access_token, dummy_group, user_context):

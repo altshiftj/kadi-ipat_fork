@@ -21,7 +21,7 @@ from kadi.modules.records.extras import ExtrasJSONB
 
 
 class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
-    """Model to represent generic templates."""
+    """Model to represent templates."""
 
     class Meta:
         """Container to store meta class attributes."""

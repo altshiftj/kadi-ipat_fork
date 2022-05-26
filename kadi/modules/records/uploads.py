@@ -16,7 +16,10 @@ from mimetypes import guess_type
 import kadi.lib.constants as const
 from .files import get_custom_mimetype
 from .models import Chunk
+from .models import ChunkState
 from .models import File
+from .models import FileState
+from .models import UploadState
 from kadi.ext.db import db
 from kadi.lib.db import acquire_lock
 from kadi.lib.db import update_object
@@ -28,12 +31,12 @@ from kadi.lib.utils import signal_resource_change
 def delete_upload(upload):
     """Delete an existing upload.
 
-    This will mark the upload for deletion, i.e. the upload's state will be set to
-    ``"inactive"``.
+    This will mark the upload for deletion, i.e. only the upload's state will be
+    changed.
 
     :param upload: The upload to delete.
     """
-    upload.state = "inactive"
+    upload.state = UploadState.INACTIVE
 
 
 def remove_upload(upload):
@@ -100,10 +103,10 @@ def save_chunk(*, upload, file_object, index, size, checksum=None):
         if checksum:
             chunk_storage.validate_checksum(filepath, checksum)
 
-        chunk.state = "active"
+        chunk.state = ChunkState.ACTIVE
 
     except:
-        chunk.state = "inactive"
+        chunk.state = ChunkState.INACTIVE
         raise
 
     finally:
@@ -205,7 +208,7 @@ def complete_file_upload(upload):
             file = acquire_lock(upload.file)
 
             # Check if the file still exists and is active.
-            if file is None or file.state != "active":
+            if file is None or file.state != FileState.ACTIVE:
                 # Release the file lock.
                 db.session.commit()
                 return None
@@ -234,9 +237,12 @@ def complete_file_upload(upload):
                 mimetype = guess_type(file.name)[0] or magic_mimetype
 
         update_object(
-            file, mimetype=mimetype, magic_mimetype=magic_mimetype, state="active"
+            file,
+            mimetype=mimetype,
+            magic_mimetype=magic_mimetype,
+            state=FileState.ACTIVE,
         )
-        upload.state = "inactive"
+        upload.state = UploadState.INACTIVE
 
         if db.session.is_modified(file):
             file.record.update_timestamp()
@@ -267,6 +273,6 @@ def complete_file_upload(upload):
 
                 delete_file(upload.file, revision_user=upload.creator)
 
-        upload.state = "inactive"
+        upload.state = UploadState.INACTIVE
         db.session.commit()
         raise

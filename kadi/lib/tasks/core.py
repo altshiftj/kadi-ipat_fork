@@ -19,6 +19,7 @@ from celery.signals import task_prerun
 from flask import current_app
 
 from .models import Task
+from .models import TaskState
 from kadi.ext.celery import celery
 from kadi.ext.db import db
 from kadi.modules.notifications.models import Notification
@@ -31,8 +32,8 @@ def _task_prerun(task_id, **kwargs):
     if "_meta" in kwargs and kwargs["_meta"]["keep"]:
         task = Task.query.get(task_id)
 
-        if task.state == "pending":
-            task.state = "running"
+        if task.state == TaskState.PENDING:
+            task.state = TaskState.RUNNING
             db.session.commit()
 
 
@@ -43,13 +44,13 @@ def _task_postrun(task_id, state, **kwargs):
     if "_meta" in kwargs and kwargs["_meta"]["keep"]:
         task = Task.query.get(task_id)
 
-        if task.state == "running":
+        if task.state == TaskState.RUNNING:
             if state == states.SUCCESS:
-                task.state = "success"
+                task.state = TaskState.SUCCESS
             elif state == states.REVOKED:
-                task.state = "revoked"
+                task.state = TaskState.REVOKED
             else:
-                task.state = "failure"
+                task.state = TaskState.FAILURE
 
             db.session.commit()
 

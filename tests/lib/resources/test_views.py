@@ -18,8 +18,11 @@ from kadi.lib.resources.views import add_roles
 from kadi.lib.resources.views import copy_roles
 from kadi.lib.resources.views import remove_roles
 from kadi.modules.accounts.models import User
+from kadi.modules.accounts.models import UserState
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.models import CollectionState
 from kadi.modules.groups.models import Group
+from kadi.modules.groups.models import GroupState
 
 
 def test_add_links(dummy_record, dummy_user, new_collection, new_user):
@@ -27,7 +30,7 @@ def test_add_links(dummy_record, dummy_user, new_collection, new_user):
     valid_collection = new_collection()
     invalid_collection_ids = [
         new_collection(creator=new_user()).id,
-        new_collection(state="deleted").id,
+        new_collection(state=CollectionState.DELETED).id,
     ]
 
     add_links(
@@ -44,7 +47,7 @@ def test_add_roles(dummy_record, dummy_user, new_group, new_user):
     """Test if adding roles in view functions works correctly."""
     user = new_user()
     invalid_user = new_user()
-    invalid_user.state = "inactive"
+    invalid_user.state = UserState.INACTIVE
 
     add_roles(
         User,
@@ -59,7 +62,7 @@ def test_add_roles(dummy_record, dummy_user, new_group, new_user):
 
     group = new_group()
     deleted_group = new_group()
-    deleted_group.state = "deleted"
+    deleted_group.state = GroupState.DELETED
     non_readable_group = new_group(creator=user)
 
     add_roles(

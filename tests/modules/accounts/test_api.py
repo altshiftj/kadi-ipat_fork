@@ -15,6 +15,7 @@ import pytest
 
 from kadi.lib.permissions.models import Role
 from kadi.lib.web import url_for
+from kadi.modules.accounts.models import UserState
 from kadi.modules.accounts.utils import save_user_image
 from tests.utils import check_api_response
 
@@ -63,7 +64,7 @@ def test_toggle_user_state(client, dummy_user, user_session):
         response = client.patch(url_for("api.toggle_user_state", id=dummy_user.id))
 
         check_api_response(response, status_code=204)
-        assert dummy_user.state == "inactive"
+        assert dummy_user.state == UserState.INACTIVE
 
 
 def test_toggle_user_sysadmin(client, dummy_user, user_session):
@@ -85,7 +86,7 @@ def test_delete_user(client, dummy_user, user_session):
         response = client.delete(url_for("api.delete_user", id=dummy_user.id))
 
         check_api_response(response, status_code=204)
-        assert dummy_user.state == "deleted"
+        assert dummy_user.state == UserState.DELETED
 
 
 def test_get_users(api_client, dummy_access_token):

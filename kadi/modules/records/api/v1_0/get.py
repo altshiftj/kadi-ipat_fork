@@ -39,21 +39,26 @@ from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.tasks.models import Task
+from kadi.lib.tasks.models import TaskState
 from kadi.lib.utils import compact_json
 from kadi.lib.web import download_bytes
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.models import CollectionState
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.records.core import search_records
 from kadi.modules.records.export import get_export_data
 from kadi.modules.records.files import download_file as _download_file
 from kadi.modules.records.files import stream_files
 from kadi.modules.records.models import File
+from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordLink
+from kadi.modules.records.models import RecordState
 from kadi.modules.records.models import Upload
+from kadi.modules.records.models import UploadState
 from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import RecordLinkSchema
 from kadi.modules.records.schemas import RecordSchema
@@ -148,7 +153,8 @@ def get_records(page, per_page, qparams):
         collection_ids_query = (
             get_permitted_objects(current_user, "read", "collection")
             .filter(
-                Collection.state == "active", Collection.id.in_(qparams["collection"])
+                Collection.state == CollectionState.ACTIVE,
+                Collection.id.in_(qparams["collection"]),
             )
             .with_entities(Collection.id)
         )
@@ -209,7 +215,7 @@ def get_record(id):
 def get_record_by_identifier(identifier):
     """Get the record specified by the given *identifier*."""
     record = Record.query.filter_by(
-        identifier=identifier, state="active"
+        identifier=identifier, state=RecordState.ACTIVE
     ).first_or_404()
 
     if not has_permission(current_user, "read", "record", record.id):
@@ -252,7 +258,7 @@ def get_record_links(id, page, per_page, qparams):
 
     record_ids_query = (
         get_permitted_objects(current_user, "read", "record")
-        .filter(Record.state == "active")
+        .filter(Record.state == RecordState.ACTIVE)
         .with_entities(Record.id)
     )
 
@@ -708,7 +714,7 @@ def get_file_revision(record_id, revision_id):
     view_file_url = None
     file = File.query.get(revision.file.id)
 
-    if file.state == "active":
+    if file.state == FileState.ACTIVE:
         view_file_url = url_for(
             "records.view_file", record_id=record.id, file_id=file.id
         )
@@ -741,7 +747,7 @@ def get_uploads(id):
     record = Record.query.get_active_or_404(id)
     uploads = record.uploads.filter(
         Upload.user_id == current_user.id,
-        Upload.state != "inactive",
+        Upload.state != UploadState.INACTIVE,
         Upload.upload_type == "chunked",
     ).order_by(Upload.created_at)
 
@@ -778,11 +784,11 @@ def get_upload_status(record_id, upload_id):
 
     data = UploadSchema().dump(upload)
 
-    if upload.state != "active":
+    if upload.state != UploadState.ACTIVE:
         task = Task.query.filter(
             Task.name == "kadi.records.merge_chunks",
             Task.arguments["args"][0].astext == str(upload.id),
-            Task.state != "revoked",
+            Task.state != TaskState.REVOKED,
         ).first()
 
         # If no task exists, it was either revoked, the upload never got finished or no
@@ -790,11 +796,11 @@ def get_upload_status(record_id, upload_id):
         if task is None:
             return json_error_response(404)
 
-        if task.state in ["pending", "running"]:
+        if task.state in [TaskState.PENDING, TaskState.RUNNING]:
             data["_meta"] = {"progress": task.progress}
-        elif task.state == "failure":
+        elif task.state == TaskState.FAILURE:
             data["_meta"] = {"error": task.result["error"]}
-        elif task.state == "success":
+        elif task.state == TaskState.SUCCESS:
             file = File.query.get(task.result["file"])
             data["_meta"] = {"file": FileSchema().dump(file)}
 

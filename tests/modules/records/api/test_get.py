@@ -22,6 +22,7 @@ from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.web import url_for
 from kadi.modules.records.links import create_record_link
 from kadi.modules.records.models import TemporaryFile
+from kadi.modules.records.models import TemporaryFileState
 from tests.utils import check_api_response
 
 
@@ -79,7 +80,7 @@ def test_download_temporary_file(client, db, dummy_record, dummy_user, user_sess
         record=dummy_record,
         name="test.txt",
         size=len(file_data),
-        state="active",
+        state=TemporaryFileState.ACTIVE,
     )
     db.session.commit()
 

@@ -23,8 +23,10 @@ from kadi import __version__
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.models import CollectionState
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordState
 from kadi.modules.records.schemas import RecordSchema
 
 
@@ -42,13 +44,13 @@ def index():
 
     records = (
         get_permitted_objects(current_user, "read", "record")
-        .filter(Record.state == "active")
+        .filter(Record.state == RecordState.ACTIVE)
         .order_by(Record.last_modified.desc())
         .limit(6)
     )
     collections = (
         get_permitted_objects(current_user, "read", "collection")
-        .filter(Collection.state == "active")
+        .filter(Collection.state == CollectionState.ACTIVE)
         .order_by(Collection.last_modified.desc())
         .limit(4)
     )

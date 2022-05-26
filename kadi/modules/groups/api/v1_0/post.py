@@ -29,6 +29,7 @@ from kadi.modules.groups.core import create_group
 from kadi.modules.groups.core import purge_group as _purge_group
 from kadi.modules.groups.core import restore_group as _restore_group
 from kadi.modules.groups.models import Group
+from kadi.modules.groups.models import GroupState
 from kadi.modules.groups.schemas import GroupSchema
 
 
@@ -77,7 +78,7 @@ def restore_group(id):
     """
     group = Group.query.get_or_404(id)
 
-    if group.state != "deleted" or group.creator != current_user:
+    if group.state != GroupState.DELETED or group.creator != current_user:
         return json_error_response(404)
 
     _restore_group(group)
@@ -97,7 +98,7 @@ def purge_group(id):
     """
     group = Group.query.get_or_404(id)
 
-    if group.state != "deleted" or group.creator != current_user:
+    if group.state != GroupState.DELETED or group.creator != current_user:
         return json_error_response(404)
 
     _purge_group(group)

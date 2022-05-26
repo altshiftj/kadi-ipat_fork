@@ -21,6 +21,7 @@ from kadi.modules.records.core import restore_record
 from kadi.modules.records.core import update_record
 from kadi.modules.records.links import create_record_link
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordState
 from kadi.modules.records.models import TemporaryFile
 
 
@@ -66,7 +67,7 @@ def test_delete_record(dummy_record, user_context):
     with user_context():
         delete_record(dummy_record)
 
-        assert dummy_record.state == "deleted"
+        assert dummy_record.state == RecordState.DELETED
         assert dummy_record.revisions.count() == 2
 
 
@@ -76,7 +77,7 @@ def test_restore_record(dummy_record, user_context):
         delete_record(dummy_record)
         restore_record(dummy_record)
 
-        assert dummy_record.state == "active"
+        assert dummy_record.state == RecordState.ACTIVE
         assert dummy_record.revisions.count() == 3
 
 

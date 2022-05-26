@@ -14,15 +14,23 @@
 from flask_babel import lazy_gettext as _l
 from sqlalchemy.dialects.postgresql import UUID
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import StateTimestampMixin
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.utils import StringEnum
+
+
+class GroupState(StringEnum):
+    """String enum containing all state values for groups."""
+
+    __values__ = [const.MODEL_STATE_ACTIVE, "deleted"]
 
 
 class Group(SimpleReprMixin, SearchableMixin, StateTimestampMixin, db.Model):
-    """Model to represent user groups."""
+    """Model to represent groups."""
 
     class Meta:
         """Container to store meta class attributes."""
@@ -72,7 +80,7 @@ class Group(SimpleReprMixin, SearchableMixin, StateTimestampMixin, db.Model):
             "identifier": {"length": {"max": 50}},
             "title": {"length": {"max": 150}},
             "description": {"length": {"max": 10000}},
-            "state": {"values": ["active", "deleted"]},
+            "state": {"values": GroupState.__values__},
             "visibility": {"values": ["private", "public"]},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
@@ -126,10 +134,7 @@ class Group(SimpleReprMixin, SearchableMixin, StateTimestampMixin, db.Model):
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the group.
-
-    One of ``"active"`` or ``"deleted"``.
-    """
+    """The state of the group."""
 
     creator = db.relationship("User", back_populates="groups")
 
@@ -154,7 +159,7 @@ class Group(SimpleReprMixin, SearchableMixin, StateTimestampMixin, db.Model):
         description="",
         plain_description="",
         visibility="private",
-        state="active",
+        state=GroupState.ACTIVE,
     ):
         """Create a new group and add it to the database session.
 

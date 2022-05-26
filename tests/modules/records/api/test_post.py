@@ -25,6 +25,7 @@ from kadi.lib.web import url_for
 from kadi.modules.records.core import delete_record
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordLink
+from kadi.modules.records.models import RecordState
 from tests.modules.utils import check_api_post_subject_resource_role
 from tests.utils import check_api_response
 
@@ -97,7 +98,7 @@ def test_restore_record(api_client, db, dummy_access_token, dummy_record, user_c
         )
 
         check_api_response(response)
-        assert dummy_record.state == "active"
+        assert dummy_record.state == RecordState.ACTIVE
 
 
 def test_purge_record(api_client, db, dummy_access_token, dummy_record, user_context):

@@ -37,8 +37,10 @@ from kadi.lib.resources.utils import add_link
 from kadi.lib.resources.utils import remove_link
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.models import CollectionState
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordState
 
 
 def test_utc_date_time(db, dummy_record):
@@ -109,7 +111,7 @@ def test_state_timestamp_mixin(
     # Check if the timestamp stays unchanged when changing a relationship that is
     # referencing a deleted resource.
     prev_timestamp = dummy_record.last_modified
-    dummy_collection.state = "deleted"
+    dummy_collection.state = CollectionState.DELETED
     remove_link(dummy_record.collections, dummy_collection, user=dummy_user)
     db.session.commit()
 
@@ -122,9 +124,8 @@ def test_state_timestamp_mixin(
 
     assert dummy_record.last_modified == prev_timestamp
 
-    # Check if the timestamp gets updated when setting the state of the record to
-    # "deleted".
-    dummy_record.state = "deleted"
+    # Check if the timestamp gets updated when marking the record as deleted.
+    dummy_record.state = RecordState.DELETED
     db.session.commit()
 
     assert dummy_record.last_modified != prev_timestamp
@@ -136,15 +137,14 @@ def test_state_timestamp_mixin(
     assert dummy_record.last_modified == prev_timestamp
 
     # Check if the timestamp stays unchanged when changing an attribute that is not
-    # ignored, but the state of the record is "deleted".
+    # ignored, but the record is marked as deleted.
     dummy_record.identifier = "test"
     db.session.commit()
 
     assert dummy_record.last_modified == prev_timestamp
 
-    # Check if the timestamp gets updated again when setting the state of the record to
-    # "active".
-    dummy_record.state = "active"
+    # Check if the timestamp gets updated again when marking the record as active.
+    dummy_record.state = RecordState.ACTIVE
     db.session.commit()
 
     assert dummy_record.last_modified != prev_timestamp

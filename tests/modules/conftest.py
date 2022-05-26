@@ -17,6 +17,7 @@ from flask_login import current_user
 from kadi.lib.permissions.core import apply_role_rule
 from kadi.lib.permissions.models import RoleRule
 from kadi.lib.tasks.models import Task
+from kadi.lib.tasks.models import TaskState
 from kadi.lib.utils import named_tuple
 from kadi.modules.accounts.providers.ldap import LDAPProvider
 from kadi.modules.accounts.providers.shib import ShibProvider
@@ -150,13 +151,13 @@ def _merge_chunks_task(monkeypatch, db):
             name="kadi.records.merge_chunks",
             creator=user,
             args=[str(upload.id)],
-            state="running",
+            state=TaskState.RUNNING,
         )
 
         file = merge_chunks(upload, task=task)
         task.result = {"file": str(file.id)}
 
-        task.state = "success"
+        task.state = TaskState.SUCCESS
         db.session.commit()
 
         return task

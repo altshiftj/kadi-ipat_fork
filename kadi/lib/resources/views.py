@@ -13,6 +13,7 @@
 # limitations under the License.
 from flask_login import current_user
 
+import kadi.lib.constants as const
 from .utils import add_link
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import add_role
@@ -41,7 +42,7 @@ def add_links(relationship, model, resource_ids, user=None):
     user = user if user is not None else current_user
 
     resources_query = model.query.filter(
-        model.id.in_(resource_ids), model.state == "active"
+        model.id.in_(resource_ids), model.state == const.MODEL_STATE_ACTIVE
     )
 
     for resource in resources_query:
@@ -73,7 +74,7 @@ def add_roles(model, subject_ids, resource, role_name, user=None):
         subjects_query = model.query
 
     subjects_query = subjects_query.filter(
-        model.id.in_(subject_ids), model.state == "active"
+        model.id.in_(subject_ids), model.state == const.MODEL_STATE_ACTIVE
     )
 
     for subject in subjects_query:

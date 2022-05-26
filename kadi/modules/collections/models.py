@@ -13,18 +13,26 @@
 # limitations under the License.
 from flask_babel import lazy_gettext as _l
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import StateTimestampMixin
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.tags.core import TaggingMixin
 from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.utils import StringEnum
+
+
+class CollectionState(StringEnum):
+    """String enum containing all state values for collections."""
+
+    __values__ = [const.MODEL_STATE_ACTIVE, "deleted"]
 
 
 class Collection(
     SimpleReprMixin, SearchableMixin, StateTimestampMixin, TaggingMixin, db.Model
 ):
-    """Model to represent record collections."""
+    """Model to represent collections."""
 
     class Meta:
         """Container to store meta class attributes."""
@@ -88,7 +96,7 @@ class Collection(
             "identifier": {"length": {"max": 50}},
             "title": {"length": {"max": 150}},
             "description": {"length": {"max": 10000}},
-            "state": {"values": ["active", "deleted"]},
+            "state": {"values": CollectionState.__values__},
             "visibility": {"values": ["private", "public"]},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
@@ -138,10 +146,7 @@ class Collection(
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the collection.
-
-    One of ``"active"`` or ``"deleted"``.
-    """
+    """The state of the collection."""
 
     creator = db.relationship("User", back_populates="collections")
 
@@ -172,7 +177,7 @@ class Collection(
         description="",
         plain_description="",
         visibility="private",
-        state="active",
+        state=CollectionState.ACTIVE,
     ):
         """Create a new collection and add it to the database session.
 

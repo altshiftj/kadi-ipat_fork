@@ -32,6 +32,7 @@ from .forms import LinkCollectionsForm
 from .forms import LinkRecordsForm
 from .forms import NewCollectionForm
 from .models import Collection
+from .models import CollectionState
 from .utils import get_child_collections
 from .utils import get_parent_collections
 from kadi.ext.db import db
@@ -53,6 +54,7 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordState
 
 
 @bp.get("")
@@ -257,7 +259,7 @@ def manage_links(id, qparams):
     elif collections_form.validate_on_submit():
         collections_query = Collection.query.filter(
             Collection.id.in_(collections_form.collections.data),
-            Collection.state == "active",
+            Collection.state == CollectionState.ACTIVE,
         )
 
         for child_collection in collections_query:
@@ -303,7 +305,7 @@ def manage_permissions(id, qparams):
     if records_form.validate_on_submit():
         record_ids_query = (
             get_permitted_objects(current_user, "permissions", "record")
-            .filter(Record.state == "active")
+            .filter(Record.state == RecordState.ACTIVE)
             .with_entities(Record.id)
         )
         records = collection.records.filter(Record.id.in_(record_ids_query))

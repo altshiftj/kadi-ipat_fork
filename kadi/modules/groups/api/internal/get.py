@@ -15,6 +15,7 @@ from flask import send_file
 from flask_login import current_user
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
@@ -104,7 +105,8 @@ def select_groups(qparams):
 
         if (
             resource is not None
-            and getattr(resource, "state", "active") == "active"
+            and getattr(resource, "state", const.MODEL_STATE_ACTIVE)
+            == const.MODEL_STATE_ACTIVE
             and has_permission(current_user, "read", object_name, object_id)
         ):
             group_ids_query = get_group_roles(

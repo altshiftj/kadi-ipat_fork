@@ -17,6 +17,7 @@ from flask_login import current_user
 
 from kadi.lib.config.core import set_sys_config
 from kadi.lib.web import url_for
+from kadi.modules.accounts.models import UserState
 from tests.utils import check_api_response
 from tests.utils import check_view_response
 
@@ -28,7 +29,7 @@ def test_before_app_request_session(monkeypatch, client, dummy_user, user_sessio
     # Check if an inactive user is handled correctly.
     with user_session():
         with monkeypatch.context() as m:
-            m.setattr(dummy_user, "state", "inactive")
+            m.setattr(dummy_user, "state", UserState.INACTIVE)
 
             response = client.get(endpoint)
 
@@ -70,7 +71,7 @@ def test_before_app_request_api(
 
     # Check if an inactive user is handled correctly.
     with monkeypatch.context() as m:
-        m.setattr(dummy_user, "state", "inactive")
+        m.setattr(dummy_user, "state", UserState.INACTIVE)
 
         response = api_client(dummy_access_token).get(endpoint)
 

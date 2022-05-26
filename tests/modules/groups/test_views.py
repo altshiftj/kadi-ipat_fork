@@ -14,6 +14,7 @@
 from kadi.lib.permissions.models import Role
 from kadi.lib.web import url_for
 from kadi.modules.groups.models import Group
+from kadi.modules.groups.models import GroupState
 from tests.utils import check_view_response
 
 
@@ -129,4 +130,4 @@ def test_delete_group(client, dummy_group, user_session):
         response = client.post(url_for("groups.delete_group", id=dummy_group.id))
 
         check_view_response(response, status_code=302)
-        assert dummy_group.state == "deleted"
+        assert dummy_group.state == GroupState.DELETED

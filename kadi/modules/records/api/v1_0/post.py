@@ -44,7 +44,9 @@ from kadi.modules.records.core import create_record
 from kadi.modules.records.core import restore_record as _restore_record
 from kadi.modules.records.links import create_record_link
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordState
 from kadi.modules.records.models import Upload
+from kadi.modules.records.models import UploadState
 from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import RecordLinkSchema
 from kadi.modules.records.schemas import RecordSchema
@@ -171,7 +173,7 @@ def restore_record(id):
     """
     record = Record.query.get_or_404(id)
 
-    if record.state != "deleted" or record.creator != current_user:
+    if record.state != RecordState.DELETED or record.creator != current_user:
         return json_error_response(404)
 
     _restore_record(record)
@@ -197,12 +199,12 @@ def purge_record(id):
     """
     record = Record.query.get_or_404(id)
 
-    if record.state != "deleted" or record.creator != current_user:
+    if record.state != RecordState.DELETED or record.creator != current_user:
         return json_error_response(404)
 
     # In case it takes longer to actually purge the record, this way it will not show up
     # as a deleted resource anymore.
-    record.state = "purged"
+    record.state = RecordState.PURGED
 
     if not start_purge_record_task(record):
         return json_error_response(503, description="Error starting purge record task.")
@@ -284,7 +286,7 @@ def finish_upload(record_id, upload_id):
     upload = record.uploads.filter(
         Upload.id == upload_id,
         Upload.user_id == current_user.id,
-        Upload.state == "active",
+        Upload.state == UploadState.ACTIVE,
         Upload.upload_type == "chunked",
     ).first_or_404()
 
@@ -302,13 +304,13 @@ def finish_upload(record_id, upload_id):
     if response is not None:
         return response
 
-    upload.state = "processing"
+    upload.state = UploadState.PROCESSING
     db.session.commit()
 
     task = start_merge_chunks_task(upload)
 
     if not task:
-        upload.state = "active"
+        upload.state = UploadState.ACTIVE
         db.session.commit()
 
         return json_error_response(

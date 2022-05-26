@@ -16,6 +16,7 @@ from flask_babel import gettext as _
 
 from kadi.ext.db import db
 from kadi.lib.tasks.models import Task
+from kadi.lib.tasks.models import TaskState
 
 
 def create_notification_data(notification):
@@ -34,27 +35,27 @@ def create_notification_data(notification):
         # Default task status notifications.
         title = _("Task")
 
-        if task.state == "pending":
+        if task.state == TaskState.PENDING:
             body = _("Waiting for available resources...")
-        elif task.state == "running":
+        elif task.state == TaskState.RUNNING:
             body = _("Task running...")
-        elif task.state == "success":
+        elif task.state == TaskState.SUCCESS:
             body = _("Task succeeded.")
-        elif task.state == "failure":
+        elif task.state == TaskState.FAILURE:
             body = _("Task failed.")
-        elif task.state == "revoked":
+        elif task.state == TaskState.REVOKED:
             body = _("Task revoked.")
 
         # Publish resource task.
         if task.name == "kadi.resources.publish_resource":
             title = _("Publish resource")
 
-            if task.state == "running":
+            if task.state == TaskState.RUNNING:
                 body = render_template(
                     "notifications/snippets/publish_resource_running.html",
                     progress=task.progress,
                 )
-            elif task.state in ["success", "failure"]:
+            elif task.state in [TaskState.SUCCESS, TaskState.FAILURE]:
                 template = (
                     task.result.get("template") if task.result is not None else None
                 )

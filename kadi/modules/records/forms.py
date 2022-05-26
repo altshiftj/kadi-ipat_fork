@@ -24,6 +24,7 @@ from wtforms.validators import ValidationError
 from .extras import ExtrasField
 from .models import Chunk
 from .models import File
+from .models import FileState
 from .models import Record
 from .models import RecordLink
 from kadi.ext.db import db
@@ -52,6 +53,7 @@ from kadi.lib.tags.models import Tag
 from kadi.lib.validation import validate_mimetype
 from kadi.lib.validation import validator
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.models import CollectionState
 
 
 @validator(StopValidation)
@@ -254,7 +256,7 @@ class NewRecordForm(BaseRecordForm):
         collection_ids_query = (
             get_permitted_objects(user, "read", "collection")
             .intersect(get_permitted_objects(user, "link", "collection"))
-            .filter(Collection.state == "active")
+            .filter(Collection.state == CollectionState.ACTIVE)
             .with_entities(Collection.id)
         )
 
@@ -490,7 +492,7 @@ class EditFileForm(KadiForm):
         if name is not None:
             file = File.query.filter(
                 File.record_id == self.file.record_id,
-                File.state == "active",
+                File.state == FileState.ACTIVE,
                 File.name == name,
             ).first()
 

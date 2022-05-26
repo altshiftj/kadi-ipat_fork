@@ -17,6 +17,7 @@ from flask_login import current_user
 from flask_login import login_required
 from sqlalchemy import true
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
@@ -34,12 +35,14 @@ from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import Identity
 from kadi.modules.accounts.models import User
+from kadi.modules.accounts.models import UserState
 from kadi.modules.accounts.schemas import IdentitySchema
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.accounts.utils import get_filtered_user_ids
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
+from kadi.modules.groups.models import GroupState
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.groups.utils import get_user_groups as _get_user_groups
 from kadi.modules.records.models import Record
@@ -76,9 +79,10 @@ from kadi.modules.templates.schemas import TemplateSchema
 )
 def get_users(page, per_page, qparams):
     """Get all users."""
-    states = ["active"]
+    states = [UserState.ACTIVE]
+
     if qparams["inactive"]:
-        states.append("inactive")
+        states.append(UserState.INACTIVE)
 
     users_query = User.query.filter(
         User.id.in_(get_filtered_user_ids(qparams["filter"])), User.state.in_(states)
@@ -187,7 +191,7 @@ def _get_user_resources(user, model, qparams):
     )
 
     if hasattr(model, "state"):
-        objects_query = objects_query.filter(model.state == "active")
+        objects_query = objects_query.filter(model.state == const.MODEL_STATE_ACTIVE)
 
     return objects_query.order_by(model.last_modified.desc())
 
@@ -389,7 +393,7 @@ def get_user_groups(id, page, per_page, qparams):
         user_groups = _get_user_groups(user).intersect(_get_user_groups(current_user))
     else:
         user_groups = user.groups.filter(
-            Group.state == "active",
+            Group.state == GroupState.ACTIVE,
             Group.id.in_(
                 get_permitted_objects(current_user, "read", "group").with_entities(
                     Group.id

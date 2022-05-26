@@ -18,7 +18,9 @@ from sqlalchemy.exc import IntegrityError
 import kadi.lib.constants as const
 from .core import purge_record
 from .models import Record
+from .models import RecordState
 from .models import Upload
+from .models import UploadState
 from .uploads import merge_chunks
 from kadi.ext.celery import celery
 from kadi.ext.db import db
@@ -27,6 +29,7 @@ from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
+from kadi.lib.tasks.models import TaskState
 
 
 @celery.task(
@@ -38,7 +41,7 @@ def _merge_chunks_task(self, upload_id, **kwargs):
 
     # Check if the upload was not deleted before the task actually started, which will
     # also be the case if a file to be replaced by the upload was deleted.
-    if task.is_revoked or upload is None or upload.state != "processing":
+    if task.is_revoked or upload is None or upload.state != UploadState.PROCESSING:
         return None
 
     file = None
@@ -49,13 +52,13 @@ def _merge_chunks_task(self, upload_id, **kwargs):
         if file is not None:
             task.result = {"file": str(file.id)}
         else:
-            task.state = "failure"
+            task.state = TaskState.FAILURE
             task.result = {"error": "File has already been deleted."}
 
     # Catches time limit exceeded exceptions as well.
     except Exception as e:
         db.session.rollback()
-        task.state = "failure"
+        task.state = TaskState.FAILURE
 
         if isinstance(
             e,
@@ -107,9 +110,9 @@ def _purge_record_task(record_id, **kwargs):
         current_app.logger.exception(e)
 
         db.session.rollback()
-        # In case the state of the record was set to "purged" before, make sure to reset
-        # it so another attempt can be made to delete it as part of the periodic task.
-        record.state = "deleted"
+        # In case the state of the record was already changed, make sure to reset it so
+        # another attempt can be made to purge it as part of the periodic task.
+        record.state = RecordState.DELETED
 
     db.session.commit()
 

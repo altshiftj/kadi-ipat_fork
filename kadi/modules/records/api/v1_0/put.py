@@ -33,6 +33,7 @@ from kadi.modules.records.forms import ChunkForm
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import Upload
+from kadi.modules.records.models import UploadState
 from kadi.modules.records.schemas import UploadSchema
 from kadi.modules.records.uploads import save_chunk
 
@@ -120,7 +121,7 @@ def upload_chunk(record_id, upload_id):
     upload = record.uploads.filter(
         Upload.id == upload_id,
         Upload.user_id == current_user.id,
-        Upload.state == "active",
+        Upload.state == UploadState.ACTIVE,
         Upload.upload_type == "chunked",
     ).first_or_404()
 
