@@ -32,6 +32,7 @@ from .forms import LinkCollectionsForm
 from .forms import LinkRecordsForm
 from .forms import NewCollectionForm
 from .models import Collection
+from .utils import get_child_collections
 from .utils import get_parent_collections
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiPermissionError
@@ -166,7 +167,7 @@ def view_collection(id):
         collection=collection,
         publication_providers=get_publication_providers(collection),
         parents=get_parent_collections(collection),
-        num_children=collection.children.filter(Collection.state == "active").count(),
+        has_children=len(get_child_collections(collection)) > 0,
         js_resources={
             "get_records_endpoint": url_for(
                 "api.get_collection_records", id=collection.id
