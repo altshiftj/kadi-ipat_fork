@@ -23,6 +23,12 @@ from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum
 
 
+class GroupVisibility(StringEnum):
+    """String enum containing all visibility values for groups."""
+
+    __values__ = ["private", "public"]
+
+
 class GroupState(StringEnum):
     """String enum containing all state values for groups."""
 
@@ -69,7 +75,7 @@ class Group(SimpleReprMixin, SearchableMixin, StateTimestampMixin, db.Model):
                 ("members", "Manage members of any group."),
                 ("delete", "Delete any group."),
             ],
-            "default_permissions": {"read": {"visibility": "public"}},
+            "default_permissions": {"read": {"visibility": GroupVisibility.PUBLIC}},
         }
         """Possible permissions and roles for groups.
 
@@ -80,8 +86,8 @@ class Group(SimpleReprMixin, SearchableMixin, StateTimestampMixin, db.Model):
             "identifier": {"length": {"max": 50}},
             "title": {"length": {"max": 150}},
             "description": {"length": {"max": 10000}},
+            "visibility": {"values": GroupVisibility.__values__},
             "state": {"values": GroupState.__values__},
-            "visibility": {"values": ["private", "public"]},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
@@ -128,10 +134,7 @@ class Group(SimpleReprMixin, SearchableMixin, StateTimestampMixin, db.Model):
     """
 
     visibility = db.Column(db.Text, index=True, nullable=False)
-    """The default visibility of the group.
-
-    One of ``"private"`` or ``"public"``.
-    """
+    """The default visibility of the group."""
 
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the group."""
@@ -158,7 +161,7 @@ class Group(SimpleReprMixin, SearchableMixin, StateTimestampMixin, db.Model):
         title,
         description="",
         plain_description="",
-        visibility="private",
+        visibility=GroupVisibility.PRIVATE,
         state=GroupState.ACTIVE,
     ):
         """Create a new group and add it to the database session.

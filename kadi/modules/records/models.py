@@ -37,6 +37,12 @@ from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum
 
 
+class RecordVisiblity(StringEnum):
+    """String enum containing all visibility values for records."""
+
+    __values__ = ["private", "public"]
+
+
 class RecordState(StringEnum):
     """String enum containing all state values for records."""
 
@@ -98,7 +104,7 @@ class Record(
                 ("permissions", "Manage permissions of any record."),
                 ("delete", "Delete any record."),
             ],
-            "default_permissions": {"read": {"visibility": "public"}},
+            "default_permissions": {"read": {"visibility": RecordVisiblity.PUBLIC}},
         }
         """Possible permissions and roles for records.
 
@@ -110,8 +116,8 @@ class Record(
             "title": {"length": {"max": 150}},
             "type": {"length": {"max": 50}},
             "description": {"length": {"max": 10000}},
+            "visibility": {"values": RecordVisiblity.__values__},
             "state": {"values": RecordState.__values__},
-            "visibility": {"values": ["private", "public"]},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
@@ -181,10 +187,7 @@ class Record(
     """
 
     visibility = db.Column(db.Text, index=True, nullable=False)
-    """The default visibility of the record.
-
-    One of ``"private"`` or ``"public"``.
-    """
+    """The default visibility of the record."""
 
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the record."""
@@ -245,7 +248,7 @@ class Record(
         plain_description="",
         license=None,
         extras=None,
-        visibility="private",
+        visibility=RecordVisiblity.PRIVATE,
         state=RecordState.ACTIVE,
     ):
         """Create a new record and add it to the database session.
@@ -369,9 +372,9 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         check_constraints = {
             "name": {"length": {"max": 256}},
             "size": {"range": {"min": 0}},
+            "checksum": {"length": {"max": 256}},
             "mimetype": {"length": {"max": 256}},
             "state": {"values": FileState.__values__},
-            "checksum": {"length": {"max": 256}},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
@@ -530,12 +533,12 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
 
         check_constraints = {
             "name": {"length": {"max": 256}},
-            "size": {"range": {"min": 0}},
             "chunk_count": {"range": {"min": 1}},
-            "mimetype": {"length": {"max": 256}},
-            "state": {"values": UploadState.__values__},
+            "size": {"range": {"min": 0}},
             "checksum": {"length": {"max": 256}},
             "calculated_checksum": {"length": {"max": 256}},
+            "mimetype": {"length": {"max": 256}},
+            "state": {"values": UploadState.__values__},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
@@ -711,9 +714,9 @@ class Chunk(SimpleReprMixin, db.Model):
         """See :class:`.SimpleReprMixin`."""
 
         check_constraints = {
-            "state": {"values": ChunkState.__values__},
             "index": {"range": {"min": 0}},
             "size": {"range": {"min": 0}},
+            "state": {"values": ChunkState.__values__},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 

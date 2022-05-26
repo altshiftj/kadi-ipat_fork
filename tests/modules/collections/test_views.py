@@ -18,6 +18,7 @@ from kadi.lib.resources.utils import add_link
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
+from kadi.modules.collections.models import CollectionVisibility
 from tests.utils import check_view_response
 
 
@@ -38,7 +39,11 @@ def test_new_collection(client, user_session):
 
         response = client.post(
             endpoint,
-            data={"identifier": "test", "title": "test", "visibility": "private"},
+            data={
+                "identifier": "test",
+                "title": "test",
+                "visibility": CollectionVisibility.PRIVATE,
+            },
         )
 
         check_view_response(response, status_code=302)

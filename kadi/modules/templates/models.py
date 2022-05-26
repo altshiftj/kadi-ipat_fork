@@ -17,7 +17,14 @@ from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.utils import StringEnum
 from kadi.modules.records.extras import ExtrasJSONB
+
+
+class TemplateVisibility(StringEnum):
+    """String enum containing all visibility values for templates."""
+
+    __values__ = ["private", "public"]
 
 
 class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
@@ -51,7 +58,7 @@ class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
                 ("permissions", "Manage permissions of any template."),
                 ("delete", "Delete any template."),
             ],
-            "default_permissions": {"read": {"visibility": "public"}},
+            "default_permissions": {"read": {"visibility": TemplateVisibility.PUBLIC}},
         }
         """Possible permissions and roles for templates.
 
@@ -62,7 +69,7 @@ class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
             "identifier": {"length": {"max": 50}},
             "title": {"length": {"max": 150}},
             "description": {"length": {"max": 10000}},
-            "visibility": {"values": ["private", "public"]},
+            "visibility": {"values": TemplateVisibility.__values__},
             "type": {"values": ["record", "extras"]},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
@@ -103,10 +110,7 @@ class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """
 
     visibility = db.Column(db.Text, index=True, nullable=False)
-    """The default visibility of the template.
-
-    One of ``"private"`` or ``"public"``.
-    """
+    """The default visibility of the template."""
 
     type = db.Column(db.Text, index=True, nullable=False)
     """The type of the template.
@@ -138,7 +142,7 @@ class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         data,
         description="",
         plain_description="",
-        visibility="private",
+        visibility=TemplateVisibility.PRIVATE,
     ):
         """Create a new template and add it to the database session.
 

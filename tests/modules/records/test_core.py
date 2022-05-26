@@ -22,6 +22,7 @@ from kadi.modules.records.core import update_record
 from kadi.modules.records.links import create_record_link
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordState
+from kadi.modules.records.models import RecordVisiblity
 from kadi.modules.records.models import TemporaryFile
 
 
@@ -35,7 +36,7 @@ def test_create_record(dummy_license, dummy_user):
         description="# test",
         license=dummy_license.name,
         extras=[{"type": "str", "key": "sample_key", "value": "sample_value"}],
-        visibility="private",
+        visibility=RecordVisiblity.PRIVATE,
         tags=["test"],
     )
 

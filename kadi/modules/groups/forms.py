@@ -17,6 +17,7 @@ from wtforms.validators import DataRequired
 from wtforms.validators import Length
 
 from .models import Group
+from .models import GroupVisibility
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
@@ -66,7 +67,10 @@ class BaseGroupForm(KadiForm):
 
     visibility = SelectField(
         _l("Visibility"),
-        choices=[("private", _l("Private")), ("public", _l("Public"))],
+        choices=[
+            (GroupVisibility.PRIVATE, _l("Private")),
+            (GroupVisibility.PUBLIC, _l("Public")),
+        ],
         description=_l(
             "Public visibility automatically grants EVERY logged-in user read"
             " permissions for this group."

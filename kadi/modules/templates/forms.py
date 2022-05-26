@@ -21,6 +21,7 @@ from wtforms.validators import Length
 from wtforms.validators import ValidationError
 
 from .models import Template
+from .models import TemplateVisibility
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import none
@@ -80,7 +81,10 @@ class BaseTemplateForm(KadiForm):
 
     visibility = SelectField(
         _l("Visibility"),
-        choices=[("private", _l("Private")), ("public", _l("Public"))],
+        choices=[
+            (TemplateVisibility.PRIVATE, _l("Private")),
+            (TemplateVisibility.PUBLIC, _l("Public")),
+        ],
         description=_l(
             "Public visibility automatically grants EVERY logged-in user read"
             " permissions for this template."

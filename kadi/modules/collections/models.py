@@ -23,6 +23,12 @@ from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum
 
 
+class CollectionVisibility(StringEnum):
+    """String enum containing all visibility values for collections."""
+
+    __values__ = ["private", "public"]
+
+
 class CollectionState(StringEnum):
     """String enum containing all state values for collections."""
 
@@ -85,7 +91,9 @@ class Collection(
                 ("permissions", "Manage permissions of any collection."),
                 ("delete", "Delete any collection."),
             ],
-            "default_permissions": {"read": {"visibility": "public"}},
+            "default_permissions": {
+                "read": {"visibility": CollectionVisibility.PUBLIC}
+            },
         }
         """Possible permissions and roles for collections.
 
@@ -96,8 +104,8 @@ class Collection(
             "identifier": {"length": {"max": 50}},
             "title": {"length": {"max": 150}},
             "description": {"length": {"max": 10000}},
+            "visibility": {"values": CollectionVisibility.__values__},
             "state": {"values": CollectionState.__values__},
-            "visibility": {"values": ["private", "public"]},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
@@ -140,10 +148,7 @@ class Collection(
     """
 
     visibility = db.Column(db.Text, index=True, nullable=False)
-    """The default visibility of the collection.
-
-    One of ``"private"`` or ``"public"``.
-    """
+    """The default visibility of the collection."""
 
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the collection."""
@@ -176,7 +181,7 @@ class Collection(
         title,
         description="",
         plain_description="",
-        visibility="private",
+        visibility=CollectionVisibility.PRIVATE,
         state=CollectionState.ACTIVE,
     ):
         """Create a new collection and add it to the database session.

@@ -17,6 +17,7 @@ from wtforms.validators import DataRequired
 from wtforms.validators import Length
 
 from .models import Collection
+from .models import CollectionVisibility
 from kadi.ext.db import db
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
@@ -79,7 +80,10 @@ class BaseCollectionForm(KadiForm):
 
     visibility = SelectField(
         _l("Visibility"),
-        choices=[("private", _l("Private")), ("public", _l("Public"))],
+        choices=[
+            (CollectionVisibility.PRIVATE, _l("Private")),
+            (CollectionVisibility.PUBLIC, _l("Public")),
+        ],
         description=_l(
             "Public visibility automatically grants EVERY logged-in user read"
             " permissions for this collection."

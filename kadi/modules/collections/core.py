@@ -17,6 +17,7 @@ from sqlalchemy.exc import IntegrityError
 
 from .models import Collection
 from .models import CollectionState
+from .models import CollectionVisibility
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import acquire_lock
@@ -40,7 +41,7 @@ def create_collection(
     title,
     creator=None,
     description="",
-    visibility="private",
+    visibility=CollectionVisibility.PRIVATE,
     state=CollectionState.ACTIVE,
     tags=None,
 ):
@@ -255,7 +256,7 @@ def search_collections(
         plain description of the collection.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param visibility: (optional) A value to filter the visibility of the searched
-        collections with. One of ``"private"`` or ``"public"``.
+        collections with.
     :param users: (optional) A list of user IDs the searched collections need to be
         created by. All given users are filtered using an *OR* operation.
     :param tags: (optional) A list of tag names to filter the collections with before
@@ -272,7 +273,7 @@ def search_collections(
         current_user, "read", "collection"
     ).filter(Collection.state == CollectionState.ACTIVE)
 
-    if visibility in ["private", "public"]:
+    if visibility in CollectionVisibility.__values__:
         collections_query = collections_query.filter(
             Collection.visibility == visibility
         )

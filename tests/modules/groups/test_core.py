@@ -19,6 +19,7 @@ from kadi.modules.groups.core import restore_group
 from kadi.modules.groups.core import update_group
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.models import GroupState
+from kadi.modules.groups.models import GroupVisibility
 
 
 def test_create_group(dummy_user):
@@ -28,7 +29,7 @@ def test_create_group(dummy_user):
         identifier="test",
         title="test",
         description="# test",
-        visibility="private",
+        visibility=GroupVisibility.PRIVATE,
     )
 
     assert Group.query.filter_by(identifier="test").one() == group

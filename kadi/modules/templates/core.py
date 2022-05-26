@@ -15,6 +15,7 @@ from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
 from .models import Template
+from .models import TemplateVisibility
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import update_object
@@ -24,7 +25,14 @@ from kadi.lib.permissions.core import setup_permissions
 
 
 def create_template(
-    *, identifier, title, type, data, creator=None, description="", visibility="private"
+    *,
+    identifier,
+    title,
+    type,
+    data,
+    creator=None,
+    description="",
+    visibility=TemplateVisibility.PRIVATE
 ):
     """Create a new template.
 

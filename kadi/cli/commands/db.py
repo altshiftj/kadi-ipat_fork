@@ -32,8 +32,11 @@ from kadi.lib.licenses.utils import get_plugin_licenses
 from kadi.lib.permissions.utils import initialize_system_role
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
+from kadi.modules.collections.models import CollectionVisibility
 from kadi.modules.groups.core import create_group
+from kadi.modules.groups.models import GroupVisibility
 from kadi.modules.records.core import create_record
+from kadi.modules.records.models import RecordVisiblity
 
 
 @kadi.group()
@@ -249,7 +252,7 @@ def test_data(i_am_sure):
                 {"type": "float", "key": "sample 2", "value": 3.141, "unit": "cm"},
             ],
             tags=["sample tag", "sample record tag"],
-            visibility="private" if i <= 15 else "public",
+            visibility=RecordVisiblity.PRIVATE if i <= 15 else RecordVisiblity.PUBLIC,
         )
 
         create_collection(
@@ -258,7 +261,9 @@ def test_data(i_am_sure):
             title=f"Sample collection {i}",
             description="This is a sample collection.",
             tags=["sample tag", "sample collection tag"],
-            visibility="private" if i <= 15 else "public",
+            visibility=CollectionVisibility.PRIVATE
+            if i <= 15
+            else CollectionVisibility.PUBLIC,
         )
 
         create_group(
@@ -266,7 +271,7 @@ def test_data(i_am_sure):
             identifier=f"sample-group-{i}",
             title=f"Sample group {i}",
             description="This is a sample group.",
-            visibility="private" if i <= 15 else "public",
+            visibility=GroupVisibility.PRIVATE if i <= 15 else GroupVisibility.PUBLIC,
         )
 
     database.session.commit()

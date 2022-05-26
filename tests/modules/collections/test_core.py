@@ -25,6 +25,7 @@ from kadi.modules.collections.core import restore_collection
 from kadi.modules.collections.core import update_collection
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
+from kadi.modules.collections.models import CollectionVisibility
 
 
 def test_create_collection(dummy_user):
@@ -34,7 +35,7 @@ def test_create_collection(dummy_user):
         identifier="test",
         title="test",
         description="# test",
-        visibility="private",
+        visibility=CollectionVisibility.PRIVATE,
         tags=["test"],
     )
 

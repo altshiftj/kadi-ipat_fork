@@ -17,6 +17,7 @@ from kadi.modules.templates.core import create_template
 from kadi.modules.templates.core import delete_template
 from kadi.modules.templates.core import update_template
 from kadi.modules.templates.models import Template
+from kadi.modules.templates.models import TemplateVisibility
 
 
 @pytest.mark.parametrize("type,data", [("record", {}), ("extras", [])])
@@ -29,7 +30,7 @@ def test_create_template(type, data, dummy_user):
         identifier="test",
         title="test",
         description="# test",
-        visibility="private",
+        visibility=TemplateVisibility.PRIVATE,
     )
 
     assert Template.query.filter_by(identifier="test").one() == template

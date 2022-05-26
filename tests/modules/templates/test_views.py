@@ -16,6 +16,7 @@ import pytest
 from kadi.lib.permissions.models import Role
 from kadi.lib.web import url_for
 from kadi.modules.templates.models import Template
+from kadi.modules.templates.models import TemplateVisibility
 from tests.utils import check_view_response
 
 
@@ -37,7 +38,11 @@ def test_new_template(type, client, user_session):
 
         response = client.post(
             endpoint,
-            data={"identifier": "test", "title": "test", "visibility": "private"},
+            data={
+                "identifier": "test",
+                "title": "test",
+                "visibility": TemplateVisibility.PRIVATE,
+            },
         )
 
         check_view_response(response, status_code=302)

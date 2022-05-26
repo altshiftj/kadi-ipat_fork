@@ -15,6 +15,7 @@ from kadi.lib.permissions.models import Role
 from kadi.lib.web import url_for
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.models import GroupState
+from kadi.modules.groups.models import GroupVisibility
 from tests.utils import check_view_response
 
 
@@ -35,7 +36,11 @@ def test_new_group(client, user_session):
 
         response = client.post(
             endpoint,
-            data={"identifier": "test", "title": "test", "visibility": "private"},
+            data={
+                "identifier": "test",
+                "title": "test",
+                "visibility": GroupVisibility.PRIVATE,
+            },
         )
 
         check_view_response(response, status_code=302)

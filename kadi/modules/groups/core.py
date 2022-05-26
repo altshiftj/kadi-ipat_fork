@@ -17,6 +17,7 @@ from sqlalchemy.exc import IntegrityError
 
 from .models import Group
 from .models import GroupState
+from .models import GroupVisibility
 from .utils import delete_group_image
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
@@ -38,7 +39,7 @@ def create_group(
     title,
     creator=None,
     description="",
-    visibility="private",
+    visibility=GroupVisibility.PRIVATE,
     state=GroupState.ACTIVE,
 ):
     """Create a new group.
@@ -191,7 +192,7 @@ def search_groups(
         plain description of the group.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param visibility: (optional) A value to filter the visibility of the searched
-        groups with. One of ``"private"`` or ``"public"``.
+        groups with.
     :param users: (optional) A list of user IDs the searched groups need to be created
         by. All given users are filtered using an *OR* operation.
     :param member_only: (optional) Flag indicating whether to exclude groups without
@@ -205,7 +206,7 @@ def search_groups(
         Group.state == GroupState.ACTIVE
     )
 
-    if visibility in ["private", "public"]:
+    if visibility in GroupVisibility.__values__:
         groups_query = groups_query.filter(Group.visibility == visibility)
 
     if users:

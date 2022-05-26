@@ -21,6 +21,7 @@ from .models import File
 from .models import FileState
 from .models import Record
 from .models import RecordState
+from .models import RecordVisiblity
 from .uploads import remove_upload
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
@@ -48,7 +49,7 @@ def create_record(
     description="",
     license=None,
     extras=None,
-    visibility="private",
+    visibility=RecordVisiblity.PRIVATE,
     state=RecordState.ACTIVE,
     tags=None,
 ):
@@ -431,7 +432,7 @@ def search_records(
 
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param visibility: (optional) A value to filter the visibility of the searched
-        records with. One of ``"private"`` or ``"public"``.
+        records with.
     :param users: (optional) A list of user IDs the searched records need to be created
         by. All given users are filtered using an *OR* operation.
     :param collections: (optional) A list of collection IDs the searched records need to
@@ -457,7 +458,7 @@ def search_records(
         Record.state == RecordState.ACTIVE
     )
 
-    if visibility in ["private", "public"]:
+    if visibility in RecordVisiblity.__values__:
         records_query = records_query.filter(Record.visibility == visibility)
 
     if users:
