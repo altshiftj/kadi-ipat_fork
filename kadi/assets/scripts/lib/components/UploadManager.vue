@@ -393,7 +393,7 @@ export default {
         ? error.response.data.description
         : $t('Error initiating upload.');
 
-      kadi.alert(errorMsg, {request: error.request, type: errorType});
+      kadi.alerts.danger(errorMsg, {request: error.request, type: errorType});
 
       this.cancelUploads(true, upload);
       return false;
@@ -462,7 +462,7 @@ export default {
           .then(() => _removeUpload(_upload))
           .catch((error) => {
             if (error.request.status !== 404) {
-              kadi.alert($t('Error removing upload.'), {request: error.request});
+              kadi.alerts.danger($t('Error removing upload.'), {request: error.request});
             } else {
               _removeUpload(_upload);
             }
@@ -558,7 +558,7 @@ export default {
         this.uploads = this.uploads.concat(fetchedUploads);
       })
       .catch((error) => {
-        kadi.alert($t('Error loading uploads.'), {request: error.request});
+        kadi.alerts.danger($t('Error loading uploads.'), {request: error.request});
       });
 
     const directUploadProvider = new DirectUpload(

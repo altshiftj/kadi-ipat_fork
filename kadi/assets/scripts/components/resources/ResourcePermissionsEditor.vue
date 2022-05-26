@@ -85,8 +85,8 @@ export default {
       this.$set(subject, 'disabled', true);
 
       axios.patch(subject._actions.change_role || subject._actions.change_member, {name: subject.role.name})
-        .then(() => kadi.alert($t('Role changed successfully.'), {type: 'success', scrollTo: false}))
-        .catch((error) => kadi.alert($t('Error changing role.'), {request: error.request}))
+        .then(() => kadi.alerts.success($t('Role changed successfully.'), {scrollTo: false}))
+        .catch((error) => kadi.alerts.danger($t('Error changing role.'), {request: error.request}))
         .finally(() => subject.disabled = false);
     },
     removeRole(subject) {
@@ -99,10 +99,10 @@ export default {
       axios.delete(subject._actions.remove_role || subject._actions.remove_member)
         .then(() => {
           this.$refs.pagination.update();
-          kadi.alert($t('Role removed successfully.'), {type: 'success', scrollTo: false});
+          kadi.alerts.success($t('Role removed successfully.'), {scrollTo: false});
         })
         .catch((error) => {
-          kadi.alert($t('Error removing role.'), {request: error.request});
+          kadi.alerts.danger($t('Error removing role.'), {request: error.request});
           subject.disabled = false;
         });
     },

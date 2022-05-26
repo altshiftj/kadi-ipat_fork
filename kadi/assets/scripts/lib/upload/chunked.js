@@ -137,9 +137,9 @@ export default class ChunkedUpload extends BaseUpload {
 
       if (error.request.status === 413) {
         // Use the error message from the backend.
-        kadi.alert(error.response.data.description, {type: 'warning'});
+        kadi.alerts.warning(error.response.data.description);
       } else {
-        kadi.alert($t('Error finishing upload.'), {request: error.request});
+        kadi.alerts.danger($t('Error finishing upload.'), {request: error.request});
       }
       this.pauseCallback(upload);
       return;
@@ -281,7 +281,7 @@ export default class ChunkedUpload extends BaseUpload {
           // There is no point in retrying when some quota was exceeded.
           if (error.request.status === 413) {
             // Use the error message from the backend.
-            kadi.alert(error.response.data.description, {type: 'warning'});
+            kadi.alerts.warning(error.response.data.description);
             this.pauseCallback(upload);
             return false;
           }
@@ -289,7 +289,7 @@ export default class ChunkedUpload extends BaseUpload {
           timeout += 5000;
 
           const timeoutMsg = $t('Retrying in {{timeout}} seconds.', {timeout: timeout / 1000});
-          kadi.alert(`${errorMsg} ${timeoutMsg}`, {request: error.request, timeout});
+          kadi.alerts.danger(`${errorMsg} ${timeoutMsg}`, {request: error.request, timeout});
 
           await kadi.utils.sleep(timeout);
           /* eslint-enable no-await-in-loop */
@@ -319,7 +319,7 @@ export default class ChunkedUpload extends BaseUpload {
             this.successCallback(upload, data);
           } else if (data._meta.error) {
             // The upload finished with an error.
-            kadi.alert(data._meta.error);
+            kadi.alerts.danger(data._meta.error);
 
             this.cancelCallback(true, upload);
           } else {
@@ -328,7 +328,7 @@ export default class ChunkedUpload extends BaseUpload {
           }
         })
         .catch((error) => {
-          kadi.alert($t('Error updating upload status.'), {request: error.request});
+          kadi.alerts.danger($t('Error updating upload status.'), {request: error.request});
         });
     };
 

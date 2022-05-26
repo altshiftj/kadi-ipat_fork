@@ -183,10 +183,10 @@
           axios.delete(token._actions.remove)
             .then(() => {
               this.$refs.pagination.update();
-              kadi.alert('{{ _("Token removed successfully.") }}', {type: 'success', scrollTo: false});
+              kadi.alerts.success('{{ _("Token removed successfully.") }}', {scrollTo: false});
             })
             .catch((error) => {
-              kadi.alert('{{ _("Error removing token.") }}', {request: error.request});
+              kadi.alerts.danger('{{ _("Error removing token.") }}', {request: error.request});
               token.disabled = false;
             });
         },

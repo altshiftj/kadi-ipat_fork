@@ -268,7 +268,7 @@ export default {
 
           this.$refs.extras.addExtras(response.data.data);
         })
-        .catch((error) => kadi.alert($t('Error loading template.'), {request: error.request}));
+        .catch((error) => kadi.alerts.danger($t('Error loading template.'), {request: error.request}));
     },
     focusExtra(extra) {
       this.showTree = false;

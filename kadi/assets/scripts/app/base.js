@@ -40,11 +40,10 @@ const alertsVm = new Vue({
     alerts: [],
   },
   methods: {
-    alert(message, options) {
+    alert(message, type, options) {
       let _message = message;
       const settings = {
         request: null,
-        type: 'danger',
         timeout: 5000,
         scrollTo: true,
         ...options,
@@ -61,7 +60,7 @@ const alertsVm = new Vue({
       this.alerts.push({
         id: kadi.utils.randomAlnum(),
         message: _message,
-        type: settings.type,
+        type,
         timeout: settings.timeout,
       });
 
@@ -69,10 +68,27 @@ const alertsVm = new Vue({
         kadi.utils.scrollIntoView(this.$el, 'bottom');
       }
     },
+    infoAlert(message, options) {
+      this.alert(message, 'info', options);
+    },
+    dangerAlert(message, options) {
+      this.alert(message, 'danger', options);
+    },
+    warningAlert(message, options) {
+      this.alert(message, 'warning', options);
+    },
+    successAlert(message, options) {
+      this.alert(message, 'success', options);
+    },
   },
 });
 
-kadi.alert = alertsVm.alert;
+kadi.alerts = {
+  info: alertsVm.infoAlert,
+  danger: alertsVm.dangerAlert,
+  warning: alertsVm.warningAlert,
+  success: alertsVm.successAlert,
+};
 
 if (kadi.globals.user_active) {
   // Register global keyboard shortcuts.

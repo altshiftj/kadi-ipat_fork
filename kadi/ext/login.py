@@ -15,7 +15,6 @@ import hashlib
 
 from flask import abort
 from flask import current_app
-from flask import flash
 from flask import redirect
 from flask import request
 from flask_babel import gettext as _
@@ -27,6 +26,7 @@ from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import get_api_access_token
 from kadi.lib.api.utils import is_api_request
 from kadi.lib.utils import utcnow
+from kadi.lib.web import info
 from kadi.lib.web import make_next_url
 from kadi.modules.accounts.models import User
 
@@ -86,5 +86,5 @@ def _unauthorized():
             401, description="No valid access token was supplied."
         )
 
-    flash(_("You have to be logged in to access this page."), "info")
+    info(_("You have to be logged in to access this page."))
     return redirect(make_next_url(request.url))

@@ -19,6 +19,7 @@ from urllib.parse import urljoin
 from urllib.parse import urlparse
 
 from flask import current_app
+from flask import flash
 from flask import has_request_context
 from flask import request
 from flask import send_file
@@ -43,6 +44,106 @@ class IdentifierConverter(BaseConverter):
 
     def to_python(self, value):
         return value.strip().lower()
+
+
+def info(message):
+    """Flash an info message to the next request.
+
+    Uses :func:`flash` with a fixed ``"info"`` category.
+
+    :param message: The message to be flashed.
+    """
+    flash(message, category="info")
+
+
+def danger(message):
+    """Flash a success message to the next request.
+
+    Uses :func:`flash` with a fixed ``"danger"`` category.
+
+    :param message: The message to be flashed.
+    """
+    flash(message, category="danger")
+
+
+def warning(message):
+    """Flash a success message to the next request.
+
+    Uses :func:`flash` with a fixed ``"warning"`` category.
+
+    :param message: The message to be flashed.
+    """
+    flash(message, category="warning")
+
+
+def success(message):
+    """Flash a success message to the next request.
+
+    Uses :func:`flash` with a fixed ``"success"`` category.
+
+    :param message: The message to be flashed.
+    """
+    flash(message, category="success")
+
+
+@memoize_request
+def get_locale():
+    """Get the current locale.
+
+    The ``locale`` query parameter of the current request will take precedence, followed
+    by the locale cookie as configured by ``LOCALE_COOKIE_NAME`` in the application's
+    configuration and finally the default locale. The chosen locale has to be valid,
+    i.e. it has to be configured in the application's configuration in ``LOCALES``.
+
+    :return: The current locale. If no valid locale could be found, ``LOCALE_DEFAULT``
+        will be returned as configured in the application's configuration.
+    """
+    default_locale = current_app.config["LOCALE_DEFAULT"]
+
+    if not has_request_context():
+        return default_locale
+
+    locale_cookie_name = current_app.config["LOCALE_COOKIE_NAME"]
+
+    if "locale" in request.args:
+        locale = request.args.get("locale")
+    elif locale_cookie_name in request.cookies:
+        locale = request.cookies.get(locale_cookie_name)
+    else:
+        locale = default_locale
+
+    if locale in current_app.config["LOCALES"]:
+        return locale
+
+    return default_locale
+
+
+def download_bytes(data, download_name, mimetype=None, as_attachment=True):
+    """Send binary data or a binary stream to a client as a file.
+
+    :param data: The binary data or stream to send.
+    :param download_name: The default name the browser should use when downloading the
+        file.
+    :param mimetype: (optional) The MIME type of the file. Defaults to a MIME type based
+        on the given ``download_name`` or the default MIME type as defined in
+        :const:`kadi.lib.constants.MIMETYPE_DEFAULT` if it cannot be guessed.
+    :param as_attachment: (optional) Flag indicating whether the file should be
+        displayed in the browser instead of being downloaded. Should only be disabled
+        for trusted data or data that is safe for displaying.
+    :return: The response object.
+    """
+    if isinstance(data, bytes):
+        data = BytesIO(data)
+
+    if mimetype is None:
+        mimetype = guess_type(download_name)[0] or const.MIMETYPE_DEFAULT
+
+    return send_file(
+        data,
+        download_name=download_name,
+        mimetype=mimetype,
+        as_attachment=as_attachment,
+    )
 
 
 def paginated(page_max=None, per_page_max=100):
@@ -245,66 +346,6 @@ def static_url(filename):
         return url_for("static", filename=filename)
 
     return url_for("static", filename=manifest_mapping.get(filename, filename))
-
-
-def download_bytes(data, download_name, mimetype=None, as_attachment=True):
-    """Send binary data or a binary stream to a client as a file.
-
-    :param data: The binary data or stream to send.
-    :param download_name: The default name the browser should use when downloading the
-        file.
-    :param mimetype: (optional) The MIME type of the file. Defaults to a MIME type based
-        on the given ``download_name`` or the default MIME type as defined in
-        :const:`kadi.lib.constants.MIMETYPE_DEFAULT` if it cannot be guessed.
-    :param as_attachment: (optional) Flag indicating whether the file should be
-        displayed in the browser instead of being downloaded. Should only be disabled
-        for trusted data or data that is safe for displaying.
-    :return: The response object.
-    """
-    if isinstance(data, bytes):
-        data = BytesIO(data)
-
-    if mimetype is None:
-        mimetype = guess_type(download_name)[0] or const.MIMETYPE_DEFAULT
-
-    return send_file(
-        data,
-        download_name=download_name,
-        mimetype=mimetype,
-        as_attachment=as_attachment,
-    )
-
-
-@memoize_request
-def get_locale():
-    """Get the current locale.
-
-    The ``locale`` query parameter of the current request will take precedence, followed
-    by the locale cookie as configured by ``LOCALE_COOKIE_NAME`` in the application's
-    configuration and finally the default locale. The chosen locale has to be valid,
-    i.e. it has to be configured in the application's configuration in ``LOCALES``.
-
-    :return: The current locale. If no valid locale could be found, ``LOCALE_DEFAULT``
-        will be returned as configured in the application's configuration.
-    """
-    default_locale = current_app.config["LOCALE_DEFAULT"]
-
-    if not has_request_context():
-        return default_locale
-
-    locale_cookie_name = current_app.config["LOCALE_COOKIE_NAME"]
-
-    if "locale" in request.args:
-        locale = request.args.get("locale")
-    elif locale_cookie_name in request.cookies:
-        locale = request.cookies.get(locale_cookie_name)
-    else:
-        locale = default_locale
-
-    if locale in current_app.config["LOCALES"]:
-        return locale
-
-    return default_locale
 
 
 def make_next_url(next_url):

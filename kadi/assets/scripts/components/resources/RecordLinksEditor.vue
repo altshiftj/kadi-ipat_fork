@@ -111,10 +111,10 @@ export default {
         this.$set(link, 'disabled', true);
 
         axios.patch(link._actions.edit, {name: link.name})
-          .then(() => kadi.alert($t('Record link changed successfully.'), {type: 'success', scrollTo: false}))
+          .then(() => kadi.alerts.success($t('Record link changed successfully.'), {scrollTo: false}))
           .catch((error) => {
             link.name = link.prevName;
-            kadi.alert($t('Error changing record link.'), {request: error.request});
+            kadi.alerts.danger($t('Error changing record link.'), {request: error.request});
           })
           .finally(() => link.disabled = false);
       }
@@ -129,10 +129,10 @@ export default {
       axios.delete(link._actions.remove)
         .then(() => {
           this.$refs.pagination.update();
-          kadi.alert($t('Record link removed successfully.'), {type: 'success', scrollTo: false});
+          kadi.alerts.success($t('Record link removed successfully.'), {scrollTo: false});
         })
         .catch((error) => {
-          kadi.alert($t('Error removing record link.'), {request: error.request});
+          kadi.alerts.danger($t('Error removing record link.'), {request: error.request});
           link.disabled = false;
         });
     },

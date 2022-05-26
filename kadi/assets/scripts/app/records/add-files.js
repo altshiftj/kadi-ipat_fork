@@ -59,7 +59,7 @@ new Vue({
       if (origin in this.fileTypes) {
         this.fileTypes[origin].uploading = false;
         this.fileTypes[origin].currentFile = file;
-        kadi.alert($t('File uploaded successfully.'), {type: 'success', scrollTo: false});
+        kadi.alerts.success($t('File uploaded successfully.'), {scrollTo: false});
       }
     },
     uploadCanceled(upload, origin) {

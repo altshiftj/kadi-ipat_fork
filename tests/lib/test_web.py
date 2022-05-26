@@ -27,6 +27,66 @@ from kadi.lib.web import static_url
 from kadi.lib.web import url_for
 
 
+def test_get_locale(client):
+    """Test if determining the locale works correctly."""
+    new_locale = "de"
+    default_locale = current_app.config["LOCALE_DEFAULT"]
+
+    with client:
+        # Outside a request context.
+        assert get_locale() == default_locale
+
+        client.get(url_for("main.index"))
+        assert get_locale() == default_locale
+
+        # Using the request argument.
+        client.get(url_for("main.index", locale=new_locale))
+        assert get_locale() == new_locale
+
+        # Using the cookie.
+        client.get(url_for("main.index"))
+        assert get_locale() == new_locale
+
+        # Using the default locale as fallback for an invalid value.
+        client.get(url_for("main.index", locale="invalid"))
+        assert get_locale() == default_locale
+
+
+def test_download_bytes(request_context):
+    """Test if downloading binary streams works correctly."""
+    data = b"test"
+    filename = "test.txt"
+    response = download_bytes(data, filename)
+    response.direct_passthrough = False
+
+    assert response.status_code == 200
+    assert response.data == data
+    assert response.content_length == len(data)
+    assert response.mimetype == "text/plain"
+    assert response.headers["Content-Disposition"] == f"attachment; filename={filename}"
+
+
+def test_paginated():
+    """Test if the "paginated" decorator works correctly."""
+
+    # pylint: disable=no-value-for-parameter
+    @paginated
+    def _paginated_func(page, per_page):
+        assert page == 1
+        assert per_page == 100
+
+    with current_app.test_request_context("?page=-1&per_page=200"):
+        _paginated_func()
+
+    @paginated(page_max=5)
+    def _paginated_func(page, per_page):
+        assert page == 5
+        assert per_page == 10
+
+    with current_app.test_request_context("?page=100&per_page=test"):
+        _paginated_func()
+
+
 def test_qparam():
     """Test if the "qparam" decorator works correctly."""
 
@@ -53,27 +113,6 @@ def test_qparam():
         "?param_1=1&param_1=a&param_1=2&param_2=&param_3= TEST &param_4=a"
     ):
         _parametrized_func()
-
-
-def test_paginated():
-    """Test if the "paginated" decorator works correctly."""
-
-    # pylint: disable=no-value-for-parameter
-    @paginated
-    def _paginated_func(page, per_page):
-        assert page == 1
-        assert per_page == 100
-
-    with current_app.test_request_context("?page=-1&per_page=200"):
-        _paginated_func()
-
-    @paginated(page_max=5)
-    def _paginated_func(page, per_page):
-        assert page == 5
-        assert per_page == 10
-
-    with current_app.test_request_context("?page=100&per_page=test"):
-        _paginated_func()
 
 
 def test_url_for(api_client, client, dummy_access_token):
@@ -118,45 +157,6 @@ def test_static_url(monkeypatch):
 
     assert static_url("test") == f"{base_url}/static/test"
     assert static_url("foo") == f"{base_url}/static/bar"
-
-
-def test_download_bytes(request_context):
-    """Test if downloading binary streams works correctly."""
-    data = b"test"
-    filename = "test.txt"
-    response = download_bytes(data, filename)
-    response.direct_passthrough = False
-
-    assert response.status_code == 200
-    assert response.data == data
-    assert response.content_length == len(data)
-    assert response.mimetype == "text/plain"
-    assert response.headers["Content-Disposition"] == f"attachment; filename={filename}"
-
-
-def test_get_locale(client):
-    """Test if determining the locale works correctly."""
-    new_locale = "de"
-    default_locale = current_app.config["LOCALE_DEFAULT"]
-
-    with client:
-        # Outside a request context.
-        assert get_locale() == default_locale
-
-        client.get(url_for("main.index"))
-        assert get_locale() == default_locale
-
-        # Using the request argument.
-        client.get(url_for("main.index", locale=new_locale))
-        assert get_locale() == new_locale
-
-        # Using the cookie.
-        client.get(url_for("main.index"))
-        assert get_locale() == new_locale
-
-        # Using the default locale as fallback for an invalid value.
-        client.get(url_for("main.index", locale="invalid"))
-        assert get_locale() == default_locale
 
 
 def test_next_url(client):

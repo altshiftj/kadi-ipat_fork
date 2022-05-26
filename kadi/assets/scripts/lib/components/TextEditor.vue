@@ -186,7 +186,7 @@ export default {
           this.editor.setState(this.createEditorState(text));
           this.unsavedChanges_ = false;
         })
-        .catch((error) => kadi.alert($t('Error loading text file.'), {request: error.request}));
+        .catch((error) => kadi.alerts.danger($t('Error loading text file.'), {request: error.request}));
     },
     beforeUnload(e) {
       if (this.unsavedChanges_) {

@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import flash
 from flask import redirect
 from flask import render_template
 from flask import request
@@ -29,7 +28,9 @@ from .utils import sysadmin_required
 from kadi import __version__
 from kadi.ext.db import db
 from kadi.lib.utils import random_alnum
+from kadi.lib.web import danger
 from kadi.lib.web import qparam
+from kadi.lib.web import success
 from kadi.lib.web import url_for
 from kadi.modules.accounts.forms import NewUserForm
 from kadi.modules.accounts.models import User
@@ -112,9 +113,9 @@ def manage_config(qparams):
             if send_test_mail(
                 current_user.identity.email, current_user.identity.displayname
             ):
-                flash(_("A test email has been sent."), "success")
+                success(_("A test email has been sent."))
             else:
-                flash(_("Could not send test email."), "danger")
+                danger(_("Could not send test email."))
 
             return redirect(url_for("sysadmin.manage_config", tab=qparams["tab"]))
 
@@ -124,7 +125,7 @@ def manage_config(qparams):
 
     if post_success:
         db.session.commit()
-        flash(_("Changes saved successfully."), "success")
+        success(_("Changes saved successfully."))
         return redirect(url_for("sysadmin.manage_config", tab=qparams["tab"]))
 
     return render_template(
@@ -157,16 +158,16 @@ def manage_users():
                 displayname=form.displayname.data,
                 password=new_password,
             ):
-                flash(_("User created successfully."), "success")
+                success(_("User created successfully."))
 
                 # Manually reset all fields, as redirecting would also clear the
                 # generated password value.
                 form.username.data = form.email.data = form.displayname.data = ""
             else:
-                flash(_("Error registering user."), "danger")
+                danger(_("Error registering user."))
                 return redirect(url_for("sysadmin.manage_users"))
         else:
-            flash(_("Error registering user."), "danger")
+            danger(_("Error registering user."))
 
     return render_template(
         "sysadmin/manage_users.html",

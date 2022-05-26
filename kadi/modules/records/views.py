@@ -13,7 +13,6 @@
 # limitations under the License.
 from flask import abort
 from flask import current_app
-from flask import flash
 from flask import redirect
 from flask import render_template
 from flask import request
@@ -52,7 +51,10 @@ from kadi.lib.resources.views import add_roles
 from kadi.lib.resources.views import copy_roles
 from kadi.lib.storage.core import get_storages
 from kadi.lib.validation import validate_uuid
+from kadi.lib.web import danger
+from kadi.lib.web import info
 from kadi.lib.web import qparam
+from kadi.lib.web import success
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
@@ -140,12 +142,12 @@ def new_record(qparams):
                 copy_roles(record, form.copy_permission.data)
                 db.session.commit()
 
-                flash(_("Record created successfully."), "success")
+                success(_("Record created successfully."))
                 return redirect(
                     url_for("records.add_files", id=record.id, tab=qparams["redirect"])
                 )
 
-        flash(_("Error creating record."), "danger")
+        danger(_("Error creating record."))
 
     return render_template(
         "records/new_record.html",
@@ -179,14 +181,14 @@ def edit_record(id, qparams):
                 tags=form.tags.data,
                 extras=form.extras.data,
             ):
-                flash(_("Changes saved successfully."), "success")
+                success(_("Changes saved successfully."))
 
                 if form.submit_quit.data:
                     return redirect(url_for("records.view_record", id=record.id))
 
                 return redirect(url_for("records.edit_record", id=record.id))
 
-        flash(_("Error editing record."), "danger")
+        danger(_("Error editing record."))
 
     return render_template(
         "records/edit_record.html",
@@ -252,11 +254,11 @@ def publish_record(id, provider):
         status, task = start_publish_resource_task(provider, record, dict(request.form))
 
         if not status:
-            flash(_("A publishing task is already in progress."), "info")
+            info(_("A publishing task is already in progress."))
         elif not task:
-            flash(_("Error starting publishing task."), "danger")
+            danger(_("Error starting publishing task."))
         else:
-            flash(_("Publishing task started successfully."), "success")
+            success(_("Publishing task started successfully."))
 
         return redirect(endpoint)
 
@@ -290,19 +292,19 @@ def manage_links(id, qparams):
                 create_record_link(record_form.name.data, record_from, record_to)
                 db.session.commit()
 
-                flash(_("Changes saved successfully."), "success")
+                success(_("Changes saved successfully."))
                 return redirect(url_for("records.manage_links", id=record.id))
             except (KadiPermissionError, ValueError):
                 pass
 
             # Assume duplicate links if something went wrong, as this is the only error
             # that should realistically happen here.
-            flash(_("Link already exists."), "danger")
+            danger(_("Link already exists."))
 
     if collections_form.validate_on_submit():
         add_links(record.collections, Collection, collections_form.collections.data)
         db.session.commit()
-        flash(_("Changes saved successfully."), "success")
+        success(_("Changes saved successfully."))
 
     return render_template(
         "records/manage_links.html",
@@ -325,7 +327,7 @@ def manage_permissions(id):
         add_roles(Group, form.groups.data, record, form.role.data)
         db.session.commit()
 
-        flash(_("Changes saved successfully."), "success")
+        success(_("Changes saved successfully."))
         return redirect(url_for("records.manage_permissions", id=record.id))
 
     return render_template(
@@ -418,7 +420,7 @@ def delete_record(id):
     record = Record.query.get_active_or_404(id)
     _delete_record(record)
 
-    flash(_("Record deleted successfully."), "success")
+    success(_("Record deleted successfully."))
     return redirect(url_for("records.records"))
 
 
@@ -465,12 +467,12 @@ def edit_file_metadata(record_id, file_id):
     form = EditFileForm(file)
     if form.validate_on_submit():
         if update_file(file, name=form.name.data, mimetype=form.mimetype.data):
-            flash(_("Changes saved successfully."), "success")
+            success(_("Changes saved successfully."))
             return redirect(
                 url_for("records.view_file", record_id=record.id, file_id=file.id)
             )
 
-        flash(_("Error editing file."), "danger")
+        danger(_("Error editing file."))
 
     return render_template(
         "records/edit_file_metadata.html",
@@ -493,5 +495,5 @@ def delete_file(record_id, file_id):
 
     _delete_file(file)
 
-    flash(_("File deleted successfully."), "success")
+    success(_("File deleted successfully."))
     return redirect(url_for("records.view_record", id=record.id, tab="files"))

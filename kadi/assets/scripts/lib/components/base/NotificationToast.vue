@@ -43,7 +43,7 @@ export default {
           $(this.$refs.toast).toast('dispose');
           kadi.getNotifications();
         })
-        .catch((error) => kadi.alert($t('Error dismissing notification.'), {request: error.request}));
+        .catch((error) => kadi.alerts.danger($t('Error dismissing notification.'), {request: error.request}));
     },
   },
   mounted() {

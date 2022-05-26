@@ -13,7 +13,6 @@
 # limitations under the License.
 from flask import abort
 from flask import current_app
-from flask import flash
 from flask import redirect
 from flask import render_template
 from flask import request
@@ -39,7 +38,9 @@ from kadi.ext.db import db
 from kadi.ext.limiter import limiter
 from kadi.lib.db import update_object
 from kadi.lib.utils import utcnow
+from kadi.lib.web import danger
 from kadi.lib.web import get_next_url
+from kadi.lib.web import success
 from kadi.lib.web import url_for
 from kadi.modules.notifications.mails import send_email_confirmation_mail
 from kadi.modules.notifications.mails import send_password_reset_mail
@@ -109,7 +110,7 @@ def _login_local(provider, form, next_url):
 
             return redirect(next_url)
 
-    flash(_("Invalid credentials."), "danger")
+    danger(_("Invalid credentials."))
     return redirect(url_for("accounts.login", next=next_url, tab=provider))
 
 
@@ -133,10 +134,10 @@ def _login_ldap(provider, form, next_url):
 
                 return redirect(next_url)
 
-            flash(_("Error registering user."), "danger")
+            danger(_("Error registering user."))
             return redirect(url_for("accounts.login", next=next_url, tab=provider))
 
-    flash(_("Invalid credentials."), "danger")
+    danger(_("Invalid credentials."))
     return redirect(url_for("accounts.login", next=next_url, tab=provider))
 
 
@@ -149,7 +150,7 @@ def _login_shib(provider, form, next_url):
             url = ShibProvider.get_session_initiator(form.idp.data, target)
             return redirect(url)
 
-        flash(_("Invalid identity provider."), "danger")
+        danger(_("Invalid identity provider."))
 
     elif request.method == "GET":
         if ShibProvider.contains_valid_idp():
@@ -169,7 +170,7 @@ def _login_shib(provider, form, next_url):
 
                     return redirect(next_url)
 
-                flash(_("Error registering user."), "danger")
+                danger(_("Error registering user."))
 
             else:
                 shib_meta = ShibProvider.get_metadata()
@@ -187,7 +188,7 @@ def _login_shib(provider, form, next_url):
                 )
 
         else:
-            flash(_("Invalid identity provider."), "danger")
+            danger(_("Invalid identity provider."))
             url = ShibProvider.get_logout_initiator(url_for("accounts.login"))
             return redirect(url)
 
@@ -196,9 +197,9 @@ def _login_shib(provider, form, next_url):
 
 def _send_email_confirmation_mail(email, displayname, token):
     if send_email_confirmation_mail(email, displayname, token):
-        flash(_("A confirmation email has been sent."), "success")
+        success(_("A confirmation email has been sent."))
     else:
-        flash(_("Could not send confirmation email."), "danger")
+        danger(_("Could not send confirmation email."))
 
 
 @bp.route("/register", methods=["GET", "POST"])
@@ -237,10 +238,10 @@ def register():
                     identity.user.legals_accepted = True
                     db.session.commit()
 
-                flash(_("You are now a registered user."), "success")
+                success(_("You are now a registered user."))
                 return redirect(url_for("accounts.login", tab="local"))
 
-        flash(_("Error registering user."), "danger")
+        danger(_("Error registering user."))
 
     return render_template(
         "accounts/register.html",
@@ -269,10 +270,10 @@ def request_password_reset():
             if not send_password_reset_mail(
                 identity.email, identity.displayname, token
             ):
-                flash(_("Could not send password reset email."), "danger")
+                danger(_("Could not send password reset email."))
                 return redirect(url_for("accounts.login", tab="local"))
 
-        flash(_("A password reset email has been sent."), "success")
+        success(_("A password reset email has been sent."))
         return redirect(url_for("accounts.login", tab="local"))
 
     return render_template(
@@ -298,7 +299,7 @@ def reset_password(token):
     payload = LocalIdentity.decode_password_reset_token(token)
 
     if not payload:
-        flash(_("Token invalid or expired."), "danger")
+        danger(_("Token invalid or expired."))
         return redirect(url_for("main.index"))
 
     form = ResetPasswordForm()
@@ -308,7 +309,7 @@ def reset_password(token):
         identity.set_password(form.password.data)
         db.session.commit()
 
-        flash(_("Password changed successfully."), "success")
+        success(_("Password changed successfully."))
         return redirect(url_for("accounts.login", tab="local"))
 
     return render_template(
@@ -362,7 +363,7 @@ def confirm_email(token):
     payload = LocalIdentity.decode_email_confirmation_token(token)
 
     if not payload:
-        flash(_("Token invalid or expired."), "danger")
+        danger(_("Token invalid or expired."))
         return redirect(url_for("main.index"))
 
     identity = LocalIdentity.query.get(payload["id"])
@@ -371,7 +372,7 @@ def confirm_email(token):
         update_object(identity, email=payload["email"], email_confirmed=True)
         db.session.commit()
 
-        flash(_("Email confirmed successfully."), "success")
+        success(_("Email confirmed successfully."))
 
     return redirect(url_for("main.index"))
 

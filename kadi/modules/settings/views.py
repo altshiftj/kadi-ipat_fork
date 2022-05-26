@@ -13,7 +13,6 @@
 # limitations under the License.
 from flask import abort
 from flask import current_app
-from flask import flash
 from flask import redirect
 from flask import render_template
 from flask import request
@@ -36,7 +35,9 @@ from kadi.lib.oauth.utils import get_oauth2_provider
 from kadi.lib.oauth.utils import get_oauth2_providers
 from kadi.lib.oauth.utils import get_oauth2_token
 from kadi.lib.oauth.utils import has_oauth2_providers
+from kadi.lib.web import danger
 from kadi.lib.web import qparam
+from kadi.lib.web import success
 from kadi.lib.web import url_for
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.utils import delete_user_image
@@ -47,9 +48,9 @@ from kadi.modules.notifications.mails import send_email_confirmation_mail
 def _send_email_confirmation_mail(identity):
     token = identity.get_email_confirmation_token()
     if send_email_confirmation_mail(identity.email, identity.displayname, token):
-        flash(_("A confirmation email has been sent."), "success")
+        success(_("A confirmation email has been sent."))
     else:
-        flash(_("Could not send confirmation email."), "danger")
+        danger(_("Could not send confirmation email."))
 
 
 @bp.route("", methods=["GET", "POST"])
@@ -93,11 +94,11 @@ def edit_profile(qparams):
 
             db.session.commit()
 
-            flash(_("Changes saved successfully."), "success")
+            success(_("Changes saved successfully."))
             return redirect(url_for("settings.edit_profile"))
 
         else:
-            flash(_("Error updating profile."), "danger")
+            danger(_("Error updating profile."))
 
     return render_template(
         "settings/edit_profile.html", title=_("Profile"), form=form, identity=identity
@@ -120,10 +121,10 @@ def change_password():
             identity.username, form.password.data, form.new_password.data
         ):
             db.session.commit()
-            flash(_("Password changed successfully."), "success")
+            success(_("Password changed successfully."))
             return redirect(url_for("settings.change_password"))
 
-        flash(_("Error changing password."), "danger")
+        danger(_("Error changing password."))
 
     return render_template(
         "settings/change_password.html", title=_("Password"), form=form
@@ -149,7 +150,7 @@ def manage_tokens():
                 scopes=current_scopes,
             )
             db.session.commit()
-            flash(_("Access token created successfully."), "success")
+            success(_("Access token created successfully."))
 
             # Manually reset all fields, as redirecting would also clear the new token
             # value.
@@ -157,7 +158,7 @@ def manage_tokens():
             form.expires_at.data = form.expires_at.default()
             current_scopes = []
         else:
-            flash(_("Error creating access token."), "danger")
+            danger(_("Error creating access token."))
 
     return render_template(
         "settings/manage_tokens.html",
@@ -187,7 +188,7 @@ def manage_services(qparams):
             db.session.delete(oauth2_token)
             db.session.commit()
 
-        flash(_("Service disconnected successfully."), "success")
+        success(_("Service disconnected successfully."))
         return redirect(url_for("settings.manage_services"))
 
     providers = get_oauth2_providers()
@@ -232,7 +233,7 @@ def oauth2_authorize(provider):
     except Exception as e:
         current_app.logger.exception(e)
 
-        flash(_("Error connecting service."), "danger")
+        danger(_("Error connecting service."))
         return redirect(url_for("settings.manage_services"))
 
     create_oauth2_token(
@@ -245,5 +246,5 @@ def oauth2_authorize(provider):
     )
     db.session.commit()
 
-    flash(_("Service connected successfully."), "success")
+    success(_("Service connected successfully."))
     return redirect(url_for("settings.manage_services"))

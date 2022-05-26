@@ -13,7 +13,6 @@
 # limitations under the License.
 from flask import abort
 from flask import current_app
-from flask import flash
 from flask import redirect
 from flask import render_template
 from flask import request
@@ -45,7 +44,10 @@ from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import add_roles
 from kadi.lib.resources.views import copy_roles
 from kadi.lib.resources.views import remove_roles
+from kadi.lib.web import danger
+from kadi.lib.web import info
 from kadi.lib.web import qparam
+from kadi.lib.web import success
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
@@ -100,12 +102,12 @@ def new_collection(qparams):
                 copy_roles(collection, form.copy_permission.data)
                 db.session.commit()
 
-                flash(_("Collection created successfully."), "success")
+                success(_("Collection created successfully."))
                 return redirect(
                     url_for("collections.view_collection", id=collection.id)
                 )
 
-        flash(_("Error creating collection."), "danger")
+        danger(_("Error creating collection."))
 
     return render_template(
         "collections/new_collection.html",
@@ -132,7 +134,7 @@ def edit_collection(id):
                 visibility=form.visibility.data,
                 tags=form.tags.data,
             ):
-                flash(_("Changes saved successfully."), "success")
+                success(_("Changes saved successfully."))
 
                 if form.submit_quit.data:
                     return redirect(
@@ -143,7 +145,7 @@ def edit_collection(id):
                     url_for("collections.edit_collection", id=collection.id)
                 )
 
-        flash(_("Error editing collection."), "danger")
+        danger(_("Error editing collection."))
 
     return render_template(
         "collections/edit_collection.html",
@@ -220,11 +222,11 @@ def publish_collection(id, provider):
         )
 
         if not status:
-            flash(_("A publishing task is already in progress."), "info")
+            info(_("A publishing task is already in progress."))
         elif not task:
-            flash(_("Error starting publishing task."), "danger")
+            danger(_("Error starting publishing task."))
         else:
-            flash(_("Publishing task started successfully."), "success")
+            success(_("Publishing task started successfully."))
 
         return redirect(endpoint)
 
@@ -249,7 +251,7 @@ def manage_links(id, qparams):
     if qparams["tab"] == "records" and records_form.validate_on_submit():
         add_links(collection.records, Record, records_form.records.data)
         db.session.commit()
-        flash(_("Changes saved successfully."), "success")
+        success(_("Changes saved successfully."))
 
     elif collections_form.validate_on_submit():
         collections_query = Collection.query.filter(
@@ -264,7 +266,7 @@ def manage_links(id, qparams):
                 pass
 
         db.session.commit()
-        flash(_("Changes saved successfully."), "success")
+        success(_("Changes saved successfully."))
 
     return render_template(
         "collections/manage_links.html",
@@ -294,7 +296,7 @@ def manage_permissions(id, qparams):
         )
         db.session.commit()
 
-        flash(_("Changes saved successfully."), "success")
+        success(_("Changes saved successfully."))
         return redirect(url_for("collections.manage_permissions", id=collection.id))
 
     if records_form.validate_on_submit():
@@ -318,7 +320,7 @@ def manage_permissions(id, qparams):
                 )
 
         db.session.commit()
-        flash(_("Changes saved successfully."), "success")
+        success(_("Changes saved successfully."))
 
         return redirect(
             url_for("collections.manage_permissions", id=collection.id, tab="records")
@@ -360,5 +362,5 @@ def delete_collection(id):
     collection = Collection.query.get_active_or_404(id)
     _delete_collection(collection)
 
-    flash(_("Collection deleted successfully."), "success")
+    success(_("Collection deleted successfully."))
     return redirect(url_for("collections.collections"))

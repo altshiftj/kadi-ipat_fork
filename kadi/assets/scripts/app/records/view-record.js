@@ -66,10 +66,10 @@ new Vue({
           if (this.$refs.fileRevisionsPagination) {
             this.$refs.fileRevisionsPagination.update();
           }
-          kadi.alert($t('File deleted successfully.'), {type: 'success', scrollTo: false});
+          kadi.alerts.success($t('File deleted successfully.'), {scrollTo: false});
         })
         .catch((error) => {
-          kadi.alert($t('Error deleting file.'), {request: error.request});
+          kadi.alerts.danger($t('Error deleting file.'), {request: error.request});
           file.disabled = false;
         });
     },

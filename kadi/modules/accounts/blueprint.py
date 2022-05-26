@@ -13,7 +13,6 @@
 # limitations under the License.
 from flask import Blueprint
 from flask import current_app
-from flask import flash
 from flask import redirect
 from flask import request
 from flask_babel import gettext as _
@@ -23,6 +22,7 @@ from flask_login import logout_user
 from .providers import ShibProvider
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import is_api_request
+from kadi.lib.web import danger
 from kadi.lib.web import url_for
 
 
@@ -56,7 +56,7 @@ def _before_app_request():
                     401, description="This account is currently inactive."
                 )
 
-            flash(_("This account is currently inactive."), "danger")
+            danger(_("This account is currently inactive."))
             return redirect(url)
 
         # The listed endpoints should still work even if the current user does require

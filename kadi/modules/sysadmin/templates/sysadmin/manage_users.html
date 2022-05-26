@@ -197,8 +197,8 @@
           this.$set(user, 'disabled', true);
 
           axios.patch(user._actions.change_role, {name: user.system_role})
-            .then(() => kadi.alert('{{ _("Role changed successfully.") }}', {type: 'success', scrollTo: false}))
-            .catch((error) => kadi.alert('{{ _("Error changing role.") }}', {request: error.request}))
+            .then(() => kadi.alerts.success('{{ _("Role changed successfully.") }}', {scrollTo: false}))
+            .catch((error) => kadi.alerts.danger('{{ _("Error changing role.") }}', {request: error.request}))
             .finally(() => user.disabled = false);
         },
         toggleProperty(user, sysadmin) {
@@ -207,9 +207,9 @@
           axios.patch(sysadmin ? user._actions.toggle_sysadmin : user._actions.toggle_state)
             .then(() => {
               this.$refs.pagination.update();
-              kadi.alert('{{ _("State changed successfully.") }}', {type: 'success', scrollTo: false});
+              kadi.alerts.success('{{ _("State changed successfully.") }}', {scrollTo: false});
             })
-            .catch((error) => kadi.alert('{{ _("Error changing state.") }}', {request: error.request}))
+            .catch((error) => kadi.alerts.danger('{{ _("Error changing state.") }}', {request: error.request}))
             .finally(() => user.disabled = false);
         },
         deleteUser(user) {
@@ -226,10 +226,10 @@
           axios.delete(user._actions.delete)
             .then(() => {
               this.$refs.pagination.update();
-              kadi.alert('{{ _("User deleted successfully.") }}', {type: 'success', scrollTo: false});
+              kadi.alerts.success('{{ _("User deleted successfully.") }}', {scrollTo: false});
             })
             .catch((error) => {
-              kadi.alert('{{ _("Error deleting user.") }}', {request: error.request});
+              kadi.alerts.danger('{{ _("Error deleting user.") }}', {request: error.request});
               user.disabled = false;
             });
         },
