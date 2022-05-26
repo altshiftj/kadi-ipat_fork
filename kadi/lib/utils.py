@@ -55,6 +55,35 @@ class SimpleReprMixin:
         return f"{self.__class__.__name__}({attrs})"
 
 
+class _StringEnumMeta(type):
+    def __new__(cls, name, bases, class_dict):
+        values_key = "__values__"
+
+        if values_key not in class_dict:
+            class_dict[values_key] = []
+
+        for value in class_dict[values_key]:
+            class_dict[value.upper()] = value
+
+        return super().__new__(cls, name, bases, class_dict)
+
+
+class StringEnum(metaclass=_StringEnumMeta):
+    """Custom enum-like class that uses regular strings as values.
+
+    An inheriting class needs to specify a ``__values__`` attribute for all possible
+    enum string values. Each value will be added as a class attribute using its
+    respective value as key in uppercase.
+
+    **Example:**
+
+    .. code-block:: python3
+
+        class Foo:
+            __values__ = ["bar"]
+    """
+
+
 def named_tuple(tuple_name, **kwargs):
     r"""Convenience function to build a ``namedtuple`` from keyword arguments.
 

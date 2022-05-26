@@ -20,6 +20,7 @@ from kadi.lib.utils import is_iterable
 from kadi.lib.utils import named_tuple
 from kadi.lib.utils import rgetattr
 from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.utils import StringEnum
 from kadi.modules.records.models import Record
 
 
@@ -35,6 +36,22 @@ def test_simple_repr_mixin():
         b = 2
 
     assert repr(_Test()) == "_Test(a=1, b=2)"
+
+
+def test_string_enum():
+    """Test if the "StringEnum" works correctly."""
+
+    class _Test(StringEnum):
+        pass
+
+    assert _Test.__values__ == []
+
+    class _Test(StringEnum):
+        __values__ = ["a", "b"]
+
+    assert _Test.__values__ == ["a", "b"]
+    assert _Test.A == "a"
+    assert _Test.B == "b"
 
 
 def test_named_tuple():
