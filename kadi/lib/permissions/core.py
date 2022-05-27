@@ -337,7 +337,6 @@ def setup_permissions(object_name, object_id):
 
     :param object_name: The type of object the permissions refer to.
     :param object_id: The ID of the object.
-    :return: ``True`` if the permissions were set up successfully, ``False`` otherwise.
     :raises ValueError: If no object with the given arguments exists.
     """
     model = get_class_by_tablename(object_name)
@@ -359,8 +358,6 @@ def setup_permissions(object_name, object_id):
 
         for action in actions:
             role.permissions.append(permissions[action])
-
-    return True
 
 
 def delete_permissions(object_name, object_id):
