@@ -38,13 +38,13 @@ from kadi.lib.utils import StringEnum
 
 
 class RecordVisiblity(StringEnum):
-    """String enum containing all visibility values for records."""
+    """String enum containing all possible visibility values for records."""
 
     __values__ = ["private", "public"]
 
 
 class RecordState(StringEnum):
-    """String enum containing all state values for records."""
+    """String enum containing all possible state values for records."""
 
     __values__ = [const.MODEL_STATE_ACTIVE, "deleted", "purged"]
 
@@ -341,7 +341,7 @@ class RecordLink(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
 
 class FileState(StringEnum):
-    """String enum containing all state values for files."""
+    """String enum containing all possible state values for files."""
 
     __values__ = [const.MODEL_STATE_ACTIVE, "inactive", "deleted"]
 
@@ -505,7 +505,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
 
 
 class UploadState(StringEnum):
-    """String enum containing all state values for uploads."""
+    """String enum containing all possible state values for uploads."""
 
     __values__ = [const.MODEL_STATE_ACTIVE, "inactive", "processing"]
 
@@ -699,7 +699,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
 
 
 class ChunkState(StringEnum):
-    """String enum containing all state values for chunks."""
+    """String enum containing all possible state values for chunks."""
 
     __values__ = [const.MODEL_STATE_ACTIVE, "inactive"]
 
@@ -791,7 +791,7 @@ class Chunk(SimpleReprMixin, db.Model):
 
 
 class TemporaryFileState(StringEnum):
-    """String enum containing all state values for temporary files."""
+    """String enum containing all possible state values for temporary files."""
 
     __values__ = [const.MODEL_STATE_ACTIVE, "inactive"]
 

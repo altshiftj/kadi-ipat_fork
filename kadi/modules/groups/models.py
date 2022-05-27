@@ -24,13 +24,13 @@ from kadi.lib.utils import StringEnum
 
 
 class GroupVisibility(StringEnum):
-    """String enum containing all visibility values for groups."""
+    """String enum containing all possible visibility values for groups."""
 
     __values__ = ["private", "public"]
 
 
 class GroupState(StringEnum):
-    """String enum containing all state values for groups."""
+    """String enum containing all possible state values for groups."""
 
     __values__ = [const.MODEL_STATE_ACTIVE, "deleted"]
 

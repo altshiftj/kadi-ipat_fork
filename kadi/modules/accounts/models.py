@@ -29,7 +29,7 @@ from kadi.modules.sysadmin.utils import legals_acceptance_required
 
 
 class UserState(StringEnum):
-    """String enum containing all state values for users."""
+    """String enum containing all possible state values for users."""
 
     __values__ = [const.MODEL_STATE_ACTIVE, "inactive", "deleted"]
 

@@ -26,7 +26,7 @@ from kadi.lib.utils import StringEnum
 
 
 class TaskState(StringEnum):
-    """String enum containing all state values for tasks."""
+    """String enum containing all possible state values for tasks."""
 
     __values__ = ["pending", "running", "revoked", "success", "failure"]
 

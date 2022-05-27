@@ -22,13 +22,13 @@ from kadi.modules.records.extras import ExtrasJSONB
 
 
 class TemplateVisibility(StringEnum):
-    """String enum containing all visibility values for templates."""
+    """String enum containing all possible visibility values for templates."""
 
     __values__ = ["private", "public"]
 
 
 class TemplateType(StringEnum):
-    """String enum containing all type values for templates."""
+    """String enum containing all possible type values for templates."""
 
     __values__ = ["record", "extras"]
 

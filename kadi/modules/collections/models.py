@@ -24,13 +24,13 @@ from kadi.lib.utils import StringEnum
 
 
 class CollectionVisibility(StringEnum):
-    """String enum containing all visibility values for collections."""
+    """String enum containing all possible visibility values for collections."""
 
     __values__ = ["private", "public"]
 
 
 class CollectionState(StringEnum):
-    """String enum containing all state values for collections."""
+    """String enum containing all possible state values for collections."""
 
     __values__ = [const.MODEL_STATE_ACTIVE, "deleted"]
 
