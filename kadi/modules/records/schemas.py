@@ -25,6 +25,7 @@ from .models import FileState
 from .models import Record
 from .models import RecordLink
 from .models import Upload
+from .models import UploadType
 from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
@@ -456,7 +457,7 @@ class UploadSchema(KadiSchema):
             )
         }
 
-        if obj.upload_type == "chunked":
+        if obj.upload_type == UploadType.CHUNKED:
             _actions["upload_chunk"] = url_for(
                 "api.upload_chunk", record_id=obj.record_id, upload_id=obj.id
             )

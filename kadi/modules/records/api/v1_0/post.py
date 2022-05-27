@@ -47,6 +47,7 @@ from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordState
 from kadi.modules.records.models import Upload
 from kadi.modules.records.models import UploadState
+from kadi.modules.records.models import UploadType
 from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import RecordLinkSchema
 from kadi.modules.records.schemas import RecordSchema
@@ -251,7 +252,7 @@ def new_upload(id, schema):
         return response
 
     upload = Upload.create(
-        creator=current_user, record=record, upload_type="chunked", **data
+        creator=current_user, record=record, upload_type=UploadType.CHUNKED, **data
     )
     db.session.commit()
 
@@ -287,7 +288,7 @@ def finish_upload(record_id, upload_id):
         Upload.id == upload_id,
         Upload.user_id == current_user.id,
         Upload.state == UploadState.ACTIVE,
-        Upload.upload_type == "chunked",
+        Upload.upload_type == UploadType.CHUNKED,
     ).first_or_404()
 
     # Perform a basic check whether at least the amount of uploaded chunks is correct.

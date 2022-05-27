@@ -59,6 +59,7 @@ from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import RecordState
 from kadi.modules.records.models import Upload
 from kadi.modules.records.models import UploadState
+from kadi.modules.records.models import UploadType
 from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import RecordLinkSchema
 from kadi.modules.records.schemas import RecordSchema
@@ -748,7 +749,7 @@ def get_uploads(id):
     uploads = record.uploads.filter(
         Upload.user_id == current_user.id,
         Upload.state != UploadState.INACTIVE,
-        Upload.upload_type == "chunked",
+        Upload.upload_type == UploadType.CHUNKED,
     ).order_by(Upload.created_at)
 
     data = {
@@ -779,7 +780,7 @@ def get_upload_status(record_id, upload_id):
     upload = record.uploads.filter(
         Upload.id == upload_id,
         Upload.user_id == current_user.id,
-        Upload.upload_type == "chunked",
+        Upload.upload_type == UploadType.CHUNKED,
     ).first_or_404()
 
     data = UploadSchema().dump(upload)

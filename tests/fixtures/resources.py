@@ -28,6 +28,7 @@ from kadi.modules.records.core import create_record
 from kadi.modules.records.models import File
 from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Upload
+from kadi.modules.records.models import UploadType
 from kadi.modules.templates.core import create_template
 from kadi.modules.templates.models import TemplateType
 
@@ -184,7 +185,12 @@ def new_upload(db, dummy_record, dummy_user):
     count = 0
 
     def _new_upload(
-        creator=None, record=None, upload_type="chunked", size=0, file=None, **kwargs
+        creator=None,
+        record=None,
+        size=0,
+        upload_type=UploadType.CHUNKED,
+        file=None,
+        **kwargs,
     ):
         nonlocal count
         count += 1
@@ -215,8 +221,8 @@ def dummy_upload(db, dummy_record, dummy_user):
         creator=dummy_user,
         record=dummy_record,
         size=0,
-        upload_type="chunked",
         name="dummy.txt",
+        upload_type=UploadType.CHUNKED,
     )
 
     db.session.commit()

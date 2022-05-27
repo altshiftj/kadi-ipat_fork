@@ -34,6 +34,7 @@ from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import Upload
 from kadi.modules.records.models import UploadState
+from kadi.modules.records.models import UploadType
 from kadi.modules.records.schemas import UploadSchema
 from kadi.modules.records.uploads import save_chunk
 
@@ -78,7 +79,7 @@ def edit_file_data(record_id, file_id, schema):
     upload = Upload.create(
         creator=current_user,
         record=record,
-        upload_type="chunked",
+        upload_type=UploadType.CHUNKED,
         file=file,
         name=file.name,
         **data,
@@ -122,7 +123,7 @@ def upload_chunk(record_id, upload_id):
         Upload.id == upload_id,
         Upload.user_id == current_user.id,
         Upload.state == UploadState.ACTIVE,
-        Upload.upload_type == "chunked",
+        Upload.upload_type == UploadType.CHUNKED,
     ).first_or_404()
 
     chunk_size = current_app.config["UPLOAD_CHUNK_SIZE"]

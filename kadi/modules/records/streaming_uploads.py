@@ -35,6 +35,7 @@ from kadi.modules.records.api.utils import check_storage_compatibility
 from kadi.modules.records.api.utils import check_upload_user_quota
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Upload
+from kadi.modules.records.models import UploadType
 from kadi.modules.records.schemas import UploadSchema
 from kadi.modules.records.uploads import complete_file_upload
 
@@ -273,7 +274,7 @@ def file_factory(streaming_context):
             name=file_name,
             size=file_size,
             storage=storage,
-            upload_type="direct",
+            upload_type=UploadType.DIRECT,
             mimetype=streaming_context.form.mimetype,
             checksum=streaming_context.form.checksum,
         )

@@ -504,6 +504,12 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         return file
 
 
+class UploadType(StringEnum):
+    """String enum containing all currently used upload type values for uploads."""
+
+    __values__ = ["direct", "chunked"]
+
+
 class UploadState(StringEnum):
     """String enum containing all possible state values for uploads."""
 
