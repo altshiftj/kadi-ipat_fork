@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <span>{{ fromNow }}</span>
+  <span :title="title">{{ fromNow }}</span>
 </template>
 
 <script>
@@ -23,6 +23,7 @@ export default {
   data() {
     return {
       fromNow: '',
+      title: '',
     };
   },
   props: {
@@ -43,7 +44,10 @@ export default {
   },
   methods: {
     updateTimestamp() {
-      this.fromNow = moment(this.timestamp).locale(this.locale).fromNow();
+      const localDate = moment(this.timestamp).locale(this.locale);
+
+      this.fromNow = localDate.fromNow();
+      this.title = localDate.format('LL LTS');
     },
   },
   mounted() {
