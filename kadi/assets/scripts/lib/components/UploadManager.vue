@@ -115,7 +115,7 @@
         <div class="form-row align-items-center" v-if="upload.state !== 'completed'">
           <div class="col-xl-10 py-1">
             <div class="progress border border-muted" style="height: 17px;">
-              <div class="progress-bar" :style="{width: Math.floor(upload.progress) + '%'}">
+              <div class="progress-bar" :style="{width: `${Math.floor(upload.progress)}%`}">
                 {{ Math.floor(upload.progress) }}%
               </div>
             </div>

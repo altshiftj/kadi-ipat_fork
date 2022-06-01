@@ -15,7 +15,7 @@
 <template>
   <div>
     <div class="progress border mt-1" style="height: 5px;">
-      <div class="progress-bar text-dark" :class="`bg-${strength.accent}`" :style="{width: strength.progress + '%'}">
+      <div class="progress-bar text-dark" :class="`bg-${strength.accent}`" :style="{width: `${strength.progress}%`}">
       </div>
     </div>
     <small class="float-right" :class="`text-${strength.accent}`">{{ strength.text }}</small>

@@ -50,7 +50,7 @@
           <button type="button" :title="$t('Reset canvas')" :class="toolbarBtnClasses" @click="resetCanvas">
             <i class="fa-solid fa-broom"></i>
           </button>
-          <span class="color-picker" :title="$t('Color')" :style="{'background-color': color}" @click="pickColor">
+          <span class="color-picker" :title="$t('Color')" :style="{backgroundColor: color}" @click="pickColor">
           </span>
           <input class="color-input" type="color" v-model="color" ref="colorInput">
           <span class="d-inline-block mr-2">
