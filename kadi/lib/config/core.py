@@ -81,12 +81,16 @@ def remove_sys_config(key):
     :return: ``True`` if the config item was deleted successfully, ``False`` if no such
         item exists.
     """
-    config_item = ConfigItem.query.filter(
+    config_items = ConfigItem.query.filter(
         ConfigItem.key == key, ConfigItem.user_id.is_(None)
-    ).first()
+    ).all()
 
-    if config_item is not None:
+    if not config_items:
+        return False
+
+    # As the uniqueness of config items is not enforced on the database layer (due to
+    # the user ID being nullable), we delete all matching config items, just in case.
+    for config_item in config_items:
         db.session.delete(config_item)
-        return True
 
-    return False
+    return True

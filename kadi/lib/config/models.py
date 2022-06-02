@@ -12,11 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.exc import IntegrityError
 
 from kadi.ext.db import db
 from kadi.lib.db import composite_index
-from kadi.lib.db import NestedTransaction
 from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.utils import SimpleReprMixin
 
@@ -70,16 +68,11 @@ class ConfigItem(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
         :return: The new or updated :class:`.ConfigItem` object.
         """
-        config_item_query = cls.query.filter_by(key=key)
-        config_item = config_item_query.first()
+        config_item = cls.query.filter_by(key=key).first()
 
         if not config_item:
-            with NestedTransaction(exc=IntegrityError) as t:
-                config_item = cls.create(key=key, value=value)
-
-            if not t.success:
-                config_item = config_item_query.first()
-
-        config_item.value = value
+            config_item = cls.create(key=key, value=value)
+        else:
+            config_item.value = value
 
         return config_item
