@@ -15,7 +15,6 @@ from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
 from .models import Template
-from .models import TemplateType
 from .models import TemplateVisibility
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
@@ -52,12 +51,6 @@ def create_template(
     :return: The created template or ``None`` if the template could not be created.
     """
     creator = creator if creator is not None else current_user
-
-    # Basic sanity check of the data.
-    if (type == TemplateType.RECORD and not isinstance(data, dict)) or (
-        type == TemplateType.EXTRAS and not isinstance(data, list)
-    ):
-        return None
 
     template = Template.create(
         identifier=identifier,

@@ -407,10 +407,6 @@ def create_role_rule(
     if not role:
         return None
 
-    # Basic sanity check of the data.
-    if not isinstance(condition, dict):
-        return None
-
     if update_timestamp and isinstance(object_instance, BaseTimestampMixin):
         object_instance.update_timestamp()
 

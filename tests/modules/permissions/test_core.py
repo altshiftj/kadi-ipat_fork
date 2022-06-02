@@ -272,11 +272,10 @@ def test_create_role_rule(db, dummy_record):
     role_name = "member"
     prev_timestamp = dummy_record.last_modified
 
-    # Try to create an invalid role rule using an invalid role name, an invalid
-    # object ID and an invalid condition value.
+    # Try to create an invalid role rule using an invalid role name and an invalid
+    # object ID.
     assert create_role_rule("record", dummy_record.id, "test", "test", {}) is None
     assert create_role_rule("record", dummy_record.id + 1, "member", "test", {}) is None
-    assert create_role_rule("record", dummy_record.id, "member", "test", "test") is None
 
     # Try to create a valid role rule.
     role_rule = create_role_rule("record", dummy_record.id, role_name, "test", {})
