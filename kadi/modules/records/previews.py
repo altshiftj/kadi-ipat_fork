@@ -65,12 +65,14 @@ def _get_text_content(file):
             # Fall back to UTF-8 if the confidence is not high enough.
             encoding = result["encoding"] if result["confidence"] > 0.5 else "utf-8"
 
-    if encoding is not None:
-        try:
-            with open_file(file, mode="r", encoding=encoding) as f:
-                data = f.read(100000)
-        except:
-            return None
+    if encoding is None:
+        return None
+
+    try:
+        with open_file(file, mode="r", encoding=encoding) as f:
+            data = f.read(100000)
+    except:
+        return None
 
     return data, encoding
 

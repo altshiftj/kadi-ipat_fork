@@ -1,5 +1,11 @@
 # Release history
 
+## 0.26.0 (Unreleased)
+
+**Fixes**
+
+* Fixed potential crash when retrieving text-based file previews.
+
 ## 0.25.0 (2022-06-07)
 
 **Additions**
