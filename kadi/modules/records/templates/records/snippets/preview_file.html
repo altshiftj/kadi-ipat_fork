@@ -24,6 +24,9 @@
               :has-header="previewData.data.has_header">
   </csv-viewer>
 </div>
+<div v-if="previewData.type === 'excel'">
+  <excel-viewer :sheet-url="previewData.data"></excel-viewer>
+</div>
 <div v-if="previewData.type === 'image'">
   <builtin-viewer :preview-type="previewData.type" :url="previewData.data" :file-size="{{ file.size }}">
   </builtin-viewer>

@@ -14,3 +14,4 @@ date of first contribution:
 * **Philipp Zschumme**
 * **Moritz Huck**
 * **Johannes Steinhülb**
+* **Luka Radosevic**

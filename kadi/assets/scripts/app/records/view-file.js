@@ -12,12 +12,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
+import ExcelViewer from 'scripts/lib/components/ExcelViewer.vue';
 import StlViewer from 'scripts/lib/components/StlViewer.vue';
 import WorkflowEditor from 'scripts/lib/components/WorkflowEditor.vue';
 
 new Vue({
   el: '#vm',
   components: {
+    ExcelViewer,
     StlViewer,
     WorkflowEditor,
   },

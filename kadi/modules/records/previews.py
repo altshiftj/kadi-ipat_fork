@@ -162,6 +162,14 @@ def get_builtin_preview_data(file):
             if csv_data is not None:
                 return "csv", csv_data
 
+    # Excel preview, which just returns the download link of the file.
+    if file.magic_mimetype == (
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    ):
+        return "excel", url_for(
+            "api.download_file", record_id=file.record_id, file_id=file.id
+        )
+
     # Image preview for images that can be previewed directly, in which case the direct
     # preview link to the file is returned.
     if file.magic_mimetype in current_app.config["IMAGE_MIMETYPES"]:
