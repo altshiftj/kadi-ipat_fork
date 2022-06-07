@@ -13,7 +13,7 @@
 # limitations under the License.
 import os
 
-from setuptools import find_packages
+from setuptools import find_namespace_packages
 from setuptools import setup
 
 
@@ -42,7 +42,7 @@ setup(
         "Documentation": "https://kadi4mat.readthedocs.io/en/stable",
         "Changelog": "https://gitlab.com/iam-cms/kadi/-/blob/master/HISTORY.md",
     },
-    packages=find_packages(exclude=("tests", "tests.*")),
+    packages=find_namespace_packages(include=["kadi", "kadi.*"]),
     include_package_data=True,
     python_requires=">=3.7,<3.11",
     zip_safe=False,
