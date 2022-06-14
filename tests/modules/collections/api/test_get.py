@@ -18,7 +18,7 @@ from kadi.lib.web import url_for
 from tests.utils import check_api_response
 
 
-@pytest.mark.parametrize("export_type", ["json", "qr"])
+@pytest.mark.parametrize("export_type", const.EXPORT_TYPES["collection"])
 def test_get_collection_export_internal(
     export_type, client, dummy_collection, user_session
 ):
@@ -69,12 +69,8 @@ def test_get_collection_revision(api_client, dummy_access_token, dummy_collectio
     check_api_response(response)
 
 
-@pytest.mark.parametrize(
-    "export_type,content_type", [("json", const.MIMETYPE_JSON), ("qr", "image/png")]
-)
-def test_get_collection_export(
-    export_type, content_type, client, dummy_collection, user_session
-):
+@pytest.mark.parametrize("export_type", const.EXPORT_TYPES["collection"])
+def test_get_collection_export(export_type, client, dummy_collection, user_session):
     """Test the "api.get_collection_export" endpoint."""
     with user_session():
         response = client.get(
@@ -84,6 +80,12 @@ def test_get_collection_export(
                 export_type=export_type,
             )
         )
+
+        content_type = const.MIMETYPE_JSON
+
+        if export_type == "qr":
+            content_type = "image/png"
+
         check_api_response(response, content_type=content_type)
         response.close()
 

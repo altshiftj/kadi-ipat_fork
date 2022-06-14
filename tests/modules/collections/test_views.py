@@ -13,6 +13,7 @@
 # limitations under the License.
 import pytest
 
+import kadi.lib.constants as const
 from kadi.lib.permissions.models import Role
 from kadi.lib.resources.utils import add_link
 from kadi.lib.web import url_for
@@ -73,7 +74,7 @@ def test_view_collection(client, dummy_collection, user_session):
         check_view_response(response)
 
 
-@pytest.mark.parametrize("export_type", ["json", "qr"])
+@pytest.mark.parametrize("export_type", const.EXPORT_TYPES["collection"])
 def test_export_collection(export_type, client, dummy_collection, user_session):
     """Test the "collections.export_collection" endpoint."""
     with user_session():

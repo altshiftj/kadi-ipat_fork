@@ -26,7 +26,7 @@ from kadi.modules.records.models import TemporaryFileState
 from tests.utils import check_api_response
 
 
-@pytest.mark.parametrize("export_type", ["json", "pdf", "qr"])
+@pytest.mark.parametrize("export_type", const.EXPORT_TYPES["record"])
 def test_get_record_export_internal(export_type, client, dummy_record, user_session):
     """Test the internal "api.get_record_export_internal" endpoint."""
     with user_session():
@@ -159,13 +159,8 @@ def test_get_record_revision(api_client, dummy_access_token, dummy_record):
     check_api_response(response)
 
 
-@pytest.mark.parametrize(
-    "export_type,content_type",
-    [("json", const.MIMETYPE_JSON), ("pdf", "application/pdf"), ("qr", "image/png")],
-)
-def test_get_record_export(
-    export_type, content_type, client, dummy_record, user_session
-):
+@pytest.mark.parametrize("export_type", const.EXPORT_TYPES["record"])
+def test_get_record_export(export_type, client, dummy_record, user_session):
     """Test the "api.get_record_export" endpoint."""
     with user_session():
         response = client.get(
@@ -173,6 +168,14 @@ def test_get_record_export(
                 "api.get_record_export", id=dummy_record.id, export_type=export_type
             )
         )
+
+        content_type = const.MIMETYPE_JSON
+
+        if export_type == "pdf":
+            content_type = "application/pdf"
+        if export_type == "qr":
+            content_type = "image/png"
+
         check_api_response(response, content_type=content_type)
         response.close()
 

@@ -149,14 +149,6 @@ class BaseConfig:
 
     EXPERIMENTAL_FEATURES = True
 
-    # Currently supported export types with corresponding titles for different
-    # resources.
-    EXPORT_TYPES = {
-        "record": OrderedDict([("json", "JSON"), ("pdf", "PDF"), ("qr", "QR Code")]),
-        "collection": OrderedDict([("json", "JSON"), ("qr", "QR Code")]),
-        "template": OrderedDict([("json", "JSON"), ("json-schema", "JSON Schema")]),
-    }
-
     # Path for fonts used outside the web browser context.
     FONTS_PATH = os.path.join("{root_path}", "assets", "fonts")
 

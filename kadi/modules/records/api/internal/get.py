@@ -16,6 +16,7 @@ from flask import render_template
 from flask_login import current_user
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
@@ -60,7 +61,7 @@ from kadi.modules.records.previews import preview_file as _preview_file
 def get_record_export_internal(id, export_type, qparams):
     """Export a record in a specific format."""
     record = Record.query.get_active_or_404(id)
-    export_types = current_app.config["EXPORT_TYPES"]["record"]
+    export_types = const.EXPORT_TYPES["record"]
 
     if export_type not in export_types:
         return json_error_response(404)

@@ -13,6 +13,7 @@
 # limitations under the License.
 import pytest
 
+import kadi.lib.constants as const
 from kadi.lib.permissions.models import Role
 from kadi.lib.web import url_for
 from kadi.modules.records.models import FileState
@@ -71,7 +72,7 @@ def test_view_record(client, dummy_record, user_session):
         check_view_response(response)
 
 
-@pytest.mark.parametrize("export_type", ["json", "pdf", "qr"])
+@pytest.mark.parametrize("export_type", const.EXPORT_TYPES["record"])
 def test_export_record(export_type, client, dummy_record, user_session):
     """Test the "records.export_record" endpoint."""
     with user_session():

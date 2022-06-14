@@ -11,10 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import current_app
 from flask_login import current_user
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
@@ -44,7 +44,7 @@ from kadi.modules.records.models import Record
 def get_collection_export_internal(id, export_type, qparams):
     """Export a collection in a specific format."""
     collection = Collection.query.get_active_or_404(id)
-    export_types = current_app.config["EXPORT_TYPES"]["collection"]
+    export_types = const.EXPORT_TYPES["collection"]
 
     if export_type not in export_types:
         return json_error_response(404)

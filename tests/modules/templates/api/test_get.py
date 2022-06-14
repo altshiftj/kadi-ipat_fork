@@ -13,6 +13,7 @@
 # limitations under the License.
 import pytest
 
+import kadi.lib.constants as const
 from kadi.lib.web import url_for
 from kadi.modules.templates.models import TemplateType
 from tests.utils import check_api_response
@@ -43,7 +44,7 @@ def test_get_template_by_identifier(api_client, dummy_access_token, dummy_templa
     "template_type,template_data",
     [(TemplateType.RECORD, {}), (TemplateType.EXTRAS, [])],
 )
-@pytest.mark.parametrize("export_type", ["json", "json-schema"])
+@pytest.mark.parametrize("export_type", const.EXPORT_TYPES["template"])
 def test_get_template_export(
     template_type, template_data, export_type, client, new_template, user_session
 ):

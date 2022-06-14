@@ -13,6 +13,7 @@
 # limitations under the License.
 import pytest
 
+import kadi.lib.constants as const
 from kadi.lib.permissions.models import Role
 from kadi.lib.web import url_for
 from kadi.modules.templates.models import Template
@@ -75,7 +76,7 @@ def test_view_template(client, dummy_template, user_session):
     "template_type,template_data",
     [(TemplateType.RECORD, {}), (TemplateType.EXTRAS, [])],
 )
-@pytest.mark.parametrize("export_type", ["json", "json-schema"])
+@pytest.mark.parametrize("export_type", const.EXPORT_TYPES["template"])
 def test_export_template(
     template_type, template_data, export_type, new_template, client, user_session
 ):

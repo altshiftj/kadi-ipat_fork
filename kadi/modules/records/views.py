@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import abort
-from flask import current_app
 from flask import redirect
 from flask import render_template
 from flask import request
@@ -20,6 +19,7 @@ from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from .blueprint import bp
 from .core import create_record
 from .core import delete_record as _delete_record
@@ -228,7 +228,7 @@ def export_record(id, export_type):
     Currently ``"json"`` and ``"qr"`` are supported as export type.
     """
     record = Record.query.get_active_or_404(id)
-    export_types = current_app.config["EXPORT_TYPES"]["record"]
+    export_types = const.EXPORT_TYPES["record"]
 
     if export_type not in export_types:
         abort(404)

@@ -12,13 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import abort
-from flask import current_app
 from flask import redirect
 from flask import render_template
 from flask import request
 from flask_babel import gettext as _
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from .blueprint import bp
 from .core import create_template
 from .core import delete_template as _delete_template
@@ -228,7 +228,7 @@ def export_template(id, export_type):
     Currently ``"json"`` and ``"json-schema"`` are supported as export types.
     """
     template = Template.query.get_or_404(id)
-    export_types = current_app.config["EXPORT_TYPES"]["template"]
+    export_types = const.EXPORT_TYPES["template"]
 
     if export_type not in export_types:
         abort(404)

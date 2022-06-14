@@ -11,21 +11,25 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from collections import OrderedDict
 
 
-ONE_KB = 1000  # Amount of bytes (decimal interpretation).
+# Amount of bytes (decimal interpretation).
+ONE_KB = 1000
 ONE_MB = 1000 * ONE_KB
 ONE_GB = 1000 * ONE_MB
 ONE_TB = 1000 * ONE_GB
 
 
-ONE_KIB = 1024  # Amount of bytes (binary interpretation).
+# Amount of bytes (binary interpretation).
+ONE_KIB = 1024
 ONE_MIB = 1024 * ONE_KIB
 ONE_GIB = 1024 * ONE_MIB
 ONE_TIB = 1024 * ONE_GIB
 
 
-ONE_MINUTE = 60  # Amount of seconds.
+# Amount of seconds.
+ONE_MINUTE = 60
 ONE_HOUR = 60 * ONE_MINUTE
 ONE_DAY = 24 * ONE_HOUR
 ONE_WEEK = 7 * ONE_DAY
@@ -63,3 +67,13 @@ MODEL_STATE_ACTIVE = "active"
 # All API versions that are currently available. Defined here, as these are also used in
 # places where no application context is available.
 API_VERSIONS = ["1.0"]
+
+
+# Currently supported export types with corresponding titles for different resources.
+# Defined here, as these are also used in places where no application context is
+# available.
+EXPORT_TYPES = {
+    "record": OrderedDict([("json", "JSON"), ("pdf", "PDF"), ("qr", "QR Code")]),
+    "collection": OrderedDict([("json", "JSON"), ("qr", "QR Code")]),
+    "template": OrderedDict([("json", "JSON"), ("json-schema", "JSON Schema")]),
+}

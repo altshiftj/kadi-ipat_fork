@@ -31,7 +31,7 @@
         {% trans %}Export as{% endtrans %}
       </button>
       <div class="dropdown-menu">
-        {% for export_type, title in config["EXPORT_TYPES"]["record"].items() %}
+        {% for export_type, title in const.EXPORT_TYPES["record"].items() %}
           <a href="{{ url_for('records.export_record', id=record.id, export_type=export_type) }}" class="dropdown-item">
             {{ title }}
           </a>

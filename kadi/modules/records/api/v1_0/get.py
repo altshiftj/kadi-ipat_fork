@@ -16,6 +16,7 @@ from flask import json
 from flask_login import current_user
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import check_access_token_scopes
@@ -533,7 +534,7 @@ def get_record_export(id, export_type, qparams):
     Currently ``json``, ``pdf`` and ``qr`` are supported as export types.
     """
     record = Record.query.get_active_or_404(id)
-    export_types = current_app.config["EXPORT_TYPES"]["record"]
+    export_types = const.EXPORT_TYPES["record"]
 
     if export_type not in export_types:
         return json_error_response(404)
