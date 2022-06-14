@@ -91,7 +91,13 @@ export default {
   methods: {
     loadSheet(name) {
       if (!this.sheets[name]) {
-        this.sheets[name] = utils.sheet_to_json(this.workbook.Sheets[name], {defval: '', header: 'A', raw: false});
+        this.sheets[name] = utils.sheet_to_json(this.workbook.Sheets[name], {
+          blankrows: true,
+          dateNF: 'dd mmm yyyy hh:mm:ss',
+          defval: '',
+          header: 'A',
+          raw: false,
+        });
       }
       this.currentSheet = this.sheets[name];
       this.currentSheetName = name;
@@ -101,9 +107,10 @@ export default {
     axios.get(this.sheetUrl, {responseType: 'arraybuffer'})
       .then((response) => {
         this.workbook = read(response.data, {
+          cellDates: true,
           cellFormula: false,
           cellHTML: false,
-          dateNF: 'yyy-mm-dd hh:mm:ss',
+          cellText: false,
         });
         this.sheetNames = this.workbook.SheetNames;
         this.loadSheet(this.sheetNames[0]);
