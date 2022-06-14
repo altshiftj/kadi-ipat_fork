@@ -1,11 +1,13 @@
 black==22.3.0
 build==0.8.0
+jsonschema==4.6.0
 myst-parser==0.17.2
 pre-commit==2.19.0
 pylint==2.14.1
 pytest==7.1.2
 pytest-cov==3.0.0
 python-dotenv==0.20.0
+rfc3339-validator==0.1.4
 Sphinx==4.5.0
 sphinx-rtd-theme==1.0.0
 Sphinx-Substitution-Extensions==2022.2.16

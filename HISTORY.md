@@ -1,10 +1,18 @@
 # Release history
 
+## 0.26.0 (Unreleased)
+
+**Additions**
+
+* Added JSON and JSON Schema export functionality to templates, which can also
+  be used via the API.
+
 ## 0.25.1 (2022-06-07)
 
 **Fixes**
 
-* Fixed potential crash when retrieving text-based file previews.
+* Fixed potential crash when trying to fallback to the text-based preview for
+  files.
 
 ## 0.25.0 (2022-06-07)
 

@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import abort
+from flask import current_app
 from flask import redirect
 from flask import render_template
 from flask import request
@@ -216,3 +218,25 @@ def delete_template(id):
 
     success(_("Template deleted successfully."))
     return redirect(url_for("templates.templates"))
+
+
+@bp.get("/<int:id>/export/<export_type>")
+@permission_required("read", "template", "id")
+def export_template(id, export_type):
+    """Page to view the exported data of a template.
+
+    Currently ``"json"`` and ``"json-schema"`` are supported as export types.
+    """
+    template = Template.query.get_or_404(id)
+    export_types = current_app.config["EXPORT_TYPES"]["template"]
+
+    if export_type not in export_types:
+        abort(404)
+
+    return render_template(
+        "templates/export_template.html",
+        title=export_types[export_type],
+        template=template,
+        export_type=export_type,
+        TemplateType=TemplateType,
+    )
