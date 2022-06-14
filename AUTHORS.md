@@ -15,3 +15,4 @@ date of first contribution:
 * **Moritz Huck**
 * **Johannes Steinhülb**
 * **Luka Radosevic**
+* **Manideep Jayavarapu**

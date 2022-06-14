@@ -71,6 +71,26 @@ def test_view_template(client, dummy_template, user_session):
         check_view_response(response)
 
 
+@pytest.mark.parametrize(
+    "template_type,template_data",
+    [(TemplateType.RECORD, {}), (TemplateType.EXTRAS, [])],
+)
+@pytest.mark.parametrize("export_type", ["json", "json-schema"])
+def test_export_template(
+    template_type, template_data, export_type, new_template, client, user_session
+):
+    """Test the "templates.export_template" endpoint."""
+    template = new_template(type=template_type, data=template_data)
+
+    with user_session():
+        response = client.get(
+            url_for(
+                "templates.export_template", id=template.id, export_type=export_type
+            )
+        )
+        check_view_response(response)
+
+
 def test_manage_permissions(
     client, dummy_group, dummy_template, new_user, user_session
 ):

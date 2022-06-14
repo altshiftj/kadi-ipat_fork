@@ -216,11 +216,15 @@ Templates
     :members:
     :show-inheritance:
 
-.. automodule:: kadi.modules.templates.models
+.. automodule:: kadi.modules.templates.export
     :members:
     :show-inheritance:
 
 .. automodule:: kadi.modules.templates.forms
+    :members:
+    :show-inheritance:
+
+.. automodule:: kadi.modules.templates.models
     :members:
     :show-inheritance:
 

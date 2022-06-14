@@ -25,7 +25,20 @@
       <i class="fa-solid fa-copy"></i> {% trans %}Copy template{% endtrans %}
     </a>
   </div>
-  <div>
+  <div class="text-right">
+    <div class="btn-group my-1">
+      <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">
+        {% trans %}Export as{% endtrans %}
+      </button>
+      <div class="dropdown-menu">
+        {% for export_type, title in config["EXPORT_TYPES"]["template"].items() %}
+          <a href="{{ url_for('templates.export_template', id=template.id, export_type=export_type) }}"
+             class="dropdown-item">
+            {{ title }}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
     <a href="{{ url_for('records.new_record', template=template.id) }}"
        class="btn btn-sm btn-primary my-1{% if not can_create_records %} disabled{% endif %}">
       {% trans %}Apply template{% endtrans %}

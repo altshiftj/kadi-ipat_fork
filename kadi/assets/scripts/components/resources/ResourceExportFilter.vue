@@ -28,7 +28,7 @@
       </div>
       <br>
     </div>
-    <div v-if="!filter.records">
+    <div v-if="['record', 'collection'].includes(resourceType) && !filter.records">
       <label class="form-control-label mt-2" :for="`links-${suffix}`">{{ $t('Record links') }}</label>
       <select class="custom-select custom-select-sm" :id="`links-${suffix}`" v-model="filter.links">
         <option value=""></option>
@@ -37,15 +37,14 @@
         <option value="both">{{ $t('Both') }}</option>
       </select>
     </div>
-    <div v-if="resourceType === 'record' && extras.length > 0">
+    <div v-if="['record', 'template'].includes(resourceType) && extras.length > 0">
       <div class="row mt-3 mb-2">
         <div class="col-md-6">{{ $t('Extra metadata') }}</div>
-        <div class="col-md-6 d-md-flex justify-content-end mt-2 mt-md-0" v-if="allowExtrasPropagation">
+        <div class="col-md-6 d-md-flex justify-content-end mt-2 mt-md-0"
+             v-if="resourceType === 'record' && allowExtrasPropagation">
           <div class="form-check form-check-inline">
             <input type="checkbox" class="form-check-input" :id="`propagate-${suffix}`" v-model="filter.propagate">
-            <label class="form-check-label" :for="`propagate-${suffix}`">
-              {{ $t('Apply to linked records') }}
-            </label>
+            <label class="form-check-label" :for="`propagate-${suffix}`">{{ $t('Apply to linked records') }}</label>
           </div>
         </div>
       </div>

@@ -11,17 +11,20 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import current_app
 from flask_login import current_user
 from flask_login import login_required
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
+from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import normalize
+from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.permissions.core import get_permitted_objects
@@ -29,9 +32,11 @@ from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
+from kadi.lib.web import download_bytes
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
+from kadi.modules.templates.export import get_export_data
 from kadi.modules.templates.models import Template
 from kadi.modules.templates.schemas import TemplateSchema
 
@@ -169,3 +174,37 @@ def get_template_group_roles(id, page, per_page, qparams):
     }
 
     return json_response(200, data)
+
+
+@bp.get("/templates/<int:id>/export/<export_type>")
+@permission_required("read", "template", "id")
+@scopes_required("template.read")
+@qparam(
+    "filter",
+    default=lambda: {},
+    parse=parse_json_object,
+    description="An URL-encoded JSON object to specify various filters to exclude"
+    " certain information from the returned export data. See the ``export_filter``"
+    " parameter in :func:`kadi.modules.templates.export.get_export_data` for a more"
+    " detailed description (in Python syntax).",
+)
+@status(200, "Return the exported template data.")
+def get_template_export(id, export_type, qparams):
+    """Export the template specified by the given *id* using a specific *export_type*.
+
+    Currently ``json`` and ``json-schema`` are supported as export types.
+    """
+    template = Template.query.get_or_404(id)
+    export_types = current_app.config["EXPORT_TYPES"]["template"]
+
+    if export_type not in export_types:
+        return json_error_response(404)
+
+    export_filter = qparams["filter"]
+
+    # Always exclude the user information if the access token scopes are insufficient.
+    if not check_access_token_scopes("user.read"):
+        export_filter["user"] = True
+
+    data = get_export_data(template, export_type, export_filter=export_filter)
+    return download_bytes(data, f"{template.identifier}.json")

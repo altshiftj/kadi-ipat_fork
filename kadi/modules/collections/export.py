@@ -20,13 +20,13 @@ from flask_login import current_user
 from .schemas import CollectionSchema
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.web import url_for
-from kadi.modules.records.export import _get_dict_data as get_record_export_data
+from kadi.modules.records.export import _get_dict_data as get_record_dict_export
 from kadi.modules.records.models import Record
 
 
 def _get_json_data(collection, export_filter, user):
-    # Unnecessary meta attributes to exclude in all resources, also depending on whether
-    # user information should be excluded.
+    # Unnecessary meta attributes to exclude, also depending on whether user information
+    # should be excluded.
     if export_filter.get("user", False):
         exclude_attrs = ["_actions", "_links", "creator"]
     else:
@@ -45,7 +45,7 @@ def _get_json_data(collection, export_filter, user):
             Record.last_modified.desc()
         )
         for record in records:
-            record_data = get_record_export_data(record, export_filter, user)
+            record_data = get_record_dict_export(record, export_filter, user)
             collection_data["records"].append(record_data)
 
     json_data = json.dumps(

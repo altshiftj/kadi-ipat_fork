@@ -44,7 +44,7 @@
       </div>
     </div>
     <div v-if="!loading" ref="preview">
-      <div v-if="exportType === 'json'">
+      <div v-if="['json', 'json-schema'].includes(exportType)">
         <div class="card bg-light">
           <div class="mt-3 ml-3">
             <pre class="max-vh-75">{{ exportData }}</pre>
