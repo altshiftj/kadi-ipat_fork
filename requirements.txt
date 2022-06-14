@@ -1,6 +1,6 @@
 alembic==1.8.0
 Authlib==1.0.1
-Babel==2.10.1
+Babel==2.10.2
 blinker==1.4
 celery==5.2.7
 charset-normalizer==2.0.12
@@ -32,10 +32,10 @@ Pillow==9.1.1
 pluggy==1.0.0
 psycopg2==2.9.3
 PyJWT==2.4.0
-python-magic==0.4.26
+python-magic==0.4.27
 qrcode==7.3.1
 redis==4.3.3
-requests==2.27.1
+requests==2.28.0
 sentry-sdk==1.5.12
 SQLAlchemy==1.4.37
 SQLAlchemy-Utils==0.38.2

@@ -15,11 +15,9 @@ Hooks
 
 .. automodule:: kadi.plugins.spec
     :members:
-    :show-inheritance:
 
 Core
 ----
 
 .. automodule:: kadi.plugins.core
     :members:
-    :show-inheritance:
