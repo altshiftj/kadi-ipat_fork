@@ -23,6 +23,7 @@ from .core import has_permission
 from .models import Permission
 from .models import Role
 from .models import RoleRule
+from .models import RoleRuleType
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.utils import rgetattr
@@ -262,14 +263,18 @@ def create_username_role_rule(
         return None
 
     condition = {"identity_type": identity_type, "pattern": str(pattern)}
-    return create_role_rule(object_name, object_id, role_name, "username", condition)
+    return create_role_rule(
+        object_name, object_id, role_name, RoleRuleType.USERNAME, condition
+    )
 
 
 def get_role_rules(object_name, object_id, rule_type=None):
-    """Get all existing role rules of a specific role.
+    """Get all existing role rules corresponding to roles of a specific object.
 
-    :param object_name: The type of object the role refers to.
-    :param object_id: The ID of the object the role refers to.
+    :param object_name: The type of object the role rules refer to through their
+        corresponding roles.
+    :param object_id: The ID of the object the role rules refer to through their
+        corresponding roles.
     :param rule_type: (optional) A type to limit the role rules with.
     :return: The filtered role rules as query.
     """

@@ -17,6 +17,7 @@ from kadi.lib.permissions.core import add_role
 from kadi.lib.permissions.models import Permission
 from kadi.lib.permissions.models import Role
 from kadi.lib.permissions.models import RoleRule
+from kadi.lib.permissions.models import RoleRuleType
 from kadi.lib.permissions.utils import create_username_role_rule
 from kadi.lib.permissions.utils import get_group_roles
 from kadi.lib.permissions.utils import get_role_rules
@@ -120,7 +121,7 @@ def test_create_username_role_rule(db, dummy_record):
     )
     db.session.commit()
 
-    assert RoleRule.query.filter_by(type="username").one() == role_rule
+    assert RoleRule.query.filter_by(type=RoleRuleType.USERNAME).one() == role_rule
     assert role_rule.condition == {"identity_type": "local", "pattern": "*"}
 
 
@@ -133,6 +134,6 @@ def test_get_role_rules(db, dummy_record):
 
     assert get_role_rules("record", dummy_record.id).one() == role_rule
     assert (
-        get_role_rules("record", dummy_record.id, rule_type="username").one()
+        get_role_rules("record", dummy_record.id, rule_type=RoleRuleType.USERNAME).one()
         == role_rule
     )

@@ -25,6 +25,7 @@ from kadi.lib.permissions.core import set_system_role
 from kadi.lib.permissions.models import Permission
 from kadi.lib.permissions.models import Role
 from kadi.lib.permissions.models import RoleRule
+from kadi.lib.permissions.models import RoleRuleType
 from kadi.modules.records.models import RecordVisiblity
 
 
@@ -317,7 +318,7 @@ def test_apply_role_rule(db, dummy_record, new_user):
         "record",
         dummy_record.id,
         role_name,
-        "username",
+        RoleRuleType.USERNAME,
         {"identity_type": "local", "pattern": "test*123_"},
     )
     db.session.commit()

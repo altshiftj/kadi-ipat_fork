@@ -18,6 +18,7 @@ from sqlalchemy.orm.exc import StaleDataError
 from .models import Permission
 from .models import Role
 from .models import RoleRule
+from .models import RoleRuleType
 from kadi.ext.db import db
 from kadi.lib.cache import memoize_request
 from kadi.lib.db import BaseTimestampMixin
@@ -441,7 +442,7 @@ def apply_role_rule(role_rule, user=None):
     """
     role = role_rule.role
 
-    if role_rule.type == "username":
+    if role_rule.type == RoleRuleType.USERNAME:
         identity_type = role_rule.condition.get("identity_type")
         provider = current_app.config["AUTH_PROVIDERS"].get(identity_type)
 

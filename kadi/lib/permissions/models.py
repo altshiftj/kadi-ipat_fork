@@ -20,6 +20,7 @@ from kadi.lib.db import composite_index
 from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import unique_constraint
 from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.utils import StringEnum
 
 
 class Permission(SimpleReprMixin, db.Model):
@@ -193,6 +194,12 @@ class Role(SimpleReprMixin, db.Model):
         return role
 
 
+class RoleRuleType(StringEnum):
+    """String enum containing all possible type values for role rules."""
+
+    __values__ = ["username"]
+
+
 class RoleRule(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """Model to represent role rules.
 
@@ -220,7 +227,13 @@ class RoleRule(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """The type of the role rule."""
 
     condition = db.Column(JSONB, nullable=False)
-    """The condition of the role rule, depending on its type."""
+    """The condition of the role rule, depending on its type.
+
+    For each of the role rule types, the data consists of:
+
+    * ``"username"``: An object containing the type of a user's identity and a pattern
+      to check the corresponding username with.
+    """
 
     role = db.relationship("Role", back_populates="role_rules")
 

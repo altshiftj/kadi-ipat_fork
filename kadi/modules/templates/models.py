@@ -126,10 +126,10 @@ class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
     For each of the template types, the data consists of:
 
-    * ``"record"``: A JSON object containing all relevant record properties as keys with
+    * ``"record"``: An object containing all relevant record properties as keys with
       corresponding values. See also :class:`.Record`.
-    * ``"extras"``: An array of JSON objects containing the extra metadata of a record.
-      See also :attr:`.Record.extras`.
+    * ``"extras"``: An array of objects containing the extra metadata of a record. See
+      also :attr:`.Record.extras`.
     """
 
     creator = db.relationship("User", back_populates="templates")
