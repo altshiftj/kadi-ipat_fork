@@ -173,6 +173,10 @@ def test_add_role(dummy_group, dummy_record, new_user):
     prev_timestamp = dummy_record.last_modified
 
     with pytest.raises(ValueError) as e:
+        add_role(user, "test", dummy_record.id, role)
+        assert str(e) == "Object type 'test' does not exist."
+
+    with pytest.raises(ValueError) as e:
         add_role(user, "record", dummy_record.id + 1, role)
         assert (
             str(e) == f"Object 'record' with ID {dummy_record.id + 1} does not exist."
@@ -200,6 +204,10 @@ def test_remove_role(dummy_record, new_user):
     """Test if removing roles works correctly."""
     user = new_user()
     role = "member"
+
+    with pytest.raises(ValueError) as e:
+        remove_role(user, "test", dummy_record.id, role)
+        assert str(e) == "Object type 'test' does not exist."
 
     with pytest.raises(ValueError) as e:
         remove_role(user, "record", dummy_record.id + 1, role)
@@ -273,10 +281,17 @@ def test_create_role_rule(db, dummy_record):
     role_name = "member"
     prev_timestamp = dummy_record.last_modified
 
-    # Try to create an invalid role rule using an invalid role name and an invalid
-    # object ID.
-    assert create_role_rule("record", dummy_record.id, "test", "test", {}) is None
-    assert create_role_rule("record", dummy_record.id + 1, "member", "test", {}) is None
+    # Try to create an invalid role rule.
+    rule_type = RoleRuleType.USERNAME
+
+    assert create_role_rule("test", dummy_record.id, "member", rule_type, {}) is None
+    assert (
+        create_role_rule("record", dummy_record.id + 1, "member", rule_type, {}) is None
+    )
+    assert create_role_rule("record", dummy_record.id, "test", rule_type, {}) is None
+    assert (
+        create_role_rule("record", dummy_record.id, "member", rule_type, "test") is None
+    )
 
     # Try to create a valid role rule.
     role_rule = create_role_rule("record", dummy_record.id, role_name, "test", {})

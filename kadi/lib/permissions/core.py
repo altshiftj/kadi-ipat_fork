@@ -97,10 +97,9 @@ def has_permission(
     :return: ``True`` if permission is granted, ``False`` otherwise or if the object
         instance to check does not exist.
     """
-
-    # Check if the object class exists.
     model = get_class_by_tablename(object_name)
-    if not model:
+
+    if model is None:
         return False
 
     permissions_query = _get_permissions(
@@ -114,9 +113,9 @@ def has_permission(
     if object_id is None:
         return False
 
-    # Check if the object instance exists.
     object_instance = model.query.get(object_id)
-    if not object_instance:
+
+    if object_instance is None:
         return False
 
     # Check the default permissions.
@@ -154,10 +153,9 @@ def get_permitted_objects(
     :return: The permitted objects as query or ``None`` if the object type does not
         exist.
     """
-
-    # Check if the object class exists.
     model = get_class_by_tablename(object_name)
-    if not model:
+
+    if model is None:
         return None
 
     permissions_query = _get_permissions(
@@ -206,6 +204,10 @@ def add_role(subject, object_name, object_id, role_name, update_timestamp=True):
         trying to add a role to the object that is being referred to by that role.
     """
     model = get_class_by_tablename(object_name)
+
+    if model is None:
+        raise ValueError(f"Object type '{object_name}' does not exist.")
+
     object_instance = model.query.get(object_id)
 
     if object_instance is None:
@@ -255,6 +257,10 @@ def remove_role(subject, object_name, object_id, update_timestamp=True):
     :raises ValueError: If no object with the given arguments exists.
     """
     model = get_class_by_tablename(object_name)
+
+    if model is None:
+        raise ValueError(f"Object type '{object_name}' does not exist.")
+
     object_instance = model.query.get(object_id)
 
     if object_instance is None:
@@ -341,6 +347,10 @@ def setup_permissions(object_name, object_id):
     :raises ValueError: If no object with the given arguments exists.
     """
     model = get_class_by_tablename(object_name)
+
+    if model is None:
+        raise ValueError(f"Object type '{object_name}' does not exist.")
+
     object_instance = model.query.get(object_id)
 
     if object_instance is None:
@@ -396,9 +406,17 @@ def create_role_rule(
     :return: The created role rule or ``None`` if the role rule could not be created.
     """
     model = get_class_by_tablename(object_name)
+
+    if model is None:
+        return None
+
     object_instance = model.query.get(object_id)
 
     if object_instance is None:
+        return None
+
+    # Basic structure check of the condition data.
+    if rule_type == RoleRuleType.USERNAME and not isinstance(condition, dict):
         return None
 
     role = Role.query.filter_by(

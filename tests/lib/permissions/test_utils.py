@@ -104,12 +104,7 @@ def test_get_group_roles(dummy_group, dummy_record):
 def test_create_username_role_rule(db, dummy_record):
     """Test if username role rules are created correctly."""
 
-    # Try to create invalid username role rules using an invalid role name and an
-    # invalid identity type.
-    assert (
-        create_username_role_rule("record", dummy_record.id, "test", "local", "*")
-        is None
-    )
+    # Try to create an invalid username role rules using an invalid identity type.
     assert (
         create_username_role_rule("record", dummy_record.id, "member", "test", "*")
         is None
