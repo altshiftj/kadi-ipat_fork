@@ -104,7 +104,6 @@ def _reqschema(fields, indent=4):
 
 
 def _get_reqschema_fields(schema):
-    # If a type is not included here, we currently just use "Object" as fallback.
     type_mapping = {
         NonEmptyString: "String",
         fields.String: "String",
@@ -112,14 +111,16 @@ def _get_reqschema_fields(schema):
         fields.Float: "Float",
         fields.Boolean: "Boolean",
         fields.DateTime: "Datetime",
+        fields.Raw: "Any",
     }
+    type_fallback = "Object"
 
     fields_meta = OrderedDict()
 
     for name, field in schema.fields.items():
         if not field.dump_only:
             field_meta = {
-                "type": type_mapping.get(field.__class__, "Object"),
+                "type": type_mapping.get(field.__class__, type_fallback),
                 "required": field.required,
                 "default": field.load_default,
             }
@@ -132,7 +133,7 @@ def _get_reqschema_fields(schema):
             if isinstance(field, fields.Pluck):
                 field_meta["many"] = field.many
                 field_meta["type"] = type_mapping.get(
-                    field.schema.fields[field.field_name].__class__, "Object"
+                    field.schema.fields[field.field_name].__class__, type_fallback
                 )
 
             elif isinstance(field, fields.Nested):

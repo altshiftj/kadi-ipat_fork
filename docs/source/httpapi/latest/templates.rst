@@ -2,8 +2,9 @@ Templates
 =========
 
 For more detailed information about the contents of the requested/returned
-representation of templates, see also :class:`.Template`. For possible role values, see
-also the :ref:`Miscellaneous <httpapi-latest-misc>` endpoints.
+representation of templates, see also :class:`.Template` (and :attr:`.Template.data`).
+For possible role values, see also the :ref:`Miscellaneous <httpapi-latest-misc>`
+endpoints.
 
 GET
 ---

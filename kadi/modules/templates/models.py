@@ -124,7 +124,7 @@ class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     data = db.Column(ExtrasJSONB, nullable=False)
     """The data of the template depending on its type.
 
-    For each of the template types, the data consists of:
+    The data is stored in JSON format. For each of the template types, it consists of:
 
     * ``"record"``: An object containing all relevant record properties as keys with
       corresponding values. See also :class:`.Record`.
