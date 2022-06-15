@@ -73,7 +73,9 @@
       <li class="list-group-item" v-for="rule in props.items" :key="rule.id">
         <div class="row align-items-center">
           <div class="col-md-4 mb-2 mb-md-0">
-            <pre class="ws-pre-wrap mb-0">{$ `${rule.condition.identity_type}:${rule.condition.pattern}` $}</pre>
+            <div v-if="rule.type === 'username'">
+              <pre class="ws-pre-wrap mb-0" >{$ `${rule.condition.identity_type}:${rule.condition.pattern}` $}</pre>
+            </div>
           </div>
           <div class="col-md-3 mb-2 mb-md-0">{$ rule.role.name | capitalize $}</div>
           <div class="col-md-3 mb-2 mb-md-0">

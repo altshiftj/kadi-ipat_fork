@@ -83,7 +83,7 @@ def select_users(qparams):
 
     # If applicable, exclude users that already have any role in the specified resource.
     if (
-        object_name in ["record", "collection", "group", "template"]
+        object_name in ["record", "collection", "template", "group"]
         and object_id is not None
     ):
         model = get_class_by_tablename(object_name)

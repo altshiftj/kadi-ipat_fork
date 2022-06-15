@@ -73,9 +73,9 @@
               {% if not value %}
                 -
               {% elif key == "description" %}
-                <markdown-preview input="{{ template.data['description'] }}"></markdown-preview>
+                <markdown-preview input="{{ value }}"></markdown-preview>
               {% elif key == "tags" %}
-                {% for tag in sorted(template.data["tags"]) %}
+                {% for tag in sorted(value) %}
                   <span class="badge badge-light border border-muted font-weight-normal">{{ tag }}</span>
                 {% endfor %}
               {% else %}

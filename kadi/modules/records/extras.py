@@ -52,7 +52,7 @@ def is_nested_type(value_type):
 
 
 class ExtrasJSONB(db.TypeDecorator):
-    """Custom JSON type for values containing extra record metadata.
+    """Custom JSON type for values (potentially) containing extra record metadata.
 
     Converts float values to float explicitly, as larger float values might otherwise be
     interpreted as integers. This also works with dictionaries that do not contain

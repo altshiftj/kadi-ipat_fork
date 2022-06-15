@@ -14,6 +14,7 @@
 import math
 import re
 from collections import OrderedDict
+from copy import deepcopy
 from functools import wraps
 
 from flask import abort
@@ -207,30 +208,19 @@ def get_access_token_scopes():
 
     :return: A dictionary mapping a scope's object to its respective actions.
     """
-    explicit_scopes = current_app.config["API_SCOPES"]
-    api_scopes = {}
+    api_scopes = deepcopy(current_app.config["API_SCOPES"])
 
-    for object_name in set(
-        list(db.metadata.tables.keys()) + list(explicit_scopes.keys())
-    ):
-        actions = []
+    for object_name in db.metadata.tables:
         model = get_class_by_tablename(object_name)
+        permissions = rgetattr(model, "Meta.permissions")
 
-        if model is not None:
-            permissions = rgetattr(model, "Meta.permissions", {})
+        if permissions is not None:
+            api_scopes[object_name] = []
 
             for action, _ in permissions.get("global_actions", []) + permissions.get(
                 "actions", []
             ):
-                if action not in actions:
-                    actions.append(action)
-
-        for action in explicit_scopes.get(object_name, []):
-            if action not in actions:
-                actions.append(action)
-
-        if actions:
-            api_scopes[object_name] = actions
+                api_scopes[object_name].append(action)
 
     return api_scopes
 
