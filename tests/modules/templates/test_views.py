@@ -29,10 +29,10 @@ def test_templates(client, user_session):
         check_view_response(response)
 
 
-@pytest.mark.parametrize("type", [TemplateType.RECORD, TemplateType.EXTRAS])
-def test_new_template(type, client, user_session):
+@pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
+def test_new_template(template_type, client, user_session):
     """Test the "templates.new_template" endpoint."""
-    endpoint = url_for("templates.new_template", type=type)
+    endpoint = url_for("templates.new_template", type=template_type)
 
     with user_session():
         response = client.get(endpoint)
@@ -51,9 +51,11 @@ def test_new_template(type, client, user_session):
         assert Template.query.filter_by(identifier="test").one()
 
 
-def test_edit_template(client, dummy_template, user_session):
+@pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
+def test_edit_template(template_type, client, new_template, user_session):
     """Test the "templates.edit_template" endpoint."""
-    endpoint = url_for("templates.edit_template", id=dummy_template.id)
+    template = new_template(type=template_type)
+    endpoint = url_for("templates.edit_template", id=template.id)
 
     with user_session():
         response = client.get(endpoint)
@@ -62,26 +64,26 @@ def test_edit_template(client, dummy_template, user_session):
         response = client.post(endpoint, data={"identifier": "test"})
 
         check_view_response(response, status_code=302)
-        assert dummy_template.identifier == "test"
+        assert template.identifier == "test"
 
 
-def test_view_template(client, dummy_template, user_session):
+@pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
+def test_view_template(template_type, client, new_template, user_session):
     """Test the "templates.view_template" endpoint."""
+    template = new_template(type=template_type)
+
     with user_session():
-        response = client.get(url_for("templates.view_template", id=dummy_template.id))
+        response = client.get(url_for("templates.view_template", id=template.id))
         check_view_response(response)
 
 
-@pytest.mark.parametrize(
-    "template_type,template_data",
-    [(TemplateType.RECORD, {}), (TemplateType.EXTRAS, [])],
-)
+@pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
 @pytest.mark.parametrize("export_type", const.EXPORT_TYPES["template"])
 def test_export_template(
-    template_type, template_data, export_type, new_template, client, user_session
+    template_type, export_type, client, new_template, user_session
 ):
     """Test the "templates.export_template" endpoint."""
-    template = new_template(type=template_type, data=template_data)
+    template = new_template(type=template_type)
 
     with user_session():
         response = client.get(

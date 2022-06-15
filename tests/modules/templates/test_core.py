@@ -22,14 +22,15 @@ from kadi.modules.templates.models import TemplateVisibility
 
 
 @pytest.mark.parametrize(
-    "type,data", [(TemplateType.RECORD, {}), (TemplateType.EXTRAS, [])]
+    "template_type,template_data",
+    [(TemplateType.RECORD, {}), (TemplateType.EXTRAS, [])],
 )
-def test_create_template(type, data, dummy_user):
+def test_create_template(template_type, template_data, dummy_user):
     """Test if templates are created correctly."""
     template = create_template(
         creator=dummy_user,
-        type=type,
-        data=data,
+        type=template_type,
+        data=template_data,
         identifier="test",
         title="test",
         description="# test",
@@ -43,17 +44,23 @@ def test_create_template(type, data, dummy_user):
     ).one()
 
 
-def test_update_template(dummy_template, user_context):
+@pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
+def test_update_template(template_type, new_template, user_context):
     """Test if templates are updated correctly."""
+    template = new_template(type=template_type)
+
     with user_context():
-        update_template(dummy_template, description="# test")
-        assert dummy_template.plain_description == "test"
+        update_template(template, description="# test")
+        assert template.plain_description == "test"
 
 
-def test_delete_template(db, dummy_template, user_context):
+@pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
+def test_delete_template(template_type, db, new_template, user_context):
     """Test if templates are deleted correctly."""
+    template = new_template(type=template_type)
+
     with user_context():
-        delete_template(dummy_template)
+        delete_template(template)
         db.session.commit()
 
         assert not Template.query.all()

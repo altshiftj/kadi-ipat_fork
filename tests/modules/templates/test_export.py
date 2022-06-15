@@ -21,13 +21,10 @@ from kadi.modules.templates.export import get_export_data
 from kadi.modules.templates.models import TemplateType
 
 
-@pytest.mark.parametrize(
-    "template_type,template_data",
-    [(TemplateType.RECORD, {}), (TemplateType.EXTRAS, [])],
-)
-def test_get_export_data_json(template_type, template_data, new_template, dummy_user):
+@pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
+def test_get_export_data_json(template_type, dummy_user, new_template):
     """Test if the template JSON export works correctly."""
-    template = new_template(type=template_type, data=template_data)
+    template = new_template(type=template_type)
 
     extra_1 = {
         "key": "test",
@@ -60,12 +57,9 @@ def test_get_export_data_json(template_type, template_data, new_template, dummy_
         assert template_data["data"] == [filtered_extra_1]
 
 
+@pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
 @pytest.mark.parametrize(
-    "template_type,template_data",
-    [(TemplateType.RECORD, {}), (TemplateType.EXTRAS, [])],
-)
-@pytest.mark.parametrize(
-    "extra,extra_instance",
+    "extra,instance",
     [
         (
             {
@@ -137,10 +131,10 @@ def test_get_export_data_json(template_type, template_data, new_template, dummy_
     ],
 )
 def test_get_export_data_json_schema(
-    template_type, template_data, extra, extra_instance, new_template, dummy_user
+    template_type, extra, instance, dummy_user, new_template
 ):
     """Test if the template JSON Schema export works correctly."""
-    template = new_template(type=template_type, data=template_data)
+    template = new_template(type=template_type)
 
     if template_type == TemplateType.RECORD:
         template.data["extras"] = [extra]
@@ -156,9 +150,7 @@ def test_get_export_data_json_schema(
     assert "$schema" in json_schema
 
     if template_type == TemplateType.RECORD:
-        instance = {"identifier": "test", "title": "test", "extras": extra_instance}
-    else:
-        instance = extra_instance
+        instance = {"identifier": "test", "title": "test", "extras": instance}
 
     validator = Draft202012Validator(schema=json_schema, format_checker=FormatChecker())
     assert validator.is_valid(instance=instance)

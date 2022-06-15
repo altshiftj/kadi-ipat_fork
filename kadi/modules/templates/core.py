@@ -15,6 +15,7 @@ from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
 from .models import Template
+from .models import TemplateType
 from .models import TemplateVisibility
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
@@ -22,6 +23,13 @@ from kadi.lib.db import update_object
 from kadi.lib.permissions.core import add_role
 from kadi.lib.permissions.core import delete_permissions
 from kadi.lib.permissions.core import setup_permissions
+
+
+def _check_template_data(template_type, template_data):
+    # Basic structure check of the template data.
+    return (
+        template_type == TemplateType.RECORD and isinstance(template_data, dict)
+    ) or (template_type == TemplateType.EXTRAS and isinstance(template_data, list))
 
 
 def create_template(
@@ -38,7 +46,7 @@ def create_template(
 
     This will also create all default permissions of the template.
 
-    Note that this function issues a database commit or rollback.
+    Note that this function may issue a database commit or rollback.
 
     :param identifier: See :attr:`.Template.identifier`.
     :param title: See :attr:`.Template.title`.
@@ -51,6 +59,9 @@ def create_template(
     :return: The created template or ``None`` if the template could not be created.
     """
     creator = creator if creator is not None else current_user
+
+    if not _check_template_data(type, data):
+        return False
 
     template = Template.create(
         identifier=identifier,
@@ -76,16 +87,23 @@ def create_template(
     return template
 
 
-def update_template(template, **kwargs):
+def update_template(template, data=None, **kwargs):
     r"""Update an existing template.
 
-    Note that this function issues a database commit or rollback.
+    Note that this function may issue a database commit or rollback.
 
     :param template: The template to update.
+    :param data: (optional) See :attr:`.Template.data`.
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.db.update_object`.
     :return: ``True`` if the template was updated successfully, ``False`` otherwise.
     """
+    if data is not None:
+        if not _check_template_data(template.type, data):
+            return False
+
+        kwargs["data"] = data
+
     if "description" in kwargs:
         kwargs["plain_description"] = strip_markdown(kwargs["description"])
 

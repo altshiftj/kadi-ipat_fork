@@ -21,13 +21,19 @@ from tests.utils import check_api_response
 
 
 @pytest.mark.parametrize(
-    "type,data", [(TemplateType.RECORD, {}), (TemplateType.EXTRAS, [])]
+    "template_type,template_data",
+    [(TemplateType.RECORD, {}), (TemplateType.EXTRAS, [])],
 )
-def test_new_template(type, data, api_client, dummy_access_token):
+def test_new_template(template_type, template_data, api_client, dummy_access_token):
     """Test the "api.new_template" endpoint."""
     response = api_client(dummy_access_token).post(
         url_for("api.new_template"),
-        json={"type": type, "identifier": "test", "title": "test", "data": data},
+        json={
+            "type": template_type,
+            "identifier": "test",
+            "title": "test",
+            "data": template_data,
+        },
     )
 
     check_api_response(response, status_code=201)

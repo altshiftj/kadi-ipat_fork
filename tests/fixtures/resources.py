@@ -302,10 +302,16 @@ def new_template(db, dummy_user):
 
         creator = creator if creator is not None else dummy_user
 
+        if data is None:
+            if type == TemplateType.RECORD:
+                data = {}
+            if type == TemplateType.EXTRAS:
+                data = []
+
         template = create_template(
             creator=creator,
             type=type,
-            data=data if data is not None else {},
+            data=data,
             identifier=f"template_{count}",
             title=f"Template {count}",
             **kwargs,
@@ -321,7 +327,7 @@ def dummy_template(db, dummy_user):
     template = create_template(
         creator=dummy_user,
         type=TemplateType.RECORD,
-        data={"title": "test"},
+        data={},
         identifier="dummy-template",
         title="Dummy template",
     )
