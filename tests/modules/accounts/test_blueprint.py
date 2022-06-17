@@ -15,6 +15,7 @@ from flask import current_app
 from flask import get_flashed_messages
 from flask_login import current_user
 
+import kadi.lib.constants as const
 from kadi.lib.config.core import set_sys_config
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import UserState
@@ -53,8 +54,8 @@ def test_before_app_request_session(monkeypatch, client, dummy_user, user_sessio
             assert response.location == url_for("accounts.request_email_confirmation")
 
     # Check if enforced legal notices that were not accepted are handled correctly.
-    set_sys_config("TERMS_OF_USE", "Test")
-    set_sys_config("ENFORCE_LEGALS", True)
+    set_sys_config(const.SYS_CONFIG_TERMS_OF_USE, "Test")
+    set_sys_config(const.SYS_CONFIG_ENFORCE_LEGALS, True)
 
     with user_session():
         response = client.get(endpoint)
@@ -96,8 +97,8 @@ def test_before_app_request_api(
         )
 
     # Check if enforced legal notices that were not accepted are handled correctly.
-    set_sys_config("TERMS_OF_USE", "Test")
-    set_sys_config("ENFORCE_LEGALS", True)
+    set_sys_config(const.SYS_CONFIG_TERMS_OF_USE, "Test")
+    set_sys_config(const.SYS_CONFIG_ENFORCE_LEGALS, True)
 
     response = api_client(dummy_access_token).get(endpoint)
 

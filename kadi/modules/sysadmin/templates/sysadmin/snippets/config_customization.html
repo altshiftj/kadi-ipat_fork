@@ -23,7 +23,7 @@
               :disabled="removeImage">
   </file-field>
 
-  {% if get_sys_config("INDEX_IMAGE", use_fallback=False) %}
+  {% if get_sys_config(const.SYS_CONFIG_INDEX_IMAGE, use_fallback=False) %}
     <checkbox-field :field="{{ customization_form.remove_image }}" @change="removeImage = $event">
     </checkbox-field>
   {% endif %}

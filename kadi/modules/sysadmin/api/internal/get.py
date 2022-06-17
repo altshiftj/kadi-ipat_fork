@@ -30,7 +30,7 @@ from kadi.lib.storage.misc import create_misc_storage
 @internal
 def preview_index_image():
     """Preview the configured index image directly in the browser."""
-    image_identifier = get_sys_config("INDEX_IMAGE", use_fallback=False)
+    image_identifier = get_sys_config(const.SYS_CONFIG_INDEX_IMAGE, use_fallback=False)
     filepath = None
 
     # Check whether an image that was uploaded via the GUI should be used or try to use
@@ -42,7 +42,7 @@ def preview_index_image():
         if not storage.exists(filepath):
             filepath = None
     else:
-        filepath = current_app.config["INDEX_IMAGE"]
+        filepath = current_app.config[const.SYS_CONFIG_INDEX_IMAGE]
 
         if filepath is not None and not os.path.isfile(filepath):
             filepath = None

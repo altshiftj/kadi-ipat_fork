@@ -17,7 +17,7 @@
 <meta name="msapplication-TileColor" content="#00aba9">
 <meta name="theme-color" content="#ffffff">
 
-{% if get_sys_config("ROBOTS_NOINDEX") %}<meta name="robots" content="noindex, nofollow">{% endif %}
+{% if get_sys_config(const.SYS_CONFIG_ROBOTS_NOINDEX) %}<meta name="robots" content="noindex, nofollow">{% endif %}
 
 <link rel="apple-touch-icon" href="{{ static_url('favicons/apple-touch-icon.png') }}" sizes="180x180">
 <link rel="icon" href="{{ static_url('favicons/favicon-32x32.png') }}" sizes="32x32" type="image/png">

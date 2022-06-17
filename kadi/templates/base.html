@@ -77,8 +77,8 @@
               {% if user_active %}
                 <div id="broadcast-message" v-cloak>
                   <broadcast-message class="mb-4"
-                                     message="{{ get_sys_config('BROADCAST_MESSAGE') }}"
-                                     hash="{{ md5_hash(get_sys_config('BROADCAST_MESSAGE')) }}">
+                                     message="{{ get_sys_config(const.SYS_CONFIG_BROADCAST_MESSAGE) }}"
+                                     hash="{{ md5_hash(get_sys_config(const.SYS_CONFIG_BROADCAST_MESSAGE)) }}">
                   </broadcast-message>
                 </div>
               {% endif %}

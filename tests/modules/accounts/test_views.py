@@ -16,6 +16,7 @@ from flask import current_app
 from flask import get_flashed_messages
 from flask_login import current_user
 
+import kadi.lib.constants as const
 from kadi.lib.config.core import set_sys_config
 from kadi.lib.web import get_next_url
 from kadi.lib.web import url_for
@@ -104,8 +105,8 @@ def test_login_with_provider_shib(client, request_context):
 @pytest.mark.parametrize("enforce_legals", [True, False])
 def test_register(enforce_legals, client):
     """Test the "accounts.register" endpoint."""
-    set_sys_config("TERMS_OF_USE", "Test")
-    set_sys_config("ENFORCE_LEGALS", enforce_legals)
+    set_sys_config(const.SYS_CONFIG_TERMS_OF_USE, "Test")
+    set_sys_config(const.SYS_CONFIG_ENFORCE_LEGALS, enforce_legals)
 
     username = "test"
     response = client.post(
@@ -174,8 +175,8 @@ def test_confirm_email(monkeypatch, client, dummy_user):
 @pytest.mark.parametrize("enforce_legals", [True, False])
 def test_request_legals_acceptance(enforce_legals, client, dummy_user, user_session):
     """Test the "accounts.request_legals_acceptance" endpoint."""
-    set_sys_config("TERMS_OF_USE", "Test")
-    set_sys_config("ENFORCE_LEGALS", enforce_legals)
+    set_sys_config(const.SYS_CONFIG_TERMS_OF_USE, "Test")
+    set_sys_config(const.SYS_CONFIG_ENFORCE_LEGALS, enforce_legals)
 
     endpoint = url_for("accounts.request_legals_acceptance")
 

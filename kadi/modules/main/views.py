@@ -16,6 +16,7 @@ from flask import render_template
 from flask_babel import gettext as _
 from flask_login import current_user
 
+import kadi.lib.constants as const
 from .blueprint import bp
 from kadi import __version__
 from kadi.lib.config.core import get_sys_config
@@ -83,7 +84,7 @@ def help():
 @bp.get("/terms-of-use")
 def terms_of_use():
     """Page showing the terms of use, if configured."""
-    config_item = "TERMS_OF_USE"
+    config_item = const.SYS_CONFIG_TERMS_OF_USE
 
     if not get_sys_config(config_item):
         abort(404)
@@ -99,7 +100,7 @@ def terms_of_use():
 @bp.get("/privacy-policy")
 def privacy_policy():
     """Page showing the privacy policy, if configured."""
-    config_item = "PRIVACY_POLICY"
+    config_item = const.SYS_CONFIG_PRIVACY_POLICY
 
     if not get_sys_config(config_item):
         abort(404)
@@ -115,7 +116,7 @@ def privacy_policy():
 @bp.get("/legal-notice")
 def legal_notice():
     """Page showing the legal notice, if configured."""
-    config_item = "LEGAL_NOTICE"
+    config_item = const.SYS_CONFIG_LEGAL_NOTICE
 
     if not get_sys_config(config_item):
         abort(404)

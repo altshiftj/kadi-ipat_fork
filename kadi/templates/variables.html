@@ -12,8 +12,8 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% set _has_terms_of_use = bool(get_sys_config("TERMS_OF_USE")) %}
-{% set _has_privacy_policy = bool(get_sys_config("PRIVACY_POLICY")) %}
+{% set _has_terms_of_use = bool(get_sys_config(const.SYS_CONFIG_TERMS_OF_USE)) %}
+{% set _has_privacy_policy = bool(get_sys_config(const.SYS_CONFIG_PRIVACY_POLICY)) %}
 
 {% set _terms_of_use =
        '<a href="{}" target="_blank" rel="noopener noreferrer"><strong>{}</strong></a>'

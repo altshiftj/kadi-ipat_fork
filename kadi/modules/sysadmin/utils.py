@@ -18,6 +18,7 @@ from flask import abort
 from flask_login import current_user
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.config.core import remove_sys_config
 from kadi.lib.config.core import set_sys_config
@@ -54,7 +55,7 @@ def save_index_image(file_object):
     """
     delete_index_image()
 
-    config_item = set_sys_config("INDEX_IMAGE", str(uuid4()))
+    config_item = set_sys_config(const.SYS_CONFIG_INDEX_IMAGE, str(uuid4()))
 
     if not save_as_thumbnail(
         config_item.value, file_object, max_image_size=(1024, 1024)
@@ -68,12 +69,12 @@ def delete_index_image():
     Uses ``"INDEX_IMAGE"`` as the key for the config item and
     :func:`kadi.lib.storage.local.delete_thumbnail` to delete the actual thumbnail file.
     """
-    image_identifier = get_sys_config("INDEX_IMAGE", use_fallback=False)
+    image_identifier = get_sys_config(const.SYS_CONFIG_INDEX_IMAGE, use_fallback=False)
 
     if image_identifier:
         delete_thumbnail(image_identifier)
 
-    remove_sys_config("INDEX_IMAGE")
+    remove_sys_config(const.SYS_CONFIG_INDEX_IMAGE)
 
 
 def legals_acceptance_required():
@@ -82,10 +83,10 @@ def legals_acceptance_required():
     :return: ``True`` if any of the legal notices are configured and accepting them is
         enforced, ``False`` otherwise.
     """
-    if not get_sys_config("ENFORCE_LEGALS"):
+    if not get_sys_config(const.SYS_CONFIG_ENFORCE_LEGALS):
         return False
 
-    for config_item in ["TERMS_OF_USE", "PRIVACY_POLICY"]:
+    for config_item in [const.SYS_CONFIG_TERMS_OF_USE, const.SYS_CONFIG_PRIVACY_POLICY]:
         if get_sys_config(config_item):
             return True
 

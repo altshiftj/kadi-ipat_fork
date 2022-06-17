@@ -13,6 +13,7 @@
 # limitations under the License.
 from flask import get_flashed_messages
 
+import kadi.lib.constants as const
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import LocalIdentity
@@ -41,7 +42,10 @@ def test_manage_config_customization(client, dummy_user, user_session):
 
         check_view_response(response, status_code=302)
         assert response.location == endpoint
-        assert get_sys_config("BROADCAST_MESSAGE", use_fallback=False) == "Test"
+        assert (
+            get_sys_config(const.SYS_CONFIG_BROADCAST_MESSAGE, use_fallback=False)
+            == "Test"
+        )
 
 
 def test_manage_config_legals(client, dummy_user, user_session):
@@ -57,7 +61,9 @@ def test_manage_config_legals(client, dummy_user, user_session):
 
         check_view_response(response, status_code=302)
         assert response.location == endpoint
-        assert get_sys_config("TERMS_OF_USE", use_fallback=False) == "Test"
+        assert (
+            get_sys_config(const.SYS_CONFIG_TERMS_OF_USE, use_fallback=False) == "Test"
+        )
 
 
 def test_manage_config_misc(client, dummy_user, user_session):
@@ -81,7 +87,9 @@ def test_manage_config_misc(client, dummy_user, user_session):
 
         check_view_response(response, status_code=302)
         assert response.location == endpoint
-        assert get_sys_config("ROBOTS_NOINDEX", use_fallback=False) is True
+        assert (
+            get_sys_config(const.SYS_CONFIG_ROBOTS_NOINDEX, use_fallback=False) is True
+        )
 
 
 def test_manage_users(client, dummy_user, user_session):

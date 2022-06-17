@@ -13,6 +13,7 @@
 # limitations under the License.
 import pytest
 
+import kadi.lib.constants as const
 from kadi.lib.config.core import set_sys_config
 from kadi.lib.web import url_for
 from tests.utils import check_view_response
@@ -45,9 +46,9 @@ def test_help(client):
 @pytest.mark.parametrize(
     "endpoint,config_item",
     [
-        ("terms_of_use", "TERMS_OF_USE"),
-        ("privacy_policy", "PRIVACY_POLICY"),
-        ("legal_notice", "LEGAL_NOTICE"),
+        ("terms_of_use", const.SYS_CONFIG_TERMS_OF_USE),
+        ("privacy_policy", const.SYS_CONFIG_PRIVACY_POLICY),
+        ("legal_notice", const.SYS_CONFIG_LEGAL_NOTICE),
     ],
 )
 def test_legals(endpoint, config_item, client):

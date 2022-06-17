@@ -13,6 +13,7 @@
 # limitations under the License.
 from flask import current_app
 
+import kadi.lib.constants as const
 from kadi.lib.config.core import set_sys_config
 
 
@@ -43,10 +44,10 @@ def test_user_needs_legals_acceptance(dummy_user):
     """Test if the "needs_legals_acceptance" property of users works correctly."""
     assert not dummy_user.needs_legals_acceptance
 
-    set_sys_config("TERMS_OF_USE", "Test")
+    set_sys_config(const.SYS_CONFIG_TERMS_OF_USE, "Test")
     assert not dummy_user.needs_legals_acceptance
 
-    set_sys_config("ENFORCE_LEGALS", True)
+    set_sys_config(const.SYS_CONFIG_ENFORCE_LEGALS, True)
     assert dummy_user.needs_legals_acceptance
 
     dummy_user.legals_accepted = True

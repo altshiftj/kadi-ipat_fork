@@ -15,6 +15,7 @@ import os
 
 from flask import current_app
 
+import kadi.lib.constants as const
 from kadi.lib.web import url_for
 from kadi.modules.sysadmin.utils import save_index_image
 from tests.utils import check_api_response
@@ -26,7 +27,7 @@ def test_preview_index_image(monkeypatch, tmp_path, client, dummy_image, user_se
 
     # Test with an image provided via an absolute file path.
     filepath = os.path.join(tmp_path, "index.jpg")
-    monkeypatch.setitem(current_app.config, "INDEX_IMAGE", filepath)
+    monkeypatch.setitem(current_app.config, const.SYS_CONFIG_INDEX_IMAGE, filepath)
 
     with open(filepath, mode="wb") as f:
         f.write(dummy_image.getbuffer())

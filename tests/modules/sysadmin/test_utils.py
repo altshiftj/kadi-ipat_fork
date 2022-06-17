@@ -13,6 +13,7 @@
 # limitations under the License.
 import os
 
+import kadi.lib.constants as const
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.config.core import MISSING
 from kadi.lib.config.models import ConfigItem
@@ -44,14 +45,18 @@ def test_save_index_image(dummy_image):
     storage = create_misc_storage()
 
     save_index_image(dummy_image)
-    first_image_identifier = get_sys_config("INDEX_IMAGE", use_fallback=False)
+    first_image_identifier = get_sys_config(
+        const.SYS_CONFIG_INDEX_IMAGE, use_fallback=False
+    )
 
     assert first_image_identifier is not MISSING
     assert storage.exists(storage.create_filepath(first_image_identifier))
 
     dummy_image.seek(0)
     save_index_image(dummy_image)
-    second_image_identifier = get_sys_config("INDEX_IMAGE", use_fallback=False)
+    second_image_identifier = get_sys_config(
+        const.SYS_CONFIG_INDEX_IMAGE, use_fallback=False
+    )
 
     assert second_image_identifier is not MISSING
     assert not storage.exists(storage.create_filepath(first_image_identifier))
