@@ -12,9 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import abort
-from flask import current_app
 from flask import render_template
-from flask import request
 from flask_babel import gettext as _
 from flask_login import current_user
 
@@ -22,6 +20,7 @@ from .blueprint import bp
 from kadi import __version__
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.web import get_preferred_locale
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
 from kadi.modules.collections.schemas import CollectionSchema
@@ -36,8 +35,7 @@ def index():
 
     Will change depending on whether the current user is authenticated or not.
     """
-    locales = list(current_app.config["LOCALES"].keys())
-    preferred_locale = request.accept_languages.best_match(locales)
+    preferred_locale = get_preferred_locale()
 
     if not current_user.is_authenticated:
         return render_template("main/index.html", preferred_locale=preferred_locale)
