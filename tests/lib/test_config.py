@@ -11,10 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import pytest
 from flask import current_app
 
 from kadi.lib.config.core import get_sys_config
+from kadi.lib.config.core import MISSING
 from kadi.lib.config.core import remove_sys_config
 from kadi.lib.config.core import set_sys_config
 from kadi.lib.config.models import ConfigItem
@@ -33,22 +33,20 @@ def test_get_sys_config(monkeypatch):
     """Test if retrieving global config items works correctly."""
 
     # Config item does neither exist in the application config nor database.
-    assert get_sys_config("FOO", use_fallback=False) is None
-
-    with pytest.raises(KeyError):
-        assert get_sys_config("FOO", use_fallback=True)
+    assert get_sys_config("FOO", use_fallback=True) is MISSING
+    assert get_sys_config("FOO", use_fallback=False) is MISSING
 
     # Config item does exist in the application config.
     monkeypatch.setitem(current_app.config, "FOO", "BAR")
 
-    assert get_sys_config("FOO", use_fallback=False) is None
     assert get_sys_config("FOO", use_fallback=True) == "BAR"
+    assert get_sys_config("FOO", use_fallback=False) is MISSING
 
     # Config item does also exist in the database.
     ConfigItem.create(key="FOO", value="BAZ")
 
-    assert get_sys_config("FOO", use_fallback=False) == "BAZ"
     assert get_sys_config("FOO", use_fallback=True) == "BAZ"
+    assert get_sys_config("FOO", use_fallback=False) == "BAZ"
 
 
 def test_set_sys_config():

@@ -35,7 +35,7 @@ def preview_index_image():
 
     # Check whether an image that was uploaded via the GUI should be used or try to use
     # the path specified directly in the config file as fallback, if applicable.
-    if image_identifier is not None:
+    if image_identifier:
         storage = create_misc_storage()
         filepath = storage.create_filepath(image_identifier)
 

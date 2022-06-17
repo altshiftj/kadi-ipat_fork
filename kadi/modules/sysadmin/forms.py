@@ -15,6 +15,7 @@ from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 
 from kadi.lib.config.core import get_sys_config
+from kadi.lib.config.core import MISSING
 from kadi.lib.config.core import set_sys_config
 from kadi.lib.conversion import empty_str
 from kadi.lib.forms import BooleanField
@@ -72,7 +73,7 @@ class BaseConfigForm(KadiForm):
         def _prepopulate_fields(field_name):
             config_value = get_sys_config(field_name.upper(), use_fallback=False)
 
-            if config_value is not None:
+            if config_value is not MISSING:
                 data[field_name] = config_value
 
         self._iterate_fields(_prepopulate_fields)

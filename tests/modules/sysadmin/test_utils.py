@@ -14,6 +14,7 @@
 import os
 
 from kadi.lib.config.core import get_sys_config
+from kadi.lib.config.core import MISSING
 from kadi.lib.config.models import ConfigItem
 from kadi.lib.storage.misc import create_misc_storage
 from kadi.modules.sysadmin.utils import delete_index_image
@@ -45,7 +46,7 @@ def test_save_index_image(dummy_image):
     save_index_image(dummy_image)
     image_identifier = get_sys_config("INDEX_IMAGE", use_fallback=False)
 
-    assert image_identifier is not None
+    assert image_identifier is not MISSING
     assert storage.exists(storage.create_filepath(image_identifier))
 
 

@@ -19,6 +19,25 @@ from kadi.ext.db import db
 from kadi.lib.cache import memoize_request
 
 
+class _Missing:
+    def __repr__(self):
+        return "<kadi.lib.config.core.MISSING>"
+
+    def __bool__(self):
+        return False
+
+    def __copy__(self):
+        return self
+
+    def __deepcopy__(self, memo):
+        return self
+
+
+# "Singleton" value that represents a missing config item. Note that this value always
+# evaluates to False.
+MISSING = _Missing()
+
+
 @memoize_request
 def get_sys_config(key, use_fallback=True):
     """Get the value of a global config item from the database.
@@ -29,19 +48,18 @@ def get_sys_config(key, use_fallback=True):
     :param key: The key of the config item.
     :param use_fallback: (optional) Whether the application's configuration should be
         used as a fallback if no matching key could be found in the database.
-    :return: The value of the config item or ``None`` if no matching item could be found
-        and ``use_fallback`` is ``False``.
-    :raises KeyError: If no config item could be found and ``use_fallback`` is ``True``.
+    :return: The value of the config item or :data:`kadi.lib.config.core.MISSING` if no
+        matching item could be found.
     """
     config_item = ConfigItem.query.filter(
         ConfigItem.key == key, ConfigItem.user_id.is_(None)
     ).first()
 
     if config_item is None:
-        if use_fallback:
+        if use_fallback and key in current_app.config:
             return current_app.config[key]
 
-        return None
+        return MISSING
 
     return config_item.value
 
@@ -50,13 +68,14 @@ def set_sys_config(key, value):
     """Set a global config item in the database.
 
     Note that trying to set an existing config item to its default value, as specified
-    in the application's configuration, will instead remove this config item from the
-    database.
+    in the application's current configuration class, will instead remove this config
+    item from the database.
 
     :param key: The key of the config item.
     :param value: The value of the config item, which needs to be JSON serializable.
-    :return: The created or updated config item or ``None`` if either the given key or
-        value are invalid.
+    :return: The created or updated config item or ``None`` if either the given key does
+        not exist in the application's current configuration class or the given value
+        matches the default value of the corresponding key.
     """
     config_cls = configs[current_app.env]
 
@@ -88,8 +107,9 @@ def remove_sys_config(key):
     if not config_items:
         return False
 
-    # As the uniqueness of config items is not enforced on the database layer (due to
-    # the user ID being nullable), we delete all matching config items, just in case.
+    # As the uniqueness of global config items is not enforced on the database layer
+    # (due to the user ID being NULL), we delete all matching config items here, just in
+    # case.
     for config_item in config_items:
         db.session.delete(config_item)
 

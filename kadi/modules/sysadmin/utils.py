@@ -71,7 +71,7 @@ def delete_index_image(keep_config=False):
     """
     image_identifier = get_sys_config("INDEX_IMAGE", use_fallback=False)
 
-    if image_identifier is not None:
+    if image_identifier:
         delete_thumbnail(image_identifier)
 
     if not keep_config:
