@@ -44,10 +44,18 @@ def test_save_index_image(dummy_image):
     storage = create_misc_storage()
 
     save_index_image(dummy_image)
-    image_identifier = get_sys_config("INDEX_IMAGE", use_fallback=False)
+    first_image_identifier = get_sys_config("INDEX_IMAGE", use_fallback=False)
 
-    assert image_identifier is not MISSING
-    assert storage.exists(storage.create_filepath(image_identifier))
+    assert first_image_identifier is not MISSING
+    assert storage.exists(storage.create_filepath(first_image_identifier))
+
+    dummy_image.seek(0)
+    save_index_image(dummy_image)
+    second_image_identifier = get_sys_config("INDEX_IMAGE", use_fallback=False)
+
+    assert second_image_identifier is not MISSING
+    assert not storage.exists(storage.create_filepath(first_image_identifier))
+    assert storage.exists(storage.create_filepath(second_image_identifier))
 
 
 def test_delete_index_image(dummy_image):
@@ -55,13 +63,6 @@ def test_delete_index_image(dummy_image):
     storage = create_misc_storage()
 
     save_index_image(dummy_image)
-    image_identifier = get_sys_config("INDEX_IMAGE", use_fallback=False)
-
-    delete_index_image(keep_config=True)
-
-    assert ConfigItem.query.first().value == image_identifier
-    assert not os.listdir(storage.root_directory)
-
     delete_index_image()
 
     assert not ConfigItem.query.all()

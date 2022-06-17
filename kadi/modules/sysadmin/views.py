@@ -108,7 +108,6 @@ def manage_config(qparams):
         if customization_form.remove_image.data:
             delete_index_image()
         elif customization_form.index_image.data:
-            delete_index_image(keep_config=True)
             save_index_image(request.files[customization_form.index_image.name])
 
     elif qparams["tab"] == "legals" and legals_form.validate_on_submit():

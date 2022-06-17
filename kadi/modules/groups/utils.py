@@ -47,12 +47,14 @@ def save_group_image(group, file_object):
     """Set an image file as a group's profile image.
 
     Uses :func:`kadi.lib.storage.local.save_as_thumbnail` to create and save a thumbnail
-    of the given image. If the image cannot be saved, :func:`delete_group_image` will be
-    called.
+    of the given image. Any previous image will be deleted beforehand using
+    :func:`delete_group_image`, which will also be called if the image cannot be saved.
 
     :param group: The group to set the new profile image for.
     :param file_object: The image file object.
     """
+    delete_group_image(group)
+
     group.image_name = uuid4()
 
     if not save_as_thumbnail(str(group.image_name), file_object):

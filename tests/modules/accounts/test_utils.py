@@ -36,8 +36,18 @@ def test_save_user_image(dummy_image, dummy_user):
     storage = create_misc_storage()
 
     save_user_image(dummy_user, dummy_image)
+    first_image_name = dummy_user.image_name
 
-    assert storage.exists(storage.create_filepath(str(dummy_user.image_name)))
+    assert first_image_name is not None
+    assert storage.exists(storage.create_filepath(str(first_image_name)))
+
+    dummy_image.seek(0)
+    save_user_image(dummy_user, dummy_image)
+    second_image_name = dummy_user.image_name
+
+    assert second_image_name is not None
+    assert not storage.exists(storage.create_filepath(str(first_image_name)))
+    assert storage.exists(storage.create_filepath(str(second_image_name)))
 
 
 def test_delete_user_image(dummy_image, dummy_user):
