@@ -19,6 +19,9 @@ from werkzeug.security import generate_password_hash
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
+from kadi.lib.config.core import get_user_config
+from kadi.lib.config.core import MISSING
+from kadi.lib.config.core import set_user_config
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.jwt import decode_jwt
@@ -69,6 +72,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
             "notifications",
             "access_tokens",
             "oauth2_tokens",
+            "config_items",
             "permissions",
             "roles",
         ]
@@ -196,6 +200,13 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
         cascade="all, delete-orphan",
     )
 
+    config_items = db.relationship(
+        "ConfigItem",
+        lazy="dynamic",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
     permissions = db.relationship(
         "Permission",
         secondary="user_permission",
@@ -252,6 +263,22 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
 
         db.session.add(user)
         return user
+
+    def get_config(self, key, default=MISSING):
+        """Get the value of a user-specific config item from the database.
+
+        Convenience method that wraps :func:`kadi.lib.config.core.get_user_config` with
+        the user set accordingly.
+        """
+        return get_user_config(key, user=self, default=default)
+
+    def set_config(self, key, value):
+        """Set the value of a user-specific config item in the database.
+
+        Convenience method that wraps :func:`kadi.lib.config.core.set_user_config` with
+        the user set accordingly.
+        """
+        return set_user_config(key, value, user=self)
 
 
 class Identity(SimpleReprMixin, SimpleTimestampMixin, db.Model):

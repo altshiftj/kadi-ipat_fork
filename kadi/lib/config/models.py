@@ -12,10 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.exc import IntegrityError
 
 from kadi.ext.db import db
-from kadi.lib.db import composite_index
+from kadi.lib.db import NestedTransaction
 from kadi.lib.db import SimpleTimestampMixin
+from kadi.lib.db import unique_constraint
 from kadi.lib.utils import SimpleReprMixin
 
 
@@ -30,7 +32,7 @@ class ConfigItem(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
     __tablename__ = "config_item"
 
-    __table_args__ = (composite_index("key", "user_id"),)
+    __table_args__ = (unique_constraint("config_item", "key", "user_id"),)
 
     id = db.Column(db.Integer, primary_key=True)
     """The ID of the config item, auto incremented."""
@@ -44,35 +46,47 @@ class ConfigItem(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
     """The optional ID of the user the config item belongs to.
 
-    If not set, the config item is global. Currently still unused.
+    If not set, the config item is global.
     """
 
+    user = db.relationship("User", back_populates="config_items")
+
     @classmethod
-    def create(cls, *, key, value):
+    def create(cls, *, key, value, user=None):
         """Create a new config item and add it to the database session.
 
         :param key: The key of the config item.
         :param value: The value of the config item, which needs to be JSON serializable.
+        :param user: (optional) The user the config item belongs to.
         :return: The new :class:`.ConfigItem` object.
         """
-        config_item = cls(key=key, value=value)
+        config_item = cls(key=key, value=value, user=user)
 
         db.session.add(config_item)
         return config_item
 
     @classmethod
-    def update_or_create(cls, *, key, value):
+    def update_or_create(cls, *, key, value, user=None):
         """Update an existing config item or create one if it does not exist yet.
 
         See :meth:`create` for an explanation of the parameters.
 
         :return: The new or updated :class:`.ConfigItem` object.
         """
-        config_item = cls.query.filter_by(key=key).first()
+        config_item_query = cls.query.filter_by(key=key)
+
+        if user is not None:
+            config_item_query = config_item_query.filter_by(user_id=user.id)
+
+        config_item = config_item_query.first()
 
         if not config_item:
-            config_item = cls.create(key=key, value=value)
-        else:
-            config_item.value = value
+            with NestedTransaction(exc=IntegrityError) as t:
+                config_item = cls.create(key=key, value=value, user=user)
+
+            if not t.success:
+                config_item = config_item_query.first()
+
+        config_item.value = value
 
         return config_item

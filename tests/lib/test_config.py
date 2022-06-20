@@ -14,19 +14,32 @@
 from flask import current_app
 
 from kadi.lib.config.core import get_sys_config
+from kadi.lib.config.core import get_user_config
 from kadi.lib.config.core import MISSING
 from kadi.lib.config.core import remove_sys_config
+from kadi.lib.config.core import remove_user_config
 from kadi.lib.config.core import set_sys_config
+from kadi.lib.config.core import set_user_config
 from kadi.lib.config.models import ConfigItem
 
 
-def test_config_item_update_or_create():
+def test_config_item_update_or_create(dummy_user):
     """Test if updating or creating a config item works correctly."""
-    config_item_1 = ConfigItem.update_or_create(key="FOO", value="BAR")
-    config_item_2 = ConfigItem.update_or_create(key="FOO", value="BAZ")
+    sys_config_item_1 = ConfigItem.update_or_create(key="FOO", value="BAR")
+    sys_config_item_2 = ConfigItem.update_or_create(key="FOO", value="BAZ")
 
-    assert config_item_1 == config_item_2
-    assert config_item_1.value == config_item_2.value == "BAZ"
+    assert sys_config_item_1 == sys_config_item_2
+    assert sys_config_item_1.value == sys_config_item_2.value == "BAZ"
+
+    user_config_item_1 = ConfigItem.update_or_create(
+        key="FOO", value="BAR", user=dummy_user
+    )
+    user_config_item_2 = ConfigItem.update_or_create(
+        key="FOO", value="BAZ", user=dummy_user
+    )
+
+    assert user_config_item_1 == user_config_item_2
+    assert user_config_item_1.value == user_config_item_2.value == "BAZ"
 
 
 def test_get_sys_config(monkeypatch):
@@ -71,4 +84,29 @@ def test_remove_sys_config():
     ConfigItem.create(key="FOO", value="BAR")
 
     assert remove_sys_config("FOO") is True
+    assert not ConfigItem.query.all()
+
+
+def test_get_user_config(dummy_user):
+    """Test if retrieving user-specific config items works correctly."""
+    assert get_user_config("FOO", user=dummy_user) is MISSING
+    assert get_user_config("FOO", user=dummy_user, default="BAR") == "BAR"
+
+    ConfigItem.create(key="FOO", value="BAZ", user=dummy_user)
+
+    assert get_user_config("FOO", user=dummy_user, default="BAR") == "BAZ"
+
+
+def test_set_user_config(dummy_user):
+    """Test if setting user-specific config items works correctly."""
+    assert set_user_config("FOO", "BAR", user=dummy_user)
+
+
+def test_remove_user_config(dummy_user):
+    """Test if removing user-specific config items works correctly."""
+    assert remove_user_config("FOO", user=dummy_user) is False
+
+    ConfigItem.create(key="FOO", value="BAR", user=dummy_user)
+
+    assert remove_user_config("FOO", user=dummy_user) is True
     assert not ConfigItem.query.all()

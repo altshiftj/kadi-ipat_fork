@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import current_app
+from flask_login import current_user
 
 from .models import ConfigItem
 from kadi.config import configs
@@ -65,7 +66,7 @@ def get_sys_config(key, use_fallback=True):
 
 
 def set_sys_config(key, value):
-    """Set a global config item in the database.
+    """Set the value of a global config item in the database.
 
     Note that trying to set an existing config item to its default value, as specified
     in the application's current configuration class, will instead remove this config
@@ -113,4 +114,59 @@ def remove_sys_config(key):
     for config_item in config_items:
         db.session.delete(config_item)
 
+    return True
+
+
+@memoize_request
+def get_user_config(key, user=None, default=MISSING):
+    """Get the value of a user-specific config item from the database.
+
+    :param key: The key of the config item.
+    :param user: (optional) The user the config item belongs to. Defaults to the current
+        user.
+    :param default: (optional) The value to return if no config item was found. Defaults
+        to :data:`kadi.lib.config.core.MISSING`.
+    :return: The value of the config item or the default value.
+    """
+    user = user if user is not None else current_user
+
+    config_item = ConfigItem.query.filter(
+        ConfigItem.key == key, ConfigItem.user_id == user.id
+    ).first()
+
+    return config_item.value if config_item is not None else default
+
+
+def set_user_config(key, value, user=None):
+    """Set the value of a user-specific config item in the database.
+
+    :param key: The key of the config item.
+    :param value: The value of the config item, which needs to be JSON serializable.
+    :param user: (optional) The user the config item belongs to. Defaults to the current
+        user.
+    :return: The created or updated config item.
+    """
+    user = user if user is not None else current_user
+    return ConfigItem.update_or_create(key=key, value=value, user=user)
+
+
+def remove_user_config(key, user=None):
+    """Remove a user-specific config item from the database.
+
+    :param key: The key of the config item.
+    :param user: (optional) The user the config item belongs to. Defaults to the current
+        user.
+    :return: ``True`` if the config item was deleted successfully, ``False`` if no such
+        item exists.
+    """
+    user = user if user is not None else current_user
+
+    config_item = ConfigItem.query.filter(
+        ConfigItem.key == key, ConfigItem.user_id == user.id
+    ).first()
+
+    if not config_item:
+        return False
+
+    db.session.delete(config_item)
     return True
