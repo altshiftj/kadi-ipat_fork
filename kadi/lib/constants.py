@@ -78,6 +78,17 @@ SYS_CONFIG_LEGAL_NOTICE = "LEGAL_NOTICE"
 SYS_CONFIG_ROBOTS_NOINDEX = "ROBOTS_NOINDEX"
 
 
+# Keys for user-specific config items.
+USER_CONFIG_HOME_LAYOUT = "HOME_LAYOUT"
+
+
+# Default values for user-specific config items.
+USER_CONFIG_HOME_LAYOUT_DEFAULT = [
+    {"resource": "record", "visibility": "all", "creator": "any", "max_items": 6},
+    {"resource": "collection", "visibility": "all", "creator": "any", "max_items": 4},
+]
+
+
 # All API versions that are currently available. Defined here, as these are also used in
 # places where no application context is available.
 API_VERSIONS = ["1.0"]

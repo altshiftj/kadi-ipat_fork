@@ -17,6 +17,10 @@ import pytest
 from werkzeug.datastructures import MultiDict
 from wtforms.validators import StopValidation
 
+from kadi.lib.config.core import get_sys_config
+from kadi.lib.config.core import get_user_config
+from kadi.lib.config.models import ConfigItem
+from kadi.lib.forms import BaseConfigForm
 from kadi.lib.forms import check_duplicate_identifier
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
@@ -28,22 +32,6 @@ from kadi.lib.forms import TagsField
 from kadi.lib.forms import UTCDateTimeField
 from kadi.lib.utils import named_tuple
 from kadi.modules.records.models import Record
-
-
-@pytest.mark.parametrize("suffix", [None, "test"])
-def test_kadi_form(suffix):
-    """Test if the custom form base class works correctly."""
-
-    class _TestForm(KadiForm):
-        test = StringField()
-
-    form = _TestForm(_suffix=suffix)
-
-    assert (
-        form.test.id
-        == form.test.label.field_id
-        == ("test" if suffix is None else f"test_{suffix}")
-    )
 
 
 @pytest.mark.parametrize(
@@ -173,6 +161,60 @@ def test_json_field(data, is_valid, result):
     else:
         assert form.test.data is None
         assert result in form.errors["test"]
+
+
+@pytest.mark.parametrize("suffix", [None, "test"])
+def test_kadi_form(suffix):
+    """Test if the custom form base class works correctly."""
+
+    class _TestForm(KadiForm):
+        test = StringField()
+
+    form = _TestForm(_suffix=suffix)
+
+    assert (
+        form.test.id
+        == form.test.label.field_id
+        == ("test" if suffix is None else f"test_{suffix}")
+    )
+
+
+@pytest.mark.parametrize("user_fixture", [None, "dummy_user"])
+def test_base_config_form(user_fixture, getfixture):
+    """Test if the config form base class works correctly."""
+    user = getfixture(user_fixture) if user_fixture is not None else None
+
+    ConfigItem.create(key="FOO", value="bar", user=user)
+    ConfigItem.create(key="TESTING", value="true", user=user)
+
+    class _TestForm(BaseConfigForm):
+        foo = StringField()  # pylint: disable=disallowed-name
+
+        # Only this field name is actually valid for the global config.
+        testing = StringField()
+
+    # Test prefilling of the form data.
+    form = _TestForm(user=user)
+
+    assert form.foo.data == "bar"
+    assert form.testing.data == "true"
+
+    # Test prefilling of the form data when ignoring one of the fields.
+    form = _TestForm(user=user, ignored_fields={"foo"})
+
+    assert form.foo.data is None
+    assert form.testing.data == "true"
+
+    # Test actually setting the config values based on some form data.
+    form = _TestForm(user=user, formdata=MultiDict({"foo": "baz", "testing": "false"}))
+    form.set_config_values()
+
+    if user is None:
+        assert get_sys_config("FOO", use_fallback=False) == "bar"
+        assert get_sys_config("TESTING", use_fallback=False) == "false"
+    else:
+        assert get_user_config("FOO", user=user) == "baz"
+        assert get_user_config("TESTING", user=user) == "false"
 
 
 def test_check_duplicate_identifier(dummy_record):

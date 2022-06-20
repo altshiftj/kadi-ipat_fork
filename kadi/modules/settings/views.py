@@ -24,6 +24,7 @@ from .blueprint import bp
 from .forms import ChangePasswordForm
 from .forms import EditProfileForm
 from .forms import NewAccessTokenForm
+from .forms import PreferencesForm
 from kadi.ext.db import db
 from kadi.ext.oauth import oauth
 from kadi.lib.api.core import create_access_token
@@ -127,6 +128,24 @@ def change_password():
 
     return render_template(
         "settings/change_password.html", title=_("Password"), form=form
+    )
+
+
+@bp.route("/preferences", methods=["GET", "POST"])
+@login_required
+def manage_preferences():
+    """Page for a user to manage their preferences."""
+    form = PreferencesForm()
+
+    if form.validate_on_submit():
+        form.set_config_values()
+        db.session.commit()
+
+        success(_("Changes saved successfully."))
+        return redirect(url_for("settings.manage_preferences"))
+
+    return render_template(
+        "settings/manage_preferences.html", title=_("Preferences"), form=form
     )
 
 

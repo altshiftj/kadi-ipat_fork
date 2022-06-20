@@ -55,7 +55,7 @@
       </a>
     </div>
   </div>
-  <h4>
+  <h4 class="mb-3">
     <strong>{% trans %}Get started{% endtrans %}</strong>
   </h4>
   <div class="card mb-4">
@@ -93,32 +93,26 @@
       {% endtrans %}
     </div>
   </div>
-  <div v-if="kadi.js_resources.records.length > 0 || kadi.js_resources.collections.length > 0">
-    <h4 class="mb-3">
-      <strong>{% trans %}Latest updates{% endtrans %}</strong>
-    </h4>
-    <div v-if="kadi.js_resources.records.length > 0">
-      <div class="d-flex justify-content-between">
-        <h5>
-          <strong>{% trans %}Records{% endtrans %}</strong>
-        </h5>
-        <a href="{{ url_for('records.records') }}">
-          <strong>{% trans %}View all{% endtrans %}</strong>
-        </a>
-      </div>
-      <resource-index-view :resources="kadi.js_resources.records"></resource-index-view>
-      <br v-if="kadi.js_resources.collections.length > 0">
+  <div v-if="kadi.js_resources.resources.length > 0">
+    <div class="d-flex justify-content-between">
+      <h4 class="mb-3">
+        <strong>{% trans %}Latest updates{% endtrans %}</strong>
+      </h4>
+      <a href="{{ url_for('settings.manage_preferences') }}">
+        <strong>{% trans %}Configure{% endtrans %}</strong>
+      </a>
     </div>
-    <div v-if="kadi.js_resources.collections.length > 0">
+    <div v-for="(resource, index) in kadi.js_resources.resources">
       <div class="d-flex justify-content-between">
         <h5>
-          <strong>{% trans %}Collections{% endtrans %}</strong>
+          <strong>{$ resource.title $}</strong>
         </h5>
-        <a href="{{ url_for('collections.collections') }}">
+        <a :href="resource.url">
           <strong>{% trans %}View all{% endtrans %}</strong>
         </a>
       </div>
-      <resource-index-view :resources="kadi.js_resources.collections"></resource-index-view>
+      <resource-index-view :resources="resource.items"></resource-index-view>
+      <br v-if="index < kadi.js_resources.resources.length - 1">
     </div>
   </div>
 {% endblock %}

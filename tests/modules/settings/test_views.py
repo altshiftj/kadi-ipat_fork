@@ -11,9 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import json
+
 from flask import get_flashed_messages
 
+import kadi.lib.constants as const
 from kadi.lib.api.models import AccessToken
+from kadi.lib.config.core import get_user_config
 from kadi.lib.oauth.core import create_oauth2_token
 from kadi.lib.oauth.models import OAuth2Token
 from kadi.lib.web import url_for
@@ -63,6 +67,27 @@ def test_change_password(client, dummy_user, user_session):
 
         check_view_response(response, status_code=302)
         assert dummy_user.identity.check_password("test1234")
+
+
+def test_manage_preferences(client, dummy_user, user_session):
+    """Test the "settings.manage_preferences" endpoint."""
+    endpoint = url_for("settings.manage_preferences")
+
+    with user_session():
+        response = client.get(endpoint)
+        check_view_response(response)
+
+        response = client.post(
+            endpoint,
+            data={"home_layout": json.dumps(const.USER_CONFIG_HOME_LAYOUT_DEFAULT)},
+        )
+
+        check_view_response(response, status_code=302)
+        assert response.location == endpoint
+        assert (
+            get_user_config(const.USER_CONFIG_HOME_LAYOUT, user=dummy_user)
+            == const.USER_CONFIG_HOME_LAYOUT_DEFAULT
+        )
 
 
 def test_manage_tokens(client, user_session):

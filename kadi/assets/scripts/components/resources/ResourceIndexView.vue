@@ -18,8 +18,14 @@
       <div class="card-body">
         <a :href="props.item._links.view" class="stretched-link">
           <span class="badge badge-primary badge-mt-plus font-weight-normal float-right ml-3" v-if="props.item.type">
-            {{ props.item.type | truncate(25) }}
+            <!-- Kind of a hacky check whether we are dealing with a template or not. -->
+            <span v-if="props.item.data">{{ props.item.type | capitalize }}</span>
+            <span v-else>{{ props.item.type | truncate(25) }}</span>
           </span>
+          <img class="img-thumbnail float-right ml-2"
+               width="75"
+               :src="props.item._links.image"
+               v-if="props.item._links.image">
           <p>
             <small>
               <i class="fa-solid mr-1"
@@ -27,7 +33,7 @@
                           'fa-lock': props.item.visibility === 'private'}">
               </i>
             </small>
-            <strong>{{ props.item.title }}</strong>
+            <strong class="wb-break-all">{{ props.item.title }}</strong>
             <br>
             @{{ props.item.identifier }}
           </p>

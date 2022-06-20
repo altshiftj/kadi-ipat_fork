@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_babel import lazy_gettext as _l
 from flask_login import current_user
 
 import kadi.lib.constants as const
@@ -19,8 +20,15 @@ from kadi.lib.db import escape_like
 from kadi.lib.licenses.models import License
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.tags.models import Tag
+from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.schemas import CollectionSchema
+from kadi.modules.groups.models import Group
+from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.records.models import Record
+from kadi.modules.records.schemas import RecordSchema
+from kadi.modules.templates.models import Template
+from kadi.modules.templates.schemas import TemplateSchema
 
 
 def get_tags(filter_term="", resource_type=None, user=None):
@@ -49,9 +57,9 @@ def get_tags(filter_term="", resource_type=None, user=None):
         tags_query = Tag.query.join(model.tags).filter(
             model.state == const.MODEL_STATE_ACTIVE,
             model.id.in_(
-                get_permitted_objects(
-                    current_user, "read", model.__tablename__
-                ).with_entities(model.id)
+                get_permitted_objects(user, "read", model.__tablename__).with_entities(
+                    model.id
+                )
             ),
         )
         tag_queries.append(tags_query)
@@ -82,3 +90,103 @@ def get_licenses(filter_term=""):
     ).order_by(License.title)
 
     return licenses_query
+
+
+_RESOURCE_TYPES = {
+    "record": {
+        "title": _l("Records"),
+        "model": Record,
+        "schema": RecordSchema,
+        "endpoint": "records.records",
+    },
+    "collection": {
+        "title": _l("Collections"),
+        "model": Collection,
+        "schema": CollectionSchema,
+        "endpoint": "collections.collections",
+    },
+    "template": {
+        "title": _l("Templates"),
+        "model": Template,
+        "schema": TemplateSchema,
+        "endpoint": "templates.templates",
+    },
+    "group": {
+        "title": _l("Groups"),
+        "model": Group,
+        "schema": GroupSchema,
+        "endpoint": "groups.groups",
+    },
+}
+
+
+def _get_resource_data(resource_config, user):
+    resource_type = resource_config["resource"]
+    resource_type_meta = _RESOURCE_TYPES[resource_type]
+
+    model = resource_type_meta["model"]
+    schema = resource_type_meta["schema"]
+
+    endpoint_args = {}
+
+    if resource_config["creator"] == "any":
+        resources_query = get_permitted_objects(user, "read", resource_type)
+    else:
+        resources_query = model.query.filter(model.user_id == user.id)
+        endpoint_args["user"] = user.id
+
+    if hasattr(model, "state"):
+        resources_query = resources_query.filter(
+            model.state == const.MODEL_STATE_ACTIVE
+        )
+
+    if resource_config["visibility"] != "all":
+        resources_query = resources_query.filter(
+            model.visibility == resource_config["visibility"]
+        )
+        endpoint_args["visibility"] = resource_config["visibility"]
+
+    resources = (
+        resources_query.order_by(model.last_modified.desc())
+        .limit(resource_config["max_items"])
+        .all()
+    )
+
+    if not resources:
+        return None
+
+    # The template search page does not support these search filter arguments yet.
+    if resource_type == "template":
+        endpoint_args = {}
+
+    return {
+        "title": str(resource_type_meta["title"]),
+        "url": url_for(resource_type_meta["endpoint"], **endpoint_args),
+        "items": schema(many=True, _internal=True).dump(resources),
+    }
+
+
+def get_home_page_resources(user=None):
+    """Get a list of serialized resources according to the configured home page layout.
+
+    Uses the home page layout as configured via the ``"HOME_LAYOUT"`` user config item.
+
+    :param: (user) The user the layout belongs to. Defaults to the current user.
+    :return: The serialized resources as a list of dictionaries per resource type, each
+        containing the localized resource title (``"title"``), the resource search url
+        (``"url"``) and the serialized resources themselves (``"items"``).
+    """
+    user = user if user is not None else current_user
+
+    home_layout = user.get_config(
+        const.USER_CONFIG_HOME_LAYOUT, default=const.USER_CONFIG_HOME_LAYOUT_DEFAULT
+    )
+    resources = []
+
+    for resource_config in home_layout:
+        resource_data = _get_resource_data(resource_config, user)
+
+        if resource_data is not None:
+            resources.append(resource_data)
+
+    return resources

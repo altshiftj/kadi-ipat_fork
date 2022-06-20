@@ -6,6 +6,8 @@
 
 * Added JSON and JSON Schema export functionality to templates, which can also
   be used via the API.
+* Added a preferences menu to the settings page with functionality to change
+  which kind of resources are shown on the home page.
 
 ## 0.25.1 (2022-06-07)
 

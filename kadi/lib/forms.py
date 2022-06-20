@@ -15,6 +15,7 @@ from datetime import timezone
 
 from flask import json
 from flask_babel import gettext as _
+from flask_babel import lazy_gettext as _l
 from flask_babel import ngettext
 from flask_wtf import FlaskForm
 from markupsafe import escape
@@ -37,23 +38,10 @@ from .conversion import normalize
 from .validation import validate_identifier as _validate_identifier
 from .validation import validate_uuid
 from .validation import validator
+from kadi.lib.config.core import get_sys_config
+from kadi.lib.config.core import MISSING
+from kadi.lib.config.core import set_sys_config
 from kadi.lib.utils import compact_json
-
-
-class KadiForm(FlaskForm):
-    """Base class for all forms.
-
-    :param _suffix: (optional) A suffix that will be appended to all field IDs in the
-        form of ``"<id>_<suffix>"``. This is especially useful when dealing with
-        multiple forms on the same page.
-    """
-
-    def __init__(self, *args, _suffix=None, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        if _suffix is not None:
-            for field in self._fields.values():
-                field.id = field.label.field_id = f"{field.id}_{_suffix}"
 
 
 class DictFieldMixin:
@@ -280,6 +268,85 @@ class JSONField(DictFieldMixin, Field):
 
         data["data"] = self._value()
         return data
+
+
+class KadiForm(FlaskForm):
+    """Base class for all forms.
+
+    :param _suffix: (optional) A suffix that will be appended to all field IDs in the
+        form of ``"<id>_<suffix>"``. This is especially useful when dealing with
+        multiple forms on the same page.
+    """
+
+    def __init__(self, *args, _suffix=None, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if _suffix is not None:
+            for field in self._fields.values():
+                field.id = field.label.field_id = f"{field.id}_{_suffix}"
+
+
+class BaseConfigForm(KadiForm):
+    """Base form class for use in setting config items.
+
+    All fields in an inheriting form will be populated automatically from suitable
+    config items stored in the database, if applicable. As keys for the config items,
+    the field names are taken in uppercase.
+
+    :param user: (optional) A user indicating whether global or user-specific config
+        items are to be used for prepopulating the form and when setting the values of
+        config items in the database via :meth:`set_config_values`.
+    :param ignored_fields: (optional) A set of field names, as specified in the class
+        attributes, to ignore when prepopulating the form and when setting the values of
+        config items in the database via :meth:`set_config_values`.
+    """
+
+    submit = SubmitField(_l("Save changes"))
+
+    def __init__(self, *args, user=None, ignored_fields=None, **kwargs):
+        self._user = user
+        self._ignored_fields = ignored_fields if ignored_fields is not None else set()
+        self._ignored_fields.add("submit")
+
+        data = {}
+
+        def _prepopulate_fields(field_name):
+            if self._user is None:
+                config_value = get_sys_config(field_name.upper(), use_fallback=False)
+            else:
+                config_value = self._user.get_config(field_name.upper())
+
+            if config_value is not MISSING:
+                data[field_name] = config_value
+
+        self._iterate_fields(_prepopulate_fields)
+
+        super().__init__(*args, data=data, **kwargs)
+
+    def _iterate_fields(self, callback):
+        for field in self._unbound_fields:
+            field_name = field[0]
+
+            if field_name not in self._ignored_fields:
+                callback(field_name)
+
+    def set_config_values(self):
+        """Automatically set all config items based on the respective field data.
+
+        Useful to populate all relevant config items in the database after a form is
+        submitted. Similar to prepopulating the form fields, the names of the fields are
+        taken in uppercase as keys for each config item.
+        """
+
+        def _set_config_value(field_name):
+            field_data = getattr(self, field_name).data
+
+            if self._user is None:
+                set_sys_config(field_name.upper(), field_data)
+            else:
+                self._user.set_config(field_name.upper(), field_data)
+
+        self._iterate_fields(_set_config_value)
 
 
 class ValidateUUID:

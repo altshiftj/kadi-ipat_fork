@@ -25,6 +25,10 @@
     {% endif %}
 
     {% snippet "nav_item",
+               url=url_for("settings.manage_preferences"),
+               body='<i class="fa-solid fa-sliders"></i> {}'.format(_("Preferences")) %}
+
+    {% snippet "nav_item",
                url=url_for("settings.manage_tokens"),
                body='<i class="fa-solid fa-key"></i> {}'.format(_("Access tokens")) %}
 

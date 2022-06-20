@@ -16,24 +16,33 @@ from datetime import timedelta
 from flask import current_app
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
+from flask_login import current_user
+from marshmallow import fields
+from marshmallow import ValidationError
+from marshmallow.validate import OneOf
+from marshmallow.validate import Range
 from wtforms.validators import DataRequired
 from wtforms.validators import Email
 from wtforms.validators import EqualTo
 from wtforms.validators import Length
 from wtforms.validators import Optional
 
+import kadi.lib.constants as const
 from kadi.lib.api.models import AccessToken
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.forms import BaseConfigForm
 from kadi.lib.forms import BooleanField
 from kadi.lib.forms import FileField
+from kadi.lib.forms import JSONField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import PasswordField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.forms import UTCDateTimeField
+from kadi.lib.schemas import KadiSchema
 from kadi.lib.utils import utcnow
 from kadi.modules.accounts.models import LocalIdentity
 from kadi.modules.accounts.models import User
@@ -116,6 +125,59 @@ class ChangePasswordForm(KadiForm):
     )
 
     submit = SubmitField(_l("Save changes"))
+
+
+class _HomeLayoutSchema(KadiSchema):
+    resource = fields.String(
+        required=True, validate=OneOf(["record", "collection", "template", "group"])
+    )
+
+    visibility = fields.String(
+        required=True, validate=OneOf(["all", "private", "public"])
+    )
+
+    creator = fields.String(required=True, validate=OneOf(["any", "self"]))
+
+    max_items = fields.Integer(required=True, validate=Range(min=0, max=10))
+
+
+class HomeLayoutField(JSONField):
+    """Custom field to process and validate preferences for the home page layout."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs["default"] = const.USER_CONFIG_HOME_LAYOUT_DEFAULT
+        super().__init__(*args, **kwargs)
+
+    def process_formdata(self, valuelist):
+        super().process_formdata(valuelist)
+
+        if valuelist:
+            try:
+                schema = _HomeLayoutSchema(many=True)
+                self.data = schema.load(self.data)
+
+            except ValidationError as e:
+                self.data = self.default
+                raise ValueError(_("Invalid data structure.")) from e
+
+
+class PreferencesForm(BaseConfigForm):
+    """A form for use in setting user preferences as config items.
+
+    :param user: (optional) The user to pass to :class:`kadi.lib.forms.BaseConfigForm`.
+        Defaults to the current user.
+    """
+
+    home_layout = HomeLayoutField(
+        _l("Home page layout"),
+        description=_l(
+            "Resource types to be shown on the home page with corresponding filters."
+        ),
+    )
+
+    def __init__(self, *args, user=None, **kwargs):
+        user = user if user is not None else current_user
+        super().__init__(*args, user=user, **kwargs)
 
 
 class NewAccessTokenForm(KadiForm):

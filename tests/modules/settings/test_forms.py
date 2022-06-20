@@ -1,0 +1,52 @@
+# Copyright 2022 Karlsruhe Institute of Technology
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+import json
+
+import pytest
+from werkzeug.datastructures import MultiDict
+
+import kadi.lib.constants as const
+from kadi.lib.forms import KadiForm
+from kadi.modules.settings.forms import HomeLayoutField
+
+
+@pytest.mark.parametrize(
+    "data,is_valid,result",
+    [
+        (None, True, const.USER_CONFIG_HOME_LAYOUT_DEFAULT),
+        (
+            {"test": json.dumps(const.USER_CONFIG_HOME_LAYOUT_DEFAULT)},
+            True,
+            const.USER_CONFIG_HOME_LAYOUT_DEFAULT,
+        ),
+        ({"test": "[]"}, True, []),
+        ({"test": "[}"}, False, "Invalid JSON data."),
+        ({"test": "[{}]"}, False, "Invalid data structure."),
+    ],
+)
+def test_home_layout_field(data, is_valid, result):
+    """Test if the custom "HomeLayoutField" works correctly."""
+
+    class _TestForm(KadiForm):
+        test = HomeLayoutField("Test")
+
+    form = _TestForm(formdata=MultiDict(data))
+
+    assert form.validate() is is_valid
+
+    if is_valid:
+        assert form.test.data == result
+    else:
+        assert form.test.data == const.USER_CONFIG_HOME_LAYOUT_DEFAULT
+        assert result in form.errors["test"]
