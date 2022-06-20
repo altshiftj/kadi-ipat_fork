@@ -185,9 +185,9 @@ class NestedTransaction:
     The nested transaction uses the ``SAVEPOINT`` feature of the database, which will be
     triggered when entering the context manager. Once the context manager exits, the
     savepoint is released, which does not actually persist the changes done in the
-    savepoint yet. If the release produces an error, the savepoint will be rolled back
-    automatically. The ``success`` attribute of the transaction can be used to check the
-    result of the release operation.
+    savepoint yet. If the release produces the given exception, the savepoint will be
+    rolled back automatically. The ``success`` attribute of the transaction can be used
+    to check the result of the release operation afterwards.
 
     :param exc: (optional) The exception to catch when releasing the savepoint.
     """

@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <card-deck :items="resources" :num-cards="2">
+  <card-deck :items="resources" :max-cards="2">
     <template #default="props">
       <div class="card-body">
         <a :href="props.item._links.view" class="stretched-link">

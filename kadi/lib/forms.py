@@ -82,7 +82,7 @@ class DictFieldMixin:
             data["data"] = ""
 
         validation = {
-            "required": self.flags.required,
+            "required": self.flags.required or False,
         }
 
         for validator in self.validators:

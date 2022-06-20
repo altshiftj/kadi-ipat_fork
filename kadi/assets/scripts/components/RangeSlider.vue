@@ -23,8 +23,8 @@
                  :min="min"
                  :max="max"
                  :step="step"
-                 v-model.number="input"
-                 @change="$emit('change', input)">
+                 v-model.number="value"
+                 @change="$emit('change', value)">
         </div>
         <div class="col-2 d-flex justify-content-end">{{ max }}</div>
       </div>
@@ -36,7 +36,7 @@
 export default {
   data() {
     return {
-      input: this.initialValue,
+      value: this.initialValue,
     };
   },
   props: {
@@ -58,8 +58,8 @@ export default {
     },
   },
   watch: {
-    input() {
-      this.$emit('input', this.input);
+    value() {
+      this.$emit('input', this.value);
     },
   },
 };

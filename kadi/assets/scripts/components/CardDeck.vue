@@ -20,7 +20,7 @@
          :key="itemGroup.id">
       <div class="card card-action"
            :class="index - 1 < itemGroup.items.length ? classes : 'border-0'"
-           v-for="index in numCards_"
+           v-for="index in numCards"
            :key="index">
         <slot :item="itemGroup.items[index - 1]" v-if="index - 1 < itemGroup.items.length"></slot>
       </div>
@@ -32,12 +32,12 @@
 export default {
   data() {
     return {
-      numCards_: this.numCards,
+      numCards: this.maxCards,
     };
   },
   props: {
     items: Array,
-    numCards: {
+    maxCards: {
       type: Number,
       default: 3,
     },
@@ -53,9 +53,9 @@ export default {
   computed: {
     groupedItems() {
       const items = [];
-      for (let i = 0; i < this.items.length; i += this.numCards_) {
+      for (let i = 0; i < this.items.length; i += this.numCards) {
         const itemGroup = {id: i, items: []};
-        for (let j = i; j < this.items.length && j < i + this.numCards_; j++) {
+        for (let j = i; j < this.items.length && j < i + this.numCards; j++) {
           itemGroup.items.push(this.items[j]);
         }
         items.push(itemGroup);
@@ -68,11 +68,11 @@ export default {
       const viewportWidth = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
       // Base the number of cards on some of the regular Bootstrap breakpoins.
       if (viewportWidth < 768) {
-        this.numCards_ = Math.round(this.numCards / 3);
+        this.numCards = Math.round(this.maxCards / 3);
       } else if (viewportWidth < 1200) {
-        this.numCards_ = Math.round(this.numCards / 2);
+        this.numCards = Math.round(this.maxCards / 2);
       } else {
-        this.numCards_ = this.numCards;
+        this.numCards = this.maxCards;
       }
     },
   },

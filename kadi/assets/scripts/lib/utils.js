@@ -126,6 +126,11 @@ export default {
     return ['dict', 'list'].includes(type);
   },
 
+  /** Check if a variable is an object. */
+  isObject(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  },
+
   /** Paginate a list given a page and the amount of items per page. */
   paginateList(list, page, perPage) {
     const start = (page - 1) * perPage;

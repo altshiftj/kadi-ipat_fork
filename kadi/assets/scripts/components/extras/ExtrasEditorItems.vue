@@ -15,13 +15,13 @@
 <template>
   <div>
     <div :class="{'mt-2': nestedType && extras.length > 0}">
-      <vue-draggable :list="extras"
+      <vue-draggable handle=".sort-handle"
+                     scroll-sensitivity="100"
+                     scroll-speed="15"
+                     :list="extras"
                      :group="{name: 'extras'}"
                      :force-fallback="true"
                      :empty-insert-threshold="35"
-                     scroll-sensitivity="100"
-                     scroll-speed="15"
-                     handle=".sort-handle"
                      @start="startDrag"
                      @end="endDrag">
         <div v-for="(extra, index) in extras" :key="extra.id">
@@ -96,7 +96,7 @@ export default {
         extra.editValidation = extraToCopy.editValidation || false;
 
         // Assume the extra is formatted as formdata if the type (which should always exist) is an object.
-        const isFormdata = typeof extraToCopy.type === 'object';
+        const isFormdata = kadi.utils.isObject(extraToCopy.type);
 
         // Copy all properties completely except for the value, since it might be nested.
         for (const prop of ['type', 'key', 'value', 'unit', 'validation']) {
