@@ -93,7 +93,7 @@ def apache(default, out):
         " 'anonip' package in the current virtual environment if it is not installed"
         " already."
     ):
-        run_command(["pip", "install", "anonip==1.0.0"])
+        run_command(["pip", "install", "anonip==1.1.0"])
         anonip_bin = os.path.join(sys.prefix, "bin", "anonip")
 
     _generate_config(
