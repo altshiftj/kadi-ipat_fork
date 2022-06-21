@@ -202,18 +202,18 @@ def search_groups(
     :return: The search results as returned by
         :func:`kadi.lib.resources.utils.search_resources`.
     """
-    groups_query = get_permitted_objects(current_user, "read", "group").filter(
-        Group.state == GroupState.ACTIVE
-    )
+    if member_only:
+        groups_query = get_user_groups(current_user)
+    else:
+        groups_query = get_permitted_objects(current_user, "read", "group").filter(
+            Group.state == GroupState.ACTIVE
+        )
 
     if visibility in GroupVisibility.__values__:
         groups_query = groups_query.filter(Group.visibility == visibility)
 
     if users:
         groups_query = groups_query.filter(Group.user_id.in_(users))
-
-    if member_only:
-        groups_query = groups_query.intersect(get_user_groups(current_user))
 
     group_ids = [g.id for g in groups_query.with_entities(Group.id)]
 
