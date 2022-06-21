@@ -195,8 +195,8 @@ Version 0.15.0
 * The Python package to use the PostgreSQL database ``psycopg2-binary`` was replaced
   with ``psycopg2``, as the former is not actually supposed to be used in productive
   environments. As the new package needs to be built from source, it requires some
-  additional build prerequisites. For existing installations, these can e.g. be
-  installed via APT by running the following command:
+  additional build prerequisites. For existing installations, these can be installed via
+  APT by running the following command:
 
   .. code-block:: bash
 

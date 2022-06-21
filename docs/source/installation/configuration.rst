@@ -470,8 +470,8 @@ Miscellaneous
 
 .. data:: EXPERIMENTAL_FEATURES
 
-    Enable experimental features, **which may not yet be feature complete or fully
-    tested.**
+    Enable experimental features, **which may not yet be stable, fully tested and/or
+    feature complete.**
 
     Defaults to ``False``.
 
