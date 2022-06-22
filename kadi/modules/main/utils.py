@@ -25,6 +25,7 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.schemas import GroupSchema
+from kadi.modules.groups.utils import get_user_groups
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.templates.models import Template
@@ -130,7 +131,12 @@ def _get_resource_data(resource_config, user):
     endpoint_args = {}
 
     if resource_config["creator"] == "any":
-        resources_query = get_permitted_objects(user, "read", resource_type)
+        # Only include groups with membership in this case.
+        if resource_type == "group":
+            resources_query = get_user_groups(user)
+            endpoint_args["member_only"] = True
+        else:
+            resources_query = get_permitted_objects(user, "read", resource_type)
     else:
         resources_query = model.query.filter(model.user_id == user.id)
         endpoint_args["user"] = user.id

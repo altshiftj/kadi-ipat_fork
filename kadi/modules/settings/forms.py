@@ -171,7 +171,9 @@ class PreferencesForm(BaseConfigForm):
     home_layout = HomeLayoutField(
         _l("Home page layout"),
         description=_l(
-            "Resource types to be shown on the home page with corresponding filters."
+            'Resource types to be shown on the home page in the "Latest Updates"'
+            " section with corresponding filters. Note that only groups with membership"
+            " are shown."
         ),
     )
 
