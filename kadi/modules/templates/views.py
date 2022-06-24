@@ -59,6 +59,10 @@ def templates():
 def new_template(type, qparams):
     """Page to create a new template."""
     template_type = type
+
+    if template_type not in TemplateType.__values__:
+        abort(404)
+
     template = None
     record = None
 
@@ -109,7 +113,7 @@ def new_template(type, qparams):
     return render_template(
         "templates/new_template.html",
         title=_("New template"),
-        type=template_type,
+        template_type=template_type,
         form=form,
         js_resources={"title_field": form.title.to_dict()},
     )

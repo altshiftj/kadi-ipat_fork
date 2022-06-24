@@ -9,6 +9,11 @@
 * Added a preferences menu to the settings page with functionality to change
   which kind of resources are shown on the home page.
 
+**Fixes**
+
+* Fixed potential crash when trying to create a template with a non-existent
+  type via the GUI.
+
 ## 0.25.1 (2022-06-07)
 
 **Fixes**

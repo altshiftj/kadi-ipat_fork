@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("templates.new_template", type=type), title=title %}
+  {% snippet "breadcrumb", url=url_for("templates.new_template", type=template_type), title=title %}
 {% endblock %}
 
 {% block content %}
@@ -26,7 +26,7 @@
         {{ render_csrf() }}
 
         <h5 class="float-right">
-          <span class="badge badge-primary font-weight-normal">{{ type | capitalize }}</span>
+          <span class="badge badge-primary font-weight-normal">{{ template_type | capitalize }}</span>
         </h5>
         <h5 class="font-weight-bold mb-0">{% trans %}Metadata{% endtrans %}</h5>
         <small class="text-muted">{% trans %}The metadata of the template itself.{% endtrans %}</small>
@@ -40,7 +40,7 @@
         </small>
         <hr class="mt-0">
 
-        {% include "templates/snippets/{}_template_form.html".format(type) %}
+        {% include "templates/snippets/{}_template_form.html".format(template_type) %}
 
         <submit-field :field="{{ form.submit }}"></submit-field>
       </submission-form>
