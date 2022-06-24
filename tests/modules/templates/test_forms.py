@@ -16,9 +16,7 @@ from kadi.modules.templates.forms import NewRecordTemplateForm
 from kadi.modules.templates.models import TemplateType
 
 
-def test_new_record_template_form(
-    new_template, dummy_license, dummy_record, dummy_user
-):
+def test_new_record_template_form(new_template, dummy_license, dummy_record):
     """Test if prefilling a "NewRecordTemplateForm" with a template works correctly."""
     template = new_template(
         data={
@@ -31,7 +29,7 @@ def test_new_record_template_form(
     template_type = template.data["type"]
     tag = template.data["tags"][0]
 
-    form = NewRecordTemplateForm(template=template, user=dummy_user)
+    form = NewRecordTemplateForm(template=template)
 
     assert form.title.data == template.title
     assert form.record_type.initial == (template_type, template_type)
@@ -40,18 +38,18 @@ def test_new_record_template_form(
     assert form.record_extras.data == template.data["extras"]
 
 
-def test_new_extras_template_form_template(dummy_user, new_template):
+def test_new_extras_template_form_template(new_template):
     """Test if prefilling a "NewExtrasTemplateForm" with a template works correctly."""
     template = new_template(
         type=TemplateType.EXTRAS, data=[{"type": "str", "key": "test", "value": "test"}]
     )
-    form = NewExtrasTemplateForm(template=template, user=dummy_user)
+    form = NewExtrasTemplateForm(template=template)
 
     assert form.title.data == template.title
     assert form.extras.data == template.data
 
 
-def test_new_extras_template_form_record(dummy_record, dummy_user):
+def test_new_extras_template_form_record(dummy_record):
     """Test if prefilling a "NewExtrasTemplateForm" with a record works correctly."""
     dummy_record.extras = [
         {"type": "str", "key": "test", "value": "test"},
@@ -61,7 +59,7 @@ def test_new_extras_template_form_record(dummy_record, dummy_user):
             "value": [{"type": "str", "key": "test", "value": "test"}],
         },
     ]
-    form = NewExtrasTemplateForm(record=dummy_record, user=dummy_user)
+    form = NewExtrasTemplateForm(record=dummy_record)
 
     assert form.extras.data == [
         {"type": "str", "key": "test", "value": None},

@@ -222,8 +222,8 @@ class NewRecordForm(BaseRecordForm):
     :param template: (optional) See :class:`BaseRecordForm`.
     :param collection: (optional) A collection used for prefilling the linked
         collections.
-    :param user: (optional) A user that will be used for checking various permissions
-        when prefilling the form. Defaults to the current user.
+    :param user: (optional) A user that will be used for checking various access
+        permissions when prefilling the form. Defaults to the current user.
     """
 
     linked_collections = DynamicMultiSelectField(
@@ -246,19 +246,10 @@ class NewRecordForm(BaseRecordForm):
     def __init__(
         self, *args, record=None, template=None, collection=None, user=None, **kwargs
     ):
-        user = user if user is not None else current_user
-
-        if record is not None and not has_permission(user, "read", "record", record.id):
-            record = None
-
-        if template is not None and not has_permission(
-            user, "read", "template", template.id
-        ):
-            template = None
-
         super().__init__(*args, record=record, template=template, **kwargs)
 
-        collection_ids_query = (
+        user = user if user is not None else current_user
+        linkable_collection_ids_query = (
             get_permitted_objects(user, "read", "collection")
             .intersect(get_permitted_objects(user, "link", "collection"))
             .filter(Collection.state == CollectionState.ACTIVE)
@@ -269,7 +260,7 @@ class NewRecordForm(BaseRecordForm):
             if self.linked_collections.data:
                 collections = Collection.query.filter(
                     db.and_(
-                        Collection.id.in_(collection_ids_query),
+                        Collection.id.in_(linkable_collection_ids_query),
                         Collection.id.in_(self.linked_collections.data),
                     )
                 )
@@ -288,7 +279,7 @@ class NewRecordForm(BaseRecordForm):
         else:
             if record is not None:
                 collections = record.collections.filter(
-                    Collection.id.in_(collection_ids_query)
+                    Collection.id.in_(linkable_collection_ids_query)
                 )
                 self._fields["linked_collections"].initial = [
                     (c.id, f"@{c.identifier}") for c in collections
@@ -299,9 +290,7 @@ class NewRecordForm(BaseRecordForm):
                     f"@{record.identifier}",
                 )
 
-            elif collection is not None and collection.id in {
-                c.id for c in collection_ids_query
-            }:
+            elif collection is not None:
                 self._fields["linked_collections"].initial = [
                     (collection.id, f"@{collection.identifier}")
                 ]

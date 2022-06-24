@@ -21,9 +21,7 @@
 
 {% block content %}
   <div class="card">
-    {% if current_template is not none
-          and current_template.type == TemplateType.RECORD
-          and has_permission(current_user, "read", "template", current_template.id)  %}
+    {% if current_template is not none and current_template.type == TemplateType.RECORD %}
       <div class="card-header">
         <div class="row">
           <div class="col-md-6">

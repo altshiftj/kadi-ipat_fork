@@ -16,6 +16,7 @@ from flask import redirect
 from flask import render_template
 from flask import request
 from flask_babel import gettext as _
+from flask_login import current_user
 from flask_login import login_required
 
 import kadi.lib.constants as const
@@ -30,6 +31,7 @@ from .forms import NewExtrasTemplateForm
 from .forms import NewRecordTemplateForm
 from .models import Template
 from kadi.ext.db import db
+from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.views import add_roles
 from kadi.lib.web import danger
@@ -63,22 +65,35 @@ def new_template(type, qparams):
     if template_type not in TemplateType.__values__:
         abort(404)
 
-    template = None
-    record = None
+    copied_template = None
+    copied_record = None
 
     if request.method == "GET":
         # Copy a template's metadata.
         if qparams["template"] is not None:
-            template = Template.query.get(qparams["template"])
+            copied_template = Template.query.get(qparams["template"])
+
+            if copied_template is not None and (
+                copied_template.type != template_type
+                or not has_permission(
+                    current_user, "read", "template", copied_template.id
+                )
+            ):
+                copied_template = None
 
         # Copy a record's extra metadata to an "extras" template (without values).
         if qparams["record"] is not None:
-            record = Record.query.get_active(qparams["record"])
+            copied_record = Record.query.get_active(qparams["record"])
+
+            if copied_record is not None and not has_permission(
+                current_user, "read", "record", copied_record.id
+            ):
+                copied_record = None
 
     if template_type == TemplateType.RECORD:
-        form = NewRecordTemplateForm(template=template)
+        form = NewRecordTemplateForm(template=copied_template)
     else:
-        form = NewExtrasTemplateForm(template=template, record=record)
+        form = NewExtrasTemplateForm(template=copied_template, record=copied_record)
 
     if request.method == "POST":
         if form.validate():

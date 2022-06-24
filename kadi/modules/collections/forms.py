@@ -126,8 +126,8 @@ class NewCollectionForm(BaseCollectionForm):
     """A form for use in creating new collections.
 
     :param collection: (optional) See :class:`BaseCollectionForm`.
-    :param user: (optional) A user that will be used for checking various permissions
-        when prefilling the form. Defaults to the current user.
+    :param user: (optional) A user that will be used for checking various access
+        permissions when prefilling the form. Defaults to the current user.
     """
 
     linked_records = DynamicMultiSelectField(
@@ -148,16 +148,10 @@ class NewCollectionForm(BaseCollectionForm):
     submit = SubmitField(_l("Create Collection"))
 
     def __init__(self, *args, collection=None, user=None, **kwargs):
-        user = user if user is not None else current_user
-
-        if collection is not None and not has_permission(
-            user, "read", "collection", collection.id
-        ):
-            collection = None
-
         super().__init__(*args, collection=collection, **kwargs)
 
-        record_ids_query = (
+        user = user if user is not None else current_user
+        linkable_record_ids_query = (
             get_permitted_objects(user, "read", "record")
             .intersect(get_permitted_objects(user, "link", "record"))
             .filter(Record.state == RecordState.ACTIVE)
@@ -168,7 +162,7 @@ class NewCollectionForm(BaseCollectionForm):
             if self.linked_records.data:
                 records = Record.query.filter(
                     db.and_(
-                        Record.id.in_(record_ids_query),
+                        Record.id.in_(linkable_record_ids_query),
                         Record.id.in_(self.linked_records.data),
                     )
                 )
@@ -188,7 +182,9 @@ class NewCollectionForm(BaseCollectionForm):
                     )
 
         elif collection is not None:
-            records = collection.records.filter(Record.id.in_(record_ids_query))
+            records = collection.records.filter(
+                Record.id.in_(linkable_record_ids_query)
+            )
             self._fields["linked_records"].initial = [
                 (r.id, f"@{r.identifier}") for r in records
             ]

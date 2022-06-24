@@ -43,6 +43,7 @@ from kadi.ext.db import db
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.exceptions import KadiValidationError
 from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.publication import get_publication_provider
 from kadi.lib.publication import get_publication_providers
@@ -109,24 +110,49 @@ def records(qparams):
 @qparam("redirect", default="files")
 def new_record(qparams):
     """Page to create a new record."""
-    record = None
-    template = None
-    collection = None
+    copied_record = None
+    current_template = None
+    linked_collection = None
 
     if request.method == "GET":
         # Copy a record's metadata.
         if qparams["record"] is not None:
-            record = Record.query.get_active(qparams["record"])
+            copied_record = Record.query.get_active(qparams["record"])
 
-        # Use a record or extras template.
+            if copied_record is not None and not has_permission(
+                current_user, "read", "record", copied_record.id
+            ):
+                copied_record = None
+
+        # Apply a "record" or "extras" template.
         if qparams["template"] is not None:
-            template = Template.query.get(qparams["template"])
+            current_template = Template.query.get(qparams["template"])
+
+            if current_template is not None and (
+                current_template.type not in [TemplateType.RECORD, TemplateType.EXTRAS]
+                or not has_permission(
+                    current_user, "read", "template", current_template.id
+                )
+            ):
+                current_template = None
 
         # Directly link a record with a collection.
         if qparams["collection"] is not None:
-            collection = Collection.query.get_active(qparams["collection"])
+            linked_collection = Collection.query.get_active(qparams["collection"])
 
-    form = NewRecordForm(record=record, template=template, collection=collection)
+            if linked_collection is not None and (
+                not has_permission(
+                    current_user, "read", "collection", linked_collection.id
+                )
+                or not has_permission(
+                    current_user, "link", "collection", linked_collection.id
+                )
+            ):
+                linked_collection = None
+
+    form = NewRecordForm(
+        record=copied_record, template=current_template, collection=linked_collection
+    )
 
     if request.method == "POST":
         if form.validate():
@@ -157,8 +183,8 @@ def new_record(qparams):
         "records/new_record.html",
         title=_("New record"),
         form=form,
-        current_template=template if record is None else None,
-        show_template_selection=record is None,
+        current_template=current_template if copied_record is None else None,
+        show_template_selection=copied_record is None,
         TemplateType=TemplateType,
         redirect=qparams["redirect"],
         js_resources={"title_field": form.title.to_dict()},

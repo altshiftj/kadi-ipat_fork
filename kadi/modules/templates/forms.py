@@ -15,13 +15,11 @@ from copy import deepcopy
 
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
-from flask_login import current_user
 from wtforms.validators import DataRequired
 from wtforms.validators import Length
 from wtforms.validators import ValidationError
 
 from .models import Template
-from .models import TemplateType
 from .models import TemplateVisibility
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
@@ -39,7 +37,6 @@ from kadi.lib.forms import SubmitField
 from kadi.lib.forms import TagsField
 from kadi.lib.forms import validate_identifier
 from kadi.lib.licenses.models import License
-from kadi.lib.permissions.core import has_permission
 from kadi.lib.tags.models import Tag
 from kadi.modules.records.extras import ExtrasField
 from kadi.modules.records.extras import is_nested_type
@@ -281,47 +278,11 @@ class NewTemplateFormMixin:
 
 
 class NewRecordTemplateForm(NewTemplateFormMixin, BaseRecordTemplateForm):
-    """A form for use in creating new record templates.
-
-    :param template: (optional) See :class:`BaseRecordTemplateForm`.
-    :param user: (optional) A user that will be used for checking various permissions
-        when prefilling the form. Defaults to the current user.
-    """
-
-    def __init__(self, *args, template=None, user=None, **kwargs):
-        user = user if user is not None else current_user
-
-        if template is not None and (
-            template.type != TemplateType.RECORD
-            or not has_permission(user, "read", "template", template.id)
-        ):
-            template = None
-
-        super().__init__(*args, template=template, **kwargs)
+    """A form for use in creating new record templates."""
 
 
 class NewExtrasTemplateForm(NewTemplateFormMixin, BaseExtrasTemplateForm):
-    """A form for use in creating new extras templates.
-
-    :param template: (optional) See :class:`BaseExtrasTemplateForm`.
-    :param record: (optional) See :class:`BaseExtrasTemplateForm`.
-    :param user: (optional) A user that will be used for checking various permissions
-        when prefilling the form. Defaults to the current user.
-    """
-
-    def __init__(self, *args, template=None, record=None, user=None, **kwargs):
-        user = user if user is not None else current_user
-
-        if template is not None and (
-            template.type != TemplateType.EXTRAS
-            or not has_permission(user, "read", "template", template.id)
-        ):
-            template = None
-
-        if record is not None and not has_permission(user, "read", "record", record.id):
-            record = None
-
-        super().__init__(*args, template=template, record=record, **kwargs)
+    """A form for use in creating new extras templates."""
 
 
 class EditTemplateFormMixin:

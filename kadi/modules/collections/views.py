@@ -38,6 +38,7 @@ from .utils import get_parent_collections
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.publication import get_publication_provider
 from kadi.lib.publication import get_publication_providers
@@ -82,13 +83,18 @@ def collections(qparams):
 @qparam("collection", default=None, parse=int)
 def new_collection(qparams):
     """Page to create a new collection."""
-    collection = None
+    copied_collection = None
 
     # Copy a collection's metadata.
     if request.method == "GET" and qparams["collection"] is not None:
-        collection = Collection.query.get_active(qparams["collection"])
+        copied_collection = Collection.query.get_active(qparams["collection"])
 
-    form = NewCollectionForm(collection=collection)
+        if copied_collection is not None and not has_permission(
+            current_user, "read", "collection", copied_collection.id
+        ):
+            copied_collection = None
+
+    form = NewCollectionForm(collection=copied_collection)
 
     if request.method == "POST":
         if form.validate():
