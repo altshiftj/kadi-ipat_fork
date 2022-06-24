@@ -13,40 +13,47 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card">
-    <div class="card-body p-1">
-      <div v-if="!loading">
-        <div class="table-responsive max-vh-75 mb-3" v-if="currentSheet.length > 0">
-          <table class="sheet-table table table-sm table-bordered table-hover mb-0">
-            <thead class="bg-light text-center">
-              <tr>
-                <th></th>
-                <th v-for="(value, key) in currentSheet[0]" :key="key">{{ key }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(row, rowIndex) in currentSheet" :key="rowIndex">
-                <th class="bg-light align-middle text-center">{{ rowIndex + 1 }}</th>
-                <td v-for="(value, valueIndex) in row" :key="valueIndex">{{ value }}</td>
-              </tr>
-            </tbody>
-          </table>
+  <div>
+    <div v-if="fileSize > maxFileSize && !forceLoad">
+      <button class="btn btn-sm btn-light mb-2" @click="loadWorkbook">
+        <i class="fa-solid fa-eye"></i> {{ $t('Load preview') }}
+      </button>
+    </div>
+    <div class="card" v-else>
+      <div class="card-body p-1">
+        <div v-if="!loading">
+          <div class="table-responsive max-vh-75 mb-3" v-if="currentSheet.length > 0">
+            <table class="sheet-table table table-sm table-bordered table-hover mb-0">
+              <thead class="bg-light text-center">
+                <tr>
+                  <th></th>
+                  <th v-for="(value, key) in currentSheet[0]" :key="key">{{ key }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(row, rowIndex) in currentSheet" :key="rowIndex">
+                  <th class="bg-light align-middle text-center">{{ rowIndex + 1 }}</th>
+                  <td v-for="(value, valueIndex) in row" :key="valueIndex">{{ value }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mb-2">
+            <em class="text-muted" v-if="currentSheet.length === 0">{{ $t('No content.') }}</em>
+          </div>
         </div>
-        <div class="mb-2">
-          <em class="text-muted" v-if="currentSheet.length === 0">{{ $t('No content.') }}</em>
+        <div class="overflow-auto ws-nowrap">
+          <span class="sheet-nav btn btn-sm btn-light"
+                :class="{'active': name === currentSheetName}"
+                v-for="name in sheetNames"
+                :key="name"
+                @click="loadSheet(name)">
+            {{ name }}
+          </span>
         </div>
-      </div>
-      <div class="overflow-auto ws-nowrap">
-        <span class="sheet-nav btn btn-sm btn-light"
-              :class="{'active': name === currentSheetName}"
-              v-for="name in sheetNames"
-              :key="name"
-              @click="loadSheet(name)">
-          {{ name }}
-        </span>
-      </div>
-      <div class="text-muted ml-1" v-if="loading">
-        <i class="fa-solid fa-circle-notch fa-spin mr-1"></i> {{ $t('Loading workbook...') }}
+        <div class="text-muted ml-1" v-if="loading">
+          <i class="fa-solid fa-circle-notch fa-spin mr-1"></i> {{ $t('Loading workbook...') }}
+        </div>
       </div>
     </div>
   </div>
@@ -83,12 +90,32 @@ export default {
       currentSheetName: null,
       currentSheet: [],
       loading: true,
+      forceLoad: false,
+      maxFileSize: 25 * (10 ** 6), // 25 MB.
     };
   },
   props: {
     sheetUrl: String,
+    fileSize: Number,
   },
   methods: {
+    loadWorkbook() {
+      this.forceLoad = true;
+
+      axios.get(this.sheetUrl, {responseType: 'arraybuffer'})
+        .then((response) => {
+          this.workbook = read(response.data, {
+            cellDates: true,
+            cellFormula: false,
+            cellHTML: false,
+            cellText: false,
+          });
+          this.sheetNames = this.workbook.SheetNames;
+          this.loadSheet(this.sheetNames[0]);
+        })
+        .catch((error) => kadi.alerts.danger($t('Error loading workbook.'), {request: error.request}))
+        .finally(() => this.loading = false);
+    },
     loadSheet(name) {
       if (!this.sheets[name]) {
         this.sheets[name] = utils.sheet_to_json(this.workbook.Sheets[name], {
@@ -104,19 +131,9 @@ export default {
     },
   },
   mounted() {
-    axios.get(this.sheetUrl, {responseType: 'arraybuffer'})
-      .then((response) => {
-        this.workbook = read(response.data, {
-          cellDates: true,
-          cellFormula: false,
-          cellHTML: false,
-          cellText: false,
-        });
-        this.sheetNames = this.workbook.SheetNames;
-        this.loadSheet(this.sheetNames[0]);
-      })
-      .catch((error) => kadi.alerts.danger($t('Error loading workbook.'), {request: error.request}))
-      .finally(() => this.loading = false);
+    if (this.fileSize <= this.maxFileSize) {
+      this.loadWorkbook();
+    }
   },
 };
 </script>;

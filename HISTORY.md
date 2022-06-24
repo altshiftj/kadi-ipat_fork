@@ -9,6 +9,10 @@
 * Added a preferences menu to the settings page with functionality to change
   which kind of resources are shown on the home page.
 
+**Changes**
+
+* Previews for large Excel files are not loaded automatically anymore.
+
 **Fixes**
 
 * Fixed potential crash when trying to create a template with a non-existent

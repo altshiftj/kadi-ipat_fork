@@ -29,7 +29,7 @@ from kadi.modules.settings.blueprint import bp as settings_bp
 from kadi.modules.sysadmin.blueprint import bp as sysadmin_bp
 from kadi.modules.templates.blueprint import bp as templates_bp
 from kadi.modules.workflows.blueprint import bp as workflows_bp
-from kadi.modules.workflows.core import get_custom_mimetype
+from kadi.modules.workflows.core import get_custom_mimetype as get_workflow_mimetype
 from kadi.plugins import hookimpl
 
 
@@ -67,7 +67,7 @@ def kadi_get_storages():
 
 @hookimpl(tryfirst=True)
 def kadi_get_custom_mimetype(file, base_mimetype):
-    return get_custom_mimetype(file, base_mimetype)
+    return get_workflow_mimetype(file, base_mimetype)
 
 
 @hookimpl(tryfirst=True)
