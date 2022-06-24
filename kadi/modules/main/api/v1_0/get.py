@@ -15,6 +15,7 @@ from flask_login import current_user
 from flask_login import login_required
 from marshmallow.fields import DateTime
 
+import kadi.lib.constants as const
 from kadi import __version__
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
@@ -35,6 +36,7 @@ from kadi.modules.groups.models import Group
 from kadi.modules.main.utils import get_licenses as _get_licenses
 from kadi.modules.main.utils import get_tags as _get_tags
 from kadi.modules.records.models import Record
+from kadi.modules.templates.models import Template
 
 
 @bp.get("")
@@ -73,7 +75,8 @@ def get_resource_roles():
     """Get all possible roles and corresponding permissions of all resources."""
     roles = {}
 
-    for object_name in ["record", "collection", "group", "template"]:
+    for model in [Record, Collection, Template, Group]:
+        object_name = model.__tablename__
         roles[object_name] = get_object_roles(object_name)
 
     return json_response(200, roles)
@@ -156,11 +159,12 @@ def get_trash(page, per_page, qparams):
     the resource.
     """
     queries = []
-    for model in [Record, Collection, Group]:
+
+    for model in [Record, Collection, Template, Group]:
         resources_query = model.query.filter(
             model.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
             model.user_id == current_user.id,
-            model.state == "deleted",
+            model.state == const.MODEL_STATE_DELETED,
         ).with_entities(
             model.id,
             model.identifier,

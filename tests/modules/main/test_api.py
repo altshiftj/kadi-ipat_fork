@@ -14,7 +14,10 @@
 import pytest
 
 from kadi.lib.web import url_for
+from kadi.modules.collections.core import delete_collection
+from kadi.modules.groups.core import delete_group
 from kadi.modules.records.core import delete_record
+from kadi.modules.templates.core import delete_template
 from tests.utils import check_api_response
 
 
@@ -28,16 +31,31 @@ def test_internal_endpoints(endpoint, client, user_session):
         check_api_response(response)
 
 
-def test_get_trash(api_client, dummy_access_token, dummy_record, user_context):
+def test_get_trash(
+    api_client,
+    dummy_access_token,
+    dummy_collection,
+    dummy_group,
+    dummy_record,
+    dummy_template,
+    user_context,
+):
     """Test the "api.get_trash" endpoint."""
     with user_context():
+        delete_collection(dummy_collection)
+        delete_group(dummy_group)
         delete_record(dummy_record)
+        delete_template(dummy_template)
+
         response = api_client(dummy_access_token).get(url_for("api.get_trash"))
-        data = response.get_json()
+        resources = response.get_json()["items"]
 
         check_api_response(response)
-        assert len(data["items"]) == 1
-        assert data["items"][0]["id"] == dummy_record.id
+        assert len(resources) == 4
+        assert resources[0]["type"] == "template"
+        assert resources[1]["type"] == "record"
+        assert resources[2]["type"] == "group"
+        assert resources[3]["type"] == "collection"
 
 
 @pytest.mark.parametrize(

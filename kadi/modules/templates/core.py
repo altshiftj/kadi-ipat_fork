@@ -15,6 +15,7 @@ from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
 from .models import Template
+from .models import TemplateState
 from .models import TemplateType
 from .models import TemplateVisibility
 from kadi.ext.db import db
@@ -40,7 +41,8 @@ def create_template(
     data,
     creator=None,
     description="",
-    visibility=TemplateVisibility.PRIVATE
+    visibility=TemplateVisibility.PRIVATE,
+    state=TemplateState.ACTIVE,
 ):
     """Create a new template.
 
@@ -56,6 +58,7 @@ def create_template(
         current user.
     :param description: (optional) See :attr:`.Template.description`.
     :param visibility: (optional) See :attr:`.Template.visibility`.
+    :param state: (optional) See :attr:`.Template.state`.
     :return: The created template or ``None`` if the template could not be created.
     """
     creator = creator if creator is not None else current_user
@@ -72,6 +75,7 @@ def create_template(
         description=description,
         plain_description=strip_markdown(description),
         visibility=visibility,
+        state=state,
     )
 
     try:
@@ -98,6 +102,9 @@ def update_template(template, data=None, **kwargs):
         :func:`kadi.lib.db.update_object`.
     :return: ``True`` if the template was updated successfully, ``False`` otherwise.
     """
+    if template.state != TemplateState.ACTIVE:
+        return False
+
     if data is not None:
         if not _check_template_data(template.type, data):
             return False
@@ -122,9 +129,29 @@ def update_template(template, data=None, **kwargs):
 def delete_template(template):
     """Delete an existing template.
 
-    This will completely delete the template from the database.
+    This will perform a soft deletion, i.e. only the template's state will be changed.
 
     :param template: The template to delete.
+    """
+    if template.state == TemplateState.ACTIVE:
+        template.state = TemplateState.DELETED
+
+
+def restore_template(template):
+    """Restore a deleted template.
+
+    :param template: The template to restore.
+    """
+    if template.state == TemplateState.DELETED:
+        template.state = TemplateState.ACTIVE
+
+
+def purge_template(template):
+    """Purge an existing template.
+
+    This will completely delete the template from the database.
+
+    :param template: The template to purge.
     """
     delete_permissions("template", template.id)
     db.session.delete(template)

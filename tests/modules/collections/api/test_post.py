@@ -81,7 +81,7 @@ def test_add_collection_group_role(
 
 
 def test_restore_collection(
-    api_client, db, dummy_access_token, dummy_collection, user_context
+    api_client, dummy_access_token, dummy_collection, user_context
 ):
     """Test the "api.restore_collection" endpoint."""
     with user_context():
@@ -96,7 +96,7 @@ def test_restore_collection(
 
 
 def test_purge_collection(
-    api_client, db, dummy_access_token, dummy_collection, user_context
+    api_client, dummy_access_token, dummy_collection, user_context
 ):
     """Test the "api.purge_collection" endpoint."""
     with user_context():

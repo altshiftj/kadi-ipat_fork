@@ -25,6 +25,7 @@ from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.templates.models import Template
+from kadi.modules.templates.models import TemplateState
 
 
 @bp.get("/templates/select", v=None)
@@ -39,10 +40,11 @@ def select_templates(qparams):
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`.
     """
     templates_query = get_permitted_objects(current_user, "read", "template").filter(
+        Template.state == TemplateState.ACTIVE,
         db.or_(
             Template.title.ilike(f"%{escape_like(qparams['term'])}%"),
             Template.identifier.ilike(f"%{escape_like(qparams['term'])}%"),
-        )
+        ),
     )
 
     if qparams["type"] is not None:

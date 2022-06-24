@@ -32,7 +32,7 @@ class CollectionVisibility(StringEnum):
 class CollectionState(StringEnum):
     """String enum containing all possible state values for collections."""
 
-    __values__ = [const.MODEL_STATE_ACTIVE, "deleted"]
+    __values__ = [const.MODEL_STATE_ACTIVE, const.MODEL_STATE_DELETED]
 
 
 class Collection(

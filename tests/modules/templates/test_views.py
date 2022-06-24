@@ -17,6 +17,7 @@ import kadi.lib.constants as const
 from kadi.lib.permissions.models import Role
 from kadi.lib.web import url_for
 from kadi.modules.templates.models import Template
+from kadi.modules.templates.models import TemplateState
 from kadi.modules.templates.models import TemplateType
 from kadi.modules.templates.models import TemplateVisibility
 from tests.utils import check_view_response
@@ -124,13 +125,12 @@ def test_manage_permissions(
         ).one()
 
 
-def test_delete_template(client, db, dummy_template, user_session):
+def test_delete_template(client, dummy_template, user_session):
     """Test the "templates.delete_template" endpoint."""
     with user_session():
         response = client.post(
             url_for("templates.delete_template", id=dummy_template.id)
         )
-        db.session.commit()
 
         check_view_response(response, status_code=302)
-        assert not Template.query.all()
+        assert dummy_template.state == TemplateState.DELETED

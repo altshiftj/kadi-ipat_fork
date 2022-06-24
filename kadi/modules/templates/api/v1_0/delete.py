@@ -30,7 +30,7 @@ from kadi.modules.templates.models import Template
 @status(204, "Template deleted successfully.")
 def delete_template(id):
     """Delete the template specified by the given *id*."""
-    template = Template.query.get_or_404(id)
+    template = Template.query.get_active_or_404(id)
 
     _delete_template(template)
     db.session.commit()
@@ -49,7 +49,7 @@ def remove_template_user_role(template_id, user_id):
     Will remove the role of the user specified by the given *user_id* from the template
     specified by the given *template_id*.
     """
-    template = Template.query.get_or_404(template_id)
+    template = Template.query.get_active_or_404(template_id)
     user = User.query.get_or_404(user_id)
 
     return remove_role(user, template)
@@ -65,7 +65,7 @@ def remove_template_group_role(template_id, group_id):
     Will remove the role of the group specified by the given *group_id* from the
     template specified by the given *template_id*.
     """
-    template = Template.query.get_or_404(template_id)
+    template = Template.query.get_active_or_404(template_id)
     group = Group.query.get_active_or_404(group_id)
 
     return remove_role(group, template)

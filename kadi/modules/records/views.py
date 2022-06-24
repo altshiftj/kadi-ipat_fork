@@ -126,7 +126,7 @@ def new_record(qparams):
 
         # Apply a "record" or "extras" template.
         if qparams["template"] is not None:
-            current_template = Template.query.get(qparams["template"])
+            current_template = Template.query.get_active(qparams["template"])
 
             if current_template is not None and (
                 current_template.type not in [TemplateType.RECORD, TemplateType.EXTRAS]

@@ -11,6 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_login import current_user
+from flask_login import login_required
+
+from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
@@ -24,7 +28,10 @@ from kadi.lib.resources.api import add_role
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 from kadi.modules.templates.core import create_template
+from kadi.modules.templates.core import purge_template as _purge_template
+from kadi.modules.templates.core import restore_template as _restore_template
 from kadi.modules.templates.models import Template
+from kadi.modules.templates.models import TemplateState
 from kadi.modules.templates.schemas import TemplateSchema
 
 
@@ -57,7 +64,7 @@ def new_template(schema):
 @status(409, "A role for that user already exists.")
 def add_template_user_role(id, schema):
     """Add a user role to the template specified by the given *id*."""
-    template = Template.query.get_or_404(id)
+    template = Template.query.get_active_or_404(id)
     data = schema.load_or_400()
     user = User.query.get_active_or_404(data["user"]["id"])
 
@@ -75,8 +82,48 @@ def add_template_user_role(id, schema):
 @status(409, "A role for that group already exists.")
 def add_template_group_role(id, schema):
     """Add a group role to the template specified by the given *id*."""
-    template = Template.query.get_or_404(id)
+    template = Template.query.get_active_or_404(id)
     data = schema.load_or_400()
     group = Group.query.get_active_or_404(data["group"]["id"])
 
     return add_role(group, template, data["role"]["name"])
+
+
+@bp.post("/templates/<int:id>/restore")
+@login_required
+@scopes_required("misc.manage_trash")
+@status(200, "Return the restored template.")
+def restore_template(id):
+    """Restore the deleted template specified by the given *id*.
+
+    Only the creator of a template can restore it.
+    """
+    template = Template.query.get_or_404(id)
+
+    if template.state != TemplateState.DELETED or template.creator != current_user:
+        return json_error_response(404)
+
+    _restore_template(template)
+    db.session.commit()
+
+    return json_response(200, TemplateSchema().dump(template))
+
+
+@bp.post("/templates/<int:id>/purge")
+@login_required
+@scopes_required("misc.manage_trash")
+@status(204, "Template purged successfully.")
+def purge_template(id):
+    """Purge a deleted template specified by the given *id*.
+
+    Will delete the template permanently. Only the creator of a template can purge it.
+    """
+    template = Template.query.get_or_404(id)
+
+    if template.state != TemplateState.DELETED or template.creator != current_user:
+        return json_error_response(404)
+
+    _purge_template(template)
+    db.session.commit()
+
+    return json_response(204)

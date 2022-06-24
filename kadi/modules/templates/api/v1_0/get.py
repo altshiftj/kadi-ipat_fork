@@ -38,6 +38,7 @@ from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.templates.export import get_export_data
 from kadi.modules.templates.models import Template
+from kadi.modules.templates.models import TemplateState
 from kadi.modules.templates.schemas import TemplateSchema
 
 
@@ -60,10 +61,11 @@ def get_templates(page, per_page, qparams):
     paginated_templates = (
         get_permitted_objects(current_user, "read", "template")
         .filter(
+            Template.state == TemplateState.ACTIVE,
             db.or_(
                 Template.title.ilike(f"%{escape_like(qparams['filter'])}%"),
                 Template.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
-            )
+            ),
         )
         .order_by(Template.last_modified.desc())
         .paginate(page, per_page, False)
@@ -86,7 +88,7 @@ def get_templates(page, per_page, qparams):
 @status(200, "Return the template.")
 def get_template(id):
     """Get the template specified by the given *id*."""
-    template = Template.query.get_or_404(id)
+    template = Template.query.get_active_or_404(id)
     return json_response(200, TemplateSchema().dump(template))
 
 
@@ -96,7 +98,9 @@ def get_template(id):
 @status(200, "Return the template.")
 def get_template_by_identifier(identifier):
     """Get the template specified by the given *identifier*."""
-    template = Template.query.filter_by(identifier=identifier).first_or_404()
+    template = Template.query.filter_by(
+        identifier=identifier, state=TemplateState.ACTIVE
+    ).first_or_404()
 
     if not has_permission(current_user, "read", "template", template.id):
         return json_error_response(403)
@@ -121,7 +125,7 @@ def get_template_by_identifier(identifier):
 )
 def get_template_user_roles(id, page, per_page, qparams):
     """Get the user roles of the template specified by the given *id*."""
-    template = Template.query.get_or_404(id)
+    template = Template.query.get_active_or_404(id)
 
     items, total = get_resource_user_roles(
         template,
@@ -161,7 +165,7 @@ def get_template_group_roles(id, page, per_page, qparams):
     However, groups that a user can normally not read include only a limited subset of
     attributes.
     """
-    template = Template.query.get_or_404(id)
+    template = Template.query.get_active_or_404(id)
 
     items, total = get_resource_group_roles(
         template, page=page, per_page=per_page, filter_term=qparams["filter"]
@@ -194,7 +198,7 @@ def get_template_export(id, export_type, qparams):
 
     Currently ``json`` and ``json-schema`` are supported as export types.
     """
-    template = Template.query.get_or_404(id)
+    template = Template.query.get_active_or_404(id)
     export_types = const.EXPORT_TYPES["template"]
 
     if export_type not in export_types:

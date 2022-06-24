@@ -32,14 +32,30 @@ from kadi.modules.accounts.models import User
 from kadi.modules.accounts.models import UserState
 from kadi.modules.collections.core import purge_collection
 from kadi.modules.collections.models import Collection
-from kadi.modules.collections.models import CollectionState
 from kadi.modules.groups.core import purge_group
 from kadi.modules.groups.models import Group
-from kadi.modules.groups.models import GroupState
 from kadi.modules.records.core import purge_record
 from kadi.modules.records.models import Record
-from kadi.modules.records.models import RecordState
 from kadi.modules.records.utils import clean_files
+from kadi.modules.templates.core import purge_template
+from kadi.modules.templates.models import Template
+
+
+def _purge_resources(model, purge_func, inside_task):
+    expiration_date = utcnow() - timedelta(
+        seconds=current_app.config["RESOURCES_MAX_AGE"]
+    )
+    resources = model.query.filter(
+        model.state == const.MODEL_STATE_DELETED, model.last_modified < expiration_date
+    )
+
+    if inside_task and resources.count() > 0:
+        current_app.logger.info(
+            f"Purging {resources.count()} expired {model.__tablename__}(s)."
+        )
+
+    for resource in resources:
+        purge_func(resource)
 
 
 def clean_resources(inside_task=False):
@@ -50,9 +66,6 @@ def clean_resources(inside_task=False):
     :param inside_task: (optional) A flag indicating whether the function is executed in
         a task. In that case, additional information will be logged.
     """
-    expiration_date = utcnow() - timedelta(
-        seconds=current_app.config["RESOURCES_MAX_AGE"]
-    )
 
     # Purge deleted users.
     users = User.query.filter(User.state == UserState.DELETED)
@@ -65,39 +78,11 @@ def clean_resources(inside_task=False):
 
     db.session.commit()
 
-    # Purge expired records.
-    records = Record.query.filter(
-        Record.state == RecordState.DELETED, Record.last_modified < expiration_date
-    )
-
-    if inside_task and records.count() > 0:
-        current_app.logger.info(f"Purging {records.count()} expired record(s).")
-
-    for record in records:
-        purge_record(record)
-
-    # Purge expired collections.
-    collections = Collection.query.filter(
-        Collection.state == CollectionState.DELETED,
-        Collection.last_modified < expiration_date,
-    )
-
-    if inside_task and collections.count() > 0:
-        current_app.logger.info(f"Purging {collections.count()} expired collection(s).")
-
-    for collection in collections:
-        purge_collection(collection)
-
-    # Purge expired groups.
-    groups = Group.query.filter(
-        Group.state == GroupState.DELETED, Group.last_modified < expiration_date
-    )
-
-    if inside_task and groups.count() > 0:
-        current_app.logger.info(f"Purging {groups.count()} expired group(s).")
-
-    for group in groups:
-        purge_group(group)
+    # Purge expired resources.
+    _purge_resources(Record, purge_record, inside_task)
+    _purge_resources(Collection, purge_collection, inside_task)
+    _purge_resources(Template, purge_template, inside_task)
+    _purge_resources(Group, purge_group, inside_task)
 
     db.session.commit()
 

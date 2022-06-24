@@ -12,20 +12,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from kadi.lib.web import url_for
-from kadi.modules.templates.models import Template
+from kadi.modules.templates.models import TemplateState
 from tests.modules.utils import check_api_delete_subject_resource_role
 from tests.utils import check_api_response
 
 
-def test_delete_template(api_client, db, dummy_access_token, dummy_template):
+def test_delete_template(api_client, dummy_access_token, dummy_template):
     """Test the "api.delete_template" endpoint."""
     response = api_client(dummy_access_token).delete(
         url_for("api.delete_template", id=dummy_template.id)
     )
-    db.session.commit()
 
     check_api_response(response, status_code=204)
-    assert not Template.query.all()
+    assert dummy_template.state == TemplateState.DELETED
 
 
 def test_remove_template_user_role(

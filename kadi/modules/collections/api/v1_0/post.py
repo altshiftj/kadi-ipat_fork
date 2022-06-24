@@ -168,8 +168,8 @@ def restore_collection(id):
 def purge_collection(id):
     """Purge a deleted collection specified by the given *id*.
 
-    Will delete the collection permanently. Only the creator of a collection can
-    permanently delete it.
+    Will delete the collection permanently. Only the creator of a collection can purge
+    it.
     """
     collection = Collection.query.get_or_404(id)
 

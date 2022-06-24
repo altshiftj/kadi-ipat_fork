@@ -39,7 +39,7 @@ def test_add_group_member(api_client, dummy_access_token, dummy_group, new_user)
     )
 
 
-def test_restore_group(api_client, db, dummy_access_token, dummy_group, user_context):
+def test_restore_group(api_client, dummy_access_token, dummy_group, user_context):
     """Test the "api.restore_group" endpoint."""
     with user_context():
         delete_group(dummy_group)
@@ -52,7 +52,7 @@ def test_restore_group(api_client, db, dummy_access_token, dummy_group, user_con
         assert dummy_group.state == GroupState.ACTIVE
 
 
-def test_purge_group(api_client, db, dummy_access_token, dummy_group, user_context):
+def test_purge_group(api_client, dummy_access_token, dummy_group, user_context):
     """Test the "api.purge_group" endpoint."""
     with user_context():
         delete_group(dummy_group)

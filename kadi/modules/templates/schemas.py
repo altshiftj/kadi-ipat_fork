@@ -82,6 +82,8 @@ class TemplateSchema(KadiSchema):
 
     plain_description = fields.String(dump_only=True)
 
+    state = fields.String(dump_only=True)
+
     created_at = fields.DateTime(dump_only=True)
 
     last_modified = fields.DateTime(dump_only=True)

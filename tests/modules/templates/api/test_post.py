@@ -14,7 +14,9 @@
 import pytest
 
 from kadi.lib.web import url_for
+from kadi.modules.templates.core import delete_template
 from kadi.modules.templates.models import Template
+from kadi.modules.templates.models import TemplateState
 from kadi.modules.templates.models import TemplateType
 from tests.modules.utils import check_api_post_subject_resource_role
 from tests.utils import check_api_response
@@ -62,3 +64,27 @@ def test_add_template_group_role(
         dummy_group,
         dummy_template,
     )
+
+
+def test_restore_template(api_client, dummy_access_token, dummy_template):
+    """Test the "api.restore_template" endpoint."""
+    delete_template(dummy_template)
+
+    response = api_client(dummy_access_token).post(
+        url_for("api.restore_template", id=dummy_template.id)
+    )
+
+    check_api_response(response)
+    assert dummy_template.state == TemplateState.ACTIVE
+
+
+def test_purge_template(api_client, dummy_access_token, dummy_template):
+    """Test the "api.purge_template" endpoint."""
+    delete_template(dummy_template)
+
+    response = api_client(dummy_access_token).post(
+        url_for("api.purge_template", id=dummy_template.id)
+    )
+
+    check_api_response(response, status_code=204)
+    assert Template.query.get(dummy_template.id) is None

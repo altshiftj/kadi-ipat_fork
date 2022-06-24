@@ -62,6 +62,8 @@ STORAGE_TYPE_LOCAL = "local"
 
 # Active state value for all stateful models.
 MODEL_STATE_ACTIVE = "active"
+# Deleted state value for all stateful models, usually used to represent soft deletion.
+MODEL_STATE_DELETED = "deleted"
 
 
 # Keys for global config items.

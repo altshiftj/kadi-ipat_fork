@@ -8,10 +8,14 @@
   be used via the API.
 * Added a preferences menu to the settings page with functionality to change
   which kind of resources are shown on the home page.
+* Added new API endpoints to restore and purge deleted templates according to
+  the new soft deletion functionality of templates.
 
 **Changes**
 
 * Previews for large Excel files are not loaded automatically anymore.
+* Deleted templates are now first moved to the trash instead of being
+  permanently deleted, similar to other resources.
 
 **Fixes**
 

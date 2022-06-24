@@ -71,7 +71,7 @@ def new_template(type, qparams):
     if request.method == "GET":
         # Copy a template's metadata.
         if qparams["template"] is not None:
-            copied_template = Template.query.get(qparams["template"])
+            copied_template = Template.query.get_active(qparams["template"])
 
             if copied_template is not None and (
                 copied_template.type != template_type
@@ -139,7 +139,7 @@ def new_template(type, qparams):
 @qparam("key", multiple=True)
 def edit_template(id, qparams):
     """Page to edit an existing template."""
-    template = Template.query.get_or_404(id)
+    template = Template.query.get_active_or_404(id)
 
     if template.type == TemplateType.RECORD:
         form = EditRecordTemplateForm(template)
@@ -194,7 +194,7 @@ def edit_template(id, qparams):
 @permission_required("read", "template", "id")
 def view_template(id):
     """Page to view a template."""
-    template = Template.query.get_or_404(id)
+    template = Template.query.get_active_or_404(id)
     return render_template(
         "templates/view_template.html", template=template, TemplateType=TemplateType
     )
@@ -204,7 +204,7 @@ def view_template(id):
 @permission_required("permissions", "template", "id")
 def manage_permissions(id):
     """Page to manage access permissions of a template."""
-    template = Template.query.get_or_404(id)
+    template = Template.query.get_active_or_404(id)
 
     form = AddPermissionsForm()
     if form.validate_on_submit():
@@ -230,7 +230,7 @@ def delete_template(id):
 
     Does basically the same as the corresponding API endpoint.
     """
-    template = Template.query.get_or_404(id)
+    template = Template.query.get_active_or_404(id)
 
     _delete_template(template)
     db.session.commit()
@@ -246,7 +246,7 @@ def export_template(id, export_type):
 
     Currently ``"json"`` and ``"json-schema"`` are supported as export types.
     """
-    template = Template.query.get_or_404(id)
+    template = Template.query.get_active_or_404(id)
     export_types = const.EXPORT_TYPES["template"]
 
     if export_type not in export_types:

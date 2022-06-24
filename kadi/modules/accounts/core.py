@@ -22,7 +22,7 @@ from kadi.modules.accounts.utils import delete_user_image
 from kadi.modules.collections.core import purge_collection
 from kadi.modules.groups.core import purge_group
 from kadi.modules.records.core import purge_record
-from kadi.modules.templates.core import delete_template
+from kadi.modules.templates.core import purge_template
 
 
 def purge_user(user):
@@ -42,11 +42,11 @@ def purge_user(user):
     for collection in user.collections:
         purge_collection(collection)
 
+    for template in user.templates:
+        purge_template(template)
+
     for group in user.groups:
         purge_group(group)
-
-    for template in user.templates:
-        delete_template(template)
 
     # We need to remove the reference to the current identity separately because of the
     # cyclic user/identity reference.

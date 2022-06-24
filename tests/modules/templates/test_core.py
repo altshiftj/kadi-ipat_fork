@@ -15,8 +15,11 @@ import pytest
 
 from kadi.modules.templates.core import create_template
 from kadi.modules.templates.core import delete_template
+from kadi.modules.templates.core import purge_template
+from kadi.modules.templates.core import restore_template
 from kadi.modules.templates.core import update_template
 from kadi.modules.templates.models import Template
+from kadi.modules.templates.models import TemplateState
 from kadi.modules.templates.models import TemplateType
 from kadi.modules.templates.models import TemplateVisibility
 
@@ -45,22 +48,42 @@ def test_create_template(template_type, template_data, dummy_user):
 
 
 @pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
-def test_update_template(template_type, new_template, user_context):
+def test_update_template(template_type, new_template):
     """Test if templates are updated correctly."""
     template = new_template(type=template_type)
 
-    with user_context():
-        update_template(template, description="# test")
-        assert template.plain_description == "test"
+    update_template(template, description="# test")
+    assert template.plain_description == "test"
 
 
 @pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
-def test_delete_template(template_type, db, new_template, user_context):
+def test_delete_template(template_type, new_template):
     """Test if templates are deleted correctly."""
     template = new_template(type=template_type)
 
-    with user_context():
-        delete_template(template)
-        db.session.commit()
+    delete_template(template)
+    assert template.state == TemplateState.DELETED
 
-        assert not Template.query.all()
+
+@pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
+def test_restore_template(template_type, new_template):
+    """Test if templates are restored correctly."""
+    template = new_template(type=template_type)
+
+    delete_template(template)
+    restore_template(template)
+
+    assert template.state == TemplateState.ACTIVE
+
+
+@pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
+def test_purge_template(template_type, db, dummy_user, new_template):
+    """Test if templates are purged correctly."""
+    template = new_template(type=template_type)
+
+    purge_template(template)
+    db.session.commit()
+
+    assert Template.query.get(template.id) is None
+    # Only the system role should remain.
+    assert dummy_user.roles.count() == 1

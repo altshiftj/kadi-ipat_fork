@@ -32,7 +32,7 @@ class GroupVisibility(StringEnum):
 class GroupState(StringEnum):
     """String enum containing all possible state values for groups."""
 
-    __values__ = [const.MODEL_STATE_ACTIVE, "deleted"]
+    __values__ = [const.MODEL_STATE_ACTIVE, const.MODEL_STATE_DELETED]
 
 
 class Group(SimpleReprMixin, SearchableMixin, StateTimestampMixin, db.Model):

@@ -46,7 +46,7 @@ class RecordVisiblity(StringEnum):
 class RecordState(StringEnum):
     """String enum containing all possible state values for records."""
 
-    __values__ = [const.MODEL_STATE_ACTIVE, "deleted", "purged"]
+    __values__ = [const.MODEL_STATE_ACTIVE, const.MODEL_STATE_DELETED, "purged"]
 
 
 class Record(
@@ -343,7 +343,7 @@ class RecordLink(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 class FileState(StringEnum):
     """String enum containing all possible state values for files."""
 
-    __values__ = [const.MODEL_STATE_ACTIVE, "inactive", "deleted"]
+    __values__ = [const.MODEL_STATE_ACTIVE, "inactive", const.MODEL_STATE_DELETED]
 
 
 class File(SimpleReprMixin, StateTimestampMixin, db.Model):

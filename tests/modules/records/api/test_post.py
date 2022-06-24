@@ -88,7 +88,7 @@ def test_add_record_group_role(
     )
 
 
-def test_restore_record(api_client, db, dummy_access_token, dummy_record, user_context):
+def test_restore_record(api_client, dummy_access_token, dummy_record, user_context):
     """Test the "api.restore_record" endpoint."""
     with user_context():
         delete_record(dummy_record)
@@ -101,7 +101,7 @@ def test_restore_record(api_client, db, dummy_access_token, dummy_record, user_c
         assert dummy_record.state == RecordState.ACTIVE
 
 
-def test_purge_record(api_client, db, dummy_access_token, dummy_record, user_context):
+def test_purge_record(api_client, dummy_access_token, dummy_record, user_context):
     """Test the "api.purge_record" endpoint."""
     with user_context():
         delete_record(dummy_record)

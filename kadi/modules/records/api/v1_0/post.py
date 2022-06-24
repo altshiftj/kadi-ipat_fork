@@ -195,8 +195,7 @@ def purge_record(id):
     """Purge a deleted record specified by the given *id*.
 
     Will delete the record permanently, including all of its files. The actual deletion
-    process will happen in a background task. Only the creator of a record can
-    permanently delete it.
+    process will happen in a background task. Only the creator of a record can purge it.
     """
     record = Record.query.get_or_404(id)
 

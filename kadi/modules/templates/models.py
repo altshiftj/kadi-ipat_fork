@@ -13,6 +13,7 @@
 # limitations under the License.
 from flask_babel import lazy_gettext as _l
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import SimpleTimestampMixin
@@ -33,6 +34,12 @@ class TemplateType(StringEnum):
     __values__ = ["record", "extras"]
 
 
+class TemplateState(StringEnum):
+    """String enum containing all possible state values for templates."""
+
+    __values__ = [const.MODEL_STATE_ACTIVE, const.MODEL_STATE_DELETED]
+
+
 class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """Model to represent templates."""
 
@@ -42,7 +49,7 @@ class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         pretty_name = _l("Template")
         """Human-readable name of this model."""
 
-        representation = ["id", "user_id", "identifier", "visibility", "type"]
+        representation = ["id", "user_id", "identifier", "visibility", "type", "state"]
         """See :class:`.SimpleReprMixin`."""
 
         permissions = {
@@ -77,6 +84,7 @@ class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
             "description": {"length": {"max": 10000}},
             "visibility": {"values": TemplateVisibility.__values__},
             "type": {"values": TemplateType.__values__},
+            "state": {"values": TemplateState.__values__},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
@@ -132,6 +140,9 @@ class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
       also :attr:`.Record.extras`.
     """
 
+    state = db.Column(db.Text, index=True, nullable=False)
+    """The state of the template."""
+
     creator = db.relationship("User", back_populates="templates")
 
     @classmethod
@@ -146,6 +157,7 @@ class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         description="",
         plain_description="",
         visibility=TemplateVisibility.PRIVATE,
+        state=TemplateState.ACTIVE,
     ):
         """Create a new template and add it to the database session.
 
@@ -157,6 +169,7 @@ class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         :param description: (optional) The description of the template.
         :param plain_description: (optional) The plain description of the template.
         :param visibility: (optional) The default visibility of the template.
+        :param state: (optional) The state of the template.
         :return: The new :class:`.Template` object.
         """
         template = cls(
@@ -168,6 +181,7 @@ class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
             description=description,
             plain_description=plain_description,
             visibility=visibility,
+            state=state,
         )
 
         db.session.add(template)

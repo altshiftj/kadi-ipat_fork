@@ -46,6 +46,7 @@ from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordState
 from kadi.modules.templates.models import Template
+from kadi.modules.templates.models import TemplateState
 
 
 @bp.get("")
@@ -60,7 +61,9 @@ def view_information():
     num_collections = Collection.query.filter(
         Collection.state == CollectionState.ACTIVE
     ).count()
-    num_templates = Template.query.filter().count()
+    num_templates = Template.query.filter(
+        Template.state == TemplateState.ACTIVE
+    ).count()
     num_groups = Group.query.filter(Group.state == GroupState.ACTIVE).count()
 
     files_query = File.query.filter(File.state == FileState.ACTIVE)
