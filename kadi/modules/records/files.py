@@ -290,7 +290,7 @@ def get_direct_upload_type(file):
 
 
 def get_permitted_files(filter_term="", user=None):
-    """Convenience function to get all record files that a user can access.
+    """Convenience function to get all active record files that a user can access.
 
     In this context having access to a file means having read permission for the record
     the file belongs to.

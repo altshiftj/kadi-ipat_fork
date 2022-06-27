@@ -32,6 +32,7 @@ from kadi.lib.permissions.schemas import UserRoleSchema
 from kadi.lib.permissions.utils import get_group_roles
 from kadi.lib.permissions.utils import get_object_roles
 from kadi.lib.permissions.utils import get_user_roles
+from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.utils import get_filtered_user_ids
 from kadi.modules.groups.models import Group
@@ -221,15 +222,16 @@ def get_selected_resources(
     actions = actions if actions is not None else []
     filters = filters if filters is not None else []
     user = user if user is not None else current_user
+
     object_name = model.__tablename__
 
     resources_query = get_permitted_objects(user, "read", object_name).filter(
+        model.state == const.MODEL_STATE_ACTIVE,
+        model.id.notin_(exclude),
         db.or_(
             model.title.ilike(f"%{escape_like(filter_term)}%"),
             model.identifier.ilike(f"%{escape_like(filter_term)}%"),
         ),
-        model.id.notin_(exclude),
-        model.state == const.MODEL_STATE_ACTIVE,
     )
 
     for action in set(actions):
@@ -244,12 +246,16 @@ def get_selected_resources(
         page, 10, False
     )
 
-    data = {"results": [], "pagination": {"more": paginated_resources.has_next}}
+    data = {
+        "results": [],
+        "pagination": {"more": paginated_resources.has_next},
+    }
     for resource in paginated_resources.items:
         data["results"].append(
             {
                 "id": resource.id,
                 "text": f"@{resource.identifier}",
+                "endpoint": url_for(f"api.get_{object_name}", id=resource.id),
                 "body": render_template(
                     "snippets/resources/select.html", resource=resource
                 ),

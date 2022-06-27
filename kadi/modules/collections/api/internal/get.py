@@ -83,8 +83,7 @@ def select_collections(qparams):
 
     Uses :func:`kadi.lib.resources.api.get_selected_resources`.
     """
-    filters = []
-    exclude = qparams["exclude"]
+    excluded_ids = qparams["exclude"]
     record_id = qparams["record"]
     collection_id = qparams["collection"]
 
@@ -99,7 +98,9 @@ def select_collections(qparams):
             collection_ids_query = record.collections.filter(
                 Collection.state == CollectionState.ACTIVE
             ).with_entities(Collection.id)
-            exclude += [c.id for c in collection_ids_query]
+            excluded_ids += [c.id for c in collection_ids_query]
+
+    filters = []
 
     # If applicable, exclude collections that are already a parent of the collection
     # with the given ID as well as all collections that already have a parent.
@@ -110,13 +111,13 @@ def select_collections(qparams):
         if collection is not None and has_permission(
             current_user, "read", "collection", collection.id
         ):
-            exclude += [c.id for c in get_parent_collections(collection)]
+            excluded_ids += [c.id for c in get_parent_collections(collection)]
 
     return get_selected_resources(
         Collection,
         page=qparams["page"],
         filter_term=qparams["term"],
-        exclude=qparams["exclude"],
+        exclude=excluded_ids,
         actions=qparams["action"],
         filters=filters,
     )

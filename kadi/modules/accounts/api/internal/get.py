@@ -18,7 +18,6 @@ from flask import send_file
 from flask_login import current_user
 from flask_login import login_required
 
-import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
@@ -74,44 +73,43 @@ def select_users(qparams):
     """Search users in dynamic selections.
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Note that user
-    identities are returned, not users. Therefore, users with multiple identities may
-    technically be included multiple times.
+    identities are returned, not users. Therefore, users with multiple identities are
+    technically included multiple times.
     """
     excluded_ids = qparams["exclude"]
-    object_name = qparams["resource_type"]
-    object_id = qparams["resource_id"]
+    resource_type = qparams["resource_type"]
+    resource_id = qparams["resource_id"]
 
     # If applicable, exclude users that already have any role in the specified resource.
     if (
-        object_name in ["record", "collection", "template", "group"]
-        and object_id is not None
+        resource_type in ["record", "collection", "template", "group"]
+        and resource_id is not None
     ):
-        model = get_class_by_tablename(object_name)
-        resource = model.query.get(object_id)
+        model = get_class_by_tablename(resource_type)
+        resource = model.query.get_active(resource_id)
 
-        if (
-            resource is not None
-            and getattr(resource, "state", const.MODEL_STATE_ACTIVE)
-            == const.MODEL_STATE_ACTIVE
-            and has_permission(current_user, "read", object_name, object_id)
+        if resource is not None and has_permission(
+            current_user, "read", resource_type, resource_id
         ):
             user_ids_query = get_user_roles(
-                object_name, object_id=object_id
+                resource_type, object_id=resource_id
             ).with_entities(User.id)
             excluded_ids += [u.id for u in user_ids_query]
 
     identity_queries = []
+
     for provider_config in current_app.config["AUTH_PROVIDERS"].values():
         model = provider_config["identity_class"]
+
         identities_query = (
             model.query.join(User, User.id == model.user_id)
             .filter(
+                User.state == UserState.ACTIVE,
+                User.id.notin_(excluded_ids),
                 db.or_(
                     model.displayname.ilike(f"%{escape_like(qparams['term'])}%"),
                     model.username.ilike(f"%{escape_like(qparams['term'])}%"),
                 ),
-                User.id.notin_(excluded_ids),
-                User.state == UserState.ACTIVE,
             )
             .with_entities(
                 model.user_id,
@@ -130,7 +128,10 @@ def select_users(qparams):
         .paginate(qparams["page"], 10, False)
     )
 
-    data = {"results": [], "pagination": {"more": paginated_identities.has_next}}
+    data = {
+        "results": [],
+        "pagination": {"more": paginated_identities.has_next},
+    }
     for identity in paginated_identities.items:
         data["results"].append(
             {

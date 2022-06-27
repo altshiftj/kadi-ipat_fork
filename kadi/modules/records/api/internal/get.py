@@ -164,7 +164,7 @@ def select_records(qparams):
 
     Uses :func:`kadi.lib.resources.api.get_selected_resources`.
     """
-    exclude = qparams["exclude"]
+    excluded_ids = qparams["exclude"]
     collection_id = qparams["collection"]
 
     # If applicable, exclude records that are already linked to the collection with the
@@ -178,13 +178,13 @@ def select_records(qparams):
             record_ids_query = collection.records.filter(
                 Record.state == RecordState.ACTIVE
             ).with_entities(Record.id)
-            exclude += [r.id for r in record_ids_query]
+            excluded_ids += [r.id for r in record_ids_query]
 
     return get_selected_resources(
         Record,
         page=qparams["page"],
         filter_term=qparams["term"],
-        exclude=exclude,
+        exclude=excluded_ids,
         actions=qparams["action"],
     )
 
@@ -200,7 +200,7 @@ def select_record_types(qparams):
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the types of
     records the current user has read permission for are returned.
     """
-    paginated_record_types = (
+    paginated_records = (
         get_permitted_objects(current_user, "read", "record")
         .filter(
             Record.state == RecordState.ACTIVE,
@@ -213,9 +213,12 @@ def select_record_types(qparams):
         .paginate(qparams["page"], 10, False)
     )
 
-    data = {"results": [], "pagination": {"more": paginated_record_types.has_next}}
-    for record_type in paginated_record_types.items:
-        data["results"].append({"id": record_type[0], "text": record_type[0]})
+    data = {
+        "results": [],
+        "pagination": {"more": paginated_records.has_next},
+    }
+    for record in paginated_records.items:
+        data["results"].append({"id": record.type, "text": record.type})
 
     return json_response(200, data)
 
@@ -231,7 +234,7 @@ def select_mimetypes(qparams):
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the MIME
     types of records the current user has read permission for are returned.
     """
-    paginated_mimetypes = (
+    paginated_files = (
         get_permitted_objects(current_user, "read", "record")
         .join(Record.files)
         .filter(
@@ -245,9 +248,12 @@ def select_mimetypes(qparams):
         .paginate(qparams["page"], 10, False)
     )
 
-    data = {"results": [], "pagination": {"more": paginated_mimetypes.has_next}}
-    for mimetype in paginated_mimetypes.items:
-        data["results"].append({"id": mimetype[0], "text": mimetype[0]})
+    data = {
+        "results": [],
+        "pagination": {"more": paginated_files.has_next},
+    }
+    for file in paginated_files.items:
+        data["results"].append({"id": file.mimetype, "text": file.mimetype})
 
     return json_response(200, data)
 
@@ -257,8 +263,8 @@ def select_mimetypes(qparams):
 @internal
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=strip)
-@qparam("current_record", default=None, parse=int)
 @qparam("images", default=False, parse=bool)
+@qparam("record", default=None, parse=int)
 def select_files(qparams):
     """Search record files in dynamic selections.
 
@@ -267,6 +273,7 @@ def select_files(qparams):
     """
     files_query = get_permitted_files(filter_term=qparams["term"])
 
+    # Exclude files not matching the supported MIME types for direct image previews.
     if qparams["images"]:
         files_query = files_query.filter(
             File.magic_mimetype.in_(current_app.config["IMAGE_MIMETYPES"])
@@ -274,27 +281,31 @@ def select_files(qparams):
 
     order = [File.name]
 
-    if qparams["current_record"] is not None:
-        order.insert(0, Record.id != qparams["current_record"])
+    # List all files belonging to a certain record first.
+    if qparams["record"] is not None:
+        order.insert(0, Record.id != qparams["record"])
 
     paginated_files = files_query.order_by(*order).paginate(qparams["page"], 10, False)
 
-    data = {"results": [], "pagination": {"more": paginated_files.has_next}}
+    data = {
+        "results": [],
+        "pagination": {"more": paginated_files.has_next},
+    }
     for file in paginated_files.items:
         data["results"].append(
             {
                 "id": file.id,
                 "text": file.name,
-                "body": render_template(
-                    "records/snippets/select_file.html",
-                    file=file,
-                    current_record=qparams["current_record"],
-                ),
                 "view_endpoint": url_for(
                     "records.view_file", record_id=file.record_id, file_id=file.id
                 ),
                 "preview_endpoint": url_for(
                     "api.preview_file", record_id=file.record_id, file_id=file.id
+                ),
+                "body": render_template(
+                    "records/snippets/select_file.html",
+                    file=file,
+                    record_id=qparams["record"],
                 ),
             }
         )
@@ -331,7 +342,10 @@ def select_link_names(qparams):
         .paginate(qparams["page"], 10, False)
     )
 
-    data = {"results": [], "pagination": {"more": paginated_record_links.has_next}}
+    data = {
+        "results": [],
+        "pagination": {"more": paginated_record_links.has_next},
+    }
     for record_link in paginated_record_links.items:
         data["results"].append({"id": record_link.name, "text": record_link.name})
 

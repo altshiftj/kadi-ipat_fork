@@ -11,21 +11,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import render_template
-from flask_login import current_user
 from flask_login import login_required
 
-from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
-from kadi.lib.api.core import json_response
 from kadi.lib.conversion import normalize
-from kadi.lib.db import escape_like
-from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.web import qparam
-from kadi.lib.web import url_for
 from kadi.modules.templates.models import Template
-from kadi.modules.templates.models import TemplateState
 
 
 @bp.get("/templates/select", v=None)
@@ -39,32 +32,11 @@ def select_templates(qparams):
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`.
     """
-    templates_query = get_permitted_objects(current_user, "read", "template").filter(
-        Template.state == TemplateState.ACTIVE,
-        db.or_(
-            Template.title.ilike(f"%{escape_like(qparams['term'])}%"),
-            Template.identifier.ilike(f"%{escape_like(qparams['term'])}%"),
-        ),
-    )
+    filters = []
 
     if qparams["type"] is not None:
-        templates_query = templates_query.filter(Template.type == qparams["type"])
+        filters.append(Template.type == qparams["type"])
 
-    paginated_templates = templates_query.order_by(Template.identifier).paginate(
-        qparams["page"], 10, False
+    return get_selected_resources(
+        Template, page=qparams["page"], filter_term=qparams["term"], filters=filters
     )
-
-    data = {"results": [], "pagination": {"more": paginated_templates.has_next}}
-    for template in paginated_templates.items:
-        data["results"].append(
-            {
-                "id": template.id,
-                "text": f"@{template.identifier}",
-                "body": render_template(
-                    "snippets/resources/select.html", resource=template
-                ),
-                "endpoint": url_for("api.get_template", id=template.id),
-            }
-        )
-
-    return json_response(200, data)

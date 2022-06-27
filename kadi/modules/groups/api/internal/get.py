@@ -15,7 +15,6 @@ from flask import send_file
 from flask_login import current_user
 from flask_login import login_required
 
-import kadi.lib.constants as const
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
@@ -93,31 +92,31 @@ def select_groups(qparams):
 
     Uses :func:`kadi.lib.resources.api.get_selected_resources`.
     """
-    exclude = qparams["exclude"]
-    object_name = qparams["resource_type"]
-    object_id = qparams["resource_id"]
+    excluded_ids = qparams["exclude"]
+    resource_type = qparams["resource_type"]
+    resource_id = qparams["resource_id"]
 
     # If applicable, exclude groups that already have any role in the specified
     # resource.
-    if object_name in ["record", "collection", "template"] and object_id is not None:
-        model = get_class_by_tablename(object_name)
-        resource = model.query.get(object_id)
+    if (
+        resource_type in ["record", "collection", "template"]
+        and resource_id is not None
+    ):
+        model = get_class_by_tablename(resource_type)
+        resource = model.query.get_active(resource_id)
 
-        if (
-            resource is not None
-            and getattr(resource, "state", const.MODEL_STATE_ACTIVE)
-            == const.MODEL_STATE_ACTIVE
-            and has_permission(current_user, "read", object_name, object_id)
+        if resource is not None and has_permission(
+            current_user, "read", resource_type, resource_id
         ):
             group_ids_query = get_group_roles(
-                object_name, object_id=object_id
+                resource_type, object_id=resource_id
             ).with_entities(Group.id)
-            exclude += [g.id for g in group_ids_query]
+            excluded_ids += [g.id for g in group_ids_query]
 
     return get_selected_resources(
         Group,
         page=qparams["page"],
         filter_term=qparams["term"],
-        exclude=exclude,
+        exclude=excluded_ids,
         actions=qparams["action"],
     )

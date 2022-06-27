@@ -28,8 +28,8 @@ from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
-from kadi.modules.main.utils import get_licenses as _get_licenses
-from kadi.modules.main.utils import get_tags as _get_tags
+from kadi.modules.main.utils import get_licenses
+from kadi.modules.main.utils import get_tags
 from kadi.modules.records.models import Record
 from kadi.modules.templates.models import Template
 
@@ -46,11 +46,14 @@ def select_tags(qparams):
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the tags of
     resources the current user has read permission for are returned.
     """
-    paginated_tags = _get_tags(
+    paginated_tags = get_tags(
         filter_term=qparams["term"], resource_type=qparams["type"]
     ).paginate(qparams["page"], 10, False)
 
-    data = {"results": [], "pagination": {"more": paginated_tags.has_next}}
+    data = {
+        "results": [],
+        "pagination": {"more": paginated_tags.has_next},
+    }
     for tag in paginated_tags.items:
         data["results"].append({"id": tag.name, "text": tag.name})
 
@@ -67,11 +70,14 @@ def select_licenses(qparams):
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`.
     """
-    paginated_licenses = _get_licenses(filter_term=qparams["term"]).paginate(
+    paginated_licenses = get_licenses(filter_term=qparams["term"]).paginate(
         qparams["page"], 10, False
     )
 
-    data = {"results": [], "pagination": {"more": paginated_licenses.has_next}}
+    data = {
+        "results": [],
+        "pagination": {"more": paginated_licenses.has_next},
+    }
     for license in paginated_licenses.items:
         data["results"].append({"id": license.name, "text": license.title})
 
