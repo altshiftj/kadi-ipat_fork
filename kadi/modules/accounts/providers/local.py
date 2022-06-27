@@ -79,7 +79,7 @@ class LocalProvider(BaseProvider):
     ):
         """Register a new local user.
 
-        Note that this function issues a database commit or rollback.
+        Note that this function may issue a database commit or rollback.
 
         :param username: The user's unique name.
         :param email: The user's email address.

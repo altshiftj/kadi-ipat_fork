@@ -110,8 +110,8 @@ def save_chunk(*, upload, file_object, index, size, checksum=None):
         raise
 
     finally:
-        # Always update the upload's timestamp since the timestamp is used for the
-        # expiration date.
+        # Always update the upload's timestamp since the timestamp is used for checking
+        # the upload's expiration.
         upload.update_timestamp()
         db.session.commit()
 
@@ -157,8 +157,7 @@ def merge_chunks(upload, task=None):
 def complete_file_upload(upload):
     """Performs necessary steps to complete a file upload.
 
-    Note that this function acquires a lock on the file being replaced by the given
-    upload, if applicable, and issues one or more database commits or rollbacks.
+    Note that this function issues one or more database commits or rollbacks.
 
     :param upload: The upload the file belong to.
     :return: The resulting new or updated local file or ``None`` if a file to be

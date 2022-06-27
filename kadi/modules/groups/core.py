@@ -90,7 +90,7 @@ def create_group(
 def update_group(group, **kwargs):
     r"""Update an existing group.
 
-    Note that this function issues a database commit or rollback.
+    Note that this function may issue a database commit or rollback.
 
     :param group: The group to update.
     :param \**kwargs: Keyword arguments that will be passed to

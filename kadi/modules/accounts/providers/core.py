@@ -94,6 +94,7 @@ class BaseProvider(ABC):
         user = User.create()
 
         if not set_system_role(user, system_role):
+            db.session.rollback()
             return None
 
         identity = identity_model.create(user=user, **kwargs)

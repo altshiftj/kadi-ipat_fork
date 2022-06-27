@@ -99,7 +99,7 @@ def create_collection(
 def update_collection(collection, tags=None, **kwargs):
     r"""Update an existing collection.
 
-    Note that this function issues a database commit or rollback.
+    Note that this function may issue a database commit or rollback.
 
     :param collection: The collection to update.
     :param tags: (optional) A list of tag names to tag the collection with. See also

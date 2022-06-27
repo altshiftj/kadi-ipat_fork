@@ -41,8 +41,7 @@ from kadi.plugins import run_hook
 def update_file(file, **kwargs):
     r"""Update an existing file.
 
-    Note that this function acquires a lock on the given file and issues a database
-    commit or rollback.
+    Note that this function issues a database commit or rollback.
 
     :param file: The file to update.
     :param \**kwargs: Keyword arguments that will be passed to
@@ -52,6 +51,8 @@ def update_file(file, **kwargs):
     file = acquire_lock(file)
 
     if file.state != FileState.ACTIVE or file.record.state != RecordState.ACTIVE:
+        # Release the file lock.
+        db.session.commit()
         return False
 
     update_object(file, **kwargs)
@@ -80,8 +81,7 @@ def delete_file(file, create_revision=True, revision_user=None):
     """Delete an existing file.
 
     This will mark the file for deletion, i.e. only the file's state will be changed.
-    Note that this function acquires a lock on the given file and issues one or more
-    database commits.
+    Note that this function issues one or more database commits.
 
     :param file: The file to delete.
     :param create_revision: (optional) Flag indicating whether a revision should be

@@ -114,7 +114,7 @@ def create_record(
 def update_record(record, tags=None, **kwargs):
     r"""Update an existing record.
 
-    Note that this function issues a database commit or rollback.
+    Note that this function may issue a database commit or rollback.
 
     :param record: The record to update.
     :param tags: (optional) A list of tag names to tag the record with. See also
