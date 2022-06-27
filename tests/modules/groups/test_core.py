@@ -40,44 +40,40 @@ def test_create_group(dummy_user):
     ).one()
 
 
-def test_update_group(db, dummy_group, user_context):
+def test_update_group(dummy_group, dummy_user):
     """Test if groups are updated correctly."""
-    with user_context():
-        update_group(dummy_group, description="# test")
+    update_group(dummy_group, description="# test", user=dummy_user)
 
-        assert dummy_group.plain_description == "test"
-        assert dummy_group.revisions.count() == 2
+    assert dummy_group.plain_description == "test"
+    assert dummy_group.revisions.count() == 2
 
 
-def test_delete_group(dummy_group, user_context):
+def test_delete_group(dummy_group, dummy_user):
     """Test if groups are deleted correctly."""
-    with user_context():
-        delete_group(dummy_group)
+    delete_group(dummy_group, user=dummy_user)
 
-        assert dummy_group.state == GroupState.DELETED
-        assert dummy_group.revisions.count() == 2
+    assert dummy_group.state == GroupState.DELETED
+    assert dummy_group.revisions.count() == 2
 
 
-def test_restore_group(dummy_group, user_context):
+def test_restore_group(dummy_group, dummy_user):
     """Test if groups are restored correctly."""
-    with user_context():
-        delete_group(dummy_group)
-        restore_group(dummy_group)
+    delete_group(dummy_group, user=dummy_user)
+    restore_group(dummy_group, user=dummy_user)
 
-        assert dummy_group.state == GroupState.ACTIVE
-        assert dummy_group.revisions.count() == 3
+    assert dummy_group.state == GroupState.ACTIVE
+    assert dummy_group.revisions.count() == 3
 
 
-def test_purge_group(db, dummy_group, new_user, user_context):
+def test_purge_group(db, dummy_group, new_user):
     """Test if groups are purged correctly."""
-    with user_context():
-        user = new_user()
-        add_role(user, "group", dummy_group.id, "member")
-        db.session.commit()
+    user = new_user()
+    add_role(user, "group", dummy_group.id, "member")
+    db.session.commit()
 
-        purge_group(dummy_group)
-        db.session.commit()
+    purge_group(dummy_group)
+    db.session.commit()
 
-        assert Group.query.get(dummy_group.id) is None
-        # Only the system role should remain.
-        assert user.roles.count() == 1
+    assert Group.query.get(dummy_group.id) is None
+    # Only the system role should remain.
+    assert user.roles.count() == 1

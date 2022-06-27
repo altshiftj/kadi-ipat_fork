@@ -50,36 +50,37 @@ def test_create_record(dummy_license, dummy_user):
     ).one()
 
 
-def test_update_record(dummy_record, user_context):
+def test_update_record(dummy_record, dummy_user):
     """Test if records are updated correctly."""
-    with user_context():
-        update_record(
-            dummy_record, description="# test", license="invalid", tags=["test"]
-        )
+    update_record(
+        dummy_record,
+        description="# test",
+        license="invalid",
+        tags=["test"],
+        user=dummy_user,
+    )
 
-        assert dummy_record.plain_description == "test"
-        assert dummy_record.license is None
-        assert dummy_record.revisions.count() == 2
-        assert Tag.query.filter_by(name="test").one()
+    assert dummy_record.plain_description == "test"
+    assert dummy_record.license is None
+    assert dummy_record.revisions.count() == 2
+    assert Tag.query.filter_by(name="test").one()
 
 
-def test_delete_record(dummy_record, user_context):
+def test_delete_record(dummy_record, dummy_user):
     """Test if records are deleted correctly."""
-    with user_context():
-        delete_record(dummy_record)
+    delete_record(dummy_record, user=dummy_user)
 
-        assert dummy_record.state == RecordState.DELETED
-        assert dummy_record.revisions.count() == 2
+    assert dummy_record.state == RecordState.DELETED
+    assert dummy_record.revisions.count() == 2
 
 
-def test_restore_record(dummy_record, user_context):
+def test_restore_record(dummy_record, dummy_user):
     """Test if records are restored correctly."""
-    with user_context():
-        delete_record(dummy_record)
-        restore_record(dummy_record)
+    delete_record(dummy_record, user=dummy_user)
+    restore_record(dummy_record, user=dummy_user)
 
-        assert dummy_record.state == RecordState.ACTIVE
-        assert dummy_record.revisions.count() == 3
+    assert dummy_record.state == RecordState.ACTIVE
+    assert dummy_record.revisions.count() == 3
 
 
 def test_purge_record(
@@ -90,25 +91,23 @@ def test_purge_record(
     dummy_upload,
     dummy_user,
     new_user,
-    user_context,
     new_record,
 ):
     """Test if records are purged correctly."""
-    with user_context():
-        user = new_user()
-        record = new_record()
+    user = new_user()
+    record = new_record()
 
-        add_role(user, "record", dummy_record.id, "member")
-        add_link(dummy_record.collections, dummy_collection)
-        create_record_link("test", dummy_record, record)
-        TemporaryFile.create(
-            creator=dummy_user, record=dummy_record, name="test.txt", size=0
-        )
-        db.session.commit()
+    add_role(user, "record", dummy_record.id, "member")
+    add_link(dummy_record.collections, dummy_collection, user=dummy_user)
+    create_record_link("test", dummy_record, record, user=dummy_user)
+    TemporaryFile.create(
+        creator=dummy_user, record=dummy_record, name="test.txt", size=0
+    )
+    db.session.commit()
 
-        purge_record(dummy_record)
-        db.session.commit()
+    purge_record(dummy_record)
+    db.session.commit()
 
-        assert Record.query.get(dummy_record.id) is None
-        # Only the system role should remain.
-        assert user.roles.count() == 1
+    assert Record.query.get(dummy_record.id) is None
+    # Only the system role should remain.
+    assert user.roles.count() == 1

@@ -87,16 +87,20 @@ def create_group(
     return group
 
 
-def update_group(group, **kwargs):
+def update_group(group, user=None, **kwargs):
     r"""Update an existing group.
 
     Note that this function may issue a database commit or rollback.
 
     :param group: The group to update.
+    :param user: (optional) The user that triggered the update. Defaults to the current
+        user.
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.db.update_object`.
     :return: ``True`` if the group was updated successfully, ``False`` otherwise.
     """
+    user = user if user is not None else current_user
+
     if group.state != GroupState.ACTIVE:
         return False
 
@@ -111,16 +115,16 @@ def update_group(group, **kwargs):
         db.session.rollback()
         return False
 
-    revision_created = create_revision(group)
+    revision_created = create_revision(group, user=user)
     db.session.commit()
 
     if revision_created:
-        signal_resource_change(group)
+        signal_resource_change(group, user=user)
 
     return True
 
 
-def delete_group(group):
+def delete_group(group, user=None):
     """Delete an existing group.
 
     This will perform a soft deletion, i.e. only the group's state will be changed.
@@ -128,36 +132,42 @@ def delete_group(group):
     Note that this function issues a database commit.
 
     :param group: The group to delete.
+    :param user: (optional) The user that triggered the deletion. Defaults to the
+        current user.
     """
+    user = user if user is not None else current_user
+
     revision_created = False
 
     if group.state == GroupState.ACTIVE:
         group.state = GroupState.DELETED
-        revision_created = create_revision(group)
+        revision_created = create_revision(group, user=user)
 
     db.session.commit()
 
     if revision_created:
-        signal_resource_change(group)
+        signal_resource_change(group, user=user)
 
 
-def restore_group(group):
+def restore_group(group, user=None):
     """Restore a deleted group.
 
     Note that this function issues a database commit.
 
     :param group: The group to restore.
+    :param user: (optional) The user that triggered the restoration. Defaults to the
+        current user.
     """
     revision_created = False
 
     if group.state == GroupState.DELETED:
         group.state = GroupState.ACTIVE
-        revision_created = create_revision(group)
+        revision_created = create_revision(group, user=user)
 
     db.session.commit()
 
     if revision_created:
-        signal_resource_change(group)
+        signal_resource_change(group, user=user)
 
 
 def purge_group(group):

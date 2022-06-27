@@ -38,16 +38,20 @@ from kadi.lib.validation import validate_mimetype
 from kadi.plugins import run_hook
 
 
-def update_file(file, **kwargs):
+def update_file(file, user=None, **kwargs):
     r"""Update an existing file.
 
     Note that this function issues a database commit or rollback.
 
     :param file: The file to update.
+    :param user: (optional) The user that triggered the update. Defaults to the current
+        user.
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.db.update_object`.
     :return: ``True`` if the file was updated successfully, ``False`` otherwise.
     """
+    user = user if user is not None else current_user
+
     file = acquire_lock(file)
 
     if file.state != FileState.ACTIVE or file.record.state != RecordState.ACTIVE:
@@ -66,18 +70,18 @@ def update_file(file, **kwargs):
         db.session.rollback()
         return False
 
-    revision_created = _create_revision(file)
+    revision_created = _create_revision(file, user=user)
 
     # Releases the file lock as well.
     db.session.commit()
 
     if revision_created:
-        signal_resource_change(file)
+        signal_resource_change(file, user=user)
 
     return True
 
 
-def delete_file(file, create_revision=True, revision_user=None):
+def delete_file(file, create_revision=True, user=None):
     """Delete an existing file.
 
     This will mark the file for deletion, i.e. only the file's state will be changed.
@@ -86,12 +90,12 @@ def delete_file(file, create_revision=True, revision_user=None):
     :param file: The file to delete.
     :param create_revision: (optional) Flag indicating whether a revision should be
         created for the deletion.
-    :param revision_user: (optional) The user that triggered the file deletion revision.
-        Defaults to the current user.
+    :param user: (optional) The user that triggered the deletion. Defaults to the
+        current user.
     """
     from .uploads import delete_upload
 
-    revision_user = revision_user if revision_user is not None else current_user
+    user = user if user is not None else current_user
 
     file = acquire_lock(file)
     file.state = FileState.INACTIVE
@@ -101,7 +105,7 @@ def delete_file(file, create_revision=True, revision_user=None):
 
     revision_created = False
     if create_revision:
-        revision_created = _create_revision(file, user=revision_user)
+        revision_created = _create_revision(file, user=user)
 
     # Mark any uploads related to the file for deletion as well.
     for upload in file.uploads:
@@ -111,7 +115,7 @@ def delete_file(file, create_revision=True, revision_user=None):
     db.session.commit()
 
     if revision_created:
-        signal_resource_change(file, user=revision_user)
+        signal_resource_change(file, user=user)
 
 
 def remove_file(file, delete_from_db=True):

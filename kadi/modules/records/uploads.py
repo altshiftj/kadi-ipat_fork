@@ -270,7 +270,7 @@ def complete_file_upload(upload):
             except:
                 from .files import delete_file
 
-                delete_file(upload.file, revision_user=upload.creator)
+                delete_file(upload.file, user=upload.creator)
 
         upload.state = UploadState.INACTIVE
         db.session.commit()

@@ -39,27 +39,25 @@ def test_add_group_member(api_client, dummy_access_token, dummy_group, new_user)
     )
 
 
-def test_restore_group(api_client, dummy_access_token, dummy_group, user_context):
+def test_restore_group(api_client, dummy_access_token, dummy_group, dummy_user):
     """Test the "api.restore_group" endpoint."""
-    with user_context():
-        delete_group(dummy_group)
+    delete_group(dummy_group, user=dummy_user)
 
-        response = api_client(dummy_access_token).post(
-            url_for("api.restore_group", id=dummy_group.id)
-        )
+    response = api_client(dummy_access_token).post(
+        url_for("api.restore_group", id=dummy_group.id)
+    )
 
-        check_api_response(response)
-        assert dummy_group.state == GroupState.ACTIVE
+    check_api_response(response)
+    assert dummy_group.state == GroupState.ACTIVE
 
 
-def test_purge_group(api_client, dummy_access_token, dummy_group, user_context):
+def test_purge_group(api_client, dummy_access_token, dummy_group, dummy_user):
     """Test the "api.purge_group" endpoint."""
-    with user_context():
-        delete_group(dummy_group)
+    delete_group(dummy_group, user=dummy_user)
 
-        response = api_client(dummy_access_token).post(
-            url_for("api.purge_group", id=dummy_group.id)
-        )
+    response = api_client(dummy_access_token).post(
+        url_for("api.purge_group", id=dummy_group.id)
+    )
 
-        check_api_response(response, status_code=204)
-        assert Group.query.get(dummy_group.id) is None
+    check_api_response(response, status_code=204)
+    assert Group.query.get(dummy_group.id) is None

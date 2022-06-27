@@ -70,24 +70,23 @@ def test_delete_revisions(db, dummy_record):
     assert not Revision.query.get(base_revision_id)
 
 
-def test_object_revision_schema(dummy_record, dummy_user, user_context):
+def test_object_revision_schema(dummy_record, dummy_user):
     """Test if the object revision schema works correctly."""
-    with user_context():
-        update_record(dummy_record, tags=["test"])
+    update_record(dummy_record, tags=["test"], user=dummy_user)
 
-        revision = dummy_record.ordered_revisions.first()
+    revision = dummy_record.ordered_revisions.first()
 
-        schema = ObjectRevisionSchema(
-            schema=RecordSchema,
-            api_endpoint="api.get_record_revision",
-            view_endpoint="records.view_record_revision",
-            endpoint_args={"record_id": dummy_record.id},
-        )
-        data = schema.dump(revision)
+    schema = ObjectRevisionSchema(
+        schema=RecordSchema,
+        api_endpoint="api.get_record_revision",
+        view_endpoint="records.view_record_revision",
+        endpoint_args={"record_id": dummy_record.id},
+    )
+    data = schema.dump(revision)
 
-        assert data["object_id"] == dummy_record.id
-        assert data["data"]["tags"] == ["test"]
-        assert data["diff"] == {"tags": {"new": ["test"], "prev": []}}
+    assert data["object_id"] == dummy_record.id
+    assert data["data"]["tags"] == ["test"]
+    assert data["diff"] == {"tags": {"new": ["test"], "prev": []}}
 
 
 def test_get_revision_columns(monkeypatch):

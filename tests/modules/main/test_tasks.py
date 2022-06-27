@@ -27,36 +27,29 @@ from kadi.modules.templates.models import Template
 
 
 def test_clean_resources(
-    monkeypatch,
-    dummy_collection,
-    dummy_group,
-    dummy_record,
-    dummy_template,
-    dummy_user,
-    user_context,
+    monkeypatch, dummy_collection, dummy_group, dummy_record, dummy_template, dummy_user
 ):
     """Test if cleaning resources works correctly."""
-    with user_context():
-        delete_record(dummy_record)
-        delete_collection(dummy_collection)
-        delete_template(dummy_template)
-        delete_group(dummy_group)
+    delete_collection(dummy_collection, user=dummy_user)
+    delete_group(dummy_group, user=dummy_user)
+    delete_record(dummy_record, user=dummy_user)
+    delete_template(dummy_template)
 
-        clean_resources()
+    clean_resources()
 
-        assert Record.query.one()
-        assert Collection.query.one()
-        assert Template.query.one()
-        assert Group.query.one()
-        assert User.query.one()
+    assert Collection.query.one()
+    assert Group.query.one()
+    assert Record.query.one()
+    assert Template.query.one()
+    assert User.query.one()
 
-        dummy_user.state = UserState.DELETED
-        monkeypatch.setitem(current_app.config, "RESOURCES_MAX_AGE", 0)
+    dummy_user.state = UserState.DELETED
+    monkeypatch.setitem(current_app.config, "RESOURCES_MAX_AGE", 0)
 
-        clean_resources()
+    clean_resources()
 
-        assert not Record.query.all()
-        assert not Collection.query.all()
-        assert not Template.query.all()
-        assert not Group.query.all()
-        assert not User.query.all()
+    assert not Collection.query.all()
+    assert not Group.query.all()
+    assert not Record.query.all()
+    assert not Template.query.all()
+    assert not User.query.all()

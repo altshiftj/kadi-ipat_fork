@@ -96,7 +96,7 @@ def create_collection(
     return collection
 
 
-def update_collection(collection, tags=None, **kwargs):
+def update_collection(collection, tags=None, user=None, **kwargs):
     r"""Update an existing collection.
 
     Note that this function may issue a database commit or rollback.
@@ -104,10 +104,14 @@ def update_collection(collection, tags=None, **kwargs):
     :param collection: The collection to update.
     :param tags: (optional) A list of tag names to tag the collection with. See also
         :class:`.Tag`.
+    :param user: (optional) The user that triggered the update. Defaults to the current
+        user.
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.db.update_object`.
     :return: ``True`` if the collection was updated successfully, ``False`` otherwise.
     """
+    user = user if user is not None else current_user
+
     if collection.state != CollectionState.ACTIVE:
         return False
 
@@ -126,16 +130,16 @@ def update_collection(collection, tags=None, **kwargs):
         db.session.rollback()
         return False
 
-    revision_created = create_revision(collection)
+    revision_created = create_revision(collection, user=user)
     db.session.commit()
 
     if revision_created:
-        signal_resource_change(collection)
+        signal_resource_change(collection, user=user)
 
     return True
 
 
-def delete_collection(collection):
+def delete_collection(collection, user=None):
     """Delete an existing collection.
 
     This will perform a soft deletion, i.e. only the collection's state will be changed.
@@ -143,36 +147,44 @@ def delete_collection(collection):
     Note that this function issues a database commit.
 
     :param collection: The collection to delete.
+    :param user: (optional) The user that triggered the deletion. Defaults to the
+        current user.
     """
+    user = user if user is not None else current_user
+
     revision_created = False
 
     if collection.state == CollectionState.ACTIVE:
         collection.state = CollectionState.DELETED
-        revision_created = create_revision(collection)
+        revision_created = create_revision(collection, user=user)
 
     db.session.commit()
 
     if revision_created:
-        signal_resource_change(collection)
+        signal_resource_change(collection, user=user)
 
 
-def restore_collection(collection):
+def restore_collection(collection, user=None):
     """Restore a deleted collection.
 
     Note that this function issues a database commit.
 
     :param collection: The collection to restore.
+    :param user: (optional) The user that triggered the restoration. Defaults to the
+        current user.
     """
+    user = user if user is not None else current_user
+
     revision_created = False
 
     if collection.state == CollectionState.DELETED:
         collection.state = CollectionState.ACTIVE
-        revision_created = create_revision(collection)
+        revision_created = create_revision(collection, user=user)
 
     db.session.commit()
 
     if revision_created:
-        signal_resource_change(collection)
+        signal_resource_change(collection, user=user)
 
 
 def purge_collection(collection):

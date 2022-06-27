@@ -19,7 +19,6 @@ from functools import partial
 import pytest
 from flask import current_app
 from flask.testing import FlaskClient
-from flask_login import logout_user
 from flask_migrate import downgrade
 from flask_migrate import upgrade
 
@@ -29,7 +28,6 @@ from kadi.ext.db import db as database
 from kadi.lib.permissions.utils import initialize_system_role
 from kadi.lib.search.elasticsearch import Elasticsearch
 from kadi.lib.web import url_for
-from kadi.modules.accounts.utils import login_user
 
 
 @pytest.fixture
@@ -95,27 +93,8 @@ def request_context(_app):
 
 
 @pytest.fixture
-def user_context(_app, dummy_user):
-    """Fixture to push a new dummy request context with the current user set.
-
-    If no user is given, the current user will be set to the dummy user.
-    """
-
-    @contextmanager
-    def _user_context(user=None):
-        user = user if user is not None else dummy_user
-
-        with _app.test_request_context():
-            login_user(user.identity)
-            yield
-            logout_user()
-
-    return _user_context
-
-
-@pytest.fixture
 def user_session(client, dummy_user):
-    """Fixture to create a new persistent session with a logged-in user.
+    """Fixture to create a new persistent session with a logged-in local user.
 
     If no username and password are given, the logged-in user will be the dummy user.
     """

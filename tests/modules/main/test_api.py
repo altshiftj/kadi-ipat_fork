@@ -38,24 +38,23 @@ def test_get_trash(
     dummy_group,
     dummy_record,
     dummy_template,
-    user_context,
+    dummy_user,
 ):
     """Test the "api.get_trash" endpoint."""
-    with user_context():
-        delete_collection(dummy_collection)
-        delete_group(dummy_group)
-        delete_record(dummy_record)
-        delete_template(dummy_template)
+    delete_collection(dummy_collection, user=dummy_user)
+    delete_group(dummy_group, user=dummy_user)
+    delete_record(dummy_record, user=dummy_user)
+    delete_template(dummy_template)
 
-        response = api_client(dummy_access_token).get(url_for("api.get_trash"))
-        resources = response.get_json()["items"]
+    response = api_client(dummy_access_token).get(url_for("api.get_trash"))
+    resources = response.get_json()["items"]
 
-        check_api_response(response)
-        assert len(resources) == 4
-        assert resources[0]["type"] == "template"
-        assert resources[1]["type"] == "record"
-        assert resources[2]["type"] == "group"
-        assert resources[3]["type"] == "collection"
+    check_api_response(response)
+    assert len(resources) == 4
+    assert resources[0]["type"] == "template"
+    assert resources[1]["type"] == "record"
+    assert resources[2]["type"] == "group"
+    assert resources[3]["type"] == "collection"
 
 
 @pytest.mark.parametrize(

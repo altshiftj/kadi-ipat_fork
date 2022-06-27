@@ -48,49 +48,47 @@ def test_create_collection(dummy_user):
     ).one()
 
 
-def test_update_collection(dummy_collection, user_context):
+def test_update_collection(dummy_collection, dummy_user):
     """Test if collections are updated correctly."""
-    with user_context():
-        update_collection(dummy_collection, description="# test", tags=["test"])
+    update_collection(
+        dummy_collection, description="# test", tags=["test"], user=dummy_user
+    )
 
-        assert dummy_collection.plain_description == "test"
-        assert dummy_collection.revisions.count() == 2
-        assert Tag.query.filter_by(name="test").one()
+    assert dummy_collection.plain_description == "test"
+    assert dummy_collection.revisions.count() == 2
+    assert Tag.query.filter_by(name="test").one()
 
 
-def test_delete_collection(dummy_collection, user_context):
+def test_delete_collection(dummy_collection, dummy_user):
     """Test if collections are deleted correctly."""
-    with user_context():
-        delete_collection(dummy_collection)
+    delete_collection(dummy_collection, user=dummy_user)
 
-        assert dummy_collection.state == CollectionState.DELETED
-        assert dummy_collection.revisions.count() == 2
+    assert dummy_collection.state == CollectionState.DELETED
+    assert dummy_collection.revisions.count() == 2
 
 
-def test_restore_collection(dummy_collection, user_context):
+def test_restore_collection(dummy_collection, dummy_user):
     """Test if collections are restored correctly."""
-    with user_context():
-        delete_collection(dummy_collection)
-        restore_collection(dummy_collection)
+    delete_collection(dummy_collection, user=dummy_user)
+    restore_collection(dummy_collection, user=dummy_user)
 
-        assert dummy_collection.state == CollectionState.ACTIVE
-        assert dummy_collection.revisions.count() == 3
+    assert dummy_collection.state == CollectionState.ACTIVE
+    assert dummy_collection.revisions.count() == 3
 
 
-def test_purge_collection(db, dummy_collection, dummy_record, new_user, user_context):
+def test_purge_collection(db, dummy_collection, dummy_record, dummy_user, new_user):
     """Test if collections are purged correctly."""
-    with user_context():
-        user = new_user()
-        add_role(user, "collection", dummy_collection.id, "member")
-        add_link(dummy_collection.records, dummy_record)
-        db.session.commit()
+    user = new_user()
+    add_role(user, "collection", dummy_collection.id, "member")
+    add_link(dummy_collection.records, dummy_record, user=dummy_user)
+    db.session.commit()
 
-        purge_collection(dummy_collection)
-        db.session.commit()
+    purge_collection(dummy_collection)
+    db.session.commit()
 
-        assert Collection.query.get(dummy_collection.id) is None
-        # Only the system role should remain.
-        assert user.roles.count() == 1
+    assert Collection.query.get(dummy_collection.id) is None
+    # Only the system role should remain.
+    assert user.roles.count() == 1
 
 
 def test_link_collections(dummy_user, new_collection, new_user):

@@ -88,30 +88,28 @@ def test_add_record_group_role(
     )
 
 
-def test_restore_record(api_client, dummy_access_token, dummy_record, user_context):
+def test_restore_record(api_client, dummy_access_token, dummy_record, dummy_user):
     """Test the "api.restore_record" endpoint."""
-    with user_context():
-        delete_record(dummy_record)
+    delete_record(dummy_record, user=dummy_user)
 
-        response = api_client(dummy_access_token).post(
-            url_for("api.restore_record", id=dummy_record.id)
-        )
+    response = api_client(dummy_access_token).post(
+        url_for("api.restore_record", id=dummy_record.id)
+    )
 
-        check_api_response(response)
-        assert dummy_record.state == RecordState.ACTIVE
+    check_api_response(response)
+    assert dummy_record.state == RecordState.ACTIVE
 
 
-def test_purge_record(api_client, dummy_access_token, dummy_record, user_context):
+def test_purge_record(api_client, dummy_access_token, dummy_record, dummy_user):
     """Test the "api.purge_record" endpoint."""
-    with user_context():
-        delete_record(dummy_record)
+    delete_record(dummy_record, user=dummy_user)
 
-        response = api_client(dummy_access_token).post(
-            url_for("api.purge_record", id=dummy_record.id)
-        )
+    response = api_client(dummy_access_token).post(
+        url_for("api.purge_record", id=dummy_record.id)
+    )
 
-        check_api_response(response, status_code=202)
-        assert Record.query.get(dummy_record.id) is None
+    check_api_response(response, status_code=202)
+    assert Record.query.get(dummy_record.id) is None
 
 
 @pytest.mark.parametrize("user_quota,status_code", [(10, 201), (5, 413)])

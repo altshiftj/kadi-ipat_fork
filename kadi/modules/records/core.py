@@ -111,7 +111,7 @@ def create_record(
     return record
 
 
-def update_record(record, tags=None, **kwargs):
+def update_record(record, tags=None, user=None, **kwargs):
     r"""Update an existing record.
 
     Note that this function may issue a database commit or rollback.
@@ -119,11 +119,15 @@ def update_record(record, tags=None, **kwargs):
     :param record: The record to update.
     :param tags: (optional) A list of tag names to tag the record with. See also
         :class:`.Tag`.
+    :param user: (optional) The user that triggered the update. Defaults to the current
+        user.
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.db.update_object`. If the name of a license is given via
         ``license``, the reference to the license object will be updated accordingly.
     :return: ``True`` if the record was updated successfully, ``False`` otherwise.
     """
+    user = user if user is not None else current_user
+
     if record.state != RecordState.ACTIVE:
         return False
 
@@ -145,16 +149,16 @@ def update_record(record, tags=None, **kwargs):
         db.session.rollback()
         return False
 
-    revision_created = create_revision(record)
+    revision_created = create_revision(record, user=user)
     db.session.commit()
 
     if revision_created:
-        signal_resource_change(record)
+        signal_resource_change(record, user=user)
 
     return True
 
 
-def delete_record(record):
+def delete_record(record, user=None):
     """Delete an existing record.
 
     This will perform a soft deletion, i.e. only the record's state will be changed.
@@ -162,36 +166,44 @@ def delete_record(record):
     Note that this function issues a database commit.
 
     :param record: The record to delete.
+    :param user: (optional) The user that triggered the deletion. Defaults to the
+        current user.
     """
+    user = user if user is not None else current_user
+
     revision_created = False
 
     if record.state == RecordState.ACTIVE:
         record.state = RecordState.DELETED
-        revision_created = create_revision(record)
+        revision_created = create_revision(record, user=user)
 
     db.session.commit()
 
     if revision_created:
-        signal_resource_change(record)
+        signal_resource_change(record, user=user)
 
 
-def restore_record(record):
+def restore_record(record, user=None):
     """Restore a deleted record.
 
     Note that this function issues a database commit.
 
     :param record: The record to restore.
+    :param user: (optional) The user that triggered the restoration. Defaults to the
+        current user.
     """
+    user = user if user is not None else current_user
+
     revision_created = False
 
     if record.state == RecordState.DELETED:
         record.state = RecordState.ACTIVE
-        revision_created = create_revision(record)
+        revision_created = create_revision(record, user=user)
 
     db.session.commit()
 
     if revision_created:
-        signal_resource_change(record)
+        signal_resource_change(record, user=user)
 
 
 def purge_record(record):

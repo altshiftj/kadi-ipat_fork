@@ -36,30 +36,28 @@ from kadi.modules.records.models import UploadState
 from kadi.modules.records.uploads import save_chunk
 
 
-def test_update_file(dummy_file, dummy_record, user_context):
+def test_update_file(dummy_file, dummy_record, dummy_user):
     """Test if updating files works correctly."""
     prev_timestamp = dummy_record.last_modified
 
-    with user_context():
-        update_file(dummy_file, name="test.txt")
+    update_file(dummy_file, name="test.txt", user=dummy_user)
 
-        assert dummy_file.name == "test.txt"
-        assert dummy_file.revisions.count() == 2
-        assert dummy_record.last_modified != prev_timestamp
+    assert dummy_file.name == "test.txt"
+    assert dummy_file.revisions.count() == 2
+    assert dummy_record.last_modified != prev_timestamp
 
 
-def test_delete_file(dummy_file, dummy_record, new_upload, user_context):
+def test_delete_file(dummy_file, dummy_record, dummy_user, new_upload):
     """Test if deleting files works correctly."""
     prev_timestamp = dummy_record.last_modified
     upload = new_upload(file=dummy_file)
 
-    with user_context():
-        delete_file(dummy_file)
+    delete_file(dummy_file, user=dummy_user)
 
-        assert dummy_file.state == FileState.INACTIVE
-        assert dummy_file.revisions.count() == 2
-        assert dummy_record.last_modified != prev_timestamp
-        assert upload.state == UploadState.INACTIVE
+    assert dummy_file.state == FileState.INACTIVE
+    assert dummy_file.revisions.count() == 2
+    assert dummy_record.last_modified != prev_timestamp
+    assert upload.state == UploadState.INACTIVE
 
 
 def test_remove_file(db, new_file, new_upload):

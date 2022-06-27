@@ -23,7 +23,6 @@ from .fixtures.core import db
 from .fixtures.core import getfixture
 from .fixtures.core import register_view
 from .fixtures.core import request_context
-from .fixtures.core import user_context
 from .fixtures.core import user_session
 from .fixtures.resources import dummy_access_token
 from .fixtures.resources import dummy_collection

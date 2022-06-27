@@ -81,30 +81,26 @@ def test_add_collection_group_role(
 
 
 def test_restore_collection(
-    api_client, dummy_access_token, dummy_collection, user_context
+    api_client, dummy_access_token, dummy_collection, dummy_user
 ):
     """Test the "api.restore_collection" endpoint."""
-    with user_context():
-        delete_collection(dummy_collection)
+    delete_collection(dummy_collection, user=dummy_user)
 
-        response = api_client(dummy_access_token).post(
-            url_for("api.restore_collection", id=dummy_collection.id)
-        )
+    response = api_client(dummy_access_token).post(
+        url_for("api.restore_collection", id=dummy_collection.id)
+    )
 
-        check_api_response(response)
-        assert dummy_collection.state == CollectionState.ACTIVE
+    check_api_response(response)
+    assert dummy_collection.state == CollectionState.ACTIVE
 
 
-def test_purge_collection(
-    api_client, dummy_access_token, dummy_collection, user_context
-):
+def test_purge_collection(api_client, dummy_access_token, dummy_collection, dummy_user):
     """Test the "api.purge_collection" endpoint."""
-    with user_context():
-        delete_collection(dummy_collection)
+    delete_collection(dummy_collection, user=dummy_user)
 
-        response = api_client(dummy_access_token).post(
-            url_for("api.purge_collection", id=dummy_collection.id)
-        )
+    response = api_client(dummy_access_token).post(
+        url_for("api.purge_collection", id=dummy_collection.id)
+    )
 
-        check_api_response(response, status_code=204)
-        assert Collection.query.get(dummy_collection.id) is None
+    check_api_response(response, status_code=204)
+    assert Collection.query.get(dummy_collection.id) is None

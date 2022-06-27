@@ -48,9 +48,7 @@ def test_remove_link(dummy_collection, dummy_record, dummy_user, new_user):
     assert not remove_link(dummy_record.collections, dummy_collection, user=dummy_user)
 
 
-def test_get_linked_resources(
-    dummy_collection, dummy_record, dummy_user, new_user, user_context
-):
+def test_get_linked_resources(dummy_collection, dummy_record, dummy_user, new_user):
     """Test if determining linked resources works correctly."""
     user = new_user()
     add_link(dummy_record.collections, dummy_collection, user=dummy_user)
