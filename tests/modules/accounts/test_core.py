@@ -30,8 +30,6 @@ def test_purge_user(
 ):
     """Test if purging users works correctly."""
     purge_user(dummy_user)
-    db.session.commit()
-
     assert not User.query.all()
 
 

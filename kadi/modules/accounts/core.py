@@ -59,6 +59,7 @@ def purge_user(user):
         db.session.delete(merged_user)
 
     db.session.delete(user)
+    db.session.commit()
 
 
 def merge_users(first_user, second_user):

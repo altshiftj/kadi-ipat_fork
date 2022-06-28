@@ -13,7 +13,6 @@
 # limitations under the License.
 from elasticsearch_dsl import Q
 from flask_login import current_user
-from sqlalchemy.exc import IntegrityError
 
 from .files import remove_file
 from .files import remove_temporary_file
@@ -23,19 +22,16 @@ from .models import Record
 from .models import RecordState
 from .models import RecordVisiblity
 from .uploads import remove_upload
-from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
-from kadi.lib.db import update_object
 from kadi.lib.licenses.models import License
-from kadi.lib.permissions.core import add_role
-from kadi.lib.permissions.core import delete_permissions
 from kadi.lib.permissions.core import get_permitted_objects
-from kadi.lib.permissions.core import setup_permissions
+from kadi.lib.resources.core import create_resource
+from kadi.lib.resources.core import delete_resource
+from kadi.lib.resources.core import purge_resource
+from kadi.lib.resources.core import restore_resource
+from kadi.lib.resources.core import update_resource
 from kadi.lib.resources.utils import search_resources
-from kadi.lib.revisions.core import create_revision
-from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.tags.models import Tag
-from kadi.lib.utils import signal_resource_change
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.utils import get_child_collections
 
@@ -55,9 +51,7 @@ def create_record(
 ):
     """Create a new record.
 
-    This will also create all default permissions of the record.
-
-    Note that this function issues a database commit or rollback.
+    Uses :func:`kadi.lib.resources.core.create_resource`.
 
     :param identifier: See :attr:`.Record.identifier`.
     :param title: See :attr:`.Record.title`.
@@ -72,15 +66,16 @@ def create_record(
     :param state: (optional) See :attr:`.Record.state`.
     :param tags: (optional) A list of tag names to tag the record with. See also
         :class:`.Tag`.
-    :return: The created record or ``None`` if the record could not be created.
+    :return: See :func:`kadi.lib.resources.core.create_resource`.
     """
     creator = creator if creator is not None else current_user
     license = License.query.filter_by(name=license).first()
 
-    record = Record.create(
+    return create_resource(
+        Record,
+        creator=creator,
         identifier=identifier,
         title=title,
-        creator=creator,
         type=type,
         description=description,
         plain_description=strip_markdown(description),
@@ -88,33 +83,14 @@ def create_record(
         extras=extras,
         visibility=visibility,
         state=state,
+        tags=tags,
     )
-
-    try:
-        db.session.flush()
-    except IntegrityError:
-        db.session.rollback()
-        return None
-
-    if tags is not None and not record.set_tags(tags):
-        db.session.rollback()
-        return None
-
-    setup_permissions("record", record.id)
-    add_role(creator, "record", record.id, "admin")
-
-    create_revision(record, user=creator)
-    db.session.commit()
-
-    signal_resource_change(record, user=creator, created=True)
-
-    return record
 
 
 def update_record(record, tags=None, user=None, **kwargs):
     r"""Update an existing record.
 
-    Note that this function may issue a database commit or rollback.
+    Uses :func:`kadi.lib.resources.core.update_resource`.
 
     :param record: The record to update.
     :param tags: (optional) A list of tag names to tag the record with. See also
@@ -124,12 +100,9 @@ def update_record(record, tags=None, user=None, **kwargs):
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.db.update_object`. If the name of a license is given via
         ``license``, the reference to the license object will be updated accordingly.
-    :return: ``True`` if the record was updated successfully, ``False`` otherwise.
+    :return: See :func:`kadi.lib.resources.core.update_resource`.
     """
     user = user if user is not None else current_user
-
-    if record.state != RecordState.ACTIVE:
-        return False
 
     if "description" in kwargs:
         kwargs["plain_description"] = strip_markdown(kwargs["description"])
@@ -137,83 +110,43 @@ def update_record(record, tags=None, user=None, **kwargs):
     if kwargs.get("license") is not None:
         kwargs["license"] = License.query.filter_by(name=kwargs["license"]).first()
 
-    update_object(record, **kwargs)
-
-    try:
-        db.session.flush()
-    except IntegrityError:
-        db.session.rollback()
-        return False
-
-    if tags is not None and not record.set_tags(tags):
-        db.session.rollback()
-        return False
-
-    revision_created = create_revision(record, user=user)
-    db.session.commit()
-
-    if revision_created:
-        signal_resource_change(record, user=user)
-
-    return True
+    return update_resource(record, user=user, tags=tags, **kwargs)
 
 
 def delete_record(record, user=None):
     """Delete an existing record.
 
-    This will perform a soft deletion, i.e. only the record's state will be changed.
-
-    Note that this function issues a database commit.
+    Uses :func:`kadi.lib.resources.core.delete_resource`.
 
     :param record: The record to delete.
     :param user: (optional) The user that triggered the deletion. Defaults to the
         current user.
     """
     user = user if user is not None else current_user
-
-    revision_created = False
-
-    if record.state == RecordState.ACTIVE:
-        record.state = RecordState.DELETED
-        revision_created = create_revision(record, user=user)
-
-    db.session.commit()
-
-    if revision_created:
-        signal_resource_change(record, user=user)
+    delete_resource(record, user=user)
 
 
 def restore_record(record, user=None):
     """Restore a deleted record.
 
-    Note that this function issues a database commit.
+    Uses :func:`kadi.lib.resources.core.restore_resource`.
 
     :param record: The record to restore.
     :param user: (optional) The user that triggered the restoration. Defaults to the
         current user.
     """
     user = user if user is not None else current_user
-
-    revision_created = False
-
-    if record.state == RecordState.DELETED:
-        record.state = RecordState.ACTIVE
-        revision_created = create_revision(record, user=user)
-
-    db.session.commit()
-
-    if revision_created:
-        signal_resource_change(record, user=user)
+    restore_resource(record, user=user)
 
 
 def purge_record(record):
     """Purge an existing record.
 
-    This will completely delete the record from the database including all its files.
+    This will also remove all files and uploads of the record.
 
-    Note that this function may issue one or more database commits.
+    Uses :func:`kadi.lib.resources.core.purge_resource`.
 
-    :param record: The record to delete.
+    :param record: The record to purge.
     """
     for file in record.files:
         remove_file(file)
@@ -224,10 +157,7 @@ def purge_record(record):
     for temporary_file in record.temporary_files:
         remove_temporary_file(temporary_file)
 
-    delete_revisions(record)
-    delete_permissions("record", record.id)
-
-    db.session.delete(record)
+    purge_resource(record)
 
 
 def _make_extra_key_query(extra_type, extra_key):

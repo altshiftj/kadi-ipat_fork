@@ -13,26 +13,22 @@
 # limitations under the License.
 from elasticsearch_dsl import Q
 from flask_login import current_user
-from sqlalchemy.exc import IntegrityError
 
 from .models import Collection
 from .models import CollectionState
 from .models import CollectionVisibility
-from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import acquire_lock
-from kadi.lib.db import update_object
 from kadi.lib.exceptions import KadiPermissionError
-from kadi.lib.permissions.core import add_role
-from kadi.lib.permissions.core import delete_permissions
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
-from kadi.lib.permissions.core import setup_permissions
+from kadi.lib.resources.core import create_resource
+from kadi.lib.resources.core import delete_resource
+from kadi.lib.resources.core import purge_resource
+from kadi.lib.resources.core import restore_resource
+from kadi.lib.resources.core import update_resource
 from kadi.lib.resources.utils import search_resources
-from kadi.lib.revisions.core import create_revision
-from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.tags.models import Tag
-from kadi.lib.utils import signal_resource_change
 
 
 def create_collection(
@@ -47,9 +43,7 @@ def create_collection(
 ):
     """Create a new collection.
 
-    This will also create all default permissions of the collection.
-
-    Note that this function issues a database commit or rollback.
+    Uses :func:`kadi.lib.resources.core.create_resource`.
 
     :param identifier: See :attr:`.Collection.identifier`.
     :param title: See :attr:`.Collection.title`.
@@ -60,46 +54,27 @@ def create_collection(
     :param state: (optional) See :attr:`.Collection.state`.
     :param tags: (optional) A list of tag names to tag the collection with. See also
         :class:`.Tag`.
-    :return: The created collection or ``None`` if the collection could not be created.
+    :return: See :func:`kadi.lib.resources.core.create_resource`.
     """
     creator = creator if creator is not None else current_user
 
-    collection = Collection.create(
+    return create_resource(
+        Collection,
+        creator=creator,
         identifier=identifier,
         title=title,
-        creator=creator,
         description=description,
         plain_description=strip_markdown(description),
         visibility=visibility,
         state=state,
+        tags=tags,
     )
-
-    try:
-        db.session.flush()
-    except IntegrityError:
-        db.session.rollback()
-        return None
-
-    if tags is not None and not collection.set_tags(tags):
-        db.session.rollback()
-        return None
-
-    setup_permissions("collection", collection.id)
-    add_role(creator, "collection", collection.id, "admin")
-
-    revision_created = create_revision(collection, user=creator)
-    db.session.commit()
-
-    if revision_created:
-        signal_resource_change(collection, user=creator, created=True)
-
-    return collection
 
 
 def update_collection(collection, tags=None, user=None, **kwargs):
     r"""Update an existing collection.
 
-    Note that this function may issue a database commit or rollback.
+    Uses :func:`kadi.lib.resources.core.update_resource`.
 
     :param collection: The collection to update.
     :param tags: (optional) A list of tag names to tag the collection with. See also
@@ -107,97 +82,51 @@ def update_collection(collection, tags=None, user=None, **kwargs):
     :param user: (optional) The user that triggered the update. Defaults to the current
         user.
     :param \**kwargs: Keyword arguments that will be passed to
-        :func:`kadi.lib.db.update_object`.
-    :return: ``True`` if the collection was updated successfully, ``False`` otherwise.
+        :func:`kadi.lib.resources.core.update_resource`.
+    :return: See :func:`kadi.lib.resources.core.update_resource`.
     """
     user = user if user is not None else current_user
-
-    if collection.state != CollectionState.ACTIVE:
-        return False
 
     if "description" in kwargs:
         kwargs["plain_description"] = strip_markdown(kwargs["description"])
 
-    update_object(collection, **kwargs)
-
-    try:
-        db.session.flush()
-    except IntegrityError:
-        db.session.rollback()
-        return False
-
-    if tags is not None and not collection.set_tags(tags):
-        db.session.rollback()
-        return False
-
-    revision_created = create_revision(collection, user=user)
-    db.session.commit()
-
-    if revision_created:
-        signal_resource_change(collection, user=user)
-
-    return True
+    return update_resource(collection, user=user, tags=tags, **kwargs)
 
 
 def delete_collection(collection, user=None):
     """Delete an existing collection.
 
-    This will perform a soft deletion, i.e. only the collection's state will be changed.
-
-    Note that this function issues a database commit.
+    Uses :func:`kadi.lib.resources.core.delete_resource`.
 
     :param collection: The collection to delete.
     :param user: (optional) The user that triggered the deletion. Defaults to the
         current user.
     """
     user = user if user is not None else current_user
-
-    revision_created = False
-
-    if collection.state == CollectionState.ACTIVE:
-        collection.state = CollectionState.DELETED
-        revision_created = create_revision(collection, user=user)
-
-    db.session.commit()
-
-    if revision_created:
-        signal_resource_change(collection, user=user)
+    delete_resource(collection, user=user)
 
 
 def restore_collection(collection, user=None):
     """Restore a deleted collection.
 
-    Note that this function issues a database commit.
+    Uses :func:`kadi.lib.resources.core.restore_resource`.
 
     :param collection: The collection to restore.
     :param user: (optional) The user that triggered the restoration. Defaults to the
         current user.
     """
     user = user if user is not None else current_user
-
-    revision_created = False
-
-    if collection.state == CollectionState.DELETED:
-        collection.state = CollectionState.ACTIVE
-        revision_created = create_revision(collection, user=user)
-
-    db.session.commit()
-
-    if revision_created:
-        signal_resource_change(collection, user=user)
+    restore_resource(collection, user=user)
 
 
 def purge_collection(collection):
     """Purge an existing collection.
 
-    This will completely delete the collection from the database.
+    Uses :func:`kadi.lib.resources.core.purge_resource`.
 
     :param collection: The collection to purge.
     """
-    delete_revisions(collection)
-    delete_permissions("collection", collection.id)
-
-    db.session.delete(collection)
+    purge_resource(collection)
 
 
 def link_collections(parent_collection, child_collection, user=None):

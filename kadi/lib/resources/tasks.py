@@ -76,15 +76,11 @@ def clean_resources(inside_task=False):
     for user in users:
         purge_user(user)
 
-    db.session.commit()
-
     # Purge expired resources.
     _purge_resources(Record, purge_record, inside_task)
     _purge_resources(Collection, purge_collection, inside_task)
     _purge_resources(Template, purge_template, inside_task)
     _purge_resources(Group, purge_group, inside_task)
-
-    db.session.commit()
 
 
 @celery.task(name="kadi.resources.clean_resources")

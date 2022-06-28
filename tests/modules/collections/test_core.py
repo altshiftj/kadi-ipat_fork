@@ -84,7 +84,6 @@ def test_purge_collection(db, dummy_collection, dummy_record, dummy_user, new_us
     db.session.commit()
 
     purge_collection(dummy_collection)
-    db.session.commit()
 
     assert Collection.query.get(dummy_collection.id) is None
     # Only the system role should remain.

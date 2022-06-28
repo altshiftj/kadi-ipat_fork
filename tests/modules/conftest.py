@@ -124,8 +124,6 @@ def _purge_record_task(monkeypatch, db):
 
     def _start_purge_record_task(record):
         purge_record(record)
-        db.session.commit()
-
         return True
 
     monkeypatch.setattr(

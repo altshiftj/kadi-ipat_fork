@@ -72,7 +72,6 @@ def test_purge_group(db, dummy_group, new_user):
     db.session.commit()
 
     purge_group(dummy_group)
-    db.session.commit()
 
     assert Group.query.get(dummy_group.id) is None
     # Only the system role should remain.

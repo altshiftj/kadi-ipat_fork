@@ -106,7 +106,6 @@ def test_purge_record(
     db.session.commit()
 
     purge_record(dummy_record)
-    db.session.commit()
 
     assert Record.query.get(dummy_record.id) is None
     # Only the system role should remain.
