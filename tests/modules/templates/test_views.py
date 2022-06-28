@@ -125,6 +125,19 @@ def test_manage_permissions(
         ).one()
 
 
+def test_view_revision(client, dummy_template, user_session):
+    """Test the "templates.view_revision" endpoint."""
+    with user_session():
+        response = client.get(
+            url_for(
+                "templates.view_revision",
+                template_id=dummy_template.id,
+                revision_id=dummy_template.ordered_revisions.first().id,
+            )
+        )
+        check_view_response(response)
+
+
 def test_delete_template(client, dummy_template, user_session):
     """Test the "templates.delete_template" endpoint."""
     with user_session():

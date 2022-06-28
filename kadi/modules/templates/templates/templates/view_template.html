@@ -21,7 +21,7 @@
 
 {% block content %}
   <div class="card">
-    <nav-tabs :tabs="['overview', 'permissions']">
+    <nav-tabs :tabs="['overview', 'permissions', 'revisions']">
       <template #overview-head>
         <strong>{% trans %}Overview{% endtrans %}</strong>
       </template>
@@ -33,6 +33,12 @@
       </template>
       <template #permissions-body>
         {% include "templates/snippets/view_permissions.html" %}
+      </template>
+      <template #revisions-head>
+        <i class="fa-solid fa-clock-rotate-left"></i> {% trans %}Revisions{% endtrans %}
+      </template>
+      <template #revisions-body>
+        {% include "templates/snippets/view_revisions.html" %}
       </template>
     </nav-tabs>
   </div>

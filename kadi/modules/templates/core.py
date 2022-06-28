@@ -12,18 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask_login import current_user
-from sqlalchemy.exc import IntegrityError
 
 from .models import Template
 from .models import TemplateState
 from .models import TemplateType
 from .models import TemplateVisibility
-from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
-from kadi.lib.db import update_object
-from kadi.lib.permissions.core import add_role
-from kadi.lib.permissions.core import delete_permissions
-from kadi.lib.permissions.core import setup_permissions
+from kadi.lib.resources.core import create_resource
+from kadi.lib.resources.core import delete_resource
+from kadi.lib.resources.core import purge_resource
+from kadi.lib.resources.core import restore_resource
+from kadi.lib.resources.core import update_resource
 
 
 def _check_template_data(template_type, template_data):
@@ -46,9 +45,7 @@ def create_template(
 ):
     """Create a new template.
 
-    This will also create all default permissions of the template.
-
-    Note that this function may issue a database commit or rollback.
+    Uses :func:`kadi.lib.resources.core.create_resource`.
 
     :param identifier: See :attr:`.Template.identifier`.
     :param title: See :attr:`.Template.title`.
@@ -59,51 +56,41 @@ def create_template(
     :param description: (optional) See :attr:`.Template.description`.
     :param visibility: (optional) See :attr:`.Template.visibility`.
     :param state: (optional) See :attr:`.Template.state`.
-    :return: The created template or ``None`` if the template could not be created.
+    :return: See :func:`kadi.lib.resources.core.create_resource`.
     """
     creator = creator if creator is not None else current_user
 
     if not _check_template_data(type, data):
         return None
 
-    template = Template.create(
+    return create_resource(
+        Template,
+        creator=creator,
         identifier=identifier,
         title=title,
         type=type,
         data=data,
-        creator=creator,
         description=description,
         plain_description=strip_markdown(description),
         visibility=visibility,
         state=state,
     )
 
-    try:
-        db.session.flush()
-    except IntegrityError:
-        db.session.rollback()
-        return None
 
-    setup_permissions("template", template.id)
-    add_role(creator, "template", template.id, "admin")
-
-    db.session.commit()
-    return template
-
-
-def update_template(template, data=None, **kwargs):
+def update_template(template, data=None, user=None, **kwargs):
     r"""Update an existing template.
 
-    Note that this function may issue a database commit or rollback.
+    Uses :func:`kadi.lib.resources.core.update_resource`.
 
     :param template: The template to update.
     :param data: (optional) See :attr:`.Template.data`.
+    :param user: (optional) The user that triggered the update. Defaults to the current
+        user.
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.db.update_object`.
-    :return: ``True`` if the template was updated successfully, ``False`` otherwise.
+    :return: See :func:`kadi.lib.resources.core.update_resource`.
     """
-    if template.state != TemplateState.ACTIVE:
-        return False
+    user = user if user is not None else current_user
 
     if data is not None:
         if not _check_template_data(template.type, data):
@@ -114,44 +101,40 @@ def update_template(template, data=None, **kwargs):
     if "description" in kwargs:
         kwargs["plain_description"] = strip_markdown(kwargs["description"])
 
-    update_object(template, **kwargs)
-
-    try:
-        db.session.flush()
-    except IntegrityError:
-        db.session.rollback()
-        return False
-
-    db.session.commit()
-    return True
+    return update_resource(template, user=user, **kwargs)
 
 
-def delete_template(template):
+def delete_template(template, user=None):
     """Delete an existing template.
 
-    This will perform a soft deletion, i.e. only the template's state will be changed.
+    Uses :func:`kadi.lib.resources.core.delete_resource`.
 
     :param template: The template to delete.
+    :param user: (optional) The user that triggered the deletion. Defaults to the
+        current user.
     """
-    if template.state == TemplateState.ACTIVE:
-        template.state = TemplateState.DELETED
+    user = user if user is not None else current_user
+    delete_resource(template, user=user)
 
 
-def restore_template(template):
+def restore_template(template, user=None):
     """Restore a deleted template.
 
+    Uses :func:`kadi.lib.resources.core.restore_resource`.
+
     :param template: The template to restore.
+    :param user: (optional) The user that triggered the restoration. Defaults to the
+        current user.
     """
-    if template.state == TemplateState.DELETED:
-        template.state = TemplateState.ACTIVE
+    user = user if user is not None else current_user
+    restore_resource(template, user=user)
 
 
 def purge_template(template):
     """Purge an existing template.
 
-    This will completely delete the template from the database.
+    Uses :func:`kadi.lib.resources.core.purge_resource`.
 
     :param template: The template to purge.
     """
-    delete_permissions("template", template.id)
-    db.session.delete(template)
+    purge_resource(template)

@@ -32,6 +32,7 @@ from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
+from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.web import download_bytes
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
@@ -178,6 +179,66 @@ def get_template_group_roles(id, page, per_page, qparams):
     }
 
     return json_response(200, data)
+
+
+@bp.get("/templates/<int:id>/revisions")
+@permission_required("read", "template", "id")
+@scopes_required("template.read")
+@paginated
+@status(
+    200,
+    "Return a paginated list of revisions, sorted by revision timestamp in descending"
+    " order.",
+)
+def get_template_revisions(id, page, per_page):
+    """Get the revisions of the template specified by the given *id*."""
+    template = Template.query.get_active_or_404(id)
+    paginated_revisions = template.ordered_revisions.paginate(page, per_page, False)
+
+    schema = ObjectRevisionSchema(
+        many=True,
+        schema=TemplateSchema,
+        api_endpoint="api.get_template_revision",
+        view_endpoint="templates.view_revision",
+        endpoint_args={"template_id": template.id},
+    )
+    data = {
+        "items": schema.dump(paginated_revisions.items),
+        **create_pagination_data(
+            paginated_revisions.total,
+            page,
+            per_page,
+            "api.get_template_revisions",
+            id=template.id,
+        ),
+    }
+
+    return json_response(200, data)
+
+
+@bp.get("/templates/<int:template_id>/revisions/<int:revision_id>")
+@permission_required("read", "template", "template_id")
+@scopes_required("template.read")
+@status(200, "Return the revision.")
+def get_template_revision(template_id, revision_id):
+    """Get a template revision.
+
+    Will return the revision specified by the given *revision_id* of the template
+    specified by the given *template_id*.
+    """
+    template = Template.query.get_active_or_404(template_id)
+    revision = template.revisions.filter(
+        Template.revision_class.id == revision_id
+    ).first_or_404()
+
+    schema = ObjectRevisionSchema(
+        schema=TemplateSchema,
+        api_endpoint="api.get_template_revision",
+        view_endpoint="templates.view_revision",
+        endpoint_args={"template_id": template.id},
+    )
+
+    return json_response(200, schema.dump(revision))
 
 
 @bp.get("/templates/<int:id>/export/<export_type>")

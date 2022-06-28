@@ -52,6 +52,9 @@ class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         representation = ["id", "user_id", "identifier", "visibility", "type", "state"]
         """See :class:`.SimpleReprMixin`."""
 
+        revision = ["identifier", "title", "description", "visibility", "data", "state"]
+        """See :func:`kadi.lib.revisions.core.setup_revisions`."""
+
         permissions = {
             "actions": [
                 ("read", _l("View this template.")),

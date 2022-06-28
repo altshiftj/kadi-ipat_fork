@@ -223,6 +223,23 @@ def manage_permissions(id):
     )
 
 
+@bp.get("/<int:template_id>/revisions/<int:revision_id>")
+@permission_required("read", "template", "template_id")
+def view_revision(template_id, revision_id):
+    """Page to view a specific revision of a template."""
+    template = Template.query.get_active_or_404(template_id)
+    revision = template.revisions.filter(
+        Template.revision_class.id == revision_id
+    ).first_or_404()
+
+    return render_template(
+        "templates/view_revision.html",
+        title=_("Revision"),
+        template=template,
+        revision=revision,
+    )
+
+
 @bp.post("/<int:id>/delete")
 @permission_required("delete", "template", "id")
 def delete_template(id):

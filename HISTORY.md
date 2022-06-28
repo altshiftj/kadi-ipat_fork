@@ -10,6 +10,8 @@
   which kind of resources are shown on the home page.
 * Added new API endpoints to restore and purge deleted templates according to
   the new soft deletion functionality of templates.
+* Added revision functionality to templates, including corresponding API
+  endpoints to retrieve template revisions.
 
 **Changes**
 

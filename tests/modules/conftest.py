@@ -113,7 +113,7 @@ def _apply_role_rules_task(monkeypatch, db):
 
 
 @pytest.fixture(autouse=True)
-def _purge_record_task(monkeypatch, db):
+def _purge_record_task(monkeypatch):
     """Fixture to patch the background task "kadi.records.purge_record".
 
     Simulates the result the actual task would produce. The function to launch the task

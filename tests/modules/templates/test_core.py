@@ -49,32 +49,35 @@ def test_create_template(template_type, template_data, dummy_user):
 
 
 @pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
-def test_update_template(template_type, new_template):
+def test_update_template(template_type, dummy_user, new_template):
     """Test if templates are updated correctly."""
     template = new_template(type=template_type)
+    update_template(template, description="# test", user=dummy_user)
 
-    update_template(template, description="# test")
     assert template.plain_description == "test"
+    assert template.revisions.count() == 2
 
 
 @pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
-def test_delete_template(template_type, new_template):
+def test_delete_template(template_type, dummy_user, new_template):
     """Test if templates are deleted correctly."""
     template = new_template(type=template_type)
+    delete_template(template, user=dummy_user)
 
-    delete_template(template)
     assert template.state == TemplateState.DELETED
+    assert template.revisions.count() == 2
 
 
 @pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
-def test_restore_template(template_type, new_template):
+def test_restore_template(template_type, dummy_user, new_template):
     """Test if templates are restored correctly."""
     template = new_template(type=template_type)
 
-    delete_template(template)
-    restore_template(template)
+    delete_template(template, user=dummy_user)
+    restore_template(template, user=dummy_user)
 
     assert template.state == TemplateState.ACTIVE
+    assert template.revisions.count() == 3
 
 
 @pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
@@ -86,7 +89,6 @@ def test_purge_template(template_type, db, dummy_user, new_template, new_user):
     db.session.commit()
 
     purge_template(template)
-    db.session.commit()
 
     assert Template.query.get(template.id) is None
     # Only the system role should remain.

@@ -33,7 +33,7 @@ def test_clean_resources(
     delete_collection(dummy_collection, user=dummy_user)
     delete_group(dummy_group, user=dummy_user)
     delete_record(dummy_record, user=dummy_user)
-    delete_template(dummy_template)
+    delete_template(dummy_template, user=dummy_user)
 
     clean_resources()
 

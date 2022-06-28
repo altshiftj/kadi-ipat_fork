@@ -44,7 +44,7 @@ def test_get_trash(
     delete_collection(dummy_collection, user=dummy_user)
     delete_group(dummy_group, user=dummy_user)
     delete_record(dummy_record, user=dummy_user)
-    delete_template(dummy_template)
+    delete_template(dummy_template, user=dummy_user)
 
     response = api_client(dummy_access_token).get(url_for("api.get_trash"))
     resources = response.get_json()["items"]

@@ -39,6 +39,18 @@ def test_get_template_by_identifier(api_client, dummy_access_token, dummy_templa
     check_api_response(response)
 
 
+def test_get_template_revision(api_client, dummy_access_token, dummy_template):
+    """Test the "api.get_template_revision" endpoint."""
+    response = api_client(dummy_access_token).get(
+        url_for(
+            "api.get_template_revision",
+            template_id=dummy_template.id,
+            revision_id=dummy_template.ordered_revisions.first().id,
+        )
+    )
+    check_api_response(response)
+
+
 @pytest.mark.parametrize("export_type", const.EXPORT_TYPES["template"])
 def test_get_template_export(export_type, client, dummy_template, user_session):
     """Test the "api.get_template_export" endpoint."""
@@ -53,7 +65,13 @@ def test_get_template_export(export_type, client, dummy_template, user_session):
 
 
 @pytest.mark.parametrize(
-    "endpoint", ["get_template", "get_template_user_roles", "get_template_group_roles"]
+    "endpoint",
+    [
+        "get_template",
+        "get_template_user_roles",
+        "get_template_group_roles",
+        "get_template_revisions",
+    ],
 )
 def test_get_template_endpoints(
     endpoint, api_client, dummy_access_token, dummy_template

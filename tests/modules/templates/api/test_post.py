@@ -66,9 +66,9 @@ def test_add_template_group_role(
     )
 
 
-def test_restore_template(api_client, dummy_access_token, dummy_template):
+def test_restore_template(api_client, dummy_access_token, dummy_template, dummy_user):
     """Test the "api.restore_template" endpoint."""
-    delete_template(dummy_template)
+    delete_template(dummy_template, user=dummy_user)
 
     response = api_client(dummy_access_token).post(
         url_for("api.restore_template", id=dummy_template.id)
@@ -78,9 +78,9 @@ def test_restore_template(api_client, dummy_access_token, dummy_template):
     assert dummy_template.state == TemplateState.ACTIVE
 
 
-def test_purge_template(api_client, dummy_access_token, dummy_template):
+def test_purge_template(api_client, dummy_access_token, dummy_template, dummy_user):
     """Test the "api.purge_template" endpoint."""
-    delete_template(dummy_template)
+    delete_template(dummy_template, user=dummy_user)
 
     response = api_client(dummy_access_token).post(
         url_for("api.purge_template", id=dummy_template.id)
