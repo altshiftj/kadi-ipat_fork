@@ -108,14 +108,14 @@ class UserRoleSchema(KadiSchema):
                 "api.change_group_member", group_id=self.obj.id, user_id=obj["user"].id
             )
         else:
-            obj_name = self.obj.__tablename__
-            kwargs = {f"{obj_name}_id": self.obj.id, "user_id": obj["user"].id}
+            object_name = self.obj.__tablename__
+            kwargs = {f"{object_name}_id": self.obj.id, "user_id": obj["user"].id}
 
             actions["remove_role"] = url_for(
-                f"api.remove_{obj_name}_user_role", **kwargs
+                f"api.remove_{object_name}_user_role", **kwargs
             )
             actions["change_role"] = url_for(
-                f"api.change_{obj_name}_user_role", **kwargs
+                f"api.change_{object_name}_user_role", **kwargs
             )
 
         return actions
@@ -154,11 +154,15 @@ class GroupRoleSchema(KadiSchema):
         if not isinstance(obj, dict) or self.obj is None:
             return actions
 
-        obj_name = self.obj.__tablename__
-        kwargs = {f"{obj_name}_id": self.obj.id, "group_id": obj["group"].id}
+        object_name = self.obj.__tablename__
+        kwargs = {f"{object_name}_id": self.obj.id, "group_id": obj["group"].id}
 
-        actions["remove_role"] = url_for(f"api.remove_{obj_name}_group_role", **kwargs)
-        actions["change_role"] = url_for(f"api.change_{obj_name}_group_role", **kwargs)
+        actions["remove_role"] = url_for(
+            f"api.remove_{object_name}_group_role", **kwargs
+        )
+        actions["change_role"] = url_for(
+            f"api.change_{object_name}_group_role", **kwargs
+        )
 
         return actions
 

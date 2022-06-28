@@ -45,9 +45,9 @@ class APIBlueprint(Blueprint):
         (assuming an URL prefix of ``"/api"``), where the last two endpoints would point
         to the same function:
 
-        * api.get_records_v1_0 -> /api/v1.0/records
-        * api.get_records_v2_0 -> /api/v2.0/records
-        * api.get_records -> /api/records
+        * ``"api.get_records_v1_0"`` -> ``"/api/v1.0/records"``
+        * ``"api.get_records_v2_0"`` -> ``"/api/v2.0/records"``
+        * ``"api.get_records"`` -> ``"/api/records"``
 
         Alternatively, the version can be set to ``None`` explicitly, in which case this
         decorator will behave like the standard ``route`` decorator, i.e. no versioning

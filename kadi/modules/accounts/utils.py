@@ -73,6 +73,8 @@ def delete_user_image(user):
 def json_user(user):
     """Convert a user into a JSON representation.
 
+    Note that the additional personal information ("about") of the user is excluded.
+
     :param user: The user to convert.
     :return: The converted user.
     """

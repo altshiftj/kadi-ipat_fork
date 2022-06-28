@@ -181,7 +181,6 @@ def get_group_revisions(id, page, per_page):
         view_endpoint="groups.view_revision",
         endpoint_args={"group_id": group.id},
     )
-
     data = {
         "items": schema.dump(paginated_revisions.items),
         **create_pagination_data(
@@ -201,7 +200,7 @@ def get_group_revisions(id, page, per_page):
 @scopes_required("group.read")
 @status(200, "Return the revision.")
 def get_group_revision(group_id, revision_id):
-    """Get a revision.
+    """Get a group revision.
 
     Will return the revision specified by the given *revision_id* of the group specified
     by the given *group_id*.

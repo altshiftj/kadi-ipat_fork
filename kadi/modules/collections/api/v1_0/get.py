@@ -347,7 +347,6 @@ def get_collection_revisions(id, page, per_page):
         view_endpoint="collections.view_revision",
         endpoint_args={"collection_id": collection.id},
     )
-
     data = {
         "items": schema.dump(paginated_revisions.items),
         **create_pagination_data(
@@ -367,7 +366,7 @@ def get_collection_revisions(id, page, per_page):
 @scopes_required("collection.read")
 @status(200, "Return the revision.")
 def get_collection_revision(collection_id, revision_id):
-    """Get a revision.
+    """Get a collection revision.
 
     Will return the revision specified by the given *revision_id* of the collection
     specified by the given *collection_id*.

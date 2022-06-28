@@ -64,7 +64,7 @@ def create_template(
     creator = creator if creator is not None else current_user
 
     if not _check_template_data(type, data):
-        return False
+        return None
 
     template = Template.create(
         identifier=identifier,

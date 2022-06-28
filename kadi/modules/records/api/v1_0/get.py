@@ -475,7 +475,6 @@ def get_record_revisions(id, page, per_page):
         view_endpoint="records.view_record_revision",
         endpoint_args={"record_id": record.id},
     )
-
     data = {
         "items": schema.dump(paginated_revisions.items),
         **create_pagination_data(
@@ -682,7 +681,6 @@ def get_file_revisions(id, page, per_page):
         view_endpoint="records.view_file_revision",
         endpoint_args={"record_id": record.id},
     )
-
     data = {
         "items": schema.dump(paginated_revisions.items),
         **create_pagination_data(

@@ -47,7 +47,8 @@ class ObjectRevisionSchema(KadiSchema):
     See :class:`.Revision`.
 
     :param schema: (optional) The schema to represent the revisioned object with.
-    :param api_endpoint: (optional) An API endpoint to get the current object revision.
+    :param api_endpoint: (optional) An API endpoint to retrieve the current object
+        revision.
     :param view_endpoint: (optional) An endpoint to view the current object revision.
         Only relevant for internal usage.
     :param endpoint_args: (optional) Additional keyword arguments to append to the API
@@ -102,32 +103,33 @@ class ObjectRevisionSchema(KadiSchema):
         return str(object_id) if isinstance(object_id, UUID) else object_id
 
     def _generate_data(self, obj):
-        if self.schema:
-            cols, rels = get_revision_columns(obj.model_class)
-            schema = self.schema(only=cols + [rel[0] for rel in rels])
-            return schema.dump(obj)
+        if self.schema is None:
+            return None
 
-        return None
+        cols, rels = get_revision_columns(obj.model_class)
+        schema = self.schema(only=cols + [rel[0] for rel in rels])
+        return schema.dump(obj)
 
     def _generate_diff(self, obj):
-        if self.schema:
-            cols, rels = get_revision_columns(obj.model_class)
-            schema = self.schema(only=cols + [rel[0] for rel in rels])
+        if self.schema is None:
+            return None
 
-            data = schema.dump(obj)
-            prev_data = schema.dump(obj.parent) if obj.parent else {}
+        cols, rels = get_revision_columns(obj.model_class)
+        schema = self.schema(only=cols + [rel[0] for rel in rels])
 
-            diff = {}
-            for key, value in data.items():
-                prev_value = prev_data.get(key)
+        data = schema.dump(obj)
+        prev_data = schema.dump(obj.parent) if obj.parent else {}
 
-                # A simple comparison should be sufficient after the deserialization.
-                if value != prev_value:
-                    diff[key] = {"new": value, "prev": prev_value}
+        diff = {}
 
-            return diff
+        for key, value in data.items():
+            prev_value = prev_data.get(key)
 
-        return None
+            # A simple comparison should be sufficient after the deserialization.
+            if value != prev_value:
+                diff[key] = {"new": value, "prev": prev_value}
+
+        return diff
 
     def _generate_links(self, obj):
         links = {}

@@ -158,6 +158,8 @@ def restore_group(group, user=None):
     :param user: (optional) The user that triggered the restoration. Defaults to the
         current user.
     """
+    user = user if user is not None else current_user
+
     revision_created = False
 
     if group.state == GroupState.DELETED:
