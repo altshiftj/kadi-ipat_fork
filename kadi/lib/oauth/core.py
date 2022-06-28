@@ -61,15 +61,13 @@ def create_oauth2_token(
         expires_at=expires_at, expires_in=expires_in
     )
 
-    oauth2_token = OAuth2Token.create(
+    return OAuth2Token.create(
         user=user,
         name=name,
         access_token=access_token,
         refresh_token=refresh_token,
         expires_at=expires_at_datetime,
     )
-
-    return oauth2_token
 
 
 def update_oauth2_token(oauth2_token, expires_at=None, expires_in=None, **kwargs):

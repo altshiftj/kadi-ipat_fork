@@ -55,10 +55,11 @@ def test_remove_record_link(
 
 
 def test_remove_record_collection(
-    api_client, dummy_access_token, dummy_collection, dummy_record, dummy_user
+    api_client, db, dummy_access_token, dummy_collection, dummy_record, dummy_user
 ):
     """Test the "api.remove_record_collection" endpoint."""
     add_link(dummy_record.collections, dummy_collection, user=dummy_user)
+    db.session.commit()
 
     response = api_client(dummy_access_token).delete(
         url_for(
@@ -67,45 +68,48 @@ def test_remove_record_collection(
             collection_id=dummy_collection.id,
         )
     )
+    db.session.commit()
 
     check_api_response(response, status_code=204)
     assert not dummy_record.collections.all()
 
 
 def test_remove_record_user_role(
-    api_client, dummy_access_token, dummy_record, dummy_user, new_user
+    api_client, db, dummy_access_token, dummy_record, dummy_user, new_user
 ):
     """Test the "api.remove_record_user_role" endpoint."""
     user = new_user()
+    client = api_client(dummy_access_token)
+    endpoint = url_for(
+        "api.remove_record_user_role", record_id=dummy_record.id, user_id=user.id
+    )
+    remove_creator_endpoint = url_for(
+        "api.remove_record_user_role", record_id=dummy_record.id, user_id=dummy_user.id
+    )
 
     check_api_delete_subject_resource_role(
-        api_client(dummy_access_token),
-        url_for(
-            "api.remove_record_user_role", record_id=dummy_record.id, user_id=user.id
-        ),
+        db,
+        client,
+        endpoint,
         user,
         dummy_record,
-        remove_creator_endpoint=url_for(
-            "api.remove_record_user_role",
-            record_id=dummy_record.id,
-            user_id=dummy_user.id,
-        ),
+        remove_creator_endpoint=remove_creator_endpoint,
     )
 
 
 def test_remove_record_group_role(
-    api_client, dummy_access_token, dummy_record, dummy_group
+    api_client, db, dummy_access_token, dummy_record, dummy_group
 ):
     """Test the "api.remove_record_group_role" endpoint."""
+    client = api_client(dummy_access_token)
+    endpoint = url_for(
+        "api.remove_record_group_role",
+        record_id=dummy_record.id,
+        group_id=dummy_group.id,
+    )
+
     check_api_delete_subject_resource_role(
-        api_client(dummy_access_token),
-        url_for(
-            "api.remove_record_group_role",
-            record_id=dummy_record.id,
-            group_id=dummy_group.id,
-        ),
-        dummy_group,
-        dummy_record,
+        db, client, endpoint, dummy_group, dummy_record
     )
 
 

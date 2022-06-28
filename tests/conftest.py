@@ -20,7 +20,7 @@ from .fixtures.core import _patch_config_storage_paths
 from .fixtures.core import api_client
 from .fixtures.core import client
 from .fixtures.core import db
-from .fixtures.core import getfixture
+from .fixtures.core import get_fixture
 from .fixtures.core import register_view
 from .fixtures.core import request_context
 from .fixtures.core import user_session

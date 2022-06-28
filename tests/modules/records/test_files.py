@@ -60,7 +60,7 @@ def test_delete_file(dummy_file, dummy_record, dummy_user, new_upload):
     assert upload.state == UploadState.INACTIVE
 
 
-def test_remove_file(db, new_file, new_upload):
+def test_remove_file(new_file, new_upload):
     """Test if removing files works correctly."""
     file_data = 10 * b"x"
 
@@ -69,10 +69,7 @@ def test_remove_file(db, new_file, new_upload):
     save_chunk(
         upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data)
     )
-    db.session.commit()
-
     remove_file(file, delete_from_db=False)
-    db.session.commit()
 
     assert file.state == FileState.DELETED
     assert file.revisions.count() == 1
@@ -80,7 +77,6 @@ def test_remove_file(db, new_file, new_upload):
     assert not os.listdir(file.storage.root_directory)
 
     remove_file(file, delete_from_db=True)
-    db.session.commit()
 
     assert not File.query.all()
 
@@ -159,7 +155,6 @@ def test_remove_temporary_file(db, dummy_record, dummy_user):
     storage.save(filepath, BytesIO(file_data))
 
     remove_temporary_file(temporary_file)
-    db.session.commit()
 
     assert not TemporaryFile.query.all()
     assert not os.listdir(storage.root_directory)

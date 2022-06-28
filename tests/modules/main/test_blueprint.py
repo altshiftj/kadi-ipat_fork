@@ -25,7 +25,7 @@ def test_app_errorhandler_api(api_client, client, dummy_access_token):
     endpoint = "/api/404"
 
     # Unauthenticated request.
-    response = api_client().get(endpoint)
+    response = client.get(endpoint)
     check_api_response(response, status_code=401)
 
     # Authenticated request.
@@ -37,7 +37,7 @@ def test_app_errorhandler_api(api_client, client, dummy_access_token):
     endpoint = url_for("api.new_record")
 
     # Unauthenticated request.
-    response = api_client().put(endpoint)
+    response = client.put(endpoint)
     check_api_response(response, status_code=401)
 
     # Authenticated request.
@@ -47,7 +47,7 @@ def test_app_errorhandler_api(api_client, client, dummy_access_token):
     assert "Content-Security-Policy" in response.headers
 
 
-def test_app_errorhandler_views(api_client, client, user_session):
+def test_app_errorhandler_views(client, user_session):
     """Test if the error handler of the app works correctly for non-API requests."""
     endpoint = "/404"
 

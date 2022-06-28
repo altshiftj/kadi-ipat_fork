@@ -35,7 +35,7 @@ from kadi.modules.templates.models import TemplateType
 
 @pytest.fixture
 def new_user(db):
-    """Fixture to create a new local user factory."""
+    """Fixture to create a factory for creating new local users."""
     count = 0
 
     def _new_user(
@@ -63,7 +63,7 @@ def new_user(db):
 
 @pytest.fixture
 def dummy_user(db):
-    """Fixture to create a new local dummy user."""
+    """Fixture to create a local dummy user."""
     username = password = "dummy-user"
 
     identity = LocalProvider.register(
@@ -77,7 +77,7 @@ def dummy_user(db):
 
 @pytest.fixture
 def new_record(db, dummy_user):
-    """Fixture to create a new record factory."""
+    """Fixture to create a factory for creating new records."""
     count = 0
 
     def _new_record(creator=None, **kwargs):
@@ -86,29 +86,27 @@ def new_record(db, dummy_user):
 
         creator = creator if creator is not None else dummy_user
 
-        record = create_record(
+        return create_record(
             creator=creator,
             identifier=f"record_{count}",
             title=f"Record {count}",
             **kwargs,
         )
-        return record
 
     return _new_record
 
 
 @pytest.fixture
 def dummy_record(db, dummy_user):
-    """Fixture to create a new dummy record."""
-    record = create_record(
+    """Fixture to create a dummy record."""
+    return create_record(
         creator=dummy_user, identifier="dummy-record", title="Dummy record"
     )
-    return record
 
 
 @pytest.fixture
 def new_file(db, dummy_record, dummy_image, dummy_user):
-    """Fixture to create a new local file factory."""
+    """Fixture to create a factory for creating new local files."""
     count = 0
 
     def _new_file(creator=None, record=None, file_data=None, **kwargs):
@@ -150,7 +148,7 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
 
 @pytest.fixture
 def dummy_file(db, dummy_image, dummy_record, dummy_user):
-    """Fixture to create a new local dummy file.
+    """Fixture to create a local dummy file.
 
     The content of the file consists of the content of the "dummy_image" fixture.
     """
@@ -181,7 +179,7 @@ def dummy_file(db, dummy_image, dummy_record, dummy_user):
 
 @pytest.fixture
 def new_upload(db, dummy_record, dummy_user):
-    """Fixture to create a new upload factory."""
+    """Fixture to create a factory for creating new uploads."""
     count = 0
 
     def _new_upload(
@@ -216,7 +214,7 @@ def new_upload(db, dummy_record, dummy_user):
 
 @pytest.fixture
 def dummy_upload(db, dummy_record, dummy_user):
-    """Fixture to create a new chunked dummy upload."""
+    """Fixture to create a chunked dummy upload."""
     upload = Upload.create(
         creator=dummy_user,
         record=dummy_record,
@@ -231,7 +229,7 @@ def dummy_upload(db, dummy_record, dummy_user):
 
 @pytest.fixture
 def new_collection(db, dummy_user):
-    """Fixture to create a new collection factory."""
+    """Fixture to create a factory for creating new collections."""
     count = 0
 
     def _new_collection(creator=None, **kwargs):
@@ -240,29 +238,27 @@ def new_collection(db, dummy_user):
 
         creator = creator if creator is not None else dummy_user
 
-        collection = create_collection(
+        return create_collection(
             creator=creator,
             identifier=f"collection_{count}",
             title=f"Collection {count}",
             **kwargs,
         )
-        return collection
 
     return _new_collection
 
 
 @pytest.fixture
 def dummy_collection(db, dummy_user):
-    """Fixture to create a new dummy collection."""
-    collection = create_collection(
+    """Fixture to create a dummy collection."""
+    return create_collection(
         creator=dummy_user, identifier="dummy-collection", title="Dummy collection"
     )
-    return collection
 
 
 @pytest.fixture
 def new_group(db, dummy_user):
-    """Fixture to create a new group factory."""
+    """Fixture to create a factory for creating new groups."""
     count = 0
 
     def _new_group(creator=None, **kwargs):
@@ -271,29 +267,27 @@ def new_group(db, dummy_user):
 
         creator = creator if creator is not None else dummy_user
 
-        group = create_group(
+        return create_group(
             creator=creator,
             identifier=f"group_{count}",
             title=f"Group {count}",
             **kwargs,
         )
-        return group
 
     return _new_group
 
 
 @pytest.fixture
 def dummy_group(db, dummy_user):
-    """Fixture to create a new dummy group."""
-    group = create_group(
+    """Fixture to create a dummy group."""
+    return create_group(
         creator=dummy_user, identifier="dummy-group", title="Dummy group"
     )
-    return group
 
 
 @pytest.fixture
 def new_template(db, dummy_user):
-    """Fixture to create a new template factory."""
+    """Fixture to create a factory for creating new templates."""
     count = 0
 
     def _new_template(creator=None, type=TemplateType.RECORD, data=None, **kwargs):
@@ -308,7 +302,7 @@ def new_template(db, dummy_user):
             if type == TemplateType.EXTRAS:
                 data = []
 
-        template = create_template(
+        return create_template(
             creator=creator,
             type=type,
             data=data,
@@ -316,27 +310,25 @@ def new_template(db, dummy_user):
             title=f"Template {count}",
             **kwargs,
         )
-        return template
 
     return _new_template
 
 
 @pytest.fixture
 def dummy_template(db, dummy_user):
-    """Fixture to create a new dummy record template."""
-    template = create_template(
+    """Fixture to create a dummy record template."""
+    return create_template(
         creator=dummy_user,
         type=TemplateType.RECORD,
         data={},
         identifier="dummy-template",
         title="Dummy template",
     )
-    return template
 
 
 @pytest.fixture
 def new_access_token(db, dummy_user):
-    """Fixture to create a new access token factory."""
+    """Fixture to create a factory for creating new access tokens."""
 
     def _new_token(user=None, name=None, token=None, **kwargs):
         user = user if user is not None else dummy_user
@@ -353,7 +345,7 @@ def new_access_token(db, dummy_user):
 
 @pytest.fixture
 def dummy_access_token(db, dummy_user):
-    """Fixture to create a new dummy access token."""
+    """Fixture to create a dummy access token."""
     token = AccessToken.new_token()
     create_access_token(user=dummy_user, name="dummy-token", token=token)
 
@@ -362,9 +354,11 @@ def dummy_access_token(db, dummy_user):
 
 
 @pytest.fixture
-def dummy_license():
-    """Fixture to create an new dummy license."""
+def dummy_license(db):
+    """Fixture to create a dummy license."""
     license = License.create(name="test", title="test")
+
+    db.session.commit()
     return license
 
 

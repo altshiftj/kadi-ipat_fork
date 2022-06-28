@@ -200,7 +200,7 @@ def test_add_role(dummy_group, dummy_record, new_user):
     assert dummy_record.last_modified != prev_timestamp
 
 
-def test_remove_role(dummy_record, new_user):
+def test_remove_role(db, dummy_record, new_user):
     """Test if removing roles works correctly."""
     user = new_user()
     role = "member"
@@ -218,9 +218,13 @@ def test_remove_role(dummy_record, new_user):
     assert not remove_role(user, "record", dummy_record.id, role)
 
     add_role(user, "record", dummy_record.id, role)
+    db.session.commit()
     prev_timestamp = dummy_record.last_modified
 
     assert remove_role(user, "record", dummy_record.id, role)
+
+    db.session.commit()
+
     assert (
         user.roles.filter(
             Role.object == "record", Role.object_id == dummy_record.id
@@ -244,11 +248,13 @@ def test_set_system_role(dummy_user):
 
 
 @pytest.mark.parametrize(
-    "fixture", ["dummy_record", "dummy_collection", "dummy_group", "dummy_template"]
+    "resource_fixture",
+    ["dummy_record", "dummy_collection", "dummy_group", "dummy_template"],
 )
-def test_setup_permissions(fixture, getfixture, dummy_user):
+def test_setup_permissions(resource_fixture, get_fixture, dummy_user):
     """Test if the default permissions of created resources are set up correctly."""
-    resource = getfixture(fixture)
+    resource = get_fixture(resource_fixture)
+
     model = resource.__class__
     object_name = model.__tablename__
 

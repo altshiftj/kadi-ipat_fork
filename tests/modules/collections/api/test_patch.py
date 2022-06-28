@@ -28,39 +28,43 @@ def test_edit_collection(api_client, dummy_access_token, dummy_collection):
 
 
 def test_change_collection_user_role(
-    api_client, dummy_access_token, dummy_collection, dummy_user, new_user
+    api_client, db, dummy_access_token, dummy_collection, dummy_user, new_user
 ):
     """Test the "api.change_collection_user_role" endpoint."""
     user = new_user()
+    client = api_client(dummy_access_token)
+    endpoint = url_for(
+        "api.change_collection_user_role",
+        collection_id=dummy_collection.id,
+        user_id=user.id,
+    )
+    change_creator_endpoint = url_for(
+        "api.change_collection_user_role",
+        collection_id=dummy_collection.id,
+        user_id=dummy_user.id,
+    )
 
     check_api_patch_subject_resource_role(
-        api_client(dummy_access_token),
-        url_for(
-            "api.change_collection_user_role",
-            collection_id=dummy_collection.id,
-            user_id=user.id,
-        ),
+        db,
+        client,
+        endpoint,
         user,
         dummy_collection,
-        change_creator_endpoint=url_for(
-            "api.change_collection_user_role",
-            collection_id=dummy_collection.id,
-            user_id=dummy_user.id,
-        ),
+        change_creator_endpoint=change_creator_endpoint,
     )
 
 
 def test_change_collection_group_role(
-    api_client, dummy_access_token, dummy_collection, dummy_group
+    api_client, db, dummy_access_token, dummy_collection, dummy_group
 ):
     """Test the "api.change_collection_group_role" endpoint."""
+    client = api_client(dummy_access_token)
+    endpoint = url_for(
+        "api.change_collection_group_role",
+        collection_id=dummy_collection.id,
+        group_id=dummy_group.id,
+    )
+
     check_api_patch_subject_resource_role(
-        api_client(dummy_access_token),
-        url_for(
-            "api.change_collection_group_role",
-            collection_id=dummy_collection.id,
-            group_id=dummy_group.id,
-        ),
-        dummy_group,
-        dummy_collection,
+        db, client, endpoint, dummy_group, dummy_collection
     )

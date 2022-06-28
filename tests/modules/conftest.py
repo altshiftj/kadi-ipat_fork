@@ -27,7 +27,7 @@ from kadi.modules.records.uploads import merge_chunks
 
 @pytest.fixture(autouse=True)
 def _auth_providers(monkeypatch):
-    """Fixture to patch the authentication providers relying on external systems.
+    """Fixture to patch all authentication providers relying on external systems.
 
     Will patch the providers in all relevant modules where they are used.
 
@@ -60,11 +60,11 @@ def _auth_providers(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _send_mail_task(monkeypatch):
-    """Fixture to patch the task "kadi.notifications.send_mail".
+    """Fixture to patch the background task "kadi.notifications.send_mail".
 
-    Simulates the result the actual celery task would produce if an email would have
-    been sent successfully. The function to launch the task is patched in all relevant
-    modules where it is used.
+    Simulates the result the actual task would produce if an email would have been sent
+    successfully. The function to launch the task is patched in all relevant modules
+    where it is used.
 
     Executed automatically for each test.
     """
@@ -83,10 +83,10 @@ def _send_mail_task(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _apply_role_rules_task(monkeypatch, db):
-    """Fixture to patch the task "kadi.permissions.apply_role_rules".
+    """Fixture to patch the background task "kadi.permissions.apply_role_rules".
 
-    Simulates the result the actual celery task would produce. The function to launch
-    the task is patched in all relevant modules where it is used.
+    Simulates the result the actual task would produce. The function to launch the task
+    is patched in all relevant modules where it is used.
 
     Executed automatically for each test.
     """
@@ -114,10 +114,10 @@ def _apply_role_rules_task(monkeypatch, db):
 
 @pytest.fixture(autouse=True)
 def _purge_record_task(monkeypatch, db):
-    """Fixture to patch the task "kadi.records.purge_record".
+    """Fixture to patch the background task "kadi.records.purge_record".
 
-    Simulates the result the actual celery task would produce. The function to launch
-    the task is patched in all relevant modules where it is used.
+    Simulates the result the actual task would produce. The function to launch the task
+    is patched in all relevant modules where it is used.
 
     Executed automatically for each test.
     """
@@ -136,10 +136,10 @@ def _purge_record_task(monkeypatch, db):
 
 @pytest.fixture(autouse=True)
 def _merge_chunks_task(monkeypatch, db):
-    """Fixture to patch the task "kadi.records.merge_chunks".
+    """Fixture to patch the background task "kadi.records.merge_chunks".
 
-    Simulates the result the actual celery task would produce. The function to launch
-    the task is patched in all relevant modules where it is used.
+    Simulates the result the actual task would produce. The function to launch the task
+    is patched in all relevant modules where it is used.
 
     Executed automatically for each test.
     """

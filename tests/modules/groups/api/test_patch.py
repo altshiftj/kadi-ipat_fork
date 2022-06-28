@@ -27,17 +27,23 @@ def test_edit_group(api_client, dummy_access_token, dummy_group):
 
 
 def test_change_group_member(
-    api_client, dummy_access_token, dummy_group, dummy_user, new_user
+    api_client, db, dummy_access_token, dummy_group, dummy_user, new_user
 ):
     """Test the "api.change_group_member" endpoint."""
     user = new_user()
+    client = api_client(dummy_access_token)
+    endpoint = url_for(
+        "api.change_group_member", group_id=dummy_group.id, user_id=user.id
+    )
+    change_creator_endpoint = url_for(
+        "api.change_group_member", group_id=dummy_group.id, user_id=dummy_user.id
+    )
 
     check_api_patch_subject_resource_role(
-        api_client(dummy_access_token),
-        url_for("api.change_group_member", group_id=dummy_group.id, user_id=user.id),
+        db,
+        client,
+        endpoint,
         user,
         dummy_group,
-        change_creator_endpoint=url_for(
-            "api.change_group_member", group_id=dummy_group.id, user_id=dummy_user.id
-        ),
+        change_creator_endpoint=change_creator_endpoint,
     )

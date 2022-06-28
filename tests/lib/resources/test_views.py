@@ -83,20 +83,24 @@ def test_add_roles(dummy_record, dummy_user, new_group, new_user):
     assert not non_readable_group.roles.filter(Role.object == "record").first()
 
 
-def test_remove_roles(dummy_record, dummy_user, new_group, new_user):
+def test_remove_roles(db, dummy_record, dummy_user, new_group, new_user):
     """Test if removing roles in view functions works correctly."""
     user = new_user()
     add_roles(User, [user.id], dummy_record, "member")
+    db.session.commit()
 
     remove_roles(User, [user.id, user.id + 1, dummy_user.id], dummy_record)
+    db.session.commit()
 
     assert not user.roles.filter(Role.object == "record").all()
     assert dummy_user.roles.filter(Role.object == "record").one().name == "admin"
 
     group = new_group()
     add_roles(Group, [group.id], dummy_record, "member", user=dummy_user)
+    db.session.commit()
 
     remove_roles(Group, [group.id, group.id + 1], dummy_record)
+    db.session.commit()
 
     assert not group.roles.filter(Role.object == "record").all()
 

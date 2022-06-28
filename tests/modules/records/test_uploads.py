@@ -36,7 +36,7 @@ def test_delete_upload(dummy_upload):
     assert dummy_upload.state == UploadState.INACTIVE
 
 
-def test_remove_upload(db, new_upload):
+def test_remove_upload(new_upload):
     """Test if removing uploads works correctly."""
     file_data = 10 * b"x"
 
@@ -44,10 +44,7 @@ def test_remove_upload(db, new_upload):
     save_chunk(
         upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data)
     )
-    db.session.commit()
-
     remove_upload(upload)
-    db.session.commit()
 
     assert not Upload.query.all()
     assert not os.listdir(upload.storage.root_directory)

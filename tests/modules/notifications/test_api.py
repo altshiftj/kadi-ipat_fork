@@ -32,4 +32,6 @@ def test_dismiss_notification(client, db, dummy_user, user_session):
         response = client.delete(
             url_for("api.dismiss_notification", id=notification.id)
         )
+        db.session.commit()
+
         check_api_response(response, status_code=204)

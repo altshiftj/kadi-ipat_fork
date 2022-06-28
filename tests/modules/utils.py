@@ -17,7 +17,7 @@ from tests.utils import check_api_response
 
 
 def check_api_post_subject_resource_role(
-    client, endpoint, subject, obj, new_role="member"
+    db, client, endpoint, subject, obj, new_role="member"
 ):
     """Helper function to test adding new roles to resources."""
     response = client.post(
@@ -27,6 +27,7 @@ def check_api_post_subject_resource_role(
             "role": {"name": new_role},
         },
     )
+    db.session.commit()
 
     check_api_response(response, status_code=201)
     assert subject.roles.filter(
@@ -37,6 +38,7 @@ def check_api_post_subject_resource_role(
 
 
 def check_api_patch_subject_resource_role(
+    db,
     client,
     endpoint,
     subject,
@@ -47,13 +49,17 @@ def check_api_patch_subject_resource_role(
 ):
     """Helper function to test changing existing roles of resources."""
     add_role(subject, obj.__class__.__tablename__, obj.id, old_role)
+    db.session.commit()
 
     # Check that changing the creator's role does not work, if applicable.
     if change_creator_endpoint is not None:
         response = client.patch(change_creator_endpoint, json={"name": new_role})
+        db.session.commit()
+
         check_api_response(response, status_code=409)
 
     response = client.patch(endpoint, json={"name": new_role})
+    db.session.commit()
 
     check_api_response(response, status_code=204)
     assert subject.roles.filter(
@@ -64,17 +70,21 @@ def check_api_patch_subject_resource_role(
 
 
 def check_api_delete_subject_resource_role(
-    client, endpoint, subject, obj, remove_creator_endpoint=None, role="member"
+    db, client, endpoint, subject, obj, remove_creator_endpoint=None, role="member"
 ):
     """Helper function to test changing existing roles of resources."""
     add_role(subject, obj.__class__.__tablename__, obj.id, role)
+    db.session.commit()
 
     # Check that changing the creator's role does not work, if applicable.
     if remove_creator_endpoint is not None:
         response = client.delete(remove_creator_endpoint)
+        db.session.commit()
+
         check_api_response(response, status_code=409)
 
     response = client.delete(endpoint)
+    db.session.commit()
 
     check_api_response(response, status_code=204)
     assert (

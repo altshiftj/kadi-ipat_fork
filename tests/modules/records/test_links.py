@@ -66,6 +66,7 @@ def test_remove_record_link(db, dummy_user, new_record, new_user):
     record_link = create_record_link(
         "test", new_record(), new_record(), user=dummy_user
     )
+    db.session.commit()
 
     with pytest.raises(KadiPermissionError):
         remove_record_link(record_link, user=new_user())

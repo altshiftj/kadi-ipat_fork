@@ -47,6 +47,7 @@ def test_is_internal_api_request(endpoint, internal, result, client, user_sessio
     with user_session():
         values = {"_internal": True} if internal else {}
         client.get(url_for(endpoint, **values))
+
         assert is_internal_api_request() is result
 
 
@@ -65,16 +66,16 @@ def test_get_api_version(endpoint, version, client, user_session):
         assert get_api_version() == version
 
 
-def test_get_api_access_token(api_client, dummy_access_token):
+def test_get_api_access_token(api_client, client, dummy_access_token):
     """Test if the access token is retrieved correctly."""
     assert get_api_access_token() is None
 
-    with api_client() as client:
+    with client:
         client.get(url_for("api.index"))
         assert get_api_access_token() is None
 
-    with api_client(dummy_access_token) as client:
-        client.get(url_for("api.index"))
+    with api_client(dummy_access_token) as _api_client:
+        _api_client.get(url_for("api.index"))
         access_token = get_api_access_token()
 
         assert access_token

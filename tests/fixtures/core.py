@@ -31,18 +31,18 @@ from kadi.lib.web import url_for
 
 
 @pytest.fixture
-def getfixture(request):
+def get_fixture(request):
     """Fixture to create a factory to get other fixture values."""
 
-    def _getfixture(name):
+    def _get_fixture(name):
         return request.getfixturevalue(name)
 
-    return _getfixture
+    return _get_fixture
 
 
 @pytest.fixture(scope="session")
 def _app(tmp_path_factory):
-    """Fixture to create a new application using the "testing" environment.
+    """Fixture to create an application using the "testing" environment.
 
     Passes a general, temporary "STORAGE_PATH" to the app factory, since a valid path is
     required at app creation time even in test environments.
@@ -53,7 +53,7 @@ def _app(tmp_path_factory):
 
 @pytest.fixture(autouse=True)
 def _app_context(_app):
-    """Fixture to push a new application context.
+    """Fixture to push an application context.
 
     Executed automatically for each test.
     """
@@ -87,14 +87,14 @@ def _patch_config_storage_paths(monkeypatch, tmp_path):
 
 @pytest.fixture
 def request_context(_app):
-    """Fixture to push a new dummy request context."""
+    """Fixture to push a dummy request context."""
     with _app.test_request_context():
         yield
 
 
 @pytest.fixture
 def user_session(client, dummy_user):
-    """Fixture to create a new persistent session with a logged-in local user.
+    """Fixture to create a persistent session with a logged-in local user.
 
     If no username and password are given, the logged-in user will be the dummy user.
     """
@@ -119,7 +119,7 @@ def user_session(client, dummy_user):
 
 @pytest.fixture
 def client(_app):
-    """Fixture to create a new client for testing requests."""
+    """Fixture to create a client for testing regular requests."""
     return _app.test_client()
 
 
@@ -127,12 +127,12 @@ def client(_app):
 def api_client(_app):
     """Fixture to create a client for testing API request.
 
-    The client can be instantiated with an access token which will be used for all
+    The client needs to be instantiated with an access token which will be used for all
     subsequent requests.
     """
 
     class _APIClient(FlaskClient):
-        def __init__(self, token=None, **kwargs):
+        def __init__(self, token, **kwargs):
             super().__init__(_app, _app.response_class, use_cookies=False)
             self.token = token
 
@@ -150,10 +150,11 @@ def api_client(_app):
 
 @pytest.fixture(scope="session")
 def register_view(_app):
-    """Fixture to create a simple test view function registration factory.
+    """Fixture to create a factory for registering test view functions.
 
     The URL corresponding to the view function will be returned when registering it.
-    Note that each view function will be added to the regular URL map of the app.
+    Note that each view function will be added to the regular URL map of the app, which
+    is valid for the entire test session.
     """
     count = 0
 
@@ -199,7 +200,7 @@ def _db(_app):
 
 @pytest.fixture(autouse=True)
 def db(_db, monkeypatch):
-    """Fixture to create and initialize a new temporary database.
+    """Fixture to create and initialize a temporary database.
 
     All changes will be rolled back after each test.
     """

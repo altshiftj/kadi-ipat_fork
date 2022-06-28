@@ -34,15 +34,19 @@ def test_add_link(dummy_collection, dummy_record, dummy_user, new_user):
     assert not add_link(dummy_collection.records, dummy_record, user=dummy_user)
 
 
-def test_remove_link(dummy_collection, dummy_record, dummy_user, new_user):
+def test_remove_link(db, dummy_collection, dummy_record, dummy_user, new_user):
     """Test if unlinking two resources works correctly."""
     user = new_user()
     add_link(dummy_record.collections, dummy_collection, user=dummy_user)
+    db.session.commit()
 
     with pytest.raises(KadiPermissionError):
         remove_link(dummy_record.collections, dummy_collection, user=user)
 
     assert remove_link(dummy_record.collections, dummy_collection, user=dummy_user)
+
+    db.session.commit()
+
     assert not dummy_record.collections.all()
     # The second call is expected to fail if the link was removed successfully.
     assert not remove_link(dummy_record.collections, dummy_collection, user=dummy_user)

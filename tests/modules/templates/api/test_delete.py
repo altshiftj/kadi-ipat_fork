@@ -28,39 +28,43 @@ def test_delete_template(api_client, dummy_access_token, dummy_template):
 
 
 def test_remove_template_user_role(
-    api_client, dummy_access_token, dummy_template, dummy_user, new_user
+    api_client, db, dummy_access_token, dummy_template, dummy_user, new_user
 ):
     """Test the "api.remove_template_user_role" endpoint."""
     user = new_user()
+    client = api_client(dummy_access_token)
+    endpoint = url_for(
+        "api.remove_template_user_role",
+        template_id=dummy_template.id,
+        user_id=user.id,
+    )
+    remove_creator_endpoint = url_for(
+        "api.remove_template_user_role",
+        template_id=dummy_template.id,
+        user_id=dummy_user.id,
+    )
 
     check_api_delete_subject_resource_role(
-        api_client(dummy_access_token),
-        url_for(
-            "api.remove_template_user_role",
-            template_id=dummy_template.id,
-            user_id=user.id,
-        ),
+        db,
+        client,
+        endpoint,
         user,
         dummy_template,
-        remove_creator_endpoint=url_for(
-            "api.remove_template_user_role",
-            template_id=dummy_template.id,
-            user_id=dummy_user.id,
-        ),
+        remove_creator_endpoint=remove_creator_endpoint,
     )
 
 
 def test_remove_template_group_role(
-    api_client, dummy_access_token, dummy_group, dummy_template
+    api_client, db, dummy_access_token, dummy_group, dummy_template
 ):
     """Test the "api.remove_template_group_role" endpoint."""
+    client = api_client(dummy_access_token)
+    endpoint = url_for(
+        "api.remove_template_group_role",
+        template_id=dummy_template.id,
+        group_id=dummy_group.id,
+    )
+
     check_api_delete_subject_resource_role(
-        api_client(dummy_access_token),
-        url_for(
-            "api.remove_template_group_role",
-            template_id=dummy_template.id,
-            group_id=dummy_group.id,
-        ),
-        dummy_group,
-        dummy_template,
+        db, client, endpoint, dummy_group, dummy_template
     )

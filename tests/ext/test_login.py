@@ -31,11 +31,13 @@ def test_load_user_from_session(client, user_session):
         check_api_response(response)
 
 
-def test_load_user_from_request(api_client, dummy_access_token, new_access_token):
+def test_load_user_from_request(
+    api_client, client, dummy_access_token, new_access_token
+):
     """Test if loading a user from a request works correctly."""
 
-    # Test an API endpoint without a token.
-    response = api_client().get(url_for("api.index"))
+    # Test an API endpoint without a token using the regular client.
+    response = client.get(url_for("api.index"))
     check_api_response(response, status_code=401)
 
     # Test an API endpoint with an invalid token.
@@ -76,11 +78,11 @@ def test_access_token_last_used(api_client, new_access_token):
     assert access_token.last_used > last_used
 
 
-def test_unauthorized(api_client, client, dummy_user, user_session):
+def test_unauthorized(client, dummy_user, user_session):
     """Test if unauthorized requests are handled correctly."""
 
     # Test an API request.
-    response = api_client().get(url_for("api.index"))
+    response = client.get(url_for("api.index"))
 
     check_api_response(response, status_code=401)
     assert "No valid access token was supplied." in response.get_json()["description"]

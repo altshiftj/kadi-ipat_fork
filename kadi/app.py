@@ -115,8 +115,8 @@ def create_app(flask_env=None, config=None):
     :param flask_env: (optional) The environment the application should run in. One of
         ``"production"``, ``"development"`` or ``"testing"``. Defaults to the value of
         the ``FLASK_ENV`` environment variable or ``"production"``.
-    :param config: (optional) Additional config dictionary that is applied after all
-        other configs are loaded.
+    :param config: (optional) Additional configuration dictionary that takes precedence
+        over configuration values defined via the configuration file.
     :return: The new application object.
     """
     app = Flask(__name__)

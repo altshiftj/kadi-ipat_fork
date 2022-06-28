@@ -180,9 +180,9 @@ def test_kadi_form(suffix):
 
 
 @pytest.mark.parametrize("user_fixture", [None, "dummy_user"])
-def test_base_config_form(user_fixture, getfixture):
+def test_base_config_form(user_fixture, get_fixture):
     """Test if the config form base class works correctly."""
-    user = getfixture(user_fixture) if user_fixture is not None else None
+    user = get_fixture(user_fixture) if user_fixture is not None else None
 
     ConfigItem.create(key="FOO", value="bar", user=user)
     ConfigItem.create(key="TESTING", value="true", user=user)

@@ -115,7 +115,7 @@ def test_qparam():
         _parametrized_func()
 
 
-def test_url_for(api_client, client, dummy_access_token):
+def test_url_for(api_client, dummy_access_token):
     """Test if URLs are generated correctly."""
     base_url = (
         f"{current_app.config['PREFERRED_URL_SCHEME']}://"

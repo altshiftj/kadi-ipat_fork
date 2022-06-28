@@ -13,6 +13,7 @@
 # limitations under the License.
 import pytest
 
+from kadi.lib.permissions.core import add_role
 from kadi.modules.templates.core import create_template
 from kadi.modules.templates.core import delete_template
 from kadi.modules.templates.core import purge_template
@@ -77,9 +78,12 @@ def test_restore_template(template_type, new_template):
 
 
 @pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
-def test_purge_template(template_type, db, dummy_user, new_template):
+def test_purge_template(template_type, db, dummy_user, new_template, new_user):
     """Test if templates are purged correctly."""
     template = new_template(type=template_type)
+    user = new_user()
+    add_role(user, "template", template.id, "member")
+    db.session.commit()
 
     purge_template(template)
     db.session.commit()
