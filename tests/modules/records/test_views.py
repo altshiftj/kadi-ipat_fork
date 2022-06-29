@@ -19,7 +19,7 @@ from kadi.lib.web import url_for
 from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordState
-from kadi.modules.records.models import RecordVisiblity
+from kadi.modules.records.models import RecordVisibility
 from tests.utils import check_view_response
 
 
@@ -43,7 +43,7 @@ def test_new_record(client, user_session):
             data={
                 "identifier": "test",
                 "title": "test",
-                "visibility": RecordVisiblity.PRIVATE,
+                "visibility": RecordVisibility.PRIVATE,
             },
         )
 

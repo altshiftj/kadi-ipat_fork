@@ -27,7 +27,7 @@ from .models import File
 from .models import FileState
 from .models import Record
 from .models import RecordLink
-from .models import RecordVisiblity
+from .models import RecordVisibility
 from kadi.ext.db import db
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
@@ -119,8 +119,8 @@ class BaseRecordForm(KadiForm):
     visibility = SelectField(
         _l("Visibility"),
         choices=[
-            (RecordVisiblity.PRIVATE, _l("Private")),
-            (RecordVisiblity.PUBLIC, _l("Public")),
+            (RecordVisibility.PRIVATE, _l("Private")),
+            (RecordVisibility.PUBLIC, _l("Public")),
         ],
         description=_l(
             "Public visibility automatically grants EVERY logged-in user read"

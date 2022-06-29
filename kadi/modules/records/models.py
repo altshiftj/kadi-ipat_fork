@@ -37,7 +37,7 @@ from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum
 
 
-class RecordVisiblity(StringEnum):
+class RecordVisibility(StringEnum):
     """String enum containing all possible visibility values for records."""
 
     __values__ = ["private", "public"]
@@ -104,7 +104,7 @@ class Record(
                 ("permissions", "Manage permissions of any record."),
                 ("delete", "Delete any record."),
             ],
-            "default_permissions": {"read": {"visibility": RecordVisiblity.PUBLIC}},
+            "default_permissions": {"read": {"visibility": RecordVisibility.PUBLIC}},
         }
         """Possible permissions and roles for records.
 
@@ -116,7 +116,7 @@ class Record(
             "title": {"length": {"max": 150}},
             "type": {"length": {"max": 50}},
             "description": {"length": {"max": 10000}},
-            "visibility": {"values": RecordVisiblity.__values__},
+            "visibility": {"values": RecordVisibility.__values__},
             "state": {"values": RecordState.__values__},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
@@ -248,7 +248,7 @@ class Record(
         plain_description="",
         license=None,
         extras=None,
-        visibility=RecordVisiblity.PRIVATE,
+        visibility=RecordVisibility.PRIVATE,
         state=RecordState.ACTIVE,
     ):
         """Create a new record and add it to the database session.

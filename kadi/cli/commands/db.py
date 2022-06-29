@@ -36,7 +36,7 @@ from kadi.modules.collections.models import CollectionVisibility
 from kadi.modules.groups.core import create_group
 from kadi.modules.groups.models import GroupVisibility
 from kadi.modules.records.core import create_record
-from kadi.modules.records.models import RecordVisiblity
+from kadi.modules.records.models import RecordVisibility
 
 
 @kadi.group()
@@ -252,7 +252,7 @@ def test_data(i_am_sure):
                 {"type": "float", "key": "sample 2", "value": 3.141, "unit": "cm"},
             ],
             tags=["sample tag", "sample record tag"],
-            visibility=RecordVisiblity.PRIVATE if i <= 15 else RecordVisiblity.PUBLIC,
+            visibility=RecordVisibility.PRIVATE if i <= 15 else RecordVisibility.PUBLIC,
         )
 
         create_collection(

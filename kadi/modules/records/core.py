@@ -20,7 +20,7 @@ from .models import File
 from .models import FileState
 from .models import Record
 from .models import RecordState
-from .models import RecordVisiblity
+from .models import RecordVisibility
 from .uploads import remove_upload
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.licenses.models import License
@@ -45,7 +45,7 @@ def create_record(
     description="",
     license=None,
     extras=None,
-    visibility=RecordVisiblity.PRIVATE,
+    visibility=RecordVisibility.PRIVATE,
     state=RecordState.ACTIVE,
     tags=None,
 ):
@@ -400,7 +400,7 @@ def search_records(
         Record.state == RecordState.ACTIVE
     )
 
-    if visibility in RecordVisiblity.__values__:
+    if visibility in RecordVisibility.__values__:
         records_query = records_query.filter(Record.visibility == visibility)
 
     if users:

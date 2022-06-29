@@ -26,7 +26,7 @@ from kadi.lib.permissions.models import Permission
 from kadi.lib.permissions.models import Role
 from kadi.lib.permissions.models import RoleRule
 from kadi.lib.permissions.models import RoleRuleType
-from kadi.modules.records.models import RecordVisiblity
+from kadi.modules.records.models import RecordVisibility
 
 
 def test_has_permission(dummy_group, dummy_record, dummy_user, new_record, new_user):
@@ -50,7 +50,7 @@ def test_has_permission(dummy_group, dummy_record, dummy_user, new_record, new_u
     assert has_permission(user, action, object_name, dummy_record.id)
 
     # Test default permissions.
-    record = new_record(creator=new_user(), visibility=RecordVisiblity.PUBLIC)
+    record = new_record(creator=new_user(), visibility=RecordVisibility.PUBLIC)
 
     assert has_permission(dummy_user, action, object_name, record.id)
     assert not has_permission(
@@ -117,7 +117,7 @@ def test_get_permitted_objects(
     assert get_permitted_objects(user, action, object_name).one() == dummy_record
 
     # Test default permissions.
-    record = new_record(creator=new_user(), visibility=RecordVisiblity.PUBLIC)
+    record = new_record(creator=new_user(), visibility=RecordVisibility.PUBLIC)
 
     assert get_permitted_objects(dummy_user, action, object_name).count() == 2
     assert (
@@ -127,7 +127,7 @@ def test_get_permitted_objects(
         == dummy_record
     )
 
-    record.visibility = RecordVisiblity.PRIVATE
+    record.visibility = RecordVisibility.PRIVATE
 
     # Test valid permissions with and without group permission checks.
     user_1 = new_user()
