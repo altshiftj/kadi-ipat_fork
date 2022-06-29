@@ -16,7 +16,7 @@ from flask_babel import lazy_gettext as _l
 import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
-from kadi.lib.db import SimpleTimestampMixin
+from kadi.lib.db import StateTimestampMixin
 from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum
 from kadi.modules.records.extras import ExtrasJSONB
@@ -40,7 +40,7 @@ class TemplateState(StringEnum):
     __values__ = [const.MODEL_STATE_ACTIVE, const.MODEL_STATE_DELETED]
 
 
-class Template(SimpleReprMixin, SimpleTimestampMixin, db.Model):
+class Template(SimpleReprMixin, StateTimestampMixin, db.Model):
     """Model to represent templates."""
 
     class Meta:
