@@ -51,6 +51,7 @@ MIMETYPE_XML = "application/xml"
 
 # URL from which the latest released Kadi version is retrieved.
 URL_PYPI = "https://pypi.org/pypi/kadi/json"
+
 # URLs where the documentation is hosted.
 URL_RTD_STABLE = "https://kadi4mat.readthedocs.io/en/stable"
 URL_RTD_LATEST = "https://kadi4mat.readthedocs.io/en/latest"
@@ -64,6 +65,12 @@ STORAGE_TYPE_LOCAL = "local"
 MODEL_STATE_ACTIVE = "active"
 # Deleted state value for all stateful models, usually used to represent soft deletion.
 MODEL_STATE_DELETED = "deleted"
+
+# Private visibility value for all supporting models.
+MODEL_VISIBILITY_PRIVATE = "private"
+# Public visibility value for all supporting models, usually used to grant default read
+# permission.
+MODEL_VISIBILITY_PUBLIC = "public"
 
 
 # Keys for global config items.

@@ -25,7 +25,7 @@ from kadi.modules.records.extras import ExtrasJSONB
 class TemplateVisibility(StringEnum):
     """String enum containing all possible visibility values for templates."""
 
-    __values__ = ["private", "public"]
+    __values__ = [const.MODEL_VISIBILITY_PRIVATE, const.MODEL_VISIBILITY_PUBLIC]
 
 
 class TemplateType(StringEnum):

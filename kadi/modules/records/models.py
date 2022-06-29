@@ -40,7 +40,7 @@ from kadi.lib.utils import StringEnum
 class RecordVisibility(StringEnum):
     """String enum containing all possible visibility values for records."""
 
-    __values__ = ["private", "public"]
+    __values__ = [const.MODEL_VISIBILITY_PRIVATE, const.MODEL_VISIBILITY_PUBLIC]
 
 
 class RecordState(StringEnum):

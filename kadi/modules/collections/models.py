@@ -26,7 +26,7 @@ from kadi.lib.utils import StringEnum
 class CollectionVisibility(StringEnum):
     """String enum containing all possible visibility values for collections."""
 
-    __values__ = ["private", "public"]
+    __values__ = [const.MODEL_VISIBILITY_PRIVATE, const.MODEL_VISIBILITY_PUBLIC]
 
 
 class CollectionState(StringEnum):
