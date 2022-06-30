@@ -15,6 +15,7 @@ Hooks
 
 .. automodule:: kadi.plugins.spec
     :members:
+    :exclude-members: kadi_get_storages
 
 Core
 ----
