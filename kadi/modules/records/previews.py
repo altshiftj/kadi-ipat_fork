@@ -24,7 +24,6 @@ from PIL import Image
 import kadi.lib.constants as const
 from .files import open_file
 from kadi.lib.archives import get_archive_contents
-from kadi.lib.utils import flatten_list
 from kadi.lib.web import url_for
 from kadi.plugins import run_hook
 
@@ -279,20 +278,3 @@ def get_preview_data(file, use_fallback=True):
             return "text", _get_text_preview(content[0], content[1])
 
     return preview_data
-
-
-def get_preview_scripts():
-    """Get all custom scripts for rendering preview data of a file.
-
-    Uses the ``"kadi_get_preview_scripts"`` plugin hook to collect the scripts.
-
-    :return: A flattened list of all preview scripts or an empty list if something went
-        wrong while collecting the scripts.
-    """
-    try:
-        preview_scripts = run_hook("kadi_get_preview_scripts")
-    except Exception as e:
-        current_app.logger.exception(e)
-        return []
-
-    return flatten_list(preview_scripts)

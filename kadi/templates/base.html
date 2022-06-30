@@ -54,6 +54,9 @@
       </script>
 
       {{ render_js("main.js") }}
+      {% for plugin_script in get_plugin_scripts() %}
+        <script src="{{ plugin_script }}"></script>
+      {% endfor %}
 
       <div class="container-fluid mb-4">
         <div class="form-row">

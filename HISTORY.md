@@ -12,12 +12,15 @@
   the new soft deletion functionality of templates.
 * Added revision functionality to templates, including corresponding API
   endpoints to retrieve template revisions.
+* Added a new plugin hook `kadi_get_scripts` to add custom scripts.
 
 **Changes**
 
 * Previews for large Excel files are not loaded automatically anymore.
 * Deleted templates are now first moved to the trash instead of being
   permanently deleted, similar to other resources.
+* Hook `kadi_get_preview_scripts` is removed and replaced by the more general
+  `kadi_get_scripts`.
 
 **Fixes**
 

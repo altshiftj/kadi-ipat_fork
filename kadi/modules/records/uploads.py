@@ -25,7 +25,7 @@ from kadi.lib.db import acquire_lock
 from kadi.lib.db import update_object
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.storage.local import create_chunk_storage
-from kadi.lib.utils import signal_resource_change
+from kadi.plugins.utils import signal_resource_change
 
 
 def delete_upload(upload):

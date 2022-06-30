@@ -92,6 +92,7 @@ from kadi.modules.records.tasks import _merge_chunks_task
 from kadi.modules.records.tasks import _purge_record_task
 from kadi.modules.templates.models import Template
 from kadi.modules.workflows.models import Workflow
+from kadi.plugins import get_plugin_scripts
 from kadi.plugins import impl
 from kadi.plugins import run_hook
 from kadi.plugins import spec
@@ -357,6 +358,7 @@ def _setup_jinja(app):
             "registration_allowed": LocalProvider.registration_allowed,
             "static_url": static_url,
             "template_hook": template_hook,
+            "get_plugin_scripts": get_plugin_scripts,
             "url_for": url_for,
         }
     )
