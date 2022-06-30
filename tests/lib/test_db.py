@@ -299,8 +299,7 @@ def test_escape_like(value, escape, expected):
 @pytest.mark.parametrize(
     "extension,result",
     [
-        ("test", False),
-        ("timescaledb", False),
+        ("invalid_extension", False),
         # "plpgsql" is installed by default in PostgreSQL 9.0 and later.
         ("plpgsql", True),
     ],

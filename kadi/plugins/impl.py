@@ -16,7 +16,6 @@ from flask import current_app
 from flask import render_template
 
 from kadi.lib.api.blueprint import bp as api_bp
-from kadi.lib.db import has_extension
 from kadi.lib.storage.local import LocalStorage
 from kadi.modules.accounts.blueprint import bp as accounts_bp
 from kadi.modules.collections.blueprint import bp as collections_bp
@@ -53,11 +52,6 @@ def kadi_register_blueprints(app):
         (templates_bp, "/templates"),
     ]:
         app.register_blueprint(bp, url_prefix=prefix)
-
-
-@hookimpl(tryfirst=True)
-def kadi_register_capabilities():
-    return "timescaledb" if has_extension("timescaledb") else None
 
 
 @hookimpl(tryfirst=True)
