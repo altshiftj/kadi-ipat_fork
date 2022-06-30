@@ -256,7 +256,7 @@ def kadi_get_preview_data(file):
     the actual preview data used for rendering the preview later.
 
     Should be used together with :func:`kadi_get_preview_templates` and
-    :func:`kadi_get_preview_scripts`. Note that the hook chain will stop after the first
+    :func:`kadi_get_scripts`. Note that the hook chain will stop after the first
     returned result that is not ``None``.
 
     :param file: The :class:`.File` to get the preview data of.
@@ -282,42 +282,10 @@ def kadi_get_preview_templates(file):
         </div>
 
     In order to actually register the custom component via JavaScript,
-    :func:`kadi_get_preview_scripts` needs to be used. Should also be used together with
+    :func:`kadi_get_scripts` needs to be used. Should also be used together with
     :func:`kadi_get_preview_data`.
 
     :param file: The :class:`.File` to get the preview of.
-    """
-
-
-@hookspec
-def kadi_get_preview_scripts():
-    """Hook for collecting scripts for rendering preview data.
-
-    Each script has to be returned as a string or a list of strings, each string
-    representing the full URL where the script can be loaded from. As only internal
-    scripts can currently be used, scripts should be loaded via a custom static route,
-    which a plugin can define by using :func:`kadi_register_blueprints`.
-
-    The following example shows how a custom (global) Vue.js component can be
-    registered, which can be used in combination with a template such as the one shown
-    in :func:`kadi_get_preview_templates`:
-
-    .. code-block:: js
-
-        Vue.component('my-plugin-preview', {
-            // The type of the passed data prop depends on how the preview data is
-            // returned from the backend.
-            props: {
-                data: String,
-            },
-            // Note the custom delimiters, which are used so they can coexist with
-            // Jinja's templating syntax when not using single file components.
-            template: `
-                <div>{$ data $}</div>
-            `,
-        })
-
-    Should also be used together with :func:`kadi_get_preview_data`.
     """
 
 
@@ -383,4 +351,39 @@ def kadi_get_about_templates():
 
     The contents collected by this hook will be shown below the existing content on the
     about page.
+    """
+
+
+@hookspec
+def kadi_get_scripts():
+    """Hook for collecting scripts URL's.
+
+    Each script has to be returned as a string or a list of strings, each string
+    representing the full URL where the script can be loaded from. As only internal
+    scripts can currently be used, scripts should be loaded via a custom static route,
+    which a plugin can define by using :func:`kadi_register_blueprints`.
+
+    Each script is inserted in every page by default. So the plugin should decide based
+    on the endpoint (``request.endpoint``) or other attributes which script URL's should
+    be returned on every call to this hook. To indicate that no scripts should be
+    inserted into the template, return either `None` or an empty list.
+
+    The following example shows how a custom (global) Vue.js component can be
+    registered, which can be used in combination with a template such as the one shown
+    in :func:`kadi_get_preview_templates`:
+
+    .. code-block:: js
+
+        Vue.component('my-plugin-preview', {
+            // The type of the passed data prop depends on how the preview data is
+            // returned from the backend.
+            props: {
+                data: String,
+            },
+            // Note the custom delimiters, which are used so they can coexist with
+            // Jinja's templating syntax when not using single file components.
+            template: `
+                <div>{$ data $}</div>
+            `,
+        })
     """

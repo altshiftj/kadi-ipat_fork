@@ -23,7 +23,7 @@ from kadi.lib.permissions.core import setup_permissions
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.tags.core import TaggingMixin
-from kadi.lib.utils import signal_resource_change
+from kadi.plugins.utils import signal_resource_change
 
 
 def create_resource(model, creator=None, **kwargs):

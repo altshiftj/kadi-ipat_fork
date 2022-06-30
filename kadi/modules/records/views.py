@@ -37,7 +37,6 @@ from .links import create_record_link
 from .models import File
 from .models import FileState
 from .models import Record
-from .previews import get_preview_scripts
 from .schemas import FileSchema
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiPermissionError
@@ -480,7 +479,6 @@ def view_file(record_id, file_id):
         file=file,
         prev_file=prev_file,
         next_file=next_file,
-        preview_scripts=get_preview_scripts(),
         js_resources={
             "get_file_preview_endpoint": url_for(
                 "api.get_file_preview", record_id=record.id, file_id=file.id

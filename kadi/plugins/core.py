@@ -14,6 +14,8 @@
 from flask import current_app
 from markupsafe import Markup
 
+from kadi.lib.utils import flatten_list
+
 
 def run_hook(name, **kwargs):
     r"""Run the plugin hook with the given name for all registered plugins.
@@ -55,6 +57,23 @@ def template_hook(name, **kwargs):
         result = ""
 
     return Markup(result)
+
+
+def get_plugin_scripts():
+    r"""Get all custom script URL's provided by plugins.
+
+    Uses the ``"kadi_get_scripts"`` plugin hook to collect the script URL's.
+
+    :return: A flattened list of all scripts or an empty list if something went
+        wrong while collecting the scripts.
+    """
+    try:
+        urls = flatten_list(run_hook("kadi_get_scripts"))
+    except Exception as e:
+        current_app.logger.exception(e)
+        urls = []
+
+    return urls
 
 
 def get_plugin_config(name):

@@ -22,3 +22,9 @@ Core
 
 .. automodule:: kadi.plugins.core
     :members:
+
+Utils
+-----
+
+.. automodule:: kadi.plugins.utils
+    :members:

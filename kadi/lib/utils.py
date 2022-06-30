@@ -20,12 +20,7 @@ from datetime import timezone
 from importlib import import_module
 from secrets import SystemRandom
 
-from flask import current_app
 from flask import json
-from flask_login import current_user
-
-from kadi.ext.db import db
-from kadi.plugins import run_hook
 
 
 class SimpleReprMixin:
@@ -224,30 +219,6 @@ def compact_json(data):
     :return: The JSON formatted string.
     """
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-
-
-def signal_resource_change(resource, user=None, created=False):
-    """Helper function to run the ``kadi_post_resource_change`` plugin hook.
-
-    Generally, it is supposed to be run after a resource was created or changed and the
-    change triggered the creation of a new revision.
-
-    Note that this function may issue a database rollback.
-
-    :param resource: The resource that was created or changed.
-    :param user: (optional) The user that triggered the creation or change. Defaults to
-        the current user.
-    :param created: (optional) Flag indicating if the resource was newly created.
-    """
-    user = user if user is not None else current_user
-
-    try:
-        run_hook(
-            "kadi_post_resource_change", resource=resource, user=user, created=created
-        )
-    except Exception as e:
-        current_app.logger.exception(e)
-        db.session.rollback()
 
 
 def flatten_list(values):
