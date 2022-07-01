@@ -20,7 +20,11 @@
     <div class="form-row">
       <div class="mb-2 mb-xl-0" :class="{'col-xl-6': extrasSearch, 'col-xl-8': !extrasSearch}">
         <div class="input-group">
-          <input class="form-control" :id="queryId" v-model="query" @keydown.enter="search">
+          <input class="form-control"
+                 :placeholder="$t('Search query')"
+                 :id="queryId"
+                 v-model="query"
+                 @keydown.enter="search">
           <clear-button :input="query" :input-id="queryId" @clear-input="query = ''"></clear-button>
           <div class="input-group-append">
             <button type="button" class="btn btn-light" @click="search">

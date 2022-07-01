@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-06-24 14:53+0200\n"
+"POT-Creation-Date: 2022-07-01 16:24+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -311,6 +311,9 @@ msgstr "Test-E-Mail konnte nicht gesendet werden."
 msgid "Create Collection"
 msgstr "Collection erstellen"
 
+msgid "Create drawing"
+msgstr "Zeichnung erstellen"
+
 msgid "Create group"
 msgstr "Gruppe erstellen"
 
@@ -331,6 +334,9 @@ msgstr "Record erstellen"
 
 msgid "Create template"
 msgstr "Template erstellen"
+
+msgid "Create text"
+msgstr "Text erstellen"
 
 msgid "Create token"
 msgstr "Token erstellen"
@@ -600,14 +606,14 @@ msgstr "Dateiname"
 msgid "Files"
 msgstr "Dateien"
 
-msgid "Filter by MIME type"
-msgstr "Nach MIME-Typ filtern"
-
 msgid "Filter by collection"
 msgstr "Nach Collection filtern"
 
 msgid "Filter by creator"
 msgstr "Nach Ersteller filtern"
+
+msgid "Filter by file MIME type"
+msgstr "Nach Datei-MIME-Typ filtern"
 
 msgid "Filter by identifier"
 msgstr "Nach Identifier filtern"
@@ -617,6 +623,9 @@ msgstr "Nach Tag filtern"
 
 msgid "Filter by type"
 msgstr "Nach Typ filtern"
+
+msgid "Filter by visibility"
+msgstr "Nach Sichtbarkeit filtern"
 
 msgid "Filter templates by title or identifier"
 msgstr "Templates nach Titel oder Identifier filtern"
@@ -1719,14 +1728,8 @@ msgstr "Daten aktualisieren"
 msgid "Upload as file"
 msgstr "Als Datei hochladen"
 
-msgid "Upload drawing"
-msgstr "Zeichnung hochladen"
-
 msgid "Upload files"
 msgstr "Dateien hochladen"
-
-msgid "Upload text"
-msgstr "Text hochladen"
 
 msgid "Usage statistics"
 msgstr "Nutzungsstatistiken"

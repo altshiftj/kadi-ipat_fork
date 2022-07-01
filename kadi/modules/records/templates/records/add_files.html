@@ -35,13 +35,13 @@
         {% include "records/snippets/upload_files.html" %}
       </template>
       <template #drawing-head>
-        {% trans %}Upload drawing{% endtrans %}
+        {% trans %}Create drawing{% endtrans %}
       </template>
       <template #drawing-body>
         {% include "records/snippets/upload_drawing.html" %}
       </template>
       <template #text-head>
-        {% trans %}Upload text{% endtrans %}
+        {% trans %}Create text{% endtrans %}
       </template>
       <template #text-body>
         {% include "records/snippets/upload_text.html" %}
@@ -49,7 +49,7 @@
 
       {% if config['EXPERIMENTAL_FEATURES'] %}
         <template #workflow-head>
-          Upload workflow
+          Create workflow
         </template>
         <template #workflow-body>
           {% include "records/snippets/upload_workflow.html" %}

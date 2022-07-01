@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-06-24 14:53+0200\n"
+"POT-Creation-Date: 2022-07-01 16:24+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -291,6 +291,9 @@ msgstr ""
 msgid "Create Collection"
 msgstr ""
 
+msgid "Create drawing"
+msgstr ""
+
 msgid "Create group"
 msgstr ""
 
@@ -310,6 +313,9 @@ msgid "Create record"
 msgstr ""
 
 msgid "Create template"
+msgstr ""
+
+msgid "Create text"
 msgstr ""
 
 msgid "Create token"
@@ -575,13 +581,13 @@ msgstr ""
 msgid "Files"
 msgstr ""
 
-msgid "Filter by MIME type"
-msgstr ""
-
 msgid "Filter by collection"
 msgstr ""
 
 msgid "Filter by creator"
+msgstr ""
+
+msgid "Filter by file MIME type"
 msgstr ""
 
 msgid "Filter by identifier"
@@ -591,6 +597,9 @@ msgid "Filter by tag"
 msgstr ""
 
 msgid "Filter by type"
+msgstr ""
+
+msgid "Filter by visibility"
 msgstr ""
 
 msgid "Filter templates by title or identifier"
@@ -1603,13 +1612,7 @@ msgstr ""
 msgid "Upload as file"
 msgstr ""
 
-msgid "Upload drawing"
-msgstr ""
-
 msgid "Upload files"
-msgstr ""
-
-msgid "Upload text"
 msgstr ""
 
 msgid "Usage statistics"

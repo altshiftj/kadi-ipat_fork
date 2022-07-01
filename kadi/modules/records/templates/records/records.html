@@ -41,7 +41,7 @@
       <div id="filter-toggle" class="collapse show">
         <search-selection class="mb-4"
                           param="visibility"
-                          title="{% trans %}Visibility{% endtrans %}"
+                          title="{% trans %}Filter by visibility{% endtrans %}"
                           :choices="[['', '{% trans %}All{% endtrans %}'],
                                      ['private', '{% trans %}Private{% endtrans %}'],
                                      ['public', '{% trans %}Public{% endtrans %}']]"
@@ -94,7 +94,7 @@
         <search-filter class="mb-4"
                        param="mimetype"
                        endpoint="{{ url_for('api.select_mimetypes') }}"
-                       title="{% trans %}Filter by MIME type{% endtrans %}"
+                       title="{% trans %}Filter by file MIME type{% endtrans %}"
                        placeholder="{% trans %}Select MIME types{% endtrans %}"
                        @search="search">
         </search-filter>
