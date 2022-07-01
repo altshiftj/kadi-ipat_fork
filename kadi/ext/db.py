@@ -116,6 +116,17 @@ class KadiAesEngine(AesEngine):
         """
         return current_app.config["SECRET_KEY"]
 
+    @classmethod
+    def create(cls):
+        """Create a configured instance of ``KadiAesEngine``.
+
+        :return: The engine.
+        """
+        engine = cls()
+        engine._update_key(KadiAesEngine.get_secret_key())
+        engine._set_padding_mechanism()
+        return engine
+
     def decrypt(self, value):
         """Try to decrypt the given value.
 

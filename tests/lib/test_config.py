@@ -13,6 +13,7 @@
 # limitations under the License.
 from flask import current_app
 
+from kadi.ext.db import KadiAesEngine
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.config.core import get_user_config
 from kadi.lib.config.core import MISSING
@@ -124,3 +125,25 @@ def test_remove_user_config(db, dummy_user):
     db.session.commit()
 
     assert not ConfigItem.query.all()
+
+
+def test_get_user_config_encrypted(dummy_user):
+    """Test if retrieving user-specific encrypted config items works correctly."""
+    assert get_user_config("FOO", user=dummy_user, decrypt=True) is MISSING
+    assert get_user_config("FOO", user=dummy_user, default="BAR", decrypt=True) == "BAR"
+
+    value = KadiAesEngine.create().encrypt('"BAZ"')
+    ConfigItem.create(key="FOO", value=value, user=dummy_user)
+
+    assert get_user_config("FOO", user=dummy_user, default="BAR", decrypt=True) == "BAZ"
+
+    # Non-encrypted value.
+    ConfigItem.create(key="FOO1", value="BAZ", user=dummy_user)
+    assert (
+        get_user_config("FOO1", user=dummy_user, default="BAR", decrypt=True) == "BAR"
+    )
+
+
+def test_set_user_config_encrypted(dummy_user):
+    """Test if setting user-specific encrypted config items works correctly."""
+    assert set_user_config("FOO", "BAR", user=dummy_user, encrypt=True)

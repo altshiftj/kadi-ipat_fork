@@ -264,21 +264,21 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
         db.session.add(user)
         return user
 
-    def get_config(self, key, default=MISSING):
+    def get_config(self, key, default=MISSING, decrypt=False):
         """Get the value of a user-specific config item from the database.
 
         Convenience method that wraps :func:`kadi.lib.config.core.get_user_config` with
         the user set accordingly.
         """
-        return get_user_config(key, user=self, default=default)
+        return get_user_config(key, user=self, default=default, decrypt=decrypt)
 
-    def set_config(self, key, value):
+    def set_config(self, key, value, encrypt=False):
         """Set the value of a user-specific config item in the database.
 
         Convenience method that wraps :func:`kadi.lib.config.core.set_user_config` with
         the user set accordingly.
         """
-        return set_user_config(key, value, user=self)
+        return set_user_config(key, value, user=self, encrypt=encrypt)
 
 
 class Identity(SimpleReprMixin, SimpleTimestampMixin, db.Model):

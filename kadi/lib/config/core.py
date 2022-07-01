@@ -11,13 +11,17 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import json
+
 from flask import current_app
 from flask_login import current_user
 
 from .models import ConfigItem
 from kadi.config import configs
 from kadi.ext.db import db
+from kadi.ext.db import KadiAesEngine
 from kadi.lib.cache import memoize_request
+from kadi.lib.exceptions import KadiDecryptionKeyError
 
 
 class _Missing:
@@ -118,7 +122,7 @@ def remove_sys_config(key):
 
 
 @memoize_request
-def get_user_config(key, user=None, default=MISSING):
+def get_user_config(key, user=None, default=MISSING, decrypt=False):
     """Get the value of a user-specific config item from the database.
 
     :param key: The key of the config item.
@@ -126,6 +130,8 @@ def get_user_config(key, user=None, default=MISSING):
         user.
     :param default: (optional) The value to return if no config item was found. Defaults
         to :data:`kadi.lib.config.core.MISSING`.
+    :param decrypt: (optional) Indicates if the value should be decrypted. The
+        ``default`` value is returned when the value can not be decrypted.
     :return: The value of the config item or the default value.
     """
     user = user if user is not None else current_user
@@ -134,19 +140,30 @@ def get_user_config(key, user=None, default=MISSING):
         ConfigItem.key == key, ConfigItem.user_id == user.id
     ).first()
 
-    return config_item.value if config_item is not None else default
+    config_value = config_item.value if config_item is not None else default
+
+    if decrypt and config_value is not default:
+        try:
+            config_value = json.loads(KadiAesEngine.create().decrypt(config_value))
+        except KadiDecryptionKeyError as e:
+            current_app.logger.exception(e)
+            return default
+
+    return config_value
 
 
-def set_user_config(key, value, user=None):
+def set_user_config(key, value, user=None, encrypt=False):
     """Set the value of a user-specific config item in the database.
 
     :param key: The key of the config item.
     :param value: The value of the config item, which needs to be JSON serializable.
     :param user: (optional) The user the config item belongs to. Defaults to the current
         user.
+    :param encrypt: (optional) Indicates if the value should be encrypted.
     :return: The created or updated config item.
     """
     user = user if user is not None else current_user
+    value = value if not encrypt else KadiAesEngine.create().encrypt(json.dumps(value))
     return ConfigItem.update_or_create(key=key, value=value, user=user)
 
 
