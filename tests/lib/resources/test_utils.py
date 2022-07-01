@@ -16,9 +16,25 @@ import pytest
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import add_role
 from kadi.lib.resources.utils import add_link
+from kadi.lib.resources.utils import get_filtered_resources
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.resources.utils import remove_link
 from kadi.modules.collections.models import Collection
+from kadi.modules.records.models import Record
+
+
+def test_get_filtered_resources(dummy_record, dummy_user):
+    """Test if resources are filtered correctly."""
+    assert get_filtered_resources(Record, user=dummy_user).one().id == dummy_record.id
+    assert (
+        get_filtered_resources(Record, user_ids=[dummy_user.id], user=dummy_user)
+        .one()
+        .id
+        == dummy_record.id
+    )
+    assert not get_filtered_resources(
+        Record, visibility="public", user=dummy_user
+    ).all()
 
 
 def test_add_link(dummy_collection, dummy_record, dummy_user, new_user):

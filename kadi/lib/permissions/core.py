@@ -28,10 +28,11 @@ from kadi.lib.db import NestedTransaction
 from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
-from kadi.modules.groups.utils import get_user_groups
 
 
 def _get_permissions(subject, action, object_name, check_groups=True):
+    from kadi.modules.groups.utils import get_user_groups
+
     group_permissions_query = None
 
     if isinstance(subject, User) and check_groups:

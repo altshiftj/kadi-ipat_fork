@@ -36,10 +36,10 @@ from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
-from kadi.modules.groups.core import search_groups
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.models import GroupState
 from kadi.modules.groups.schemas import GroupSchema
+from kadi.modules.groups.utils import search_groups
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.templates.models import Template
@@ -50,8 +50,15 @@ from kadi.modules.templates.schemas import TemplateSchema
 @login_required
 @scopes_required("group.read")
 @paginated(page_max=100)
-@qparam("query", parse=strip, description="The search query.")
-@qparam("sort", default="_score", description="The order of the search results.")
+@qparam("query", parse=strip, description="A query to search the groups with.")
+@qparam(
+    "sort",
+    default="_score",
+    description="The order of the search results. One of ``_score``, ``last_modified``,"
+    " ``-last_modified``, ``created_at``, ``-created_at``, ``title``, ``-title``,"
+    " ``identifier`` or ``-identifier``. Falls back to ``-last_modified`` if no search"
+    " query is given.",
+)
 @qparam(
     "visibility",
     description="A visibility value to filter the groups with. One of ``private`` or"
@@ -61,7 +68,8 @@ from kadi.modules.templates.schemas import TemplateSchema
     "user",
     multiple=True,
     parse=int,
-    description="User IDs to filter the groups with in relation to their creator.",
+    description="User IDs to filter the groups with in relation to their creator. All"
+    " given users are filtered using an *OR* operation.",
 )
 @qparam(
     "member_only",
@@ -72,19 +80,15 @@ from kadi.modules.templates.schemas import TemplateSchema
 )
 @status(200, "Return a paginated list of groups.")
 def get_groups(page, per_page, qparams):
-    """Get all groups the current user can access.
-
-    See :func:`kadi.modules.groups.core.search_groups` for a more detailed explanation
-    of some of the query parameters (in Python syntax).
-    """
+    """Search for groups."""
     groups, total_groups = search_groups(
-        qparams["query"],
-        sort=qparams["sort"],
-        visibility=qparams["visibility"],
-        users=qparams["user"],
-        member_only=qparams["member_only"],
+        search_query=qparams["query"],
         page=page,
         per_page=per_page,
+        sort=qparams["sort"],
+        visibility=qparams["visibility"],
+        user_ids=qparams["user"],
+        member_only=qparams["member_only"],
     )
 
     data = {

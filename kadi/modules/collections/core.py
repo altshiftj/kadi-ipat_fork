@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from elasticsearch_dsl import Q
 from flask_login import current_user
 
 from .models import Collection
@@ -20,15 +19,12 @@ from .models import CollectionVisibility
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import acquire_lock
 from kadi.lib.exceptions import KadiPermissionError
-from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.resources.core import create_resource
 from kadi.lib.resources.core import delete_resource
 from kadi.lib.resources.core import purge_resource
 from kadi.lib.resources.core import restore_resource
 from kadi.lib.resources.core import update_resource
-from kadi.lib.resources.utils import search_resources
-from kadi.lib.tags.models import Tag
 
 
 def create_collection(
@@ -177,86 +173,3 @@ def link_collections(parent_collection, child_collection, user=None):
     # parent.
     parent_collection.children.append(child_collection)
     return True
-
-
-def search_collections(
-    query,
-    sort="_score",
-    visibility=None,
-    users=None,
-    tags=None,
-    tag_operator="or",
-    page=1,
-    per_page=10,
-):
-    """Search for and filter all collections that the current user can read.
-
-    Uses :func:`kadi.lib.resources.utils.search_resources`.
-
-    :param query: The search query as string to search for the title, identifier and
-        plain description of the collection.
-    :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
-    :param visibility: (optional) A value to filter the visibility of the searched
-        collections with.
-    :param users: (optional) A list of user IDs the searched collections need to be
-        created by. All given users are filtered using an *OR* operation.
-    :param tags: (optional) A list of tag names to filter the collections with before
-        searching. All given tags are filtered using the operator specified via
-        ``tag_operator``.
-    :param tag_operator: (optional) The operator to filter the tags with. One of
-        ``"or"`` or ``"and"``.
-    :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
-    :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
-    :return: The search results as returned by
-        :func:`kadi.lib.resources.utils.search_resources`.
-    """
-    collections_query = get_permitted_objects(
-        current_user, "read", "collection"
-    ).filter(Collection.state == CollectionState.ACTIVE)
-
-    if visibility in CollectionVisibility.__values__:
-        collections_query = collections_query.filter(
-            Collection.visibility == visibility
-        )
-
-    if users:
-        collections_query = collections_query.filter(Collection.user_id.in_(users))
-
-    if tags:
-        if tag_operator == "and":
-            for tag in tags:
-                collections_query = collections_query.filter(
-                    Collection.tags.any(Tag.name == tag)
-                )
-        else:
-            collections_query = collections_query.join(Collection.tags).filter(
-                Tag.name.in_(tags)
-            )
-
-    collection_ids = [c.id for c in collections_query.with_entities(Collection.id)]
-
-    if query:
-        base_query_params = {
-            "query": query,
-            "fields": [
-                "identifier",
-                "identifier.text",
-                "title",
-                "title.text",
-                "plain_description",
-            ],
-        }
-
-        exact_query = Q("multi_match", boost=5, **base_query_params)
-        fuzzy_query = Q("multi_match", fuzziness="AUTO:2,6", **base_query_params)
-
-        query = Q("bool", should=[exact_query, fuzzy_query])
-
-    return search_resources(
-        Collection,
-        query=query,
-        sort=sort,
-        filter_ids=collection_ids,
-        page=page,
-        per_page=per_page,
-    )

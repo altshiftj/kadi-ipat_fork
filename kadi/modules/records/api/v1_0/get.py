@@ -47,9 +47,7 @@ from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
-from kadi.modules.collections.models import CollectionState
 from kadi.modules.collections.schemas import CollectionSchema
-from kadi.modules.records.core import search_records
 from kadi.modules.records.export import get_export_data
 from kadi.modules.records.files import download_file as _download_file
 from kadi.modules.records.files import stream_files
@@ -65,6 +63,7 @@ from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import RecordLinkSchema
 from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.records.schemas import UploadSchema
+from kadi.modules.records.utils import search_records
 
 
 def _parse_extra_search_queries(extras_str):
@@ -85,15 +84,23 @@ def _parse_extra_search_queries(extras_str):
 @login_required
 @scopes_required("record.read")
 @paginated(page_max=100)
-@qparam("query", parse=strip, description="The search query.")
+@qparam("query", parse=strip, description="A query to search the records with.")
 @qparam(
     "extras",
     default=lambda: [],
     parse=_parse_extra_search_queries,
     description="An URL-encoded array of JSON objects to specify the search within the"
-    " extra metadata of a record.",
+    " extra metadata of a record. See :func:`kadi.modules.records.utils.search_records`"
+    " for an example (in Python syntax).",
 )
-@qparam("sort", default="_score", description="The order of the search results.")
+@qparam(
+    "sort",
+    default="_score",
+    description="The order of the search results. One of ``_score``, ``last_modified``,"
+    " ``-last_modified``, ``created_at``, ``-created_at``, ``title``, ``-title``,"
+    " ``identifier`` or ``-identifier``. Falls back to ``-last_modified`` if no search"
+    " query is given.",
+)
 @qparam(
     "visibility",
     description="A visibility value to filter the records with. One of ``private`` or"
@@ -103,13 +110,15 @@ def _parse_extra_search_queries(extras_str):
     "user",
     multiple=True,
     parse=int,
-    description="User IDs to filter the records with in relation to their creator.",
+    description="User IDs to filter the records with in relation to their creator."
+    " All given users are filtered using an *OR* operation.",
 )
 @qparam(
     "collection",
     multiple=True,
     parse=int,
-    description="Collection IDs to filter the records with.",
+    description="Collection IDs the searched records need to belong to. All given"
+    " collections are filtered using an *OR* operation.",
 )
 @qparam(
     "child_collections",
@@ -122,68 +131,47 @@ def _parse_extra_search_queries(extras_str):
     "type",
     multiple=True,
     parse=[lower, normalize],
-    description="Record types to filter the records with.",
+    description="Record types to filter the records with. All given types are filtered"
+    " using an *OR* operation.",
 )
 @qparam(
     "tag",
     multiple=True,
     parse=[lower, normalize],
-    description="Tags to filter the records with.",
+    description="Tags to filter the records with. All given tags are filtered using the"
+    " operator specified via the **tag_operator**.",
 )
 @qparam(
     "tag_operator",
     default="or",
     parse=[lower, strip],
-    description="The operator to filter the tags with.",
+    description="The operator to filter the tags with. One of ``or`` or ``and``.",
 )
 @qparam(
     "mimetype",
     multiple=True,
     parse=[lower, strip],
-    description="MIME types to filter the records with.",
+    description="MIME types to filter the records with based on their files. All given"
+    " MIME types are filtered using an *OR* operation.",
 )
 @status(200, "Return a paginated list of records.")
 def get_records(page, per_page, qparams):
-    """Get all records the current user can access.
-
-    See :func:`kadi.modules.records.core.search_records` for a more detailed description
-    of some of the query parameters (in Python syntax).
-    """
-    skip_search = False
-
-    if qparams["collection"]:
-        collection_ids_query = (
-            get_permitted_objects(current_user, "read", "collection")
-            .filter(
-                Collection.state == CollectionState.ACTIVE,
-                Collection.id.in_(qparams["collection"]),
-            )
-            .with_entities(Collection.id)
-        )
-        qparams["collection"] = [c.id for c in collection_ids_query]
-
-        # If no valid collection to filter is left, skip the search altogether.
-        if not qparams["collection"]:
-            skip_search = True
-
-    if skip_search:
-        records, total_records = [], 0
-    else:
-        records, total_records = search_records(
-            qparams["query"],
-            extras=qparams["extras"],
-            sort=qparams["sort"],
-            visibility=qparams["visibility"],
-            users=qparams["user"],
-            collections=qparams["collection"],
-            child_collections=qparams["child_collections"],
-            record_types=qparams["type"],
-            tags=qparams["tag"],
-            tag_operator=qparams["tag_operator"],
-            mimetypes=qparams["mimetype"],
-            page=page,
-            per_page=per_page,
-        )
+    """Search for records."""
+    records, total_records = search_records(
+        search_query=qparams["query"],
+        page=page,
+        per_page=per_page,
+        sort=qparams["sort"],
+        visibility=qparams["visibility"],
+        user_ids=qparams["user"],
+        collection_ids=qparams["collection"],
+        child_collections=qparams["child_collections"],
+        record_types=qparams["type"],
+        tags=qparams["tag"],
+        tag_operator=qparams["tag_operator"],
+        mimetypes=qparams["mimetype"],
+        extra_queries=qparams["extras"],
+    )
 
     data = {
         "items": RecordSchema(many=True).dump(records),

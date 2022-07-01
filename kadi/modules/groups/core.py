@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from elasticsearch_dsl import Q
 from flask_login import current_user
 
 from .models import Group
@@ -19,14 +18,11 @@ from .models import GroupState
 from .models import GroupVisibility
 from .utils import delete_group_image
 from kadi.lib.conversion import strip_markdown
-from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.resources.core import create_resource
 from kadi.lib.resources.core import delete_resource
 from kadi.lib.resources.core import purge_resource
 from kadi.lib.resources.core import restore_resource
 from kadi.lib.resources.core import update_resource
-from kadi.lib.resources.utils import search_resources
-from kadi.modules.groups.utils import get_user_groups
 
 
 def create_group(
@@ -120,72 +116,3 @@ def purge_group(group):
     """
     delete_group_image(group)
     purge_resource(group)
-
-
-def search_groups(
-    query,
-    sort="_score",
-    visibility=False,
-    users=None,
-    member_only=False,
-    page=1,
-    per_page=10,
-):
-    """Search for and filter all groups that the current user can read.
-
-    Uses :func:`kadi.lib.resources.utils.search_resources`.
-
-    :param query: The search query as string to search for the title, identifier and
-        plain description of the group.
-    :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
-    :param visibility: (optional) A value to filter the visibility of the searched
-        groups with.
-    :param users: (optional) A list of user IDs the searched groups need to be created
-        by. All given users are filtered using an *OR* operation.
-    :param member_only: (optional) Flag indicating whether to exclude groups without
-        membership.
-    :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
-    :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
-    :return: The search results as returned by
-        :func:`kadi.lib.resources.utils.search_resources`.
-    """
-    if member_only:
-        groups_query = get_user_groups(current_user)
-    else:
-        groups_query = get_permitted_objects(current_user, "read", "group").filter(
-            Group.state == GroupState.ACTIVE
-        )
-
-    if visibility in GroupVisibility.__values__:
-        groups_query = groups_query.filter(Group.visibility == visibility)
-
-    if users:
-        groups_query = groups_query.filter(Group.user_id.in_(users))
-
-    group_ids = [g.id for g in groups_query.with_entities(Group.id)]
-
-    if query:
-        base_query_params = {
-            "query": query,
-            "fields": [
-                "identifier",
-                "identifier.text",
-                "title",
-                "title.text",
-                "plain_description",
-            ],
-        }
-
-        exact_query = Q("multi_match", boost=5, **base_query_params)
-        fuzzy_query = Q("multi_match", fuzziness="AUTO:2,6", **base_query_params)
-
-        query = Q("bool", should=[exact_query, fuzzy_query])
-
-    return search_resources(
-        Group,
-        query=query,
-        sort=sort,
-        filter_ids=group_ids,
-        page=page,
-        per_page=per_page,
-    )

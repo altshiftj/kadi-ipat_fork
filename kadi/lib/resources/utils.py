@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from elasticsearch.exceptions import ConnectionError as ElasticsearchConnectionError
+from elasticsearch_dsl import Q as Query
 from flask import current_app
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
@@ -22,6 +23,137 @@ from kadi.lib.db import NestedTransaction
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
+
+
+def get_filtered_resources(model, visibility=None, user_ids=None, user=None):
+    """Convenience function to get filtered resources of a specific model.
+
+    :param model: The model to filter, one of :class:`.Record`, :class:`.Collection` or
+        :class:`.Group`.
+    :param visibility: (optional) A visibility value to filter the resources with.
+    :param user_ids: (optional) A list of user IDs to filter the creators of the
+        resources with.
+    :param user: (optional) The user to check for any permissions regarding the filtered
+        resources. Defaults to the current user.
+    :return: The filtered resources as query.
+    """
+    user = user if user is not None else current_user
+
+    resources_query = get_permitted_objects(user, "read", model.__tablename__).filter(
+        model.state == const.MODEL_STATE_ACTIVE
+    )
+
+    if visibility in [const.MODEL_VISIBILITY_PRIVATE, const.MODEL_VISIBILITY_PUBLIC]:
+        resources_query = resources_query.filter(model.visibility == visibility)
+
+    if user_ids:
+        resources_query = resources_query.filter(model.user_id.in_(user_ids))
+
+    return resources_query
+
+
+def search_resources(
+    model,
+    search_query=None,
+    page=1,
+    per_page=10,
+    sort="_score",
+    filter_ids=None,
+    extra_es_query=None,
+):
+    """Convenience function to query the search index of a specific model.
+
+    Uses :meth:`.SearchableMixin.search` for the given model.
+
+    :param model: The model to search, one of :class:`.Record`, :class:`.Collection` or
+        :class:`.Group`.
+    :param search_query: (optional) The search query string.
+    :param page: (optional) The current page.
+    :param per_page: (optional) The amount of search results per page.
+    :param sort: (optional) The name of a field to sort on. One of ``"_score"``,
+        ``"last_modified"``, ``"-last_modified"``, ``"created_at"``, ``"-created_at"``,
+        ``"title"``, ``"-title"``, ``"identifier"`` or ``"-identifier"``. Falls back to
+        ``"-last_modified"`` if no search query is given.
+    :param filter_ids: (optional) A list of resource IDs to restrict the search results
+        to.
+    :param extra_es_query: (optional) An additional Elasticsearch DSL query object to
+        combine with the given search query, if applicable.
+    :return: A tuple containing a list of the search results and the total amount of
+        hits.
+    """
+    es_query = None
+
+    if search_query:
+        base_query_params = {
+            "query": search_query,
+            "fields": [
+                "identifier",
+                "identifier.text",
+                "title",
+                "title.text",
+                "plain_description",
+            ],
+        }
+
+        exact_query = Query("multi_match", boost=5, **base_query_params)
+        fuzzy_query = Query("multi_match", fuzziness="AUTO:2,6", **base_query_params)
+
+        es_query = Query("bool", should=[exact_query, fuzzy_query])
+
+    # Combine the basic Elasticsearch DSL query object with the given one using an AND
+    # operation, if applicable.
+    if extra_es_query is not None:
+        if search_query:
+            es_query = Query("bool", must=[es_query, extra_es_query])
+        else:
+            es_query = extra_es_query
+
+    if sort not in [
+        "_score",
+        "last_modified",
+        "-last_modified",
+        "created_at",
+        "-created_at",
+        "title",
+        "-title",
+        "identifier",
+        "-identifier",
+    ]:
+        sort = "_score"
+
+    if sort == "_score":
+        if not search_query:
+            sort = "-last_modified"
+        else:
+            # Sort by score first and by last_modified second.
+            sort = ["_score", "-last_modified"]
+
+    elif sort in ["title", "-title", "identifier", "-identifier"]:
+        # We need to use the keyword field to sort by text property.
+        sort += ".keyword"
+
+    start_index = (page - 1) * per_page
+    end_index = start_index + per_page
+
+    try:
+        return model.search(
+            query=es_query,
+            sort=sort,
+            filter_ids=filter_ids,
+            start=start_index,
+            end=end_index,
+        )
+    except ElasticsearchConnectionError:
+        if not current_app.config["ELASTICSEARCH_ENABLE_FALLBACK"]:
+            return [], 0
+
+        # Use a regular query as fallback that just applies the filtered resource IDs.
+        paginated_resources = (
+            model.query.filter(model.id.in_(filter_ids))
+            .order_by(model.last_modified.desc())
+            .paginate(page, per_page, False)
+        )
+        return paginated_resources.items, paginated_resources.total
 
 
 def add_link(relationship, resource, user=None):
@@ -88,8 +220,8 @@ def get_linked_resources(model, relationship, actions=None, user=None):
     In this context having access to a resource means having read permission for that
     resource.
 
-    :param model: The resource model of which to get the links from, one of
-        :class:`.Record` or :class:`.Collection`.
+    :param model: The model of which to get the links from, one of :class:`.Record` or
+        :class:`.Collection`.
     :param relationship: The many-relationship that represents the linked resources to
         get.
     :param actions: (optional) Further actions to check the access permissions for.
@@ -99,85 +231,18 @@ def get_linked_resources(model, relationship, actions=None, user=None):
     """
     actions = actions if actions is not None else []
     user = user if user is not None else current_user
-    object_name = model.__tablename__
 
     object_ids_query = (
-        get_permitted_objects(user, "read", object_name)
+        get_permitted_objects(user, "read", model.__tablename__)
         .filter(model.state == const.MODEL_STATE_ACTIVE)
         .with_entities(model.id)
     )
 
     for action in set(actions):
         object_ids_query = (
-            get_permitted_objects(user, action, object_name)
+            get_permitted_objects(user, action, model.__tablename__)
             .with_entities(model.id)
             .intersect(object_ids_query)
         )
 
     return relationship.filter(model.id.in_(object_ids_query))
-
-
-def search_resources(
-    model, query=None, sort="_score", filter_ids=None, page=1, per_page=10
-):
-    """Convenience function to query the search index for a specific model.
-
-    Uses :meth:`.SearchableMixin.search` for the given model.
-
-    :param model: The resource model to query, one of :class:`.Record`,
-        :class:`.Collection` or :class:`.Group`.
-    :param query: (optional) See :meth:`.SearchableMixin.search`.
-    :param sort: (optional) The name of a field to sort on. One of ``"_score"``,
-        ``"last_modified"``, ``"-last_modified"``, ``"created_at"``, ``"-created_at"``,
-        ``"title"``, ``"-title"``, ``"identifier"`` or ``"-identifier"``. Defaults to
-        ``"_score"`` if a query is given and to ``"-last_modified"`` otherwise.
-    :param filter_ids: (optional) See :meth:`.SearchableMixin.search`.
-    :param page: (optional) The current page.
-    :param per_page: (optional) Search results per page.
-    :return: A tuple containing a list of the search results and the total amount of
-        hits.
-    """
-    filter_ids = filter_ids if filter_ids is not None else []
-
-    start = (page - 1) * per_page
-    end = start + per_page
-
-    # We assume all models index those fields and they are sortable.
-    if sort not in [
-        "_score",
-        "last_modified",
-        "-last_modified",
-        "created_at",
-        "-created_at",
-        "title",
-        "-title",
-        "identifier",
-        "-identifier",
-    ]:
-        sort = "_score"
-
-    if sort == "_score":
-        if not query:
-            sort = "-last_modified"
-        else:
-            # Sort by score first and by last_modified second.
-            sort = ["_score", "-last_modified"]
-
-    elif sort in ["title", "-title", "identifier", "-identifier"]:
-        # We need to use the keyword field to sort by text property.
-        sort += ".keyword"
-
-    try:
-        return model.search(
-            query=query, sort=sort, filter_ids=filter_ids, start=start, end=end
-        )
-    except ElasticsearchConnectionError:
-        if not current_app.config["ELASTICSEARCH_ENABLE_FALLBACK"]:
-            return [], 0
-
-        paginated_resources = (
-            model.query.filter(model.id.in_(filter_ids))
-            .order_by(model.last_modified.desc())
-            .paginate(page, per_page, False)
-        )
-        return paginated_resources.items, paginated_resources.total

@@ -39,12 +39,12 @@ from kadi.lib.web import download_bytes
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
-from kadi.modules.collections.core import search_collections
 from kadi.modules.collections.export import get_export_data
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.collections.utils import get_child_collection_records
+from kadi.modules.collections.utils import search_collections
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
@@ -53,8 +53,15 @@ from kadi.modules.records.schemas import RecordSchema
 @login_required
 @scopes_required("collection.read")
 @paginated(page_max=100)
-@qparam("query", parse=strip, description="The search query.")
-@qparam("sort", default="_score", description="The order of the search results.")
+@qparam("query", parse=strip, description="A query to search the collections with.")
+@qparam(
+    "sort",
+    default="_score",
+    description="The order of the search results. One of ``_score``, ``last_modified``,"
+    " ``-last_modified``, ``created_at``, ``-created_at``, ``title``, ``-title``,"
+    " ``identifier`` or ``-identifier``. Falls back to ``-last_modified`` if no search"
+    " query is given.",
+)
 @qparam(
     "visibility",
     description="A visibility value to filter the collections with. One of ``private``"
@@ -64,36 +71,34 @@ from kadi.modules.records.schemas import RecordSchema
     "user",
     multiple=True,
     parse=int,
-    description="User IDs to filter the collections with in relation to their creator.",
+    description="User IDs to filter the collections with in relation to their creator."
+    " All given users are filtered using an *OR* operation.",
 )
 @qparam(
     "tag",
     multiple=True,
     parse=[lower, normalize],
-    description="Tags to filter the collections with.",
+    description="Tags to filter the collections with. All given tags are filtered using"
+    " the operator specified via the **tag_operator**.",
 )
 @qparam(
     "tag_operator",
     default="or",
     parse=[lower, strip],
-    description="The operator to filter the tags with.",
+    description="The operator to filter the tags with. One of ``or`` or ``and``.",
 )
 @status(200, "Return a paginated list of collections.")
 def get_collections(page, per_page, qparams):
-    """Get all collections the current user can access.
-
-    See :func:`kadi.modules.collections.core.search_collections` for a more detailed
-    explanation of some of the query parameters (in Python syntax).
-    """
+    """Search for collections."""
     collections, total_collections = search_collections(
-        qparams["query"],
-        sort=qparams["sort"],
-        visibility=qparams["visibility"],
-        users=qparams["user"],
-        tags=qparams["tag"],
-        tag_operator=qparams["tag_operator"],
+        search_query=qparams["query"],
         page=page,
         per_page=per_page,
+        sort=qparams["sort"],
+        visibility=qparams["visibility"],
+        user_ids=qparams["user"],
+        tags=qparams["tag"],
+        tag_operator=qparams["tag_operator"],
     )
 
     data = {
