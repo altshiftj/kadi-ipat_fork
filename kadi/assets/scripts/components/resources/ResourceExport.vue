@@ -34,13 +34,16 @@
         </collapse-item>
       </div>
     </div>
-    <div class="card mb-4 collapse" :id="`collapse-${suffix}`" v-if="isCustomizable">
-      <div class="card-body">
-        <resource-export-filter :resource-type="resourceType"
-                                :extras="extras"
-                                :allow-extras-propagation="exportType === 'json'"
-                                @filter="filter = $event">
-        </resource-export-filter>
+    <div class="collapse mb-4" :id="`collapse-${suffix}`" v-if="isCustomizable">
+      <strong>{{ $t('Export data to exclude') }}</strong>
+      <div class="card mt-1">
+        <div class="card-body">
+          <resource-export-filter :resource-type="resourceType"
+                                  :extras="extras"
+                                  :allow-extras-propagation="exportType === 'json'"
+                                  @filter="filter = $event">
+          </resource-export-filter>
+        </div>
       </div>
     </div>
     <div v-if="!loading" ref="preview">

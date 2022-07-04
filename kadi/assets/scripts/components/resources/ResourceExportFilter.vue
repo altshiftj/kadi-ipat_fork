@@ -14,8 +14,6 @@
 
 <template>
   <div>
-    <strong>{{ $t('Export data to exclude') }}</strong>
-    <hr class="mt-0">
     <div class="form-check form-check-inline">
       <input type="checkbox" class="form-check-input" :id="`user-${suffix}`" v-model="filter.user">
       <label class="form-check-label" :for="`user-${suffix}`">{{ $t('User information') }}</label>

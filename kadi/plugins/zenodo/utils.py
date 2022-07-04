@@ -69,7 +69,7 @@ class BaseZenodoForm(KadiForm):
         ),
     )
 
-    export_filter = ExportFilterField()
+    export_filter = ExportFilterField(_l("Export data to exclude"))
 
 
 class RecordZenodoForm(BaseZenodoForm):

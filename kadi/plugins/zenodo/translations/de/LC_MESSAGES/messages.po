@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-05-12 09:57+0200\n"
+"POT-Creation-Date: 2022-07-04 11:20+0200\n"
 "PO-Revision-Date: 2020-11-03 09:51+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -16,7 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.10.1\n"
+"Generated-By: Babel 2.10.3\n"
 
 #, python-format
 msgid "All resources will be uploaded as type %(em_open)sDataset%(em_close)s."
@@ -54,6 +54,9 @@ msgstr "Beschreibung"
 
 msgid "Error uploading resource."
 msgstr "Fehler beim Hochladen der Ressource."
+
+msgid "Export data to exclude"
+msgstr "Auszuschließende Exportdaten"
 
 msgid ""
 "Furthermore, your current display name will be used as the first author "

@@ -24,12 +24,10 @@
     </span>
   </div>
 </div>
-<div class="card mb-4 collapse" id="collapse-customization">
-  <div class="card-body">
-    <resource-export-field resource-type="record"
-                           name="{{ form.export_filter.name }}"
-                           {% if resource.extras %}:extras="{{ resource.extras | escaped_json }}"{% endif %}>
-    </resource-export-field>
-  </div>
+<div id="collapse-customization" class="collapse">
+  <export-filter-field resource-type="record"
+                       :field="{{ form.export_filter }}"
+                       {% if resource.extras %}:extras="{{ resource.extras | escaped_json }}"{% endif %}>
+  </export-filter-field>
 </div>
 <checkbox-field :field="{{ form.package_data }}"></checkbox-field>
