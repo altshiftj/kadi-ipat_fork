@@ -157,6 +157,8 @@ def search_records(
 
             for tag in tags:
                 tag_filters.append(Record.tags.any(Tag.name == tag))
+
+            records_query = records_query.filter(*tag_filters)
         else:
             # Always fall back to "or" otherwise.
             records_query = records_query.join(Record.tags).filter(Tag.name.in_(tags))
