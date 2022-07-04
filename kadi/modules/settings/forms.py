@@ -133,7 +133,10 @@ class _HomeLayoutSchema(KadiSchema):
     )
 
     visibility = fields.String(
-        required=True, validate=OneOf(["all", "private", "public"])
+        required=True,
+        validate=OneOf(
+            ["all", const.MODEL_VISIBILITY_PRIVATE, const.MODEL_VISIBILITY_PUBLIC]
+        ),
     )
 
     creator = fields.String(required=True, validate=OneOf(["any", "self"]))

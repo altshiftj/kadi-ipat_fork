@@ -36,7 +36,7 @@ class ExtraMapping(InnerDoc):
 
     key = Text(
         required=True,
-        analyzer=MappingMixin.trigram_analyzer,
+        analyzer=MappingMixin.Analyzers.trigram,
         fields={"keyword": Keyword()},
     )
 
@@ -47,7 +47,7 @@ class ExtraMappingString(ExtraMapping):
     See :attr:`.Record.extras`.
     """
 
-    value = Text(analyzer=MappingMixin.trigram_analyzer, fields={"keyword": Keyword()})
+    value = Text(analyzer=MappingMixin.Analyzers.trigram, fields={"keyword": Keyword()})
 
 
 class ExtraMappingInteger(ExtraMapping):
@@ -103,13 +103,13 @@ class RecordMapping(Document, MappingMixin):
 
     identifier = Text(
         required=True,
-        analyzer=MappingMixin.trigram_analyzer,
+        analyzer=MappingMixin.Analyzers.trigram,
         fields={"text": Text(), "keyword": Keyword()},
     )
 
     title = Text(
         required=True,
-        analyzer=MappingMixin.trigram_analyzer,
+        analyzer=MappingMixin.Analyzers.trigram,
         fields={"text": Text(), "keyword": Keyword()},
     )
 

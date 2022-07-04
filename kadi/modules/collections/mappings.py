@@ -21,10 +21,7 @@ from kadi.lib.search.core import MappingMixin
 
 
 class CollectionMapping(Document, MappingMixin):
-    """Search mapping for collections.
-
-    See :class:`.Collection`.
-    """
+    """Search mapping for collections."""
 
     class Meta:
         """Container to store meta class attributes."""
@@ -33,13 +30,13 @@ class CollectionMapping(Document, MappingMixin):
 
     identifier = Text(
         required=True,
-        analyzer=MappingMixin.trigram_analyzer,
+        analyzer=MappingMixin.Analyzers.trigram,
         fields={"text": Text(), "keyword": Keyword()},
     )
 
     title = Text(
         required=True,
-        analyzer=MappingMixin.trigram_analyzer,
+        analyzer=MappingMixin.Analyzers.trigram,
         fields={"text": Text(), "keyword": Keyword()},
     )
 

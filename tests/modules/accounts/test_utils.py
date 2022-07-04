@@ -62,7 +62,7 @@ def test_delete_user_image(dummy_image, dummy_user):
 
 
 def test_get_filtered_user_ids(dummy_user):
-    """Test is users are filtered correctly."""
+    """Test if users are filtered correctly."""
     assert not get_filtered_user_ids("test").all()
     assert get_filtered_user_ids(dummy_user.identity.username).one().id == dummy_user.id
     assert (

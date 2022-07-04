@@ -16,13 +16,13 @@
   <span>
     <span class="badge badge-primary badge-mt-plus font-weight-normal float-right ml-3"
           v-if="!compactLayout && resource.type">
-      <!-- Kind of a hacky check whether we are dealing with a template or not. -->
+      <!-- Check whether we are dealing with a template or a record. -->
       <span v-if="resource.data">{{ resource.type | capitalize }}</span>
       <span v-else>{{ resource.type | truncate(25) }}</span>
     </span>
     <small>
       <i class="fa-solid mr-1"
-         :class="{'fa-lock-open': resource.visibility === 'public', 'fa-lock': resource.visibility === 'private'}">
+         :class="{'fa-lock': resource.visibility === 'private', 'fa-lock-open': resource.visibility === 'public'}">
       </i>
     </small>
     <strong class="wb-break-all">{{ resource.title }}</strong>

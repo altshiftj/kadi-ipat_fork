@@ -34,8 +34,8 @@
                   <div class="col-sm-7">
                     <small>
                       <i class="fa-solid mr-1"
-                         :class="{'fa-lock-open': resource.visibility === 'public',
-                                  'fa-lock': resource.visibility === 'private'}">
+                         :class="{'fa-lock': resource.visibility === 'private',
+                                  'fa-lock-open': resource.visibility === 'public'}">
                       </i>
                     </small>
                     <strong :class="{'mr-2': resource.type}">{{ resource.title }}</strong>

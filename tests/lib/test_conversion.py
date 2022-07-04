@@ -102,7 +102,7 @@ def test_recode_string(value, from_enc, to_enc, result):
 
 @pytest.mark.parametrize("value,result", [(0, 1), (1, 1), (2, 2), (10, 10), (11, 10)])
 def test_clamp(value, result):
-    """Test is values are clamped correctly."""
+    """Test if values are clamped correctly."""
     assert clamp(value, 1, 10) == result
 
 

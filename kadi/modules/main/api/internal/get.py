@@ -92,38 +92,31 @@ def search_resources(qparams):
     """Search for different resources.
 
     Currently used in the base navigation quick search. Supports resources of type
-    :class:`.Record`, :class:`.Collection`, :class:`.Group` and :class:`.Template`. The
-    attributes that will be searched depend on the resource.
+    :class:`.Record`, :class:`.Collection`, :class:`.Template` and :class:`.Group`.
     """
     resource_queries = []
-    for model, endpoint in [
-        (Record, "records.view_record"),
-        (Collection, "collections.view_collection"),
-        (Template, "templates.view_template"),
-        (Group, "groups.view_group"),
-    ]:
-        resources_query = get_permitted_objects(
-            current_user, "read", model.__tablename__
-        ).with_entities(
-            model.id,
-            model.title,
-            model.identifier,
-            model.last_modified.label("last_modified"),
-            db.literal(str(model.Meta.pretty_name)).label("type"),
-            db.literal(endpoint).label("endpoint"),
-        )
 
-        resources_query = resources_query.filter(
-            db.or_(
-                model.title.ilike(f"%{escape_like(qparams['query'])}%"),
-                model.identifier.ilike(f"%{escape_like(qparams['query'])}%"),
+    for model in [Record, Collection, Template, Group]:
+        resources_query = (
+            get_permitted_objects(current_user, "read", model.__tablename__)
+            .filter(
+                model.state == const.MODEL_STATE_ACTIVE,
+                db.or_(
+                    model.title.ilike(f"%{escape_like(qparams['query'])}%"),
+                    model.identifier.ilike(f"%{escape_like(qparams['query'])}%"),
+                ),
+            )
+            .with_entities(
+                model.id,
+                model.title,
+                model.identifier,
+                model.last_modified.label("last_modified"),
+                db.literal(str(model.Meta.pretty_name)).label("type"),
+                db.literal(f"{model.__tablename__}s.view_{model.__tablename__}").label(
+                    "endpoint"
+                ),
             )
         )
-
-        if hasattr(model, "state"):
-            resources_query = resources_query.filter(
-                model.state == const.MODEL_STATE_ACTIVE
-            )
 
         resource_queries.append(resources_query)
 
@@ -135,6 +128,7 @@ def search_resources(qparams):
     )
 
     data = []
+
     for resource in resources:
         data.append(
             {

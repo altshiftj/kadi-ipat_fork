@@ -191,7 +191,7 @@ def get_selected_resources(
     permission for are returned.
 
     :param model: The resource model to search, one of :class:`.Record`,
-        :class:`.Collection` or :class:`.Group`.
+        :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     :param page: (optional) The current page.
     :param filter_term: (optional) A (case insensitive) term to filter the resources by
         their title or identifier.

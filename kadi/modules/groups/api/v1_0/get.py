@@ -236,6 +236,7 @@ def _get_shared_resources(group, model, filter_term):
     ).with_entities(model.id)
 
     objects_query = model.query.filter(
+        model.state == const.MODEL_STATE_ACTIVE,
         model.id.in_(group_object_ids_query),
         model.id.in_(user_object_ids_query),
         db.or_(
@@ -243,9 +244,6 @@ def _get_shared_resources(group, model, filter_term):
             model.identifier.ilike(f"%{escape_like(filter_term)}%"),
         ),
     )
-
-    if hasattr(model, "state"):
-        objects_query = objects_query.filter(model.state == const.MODEL_STATE_ACTIVE)
 
     return objects_query.order_by(model.last_modified.desc())
 

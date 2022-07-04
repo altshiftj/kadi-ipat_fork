@@ -182,6 +182,7 @@ def _get_user_resources(user, model, qparams):
     ).with_entities(model.id)
 
     objects_query = model.query.filter(
+        model.state == const.MODEL_STATE_ACTIVE,
         model.user_id == resource_creator.id,
         model.id.in_(object_ids_query),
         db.or_(
@@ -189,9 +190,6 @@ def _get_user_resources(user, model, qparams):
             model.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
         ),
     )
-
-    if hasattr(model, "state"):
-        objects_query = objects_query.filter(model.state == const.MODEL_STATE_ACTIVE)
 
     return objects_query.order_by(model.last_modified.desc())
 

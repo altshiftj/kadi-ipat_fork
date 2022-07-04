@@ -150,7 +150,7 @@ def get_user_roles(object_name, object_id=None):
 
     :param object_name: The type of the object.
     :param object_id: (optional) The ID of a specific object.
-    :return: The users and corresponding roles of the object(s) as query object.
+    :return: The users and corresponding roles of the object(s) as query.
     """
     user_roles_query = (
         db.session.query(User, Role).join(User.roles).filter(Role.object == object_name)
@@ -169,7 +169,7 @@ def get_group_roles(object_name, object_id=None):
 
     :param object_name: The type of the object.
     :param object_id: (optional) The ID of a specific object.
-    :return: The groups and corresponding roles of the object(s) as query object.
+    :return: The groups and corresponding roles of the object(s) as query.
     """
     group_roles_query = (
         db.session.query(Group, Role)

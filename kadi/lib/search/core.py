@@ -32,11 +32,14 @@ from kadi.lib.utils import get_class_by_name
 class MappingMixin:
     """Mixin for custom search mappings."""
 
-    trigram_analyzer = analyzer(
-        "trigram_analyzer",
-        tokenizer=tokenizer("trigram", "ngram", min_gram=3, max_gram=3),
-        filter=["lowercase"],
-    )
+    class Analyzers:
+        """Container to store common analyzers."""
+
+        trigram = analyzer(
+            "trigram_analyzer",
+            tokenizer=tokenizer("trigram", "ngram", min_gram=3, max_gram=3),
+            filter=["lowercase"],
+        )
 
     @classmethod
     def get_attributes(cls):
@@ -289,7 +292,8 @@ def search_index(index, query=None, sort="_score", filter_ids=None, start=0, end
     """Query a specific search index.
 
     :param index: The name of the search index.
-    :param query: (optional) The search query in form of an Elasticsearch DSL query.
+    :param query: (optional) The search query in form of an Elasticsearch DSL query
+        object.
     :param sort: (optional) The name of a field or a list of multiple fields to sort on.
     :param filter_ids: (optional) A list of IDs to restrict the search results to.
     :param start: (optional) The start index of the results to return.

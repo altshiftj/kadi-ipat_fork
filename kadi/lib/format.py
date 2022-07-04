@@ -95,14 +95,14 @@ def timestamp(date_time=None, include_micro=False):
     :return: The formatted timestamp string.
     """
     fmt = "%Y%m%d%H%M%S"
+
     if include_micro:
         fmt += "%f"
 
     if date_time is None:
         date_time = utcnow()
 
-    date_time = date_time.astimezone(timezone.utc)
-    return date_time.strftime(fmt)
+    return date_time.astimezone(timezone.utc).strftime(fmt)
 
 
 def pretty_type_name(cls_or_string):

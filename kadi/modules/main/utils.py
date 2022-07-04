@@ -139,11 +139,6 @@ def _get_resource_data(resource_config, user):
         resources_query = model.query.filter(model.user_id == user.id)
         endpoint_args["user"] = user.id
 
-    if hasattr(model, "state"):
-        resources_query = resources_query.filter(
-            model.state == const.MODEL_STATE_ACTIVE
-        )
-
     if resource_config["visibility"] != "all":
         resources_query = resources_query.filter(
             model.visibility == resource_config["visibility"]
@@ -151,7 +146,8 @@ def _get_resource_data(resource_config, user):
         endpoint_args["visibility"] = resource_config["visibility"]
 
     resources = (
-        resources_query.order_by(model.last_modified.desc())
+        resources_query.filter(model.state == const.MODEL_STATE_ACTIVE)
+        .order_by(model.last_modified.desc())
         .limit(resource_config["max_items"])
         .all()
     )

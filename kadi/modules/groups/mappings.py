@@ -21,10 +21,7 @@ from kadi.lib.search.core import MappingMixin
 
 
 class GroupMapping(Document, MappingMixin):
-    """Search mapping for groups.
-
-    See :class:`.Group`.
-    """
+    """Search mapping for groups."""
 
     class Meta:
         """Container to store meta class attributes."""
@@ -33,13 +30,13 @@ class GroupMapping(Document, MappingMixin):
 
     identifier = Text(
         required=True,
-        analyzer=MappingMixin.trigram_analyzer,
+        analyzer=MappingMixin.Analyzers.trigram,
         fields={"text": Text(), "keyword": Keyword()},
     )
 
     title = Text(
         required=True,
-        analyzer=MappingMixin.trigram_analyzer,
+        analyzer=MappingMixin.Analyzers.trigram,
         fields={"text": Text(), "keyword": Keyword()},
     )
 
