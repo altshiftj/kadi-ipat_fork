@@ -80,7 +80,7 @@ from kadi.modules.templates.schemas import TemplateSchema
 )
 @status(200, "Return a paginated list of groups.")
 def get_groups(page, per_page, qparams):
-    """Search for groups."""
+    """Search and filter for groups."""
     groups, total_groups = search_groups(
         search_query=qparams["query"],
         page=page,

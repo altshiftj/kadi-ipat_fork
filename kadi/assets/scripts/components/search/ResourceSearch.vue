@@ -40,7 +40,9 @@
                     </small>
                     <strong :class="{'mr-2': resource.type}">{{ resource.title }}</strong>
                     <span class="badge badge-primary badge-mt-minus font-weight-normal" v-if="resource.type">
-                      {{ resource.type | truncate(25) }}
+                      <!-- Check whether we are dealing with a template or a record. -->
+                      <span v-if="resource.data">{{ resource.type | capitalize }}</span>
+                      <span v-else>{{ resource.type | truncate(25) }}</span>
                     </span>
                     <p>@{{ resource.identifier }}</p>
                   </div>

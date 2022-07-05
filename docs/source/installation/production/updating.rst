@@ -76,6 +76,26 @@ additional pre- or post-installation/configuration steps for existing installati
 a full list of changes, please also refer to the :ref:`release history
 <release-history>`.
 
+Version 0.26.0
+~~~~~~~~~~~~~~
+
+* Full-text search functionality was added for templates. In order to index existing
+  templates, the Kadi CLI can be used:
+
+  .. code-block:: bash
+
+    sudo su - kadi                  # Switch to the kadi user
+    kadi search reindex -m template # Reindex all existing template data
+
+  Note that interrupting the command may lead to orphaned indices being created, which
+  can be deleted manually by using:
+
+  .. code-block:: bash
+
+    sudo su - kadi             # Switch to the kadi user
+    kadi search ls             # List all search indices
+    kadi search remove <index> # Remove all search indices specified by <index>
+
 Version 0.21.0
 ~~~~~~~~~~~~~~
 

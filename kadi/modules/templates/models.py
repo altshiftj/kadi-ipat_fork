@@ -17,6 +17,7 @@ import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import StateTimestampMixin
+from kadi.lib.search.core import SearchableMixin
 from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum
 from kadi.modules.records.extras import ExtrasJSONB
@@ -40,7 +41,7 @@ class TemplateState(StringEnum):
     __values__ = [const.MODEL_STATE_ACTIVE, const.MODEL_STATE_DELETED]
 
 
-class Template(SimpleReprMixin, StateTimestampMixin, db.Model):
+class Template(SimpleReprMixin, SearchableMixin, StateTimestampMixin, db.Model):
     """Model to represent templates."""
 
     class Meta:
@@ -51,6 +52,9 @@ class Template(SimpleReprMixin, StateTimestampMixin, db.Model):
 
         representation = ["id", "user_id", "identifier", "visibility", "type", "state"]
         """See :class:`.SimpleReprMixin`."""
+
+        search_mapping = "kadi.modules.templates.mappings.TemplateMapping"
+        """See :class:`.SearchableMixin`."""
 
         revision = ["identifier", "title", "description", "visibility", "data", "state"]
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""

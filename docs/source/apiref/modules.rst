@@ -176,8 +176,14 @@ Templates
 .. automodule:: kadi.modules.templates.forms
     :members:
 
+.. automodule:: kadi.modules.templates.mappings
+    :members:
+
 .. automodule:: kadi.modules.templates.models
     :members:
 
 .. automodule:: kadi.modules.templates.schemas
+    :members:
+
+.. automodule:: kadi.modules.templates.utils
     :members:

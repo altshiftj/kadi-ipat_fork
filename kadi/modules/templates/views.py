@@ -46,12 +46,22 @@ from kadi.modules.templates.models import TemplateType
 
 @bp.get("")
 @login_required
-def templates():
+@qparam("user", multiple=True, parse=int)
+def templates(qparams):
     """Template overview page.
 
-    Allows users to filter for templates or create new ones.
+    Allows users to search and filter for templates or create new ones.
     """
-    return render_template("templates/templates.html", title=_("Templates"))
+    users = []
+
+    if qparams["user"]:
+        users = User.query.filter(User.id.in_(qparams["user"]))
+
+    return render_template(
+        "templates/templates.html",
+        title=_("Templates"),
+        js_resources={"users": [(u.id, f"@{u.identity.username}") for u in users]},
+    )
 
 
 @bp.route("/new/<type>", methods=["GET", "POST"])

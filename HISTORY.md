@@ -13,6 +13,9 @@
 * Added revision functionality to templates, including corresponding API
   endpoints to retrieve template revisions.
 * Added a new plugin hook `kadi_get_scripts` to add custom scripts.
+* Added a new overview page for templates supporting improved filter
+  functionality and full-text search. The corresponding API endpoint to
+  retrieve templates was adapted accordingly.
 
 **Changes**
 

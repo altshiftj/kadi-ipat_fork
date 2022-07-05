@@ -15,7 +15,6 @@ from flask_login import current_user
 from flask_login import login_required
 
 import kadi.lib.constants as const
-from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.api.core import json_error_response
@@ -26,8 +25,6 @@ from kadi.lib.api.utils import status
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
-from kadi.lib.db import escape_like
-from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import get_resource_group_roles
@@ -41,42 +38,57 @@ from kadi.modules.templates.export import get_export_data
 from kadi.modules.templates.models import Template
 from kadi.modules.templates.models import TemplateState
 from kadi.modules.templates.schemas import TemplateSchema
+from kadi.modules.templates.utils import search_templates
 
 
 @bp.get("/templates")
 @login_required
 @scopes_required("template.read")
-@paginated
+@paginated(page_max=100)
+@qparam("query", parse=strip, description="A query to search the templates with.")
 @qparam(
-    "filter",
-    parse=normalize,
-    description="A query to filter the templates by their title or identifier.",
+    "sort",
+    default="_score",
+    description="The order of the search results. One of ``_score``, ``last_modified``,"
+    " ``-last_modified``, ``created_at``, ``-created_at``, ``title``, ``-title``,"
+    " ``identifier`` or ``-identifier``. Falls back to ``-last_modified`` if no search"
+    " query is given.",
 )
-@status(
-    200,
-    "Return a paginated list of templates, sorted by last modification date in"
-    " descending order.",
+@qparam(
+    "visibility",
+    description="A visibility value to filter the templates with. One of ``private``"
+    " or ``public``.",
 )
+@qparam(
+    "user",
+    multiple=True,
+    parse=int,
+    description="User IDs to filter the templates with in relation to their creator."
+    " All given users are filtered using an *OR* operation.",
+)
+@qparam(
+    "type",
+    description="A type value to filter the templates with. One of ``record`` or"
+    " ``extras``.",
+)
+@status(200, "Return a paginated list of templates.")
 def get_templates(page, per_page, qparams):
-    """Get all templates the current user can access."""
-    paginated_templates = (
-        get_permitted_objects(current_user, "read", "template")
-        .filter(
-            Template.state == TemplateState.ACTIVE,
-            db.or_(
-                Template.title.ilike(f"%{escape_like(qparams['filter'])}%"),
-                Template.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
-            ),
-        )
-        .order_by(Template.last_modified.desc())
-        .paginate(page, per_page, False)
+    """Search and filter for templates."""
+    templates, total_templates = search_templates(
+        search_query=qparams["query"],
+        page=page,
+        per_page=per_page,
+        sort=qparams["sort"],
+        visibility=qparams["visibility"],
+        user_ids=qparams["user"],
+        template_type=qparams["type"],
     )
 
     data = {
-        "items": TemplateSchema(many=True).dump(paginated_templates.items),
+        "items": TemplateSchema(many=True).dump(templates),
         "_actions": {"new_template": url_for("api.new_template")},
         **create_pagination_data(
-            paginated_templates.total, page, per_page, "api.get_templates", **qparams
+            total_templates, page, per_page, "api.get_templates", **qparams
         ),
     }
 

@@ -156,7 +156,7 @@ def _parse_extra_search_queries(extras_str):
 )
 @status(200, "Return a paginated list of records.")
 def get_records(page, per_page, qparams):
-    """Search for records."""
+    """Search and filter for records."""
     records, total_records = search_records(
         search_query=qparams["query"],
         page=page,

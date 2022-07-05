@@ -155,10 +155,6 @@ def _get_resource_data(resource_config, user):
     if not resources:
         return None
 
-    # The template search page does not support these search filter arguments yet.
-    if resource_type == "template":
-        endpoint_args = {}
-
     return {
         "title": str(resource_type_meta["title"]),
         "url": url_for(resource_type_meta["endpoint"], **endpoint_args),

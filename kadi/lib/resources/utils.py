@@ -28,8 +28,8 @@ from kadi.lib.permissions.core import has_permission
 def get_filtered_resources(model, visibility=None, user_ids=None, user=None):
     """Convenience function to get filtered resources of a specific model.
 
-    :param model: The model to filter, one of :class:`.Record`, :class:`.Collection` or
-        :class:`.Group`.
+    :param model: The model to filter, one of :class:`.Record`, :class:`.Collection`,
+        :class:`.Template` or :class:`.Group`.
     :param visibility: (optional) A visibility value to filter the resources with.
     :param user_ids: (optional) A list of user IDs to filter the creators of the
         resources with.
@@ -65,8 +65,8 @@ def search_resources(
 
     Uses :meth:`.SearchableMixin.search` for the given model.
 
-    :param model: The model to search, one of :class:`.Record`, :class:`.Collection` or
-        :class:`.Group`.
+    :param model: The model to search, one of :class:`.Record`, :class:`.Collection`,
+        :class:`.Template` or :class:`.Group`.
     :param search_query: (optional) The search query string.
     :param page: (optional) The current page.
     :param per_page: (optional) The amount of search results per page.

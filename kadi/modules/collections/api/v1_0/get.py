@@ -89,7 +89,7 @@ from kadi.modules.records.schemas import RecordSchema
 )
 @status(200, "Return a paginated list of collections.")
 def get_collections(page, per_page, qparams):
-    """Search for collections."""
+    """Search and filter for collections."""
     collections, total_collections = search_collections(
         search_query=qparams["query"],
         page=page,

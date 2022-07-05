@@ -15,10 +15,11 @@
 {% extends "templates/base.html" %}
 
 {% block content %}
+  <search-form class="mb-4" @search="search"></search-form>
   <div class="row">
-    {% if can_create_templates %}
-      <div class="col-lg-4 mb-4 mb-lg-0">
-        <div class="dropdown">
+    <div class="col-xl-4">
+      {% if can_create_templates %}
+        <div class="dropdown mb-4">
           <button type="button" class="btn btn-primary btn-block dropdown-toggle" data-toggle="dropdown">
             <i class="fa-solid fa-square-plus"></i> {% trans %}Create new template{% endtrans %}
           </button>
@@ -31,63 +32,55 @@
             </a>
           </div>
         </div>
+      {% endif %}
+
+      <search-per-page class="mb-4" @search="search"></search-per-page>
+      <div class="mb-2">
+        <collapse-item class="btn btn-sm btn-block btn-light" id="filter-toggle">
+          {% trans %}Toggle filters{% endtrans %}
+        </collapse-item>
       </div>
-      <div class="col-lg-8">
-    {% else %}
-      <div class="col-lg-12">
-    {% endif %}
-        <div class="input-group">
-          <input id="filter-input"
-                 class="form-control"
-                 placeholder="{% trans %}Filter templates by title or identifier{% endtrans %}"
-                 v-model="filter">
-          <clear-button input-id="filter-input" :input="filter" @clear-input="filter = ''"></clear-button>
-        </div>
+      <div id="filter-toggle" class="collapse show">
+        <search-selection class="mb-4"
+                          param="visibility"
+                          title="{% trans %}Filter by visibility{% endtrans %}"
+                          :choices="[['', '{% trans %}All{% endtrans %}'],
+                                     ['private', '{% trans %}Private{% endtrans %}'],
+                                     ['public', '{% trans %}Public{% endtrans %}']]"
+                          @search="search">
+        </search-selection>
+        <search-filter class="mb-4"
+                       param="user"
+                       endpoint="{{ url_for('api.select_users') }}"
+                       title="{% trans %}Filter by creator{% endtrans %}"
+                       placeholder="{% trans %}Select users{% endtrans %}"
+                       :initial-values="kadi.js_resources.users"
+                       @search="search">
+        </search-filter>
+        <search-selection class="mb-4"
+                          param="type"
+                          title="{% trans %}Filter by type{% endtrans %}"
+                          :choices="[['', '{% trans %}All{% endtrans %}'],
+                                     ['record', '{% trans %}Record{% endtrans %}'],
+                                     ['extras', '{% trans %}Extras{% endtrans %}']]"
+                          @search="search">
+        </search-selection>
       </div>
+    </div>
+    <div class="col-xl-8">
+      <resource-search endpoint="{{ url_for('api.get_templates') }}" ref="search"></resource-search>
+    </div>
   </div>
-  <br>
-  <dynamic-pagination endpoint="{{ url_for('api.get_templates') }}"
-                      placeholder="{% trans %}No templates.{% endtrans %}"
-                      :args="{filter: filter}"
-                      :per-page="12">
-    <template #default="paginationProps">
-      <card-deck :items="paginationProps.items">
-        <template #default="props">
-          <div class="card-body">
-            <a :href="props.item._links.view" class="stretched-link">
-              <span class="badge badge-primary badge-mt-plus font-weight-normal float-right ml-3">
-                {$ props.item.type | capitalize $}
-              </span>
-              <i class="fa-solid mr-1"
-                 :class="{'fa-lock-open': props.item.visibility === 'public',
-                          'fa-lock': props.item.visibility === 'private'}">
-              </i>
-              <span class="h5">
-                <strong>{$ props.item.title | truncate(100) $}</strong>
-              </span>
-              <p>@{$ props.item.identifier $}</p>
-              <div class="elevated">
-                {% trans %}Created by{% endtrans %} <identity-popover :user="props.item.creator"></identity-popover>
-              </div>
-            </a>
-          </div>
-          <div class="card-footer py-1">
-            <small class="text-muted">
-              {% trans %}Last modified{% endtrans %} <from-now :timestamp="props.item.last_modified"></from-now>
-            </small>
-          </div>
-        </template>
-      </card-deck>
-    </template>
-  </dynamic-pagination>
 {% endblock %}
 
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
     new Vue({
       el: '#vm',
-      data: {
-        filter: '',
+      methods: {
+        search() {
+          this.$refs.search.search();
+        },
       },
     });
   </script>
