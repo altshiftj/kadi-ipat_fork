@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from datetime import timedelta
-
 from flask import current_app
 from flask_babel import force_locale
 from flask_login import current_user
@@ -25,68 +23,8 @@ from kadi.lib.publication import publish_resource
 from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
-from kadi.lib.utils import utcnow
 from kadi.lib.web import get_locale
-from kadi.modules.accounts.core import purge_user
 from kadi.modules.accounts.models import User
-from kadi.modules.accounts.models import UserState
-from kadi.modules.collections.core import purge_collection
-from kadi.modules.collections.models import Collection
-from kadi.modules.groups.core import purge_group
-from kadi.modules.groups.models import Group
-from kadi.modules.records.core import purge_record
-from kadi.modules.records.models import Record
-from kadi.modules.records.utils import clean_files
-from kadi.modules.templates.core import purge_template
-from kadi.modules.templates.models import Template
-
-
-def _purge_resources(model, purge_func, inside_task):
-    expiration_date = utcnow() - timedelta(
-        seconds=current_app.config["RESOURCES_MAX_AGE"]
-    )
-    resources = model.query.filter(
-        model.state == const.MODEL_STATE_DELETED, model.last_modified < expiration_date
-    )
-
-    if inside_task and resources.count() > 0:
-        current_app.logger.info(
-            f"Purging {resources.count()} expired {model.__tablename__}(s)."
-        )
-
-    for resource in resources:
-        purge_func(resource)
-
-
-def clean_resources(inside_task=False):
-    """Clean all deleted users and expired, deleted resources.
-
-    Note that this function issues one or more database commits.
-
-    :param inside_task: (optional) A flag indicating whether the function is executed in
-        a task. In that case, additional information will be logged.
-    """
-
-    # Purge deleted users.
-    users = User.query.filter(User.state == UserState.DELETED)
-
-    if inside_task and users.count() > 0:
-        current_app.logger.info(f"Purging {users.count()} deleted user(s).")
-
-    for user in users:
-        purge_user(user)
-
-    # Purge expired resources.
-    _purge_resources(Record, purge_record, inside_task)
-    _purge_resources(Collection, purge_collection, inside_task)
-    _purge_resources(Template, purge_template, inside_task)
-    _purge_resources(Group, purge_group, inside_task)
-
-
-@celery.task(name="kadi.resources.clean_resources")
-def _clean_resources_task(**kwargs):
-    clean_resources(inside_task=True)
-    clean_files(inside_task=True)
 
 
 @celery.task(
@@ -142,7 +80,8 @@ def start_publish_resource_task(
     Note that this function issues one or more database commits.
 
     :param provider: The unique name of the publication provider.
-    :param resource: The :class:`.Record` or :class:`.Collection` to publish.
+    :param resource: The resource to publish. An instance of :class:`.Record` or
+        :class:`.Collection`.
     :param form_data: (optional) Form data as dictionary to customize the publication
         process.
     :param user: (optional) The user that started the task. Defaults to the current

@@ -203,7 +203,8 @@ def purge_record(id):
         return json_error_response(404)
 
     # In case it takes longer to actually purge the record, this way it will not show up
-    # as a deleted resource anymore.
+    # as a deleted resource anymore and will not be picked up by the periodic cleanup
+    # task (even if unlikely).
     record.state = RecordState.PURGED
 
     if not start_purge_record_task(record):

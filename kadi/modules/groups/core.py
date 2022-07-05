@@ -16,7 +16,6 @@ from flask_login import current_user
 from .models import Group
 from .models import GroupState
 from .models import GroupVisibility
-from .utils import delete_group_image
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.resources.core import create_resource
 from kadi.lib.resources.core import delete_resource
@@ -114,5 +113,7 @@ def purge_group(group):
 
     :param group: The group to purge.
     """
+    from .utils import delete_group_image
+
     delete_group_image(group)
     purge_resource(group)

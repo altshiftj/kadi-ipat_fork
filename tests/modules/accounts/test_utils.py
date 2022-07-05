@@ -16,6 +16,9 @@ import os
 from flask_login import current_user
 
 from kadi.lib.storage.misc import create_misc_storage
+from kadi.modules.accounts.models import User
+from kadi.modules.accounts.models import UserState
+from kadi.modules.accounts.utils import clean_users
 from kadi.modules.accounts.utils import delete_user_image
 from kadi.modules.accounts.utils import get_filtered_user_ids
 from kadi.modules.accounts.utils import login_user
@@ -68,3 +71,15 @@ def test_get_filtered_user_ids(dummy_user):
     assert (
         get_filtered_user_ids(dummy_user.identity.displayname).one().id == dummy_user.id
     )
+
+
+def test_clean_users(dummy_user):
+    """Test if cleaning users works correctly."""
+    clean_users()
+
+    assert User.query.one()
+
+    dummy_user.state = UserState.DELETED
+    clean_users()
+
+    assert not User.query.all()

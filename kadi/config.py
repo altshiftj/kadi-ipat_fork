@@ -29,7 +29,7 @@ class BaseConfig:
 
     CELERY_BEAT_SCHEDULE = {
         "clean-resources-periodically": {
-            "task": "kadi.resources.clean_resources",
+            "task": "kadi.main.clean_resources",
             "schedule": crontab(minute="*/15"),
         },
     }

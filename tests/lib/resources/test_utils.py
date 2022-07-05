@@ -12,15 +12,23 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import pytest
+from flask import current_app
 
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import add_role
 from kadi.lib.resources.utils import add_link
+from kadi.lib.resources.utils import clean_resources
 from kadi.lib.resources.utils import get_filtered_resources
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.resources.utils import remove_link
+from kadi.modules.collections.core import delete_collection
 from kadi.modules.collections.models import Collection
+from kadi.modules.groups.core import delete_group
+from kadi.modules.groups.models import Group
+from kadi.modules.records.core import delete_record
 from kadi.modules.records.models import Record
+from kadi.modules.templates.core import delete_template
+from kadi.modules.templates.models import Template
 
 
 def test_get_filtered_resources(dummy_record, dummy_user):
@@ -108,3 +116,28 @@ def test_get_linked_resources(dummy_collection, dummy_record, dummy_user, new_us
         Collection, dummy_record.collections, user=user, actions=["link"]
     )
     assert not linked_resources.all()
+
+
+def test_clean_resources(
+    monkeypatch, dummy_collection, dummy_group, dummy_record, dummy_template, dummy_user
+):
+    """Test if cleaning resources works correctly."""
+    delete_collection(dummy_collection, user=dummy_user)
+    delete_group(dummy_group, user=dummy_user)
+    delete_record(dummy_record, user=dummy_user)
+    delete_template(dummy_template, user=dummy_user)
+
+    clean_resources()
+
+    assert Collection.query.one()
+    assert Group.query.one()
+    assert Record.query.one()
+    assert Template.query.one()
+
+    monkeypatch.setitem(current_app.config, "RESOURCES_MAX_AGE", 0)
+    clean_resources()
+
+    assert not Collection.query.all()
+    assert not Group.query.all()
+    assert not Record.query.all()
+    assert not Template.query.all()

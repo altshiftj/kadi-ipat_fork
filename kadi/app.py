@@ -56,7 +56,6 @@ from kadi.lib.permissions.models import Role
 from kadi.lib.permissions.models import RoleRule
 from kadi.lib.permissions.tasks import _apply_role_rules_task
 from kadi.lib.permissions.utils import get_object_roles
-from kadi.lib.resources.tasks import _clean_resources_task
 from kadi.lib.resources.tasks import _publish_resource_task
 from kadi.lib.revisions.core import setup_revisions
 from kadi.lib.revisions.models import Revision
@@ -80,6 +79,7 @@ from kadi.modules.accounts.providers.core import init_auth_providers
 from kadi.modules.accounts.utils import json_user
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
+from kadi.modules.main.tasks import _clean_resources_task
 from kadi.modules.notifications.models import Notification
 from kadi.modules.notifications.tasks import _send_mail_task
 from kadi.modules.records.models import Chunk

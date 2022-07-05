@@ -83,6 +83,9 @@ Groups
 Main
 ----
 
+.. automodule:: kadi.modules.main.tasks
+    :members:
+
 .. automodule:: kadi.modules.main.utils
     :members:
 

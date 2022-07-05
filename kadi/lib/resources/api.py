@@ -97,8 +97,8 @@ def add_role(subject, resource, role_name, user=None):
     Note that this function may issue a database commit.
 
     :param subject: See :func:`kadi.lib.permissions.utils.add_role`.
-    :param resource: The resource the role refers to, an instance of :class:`.Record`,
-        :class:`.Collection`, :class:`.Group` or :class:`.Template`.
+    :param resource: The resource the role refers to. An instance of :class:`.Record`,
+        :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     :param role_name: See :func:`kadi.lib.permissions.utils.add_role`.
     :param user: (optional) The user performing the operation. Defaults to the current
         user.
@@ -136,8 +136,8 @@ def remove_role(subject, resource):
     Note that this function may issue a database commit.
 
     :param subject: See :func:`kadi.lib.permissions.utils.remove_role`.
-    :param resource: The resource the role refers to, an instance of :class:`.Record`,
-        :class:`.Collection`, :class:`.Group` or :class:`.Template`.
+    :param resource: The resource the role refers to. An instance of :class:`.Record`,
+        :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     :return: A JSON response depending on the success of the operation.
     """
     if isinstance(subject, User) and subject == resource.creator:
@@ -161,8 +161,8 @@ def change_role(subject, resource, role_name):
     Note that this function may issue a database commit or rollback.
 
     :param subject: The user or group.
-    :param resource: The resource the role refers to, an instance of :class:`.Record`,
-        :class:`.Collection`, :class:`.Group` or :class:`.Template`.
+    :param resource: The resource the role refers to. An instance of :class:`.Record`,
+        :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     :param role_name: The name of the role to change.
     :return: A JSON response depending on the success of the operation.
     """
@@ -270,8 +270,8 @@ def get_resource_user_roles(
 ):
     """Get the paginated user roles of a resource.
 
-    :param resource: The resource to get the user roles of. One of :class:`.Record`,
-        :class:`.Collection` or :class:`.Template`.
+    :param resource: The resource to get the user roles of. An instance of
+        :class:`.Record`, :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     :param page: (optional) The current page.
     :param per_page: (optional) Items per page.
     :param filter_term: (optional) A (case insensitive) term to filter the users by
@@ -314,8 +314,8 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
     of the user allow them to. Since such groups should still be listed, we include them
     using a limited subset of group attributes.
 
-    :param resource: The resource to get the group roles of. One of :class:`.Record`,
-        :class:`.Collection` or :class:`.Template`.
+    :param resource: The resource to get the group roles of. An instance of
+        :class:`.Record`, :class:`.Collection` or :class:`.Template`.
     :param page: (optional) The current page.
     :param per_page: (optional) Items per page.
     :param filter_term: (optional) A query to filter the groups by their title or

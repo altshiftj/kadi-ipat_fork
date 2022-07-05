@@ -16,6 +16,8 @@ from uuid import uuid4
 from flask import current_app
 from flask_login import login_user as _login_user
 
+from .models import User
+from .models import UserState
 from .schemas import UserSchema
 from kadi.ext.db import db
 from kadi.lib.db import escape_like
@@ -107,3 +109,22 @@ def get_filtered_user_ids(filter_term):
         identity_queries.append(identities_query)
 
     return identity_queries[0].union(*identity_queries[1:])
+
+
+def clean_users(inside_task=False):
+    """Clean all deleted users.
+
+    Note that this function may issue one or more database commits.
+
+    :param inside_task: (optional) A flag indicating whether the function is executed in
+        a task. In that case, additional information will be logged.
+    """
+    from .core import purge_user
+
+    users = User.query.filter(User.state == UserState.DELETED)
+
+    if inside_task and users.count() > 0:
+        current_app.logger.info(f"Cleaning {users.count()} deleted user(s).")
+
+    for user in users:
+        purge_user(user)

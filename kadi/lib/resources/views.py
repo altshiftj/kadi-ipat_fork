@@ -33,7 +33,7 @@ def add_links(relationship, model, resource_ids, user=None):
     but silently ignores any errors.
 
     :param relationship: See :func:`kadi.lib.resources.utils.add_link`.
-    :param model: The model of which the resources to append are instances of, one of
+    :param model: The model of which the resources to append are instances of. One of
         :class:`.Record` or :class:`.Collection`.
     :param resource_ids: A list of resource IDs that should be linked referring to
         instances of the given model.
@@ -58,10 +58,10 @@ def add_roles(model, subject_ids, resource, role_name, user=None):
     For ease of use in view functions. Uses
     :func:`kadi.lib.permissions.utils.add_role` but silently ignores any errors.
 
-    :param model: The model of the subject, one of :class:`.User` or :class:`.Group`.
+    :param model: The model of the subject. One of :class:`.User` or :class:`.Group`.
     :param subject_ids: A list of subject IDs that the role should be added to.
     :param resource: The resource the role refers to, an instance of :class:`.Record`,
-        :class:`.Collection`, :class:`.Group` or :class:`.Template`.
+        :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     :param user: (optional) The user performing the operation. Defaults to the current
         user.
     :param role_name: See :func:`kadi.lib.permissions.utils.add_role`.
@@ -93,10 +93,10 @@ def remove_roles(model, subject_ids, resource):
     :func:`kadi.lib.permissions.utils.remove_role`. In case of users, the resource
     creator's role will always stay intact.
 
-    :param model: The model of the subject, one of :class:`.User` or :class:`.Group`.
+    :param model: The model of the subject. One of :class:`.User` or :class:`.Group`.
     :param subject_ids: A list of subject IDs that the role should be removed from.
     :param resource: The resource the role refers to, an instance of :class:`.Record`,
-        :class:`.Collection`, :class:`.Group` or :class:`.Template`.
+        :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     """
     subjects = model.query.filter(model.id.in_(subject_ids))
 
@@ -113,7 +113,7 @@ def copy_roles(resource, resource_id):
     roles of groups that the creator can read are copied.
 
     :param resource: The resource the new roles should be added to. An instance of
-        :class:`.Record`, :class:`.Collection` or :class:`.Group`.
+        :class:`.Record` or :class:`.Collection`.
     :param resource_id: The ID of the resource to copy the roles from. The type of this
         object will always be the same than the one of ``resource``.
     """

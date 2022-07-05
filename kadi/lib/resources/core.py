@@ -27,13 +27,14 @@ from kadi.plugins.utils import signal_resource_change
 
 
 def create_resource(model, creator=None, **kwargs):
-    r"""Create a new resource.
+    r"""Convenience function to create a new resource.
 
     This will also create all default permissions of the resource.
 
     Note that this function issues a database commit or rollback.
 
-    :param model: The model that represents the type of the new resource.
+    :param model: The model that represents the type of the new resource. One of
+        :class:`.Record`, :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     :param creator: (optional) The user that created the resource. Defaults to the
         current user.
     :param \**kwargs: Keyword arguments that will be used to intialize the data of the
@@ -72,11 +73,12 @@ def create_resource(model, creator=None, **kwargs):
 
 
 def update_resource(resource, user=None, **kwargs):
-    r"""Update an existing resource.
+    r"""Convenience function to update an existing resource.
 
     Note that this function may issue a database commit or rollback.
 
-    :param resource: The resource to update.
+    :param resource: The resource to update. An instance of :class:`.Record`,
+        :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     :param user: (optional) The user that triggered the update. Defaults to the current
         user.
     :param \**kwargs: Keyword arguments that will be passed to
@@ -117,13 +119,14 @@ def update_resource(resource, user=None, **kwargs):
 
 
 def delete_resource(resource, user=None):
-    """Delete an existing resource.
+    """Convenience function to delete an existing resource.
 
     This will perform a soft deletion, i.e. only the resource's state will be changed.
 
     Note that this function issues a database commit.
 
-    :param resource: The resource to delete.
+    :param resource: The resource to delete. An instance of :class:`.Record`,
+        :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     :param user: (optional) The user that triggered the deletion. Defaults to the
         current user.
     """
@@ -142,11 +145,12 @@ def delete_resource(resource, user=None):
 
 
 def restore_resource(resource, user=None):
-    """Restore a deleted resource.
+    """Convenience function to restore a deleted resource.
 
     Note that this function issues a database commit.
 
-    :param resource: The resource to restore.
+    :param resource: The resource to restore. An instance of :class:`.Record`,
+        :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     :param user: (optional) The user that triggered the restoration. Defaults to the
         current user.
     """
@@ -165,13 +169,14 @@ def restore_resource(resource, user=None):
 
 
 def purge_resource(resource):
-    """Purge an existing resource.
+    """Convenience function to purge an existing resource.
 
     This will completely delete the resource from the database.
 
     Note that this function issues a database commit.
 
-    :param resource: The resource to purge.
+    :param resource: The resource to purge. An instance of :class:`.Record`,
+        :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     """
     delete_revisions(resource)
     delete_permissions(resource.__class__.__tablename__, resource.id)

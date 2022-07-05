@@ -398,7 +398,7 @@ def clean_files(inside_task=False):
 
     if inside_task and uploads.count() > 0:
         current_app.logger.info(
-            f"Deleting {uploads.count()} expired or inactive upload(s)."
+            f"Cleaning {uploads.count()} expired or inactive upload(s)."
         )
 
     for upload in uploads:
@@ -413,7 +413,7 @@ def clean_files(inside_task=False):
     )
 
     if inside_task and files.count() > 0:
-        current_app.logger.info(f"Deleting {files.count()} inactive file(s).")
+        current_app.logger.info(f"Cleaning {files.count()} inactive file(s).")
 
     for file in files:
         remove_file(file, delete_from_db=False)
@@ -428,7 +428,7 @@ def clean_files(inside_task=False):
 
     if inside_task and temporary_files.count() > 0:
         current_app.logger.info(
-            f"Deleting {temporary_files.count()} expired temporary file(s)."
+            f"Cleaning {temporary_files.count()} expired temporary file(s)."
         )
 
     for temporary_file in temporary_files:
