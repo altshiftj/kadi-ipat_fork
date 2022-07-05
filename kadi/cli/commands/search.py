@@ -32,92 +32,99 @@ from kadi.lib.search.elasticsearch import es
 
 @kadi.group()
 def search():
-    """Utility commands for managing the search index."""
+    """Utility commands for managing search indices."""
+
+
+def _get_searchable_models(tablename=None):
+    # A single tablename was given, try to find a fitting searchable model.
+    if tablename:
+        model = get_class_by_tablename(tablename)
+
+        if model is None or not issubclass(model, SearchableMixin):
+            warning(f"'{tablename}' is not a searchable model.")
+            sys.exit(1)
+
+        return [model]
+
+    # No tablename was given, so all searchable models are collected.
+    models = []
+
+    for _tablename in db.metadata.tables.keys():
+        model = get_class_by_tablename(_tablename)
+
+        if model is not None and issubclass(model, SearchableMixin):
+            models.append(model)
+
+    return models
 
 
 @search.command()
 def init():
-    """Create all search indices."""
-    for tablename in db.metadata.tables.keys():
-        model = get_class_by_tablename(tablename)
-
-        if model is not None and issubclass(model, SearchableMixin):
-            if not create_index(model):
-                danger(f"Error creating index for '{tablename}'.")
-                sys.exit(1)
+    """Create the search indices for all searchable models."""
+    for model in _get_searchable_models():
+        if create_index(model) is None:
+            danger(f"Error creating index for '{model.__tablename__}'.")
+            sys.exit(1)
 
     success("Search indices created successfully.")
 
 
 @search.command()
 def ls():
-    """List all search indices."""
-    for index in es.indices.get("*"):
-        echo(index)
+    """List the search indices for all searchable models."""
+
+    for model in _get_searchable_models():
+        tablename = model.__tablename__
+
+        echo(f"Indices for '{tablename}':", bold=True)
+
+        try:
+            current_index = list(es.indices.get_alias(tablename).keys())[0]
+        except:
+            current_index = None
+
+        for index in es.indices.get(f"{tablename}*").keys():
+            if index == current_index:
+                echo(f"* {index} (pointed to by alias '{tablename}')")
+            else:
+                echo(f"* {index}")
 
 
 @search.command()
-@click.argument("index")
+@click.option(
+    "-m",
+    "--model",
+    "tablename",
+    help="The name of a searchable model whose index should be rebuilt.",
+)
 @click.option("--i-am-sure", is_flag=True)
-def remove(index, i_am_sure):
-    """Remove a specified search index or multiple indices using wildcards."""
-    if not i_am_sure:
-        warning(
-            f"This will remove search index '{index}' of instance(s)"
-            f" '{current_app.config['ELASTICSEARCH_HOSTS']}'. If you are sure you want"
-            " to do this, use the flag --i-am-sure."
-        )
-        sys.exit(1)
+def reindex(tablename, i_am_sure):
+    """Rebuild the search indices for all searchable models.
 
-    try:
-        indices = list(es.indices.get(index).keys())
-
-        if not indices:
-            warning(f"No indices found for '{index}'.")
-            sys.exit(1)
-
-        for _index in indices:
-            echo(f"Removing index '{_index}'...")
-            es.indices.delete(_index)
-
-    except NotFoundError:
-        warning(f"No indices found for '{index}'.")
-        sys.exit(1)
-
-    success("Search indices removed successfully.")
-
-
-@search.command()
-@click.option("--i-am-sure", is_flag=True)
-def reindex(i_am_sure):
-    """Rebuild all search indices.
-
-    This will create a new index (possibly with an updated mapping), populate it and
+    This will create a new search index for each searchable model, populate it and
     switch it with the current one afterwards.
     """
     if not i_am_sure:
+        hosts = current_app.config["ELASTICSEARCH_HOSTS"]
+        hosts = [hosts] if not isinstance(hosts, list) else hosts
+
         warning(
-            "This will rebuild all search indices of instance(s)"
-            f" '{current_app.config['ELASTICSEARCH_HOSTS']}'. If you are sure you want"
-            " to do this, use the flag --i-am-sure."
+            "This might rebuild one or more search indices of instance(s)"
+            f" '{', '.join(hosts)}'. If you are sure you want to do this, use the flag"
+            " --i-am-sure."
         )
         sys.exit(1)
 
-    for tablename in db.metadata.tables.keys():
-        model = get_class_by_tablename(tablename)
+    for model in _get_searchable_models(tablename):
+        tablename = model.__tablename__
 
-        if model is None or not issubclass(model, SearchableMixin):
-            continue
+        echo(f"Rebuilding index for '{tablename}'.", bold=True)
 
-        # Make sure an initial index always exists, even if it might be empty.
+        # Make sure an initial index always exists.
         if not create_index(model):
-            danger(
-                "Error retrieving existing or creating initial index for"
-                f" '{tablename}'."
-            )
+            danger(f"Error creating initial index for '{tablename}'.")
             sys.exit(1)
 
-        # There should only ever be one index for each alias.
         old_index = list(es.indices.get_alias(tablename).keys())[0]
         new_index = create_index(model, force=True)
 
@@ -147,11 +154,49 @@ def reindex(i_am_sure):
                 ]
             }
         )
-
         # Now the old index can be safely deleted.
         es.indices.delete(old_index)
 
-        success(
+        echo(
             f"Moved alias '{tablename}' from old index '{old_index}' to new index"
             f" '{new_index}'."
         )
+
+    success("Search indices reindexed successfully.")
+
+
+@search.command()
+@click.argument("index")
+@click.option("--i-am-sure", is_flag=True)
+def remove(index, i_am_sure):
+    """Remove one or more specified search indices.
+
+    Note that the given INDEX supports wildcards in the form of asterisks.
+    """
+    if not i_am_sure:
+        hosts = current_app.config["ELASTICSEARCH_HOSTS"]
+        hosts = [hosts] if not isinstance(hosts, list) else hosts
+
+        warning(
+            f"This might remove one or more search indices of instance(s)"
+            f" '{', '.join(hosts)}'. If you are sure you want to do this, use the flag"
+            " --i-am-sure."
+        )
+        sys.exit(1)
+
+    try:
+        indices = list(es.indices.get(index).keys())
+
+        if not indices:
+            warning(f"No indices found for '{index}'.")
+            sys.exit(1)
+
+        for _index in indices:
+            echo(f"Removing index '{_index}'...")
+            es.indices.delete(_index)
+
+    except NotFoundError:
+        warning(f"No indices found for '{index}'.")
+        sys.exit(1)
+
+    success("Search indices removed successfully.")

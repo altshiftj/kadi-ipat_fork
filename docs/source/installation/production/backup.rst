@@ -62,11 +62,12 @@ In case any old indices still exist, these should still be searchable until the 
 finishes (in case the application is already running while performing the operation).
 Once the command finishes, the old indices are deleted and switched with the new ones
 afterwards. Note that interrupting the command may lead to orphaned indices being
-created, which need to be deleted manually, e.g. by using:
+created, which can be deleted manually by using:
 
 .. code-block:: bash
 
     sudo su - kadi             # Switch to the kadi user
+    kadi search ls             # List all search indices
     kadi search remove <index> # Remove all search indices specified by <index>
 
 For more detailed information, please also refer to the official `Elasticsearch

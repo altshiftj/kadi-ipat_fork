@@ -60,9 +60,7 @@ def _generate_config(template_name, outfile=None, **kwargs):
             danger(f"'{outfile.name}' already exists.")
             sys.exit(1)
 
-        outfile.write(rendered_template)
-        outfile.write("\n")
-
+        outfile.write(f"{rendered_template}\n")
         success(f"File '{outfile.name}' generated successfully.")
     else:
         echo(f"\n{rendered_template}", bold=True)
