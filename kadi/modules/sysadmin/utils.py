@@ -22,6 +22,7 @@ import kadi.lib.constants as const
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.config.core import remove_sys_config
 from kadi.lib.config.core import set_sys_config
+from kadi.lib.config.models import ConfigItem
 from kadi.lib.storage.misc import delete_thumbnail
 from kadi.lib.storage.misc import save_as_thumbnail
 
@@ -80,14 +81,40 @@ def delete_index_image():
 def legals_acceptance_required():
     """Check whether users need to accept the configured legal notices.
 
-    :return: ``True`` if any of the legal notices are configured and accepting them is
-        enforced, ``False`` otherwise.
+    :return: ``True`` if any of the relevant legal notices are configured and accepting
+        them is enforced, ``False`` otherwise.
     """
     if not get_sys_config(const.SYS_CONFIG_ENFORCE_LEGALS):
         return False
 
-    for config_item in [const.SYS_CONFIG_TERMS_OF_USE, const.SYS_CONFIG_PRIVACY_POLICY]:
-        if get_sys_config(config_item):
+    for key in [const.SYS_CONFIG_TERMS_OF_USE, const.SYS_CONFIG_PRIVACY_POLICY]:
+        if get_sys_config(key):
             return True
 
     return False
+
+
+def get_legals_modification_date():
+    """Get the latest modification date of the configured legal notices.
+
+    Note that only config items in the database are considered, as only these track
+    their modification date.
+
+    :return: The latest modification date as a datetime object as specified in Python's
+        ``datetime`` module or ``None`` if none of the relevant legal notices is
+        configured in the database.
+    """
+    modification_dates = []
+
+    for key in [const.SYS_CONFIG_TERMS_OF_USE, const.SYS_CONFIG_PRIVACY_POLICY]:
+        config_item = ConfigItem.query.filter(
+            ConfigItem.key == key, ConfigItem.user_id.is_(None)
+        ).first()
+
+        if config_item is not None:
+            modification_dates.append(config_item.last_modified)
+
+    if modification_dates:
+        return max(modification_dates)
+
+    return None

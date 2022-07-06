@@ -24,10 +24,13 @@ from kadi.lib.config.core import MISSING
 from kadi.lib.config.core import set_user_config
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import SimpleTimestampMixin
+from kadi.lib.db import UTCDateTime
 from kadi.lib.jwt import decode_jwt
 from kadi.lib.jwt import encode_jwt
 from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum
+from kadi.lib.utils import utcnow
+from kadi.modules.sysadmin.utils import get_legals_modification_date
 from kadi.modules.sysadmin.utils import legals_acceptance_required
 
 
@@ -129,8 +132,8 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     separately from any permissions.
     """
 
-    legals_accepted = db.Column(db.Boolean, default=False, nullable=False)
-    """Flag indicating whether a user accepted the legal notices, if configured."""
+    legals_accepted = db.Column(UTCDateTime, nullable=True)
+    """Flag indicating if and when a user accepted the legal notices, if configured."""
 
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the user."""
@@ -247,10 +250,27 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     def needs_legals_acceptance(self):
         """Check if a user needs to accept the legal notices.
 
-        This is the case if accepting the legal notices is enforced and the user did not
-        accept them yet.
+        This is the case if accepting the legal notices is required and the user did not
+        accept them (or changes to them) yet.
         """
-        return not self.legals_accepted and legals_acceptance_required()
+
+        # Check if accepting the legal notices is required at all.
+        if not legals_acceptance_required():
+            return False
+
+        # Check if the user never accepted the legal notices before.
+        if self.legals_accepted is None:
+            return True
+
+        # Check if there is a valid modification date of the legal notices. If so,
+        # compare this date to the date of acceptance.
+        modification_date = get_legals_modification_date()
+
+        if modification_date is not None:
+            return self.legals_accepted < modification_date
+
+        # Otherwise, we consider the legal notices as accepted.
+        return False
 
     @classmethod
     def create(cls, state=UserState.ACTIVE):
@@ -263,6 +283,13 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
 
         db.session.add(user)
         return user
+
+    def accept_legals(self):
+        """Accept the legal notices for this user.
+
+        Automatically sets the date of acceptance to the current date.
+        """
+        self.legals_accepted = utcnow()
 
     def get_config(self, key, default=MISSING, decrypt=False):
         """Get the value of a user-specific config item from the database.

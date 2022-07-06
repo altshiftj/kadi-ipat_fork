@@ -45,10 +45,12 @@ def test_user_needs_legals_acceptance(dummy_user):
     assert not dummy_user.needs_legals_acceptance
 
     set_sys_config(const.SYS_CONFIG_TERMS_OF_USE, "Test")
-    assert not dummy_user.needs_legals_acceptance
-
     set_sys_config(const.SYS_CONFIG_ENFORCE_LEGALS, True)
+
     assert dummy_user.needs_legals_acceptance
 
-    dummy_user.legals_accepted = True
+    dummy_user.accept_legals()
     assert not dummy_user.needs_legals_acceptance
+
+    set_sys_config(const.SYS_CONFIG_TERMS_OF_USE, "Test2")
+    assert dummy_user.needs_legals_acceptance

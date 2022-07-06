@@ -236,7 +236,7 @@ def register():
                     )
 
                 if enforce_legals:
-                    identity.user.legals_accepted = True
+                    identity.user.accept_legals()
                     db.session.commit()
 
                 success(_("You are now a registered user."))
@@ -388,8 +388,9 @@ def request_legals_acceptance():
     form = LegalsAcceptanceForm()
 
     if form.validate_on_submit():
-        current_user.legals_accepted = True
+        current_user.accept_legals()
         db.session.commit()
+
         return redirect(url_for("main.index"))
 
     return render_template(

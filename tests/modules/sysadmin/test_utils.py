@@ -16,9 +16,13 @@ import os
 import kadi.lib.constants as const
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.config.core import MISSING
+from kadi.lib.config.core import remove_sys_config
+from kadi.lib.config.core import set_sys_config
 from kadi.lib.config.models import ConfigItem
 from kadi.lib.storage.misc import create_misc_storage
 from kadi.modules.sysadmin.utils import delete_index_image
+from kadi.modules.sysadmin.utils import get_legals_modification_date
+from kadi.modules.sysadmin.utils import legals_acceptance_required
 from kadi.modules.sysadmin.utils import save_index_image
 from kadi.modules.sysadmin.utils import sysadmin_required
 from tests.utils import check_view_response
@@ -72,3 +76,28 @@ def test_delete_index_image(dummy_image):
 
     assert not ConfigItem.query.all()
     assert not os.listdir(storage.root_directory)
+
+
+def test_legals_acceptance_required():
+    """Test if the acceptance of the legal notices is determined correctly."""
+    assert not legals_acceptance_required()
+
+    set_sys_config(const.SYS_CONFIG_TERMS_OF_USE, "Test")
+    assert not legals_acceptance_required()
+
+    set_sys_config(const.SYS_CONFIG_ENFORCE_LEGALS, True)
+    assert legals_acceptance_required()
+
+    remove_sys_config(const.SYS_CONFIG_TERMS_OF_USE)
+    assert not legals_acceptance_required()
+
+
+def test_get_legals_modification_date():
+    """Test if the modification date of the legal notices is determined correctly."""
+    assert get_legals_modification_date() is None
+
+    config_item = set_sys_config(const.SYS_CONFIG_TERMS_OF_USE, "Test")
+    assert get_legals_modification_date() == config_item.last_modified
+
+    config_item = set_sys_config(const.SYS_CONFIG_PRIVACY_POLICY, "Test")
+    assert get_legals_modification_date() == config_item.last_modified

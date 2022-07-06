@@ -61,7 +61,8 @@ class PDF(FPDF):
     def format_date(date_time, include_micro=False):
         """Format a datetime object in a user-readable manner.
 
-        :param date_time: The datetime object to format.
+        :param date_time: The datetime object to format as specified in Python's
+            ``datetime`` module.
         :param include_micro: (optional) Flag indicating whether to include microseconds
             in the formatted datetime.
         :return: The formatted datetime string.

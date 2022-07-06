@@ -24,6 +24,9 @@
   permanently deleted, similar to other resources.
 * Hook `kadi_get_preview_scripts` is removed and replaced by the more general
   `kadi_get_scripts`.
+* Enforced legal notices now need to be accepted again when changing their
+  content. Note that this only works when specifying them via the graphical
+  sysadmin interface.
 
 **Fixes**
 

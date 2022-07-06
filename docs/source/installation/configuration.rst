@@ -440,6 +440,12 @@ Legals
 
     |sysadmin-ui|
 
+    .. note::
+
+        Note that due to technical limitations, changes to one of the enforced legal
+        notices are only tracked when specifying them via the graphical sysadmin
+        interface, i.e. only in this case users are required to accept them again.
+
 .. data:: LEGAL_NOTICE
 
     Markdown formatted text to specify a legal notice. Once set, the legal notice is
