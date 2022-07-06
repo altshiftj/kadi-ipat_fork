@@ -79,8 +79,9 @@ a full list of changes, please also refer to the :ref:`release history
 Version 0.26.0
 ~~~~~~~~~~~~~~
 
-* Full-text search functionality was added for templates. In order to index existing
-  templates, the Kadi CLI can be used:
+* Full-text search functionality was added for templates. In order to create the
+  corresponding search index and to add existing templates to it, the Kadi CLI can be
+  used:
 
   .. code-block:: bash
 
