@@ -75,11 +75,22 @@ export default {
     },
   },
   watch: {
+    rows() {
+      this.initRows();
+    },
     filter() {
       this.updateDisplayedRows();
     },
   },
   methods: {
+    initRows() {
+      if (this.hasHeader) {
+        this.headerRow = this.rows[0];
+        this.dataRows = this.displayedDataRows = this.rows.slice(1, this.rows.length);
+      } else {
+        this.dataRows = this.displayedDataRows = this.rows;
+      }
+    },
     filterRows(rows, filter) {
       const filterLower = filter.toLowerCase();
       const filteredRows = [];
@@ -129,12 +140,7 @@ export default {
     },
   },
   mounted() {
-    if (this.hasHeader) {
-      this.headerRow = this.rows[0];
-      this.dataRows = this.displayedDataRows = this.rows.slice(1, this.rows.length);
-    } else {
-      this.dataRows = this.displayedDataRows = this.rows;
-    }
+    this.initRows();
   },
 };
 </script>
