@@ -430,11 +430,11 @@ Legals
 .. data:: ENFORCE_LEGALS
 
     Require all users to accept the terms of use and/or privacy policy, if at least one
-    of them is configured. If registration of new local users is enabled, a
-    corresponding checkbox will be shown in the registration form to accept the
-    configured legal notices. Users which had their account created via different means,
-    as well as existing users, will be prompted to accept the configured legal notices
-    on their next Kadi4Mat interaction instead.
+    of them is configured and whenever one of them is changed. If registration of new
+    local users is enabled, a corresponding checkbox will be shown in the registration
+    form to accept the configured legal notices. Users which had their account created
+    via different means, as well as existing users, will be prompted to accept the
+    configured or updated legal notices on their next Kadi4Mat interaction instead.
 
     Defaults to ``False``.
 
