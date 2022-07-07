@@ -25,6 +25,7 @@ from kadi.lib.db import NestedTransaction
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
+from kadi.lib.utils import is_quoted
 from kadi.lib.utils import utcnow
 from kadi.modules.collections.core import purge_collection
 from kadi.modules.collections.models import Collection
@@ -95,21 +96,30 @@ def search_resources(
     es_query = None
 
     if search_query:
-        base_query_params = {
-            "query": search_query,
-            "fields": [
-                "identifier",
-                "identifier.text",
-                "title",
-                "title.text",
-                "plain_description",
-            ],
-        }
+        text_fields = ["identifier.text", "title.text", "plain_description"]
 
-        exact_query = Query("multi_match", boost=5, **base_query_params)
-        fuzzy_query = Query("multi_match", fuzziness="AUTO:2,6", **base_query_params)
+        if is_quoted(search_query):
+            # Run a "phrase" multi match query on all regularly indexed text fields. The
+            # quotes in the query are already ignored by Elasticsearch in this case.
+            es_query = Query(
+                "multi_match", query=search_query, type="phrase", fields=text_fields
+            )
+        else:
+            # Run two default multi match queries which are combined using an OR
+            # operation. The first query uses only the regulary indexed text fields and
+            # is weighted more heavily, while the second one uses all fields as well as
+            # fuzzy matching.
+            exact_query = Query(
+                "multi_match", query=search_query, fields=text_fields, boost=5
+            )
+            fuzzy_query = Query(
+                "multi_match",
+                query=search_query,
+                fields=["identifier", "title", *text_fields],
+                fuzziness="AUTO:2,6",
+            )
 
-        es_query = Query("bool", should=[exact_query, fuzzy_query])
+            es_query = Query("bool", should=[exact_query, fuzzy_query])
 
     # Combine the basic Elasticsearch DSL query object with the given one using an AND
     # operation, if applicable.

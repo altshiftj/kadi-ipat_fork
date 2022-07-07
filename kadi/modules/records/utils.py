@@ -31,6 +31,7 @@ from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.resources.utils import get_filtered_resources
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.tags.models import Tag
+from kadi.lib.utils import is_quoted
 from kadi.lib.utils import utcnow
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
@@ -206,14 +207,10 @@ def search_records(
     )
 
 
-def _is_quoted(value):
-    return value.startswith('"') and value.endswith('"') and len(value) >= 2
-
-
 def _make_extra_key_query(extra_type, extra_key):
     should_query = []
 
-    if _is_quoted(extra_key):
+    if is_quoted(extra_key):
         extra_key = extra_key[1:-1]
     else:
         should_query.append(Query("match", **{f"extras_{extra_type}.key": extra_key}))
@@ -228,7 +225,7 @@ def _make_extra_key_query(extra_type, extra_key):
 def _make_nested_extra_key_query(extra_type, extra_key):
     should_query = []
 
-    if _is_quoted(extra_key):
+    if is_quoted(extra_key):
         extra_key = extra_key[1:-1]
     else:
         should_query.append(
@@ -262,7 +259,7 @@ def _dict_to_query(query_dict):
         if str_value:
             should_query = []
 
-            if _is_quoted(str_value):
+            if is_quoted(str_value):
                 str_value = str_value[1:-1]
             else:
                 should_query.append(Query("match", extras_str__value=str_value))

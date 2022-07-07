@@ -190,6 +190,14 @@ def is_iterable(value, include_string=False):
     return True
 
 
+def is_quoted(value):
+    """Check if a string value is quoted, i.e. surrounded by double quotes.
+
+    :return: ``True`` if the value is quoted, ``False`` otherwise.
+    """
+    return value.startswith('"') and value.endswith('"') and len(value) >= 2
+
+
 def utcnow():
     """Create a timezone aware datetime object of the current time in UTC.
 

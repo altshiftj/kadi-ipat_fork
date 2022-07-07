@@ -16,6 +16,8 @@
 * Added a new overview page for templates supporting improved filter
   functionality and full-text search. The corresponding API endpoint to
   retrieve templates was adapted accordingly.
+* Added functionality to search for exact phrases in the full-text search
+  interfaces by using surrounding double quotes in the search query.
 
 **Changes**
 
