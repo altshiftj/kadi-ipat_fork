@@ -32,7 +32,7 @@ class ConfigItem(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
     __tablename__ = "config_item"
 
-    __table_args__ = (unique_constraint("config_item", "key", "user_id"),)
+    __table_args__ = (unique_constraint(__tablename__, "key", "user_id"),)
 
     id = db.Column(db.Integer, primary_key=True)
     """The ID of the config item, auto incremented."""

@@ -23,10 +23,10 @@ import kadi.lib.constants as const
 from kadi.lib.exceptions import KadiDecryptionKeyError
 
 
-naming_convention = {
+NAMING_CONVENTION = {
     "pk": "pk_%(table_name)s",
     "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
-    "ix": "ix_%(column_0_label)s",
+    "ix": "ix_%(table_name)s_%(column_0_name)s",
     "uq": "uq_%(table_name)s_%(column_0_name)s",
 }
 
@@ -141,5 +141,5 @@ class KadiAesEngine(AesEngine):
             raise KadiDecryptionKeyError from e
 
 
-metadata = MetaData(naming_convention=naming_convention)
+metadata = MetaData(naming_convention=NAMING_CONVENTION)
 db = SQLAlchemy(metadata=metadata, model_class=KadiModel, query_class=KadiBaseQuery)

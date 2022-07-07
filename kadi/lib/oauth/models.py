@@ -36,7 +36,7 @@ class OAuth2Token(SimpleReprMixin, db.Model):
 
     __tablename__ = "oauth2_token"
 
-    __table_args__ = (unique_constraint("oauth2_token", "user_id", "name"),)
+    __table_args__ = (unique_constraint(__tablename__, "user_id", "name"),)
 
     id = db.Column(db.Integer, primary_key=True)
     """The ID of the token, auto incremented."""

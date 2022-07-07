@@ -230,13 +230,14 @@ def update_object(obj, **kwargs):
             setattr(obj, key, value)
 
 
-def composite_index(*cols):
+def composite_index(tablename, *cols):
     r"""Generate a composite index.
 
+    :param tablename: The name of the table.
     :param \*cols: The names of the columns.
     :return: The Index instance.
     """
-    return Index(f"ix_{'_'.join(cols)}", *cols)
+    return Index(f"ix_{tablename}_{'_'.join(cols)}", *cols)
 
 
 def unique_constraint(tablename, *cols):

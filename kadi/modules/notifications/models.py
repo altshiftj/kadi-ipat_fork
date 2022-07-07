@@ -31,7 +31,7 @@ class Notification(SimpleReprMixin, db.Model):
 
     __tablename__ = "notification"
 
-    __table_args__ = (composite_index("user_id", "name"),)
+    __table_args__ = (composite_index(__tablename__, "user_id", "name"),)
 
     id = db.Column(db.Integer, primary_key=True)
     """The ID of the notification, auto incremented."""

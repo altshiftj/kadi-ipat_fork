@@ -49,7 +49,7 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     __tablename__ = "task"
 
     __table_args__ = generate_check_constraints(Meta.check_constraints) + (
-        composite_index("user_id", "name", "state"),
+        composite_index(__tablename__, "user_id", "name", "state"),
     )
 
     id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid4)
@@ -59,7 +59,7 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """The optional ID of the user that started the task."""
 
     name = db.Column(db.Text, nullable=False)
-    """The name/type of the task."""
+    """The name of the task."""
 
     arguments = db.Column(JSONB, nullable=False)
     """The arguments of the task.

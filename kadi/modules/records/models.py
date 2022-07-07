@@ -729,7 +729,7 @@ class Chunk(SimpleReprMixin, db.Model):
     __tablename__ = "chunk"
 
     __table_args__ = generate_check_constraints(Meta.check_constraints) + (
-        unique_constraint("chunk", "upload_id", "index"),
+        unique_constraint(__tablename__, "upload_id", "index"),
     )
 
     id = db.Column(db.Integer, primary_key=True)

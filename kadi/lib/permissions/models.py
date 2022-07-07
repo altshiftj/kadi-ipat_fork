@@ -39,8 +39,7 @@ class Permission(SimpleReprMixin, db.Model):
     __tablename__ = "permission"
 
     __table_args__ = (
-        composite_index("action", "object"),
-        unique_constraint("permission", "action", "object", "object_id"),
+        unique_constraint(__tablename__, "action", "object", "object_id"),
     )
 
     id = db.Column(db.Integer, primary_key=True)
@@ -121,8 +120,7 @@ class Role(SimpleReprMixin, db.Model):
     __tablename__ = "role"
 
     __table_args__ = (
-        composite_index("object", "object_id"),
-        unique_constraint("role", "name", "object", "object_id"),
+        unique_constraint(__tablename__, "name", "object", "object_id"),
         check_constraint(
             "(object IS NULL AND object_id IS NULL)"
             " OR (object IS NOT NULL AND object_id IS NOT NULL)",
@@ -215,7 +213,7 @@ class RoleRule(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
     __tablename__ = "role_rule"
 
-    __table_args__ = (composite_index("role_id", "type"),)
+    __table_args__ = (composite_index(__tablename__, "role_id", "type"),)
 
     id = db.Column(db.Integer, primary_key=True)
     """The ID of the role rule, auto incremented."""

@@ -175,7 +175,7 @@ def test_nested_transaction(db, dummy_record, new_record):
 
 def test_composite_index():
     """Test if composite indices are generated correctly."""
-    assert composite_index("test1", "test2").name == "ix_test1_test2"
+    assert composite_index("table", "test1", "test2").name == "ix_table_test1_test2"
 
 
 def test_unique_constraint():
@@ -185,7 +185,7 @@ def test_unique_constraint():
 
 def test_check_constraint():
     """Test if check constraints are generated correctly."""
-    assert check_constraint("test", "test").name == "ck_test"
+    assert check_constraint("constraint", "test").name == "ck_test"
 
 
 def test_length_constraint():
