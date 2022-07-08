@@ -225,7 +225,7 @@ def add_role(subject, object_name, object_id, role_name, update_timestamp=True):
         return False
 
     role = Role.query.filter_by(
-        object=object_name, object_id=object_id, name=role_name
+        name=role_name, object=object_name, object_id=object_id
     ).first()
 
     if not role:
@@ -421,7 +421,7 @@ def create_role_rule(
         return None
 
     role = Role.query.filter_by(
-        object=object_name, object_id=object_id, name=role_name
+        name=role_name, object=object_name, object_id=object_id
     ).first()
 
     if not role:

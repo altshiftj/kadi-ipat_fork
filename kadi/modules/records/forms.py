@@ -486,8 +486,8 @@ class EditFileForm(KadiForm):
         if name is not None:
             file = File.query.filter(
                 File.record_id == self.file.record_id,
-                File.state == FileState.ACTIVE,
                 File.name == name,
+                File.state == FileState.ACTIVE,
             ).first()
 
             if file is not None and self.file != file:

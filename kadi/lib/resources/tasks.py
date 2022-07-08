@@ -98,10 +98,9 @@ def start_publish_resource_task(
     form_data = form_data if form_data is not None else {}
     user = user if user is not None else current_user
 
-    task = Task.query.filter(
+    task = user.tasks.filter(
         Task.name == "kadi.resources.publish_resource",
         Task.state.in_([TaskState.PENDING, TaskState.RUNNING]),
-        Task.user_id == user.id,
     ).first()
 
     if task is not None:
