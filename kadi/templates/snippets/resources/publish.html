@@ -38,7 +38,7 @@
     </div>
   {% endif %}
   <hr>
-  <submission-form :check-dirty="false">
+  <submission-form>
     {{ render_csrf() }}
     {{ template_hook("kadi_get_publication_form", provider=provider.name, resource=resource) }}
 

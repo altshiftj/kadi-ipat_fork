@@ -28,11 +28,8 @@ from .extras import is_nested_type
 from kadi.lib.search.core import MappingMixin
 
 
-class ExtraMapping(InnerDoc):
-    """Base search mapping for extra record metadata.
-
-    See :attr:`.Record.extras`.
-    """
+class BaseExtraMapping(InnerDoc):
+    """Base search mapping for extra metadata entries of records."""
 
     key = Text(
         required=True,
@@ -41,19 +38,16 @@ class ExtraMapping(InnerDoc):
     )
 
 
-class ExtraMappingString(ExtraMapping):
-    """Search mapping for extra record metadata as string.
-
-    See :attr:`.Record.extras`.
-    """
+class ExtraMappingString(BaseExtraMapping):
+    """Search mapping for extra string values."""
 
     value = Text(analyzer=MappingMixin.Analyzers.trigram, fields={"keyword": Keyword()})
 
 
-class ExtraMappingInteger(ExtraMapping):
-    """Search mapping for extra record metadata as integer.
+class ExtraMappingInteger(BaseExtraMapping):
+    """Search mapping for extra integer values.
 
-    Uses long values for the internal representation. See :attr:`.Record.extras`.
+    Uses long values for the internal representation.
     """
 
     value = Long()
@@ -61,10 +55,10 @@ class ExtraMappingInteger(ExtraMapping):
     unit = Text()
 
 
-class ExtraMappingFloat(ExtraMapping):
-    """Search mapping for extra record metadata as float.
+class ExtraMappingFloat(BaseExtraMapping):
+    """Search mapping for extra float values.
 
-    Uses double values for the internal representation. See :attr:`.Record.extras`.
+    Uses double values for the internal representation.
     """
 
     value = Double()
@@ -72,29 +66,20 @@ class ExtraMappingFloat(ExtraMapping):
     unit = Text()
 
 
-class ExtraMappingBoolean(ExtraMapping):
-    """Search mapping for extra record metadata as boolean.
-
-    See :attr:`.Record.extras`.
-    """
+class ExtraMappingBoolean(BaseExtraMapping):
+    """Search mapping for extra boolean values."""
 
     value = Boolean()
 
 
-class ExtraMappingDate(ExtraMapping):
-    """Search mapping for extra record metadata as date.
-
-    See :attr:`.Record.extras`.
-    """
+class ExtraMappingDate(BaseExtraMapping):
+    """Search mapping for extra date values."""
 
     value = Date(default_timezone="UTC")
 
 
 class RecordMapping(Document, MappingMixin):
-    """Search mapping for records.
-
-    See :class:`.Record`.
-    """
+    """Search mapping for records."""
 
     class Meta:
         """Container to store meta class attributes."""
@@ -153,12 +138,6 @@ class RecordMapping(Document, MappingMixin):
 
     @classmethod
     def create_document(cls, obj):
-        """Create a new document to be indexed in ElasticSearch.
-
-        :param obj: The object to be indexed.
-        :param document: The mapping class instance.
-        :return: The created document.
-        """
         document = super().create_document(obj)
 
         type_container = {
