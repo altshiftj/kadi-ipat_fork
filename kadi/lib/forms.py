@@ -275,7 +275,9 @@ class KadiForm(FlaskForm):
 
     :param _suffix: (optional) A suffix that will be appended to all field IDs in the
         form of ``"<id>_<suffix>"``. This is especially useful when dealing with
-        multiple forms on the same page.
+        multiple forms on the same page. Note that this differs in behavior from the
+        ``prefix`` parameter of WTForms, since only the IDs of fields are effected and
+        not their names.
     """
 
     def __init__(self, *args, _suffix=None, **kwargs):
