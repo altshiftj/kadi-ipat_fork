@@ -20,9 +20,19 @@
 
 {% block content %}
   <language-prompt class="mb-4" preferred-locale="{{ preferred_locale }}"></language-prompt>
-
-  {% include "main/snippets/header.html" %}
-
+  <div class="card bg-primary text-white">
+    <div class="row align-items-center">
+      <div class="col-lg-7 d-none d-lg-block">
+        <img class="img-fluid" width="500" src="{{ static_url('images/kadi_bg.png') }}">
+      </div>
+      <div class="col-lg-5 m-3 m-lg-0 text-center">
+        <h5>
+          <strong>{% trans %}Karlsruhe Data Infrastructure{% endtrans %}</strong>
+        </h5>
+        {% trans %}for Materials Science{% endtrans %}
+      </div>
+    </div>
+  </div>
   <div class="card mt-4">
     <div class="card-body">
       <div class="row align-items-center">
@@ -60,7 +70,7 @@
     <div class="card bg-light mt-4">
       {% if get_sys_config(const.SYS_CONFIG_INDEX_IMAGE) and get_sys_config(const.SYS_CONFIG_INDEX_TEXT) %}
         <div class="card-body p-2">
-          <div class="row d-flex align-items-center">
+          <div class="row align-items-center">
             <div class="col-lg-auto d-flex justify-content-center d-lg-block max-w-lg-50">
               <img class="img-thumbnail" src="{{ url_for('api.preview_index_image') }}">
             </div>

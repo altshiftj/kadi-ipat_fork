@@ -20,30 +20,26 @@
 
 {% block content %}
   <language-prompt class="mb-4" preferred-locale="{{ preferred_locale }}"></language-prompt>
-
-  {% include "main/snippets/header.html" %}
-
-  <div class="card my-4">
-    <div class="card-body">
-      <div class="row align-items-center">
-        <div class="col-lg-7 mb-4 mb-lg-0">
-          <h5>
-            <strong>{% trans %}Welcome to Kadi4Mat.{% endtrans %}</strong>
-          </h5>
-          {% trans %}You are currently logged in as{% endtrans %}
-          <identity-popover :user="{{ json_user(current_user) }}"></identity-popover>.
-        </div>
-        <div class="col-lg-5">
-          <a href="{{ url_for('main.about') }}" class="btn btn-sm btn-block btn-light">
-            {% trans %}About{% endtrans %}
-          </a>
-          <a href="{{ url_for('main.help') }}" class="btn btn-sm btn-block btn-light">
-            <i class="fa-solid fa-circle-question"></i> {% trans %}Help{% endtrans %}
-          </a>
-        </div>
+  <div class="card bg-primary text-white mb-4">
+    <div class="row align-items-center">
+      <div class="col-lg-7 d-none d-lg-block">
+        <img class="img-fluid" width="500" src="{{ static_url('images/kadi_bg.png') }}">
+      </div>
+      <div class="col-lg-5 m-3 m-lg-0 text-center">
+        <h5>
+          <strong>{% trans %}Welcome to Kadi4Mat.{% endtrans %}</strong>
+        </h5>
+        {% trans %}You are currently logged in as{% endtrans %}
+        <identity-popover :user="{{ json_user(current_user) }}">
+          <template #default="props">
+            <strong class="text-white">{$ props.user.identity.displayname | truncate(50) $}</strong>
+          </template>
+        </identity-popover>.
       </div>
     </div>
-    <div class="card-footer" v-if="showVersionMsg">
+  </div>
+  <div class="card bg-light mb-4" v-if="showVersionMsg">
+    <div class="card-body py-3">
       <button type="button" class="close text-primary" @click="dismissVersion">
         <i class="fa-solid fa-xmark fa-xs"></i>
       </button>
@@ -133,8 +129,8 @@
         },
       },
       mounted() {
-        // Check if the version changed since the last time it was dismissed. If it did, show the meessage and delete
-        // the old version from the local storage, if applicable.
+        // Check if the version changed since the last time it was dismissed. If it did, show the message and delete the
+        // old version from the local storage, if applicable.
         if (window.localStorage.getItem(this.storageKey) !== kadi.js_resources.version) {
           window.localStorage.removeItem(this.storageKey);
           this.showVersionMsg = true;

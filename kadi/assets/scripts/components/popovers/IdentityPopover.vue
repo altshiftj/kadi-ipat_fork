@@ -18,7 +18,9 @@
  --><popover-toggle trigger="hover" toggle-class="" placement="bottom"><!--
    --><template #toggle><!--
      --><a :href="user._links.view"><!--
-       --><strong>{{ user.identity.displayname }}</strong><!--
+       --><slot :user="user"><!--
+         --><strong>{{ user.identity.displayname }}</strong><!--
+       --></slot><!--
      --></a><!--
    --></template><!--
    --><template #content><!--
