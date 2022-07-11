@@ -23,7 +23,7 @@ from kadi.ext.oauth import oauth
 from kadi.lib.oauth.utils import get_oauth2_providers
 from kadi.lib.oauth.utils import get_oauth2_token
 from kadi.lib.utils import find_dict_in_list
-from kadi.plugins import run_hook
+from kadi.plugins.core import run_hook
 
 
 def get_publication_providers(resource, user=None):

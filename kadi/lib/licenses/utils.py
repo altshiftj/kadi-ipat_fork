@@ -16,7 +16,7 @@ import os
 
 from flask import current_app
 
-from kadi.plugins import run_hook
+from kadi.plugins.core import run_hook
 
 
 def get_builtin_licenses():

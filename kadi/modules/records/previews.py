@@ -25,7 +25,7 @@ import kadi.lib.constants as const
 from .files import open_file
 from kadi.lib.archives import get_archive_contents
 from kadi.lib.web import url_for
-from kadi.plugins import run_hook
+from kadi.plugins.core import run_hook
 
 
 def preview_file(file):

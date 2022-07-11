@@ -34,7 +34,7 @@ from kadi.lib.revisions.core import create_revision as _create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.validation import validate_mimetype
-from kadi.plugins import run_hook
+from kadi.plugins.core import run_hook
 from kadi.plugins.utils import signal_resource_change
 
 

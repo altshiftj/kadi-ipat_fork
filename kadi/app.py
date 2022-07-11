@@ -92,11 +92,11 @@ from kadi.modules.records.tasks import _merge_chunks_task
 from kadi.modules.records.tasks import _purge_record_task
 from kadi.modules.templates.models import Template
 from kadi.modules.workflows.models import Workflow
-from kadi.plugins import get_plugin_scripts
 from kadi.plugins import impl
-from kadi.plugins import run_hook
 from kadi.plugins import spec
-from kadi.plugins import template_hook
+from kadi.plugins.core import get_plugin_scripts
+from kadi.plugins.core import run_hook
+from kadi.plugins.core import template_hook
 
 
 # This warning can happen when accessing the server the application runs on directly by

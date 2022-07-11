@@ -23,7 +23,7 @@ from kadi.ext.db import db
 from kadi.ext.oauth import oauth
 from kadi.lib.exceptions import KadiDecryptionKeyError
 from kadi.lib.utils import find_dict_in_list
-from kadi.plugins import run_hook
+from kadi.plugins.core import run_hook
 
 
 def get_oauth2_token(name, user=None, delete_on_error=False, auto_refresh=False):

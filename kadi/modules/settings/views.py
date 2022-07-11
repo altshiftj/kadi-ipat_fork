@@ -46,7 +46,7 @@ from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.utils import delete_user_image
 from kadi.modules.accounts.utils import save_user_image
 from kadi.modules.notifications.mails import send_email_confirmation_mail
-from kadi.plugins import run_hook
+from kadi.plugins.core import run_hook
 
 
 def _send_email_confirmation_mail(identity):

@@ -15,7 +15,7 @@ from flask import current_app
 from flask_login import current_user
 
 from kadi.ext.db import db
-from kadi.plugins import run_hook
+from kadi.plugins.core import run_hook
 
 
 def signal_resource_change(resource, user=None, created=False):
