@@ -18,6 +18,9 @@
   retrieve templates was adapted accordingly.
 * Added functionality to search for exact phrases in the full-text search
   interfaces by using surrounding double quotes in the search query.
+* Added a plugins tab to the preferences menu to configure plugins.
+* Added a new plugin hook `kadi_get_plugin_form` to allow custom per-plugin, per-user
+  configuration.
 
 **Changes**
 

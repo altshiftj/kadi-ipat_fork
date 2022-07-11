@@ -387,3 +387,29 @@ def kadi_get_scripts():
             `,
         })
     """
+
+
+@hookspec
+def kadi_get_plugin_form():
+    """Hook for collecting forms shown on the settings plugin page.
+
+    The plugin has to return a ``dict`` consisting of a ``title``, the ``form`` and a
+    ``template``. The ``title`` is displayed on the plugin configs page. The ``form``
+    should be derived from :class:`.PluginConfigForm`. The rendering of the form is done
+    in the ``template``. Make sure that the ``template`` only contains the rendering of
+    the fields, since the surrounding HTML-Element for the form and the submit button
+    are added automatically.
+
+    The following example shows how the returned value should look like:
+
+    .. code-block:: python3
+
+        @hookimpl def kadi_get_plugin_form():
+            form = MyPluginForm()
+            return {
+                "title": "My Plugin",
+                "form": form,
+                "template": render_template("myplugin/form.html", form=form)
+            }
+
+    """
