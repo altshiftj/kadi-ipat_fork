@@ -17,7 +17,6 @@ from flask import json
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from flask_babel import ngettext
-from flask_login import current_user
 from flask_wtf import FlaskForm
 from markupsafe import escape
 from wtforms import BooleanField as _BooleanField
@@ -373,28 +372,6 @@ class BaseConfigForm(KadiForm):
                 )
 
         self._iterate_fields(_set_config_value)
-
-
-class PluginConfigForm(BaseConfigForm):
-    """Form class for use in plugin configs.
-
-    :param plugin_name: Unique name of the plugin. Also then used as ``suffix``
-        argument for :class:`.KadiForm`. For more usage information see the
-        ``key_prefix`` parameter in :class:`.BaseConfigForm`.
-    :param user: (optional) The user for whom the configuration is saved. Defaults to
-        the ``current_user``.
-    """
-
-    def __init__(self, *args, plugin_name, user=None, **kwargs):
-        super().__init__(
-            *args,
-            user=current_user if not user else user,
-            key_prefix=plugin_name,
-            suffix=plugin_name,
-            **kwargs,
-        )
-
-        self.plugin_name = plugin_name
 
 
 class ValidateUUID:

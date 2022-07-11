@@ -94,9 +94,9 @@ from kadi.modules.templates.models import Template
 from kadi.modules.workflows.models import Workflow
 from kadi.plugins import impl
 from kadi.plugins import spec
-from kadi.plugins.core import get_plugin_scripts
 from kadi.plugins.core import run_hook
 from kadi.plugins.core import template_hook
+from kadi.plugins.utils import get_plugin_scripts
 
 
 # This warning can happen when accessing the server the application runs on directly by

@@ -12,9 +12,28 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import current_app
+from flask_login import current_user
 from markupsafe import Markup
 
-from kadi.lib.utils import flatten_list
+from kadi.lib.forms import BaseConfigForm
+
+
+class PluginConfigForm(BaseConfigForm):
+    """Form class for use in setting plugin preferences as config items.
+
+    :param plugin_name: The unique name of the plugin, which is passed to
+        :class:`.BaseConfigForm` as ``key_prefix`` and ``suffix``.
+    :param user: (optional) The user to pass to :class:`kadi.lib.forms.BaseConfigForm`.
+        Defaults to the current user.
+    """
+
+    def __init__(self, plugin_name, *args, user=None, **kwargs):
+        self.plugin_name = plugin_name
+        user = user if user is not None else current_user
+
+        super().__init__(
+            *args, user=user, key_prefix=plugin_name, suffix=plugin_name, **kwargs
+        )
 
 
 def run_hook(name, **kwargs):
@@ -57,23 +76,6 @@ def template_hook(name, **kwargs):
         result = ""
 
     return Markup(result)
-
-
-def get_plugin_scripts():
-    r"""Get all custom script URL's provided by plugins.
-
-    Uses the ``"kadi_get_scripts"`` plugin hook to collect the script URL's.
-
-    :return: A flattened list of all scripts or an empty list if something went
-        wrong while collecting the scripts.
-    """
-    try:
-        urls = flatten_list(run_hook("kadi_get_scripts"))
-    except Exception as e:
-        current_app.logger.exception(e)
-        urls = []
-
-    return urls
 
 
 def get_plugin_config(name):

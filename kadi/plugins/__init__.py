@@ -14,6 +14,7 @@
 from pluggy import HookimplMarker
 
 from .core import get_plugin_config as get_config
+from .core import PluginConfigForm
 
 
 hookimpl = HookimplMarker("kadi")

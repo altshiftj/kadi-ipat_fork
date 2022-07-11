@@ -15,6 +15,7 @@ from flask import current_app
 from flask_login import current_user
 
 from kadi.ext.db import db
+from kadi.lib.utils import flatten_list
 from kadi.plugins.core import run_hook
 
 
@@ -41,3 +42,21 @@ def signal_resource_change(resource, user=None, created=False):
     except Exception as e:
         current_app.logger.exception(e)
         db.session.rollback()
+
+
+def get_plugin_scripts():
+    """Convenience function to retrieve all custom script URLs provided by plugins.
+
+    Uses the :func:`kadi.plugins.spec.kadi_get_scripts` plugin hook to collect the
+    script URLs.
+
+    :return: A flattened list of all script URLs or an empty list if something went
+        wrong while collecting the scripts.
+    """
+    try:
+        urls = flatten_list(run_hook("kadi_get_scripts"))
+    except Exception as e:
+        current_app.logger.exception(e)
+        return []
+
+    return urls

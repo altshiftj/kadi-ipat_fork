@@ -71,7 +71,7 @@ def unbind(connection):
 
 
 def make_server(host, port=389, use_ssl=False, validate_cert="REQUIRED"):
-    r"""Create a new LDAP ``Server`` object.
+    """Create a new LDAP ``Server`` object.
 
     :param host: The host name or IP address of the LDAP server.
     :param port: (optional) The port the LDAP server is listening on.
@@ -92,7 +92,7 @@ def make_server(host, port=389, use_ssl=False, validate_cert="REQUIRED"):
 
 
 def make_connection(server, user=None, password=None, use_starttls=False):
-    r"""Create a new LDAP ``Connection`` object.
+    """Create a new LDAP ``Connection`` object.
 
     :param server: The server object to use for the connection. See :func:`make_server`.
     :param user: (optional) The user for simple BIND.
