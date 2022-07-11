@@ -57,7 +57,7 @@ def get_login_form(provider):
     providers = current_app.config["AUTH_PROVIDERS"]
 
     if provider in providers:
-        form = providers[provider]["form_class"](_suffix=provider)
+        form = providers[provider]["form_class"](suffix=provider)
         # Save the provider on the form so it can easily be referenced later on.
         form._provider = provider
 

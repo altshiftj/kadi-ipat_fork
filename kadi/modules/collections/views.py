@@ -254,8 +254,8 @@ def manage_links(id, qparams):
     """Page to link a collection to records or other collections."""
     collection = Collection.query.get_active_or_404(id)
 
-    records_form = LinkRecordsForm(_suffix="records")
-    collections_form = LinkCollectionsForm(_suffix="collections")
+    records_form = LinkRecordsForm(suffix="records")
+    collections_form = LinkCollectionsForm(suffix="collections")
 
     if qparams["tab"] == "records" and records_form.validate_on_submit():
         add_links(collection.records, Record, records_form.records.data)
@@ -294,8 +294,8 @@ def manage_permissions(id, qparams):
     """Page to manage access permissions of a collection."""
     collection = Collection.query.get_active_or_404(id)
 
-    collection_form = AddCollectionPermissionsForm(_suffix="collection")
-    records_form = AddRecordsPermissionsForm(_suffix="records")
+    collection_form = AddCollectionPermissionsForm(suffix="collection")
+    records_form = AddRecordsPermissionsForm(suffix="records")
 
     if qparams["tab"] == "collection" and collection_form.validate_on_submit():
         add_roles(

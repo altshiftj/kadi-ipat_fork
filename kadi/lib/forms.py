@@ -269,19 +269,19 @@ class JSONField(DictFieldMixin, Field):
 class KadiForm(FlaskForm):
     """Base class for all forms.
 
-    :param _suffix: (optional) A suffix that will be appended to all field IDs in the
+    :param suffix: (optional) A suffix that will be appended to all field IDs in the
         form of ``"<id>_<suffix>"``. This is especially useful when dealing with
         multiple forms on the same page. Note that this differs in behavior from the
         ``prefix`` parameter of WTForms, since only the IDs of fields are effected and
         not their names.
     """
 
-    def __init__(self, *args, _suffix=None, **kwargs):
+    def __init__(self, *args, suffix=None, **kwargs):
         super().__init__(*args, **kwargs)
 
-        if _suffix is not None:
+        if suffix is not None:
             for field in self._fields.values():
-                field.id = field.label.field_id = f"{field.id}_{_suffix}"
+                field.id = field.label.field_id = f"{field.id}_{suffix}"
 
 
 class BaseConfigForm(KadiForm):
@@ -378,7 +378,7 @@ class BaseConfigForm(KadiForm):
 class PluginConfigForm(BaseConfigForm):
     """Form class for use in plugin configs.
 
-    :param plugin_name: Unique name of the plugin. Also then used as ``_suffix``
+    :param plugin_name: Unique name of the plugin. Also then used as ``suffix``
         argument for :class:`.KadiForm`. For more usage information see the
         ``key_prefix`` parameter in :class:`.BaseConfigForm`.
     :param user: (optional) The user for whom the configuration is saved. Defaults to
@@ -390,7 +390,7 @@ class PluginConfigForm(BaseConfigForm):
             *args,
             user=current_user if not user else user,
             key_prefix=plugin_name,
-            _suffix=plugin_name,
+            suffix=plugin_name,
             **kwargs,
         )
 

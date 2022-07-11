@@ -100,9 +100,9 @@ def manage_config(qparams):
     """Page for sysadmins to manage global config items."""
     post_success = False
 
-    customization_form = CustomizationConfigForm(_suffix="customization")
-    legals_form = LegalsConfigForm(_suffix="legals")
-    misc_form = MiscConfigForm(_suffix="misc")
+    customization_form = CustomizationConfigForm(suffix="customization")
+    legals_form = LegalsConfigForm(suffix="legals")
+    misc_form = MiscConfigForm(suffix="misc")
 
     if qparams["tab"] == "customization" and customization_form.validate_on_submit():
         post_success = True

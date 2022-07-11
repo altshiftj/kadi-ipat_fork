@@ -170,7 +170,7 @@ def test_kadi_form(suffix):
     class _TestForm(KadiForm):
         test = StringField()
 
-    form = _TestForm(_suffix=suffix)
+    form = _TestForm(suffix=suffix)
 
     assert (
         form.test.id

@@ -149,8 +149,8 @@ def manage_members(id, qparams):
     """Page to manage members or role rules of a group."""
     group = Group.query.get_active_or_404(id)
 
-    members_form = AddMembersForm(_suffix="members")
-    rules_form = AddRulesForm(_suffix="rules")
+    members_form = AddMembersForm(suffix="members")
+    rules_form = AddRulesForm(suffix="rules")
 
     if qparams["tab"] == "members" and members_form.validate_on_submit():
         add_roles(User, members_form.users.data, group, members_form.role.data)

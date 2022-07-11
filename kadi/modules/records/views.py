@@ -308,8 +308,8 @@ def manage_links(id, qparams):
     """Page to link a record to other records or collections."""
     record = Record.query.get_active_or_404(id)
 
-    record_form = LinkRecordForm(_suffix="record")
-    collections_form = LinkCollectionsForm(_suffix="collections")
+    record_form = LinkRecordForm(suffix="record")
+    collections_form = LinkCollectionsForm(suffix="collections")
 
     if qparams["tab"] == "records" and record_form.validate_on_submit():
         linked_record = Record.query.get_active(record_form.record.data)
