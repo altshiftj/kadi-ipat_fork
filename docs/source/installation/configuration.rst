@@ -378,6 +378,12 @@ Files
 
     Defaults to ``None``.
 
+    .. note::
+        Note that changing this value **after** performing a production setup requires
+        some changes to the generated Apache config file as well. Namely, the
+        corresponding ``XSendFilePath`` directive needs to be adapted according to the
+        new path.
+
 .. data:: MISC_UPLOADS_PATH
 
     The path that all miscellaneous uploads are stored in, like profile or group
@@ -390,6 +396,12 @@ Files
         sudo chmod 750 /opt/kadi/uploads
 
     Defaults to ``None``.
+
+    .. note::
+        Note that changing this value **after** performing a production setup requires
+        some changes to the generated Apache config file as well. Namely, the
+        corresponding ``XSendFilePath`` directive needs to be adapted according to the
+        new path.
 
 .. data:: MAX_UPLOAD_USER_QUOTA
 
@@ -441,7 +453,6 @@ Legals
     |sysadmin-ui|
 
     .. note::
-
         Note that due to technical limitations, changes to one of the enforced legal
         notices are only tracked when specifying them via the graphical sysadmin
         interface, i.e. only in this case users are required to accept them again.
@@ -500,6 +511,16 @@ System
 
     Defaults to ``None``.
 
+    .. note::
+        Note that changing this value **after** performing a production setup requires
+        some changes to the generated Apache config file as well. Namely, the
+        corresponding ``ServerName`` and ``Redirect`` directives need to be adapted
+        according to the new server name. Additionally, when still using a self-signed
+        certificate, a new one needs to be generated and configured via the
+        ``SSLCertificate*`` directives. For generating the certificate, please refer
+        back to the :ref:`manual installation <installation-production-manual-apache>`
+        instructions.
+
 .. data:: SECRET_KEY
 
     The secret key is used for most things that require encryption or signatures in
@@ -511,6 +532,10 @@ System
         tr -dc '[:alnum:]' < /dev/urandom | head -c20
 
     Defaults to ``None``.
+
+    .. warning::
+        Note that changing the secret key will invalidate all encrypted values
+        previously stored in the database as well as all signed cookies.
 
 .. data:: PROXY_FIX_ENABLE
 

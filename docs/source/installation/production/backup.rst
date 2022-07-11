@@ -9,10 +9,8 @@ production environments. The following sections highlight some useful tools and 
 relevant configuration values of Kadi4Mat in order to get started.
 
 .. warning::
-    As the database and file system used to store local files should be kept in sync as
-    much as possible, both backups should always be performed without too much time
-    inbetween them. Depending on the amount of data, this might require different backup
-    strategies.
+    In order to keep the database and file system used to store local files in sync,
+    both backups should always be performed simultaneously.
 
 Database backups
 ----------------
@@ -84,7 +82,7 @@ again specified in the Kadi configuration file, please see :ref:`Configuration
 
 When restoring from backup, in order to check the locally stored files for any
 inconsistencies in regards to the information stored in the database, the following
-command may be used:
+command may be used (note that running it might take a while):
 
 .. code-block:: bash
 
