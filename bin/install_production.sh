@@ -25,7 +25,7 @@ KEY_FILE="/etc/ssl/private/kadi.key"
 
 DB_NAME="kadi"
 DB_USER="kadi"
-DB_PW="$(tr -dc '[:alnum:]' < /dev/urandom | head -c20)"
+DB_PASSWORD="$(tr -dc '[:alnum:]' < /dev/urandom | head -c20)"
 
 #############
 # Functions #
@@ -158,7 +158,7 @@ kadi 'pip install kadi[prod]'
 info "Setting up database user '${DB_USER}'..."
 
 if [[ ! $(sudo -u postgres psql postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname='${DB_USER}'") ]]; then
-  postgres "CREATE USER ${DB_USER} WITH PASSWORD '${DB_PW}';"
+  postgres "CREATE USER ${DB_USER} WITH PASSWORD '${DB_PASSWORD}';"
   echo "Database user created."
 else
   DB_EXISTS=true
@@ -198,7 +198,7 @@ if [[ ! -f ${KADI_CONFIG_FILE} ]]; then
   chmod 750 ${MISC_UPLOADS_PATH}
 
   if [[ -n ${DB_EXISTS} ]]; then
-    postgres "ALTER USER ${DB_USER} WITH PASSWORD '${DB_PW}';"
+    postgres "ALTER USER ${DB_USER} WITH PASSWORD '${DB_PASSWORD}';"
   fi
 
   kadi 'mkdir -p ${HOME}/config'
@@ -214,7 +214,7 @@ if [[ ! -f ${KADI_CONFIG_FILE} ]]; then
   config "SMTP_PORT = 25"
   config "SMTP_USE_TLS = False"
   config "SMTP_USERNAME = \"\""
-  config "SQLALCHEMY_DATABASE_URI = \"postgresql://${DB_USER}:${DB_PW}@localhost/${DB_NAME}\""
+  config "SQLALCHEMY_DATABASE_URI = \"postgresql://${DB_USER}:${DB_PASSWORD}@localhost/${DB_NAME}\""
   config "STORAGE_PATH = \"${STORAGE_PATH}\""
 
   echo "Kadi configuration file created."
@@ -246,10 +246,6 @@ fi
 info "Configuring Apache..."
 
 if [[ ! -f ${APACHE_CONFIG_FILE} ]]; then
-  while [[ -z ${SERVER_NAME} ]]; do
-    read -p "Enter the name or IP of the host: " SERVER_NAME
-  done
-
   openssl req -x509 -nodes -days 365 -newkey rsa:4096 -keyout ${KEY_FILE} -out ${CERT_FILE} \
               -subj "/CN=${SERVER_NAME}" -addext "subjectAltName=DNS:${SERVER_NAME}"
 
