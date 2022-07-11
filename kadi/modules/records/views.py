@@ -325,6 +325,7 @@ def manage_links(id, qparams):
 
                 success(_("Changes saved successfully."))
                 return redirect(url_for("records.manage_links", id=record.id))
+
             except (KadiPermissionError, ValueError):
                 pass
 
@@ -332,9 +333,10 @@ def manage_links(id, qparams):
             # that should realistically happen here.
             danger(_("Link already exists."))
 
-    if collections_form.validate_on_submit():
+    if qparams["tab"] == "collections" and collections_form.validate_on_submit():
         add_links(record.collections, Collection, collections_form.collections.data)
         db.session.commit()
+
         success(_("Changes saved successfully."))
 
     return render_template(
@@ -351,8 +353,8 @@ def manage_links(id, qparams):
 def manage_permissions(id):
     """Page to manage access permissions of a record."""
     record = Record.query.get_active_or_404(id)
-
     form = AddPermissionsForm()
+
     if form.validate_on_submit():
         add_roles(User, form.users.data, record, form.role.data)
         add_roles(Group, form.groups.data, record, form.role.data)
@@ -495,6 +497,7 @@ def edit_file_metadata(record_id, file_id):
     file = record.active_files.filter(File.id == file_id).first_or_404()
 
     form = EditFileForm(file)
+
     if form.validate_on_submit():
         if update_file(file, name=form.name.data, mimetype=form.mimetype.data):
             success(_("Changes saved successfully."))

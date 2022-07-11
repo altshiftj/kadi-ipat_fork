@@ -352,13 +352,13 @@ def _setup_jinja(app):
             "get_object_roles": get_object_roles,
             "get_sys_config": get_sys_config,
             "has_oauth2_providers": has_oauth2_providers,
+            "get_plugin_scripts": get_plugin_scripts,
             "has_permission": has_permission,
             "json_user": json_user,
             "md5_hash": lambda x: hashlib.md5(x.encode()).hexdigest(),
             "registration_allowed": LocalProvider.registration_allowed,
             "static_url": static_url,
             "template_hook": template_hook,
-            "get_plugin_scripts": get_plugin_scripts,
             "url_for": url_for,
         }
     )

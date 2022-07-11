@@ -232,8 +232,8 @@ def compact_json(data):
 def flatten_list(values):
     """Flattens a list.
 
-    Flattens a list containing single values or nested lists. A nested list in a nested
-    list is not supported.
+    Flattens a list containing single values or nested lists. Multiple layers of nested
+    lists are not supported.
 
     :param values: List containing single values or nested lists.
     :return: The flattened list.

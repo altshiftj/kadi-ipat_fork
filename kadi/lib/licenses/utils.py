@@ -37,8 +37,8 @@ def get_builtin_licenses():
 def get_plugin_licenses():
     """Get all licenses added via plugins.
 
-    Uses the ``"kadi_get_licenses"`` plugin hook to collect the licenses. Invalid
-    licenses will be ignored.
+    Uses the :func:`kadi.plugins.spec.kadi_get_licenses` plugin hook to collect the
+    licenses. Invalid licenses will be ignored.
 
     :return: The licenses as dictionary, in the same format as returned via
         :func:`get_builtin_licenses`.

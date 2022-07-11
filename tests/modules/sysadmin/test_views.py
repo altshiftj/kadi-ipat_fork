@@ -40,8 +40,7 @@ def test_manage_config_customization(client, dummy_user, user_session):
 
         response = client.post(endpoint, data={"broadcast_message": "Test"})
 
-        check_view_response(response, status_code=302)
-        assert response.location == endpoint
+        check_view_response(response)
         assert (
             get_sys_config(const.SYS_CONFIG_BROADCAST_MESSAGE, use_fallback=False)
             == "Test"
@@ -59,8 +58,7 @@ def test_manage_config_legals(client, dummy_user, user_session):
 
         response = client.post(endpoint, data={"terms_of_use": "Test"})
 
-        check_view_response(response, status_code=302)
-        assert response.location == endpoint
+        check_view_response(response)
         assert (
             get_sys_config(const.SYS_CONFIG_TERMS_OF_USE, use_fallback=False) == "Test"
         )
@@ -85,8 +83,7 @@ def test_manage_config_misc(client, dummy_user, user_session):
 
         response = client.post(endpoint, data={"robots_noindex": "true"})
 
-        check_view_response(response, status_code=302)
-        assert response.location == endpoint
+        check_view_response(response)
         assert (
             get_sys_config(const.SYS_CONFIG_ROBOTS_NOINDEX, use_fallback=False) is True
         )

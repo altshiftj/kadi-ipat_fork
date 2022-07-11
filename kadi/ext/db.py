@@ -118,12 +118,14 @@ class KadiAesEngine(AesEngine):
 
     @classmethod
     def create(cls):
-        """Create a configured instance of ``KadiAesEngine``.
+        """Create a new AES engine with default configuration.
 
-        :return: The engine.
+        Convenience method to use the AES engine outside of an ORM context.
+
+        :return: The created AES engine.
         """
         engine = cls()
-        engine._update_key(KadiAesEngine.get_secret_key())
+        engine._update_key(cls.get_secret_key())
         engine._set_padding_mechanism()
         return engine
 

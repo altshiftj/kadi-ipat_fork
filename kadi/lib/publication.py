@@ -29,8 +29,8 @@ from kadi.plugins.core import run_hook
 def get_publication_providers(resource, user=None):
     """Get a list of registered publication providers.
 
-    Uses the ``"kadi_get_publication_providers"`` plugin hook to collect potential
-    publication providers combined with the information from
+    Uses the :func:`kadi.plugins.spec.kadi_get_publication_providers` plugin hook to
+    collect potential publication providers combined with the information from
     :func:`kadi.lib.oauth.utils.get_oauth2_providers`.
 
     Note that this function may issue one or more database commits.
@@ -121,7 +121,7 @@ def get_publication_provider(provider, resource, user=None):
 def publish_resource(provider, resource, form_data=None, user=None, task=None):
     """Publish a resource using a given provider.
 
-    Uses the ``"kadi_publish_resource"`` plugin hook.
+    Uses the :func:`kadi.plugins.spec.kadi_publish_resource` plugin hook.
 
     Note that this function issues one or more database commits.
 

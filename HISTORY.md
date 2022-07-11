@@ -12,7 +12,6 @@
   the new soft deletion functionality of templates.
 * Added revision functionality to templates, including corresponding API
   endpoints to retrieve template revisions.
-* Added a new plugin hook `kadi_get_scripts` to add custom scripts.
 * Added a new overview page for templates supporting improved filter
   functionality and full-text search. The corresponding API endpoint to
   retrieve templates was adapted accordingly.
@@ -27,8 +26,8 @@
 * Previews for large Excel files are not loaded automatically anymore.
 * Deleted templates are now first moved to the trash instead of being
   permanently deleted, similar to other resources.
-* Hook `kadi_get_preview_scripts` is removed and replaced by the more general
-  `kadi_get_scripts`.
+* Replaced the `kadi_get_preview_scripts` plugin hook with a more generic
+  `kadi_get_scripts` hook.
 * Enforced legal notices now need to be accepted again when changing their
   content. Note that this only works when specifying them via the graphical
   sysadmin interface.

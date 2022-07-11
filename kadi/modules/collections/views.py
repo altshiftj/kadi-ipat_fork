@@ -260,9 +260,10 @@ def manage_links(id, qparams):
     if qparams["tab"] == "records" and records_form.validate_on_submit():
         add_links(collection.records, Record, records_form.records.data)
         db.session.commit()
+
         success(_("Changes saved successfully."))
 
-    elif collections_form.validate_on_submit():
+    elif qparams["tab"] == "collections" and collections_form.validate_on_submit():
         collections_query = Collection.query.filter(
             Collection.id.in_(collections_form.collections.data),
             Collection.state == CollectionState.ACTIVE,
@@ -308,7 +309,7 @@ def manage_permissions(id, qparams):
         success(_("Changes saved successfully."))
         return redirect(url_for("collections.manage_permissions", id=collection.id))
 
-    if records_form.validate_on_submit():
+    if qparams["tab"] == "records" and records_form.validate_on_submit():
         record_ids_query = (
             get_permitted_objects(current_user, "permissions", "record")
             .filter(Record.state == RecordState.ACTIVE)
@@ -329,8 +330,8 @@ def manage_permissions(id, qparams):
                 )
 
         db.session.commit()
-        success(_("Changes saved successfully."))
 
+        success(_("Changes saved successfully."))
         return redirect(
             url_for("collections.manage_permissions", id=collection.id, tab="records")
         )

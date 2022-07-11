@@ -159,7 +159,7 @@ def manage_members(id, qparams):
         success(_("Changes saved successfully."))
         return redirect(url_for("groups.manage_members", id=group.id))
 
-    if rules_form.validate_on_submit():
+    if qparams["tab"] == "rules" and rules_form.validate_on_submit():
         role_rule = create_username_role_rule(
             "group",
             group.id,

@@ -94,8 +94,8 @@ def get_oauth2_token(name, user=None, delete_on_error=False, auto_refresh=False)
 def has_oauth2_providers():
     """Check if at least one OAuth2 provider is registered.
 
-    Uses the ``"kadi_get_oauth2_providers"`` plugin hook to check for potential OAuth2
-    providers.
+    Uses the :func:`kadi.plugins.spec.kadi_get_oauth2_providers` plugin hook to check
+    for potential OAuth2 providers.
 
     :return: ``True`` if at least one OAuth2 provider is registered, ``False``
         otherwise.
@@ -112,8 +112,8 @@ def has_oauth2_providers():
 def get_oauth2_providers(user=None):
     """Get a list of registered OAuth2 providers.
 
-    Uses the ``"kadi_get_oauth2_providers"`` plugin hook to collect potential OAuth2
-    providers.
+    Uses the :func:`kadi.plugins.spec.kadi_get_oauth2_providers` plugin hook to collect
+    potential OAuth2 providers.
 
     Note that this function may issue one or more database commits.
 

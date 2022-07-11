@@ -225,8 +225,8 @@ def stream_files(record):
 def get_custom_mimetype(file, base_mimetype=None):
     """Get a custom MIME type of a file based on its content.
 
-    Uses the ``"kadi_get_custom_mimetype"`` plugin hook for custom MIME types based on
-    the file's content.
+    Uses the :func:`kadi.plugins.spec.kadi_get_custom_mimetype` plugin hook for custom
+    MIME types based on the file's content.
 
     :param file: The file to get the MIME type of.
     :param base_mimetype: (optional) The base MIME type of the file on which to base the

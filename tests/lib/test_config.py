@@ -11,6 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import json
+
+import pytest
 from flask import current_app
 
 from kadi.ext.db import KadiAesEngine
@@ -98,19 +101,50 @@ def test_remove_sys_config(db):
     assert not ConfigItem.query.all()
 
 
-def test_get_user_config(dummy_user):
+@pytest.mark.parametrize("decrypt", [False, True])
+def test_get_user_config(decrypt, dummy_user):
     """Test if retrieving user-specific config items works correctly."""
-    assert get_user_config("FOO", user=dummy_user) is MISSING
-    assert get_user_config("FOO", user=dummy_user, default="BAR") == "BAR"
+    assert get_user_config("FOO", user=dummy_user, decrypt=decrypt) is MISSING
+    assert (
+        get_user_config("FOO", user=dummy_user, default="BAR", decrypt=decrypt) == "BAR"
+    )
 
-    ConfigItem.create(key="FOO", value="BAZ", user=dummy_user)
+    test_value = "BAZ"
 
-    assert get_user_config("FOO", user=dummy_user, default="BAR") == "BAZ"
+    # Save either a regular or an encrypted config value.
+    config_value = (
+        test_value
+        if not decrypt
+        else KadiAesEngine.create().encrypt(json.dumps(test_value))
+    )
+    ConfigItem.create(key="FOO", value=config_value, user=dummy_user)
+
+    assert get_user_config("FOO", user=dummy_user, decrypt=decrypt) == test_value
+
+    # When decrypting, also check whether decryption errors are caught correctly.
+    if decrypt:
+        ConfigItem.update_or_create(key="FOO", value=test_value, user=dummy_user)
+        assert get_user_config("FOO", user=dummy_user, decrypt=decrypt) is MISSING
 
 
-def test_set_user_config(dummy_user):
+@pytest.mark.parametrize("encrypt", [False, True])
+def test_set_user_config(encrypt, dummy_user):
     """Test if setting user-specific config items works correctly."""
-    assert set_user_config("FOO", "BAR", user=dummy_user)
+    test_value = "BAR"
+
+    assert set_user_config("FOO", test_value, user=dummy_user, encrypt=encrypt)
+
+    # Use either a regular or an encrypted config value for the assertion.
+    config_value = (
+        test_value
+        if not encrypt
+        else KadiAesEngine.create().encrypt(json.dumps(test_value))
+    )
+
+    assert (
+        ConfigItem.query.filter_by(key="FOO", user_id=dummy_user.id).first().value
+        == config_value
+    )
 
 
 def test_remove_user_config(db, dummy_user):
@@ -125,25 +159,3 @@ def test_remove_user_config(db, dummy_user):
     db.session.commit()
 
     assert not ConfigItem.query.all()
-
-
-def test_get_user_config_encrypted(dummy_user):
-    """Test if retrieving user-specific encrypted config items works correctly."""
-    assert get_user_config("FOO", user=dummy_user, decrypt=True) is MISSING
-    assert get_user_config("FOO", user=dummy_user, default="BAR", decrypt=True) == "BAR"
-
-    value = KadiAesEngine.create().encrypt('"BAZ"')
-    ConfigItem.create(key="FOO", value=value, user=dummy_user)
-
-    assert get_user_config("FOO", user=dummy_user, default="BAR", decrypt=True) == "BAZ"
-
-    # Non-encrypted value.
-    ConfigItem.create(key="FOO1", value="BAZ", user=dummy_user)
-    assert (
-        get_user_config("FOO1", user=dummy_user, default="BAR", decrypt=True) == "BAR"
-    )
-
-
-def test_set_user_config_encrypted(dummy_user):
-    """Test if setting user-specific encrypted config items works correctly."""
-    assert set_user_config("FOO", "BAR", user=dummy_user, encrypt=True)

@@ -130,9 +130,11 @@ def get_user_config(key, user=None, default=MISSING, decrypt=False):
         user.
     :param default: (optional) The value to return if no config item was found. Defaults
         to :data:`kadi.lib.config.core.MISSING`.
-    :param decrypt: (optional) Indicates if the value should be decrypted. The
-        ``default`` value is returned when the value can not be decrypted.
-    :return: The value of the config item or the default value.
+    :param decrypt: (optional) Flag indicating whether the value of the config item
+        should be decrypted.
+    :return: The value of the config item or the default value if either no matching
+        item could be found or if ``decrypt`` is ``True`` and the value could not be
+        decrypted.
     """
     user = user if user is not None else current_user
 
@@ -140,16 +142,17 @@ def get_user_config(key, user=None, default=MISSING, decrypt=False):
         ConfigItem.key == key, ConfigItem.user_id == user.id
     ).first()
 
-    config_value = config_item.value if config_item is not None else default
+    if config_item is not None:
+        if not decrypt:
+            return config_item.value
 
-    if decrypt and config_value is not default:
         try:
-            config_value = json.loads(KadiAesEngine.create().decrypt(config_value))
+            engine = KadiAesEngine.create()
+            return json.loads(engine.decrypt(config_item.value))
         except KadiDecryptionKeyError as e:
             current_app.logger.exception(e)
-            return default
 
-    return config_value
+    return default
 
 
 def set_user_config(key, value, user=None, encrypt=False):
@@ -159,11 +162,16 @@ def set_user_config(key, value, user=None, encrypt=False):
     :param value: The value of the config item, which needs to be JSON serializable.
     :param user: (optional) The user the config item belongs to. Defaults to the current
         user.
-    :param encrypt: (optional) Indicates if the value should be encrypted.
+    :param encrypt: (optional) Flag indicating whether the value of the config item
+        should be encrypted.
     :return: The created or updated config item.
     """
     user = user if user is not None else current_user
-    value = value if not encrypt else KadiAesEngine.create().encrypt(json.dumps(value))
+
+    if encrypt:
+        engine = KadiAesEngine.create()
+        value = engine.encrypt(json.dumps(value))
+
     return ConfigItem.update_or_create(key=key, value=value, user=user)
 
 

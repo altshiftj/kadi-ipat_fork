@@ -135,7 +135,6 @@ def manage_config(qparams):
     if post_success:
         db.session.commit()
         success(_("Changes saved successfully."))
-        return redirect(url_for("sysadmin.manage_config", tab=qparams["tab"]))
 
     return render_template(
         "sysadmin/manage_config.html",

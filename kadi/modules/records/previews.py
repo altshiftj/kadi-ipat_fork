@@ -238,7 +238,8 @@ def get_builtin_preview_data(file):
 def get_preview_data(file, use_fallback=True):
     """Get the preview data of a file.
 
-    Uses the ``"kadi_get_preview_data"`` plugin hook for custom preview data.
+    Uses the :func:`kadi.plugins.spec.kadi_get_preview_data` plugin hook for custom
+    preview data.
 
     :param file: The :class:`.File` to get the preview data of.
     :param use_fallback: (optional) Flag indicating whether the file should be checked

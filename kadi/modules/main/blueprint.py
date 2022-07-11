@@ -50,12 +50,7 @@ def _app_errorhandler(e):
     talisman._force_https()
     talisman._make_nonce()
 
-    if isinstance(e, CSRFError):
-        description = (
-            f"{e.description} Please try to restart your browser or delete the cookies"
-            " for this website and try again."
-        )
-    elif isinstance(e, RateLimitExceeded):
+    if isinstance(e, RateLimitExceeded):
         description = f"Rate limit exceeded ({e.description}). Please try again later."
     else:
         description = e.description

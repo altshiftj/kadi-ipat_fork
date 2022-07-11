@@ -69,9 +69,9 @@ def test_change_password(client, dummy_user, user_session):
         assert dummy_user.identity.check_password("test1234")
 
 
-def test_manage_preferences(client, dummy_user, user_session):
-    """Test the "settings.manage_preferences" endpoint."""
-    endpoint = url_for("settings.manage_preferences")
+def test_manage_preferences_customization(client, dummy_user, user_session):
+    """Test the "customization" tab of the "settings.manage_preferences" endpoint."""
+    endpoint = url_for("settings.manage_preferences", tab="customization")
 
     with user_session():
         response = client.get(endpoint)
@@ -82,8 +82,7 @@ def test_manage_preferences(client, dummy_user, user_session):
             data={"home_layout": json.dumps(const.USER_CONFIG_HOME_LAYOUT_DEFAULT)},
         )
 
-        check_view_response(response, status_code=302)
-        assert response.location == endpoint
+        check_view_response(response)
         assert (
             get_user_config(const.USER_CONFIG_HOME_LAYOUT, user=dummy_user)
             == const.USER_CONFIG_HOME_LAYOUT_DEFAULT

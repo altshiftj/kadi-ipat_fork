@@ -119,11 +119,13 @@ def change_password():
         abort(404)
 
     form = ChangePasswordForm()
+
     if request.method == "POST":
         if form.validate() and provider.change_password(
             identity.username, form.password.data, form.new_password.data
         ):
             db.session.commit()
+
             success(_("Password changed successfully."))
             return redirect(url_for("settings.change_password"))
 
@@ -151,7 +153,7 @@ def manage_preferences(qparams):
                 db.session.commit()
 
                 success(_("Changes saved successfully."))
-                return redirect(url_for("settings.manage_preferences"))
+
         # Handle POST-requests from the plugins tab.
         elif qparams["tab"] == "plugins":
             # Try find the submitted form.
@@ -212,6 +214,7 @@ def manage_tokens():
                 scopes=current_scopes,
             )
             db.session.commit()
+
             success(_("Access token created successfully."))
 
             # Manually reset all fields, as redirecting would also clear the new token

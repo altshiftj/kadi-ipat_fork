@@ -120,7 +120,7 @@ def test_manage_links_collections(
     client, dummy_collection, dummy_group, dummy_record, new_record, user_session
 ):
     """Test the "collections" tab of the "records.manage_links" endpoint."""
-    endpoint = url_for("records.manage_links", id=dummy_record.id, tab="resources")
+    endpoint = url_for("records.manage_links", id=dummy_record.id, tab="collections")
 
     with user_session():
         response = client.get(endpoint)

@@ -199,21 +199,33 @@ def test_base_config_form(user_fixture, get_fixture):
     assert form.foo.data == "bar"
     assert form.testing.data == "true"
 
+    # Test prefilling of the form data when using a key prefix, which is invalid in this
+    # case.
+    form = _TestForm(user=user, key_prefix="test")
+
+    assert form.foo.data is None
+    assert form.testing.data is None
+
     # Test prefilling of the form data when ignoring one of the fields.
     form = _TestForm(user=user, ignored_fields={"foo"})
 
     assert form.foo.data is None
     assert form.testing.data == "true"
 
-    # Test actually setting the config values based on some form data.
-    form = _TestForm(user=user, formdata=MultiDict({"foo": "baz", "testing": "false"}))
+    # Test actually setting the config values based on some form data. Also try to use
+    # an encrypted value for one of the fields.
+    form = _TestForm(
+        user=user,
+        encrypted_fields={"foo"},
+        formdata=MultiDict({"foo": "baz", "testing": "false"}),
+    )
     form.set_config_values()
 
     if user is None:
         assert get_sys_config("FOO", use_fallback=False) == "bar"
         assert get_sys_config("TESTING", use_fallback=False) == "false"
     else:
-        assert get_user_config("FOO", user=user) == "baz"
+        assert get_user_config("FOO", user=user, decrypt=True) == "baz"
         assert get_user_config("TESTING", user=user) == "false"
 
 

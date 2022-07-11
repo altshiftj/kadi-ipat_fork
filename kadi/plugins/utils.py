@@ -19,10 +19,11 @@ from kadi.plugins.core import run_hook
 
 
 def signal_resource_change(resource, user=None, created=False):
-    """Helper function to run the ``kadi_post_resource_change`` plugin hook.
+    """Convenience function to signal the creation or change of a resource.
 
-    Generally, it is supposed to be run after a resource was created or changed and the
-    change triggered the creation of a new revision.
+    Runs the :func:`kadi.plugins.spec.kadi_post_resource_change` plugin hook. Generally,
+    it is supposed to be run after a resource was created or changed and the change
+    triggered the creation of a new revision.
 
     Note that this function may issue a database rollback.
 

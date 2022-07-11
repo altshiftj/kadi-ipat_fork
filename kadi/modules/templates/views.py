@@ -215,8 +215,8 @@ def view_template(id):
 def manage_permissions(id):
     """Page to manage access permissions of a template."""
     template = Template.query.get_active_or_404(id)
-
     form = AddPermissionsForm()
+
     if form.validate_on_submit():
         add_roles(User, form.users.data, template, form.role.data)
         add_roles(Group, form.groups.data, template, form.role.data)

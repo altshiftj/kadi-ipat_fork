@@ -64,25 +64,20 @@ class DictFieldMixin:
             "label": str(self.label.text),
             "description": str(self.description),
             "errors": self.errors or [],
-            "data": self.data,
-        }
-
-        if self.data is None:
-            data["data"] = ""
-
-        validation = {
-            "required": self.flags.required or False,
+            "data": self.data if self.data is not None else "",
+            "validation": {
+                "required": self.flags.required or False,
+            },
         }
 
         for validator in self.validators:
             if isinstance(validator, Length):
                 if validator.min != -1:
-                    validation["min"] = validator.min
+                    data["validation"]["min"] = validator.min
 
                 if validator.max != -1:
-                    validation["max"] = validator.max
+                    data["validation"]["max"] = validator.max
 
-        data["validation"] = validation
         return data
 
 
@@ -299,15 +294,18 @@ class BaseConfigForm(KadiForm):
     :param user: (optional) A user indicating whether global or user-specific config
         items are to be used for prepopulating the form and when setting the values of
         config items in the database via :meth:`set_config_values`.
-    :param key_prefix: (optional) Used to prefix the config key to provide some form of
-        uniqueness. The prefix is transformed to uppercase with an additional underscore
-        at the end.
+    :param key_prefix: (optional) A string value to use as a prefix for all config items
+        retrieved from and saved in the database. The prefix is used in uppercase and
+        combined with each uppercase field name in the form of
+        ``"<key_prefix>_<field_name>"``.
     :param ignored_fields: (optional) A set of field names, as specified in the class
         attributes, to ignore when prepopulating the form and when setting the values of
         config items in the database via :meth:`set_config_values`.
     :param encrypted_fields: (optional) A set of field names, as specified in the class
-        attributes, to encrypt/decrypt when prepopulating the form and when setting the
-        values of config items in the database via :meth:`set_config_values`.
+        attributes, to use encryption/decryption for when prepopulating the form and
+        when setting the values of config items in the database via
+        :meth:`set_config_values`. Note that this only works for user-specific config
+        items.
     """
 
     submit = SubmitField(_l("Save changes"))
@@ -322,14 +320,13 @@ class BaseConfigForm(KadiForm):
         **kwargs,
     ):
         self._user = user
+        self._key_prefix = f"{key_prefix.upper()}_" if key_prefix else ""
         self._ignored_fields = ignored_fields if ignored_fields is not None else set()
         self._ignored_fields.add("submit")
-
         self._encrypted_fields = (
             encrypted_fields if encrypted_fields is not None else set()
         )
 
-        self._key_prefix = f"{key_prefix.upper()}_" if key_prefix else ""
         data = {}
 
         def _prepopulate_fields(field_name):
@@ -365,17 +362,14 @@ class BaseConfigForm(KadiForm):
         """
 
         def _set_config_value(field_name):
-            field_data = getattr(self, field_name).data
-
             config_key = self._key_prefix + field_name.upper()
+            field_data = getattr(self, field_name).data
 
             if self._user is None:
                 set_sys_config(config_key, field_data)
             else:
                 self._user.set_config(
-                    config_key,
-                    field_data,
-                    encrypt=field_name in self._encrypted_fields,
+                    config_key, field_data, encrypt=field_name in self._encrypted_fields
                 )
 
         self._iterate_fields(_set_config_value)
