@@ -17,6 +17,7 @@ from flask import json
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from flask_babel import ngettext
+from flask_login import current_user
 from flask_wtf import FlaskForm
 from markupsafe import escape
 from wtforms import BooleanField as _BooleanField
@@ -298,25 +299,48 @@ class BaseConfigForm(KadiForm):
     :param user: (optional) A user indicating whether global or user-specific config
         items are to be used for prepopulating the form and when setting the values of
         config items in the database via :meth:`set_config_values`.
+    :param key_prefix: (optional) Used to prefix the config key to provide some form of
+        uniqueness. The prefix is transformed to uppercase with an additional underscore
+        at the end.
     :param ignored_fields: (optional) A set of field names, as specified in the class
         attributes, to ignore when prepopulating the form and when setting the values of
         config items in the database via :meth:`set_config_values`.
+    :param encrypted_fields: (optional) A set of field names, as specified in the class
+        attributes, to encrypt/decrypt when prepopulating the form and when setting the
+        values of config items in the database via :meth:`set_config_values`.
     """
 
     submit = SubmitField(_l("Save changes"))
 
-    def __init__(self, *args, user=None, ignored_fields=None, **kwargs):
+    def __init__(
+        self,
+        *args,
+        user=None,
+        key_prefix=None,
+        ignored_fields=None,
+        encrypted_fields=None,
+        **kwargs,
+    ):
         self._user = user
         self._ignored_fields = ignored_fields if ignored_fields is not None else set()
         self._ignored_fields.add("submit")
 
+        self._encrypted_fields = (
+            encrypted_fields if encrypted_fields is not None else set()
+        )
+
+        self._key_prefix = f"{key_prefix.upper()}_" if key_prefix else ""
         data = {}
 
         def _prepopulate_fields(field_name):
+            config_key = self._key_prefix + field_name.upper()
+
             if self._user is None:
-                config_value = get_sys_config(field_name.upper(), use_fallback=False)
+                config_value = get_sys_config(config_key, use_fallback=False)
             else:
-                config_value = self._user.get_config(field_name.upper())
+                config_value = self._user.get_config(
+                    config_key, decrypt=field_name in self._encrypted_fields
+                )
 
             if config_value is not MISSING:
                 data[field_name] = config_value
@@ -343,12 +367,40 @@ class BaseConfigForm(KadiForm):
         def _set_config_value(field_name):
             field_data = getattr(self, field_name).data
 
+            config_key = self._key_prefix + field_name.upper()
+
             if self._user is None:
-                set_sys_config(field_name.upper(), field_data)
+                set_sys_config(config_key, field_data)
             else:
-                self._user.set_config(field_name.upper(), field_data)
+                self._user.set_config(
+                    config_key,
+                    field_data,
+                    encrypt=field_name in self._encrypted_fields,
+                )
 
         self._iterate_fields(_set_config_value)
+
+
+class PluginConfigForm(BaseConfigForm):
+    """Form class for use in plugin configs.
+
+    :param plugin_name: Unique name of the plugin. Also then used as ``_suffix``
+        argument for :class:`.KadiForm`. For more usage information see the
+        ``key_prefix`` parameter in :class:`.BaseConfigForm`.
+    :param user: (optional) The user for whom the configuration is saved. Defaults to
+        the ``current_user``.
+    """
+
+    def __init__(self, *args, plugin_name, user=None, **kwargs):
+        super().__init__(
+            *args,
+            user=current_user if not user else user,
+            key_prefix=plugin_name,
+            _suffix=plugin_name,
+            **kwargs,
+        )
+
+        self.plugin_name = plugin_name
 
 
 class ValidateUUID:

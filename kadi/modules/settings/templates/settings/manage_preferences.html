@@ -23,13 +23,22 @@
   <div class="card">
     {% include "settings/snippets/menu.html" %}
 
-    <div class="card-body">
-      <submission-form>
-        {{ render_csrf() }}
+    <nav-tabs :tabs="['customization' {% if plugin_configs %}, 'plugins'{% endif %}]">
+      <template #customization-head>
+        {% trans %}Customization{% endtrans %}
+      </template>
+      <template #customization-body>
+        {% include "settings/snippets/config_customization.html" %}
+      </template>
 
-        <home-layout-field :field="{{ form.home_layout }}"></home-layout-field>
-        <submit-field :field="{{ form.submit }}"></submit-field>
-      </submission-form>
-    </div>
+      {% if plugin_configs %}
+        <template #plugins-head>
+          Plugins
+        </template>
+        <template #plugins-body>
+          {% include "settings/snippets/config_plugins.html" %}
+        </template>
+      {% endif %}
+    </nav-tabs>
   </div>
 {% endblock %}

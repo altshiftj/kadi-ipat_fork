@@ -19,6 +19,7 @@ from flask import request
 from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
+from markupsafe import Markup
 
 from .blueprint import bp
 from .forms import ChangePasswordForm
@@ -36,6 +37,7 @@ from kadi.lib.oauth.utils import get_oauth2_provider
 from kadi.lib.oauth.utils import get_oauth2_providers
 from kadi.lib.oauth.utils import get_oauth2_token
 from kadi.lib.oauth.utils import has_oauth2_providers
+from kadi.lib.utils import flatten_list
 from kadi.lib.web import danger
 from kadi.lib.web import qparam
 from kadi.lib.web import success
@@ -44,6 +46,7 @@ from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.utils import delete_user_image
 from kadi.modules.accounts.utils import save_user_image
 from kadi.modules.notifications.mails import send_email_confirmation_mail
+from kadi.plugins import run_hook
 
 
 def _send_email_confirmation_mail(identity):
@@ -133,19 +136,60 @@ def change_password():
 
 @bp.route("/preferences", methods=["GET", "POST"])
 @login_required
-def manage_preferences():
+@qparam("tab", default="customization")
+@qparam("plugin")
+def manage_preferences(qparams):
     """Page for a user to manage their preferences."""
     form = PreferencesForm()
+    plugin_configs = flatten_list(run_hook("kadi_get_plugin_form"))
 
-    if form.validate_on_submit():
-        form.set_config_values()
-        db.session.commit()
+    if request.method == "POST":
+        # Handle POST-requests from the customization tab.
+        if qparams["tab"] == "customization":
+            if form.validate_on_submit():
+                form.set_config_values()
+                db.session.commit()
 
-        success(_("Changes saved successfully."))
-        return redirect(url_for("settings.manage_preferences"))
+                success(_("Changes saved successfully."))
+                return redirect(url_for("settings.manage_preferences"))
+        # Handle POST-requests from the plugins tab.
+        elif qparams["tab"] == "plugins":
+            # Try find the submitted form.
+            plugin_form = next(
+                (
+                    c["form"]
+                    for c in plugin_configs
+                    if c["form"].plugin_name == qparams["plugin"]
+                ),
+                default=None,
+            )
+
+            # Validate form and set config values on success.
+            if plugin_form and plugin_form.validate_on_submit():
+                plugin_form.set_config_values()
+                db.session.commit()
+                success(_("Changes saved successfully."))
+
+            return redirect(
+                url_for(
+                    "settings.manage_preferences",
+                    tab=qparams["tab"],
+                    plugin=qparams["plugin"],
+                )
+            )
+        else:
+            return redirect(url_for("settings.manage_preferences"))
+
+    plugin_configs.sort(key=lambda config: config["title"])
+
+    for plugin_config in plugin_configs:
+        plugin_config["template"] = Markup(plugin_config["template"]())
 
     return render_template(
-        "settings/manage_preferences.html", title=_("Preferences"), form=form
+        "settings/manage_preferences.html",
+        title=_("Preferences"),
+        form=form,
+        plugin_configs=plugin_configs,
     )
 
 
