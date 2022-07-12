@@ -335,7 +335,7 @@ def url_for(endpoint, _ignore_version=False, **values):
         api_version = get_api_version()
 
         if api_version is not None:
-            _endpoint = f"{endpoint}_v{api_version.replace('.', '_')}"
+            _endpoint = f"{endpoint}_{api_version}"
 
             # In case the endpoint is not actually versioned, we just fall back to the
             # original one that was passed in.

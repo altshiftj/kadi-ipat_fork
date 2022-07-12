@@ -8,7 +8,7 @@ Using the API
 
 All API endpoints start with the ``/api`` prefix, e.g.
 ``http://kadi4mat.example.edu/api``. This prefix can optionally be followed by a
-version, e.g. ``/api/v1.0``. This way, an explicit API version to use can be specified,
+version, e.g. ``/api/v1``. This way, an explicit API version to use can be specified,
 which may be useful to ensure that applications or scripts that make use of the API do
 not break in case backwards incompatible changes to the API are introduced. When
 omitting the explicit version, the latest version will always be used by default.

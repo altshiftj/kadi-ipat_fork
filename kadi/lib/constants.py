@@ -100,7 +100,7 @@ USER_CONFIG_HOME_LAYOUT_DEFAULT = [
 
 # All API versions that are currently available. Defined here, as these are also used in
 # places where no application context is available.
-API_VERSIONS = ["1.0"]
+API_VERSIONS = ["v1"]
 
 
 # Currently supported export types with corresponding titles for different resources.

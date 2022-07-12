@@ -172,7 +172,7 @@ def http_directive(method, paths, docstring, apidoc_meta):
     yield ""
     versions = apidoc_meta.get("versions", const.API_VERSIONS)
     versions = [
-        f"``{v}``" + (" (*latest*)" if v == const.API_VERSIONS[-1] else "")
+        f"``{v}``" + (" (**latest**)" if v == const.API_VERSIONS[-1] else "")
         for v in versions
     ]
     versions.reverse()
@@ -423,11 +423,11 @@ class AutoflaskBase(_AutoflaskBase):
 
             # Filter out endpoints not belonging to the given API version.
             if self.version:
-                if not re.match(f"^.*_v{self.version.replace('.', '_')}$", endpoint):
+                if not re.match(f"^.*_{self.version}$", endpoint):
                     continue
             # Otherwise, skip all versioned endpoints.
             else:
-                if re.match("^.*_v[0-9]+_[0-9]+$", endpoint):
+                if re.match("^.*_v[0-9]+$", endpoint):
                     continue
 
             view_doc = view.__doc__ or ""
@@ -460,7 +460,7 @@ class Autoflask(AutoflaskBase, AutoflaskDirective):
     .. code-block:: rst
 
         .. autoflask:: kadi.wsgi:app
-            :version: 1.0
+            :version: v1
             :packages: kadi.modules.records.api
             :methods: get, post
     """

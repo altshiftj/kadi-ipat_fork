@@ -31,6 +31,7 @@
 * Enforced legal notices now need to be accepted again when changing their
   content. Note that this only works when specifying them via the graphical
   sysadmin interface.
+* Renamed the current (future stable) API version from `v1.0` to just `v1`.
 
 **Fixes**
 

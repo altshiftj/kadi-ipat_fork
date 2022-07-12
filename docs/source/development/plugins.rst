@@ -59,6 +59,6 @@ To see a list of all currently existing hook specifications, please refer to the
 
 .. warning::
     As long as Kadi4Mat is still in beta, all plugin hooks are considered beta as well.
-    Once Kadi4Mat version 1.0+ is released, backwards incompatible changes will only be
-    done in major releases, if necessary, and deprecated hooks will be marked
+    Once Kadi4Mat version **1.0.0+** is released, backwards incompatible changes will
+    only be done in major releases, if necessary, and deprecated hooks will be marked
     accordingly. Until then, hook specifications are still subject to change.

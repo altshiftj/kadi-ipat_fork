@@ -1,8 +1,8 @@
-Latest (1.0)
+Latest (v1)
 ============
 
 This section documents the latest version of the HTTP API, currently being version
-``1.0``.
+``v1``.
 
 .. toctree::
     :maxdepth: 1

@@ -25,7 +25,7 @@ from tests.utils import check_api_response
 
 @pytest.mark.parametrize(
     "endpoint,result",
-    [("main.index", False), ("api.index", True), ("api.index_v1_0", True)],
+    [("main.index", False), ("api.index", True), ("api.index_v1", True)],
 )
 def test_is_api_request(endpoint, result, client, user_session):
     """Test if API requests are detected correctly."""
@@ -38,8 +38,9 @@ def test_is_api_request(endpoint, result, client, user_session):
     "endpoint,internal,result",
     [
         ("api.index", False, False),
-        ("main.index", True, False),
         ("api.index", True, True),
+        ("main.index", False, False),
+        ("main.index", True, False),
     ],
 )
 def test_is_internal_api_request(endpoint, internal, result, client, user_session):
@@ -56,7 +57,7 @@ def test_is_internal_api_request(endpoint, internal, result, client, user_sessio
     [
         ("api.index", None),
         ("main.index", None),
-        ("api.index_v1_0", "1.0"),
+        ("api.index_v1", "v1"),
     ],
 )
 def test_get_api_version(endpoint, version, client, user_session):

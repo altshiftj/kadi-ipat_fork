@@ -9,10 +9,10 @@ separated by the different resources that the API provides access to.
 
 .. warning::
     As long as Kadi4Mat is still in beta, all endpoints are considered beta as well.
-    Once Kadi4Mat version 1.0+ is released, version 1.0 of the API will be considered
-    stable and backwards incompatible changes will be reflected in a new API version, if
-    necessary. Until then, endpoints and/or resource representations are still subject
-    to change.
+    Once Kadi4Mat version **1.0.0+** is released, version **v1** of the API will be
+    considered stable and backwards incompatible changes will be reflected in a new API
+    version, if necessary. Until then, endpoints and/or resource representations are
+    still subject to change.
 
 The documentation of each endpoint additionally includes its versions, as the
 implementation of an endpoint might not change between API versions, required access

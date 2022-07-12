@@ -171,8 +171,8 @@ def get_api_version():
     if is_api_request():
         parts = request.path[1:].split("/")
 
-        if len(parts) > 1 and re.match(r"^v[0-9]+\.[0-9]+$", parts[1]):
-            api_version = parts[1][1:]
+        if len(parts) >= 2:
+            api_version = parts[1]
 
             if api_version in const.API_VERSIONS:
                 return api_version

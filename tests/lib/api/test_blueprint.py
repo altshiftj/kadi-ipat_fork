@@ -29,7 +29,7 @@ def test_api_versioning(api_client, client, dummy_access_token, user_session):
     check_api_response(response)
 
     for version in const.API_VERSIONS:
-        endpoint = url_for(f"api.index_v{version.replace('.', '_')}")
+        endpoint = url_for(f"api.index_{version}")
 
         response = api_client(dummy_access_token).get(endpoint)
         check_api_response(response)
@@ -37,11 +37,11 @@ def test_api_versioning(api_client, client, dummy_access_token, user_session):
     # Test an unversioned endpoint.
     endpoint = url_for("api.search_resources")
 
-    # Need to use the session as the endpoint is also internal.
+    # We need to use the session as the endpoint is internal.
     with user_session():
         response = client.get(endpoint)
         check_api_response(response)
 
         for version in const.API_VERSIONS:
             with pytest.raises(BuildError):
-                url_for(f"api.search_resources_v{version.replace('.', '_')}")
+                url_for(f"api.search_resources_{version}")

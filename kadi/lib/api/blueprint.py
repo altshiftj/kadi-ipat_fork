@@ -23,18 +23,18 @@ class APIBlueprint(Blueprint):
         r"""Decorator to register a view function for a given URL rule.
 
         Adds a new option ``v`` to Flask's ``route`` decorator, allowing to set an API
-        endpoint to one or multiple specific API versions.
+        endpoint for one or multiple specific API versions.
 
         **Example:**
 
         .. code-block:: python3
 
-            @blueprint.route("/records", v=["1.0", "2.0"])
+            @blueprint.route("/records", v=["v1", "v2"])
             def get_records():
                 pass
 
-        The specified API version has to be valid, i.e. it has to be listed in the list
-        of available API versions as defined in
+        The specified API version has to be valid, i.e. it has to be contained in the
+        list of available API versions as defined in
         :const:`kadi.lib.constants.API_VERSIONS`. If no versions are given, the endpoint
         defaults to all versions, i.e. if an endpoint did not change between versions it
         does not have to be modified or duplicated. In any case, the normal endpoint
@@ -45,8 +45,8 @@ class APIBlueprint(Blueprint):
         (assuming an URL prefix of ``"/api"``), where the last two endpoints would point
         to the same function:
 
-        * ``"api.get_records_v1_0"`` -> ``"/api/v1.0/records"``
-        * ``"api.get_records_v2_0"`` -> ``"/api/v2.0/records"``
+        * ``"api.get_records_v1"`` -> ``"/api/v1/records"``
+        * ``"api.get_records_v2"`` -> ``"/api/v2/records"``
         * ``"api.get_records"`` -> ``"/api/records"``
 
         Alternatively, the version can be set to ``None`` explicitly, in which case this
@@ -81,10 +81,7 @@ class APIBlueprint(Blueprint):
                     apidoc_meta.append(version)
 
                     self.add_url_rule(
-                        f"v{version}{rule}",
-                        f"{endpoint}_v{version.replace('.', '_')}",
-                        func,
-                        **options,
+                        f"{version}{rule}", f"{endpoint}_{version}", func, **options
                     )
 
                     if version == const.API_VERSIONS[-1]:

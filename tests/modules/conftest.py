@@ -127,7 +127,7 @@ def _purge_record_task(monkeypatch):
         return True
 
     monkeypatch.setattr(
-        "kadi.modules.records.api.v1_0.post.start_purge_record_task",
+        "kadi.modules.records.api.v1.post.start_purge_record_task",
         _start_purge_record_task,
     )
 
@@ -161,6 +161,6 @@ def _merge_chunks_task(monkeypatch, db):
         return task
 
     monkeypatch.setattr(
-        "kadi.modules.records.api.v1_0.post.start_merge_chunks_task",
+        "kadi.modules.records.api.v1.post.start_merge_chunks_task",
         _start_merge_chunks_task,
     )

@@ -125,8 +125,8 @@ def test_url_for(api_client, dummy_access_token):
     # Test the general URL generation without a request context.
     assert url_for("main.index") == f"{base_url}/"
     assert url_for("api.index") == f"{base_url}/api"
-    assert url_for("api.index_v1_0") == f"{base_url}/api/v1.0"
-    assert url_for("api.index_v1_0", _ignore_version=True) == f"{base_url}/api/v1.0"
+    assert url_for("api.index_v1") == f"{base_url}/api/v1"
+    assert url_for("api.index_v1", _ignore_version=True) == f"{base_url}/api/v1"
 
     # Test the API versioning with a request context.
     with api_client(dummy_access_token) as _api_client:
@@ -136,9 +136,9 @@ def test_url_for(api_client, dummy_access_token):
         assert url_for("api.index") == f"{base_url}/api"
 
         # Make a request to a versioned endpoint.
-        _api_client.get(url_for("api.index_v1_0"))
+        _api_client.get(url_for("api.index_v1"))
 
-        assert url_for("api.index") == f"{base_url}/api/v1.0"
+        assert url_for("api.index") == f"{base_url}/api/v1"
         assert url_for("api.index", _ignore_version=True) == f"{base_url}/api"
         # Check an endpoint that is not versioned.
         assert url_for("api.select_tags") == f"{base_url}/api/tags/select"
