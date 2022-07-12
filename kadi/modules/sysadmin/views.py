@@ -117,6 +117,10 @@ def manage_config(qparams):
         post_success = True
         legals_form.set_config_values()
 
+        # Always accept the (potentially updated) legal notices automatically for the
+        # current user.
+        current_user.accept_legals()
+
     elif qparams["tab"] == "misc" and request.method == "POST":
         if qparams["action"] == "test_email":
             if send_test_mail(
