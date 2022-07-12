@@ -24,7 +24,6 @@ from flask_login import logout_user
 from .blueprint import bp
 from .forms import EmailConfirmationForm
 from .forms import get_login_form
-from .forms import LegalsAcceptanceForm
 from .forms import RegistrationForm
 from .forms import RequestPasswordResetForm
 from .forms import ResetPasswordForm
@@ -376,28 +375,6 @@ def confirm_email(token):
         success(_("Email confirmed successfully."))
 
     return redirect(url_for("main.index"))
-
-
-@bp.route("/accept-legals", methods=["GET", "POST"])
-@login_required
-def request_legals_acceptance():
-    """Page to request acceptance of all legal notices."""
-    if not current_user.needs_legals_acceptance:
-        return redirect(url_for("main.index"))
-
-    form = LegalsAcceptanceForm()
-
-    if form.validate_on_submit():
-        current_user.accept_legals()
-        db.session.commit()
-
-        return redirect(url_for("main.index"))
-
-    return render_template(
-        "accounts/request_legals_acceptance.html",
-        title=_("Accept legal notices"),
-        form=form,
-    )
 
 
 @bp.get("/logout")

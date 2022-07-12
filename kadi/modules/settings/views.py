@@ -49,6 +49,7 @@ from kadi.modules.notifications.mails import send_email_confirmation_mail
 
 def _send_email_confirmation_mail(identity):
     token = identity.get_email_confirmation_token()
+
     if send_email_confirmation_mail(identity.email, identity.displayname, token):
         success(_("A confirmation email has been sent."))
     else:

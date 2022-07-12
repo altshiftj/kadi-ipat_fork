@@ -66,13 +66,13 @@ def _before_app_request():
         excluded_endpoints = [
             "accounts.request_email_confirmation",
             "accounts.confirm_email",
-            "accounts.request_legals_acceptance",
             "accounts.logout",
             "main.about",
             "main.help",
             "main.terms_of_use",
             "main.privacy_policy",
             "main.legal_notice",
+            "main.request_legals_acceptance",
             "static",
         ]
 
@@ -91,7 +91,7 @@ def _before_app_request():
                         401, description="Please accept all legal notices."
                     )
 
-                return redirect(url_for("accounts.request_legals_acceptance"))
+                return redirect(url_for("main.request_legals_acceptance"))
 
 
 from . import views  # pylint: disable=unused-import

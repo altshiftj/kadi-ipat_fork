@@ -61,7 +61,7 @@ def test_before_app_request_session(monkeypatch, client, dummy_user, user_sessio
         response = client.get(endpoint)
 
         check_view_response(response, status_code=302)
-        assert response.location == url_for("accounts.request_legals_acceptance")
+        assert response.location == url_for("main.request_legals_acceptance")
 
 
 def test_before_app_request_api(

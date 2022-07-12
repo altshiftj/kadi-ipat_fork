@@ -12,16 +12,21 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import abort
+from flask import redirect
 from flask import render_template
 from flask_babel import gettext as _
 from flask_login import current_user
+from flask_login import login_required
 
 import kadi.lib.constants as const
 from .blueprint import bp
+from .forms import LegalsAcceptanceForm
 from .utils import get_home_page_resources
 from kadi import __version__
+from kadi.ext.db import db
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.web import get_preferred_locale
+from kadi.lib.web import url_for
 
 
 @bp.get("/")
@@ -104,4 +109,26 @@ def legal_notice():
         title=_("Legal notice"),
         endpoint="legal_notice",
         config_item=config_item,
+    )
+
+
+@bp.route("/accept-legals", methods=["GET", "POST"])
+@login_required
+def request_legals_acceptance():
+    """Page to request acceptance of all legal notices."""
+    if not current_user.needs_legals_acceptance:
+        return redirect(url_for("main.index"))
+
+    form = LegalsAcceptanceForm()
+
+    if form.validate_on_submit():
+        current_user.accept_legals()
+        db.session.commit()
+
+        return redirect(url_for("main.index"))
+
+    return render_template(
+        "main/request_legals_acceptance.html",
+        title=_("Accept legal notices"),
+        form=form,
     )
