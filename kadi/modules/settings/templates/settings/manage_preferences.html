@@ -28,7 +28,7 @@
         {% trans %}Customization{% endtrans %}
       </template>
       <template #customization-body>
-        {% include "settings/snippets/config_customization.html" %}
+        {% include "settings/snippets/preferences_customization.html" %}
       </template>
 
       {% if plugin_configs %}
@@ -36,7 +36,7 @@
           Plugins
         </template>
         <template #plugins-body>
-          {% include "settings/snippets/config_plugins.html" %}
+          {% include "settings/snippets/preferences_plugins.html" %}
         </template>
       {% endif %}
     </nav-tabs>

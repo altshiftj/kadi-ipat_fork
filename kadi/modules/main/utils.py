@@ -165,7 +165,8 @@ def _get_resource_data(resource_config, user):
 def get_home_page_resources(user=None):
     """Get a list of serialized resources according to the configured home page layout.
 
-    Uses the home page layout as configured via the ``"HOME_LAYOUT"`` user config item.
+    Uses the home page layout as configured via the user-specific ``"HOME_LAYOUT"``
+    config item.
 
     :param: (user) The user the layout belongs to. Defaults to the current user.
     :return: The serialized resources as a list of dictionaries per resource type, each

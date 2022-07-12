@@ -154,6 +154,43 @@ def kadi_get_licenses():
 
 
 @hookspec
+def kadi_get_preferences_config():
+    """Hook for collecting configuration needed for plugin-specific preferences.
+
+    Plugin preferences are shown in a separate tab on the user's preferences page. For
+    adding a custom preferences tab, a plugin has to return a dictionary containing a
+    title, form and a callable returning a template.
+
+    The form should be an instance of a class derived from
+    :class:`kadi.plugins.core.PluginConfigForm` containing the unique name of the
+    plugin, while the template returned by the callable should only contain the
+    rendering of the form fields, since the surrounding form element, including the CSRF
+    input field and the submit buttom, are added automatically.
+
+    An example may look like the following:
+
+    .. code-block:: python3
+
+        from flask import render_template
+        from kadi.plugins import PluginConfigForm
+
+        class MyPluginForm(PluginConfigForm):
+            pass
+
+        @hookimpl
+        def kadi_get_preferences_config():
+            form = MyPluginForm("my_plugin")
+            return {
+                "title": "My Plugin",
+                "form": form,
+                "get_template": lambda: render_template(
+                    "my_plugin/preferences.html", form=form
+                ),
+            }
+    """
+
+
+@hookspec
 def kadi_register_oauth2_providers(registry):
     """Hook for registering OAuth2 providers.
 
@@ -390,30 +427,4 @@ def kadi_get_about_templates():
 
     The contents collected by this hook will be shown below the existing content on the
     about page.
-    """
-
-
-@hookspec
-def kadi_get_plugin_form():
-    """Hook for collecting forms shown on the settings plugin page.
-
-    The plugin has to return a ``dict`` consisting of a ``title``, the ``form`` and a
-    ``template``. The ``title`` is displayed on the plugin configs page. The ``form``
-    should be derived from :class:`.PluginConfigForm`. The rendering of the form is done
-    in the ``template``. Make sure that the ``template`` only contains the rendering of
-    the fields, since the surrounding HTML-Element for the form and the submit button
-    are added automatically.
-
-    The following example shows how the returned value should look like:
-
-    .. code-block:: python3
-
-        @hookimpl def kadi_get_plugin_form():
-            form = MyPluginForm()
-            return {
-                "title": "My Plugin",
-                "form": form,
-                "template": render_template("myplugin/form.html", form=form)
-            }
-
     """

@@ -158,6 +158,9 @@ Settings
 .. automodule:: kadi.modules.settings.forms
     :members:
 
+.. automodule:: kadi.modules.settings.utils
+    :members:
+
 Sysadmin
 --------
 

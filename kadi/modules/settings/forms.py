@@ -164,8 +164,8 @@ class HomeLayoutField(JSONField):
                 raise ValueError(_("Invalid data structure.")) from e
 
 
-class PreferencesForm(BaseConfigForm):
-    """A form for use in setting user preferences as config items.
+class CustomizationPreferencesForm(BaseConfigForm):
+    """A form for use in setting user-specific config items related to customization.
 
     :param user: (optional) The user to pass to :class:`kadi.lib.forms.BaseConfigForm`.
         Defaults to the current user.

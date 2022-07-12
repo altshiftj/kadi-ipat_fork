@@ -21,7 +21,7 @@ from kadi.lib.forms import BaseConfigForm
 class PluginConfigForm(BaseConfigForm):
     """Form class for use in setting plugin preferences as config items.
 
-    :param plugin_name: The unique name of the plugin, which is passed to
+    :param plugin_name: The unique name of the plugin, which is also passed to
         :class:`.BaseConfigForm` as ``key_prefix`` and ``suffix``.
     :param user: (optional) The user to pass to :class:`kadi.lib.forms.BaseConfigForm`.
         Defaults to the current user.
