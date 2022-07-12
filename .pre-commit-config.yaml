@@ -12,7 +12,7 @@ repos:
       - id: mixed-line-ending
       - id: trailing-whitespace
   - repo: https://github.com/asottile/pyupgrade
-    rev: v2.34.0
+    rev: v2.37.1
     hooks:
       - id: pyupgrade
         args:
@@ -32,7 +32,7 @@ repos:
           - "-x"
           - "kadi/migrations"
   - repo: https://github.com/asottile/reorder_python_imports
-    rev: v3.3.0
+    rev: v3.8.1
     hooks:
       - id: reorder-python-imports
         args:
@@ -54,4 +54,4 @@ repos:
         additional_dependencies:
           - eslint@8.19.0
           - eslint-plugin-html@6.2.0
-          - eslint-plugin-vue@9.1.1
+          - eslint-plugin-vue@9.2.0
