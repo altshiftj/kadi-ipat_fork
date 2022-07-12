@@ -20,17 +20,19 @@ from flask import current_app
 class BaseStorage(ABC):
     """Base class for all storage providers.
 
-    :param storage_type: The name of storage. Should be unique.
+    :param storage_type: The unique type of the storage.
+    :param storage_name: (optional) A user-readable name of the storage. Defaults to the
+        given storage type.
     :param max_size: (optional) The maximum file size for the storage to accept when
         saving files.
     """
 
     # pylint: disable=missing-function-docstring
 
-    def __init__(self, storage_type, max_size=None):
+    def __init__(self, storage_type, storage_name=None, max_size=None):
         self.max_size = max_size
         self._storage_type = storage_type
-        self._storage_name = storage_type
+        self._storage_name = storage_name if storage_name is not None else storage_type
 
     @property
     def storage_type(self):

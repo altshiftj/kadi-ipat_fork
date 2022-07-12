@@ -52,7 +52,9 @@ class LocalStorage(BaseStorage):
         dir_len=2,
         num_dirs=3,
     ):
-        super().__init__(const.STORAGE_TYPE_LOCAL, max_size=max_size)
+        super().__init__(
+            const.STORAGE_TYPE_LOCAL, storage_name=_l("Local"), max_size=max_size
+        )
 
         if not os.path.isabs(root_directory):
             raise ValueError(
@@ -63,7 +65,6 @@ class LocalStorage(BaseStorage):
         self.dir_len = dir_len
         self.num_dirs = num_dirs
         self._root_directory = os.path.realpath(root_directory)
-        self._storage_name = _l("Local")
 
     @staticmethod
     def filepath_from_name(filename, dir_len=2, num_dirs=3):
