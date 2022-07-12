@@ -21,7 +21,7 @@ hookspec = HookspecMarker("kadi")
 def kadi_register_blueprints(app):
     """Hook for registering custom Flask blueprints.
 
-    An example Flask blueprint can look like the following:
+    An example Flask blueprint may look like the following:
 
     .. code-block:: python3
 
@@ -46,15 +46,51 @@ def kadi_register_blueprints(app):
 
 
 @hookspec
+def kadi_get_scripts():
+    """Hook for collecting script URLs.
+
+    Each plugin can return a string or a list of strings, each string representing the
+    full URL where the script can be loaded from. As only internal scripts can currently
+    be used, scripts should be loaded via a custom static route, which a plugin can
+    define by using :func:`kadi_register_blueprints`.
+
+    The scripts are inserted on every page by default, however, plugins may limit each
+    script to certain pages based on e.g. the current endpoint (``request.endpoint``) or
+    other requirements. In case no script should be inserted, the plugin has to return
+    ``None``.
+
+    Note that the scripts are inserted into the HTML body right before the main template
+    content. An example of using this hook would be the registration of custom (global)
+    Vue.js components, which can be used in combination with a template such as the one
+    shown in :func:`kadi_get_preview_templates`:
+
+    .. code-block:: js
+
+        Vue.component('my-previewer-component', {
+            // The data to preview. Its type depends on how the preview data is returned
+            // from the backend.
+            props: {
+                data: String,
+            },
+            // Note the custom delimiters, which are used so they can coexist with
+            // Jinja's templating syntax when not using single file components.
+            template: `
+                <div>{$ data $}</div>
+            `,
+        })
+    """
+
+
+@hookspec
 def kadi_register_capabilities():
-    """Hook for registering capabilities of a kadi instance.
+    """Hook for registering capabilities of a Kadi instance.
 
-    A capability can be e.g. a installed external program or database extension that
-    must be present so that some plugins or internal kadi features work correctly.
+    A capability can be e.g. an installed external program or a database extension,
+    which may be a requirement for plugins or internal Kadi features to work.
 
-    Either a single or a list of strings representing the capabilities can be returned.
-    Ensure that the string identifying a capability is unique. Return ``None`` if
-    internal requirements for the capability are not met.
+    Either a single or a list of strings, uniquely representing the capabilities can be
+    returned. If the requirements for none of the capabilities are met, ``None`` can be
+    returned instead.
     """
 
 
@@ -63,10 +99,8 @@ def kadi_get_storages():
     """Experimental hook for collecting storage providers.
 
     Either a single storage or a list of storages can be returned by each plugin. Each
-    storage must be a concrete instance of a class derived from :class:`.BaseStorage`.
-
-    If a storage with the same ``storage_type`` is already registered, the newly
-    returned storage is ignored.
+    storage must be a concrete instance of a class derived from :class:`.BaseStorage`
+    with a unique storage type.
     """
 
 
@@ -97,7 +131,7 @@ def kadi_get_licenses():
     license to another dictionary, containing its title and an optional url further
     describing the license.
 
-    **Example:**
+    An example dictionary may look like the following:
 
     .. code-block:: python3
 
@@ -142,7 +176,7 @@ def kadi_get_oauth2_providers():
     information about the provider. A provider must at least provide the unique name
     that was also used to register it.
 
-    **Example:**
+    An example dictionary may look like the following:
 
     .. code-block:: python3
 
@@ -167,7 +201,7 @@ def kadi_get_publication_providers(resource):
     should use. The given resource can be used to adjust the returned information based
     on the resource type.
 
-    **Example:**
+    An example dictionary may look like the following:
 
     .. code-block:: python3
 
@@ -189,11 +223,16 @@ def kadi_get_publication_form(provider, resource):
 
     Each plugin has to check the given provider and type of the given resource to decide
     whether it should return a form template or not, otherwise it has to return
-    ``None``. The data obtained via the form will be passed into the
+    ``None``. The template should only contain the rendering of the form fields, since
+    the surrounding form element, including the CSRF input field and the submit buttom,
+    are added automatically.
+
+    The request data obtained via the form will be passed into the
     :func:`publish_resource` hook as ``form_data``, where it may be used to further
     customize the publication process.
 
-    Needs to be used together with :func:`publish_resource`.
+    Needs to be used together with :func:`publish_resource`. Note that the hook chain
+    will stop after the first returned result that is not ``None``.
 
     :param provider: The unique name of the publication provider.
     :param resource: The :class:`.Record` or :class:`.Collection` to eventually publish.
@@ -205,11 +244,11 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
     """Hook for publishing a resource using a specific provider.
 
     Each plugin has to check the given provider and decide whether it should start the
-    publishing process, otherwise it has to return ``None``. After performing the
-    publishing operation, the plugin has to return a tuple consisting of a flag
-    indicating whether the operation succeeded and a (HTML) template further describing
-    the result in a user-readable manner, e.g. containing a link to view the published
-    result if the operation was successful.
+    publishing process, otherwise it has to return ``None``. After finishing the
+    publishing process, the plugin has to return a tuple consisting of a flag indicating
+    whether the operation succeeded and a (HTML) template further describing the result
+    in a user-readable manner, e.g. containing a link to view the published result if
+    the operation was successful.
 
     Needs to be used together with :func:`kadi_get_publication_providers`. Note that the
     hook chain will stop after the first returned result that is not ``None``.
@@ -278,7 +317,7 @@ def kadi_get_preview_templates(file):
         <!-- Check the preview type first before rendering the component. -->
         <div v-if="previewData.type === 'my_plugin_preview_type'">
             <!-- Pass the preview data from the backend into the component. -->
-            <my-plugin-preview :data="previewData.data"></my-plugin-preview>
+            <my-preview-component :data="previewData.data"></my-previewer-component>
         </div>
 
     In order to actually register the custom component via JavaScript,
@@ -351,41 +390,6 @@ def kadi_get_about_templates():
 
     The contents collected by this hook will be shown below the existing content on the
     about page.
-    """
-
-
-@hookspec
-def kadi_get_scripts():
-    """Hook for collecting scripts URL's.
-
-    Each script has to be returned as a string or a list of strings, each string
-    representing the full URL where the script can be loaded from. As only internal
-    scripts can currently be used, scripts should be loaded via a custom static route,
-    which a plugin can define by using :func:`kadi_register_blueprints`.
-
-    Each script is inserted in every page by default. So the plugin should decide based
-    on the endpoint (``request.endpoint``) or other attributes which script URL's should
-    be returned on every call to this hook. To indicate that no scripts should be
-    inserted into the template, return either `None` or an empty list.
-
-    The following example shows how a custom (global) Vue.js component can be
-    registered, which can be used in combination with a template such as the one shown
-    in :func:`kadi_get_preview_templates`:
-
-    .. code-block:: js
-
-        Vue.component('my-plugin-preview', {
-            // The type of the passed data prop depends on how the preview data is
-            // returned from the backend.
-            props: {
-                data: String,
-            },
-            // Note the custom delimiters, which are used so they can coexist with
-            // Jinja's templating syntax when not using single file components.
-            template: `
-                <div>{$ data $}</div>
-            `,
-        })
     """
 
 
