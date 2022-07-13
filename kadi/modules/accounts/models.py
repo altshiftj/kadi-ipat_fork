@@ -412,25 +412,25 @@ class LocalIdentity(Identity):
 
     @classmethod
     def decode_email_confirmation_token(cls, token):
-        """Decode the given JWT of type ``"email_confirmation"``.
+        """Decode the given JSON web token of type ``"email_confirmation"``.
 
         See also :meth:`get_email_confirmation_token`.
 
         :param token: The token to decode.
-        :return: The tokens decoded payload or ``None`` if its type or the token itself
-            is incorrect.
+        :return: The tokens decoded payload or ``None`` if the token is invalid or
+            expired.
         """
         return cls._decode_token(token, "email_confirmation")
 
     @classmethod
     def decode_password_reset_token(cls, token):
-        """Decode the given JWT of type ``"password_reset"``.
+        """Decode the given JSON web token of type ``"password_reset"``.
 
         See also :meth:`get_password_reset_token`.
 
         :param token: The token to decode.
-        :return: The tokens decoded payload or ``None`` if its type or the token itself
-            is incorrect.
+        :return: The tokens decoded payload or ``None`` if the token is invalid or
+            expired.
         """
         return cls._decode_token(token, "password_reset")
 
@@ -472,15 +472,15 @@ class LocalIdentity(Identity):
         """
         return check_password_hash(self.password_hash, password)
 
-    def get_email_confirmation_token(self, email=None):
-        """Create a new JWT of type ``"email_confirmation"``.
+    def get_email_confirmation_token(self, email=None, expires_in=const.ONE_HOUR):
+        """Create a new JSON web token of type ``"email_confirmation"``.
 
-        Besides its type, the JWT includes the ID and email address of this identity.
-        Note that the JWT always expires in one hour.
+        Besides its type, the token includes the ID and email address of this identity.
 
-        :param email: (optional) An email to include in the payload, which can be used
-            to change an identity's email on confirmation. Defaults to the identity's
-            current email.
+        :param email: (optional) An email to include in the payload of the token, which
+            can be used to change an identity's email on confirmation. Defaults to the
+            identity's current email.
+        :param expires_in: (optional) The time in seconds the token will expire in.
         :return: The encoded token.
         """
         return encode_jwt(
@@ -489,19 +489,19 @@ class LocalIdentity(Identity):
                 "id": self.id,
                 "email": email if email is not None else self.email,
             },
-            expires_in=const.ONE_HOUR,
+            expires_in=expires_in,
         )
 
-    def get_password_reset_token(self):
-        """Create a new JWT of type ``"password_reset"``.
+    def get_password_reset_token(self, expires_in=const.ONE_HOUR):
+        """Create a new JSON web token of type ``"password_reset"``.
 
-        Besides its type, the JWT includes the ID of this identity. Note that the JWT
-        always expires in one hour.
+        Besides its type, the token includes the ID of this identity.
 
+        :param expires_in: (optional) The time in seconds the token will expire in.
         :return: The encoded token.
         """
         return encode_jwt(
-            {"type": "password_reset", "id": self.id}, expires_in=const.ONE_HOUR
+            {"type": "password_reset", "id": self.id}, expires_in=expires_in
         )
 
 

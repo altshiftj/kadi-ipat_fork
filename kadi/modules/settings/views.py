@@ -20,6 +20,7 @@ from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from .blueprint import bp
 from .forms import ChangePasswordForm
 from .forms import CustomizationPreferencesForm
@@ -48,9 +49,12 @@ from kadi.modules.notifications.mails import send_email_confirmation_mail
 
 
 def _send_email_confirmation_mail(identity):
-    token = identity.get_email_confirmation_token()
+    expires_in = const.ONE_HOUR
+    token = identity.get_email_confirmation_token(expires_in=expires_in)
 
-    if send_email_confirmation_mail(identity.email, identity.displayname, token):
+    if send_email_confirmation_mail(
+        identity.email, identity.displayname, token, expires_in
+    ):
         success(_("A confirmation email has been sent."))
     else:
         danger(_("Could not send confirmation email."))

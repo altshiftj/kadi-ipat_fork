@@ -16,57 +16,59 @@ from flask import render_template
 from .tasks import start_send_mail_task
 
 
-def send_email_confirmation_mail(email, displayname, token):
+SUBJECT_HEADER = "Kadi4Mat"
+
+
+def send_email_confirmation_mail(email, displayname, token, expires_in):
     """Send an email confirmation mail in a background task.
 
     Uses :func:`kadi.modules.notifications.tasks.start_send_mail_task` to send the mail.
 
     :param email: The recipient address.
     :param displayname: The display name of the addressed user.
-    :param token: A JWT as returned by
+    :param token: A JSON web token as returned by
         :meth:`.LocalIdentity.get_email_confirmation_token` corresponding to the
         identity of the addressed user.
+    :param expires_in: The time in seconds the token will expire in.
     :return: ``True`` if the task was started successfully, ``False`` otherwise.
     """
+    kwargs = {"displayname": displayname, "token": token, "expires_in": expires_in}
+
     text_message = render_template(
-        "notifications/mails/email_confirmation.txt",
-        displayname=displayname,
-        token=token,
+        "notifications/mails/email_confirmation.txt", **kwargs
     )
     html_message = render_template(
-        "notifications/mails/email_confirmation.html",
-        displayname=displayname,
-        token=token,
+        "notifications/mails/email_confirmation.html", **kwargs
     )
 
     return start_send_mail_task(
-        subject="[Kadi4Mat] Email confirmation",
+        subject=f"[{SUBJECT_HEADER}] Email confirmation",
         message=text_message,
         html_message=html_message,
         to_addresses=[email],
     )
 
 
-def send_password_reset_mail(email, displayname, token):
+def send_password_reset_mail(email, displayname, token, expires_in):
     """Send a password reset mail in a background task.
 
     Uses :func:`kadi.modules.notifications.tasks.start_send_mail_task` to send the mail.
 
     :param email: The recipient address.
     :param displayname: The display name of the addressed user.
-    :param token: A JWT returned by :meth:`.LocalIdentity.get_password_reset_token`
-        corresponding to the identity of the addressed user.
+    :param token: A JSON web token as returned by
+        :meth:`.LocalIdentity.get_password_reset_token` corresponding to the identity of
+        the addressed user.
+    :param expires_in: The time in seconds the token will expire in.
     :return: ``True`` if the task was started successfully, ``False`` otherwise.
     """
-    text_message = render_template(
-        "notifications/mails/password_reset.txt", displayname=displayname, token=token
-    )
-    html_message = render_template(
-        "notifications/mails/password_reset.html", displayname=displayname, token=token
-    )
+    kwargs = {"displayname": displayname, "token": token, "expires_in": expires_in}
+
+    text_message = render_template("notifications/mails/password_reset.txt", **kwargs)
+    html_message = render_template("notifications/mails/password_reset.html", **kwargs)
 
     return start_send_mail_task(
-        subject="[Kadi4Mat] Password reset request",
+        subject=f"[{SUBJECT_HEADER}] Password reset request",
         message=text_message,
         html_message=html_message,
         to_addresses=[email],
@@ -90,7 +92,7 @@ def send_test_mail(email, displayname):
     )
 
     return start_send_mail_task(
-        subject="[Kadi4Mat] Test email",
+        subject=f"[{SUBJECT_HEADER}] Test email",
         message=text_message,
         html_message=html_message,
         to_addresses=[email],

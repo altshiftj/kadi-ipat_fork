@@ -21,6 +21,7 @@ from flask_login import current_user
 from flask_login import login_required
 from flask_login import logout_user
 
+import kadi.lib.constants as const
 from .blueprint import bp
 from .forms import EmailConfirmationForm
 from .forms import get_login_form
@@ -195,8 +196,8 @@ def _login_shib(provider, form, next_url):
     return redirect(url_for("accounts.login", next=next_url, tab=provider))
 
 
-def _send_email_confirmation_mail(email, displayname, token):
-    if send_email_confirmation_mail(email, displayname, token):
+def _send_email_confirmation_mail(email, displayname, token, expires_in):
+    if send_email_confirmation_mail(email, displayname, token, expires_in):
         success(_("A confirmation email has been sent."))
     else:
         danger(_("Could not send confirmation email."))
@@ -228,10 +229,11 @@ def register():
 
             if identity:
                 if LocalProvider.email_confirmation_required():
+                    expires_in = const.ONE_HOUR
+                    token = identity.get_email_confirmation_token(expires_in=expires_in)
+
                     _send_email_confirmation_mail(
-                        identity.email,
-                        identity.displayname,
-                        identity.get_email_confirmation_token(),
+                        identity.email, identity.displayname, token, expires_in
                     )
 
                 if enforce_legals:
@@ -266,9 +268,11 @@ def request_password_reset():
         identity = LocalIdentity.query.filter_by(username=form.username.data).first()
 
         if identity:
-            token = identity.get_password_reset_token()
+            expires_in = const.ONE_HOUR
+            token = identity.get_password_reset_token(expires_in=expires_in)
+
             if not send_password_reset_mail(
-                identity.email, identity.displayname, token
+                identity.email, identity.displayname, token, expires_in
             ):
                 danger(_("Could not send password reset email."))
                 return redirect(url_for("accounts.login", tab="local"))
@@ -287,7 +291,7 @@ def request_password_reset():
 def reset_password(token):
     """Page to reset a local user's password.
 
-    The token to reset the password must be a JWT obtained from
+    The token to reset the password must be a JSON web token obtained from
     :func:`request_password_reset`.
     """
     if not LocalProvider.is_registered():
@@ -334,9 +338,12 @@ def request_email_confirmation():
 
     if form.validate_on_submit():
         email = form.email.data or email
-        token = identity.get_email_confirmation_token(email=email)
+        expires_in = const.ONE_HOUR
+        token = identity.get_email_confirmation_token(
+            email=email, expires_in=expires_in
+        )
 
-        _send_email_confirmation_mail(email, identity.displayname, token)
+        _send_email_confirmation_mail(email, identity.displayname, token, expires_in)
         return redirect(url_for("accounts.request_email_confirmation"))
 
     return render_template(
@@ -351,7 +358,7 @@ def request_email_confirmation():
 def confirm_email(token):
     """Page to confirm a local user's email address.
 
-    The token to confirm the email address must be a JWT obtained from
+    The token to confirm the email address must be a JSON web token obtained from
     :func:`request_email_confirmation`.
     """
     if not LocalProvider.is_registered():

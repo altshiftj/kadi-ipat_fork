@@ -22,9 +22,10 @@ from jwt.exceptions import InvalidTokenError
 def encode_jwt(payload, expires_in=None):
     """Encode a given payload inside a JSON web token.
 
-    :param payload: The payload to encode as dictionary.
+    :param payload: The payload to encode as dictionary, which needs to be JSON
+        serializable.
     :param expires_in: (optional) The time in seconds that the token should expire in.
-    :return: The encoded JWT as string.
+    :return: The encoded token as string.
     """
     if expires_in is not None:
         payload["exp"] = time() + expires_in
@@ -36,7 +37,8 @@ def decode_jwt(token):
     """Decode a given JSON web token.
 
     :param token: The token to decode as string.
-    :return: The decoded payload dictionary or ``None`` if the token was invalid.
+    :return: The decoded payload dictionary or ``None`` if the token is invalid or
+        expired.
     """
     try:
         return decode(token, current_app.config["SECRET_KEY"], algorithms=["HS256"])

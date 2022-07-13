@@ -21,7 +21,7 @@ from kadi.lib.jwt import encode_jwt
     "expires_in,is_valid", [(None, True), (1000, True), (-1000, False)]
 )
 def test_encode_decode_jwt(expires_in, is_valid):
-    """Test if encoding and decoding JWTs works correctly."""
+    """Test if encoding and decoding JSON web tokens works correctly."""
     payload = {"test": "test"}
     jwt = encode_jwt(payload, expires_in=expires_in)
 
