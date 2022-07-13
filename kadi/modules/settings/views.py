@@ -70,7 +70,10 @@ def edit_profile(qparams):
 
     if request.method == "POST":
         if qparams["action"] == "confirm_email":
-            if identity.type == "local" and not identity.email_confirmed:
+            if (
+                identity.type == const.AUTH_PROVIDER_TYPE_LOCAL
+                and not identity.email_confirmed
+            ):
                 _send_email_confirmation_mail(identity)
                 return redirect(url_for("settings.edit_profile"))
 
@@ -87,12 +90,15 @@ def edit_profile(qparams):
             elif form.image.data:
                 save_user_image(current_user, request.files[form.image.name])
 
-            # Currently, we assume the display name is always editable.
+            # Currently, the display name is always editable.
             identity.displayname = form.displayname.data
 
-            # Currently, we assume only emails of local accounts are editable and
-            # possibly need to be (re-)confirmed after changing them.
-            if identity.type == "local" and identity.email != form.email.data:
+            # Currently, only emails of local accounts are editable and possibly need to
+            # be (re-)confirmed after changing them.
+            if (
+                identity.type == const.AUTH_PROVIDER_TYPE_LOCAL
+                and identity.email != form.email.data
+            ):
                 update_object(identity, email=form.email.data, email_confirmed=False)
 
                 if LocalProvider.email_confirmation_required():

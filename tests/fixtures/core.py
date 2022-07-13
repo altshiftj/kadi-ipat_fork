@@ -106,7 +106,10 @@ def user_session(client, dummy_user):
 
         with client:
             client.post(
-                url_for("accounts.login_with_provider", provider="local"),
+                url_for(
+                    "accounts.login_with_provider",
+                    provider=const.AUTH_PROVIDER_TYPE_LOCAL,
+                ),
                 data={"username": username, "password": password},
             )
 

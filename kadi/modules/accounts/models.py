@@ -230,10 +230,13 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     def email_confirmed(self):
         """Check if a local user's email is confirmed.
 
-        This is the case if the user's current identity is not of type "local" or if
-        their email address was confirmed.
+        This is the case if the user's current identity is not local or if their email
+        address was confirmed explicitely.
         """
-        return not self.identity.type == "local" or self.identity.email_confirmed
+        return (
+            not self.identity.type == const.AUTH_PROVIDER_TYPE_LOCAL
+            or self.identity.email_confirmed
+        )
 
     @property
     def needs_email_confirmation(self):
@@ -358,7 +361,7 @@ class LocalIdentity(Identity):
         representation = ["id", "username", "email"]
         """See :class:`.SimpleReprMixin`."""
 
-        identity_type = {"type": "local", "name": _l("Local")}
+        identity_type = {"type": const.AUTH_PROVIDER_TYPE_LOCAL, "name": _l("Local")}
         """The type and full name of the identity."""
 
         check_constraints = {
@@ -514,7 +517,7 @@ class LDAPIdentity(Identity):
         representation = ["id", "username", "email"]
         """See :class:`.SimpleReprMixin`."""
 
-        identity_type = {"type": "ldap", "name": _l("LDAP")}
+        identity_type = {"type": const.AUTH_PROVIDER_TYPE_LDAP, "name": "LDAP"}
         """The type and full name of the identity."""
 
         check_constraints = {
@@ -570,7 +573,7 @@ class ShibIdentity(Identity):
         representation = ["id", "username", "email"]
         """See :class:`.SimpleReprMixin`."""
 
-        identity_type = {"type": "shib", "name": _l("Shibboleth")}
+        identity_type = {"type": const.AUTH_PROVIDER_TYPE_SHIB, "name": "Shibboleth"}
         """The type and full name of the identity."""
 
         check_constraints = {

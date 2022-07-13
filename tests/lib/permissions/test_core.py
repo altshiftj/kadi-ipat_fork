@@ -13,6 +13,7 @@
 # limitations under the License.
 import pytest
 
+import kadi.lib.constants as const
 from kadi.lib.permissions.core import add_role
 from kadi.lib.permissions.core import apply_role_rule
 from kadi.lib.permissions.core import create_role_rule
@@ -340,7 +341,7 @@ def test_apply_role_rule(db, dummy_record, new_user):
         dummy_record.id,
         role_name,
         RoleRuleType.USERNAME,
-        {"identity_type": "local", "pattern": "test*123_"},
+        {"identity_type": const.AUTH_PROVIDER_TYPE_LOCAL, "pattern": "test*123_"},
     )
     db.session.commit()
 

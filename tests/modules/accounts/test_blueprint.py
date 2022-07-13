@@ -42,7 +42,7 @@ def test_before_app_request_session(monkeypatch, client, dummy_user, user_sessio
     # Check if an unconfirmed email is handled correctly.
     with monkeypatch.context() as m:
         m.setitem(
-            current_app.config["AUTH_PROVIDERS"]["local"],
+            current_app.config["AUTH_PROVIDERS"][const.AUTH_PROVIDER_TYPE_LOCAL],
             "email_confirmation_required",
             True,
         )
@@ -84,7 +84,7 @@ def test_before_app_request_api(
     # Check if an unconfirmed email is handled correctly.
     with monkeypatch.context() as m:
         m.setitem(
-            current_app.config["AUTH_PROVIDERS"]["local"],
+            current_app.config["AUTH_PROVIDERS"][const.AUTH_PROVIDER_TYPE_LOCAL],
             "email_confirmation_required",
             True,
         )

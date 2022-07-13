@@ -31,14 +31,16 @@ def test_login(client):
 
 
 def test_login_with_provider_local(client, dummy_user, request_context):
-    """Test the "accounts.login_with_provider" endpoint with the "local" provider."""
-    endpoint = url_for("accounts.login_with_provider", provider="local")
+    """Test the "accounts.login_with_provider" endpoint with the local provider."""
+    provider = const.AUTH_PROVIDER_TYPE_LOCAL
+
+    endpoint = url_for("accounts.login_with_provider", provider=provider)
     next_url = get_next_url()
 
     response = client.get(endpoint)
 
     check_view_response(response, status_code=302)
-    assert response.location == url_for("accounts.login", next=next_url, tab="local")
+    assert response.location == url_for("accounts.login", next=next_url, tab=provider)
 
     with client:
         # The current user is only available here because of the dummy request context.
@@ -56,14 +58,16 @@ def test_login_with_provider_local(client, dummy_user, request_context):
 
 
 def test_login_with_provider_ldap(client, request_context):
-    """Test the "accounts.login_with_provider" endpoint with the "ldap" provider."""
-    endpoint = url_for("accounts.login_with_provider", provider="ldap")
+    """Test the "accounts.login_with_provider" endpoint with the LDAP provider."""
+    provider = const.AUTH_PROVIDER_TYPE_LDAP
+
+    endpoint = url_for("accounts.login_with_provider", provider=provider)
     next_url = get_next_url()
 
     response = client.get(endpoint)
 
     check_view_response(response, status_code=302)
-    assert response.location == url_for("accounts.login", next=next_url, tab="ldap")
+    assert response.location == url_for("accounts.login", next=next_url, tab=provider)
 
     with client:
         assert not current_user.is_authenticated
@@ -78,9 +82,11 @@ def test_login_with_provider_ldap(client, request_context):
 
 
 def test_login_with_provider_shib(client, request_context):
-    """Test the "accounts.login_with_provider" endpoint with the "shib" provider."""
-    idp = current_app.config["AUTH_PROVIDERS"]["shib"]["idps"][0]["entity_id"]
-    endpoint = url_for("accounts.login_with_provider", provider="shib")
+    """Test the "accounts.login_with_provider" endpoint with the Shibboleth provider."""
+    provider = const.AUTH_PROVIDER_TYPE_SHIB
+
+    idp = current_app.config["AUTH_PROVIDERS"][provider]["idps"][0]["entity_id"]
+    endpoint = url_for("accounts.login_with_provider", provider=provider)
     next_url = get_next_url()
 
     response = client.post(endpoint, data={"idp": idp})
@@ -88,7 +94,7 @@ def test_login_with_provider_shib(client, request_context):
     check_view_response(response, status_code=302)
     assert idp in response.location
     assert (
-        url_for("accounts.login_with_provider", provider="shib", next=next_url)
+        url_for("accounts.login_with_provider", provider=provider, next=next_url)
         in response.location
     )
 
@@ -125,7 +131,9 @@ def test_register(enforce_legals, client):
         assert not LocalIdentity.query.filter_by(username=username).first()
     else:
         check_view_response(response, status_code=302)
-        assert response.location == url_for("accounts.login", tab="local")
+        assert response.location == url_for(
+            "accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL
+        )
         assert (
             not LocalIdentity.query.filter_by(username=username)
             .one()
@@ -136,7 +144,7 @@ def test_register(enforce_legals, client):
 def test_request_email_confirmation(monkeypatch, client, user_session):
     """Test the "accounts.request_email_confirmation" endpoint."""
     monkeypatch.setitem(
-        current_app.config["AUTH_PROVIDERS"]["local"],
+        current_app.config["AUTH_PROVIDERS"][const.AUTH_PROVIDER_TYPE_LOCAL],
         "email_confirmation_required",
         True,
     )
@@ -156,7 +164,7 @@ def test_request_email_confirmation(monkeypatch, client, user_session):
 def test_confirm_email(monkeypatch, client, dummy_user):
     """Test the "accounts.confirm_email" endpoint."""
     monkeypatch.setitem(
-        current_app.config["AUTH_PROVIDERS"]["local"],
+        current_app.config["AUTH_PROVIDERS"][const.AUTH_PROVIDER_TYPE_LOCAL],
         "email_confirmation_required",
         True,
     )
@@ -185,7 +193,9 @@ def test_request_password_reset(client, dummy_user):
         )
 
         check_view_response(response, status_code=302)
-        assert response.location == url_for("accounts.login", tab="local")
+        assert response.location == url_for(
+            "accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL
+        )
         assert "A password reset email has been sent." in get_flashed_messages()
 
 
@@ -202,7 +212,9 @@ def test_reset_password(client, dummy_user):
     )
 
     check_view_response(response, status_code=302)
-    assert response.location == url_for("accounts.login", tab="local")
+    assert response.location == url_for(
+        "accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL
+    )
     assert dummy_user.identity.check_password("test1234")
 
 

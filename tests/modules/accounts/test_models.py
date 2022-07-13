@@ -30,7 +30,7 @@ def test_user_needs_email_confirmation(monkeypatch, dummy_user):
     assert not dummy_user.needs_email_confirmation
 
     monkeypatch.setitem(
-        current_app.config["AUTH_PROVIDERS"]["local"],
+        current_app.config["AUTH_PROVIDERS"][const.AUTH_PROVIDER_TYPE_LOCAL],
         "email_confirmation_required",
         True,
     )

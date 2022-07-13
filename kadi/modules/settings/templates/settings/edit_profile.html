@@ -19,7 +19,7 @@
     {% include "settings/snippets/menu.html" %}
 
     <div class="card-body">
-      {% if identity.type == "local" and not identity.email_confirmed %}
+      {% if identity.type == const.AUTH_PROVIDER_TYPE_LOCAL and not identity.email_confirmed %}
         <submission-form action="?action=confirm_email" :check-dirty="false">
           {{ render_csrf() }}
 
@@ -46,7 +46,8 @@
         {{ render_csrf() }}
 
         <text-field :field="{{ form.displayname }}"></text-field>
-        <text-field :field="{{ form.email }}" {% if identity.type != "local" %}:disabled="true"{% endif %}>
+        <text-field :field="{{ form.email }}"
+                    {% if identity.type != const.AUTH_PROVIDER_TYPE_LOCAL %}:disabled="true"{% endif %}>
         </text-field>
         <checkbox-field :field="{{ form.show_email }}"></checkbox-field>
         <markdown-field :field="{{ form.about }}"

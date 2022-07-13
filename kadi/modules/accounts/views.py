@@ -87,11 +87,13 @@ def login_with_provider(provider):
     form = get_login_form(provider)
     next_url = get_next_url()
 
-    if provider == "local":
+    if provider == const.AUTH_PROVIDER_TYPE_LOCAL:
         return _login_local(provider, form, next_url)
-    if provider == "ldap":
+
+    if provider == const.AUTH_PROVIDER_TYPE_LDAP:
         return _login_ldap(provider, form, next_url)
-    if provider == "shib":
+
+    if provider == const.AUTH_PROVIDER_TYPE_SHIB:
         return _login_shib(provider, form, next_url)
 
     abort(404)
@@ -146,7 +148,9 @@ def _login_shib(provider, form, next_url):
     if request.method == "POST":
         if form.validate():
             target = url_for(
-                "accounts.login_with_provider", provider="shib", next=next_url
+                "accounts.login_with_provider",
+                provider=const.AUTH_PROVIDER_TYPE_SHIB,
+                next=next_url,
             )
             url = ShibProvider.get_session_initiator(form.idp.data, target)
             return redirect(url)
@@ -241,7 +245,9 @@ def register():
                     db.session.commit()
 
                 success(_("You are now a registered user."))
-                return redirect(url_for("accounts.login", tab="local"))
+                return redirect(
+                    url_for("accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL)
+                )
 
         danger(_("Error registering user."))
 
@@ -275,10 +281,12 @@ def request_password_reset():
                 identity.email, identity.displayname, token, expires_in
             ):
                 danger(_("Could not send password reset email."))
-                return redirect(url_for("accounts.login", tab="local"))
+                return redirect(
+                    url_for("accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL)
+                )
 
         success(_("A password reset email has been sent."))
-        return redirect(url_for("accounts.login", tab="local"))
+        return redirect(url_for("accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL))
 
     return render_template(
         "accounts/request_password_reset.html",
@@ -314,7 +322,7 @@ def reset_password(token):
         db.session.commit()
 
         success(_("Password changed successfully."))
-        return redirect(url_for("accounts.login", tab="local"))
+        return redirect(url_for("accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL))
 
     return render_template(
         "accounts/reset_password.html", title=_("Password reset"), form=form
@@ -391,7 +399,7 @@ def logout():
 
     if (
         current_user.is_authenticated
-        and current_user.identity.type == "shib"
+        and current_user.identity.type == const.AUTH_PROVIDER_TYPE_SHIB
         and ShibProvider.is_registered()
     ):
         url = ShibProvider.get_logout_initiator(url)

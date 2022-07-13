@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import kadi.lib.constants as const
 from kadi.lib.permissions.models import Role
 from kadi.lib.web import url_for
 from kadi.modules.groups.models import Group
@@ -101,7 +102,7 @@ def test_manage_members_rules(client, dummy_group, new_user, user_session):
         response = client.post(
             endpoint,
             data={
-                "identity_type": "local",
+                "identity_type": const.AUTH_PROVIDER_TYPE_LOCAL,
                 "username": "*",
                 "role": new_role,
                 "retroactive": True,

@@ -18,7 +18,7 @@
 
 {% block breadcrumbs %}
   {% snippet "breadcrumb_home" %}
-  {% snippet "breadcrumb", url=url_for("accounts.login", tab="local"), title=_("Login") %}
+  {% snippet "breadcrumb", url=url_for("accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL), title=_("Login") %}
   {% snippet "breadcrumb", url=url_for("accounts.register"), title=title %}
 {% endblock %}
 

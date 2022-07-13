@@ -92,7 +92,7 @@ class EditProfileForm(KadiForm):
 
         super().__init__(*args, data=data, **kwargs)
 
-        if user.identity.type != "local":
+        if user.identity.type != const.AUTH_PROVIDER_TYPE_LOCAL:
             self.email.description = _(
                 "Automatically set based on your %(type)s account.",
                 type=user.identity.Meta.identity_type["name"],

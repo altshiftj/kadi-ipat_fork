@@ -57,8 +57,14 @@ URL_RTD_STABLE = "https://kadi4mat.readthedocs.io/en/stable"
 URL_RTD_LATEST = "https://kadi4mat.readthedocs.io/en/latest"
 
 
-# Local storage type for uploads and files, which is used as default.
+# Type values for all built-in storage providers.
 STORAGE_TYPE_LOCAL = "local"
+
+
+# Type values for all built-in authentication providers and corresponding identities.
+AUTH_PROVIDER_TYPE_LOCAL = "local"
+AUTH_PROVIDER_TYPE_LDAP = "ldap"
+AUTH_PROVIDER_TYPE_SHIB = "shib"
 
 
 # Active state value for all stateful models.

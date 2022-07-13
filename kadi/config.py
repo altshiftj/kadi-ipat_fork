@@ -119,20 +119,20 @@ class BaseConfig:
         "misc": ["manage_trash"],
     }
 
-    AUTH_PROVIDERS = [{"type": "local"}]
+    AUTH_PROVIDERS = [{"type": const.AUTH_PROVIDER_TYPE_LOCAL}]
 
     AUTH_PROVIDER_TYPES = {
-        "local": {
+        const.AUTH_PROVIDER_TYPE_LOCAL: {
             "provider": "kadi.modules.accounts.providers.LocalProvider",
             "identity": "kadi.modules.accounts.models.LocalIdentity",
             "form": "kadi.modules.accounts.forms.CredentialsLoginForm",
         },
-        "ldap": {
+        const.AUTH_PROVIDER_TYPE_LDAP: {
             "provider": "kadi.modules.accounts.providers.LDAPProvider",
             "identity": "kadi.modules.accounts.models.LDAPIdentity",
             "form": "kadi.modules.accounts.forms.CredentialsLoginForm",
         },
-        "shib": {
+        const.AUTH_PROVIDER_TYPE_SHIB: {
             "provider": "kadi.modules.accounts.providers.ShibProvider",
             "identity": "kadi.modules.accounts.models.ShibIdentity",
             "form": "kadi.modules.accounts.forms.ShibLoginForm",
@@ -321,7 +321,9 @@ class DevelopmentConfig(BaseConfig):
     # Kadi #
     ########
 
-    AUTH_PROVIDERS = [{"type": "local", "allow_registration": True}]
+    AUTH_PROVIDERS = [
+        {"type": const.AUTH_PROVIDER_TYPE_LOCAL, "allow_registration": True}
+    ]
 
     MISC_UPLOADS_PATH = os.path.join("{instance_path}", "uploads")
 
@@ -382,10 +384,10 @@ class TestingConfig(BaseConfig):
     ########
 
     AUTH_PROVIDERS = [
-        {"type": "local", "allow_registration": True},
-        {"type": "ldap"},
+        {"type": const.AUTH_PROVIDER_TYPE_LOCAL, "allow_registration": True},
+        {"type": const.AUTH_PROVIDER_TYPE_LDAP},
         {
-            "type": "shib",
+            "type": const.AUTH_PROVIDER_TYPE_SHIB,
             "idps": [{"name": "Test", "entity_id": "https://idp.example.com"}],
         },
     ]

@@ -19,6 +19,7 @@ from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import logout_user
 
+import kadi.lib.constants as const
 from .providers import ShibProvider
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import is_api_request
@@ -45,7 +46,7 @@ def _before_app_request():
 
             if (
                 current_user.identity is not None
-                and current_user.identity.type == "shib"
+                and current_user.identity.type == const.AUTH_PROVIDER_TYPE_SHIB
                 and ShibProvider.is_registered()
             ):
                 url = ShibProvider.get_logout_initiator(url)

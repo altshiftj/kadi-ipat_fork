@@ -13,6 +13,7 @@
 # limitations under the License.
 from flask_babel import lazy_gettext as _l
 
+import kadi.lib.constants as const
 from .core import BaseProvider
 from kadi.modules.accounts.models import LocalIdentity
 
@@ -23,7 +24,7 @@ class LocalProvider(BaseProvider):
     class Meta:
         """Container to store meta class attributes."""
 
-        provider_type = "local"
+        provider_type = const.AUTH_PROVIDER_TYPE_LOCAL
         """The type of the provider."""
 
         defaults = {

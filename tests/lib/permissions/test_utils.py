@@ -13,6 +13,7 @@
 # limitations under the License.
 from flask import current_app
 
+import kadi.lib.constants as const
 from kadi.lib.permissions.core import add_role
 from kadi.lib.permissions.models import Permission
 from kadi.lib.permissions.models import Role
@@ -111,19 +112,21 @@ def test_create_username_role_rule(db, dummy_record):
     )
 
     # Try to create a valid username role rule.
+    identity_type = const.AUTH_PROVIDER_TYPE_LOCAL
+
     role_rule = create_username_role_rule(
-        "record", dummy_record.id, "member", "local", "*"
+        "record", dummy_record.id, "member", identity_type, "*"
     )
     db.session.commit()
 
     assert RoleRule.query.filter_by(type=RoleRuleType.USERNAME).one() == role_rule
-    assert role_rule.condition == {"identity_type": "local", "pattern": "*"}
+    assert role_rule.condition == {"identity_type": identity_type, "pattern": "*"}
 
 
 def test_get_role_rules(db, dummy_record):
     """Test if role rules are retrieved correctly."""
     role_rule = create_username_role_rule(
-        "record", dummy_record.id, "member", "local", "*"
+        "record", dummy_record.id, "member", const.AUTH_PROVIDER_TYPE_LOCAL, "*"
     )
     db.session.commit()
 

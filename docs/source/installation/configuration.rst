@@ -65,29 +65,19 @@ complex than other configuration items.
     This configuration value specifies the authentication providers to be used for
     logging in to Kadi4Mat. One or more providers can be specified as a list of
     dictionaries, where each dictionary needs to at least contain the type of the
-    authentication provider. The following example enables all authentication providers
-    that currently exist:
-
-    .. code-block:: python3
-
-        [
-            {"type": "local"},
-            {"type": "ldap"},
-            {"type": "shib"},
-        ]
+    authentication provider.
 
     Defaults to:
 
     .. code-block:: python3
 
-        [
-            {"type": "local"},
-        ]
+        [{"type": "local"}]
 
 Each authentication provider also contains various specific configuration options, which
-are all left at their default values in the above example. The following sections
-describe each provider and its options in more detail. Note that all of the listed
-configuration items are the default options of the respective provider.
+are all left at their default values for the provider configured in the example above.
+The following sections describe each provider and its options in more detail. Note that
+all of the listed configuration items are the default options of the respective
+provider.
 
 Local
 ~~~~~

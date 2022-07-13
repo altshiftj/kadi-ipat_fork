@@ -14,6 +14,7 @@
 from flask import request
 from flask_babel import lazy_gettext as _l
 
+import kadi.lib.constants as const
 from .core import BaseProvider
 from kadi.lib.conversion import recode_string
 from kadi.lib.utils import find_dict_in_list
@@ -25,13 +26,13 @@ class ShibProvider(BaseProvider):
     """Shibboleth authentication provider.
 
     Currently tested with the official Shibboleth Service Provider 3 in combination with
-    the Apache web server using mod_shib.
+    the Apache web server using "mod_shib".
     """
 
     class Meta:
         """Container to store meta class attributes."""
 
-        provider_type = "shib"
+        provider_type = const.AUTH_PROVIDER_TYPE_SHIB
         """The type of the provider."""
 
         defaults = {
