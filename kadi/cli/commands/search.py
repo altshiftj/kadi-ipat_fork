@@ -162,7 +162,7 @@ def reindex(tablename, i_am_sure):
             f" '{new_index}'."
         )
 
-    success("Search indices reindexed successfully.")
+    success("Search indices rebuilt successfully.")
 
 
 @search.command()

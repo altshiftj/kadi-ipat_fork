@@ -28,12 +28,14 @@ class PluginConfigForm(BaseConfigForm):
     """
 
     def __init__(self, plugin_name, *args, user=None, **kwargs):
-        self.plugin_name = plugin_name
         user = user if user is not None else current_user
 
-        super().__init__(
-            *args, user=user, key_prefix=plugin_name, suffix=plugin_name, **kwargs
-        )
+        self.plugin_name = plugin_name
+
+        kwargs["key_prefix"] = plugin_name
+        kwargs["suffix"] = plugin_name
+
+        super().__init__(*args, user=user, **kwargs)
 
 
 def run_hook(name, **kwargs):

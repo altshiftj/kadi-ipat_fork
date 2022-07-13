@@ -87,10 +87,10 @@ class ObjectRevisionSchema(KadiSchema):
 
     @post_dump
     def _post_dump(self, data, **kwargs):
-        if "data" in data and not data["data"]:
+        if "data" in data and data["data"] is None:
             del data["data"]
 
-        if "diff" in data and not data["diff"]:
+        if "diff" in data and data["diff"] is None:
             del data["diff"]
 
         if "_links" in data and not data["_links"]:
@@ -108,6 +108,7 @@ class ObjectRevisionSchema(KadiSchema):
 
         cols, rels = get_revision_columns(obj.model_class)
         schema = self.schema(only=cols + [rel[0] for rel in rels])
+
         return schema.dump(obj)
 
     def _generate_diff(self, obj):

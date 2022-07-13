@@ -44,7 +44,7 @@ class IdentitySchema(KadiSchema):
 
     @post_dump
     def _post_dump(self, data, **kwargs):
-        if "email" in data and not data["email"]:
+        if "email" in data and data["email"] is None:
             del data["email"]
 
         return data
@@ -94,7 +94,7 @@ class UserSchema(KadiSchema):
 
     @post_dump
     def _post_dump(self, data, **kwargs):
-        if "_actions" in data and not data["_actions"]:
+        if "_actions" in data and data["_actions"] is None:
             del data["_actions"]
 
         return data

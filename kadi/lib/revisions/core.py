@@ -129,6 +129,7 @@ def delete_revisions(obj):
 
     # Delete the object revisions first.
     base_revision_ids = []
+
     for obj_revision in obj.revisions:
         base_revision_ids.append(obj_revision.revision_id)
         db.session.delete(obj_revision)

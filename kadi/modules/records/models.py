@@ -359,6 +359,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
             "name",
             "size",
             "mimetype",
+            "storage_type",
             "state",
         ]
         """See :class:`.SimpleReprMixin`."""
