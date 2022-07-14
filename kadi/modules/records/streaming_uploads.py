@@ -51,6 +51,7 @@ class KadiValueTarget(ValueTarget):
 
     def __init__(self, *args, on_finish=None, **kwargs):
         super().__init__(*args, **kwargs)
+
         self.index = 0
         self._on_finish = on_finish
 
@@ -97,6 +98,7 @@ class StorageTarget(BaseTarget):
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
+
         self.index = 0
         self.file_factory = file_factory
         self._on_data_received = on_data_received
@@ -118,98 +120,69 @@ class StorageTarget(BaseTarget):
             self._on_upload_finished()
 
 
-class StreamingForm:
-    """Holds all values submitted by the form.
+class StreamingContext:
+    """Container class used to pass information between individual parsing stages.
 
-    Is filled continuously as the form is parsed value by value.
+    :param record: The record the streamed upload belongs to.
     """
 
-    def __init__(self):
-        self.storage_type = const.STORAGE_TYPE_LOCAL
-        self.replace_file = False
-        self.mimetype = const.MIMETYPE_DEFAULT
-        self.checksum = None
-        self.name = None
-        self.size = 0
+    class _StreamingForm:
+        """Container class to hold all field values while the form is being parsed."""
 
+        def __init__(self):
+            self.storage_type = const.STORAGE_TYPE_LOCAL
+            self.replace_file = False
+            self.mimetype = const.MIMETYPE_DEFAULT
+            self.checksum = None
+            self.name = None
+            self.size = 0
 
-class StreamingContext:
-    """Container class used to pass information between the single parsing stages."""
-
-    def __init__(self):
-        self.form = StreamingForm()
-        self.upload_started = False
-        self.replaced_file = None
-        self.record = None
+    def __init__(self, record):
+        self.record = record
         self.upload = None
         self.file = None
+        self.replaced_file = None
+        self.form = self._StreamingForm()
         self.file_exists = False
+        self.upload_started = False
         self.calculated_checksum = hashlib.md5()
         self.targets = []
 
 
-def abort_if_not_none(response):
-    """Checks if the response is ``None``, if not the request is aborted.
+def validate_via_schema(schema_cls, field, streaming_context):
+    """Validate a streamed form field via a given schema.
 
-    :param response: The potential response.
+    :param streaming_context: The :class:`.StreamingContext`.
+    :param schema_cls: The schema class to use for validation.
+    :param field: The name of the field, which is used as the corresponding field in the
+        schema and for storing the validated field value in the form held by the
+        streaming context.
     """
+
+    def _validate_via_schema(target):
+        schema = schema_cls(only=[field])
+        value = schema.load_or_400({field: target.to_string()})[field]
+
+        setattr(streaming_context.form, field, value)
+
+    return _validate_via_schema
+
+
+def _abort_if_not_none(response):
     if response is not None:
         abort(response)
 
 
-def validate_storage_type(streaming_context):
-    """Checks if the used storage type is valid.
-
-    :param streaming_context: The :class:`.StreamingContext`.
-    """
-
-    def _validate_storage_type(target):
-        storage_type = target.to_string()
-        storage_type = StorageSchema(only=["storage_type"]).load_or_400(
-            {"storage_type": storage_type}
-        )["storage_type"]
-        streaming_context.form.storage_type = storage_type
-
-    return _validate_storage_type
-
-
-def validate_mimetype(streaming_context):
-    """Checks if the mimetype is valid.
-
-    :param streaming_context: The :class:`.StreamingContext`.
-    """
-
-    def _validate_mimetype(target):
-        streaming_context.form.mimetype = UploadSchema(only=["mimetype"]).load_or_400(
-            {"mimetype": target.to_string()}
-        )["mimetype"]
-
-    return _validate_mimetype
-
-
-def validate_checksum(streaming_context):
-    """Checks if the checksum is valid.
-
-    :param streaming_context: The :class:`.StreamingContext`.
-    """
-
-    def _validate_checksum(target):
-        streaming_context.form.checksum = UploadSchema(only=["checksum"]).load_or_400(
-            {"checksum": target.to_string()}
-        )["checksum"]
-
-    return _validate_checksum
-
-
 def validate_filename(streaming_context):
-    """Checks if the file name is valid.
+    """Validate the file name sent via a form field.
 
     :param streaming_context: The :class:`.StreamingContext`.
     """
 
     def _validate_filename(target):
-        name = target.to_string()
-        name = UploadSchema(only=["name"]).load_or_400({"name": name})["name"]
+        schema = UploadSchema(only=["name"])
+        name = schema.load_or_400({"name": target.to_string()})["name"]
+
         streaming_context.form.name = name
 
         response = check_file_exists(streaming_context.record, name)
@@ -221,28 +194,31 @@ def validate_filename(streaming_context):
             streaming_context.file_exists = True
             replaced_file = json.loads(response.data)["file"]
 
-            abort_if_not_none(
+            _abort_if_not_none(
                 check_storage_compatibility(
                     get_storage(replaced_file["storage"]["storage_type"]),
                     get_storage(streaming_context.form.storage_type),
                 )
             )
 
-            # Store the replaced file so it can be referenced again later, if necessary.
+            # Store a dictionary representation of the replaced file so it can be
+            # referenced again later, if necessary.
             streaming_context.replaced_file = replaced_file
 
     return _validate_filename
 
 
 def validate_filesize(streaming_context):
-    """Checks if any limits for the file size are exceeded.
+    """Validate the file size sent via a form field.
+
+    Also checks if any quotas for locally stored file uploads are exceeded.
 
     :param streaming_context: The :class:`.StreamingContext`.
     """
 
     def _validate_filesize(target):
-        size = target.to_int()
-        size = UploadSchema(only=["size"]).load_or_400({"size": size})["size"]
+        schema = UploadSchema(only=["size"])
+        size = schema.load_or_400({"size": target.to_string()})["size"]
 
         streaming_context.form.size = size
         additional_size = size
@@ -250,7 +226,7 @@ def validate_filesize(streaming_context):
         if streaming_context.replaced_file is not None:
             additional_size -= streaming_context.replaced_file["size"]
 
-        abort_if_not_none(check_upload_user_quota(additional_size=additional_size))
+        _abort_if_not_none(check_upload_user_quota(additional_size=additional_size))
 
     return _validate_filesize
 
@@ -332,7 +308,7 @@ def finish_upload(streaming_context):
 
 
 def check_field(on_field_received, streaming_context):
-    """Check if all fields that are required so far have been received.
+    """Check if all form fields that are required so far have been received.
 
     If not, the request is aborted with a status code of 400.
 
@@ -405,7 +381,8 @@ def create_streaming_parser(headers, streaming_context):
         "storage_type",
         KadiValueTarget(
             on_finish=check_field(
-                validate_storage_type(streaming_context), streaming_context
+                validate_via_schema(StorageSchema, "storage_type", streaming_context),
+                streaming_context,
             )
         ),
         required=False,
@@ -421,7 +398,8 @@ def create_streaming_parser(headers, streaming_context):
         "mimetype",
         KadiValueTarget(
             on_finish=check_field(
-                validate_mimetype(streaming_context), streaming_context
+                validate_via_schema(UploadSchema, "mimetype", streaming_context),
+                streaming_context,
             )
         ),
         required=False,
@@ -430,7 +408,8 @@ def create_streaming_parser(headers, streaming_context):
         "checksum",
         KadiValueTarget(
             on_finish=check_field(
-                validate_checksum(streaming_context), streaming_context
+                validate_via_schema(UploadSchema, "checksum", streaming_context),
+                streaming_context,
             )
         ),
         required=False,

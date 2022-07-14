@@ -26,15 +26,15 @@ from kadi.modules.records.models import UploadState
 from kadi.modules.records.schemas import FileSchema
 
 
-def check_file_exists(record, name):
+def check_file_exists(record, filename):
     """Check if a file with the given name already exists in the given record.
 
     :param record: The record in which to search for the file name.
-    :param name: The name of the file to check.
+    :param filename: The name of the file to check.
     :return: An error response, which includes the existing file as the ``file``
         property, or ``None`` if the name does not exists.
     """
-    file = record.active_files.filter(File.name == name).first()
+    file = record.active_files.filter(File.name == filename).first()
 
     if file is not None:
         return json_error_response(

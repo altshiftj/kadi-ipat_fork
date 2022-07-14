@@ -361,9 +361,7 @@ def upload_file(id):
     check_max_content_length()
 
     record = Record.query.get_active_or_404(id)
-
-    streaming_context = StreamingContext()
-    streaming_context.record = record
+    streaming_context = StreamingContext(record)
 
     try:
         parser = create_streaming_parser(request.headers, streaming_context)
@@ -384,9 +382,10 @@ def upload_file(id):
         except ParseFailedException:
             return json_error_response(400)
 
-    # Check again if all required fields are received. The parser can not catch a
+    # Check again if all required fields are received, since the parser can not catch a
     # missing field if the field is expected at the end.
     response = check_required_fields_received(streaming_context)
+
     if response is not None:
         return response
 
