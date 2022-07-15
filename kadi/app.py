@@ -402,7 +402,7 @@ def _setup_logging(app):
             mailhost=(app.config["SMTP_HOST"], app.config["SMTP_PORT"]),
             fromaddr=app.config["MAIL_NO_REPLY"],
             toaddrs=mail_error_logs,
-            subject="[Kadi4Mat] Error Log",
+            subject=f"[{app.config['MAIL_SUBJECT_HEADER']}] Error log",
             credentials=auth,
             secure=secure,
         )

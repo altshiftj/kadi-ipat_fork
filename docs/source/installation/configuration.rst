@@ -352,6 +352,14 @@ Emails
 
     Defaults to ``[]``.
 
+.. data:: MAIL_SUBJECT_HEADER
+
+    A header value to be included in the subject field of all emails sent by the
+    application. The header and subject values are combined in the form of
+    ``[<MAIL_SUBJECT_HEADER>] <subject>``.
+
+    Defaults to ``"Kadi4Mat"``.
+
 Files
 ~~~~~
 

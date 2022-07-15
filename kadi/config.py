@@ -180,6 +180,8 @@ class BaseConfig:
 
     MAIL_NO_REPLY = f"no-reply@{socket.getfqdn()}"
 
+    MAIL_SUBJECT_HEADER = "Kadi4Mat"
+
     MANIFEST_PATH = os.path.join("{static_path}", "manifest.json")
 
     # Maximum size in bytes for user and group images.

@@ -1,5 +1,12 @@
 # Release history
 
+## 0.27.0 (Unreleased)
+
+**Additions**
+
+* Added a new configuration value `MAIL_SUBJECT_HEADER` to customize the
+  subject field of mails sent via the application.
+
 ## 0.26.0 (2022-07-12)
 
 **Additions**

@@ -11,12 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import current_app
 from flask import render_template
 
 from .tasks import start_send_mail_task
-
-
-SUBJECT_HEADER = "Kadi4Mat"
 
 
 def send_email_confirmation_mail(email, displayname, token, expires_in):
@@ -42,7 +40,7 @@ def send_email_confirmation_mail(email, displayname, token, expires_in):
     )
 
     return start_send_mail_task(
-        subject=f"[{SUBJECT_HEADER}] Email confirmation",
+        subject=f"[{current_app.config['MAIL_SUBJECT_HEADER']}] Email confirmation",
         message=text_message,
         html_message=html_message,
         to_addresses=[email],
@@ -68,7 +66,7 @@ def send_password_reset_mail(email, displayname, token, expires_in):
     html_message = render_template("notifications/mails/password_reset.html", **kwargs)
 
     return start_send_mail_task(
-        subject=f"[{SUBJECT_HEADER}] Password reset request",
+        subject=f"[{current_app.config['MAIL_SUBJECT_HEADER']}] Password reset request",
         message=text_message,
         html_message=html_message,
         to_addresses=[email],
@@ -92,7 +90,7 @@ def send_test_mail(email, displayname):
     )
 
     return start_send_mail_task(
-        subject=f"[{SUBJECT_HEADER}] Test email",
+        subject=f"[{current_app.config['MAIL_SUBJECT_HEADER']}] Test email",
         message=text_message,
         html_message=html_message,
         to_addresses=[email],
