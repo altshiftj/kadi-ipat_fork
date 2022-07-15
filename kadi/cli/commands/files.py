@@ -28,11 +28,13 @@ from kadi.cli.utils import success
 from kadi.cli.utils import warning
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiChecksumMismatchError
+from kadi.lib.storage.core import get_storage
 from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
 from kadi.modules.records.files import remove_file
 from kadi.modules.records.files import remove_temporary_file
+from kadi.modules.records.models import Chunk
 from kadi.modules.records.models import File
 from kadi.modules.records.models import FileState
 from kadi.modules.records.models import TemporaryFile
@@ -88,20 +90,22 @@ def clean(i_am_sure):
 def check():
     """Check the database and storage for inconsistencies.
 
-    Each file, upload and temporary file from the database as well as the configured
-    local storage path (STORAGE_PATH) will be checked for inconsistencies.
+    Each file, upload and temporary file stored in the database as well as the
+    configured local storage path (STORAGE_PATH) will be checked for inconsistencies.
 
     Should preferably only be run while the application and celery are not running.
     """
-    inconsistencies = 0
+    num_inconsistencies = 0
     inconsistent_items = []
 
     # Check files.
-    files_query = File.query
+    files_query = File.query.with_entities(
+        File.id, File.checksum, File.storage_type, File.state
+    )
     echo(f"Checking {files_query.count()} files in database...")
 
-    for file in files_query.order_by("created_at"):
-        storage = file.storage
+    for file in files_query.order_by(File.created_at):
+        storage = get_storage(file.storage_type)
         filepath = storage.create_filepath(str(file.id))
 
         # If an active file exists in storage, we validate its integrity by verifying
@@ -111,19 +115,21 @@ def check():
                 try:
                     storage.validate_checksum(filepath, file.checksum)
                 except KadiChecksumMismatchError:
-                    inconsistencies += 1
-                    inconsistent_items.append(file)
+                    num_inconsistencies += 1
+                    inconsistent_items.append(File.query.get(file.id))
+
                     danger(
-                        f"[{inconsistencies}] Mismatched checksum for active file"
+                        f"[{num_inconsistencies}] Mismatched checksum for active file"
                         f" object in database with ID '{file.id}' and data at"
                         f" '{filepath}'."
                     )
             else:
-                inconsistencies += 1
-                inconsistent_items.append(file)
+                num_inconsistencies += 1
+                inconsistent_items.append(File.query.get(file.id))
+
                 danger(
-                    f"[{inconsistencies}] Found orphaned active file object in database"
-                    f" with ID '{file.id}'."
+                    f"[{num_inconsistencies}] Found orphaned active file object in"
+                    f" database with ID '{file.id}'."
                 )
 
         # Inactive files will be handled by the periodic cleanup task eventually.
@@ -132,18 +138,19 @@ def check():
 
         # Deleted file objects should not have any data associated with them anymore.
         elif file.state == FileState.DELETED and storage.exists(filepath):
-            inconsistencies += 1
-            inconsistent_items.append(file)
+            num_inconsistencies += 1
+            inconsistent_items.append(File.query.get(file.id))
+
             danger(
-                f"[{inconsistencies}] Found deleted file object in database with ID"
+                f"[{num_inconsistencies}] Found deleted file object in database with ID"
                 f" '{file.id}' and data at '{filepath}'."
             )
 
     # Check uploads.
-    uploads_query = Upload.query
+    uploads_query = Upload.query.with_entities(Upload.id, Upload.state)
     echo(f"Checking {uploads_query.count()} uploads in database...")
 
-    for upload in uploads_query.order_by("created_at"):
+    for upload in uploads_query.order_by(Upload.created_at):
         # Active uploads will either be handled once they are finished or by the
         # periodic cleanup task eventually.
         if upload.state == UploadState.ACTIVE:
@@ -163,20 +170,26 @@ def check():
                 Task.arguments["args"][0].astext == str(upload.id),
             ).first()
 
-            if task.state != TaskState.PENDING:
-                inconsistencies += 1
-                inconsistent_items.append(upload)
-                inconsistent_items.append(task)
+            if task is None or task.state != TaskState.PENDING:
+                num_inconsistencies += 1
+                inconsistent_items.append(Upload.query.get(upload.id))
+
+                if task is not None:
+                    inconsistent_items.append(task)
+
                 danger(
-                    f"[{inconsistencies}] Found processing upload object in database"
-                    f" with ID '{upload.id}' and non-pending task with ID '{task.id}'."
+                    f"[{num_inconsistencies}] Found processing upload object in"
+                    f" database with ID '{upload.id}' and non-pending task with ID"
+                    f" '{task.id}'."
                 )
 
     # Check temporary files.
-    temporary_files_query = TemporaryFile.query
+    temporary_files_query = TemporaryFile.query.with_entities(
+        TemporaryFile.id, TemporaryFile.state
+    )
     echo(f"Checking {temporary_files_query.count()} temporary files in database...")
 
-    for temporary_file in temporary_files_query.order_by("created_at"):
+    for temporary_file in temporary_files_query.order_by(TemporaryFile.created_at):
         storage = create_default_local_storage()
         filepath = storage.create_filepath(str(temporary_file.id))
 
@@ -184,11 +197,12 @@ def check():
         if temporary_file.state == TemporaryFileState.ACTIVE and not storage.exists(
             filepath
         ):
-            inconsistencies += 1
-            inconsistent_items.append(temporary_file)
+            num_inconsistencies += 1
+            inconsistent_items.append(TemporaryFile.query.get(temporary_file.id))
+
             danger(
-                f"[{inconsistencies}] Found orphaned active temporary file object in"
-                f" database with ID '{temporary_file.id}'."
+                f"[{num_inconsistencies}] Found orphaned active temporary file object"
+                f" in database with ID '{temporary_file.id}'."
             )
 
         # Inactive temporary files will be handled by the periodic cleanup task
@@ -221,36 +235,69 @@ def check():
 
             # Matched a potential file, upload or temporary file.
             if match.group(2) is None:
-                if (
-                    File.query.get(object_id) is None
-                    and Upload.query.get(object_id) is None
-                    and TemporaryFile.query.get(object_id) is None
-                ):
-                    inconsistencies += 1
+                file_exists = (
+                    File.query.filter(File.id == object_id)
+                    .with_entities(File.id)
+                    .first()
+                    is not None
+                )
+                upload_exists = (
+                    Upload.query.filter(Upload.id == object_id)
+                    .with_entities(Upload.id)
+                    .first()
+                    is not None
+                )
+                temporary_file_exists = (
+                    TemporaryFile.query.filter(TemporaryFile.id == object_id)
+                    .with_entities(TemporaryFile.id)
+                    .first()
+                    is not None
+                )
+
+                if not file_exists and not upload_exists and not temporary_file_exists:
+                    num_inconsistencies += 1
                     inconsistent_items.append(path)
-                    danger(f"[{inconsistencies}] Found orphaned file data at '{path}'.")
+
+                    danger(
+                        f"[{num_inconsistencies}] Found orphaned file data at '{path}'."
+                    )
 
             # Matched a potential chunk.
             else:
-                upload = Upload.query.get(object_id)
                 chunk_index = match.group(2)[1:]
+                chunk_exists = False
 
-                if (
-                    upload is None
-                    or upload.chunks.filter_by(index=chunk_index).first() is None
-                ):
-                    inconsistencies += 1
-                    inconsistent_items.append(path)
-                    danger(
-                        f"[{inconsistencies}] Found orphaned chunk data at '{path}'."
+                upload = (
+                    Upload.query.filter(Upload.id == object_id)
+                    .with_entities(Upload.id)
+                    .first()
+                )
+
+                if upload is not None:
+                    chunk_exists = (
+                        Chunk.query.filter(
+                            Chunk.upload_id == upload.id, Chunk.index == chunk_index
+                        )
+                        .with_entities(Chunk.id)
+                        .first()
+                        is not None
                     )
 
-    if inconsistencies == 0:
+                if not chunk_exists:
+                    num_inconsistencies += 1
+                    inconsistent_items.append(path)
+
+                    danger(
+                        f"[{num_inconsistencies}] Found orphaned chunk data at"
+                        f" '{path}'."
+                    )
+
+    if num_inconsistencies == 0:
         success("Files checked successfully.")
     else:
         warning(
-            f"Found {inconsistencies}"
-            f" {'inconsistency' if inconsistencies == 1 else 'inconsistencies'}."
+            f"Found {num_inconsistencies}"
+            f" {'inconsistency' if num_inconsistencies == 1 else 'inconsistencies'}."
         )
 
         if click.confirm(
