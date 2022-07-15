@@ -42,13 +42,13 @@ def get_fixture(request):
 
 @pytest.fixture(scope="session")
 def _app(tmp_path_factory):
-    """Fixture to create an application using the "testing" environment.
+    """Fixture to create an application using the testing environment.
 
     Passes a general, temporary "STORAGE_PATH" to the app factory, since a valid path is
     required at app creation time even in test environments.
     """
     config = {"STORAGE_PATH": str(tmp_path_factory.mktemp("storage"))}
-    return create_app(flask_env="testing", config=config)
+    return create_app(environment=const.ENV_TESTING, config=config)
 
 
 @pytest.fixture(autouse=True)

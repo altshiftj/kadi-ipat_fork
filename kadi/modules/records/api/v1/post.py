@@ -370,7 +370,7 @@ def upload_file(id):
             parser.data_received(chunk)
     except:
         # Make sure to explicitely exhaust the stream when using the development server.
-        if current_app.env == "development":
+        if current_app.env == const.ENV_DEVELOPMENT:
             request.stream.exhaust()
 
         try:

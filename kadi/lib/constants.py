@@ -57,6 +57,12 @@ URL_RTD_STABLE = "https://kadi4mat.readthedocs.io/en/stable"
 URL_RTD_LATEST = "https://kadi4mat.readthedocs.io/en/latest"
 
 
+# Values for the possible Kadi environments.
+ENV_PRODUCTION = "production"
+ENV_DEVELOPMENT = "development"
+ENV_TESTING = "testing"
+
+
 # Type values for all built-in storage providers.
 STORAGE_TYPE_LOCAL = "local"
 

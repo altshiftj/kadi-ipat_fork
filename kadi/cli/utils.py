@@ -18,6 +18,8 @@ from functools import wraps
 import click
 from flask import current_app
 
+import kadi.lib.constants as const
+
 
 def check_env(func):
     """Decorator to check if a command is run inside a production environment.
@@ -37,7 +39,7 @@ def check_env(func):
     def decorated_command(*args, **kwargs):
         force = kwargs.pop("force", False)
 
-        if current_app.env == "production":
+        if current_app.env == const.ENV_PRODUCTION:
             if force:
                 func(*args, **kwargs)
             else:

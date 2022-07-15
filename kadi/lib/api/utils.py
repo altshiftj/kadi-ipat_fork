@@ -301,7 +301,7 @@ def check_max_content_length():
         and request.content_length > current_app.config["MAX_CONTENT_LENGTH"]
     ):
         # Make sure to explicitely exhaust the stream when using the development server.
-        if current_app.env == "development":
+        if current_app.env == const.ENV_DEVELOPMENT:
             request.stream.exhaust()
 
         abort(json_error_response(413))

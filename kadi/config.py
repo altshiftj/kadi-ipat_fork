@@ -393,8 +393,8 @@ class TestingConfig(BaseConfig):
     ]
 
 
-configs = {
-    "production": ProductionConfig,
-    "development": DevelopmentConfig,
-    "testing": TestingConfig,
+CONFIGS = {
+    const.ENV_PRODUCTION: ProductionConfig,
+    const.ENV_DEVELOPMENT: DevelopmentConfig,
+    const.ENV_TESTING: TestingConfig,
 }

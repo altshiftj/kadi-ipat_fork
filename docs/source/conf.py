@@ -16,11 +16,12 @@ import sys
 from datetime import datetime
 from datetime import timezone
 
+import kadi.lib.constants as const
 from kadi import __version__
 
 
 # Use the development environment when importing the application.
-os.environ["FLASK_ENV"] = "development"
+os.environ["FLASK_ENV"] = const.ENV_DEVELOPMENT
 
 
 # Configuration file for the Sphinx documentation builder.

@@ -12,8 +12,7 @@ apt install -y nodejs
 # Install the application with all development requirements.
 pip3 install -e .[dev]
 
-# Use the development environment to pass the config value validation when
-# using the Kadi CLI.
+# Use the development environment when using the Kadi CLI.
 export FLASK_ENV="development"
 
 # Compile the assets and translations.

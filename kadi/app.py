@@ -28,7 +28,7 @@ from sentry_sdk.integrations.flask import FlaskIntegration
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import kadi.lib.constants as const
-from .config import configs
+from .config import CONFIGS
 from kadi.ext.babel import babel
 from kadi.ext.celery import celery
 from kadi.ext.csrf import csrf
@@ -110,22 +110,22 @@ warnings.filterwarnings(
 )
 
 
-def create_app(flask_env=None, config=None):
+def create_app(environment=None, config=None):
     """Create a new application object.
 
-    :param flask_env: (optional) The environment the application should run in. One of
-        ``"production"``, ``"development"`` or ``"testing"``. Defaults to the value of
-        the ``FLASK_ENV`` environment variable or ``"production"``.
+    :param environment: (optional) The environment the application should run in.
+        Defaults to the value of the ``FLASK_ENV`` environment variable or the
+        production environment.
     :param config: (optional) Additional configuration dictionary that takes precedence
         over configuration values defined via the configuration file.
     :return: The new application object.
     """
     app = Flask(__name__)
 
-    if flask_env is None:
-        flask_env = os.environ.get("FLASK_ENV", "production")
+    if environment is None:
+        environment = os.environ.get("FLASK_ENV", const.ENV_PRODUCTION)
 
-    _load_config(app, flask_env, config)
+    _load_config(app, environment, config)
     _load_plugins(app)
     _init_extensions(app)
     _init_celery(app)
@@ -137,8 +137,8 @@ def create_app(flask_env=None, config=None):
     return app
 
 
-def _load_config(app, flask_env, config):
-    app.config.from_object(configs[flask_env])
+def _load_config(app, environment, config):
+    app.config.from_object(CONFIGS[environment])
 
     if os.environ.get("KADI_CONFIG_FILE"):
         app.config.from_envvar("KADI_CONFIG_FILE")
@@ -147,7 +147,7 @@ def _load_config(app, flask_env, config):
         app.config.update(config)
 
     # Flask only sets this automatically when using an environment variable.
-    app.config["ENV"] = flask_env
+    app.config["ENV"] = environment
 
     # Interpolate all values that use placeholders. Make sure that all paths are
     # absolute, which does not always seem to be the case in some environments.
