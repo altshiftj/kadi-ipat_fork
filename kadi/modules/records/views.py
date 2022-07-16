@@ -499,7 +499,12 @@ def edit_file_metadata(record_id, file_id):
     form = EditFileForm(file)
 
     if form.validate_on_submit():
-        if update_file(file, name=form.name.data, mimetype=form.mimetype.data):
+        if update_file(
+            file,
+            name=form.name.data,
+            mimetype=form.mimetype.data,
+            description=form.description.data,
+        ):
             success(_("Changes saved successfully."))
             return redirect(
                 url_for("records.view_file", record_id=record.id, file_id=file.id)

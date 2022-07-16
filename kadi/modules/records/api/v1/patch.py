@@ -135,7 +135,7 @@ def change_record_group_role(record_id, group_id, schema):
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
 @reqschema(
-    FileSchema(only=["name", "mimetype"], partial=True),
+    FileSchema(only=["name", "description", "mimetype"], partial=True),
     description="The new metadata of the file.",
     bind=False,
 )
@@ -151,7 +151,7 @@ def edit_file_metadata(record_id, file_id):
     file = record.active_files.filter(File.id == file_id).first_or_404()
 
     data = FileSchema(
-        previous_file=file, only=["name", "mimetype"], partial=True
+        previous_file=file, only=["name", "description", "mimetype"], partial=True
     ).load_or_400()
 
     if not update_file(file, **data):

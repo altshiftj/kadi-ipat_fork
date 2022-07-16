@@ -134,6 +134,7 @@ class StreamingContext:
             self.replace_file = False
             self.mimetype = const.MIMETYPE_DEFAULT
             self.checksum = None
+            self.description = ""
             self.name = None
             self.size = 0
 
@@ -253,6 +254,7 @@ def file_factory(streaming_context):
             upload_type=UploadType.DIRECT,
             mimetype=streaming_context.form.mimetype,
             checksum=streaming_context.form.checksum,
+            description=streaming_context.form.description,
         )
 
         # Associate the upload with the existing file, if there is one.
@@ -409,6 +411,16 @@ def create_streaming_parser(headers, streaming_context):
         KadiValueTarget(
             on_finish=check_field(
                 validate_via_schema(UploadSchema, "checksum", streaming_context),
+                streaming_context,
+            )
+        ),
+        required=False,
+    )
+    _register_target(
+        "description",
+        KadiValueTarget(
+            on_finish=check_field(
+                validate_via_schema(UploadSchema, "description", streaming_context),
                 streaming_context,
             )
         ),

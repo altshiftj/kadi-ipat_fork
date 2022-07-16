@@ -344,6 +344,7 @@ def finish_upload(record_id, upload_id):
         ("replace_file", {"type": "Boolean", "default": "false"}),
         ("mimetype", {"type": "String"}),
         ("checksum", {"type": "String"}),
+        ("description", {"type": "String"}),
         ("name", {"type": "String", "required": True}),
         ("size", {"type": "Integer", "required": True}),
         ("blob", {"type": "File", "required": True}),

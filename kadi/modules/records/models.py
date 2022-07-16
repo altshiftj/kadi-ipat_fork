@@ -367,11 +367,12 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         timestamp_exclude = ["uploads"]
         """See :class:`.StateTimestampMixin`."""
 
-        revision = ["name", "size", "mimetype", "checksum", "state"]
+        revision = ["name", "description", "size", "mimetype", "checksum", "state"]
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""
 
         check_constraints = {
             "name": {"length": {"max": 256}},
+            "description": {"length": {"max": 10000}},
             "size": {"range": {"min": 0}},
             "checksum": {"length": {"max": 256}},
             "mimetype": {"length": {"max": 256}},
@@ -404,6 +405,12 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     """The name of the file.
 
     Restricted to a maximum length of 256 characters.
+    """
+
+    description = db.Column(db.Text, nullable=False)
+    """The description of the file.
+
+    Restricted to a maximum length of 10000 characters.
     """
 
     size = db.Column(db.BigInteger, nullable=False)
@@ -465,6 +472,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         record,
         name,
         size,
+        description="",
         storage=None,
         checksum=None,
         mimetype=const.MIMETYPE_DEFAULT,
@@ -477,6 +485,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         :param record: The record the file belongs to.
         :param name: The name of the file.
         :param size: The size of the file in bytes.
+        :param description: (optional) The description of the file.
         :param storage (optional): The storage of the file, see :attr:`storage`. If not
             given, defaults to the local storage.
         :param checksum: (optional) The checksum of the file.
@@ -494,6 +503,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
             record=record,
             name=name,
             size=size,
+            description=description,
             storage=storage,
             checksum=checksum,
             mimetype=mimetype,
@@ -540,6 +550,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
 
         check_constraints = {
             "name": {"length": {"max": 256}},
+            "description": {"length": {"max": 10000}},
             "chunk_count": {"range": {"min": 1}},
             "size": {"range": {"min": 0}},
             "checksum": {"length": {"max": 256}},
@@ -566,9 +577,15 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     """The optional ID of a file to be overwritten the upload belongs to."""
 
     name = db.Column(db.Text, nullable=False)
-    """The filename of the upload.
+    """The name of the upload.
 
     Restricted to a maximum length of 256 characters.
+    """
+
+    description = db.Column(db.Text, nullable=False)
+    """The description of the upload.
+
+    Restricted to a maximum length of 10000 characters.
     """
 
     chunk_count = db.Column(db.Integer, nullable=False)
@@ -650,6 +667,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         name,
         size,
         upload_type,
+        description="",
         storage=None,
         file=None,
         chunk_count=None,
@@ -665,6 +683,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         :param name: The name of the upload.
         :param size: The total size of the upload in bytes.
         :param upload_type: The upload type.
+        :param description: (optional) The description of the upload.
         :param storage (optional): The storage of the upload, see :attr:`storage`. If
             not given, defaults to the local storage.
         :param file: (optional) A file the upload should replace.
@@ -692,6 +711,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
             name=name,
             size=size,
             upload_type=upload_type,
+            description=description,
             storage=storage,
             file=file,
             chunk_count=chunk_count,

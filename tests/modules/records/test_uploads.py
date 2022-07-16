@@ -98,6 +98,7 @@ def test_merge_chunks_success(dummy_record, new_upload):
 
     upload = new_upload(
         size=len(file_data),
+        description="test",
         checksum=hashlib.md5(file_data).hexdigest(),
         mimetype="test/test",
     )
@@ -109,6 +110,7 @@ def test_merge_chunks_success(dummy_record, new_upload):
     assert dummy_record.last_modified > prev_timestamp
     assert upload.state == UploadState.INACTIVE
     assert file.state == FileState.ACTIVE
+    assert file.description == "test"
     assert file.mimetype == "test/test"
     assert file.magic_mimetype == "text/plain"
     assert file.revisions.count() == 1
@@ -120,7 +122,10 @@ def test_merge_chunks_success(dummy_record, new_upload):
     prev_file_id = file.id
 
     upload = new_upload(
-        size=len(file_data), checksum=hashlib.md5(file_data).hexdigest(), file=file
+        file=file,
+        size=len(file_data),
+        description="test2",
+        checksum=hashlib.md5(file_data).hexdigest(),
     )
     save_chunk(
         upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data)
@@ -130,6 +135,7 @@ def test_merge_chunks_success(dummy_record, new_upload):
     assert dummy_record.last_modified > prev_timestamp
     assert upload.state == UploadState.INACTIVE
     assert file.state == FileState.ACTIVE
+    assert file.description == "test2"
     assert file.mimetype == "text/plain"
     assert file.magic_mimetype == const.MIMETYPE_JSON
     assert file.revisions.count() == 2

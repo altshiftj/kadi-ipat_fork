@@ -6,6 +6,9 @@
 
 * Added a new configuration value `MAIL_SUBJECT_HEADER` to customize the
   subject field of mails sent via the application.
+* Added functionality to specify Markdown descriptions for individual record
+  files, either for existing ones via the GUI or API, or directly via the API
+  endpoints used to upload new files.
 
 ## 0.26.0 (2022-07-12)
 

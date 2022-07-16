@@ -163,15 +163,13 @@ def test_finish_upload(
 def test_direct_upload(
     user_quota, status_code, monkeypatch, api_client, dummy_access_token, dummy_record
 ):
-    """Test the general "api.upload_file" endpoint."""
+    """Test the general behavior of the "api.upload_file" endpoint."""
     monkeypatch.setitem(current_app.config, "MAX_UPLOAD_USER_QUOTA", user_quota)
 
     client = api_client(dummy_access_token)
 
     response = upload_file(
-        client=client,
-        endpoint=url_for("api.upload_file", id=dummy_record.id),
-        file_data=10 * b"x",
+        client, url_for("api.upload_file", id=dummy_record.id), file_data=10 * b"x"
     )
     check_api_response(response, status_code=status_code)
 
@@ -191,7 +189,7 @@ def test_direct_upload_replace_file(
     response = upload_file(
         client,
         url_for("api.upload_file", id=dummy_record.id),
-        file_name=dummy_file.name,
+        name=dummy_file.name,
         replace_file=replace_file,
     )
     check_api_response(response, status_code=status_code)
@@ -214,15 +212,15 @@ def test_direct_upload_complete_file_upload(
     dummy_file,
     dummy_record,
 ):
-    """Test the "api.upload_file" endpoint when finishing invalid uploads."""
+    """Test the "api.upload_file" endpoint when completing invalid uploads."""
     client = api_client(dummy_access_token)
 
     response = upload_file(
         client,
         url_for("api.upload_file", id=dummy_record.id),
-        file_data=file_data,
         size=upload_size,
         checksum=checksum,
+        file_data=file_data,
     )
 
     check_api_response(response, status_code=400)
@@ -241,6 +239,7 @@ def test_direct_upload_complete_file_upload(
                 "replace_file",
                 "mimetype",
                 "checksum",
+                "description",
                 "name",
                 "size",
                 "blob",
@@ -250,6 +249,7 @@ def test_direct_upload_complete_file_upload(
         # Success. All fields, but optional fields in different order.
         (
             [
+                "description",
                 "checksum",
                 "mimetype",
                 "replace_file",
@@ -262,21 +262,8 @@ def test_direct_upload_complete_file_upload(
         ),
         # Error. Empty form.
         ([], 400),
-        # Error. Only required fields, but in wrong order.
-        (["size", "name", "blob"], 400),
-        # Error. All fields, but in wrong order.
-        (
-            [
-                "storage_type",
-                "size",
-                "mimetype",
-                "replace_file",
-                "name",
-                "checksum",
-                "blob",
-            ],
-            400,
-        ),
+        # Error. All required fields, but in wrong order.
+        (["blob", "size", "name"], 400),
         # Error. Missing required field at the beginning.
         (["size", "blob"], 400),
         # Error. Missing required field in the middle.
@@ -298,6 +285,7 @@ def test_direct_upload_form(
         "replace_file": False,
         "mimetype": "text/plain",
         "checksum": "9dd4e461268c8034f5c8564e155c67a6",
+        "description": "test",
         "name": "test.txt",
         "size": 1,
         "blob": BytesIO(b"x"),

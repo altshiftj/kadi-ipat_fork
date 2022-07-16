@@ -39,7 +39,7 @@ def test_edit_file_data(
         api_client(dummy_access_token),
         url_for("api.edit_file_data", record_id=dummy_record.id, file_id=dummy_file.id),
         file_data=10 * b"x",
-        replaces_file=True,
+        replace_file=True,
     )
     check_api_response(response, status_code=status_code)
 

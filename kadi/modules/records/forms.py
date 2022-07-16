@@ -474,6 +474,14 @@ class EditFileForm(KadiForm):
         ],
     )
 
+    description = LFTextAreaField(
+        _l("Description"),
+        filters=[empty_str],
+        validators=[
+            Length(max=File.Meta.check_constraints["description"]["length"]["max"])
+        ],
+    )
+
     submit = SubmitField(_l("Save changes"))
 
     def __init__(self, file, *args, **kwargs):

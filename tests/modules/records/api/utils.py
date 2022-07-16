@@ -20,23 +20,29 @@ def initiate_upload(
     client,
     endpoint,
     name="test.txt",
+    description="",
     size=None,
     mimetype="text/plain",
     checksum=None,
     storage_type=None,
     file_data=b"",
-    replaces_file=False,
+    replace_file=False,
 ):
     """Initiate a new chunked upload."""
     size = size if size is not None else len(file_data)
     checksum = checksum if checksum is not None else hashlib.md5(file_data).hexdigest()
 
-    payload = {"size": size, "mimetype": mimetype, "checksum": checksum}
+    payload = {
+        "description": description,
+        "size": size,
+        "mimetype": mimetype,
+        "checksum": checksum,
+    }
 
     if storage_type is not None:
         payload["storage"] = {"storage_type": storage_type}
 
-    if replaces_file:
+    if replace_file:
         response = client.put(endpoint, json=payload)
     else:
         payload["name"] = name
@@ -45,59 +51,54 @@ def initiate_upload(
     return response
 
 
-def upload_chunk(client, endpoint, checksum=None, index=0, size=None, chunk_data=b""):
+def upload_chunk(client, endpoint, index=0, size=None, chunk_data=b"", checksum=None):
     """Upload a chunk of an existing chunked upload."""
     size = size if size is not None else len(chunk_data)
     checksum = checksum if checksum is not None else hashlib.md5(chunk_data).hexdigest()
 
-    response = client.put(
+    return client.put(
         endpoint,
         data={
-            "blob": (BytesIO(chunk_data), f"chunk_{index}"),
+            "checksum": checksum,
             "index": str(index),
             "size": str(size),
-            "checksum": checksum,
+            "blob": (BytesIO(chunk_data), f"chunk_{index}"),
         },
         content_type="multipart/form-data",
     )
-    return response
 
 
 def upload_file(
     client,
     endpoint,
-    storage_type=None,
-    replace_file=False,
-    mimetype=None,
-    checksum=None,
-    file_name="test.txt",
+    name="test.txt",
+    description="",
     size=None,
+    mimetype="text/plain",
+    checksum=None,
+    storage_type=None,
     file_data=b"",
+    replace_file=False,
 ):
     """Directly upload a file."""
     size = size if size is not None else len(file_data)
+    checksum = checksum if checksum is not None else hashlib.md5(file_data).hexdigest()
 
     form_data = OrderedDict()
 
     if storage_type is not None:
         form_data["storage_type"] = storage_type
 
-    if replace_file is not None:
-        form_data["replace_file"] = str(replace_file)
-
-    if mimetype is not None:
-        form_data["mimetype"] = mimetype
-
-    if checksum is not None:
-        form_data["checksum"] = checksum
-
-    form_data["name"] = file_name
-    form_data["size"] = str(size)
-    form_data["blob"] = (BytesIO(file_data), "file")
-
-    response = client.post(
-        endpoint,
-        data=form_data,
-        content_type="multipart/form-data",
+    form_data.update(
+        [
+            ("replace_file", str(replace_file)),
+            ("mimetype", mimetype),
+            ("checksum", checksum),
+            ("description", description),
+            ("name", name),
+            ("size", size),
+            ("blob", (BytesIO(file_data), "file")),
+        ]
     )
-    return response
+
+    return client.post(endpoint, data=form_data, content_type="multipart/form-data")

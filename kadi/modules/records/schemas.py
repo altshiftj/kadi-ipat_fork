@@ -274,6 +274,10 @@ class FileSchema(KadiSchema):
         validate=Range(min=File.Meta.check_constraints["size"]["range"]["min"]),
     )
 
+    description = fields.String(
+        validate=Length(max=File.Meta.check_constraints["description"]["length"]["max"])
+    )
+
     mimetype = NonEmptyString(
         filters=[lower, normalize],
         validate=[
@@ -396,6 +400,12 @@ class UploadSchema(KadiSchema):
     size = fields.Integer(
         required=True,
         validate=Range(min=Upload.Meta.check_constraints["size"]["range"]["min"]),
+    )
+
+    description = fields.String(
+        validate=Length(
+            max=Upload.Meta.check_constraints["description"]["length"]["max"]
+        )
     )
 
     mimetype = NonEmptyString(

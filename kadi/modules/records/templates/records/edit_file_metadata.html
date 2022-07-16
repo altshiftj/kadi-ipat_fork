@@ -31,6 +31,10 @@
 
         <text-field :field="{{ form.name }}"></text-field>
         <text-field :field="{{ form.mimetype }}"></text-field>
+        <markdown-field :field="{{ form.description }}"
+                        link-endpoint="{{ url_for('api.select_files', record=record.id) }}"
+                        image-endpoint="{{ url_for('api.select_files', record=record.id, images=True) }}">
+        </markdown-field>
         <div class="d-flex justify-content-between">
           <submit-field :field="{{ form.submit }}"></submit-field>
           <button type="button" class="btn btn-danger" @click="deleteFile">{% trans %}Delete file{% endtrans %}</button>

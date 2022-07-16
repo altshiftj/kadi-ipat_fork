@@ -193,10 +193,11 @@ def complete_file_upload(upload):
             file = File.create(
                 creator=upload.creator,
                 record=upload.record,
+                storage=upload.storage,
                 name=upload.name,
+                description=upload.description,
                 size=upload.size,
                 checksum=calculated_checksum,
-                storage=upload.storage,
             )
             # Commit here already, so the file can be referenced and deleted later if
             # something went wrong.
@@ -214,7 +215,12 @@ def complete_file_upload(upload):
                 db.session.commit()
                 return None
 
-            update_object(file, size=upload.size, checksum=calculated_checksum)
+            update_object(
+                file,
+                description=upload.description,
+                size=upload.size,
+                checksum=calculated_checksum,
+            )
 
         # Move the completed upload to the correct location.
         filepath = storage.create_filepath(str(file.id))
