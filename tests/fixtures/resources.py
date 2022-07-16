@@ -106,7 +106,7 @@ def dummy_record(db, dummy_user):
 
 @pytest.fixture
 def new_file(db, dummy_record, dummy_image, dummy_user):
-    """Fixture to create a factory for creating new local files."""
+    """Fixture to create a factory for creating new files."""
     count = 0
 
     def _new_file(creator=None, record=None, file_data=None, **kwargs):

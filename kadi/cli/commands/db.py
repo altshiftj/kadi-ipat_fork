@@ -67,7 +67,7 @@ def _initialize_db():
 def upgrade(revision):
     """Upgrade the database schema to a specified revision.
 
-    The default behaviour is to upgrade to the latest revision.
+    The default behavior is to upgrade to the latest revision.
     """
     upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision=revision)
 
@@ -82,7 +82,7 @@ def upgrade(revision):
 def downgrade(revision, i_am_sure):
     """Downgrade the database schema to a specified revision.
 
-    The default behaviour is to downgrade a single revision.
+    The default behavior is to downgrade a single revision.
     """
     if not i_am_sure:
         warning(

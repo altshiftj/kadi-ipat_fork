@@ -57,6 +57,7 @@ def create_oauth2_token(
     :return: The created OAuth2 token.
     """
     user = user if user is not None else current_user
+
     expires_at_datetime = _expiration_to_datetime(
         expires_at=expires_at, expires_in=expires_in
     )

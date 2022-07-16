@@ -380,7 +380,7 @@ class ChunkSchema(KadiSchema):
 
 
 class UploadSchema(KadiSchema):
-    """Schema to represent local file uploads.
+    """Schema to represent uploads.
 
     See :class:`.Upload`.
     """

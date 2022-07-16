@@ -155,6 +155,7 @@ def test_merge_chunks_error(
 
     # Start a new savepoint, so only the latest changes are rolled back.
     db.session.begin_nested()
+
     with pytest.raises(exception):
         merge_chunks(upload)
 

@@ -73,6 +73,7 @@ def edit_file_data(record_id, file_id, schema):
 
     # Since the upload replaces a file, the quota check needs to take this into account.
     response = check_upload_user_quota(additional_size=data["size"] - file.size)
+
     if response is not None:
         return response
 

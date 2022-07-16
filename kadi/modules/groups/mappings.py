@@ -21,7 +21,10 @@ from kadi.lib.search.core import MappingMixin
 
 
 class GroupMapping(Document, MappingMixin):
-    """Search mapping for groups."""
+    """Search mapping for groups.
+
+    See :class:`.Group`.
+    """
 
     class Meta:
         """Container to store meta class attributes."""

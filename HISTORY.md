@@ -214,7 +214,7 @@
 
 **Fixes**
 
-* Improved inconsistent scrolling behaviour in Markdown editor on different
+* Improved inconsistent scrolling behavior in Markdown editor on different
   browsers.
 * Fixed range responses for files not working anymore, which are used e.g. when
   previewing multimedia files.
@@ -427,7 +427,7 @@
 
 **Fixes**
 
-* Fixed inconsistent undo/redo behaviour in the metadata editor.
+* Fixed inconsistent undo/redo behavior in the metadata editor.
 
 ## 0.14.0 (2021-06-07)
 
@@ -455,7 +455,7 @@
 
 * Fixed rounding error in canvas painter potentially causing slightly blurry or
   misplaced images.
-* Fixed broken scrolling behaviour in experimental workflow editor for some
+* Fixed broken scrolling behavior in experimental workflow editor for some
   OS/browser combinations.
 * Replaced the broken `kadi utils secret-key` command with using `/dev/urandom`
   directly in the installation instructions and script.

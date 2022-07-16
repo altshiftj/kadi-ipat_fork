@@ -244,10 +244,12 @@ def new_upload(id, schema):
     data = schema.load_or_400()
 
     response = check_file_exists(record, data["name"])
+
     if response is not None:
         return response
 
     response = check_upload_user_quota(additional_size=data["size"])
+
     if response is not None:
         return response
 

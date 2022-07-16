@@ -21,7 +21,10 @@ from kadi.lib.search.core import MappingMixin
 
 
 class CollectionMapping(Document, MappingMixin):
-    """Search mapping for collections."""
+    """Search mapping for collections.
+
+    See :class:`.Collection`.
+    """
 
     class Meta:
         """Container to store meta class attributes."""

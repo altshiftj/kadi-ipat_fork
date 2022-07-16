@@ -79,7 +79,10 @@ class ExtraMappingDate(BaseExtraMapping):
 
 
 class RecordMapping(Document, MappingMixin):
-    """Search mapping for records."""
+    """Search mapping for records.
+
+    See :class:`.Record`.
+    """
 
     class Meta:
         """Container to store meta class attributes."""

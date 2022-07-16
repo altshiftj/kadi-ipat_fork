@@ -34,7 +34,7 @@ bp = Blueprint("main", __name__, template_folder="templates")
 @bp.app_errorhandler(HTTPException)
 def _app_errorhandler(e):
     # Before returning any error information, we redirect anonymous users using
-    # Flask-Login's functionality to get consistent behaviour with actual unauthorized
+    # Flask-Login's functionality to get consistent behavior with actual unauthorized
     # requests. We ignore CSRF-related errors (as this can interfere with the session
     # user loader) as well as rate limit and server errors.
     if (

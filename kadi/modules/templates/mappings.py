@@ -21,7 +21,10 @@ from kadi.lib.search.core import MappingMixin
 
 
 class TemplateMapping(Document, MappingMixin):
-    """Search mapping for templates."""
+    """Search mapping for templates.
+
+    See :class:`.Template`.
+    """
 
     class Meta:
         """Container to store meta class attributes."""

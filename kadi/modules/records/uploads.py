@@ -121,12 +121,11 @@ def merge_chunks(upload, task=None):
 
     Uses :func:`complete_file_upload` to complete the file upload process.
 
-    :param upload: The upload the chunks belong to.
+    :param upload: The upload whose chunks should be merged.
     :param task: (optional) A :class:`.Task` object that can be provided if this
         function is executed in a task. In that case, the progress of the given task
         will be updated.
-    :return: The resulting new or updated local file or ``None`` if a file to be
-        replaced by the upload has already been deleted.
+    :return: See :func:`complete_file_upload`.
     """
     chunk_storage = create_chunk_storage()
     upload_storage = upload.storage
@@ -157,10 +156,13 @@ def merge_chunks(upload, task=None):
 def complete_file_upload(upload):
     """Performs necessary steps to complete a file upload.
 
+    Validates the upload in regards to its stored data and creates or updates the
+    corresponding file.
+
     Note that this function issues one or more database commits or rollbacks.
 
-    :param upload: The upload the file belong to.
-    :return: The resulting new or updated local file or ``None`` if a file to be
+    :param upload: The upload to complete.
+    :return: The resulting new or updated file or ``None`` if a file to be
         replaced by the upload has already been deleted.
     :raises KadiFilesizeExceededError: If the upload exceeds the maximum size of its
         storage.
@@ -274,4 +276,5 @@ def complete_file_upload(upload):
 
         upload.state = UploadState.INACTIVE
         db.session.commit()
+
         raise
