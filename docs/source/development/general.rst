@@ -167,11 +167,11 @@ Backend development
 Adjusting or adding database models
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-For managing incremental database schema revisions (and potentially data) and generating
-corresponding migration scripts, `Alembic <https://alembic.sqlalchemy.org/en/latest>`__
-is used. This way, each change to the database can be checked into version control in
-form of the migration script, which also allows another developer or system
-administrator to run the script and get the same incremental updates in their database.
+For managing incremental changes to the database schema, potentially including existing
+data, `Alembic <https://alembic.sqlalchemy.org/en/latest>`__ is used. This tool enables
+migration scripts to be generated, each script corresponding to the necessary database
+revisions, allowing another developer or system administrator to run the script and get
+the same changes in their database.
 
 When adding a new model or adjusting an existing one, a new migration script has to be
 created to perform the necessary upgrades (see also :ref:`migrations
@@ -183,14 +183,14 @@ following command can be used:
     flask db migrate -m "Add some new table"
 
 The resulting code of the migration script should be checked and adjusted accordingly,
-especially when using custom column types. Afterwards, the database can be upgraded by
-running the following command:
+as not all changes to the models may be detected automatically. Afterwards, the database
+can be upgraded by running the following command:
 
 .. code-block:: bash
 
     flask db upgrade
 
-Note that when adjusting existing models further steps may be necessary to migrate any
+Note that when adjusting existing models, further steps may be necessary to migrate any
 existing data as well.
 
 Managing dependencies
