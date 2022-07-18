@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import sys
+from functools import wraps
 
 import click
 from flask import current_app
@@ -37,6 +38,9 @@ from kadi.modules.groups.core import create_group
 from kadi.modules.groups.models import GroupVisibility
 from kadi.modules.records.core import create_record
 from kadi.modules.records.models import RecordVisibility
+from kadi.modules.templates.core import create_template
+from kadi.modules.templates.models import TemplateType
+from kadi.modules.templates.models import TemplateVisibility
 
 
 @kadi.group()
@@ -176,11 +180,165 @@ def licenses():
     success("Licenses updated successfully.")
 
 
+SAMPLE_EXTRAS = [
+    {"type": "str", "key": "Sample str", "value": "sample"},
+    {"type": "int", "key": "Sample integer", "value": 9, "unit": "h"},
+    {"type": "float", "key": "Sample float", "value": 3.141, "unit": "cm"},
+    {"type": "bool", "key": "Sample boolean", "value": True},
+    {
+        "type": "date",
+        "key": "Sample date",
+        "value": "2020-01-01T12:34:56.789000+00:00",
+    },
+    {
+        "type": "dict",
+        "key": "Sample dict",
+        "value": [{"type": "str", "key": "Nested value", "value": None}],
+    },
+    {
+        "type": "list",
+        "key": "Sample list",
+        "value": [{"type": "float", "value": 1e123, "unit": None}],
+    },
+    {
+        "type": "str",
+        "key": "Sample validation",
+        "value": "sample 1",
+        "validation": {"required": True, "options": ["sample 1", "sample 2"]},
+    },
+]
+
+
+SAMPLE_TEMPLATE_DATA = {
+    TemplateType.RECORD: {
+        "title": "Sample title",
+        "identifier": "sample-identifier",
+        "description": "This is a *sample* description.",
+        "license": "CC-BY-4.0",
+        "extras": SAMPLE_EXTRAS,
+        "tags": ["sample", "sample record"],
+        "type": "sample",
+    },
+    TemplateType.EXTRAS: SAMPLE_EXTRAS,
+}
+
+
+def _counting(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        if not hasattr(wrapper, "count"):
+            wrapper.count = 0
+
+        wrapper.count += 1
+
+        return func(*args, **kwargs, count=wrapper.count)
+
+    return wrapper
+
+
+def _create_user(username, system_role, is_sysadmin=False):
+    user = LocalProvider.register(
+        username=username,
+        email=f"{username}@example.com",
+        displayname=username.capitalize(),
+        password=username,
+        system_role=system_role,
+        apply_role_rules=False,
+    ).user
+
+    if is_sysadmin:
+        user.is_sysadmin = True
+
+    return user
+
+
+# pylint: disable=dangerous-default-value
+@_counting
+def _create_record(
+    creator,
+    type="sample",
+    description="This is a *sample* record.",
+    license="CC-BY-4.0",
+    extras=SAMPLE_EXTRAS,
+    tags=["sample", "sample record"],
+    visibility=RecordVisibility.PRIVATE,
+    **kwargs,
+):
+    create_record(
+        creator=creator,
+        identifier=f"sample-record-{kwargs['count']}",
+        title=f"Sample record {kwargs['count']}",
+        type=type,
+        description=description,
+        license=license,
+        extras=extras,
+        tags=tags,
+        visibility=visibility,
+    )
+
+
+# pylint: disable=dangerous-default-value
+@_counting
+def _create_collection(
+    creator,
+    description="This is a *sample* collection.",
+    tags=["sample", "sample collection"],
+    visibility=CollectionVisibility.PRIVATE,
+    **kwargs,
+):
+    create_collection(
+        creator=creator,
+        identifier=f"sample-collection-{kwargs['count']}",
+        title=f"Sample collection {kwargs['count']}",
+        description=description,
+        tags=tags,
+        visibility=visibility,
+    )
+
+
+@_counting
+def _create_template(
+    creator,
+    type,
+    data=None,
+    description="This is a *sample* template.",
+    visibility=TemplateVisibility.PRIVATE,
+    **kwargs,
+):
+    data = data if data is not None else SAMPLE_TEMPLATE_DATA[type]
+
+    create_template(
+        creator=creator,
+        type=type,
+        data=data,
+        identifier=f"sample-template-{kwargs['count']}",
+        title=f"Sample template {kwargs['count']}",
+        description=description,
+        visibility=visibility,
+    )
+
+
+@_counting
+def _create_group(
+    creator,
+    description="This is a *sample* group.",
+    visibility=GroupVisibility.PRIVATE,
+    **kwargs,
+):
+    create_group(
+        creator=creator,
+        identifier=f"sample-group-{kwargs['count']}",
+        title=f"Sample group {kwargs['count']}",
+        description=description,
+        visibility=visibility,
+    )
+
+
 @db.command()
 @click.option("--i-am-sure", is_flag=True)
 @check_env
-def test_data(i_am_sure):
-    """Reset the database and setup sample data."""
+def sample_data(i_am_sure):
+    """Reset the database and setup some sample users and resources."""
     if not i_am_sure:
         warning(
             "This will erase all data of database"
@@ -198,81 +356,63 @@ def test_data(i_am_sure):
         danger("The local provider is not registered in the application.")
         sys.exit(1)
 
-    # Set up an admin that can do anything.
-    LocalProvider.register(
-        username="admin",
-        email="admin@example.com",
-        displayname="Admin",
-        password="admin123",
-        system_role="admin",
-        apply_role_rules=False,
-    )
+    echo("Setting up sample users...")
 
-    # Setup a guest user with read-only access.
-    LocalProvider.register(
-        username="guest",
-        email="guest@example.com",
-        displayname="Guest",
-        password="guest123",
-        system_role="guest",
-        apply_role_rules=False,
-    )
+    user = _create_user("user", system_role="member", is_sysadmin=True)
+    admin = _create_user("admin", system_role="admin")
+    member = _create_user("member", system_role="member")
+    _create_user("guest", system_role="guest")
 
-    # Set up a normal user that can create new resources.
-    member = LocalProvider.register(
-        username="member",
-        email="member@example.com",
-        displayname="Member",
-        password="member123",
-        system_role="member",
-        apply_role_rules=False,
-    )
+    echo("Setting up sample records...")
 
-    # Setup additional local sample users and resources, the latter belonging to the
-    # "member" user.
-    echo("Setting up sample data...")
+    for _user in [admin, member]:
+        _create_record(_user)
+        _create_record(_user, visibility=RecordVisibility.PUBLIC)
 
-    for i in range(1, 31):
-        LocalProvider.register(
-            username=f"user-{i}",
-            email=f"user-{i}@example.com",
-            displayname=f"User {i}",
-            password=f"user{i}123",
-            apply_role_rules=False,
-        )
+    _create_record(user, type=None)
+    _create_record(user, description="")
+    _create_record(user, license=None)
+    _create_record(user, extras=[])
+    _create_record(user, tags=None)
+    _create_record(user, tags=["sample"])
+    _create_record(user, visibility=RecordVisibility.PUBLIC)
+    _create_record(user)
 
-        create_record(
-            creator=member.user,
-            identifier=f"sample-record-{i}",
-            title=f"Sample record {i}",
-            type="sample",
-            description="This is a sample record.",
-            extras=[
-                {"type": "str", "key": "sample 1", "value": "test"},
-                {"type": "float", "key": "sample 2", "value": 3.141, "unit": "cm"},
-            ],
-            tags=["sample tag", "sample record tag"],
-            visibility=RecordVisibility.PRIVATE if i <= 15 else RecordVisibility.PUBLIC,
-        )
+    echo("Setting up sample collections...")
 
-        create_collection(
-            creator=member.user,
-            identifier=f"sample-collection-{i}",
-            title=f"Sample collection {i}",
-            description="This is a sample collection.",
-            tags=["sample tag", "sample collection tag"],
-            visibility=CollectionVisibility.PRIVATE
-            if i <= 15
-            else CollectionVisibility.PUBLIC,
-        )
+    for _user in [admin, member]:
+        _create_collection(_user)
+        _create_collection(_user, visibility=CollectionVisibility.PUBLIC)
 
-        create_group(
-            creator=member.user,
-            identifier=f"sample-group-{i}",
-            title=f"Sample group {i}",
-            description="This is a sample group.",
-            visibility=GroupVisibility.PRIVATE if i <= 15 else GroupVisibility.PUBLIC,
-        )
+    _create_collection(user, description="")
+    _create_collection(user, tags=None)
+    _create_collection(user, tags=["sample"])
+    _create_collection(user, visibility=CollectionVisibility.PUBLIC)
+    _create_collection(user)
+
+    echo("Setting up sample templates...")
+
+    for _user in [admin, member]:
+        for template_type in [TemplateType.RECORD, TemplateType.EXTRAS]:
+            _create_template(_user, type=template_type)
+            _create_template(
+                _user, type=template_type, visibility=TemplateVisibility.PUBLIC
+            )
+
+    for template_type in [TemplateType.RECORD, TemplateType.EXTRAS]:
+        _create_template(user, type=template_type, description="")
+        _create_template(user, type=template_type, visibility=TemplateVisibility.PUBLIC)
+        _create_template(user, type=template_type)
+
+    echo("Setting up sample groups...")
+
+    for _user in [admin, member]:
+        _create_group(_user)
+        _create_group(_user, visibility=GroupVisibility.PUBLIC)
+
+    _create_group(user, description="")
+    _create_group(user, visibility=GroupVisibility.PUBLIC)
+    _create_group(user)
 
     database.session.commit()
     success("Setup completed successfully.")

@@ -30,14 +30,13 @@ Elasticsearch
 .. note::
     As Elasticsearch requires quite a few system resources, especially memory,
     installation is optional for development. **If you opt not to install it at the
-    moment, this whole section may be skipped completely.** Note that some of the search
-    features, mainly related to records, collections and groups, may be limited or
-    disabled if not installed.
+    moment, this whole section may be skipped completely.** Note that in this case, the
+    full-text resource search functionality will not work.
 
-    If Elasticsearch is required, especially when developing related search
-    functionality, it can also be installed later on using the instructions outside this
-    box. Remember to initialize the search indices after the installation using the Kadi
-    CLI, as explained in :ref:`Setting up the application
+    If Elasticsearch is required, especially when developing search-related
+    functionality, it can also be installed later on using the instructions outside of
+    this box. Remember to initialize the search indices after the installation using the
+    Kadi CLI, as explained in :ref:`Setting up the application
     <installation-development-manual-setup>`.
 
     Alternatively, even if installed now, Elasticsearch can always be stopped until
@@ -184,21 +183,22 @@ additionally to initialize the search indices:
     kadi search init
 
 Another useful command when setting up the application for the first time is the
-following one, which can be used to set up some initial local dummy users and resources:
+following one, which can be used to set up some sample users and resources:
 
 .. code-block:: bash
 
-    kadi db test-data
+    kadi db sample-data
 
-The three main dummy users useful for testing are:
+The command creates the following sample users:
 
-========   =========   =================================
-Username   Password    System Role
-========   =========   =================================
-admin      admin123    Admin  (Can manage any resource)
-member     member123   Member (Can create new resources)
-guest      guest123    Guest  (Read only access)
-========   =========   =================================
+========   ========  ===========  ========  =====================================
+Username   Password  System role  Sysadmin  Notes
+========   ========  ===========  ========  =====================================
+user       user      Member       Yes       Main user for testing purposes.
+admin      admin     Admin        No        Admin user. Can manage all resources.
+member     member    Member       No        Regular user. Can create resources.
+guest      guest     Guest        No        Guest user. Read only access.
+========   ========  ===========  ========  =====================================
 
 Running the application
 -----------------------
