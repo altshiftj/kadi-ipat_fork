@@ -82,7 +82,8 @@ def test_manage_preferences_customization(client, dummy_user, user_session):
             data={"home_layout": json.dumps(const.USER_CONFIG_HOME_LAYOUT_DEFAULT)},
         )
 
-        check_view_response(response)
+        check_view_response(response, status_code=302)
+        assert response.location == endpoint
         assert (
             get_user_config(const.USER_CONFIG_HOME_LAYOUT, user=dummy_user)
             == const.USER_CONFIG_HOME_LAYOUT_DEFAULT

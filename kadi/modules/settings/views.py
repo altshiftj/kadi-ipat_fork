@@ -151,6 +151,7 @@ def change_password():
 @qparam("plugin")
 def manage_preferences(qparams):
     """Page for a user to manage their preferences."""
+    save_changes = False
     customization_form = CustomizationPreferencesForm()
 
     plugin_configs = get_plugin_preferences_configs()
@@ -160,22 +161,29 @@ def manage_preferences(qparams):
         current_plugin = next(iter(plugin_configs))
 
     if qparams["tab"] == "customization" and customization_form.validate_on_submit():
+        save_changes = True
         customization_form.set_config_values()
-        db.session.commit()
-
-        success(_("Changes saved successfully."))
 
     elif qparams["tab"] == "plugins" and request.method == "POST":
-        form = plugin_configs.get(current_plugin, {}).get("form")
+        plugin_form = plugin_configs.get(current_plugin, {}).get("form")
 
-        if form is not None:
-            if form.validate():
-                form.set_config_values()
-                db.session.commit()
-
-                success(_("Changes saved successfully."))
+        if plugin_form is not None:
+            if plugin_form.validate():
+                save_changes = True
+                plugin_form.set_config_values()
             else:
                 danger(_("Error changing preferences."))
+
+    if save_changes:
+        db.session.commit()
+        success(_("Changes saved successfully."))
+
+        endpoint_args = {"tab": qparams["tab"]}
+
+        if current_plugin:
+            endpoint_args["plugin"] = current_plugin
+
+        return redirect(url_for("settings.manage_preferences", **endpoint_args))
 
     return render_template(
         "settings/manage_preferences.html",

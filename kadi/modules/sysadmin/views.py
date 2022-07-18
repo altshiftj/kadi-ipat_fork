@@ -98,14 +98,14 @@ def view_information():
 @qparam("action")
 def manage_config(qparams):
     """Page for sysadmins to manage global config items."""
-    post_success = False
+    save_changes = False
 
     customization_form = CustomizationConfigForm(suffix="customization")
     legals_form = LegalsConfigForm(suffix="legals")
     misc_form = MiscConfigForm(suffix="misc")
 
     if qparams["tab"] == "customization" and customization_form.validate_on_submit():
-        post_success = True
+        save_changes = True
         customization_form.set_config_values()
 
         if customization_form.remove_image.data:
@@ -114,7 +114,7 @@ def manage_config(qparams):
             save_index_image(request.files[customization_form.index_image.name])
 
     elif qparams["tab"] == "legals" and legals_form.validate_on_submit():
-        post_success = True
+        save_changes = True
         legals_form.set_config_values()
 
         # Always accept the (potentially updated) legal notices automatically for the
@@ -133,12 +133,14 @@ def manage_config(qparams):
             return redirect(url_for("sysadmin.manage_config", tab=qparams["tab"]))
 
         if misc_form.validate():
-            post_success = True
+            save_changes = True
             misc_form.set_config_values()
 
-    if post_success:
+    if save_changes:
         db.session.commit()
+
         success(_("Changes saved successfully."))
+        return redirect(url_for("sysadmin.manage_config", tab=qparams["tab"]))
 
     return render_template(
         "sysadmin/manage_config.html",
