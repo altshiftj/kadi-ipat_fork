@@ -40,7 +40,7 @@ def memoize_request(func):
     """
 
     @wraps(func)
-    def decorated_function(*args, **kwargs):
+    def wrapper(*args, **kwargs):
         if not has_request_context() or current_app.testing:
             return func(*args, **kwargs)
 
@@ -62,4 +62,4 @@ def memoize_request(func):
 
         return g._cache[key]
 
-    return decorated_function
+    return wrapper

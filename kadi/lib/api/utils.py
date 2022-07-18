@@ -79,13 +79,13 @@ def reqschema(schema, description="", bind=True):
             func._apidoc = {"reqschema": apidoc_meta}
 
         @wraps(func)
-        def decorated_view(*args, **kwargs):
+        def wrapper(*args, **kwargs):
             if bind:
                 kwargs["schema"] = schema
 
             return func(*args, **kwargs)
 
-        return decorated_view
+        return wrapper
 
     return decorator
 

@@ -53,7 +53,7 @@ def permission_required(action, object_name, object_id_identifier, status_code=4
 
     def decorator(func):
         @wraps(func)
-        def decorated_view(*args, **kwargs):
+        def wrapper(*args, **kwargs):
             object_id = None
             if object_id_identifier is not None:
                 object_id = kwargs[object_id_identifier]
@@ -74,7 +74,7 @@ def permission_required(action, object_name, object_id_identifier, status_code=4
 
             return func(*args, **kwargs)
 
-        return login_required(decorated_view)
+        return login_required(wrapper)
 
     return decorator
 

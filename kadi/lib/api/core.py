@@ -197,7 +197,7 @@ def scopes_required(*scopes, operator="and"):
             func._apidoc = {"scopes_required": apidoc_meta}
 
         @wraps(func)
-        def decorated_view(*args, **kwargs):
+        def wrapper(*args, **kwargs):
             if not check_access_token_scopes(*scopes, operator=operator):
                 abort(
                     json_error_response(
@@ -209,7 +209,7 @@ def scopes_required(*scopes, operator="and"):
 
             return func(*args, **kwargs)
 
-        return decorated_view
+        return wrapper
 
     return decorator
 
@@ -229,7 +229,7 @@ def internal(func):
     func._internal = True
 
     @wraps(func)
-    def decorated_view(*args, **kwargs):
+    def wrapper(*args, **kwargs):
         access_token = get_api_access_token()
 
         if access_token is not None:
@@ -237,7 +237,7 @@ def internal(func):
 
         return func(*args, **kwargs)
 
-    return decorated_view
+    return wrapper
 
 
 def experimental(func):
@@ -252,10 +252,10 @@ def experimental(func):
     func._experimental = True
 
     @wraps(func)
-    def decorated_view(*args, **kwargs):
+    def wrapper(*args, **kwargs):
         if not current_app.config["EXPERIMENTAL_FEATURES"]:
             abort(404)
 
         return func(*args, **kwargs)
 
-    return decorated_view
+    return wrapper

@@ -36,7 +36,7 @@ def check_env(func):
     )(func)
 
     @wraps(func)
-    def decorated_command(*args, **kwargs):
+    def wrapper(*args, **kwargs):
         force = kwargs.pop("force", False)
 
         if current_app.env == const.ENV_PRODUCTION:
@@ -51,7 +51,7 @@ def check_env(func):
         else:
             func(*args, **kwargs)
 
-    return decorated_command
+    return wrapper
 
 
 def echo(msg="", **kwargs):

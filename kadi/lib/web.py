@@ -186,7 +186,7 @@ def paginated(page_max=None, per_page_max=100):
             func._apidoc = {"pagination": apidoc_meta}
 
         @wraps(func)
-        def decorated_view(*args, **kwargs):
+        def wrapper(*args, **kwargs):
             page = request.args.get("page", 1, type=int)
             page = max(page, 1)
 
@@ -201,7 +201,7 @@ def paginated(page_max=None, per_page_max=100):
 
             return func(*args, **kwargs)
 
-        return decorated_view
+        return wrapper
 
     # Decoration without parentheses.
     if callable(page_max) and per_page_max == 100:
@@ -270,7 +270,7 @@ def qparam(
             func._apidoc = {"qparams": OrderedDict([(location, apidoc_meta)])}
 
         @wraps(func)
-        def decorated_view(*args, **kwargs):
+        def wrapper(*args, **kwargs):
             parse_value = True
 
             if multiple:
@@ -309,7 +309,7 @@ def qparam(
 
             return func(*args, **kwargs)
 
-        return decorated_view
+        return wrapper
 
     return decorator
 

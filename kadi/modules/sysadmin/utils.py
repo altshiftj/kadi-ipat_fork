@@ -35,13 +35,13 @@ def sysadmin_required(func):
     """
 
     @wraps(func)
-    def decorated_view(*args, **kwargs):
+    def wrapper(*args, **kwargs):
         if not current_user.is_sysadmin:
             abort(404)
 
         return func(*args, **kwargs)
 
-    return login_required(decorated_view)
+    return login_required(wrapper)
 
 
 def save_index_image(file_object):

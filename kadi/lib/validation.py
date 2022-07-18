@@ -31,13 +31,13 @@ def validator(exception_class):
 
     def decorator(func):
         @wraps(func)
-        def decorated_validator(*args, **kwargs):
+        def wrapper(*args, **kwargs):
             try:
                 func(*args, **kwargs)
             except KadiValidationError as e:
                 raise exception_class(str(e)) from e
 
-        return decorated_validator
+        return wrapper
 
     return decorator
 
