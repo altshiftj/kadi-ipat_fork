@@ -66,28 +66,29 @@
     </div>
   </div>
 
-  {% if get_sys_config(const.SYS_CONFIG_INDEX_IMAGE) or get_sys_config(const.SYS_CONFIG_INDEX_TEXT) %}
+  {% set index_image = get_sys_config(const.SYS_CONFIG_INDEX_IMAGE) %}
+  {% set index_text = get_sys_config(const.SYS_CONFIG_INDEX_TEXT) %}
+
+  {% if index_image or index_text %}
     <div class="card bg-light mt-4">
-      {% if get_sys_config(const.SYS_CONFIG_INDEX_IMAGE) and get_sys_config(const.SYS_CONFIG_INDEX_TEXT) %}
-        <div class="card-body p-2">
+      {% if index_image and index_text %}
+        <div class="card-body">
           <div class="row align-items-center">
             <div class="col-lg-auto d-flex justify-content-center d-lg-block max-w-lg-50">
               <img class="img-thumbnail" src="{{ url_for('api.preview_index_image') }}">
             </div>
-            <div class="col-lg pt-4 pt-lg-3">
-              <markdown-preview input="{{ get_sys_config('INDEX_TEXT') }}"></markdown-preview>
+            <div class="col-lg pt-4">
+              <markdown-preview input="{{ index_text }}"></markdown-preview>
             </div>
           </div>
         </div>
-      {% elif get_sys_config(const.SYS_CONFIG_INDEX_IMAGE) %}
-        <div class="card-body p-2">
-          <div class="text-center">
-            <img class="img-thumbnail" src="{{ url_for('api.preview_index_image') }}">
-          </div>
+      {% elif index_image %}
+        <div class="card-body text-center">
+          <img class="img-thumbnail" src="{{ url_for('api.preview_index_image') }}">
         </div>
-      {% elif get_sys_config(const.SYS_CONFIG_INDEX_TEXT) %}
+      {% elif index_text %}
         <div class="card-body pb-1">
-          <markdown-preview input="{{ get_sys_config('INDEX_TEXT') }}"></markdown-preview>
+          <markdown-preview input="{{ index_text }}"></markdown-preview>
         </div>
       {% endif %}
     </div>
