@@ -22,7 +22,7 @@
                :class="{'mb-2': index < currentLayout.length - 1}"
                v-for="(resourceConfig, index) in currentLayout"
                :key="resourceConfig.resource">
-            <div class="sort-handle cursor-move pb-2">
+            <div class="sort-handle pb-2">
               <i class="fa-solid fa-sort"></i>
               <strong>{{ resourceTypes[resourceConfig.resource] }}</strong>
             </div>
@@ -60,6 +60,12 @@
     <input type="hidden" :name="field.name" :value="serializedLayout">
   </div>
 </template>
+
+<style scoped>
+.sort-handle {
+  cursor: pointer;
+}
+</style>
 
 <script>
 import VueDraggable from 'vuedraggable';

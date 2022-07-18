@@ -40,7 +40,12 @@
       <div class="col-xl-4 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
-            <span class="input-group-text">{{ $t('Key') }}</span>
+            <span class="input-group-text">
+              <small class="mr-1">
+                <i class="fa-solid fa-sort"></i>
+              </small>
+              {{ $t('Key') }}
+            </span>
           </div>
           <input class="form-control"
                  :value="keyModel"
@@ -55,12 +60,16 @@
           <div class="invalid-feedback" v-for="error in extra.key.errors" :key="error">{{ error }}</div>
         </div>
       </div>
-      <!-- Value input or selection and validation toggle. -->
+      <!-- Value input and validation toggle. -->
       <div class="mb-1 mb-xl-0" :class="{'col-xl-3': showUnit, 'col-xl-5': !showUnit, 'mr-3 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
             <span class="input-group-text">
-              {{ $t('Value') }} <strong class="text-danger" v-if="isRequired">*</strong>
+              <small class="mr-1">
+                <i class="fa-solid fa-sort"></i>
+              </small>
+              {{ $t('Value') }}
+              <strong class="text-danger" v-if="isRequired">*</strong>
             </span>
           </div>
           <input class="form-control"
@@ -111,7 +120,12 @@
       <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}" v-show="showUnit">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
-            <span class="input-group-text">{{ $t('Unit') }}</span>
+            <span class="input-group-text">
+              <small class="mr-1">
+                <i class="fa-solid fa-sort"></i>
+              </small>
+              {{ $t('Unit') }}
+            </span>
           </div>
           <input class="form-control"
                  :value="extra.unit.value"
