@@ -88,16 +88,22 @@ class IntegerField(DictFieldMixin, _IntegerField):
     """Regular integer field inheriting from :class:`DictFieldMixin`."""
 
 
-class PasswordField(DictFieldMixin, _PasswordField):
-    """Regular password field inheriting from :class:`DictFieldMixin`."""
-
-
 class StringField(DictFieldMixin, _StringField):
     """Regular string field inheriting from :class:`DictFieldMixin`."""
 
 
 class SubmitField(DictFieldMixin, _SubmitField):
     """Regular submit field inheriting from :class:`DictFieldMixin`."""
+
+
+class PasswordField(DictFieldMixin, _PasswordField):
+    """Regular password field inheriting from :class:`DictFieldMixin`."""
+
+    def to_dict(self):
+        data = super().to_dict()
+
+        data["data"] = ""
+        return data
 
 
 class FileField(DictFieldMixin, _FileField):
