@@ -5,3 +5,4 @@
     * **Debian 10** (Buster)
     * **Debian 11** (Bullseye)
     * **Ubuntu 20.04 LTS** (Focal Fossa)
+    * **Ubuntu 22.04 LTS** (Jammy Jellyfish)
