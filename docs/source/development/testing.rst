@@ -17,8 +17,8 @@ used.
 
 .. code-block:: bash
 
-    sudo -u postgres createuser -P kadi_test
-    sudo -u postgres createdb -O kadi_test kadi_test -E utf-8
+    sudo -Hiu postgres createuser -P kadi_test
+    sudo -Hiu postgres createdb -O kadi_test kadi_test -E utf-8
 
 Running tests
 --------------

@@ -109,8 +109,8 @@ application does not need to be changed later on.
 
 .. code-block:: bash
 
-    sudo -u postgres createuser -P kadi
-    sudo -u postgres createdb -O kadi kadi -E utf-8
+    sudo -Hiu postgres createuser -P kadi
+    sudo -Hiu postgres createdb -O kadi kadi -E utf-8
 
 .. _installation-development-manual-configuration-kadi4mat:
 

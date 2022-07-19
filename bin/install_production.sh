@@ -39,11 +39,11 @@ info() {
 }
 
 kadi() {
-  sudo -H -u ${KADI_USER} bash -c "source ~/.profile && $1"
+  sudo -Hiu ${KADI_USER} bash -c "$1"
 }
 
 postgres() {
-  sudo -u postgres psql -c "$1" > /dev/null
+  sudo -Hiu postgres psql -c "$1" > /dev/null
 }
 
 config() {
@@ -62,6 +62,11 @@ if [[ ${EUID} > 0 ]]; then
 fi
 
 
+info "Updating list of available packages..."
+
+apt update
+
+
 info "Adding the Elasticsearch repository..."
 
 ES_SOURCE_LIST="/etc/apt/sources.list.d/elastic-7.x.list"
@@ -78,7 +83,6 @@ fi
 
 info "Installing dependencies..."
 
-apt update
 apt install -y libmagic1 build-essential python3-dev python3-venv libpq-dev libpcre3-dev openssl python3 postgresql \
                redis-server elasticsearch apache2 libapache2-mod-proxy-uwsgi libapache2-mod-xsendfile
 
@@ -131,8 +135,8 @@ info "Setting up '${KADI_USER}' user..."
 
 if ! id ${KADI_USER} &> /dev/null; then
   adduser ${KADI_USER} --system --home ${KADI_HOME} --ingroup ${KADI_GROUP} --shell /bin/bash
-  sudo -H -u ${KADI_USER} bash -c 'echo "export KADI_CONFIG_FILE=\${HOME}/config/kadi.py" >> ~/.profile'
-  sudo -H -u ${KADI_USER} bash -c 'echo "test -z \"\${VIRTUAL_ENV}\" && source \${HOME}/venv/bin/activate" >> ~/.profile'
+  sudo -Hu ${KADI_USER} bash -c 'echo "export KADI_CONFIG_FILE=\${HOME}/config/kadi.py" >> ~/.profile'
+  sudo -Hu ${KADI_USER} bash -c 'echo "test -z \"\${VIRTUAL_ENV}\" && source \${HOME}/venv/bin/activate" >> ~/.profile'
 else
   echo "User already exists."
 fi
@@ -141,7 +145,7 @@ fi
 info "Setting up virtual environment..."
 
 if [[ ! -d ${KADI_HOME}/venv ]]; then
-  sudo -H -u ${KADI_USER} bash -c "${PYTHON_INTERPRETER} -m venv \${HOME}/venv"
+  sudo -Hu ${KADI_USER} bash -c "${PYTHON_INTERPRETER} -m venv \${HOME}/venv"
   echo "Virtual environment created."
 else
   echo "Virtual environment already exists."
@@ -157,7 +161,7 @@ kadi 'pip install kadi[prod]'
 
 info "Setting up database user '${DB_USER}'..."
 
-if [[ ! $(sudo -u postgres psql postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname='${DB_USER}'") ]]; then
+if [[ ! $(sudo -Hiu postgres psql postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname='${DB_USER}'") ]]; then
   postgres "CREATE USER ${DB_USER} WITH PASSWORD '${DB_PASSWORD}';"
   echo "Database user created."
 else
@@ -168,7 +172,7 @@ fi
 
 info "Setting up database '${DB_NAME}'..."
 
-if [[ ! $(sudo -u postgres psql postgres -tAc "SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'") ]]; then
+if [[ ! $(sudo -Hiu postgres psql postgres -tAc "SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'") ]]; then
   postgres "CREATE DATABASE ${DB_NAME} OWNER ${DB_USER} ENCODING 'UTF-8';"
   echo "Database created."
 else
