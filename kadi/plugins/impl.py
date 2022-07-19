@@ -37,21 +37,21 @@ def kadi_register_blueprints(app):
     if app.config["EXPERIMENTAL_FEATURES"]:
         import kadi.modules.workflows.api  # pylint: disable=unused-import
 
-        app.register_blueprint(workflows_bp, url_prefix="/workflows")
+        app.register_blueprint(workflows_bp)
 
-    for bp, prefix in [
-        (api_bp, "/api"),
-        (accounts_bp, None),
-        (collections_bp, "/collections"),
-        (groups_bp, "/groups"),
-        (main_bp, None),
-        (notifications_bp, None),
-        (records_bp, "/records"),
-        (settings_bp, "/settings"),
-        (sysadmin_bp, "/sysadmin"),
-        (templates_bp, "/templates"),
+    for blueprint in [
+        api_bp,
+        accounts_bp,
+        collections_bp,
+        groups_bp,
+        main_bp,
+        notifications_bp,
+        records_bp,
+        settings_bp,
+        sysadmin_bp,
+        templates_bp,
     ]:
-        app.register_blueprint(bp, url_prefix=prefix)
+        app.register_blueprint(blueprint)
 
 
 @hookimpl(tryfirst=True)

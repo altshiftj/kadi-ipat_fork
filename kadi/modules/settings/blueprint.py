@@ -14,7 +14,9 @@
 from flask import Blueprint
 
 
-bp = Blueprint("settings", __name__, template_folder="templates")
+bp = Blueprint(
+    "settings", __name__, url_prefix="/settings", template_folder="templates"
+)
 
 
 from . import views  # pylint: disable=unused-import

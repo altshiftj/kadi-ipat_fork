@@ -97,7 +97,7 @@ class APIBlueprint(Blueprint):
         return decorator
 
 
-bp = APIBlueprint("api", __name__)
+bp = APIBlueprint("api", __name__, url_prefix="/api")
 
 
 # pylint: disable=unused-import
