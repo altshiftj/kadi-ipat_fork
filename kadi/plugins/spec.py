@@ -40,6 +40,19 @@ def kadi_register_blueprints(app):
     and static folders should be relative to the blueprint's root path. In this example,
     static files will be accessible using the path ``/my_plugin/static/<filename>``.
 
+    Note that since API endpoints are handled a bit differently in the application, the
+    existing API blueprint (using ``api`` as name and ``/api`` as URL prefix) should be
+    used for custom API endpoints. An example on how to use it may look like the
+    following:
+
+    .. code-block:: python3
+
+        from kadi.plugins import api_bp
+
+        @api_bp.get("/my_plugin/<my_endpoint>")
+        def my_endpoint():
+            pass
+
     :param app: The application object, which is used to register the blueprint via
         its ``register_blueprint`` method.
     """

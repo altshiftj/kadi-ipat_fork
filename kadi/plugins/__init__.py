@@ -11,10 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from pluggy import HookimplMarker
-
 from .core import get_plugin_config as get_config
+from .core import hookimpl
 from .core import PluginConfigForm
-
-
-hookimpl = HookimplMarker("kadi")
+from kadi.lib.api.blueprint import bp as api_bp
