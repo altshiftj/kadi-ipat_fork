@@ -26,14 +26,14 @@ from .utils import FileStreamGenerator
 from .utils import RecordZenodoForm
 from .utils import UploadCanceledException
 from .utils import ZipStreamGenerator
-from kadi.ext.db import db
 from kadi.lib.conversion import markdown_to_html
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.modules.records.export import get_export_data
-from kadi.modules.records.files import open_file
-from kadi.modules.records.models import Record
-from kadi.plugins import get_config
+from kadi.plugins import db
+from kadi.plugins import get_plugin_config
 from kadi.plugins import hookimpl
+from kadi.plugins import open_file
+from kadi.plugins import Record
 
 
 # Also used as the name of the blueprint and the OAuth2/publication providers.
@@ -58,7 +58,7 @@ def _compliance_fix(session):
     def _refresh_token_request(url, headers, body):
         # Zenodo requires sending the client ID and secret each time a token is
         # requested, even for the refresh token grant type.
-        config = get_config(PLUGIN_NAME)
+        config = get_plugin_config(PLUGIN_NAME)
 
         client_id = config.get("client_id")
         client_secret = config.get("client_secret")
@@ -73,7 +73,7 @@ def _compliance_fix(session):
 
 @hookimpl
 def kadi_register_oauth2_providers(registry):
-    config = get_config(PLUGIN_NAME)
+    config = get_plugin_config(PLUGIN_NAME)
 
     client_id = config.get("client_id")
     client_secret = config.get("client_secret")
@@ -94,7 +94,7 @@ def kadi_register_oauth2_providers(registry):
 
 @hookimpl
 def kadi_get_oauth2_providers():
-    config = get_config(PLUGIN_NAME)
+    config = get_plugin_config(PLUGIN_NAME)
     base_url = config.get("base_url", "https://zenodo.org")
 
     return {

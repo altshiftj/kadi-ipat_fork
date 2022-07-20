@@ -218,10 +218,8 @@ def internal(func):
     """Decorator to mark an API endpoint as internal.
 
     Internal endpoints can only be accessed via the session, not via personal access
-    tokens. Useful for e.g. returning additional data that is only relevant for internal
-    usage.
-
-    See also :func:`.utils.is_internal_api_request`.
+    tokens. This is not to be confused with
+    :func:`kadi.lib.api.utils.is_internal_api_request`.
     """
 
     # Save the information about an endpoint being internal for use in the API

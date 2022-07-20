@@ -7,7 +7,7 @@ This section describes how plugins can be developed to extend the functionality 
 Kadi4Mat without having to touch the main application code. As currently all first party
 plugins are part of the main application package, all existing examples can be found in
 the :mod:`kadi.plugins` module. This also includes code not implemented as a separate
-plugin but still using the plugin hooks.
+plugin, but still using the plugin hooks.
 
 Plugin infrastructure
 ---------------------
@@ -39,26 +39,41 @@ Plugin hooks
 ------------
 
 Plugin hooks can be implemented by using the ``hookimpl`` decorator. The name of the
-decorated function must correspond to the respective plugin hook. Plugin configurations
-can be loaded via the ``get_config`` function, see also how to :ref:`install plugins
-<installation-plugins>`. An example implementation could look like the following:
+decorated function must correspond to the respective plugin hook. Plugin configurations,
+specified via the ``PLUGIN_CONFIG`` configuration value, can be loaded by using the
+``get_plugin_config`` function (see also how to :ref:`install plugins
+<installation-plugins>`). An example implementation could look like the following:
 
 .. code-block:: python3
 
-    from kadi.plugins import get_config
+    from kadi.plugins import get_plugin_config
     from kadi.plugins import hookimpl
 
     @hookimpl
     def kadi_example_plugin_hook():
         # Load the configuration of the "example" plugin, if necessary.
-        config = get_config("example")
+        config = get_plugin_config("example")
         # Do something else.
 
 To see a list of all currently existing hook specifications, please refer to the
 :ref:`API reference <apiref-plugins-hooks>`.
 
 .. warning::
-    As long as Kadi4Mat is still in beta, all plugin hooks are considered beta as well.
-    Once Kadi4Mat version **1.0.0+** is released, backwards incompatible changes will
-    only be done in major releases, if necessary, and deprecated hooks will be marked
-    accordingly. Until then, hook specifications are still subject to change.
+    As long as Kadi4Mat is still in beta, hook specifications are still subject to
+    change. Once Kadi4Mat version **1.0.0+** is released, backwards incompatible changes
+    will only be done in major releases, if necessary, and deprecated hooks will be
+    marked accordingly.
+
+Plugin API
+----------
+
+As plugins might need to make use of Kadi4Mat's internal functionality in order to
+properly implement any plugin hooks, a subset of the most relevant functions, classes
+and modules are available via the :mod:`kadi.plugins` module, as also shown in the
+example above. This module defines the public API that third party plugins may use
+without fear of unexpected breaking changes.
+
+.. warning::
+    As long as Kadi4Mat is still in beta, the public plugin API is still subject to
+    change. Once Kadi4Mat version **1.0.0+** is released, backwards incompatible changes
+    will only be done in major releases, if necessary.

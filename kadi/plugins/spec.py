@@ -48,10 +48,11 @@ def kadi_register_blueprints(app):
     .. code-block:: python3
 
         from kadi.plugins import api_bp
+        from kadi.plugins import json_response
 
         @api_bp.get("/my_plugin/<my_endpoint>")
         def my_endpoint():
-            pass
+            return json_response(200)
 
     :param app: The application object, which is used to register the blueprint via
         its ``register_blueprint`` method.
@@ -186,9 +187,10 @@ def kadi_get_preferences_config():
 
         from flask import render_template
         from kadi.plugins import PluginConfigForm
+        from kadi.plugins import StringField
 
         class MyPluginForm(PluginConfigForm):
-            pass
+            my_field = StringField("My field")
 
         @hookimpl
         def kadi_get_preferences_config():
