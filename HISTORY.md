@@ -10,6 +10,10 @@
   files, either for existing ones via the GUI or API, or directly via the API
   endpoints used to upload new files.
 
+**Changes**
+
+* The "Get started" section on the home page can now be hidden.
+
 ## 0.26.0 (2022-07-12)
 
 **Additions**
