@@ -38,15 +38,8 @@ def _get_permissions(subject, action, object_name, check_groups=True):
     if isinstance(subject, User) and check_groups:
         group_ids_query = get_user_groups(subject).with_entities(Group.id)
 
-        # Fine-grained permissions of the user's groups.
-        group_permissions_query = Permission.query.join(Permission.groups).filter(
-            Permission.action == action,
-            Permission.object == object_name,
-            Group.id.in_(group_ids_query),
-        )
-
         # Role permissions of the user's groups.
-        group_permissions_query = group_permissions_query.union(
+        group_permissions_query = (
             Permission.query.join(Permission.roles)
             .join(Role.groups)
             .filter(
@@ -56,13 +49,8 @@ def _get_permissions(subject, action, object_name, check_groups=True):
             )
         )
 
-    # Fine-grained permissions of the subject.
-    permissions_query = subject.permissions.filter(
-        Permission.action == action, Permission.object == object_name
-    )
-
     # Role permissions of the subject.
-    permissions_query = permissions_query.union(
+    permissions_query = (
         Permission.query.join(Permission.roles)
         .join(Role.users if isinstance(subject, User) else Role.groups)
         .filter(
@@ -84,8 +72,7 @@ def has_permission(
 ):
     """Check if a user or group has permission to perform a specific action.
 
-    Includes all fine-grained permissions as well as all permissions from the roles of
-    the user or group.
+    Checks all permissions grouped by the roles of the given subject.
 
     :param subject: The user or group object.
     :param action: The action to check for.
@@ -141,8 +128,7 @@ def get_permitted_objects(
 ):
     """Get all objects a user or group has a specific permission for.
 
-    Includes all fine-grained permissions as well as all permissions from the roles of
-    the user or group.
+    Checks all permissions grouped by the roles of the given subject.
 
     :param subject: The user or group object.
     :param action: The action to check for.

@@ -41,16 +41,15 @@ def test_has_permission(dummy_group, dummy_record, dummy_user, new_record, new_u
     assert not has_permission(dummy_user, action, "invalid", dummy_record.id)
     assert not has_permission(dummy_user, action, object_name, dummy_record.id + 1)
 
-    # Test global actions.
+    # Test global actions with a corresponding system role.
     user = new_user()
-    user.permissions.append(
-        Permission.query.filter_by(action="read", object="record", object_id=None).one()
-    )
+    set_system_role(user, "admin")
+
     assert not has_permission(dummy_user, action, object_name, None)
     assert has_permission(user, action, object_name, None)
     assert has_permission(user, action, object_name, dummy_record.id)
 
-    # Test default permissions.
+    # Test default permissions via the visibility value.
     record = new_record(creator=new_user(), visibility=RecordVisibility.PUBLIC)
 
     assert has_permission(dummy_user, action, object_name, record.id)
@@ -68,16 +67,11 @@ def test_has_permission(dummy_group, dummy_record, dummy_user, new_record, new_u
 
     # Test valid permissions with and without group permission checks.
     user_1 = new_user()
+    user_2 = new_user()
 
     add_role(user_1, "group", dummy_group.id, role)
+    add_role(user_2, object_name, dummy_record.id, role)
     add_role(dummy_group, object_name, dummy_record.id, role)
-
-    user_2 = new_user()
-    user_2.permissions.append(
-        Permission.query.filter_by(
-            action="read", object="record", object_id=dummy_record.id
-        ).one()
-    )
 
     assert has_permission(dummy_user, action, object_name, dummy_record.id)
     assert has_permission(dummy_group, action, object_name, dummy_record.id)
@@ -110,14 +104,13 @@ def test_get_permitted_objects(
     assert not get_permitted_objects(dummy_user, "invalid", object_name).all()
     assert get_permitted_objects(dummy_user, action, "invalid") is None
 
-    # Test global actions.
+    # Test global actions with a corresponding system role.
     user = new_user()
-    user.permissions.append(
-        Permission.query.filter_by(action="read", object="record", object_id=None).one()
-    )
+    set_system_role(user, "admin")
+
     assert get_permitted_objects(user, action, object_name).one() == dummy_record
 
-    # Test default permissions.
+    # Test default permissions via the visibility value.
     record = new_record(creator=new_user(), visibility=RecordVisibility.PUBLIC)
 
     assert get_permitted_objects(dummy_user, action, object_name).count() == 2
@@ -128,20 +121,16 @@ def test_get_permitted_objects(
         == dummy_record
     )
 
+    # Prevent the record from being accessible for the following assertions.
     record.visibility = RecordVisibility.PRIVATE
 
     # Test valid permissions with and without group permission checks.
     user_1 = new_user()
+    user_2 = new_user()
 
     add_role(user_1, "group", dummy_group.id, role)
+    add_role(user_2, object_name, dummy_record.id, role)
     add_role(dummy_group, object_name, dummy_record.id, role)
-
-    user_2 = new_user()
-    user_2.permissions.append(
-        Permission.query.filter_by(
-            action="read", object="record", object_id=dummy_record.id
-        ).one()
-    )
 
     assert get_permitted_objects(dummy_user, action, object_name).one() == dummy_record
     assert get_permitted_objects(dummy_group, action, object_name).one() == dummy_record
