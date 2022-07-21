@@ -31,6 +31,7 @@ window.kadi.utils = utils;
 window.$t = i18next.t;
 window.$ = window.jQuery = jQuery;
 window.axios = axios;
+window.i18next = i18next;
 window.Vue = Vue;
 
 // Global axios settings.

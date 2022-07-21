@@ -45,7 +45,7 @@ def signal_resource_change(resource, user=None, created=False):
 
 
 def get_plugin_scripts():
-    """Convenience function to retrieve all custom script URLs provided by plugins.
+    """Convenience function to retrieve all script URLs provided by plugins.
 
     Uses the :func:`kadi.plugins.spec.kadi_get_scripts` plugin hook to collect the
     script URLs.
@@ -60,3 +60,33 @@ def get_plugin_scripts():
         return []
 
     return urls
+
+
+def get_plugin_frontend_translations():
+    """Convenience function to collect all frontend translations provided by plugins.
+
+    Uses the :func:`kadi_get_translations_bundles` plugin hook to collect and merge the
+    translation bundles.
+
+    :return: A dictionary mapping each possible locale of the application to the merged
+        translation bundles.
+    """
+    translations = {}
+
+    for locale in current_app.config["LOCALES"]:
+        translations[locale] = {}
+
+        try:
+            bundles = run_hook("kadi_get_translations_bundles", locale=locale)
+
+            for bundle in bundles:
+                if not isinstance(bundle, dict):
+                    current_app.logger.error("Invalid translations bundle format.")
+                    continue
+
+                translations[locale].update(bundle)
+
+        except Exception as e:
+            current_app.logger.exception(e)
+
+    return translations

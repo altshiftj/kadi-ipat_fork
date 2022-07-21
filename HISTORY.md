@@ -9,6 +9,8 @@
 * Added functionality to specify Markdown descriptions for individual record
   files, either for existing ones via the GUI or API, or directly via the API
   endpoints used to upload new files.
+* Added a new plugin hook `kadi_get_translations_bundles` to add custom
+  translations for use in the frontend.
 
 **Changes**
 

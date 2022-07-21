@@ -20,7 +20,7 @@ module.exports = {
       extensions: ['.js', '.vue'],
     },
     keySeparator: false,
-    lngs: ['de', 'en'],
+    lngs: ['en', 'de'],
     nsSeparator: false,
     removeUnusedKeys: true,
     resource: {

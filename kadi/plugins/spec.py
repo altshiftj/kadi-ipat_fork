@@ -131,9 +131,44 @@ def kadi_get_translations_paths():
 
         kadi i18n --help
 
-    Note that currently translations of the main application and plugins are simply
-    merged together, where translations of the main application will always take
-    precedence.
+    Note that translations of the main application always take precedence.
+
+    For adding custom frontend translations, please see
+    :func:`kadi_get_translations_bundles`.
+    """
+
+
+@hookspec
+def kadi_get_translations_bundles(locale):
+    """Hook for collecting translations bundles used for frontend translations.
+
+    Each bundle should consist of a dictionary, mapping the texts to translate to their
+    corresponding translated values according to the given locale. This dictionary may
+    of course also be constructed by loading an external JSON file, containing the
+    actual translations. If a certain locale should be ignored, ``None`` can be returned
+    instead.
+
+    The translations can then be used by calling the global ``$t`` function with the
+    corresponding text to translate:
+
+    .. code-block:: js
+
+        const translatedText = $t('My translated text');
+
+    This can of course be combined with custom scripts registered via
+    :func:`kadi_get_scripts`, including custom Vue.js components.
+
+    Note that the texts to translate will themselves be used as a fallback if no
+    corresponding translation can be found. Therefore, it is recommended to keep these
+    texts in english, like in the example above, as english is used as the default
+    locale in the application and will therefore need to further handling. Also note
+    that translations of the main application always take precedence.
+
+    For adding custom backend translations, please see
+    :func:`kadi_get_translations_paths`.
+
+    :param locale: The locale for which translations are collected, currently one of
+        ``"en"`` or ``"de"``.
     """
 
 

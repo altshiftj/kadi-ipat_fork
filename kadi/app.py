@@ -96,6 +96,7 @@ from kadi.plugins import impl
 from kadi.plugins import spec
 from kadi.plugins.core import run_hook
 from kadi.plugins.core import template_hook
+from kadi.plugins.utils import get_plugin_frontend_translations
 from kadi.plugins.utils import get_plugin_scripts
 
 
@@ -301,7 +302,7 @@ def _register_storages(app):
     app.config["STORAGES"] = storages
 
 
-def _init_i18n(app):
+def _init_backend_translations(app):
     # See also "kadi.cli.commands.i18n".
     translations_path = app.config["BACKEND_TRANSLATIONS_PATH"]
     plugin_translations_paths = run_hook("kadi_get_translations_paths")
@@ -327,7 +328,7 @@ def _init_app(app):
     with app.app_context():
         _register_capabilities(app)
         _register_storages(app)
-        _init_i18n(app)
+        _init_backend_translations(app)
 
         run_hook("kadi_register_blueprints", app=app)
         run_hook("kadi_register_oauth2_providers", registry=oauth)
@@ -352,6 +353,7 @@ def _setup_jinja(app):
             "get_object_roles": get_object_roles,
             "get_sys_config": get_sys_config,
             "has_oauth2_providers": has_oauth2_providers,
+            "get_plugin_frontend_translations": get_plugin_frontend_translations,
             "get_plugin_scripts": get_plugin_scripts,
             "has_permission": has_permission,
             "json_user": json_user,
