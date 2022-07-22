@@ -97,8 +97,7 @@
 <hr>
 <resource-view title="{% trans %}Records{% endtrans %}"
                placeholder="{% trans %}No records.{% endtrans %}"
-               :endpoint="getRecordsEndpoint"
-               :per-page="6">
+               :endpoint="getRecordsEndpoint">
   <template #default="props">
     <div class="col-md-4 offset-md-4 mb-4 mb-md-0" v-if="props.total > 0">
       <a class="btn btn-sm btn-block btn-light" :href="searchRecordsEndpoint">

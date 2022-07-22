@@ -27,7 +27,7 @@
     <div class="input-group-prepend">
       <span class="input-group-text bg-light text-primary">{{ $t('Page') }}</span>
     </div>
-    <input class="input" v-model.number="page">
+    <input class="input form-control" v-model.number="page">
     <div class="input-group-append">
       <span class="input-group-text bg-light text-primary">{{ $t('of') }} {{ totalPages }}</span>
     </div>
@@ -49,8 +49,8 @@
 .input {
   background-color: #ffffff;
   border: 1px solid #ced4da;
+  max-width: 50px;
   text-align: center;
-  width: 50px;
 }
 </style>
 
