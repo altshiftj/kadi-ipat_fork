@@ -32,16 +32,18 @@
         <div class="px-2 my-1" v-if="items.length === 0">
           <strong class="text-muted font-sm">{{ $t('No results.') }}</strong>
         </div>
-        <div v-for="(item, index) in items" :key="item.endpoint" v-else>
-          <a class="dropdown-item p-2" :href="item.endpoint">
+        <div v-for="(item, index) in items" :key="item._links.view" v-else>
+          <a class="dropdown-item p-2" :href="item._links.view">
             <div class="d-flex justify-content-between">
-              <strong class="font-sm">{{ item.identifier }}</strong>
+              <strong class="font-sm">@{{ item.identifier }}</strong>
               <div>
-                <span class="badge badge-light border border-muted font-weight-normal ml-3">{{ item.type }}</span>
+                <span class="badge badge-light border border-muted font-weight-normal ml-3">
+                  {{ item.pretty_type }}
+                </span>
               </div>
             </div>
             <small>
-              {{ $t('Last modified') }} <from-now :timestamp="item.timestamp"></from-now>
+              {{ $t('Last modified') }} <from-now :timestamp="item.last_modified"></from-now>
             </small>
           </a>
           <div class="dropdown-divider m-0" v-if="index < items.length - 1"></div>

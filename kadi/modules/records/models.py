@@ -57,9 +57,6 @@ class Record(
     class Meta:
         """Container to store meta class attributes."""
 
-        pretty_name = _l("Record")
-        """Human-readable name of this model."""
-
         representation = ["id", "user_id", "identifier", "visibility", "state"]
         """See :class:`.SimpleReprMixin`."""
 

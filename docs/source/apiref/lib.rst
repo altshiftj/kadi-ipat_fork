@@ -167,6 +167,9 @@ Resources
 .. automodule:: kadi.lib.resources.core
     :members:
 
+.. automodule:: kadi.lib.resources.schemas
+    :members:
+
 .. automodule:: kadi.lib.resources.tasks
     :members:
 

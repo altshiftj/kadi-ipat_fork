@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask_babel import lazy_gettext as _l
 from flask_login import current_user
 
 import kadi.lib.constants as const
@@ -19,17 +18,12 @@ from kadi.ext.db import db
 from kadi.lib.db import escape_like
 from kadi.lib.licenses.models import License
 from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.resources.core import RESOURCE_TYPES
 from kadi.lib.tags.models import Tag
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
-from kadi.modules.collections.schemas import CollectionSchema
-from kadi.modules.groups.models import Group
-from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.groups.utils import get_user_groups
 from kadi.modules.records.models import Record
-from kadi.modules.records.schemas import RecordSchema
-from kadi.modules.templates.models import Template
-from kadi.modules.templates.schemas import TemplateSchema
 
 
 def get_tags(filter_term="", resource_type=None, user=None):
@@ -91,37 +85,9 @@ def get_licenses(filter_term=""):
     ).order_by(License.title)
 
 
-_RESOURCE_TYPES = {
-    "record": {
-        "title": _l("Records"),
-        "model": Record,
-        "schema": RecordSchema,
-        "endpoint": "records.records",
-    },
-    "collection": {
-        "title": _l("Collections"),
-        "model": Collection,
-        "schema": CollectionSchema,
-        "endpoint": "collections.collections",
-    },
-    "template": {
-        "title": _l("Templates"),
-        "model": Template,
-        "schema": TemplateSchema,
-        "endpoint": "templates.templates",
-    },
-    "group": {
-        "title": _l("Groups"),
-        "model": Group,
-        "schema": GroupSchema,
-        "endpoint": "groups.groups",
-    },
-}
-
-
 def _get_resource_data(resource_config, user):
     resource_type = resource_config["resource"]
-    resource_type_meta = _RESOURCE_TYPES[resource_type]
+    resource_type_meta = RESOURCE_TYPES[resource_type]
 
     model = resource_type_meta["model"]
     schema = resource_type_meta["schema"]
@@ -156,7 +122,7 @@ def _get_resource_data(resource_config, user):
         return None
 
     return {
-        "title": str(resource_type_meta["title"]),
+        "title": str(resource_type_meta["title_plural"]),
         "url": url_for(resource_type_meta["endpoint"], **endpoint_args),
         "items": schema(many=True, _internal=True).dump(resources),
     }

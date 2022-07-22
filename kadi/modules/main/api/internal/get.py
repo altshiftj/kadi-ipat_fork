@@ -13,7 +13,6 @@
 # limitations under the License.
 from flask_login import current_user
 from flask_login import login_required
-from marshmallow.fields import DateTime
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
@@ -24,14 +23,11 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.resources.core import RESOURCE_TYPES
+from kadi.lib.resources.schemas import ResourceSchema
 from kadi.lib.web import qparam
-from kadi.lib.web import url_for
-from kadi.modules.collections.models import Collection
-from kadi.modules.groups.models import Group
 from kadi.modules.main.utils import get_licenses
 from kadi.modules.main.utils import get_tags
-from kadi.modules.records.models import Record
-from kadi.modules.templates.models import Template
 
 
 @bp.get("/tags/select", v=None)
@@ -96,25 +92,21 @@ def search_resources(qparams):
     """
     resource_queries = []
 
-    for model in [Record, Collection, Template, Group]:
+    for resource_type, resource_meta in RESOURCE_TYPES.items():
+        model = resource_meta["model"]
+
         resources_query = (
             get_permitted_objects(current_user, "read", model.__tablename__)
             .filter(
                 model.state == const.MODEL_STATE_ACTIVE,
-                db.or_(
-                    model.title.ilike(f"%{escape_like(qparams['query'])}%"),
-                    model.identifier.ilike(f"%{escape_like(qparams['query'])}%"),
-                ),
+                model.identifier.ilike(f"%{escape_like(qparams['query'])}%"),
             )
             .with_entities(
                 model.id,
-                model.title,
                 model.identifier,
                 model.last_modified.label("last_modified"),
-                db.literal(str(model.Meta.pretty_name)).label("type"),
-                db.literal(f"{model.__tablename__}s.view_{model.__tablename__}").label(
-                    "endpoint"
-                ),
+                db.literal(resource_type).label("type"),
+                db.literal(str(resource_meta["title"])).label("pretty_type"),
             )
         )
 
@@ -127,16 +119,4 @@ def search_resources(qparams):
         .limit(5)
     )
 
-    data = []
-
-    for resource in resources:
-        data.append(
-            {
-                "identifier": f"@{resource.identifier}",
-                "type": resource.type,
-                "timestamp": DateTime().serialize("last_modified", resource),
-                "endpoint": url_for(resource.endpoint, id=resource.id),
-            }
-        )
-
-    return json_response(200, data)
+    return json_response(200, ResourceSchema(many=True).dump(resources))

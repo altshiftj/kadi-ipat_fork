@@ -13,7 +13,6 @@
 # limitations under the License.
 from flask_login import current_user
 from flask_login import login_required
-from marshmallow.fields import DateTime
 
 import kadi.lib.constants as const
 from kadi import __version__
@@ -27,16 +26,14 @@ from kadi.lib.conversion import normalize
 from kadi.lib.db import escape_like
 from kadi.lib.licenses.schemas import LicenseSchema
 from kadi.lib.permissions.utils import get_object_roles
+from kadi.lib.resources.core import RESOURCE_TYPES
+from kadi.lib.resources.schemas import DeletedResourceSchema
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
-from kadi.modules.collections.models import Collection
-from kadi.modules.groups.models import Group
 from kadi.modules.main.utils import get_licenses as _get_licenses
 from kadi.modules.main.utils import get_tags as _get_tags
-from kadi.modules.records.models import Record
-from kadi.modules.templates.models import Template
 
 
 @bp.get("")
@@ -75,9 +72,8 @@ def get_resource_roles():
     """Get all possible roles and corresponding permissions of all resources."""
     roles = {}
 
-    for model in [Record, Collection, Template, Group]:
-        object_name = model.__tablename__
-        roles[object_name] = get_object_roles(object_name)
+    for resource_type in RESOURCE_TYPES:
+        roles[resource_type] = get_object_roles(resource_type)
 
     return json_response(200, roles)
 
@@ -160,43 +156,30 @@ def get_trash(page, per_page, qparams):
     """
     queries = []
 
-    for model in [Record, Collection, Template, Group]:
+    for resource_type, resource_meta in RESOURCE_TYPES.items():
+        model = resource_meta["model"]
+
         resources_query = model.query.filter(
-            model.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
-            model.user_id == current_user.id,
             model.state == const.MODEL_STATE_DELETED,
+            model.user_id == current_user.id,
+            model.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
         ).with_entities(
             model.id,
             model.identifier,
-            model.last_modified.label("deleted_at"),
-            db.literal(model.__tablename__).label("type"),
-            db.literal(str(model.Meta.pretty_name)).label("pretty_type"),
+            model.last_modified.label("last_modified"),
+            db.literal(resource_type).label("type"),
+            db.literal(str(resource_meta["title"])).label("pretty_type"),
         )
         queries.append(resources_query)
 
     paginated_resources = (
         queries[0]
         .union(*queries[1:])
-        .order_by(db.desc("deleted_at"))
+        .order_by(db.desc("last_modified"))
         .paginate(page, per_page, False)
     )
 
-    items = []
-    for resource in paginated_resources.items:
-        item = {
-            "id": resource.id,
-            "identifier": resource.identifier,
-            "type": resource.type,
-            "pretty_type": resource.pretty_type,
-            "deleted_at": DateTime().serialize("deleted_at", resource),
-            "_actions": {
-                "restore": url_for(f"api.restore_{resource.type}", id=resource.id),
-                "purge": url_for(f"api.purge_{resource.type}", id=resource.id),
-            },
-        }
-
-        items.append(item)
-
+    items = DeletedResourceSchema(many=True).dump(paginated_resources.items)
     data = {
         "items": items,
         **create_pagination_data(
