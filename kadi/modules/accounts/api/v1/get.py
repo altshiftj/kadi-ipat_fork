@@ -13,6 +13,7 @@
 # limitations under the License.
 from flask import current_app
 from flask import redirect
+from flask import request
 from flask_login import current_user
 from flask_login import login_required
 from sqlalchemy import true
@@ -30,6 +31,7 @@ from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.resources.core import RESOURCE_TYPES
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -39,16 +41,10 @@ from kadi.modules.accounts.models import UserState
 from kadi.modules.accounts.schemas import IdentitySchema
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.accounts.utils import get_filtered_user_ids
-from kadi.modules.collections.models import Collection
-from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.models import GroupState
 from kadi.modules.groups.schemas import GroupSchema
 from kadi.modules.groups.utils import get_user_groups as _get_user_groups
-from kadi.modules.records.models import Record
-from kadi.modules.records.schemas import RecordSchema
-from kadi.modules.templates.models import Template
-from kadi.modules.templates.schemas import TemplateSchema
 
 
 @bp.get("/users")
@@ -162,7 +158,12 @@ def get_user_identities(id):
     return json_response(200, IdentitySchema(many=True).dump(identities))
 
 
-def _get_user_resources(user, model, qparams):
+def _get_user_resources(resource_type, user_id, page, per_page, qparams):
+    user = User.query.get_or_404(user_id)
+
+    if user.is_merged:
+        return redirect(url_for(request.endpoint, id=user.new_user_id), code=301)
+
     resource_creator = user
     resource_viewer = current_user
 
@@ -170,26 +171,37 @@ def _get_user_resources(user, model, qparams):
         resource_creator = current_user
         resource_viewer = user
 
+    model = RESOURCE_TYPES[resource_type]["model"]
+    schema = RESOURCE_TYPES[resource_type]["schema"]
+
     # Do not check the default permissions when retrieving the (explicitly) shared
     # resources.
     object_ids_query = get_permitted_objects(
-        resource_viewer,
-        "read",
-        model.__tablename__,
-        check_defaults=not qparams["shared"],
+        resource_viewer, "read", resource_type, check_defaults=not qparams["shared"]
     ).with_entities(model.id)
 
-    objects_query = model.query.filter(
-        model.state == const.MODEL_STATE_ACTIVE,
-        model.user_id == resource_creator.id,
-        model.id.in_(object_ids_query),
-        db.or_(
-            model.title.ilike(f"%{escape_like(qparams['filter'])}%"),
-            model.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
-        ),
+    paginated_resources = (
+        model.query.filter(
+            model.state == const.MODEL_STATE_ACTIVE,
+            model.user_id == resource_creator.id,
+            model.id.in_(object_ids_query),
+            db.or_(
+                model.title.ilike(f"%{escape_like(qparams['filter'])}%"),
+                model.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
+            ),
+        )
+        .order_by(model.last_modified.desc())
+        .paginate(page, per_page, False)
     )
 
-    return objects_query.order_by(model.last_modified.desc())
+    data = {
+        "items": schema(many=True).dump(paginated_resources.items),
+        **create_pagination_data(
+            paginated_resources.total, page, per_page, id=user.id, **qparams
+        ),
+    }
+
+    return json_response(200, data)
 
 
 @bp.get("/users/<int:id>/records")
@@ -219,23 +231,7 @@ def get_user_records(id, page, per_page, qparams):
     Shared means that the user needs to have at least explicit read permission for a
     record.
     """
-    user = User.query.get_or_404(id)
-
-    if user.is_merged:
-        return redirect(url_for("api.get_user_records", id=user.new_user_id), code=301)
-
-    paginated_records = _get_user_resources(user, Record, qparams).paginate(
-        page, per_page, False
-    )
-
-    data = {
-        "items": RecordSchema(many=True).dump(paginated_records.items),
-        **create_pagination_data(
-            paginated_records.total, page, per_page, id=user.id, **qparams
-        ),
-    }
-
-    return json_response(200, data)
+    return _get_user_resources("record", id, page, per_page, qparams)
 
 
 @bp.get("/users/<int:id>/collections")
@@ -266,25 +262,7 @@ def get_user_collections(id, page, per_page, qparams):
     Shared means that the user needs to have at least explicit read permission for a
     collection.
     """
-    user = User.query.get_or_404(id)
-
-    if user.is_merged:
-        return redirect(
-            url_for("api.get_user_collections", id=user.new_user_id), code=301
-        )
-
-    paginated_collections = _get_user_resources(user, Collection, qparams).paginate(
-        page, per_page, False
-    )
-
-    data = {
-        "items": CollectionSchema(many=True).dump(paginated_collections.items),
-        **create_pagination_data(
-            paginated_collections.total, page, per_page, id=user.id, **qparams
-        ),
-    }
-
-    return json_response(200, data)
+    return _get_user_resources("collection", id, page, per_page, qparams)
 
 
 @bp.get("/users/<int:id>/templates")
@@ -314,25 +292,7 @@ def get_user_templates(id, page, per_page, qparams):
 
     Shared means that the user needs to have at least read permission for a template.
     """
-    user = User.query.get_or_404(id)
-
-    if user.is_merged:
-        return redirect(
-            url_for("api.get_user_templates", id=user.new_user_id), code=301
-        )
-
-    paginated_templates = _get_user_resources(user, Template, qparams).paginate(
-        page, per_page, False
-    )
-
-    data = {
-        "items": TemplateSchema(many=True).dump(paginated_templates.items),
-        **create_pagination_data(
-            paginated_templates.total, page, per_page, id=user.id, **qparams
-        ),
-    }
-
-    return json_response(200, data)
+    return _get_user_resources("template", id, page, per_page, qparams)
 
 
 @bp.get("/users/<int:id>/groups")
