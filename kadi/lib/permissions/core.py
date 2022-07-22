@@ -74,7 +74,7 @@ def has_permission(
 
     Checks all permissions grouped by the roles of the given subject.
 
-    :param subject: The user or group object.
+    :param subject: The :class:`.User` or :class:`.Group`.
     :param action: The action to check for.
     :param object_name: The type of object.
     :param object_id: The ID of a specific object or ``None`` for a global permission.
@@ -130,7 +130,7 @@ def get_permitted_objects(
 
     Checks all permissions grouped by the roles of the given subject.
 
-    :param subject: The user or group object.
+    :param subject: The :class:`.User` or :class:`.Group`.
     :param action: The action to check for.
     :param object_name: The type of object.
     :param check_groups: (optional) Flag indicating whether the groups of a user should
@@ -178,7 +178,7 @@ def get_permitted_objects(
 def add_role(subject, object_name, object_id, role_name, update_timestamp=True):
     """Add an existing role to a user or group.
 
-    :param subject: The user or group.
+    :param subject: The :class:`.User` or :class:`.Group`.
     :param object_name: The type of object the role refers to.
     :param object_id: The ID of the object.
     :param role_name: The name of the role.
@@ -233,7 +233,7 @@ def add_role(subject, object_name, object_id, role_name, update_timestamp=True):
 def remove_role(subject, object_name, object_id, update_timestamp=True):
     """Remove an existing role of a user or group.
 
-    :param subject: The user or group.
+    :param subject: The :class:`.User` or :class:`.Group`.
     :param object_name: The type of object the role refers to.
     :param object_id: The ID of the object.
     :param update_timestamp: (optional) Flag indicating whether the timestamp of the

@@ -125,8 +125,10 @@ class KadiAesEngine(AesEngine):
         :return: The created AES engine.
         """
         engine = cls()
+
         engine._update_key(cls.get_secret_key())
         engine._set_padding_mechanism()
+
         return engine
 
     def decrypt(self, value):

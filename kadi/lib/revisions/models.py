@@ -52,4 +52,5 @@ class Revision(SimpleReprMixin, db.Model):
         """
         revision = cls(user=user)
         db.session.add(revision)
+
         return revision

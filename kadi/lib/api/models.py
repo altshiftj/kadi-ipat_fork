@@ -129,6 +129,7 @@ class AccessToken(SimpleReprMixin, db.Model):
         access_token.set_token(token)
 
         db.session.add(access_token)
+
         return access_token
 
     def set_token(self, token):
@@ -178,6 +179,6 @@ class AccessTokenScope(SimpleReprMixin, db.Model):
         access_token_scope = cls(
             access_token=access_token, object=object, action=action
         )
-
         db.session.add(access_token_scope)
+
         return access_token_scope

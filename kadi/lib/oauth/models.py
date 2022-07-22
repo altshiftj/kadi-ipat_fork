@@ -111,6 +111,6 @@ class OAuth2Token(SimpleReprMixin, db.Model):
             refresh_token=refresh_token,
             expires_at=expires_at,
         )
-
         db.session.add(oauth2_token)
+
         return oauth2_token

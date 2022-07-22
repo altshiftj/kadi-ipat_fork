@@ -190,6 +190,6 @@ class Template(SimpleReprMixin, SearchableMixin, StateTimestampMixin, db.Model):
             visibility=visibility,
             state=state,
         )
-
         db.session.add(template)
+
         return template

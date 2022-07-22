@@ -60,6 +60,6 @@ class Notification(SimpleReprMixin, db.Model):
         :return: The new :class:`.Notification` object.
         """
         notification = cls(user=user, name=name, data=data)
-
         db.session.add(notification)
+
         return notification

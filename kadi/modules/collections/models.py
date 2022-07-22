@@ -204,8 +204,8 @@ class Collection(
             visibility=visibility,
             state=state,
         )
-
         db.session.add(collection)
+
         return collection
 
 

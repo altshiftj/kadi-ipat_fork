@@ -92,14 +92,14 @@ def add_role(subject, resource, role_name, user=None):
     """Convenience function to add an existing role to a user or group.
 
     For ease of use in API endpoints. Uses
-    :func:`kadi.lib.permissions.utils.add_role`.
+    :func:`kadi.lib.permissions.core.add_role`.
 
     Note that this function may issue a database commit.
 
-    :param subject: See :func:`kadi.lib.permissions.utils.add_role`.
+    :param subject: See :func:`kadi.lib.permissions.core.add_role`.
     :param resource: The resource the role refers to. An instance of :class:`.Record`,
         :class:`.Collection`, :class:`.Template` or :class:`.Group`.
-    :param role_name: See :func:`kadi.lib.permissions.utils.add_role`.
+    :param role_name: See :func:`kadi.lib.permissions.core.add_role`.
     :param user: (optional) The user performing the operation. Defaults to the current
         user.
     :return: A JSON response depending on the success of the operation.
@@ -130,12 +130,12 @@ def remove_role(subject, resource):
     """Convenience function to remove an existing role of a user or group.
 
     For ease of use in API endpoints. Uses
-    :func:`kadi.lib.permissions.utils.remove_role`. If the given subject is the
-    creator of the given resource, the role will not be removed.
+    :func:`kadi.lib.permissions.core.remove_role`. If the given subject is the creator
+    of the given resource, the role will not be removed.
 
     Note that this function may issue a database commit.
 
-    :param subject: See :func:`kadi.lib.permissions.utils.remove_role`.
+    :param subject: See :func:`kadi.lib.permissions.core.remove_role`.
     :param resource: The resource the role refers to. An instance of :class:`.Record`,
         :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     :return: A JSON response depending on the success of the operation.
@@ -155,12 +155,12 @@ def change_role(subject, resource, role_name):
 
     For ease of use in API endpoints. If the given subject is the creator of the given
     resource, the role will not be changed. Uses
-    :func:`kadi.lib.permissions.utils.remove_role` and
-    :func:`kadi.lib.permissions.utils.add_role`.
+    :func:`kadi.lib.permissions.core.remove_role` and
+    :func:`kadi.lib.permissions.core.add_role`.
 
     Note that this function may issue a database commit or rollback.
 
-    :param subject: The user or group.
+    :param subject: The :class:`.User` or :class:`.Group`.
     :param resource: The resource the role refers to. An instance of :class:`.Record`,
         :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     :param role_name: The name of the role to change.
@@ -311,8 +311,8 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
 
     This includes the special case of the given user not having read access to a group
     (any more) but wanting to change/remove permissions of the group, if the permissions
-    of the user allow them to. Since such groups should still be listed, we include them
-    using a limited subset of group attributes.
+    of the user allow them to. Since such groups should still be listed, they are
+    included using a limited subset of group attributes.
 
     :param resource: The resource to get the group roles of. An instance of
         :class:`.Record`, :class:`.Collection` or :class:`.Template`.

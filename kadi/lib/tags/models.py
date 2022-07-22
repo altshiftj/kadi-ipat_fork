@@ -63,6 +63,7 @@ class Tag(SimpleReprMixin, db.Model):
         """
         tag = cls(name=name)
         db.session.add(tag)
+
         return tag
 
     @classmethod

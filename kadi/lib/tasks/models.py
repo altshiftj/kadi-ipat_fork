@@ -120,7 +120,7 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         """Create a new task and add it to the database session.
 
         :param creator: The user that started the task.
-        :param name: The name/type of the task.
+        :param name: The name of the task.
         :param args: (optional) The positional arguments of the task as list.
         :param kwargs: (optional) The keyword arguments of the task as dictionary.
         :param state: (optional) The state of the task.
@@ -132,8 +132,8 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         }
 
         task = cls(creator=creator, name=name, arguments=arguments, state=state)
-
         db.session.add(task)
+
         return task
 
     def revoke(self):

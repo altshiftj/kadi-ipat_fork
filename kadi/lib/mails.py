@@ -56,6 +56,8 @@ def send_mail(
     :param headers: (optional) A dictionary of additional headers to put on the message,
         mapping header names to their respective values.
     :return: The number of emails that were sent successfully.
+    :raises: ConnectionRefusedError: If no connection with the SMTP server could be
+        established.
     """
     if from_address is None:
         from_address = current_app.config["MAIL_NO_REPLY"]

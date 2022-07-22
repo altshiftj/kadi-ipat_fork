@@ -61,8 +61,8 @@ class ConfigItem(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         :return: The new :class:`.ConfigItem` object.
         """
         config_item = cls(key=key, value=value, user=user)
-
         db.session.add(config_item)
+
         return config_item
 
     @classmethod

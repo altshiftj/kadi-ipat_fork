@@ -92,8 +92,8 @@ class Permission(SimpleReprMixin, db.Model):
         :return: The new :class:`.Permission` object.
         """
         permission = cls(action=action, object=object, object_id=object_id)
-
         db.session.add(permission)
+
         return permission
 
 
@@ -187,8 +187,8 @@ class Role(SimpleReprMixin, db.Model):
         :return: The new :class:`.Role` object.
         """
         role = cls(name=name, object=object, object_id=object_id)
-
         db.session.add(role)
+
         return role
 
 
@@ -245,8 +245,8 @@ class RoleRule(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         :return: The new :class:`.RoleRule` object.
         """
         role_rule = cls(role=role, type=type, condition=condition)
-
         db.session.add(role_rule)
+
         return role_rule
 
 

@@ -56,7 +56,7 @@ def add_roles(model, subject_ids, resource, role_name, user=None):
     """Convenience function to add an existing role to users or groups.
 
     For ease of use in view functions. Uses
-    :func:`kadi.lib.permissions.utils.add_role` but silently ignores any errors.
+    :func:`kadi.lib.permissions.core.add_role` but silently ignores any errors.
 
     :param model: The model of the subject. One of :class:`.User` or :class:`.Group`.
     :param subject_ids: A list of subject IDs that the role should be added to.
@@ -64,7 +64,7 @@ def add_roles(model, subject_ids, resource, role_name, user=None):
         :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     :param user: (optional) The user performing the operation. Defaults to the current
         user.
-    :param role_name: See :func:`kadi.lib.permissions.utils.add_role`.
+    :param role_name: See :func:`kadi.lib.permissions.core.add_role`.
     """
     user = user if user is not None else current_user
 
@@ -90,8 +90,8 @@ def remove_roles(model, subject_ids, resource):
     """Convenience function to remove roles of users or groups.
 
     For ease of use in view functions. Uses
-    :func:`kadi.lib.permissions.utils.remove_role`. In case of users, the resource
-    creator's role will always stay intact.
+    :func:`kadi.lib.permissions.core.remove_role`. Note that in case of users, the
+    resource creator's role will always stay intact.
 
     :param model: The model of the subject. One of :class:`.User` or :class:`.Group`.
     :param subject_ids: A list of subject IDs that the role should be removed from.

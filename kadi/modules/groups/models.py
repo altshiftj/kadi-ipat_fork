@@ -184,8 +184,8 @@ class Group(SimpleReprMixin, SearchableMixin, StateTimestampMixin, db.Model):
             visibility=visibility,
             state=state,
         )
-
         db.session.add(group)
+
         return group
 
 

@@ -176,10 +176,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     revisions = db.relationship("Revision", lazy="dynamic", back_populates="user")
 
     tasks = db.relationship(
-        "Task",
-        lazy="dynamic",
-        back_populates="creator",
-        cascade="all, delete-orphan",
+        "Task", lazy="dynamic", back_populates="creator", cascade="all, delete-orphan"
     )
 
     notifications = db.relationship(
@@ -283,8 +280,8 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
         :return: The new :class:`.User` object.
         """
         user = cls(state=state)
-
         db.session.add(user)
+
         return user
 
     def accept_legals(self):
@@ -454,8 +451,8 @@ class LocalIdentity(Identity):
         )
 
         local_identity.set_password(password)
-
         db.session.add(local_identity)
+
         return local_identity
 
     def set_password(self, password):
@@ -559,8 +556,8 @@ class LDAPIdentity(Identity):
         ldap_identity = cls(
             user=user, username=username, email=email, displayname=displayname
         )
-
         db.session.add(ldap_identity)
+
         return ldap_identity
 
 
@@ -615,8 +612,8 @@ class ShibIdentity(Identity):
         shib_identity = cls(
             user=user, username=username, email=email, displayname=displayname
         )
-
         db.session.add(shib_identity)
+
         return shib_identity
 
 

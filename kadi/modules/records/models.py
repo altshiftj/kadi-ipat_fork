@@ -279,8 +279,8 @@ class Record(
             visibility=visibility,
             state=state,
         )
-
         db.session.add(record)
+
         return record
 
 
@@ -335,8 +335,8 @@ class RecordLink(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         :return: The new :class:`.RecordLink` object.
         """
         record_link = cls(name=name, record_from=record_from, record_to=record_to)
-
         db.session.add(record_link)
+
         return record_link
 
 
@@ -510,8 +510,8 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
             magic_mimetype=magic_mimetype,
             state=state,
         )
-
         db.session.add(file)
+
         return file
 
 
@@ -720,8 +720,8 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
             mimetype=mimetype,
             state=state,
         )
-
         db.session.add(upload)
+
         return upload
 
 
@@ -789,8 +789,8 @@ class Chunk(SimpleReprMixin, db.Model):
         :return: The new :class:`.Chunk` object.
         """
         chunk = cls(upload=upload, index=index, size=size, state=state)
-
         db.session.add(chunk)
+
         return chunk
 
     @classmethod
@@ -936,8 +936,8 @@ class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
             mimetype=mimetype,
             state=state,
         )
-
         db.session.add(temporary_file)
+
         return temporary_file
 
 

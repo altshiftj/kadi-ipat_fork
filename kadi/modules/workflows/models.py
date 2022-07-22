@@ -67,6 +67,6 @@ class Workflow(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         :return: The new :class:`.Workflow` object.
         """
         workflow = cls(creator=creator, name=name, data=data)
-
         db.session.add(workflow)
+
         return workflow

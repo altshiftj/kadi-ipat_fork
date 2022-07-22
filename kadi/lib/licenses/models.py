@@ -50,6 +50,6 @@ class License(SimpleReprMixin, db.Model):
         :return: The new :class:`.License` object.
         """
         license = cls(name=name, title=title, url=url)
-
         db.session.add(license)
+
         return license
