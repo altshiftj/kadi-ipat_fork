@@ -226,7 +226,7 @@ def get_access_token_scopes():
     return api_scopes
 
 
-def create_pagination_data(total, page, per_page, endpoint, **kwargs):
+def create_pagination_data(total, page, per_page, endpoint=None, **kwargs):
     r"""Create pagination information for use in a JSON response.
 
     Since the pagination data will include links to the current, next and previous
@@ -236,8 +236,8 @@ def create_pagination_data(total, page, per_page, endpoint, **kwargs):
     :param total: The total amount of items.
     :param page: The current page.
     :param per_page: Items per page.
-    :param endpoint: The endpoint of the current request to build links to the current,
-        next and previous page.
+    :param endpoint: The endpoint used to build links to the current, next and previous
+        page. Defaults to the endpoint of the current request.
     :param \**kwargs: Additional keyword arguments to build the links with.
     :return: The pagination information as dictionary in the following form:
 
@@ -261,6 +261,8 @@ def create_pagination_data(total, page, per_page, endpoint, **kwargs):
         data should be returned. Note that the links to the previous and next pages are
         only present if the respective page actually exists.
     """
+    endpoint = endpoint if endpoint is not None else request.endpoint
+
     has_next = total > page * per_page
     has_prev = page > 1
     total_pages = math.ceil(total / per_page) or 1

@@ -99,9 +99,7 @@ def get_tags(page, per_page, qparams):
 
     data = {
         "items": TagSchema(many=True).dump(paginated_tags.items),
-        **create_pagination_data(
-            paginated_tags.total, page, per_page, "api.get_tags", **qparams
-        ),
+        **create_pagination_data(paginated_tags.total, page, per_page, **qparams),
     }
 
     return json_response(200, data)
@@ -124,9 +122,7 @@ def get_licenses(page, per_page, qparams):
 
     data = {
         "items": LicenseSchema(many=True).dump(paginated_licenses.items),
-        **create_pagination_data(
-            paginated_licenses.total, page, per_page, "api.get_licenses", **qparams
-        ),
+        **create_pagination_data(paginated_licenses.total, page, per_page, **qparams),
     }
 
     return json_response(200, data)
@@ -182,9 +178,7 @@ def get_trash(page, per_page, qparams):
     items = DeletedResourceSchema(many=True).dump(paginated_resources.items)
     data = {
         "items": items,
-        **create_pagination_data(
-            paginated_resources.total, page, per_page, "api.get_trash"
-        ),
+        **create_pagination_data(paginated_resources.total, page, per_page),
     }
 
     return json_response(200, data)

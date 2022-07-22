@@ -87,9 +87,7 @@ def get_templates(page, per_page, qparams):
     data = {
         "items": TemplateSchema(many=True).dump(templates),
         "_actions": {"new_template": url_for("api.new_template")},
-        **create_pagination_data(
-            total_templates, page, per_page, "api.get_templates", **qparams
-        ),
+        **create_pagination_data(total_templates, page, per_page, **qparams),
     }
 
     return json_response(200, data)
@@ -149,9 +147,7 @@ def get_template_user_roles(id, page, per_page, qparams):
     )
     data = {
         "items": items,
-        **create_pagination_data(
-            total, page, per_page, "api.get_template_user_roles", id=template.id
-        ),
+        **create_pagination_data(total, page, per_page, id=template.id),
     }
 
     return json_response(200, data)
@@ -185,9 +181,7 @@ def get_template_group_roles(id, page, per_page, qparams):
     )
     data = {
         "items": items,
-        **create_pagination_data(
-            total, page, per_page, "api.get_template_group_roles", id=template.id
-        ),
+        **create_pagination_data(total, page, per_page, id=template.id),
     }
 
     return json_response(200, data)
@@ -217,11 +211,7 @@ def get_template_revisions(id, page, per_page):
     data = {
         "items": schema.dump(paginated_revisions.items),
         **create_pagination_data(
-            paginated_revisions.total,
-            page,
-            per_page,
-            "api.get_template_revisions",
-            id=template.id,
+            paginated_revisions.total, page, per_page, id=template.id
         ),
     }
 

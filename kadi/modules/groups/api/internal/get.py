@@ -71,9 +71,7 @@ def get_group_role_rules(id, page, per_page):
 
     data = {
         "items": RoleRuleSchema(many=True).dump(role_rules.items),
-        **create_pagination_data(
-            role_rules.total, page, per_page, "api.get_group_role_rules", id=group.id
-        ),
+        **create_pagination_data(role_rules.total, page, per_page, id=group.id),
     }
     return json_response(200, data)
 

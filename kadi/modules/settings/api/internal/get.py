@@ -35,9 +35,7 @@ def get_access_tokens(page, per_page):
 
     data = {
         "items": AccessTokenSchema(many=True).dump(paginated_tokens.items),
-        **create_pagination_data(
-            paginated_tokens.total, page, per_page, "api.get_access_tokens"
-        ),
+        **create_pagination_data(paginated_tokens.total, page, per_page),
     }
 
     return json_response(200, data)

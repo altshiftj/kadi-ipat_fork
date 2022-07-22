@@ -180,7 +180,6 @@ def get_records(page, per_page, qparams):
             total_records,
             page,
             per_page,
-            "api.get_records",
             **{**qparams, "extras": compact_json(qparams["extras"])},
         ),
     }
@@ -285,12 +284,7 @@ def get_record_links(id, page, per_page, qparams):
     data = {
         "items": schema.dump(record_links.items),
         **create_pagination_data(
-            record_links.total,
-            page,
-            per_page,
-            "api.get_record_links",
-            id=record.id,
-            **qparams,
+            record_links.total, page, per_page, id=record.id, **qparams
         ),
     }
 
@@ -358,12 +352,7 @@ def get_record_collections(id, page, per_page, qparams):
             paginated_collections.items
         ),
         **create_pagination_data(
-            paginated_collections.total,
-            page,
-            per_page,
-            "api.get_record_collections",
-            id=record.id,
-            **qparams,
+            paginated_collections.total, page, per_page, id=record.id, **qparams
         ),
     }
 
@@ -398,9 +387,7 @@ def get_record_user_roles(id, page, per_page, qparams):
     )
     data = {
         "items": items,
-        **create_pagination_data(
-            total, page, per_page, "api.get_record_user_roles", id=record.id
-        ),
+        **create_pagination_data(total, page, per_page, id=record.id),
     }
 
     return json_response(200, data)
@@ -434,9 +421,7 @@ def get_record_group_roles(id, page, per_page, qparams):
     )
     data = {
         "items": items,
-        **create_pagination_data(
-            total, page, per_page, "api.get_record_group_roles", id=record.id
-        ),
+        **create_pagination_data(total, page, per_page, id=record.id),
     }
 
     return json_response(200, data)
@@ -466,11 +451,7 @@ def get_record_revisions(id, page, per_page):
     data = {
         "items": schema.dump(paginated_revisions.items),
         **create_pagination_data(
-            paginated_revisions.total,
-            page,
-            per_page,
-            "api.get_record_revisions",
-            id=record.id,
+            paginated_revisions.total, page, per_page, id=record.id
         ),
     }
 
@@ -567,12 +548,7 @@ def get_files(id, page, per_page, qparams):
             "upload_file": url_for("api.upload_file", id=record.id),
         },
         **create_pagination_data(
-            paginated_files.total,
-            page,
-            per_page,
-            "api.get_files",
-            id=record.id,
-            **qparams,
+            paginated_files.total, page, per_page, id=record.id, **qparams
         ),
     }
 
@@ -672,11 +648,7 @@ def get_file_revisions(id, page, per_page):
     data = {
         "items": schema.dump(paginated_revisions.items),
         **create_pagination_data(
-            paginated_revisions.total,
-            page,
-            per_page,
-            "api.get_file_revisions",
-            id=record.id,
+            paginated_revisions.total, page, per_page, id=record.id
         ),
     }
 

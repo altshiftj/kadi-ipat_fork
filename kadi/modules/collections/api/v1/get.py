@@ -104,9 +104,7 @@ def get_collections(page, per_page, qparams):
     data = {
         "items": CollectionSchema(many=True).dump(collections),
         "_actions": {"new_collection": url_for("api.new_collection")},
-        **create_pagination_data(
-            total_collections, page, per_page, "api.get_collections", **qparams
-        ),
+        **create_pagination_data(total_collections, page, per_page, **qparams),
     }
 
     return json_response(200, data)
@@ -194,12 +192,7 @@ def get_collection_records(id, page, per_page, qparams):
             paginated_records.items
         ),
         **create_pagination_data(
-            paginated_records.total,
-            page,
-            per_page,
-            "api.get_collection_records",
-            id=collection.id,
-            **qparams,
+            paginated_records.total, page, per_page, id=collection.id, **qparams
         ),
     }
 
@@ -247,12 +240,7 @@ def get_child_collections(id, page, per_page, qparams):
             paginated_collections.items
         ),
         **create_pagination_data(
-            paginated_collections.total,
-            page,
-            per_page,
-            "api.get_child_collections",
-            id=collection.id,
-            **qparams,
+            paginated_collections.total, page, per_page, id=collection.id, **qparams
         ),
     }
 
@@ -287,9 +275,7 @@ def get_collection_user_roles(id, page, per_page, qparams):
     )
     data = {
         "items": items,
-        **create_pagination_data(
-            total, page, per_page, "api.get_collection_user_roles", id=collection.id
-        ),
+        **create_pagination_data(total, page, per_page, id=collection.id),
     }
 
     return json_response(200, data)
@@ -323,9 +309,7 @@ def get_collection_group_roles(id, page, per_page, qparams):
     )
     data = {
         "items": items,
-        **create_pagination_data(
-            total, page, per_page, "api.get_collection_group_roles", id=collection.id
-        ),
+        **create_pagination_data(total, page, per_page, id=collection.id),
     }
 
     return json_response(200, data)
@@ -355,11 +339,7 @@ def get_collection_revisions(id, page, per_page):
     data = {
         "items": schema.dump(paginated_revisions.items),
         **create_pagination_data(
-            paginated_revisions.total,
-            page,
-            per_page,
-            "api.get_collection_revisions",
-            id=collection.id,
+            paginated_revisions.total, page, per_page, id=collection.id
         ),
     }
 

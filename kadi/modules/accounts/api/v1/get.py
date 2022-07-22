@@ -97,9 +97,7 @@ def get_users(page, per_page, qparams):
 
     data = {
         "items": UserSchema(many=True).dump(paginated_users.items),
-        **create_pagination_data(
-            paginated_users.total, page, per_page, "api.get_users", **qparams
-        ),
+        **create_pagination_data(paginated_users.total, page, per_page, **qparams),
     }
 
     return json_response(200, data)
@@ -233,12 +231,7 @@ def get_user_records(id, page, per_page, qparams):
     data = {
         "items": RecordSchema(many=True).dump(paginated_records.items),
         **create_pagination_data(
-            paginated_records.total,
-            page,
-            per_page,
-            "api.get_user_records",
-            id=user.id,
-            **qparams,
+            paginated_records.total, page, per_page, id=user.id, **qparams
         ),
     }
 
@@ -287,12 +280,7 @@ def get_user_collections(id, page, per_page, qparams):
     data = {
         "items": CollectionSchema(many=True).dump(paginated_collections.items),
         **create_pagination_data(
-            paginated_collections.total,
-            page,
-            per_page,
-            "api.get_user_collections",
-            id=user.id,
-            **qparams,
+            paginated_collections.total, page, per_page, id=user.id, **qparams
         ),
     }
 
@@ -340,12 +328,7 @@ def get_user_templates(id, page, per_page, qparams):
     data = {
         "items": TemplateSchema(many=True).dump(paginated_templates.items),
         **create_pagination_data(
-            paginated_templates.total,
-            page,
-            per_page,
-            "api.get_user_templates",
-            id=user.id,
-            **qparams,
+            paginated_templates.total, page, per_page, id=user.id, **qparams
         ),
     }
 
@@ -413,12 +396,7 @@ def get_user_groups(id, page, per_page, qparams):
     data = {
         "items": GroupSchema(many=True).dump(paginated_groups.items),
         **create_pagination_data(
-            paginated_groups.total,
-            page,
-            per_page,
-            "api.get_user_groups",
-            id=user.id,
-            **qparams,
+            paginated_groups.total, page, per_page, id=user.id, **qparams
         ),
     }
 

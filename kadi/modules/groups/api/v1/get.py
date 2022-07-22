@@ -94,9 +94,7 @@ def get_groups(page, per_page, qparams):
     data = {
         "items": GroupSchema(many=True).dump(groups),
         "_actions": {"new_group": url_for("api.new_group")},
-        **create_pagination_data(
-            total_groups, page, per_page, "api.get_groups", **qparams
-        ),
+        **create_pagination_data(total_groups, page, per_page, **qparams),
     }
 
     return json_response(200, data)
@@ -156,9 +154,7 @@ def get_group_members(id, page, per_page, qparams):
     )
     data = {
         "items": items,
-        **create_pagination_data(
-            total, page, per_page, "api.get_group_members", id=group.id
-        ),
+        **create_pagination_data(total, page, per_page, id=group.id),
     }
 
     return json_response(200, data)
@@ -188,11 +184,7 @@ def get_group_revisions(id, page, per_page):
     data = {
         "items": schema.dump(paginated_revisions.items),
         **create_pagination_data(
-            paginated_revisions.total,
-            page,
-            per_page,
-            "api.get_group_revisions",
-            id=group.id,
+            paginated_revisions.total, page, per_page, id=group.id
         ),
     }
 
@@ -272,12 +264,7 @@ def get_group_records(id, page, per_page, qparams):
     data = {
         "items": RecordSchema(many=True).dump(paginated_records.items),
         **create_pagination_data(
-            paginated_records.total,
-            page,
-            per_page,
-            "api.get_group_records",
-            id=group.id,
-            **qparams,
+            paginated_records.total, page, per_page, id=group.id, **qparams
         ),
     }
 
@@ -308,12 +295,7 @@ def get_group_collections(id, page, per_page, qparams):
     data = {
         "items": CollectionSchema(many=True).dump(paginated_collections.items),
         **create_pagination_data(
-            paginated_collections.total,
-            page,
-            per_page,
-            "api.get_group_collections",
-            id=group.id,
-            **qparams,
+            paginated_collections.total, page, per_page, id=group.id, **qparams
         ),
     }
 
@@ -343,12 +325,7 @@ def get_group_templates(id, page, per_page, qparams):
     data = {
         "items": TemplateSchema(many=True).dump(paginated_templates.items),
         **create_pagination_data(
-            paginated_templates.total,
-            page,
-            per_page,
-            "api.get_group_templates",
-            id=group.id,
-            **qparams,
+            paginated_templates.total, page, per_page, id=group.id, **qparams
         ),
     }
 

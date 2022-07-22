@@ -61,9 +61,7 @@ def get_workflows(page, per_page, qparams):
     ]
     data = {
         "items": items,
-        **create_pagination_data(
-            paginated_files.total, page, per_page, "api.get_workflows"
-        ),
+        **create_pagination_data(paginated_files.total, page, per_page),
     }
 
     return json_response(200, data)
@@ -106,9 +104,7 @@ def get_workflow_tools(page, per_page, qparams):
     ]
     data = {
         "items": items,
-        **create_pagination_data(
-            paginated_files.total, page, per_page, "api.get_workflow_tools"
-        ),
+        **create_pagination_data(paginated_files.total, page, per_page),
     }
 
     return json_response(200, data)
