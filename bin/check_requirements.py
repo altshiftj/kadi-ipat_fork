@@ -45,7 +45,13 @@ def check_requirements():
     result = subprocess.run(["pip", "list", "--outdated"], stdout=subprocess.PIPE)
     lines = [line.strip() for line in result.stdout.decode().splitlines()]
 
+    # Ignore the first two header lines when iterating.
     for line in lines[2:]:
+        # Stop after the first empty line, in case there is more output after the
+        # package list.
+        if not line:
+            break
+
         package_meta = line.split()
         package = package_meta[0]
 
