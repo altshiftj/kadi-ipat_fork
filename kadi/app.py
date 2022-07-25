@@ -126,19 +126,19 @@ def create_app(environment=None, config=None):
     if environment is None:
         environment = os.environ.get("FLASK_ENV", const.ENV_PRODUCTION)
 
-    _load_config(app, environment, config)
-    _load_plugins(app)
+    _init_config(app, environment, config)
+    _init_logging(app)
+    _init_plugin_manager(app)
     _init_extensions(app)
     _init_celery(app)
     _init_app(app)
-    _setup_jinja(app)
-    _setup_logging(app)
-    _setup_shell_context(app)
+    _init_jinja(app)
+    _init_shell_context(app)
 
     return app
 
 
-def _load_config(app, environment, config):
+def _init_config(app, environment, config):
     app.config.from_object(CONFIGS[environment])
 
     if os.environ.get("KADI_CONFIG_FILE"):
@@ -210,7 +210,7 @@ def _load_config(app, environment, config):
                 raise ValueError(msg)
 
 
-def _load_plugins(app):
+def _init_plugin_manager(app):
     plugin_manager = PluginManager("kadi")
     plugin_manager.add_hookspecs(spec)
 
@@ -283,7 +283,7 @@ def _register_capabilities(app):
         if capability not in capabilities:
             capabilities.append(capability)
         else:
-            warnings.warn(f"Capability '{capability}' is already added.")
+            warnings.warn(f"Capability '{capability}' is already registered.")
 
     app.config["CAPABILITIES"].append(capabilities)
 
@@ -340,7 +340,7 @@ def _init_app(app):
     StateTimestampMixin.register_timestamp_listener()
 
 
-def _setup_jinja(app):
+def _init_jinja(app):
     # Provide access to some useful builtins in all templates.
     for builtin in [any, bool, len, list, reversed, sorted]:
         app.jinja_env.globals[builtin.__name__] = builtin
@@ -379,7 +379,7 @@ def _setup_jinja(app):
     app.jinja_env.add_extension("kadi.lib.jinja.SnippetExtension")
 
 
-def _setup_logging(app):
+def _init_logging(app):
     formatter = logging.Formatter(
         "%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]"
     )
@@ -417,7 +417,7 @@ def _setup_logging(app):
     logging.getLogger("elasticsearch").setLevel(logging.ERROR)
 
 
-def _setup_shell_context(app):
+def _init_shell_context(app):
     @app.shell_context_processor
     def _shell_context():
         # The listed values will be imported automatically when running "flask shell" or
