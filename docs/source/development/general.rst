@@ -182,9 +182,15 @@ following command can be used:
 
     flask db migrate -m "Add some new table"
 
+.. note::
+    When adding a new model, it needs to be imported somewhere in order for Alembic to
+    find it, as otherwise no changes might be detected. Furthermore, the current
+    database schema always needs to be up to date in accordance to the latest migration
+    script for the command to work.
+
 The resulting code of the migration script should be checked and adjusted accordingly,
-as not all changes to the models may be detected automatically. Afterwards, the database
-can be upgraded by running the following command:
+as not all changes to the models may be detected automatically, such as new check
+constraints. Afterwards, the database can be upgraded by running the following command:
 
 .. code-block:: bash
 
