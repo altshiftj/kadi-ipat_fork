@@ -39,5 +39,6 @@
 <resource-permissions-view title="{% trans %}Members{% endtrans %}"
                            placeholder="{% trans %}No members.{% endtrans %}"
                            endpoint="{{ url_for('api.get_group_members', id=group.id) }}"
-                           :creator="{{ group.user_id }}">
+                           :creator="{{ group.user_id }}"
+                           :per-page="9">
 </resource-permissions-view>

@@ -31,5 +31,6 @@
 <resource-permissions-editor title="{% trans %}Members{% endtrans %}"
                              placeholder="{% trans %}No members.{% endtrans %}"
                              endpoint="{{ url_for('api.get_group_members', id=group.id, exclude=[group.user_id]) }}"
-                             :roles="{{ get_object_roles('group') | escaped_json }}">
+                             :roles="{{ get_object_roles('group') | escaped_json }}"
+                             :per-page="10">
 </resource-permissions-editor>
