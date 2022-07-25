@@ -148,20 +148,20 @@ def kadi_get_translations_bundles(locale):
     actual translations. If a certain locale should be ignored, ``None`` can be returned
     instead.
 
-    The translations can then be used by calling the global ``$t`` function with the
-    corresponding text to translate:
+    The translations can then be used by calling the globally available ``$t`` function
+    with the corresponding text to translate:
 
     .. code-block:: js
 
         const translatedText = $t('My translated text');
 
-    This can of course be combined with custom scripts registered via
-    :func:`kadi_get_scripts`, including custom Vue.js components.
+    This can be combined with custom scripts registered via
+    :func:`kadi_get_scripts`, including the use in custom Vue.js components.
 
     Note that the texts to translate will themselves be used as a fallback if no
     corresponding translation can be found. Therefore, it is recommended to keep these
     texts in english, like in the example above, as english is used as the default
-    locale in the application and will therefore need to further handling. Also note
+    locale in the application and will therefore need no further handling. Also note
     that translations of the main application always take precedence.
 
     For adding custom backend translations, please see
