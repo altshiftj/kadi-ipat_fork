@@ -16,7 +16,7 @@
 {% set can_link_collection = has_permission(current_user, "link", "collection", collection.id) %}
 
 <div class="d-flex justify-content-between">
-  <div>
+  <div class="d-lg-inline d-flex flex-column">
     <a href="{{ url_for('collections.edit_collection', id=collection.id) }}"
        class="btn btn-sm btn-primary my-1{% if not can_update_collection %} disabled{% endif %}">
       <i class="fa-solid fa-pencil"></i> {% trans %}Edit collection{% endtrans %}
@@ -43,7 +43,7 @@
       </div>
     </div>
   </div>
-  <div class="text-right">
+  <div class="d-lg-inline d-flex flex-column">
     <div class="btn-group">
       <button type="button" class="btn btn-sm btn-light dropdown-toggle my-1" data-toggle="dropdown">
         {% trans %}Export as{% endtrans %}
