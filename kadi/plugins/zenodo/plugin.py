@@ -17,6 +17,7 @@ from functools import reduce
 
 from authlib.common.urls import add_params_to_qs
 from flask import Blueprint
+from flask import current_app
 from flask import render_template
 from flask_babel import gettext as _
 from werkzeug.datastructures import MultiDict
@@ -38,10 +39,25 @@ from kadi.plugins import Record
 
 # Also used as the name of the blueprint and the OAuth2/publication providers.
 PLUGIN_NAME = "zenodo"
+# Default URL for the Zenodo instance to use.
+DEFAULT_URL = "https://zenodo.org"
 
 
 # Currently only used for the custom template folder.
 bp = Blueprint(PLUGIN_NAME, __name__, template_folder="templates")
+
+
+def _validate_plugin_config(config):
+    client_id = config.get("client_id")
+    client_secret = config.get("client_secret")
+
+    if client_id is None or client_secret is None:
+        current_app.logger.error(
+            f"Invalid client ID and/or secret for '{PLUGIN_NAME}'."
+        )
+        return False
+
+    return True
 
 
 @hookimpl
@@ -60,8 +76,8 @@ def _compliance_fix(session):
         # requested, even for the refresh token grant type.
         config = get_plugin_config(PLUGIN_NAME)
 
-        client_id = config.get("client_id")
-        client_secret = config.get("client_secret")
+        client_id = config["client_id"]
+        client_secret = config["client_secret"]
 
         body = add_params_to_qs(
             body, {"client_id": client_id, "client_secret": client_secret}
@@ -75,9 +91,12 @@ def _compliance_fix(session):
 def kadi_register_oauth2_providers(registry):
     config = get_plugin_config(PLUGIN_NAME)
 
-    client_id = config.get("client_id")
-    client_secret = config.get("client_secret")
-    base_url = config.get("base_url", "https://zenodo.org")
+    if not _validate_plugin_config(config):
+        return
+
+    client_id = config["client_id"]
+    client_secret = config["client_secret"]
+    base_url = config.get("base_url", DEFAULT_URL)
 
     registry.register(
         name=PLUGIN_NAME,
@@ -95,12 +114,14 @@ def kadi_register_oauth2_providers(registry):
 @hookimpl
 def kadi_get_oauth2_providers():
     config = get_plugin_config(PLUGIN_NAME)
-    base_url = config.get("base_url", "https://zenodo.org")
+
+    if not _validate_plugin_config(config):
+        return None
 
     return {
         "name": PLUGIN_NAME,
         "title": "Zenodo",
-        "website": base_url,
+        "website": config.get("base_url", DEFAULT_URL),
         "description": render_template("zenodo/description_oauth.html"),
     }
 
