@@ -1,6 +1,6 @@
 `Elasticsearch <https://www.elastic.co/elasticsearch>`__ is the full-text search engine
-used in the application. Currently, only version 7 is supported, which can be installed
-like this:
+used in the application. Currently, only version **7** is supported, which can be
+installed like this:
 
 .. code-block:: bash
 

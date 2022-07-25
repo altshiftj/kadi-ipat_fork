@@ -14,8 +14,8 @@ installed using:
     sudo apt install python3
 
 .. note::
-    Note that a Python version >=3.7 and <3.11 is required. The currently installed
-    version can be checked using:
+    Note that a Python version **>=3.7** and **<3.11** is required. The currently
+    installed version can be checked using:
 
     .. code-block:: bash
 
@@ -50,8 +50,8 @@ installed using:
 PostgreSQL
 ~~~~~~~~~~
 
-The RDBMS used in the application is `PostgreSQL <https://www.postgresql.org>`__. Any
-version >=11 should work, which can be installed like this:
+The RDBMS used in the application is `PostgreSQL <https://www.postgresql.org>`__. Any up
+to date version **>=11** should work, which can be installed like this:
 
 .. code-block:: bash
 
@@ -63,8 +63,8 @@ Redis
 `Redis <https://redis.io>`__ is an in-memory data structure that can be used for
 different purposes. Currently it is used as cache for rate limits and as a message
 broker for running asynchronous tasks with `celery
-<https://docs.celeryproject.org/en/stable>`__, a distributed task queue. It can be
-installed like this:
+<https://docs.celeryproject.org/en/stable>`__, a distributed task queue. Any up to date
+version **>=5** should work, which can be installed like this:
 
 .. code-block:: bash
 

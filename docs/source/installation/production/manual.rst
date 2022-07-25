@@ -23,8 +23,8 @@ Apache
 
 The `Apache HTTP Server <https://httpd.apache.org>`__ is used as a reverse proxy server
 in front of the application server (which will be installed later), handling the actual
-HTTP requests. The server as well as all additionally required modules can be installed
-like this:
+HTTP requests. Any up to date version **>=2.4** should work, which can be installed like
+this, including all additionally required modules:
 
 .. code-block:: bash
 
