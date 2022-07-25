@@ -57,11 +57,15 @@ plugin:
 
     PLUGIN_CONFIG = {
         "zenodo": {
-            "base_url": "https://sandbox.zenodo.org",  # Optional, defaults to "https://zenodo.org"
+            "base_url": "https://sandbox.zenodo.org",  # Optional
             "client_id": "<zenodo_client_id>",         # Required
             "client_secret": "<zenodo_client_secret>", # Required
         }
     }
+
+The ``base_url`` specifies the URL of the Zenodo instance to use, which defaults to
+``"https://zenodo.org"``. For testing purposes, the `Zenodo sandbox
+<https://sandbox.zenodo.org>`__ can be used instead, as configured in the example above.
 
 The ``client_id`` and ``client_secret`` can be obtained directly via Zenodo by
 navigating to *Applications > Developer Applications* in the account settings page.
@@ -72,6 +76,4 @@ settings are necessary for the integration to work correctly:
  * Client type: ``Confidential``
 
 The ``<base_url>`` in the redirect URI value is the base URL of the Kadi4Mat instance to
-use, e.g. ``kadi4mat.example.edu``. For testing purposes, the `Zenodo sandbox
-<https://sandbox.zenodo.org>`__ can be used instead, which requires changing the
-``<base_url>`` accordingly.
+use, e.g. ``kadi4mat.example.edu``, not the URL of the configured Zenodo instance.
