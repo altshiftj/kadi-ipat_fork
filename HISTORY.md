@@ -11,6 +11,8 @@
   endpoints used to upload new files.
 * Added a new plugin hook `kadi_get_translations_bundles` to add custom
   translations for use in the frontend.
+* Added a InfluxDB plugin, enabling sysadmins to add InfluxDB instances and users to
+  configure and query them through Kadi.
 
 **Changes**
 

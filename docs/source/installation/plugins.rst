@@ -77,3 +77,36 @@ settings are necessary for the integration to work correctly:
 
 The ``<base_url>`` in the redirect URI value is the base URL of the Kadi4Mat instance to
 use, e.g. ``kadi4mat.example.edu``, not the URL of the configured Zenodo instance.
+
+InfluxDB
+~~~~~~~~
+
+The ``influxdb`` plugin allows sysadmins to add InfluxDB instances and users configure
+and query them. In order to configure an instance of InfluxDB a token and so a separate
+account for the database to configure is needed. The configuration for a InfluxDB
+instance is stored encrypted in Kadi. The following configuration values have to be
+specified when using this plugin:
+
+.. code-block:: python3
+
+    PLUGIN_CONFIG = {
+        "influxdb": {
+            "<name>": {
+                "title": "<title>", # Required
+                "url": "<base_url>", # Required
+                "timeout": 5 # Optional
+            }
+        }
+    }
+
+The ``name`` of an added instance is later used in the proxy endpoints in Kadi e.g. if an
+instance is named `my-instance` then the URL of the query endpoint will be
+``kadi4mat.example.edu/api/influxdb/my-instance/query``. The endpoints are also listed
+on the configuration page of the ``influxdb`` plugin in the settings.
+
+The ``title`` is how an instance is displayed in the UI.
+
+The ``url`` is the host part of the URL of the InfluxDB instance.
+
+The ``timeout`` is used to specify how long (in seconds) a request can last before it is
+aborted. If this value is not specified a default timeout of ten seconds is used.
