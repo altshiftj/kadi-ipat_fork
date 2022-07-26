@@ -15,6 +15,7 @@
 <submission-form>
   {{ render_csrf() }}
 
+  <checkbox-field :field="{{ customization_form.hide_introduction }}"></checkbox-field>
   <home-layout-field :field="{{ customization_form.home_layout }}"></home-layout-field>
   <submit-field :field="{{ customization_form.submit }}"></submit-field>
 </submission-form>

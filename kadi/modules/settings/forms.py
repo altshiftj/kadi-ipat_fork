@@ -171,6 +171,11 @@ class CustomizationPreferencesForm(BaseConfigForm):
         Defaults to the current user.
     """
 
+    hide_introduction = BooleanField(
+        _l("Hide introduction"),
+        description=_l('Hide the "Get started" section on the home page.'),
+    )
+
     home_layout = HomeLayoutField(
         _l("Home page layout"),
         description=_l(

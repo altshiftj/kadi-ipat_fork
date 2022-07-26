@@ -51,16 +51,15 @@
       </a>
     </div>
   </div>
-  <div v-if="showHelpMsg">
+
+  {% if not current_user.get_config(const.USER_CONFIG_HIDE_INTRODUCTION) %}
     <div class="d-flex justify-content-between">
       <h4 class="mb-3">
         <strong>{% trans %}Get started{% endtrans %}</strong>
       </h4>
-      <span>
-        <button type="button" class="close text-primary" @click="dismissHelp">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </span>
+      <a href="{{ url_for('settings.manage_preferences') }}">
+        <strong>{% trans %}Hide{% endtrans %}</strong>
+      </a>
     </div>
     <div class="card mb-4">
       <div class="card-body">
@@ -97,7 +96,8 @@
         {% endtrans %}
       </div>
     </div>
-  </div>
+  {% endif %}
+
   <div v-if="kadi.js_resources.resources.length > 0">
     <div class="d-flex justify-content-between">
       <h4 class="mb-3">
@@ -128,19 +128,13 @@
       el: '#vm',
       data: {
         versionStorageKey: 'hide_version_msg',
-        helpStorageKey: 'hide_help_msg',
         showVersionMsg: false,
-        showHelpMsg: false,
       },
       methods: {
         dismissVersion() {
           // Store the current version in the local storage when dismissing it.
           window.localStorage.setItem(this.versionStorageKey, kadi.js_resources.version);
           this.showVersionMsg = false;
-        },
-        dismissHelp() {
-          window.localStorage.setItem(this.helpStorageKey, 'true');
-          this.showHelpMsg = false;
         },
       },
       mounted() {
@@ -149,10 +143,6 @@
         if (window.localStorage.getItem(this.versionStorageKey) !== kadi.js_resources.version) {
           window.localStorage.removeItem(this.versionStorageKey);
           this.showVersionMsg = true;
-        }
-
-        if (window.localStorage.getItem(this.helpStorageKey) === null) {
-          this.showHelpMsg = true;
         }
       },
     });

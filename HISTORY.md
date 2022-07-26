@@ -14,7 +14,7 @@
 
 **Changes**
 
-* The "Get started" section on the home page can now be hidden.
+* The "Get started" section on the home page can now be toggled.
 
 ## 0.26.0 (2022-07-12)
 
