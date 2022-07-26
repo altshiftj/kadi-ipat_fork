@@ -23,7 +23,7 @@
            :key="revision.id"
            :class="{'mb-3': index < props.items.length - 1}">
         <div class="form-row align-items-center">
-          <div class="col-xl-1 d-xl-flex justify-content-center">
+          <div class="col-md-1 d-md-flex justify-content-center d-none d-md-block">
             <span v-if="revision.data.state === activeState">
               <span v-if="revision.diff.state">
                 <span v-if="revision.diff.state.prev === null">
@@ -53,16 +53,16 @@
               </span>
             </span>
           </div>
-          <div class="col-xl-8">
-            <identity-popover :user="revision.revision.user"></identity-popover>
-            <span v-if="revision.data.state === activeState">
+          <div class="col-md-8">
+            <identity-popover class="mr-1" :user="revision.revision.user"></identity-popover>
+            <span class="mr-1" v-if="revision.data.state === activeState">
               <span v-if="revision.diff.state">
-                <span v-if="revision.diff.state.prev === null">{{ $t('created', {context: 'revision'}) }}</span>
-                <span v-else>restored</span>
+                <em v-if="revision.diff.state.prev === null">{{ $t('created', {context: 'revision'}) }}</em>
+                <em v-else>{{ $t('restored', {context: 'revision'}) }}</em>
               </span>
-              <span v-if="!revision.diff.state">{{ $t('updated', {context: 'revision'}) }}</span>
+              <em v-if="!revision.diff.state">{{ $t('updated', {context: 'revision'}) }}</em>
             </span>
-            <span v-if="revision.data.state === deletedState">{{ $t('deleted', {context: 'revision'}) }}</span>
+            <em class="mr-1" v-if="revision.data.state === deletedState">{{ $t('deleted', {context: 'revision'}) }}</em>
             <slot :revision="revision">
               <strong>{{ revision.data.title }}</strong>
             </slot>
@@ -71,7 +71,7 @@
               <i class="fa-solid fa-eye"></i> {{ $t('View revision') }}
             </a>
           </div>
-          <div class="col-xl-3 d-xl-flex justify-content-end">
+          <div class="col-md-3 d-md-flex justify-content-end">
             <small class="text-muted">
               <from-now :timestamp="revision.revision.timestamp"></from-now>
             </small>
