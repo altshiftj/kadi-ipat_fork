@@ -14,10 +14,16 @@
 
 {% set can_manage_permissions = has_permission(current_user, "permissions", "record", record.id) %}
 
-<a href="{{ url_for('records.manage_permissions', id=record.id) }}"
-   class="btn btn-sm btn-primary my-1{% if not can_manage_permissions %} disabled{% endif %}">
-  <i class="fa-solid fa-shield-halved"></i> {% trans %}Manage permissions{% endtrans %}
-</a>
+<div class="d-flex justify-content-between">
+  <a href="{{ url_for('records.manage_permissions', id=record.id) }}"
+     class="btn btn-sm btn-primary my-1{% if not can_manage_permissions %} disabled{% endif %}">
+    <i class="fa-solid fa-shield-halved"></i> {% trans %}Manage permissions{% endtrans %}
+  </a>
+  <roles-popover class="my-1"
+                 :small-layout="true"
+                 :roles="{{ get_object_roles('record') | escaped_json }}">
+  </roles-popover>
+</div>
 <hr>
 <resource-permissions-view title="{% trans %}User roles{% endtrans %}"
                            placeholder="{% trans %}No users.{% endtrans %}"

@@ -13,9 +13,9 @@
    - limitations under the License. -->
 
 <template>
-  <popover-toggle toggle-class="btn btn-light" :title="$t('Role permissions')" v-if="roles.length > 0">
+  <popover-toggle :toggle-class="toggleClasses" :title="$t('Roles')" v-if="roles.length > 0">
     <template #toggle>
-      <i class="fa-solid fa-circle-info"></i> {{ $t('Role permissions') }}
+      <i class="fa-solid fa-circle-info"></i> {{ $t('Roles') }}
     </template>
     <template #content>
       <div v-for="(role, index) in roles" :key="role.name">
@@ -37,6 +37,16 @@
 export default {
   props: {
     roles: Array,
+    smallLayout: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  computed: {
+    toggleClasses() {
+      const baseClasses = 'btn btn-light';
+      return this.smallLayout ? `${baseClasses} btn-sm` : baseClasses;
+    },
   },
 };
 </script>

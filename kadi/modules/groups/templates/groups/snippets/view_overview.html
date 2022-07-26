@@ -43,4 +43,10 @@
                            endpoint="{{ url_for('api.get_group_members', id=group.id) }}"
                            :creator="{{ group.user_id }}"
                            :per-page="9">
+  <template #default="props">
+    <div class="col-md-8 d-flex justify-content-md-end mb-4 mb-md-0">
+      <roles-popover class="my-1" :small-layout="true" :roles="{{ get_object_roles('group') | escaped_json }}">
+      </roles-popover>
+    </div>
+  </template>
 </resource-permissions-view>

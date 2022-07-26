@@ -15,10 +15,15 @@
 <template>
   <dynamic-pagination :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage" :enable-filter="enableFilter">
     <template #default="paginationProps">
-      <p>
-        <strong>{{ title }}</strong>
-        <span class="badge badge-pill badge-light text-muted border border-muted">{{ paginationProps.total }}</span>
-      </p>
+      <div class="row">
+        <div class="col-md-4">
+          <p>
+            <strong>{{ title }}</strong>
+            <span class="badge badge-pill badge-light text-muted border border-muted">{{ paginationProps.total }}</span>
+          </p>
+        </div>
+        <slot></slot>
+      </div>
       <card-deck :items="paginationProps.items">
         <template #default="props">
           <div class="card-body py-2">
