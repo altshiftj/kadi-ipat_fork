@@ -29,19 +29,6 @@
         {{ render_csrf() }}
 
         {% snippet "resources/submit", resource=template, form=form, delete_text=_("Delete template"), pos="top" %}
-
-        <h5 class="font-weight-bold mb-0">{% trans %}Metadata{% endtrans %}</h5>
-        <small class="text-muted">{% trans %}The metadata of the template itself.{% endtrans %}</small>
-        <hr class="mt-0">
-
-        {% include "templates/snippets/base_template_form.html" %}
-
-        <h5 class="font-weight-bold mb-0">{% trans %}Template data{% endtrans %}</h5>
-        <small class="text-muted">
-          {% trans %}The actual content of this template, depending on its type.{% endtrans %}
-        </small>
-        <hr class="mt-0">
-
         {% include "templates/snippets/{}_template_form.html".format(template.type) %}
         {% snippet "resources/submit", resource=template, form=form, delete_text=_("Delete template"), pos="bottom" %}
       </submission-form>

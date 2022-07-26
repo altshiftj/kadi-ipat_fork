@@ -12,6 +12,8 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
+{% include "templates/snippets/base_template_form.html" %}
+
 <extras-field template-endpoint="{{ url_for('api.select_templates', type='extras') }}"
               :field="{{ form.extras }}"
               :edit-extra-keys="kadi.js_resources.edit_extra_keys"

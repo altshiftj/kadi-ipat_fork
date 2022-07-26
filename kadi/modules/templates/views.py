@@ -205,9 +205,7 @@ def edit_template(id, qparams):
 def view_template(id):
     """Page to view a template."""
     template = Template.query.get_active_or_404(id)
-    return render_template(
-        "templates/view_template.html", template=template, TemplateType=TemplateType
-    )
+    return render_template("templates/view_template.html", template=template)
 
 
 @bp.route("/<int:id>/permissions", methods=["GET", "POST"])

@@ -12,6 +12,10 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
+<h5 class="font-weight-bold mb-0">{% trans %}Metadata{% endtrans %}</h5>
+<small class="text-muted">{% trans %}The metadata of the template itself.{% endtrans %}</small>
+<hr class="mt-0">
+
 <text-field :field="titleField" @input="title = $event"></text-field>
 <identifier-field :field="{{ form.identifier }}" :input="title"></identifier-field>
 <markdown-field :field="{{ form.description }}"
@@ -19,3 +23,9 @@
                 image-endpoint="{{ url_for('api.select_files', images=True) }}">
 </markdown-field>
 <select-field :field="{{ form.visibility }}"></select-field>
+
+<h5 class="font-weight-bold mb-0">{% trans %}Template data{% endtrans %}</h5>
+<small class="text-muted">
+  {% trans %}The actual content of this template, depending on its type.{% endtrans %}
+</small>
+<hr class="mt-0">
