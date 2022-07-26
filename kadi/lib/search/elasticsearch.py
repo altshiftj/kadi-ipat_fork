@@ -13,9 +13,8 @@
 # limitations under the License.
 from elasticsearch import Elasticsearch as _Elasticsearch
 from elasticsearch.exceptions import ImproperlyConfigured
-from flask import _app_ctx_stack
 from flask import current_app
-from flask.globals import _app_ctx_err_msg
+from flask import g
 
 
 class Elasticsearch:
@@ -47,29 +46,22 @@ class Elasticsearch:
         app.config.setdefault("ELASTICSEARCH_ENABLE_FALLBACK", False)
 
     def __getattr__(self, attr):
-        ctx = _app_ctx_stack.top
+        if not hasattr(g, "_elasticsearch"):
+            hosts = current_app.config["ELASTICSEARCH_HOSTS"]
 
-        if ctx is not None:
-            if not hasattr(ctx, "elasticsearch"):
-                hosts = current_app.config["ELASTICSEARCH_HOSTS"]
+            if isinstance(hosts, str):
+                hosts = [hosts]
+            elif not hosts:
+                hosts = []
 
-                if isinstance(hosts, str):
-                    hosts = [hosts]
-                elif not hosts:
-                    hosts = []
+            try:
+                g._elasticsearch = _Elasticsearch(
+                    hosts=hosts, **current_app.config["ELASTICSEARCH_CONFIG"]
+                )
+            except ImproperlyConfigured as e:
+                raise RuntimeError("Elasticsearch is configured incorrectly.") from e
 
-                try:
-                    ctx.elasticsearch = _Elasticsearch(
-                        hosts=hosts, **current_app.config["ELASTICSEARCH_CONFIG"]
-                    )
-                except ImproperlyConfigured as e:
-                    raise RuntimeError(
-                        "Elasticsearch is configured incorrectly."
-                    ) from e
-
-            return getattr(ctx.elasticsearch, attr)
-
-        raise RuntimeError(_app_ctx_err_msg)
+        return getattr(g._elasticsearch, attr)
 
 
 es = Elasticsearch()
