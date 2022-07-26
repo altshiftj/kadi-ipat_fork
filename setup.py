@@ -64,6 +64,7 @@ setup(
         ],
         "kadi_plugins": [
             "zenodo=kadi.plugins.zenodo.plugin",
+            "influxdb=kadi.plugins.influxdb.plugin",
         ],
     },
 )
