@@ -15,7 +15,7 @@
 {% set can_update_template = has_permission(current_user, "update", "template", template.id) %}
 
 <div class="d-flex justify-content-between">
-  <div class="d-lg-inline d-flex flex-column">
+  <div class="d-md-inline d-flex flex-column">
     <a href="{{ url_for('templates.edit_template', id=template.id) }}"
        class="btn btn-sm btn-primary my-1{% if not can_update_template %} disabled{% endif %}">
       <i class="fa-solid fa-pencil"></i> {% trans %}Edit template{% endtrans %}
@@ -24,13 +24,17 @@
        class="btn btn-sm btn-primary my-1{% if not can_create_templates %} disabled{% endif %}">
       <i class="fa-solid fa-copy"></i> {% trans %}Copy template{% endtrans %}
     </a>
+    <a href="{{ url_for('records.new_record', template=template.id) }}"
+       class="btn btn-sm btn-primary my-1{% if not can_create_records %} disabled{% endif %}">
+      {% trans %}Apply template{% endtrans %}
+    </a>
   </div>
-  <div class="d-lg-inline d-flex flex-column">
+  <div class="d-md-inline d-flex flex-column">
     <div class="btn-group my-1">
       <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">
         {% trans %}Export as{% endtrans %}
       </button>
-      <div class="dropdown-menu">
+      <div class="dropdown-menu dropdown-menu-right">
         {% for export_type, title in const.EXPORT_TYPES["template"].items() %}
           <a href="{{ url_for('templates.export_template', id=template.id, export_type=export_type) }}"
              class="dropdown-item">
@@ -39,10 +43,6 @@
         {% endfor %}
       </div>
     </div>
-    <a href="{{ url_for('records.new_record', template=template.id) }}"
-       class="btn btn-sm btn-primary my-1{% if not can_create_records %} disabled{% endif %}">
-      {% trans %}Apply template{% endtrans %}
-    </a>
   </div>
 </div>
 <hr>
@@ -98,7 +98,9 @@
                        edit-endpoint="{{ url_for('templates.edit_template', id=template.id) }}"
                        {% endif %}
                        :extras="{{ template.data.extras | escaped_json }}">
-          <strong>Extras</strong>
+          <div class="mb-2">
+            <strong>Extras</strong>
+          </div>
         </extras-viewer>
       {% endif %}
 
@@ -109,7 +111,9 @@
                        edit-endpoint="{{ url_for('templates.edit_template', id=template.id) }}"
                        {% endif %}
                        :extras="{{ template.data | escaped_json }}">
-          <strong>Extras</strong>
+          <div class="mb-2">
+            <strong>Extras</strong>
+          </div>
         </extras-viewer>
       {% else %}
         <div class="row">

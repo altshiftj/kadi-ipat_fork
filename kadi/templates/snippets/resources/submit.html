@@ -12,13 +12,15 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
+{% set can_delete_resource = has_permission(current_user, "delete", resource.__tablename__, resource.id)  %}
+
 <div class="d-flex justify-content-between">
-  <div>
+  <div {% if can_delete_resource %}class="d-md-inline d-flex flex-column"{% endif %}>
     <submit-field class="my-1{% if pos == 'top' %} btn-sm{% endif %}" :field="{{ form.submit_quit }}"></submit-field>
     <submit-field class="my-1{% if pos == 'top' %} btn-sm{% endif %}" :field="{{ form.submit }}"></submit-field>
   </div>
   <div>
-    {% if has_permission(current_user, "delete", resource.__tablename__, resource.id) %}
+    {% if can_delete_resource %}
       <button type="button" class="btn btn-danger my-1{% if pos == 'top' %} btn-sm{% endif %}" @click="deleteResource">
         {{ delete_text }}
       </button>

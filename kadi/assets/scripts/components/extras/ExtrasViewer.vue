@@ -15,11 +15,11 @@
 <template>
   <div>
     <div v-if="!nestedType">
-      <div class="d-flex justify-content-between mb-2">
-        <div>
+      <div class="row mb-3">
+        <div class="col-md-6">
           <slot></slot>
         </div>
-        <div v-if="hasNestedType">
+        <div class="col-md-6 d-md-flex justify-content-end" v-if="hasNestedType">
           <div class="btn-group">
             <button type="button"
                     class="btn btn-link text-muted py-0 pl-0"

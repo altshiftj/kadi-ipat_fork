@@ -48,7 +48,7 @@
       <button type="button" class="btn btn-sm btn-light dropdown-toggle my-1" data-toggle="dropdown">
         {% trans %}Export as{% endtrans %}
       </button>
-      <div class="dropdown-menu">
+      <div class="dropdown-menu dropdown-menu-right">
         {% for export_type, title in const.EXPORT_TYPES["collection"].items() %}
           <a href="{{ url_for('collections.export_collection', id=collection.id, export_type=export_type) }}"
              class="dropdown-item">
@@ -62,7 +62,7 @@
         <button type="button" class="btn btn-sm btn-light dropdown-toggle my-1" data-toggle="dropdown">
           {% trans %}Publish via{% endtrans %}
         </button>
-        <div class="dropdown-menu">
+        <div class="dropdown-menu dropdown-menu-right">
           {% for provider in publication_providers %}
             <a href="{{ url_for('collections.publish_collection', id=collection.id, provider=provider.name) }}"
                class="dropdown-item">

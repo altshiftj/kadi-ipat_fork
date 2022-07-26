@@ -15,7 +15,7 @@
 {% set can_update_record = has_permission(current_user, "update", "record", record.id) %}
 
 <div class="d-flex justify-content-between">
-  <div class="d-lg-inline d-flex flex-column">
+  <div class="d-md-inline d-flex flex-column">
     <a href="{{ url_for('records.edit_record', id=record.id) }}"
        class="btn btn-sm btn-primary my-1{% if not can_update_record %} disabled{% endif %}">
       <i class="fa-solid fa-pencil"></i> {% trans %}Edit record{% endtrans %}
@@ -25,12 +25,12 @@
       <i class="fa-solid fa-copy"></i> {% trans %}Copy record{% endtrans %}
     </a>
   </div>
-  <div class="d-lg-inline d-flex flex-column">
+  <div class="d-md-inline d-flex flex-column">
     <div class="btn-group my-1">
       <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">
         {% trans %}Export as{% endtrans %}
       </button>
-      <div class="dropdown-menu">
+      <div class="dropdown-menu dropdown-menu-right">
         {% for export_type, title in const.EXPORT_TYPES["record"].items() %}
           <a href="{{ url_for('records.export_record', id=record.id, export_type=export_type) }}" class="dropdown-item">
             {{ title }}
@@ -43,7 +43,7 @@
         <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">
           {% trans %}Publish via{% endtrans %}
         </button>
-        <div class="dropdown-menu">
+        <div class="dropdown-menu dropdown-menu-right">
           {% for provider in publication_providers %}
             <a href="{{ url_for('records.publish_record', id=record.id, provider=provider.name) }}"
                class="dropdown-item">
