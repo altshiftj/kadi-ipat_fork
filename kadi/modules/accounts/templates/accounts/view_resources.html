@@ -28,80 +28,92 @@
         {% trans %}Records{% endtrans %}
       </template>
       <template #records-body>
-        <resource-view title="{% trans %}Created records{% endtrans %}"
-                       placeholder="{% trans %}No records.{% endtrans %}"
-                       endpoint="{{ url_for('api.get_user_records', id=user.id) }}"
-                       {% if user != current_user %}:per-page="6"{% endif %}>
-          {% snippet "advanced_search", _module="accounts", endpoint="records.records", user=user %}
-        </resource-view>
-        {% if user != current_user %}
-          <hr>
+        {% if user == current_user %}
+          <resource-view title="{% trans %}Favorite records{% endtrans %}"
+                         placeholder="{% trans %}No records.{% endtrans %}"
+                         endpoint="{{ url_for('api.get_favorite_resources', resource_type='record') }}">
+          </resource-view>
+        {% else %}
           <resource-view title="{% trans %}Records shared with this user{% endtrans %}"
                          placeholder="{% trans %}No records.{% endtrans %}"
-                         endpoint="{{ url_for('api.get_user_records', id=user.id, shared=True) }}"
-                         :per-page="6">
+                         endpoint="{{ url_for('api.get_user_records', id=user.id, shared=True) }}">
           </resource-view>
         {% endif %}
+        <hr>
+        <resource-view title="{% trans %}Created records{% endtrans %}"
+                       placeholder="{% trans %}No records.{% endtrans %}"
+                       endpoint="{{ url_for('api.get_user_records', id=user.id) }}">
+          {% snippet "advanced_search", _module="accounts", endpoint="records.records", user=user %}
+        </resource-view>
       </template>
 
       <template #collections-head>
         {% trans %}Collections{% endtrans %}
       </template>
       <template #collections-body>
-        <resource-view title="{% trans %}Created collections{% endtrans %}"
-                       placeholder="{% trans %}No collections.{% endtrans %}"
-                       endpoint="{{ url_for('api.get_user_collections', id=user.id) }}"
-                       {% if user != current_user %}:per-page="6"{% endif %}>
-          {% snippet "advanced_search", _module="accounts", endpoint="collections.collections", user=user %}
-        </resource-view>
-        {% if user != current_user %}
-          <hr>
+        {% if user == current_user %}
+          <resource-view title="{% trans %}Favorite collections{% endtrans %}"
+                         placeholder="{% trans %}No collections.{% endtrans %}"
+                         endpoint="{{ url_for('api.get_favorite_resources', resource_type='collection') }}">
+          </resource-view>
+        {% else %}
           <resource-view title="{% trans %}Collections shared with this user{% endtrans %}"
                          placeholder="{% trans %}No collections.{% endtrans %}"
-                         endpoint="{{ url_for('api.get_user_collections', id=user.id, shared=True) }}"
-                         :per-page="6">
+                         endpoint="{{ url_for('api.get_user_collections', id=user.id, shared=True) }}">
           </resource-view>
         {% endif %}
+        <hr>
+        <resource-view title="{% trans %}Created collections{% endtrans %}"
+                       placeholder="{% trans %}No collections.{% endtrans %}"
+                       endpoint="{{ url_for('api.get_user_collections', id=user.id) }}">
+          {% snippet "advanced_search", _module="accounts", endpoint="collections.collections", user=user %}
+        </resource-view>
       </template>
 
       <template #templates-head>
         {% trans %}Templates{% endtrans %}
       </template>
       <template #templates-body>
-        <resource-view title="{% trans %}Created templates{% endtrans %}"
-                       placeholder="{% trans %}No templates.{% endtrans %}"
-                       endpoint="{{ url_for('api.get_user_templates', id=user.id) }}"
-                       {% if user != current_user %}:per-page="6"{% endif %}>
-          {% snippet "advanced_search", _module="accounts", endpoint="templates.templates", user=user %}
-        </resource-view>
-        {% if user != current_user %}
-          <hr>
+        {% if user == current_user %}
+          <resource-view title="{% trans %}Favorite templates{% endtrans %}"
+                         placeholder="{% trans %}No templates.{% endtrans %}"
+                         endpoint="{{ url_for('api.get_favorite_resources', resource_type='template') }}">
+          </resource-view>
+        {% else %}
           <resource-view title="{% trans %}Templates shared with this user{% endtrans %}"
                          placeholder="{% trans %}No templates.{% endtrans %}"
-                         endpoint="{{ url_for('api.get_user_templates', id=user.id, shared=True) }}"
-                         :per-page="6">
+                         endpoint="{{ url_for('api.get_user_templates', id=user.id, shared=True) }}">
           </resource-view>
         {% endif %}
+        <hr>
+        <resource-view title="{% trans %}Created templates{% endtrans %}"
+                       placeholder="{% trans %}No templates.{% endtrans %}"
+                       endpoint="{{ url_for('api.get_user_templates', id=user.id) }}">
+          {% snippet "advanced_search", _module="accounts", endpoint="templates.templates", user=user %}
+        </resource-view>
       </template>
 
       <template #groups-head>
         {% trans %}Groups{% endtrans %}
       </template>
       <template #groups-body>
-        <resource-view title="{% trans %}Created groups{% endtrans %}"
-                       placeholder="{% trans %}No groups.{% endtrans %}"
-                       endpoint="{{ url_for('api.get_user_groups', id=user.id) }}"
-                       {% if user != current_user %}:per-page="6"{% endif %}>
-          {% snippet "advanced_search", _module="accounts", endpoint="groups.groups", user=user %}
-        </resource-view>
-        {% if user != current_user %}
-          <hr>
+        {% if user == current_user %}
+          <resource-view title="{% trans %}Favorite groups{% endtrans %}"
+                         placeholder="{% trans %}No groups.{% endtrans %}"
+                         endpoint="{{ url_for('api.get_favorite_resources', resource_type='group') }}">
+          </resource-view>
+        {% else %}
           <resource-view title="{% trans %}Common groups{% endtrans %}"
                          placeholder="{% trans %}No groups.{% endtrans %}"
-                         endpoint="{{ url_for('api.get_user_groups', id=user.id, common=True) }}"
-                         :per-page="6">
+                         endpoint="{{ url_for('api.get_user_groups', id=user.id, common=True) }}">
           </resource-view>
         {% endif %}
+        <hr>
+        <resource-view title="{% trans %}Created groups{% endtrans %}"
+                       placeholder="{% trans %}No groups.{% endtrans %}"
+                       endpoint="{{ url_for('api.get_user_groups', id=user.id) }}">
+          {% snippet "advanced_search", _module="accounts", endpoint="groups.groups", user=user %}
+        </resource-view>
       </template>
     </nav-tabs>
   </div>

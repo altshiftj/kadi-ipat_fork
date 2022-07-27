@@ -17,6 +17,17 @@ from tests.modules.utils import check_api_patch_subject_resource_role
 from tests.utils import check_api_response
 
 
+def test_toggle_favorite_record(client, dummy_record, dummy_user, user_session):
+    """Test the internal "api.toggle_favorite_record" endpoint."""
+    with user_session():
+        response = client.patch(
+            url_for("api.toggle_favorite_record", id=dummy_record.id)
+        )
+
+        check_api_response(response, status_code=204)
+        assert dummy_record.is_favorite(user=dummy_user)
+
+
 def test_edit_record(api_client, dummy_access_token, dummy_record):
     """Test the "api.edit_record" endpoint."""
     response = api_client(dummy_access_token).patch(

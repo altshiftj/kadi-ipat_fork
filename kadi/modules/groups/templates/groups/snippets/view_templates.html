@@ -14,5 +14,6 @@
 
 <resource-view title="{% trans %}Templates shared with this group{% endtrans %}"
                placeholder="{% trans %}No templates.{% endtrans %}"
-               endpoint="{{ url_for('api.get_group_templates', id=group.id) }}">
+               endpoint="{{ url_for('api.get_group_templates', id=group.id) }}"
+               :per-page="9">
 </resource-view>

@@ -45,6 +45,7 @@ from kadi.lib.config.models import ConfigItem
 from kadi.lib.conversion import truncate
 from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import StateTimestampMixin
+from kadi.lib.favorites.models import Favorite
 from kadi.lib.format import duration
 from kadi.lib.format import filesize
 from kadi.lib.licenses.models import License
@@ -434,6 +435,7 @@ def _init_shell_context(app):
             Chunk,
             Collection,
             ConfigItem,
+            Favorite,
             File,
             Group,
             Identity,

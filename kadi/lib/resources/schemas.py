@@ -17,8 +17,8 @@ from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
 
 
-class ResourceSchema(KadiSchema):
-    """Schema to represent some common attributes of resources.
+class BasicResourceSchema(KadiSchema):
+    """Schema to represent the basic attributes of resources.
 
     Currently, these resources may refer to instances of :class:`.Record`,
     :class:`.Collection`, :class:`.Template` or :class:`.Group`.
@@ -29,6 +29,8 @@ class ResourceSchema(KadiSchema):
     title = fields.String(dump_only=True)
 
     identifier = fields.String(dump_only=True)
+
+    visibility = fields.String(dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
 
@@ -48,8 +50,8 @@ class ResourceSchema(KadiSchema):
         }
 
 
-class DeletedResourceSchema(ResourceSchema):
-    """Schema to represent some common attributes of deleted resources."""
+class DeletedResourceSchema(BasicResourceSchema):
+    """Schema to represent the basic attributes of deleted resources."""
 
     last_modified = fields.DateTime(dump_only=True, data_key="deleted_at")
 

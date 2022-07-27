@@ -13,6 +13,7 @@
 # limitations under the License.
 import pytest
 
+from kadi.lib.favorites.models import Favorite
 from kadi.lib.permissions.models import Role
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import UserState
@@ -28,6 +29,27 @@ def test_preview_user_image(client, dummy_image, dummy_user, user_session):
         response = client.get(url_for("api.preview_user_image", id=dummy_user.id))
         check_api_response(response, content_type="image/jpeg")
         response.close()
+
+
+def test_get_favorite_resources(client, dummy_record, dummy_user, user_session):
+    """Test the internal "api.get_favorite_resources" endpoint."""
+    object_name = "record"
+
+    Favorite.create(user=dummy_user, object=object_name, object_id=dummy_record.id)
+
+    with user_session():
+        response = client.get(
+            url_for("api.get_favorite_resources", resource_type="test")
+        )
+
+        check_api_response(response, status_code=404)
+
+        response = client.get(
+            url_for("api.get_favorite_resources", resource_type=object_name)
+        )
+
+        check_api_response(response)
+        assert response.get_json()["items"][0]["id"] == dummy_record.id
 
 
 def test_select_users(client, user_session):

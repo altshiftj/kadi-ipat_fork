@@ -68,6 +68,15 @@ Exceptions
 .. automodule:: kadi.lib.exceptions
     :members:
 
+Favorites
+---------
+
+.. automodule:: kadi.lib.favorites.core
+    :members:
+
+.. automodule:: kadi.lib.favorites.models
+    :members:
+
 Format
 ------
 

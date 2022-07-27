@@ -54,7 +54,7 @@ export default {
     placeholder: String,
     perPage: {
       type: Number,
-      default: 9,
+      default: 6,
     },
     enableFilter: {
       type: Boolean,

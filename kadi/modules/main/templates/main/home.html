@@ -98,7 +98,19 @@
     </div>
   {% endif %}
 
-  <div v-if="kadi.js_resources.resources.length > 0">
+  <div :class="{'mb-4': kadi.js_resources.latest_resources.length > 0}"
+       v-if="kadi.js_resources.favorite_resources.length > 0">
+    <div class="d-flex justify-content-between">
+      <h4 class="mb-3">
+        <strong>{% trans %}Favorites{% endtrans %}</strong>
+      </h4>
+      <a href="{{ url_for('accounts.view_resources', id=current_user.id) }}">
+        <strong>{% trans %}View all{% endtrans %}</strong>
+      </a>
+    </div>
+    <resource-index-view :resources="kadi.js_resources.favorite_resources"></resource-index-view>
+  </div>
+  <div v-if="kadi.js_resources.latest_resources.length > 0">
     <div class="d-flex justify-content-between">
       <h4 class="mb-3">
         <strong>{% trans %}Latest updates{% endtrans %}</strong>
@@ -107,7 +119,7 @@
         <strong>{% trans %}Configure{% endtrans %}</strong>
       </a>
     </div>
-    <div v-for="(resource, index) in kadi.js_resources.resources">
+    <div v-for="(resource, index) in kadi.js_resources.latest_resources">
       <div class="d-flex justify-content-between">
         <h5>
           <strong>{$ resource.title $}</strong>
@@ -117,7 +129,7 @@
         </a>
       </div>
       <resource-index-view :resources="resource.items"></resource-index-view>
-      <br v-if="index < kadi.js_resources.resources.length - 1">
+      <br v-if="index < kadi.js_resources.latest_resources.length - 1">
     </div>
   </div>
 {% endblock %}

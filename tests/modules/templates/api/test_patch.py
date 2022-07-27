@@ -16,6 +16,17 @@ from tests.modules.utils import check_api_patch_subject_resource_role
 from tests.utils import check_api_response
 
 
+def test_toggle_favorite_template(client, dummy_template, dummy_user, user_session):
+    """Test the internal "api.toggle_favorite_template" endpoint."""
+    with user_session():
+        response = client.patch(
+            url_for("api.toggle_favorite_template", id=dummy_template.id)
+        )
+
+        check_api_response(response, status_code=204)
+        assert dummy_template.is_favorite(user=dummy_user)
+
+
 def test_edit_template(api_client, dummy_access_token, dummy_template):
     """Test the "api.edit_template" endpoint."""
     response = api_client(dummy_access_token).patch(

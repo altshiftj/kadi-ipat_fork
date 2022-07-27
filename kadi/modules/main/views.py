@@ -21,7 +21,8 @@ from flask_login import login_required
 import kadi.lib.constants as const
 from .blueprint import bp
 from .forms import LegalsAcceptanceForm
-from .utils import get_home_page_resources
+from .utils import get_favorite_resources
+from .utils import get_latest_resources
 from kadi import __version__
 from kadi.ext.db import db
 from kadi.lib.config.core import get_sys_config
@@ -47,7 +48,8 @@ def index():
         preferred_locale=preferred_locale,
         js_resources={
             "version": __version__,
-            "resources": get_home_page_resources(),
+            "favorite_resources": get_favorite_resources(),
+            "latest_resources": get_latest_resources(),
         },
     )
 

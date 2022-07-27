@@ -20,6 +20,7 @@ from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.resources.api import remove_link
 from kadi.lib.resources.api import remove_role
+from kadi.lib.resources.api import toggle_favorite_resource
 from tests.utils import check_api_response
 
 
@@ -60,7 +61,7 @@ def test_remove_link(dummy_collection, dummy_record, dummy_user, new_user):
     assert not dummy_record.collections.all()
 
 
-def test_add_role(dummy_collection, dummy_record, dummy_user, new_group, new_user):
+def test_add_role(dummy_record, dummy_user, new_group, new_user):
     """Test if adding roles via the API works correctly."""
     user = new_user()
     object_name = "record"
@@ -88,7 +89,7 @@ def test_add_role(dummy_collection, dummy_record, dummy_user, new_group, new_use
     assert not group.roles.filter(Role.object == object_name).all()
 
 
-def test_remove_role(dummy_collection, dummy_record, dummy_user, new_user):
+def test_remove_role(dummy_record, dummy_user, new_user):
     """Test if removing roles via the API works correctly."""
     user = new_user()
     object_name = "record"
@@ -110,7 +111,7 @@ def test_remove_role(dummy_collection, dummy_record, dummy_user, new_user):
     assert not user.roles.filter(Role.object == object_name).all()
 
 
-def test_change_role(db, dummy_collection, dummy_record, dummy_user, new_user):
+def test_change_role(db, dummy_record, dummy_user, new_user):
     """Test if changing roles via the API works correctly."""
     user = new_user()
     object_name = "record"
@@ -141,6 +142,17 @@ def test_change_role(db, dummy_collection, dummy_record, dummy_user, new_user):
 
     check_api_response(response, status_code=400)
     assert user.roles.filter(Role.object == object_name).one().name == "editor"
+
+
+def test_toggle_favorite_resource(dummy_record, dummy_user):
+    """Test if toggling the favorite state of a resource works correctly."""
+    assert not dummy_user.favorites.all()
+
+    toggle_favorite_resource(resource=dummy_record, user=dummy_user)
+    assert dummy_user.favorites.one()
+
+    toggle_favorite_resource(resource=dummy_record, user=dummy_user)
+    assert not dummy_user.favorites.all()
 
 
 def test_get_resource_user_roles(dummy_group, dummy_record, dummy_user, new_user):

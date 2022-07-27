@@ -72,6 +72,9 @@
         </div>
       </div>
     {% endif %}
+    <favorite-resource favorite-endpoint="{{ url_for('api.toggle_favorite_collection', id=collection.id) }}"
+                       :is-favorite="{{ collection.is_favorite() | escaped_json }}">
+    </favorite-resource>
   </div>
 </div>
 <hr>
@@ -97,7 +100,8 @@
 <hr>
 <resource-view title="{% trans %}Records{% endtrans %}"
                placeholder="{% trans %}No records.{% endtrans %}"
-               :endpoint="getRecordsEndpoint">
+               :endpoint="getRecordsEndpoint"
+               :per-page="9">
   <template #default="props">
     <div class="col-md-4 offset-md-4 mb-4 mb-md-0" v-if="props.total > 0">
       <a class="btn btn-sm btn-block btn-light" :href="searchRecordsEndpoint">

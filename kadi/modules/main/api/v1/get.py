@@ -26,7 +26,7 @@ from kadi.lib.conversion import normalize
 from kadi.lib.db import escape_like
 from kadi.lib.licenses.schemas import LicenseSchema
 from kadi.lib.permissions.utils import get_object_roles
-from kadi.lib.resources.core import RESOURCE_TYPES
+from kadi.lib.resources import RESOURCE_TYPES
 from kadi.lib.resources.schemas import DeletedResourceSchema
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import paginated

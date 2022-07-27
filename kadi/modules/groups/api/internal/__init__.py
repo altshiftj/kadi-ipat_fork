@@ -13,3 +13,4 @@
 # limitations under the License.
 from . import delete
 from . import get
+from . import patch

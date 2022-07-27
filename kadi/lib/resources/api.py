@@ -22,6 +22,7 @@ from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.db import escape_like
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.lib.favorites.core import toggle_favorite
 from kadi.lib.permissions.core import add_role as _add_role
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
@@ -179,6 +180,27 @@ def change_role(subject, resource, role_name):
             return json_error_response(400, description=str(e))
 
     return json_error_response(409, description="Error changing role.")
+
+
+def toggle_favorite_resource(resource, user=None):
+    """Toggle the favorite state of a resource.
+
+    Uses :func:`toggle_favorite` with the type and ID of the given resource.
+
+    Note that this function issues a database commit.
+
+    :param resource: The resource whose favorite state should be toggled. An instance of
+        :class:`.Record`, :class:`.Collection`, :class:`.Template` or :class:`.Group`.
+    :param user: (optional) The user the favorite resource belongs to. Defaults to the
+        current user.
+    :return: A JSON response indicating the success of the operation.
+    """
+    user = user if user is not None else current_user
+
+    toggle_favorite(resource.__tablename__, resource.id, user=user)
+
+    db.session.commit()
+    return json_response(204)
 
 
 def get_selected_resources(

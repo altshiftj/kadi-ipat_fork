@@ -58,10 +58,6 @@ export default {
       type: Boolean,
       default: true,
     },
-    enableDescription: {
-      type: Boolean,
-      default: true,
-    },
   },
 };
 </script>

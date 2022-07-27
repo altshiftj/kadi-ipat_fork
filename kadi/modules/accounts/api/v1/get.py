@@ -31,7 +31,7 @@ from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.permissions.core import get_permitted_objects
-from kadi.lib.resources.core import RESOURCE_TYPES
+from kadi.lib.resources import RESOURCE_TYPES
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for

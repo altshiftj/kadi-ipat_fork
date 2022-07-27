@@ -18,6 +18,7 @@ import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import StateTimestampMixin
+from kadi.lib.favorites.core import FavoriteMixin
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum
@@ -35,7 +36,9 @@ class GroupState(StringEnum):
     __values__ = [const.MODEL_STATE_ACTIVE, const.MODEL_STATE_DELETED]
 
 
-class Group(SimpleReprMixin, SearchableMixin, StateTimestampMixin, db.Model):
+class Group(
+    SimpleReprMixin, SearchableMixin, StateTimestampMixin, FavoriteMixin, db.Model
+):
     """Model to represent groups."""
 
     class Meta:

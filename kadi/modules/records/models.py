@@ -30,6 +30,7 @@ from kadi.lib.db import NestedTransaction
 from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import StateTimestampMixin
 from kadi.lib.db import unique_constraint
+from kadi.lib.favorites.core import FavoriteMixin
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.storage.core import get_storage
 from kadi.lib.tags.core import TaggingMixin
@@ -50,7 +51,12 @@ class RecordState(StringEnum):
 
 
 class Record(
-    SimpleReprMixin, SearchableMixin, StateTimestampMixin, TaggingMixin, db.Model
+    SimpleReprMixin,
+    SearchableMixin,
+    StateTimestampMixin,
+    FavoriteMixin,
+    TaggingMixin,
+    db.Model,
 ):
     """Model to represent records."""
 

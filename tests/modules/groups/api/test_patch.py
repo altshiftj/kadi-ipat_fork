@@ -16,6 +16,15 @@ from tests.modules.utils import check_api_patch_subject_resource_role
 from tests.utils import check_api_response
 
 
+def test_toggle_favorite_group(client, dummy_group, dummy_user, user_session):
+    """Test the internal "api.toggle_favorite_group" endpoint."""
+    with user_session():
+        response = client.patch(url_for("api.toggle_favorite_group", id=dummy_group.id))
+
+        check_api_response(response, status_code=204)
+        assert dummy_group.is_favorite(user=dummy_user)
+
+
 def test_edit_group(api_client, dummy_access_token, dummy_group):
     """Test the "api.edit_group" endpoint."""
     response = api_client(dummy_access_token).patch(

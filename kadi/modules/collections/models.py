@@ -17,6 +17,7 @@ import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import StateTimestampMixin
+from kadi.lib.favorites.core import FavoriteMixin
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.tags.core import TaggingMixin
 from kadi.lib.utils import SimpleReprMixin
@@ -36,7 +37,12 @@ class CollectionState(StringEnum):
 
 
 class Collection(
-    SimpleReprMixin, SearchableMixin, StateTimestampMixin, TaggingMixin, db.Model
+    SimpleReprMixin,
+    SearchableMixin,
+    StateTimestampMixin,
+    FavoriteMixin,
+    TaggingMixin,
+    db.Model,
 ):
     """Model to represent collections."""
 

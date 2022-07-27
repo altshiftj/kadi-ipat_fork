@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-07-26 15:11+0200\n"
+"POT-Creation-Date: 2022-07-27 10:41+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -570,6 +570,21 @@ msgid "Extras"
 msgstr ""
 
 msgid "Failure"
+msgstr ""
+
+msgid "Favorite collections"
+msgstr ""
+
+msgid "Favorite groups"
+msgstr ""
+
+msgid "Favorite records"
+msgstr ""
+
+msgid "Favorite templates"
+msgstr ""
+
+msgid "Favorites"
 msgstr ""
 
 msgid "File deleted successfully."

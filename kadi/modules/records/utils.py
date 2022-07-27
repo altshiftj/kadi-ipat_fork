@@ -118,8 +118,8 @@ def search_records(
             ]
     :param user: (optional) The user to check for any permissions regarding the searched
         records. Defaults to the current user.
-    :return: A tuple containing a list of the search results and the total amount of
-        hits.
+    :return: The search results as returned by
+        :func:`kadi.lib.resources.utils.search_resources`.
     """
     user = user if user is not None else current_user
 

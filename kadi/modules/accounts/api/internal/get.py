@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import abort
 from flask import current_app
 from flask import redirect
 from flask import render_template
@@ -18,17 +19,23 @@ from flask import send_file
 from flask_login import current_user
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
+from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.db import get_class_by_tablename
+from kadi.lib.favorites.models import Favorite
+from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import get_user_roles
+from kadi.lib.resources import RESOURCE_TYPES
 from kadi.lib.storage.misc import create_misc_storage
+from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
@@ -59,6 +66,42 @@ def preview_user_image(id):
             )
 
     return json_error_response(404)
+
+
+@bp.get("/users/favorites/<resource_type>", v=None)
+@login_required
+@internal
+@paginated
+def get_favorite_resources(resource_type, page, per_page):
+    """Get all favorited resources of a specific type of the current user."""
+    if resource_type not in RESOURCE_TYPES:
+        abort(404)
+
+    model = RESOURCE_TYPES[resource_type]["model"]
+    schema = RESOURCE_TYPES[resource_type]["schema"]
+
+    paginated_resources = (
+        get_permitted_objects(current_user, "read", resource_type)
+        .filter(
+            model.state == const.MODEL_STATE_ACTIVE,
+            model.id.in_(
+                current_user.favorites.filter(
+                    Favorite.object == resource_type
+                ).with_entities(Favorite.object_id)
+            ),
+        )
+        .order_by(model.last_modified.desc())
+        .paginate(page, per_page, False)
+    )
+
+    data = {
+        "items": schema(many=True).dump(paginated_resources.items),
+        **create_pagination_data(
+            paginated_resources.total, page, per_page, resource_type=resource_type
+        ),
+    }
+
+    return json_response(200, data)
 
 
 @bp.get("/users/select", v=None)

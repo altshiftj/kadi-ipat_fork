@@ -23,8 +23,8 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.permissions.core import get_permitted_objects
-from kadi.lib.resources.core import RESOURCE_TYPES
-from kadi.lib.resources.schemas import ResourceSchema
+from kadi.lib.resources import RESOURCE_TYPES
+from kadi.lib.resources.schemas import BasicResourceSchema
 from kadi.lib.web import qparam
 from kadi.modules.main.utils import get_licenses
 from kadi.modules.main.utils import get_tags
@@ -96,7 +96,7 @@ def search_resources(qparams):
         model = resource_meta["model"]
 
         resources_query = (
-            get_permitted_objects(current_user, "read", model.__tablename__)
+            get_permitted_objects(current_user, "read", resource_type)
             .filter(
                 model.state == const.MODEL_STATE_ACTIVE,
                 model.identifier.ilike(f"%{escape_like(qparams['query'])}%"),
@@ -119,4 +119,4 @@ def search_resources(qparams):
         .limit(5)
     )
 
-    return json_response(200, ResourceSchema(many=True).dump(resources))
+    return json_response(200, BasicResourceSchema(many=True).dump(resources))

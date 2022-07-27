@@ -16,9 +16,10 @@ from flask_login import current_user
 import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import escape_like
+from kadi.lib.favorites.models import Favorite
 from kadi.lib.licenses.models import License
 from kadi.lib.permissions.core import get_permitted_objects
-from kadi.lib.resources.core import RESOURCE_TYPES
+from kadi.lib.resources import RESOURCE_TYPES
 from kadi.lib.tags.models import Tag
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
@@ -85,6 +86,74 @@ def get_licenses(filter_term=""):
     ).order_by(License.title)
 
 
+def get_favorite_resources(max_items=6, user=None):
+    """Get a list of serialized resources favorited by the given user.
+
+    :param max_items: (optional) The maximum number of resource to return.
+    :param user: (optional) The user the favorite resources belong to. Defaults to the
+        current user.
+    :return: The serialized resources as a list of dictionaries, each resource
+        additionally containing its type in a human-readable manner as ``pretty_type``.
+    """
+    user = user if user is not None else current_user
+
+    resource_queries = []
+
+    for resource_type, resource_meta in RESOURCE_TYPES.items():
+        favorite_ids_query = user.favorites.filter(
+            Favorite.object == resource_type
+        ).with_entities(Favorite.object_id)
+
+        if not favorite_ids_query.count():
+            continue
+
+        model = resource_meta["model"]
+
+        # Only query the ID, modification date and type, as the resulting resources will
+        # not be serialized as-is.
+        resources_query = (
+            get_permitted_objects(user, "read", resource_type)
+            .filter(
+                model.state == const.MODEL_STATE_ACTIVE,
+                model.id.in_(favorite_ids_query),
+            )
+            .with_entities(
+                model.id,
+                model.last_modified.label("last_modified"),
+                db.literal(resource_type).label("type"),
+            )
+        )
+
+        resource_queries.append(resources_query)
+
+    if not resource_queries:
+        return []
+
+    resources = (
+        resource_queries[0]
+        .union(*resource_queries[1:])
+        .order_by(db.desc("last_modified"))
+        .limit(max_items)
+    )
+
+    serialized_resources = []
+
+    for resource in resources:
+        resource_meta = RESOURCE_TYPES[resource.type]
+
+        model = resource_meta["model"]
+        schema = resource_meta["schema"](_internal=True)
+
+        serialized_resources.append(
+            {
+                **schema.dump(model.query.get(resource.id)),
+                "pretty_type": resource_meta["title"],
+            }
+        )
+
+    return serialized_resources
+
+
 def _get_resource_data(resource_config, user):
     resource_type = resource_config["resource"]
     resource_type_meta = RESOURCE_TYPES[resource_type]
@@ -128,13 +197,14 @@ def _get_resource_data(resource_config, user):
     }
 
 
-def get_home_page_resources(user=None):
-    """Get a list of serialized resources according to the configured home page layout.
+def get_latest_resources(user=None):
+    """Get a list of serialized resources according to their modification date.
 
     Uses the home page layout as configured via the user-specific ``"HOME_LAYOUT"``
-    config item.
+    config item to determine how many resources of each type to collect.
 
-    :param: (user) The user the layout belongs to. Defaults to the current user.
+    :param user: (optional) The user the layout belongs to. Defaults to the current
+        user.
     :return: The serialized resources as a list of dictionaries per resource type, each
         containing the localized resource title (``"title"``), the resource search url
         (``"url"``) and the serialized resources themselves (``"items"``).
@@ -144,12 +214,13 @@ def get_home_page_resources(user=None):
     home_layout = user.get_config(
         const.USER_CONFIG_HOME_LAYOUT, default=const.USER_CONFIG_HOME_LAYOUT_DEFAULT
     )
-    resources = []
+
+    serialized_resources = []
 
     for resource_config in home_layout:
         resource_data = _get_resource_data(resource_config, user)
 
         if resource_data is not None:
-            resources.append(resource_data)
+            serialized_resources.append(resource_data)
 
-    return resources
+    return serialized_resources

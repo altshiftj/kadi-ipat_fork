@@ -72,7 +72,6 @@
   <hr>
   <resource-view endpoint="{{ url_for('api.get_record_collections', id=record.id) }}"
                  title="{% trans %}Collections{% endtrans %}"
-                 placeholder="{% trans %}No collections.{% endtrans %}"
-                 :per-page="6">
+                 placeholder="{% trans %}No collections.{% endtrans %}">
   </resource-view>
 </div>
