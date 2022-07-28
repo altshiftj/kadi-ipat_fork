@@ -28,6 +28,7 @@ from .utils import RecordZenodoForm
 from .utils import UploadCanceledException
 from .utils import ZipStreamGenerator
 from kadi.lib.conversion import markdown_to_html
+from kadi.lib.licenses.utils import get_builtin_licenses
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.modules.records.export import get_export_data
 from kadi.plugins import db
@@ -207,9 +208,13 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
     if isinstance(resource, Record):
         form = RecordZenodoForm(formdata=MultiDict(form_data))
 
-        # Add the license as well for records, if applicable.
+        # If applicable, add the existing license of a record, as long as it is a
+        # built-in license, as these are the only ones Zenodo supports.
         if resource.license:
-            json_data["metadata"]["license"] = resource.license.name
+            builtin_licenses = get_builtin_licenses()
+
+            if resource.license.name in builtin_licenses:
+                json_data["metadata"]["license"] = resource.license.name
     else:
         form = CollectionZenodoForm(formdata=MultiDict(form_data))
 

@@ -38,7 +38,12 @@
 <ul>
   <li>{% trans %}Title{% endtrans %}</li>
   {% if resource_type == "record" %}
-    <li>{% trans %}License{% endtrans %}</li>
+    <li>
+      {% trans %}License{% endtrans %}
+      <span class="text-muted">
+        ({% trans %}As long as Zenodo supports the license{% endtrans %})
+      </span>
+    </li>
   {% endif %}
   <li>
     {% trans %}Description{% endtrans %}

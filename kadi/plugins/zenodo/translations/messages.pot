@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-07-12 11:49+0200\n"
+"POT-Creation-Date: 2022-07-28 13:52+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,6 +19,9 @@ msgstr ""
 
 #, python-format
 msgid "All resources will be uploaded as type %(em_open)sDataset%(em_close)s."
+msgstr ""
+
+msgid "As long as Zenodo supports the license"
 msgstr ""
 
 msgid ""
