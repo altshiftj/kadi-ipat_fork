@@ -33,7 +33,7 @@
         <text-field :field="{{ form.mimetype }}"></text-field>
         <markdown-field :field="{{ form.description }}"
                         link-endpoint="{{ url_for('api.select_files', record=record.id) }}"
-                        image-endpoint="{{ url_for('api.select_files', record=record.id, images=True) }}">
+                        image-endpoint="{{ url_for('api.select_files', record=record.id, mimetype=config['IMAGE_MIMETYPES']) }}">
         </markdown-field>
         <div class="d-flex justify-content-between">
           <submit-field :field="{{ form.submit }}"></submit-field>
