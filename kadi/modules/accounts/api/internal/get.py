@@ -115,9 +115,9 @@ def get_favorite_resources(resource_type, page, per_page):
 def select_users(qparams):
     """Search users in dynamic selections.
 
-    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Note that user
-    identities are returned, not users. Therefore, users with multiple identities are
-    technically included multiple times.
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Note that users
+    with multiple identities are only returned once, using their latest identity, and
+    merged users are always excluded, as they do not have any identities anymore.
     """
     excluded_ids = qparams["exclude"]
     resource_type = qparams["resource_type"]
@@ -145,7 +145,7 @@ def select_users(qparams):
         model = provider_config["identity_class"]
 
         identities_query = (
-            model.query.join(User, User.id == model.user_id)
+            model.query.join(User, User.latest_identity_id == model.id)
             .filter(
                 User.state == UserState.ACTIVE,
                 User.id.notin_(excluded_ids),
