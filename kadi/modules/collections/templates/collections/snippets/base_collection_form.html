@@ -16,7 +16,7 @@
 <identifier-field :field="{{ form.identifier }}" :input="title"></identifier-field>
 <markdown-field :field="{{ form.description }}"
                 link-endpoint="{{ url_for('api.select_files') }}"
-                image-endpoint="{{ url_for('api.select_files', images=True) }}">
+                image-endpoint="{{ url_for('api.select_files', mimetype=config['IMAGE_MIMETYPES']) }}">
 </markdown-field>
 <select-field :field="{{ form.visibility }}"></select-field>
 <dynamic-select-field endpoint="{{ url_for('api.select_tags') }}"

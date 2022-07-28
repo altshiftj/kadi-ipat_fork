@@ -263,8 +263,8 @@ def select_mimetypes(qparams):
 @internal
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=strip)
-@qparam("images", default=False, parse=bool)
 @qparam("record", default=None, parse=int)
+@qparam("mimetype", multiple=True)
 def select_files(qparams):
     """Search record files in dynamic selections.
 
@@ -273,11 +273,9 @@ def select_files(qparams):
     """
     files_query = get_permitted_files(filter_term=qparams["term"])
 
-    # Exclude files not matching the supported MIME types for direct image previews.
-    if qparams["images"]:
-        files_query = files_query.filter(
-            File.magic_mimetype.in_(current_app.config["IMAGE_MIMETYPES"])
-        )
+    # Exclude files not matching the MIME types.
+    if qparams["mimetype"]:
+        files_query = files_query.filter(File.magic_mimetype.in_(qparams["mimetype"]))
 
     order = [File.name]
 
