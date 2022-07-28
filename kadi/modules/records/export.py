@@ -195,7 +195,9 @@ class RecordPDF(PDF):
                 self.set_font(style="B")
                 self.write(txt="{}: ".format(_("Tags")))
                 self.set_font()
-                self.write(txt="; ".join([tag.name for tag in self.record.tags]))
+                self.write(
+                    txt="; ".join(tag.name for tag in self.record.tags.order_by("name"))
+                )
                 self.ln()
 
     def print_extras(self):

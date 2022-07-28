@@ -200,7 +200,7 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
             "creators": [{"name": user.identity.displayname}],
             "description": markdown_to_html(description),
             "license": "CC-BY-4.0",
-            "keywords": [tag.name for tag in resource.tags],
+            "keywords": [tag.name for tag in resource.tags.order_by("name")],
         }
     }
 
