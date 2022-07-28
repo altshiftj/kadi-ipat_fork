@@ -91,7 +91,7 @@ def new_template(type, qparams):
             ):
                 copied_template = None
 
-        # Copy a record's extra metadata to an "extras" template (without values).
+        # Copy a record's metadata.
         if qparams["record"] is not None:
             copied_record = Record.query.get_active(qparams["record"])
 
@@ -101,7 +101,7 @@ def new_template(type, qparams):
                 copied_record = None
 
     if template_type == TemplateType.RECORD:
-        form = NewRecordTemplateForm(template=copied_template)
+        form = NewRecordTemplateForm(template=copied_template, record=copied_record)
     else:
         form = NewExtrasTemplateForm(template=copied_template, record=copied_record)
 

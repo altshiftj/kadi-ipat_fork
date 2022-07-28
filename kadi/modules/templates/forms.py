@@ -108,10 +108,28 @@ class BaseTemplateForm(KadiForm):
         super().__init__(*args, data=data, **kwargs)
 
 
+def _remove_extra_values(extras):
+    new_extras = []
+
+    for extra in extras:
+        new_extra = deepcopy(extra)
+
+        if is_nested_type(extra["type"]):
+            new_extra["value"] = _remove_extra_values(extra["value"])
+        else:
+            new_extra["value"] = None
+
+        new_extras.append(new_extra)
+
+    return new_extras
+
+
 class BaseRecordTemplateForm(BaseTemplateForm):
     """Base form class for use in creating or updating record templates.
 
     :param template: (optional) See :class:`BaseTemplateForm`.
+    :param record: (optional) A record used for prefilling the template data. Note that
+        all values of the extra metadata will be removed.
     """
 
     record_title = StringField(
@@ -164,7 +182,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
     record_extras = ExtrasField(_l("Extra metadata"), is_template=True)
 
-    def __init__(self, *args, template=None, **kwargs):
+    def __init__(self, *args, template=None, record=None, **kwargs):
         data = None
 
         # Prefill all simple fields using the "data" attribute.
@@ -174,6 +192,13 @@ class BaseRecordTemplateForm(BaseTemplateForm):
                 "record_identifier": template.data.get("identifier", ""),
                 "record_description": template.data.get("description", ""),
                 "record_extras": template.data.get("extras", []),
+            }
+        elif record is not None:
+            data = {
+                "record_title": record.title,
+                "record_identifier": record.identifier,
+                "record_description": record.description,
+                "record_extras": _remove_extra_values(record.extras),
             }
 
         super().__init__(*args, template=template, data=data, **kwargs)
@@ -217,6 +242,20 @@ class BaseRecordTemplateForm(BaseTemplateForm):
                 (tag, tag) for tag in sorted(template.data.get("tags", []))
             ]
 
+        elif record is not None:
+            if record.type is not None:
+                self._fields["record_type"].initial = (record.type, record.type)
+
+            if record.license is not None:
+                self._fields["record_license"].initial = (
+                    record.license.name,
+                    record.license.title,
+                )
+
+            self._fields["record_tags"].initial = [
+                (tag.name, tag.name) for tag in record.tags.order_by("name")
+            ]
+
     def validate_record_identifier(self, record_identifier):
         # pylint: disable=missing-function-docstring
         if record_identifier.data:
@@ -235,8 +274,8 @@ class BaseExtrasTemplateForm(BaseTemplateForm):
     """Base form class for use in creating or updating extras templates.
 
     :param template: (optional) See :class:`BaseTemplateForm`.
-    :param record: (optional) A record used for prefilling the extra metadata. All
-        values of this metadata will be removed.
+    :param record: (optional) A record used for prefilling the extra template metadata.
+        Note that all values of the extras will be removed.
     """
 
     extras = ExtrasField(_l("Extra metadata"), is_template=True)
@@ -247,24 +286,9 @@ class BaseExtrasTemplateForm(BaseTemplateForm):
         if template is not None:
             data = {"extras": template.data}
         elif record is not None:
-            data = {"extras": self._remove_extra_values(record.extras)}
+            data = {"extras": _remove_extra_values(record.extras)}
 
         super().__init__(*args, template=template, data=data, **kwargs)
-
-    def _remove_extra_values(self, extras):
-        new_extras = []
-
-        for extra in extras:
-            new_extra = deepcopy(extra)
-
-            if is_nested_type(extra["type"]):
-                new_extra["value"] = self._remove_extra_values(extra["value"])
-            else:
-                new_extra["value"] = None
-
-            new_extras.append(new_extra)
-
-        return new_extras
 
 
 class NewTemplateFormMixin:

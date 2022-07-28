@@ -15,6 +15,8 @@
   InfluxDB instances and users to query them through the API of Kadi.
 * Added functionality to favorite resources, which are then shown on the home
   page.
+* Added functionality to also create "Record" templates based on existing
+  records in addition to "Extras" templates.
 
 **Changes**
 
