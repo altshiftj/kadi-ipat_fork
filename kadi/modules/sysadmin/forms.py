@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 
 from kadi.lib.conversion import empty_str
@@ -39,12 +38,12 @@ class NavFooterField(JSONField):
         if valuelist:
             if not isinstance(self.data, list):
                 self.data = self.default
-                raise ValueError(_("Invalid data structure."))
+                raise ValueError("Invalid data structure.")
 
             for item in self.data:
                 if not isinstance(item, list) or len(item) != 2:
                     self.data = self.default
-                    raise ValueError(_("Invalid data structure."))
+                    raise ValueError("Invalid data structure.")
 
 
 class CustomizationConfigForm(BaseConfigForm):

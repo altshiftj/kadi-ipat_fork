@@ -161,7 +161,7 @@ class HomeLayoutField(JSONField):
 
             except ValidationError as e:
                 self.data = self.default
-                raise ValueError(_("Invalid data structure.")) from e
+                raise ValueError("Invalid data structure.") from e
 
 
 class CustomizationPreferencesForm(BaseConfigForm):

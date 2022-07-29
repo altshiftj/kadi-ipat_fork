@@ -13,7 +13,6 @@
 # limitations under the License.
 import os
 
-from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from zipstream import ZipStream
 
@@ -44,7 +43,7 @@ class ExportFilterField(JSONField):
         if valuelist:
             if not isinstance(self.data, dict):
                 self.data = self.default
-                raise ValueError(_("Invalid data structure."))
+                raise ValueError("Invalid data structure.")
 
 
 class BaseZenodoForm(KadiForm):

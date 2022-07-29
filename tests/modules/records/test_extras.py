@@ -360,7 +360,7 @@ def test_extra_schema_error(data, is_template):
         (
             [{"type": "str", "key": "test", "validation": {"required": True}}],
             False,
-            "Invalid extra metadata.",
+            "Invalid data structure.",
             [
                 {
                     "type": {"value": "str", "errors": []},

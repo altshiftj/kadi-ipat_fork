@@ -426,4 +426,4 @@ class ExtrasField(JSONField):
             except ValidationError as e:
                 self._validation_errors = e.messages
                 self.data = self.default
-                raise ValueError(_("Invalid extra metadata.")) from e
+                raise ValueError("Invalid data structure.") from e
