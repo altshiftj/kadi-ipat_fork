@@ -28,7 +28,7 @@
         <div class="tab-content mt-4 mt-lg-0">
           {% for name, config in plugin_configs.items() %}
             <div class="tab-pane {{ 'show active' if name == current_plugin }}" id="{{ name }}">
-              <submission-form action="?tab=plugins&plugin={{ name }}">
+              <submission-form action="?tab=plugins&amp;plugin={{ name }}">
                 {{ render_csrf() }}
                 {{ config.get_template() | safe }}
 
