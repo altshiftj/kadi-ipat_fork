@@ -21,13 +21,13 @@ from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.conversion import normalize
-from kadi.lib.db import get_class_by_tablename
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.models import RoleRule
 from kadi.lib.permissions.schemas import RoleRuleSchema
 from kadi.lib.permissions.utils import get_group_roles
 from kadi.lib.permissions.utils import get_role_rules
 from kadi.lib.permissions.utils import permission_required
+from kadi.lib.resources import RESOURCE_TYPES
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.storage.misc import create_misc_storage
 from kadi.lib.web import paginated
@@ -97,10 +97,11 @@ def select_groups(qparams):
     # If applicable, exclude groups that already have any role in the specified
     # resource.
     if (
-        resource_type in ["record", "collection", "template"]
+        resource_type in RESOURCE_TYPES
+        and resource_type != "group"
         and resource_id is not None
     ):
-        model = get_class_by_tablename(resource_type)
+        model = RESOURCE_TYPES[resource_type]["model"]
         resource = model.query.get_active(resource_id)
 
         if resource is not None and has_permission(

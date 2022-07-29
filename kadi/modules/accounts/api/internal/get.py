@@ -28,7 +28,6 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
-from kadi.lib.db import get_class_by_tablename
 from kadi.lib.favorites.models import Favorite
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
@@ -124,11 +123,8 @@ def select_users(qparams):
     resource_id = qparams["resource_id"]
 
     # If applicable, exclude users that already have any role in the specified resource.
-    if (
-        resource_type in ["record", "collection", "template", "group"]
-        and resource_id is not None
-    ):
-        model = get_class_by_tablename(resource_type)
+    if resource_type in RESOURCE_TYPES and resource_id is not None:
+        model = RESOURCE_TYPES[resource_type]["model"]
         resource = model.query.get_active(resource_id)
 
         if resource is not None and has_permission(

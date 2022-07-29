@@ -15,20 +15,20 @@
 <template>
   <div>
     <div v-if="!nestedType">
-      <div class="row mb-3">
+      <div class="row">
         <div class="col-md-6">
           <slot></slot>
         </div>
         <div class="col-md-6 d-md-flex justify-content-end" v-if="hasNestedType">
-          <div class="btn-group">
+          <div class="mb-3">
             <button type="button"
-                    class="btn btn-link text-muted py-0 pl-0"
+                    class="btn btn-link text-muted p-0 mr-2"
                     :disabled="isCollapsing"
                     @click.prevent="collapseExtras(extras_, true)">
               <i class="fa-solid fa-square-minus"></i> {{ $t('Collapse all') }}
             </button>
             <button type="button"
-                    class="btn btn-link text-muted py-0 pr-0"
+                    class="btn btn-link text-muted p-0"
                     :disabled="isCollapsing"
                     @click.prevent="collapseExtras(extras_, false)">
               <i class="fa-solid fa-square-plus"></i> {{ $t('Expand all') }}
@@ -37,7 +37,7 @@
         </div>
       </div>
     </div>
-    <ul class="list-group mb-2">
+    <ul class="list-group" :class="{'mb-2': depth > 0}">
       <li class="list-group-item extra py-1 pl-3 pr-0"
           :class="{'extra-nested': depth % 2 == 1}"
           v-for="(extra, index) in extras_"
