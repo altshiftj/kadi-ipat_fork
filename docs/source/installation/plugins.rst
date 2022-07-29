@@ -57,20 +57,16 @@ plugin:
 
     PLUGIN_CONFIG = {
         "zenodo": {
-            "base_url": "https://sandbox.zenodo.org",  # Optional
             "client_id": "<zenodo_client_id>",         # Required
             "client_secret": "<zenodo_client_secret>", # Required
+            "base_url": "https://sandbox.zenodo.org",  # Optional
         }
     }
 
-The ``base_url`` specifies the URL of the Zenodo instance to use, which defaults to
-``"https://zenodo.org"``. For testing purposes, the `Zenodo sandbox
-<https://sandbox.zenodo.org>`__ can be used instead, as configured in the example above.
-
 The ``client_id`` and ``client_secret`` can be obtained directly via Zenodo by
 navigating to *Applications > Developer Applications* in the account settings page.
-Besides setting some metadata that will be displayed to users of Kadi4Mat, the following
-settings are necessary for the integration to work correctly:
+Besides setting some metadata that will be displayed to users of the particular instance
+of Kadi4Mat, the following settings are necessary for the integration to work correctly:
 
  * Redirect URIs: ``https://<base_url>/settings/services/authorize/zenodo``
  * Client type: ``Confidential``
@@ -78,35 +74,43 @@ settings are necessary for the integration to work correctly:
 The ``<base_url>`` in the redirect URI value is the base URL of the Kadi4Mat instance to
 use, e.g. ``kadi4mat.example.edu``, not the URL of the configured Zenodo instance.
 
+The ``base_url`` in the plugin config on the other hand specifies the URL of the Zenodo
+instance to use, which defaults to ``"https://zenodo.org"``. For testing purposes, the
+`Zenodo sandbox <https://sandbox.zenodo.org>`__ can be used instead, as configured in
+the example above.
+
 InfluxDB
 ~~~~~~~~
 
-The ``influxdb`` plugin allows sysadmins to add InfluxDB instances and users configure
-and query them. In order to configure an instance of InfluxDB a token and so a separate
-account for the database to configure is needed. The configuration for a InfluxDB
-instance is stored encrypted in Kadi. The following configuration values have to be
-specified when using this plugin:
+The ``influxdb`` plugin allows sysadmins to configure one or more `InfluxDB
+<https://www.influxdata.com/>`__ instances, which allows users to query them through the
+API of Kadi4Mat. The following configuration values have to be specified when using this
+plugin:
 
 .. code-block:: python3
 
     PLUGIN_CONFIG = {
         "influxdb": {
-            "<name>": {
-                "title": "<title>", # Required
+            "<name>": {              # Required
                 "url": "<base_url>", # Required
-                "timeout": 5 # Optional
+                "title": "<title>",  # Optional
+                "timeout": 5         # Optional
             }
         }
     }
 
-The ``name`` of an added instance is later used in the proxy endpoints in Kadi e.g. if an
-instance is named `my-instance` then the URL of the query endpoint will be
-``kadi4mat.example.edu/api/influxdb/my-instance/query``. The endpoints are also listed
-on the configuration page of the ``influxdb`` plugin in the settings.
+Each instance requires a unique ``name``, containing the instance-specific configuration
+as dictionary. The only required value within this dictionary is the ``url``, specifying
+the base URL (i.e. without ``/api/...``) of the InfluxDB instance to use.
 
-The ``title`` is how an instance is displayed in the UI.
+The ``title`` specifies how an InfluxDB instance to be configured by a user is displayed
+in the UI, which defaults to the configured ``name``. The ``timeout`` value specifies
+the maximum amount of seconds a proxied request to an InfluxDB instance can last before
+it is aborted. If not specified, a default timeout of ``10`` seconds is used.
 
-The ``url`` is the host part of the URL of the InfluxDB instance.
-
-The ``timeout`` is used to specify how long (in seconds) a request can last before it is
-aborted. If this value is not specified a default timeout of ten seconds is used.
+Once set up, users will be able to configure their connection to an InfluxDB instance by
+providing a corresponding API token in their user preferences, which is stored encrypted
+in Kadi4Mat. Afterwards, the InfluxDB instance can be queried using the proxy endpoint
+``/api/influxdb/<name>/query?orgID=<orgID>`` of Kadi4Mat, with the ``<name>`` replaced
+by the corresponding identifier of the configured InfluxDB instance and the ``<orgID>``
+replaced by an organization ID within InfluxDB.

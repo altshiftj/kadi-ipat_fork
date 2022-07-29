@@ -12,7 +12,7 @@
 * Added a new plugin hook `kadi_get_translations_bundles` to add custom
   translations for use in the frontend.
 * Added a plugin for InfluxDB integration, enabling sysadmins to configure
-  InfluxDB instances and users to query them through the API of Kadi.
+  InfluxDB instances and users to query them through the API of Kadi4Mat.
 * Added functionality to favorite resources, which are then shown on the home
   page.
 * Added functionality to also create "Record" templates based on existing
