@@ -103,7 +103,7 @@ export default {
           if (extraToCopy[prop]) {
             if (prop !== 'value') {
               const value = isFormdata ? extraToCopy[prop].value : extraToCopy[prop];
-              extra[prop].value = JSON.parse(JSON.stringify(value));
+              extra[prop].value = kadi.utils.deepClone(value);
             }
 
             if (isFormdata && copyErrors) {

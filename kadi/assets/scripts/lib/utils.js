@@ -31,32 +31,16 @@ export default {
     return string.charAt(0).toUpperCase() + string.slice(1);
   },
 
-  /** Scroll an element into the view using a specific alignment relative to it. */
-  scrollIntoView(element, alignment = 'center') {
-    if (alignment === 'top') {
-      element.scrollIntoView(true);
-
-      // Take the potentially fixed navigation header into account on larger screen sizes, based on the regular
-      // Bootstrap breakpoints.
-      const viewportWidth = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
-      if (viewportWidth >= 768) {
-        window.scrollBy(0, element.getBoundingClientRect().top - 66);
-      }
-    } else if (alignment === 'bottom') {
-      element.scrollIntoView(false);
-    } else {
-      element.scrollIntoView(false);
-      const viewportHeight = Math.max(document.documentElement.clientHeight, window.innerHeight || 0);
-      const viewPortPercentage = element.getBoundingClientRect().top / viewportHeight;
-      window.scrollBy(0, (viewPortPercentage - 0.5) * viewportHeight);
-    }
-  },
-
   /** Wrapper of the 'window.confirm' function for inline usage. */
   confirm(text, callback, ...args) {
     if (window.confirm(text)) {
       callback(...args);
     }
+  },
+
+  /** Perform a deep copy of an object or array consisting of simple values. */
+  deepClone(value) {
+    return JSON.parse(JSON.stringify(value));
   },
 
   /**
@@ -198,6 +182,27 @@ export default {
   /** Replace the current URL while retaining the old navigation history. */
   replaceState(url) {
     window.history.replaceState(null, '', url);
+  },
+
+  /** Scroll an element into the view using a specific alignment relative to it. */
+  scrollIntoView(element, alignment = 'center') {
+    if (alignment === 'top') {
+      element.scrollIntoView(true);
+
+      // Take the potentially fixed navigation header into account on larger screen sizes, based on the regular
+      // Bootstrap breakpoints.
+      const viewportWidth = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
+      if (viewportWidth >= 768) {
+        window.scrollBy(0, element.getBoundingClientRect().top - 66);
+      }
+    } else if (alignment === 'bottom') {
+      element.scrollIntoView(false);
+    } else {
+      element.scrollIntoView(false);
+      const viewportHeight = Math.max(document.documentElement.clientHeight, window.innerHeight || 0);
+      const viewPortPercentage = element.getBoundingClientRect().top / viewportHeight;
+      window.scrollBy(0, (viewPortPercentage - 0.5) * viewportHeight);
+    }
   },
 
   /** Replace or append values to a search parameter of the current URL and return the new URL. */
