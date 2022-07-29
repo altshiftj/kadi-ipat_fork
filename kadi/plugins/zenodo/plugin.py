@@ -22,6 +22,8 @@ from flask import render_template
 from flask_babel import gettext as _
 from werkzeug.datastructures import MultiDict
 
+from . import DEFAULT_URL
+from . import PLUGIN_NAME
 from .utils import CollectionZenodoForm
 from .utils import FileStreamGenerator
 from .utils import RecordZenodoForm
@@ -38,23 +40,14 @@ from kadi.plugins import open_file
 from kadi.plugins import Record
 
 
-# Also used as the name of the blueprint and the OAuth2/publication providers.
-PLUGIN_NAME = "zenodo"
-# Default URL for the Zenodo instance to use.
-DEFAULT_URL = "https://zenodo.org"
-
-
 # Currently only used for the custom template folder.
 bp = Blueprint(PLUGIN_NAME, __name__, template_folder="templates")
 
 
-def _validate_plugin_config(config):
-    client_id = config.get("client_id")
-    client_secret = config.get("client_secret")
-
-    if client_id is None or client_secret is None:
+def _validate_plugin_config(plugin_config):
+    if not plugin_config.get("client_id") or not plugin_config.get("client_secret"):
         current_app.logger.error(
-            f"Invalid client ID and/or secret for '{PLUGIN_NAME}'."
+            f"Missing client ID and/or secret in '{PLUGIN_NAME}' plugin."
         )
         return False
 
@@ -75,10 +68,10 @@ def _compliance_fix(session):
     def _refresh_token_request(url, headers, body):
         # Zenodo requires sending the client ID and secret each time a token is
         # requested, even for the refresh token grant type.
-        config = get_plugin_config(PLUGIN_NAME)
+        plugin_config = get_plugin_config(PLUGIN_NAME)
 
-        client_id = config["client_id"]
-        client_secret = config["client_secret"]
+        client_id = plugin_config["client_id"]
+        client_secret = plugin_config["client_secret"]
 
         body = add_params_to_qs(
             body, {"client_id": client_id, "client_secret": client_secret}
@@ -90,14 +83,14 @@ def _compliance_fix(session):
 
 @hookimpl
 def kadi_register_oauth2_providers(registry):
-    config = get_plugin_config(PLUGIN_NAME)
+    plugin_config = get_plugin_config(PLUGIN_NAME)
 
-    if not _validate_plugin_config(config):
+    if not _validate_plugin_config(plugin_config):
         return
 
-    client_id = config["client_id"]
-    client_secret = config["client_secret"]
-    base_url = config.get("base_url", DEFAULT_URL)
+    client_id = plugin_config["client_id"]
+    client_secret = plugin_config["client_secret"]
+    base_url = plugin_config.get("base_url", DEFAULT_URL)
 
     registry.register(
         name=PLUGIN_NAME,
@@ -114,15 +107,15 @@ def kadi_register_oauth2_providers(registry):
 
 @hookimpl
 def kadi_get_oauth2_providers():
-    config = get_plugin_config(PLUGIN_NAME)
+    plugin_config = get_plugin_config(PLUGIN_NAME)
 
-    if not _validate_plugin_config(config):
+    if not _validate_plugin_config(plugin_config):
         return None
 
     return {
         "name": PLUGIN_NAME,
         "title": "Zenodo",
-        "website": config.get("base_url", DEFAULT_URL),
+        "website": plugin_config.get("base_url", DEFAULT_URL),
         "description": render_template("zenodo/description_oauth.html"),
     }
 

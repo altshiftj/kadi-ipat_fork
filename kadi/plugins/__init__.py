@@ -38,6 +38,7 @@ from kadi.lib.forms import UTCDateTimeField
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
+from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group

@@ -11,27 +11,28 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask_babel import gettext as _
 from marshmallow import fields
 from marshmallow import ValidationError
 
-from .core import PLUGIN_NAME
-from kadi.lib.schemas import KadiSchema
+from . import PLUGIN_NAME
 from kadi.plugins import JSONField
+from kadi.plugins import KadiSchema
 from kadi.plugins import PluginConfigForm
 
 
 class _InfluxDBSchema(KadiSchema):
     name = fields.String(required=True)
+
     token = fields.String(required=True)
+
     title = fields.String(required=True)
 
 
 class InfluxDBField(JSONField):
-    """Custom field to process and validate preferences for the influxdb database
-    configurations."""
+    """Custom field to process and validate InfluxDB instances."""
 
     def __init__(self, *args, **kwargs):
+        kwargs["default"] = []
         super().__init__(*args, **kwargs)
 
     def process_formdata(self, valuelist):
@@ -44,14 +45,13 @@ class InfluxDBField(JSONField):
 
             except ValidationError as e:
                 self.data = self.default
-                raise ValueError(_("Invalid data structure.")) from e
+                raise ValueError("Invalid data structure.") from e
 
 
-class InfluxDBPluginConfigForm(PluginConfigForm):
-    """Form for the whole plugin."""
+class InfluxDBConfigForm(PluginConfigForm):
+    """Form for configuring InfluxDB instances."""
 
     influxdbs = InfluxDBField()
-    influxdbs_config_key = f"{PLUGIN_NAME.upper()}_INFLUXDBS"
 
     def __init__(self, *args, **kwargs):
         super().__init__(

@@ -12,26 +12,27 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # pylint: disable=missing-function-docstring
-import json
-
 import requests
 from flask import Blueprint
 from flask import current_app
-from flask import make_response
 from flask import render_template
 from flask import request
 from flask_login import login_required
 
-from .core import PLUGIN_NAME
-from .forms import InfluxDBPluginConfigForm
-from kadi.lib.api.utils import status
+from . import DEFAULT_CONTENT_TYPE
+from . import PLUGIN_NAME
+from . import USER_CONFIG_INFLUXDBS
+from .utils import InfluxDBConfigForm
 from kadi.lib.web import qparam
 from kadi.plugins import api_bp
+from kadi.plugins import const
 from kadi.plugins import get_plugin_config
 from kadi.plugins import get_user_config
 from kadi.plugins import hookimpl
 from kadi.plugins import json_error_response
+from kadi.plugins import json_response
 from kadi.plugins import url_for
+
 
 bp = Blueprint(
     PLUGIN_NAME,
@@ -42,35 +43,14 @@ bp = Blueprint(
 )
 
 
-def _validate_plugin_config(name, plugin_config):
-    if (
-        not plugin_config
-        or name not in plugin_config
-        or not plugin_config[name].get("url")
-    ):
-        current_app.logger.error(f"Invalid plugin config for InfluxDB '{name}'")
-        return False
-
-    return True
-
-
-def _validate_user_config(name, user_config):
-    if name not in user_config or not user_config[name].get("token"):
-        return json_error_response(
-            401, f"No valid access token was supplied for '{name}'."
-        )
-
-    return None
+@hookimpl
+def kadi_register_blueprints(app):
+    app.register_blueprint(bp)
 
 
 @hookimpl
 def kadi_register_capabilities():
     return "influxdb"
-
-
-@hookimpl
-def kadi_register_blueprints(app):
-    app.register_blueprint(bp)
 
 
 @hookimpl
@@ -83,104 +63,121 @@ def kadi_get_scripts():
 
 @hookimpl
 def kadi_get_translations_bundles(locale):
-    de = {
-        "No token specified.": "Kein Token angegeben.",
-        "Database disabled.": "Datenbank deaktiviert.",
+    translations = {
+        "de": {
+            "Database disabled.": "Datenbank deaktiviert.",
+            "Name": "Name",
+            "Token": "Token",
+        }
     }
-
-    translations = {"de": de}
-
     return translations.get(locale)
 
 
-@api_bp.post("/influxdb/<string:name>/query")
+def _validate_instance_config(plugin_config, name):
+    instance_config = plugin_config.get(name)
+
+    if not isinstance(instance_config, dict) or not instance_config.get("url"):
+        current_app.logger.error(
+            f"Invalid configuration for '{name}' in '{PLUGIN_NAME}' plugin."
+        )
+        return False
+
+    return True
+
+
+@api_bp.post("/influxdb/<name>/query")
 @login_required
 @qparam("orgID")
-@status(200, "The query was successful. The body contains the result.")
 def influxdb_query(name, qparams):
-    """Query data from a configured InfluxDB.
+    """Query data from a configured InfluxDB instance.
 
-    This endpoint is a proxy to the InfluxDB query endpoint. Further information about
-    this endpoint can be found here:
+    This endpoint is simply a proxy to the InfluxDB query endpoint documented at:
     https://docs.influxdata.com/influxdb/v2.2/api/#operation/PostQuery
-
-    :param name: The name of the key used to store the user config for the InfluxDB.
     """
     plugin_config = get_plugin_config(PLUGIN_NAME)
 
-    if not _validate_plugin_config(name, plugin_config):
-        return json_error_response(500)
+    if not _validate_instance_config(plugin_config, name):
+        return json_error_response(500, f"InfluxDB '{name}' is configured incorrectly.")
 
-    user_config = get_user_config(
-        key=InfluxDBPluginConfigForm.influxdbs_config_key, default=[], decrypt=True
-    )
-
+    user_config = get_user_config(key=USER_CONFIG_INFLUXDBS, default=[], decrypt=True)
     user_config = {config["name"]: config for config in user_config}
 
-    response = _validate_user_config(name, user_config)
-    if response is not None:
-        return response
+    if name not in user_config or not user_config[name]["token"]:
+        return json_error_response(
+            401, f"No access token was supplied for InfluxDB '{name}'."
+        )
 
-    # Required headers.
+    # Set the headers required by InfluxDB.
+    content_type = request.content_type
+
+    if content_type not in [DEFAULT_CONTENT_TYPE, const.MIMETYPE_JSON]:
+        content_type = DEFAULT_CONTENT_TYPE
+
     headers = {
-        "Authorization": f"Token {user_config[name].get('token')}",
-        "Content-Type": request.content_type,
+        "Authorization": f"Token {user_config[name]['token']}",
+        "Content-Type": content_type,
     }
 
     try:
-        url = f"{plugin_config[name].get('url')}/api/v2/query?orgID={qparams['orgID']}"
-
-        influxdb_response = requests.post(
+        url = f"{plugin_config[name]['url']}/api/v2/query?orgID={qparams['orgID']}"
+        response = requests.post(
             url=url,
             data=request.data,
             headers=headers,
             timeout=plugin_config[name].get("timeout", 10),
         )
-    except (requests.ConnectionError, requests.Timeout):
+
+    except requests.ConnectionError:
         return json_error_response(
-            404,
-            description=f"Failed to establish a connection to InfluxDB '{name}'",
+            502,
+            description=f"Failed to establish a connection to InfluxDB '{name}'.",
         )
+
+    except requests.Timeout:
+        return json_error_response(
+            504,
+            description="Timeout while trying to establish a connection to InfluxDB"
+            f" '{name}'.",
+        )
+
     except Exception as e:
         current_app.logger.exception(e)
         return json_error_response(
-            500, description=f"Request to InfluxDB '{name}' failed"
+            500, description=f"Request to InfluxDB '{name}' failed."
         )
 
-    # Handle errors that are produced directly by the accessed InfluxDB.
-    if influxdb_response.status_code != 200:
-        return json_error_response(
-            influxdb_response.status_code,
-            description=json.loads(influxdb_response.text),
-        )
+    # Return errors that are produced directly by the accessed InfluxDB instance as-is.
+    if response.status_code != 200:
+        return json_response(response.status_code, body=response.json())
 
-    response = make_response(influxdb_response.content)
-    response.headers["Content-Type"] = "text/csv"
-    return response
+    return current_app.response_class(response.content, mimetype=const.MIMETYPE_CSV)
 
 
 @hookimpl
 def kadi_get_preferences_config():
-
-    # No InfluxDB's configured. Return None to avoid displaying the UI.
     plugin_config = get_plugin_config(PLUGIN_NAME)
-    if not plugin_config:
-        return None
-
-    form = InfluxDBPluginConfigForm()
-
-    influx_config = {}
+    influxdbs = {}
 
     for name in plugin_config:
-        influx_config[name] = {
-            **plugin_config[name],
-            "query_endpoint": url_for("api.influxdb_query", name=name),
-        }
+        if _validate_instance_config(plugin_config, name):
+            influxdbs[name] = {
+                "title": plugin_config[name].get("title", name),
+                "query_endpoint": url_for("api.influxdb_query", name=name, orgID="..."),
+            }
+
+    user_config = get_user_config(key=USER_CONFIG_INFLUXDBS, decrypt=True)
+
+    # Check if either at least one valid InfluxDB instance is configured or if the
+    # current user configured any InfluxDB instance in the past.
+    if not influxdbs and not user_config:
+        return None
+
+    form = InfluxDBConfigForm()
 
     return {
         "title": "InfluxDB",
         "form": form,
         "get_template": lambda: render_template(
-            "influxdb/preferences_influxdb.html", form=form, plugin_config=influx_config
+            "influxdb/preferences.html", form=form, influxdbs=influxdbs
         ),
     }
