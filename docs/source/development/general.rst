@@ -190,14 +190,23 @@ following command can be used:
 
 The resulting code of the migration script should be checked and adjusted accordingly,
 as not all changes to the models may be detected automatically, such as new check
-constraints. Afterwards, the database can be upgraded by running the following command:
+constraints. Additionally, further steps may be necessary to migrate any existing data
+as well when adjusting existing models. Afterwards, the database can be upgraded by
+running the following command:
 
 .. code-block:: bash
 
     flask db upgrade
 
-Note that when adjusting existing models, further steps may be necessary to migrate any
-existing data as well.
+When making further changes to a model after applying a newly generated migration script
+during development, it is usually best to recreate the script rather than creating
+another one. However, before deleting the old script, make sure to downgrade the
+database, as otherwise it may end up in an inconsistent state in regards to the
+revisions:
+
+.. code-block:: bash
+
+    flask db downgrade
 
 Managing dependencies
 ~~~~~~~~~~~~~~~~~~~~~
