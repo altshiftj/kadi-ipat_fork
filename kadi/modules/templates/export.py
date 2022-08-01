@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import json
+from copy import deepcopy
 from io import BytesIO
 
 from flask_login import current_user
@@ -22,6 +23,15 @@ from kadi.lib.tags.models import Tag
 from kadi.modules.records.export import _filter_extras as filter_extra_metadata
 from kadi.modules.records.extras import is_nested_type
 from kadi.modules.records.models import Record
+
+
+JSON_SCHEMA_TYPE_MAPPING = {
+    "str": {"type": ["string", "null"], "minLength": 1},
+    "int": {"type": ["number", "null"]},
+    "float": {"type": ["number", "null"]},
+    "bool": {"type": ["boolean", "null"]},
+    "date": {"type": ["string", "null"], "format": "date-time"},
+}
 
 
 def _get_dict_data(template, export_filter, user):
@@ -58,17 +68,6 @@ def _get_json_data(template, export_filter, user):
     return BytesIO(json_data.encode())
 
 
-def _to_json_schema_type(extra_type):
-    type_mapping = {
-        "int": {"type": ["number", "null"]},
-        "float": {"type": ["number", "null"]},
-        "bool": {"type": ["boolean", "null"]},
-        "str": {"type": ["string", "null"], "minLength": 1},
-        "date": {"type": ["string", "null"], "format": "date-time"},
-    }
-    return type_mapping[extra_type]
-
-
 def _extras_to_json_schema(extras):
     extras_schema = {}
 
@@ -89,10 +88,9 @@ def _extras_to_json_schema(extras):
                     "prefixItems": list(result.values()),
                 }
         else:
-            extras_schema[extra_key] = _to_json_schema_type(extra["type"])
+            extras_schema[extra_key] = deepcopy(JSON_SCHEMA_TYPE_MAPPING[extra["type"]])
 
-            # Skip all falsy default values.
-            if extra["value"]:
+            if extra["value"] is not None:
                 extras_schema[extra_key]["default"] = extra["value"]
 
             # We simply add the unit as a custom property in the JSON schema for now to

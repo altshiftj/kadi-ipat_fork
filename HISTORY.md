@@ -22,6 +22,10 @@
 
 * The "Get started" section on the home page can now be toggled.
 
+**Fixes**
+
+* Fixed some default values being omitted in JSON Schema template export.
+
 ## 0.26.0 (2022-07-12)
 
 **Additions**
