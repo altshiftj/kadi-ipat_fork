@@ -18,6 +18,7 @@ from .fixtures.core import _db
 from .fixtures.core import _elasticsearch
 from .fixtures.core import _patch_config_storage_paths
 from .fixtures.core import api_client
+from .fixtures.core import clear_user
 from .fixtures.core import client
 from .fixtures.core import db
 from .fixtures.core import get_fixture

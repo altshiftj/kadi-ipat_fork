@@ -51,7 +51,7 @@ def test_create_access_token(db, dummy_user):
     )
 
 
-def test_json_response(api_client, dummy_access_token):
+def test_json_response():
     """Test if JSON responses work correctly."""
     response = json_response(200, {"test": "test"}, headers={"test": "test"})
 
@@ -60,7 +60,7 @@ def test_json_response(api_client, dummy_access_token):
     assert "test" in response.headers
 
 
-def test_json_error_response(api_client, dummy_access_token):
+def test_json_error_response():
     """Test if JSON error responses work correctly."""
     response = json_error_response(
         404,

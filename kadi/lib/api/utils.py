@@ -190,10 +190,12 @@ def get_api_access_token():
     """
     if has_request_context():
         auth_header = request.headers.get("Authorization")
+
         if not auth_header:
             return None
 
         parts = auth_header.split(None, 1)
+
         if len(parts) == 2 and parts[0].lower() == "bearer":
             return AccessToken.get_by_token(parts[1])
 

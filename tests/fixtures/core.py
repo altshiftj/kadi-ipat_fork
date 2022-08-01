@@ -18,6 +18,7 @@ from functools import partial
 
 import pytest
 from flask import current_app
+from flask import g
 from flask.testing import FlaskClient
 from flask_migrate import downgrade
 from flask_migrate import upgrade
@@ -121,13 +122,30 @@ def user_session(client, dummy_user):
 
 
 @pytest.fixture
+def clear_user(_app):
+    """Completely clear a logged-in user from the application context.
+
+    This workaround is sometimes necessary in order to re-trigger one of the user
+    loaders when performing multiple requests within a single test, as each test uses a
+    single application context.
+    """
+    attr = "_login_user"
+
+    def _clear_user():
+        if hasattr(g, attr):
+            delattr(g, attr)
+
+    return _clear_user
+
+
+@pytest.fixture
 def client(_app):
     """Fixture to create a client for testing regular requests."""
     return _app.test_client()
 
 
 @pytest.fixture
-def api_client(_app):
+def api_client(_app, clear_user):
     """Fixture to create a client for testing API request.
 
     The client needs to be instantiated with an access token which will be used for all
@@ -141,10 +159,17 @@ def api_client(_app):
 
         def __getattribute__(self, attr):
             if attr in ["get", "post", "put", "patch", "delete"]:
-                return partial(
+                request_method = partial(
                     super().__getattribute__(attr),
                     headers={"Authorization": f"Bearer {self.token}"},
                 )
+
+                # Always clear the user for API requests using an access token, as these
+                # requests are supposed to be stateless. Note that this is done before
+                # the request is actually performed.
+                clear_user()
+
+                return request_method
 
             return super().__getattribute__(attr)
 

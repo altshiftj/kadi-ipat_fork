@@ -39,35 +39,39 @@ def test_csrf_session(monkeypatch, client, user_session):
         assert error_message not in response.data
 
 
-def test_csrf_api(monkeypatch, api_client, client, dummy_access_token, user_session):
-    """Test if CSRF protection using the API works correctly."""
+def test_csrf_api_access_token(monkeypatch, api_client, dummy_access_token):
+    """Test if CSRF protection using the API via an access token works correctly."""
+    monkeypatch.setitem(current_app.config, "WTF_CSRF_ENABLED", True)
 
-    # Test the API using an access token.
-    with monkeypatch.context() as m:
-        m.setitem(current_app.config, "WTF_CSRF_ENABLED", True)
+    response = api_client(dummy_access_token).post(
+        url_for("api.new_record"), json={"identifier": "test", "title": "test"}
+    )
+    check_api_response(response, status_code=201)
 
-        response = api_client(dummy_access_token).post(
-            url_for("api.new_record"), json={"identifier": "test", "title": "test"}
-        )
-        check_api_response(response, status_code=201)
 
-    # Test the API using the session (see also kadi/ext/login.py).
+def test_csrf_api_session(monkeypatch, clear_user, client, user_session):
+    """Test if CSRF protection using the API via the session works correctly."""
     with user_session():
         monkeypatch.setitem(current_app.config, "WTF_CSRF_ENABLED", True)
 
-        # Set the session cookie.
-        client.get("/")
+        # Clear the current user to trigger to session loader again.
+        clear_user()
 
         response = client.post(
-            url_for("api.new_record"), json={"identifier": "test2", "title": "test"}
+            url_for("api.new_record"), json={"identifier": "test", "title": "test"}
         )
 
         check_api_response(response, status_code=400)
         assert "The CSRF token is missing." in response.get_json()["description"]
 
+        # Set the session cookie.
+        client.get("/")
+        # Clear the current user to trigger to session loader again.
+        clear_user()
+
         response = client.post(
             url_for("api.new_record"),
-            json={"identifier": "test2", "title": "test"},
+            json={"identifier": "test", "title": "test"},
             headers={"X-CSRF-TOKEN": generate_csrf()},
         )
         check_api_response(response, status_code=201)
