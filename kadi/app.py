@@ -140,6 +140,9 @@ def create_app(environment=None, config=None):
 
 
 def _init_config(app, environment, config):
+    if environment not in CONFIGS:
+        raise ValueError(f"Invalid environment, must be one of: {list(CONFIGS.keys())}")
+
     app.config.from_object(CONFIGS[environment])
 
     if os.environ.get("KADI_CONFIG_FILE"):
