@@ -45,10 +45,10 @@ def _task_postrun(task_id, state, **kwargs):
         task = Task.query.get(task_id)
 
         if task.state == TaskState.RUNNING:
-            if state == states.SUCCESS:
-                task.state = TaskState.SUCCESS
-            elif state == states.REVOKED:
+            if state == states.REVOKED:
                 task.state = TaskState.REVOKED
+            elif state == states.SUCCESS:
+                task.state = TaskState.SUCCESS
             else:
                 task.state = TaskState.FAILURE
 

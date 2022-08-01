@@ -29,11 +29,14 @@ def create_notification_data(notification):
 
     # Task status notifications.
     if notification.name == "task_status":
-        task = Task.query.get(notification.data["task_id"])
-        task_meta = notification.data.get("task_meta")
+        task = Task.query.filter(Task.id == notification.data["task_id"]).first()
 
         # Default task status notifications.
-        title = _("Task")
+        title = _("Task status")
+
+        if task is None:
+            body = _("Task no longer exists.")
+            return title, body
 
         if task.state == TaskState.PENDING:
             body = _("Waiting for available resources...")
@@ -63,6 +66,8 @@ def create_notification_data(notification):
 
         # Check if the additional task notification metadata contains a custom title,
         # which overwrites previous values.
+        task_meta = notification.data.get("task_meta")
+
         if isinstance(task_meta, dict) and "task_title" in task_meta:
             title = task_meta["task_title"]
 
@@ -80,7 +85,9 @@ def dismiss_notification(notification):
     :param notification: The :class:`.Notification` to dismiss.
     """
     if notification.name == "task_status":
-        task = Task.query.get(notification.data["task_id"])
-        task.revoke()
+        task = Task.query.filter(Task.id == notification.data["task_id"]).first()
+
+        if task is not None:
+            task.revoke()
 
     db.session.delete(notification)

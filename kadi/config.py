@@ -145,9 +145,15 @@ class BaseConfig:
 
     CAPABILITIES = []
 
+    # Maximum time in seconds after which deleted resources are cleaned up.
+    DELETED_RESOURCES_MAX_AGE = const.ONE_WEEK
+
     ENFORCE_LEGALS = False
 
     EXPERIMENTAL_FEATURES = True
+
+    # Maximum time in seconds after which finished tasks are cleaned up.
+    FINISHED_TASKS_MAX_AGE = const.ONE_WEEK
 
     # Path for fonts used outside the web browser context.
     FONTS_PATH = os.path.join("{root_path}", "assets", "fonts")
@@ -155,6 +161,7 @@ class BaseConfig:
     # Supported MIME types for image uploads and direct image previews.
     IMAGE_MIMETYPES = ["image/jpeg", "image/png"]
 
+    # Maximum time in seconds after which inactive files are cleaned up.
     INACTIVE_FILES_MAX_AGE = const.ONE_DAY
 
     INDEX_IMAGE = None
@@ -221,8 +228,6 @@ class BaseConfig:
 
     RATELIMIT_IP_WHITELIST = ["127.0.0.1"]
 
-    RESOURCES_MAX_AGE = const.ONE_WEEK
-
     # Path for miscellaneous resources used outside the web browser context.
     RESOURCES_PATH = os.path.join("{root_path}", "assets", "resources")
 
@@ -260,6 +265,7 @@ class BaseConfig:
         "guest": {},
     }
 
+    # Maximum time in seconds after which temporary files are cleaned up.
     TEMPORARY_FILES_MAX_AGE = const.ONE_HOUR
 
     TERMS_OF_USE = ""
@@ -268,6 +274,7 @@ class BaseConfig:
 
     UPLOAD_CHUNKED_BOUNDARY = 50 * const.ONE_MB
 
+    # Maximum time in seconds after which uploads are cleaned up.
     UPLOADS_MAX_AGE = const.ONE_DAY
 
 

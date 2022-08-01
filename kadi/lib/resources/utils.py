@@ -271,7 +271,7 @@ def get_linked_resources(model, relationship, actions=None, user=None):
 
 def _purge_resources(model, purge_func, inside_task):
     expiration_date = utcnow() - timedelta(
-        seconds=current_app.config["RESOURCES_MAX_AGE"]
+        seconds=current_app.config["DELETED_RESOURCES_MAX_AGE"]
     )
     resources = model.query.filter(
         model.state == const.MODEL_STATE_DELETED, model.last_modified < expiration_date
@@ -279,7 +279,7 @@ def _purge_resources(model, purge_func, inside_task):
 
     if inside_task and resources.count() > 0:
         current_app.logger.info(
-            f"Cleaning {resources.count()} expired {model.__tablename__}(s)."
+            f"Cleaning {resources.count()} deleted {model.__tablename__}(s)."
         )
 
     for resource in resources:
@@ -287,7 +287,7 @@ def _purge_resources(model, purge_func, inside_task):
 
 
 def clean_resources(inside_task=False):
-    """Clean all expired and deleted resources.
+    """Clean all expired, deleted resources.
 
     Note that this function may issue one or more database commits.
 

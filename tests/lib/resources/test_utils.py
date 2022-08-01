@@ -134,7 +134,7 @@ def test_clean_resources(
     assert Record.query.one()
     assert Template.query.one()
 
-    monkeypatch.setitem(current_app.config, "RESOURCES_MAX_AGE", 0)
+    monkeypatch.setitem(current_app.config, "DELETED_RESOURCES_MAX_AGE", 0)
     clean_resources()
 
     assert not Collection.query.all()

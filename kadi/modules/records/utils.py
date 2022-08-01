@@ -364,7 +364,7 @@ def _dict_to_query(query_dict):
 
 
 def clean_files(inside_task=False):
-    """Clean all deleted and/or expired uploads and/or files.
+    """Clean all expired and/or inactive files, uploads and temporary files.
 
     Note that this function may issue one or more database commits.
 
@@ -372,7 +372,7 @@ def clean_files(inside_task=False):
         a task. In that case, additional information will be logged.
     """
 
-    # Delete expired and inactive uploads.
+    # Remove expired and inactive uploads.
     active_expiration_date = utcnow() - timedelta(
         seconds=current_app.config["UPLOADS_MAX_AGE"]
     )
@@ -380,6 +380,7 @@ def clean_files(inside_task=False):
     # can always be queried in case the upload required a task for processing it and
     # something went wrong.
     inactive_expiration_date = utcnow() - timedelta(minutes=5)
+
     uploads = Upload.query.filter(
         db.or_(
             db.and_(
@@ -401,7 +402,7 @@ def clean_files(inside_task=False):
     for upload in uploads:
         remove_upload(upload)
 
-    # Delete expired inactive files.
+    # Remove expired inactive files.
     expiration_date = utcnow() - timedelta(
         seconds=current_app.config["INACTIVE_FILES_MAX_AGE"]
     )
@@ -415,7 +416,7 @@ def clean_files(inside_task=False):
     for file in files:
         remove_file(file, delete_from_db=False)
 
-    # Delete expired temporary files.
+    # Remove expired temporary files.
     expiration_date = utcnow() - timedelta(
         seconds=current_app.config["TEMPORARY_FILES_MAX_AGE"]
     )
@@ -425,7 +426,7 @@ def clean_files(inside_task=False):
 
     if inside_task and temporary_files.count() > 0:
         current_app.logger.info(
-            f"Cleaning {temporary_files.count()} expired temporary file(s)."
+            f"Cleaning {temporary_files.count()} temporary file(s)."
         )
 
     for temporary_file in temporary_files:

@@ -254,6 +254,9 @@ Tasks
 .. automodule:: kadi.lib.tasks.models
     :members:
 
+.. automodule:: kadi.lib.tasks.utils
+    :members:
+
 Utils
 -----
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-07-29 09:00+0200\n"
+"POT-Creation-Date: 2022-08-01 22:14+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1531,17 +1531,20 @@ msgstr[1] "Tags können nicht länger als %(num)d Zeichen sein."
 msgid "Tags must not be empty."
 msgstr "Tags dürfen nicht leer sein."
 
-msgid "Task"
-msgstr "Task"
-
 msgid "Task failed."
 msgstr "Task fehlgeschlagen."
+
+msgid "Task no longer exists."
+msgstr "Task nicht mehr vorhanden."
 
 msgid "Task revoked."
 msgstr "Task widerrufen."
 
 msgid "Task running..."
 msgstr "Task läuft..."
+
+msgid "Task status"
+msgstr "Taskstatus"
 
 msgid "Task succeeded."
 msgstr "Task erfolgreich."

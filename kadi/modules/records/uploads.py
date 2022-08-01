@@ -254,8 +254,8 @@ def complete_file_upload(upload):
         if db.session.is_modified(file):
             file.record.update_timestamp()
 
-        # Note that the creator of the upload will be used for the revision. The
-        # original creator of the file will stay the same.
+        # Note that the creator of the upload will be used for the revision. For
+        # existing files, the original creator of the file will stay the same.
         revision_created = create_revision(file, user=upload.creator)
 
         # Releases the file lock as well.

@@ -13,6 +13,7 @@
 # limitations under the License.
 from kadi.ext.celery import celery
 from kadi.lib.resources.utils import clean_resources
+from kadi.lib.tasks.utils import clean_tasks
 from kadi.modules.accounts.utils import clean_users
 from kadi.modules.records.utils import clean_files
 
@@ -22,3 +23,4 @@ def _clean_resources_task(**kwargs):
     clean_users(inside_task=True)
     clean_resources(inside_task=True)
     clean_files(inside_task=True)
+    clean_tasks(inside_task=True)
