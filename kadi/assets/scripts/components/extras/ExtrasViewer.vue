@@ -107,8 +107,8 @@
         <div v-if="extra.showValidation">
           <hr class="my-1">
           <div class="row text-muted mb-2 mb-md-0" v-for="(value, key) in extra.validation" :key="key">
-            <div class="col-md-4">{{ key | capitalize }}</div>
-            <div class="col-md-8">{{ value }}</div>
+            <small class="col-md-4">{{ key | capitalize }}</small>
+            <small class="col-md-8">{{ value }}</small>
           </div>
         </div>
         <div v-if="kadi.utils.isNestedType(extra.type) && extra.value.length > 0">
