@@ -402,7 +402,7 @@ class TestingConfig(BaseConfig):
     ]
 
 
-CONFIGS = {
+CONFIG_CLASSES = {
     const.ENV_PRODUCTION: ProductionConfig,
     const.ENV_DEVELOPMENT: DevelopmentConfig,
     const.ENV_TESTING: TestingConfig,

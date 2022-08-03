@@ -17,7 +17,7 @@ from flask import current_app
 from flask_login import current_user
 
 from .models import ConfigItem
-from kadi.config import CONFIGS
+from kadi.config import CONFIG_CLASSES
 from kadi.ext.db import db
 from kadi.ext.db import KadiAesEngine
 from kadi.lib.cache import memoize_request
@@ -82,7 +82,7 @@ def set_sys_config(key, value):
         not exist in the application's current configuration class or the given value
         matches the default value of the corresponding key.
     """
-    config_cls = CONFIGS[current_app.env]
+    config_cls = CONFIG_CLASSES[current_app.env]
 
     for config_key in dir(config_cls):
         # Check if the given key exists at all in the current config class.

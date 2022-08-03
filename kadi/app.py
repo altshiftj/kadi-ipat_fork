@@ -28,7 +28,7 @@ from sentry_sdk.integrations.flask import FlaskIntegration
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import kadi.lib.constants as const
-from .config import CONFIGS
+from .config import CONFIG_CLASSES
 from kadi.ext.babel import babel
 from kadi.ext.celery import celery
 from kadi.ext.csrf import csrf
@@ -112,22 +112,46 @@ warnings.filterwarnings(
 )
 
 
-def create_app(environment=None, config=None):
-    """Create a new application object.
+class Kadi(Flask):
+    r"""The main application class.
 
     :param environment: (optional) The environment the application should run in.
         Defaults to the value of the ``FLASK_ENV`` environment variable or the
         production environment.
+    """
+
+    def __init__(self, import_name, environment=None):
+        if environment is None:
+            environment = os.environ.get("FLASK_ENV", const.ENV_PRODUCTION)
+
+        if environment not in [
+            const.ENV_PRODUCTION,
+            const.ENV_DEVELOPMENT,
+            const.ENV_TESTING,
+        ]:
+            raise ValueError(
+                f"Invalid environment, must be one of '{const.ENV_PRODUCTION}',"
+                f" '{const.ENV_DEVELOPMENT}' or '{const.ENV_TESTING}'."
+            )
+
+        super().__init__(import_name)
+
+        self.env = environment
+        self.debug = environment == const.ENV_DEVELOPMENT
+
+
+def create_app(environment=None, config=None):
+    """Create a new application object.
+
+    :param environment: (optional) The environment the application should run in. See
+        :class:`Kadi`.
     :param config: (optional) Additional configuration dictionary that takes precedence
         over configuration values defined via the configuration file.
     :return: The new application object.
     """
-    app = Flask(__name__)
+    app = Kadi(__name__, environment=environment)
 
-    if environment is None:
-        environment = os.environ.get("FLASK_ENV", const.ENV_PRODUCTION)
-
-    _init_config(app, environment, config)
+    _init_config(app, config)
     _init_logging(app)
     _init_plugin_manager(app)
     _init_extensions(app)
@@ -139,11 +163,8 @@ def create_app(environment=None, config=None):
     return app
 
 
-def _init_config(app, environment, config):
-    if environment not in CONFIGS:
-        raise ValueError(f"Invalid environment, must be one of: {list(CONFIGS.keys())}")
-
-    app.config.from_object(CONFIGS[environment])
+def _init_config(app, config):
+    app.config.from_object(CONFIG_CLASSES[app.env])
 
     if os.environ.get("KADI_CONFIG_FILE"):
         app.config.from_envvar("KADI_CONFIG_FILE")
@@ -151,11 +172,7 @@ def _init_config(app, environment, config):
     if config is not None:
         app.config.update(config)
 
-    # Flask only sets this automatically when using an environment variable.
-    app.config["ENV"] = environment
-
-    # Interpolate all values that use placeholders. Make sure that all paths are
-    # absolute, which does not always seem to be the case in some environments.
+    # Interpolate all placeholders, though make sure that the paths are always absolute.
     interpolations = {
         "instance_path": os.path.abspath(app.instance_path),
         "root_path": os.path.abspath(app.root_path),
@@ -207,8 +224,8 @@ def _init_config(app, environment, config):
                 # Add some additional information if the app was created via the CLI.
                 if os.environ.get("KADI_APP_FROM_CLI") == "true":
                     msg += (
-                        " Please make sure that the Kadi CLI has access to the Kadi"
-                        " configuration file."
+                        " Maybe the Kadi CLI does not have access to the Kadi"
+                        " configuration file?"
                     )
 
                 raise ValueError(msg)

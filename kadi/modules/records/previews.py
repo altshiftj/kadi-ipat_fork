@@ -41,7 +41,8 @@ def preview_file(file):
     storage = file.storage
     filepath = storage.create_filepath(str(file.id))
 
-    # See ".files.download_file" for why we use a file path here.
+    # See ".files.download_file" for why we use a file path here and why the conditional
+    # flag is set as it is.
     return send_file(
         filepath,
         mimetype=file.magic_mimetype,
