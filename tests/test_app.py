@@ -41,6 +41,7 @@ def test_session_cookie(client, user_session):
     session_cookie_name = current_app.config["SESSION_COOKIE_NAME"]
 
     with user_session():
+        # Set the session cookie.
         client.get("/")
 
         session_cookie = get_cookie(client, session_cookie_name)

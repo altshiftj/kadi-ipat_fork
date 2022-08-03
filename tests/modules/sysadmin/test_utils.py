@@ -20,17 +20,17 @@ from kadi.lib.config.core import remove_sys_config
 from kadi.lib.config.core import set_sys_config
 from kadi.lib.config.models import ConfigItem
 from kadi.lib.storage.misc import create_misc_storage
+from kadi.lib.web import url_for
 from kadi.modules.sysadmin.utils import delete_index_image
 from kadi.modules.sysadmin.utils import get_legals_modification_date
 from kadi.modules.sysadmin.utils import legals_acceptance_required
 from kadi.modules.sysadmin.utils import save_index_image
-from kadi.modules.sysadmin.utils import sysadmin_required
 from tests.utils import check_view_response
 
 
-def test_sysadmin_required(client, dummy_user, register_view, user_session):
+def test_sysadmin_required(client, dummy_user, user_session):
     """Test if the "sysadmin_required" decorator works correctly."""
-    endpoint = register_view(sysadmin_required(lambda: ""))
+    endpoint = url_for("sysadmin.view_information")
 
     with user_session():
         # Unpermitted request.

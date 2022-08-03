@@ -153,7 +153,7 @@ def api_client(_app, clear_user):
     """
 
     class _APIClient(FlaskClient):
-        def __init__(self, token, **kwargs):
+        def __init__(self, token):
             super().__init__(_app, _app.response_class, use_cookies=False)
             self.token = token
 

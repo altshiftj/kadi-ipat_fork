@@ -22,7 +22,6 @@ from .fixtures.core import clear_user
 from .fixtures.core import client
 from .fixtures.core import db
 from .fixtures.core import get_fixture
-from .fixtures.core import register_view
 from .fixtures.core import request_context
 from .fixtures.core import user_session
 from .fixtures.resources import dummy_access_token

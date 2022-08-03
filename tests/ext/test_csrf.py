@@ -23,6 +23,8 @@ def test_csrf_session(monkeypatch, client, user_session):
     """Test if CSRF protection using the session works correctly."""
     with user_session():
         monkeypatch.setitem(current_app.config, "WTF_CSRF_ENABLED", True)
+        # Set the session cookie containing the CSRF token.
+        client.get("/")
 
         error_message = b"The CSRF token is missing."
 
@@ -53,6 +55,8 @@ def test_csrf_api_session(monkeypatch, clear_user, client, user_session):
     """Test if CSRF protection using the API via the session works correctly."""
     with user_session():
         monkeypatch.setitem(current_app.config, "WTF_CSRF_ENABLED", True)
+        # Set the session cookie containing the CSRF token.
+        client.get("/")
 
         # Clear the current user to trigger to session loader again.
         clear_user()
@@ -64,8 +68,6 @@ def test_csrf_api_session(monkeypatch, clear_user, client, user_session):
         check_api_response(response, status_code=400)
         assert "The CSRF token is missing." in response.get_json()["description"]
 
-        # Set the session cookie.
-        client.get("/")
         # Clear the current user to trigger to session loader again.
         clear_user()
 

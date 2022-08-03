@@ -82,20 +82,21 @@ def test_after_app_request_locale_cookie(client):
     for locale in current_app.config["LOCALES"]:
         client.cookie_jar.clear()
 
+        # Set the initial locale cookie.
         client.get("/")
         cookie = get_cookie(client, locale_cookie_name)
 
         assert cookie
         assert cookie.value == current_app.config["LOCALE_DEFAULT"]
 
-        # Using the request argument.
+        # Set the locale cookie using the request argument.
         client.get(f"/?locale={locale}")
         cookie = get_cookie(client, locale_cookie_name)
 
         assert cookie
         assert cookie.value == locale
 
-        # Using the cookie.
+        # Set the previous locale cookie.
         client.get("/")
         cookie = get_cookie(client, locale_cookie_name)
 
