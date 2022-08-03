@@ -15,15 +15,6 @@ services:
     volumes:
       - redis:/data
 
-  elasticsearch:
-    image: elasticsearch:7.17.4
-    environment:
-      - "discovery.type=single-node"
-      - "xpack.security.enabled=false"
-      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
-    volumes:
-      - elasticsearch:/usr/share/elasticsearch/data
-
   kadi:
     build: ./docker
     environment:
@@ -37,9 +28,7 @@ services:
     depends_on:
       - postgres
       - redis
-      - elasticsearch
 
 volumes:
   postgres:
   redis:
-  elasticsearch:

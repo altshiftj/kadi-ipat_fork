@@ -34,8 +34,8 @@ and persist all data in a named volume called ``redis``:
 
     sudo docker run --name redis -d -p 6379:6379 -v redis:/data redis:5
 
-Elasticsearch can be run via the following command, which will expose port 9200 of the
-container and persist all data in a named volume called ``elasticsearch``:
+Elasticsearch can optionally be run via the following command, which will expose port
+9200 of the container and persist all data in a named volume called ``elasticsearch``:
 
 .. code-block:: bash
 
