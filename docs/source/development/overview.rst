@@ -61,12 +61,11 @@ migrations
 ----------
 
 This directory contains all scripts and configuration files relevant for running
-database schema migrations using  `Alembic
-<https://alembic.sqlalchemy.org/en/latest>`__, which correspond to adjustments in the
-model classes defined using `SQLAlchemy <https://www.sqlalchemy.org>`__. The
-``versions`` directory contains the actual, incremental migration scripts, ordered by
-their date of creation. Each script has an upgrade and downgrade function, to apply or
-revert changes to a database schema, and potentially data, respectively. See also how to
+database schema migrations, which correspond to adjustments in the model classes defined
+using `SQLAlchemy <https://www.sqlalchemy.org>`__. The ``versions`` directory contains
+the actual, incremental migration scripts, ordered by their date of creation. Each
+script has an upgrade and downgrade function, to apply or revert changes to a database
+schema, and potentially data, respectively. See also how to
 :ref:`adjust or add database models <development-general-backend-db-models>`.
 
 modules

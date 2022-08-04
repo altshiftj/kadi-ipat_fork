@@ -166,10 +166,11 @@ Adjusting or adding database models
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 For managing incremental changes to the database schema, potentially including existing
-data, `Alembic <https://alembic.sqlalchemy.org/en/latest>`__ is used. This tool enables
-migration scripts to be generated, each script corresponding to the necessary database
-revisions, allowing another developer or system administrator to run the script and get
-the same changes in their database.
+data, `Alembic <https://alembic.sqlalchemy.org/en/latest>`__ is used via `Flask-Migrate
+<https://flask-migrate.readthedocs.io/en/latest/>`__. These tools enable migration
+scripts to be generated, each script corresponding to the necessary database revisions,
+allowing another developer or system administrator to run the script and get the same
+changes in their database.
 
 When adding a new model or adjusting an existing one, a new migration script has to be
 created to perform the necessary upgrades (see also :ref:`migrations
@@ -181,7 +182,7 @@ following command can be used:
     kadi migrations migrate -m "Add some new table"
 
 .. note::
-    When adding a new model, it needs to be imported somewhere in order for Alembic to
+    When adding a new model, it needs to be imported somewhere in order for the tools to
     find it, as otherwise no changes might be detected. Furthermore, the current
     database schema always needs to be up to date in accordance to the latest migration
     script for the command to work.
