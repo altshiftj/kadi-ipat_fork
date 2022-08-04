@@ -87,6 +87,11 @@ def kadi():
     """The Kadi command line interface."""
 
 
+# Adjust the help output of some extension commands.
+limiter_command.help = "Wrapper command for Flask-Limiter."
+migrations_command.help = "Wrapper command for Flask-Migrate."
+
+
 kadi.add_command(limiter_command, name="limiter")
 kadi.add_command(migrations_command, name="migrations")
 kadi.add_command(routes_command)
