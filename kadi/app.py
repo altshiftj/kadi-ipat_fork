@@ -116,13 +116,13 @@ class Kadi(Flask):
     r"""The main application class.
 
     :param environment: (optional) The environment the application should run in.
-        Defaults to the value of the ``FLASK_ENV`` environment variable or the
-        production environment.
+        Defaults to the value of the ``KADI_ENV`` environment variable or the production
+        environment.
     """
 
     def __init__(self, import_name, environment=None):
         if environment is None:
-            environment = os.environ.get("FLASK_ENV", const.ENV_PRODUCTION)
+            environment = os.environ.get("KADI_ENV", const.ENV_PRODUCTION)
 
         if environment not in [
             const.ENV_PRODUCTION,
@@ -136,8 +136,32 @@ class Kadi(Flask):
 
         super().__init__(import_name)
 
-        self.env = environment
-        self.debug = environment == const.ENV_DEVELOPMENT
+        self.config["KADI_ENV"] = environment
+
+    @property
+    def environment(self):
+        """Get the current environment of the application."""
+        return self.config["KADI_ENV"]
+
+
+def _check_environment():
+    # These checks are just for convenience to alert developers of changes in the
+    # environment variables and CLI usage. They can most likely be removed again in due
+    # time.
+    if "FLASK_ENV" in os.environ:
+        warnings.warn(
+            "'FLASK_ENV' will be deprecated in Flask in the near future and is"
+            " therefore not used anymore, please use 'KADI_ENV' instead (probably by"
+            " simply adjusting your '.env' file accordingly)."
+        )
+
+    if "FLASK_APP" in os.environ:
+        warnings.warn(
+            "'FLASK_APP' is not necessary anymore and can be removed (probably by"
+            " simply adjusting your '.env' file accordingly). In the future, instead of"
+            " using the 'flask run' or 'flask db' commands, please use 'kadi run' and"
+            " 'kadi migrations' instead."
+        )
 
 
 def create_app(environment=None, config=None):
@@ -149,6 +173,8 @@ def create_app(environment=None, config=None):
         over configuration values defined via the configuration file.
     :return: The new application object.
     """
+    _check_environment()
+
     app = Kadi(__name__, environment=environment)
 
     _init_config(app, config)
@@ -164,7 +190,7 @@ def create_app(environment=None, config=None):
 
 
 def _init_config(app, config):
-    app.config.from_object(CONFIG_CLASSES[app.env])
+    app.config.from_object(CONFIG_CLASSES[app.environment])
 
     if os.environ.get("KADI_CONFIG_FILE"):
         app.config.from_envvar("KADI_CONFIG_FILE")
@@ -212,23 +238,23 @@ def _init_config(app, config):
     # Verify that the most important, required config values have at least been set.
     if not app.testing:
         for key in [
-            "MISC_UPLOADS_PATH",
-            "SECRET_KEY",
-            "SERVER_NAME",
             "SQLALCHEMY_DATABASE_URI",
             "STORAGE_PATH",
+            "MISC_UPLOADS_PATH",
+            "SERVER_NAME",
+            "SECRET_KEY",
         ]:
             if not app.config[key]:
                 msg = f"The '{key}' configuration value has not been set."
 
                 # Add some additional information if the app was created via the CLI.
-                if os.environ.get("KADI_APP_FROM_CLI") == "true":
+                if os.environ.get("KADI_APP_FROM_CLI") == "1":
                     msg += (
                         " Maybe the Kadi CLI does not have access to the Kadi"
                         " configuration file?"
                     )
 
-                raise ValueError(msg)
+                raise AssertionError(msg)
 
 
 def _init_plugin_manager(app):

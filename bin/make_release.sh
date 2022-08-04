@@ -13,7 +13,7 @@ apt install -y nodejs
 pip3 install -e .[dev]
 
 # Use the development environment when using the Kadi CLI.
-export FLASK_ENV="development"
+export KADI_ENV="development"
 
 # Compile the assets and translations.
 kadi assets build

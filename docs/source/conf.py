@@ -21,7 +21,7 @@ from kadi import __version__
 
 
 # Use the development environment when importing the application.
-os.environ["FLASK_ENV"] = const.ENV_DEVELOPMENT
+os.environ["KADI_ENV"] = const.ENV_DEVELOPMENT
 
 
 # Configuration file for the Sphinx documentation builder.

@@ -48,7 +48,7 @@ def preview_file(file):
         mimetype=file.magic_mimetype,
         download_name=file.name,
         etag=False,
-        conditional=current_app.env == const.ENV_DEVELOPMENT,
+        conditional=current_app.environment == const.ENV_DEVELOPMENT,
     )
 
 

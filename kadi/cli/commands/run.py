@@ -30,6 +30,7 @@ from kadi.cli.main import kadi
 def run(ctx):
     """Wrapper command for the Flask development server."""
     os.environ["FLASK_APP"] = os.path.join(current_app.root_path, "wsgi.py")
+    os.environ["FLASK_DEBUG"] = "1"
 
     try:
         # Running the dev server in a subprocess allows it to function the same as when

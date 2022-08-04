@@ -39,7 +39,7 @@ def check_env(func):
     def wrapper(*args, **kwargs):
         force = kwargs.pop("force", False)
 
-        if current_app.env == const.ENV_PRODUCTION:
+        if current_app.environment == const.ENV_PRODUCTION:
             if force:
                 func(*args, **kwargs)
             else:

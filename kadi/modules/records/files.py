@@ -195,7 +195,7 @@ def download_file(file):
         download_name=file.name,
         as_attachment=True,
         etag=False,
-        conditional=current_app.env == const.ENV_DEVELOPMENT,
+        conditional=current_app.environment == const.ENV_DEVELOPMENT,
     )
 
 

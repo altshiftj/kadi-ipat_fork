@@ -18,7 +18,7 @@ services:
   kadi:
     build: ./docker
     environment:
-      - "FLASK_ENV=development"
+      - "KADI_ENV=development"
       - "KADI_CONFIG_FILE=/home/kadi/src/docker/config.py"
     volumes:
       - .:/home/kadi/src

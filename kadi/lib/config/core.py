@@ -82,7 +82,7 @@ def set_sys_config(key, value):
         not exist in the application's current configuration class or the given value
         matches the default value of the corresponding key.
     """
-    config_cls = CONFIG_CLASSES[current_app.env]
+    config_cls = CONFIG_CLASSES[current_app.environment]
 
     for config_key in dir(config_cls):
         # Check if the given key exists at all in the current config class.

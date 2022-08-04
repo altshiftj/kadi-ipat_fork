@@ -122,7 +122,7 @@ Kadi4Mat
 
 In order for the application (or more specifically, its command line interface, as
 explained in the next section) to know which environment it should run in, the
-``FLASK_ENV`` environment variable needs to be set accordingly. It is highly recommended
+``KADI_ENV`` environment variable needs to be set accordingly. It is highly recommended
 to set this variable via a ``.env`` file. This file has to be created first, and should
 reside in the project's root directory, i.e. ``${HOME}/workspace/kadi/.env``, when
 following along with the example directory structure. After creating it, the following
@@ -130,7 +130,7 @@ content needs to be added:
 
 .. code-block:: none
 
-    FLASK_ENV=development
+    KADI_ENV=development
 
 For the ``development`` environment, all configuration values, e.g. regarding the
 database, have default values set, which correspond to the configuration described in
