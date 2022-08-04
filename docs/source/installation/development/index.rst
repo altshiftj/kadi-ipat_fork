@@ -25,9 +25,9 @@ first using:
 
 Before actually obtaining the code, it is recommended to create a fork of the `main
 repository <https://gitlab.com/iam-cms/kadi>`__ first. Afterwards, the code can be
-cloned into a local directory via SSH or HTTPS, the latter being shown in the following
-command. Note that the ``<username>`` placeholder needs to be substituted with the
-correct username/namespace that the new fork resides in:
+cloned into a local directory via SSH (recommended) or HTTPS, the latter being shown in
+the following command. Note that the ``<username>`` placeholder needs to be substituted
+with the correct username/namespace that the new fork resides in:
 
 .. code-block:: bash
 
@@ -35,7 +35,12 @@ correct username/namespace that the new fork resides in:
 
 This will copy the code into the ``workspace/kadi`` directory in the current user's home
 directory. This directory can of course be changed freely, however, the rest of this
-documentation assumes that the source code resides there.
+documentation assumes that the source code resides there and that all commands are run
+within this directory:
+
+.. code-block:: bash
+
+    cd ${HOME}/workspace/kadi
 
 To be able to update the code from the central repository, it should be added as an
 additional remote, often called ``upstream`` (note that the default remote after
@@ -43,7 +48,6 @@ cloning, pointing to the new fork, is always called ``origin``):
 
 .. code-block:: bash
 
-    cd ${HOME}/workspace/kadi
     git remote add upstream https://gitlab.com/iam-cms/kadi.git
 
 .. toctree::

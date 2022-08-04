@@ -16,8 +16,8 @@ omitting the explicit version, the latest version will always be used by default
 Using the API requires a suitable client that can send HTTP requests. Some examples
 include simple command line tools such as `curl <https://curl.se>`__, graphical tools
 such as `Postman <https://www.postman.com>`__ or any programming language that supports
-sending HTTP requests either natively or through a third-party library, such as the
-popular `requests <https://docs.python-requests.org/en/stable>`__ library for Python.
+sending HTTP requests, either natively or through a third-party library, such as the
+popular `requests <https://requests.readthedocs.io/en/latest/>`__ library for Python.
 For some endpoints (namely, all endpoints supporting ``GET`` requests), the normal web
 browser can be used as well, which is an easy way to get accustomed to the API.
 
@@ -33,6 +33,11 @@ never expire. As another security feature, a token can be limited to one or mult
 some endpoints may not be usable at all or they may only return limited information
 about a resource. If no scopes are selected, the token will have full access by default.
 
+.. warning::
+    It is generally recommended to limit the lifetime and scope of access tokens as much
+    as possible. In any case, access tokens should be treated like passwords, so make
+    sure to keep them safe.
+
 After the PAT has been created, it has to be included as bearer token in an
 ``Authorization`` header for each request that should use the token. In the end, the
 header should look like the following: ``Authorization: Bearer <token>``. Without this
@@ -42,12 +47,12 @@ the later section about other common error status codes.
 Common request formats
 ----------------------
 
-As is the case for most REST-like HTTP APIs, the JSON format is used for most requests
-where data needs to be sent as part of the request body. Accordingly, for most requests
-the ``Content-Type`` header should be set to ``application/json``. When a file is
-included in a request, the ``multipart/form-data`` content type should be used instead,
-including the actual file data as well as any additional metadata. Note that many
-clients will set such headers automatically, depending on the request body being sent.
+As is the case for many HTTP APIs, the JSON format is used for most requests where data
+needs to be sent as part of the request body. Accordingly, for most requests the
+``Content-Type`` header should be set to ``application/json``. When a file is included
+in a request, the ``multipart/form-data`` content type should be used instead, including
+the actual file data as well as any additional metadata. Note that many clients will set
+such headers automatically, depending on the request body being sent.
 
 Common response formats
 -----------------------
@@ -92,8 +97,8 @@ itself withouth needing to build them manually.
 
 Whenever some error occurs, i.e. a status code greater than or equal to ``400`` is
 returned, a corresponding error object will be returned as well. This object always
-includes the status code, a message and a description about the error, at the very
-least. The following example shows a generic error object for the status code ``400``:
+includes at least the status code, a message and a description about the error. The
+following example shows a generic error object for the status code ``400``:
 
 .. code-block:: js
 
@@ -123,7 +128,7 @@ most if not all endpoints.
     be included as an array in the error response object in the ``scopes`` property.
 
 403 (*Forbidden*)
-    This status code is relevant for any endpoint that requires certain permission(s) to
+    This status code is relevant for any endpoint that requires certain permissions to
     create, retrieve or update data. It will be returned if the permissions of the user
     of the current PAT are insufficient.
 
@@ -141,5 +146,5 @@ most if not all endpoints.
     This status code is relevant for every endpoint and will be returned if the rate
     limit configured in the application has been reached, i.e. too many requests have
     been sent in too short a time. In addition to the usual error response, some
-    additional HTTP headers will be returned, the most useful being **Retry-After**,
+    additional HTTP headers will be returned, the most useful being ``Retry-After``,
     which specifies the amount of seconds to wait until another request may be sent.

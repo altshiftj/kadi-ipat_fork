@@ -24,6 +24,8 @@ LTS version can be installed using:
     curl -fsSL https://deb.nodesource.com/setup_16.x | sudo bash -
     sudo apt install nodejs
 
+For more information, see also :ref:`assets <development-overview-assets>`.
+
 Elasticsearch
 ~~~~~~~~~~~~~
 
@@ -73,23 +75,23 @@ This will create and activate a new virtual environment named ``kadi`` using Pyt
 interpreter. The environment is stored inside the ``.venvs`` directory in the current
 user's home directory. This directory can of course be changed freely. For an easier way
 to manage virtual environments, a tool like :ref:`virtualenvwrapper
-<development-general-virtualenvwrapper>` can also be helpful. **For all following steps,
-the virtual environment is assumed to always be active.**
+<development-general-tools-virtualenvwrapper>` can also be helpful. **For all following
+steps, the virtual environment is assumed to always be active.**
 
-Afterwards, the application can be installed using the previously checked out source
-code:
+Afterwards, the application can be installed via `pip
+<https://pip.pypa.io/en/stable/>`__ using the previously checked out source code:
 
 .. code-block:: bash
 
-    pip install -e ${HOME}/workspace/kadi[dev]
+    pip install -e .[dev]
 
-This will install the application in editable mode, which simply creates a link to the
-sources so all changes are reflected in the installed package immediately. By specifying
-the ``[dev]`` modifier, all development dependencies listed in ``setup.py`` are
-installed as well.
+This will install the application in editable mode (``-e``), which simply creates a link
+to the sources so all changes are reflected in the installed package immediately. By
+specifying the ``[dev]`` modifier, all development dependencies will be installed as
+well.
 
 At this point, it is also recommended to install the :ref:`pre-commit
-<development-general-pre-commit>` hooks already by running:
+<development-general-tools-pre-commit>` hooks already by running:
 
 .. code-block:: bash
 
@@ -104,8 +106,9 @@ PostgreSQL
 ~~~~~~~~~~
 
 To set up PostgreSQL, a user and a database belonging to that user have to be created.
-When prompted for a password, use ``kadi``. This way, the default configuration of the
-application does not need to be changed later on.
+**When prompted for a password, it is recommended to use** ``kadi``. This way, the
+default development configuration of the application does not need to be changed later
+on.
 
 .. code-block:: bash
 
@@ -117,34 +120,28 @@ application does not need to be changed later on.
 Kadi4Mat
 ~~~~~~~~
 
-Some environment variables need to be set in order to use the application and the
-correct configuration. Those can be set either directly on the command line each time
-or, more conveniently, in a ``.env`` file, which is read each time the application is
-started.
-
-The file has to be created first, and should reside in the project's root directory,
-i.e. ``${HOME}/workspace/kadi/.env`` when following along with the example directory
-structure. After creating it, the following content needs to be added, again, assuming
-the example directory structure is used:
+In order for the application (or more specifically, its command line interface, as
+explained in the next section) to know which environment it should run in, the
+``FLASK_ENV`` environment variable needs to be set accordingly. It is highly recommended
+to set this variable via a ``.env`` file. This file has to be created first, and should
+reside in the project's root directory, i.e. ``${HOME}/workspace/kadi/.env``, when
+following along with the example directory structure. After creating it, the following
+content needs to be added:
 
 .. code-block:: none
 
-    FLASK_APP=${HOME}/workspace/kadi/kadi/wsgi.py
     FLASK_ENV=development
 
-More details about this file can also be found in the `Flask Documentation
-<https://flask.palletsprojects.com/cli/#environment-variables-from-dotenv>`__.
-
-For the development environment, all configuration values, e.g. regarding the database,
-have default values set, which correspond to the configuration described in this
-documentation, so no further changes should be necessary.
+For the ``development`` environment, all configuration values, e.g. regarding the
+database, have default values set, which correspond to the configuration described in
+this documentation, so no further changes should be necessary.
 
 **If necessary**, customizing any configuration values is best done using the
 ``KADI_CONFIG_FILE`` environment variable. This variable needs to point to a valid
 configuration file, which also needs to be created first, in which the desired values
-can be specified. As before, the ``.env`` file can be used for convenience, e.g.
-assuming the config file resides in ``config/config.py`` relative to the project's
-example root directory:
+can be specified. As before, the ``.env`` file should be used, e.g. assuming the config
+file resides in ``config/config.py`` relative to the project's example root directory,
+the following content can be added:
 
 .. code-block:: none
 
@@ -154,7 +151,7 @@ Please see :ref:`Configuration <installation-configuration>` for more informatio
 the configuration file itself and its values. Also, check out the manual
 :ref:`production <installation-production-manual-configuration-kadi4mat-config>`
 installation for an example and ``kadi/config.py`` to see all default configuration
-values for the different environments (grouped via different classes).
+values for the different environments, grouped via different classes.
 
 .. _installation-development-manual-setup:
 
@@ -162,12 +159,10 @@ Setting up the application
 --------------------------
 
 Before the application can be used, some initialization steps have to be done using the
-Kadi command line interface (CLI). The Kadi CLI offers some useful tools and utility
-functions running in the context of the application (see also :ref:`Command line
-interfaces <development-general-cli>`). As such, it also needs access to the correct
-configuration specified by the environment variables explained in the previous section.
-**When using the** ``.env`` **file, this means that the commands have to be run inside
-the directory that contains this file.**
+Kadi :ref:`command line interface <development-general-tools-kadi-cli>` (CLI). As the
+Kadi CLI needs to run in the context of the application, it needs access to the ``.env``
+file, so the correct environment is used. **Therefore, commands should always be run
+inside the directory that contains this file.**
 
 .. code-block:: bash
 
@@ -203,16 +198,13 @@ guest      guest     Guest        No        Guest user. Read only access.
 Running the application
 -----------------------
 
-Flask includes a lightweight development server, which can be run using the Flask CLI
-(see also :ref:`Command line interfaces <development-general-cli>`):
+Flask includes a lightweight development server, which can be run using the Kadi CLI:
 
 .. code-block:: bash
 
-    flask run
+    kadi run
 
-**When using the** ``.env`` **file and the application cannot be found, make sure to run
-the command in the correct directory, i.e. the project's root directory.** Afterwards
-the application should run locally on port 5000:
+Afterwards, the application should run locally on port 5000:
 
 .. code-block:: bash
 
@@ -227,8 +219,8 @@ a separate terminal:
     kadi celery worker -B --loglevel=INFO
 
 This will start the normal celery worker as well as celery beat, which is used for
-periodic tasks (e.g. for deleting expired uploads) in a single process, which is
-convenient for development.
+periodic tasks (e.g. for removing expired, deleted resources) in a single process, which
+is convenient for development.
 
 To simulate sending emails without using an actual SMTP server, the following can be
 used to simply print the emails on the terminal instead (this debugging server is
@@ -246,10 +238,10 @@ again:
 
 .. code-block:: bash
 
-    pip install -e ${HOME}/workspace/kadi[dev] # Install any new backend dependencies
-    kadi assets dev                            # Install any new frontend dependencies and rebuild the assets
-    kadi db upgrade                            # Upgrade the database schema
-    kadi i18n compile                          # Recompile any new backend translations
+    pip install -e .[dev] # Install any new backend dependencies
+    kadi assets dev       # Install any new frontend dependencies and rebuild the assets
+    kadi db upgrade       # Upgrade the database schema
+    kadi i18n compile     # Recompile any new backend translations
 
 While mainly intended for productive installations, it is also recommended to take a
 look at the :ref:`update notes <installation-production-update-notes>`, since some of

@@ -20,14 +20,15 @@ source software for managing research data.
 
 ------------------------------------
 
-This documentation is mainly focused on the administration and development of Kadi4Mat.
-It contains instructions on how to install and configure Kadi4Mat, some general topics
-about developing or contributing to Kadi4Mat, information about the HTTP API Kadi4Mat
-provides as well as an overview and API reference of the source code itself.
+This documentation is mainly focused on the administration and development of and with
+Kadi4Mat. It contains instructions on how to install and configure Kadi4Mat, some
+general topics about developing or contributing to Kadi4Mat, information about the HTTP
+API Kadi4Mat provides as well as an overview and API reference of the source code
+itself.
 
 For more information about Kadi4Mat, especially from a user perspective, check out its
 `website <https://kadi.iam-cms.kit.edu>`__. The source code of the project can be found
-`here <https://gitlab.com/iam-cms/kadi>`__.
+on `GitLab <https://gitlab.com/iam-cms/kadi>`__.
 
 .. toctree::
     :name: installation
@@ -80,9 +81,9 @@ of the resources that can be managed via the graphical user interface of Kadi4Ma
 sending suitable HTTP requests to the different endpoints the API provides.
 
 .. tip::
-    In parallel to the API itself, a Python wrapper library called **kadi-apy** is also
-    under development, which can be used as an alternative to using the API directly.
-    More information can be found `here <https://kadi-apy.readthedocs.io/en/stable>`__.
+    In parallel to the API itself, a Python wrapper library called `kadi-apy
+    <https://kadi-apy.readthedocs.io/en/stable>`__ is also under development, which can
+    be used as an alternative to using the API directly.
 
 .. toctree::
     :name: apiref

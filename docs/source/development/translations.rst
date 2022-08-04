@@ -7,10 +7,11 @@ Backend
 ~~~~~~~
 
 Translations in the backend refer to both the backend code itself as well as server-side
-rendered templates. For the backend code, the functions offered by Babel can be used,
-namely ``gettext`` (usually imported as ``_``), ``lazy_gettext`` (usually imported as
-``_l``) and ``ngettext`` (for dealing with plurals). Babel is integrated via the Flask
-extension `Flask-Babel <https://flask-babel.tkte.ch>`__.
+rendered templates. For the backend code, the functions offered by `Babel
+<https://babel.pocoo.org/en/latest/>`__ can be used, namely ``gettext`` (usually
+imported as ``_``), ``lazy_gettext`` (usually imported as ``_l``) and ``ngettext`` (for
+dealing with plurals). Babel is integrated via the Flask extension `Flask-Babel
+<https://python-babel.github.io/flask-babel/>`__.
 
 .. code-block:: python3
 
@@ -47,8 +48,9 @@ Note that a manual restart of the development server might be required to reload
 compiled message catalogs.
 
 .. tip::
-    The ``i18n`` commands of the Kadi CLI can also be used to add new languages to the
-    backend translations and for managing backend translations provided by plugins.
+    The ``i18n`` subcommands of the Kadi CLI can also be used to add new languages to
+    the backend translations and for managing backend translations provided by plugins
+    via the ``-p`` flag supported by most subcommands.
 
 .. _development-translations-frontend:
 
@@ -60,7 +62,7 @@ rendered templates and components. For all frontend translations, the `i18next
 <https://www.i18next.com>`__ library is used, which requires translations in JSON
 format. The existing translations can be found inside ``kadi/assets/translations``.
 
-Currently, the frontend translations use the "key fallback" feature that i18next
+Currently, the frontend translations use the *key fallback* feature that i18next
 supports, i.e. all translations of the default language use the translation keys for the
 actual translation value, with the values themselves being empty. While this offers less
 flexibility in terms of the features that i18next provides, e.g. dealing with plurals,
@@ -72,16 +74,15 @@ JavaScript files and Vue.js components, the ``$t`` function can be used:
     $t('Are you sure you want to delete {{title}}?', {title: 'foo'})
 
 Another thing that the key fallback allows is to automatically extract all translatable
-strings using the i18next-scanner utility, which uses the configuration as specified in
-``i18next-scanner.config.js``. The tool can be used by running the ``i18n`` script
-exposed by the ``npm`` command. Note that ``npm`` needs access to the ``package.json``
-file, see also :ref:`Managing frontend dependencies
-<development-general-frontend-dependencies>`.
+strings using the `i18next-scanner <https://i18next.github.io/i18next-scanner/>`__
+utility, which uses the configuration as specified in ``i18next-scanner.config.js``. The
+tool can be used by running the ``i18n`` script exposed by the ``npm`` command. Note
+that ``npm`` needs access to the ``package.json`` file, see also :ref:`Managing frontend
+dependencies <development-general-frontend-dependencies>`.
 
 .. code-block:: bash
 
     npm run i18n
 
-The extracted translations have to be bundled together with all other frontend code as
-usual. See also :ref:`writing frontend code
-<development-general-frontend-writing-code>`.
+The extracted translations are bundled together with all other frontend code as usual.
+See also :ref:`writing frontend code <development-general-frontend-writing-code>`.

@@ -1,36 +1,58 @@
 General
 =======
 
-.. _development-general-cli:
-
-Command line interfaces
------------------------
-
-There are two useful command line interfaces (CLI) after installing Kadi4Mat for running
-different tools or utility functions. These can be used by running the following
-commands:
-
-.. code-block:: bash
-
-    flask # Flask CLI
-    kadi  # Kadi CLI
-
-Running them will return a list of all available subcommands. The first CLI comes from
-Flask itself (see `Command Line Interface <https://flask.palletsprojects.com/cli>`__ and
-also `Working with the Shell <https://flask.palletsprojects.com/shell>`__) and also
-includes commands added by Flask extensions, while the Kadi CLI contains all
-application-specific commands. See also :ref:`cli <development-overview-cli>`.
-
-The Kadi CLI also ensures that each command runs inside the context of the application,
-which is why it always needs access to the Kadi configuration file. The configuration
-can be modified as usual by overriding its default values, as explained in the
-:ref:`manual development installation
-<installation-development-manual-configuration-kadi4mat>`. For this reason, some
-(sub)commands are simply wrappers over existing ones, making their use easier in certain
-scenarios or environments.
+This section contains some general tips and considerations about developing or
+contributing to Kadi4Mat.
 
 Useful tools
 ------------
+
+.. _development-general-tools-kadi-cli:
+
+Kadi CLI
+~~~~~~~~
+
+The Kadi command line interface (CLI) contains various useful tools and utilities as
+part of mulitple subcommands and is available automatically after installing the
+package. An overview over all commands can be obtained by simply running:
+
+.. code-block:: bash
+
+    kadi
+
+The Kadi CLI ensures that each subcommand runs inside the context of the application,
+which is why it always needs access to the correct Kadi environment and, if applicable,
+configuration file (see also the :ref:`manual development installation
+<installation-development-manual-configuration-kadi4mat>`). For this reason, some
+subcommands are simply wrappers over existing ones provided by other libraries, making
+their use in certain scenarios or environments easier. See also :ref:`cli
+<development-overview-cli>`.
+
+.. _development-general-tools-virtualenvwrapper:
+
+virtualenvwrapper
+~~~~~~~~~~~~~~~~~
+
+`virtualenvwrapper <https://virtualenvwrapper.readthedocs.io/en/stable>`__ is an
+extension to the Virtualenv tool and can be used to manage and switch between multiple
+virtual environments more easily. The tool can be installed globally via pip while not
+having any virtual environment currently active:
+
+.. code-block:: bash
+
+    pip3 install virtualenvwrapper
+
+Afterwards, some environment variables have to be set. Generally, a suitable place for
+them is the ``~/.bashrc`` file. An example could look like the following:
+
+.. code-block:: bash
+
+    export VIRTUALENVWRAPPER_PYTHON=/usr/bin/python3
+    export WORKON_HOME=${HOME}/.venvs
+    source ${HOME}/.local/bin/virtualenvwrapper.sh
+
+Please refer to the official documentation about their meaning as well as other possible
+variables that can be used, as their values differ by system and personal preference.
 
 EditorConfig
 ~~~~~~~~~~~~
@@ -40,7 +62,7 @@ endings, the settings in the ``.editorconfig`` file can be applied. This file ca
 used in combination with a text editor or IDE that supports it. For more information,
 take a look at the `EditorConfig <https://editorconfig.org>`__ documentation.
 
-.. _development-general-pre-commit:
+.. _development-general-tools-pre-commit:
 
 pre-commit
 ~~~~~~~~~~
@@ -79,10 +101,11 @@ will run automatically on each commit or when running the pre-commit hooks manua
 Pylint
 ~~~~~~
 
-`Pylint <https://www.pylint.org>`__ is a static code analysis tool for Python and should
-already be installed as well. It can be used on the command line to aid with detecting
-some common programming or style mistakes, even if not using an IDE that already does
-that. It can be used for the whole ``kadi`` package by running the following:
+`Pylint <https://pylint.pycqa.org/en/latest/>`__ is a static code analysis tool for
+Python and should already be installed as well. It can be used on the command line to
+aid with detecting some common programming or style mistakes, even if not using an IDE
+that already does that. It can be used for the whole ``kadi`` package by running the
+following:
 
 .. code-block:: bash
 
@@ -133,31 +156,6 @@ the following will suppress errors for unused variables in the specified functio
 ESLint is also part of the pre-commit hooks. As such, it will run automatically on each
 commit or when running the pre-commit hooks manually.
 
-.. _development-general-virtualenvwrapper:
-
-virtualenvwrapper
-~~~~~~~~~~~~~~~~~
-
-`virtualenvwrapper <https://virtualenvwrapper.readthedocs.io/en/stable>`__ is an
-extension to the Virtualenv tool and can be used to manage and switch between multiple
-virtual environments more easily. The tool can be installed globally via pip while not
-having any virtual environment currently active:
-
-.. code-block:: bash
-
-    pip3 install virtualenvwrapper
-
-Afterwards, some environment variables have to be set. Generally, a suitable place for
-them is the ``.bashrc`` file. An example could look like the following:
-
-.. code-block:: bash
-
-    export VIRTUALENVWRAPPER_PYTHON=/usr/bin/python3
-    export WORKON_HOME=${HOME}/.venvs
-    source ${HOME}/.local/bin/virtualenvwrapper.sh
-
-Please refer to the official documentation about their meaning as well as other possible
-variables that can be used, as their values differ by system and personal preferences.
 
 Backend development
 -------------------
@@ -180,7 +178,7 @@ following command can be used:
 
 .. code-block:: bash
 
-    flask db migrate -m "Add some new table"
+    kadi migrations migrate -m "Add some new table"
 
 .. note::
     When adding a new model, it needs to be imported somewhere in order for Alembic to
@@ -196,7 +194,7 @@ running the following command:
 
 .. code-block:: bash
 
-    flask db upgrade
+    kadi migrations upgrade
 
 When making further changes to a model after applying a newly generated migration script
 during development, it is usually best to recreate the script rather than creating
@@ -206,12 +204,12 @@ revisions:
 
 .. code-block:: bash
 
-    flask db downgrade
+    kadi migrations downgrade
 
 Managing dependencies
 ~~~~~~~~~~~~~~~~~~~~~
 
-All Python dependencies are currently specified via the ``requirements.txt`` files,
+All Python dependencies are currently specified via the ``requirements*.txt`` files,
 which list all direct dependencies used in the project. All package versions are pinned
 in order to ensure installations that are mostly deterministic. In order to check for
 new package versions, the following helper script that is included in the Kadi4Mat
@@ -235,10 +233,10 @@ Writing frontend code
 
 To process and package all frontend assets, including Vue.js components, into individual
 JavaScript bundles runnable in a browser context, `webpack <https://webpack.js.org>`__
-is used. The main webpack configuration file can be found in ``webpack.config.js``,
-while a few other relevant global settings can be found in
-``kadi/assets/scripts/main.js``. When writing frontend code, it is necessary to run the
-following in a separate terminal:
+is used. The main webpack configuration can be found in ``webpack.config.js``, while a
+few other relevant global settings can be found in ``kadi/assets/scripts/main.js``,
+which defines the main entry point for webpack. When writing frontend code, it is
+necessary to run the following in a separate terminal:
 
 .. code-block:: bash
 
@@ -327,14 +325,14 @@ or more database migration scripts/revisions that were already applied previousl
 least one of those scripts should be associated with the identifier printed in the error
 message.
 
-The best way to fix it is to simply bring both branches up to date. If this is not an
-option for some reason, the database can simply be downgraded again to the lowest common
+The best way to fix it is to simply trying to bring both branches up to date. If this is
+not an option, the database can simply be downgraded again to the lowest common
 revision:
 
 .. code-block:: bash
 
-    flask db downgrade <revision>
+    kadi migrations downgrade <revision>
 
-Note that we need to be on the branch that actually has the missing migration scripts to
-be able to run them. Also, this can potentially erase some data from the database,
+Note that one needs to be on the branch that actually has the missing migration scripts
+to be able to run them. Also, this can potentially erase some data from the database,
 depending on the content of the migration scripts.

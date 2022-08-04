@@ -21,26 +21,21 @@ Most code inside the ``scripts`` directory is written in plain JavaScript that i
 used globally or only on certain pages. All files using the ``.vue`` file extension
 contain `Vue.js <https://vuejs.org>`__ components instead, which are used to encapsulate
 reusable frontend code. See also :ref:`writing frontend code
-<development-general-frontend-writing-code>`.
-
-The ``styles`` directory contains all stylesheets used by the application, usually
-``.scss`` files using the `Sass <https://sass-lang.com>`__ extension.
-
-For more details about the translations, see :ref:`Translations
-<development-translations-frontend>`.
+<development-general-frontend-writing-code>`. The ``styles`` directory contains all
+stylesheets used by the application, usually ``.scss`` files using the `Sass
+<https://sass-lang.com>`__ extension. For more details about the translations, see
+:ref:`Translations <development-translations-frontend>`.
 
 .. _development-overview-cli:
 
 cli
 ---
 
-This directory is a Python package that contains code relevant for the command line
-interface (CLI). The command line interface provides multiple tools inside different
-subcommands that can be utilized by using the ``kadi`` command, which is available
-automatically after installing the package. This is done by using the
-``console_scripts`` entry point defined in ``setup.py`` as provided by setuptools. For
-building the actual interface, the `Click <https://click.palletsprojects.com>`__ library
-is used.
+This directory is a Python package that contains code relevant for the Kadi
+:ref:`command line interface <development-general-tools-kadi-cli>` (CLI). The main
+command of the CLI is specified by using the ``console_scripts`` entry point defined in
+``setup.py`` as provided by setuptools. For building the actual interface, the `Click
+<https://click.palletsprojects.com>`__ library is used.
 
 ext
 ---
@@ -57,9 +52,8 @@ lib
 ---
 
 This directory is a Python package that contains code providing general or common
-functionality as well as miscellaneous helper functions.
-
-See also :ref:`Lib <apiref-lib>` for a complete API reference.
+functionality as well as miscellaneous helper functions. See :ref:`Lib <apiref-lib>` for
+a complete API reference.
 
 .. _development-overview-migrations:
 
@@ -67,33 +61,30 @@ migrations
 ----------
 
 This directory contains all scripts and configuration files relevant for running
-database schema migrations corresponding to adjustments in the model classes defined
-using `SQLAlchemy <https://www.sqlalchemy.org>`__.
-
-The ``versions`` directory contains the actual, incremental migration scripts, ordered
-by their date of creation. Each script has an upgrade and downgrade function, to apply
-or revert changes to a database schema, and potentially data, respectively. See also how
-to :ref:`adjust or add database models <development-general-backend-db-models>`.
+database schema migrations using  `Alembic
+<https://alembic.sqlalchemy.org/en/latest>`__, which correspond to adjustments in the
+model classes defined using `SQLAlchemy <https://www.sqlalchemy.org>`__. The
+``versions`` directory contains the actual, incremental migration scripts, ordered by
+their date of creation. Each script has an upgrade and downgrade function, to apply or
+revert changes to a database schema, and potentially data, respectively. See also how to
+:ref:`adjust or add database models <development-general-backend-db-models>`.
 
 modules
 -------
 
 This directory is a Python package that contains most of the main functionality
-regarding the management of different resources, users, settings, etc. via GUI and/or
-API endpoints. Each module (not to be confused with Python modules) is grouped into a
-separate subdirectory, which structures all the related code and templates. The latter
-generally make use of `Jinja <https://jinja.palletsprojects.com>`__ for server-side
-rendering
-
-See also :ref:`Modules <apiref-modules>` for a complete API reference.
+regarding the management of different resources, users, settings, etc. via the GUI and
+the API. Each module (not to be confused with Python modules) is grouped into a separate
+subdirectory, which structures all the related code and templates. The latter generally
+make use of `Jinja <https://jinja.palletsprojects.com>`__ for server-side rendering. See
+:ref:`Modules <apiref-modules>` for a complete API reference.
 
 plugins
 -------
 
 This directory is a Python package that contains code used for writing plugins, as well
 as all first party plugins and internal implementations using the plugin functionality.
-
-See also :ref:`Plugins <apiref-plugins>` for a complete API reference.
+See :ref:`Plugins <apiref-plugins>` for a complete API reference.
 
 .. _development-overview-static:
 
@@ -101,21 +92,19 @@ static
 ------
 
 This directory contains static files that can be served, more or less, directly via a
-web server, e.g. processed scripts and stylesheets or static images. Regarding the
-former, see also :ref:`writing frontend code
-<development-general-frontend-writing-code>`.
+web server, e.g. processed scripts and stylesheets or images. Regarding the former, see
+also :ref:`writing frontend code <development-general-frontend-writing-code>`.
 
 templates
 ---------
 
-This directory contains globally used HTML templates, snippets and macros.
+This directory contains common and globally used HTML templates, snippets and macros.
 
 translations
 ------------
 
-This directory contains different files needed for the backend translations.
-
-For more details about the translations, see :ref:`Translations
+This directory contains different files needed for the backend translations. For more
+details about the translations, see :ref:`Translations
 <development-translations-backend>`.
 
 vendor

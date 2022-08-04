@@ -33,15 +33,15 @@ this, including all additionally required modules:
 Installing Kadi4Mat
 -------------------
 
-Before installing the application, it is best to create a dedicated user that the
-application and all required services will run under:
+Before installing the application, it is best to create a dedicated ``kadi`` user that
+the application and all required services will run under:
 
 .. code-block:: bash
 
     sudo adduser kadi --system --home /opt/kadi --ingroup www-data --shell /bin/bash
 
 As some later steps require root privileges again, all commands that require the newly
-created user are prefixed with ``kadi $``. Therefore it is best to switch to the new
+created user are prefixed with ``(kadi)``. Therefore it is best to switch to the new
 user using a separate terminal window:
 
 .. code-block:: bash
@@ -53,22 +53,22 @@ commands can be used:
 
 .. code-block:: bash
 
-    kadi $ virtualenv -p python3 ${HOME}/venv
-    kadi $ source ${HOME}/venv/bin/activate
+    (kadi) virtualenv -p python3 ${HOME}/venv
+    (kadi) source ${HOME}/venv/bin/activate
 
 This will create and activate a new virtual environment named *venv* using Python 3 as
-interpreter. **For all following steps requiring the newly created user, the virtual
-environment is assumed to be active.**
+interpreter. **For all following steps requiring the newly created** ``kadi`` **user,
+the virtual environment is assumed to be active.**
 
 Afterwards, the application can be installed like this:
 
 .. code-block:: bash
 
-    kadi $ pip install kadi[prod]
+    (kadi) pip install kadi[prod]
 
-Using the ``[prod]`` modifier will also install `uWSGI
-<https://uwsgi-docs.readthedocs.io/en/latest>`__, which is the application server used
-to serve the actual Python application.
+Using the ``[prod]`` modifier ensures that `uWSGI
+<https://uwsgi-docs.readthedocs.io/en/latest>`__ will be installed as well, which is the
+application server used to serve the actual Python application.
 
 Configuration
 -------------
@@ -78,8 +78,8 @@ PostgreSQL
 
 To set up PostgreSQL, a user and a database belonging to that user have to be created.
 Note that creating the user will prompt for a password, and an appropriately secure
-value should be chosen. This password will be used again later when configuring
-Kadi4Mat.
+value should be chosen. **This password will be required again later when configuring
+Kadi4Mat.**
 
 .. code-block:: bash
 
@@ -91,61 +91,61 @@ Kadi4Mat.
 Kadi4Mat
 ~~~~~~~~
 
-While most of the application configuration values have usable defaults set, some values
-need to be set explicitly when using a production environment. For this, a separate
-configuration file has to be created, for example:
+While most of the application configuration values have usable defaults configured, some
+values need to be specified explicitly when using a production environment. For this, a
+separate configuration file has to be created, for example:
 
 .. code-block:: bash
 
-    kadi $ mkdir ${HOME}/config
-    kadi $ touch ${HOME}/config/kadi.py
-    kadi $ chmod 640 ${HOME}/config/kadi.py
+    (kadi) mkdir ${HOME}/config
+    (kadi) touch ${HOME}/config/kadi.py
+    (kadi) chmod 640 ${HOME}/config/kadi.py
 
 This configuration file is important for all services that need access to the
 application's configuration, but also for using the Kadi command line interface (CLI).
 The Kadi CLI offers some useful tools and utility functions running in the context of
 the application. As such, it also needs access to the configuration file, which can be
-done setting the appropriate environment variable:
+done by setting the ``KADI_CONFIG_FILE`` environment variable:
 
 .. code-block:: bash
 
-    kadi $ export KADI_CONFIG_FILE=${HOME}/config/kadi.py
+    (kadi) export KADI_CONFIG_FILE=${HOME}/config/kadi.py
 
-The above line should also be added to ``.profile`` or a similar configuration file for
-convenience, so it is always executed when switching to the new user, together with
-activating the virtual environment:
+The above line should also be added to ``~/.profile`` or a similar configuration file
+for convenience, so it is always executed when switching to the ``kadi`` user, together
+with activating the virtual environment:
 
 .. code-block:: bash
 
-    kadi $ echo 'export KADI_CONFIG_FILE=${HOME}/config/kadi.py' >> ~/.profile
-    kadi $ echo 'test -z "${VIRTUAL_ENV}" && source ${HOME}/venv/bin/activate' >> ~/.profile
+    (kadi) echo 'export KADI_CONFIG_FILE=${HOME}/config/kadi.py' >> ~/.profile
+    (kadi) echo 'test -z "${VIRTUAL_ENV}" && source ${HOME}/venv/bin/activate' >> ~/.profile
 
 .. _installation-production-manual-configuration-kadi4mat-config:
 
 Shown below is an example of such a configuration file, listing the most important
 configuration options. This example can be used as a starting point after adjusting some
-of the sample values, most importantly the *server name*, *secret key*, *uploads/storage
-paths* and *database* configuration. Please see the :ref:`Configuration
-<installation-configuration>` section for an explanation of all these options and more
-general information about the configuration file.
+of the sample values. Please see the :ref:`Configuration <installation-configuration>`
+section for an explanation of all these options and more general information about the
+configuration file.
 
 .. code-block:: python3
 
-    MAIL_NO_REPLY = "no-reply@kadi4mat.example.edu"
-    MISC_UPLOADS_PATH = "/opt/kadi/uploads"
-    SECRET_KEY = "<secret_key>"
-    SERVER_NAME = "kadi4mat.example.edu"
+    SQLALCHEMY_DATABASE_URI = "postgresql://kadi:<password>@localhost/kadi"
     SMTP_HOST = "localhost"
     SMTP_PASSWORD = ""
     SMTP_PORT = 25
     SMTP_USE_TLS = False
     SMTP_USERNAME = ""
-    SQLALCHEMY_DATABASE_URI = "postgresql://kadi:<password>@localhost/kadi"
+    MAIL_NO_REPLY = "no-reply@kadi4mat.example.edu"
     STORAGE_PATH = "/opt/kadi/storage"
+    MISC_UPLOADS_PATH = "/opt/kadi/uploads"
+    SERVER_NAME = "kadi4mat.example.edu"
+    SECRET_KEY = "<secret_key>"
 
 .. warning::
     Make sure to have a valid :ref:`configuration file <installation-configuration>`
-    before continuing with the installation.
+    before continuing with the installation, as some later steps rely on the values
+    specified in this file.
 
 uWSGI
 ~~~~~
@@ -154,7 +154,7 @@ To generate a basic configuration for uWSGI, the Kadi CLI can be used:
 
 .. code-block:: bash
 
-    kadi $ kadi utils uwsgi --out ${HOME}/kadi-uwsgi.ini
+    (kadi) kadi utils uwsgi --out ${HOME}/kadi-uwsgi.ini
 
 The generated configuration should be rechecked as further customization may be
 necessary. Once the configuration is suitable, it should be moved to a suitable place:
@@ -168,7 +168,7 @@ well:
 
 .. code-block:: bash
 
-    kadi $ kadi utils uwsgi-service --out ${HOME}/kadi-uwsgi.service
+    (kadi) kadi utils uwsgi-service --out ${HOME}/kadi-uwsgi.service
 
 Again, the generated configuration should be rechecked as further customization may be
 necessary. Once the configuration is suitable, it can be enabled like this:
@@ -205,7 +205,7 @@ To generate a basic configuration for Apache, the Kadi CLI can be used:
 
 .. code-block:: bash
 
-    kadi $ kadi utils apache --out ${HOME}/kadi.conf
+    (kadi) kadi utils apache --out ${HOME}/kadi.conf
 
 The command will ask, among others, for a certificate and a key file, used to encrypt
 the HTTP traffic using SSL/TLS (HTTPS). For testing or internal usage, a self signed
@@ -218,11 +218,15 @@ host that was also configured via the Kadi configuration file as ``SERVER_NAME``
     sudo apt install openssl
     sudo openssl req -x509 -nodes -days 365 -newkey rsa:4096 -keyout /etc/ssl/private/kadi.key -out /etc/ssl/certs/kadi.crt -subj "/CN=<server_name>" -addext "subjectAltName=DNS:<server_name>"
 
+.. note::
+    Web browsers and other clients may issue warnings when using self-signed
+    certificates. However, note that the traffic will still be encrypted.
+
 .. tip::
     A proper SSL/TLS certificate may also be obtained from `Let's Encrypt
     <https://letsencrypt.org>`__ for free. This is easiest done by using their `Certbot
     <https://certbot.eff.org>`__ utility. For this to work however, the server should be
-    reachable externally on port 80 after finishing the installation process.
+    reachable externally on port 80, once the installation process is completed.
 
 The generated configuration should be rechecked as further customization may be
 necessary. Once the configuration is suitable, it can be enabled like this:
@@ -250,13 +254,13 @@ service. To generate the necessary unit file, the Kadi CLI can be used again:
 
 .. code-block:: bash
 
-    kadi $ kadi utils celery --out ${HOME}/kadi-celery.service
+    (kadi) kadi utils celery --out ${HOME}/kadi-celery.service
 
 celery beat, used to execute periodic tasks, needs its own unit file as well:
 
 .. code-block:: bash
 
-    kadi $ kadi utils celerybeat --out ${HOME}/kadi-celerybeat.service
+    (kadi) kadi utils celerybeat --out ${HOME}/kadi-celerybeat.service
 
 The generated configurations should be rechecked as further customization may be
 necessary. Once both configurations are suitable, they can be enabled like this:
@@ -284,13 +288,13 @@ created by celery (in ``/var/log/celery``) are rotated and compressed once a wee
 Setting up the application
 --------------------------
 
-Before the application can be used, some initialization steps have to be done using the
-Kadi CLI again:
+Before the application can be used, some initialization steps have to be performed using
+the Kadi CLI again:
 
 .. code-block:: bash
 
-    kadi $ kadi db init     # Initialize the database
-    kadi $ kadi search init # Initialize the search indices
+    (kadi) kadi db init     # Initialize the database
+    (kadi) kadi search init # Initialize the search indices
 
 Finally, all new and modified services have to be restarted:
 
@@ -301,9 +305,9 @@ Finally, all new and modified services have to be restarted:
 Accessing Kadi4Mat
 ------------------
 
-Kadi4Mat should now be reachable at ``https://<server_name>``. Again, the
-``<server_name>`` placeholder has to be substituted with the actual name or IP of the
-host that was also configured via the Kadi configuration file as ``SERVER_NAME``.
+Kadi4Mat should now be reachable at ``https://<server_name>`` via any web client. Again,
+the ``<server_name>`` placeholder has to be substituted with the actual name or IP of
+the host that was also configured via the Kadi configuration file as ``SERVER_NAME``.
 
 To be able to access Kadi4Mat from a different machine, make sure that any firewall that
 may run on the server does not block access to ports 80 and 443, which are the default

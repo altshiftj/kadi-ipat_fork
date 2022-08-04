@@ -15,7 +15,7 @@ recommended to have a working (or work in progress) Kadi4Mat :ref:`installation
 Note that the configuration file of Kadi4Mat is a normal Python file. This means that it
 always has to be syntactically correct, but it also allows imports, calculations and all
 other Python features. For example, it can be used in combination with some useful
-constants defined in the Kadi4Mat source code (using the *kadi* Python package):
+constants defined in the Kadi4Mat source code (using the ``kadi`` Python package):
 
 .. code-block:: python3
 
@@ -192,10 +192,11 @@ Therefore, this option allows to use existing user accounts. Shibboleth accounts
 change their own email address or password. Email addresses of Shibboleth accounts are
 confirmed by default.
 
-Configuring Shibboleth authentication is currently outside the scope of this
-documentation, as it requires additional dependencies, setup and configuration that also
-depend on the specific environment and Identity Providers that are to be used for
-authentication.
+Shibboleth has been tested with the official *Shibboleth Service Provider 3* in
+combination with the Apache web server using the *mod_shib* module. However, configuring
+Shibboleth authentication is currently outside the scope of this documentation, as it
+requires additional dependencies, setup and configuration that also depend on the
+specific environment and Identity Providers that are to be used for authentication.
 
 Settings
 --------
@@ -553,11 +554,11 @@ System
     These values specify which HTTP headers are set by how many proxies if
     ``PROXY_FIX_ENABLE`` is set. The headers that are taken into account are:
 
-    * ``X-Forwarded-For``, as specified via ``"x_for"``.
-    * ``X-Forwarded-Proto``, as specified via ``"x_proto"``.
-    * ``X-Forwarded-Host``, as specified via ``"x_host"``.
-    * ``X-Forwarded-Port``, as specified via ``"x_port"``.
-    * ``X-Forwarded-Prefix``, as specified via ``"x_prefix"``.
+    * ``X-Forwarded-For``, as specified via ``"x_for"``
+    * ``X-Forwarded-Proto``, as specified via ``"x_proto"``
+    * ``X-Forwarded-Host``, as specified via ``"x_host"``
+    * ``X-Forwarded-Port``, as specified via ``"x_port"``
+    * ``X-Forwarded-Prefix``, as specified via ``"x_prefix"``
 
     The number after each entry, as seen in the example below, specify how many values
     to trust for each header.

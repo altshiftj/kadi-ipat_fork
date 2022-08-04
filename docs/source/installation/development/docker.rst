@@ -52,9 +52,9 @@ There are various ways to manage and interact with the services, i.e. the runnin
 containers, after starting them. The most common commands using ``docker-compose`` are
 explained below. For more detailed instructions it is recommended to check out the
 official documentations of `Docker <https://docs.docker.com>`__ and `Docker Compose
-<https://docs.docker.com/compose>`__. Note that the ``docker-compose`` command needs
-access to the ``docker-compose.yml`` file in the project's root directory, so it is best
-to always run it directly inside that directory.
+<https://docs.docker.com/compose>`__. **Note that the** ``docker-compose`` **command
+needs access to the** ``docker-compose.yml`` **file in the project's root directory, so
+it is recommended to always run it directly inside that directory.**
 
 To attach a terminal to the live log output of all services, including timestamps, the
 following command can be used:

@@ -16,9 +16,9 @@ of thumb for RAM and CPU, a minimum of **16 GB RAM** and a decent **CPU with 8 c
 should be sufficient.
 
 .. warning::
-    Also keep in mind that, for production deployments, there are other aspects to
-    consider as well, e.g. securing the server the application and services are running
-    on by keeping dependent packages up to date, using a firewall, etc.
+    Keep in mind that, for production deployments, there are other aspects to consider
+    as well, e.g. securing the server the application and services are running on by
+    keeping dependent packages up to date, using a firewall, etc.
 
 There are currently two ways to perform the installation: installation via :ref:`setup
 script <installation-production-script>` and :ref:`manual

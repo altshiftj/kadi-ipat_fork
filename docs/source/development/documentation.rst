@@ -43,7 +43,7 @@ installed using the following command:
 
     sudo apt install make
 
-Afterwards, the documentation can be built using:
+Afterwards, the documentation can be built in HTML format using:
 
 .. code-block:: bash
 
