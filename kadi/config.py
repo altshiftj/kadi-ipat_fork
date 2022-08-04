@@ -285,8 +285,6 @@ class ProductionConfig(BaseConfig):
     # Flask #
     #########
 
-    FLASK_SKIP_DOTENV = True
-
     PREFERRED_URL_SCHEME = "https"
 
     SESSION_COOKIE_SECURE = True
@@ -361,8 +359,6 @@ class TestingConfig(BaseConfig):
     #########
     # Flask #
     #########
-
-    FLASK_SKIP_DOTENV = True
 
     SECRET_KEY = "s3cr3t"
 

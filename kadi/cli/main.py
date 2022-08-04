@@ -16,11 +16,19 @@ import os
 import click
 from flask.cli import FlaskGroup
 from flask.cli import routes_command
+from flask.cli import ScriptInfo
 from flask.cli import shell_command
+from flask_limiter.commands import cli as limiter_command
+from flask_migrate.cli import db as migrations_command
 
+import kadi.lib.constants as const
 from .utils import echo
 from kadi import __version__
 from kadi.app import create_app
+
+
+# Command groups that are only available in dev environments.
+DEV_ONLY_COMMANDS = ["assets", "i18n", "limiter", "migrations", "routes", "run"]
 
 
 class KadiGroup(FlaskGroup):
@@ -62,12 +70,25 @@ class KadiGroup(FlaskGroup):
     def _load_plugin_commands(self):
         pass
 
+    def get_command(self, ctx, name):
+        command = super().get_command(ctx, name)
+
+        info = ctx.ensure_object(ScriptInfo)
+        app = info.load_app()
+
+        if app.env != const.ENV_DEVELOPMENT and name in DEV_ONLY_COMMANDS:
+            return None
+
+        return command
+
 
 @click.group(cls=KadiGroup)
 def kadi():
     """The Kadi command line interface."""
 
 
+kadi.add_command(limiter_command, name="limiter")
+kadi.add_command(migrations_command, name="migrations")
 kadi.add_command(routes_command)
 kadi.add_command(shell_command)
 
@@ -80,6 +101,7 @@ from .commands.celery import celery
 from .commands.db import db
 from .commands.files import files
 from .commands.i18n import i18n
+from .commands.run import run
 from .commands.search import search
 from .commands.users import users
 from .commands.utils import utils

@@ -7,6 +7,13 @@ from collections import OrderedDict
 import click
 
 
+REQUIREMENTS_FILES = [
+    ("requirements.txt", "-"),
+    ("requirements.dev.txt", "dev"),
+    ("requirements.prod.txt", "prod"),
+]
+
+
 def _get_max_len(header, requirements, key=None):
     if len(requirements) == 0:
         return len(header)
@@ -25,14 +32,10 @@ def check_requirements():
     requirements = OrderedDict()
 
     # Parse the requirement files to collect all direct dependencies.
-    for filename, extra in [
-        ("requirements.txt", "-"),
-        ("requirements.dev.txt", "dev"),
-        ("requirements.prod.txt", "prod"),
-    ]:
-        with open(
-            os.path.join(os.path.dirname(__file__), "..", filename), encoding="utf-8"
-        ) as f:
+    for filename, extra in REQUIREMENTS_FILES:
+        filepath = os.path.join(os.path.dirname(__file__), "..", filename)
+
+        with open(filepath, encoding="utf-8") as f:
             for line in f.readlines():
                 requirement = line.split("==")
                 requirements[requirement[0]] = {

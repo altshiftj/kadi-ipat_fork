@@ -5,4 +5,4 @@ kadi assets dev
 kadi db init
 kadi i18n compile
 
-flask run --host=0.0.0.0
+kadi run --host=0.0.0.0

@@ -441,8 +441,7 @@ def _init_logging(app):
 def _init_shell_context(app):
     @app.shell_context_processor
     def _shell_context():
-        # The listed values will be imported automatically when running "flask shell" or
-        # "kadi shell".
+        # The listed values will be imported automatically when running "kadi shell".
         imports = {
             "const": const,
             "db": db,

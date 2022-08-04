@@ -18,7 +18,6 @@ import click
 from flask import current_app
 
 from kadi.cli.main import kadi
-from kadi.cli.utils import check_env
 from kadi.cli.utils import danger
 from kadi.cli.utils import run_command
 from kadi.cli.utils import success
@@ -94,7 +93,6 @@ def _get_translations_path(plugin_name):
 @click.argument("lang")
 @click.option("-p", "--plugin", help="The name of a plugin to use instead.")
 @click.option("--i-am-sure", is_flag=True)
-@check_env
 def init(lang, plugin, i_am_sure):
     """Add a new language to the backend translations."""
     if not i_am_sure:
@@ -118,7 +116,6 @@ def init(lang, plugin, i_am_sure):
 
 @i18n.command()
 @click.option("-p", "--plugin", help="The name of a plugin to use instead.")
-@check_env
 def update(plugin):
     """Update the existing backend translations."""
     _load_plugins()
@@ -134,7 +131,6 @@ def update(plugin):
 
 
 @i18n.command()
-@check_env
 def compile():
     """Compile the existing backend translations, including plugins."""
     _load_plugins()

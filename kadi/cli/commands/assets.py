@@ -22,7 +22,6 @@ import click
 from flask import current_app
 
 from kadi.cli.main import kadi
-from kadi.cli.utils import check_env
 from kadi.cli.utils import danger
 from kadi.cli.utils import run_command
 from kadi.cli.utils import success
@@ -145,7 +144,6 @@ prefix_option = click.option(
 
 @assets.command()
 @prefix_option
-@check_env
 def build(prefix):
     """Build and compile all static assets for use in production.
 
@@ -166,7 +164,6 @@ def build(prefix):
 
 @assets.command()
 @prefix_option
-@check_env
 def dev(prefix):
     """Build all static assets for use in development.
 
@@ -183,7 +180,6 @@ def dev(prefix):
 
 @assets.command()
 @prefix_option
-@check_env
 def watch(prefix):
     """Build and watch all static assets for use in development.
 
