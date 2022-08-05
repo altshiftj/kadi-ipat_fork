@@ -148,6 +148,7 @@ def _check_environment():
     # These checks are just for convenience to alert developers of changes in the
     # environment variables and CLI usage. They can most likely be removed again in due
     # time.
+
     if "FLASK_ENV" in os.environ:
         warnings.warn(
             "'FLASK_ENV' will be deprecated in Flask in the near future and is"
@@ -155,7 +156,9 @@ def _check_environment():
             " simply adjusting your '.env' file accordingly)."
         )
 
-    if "FLASK_APP" in os.environ:
+    # As "kadi run" also sets "FLASK_APP", we additionally check "FLASK_DEBUG", which is
+    # likely only set by the command.
+    if "FLASK_APP" in os.environ and not "FLASK_DEBUG" in os.environ:
         warnings.warn(
             "'FLASK_APP' is not necessary anymore and can be removed (probably by"
             " simply adjusting your '.env' file accordingly). In the future, instead of"
