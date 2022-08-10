@@ -17,6 +17,10 @@ class KadiException(Exception):
     """Base exception class."""
 
 
+class KadiConfigurationError(KadiException):
+    """For general configuration errors."""
+
+
 class KadiStorageError(KadiException):
     """For general file storage errors."""
 

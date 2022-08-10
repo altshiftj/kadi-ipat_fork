@@ -45,6 +45,7 @@ from kadi.lib.config.models import ConfigItem
 from kadi.lib.conversion import truncate
 from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import StateTimestampMixin
+from kadi.lib.exceptions import KadiConfigurationError
 from kadi.lib.favorites.models import Favorite
 from kadi.lib.format import duration
 from kadi.lib.format import filesize
@@ -129,7 +130,7 @@ class Kadi(Flask):
             const.ENV_DEVELOPMENT,
             const.ENV_TESTING,
         ]:
-            raise ValueError(
+            raise KadiConfigurationError(
                 f"Invalid environment, must be one of '{const.ENV_PRODUCTION}',"
                 f" '{const.ENV_DEVELOPMENT}' or '{const.ENV_TESTING}'."
             )
@@ -144,13 +145,12 @@ class Kadi(Flask):
         return self.config["KADI_ENV"]
 
 
+# These checks are just for convenience to alert developers of changes in the
+# environment variables and CLI usage. They can most likely be removed again in due
+# time.
 def _check_environment():
-    # These checks are just for convenience to alert developers of changes in the
-    # environment variables and CLI usage. They can most likely be removed again in due
-    # time.
-
     if "FLASK_ENV" in os.environ:
-        warnings.warn(
+        raise KadiConfigurationError(
             "'FLASK_ENV' will be deprecated in Flask in the near future and is"
             " therefore not used anymore, please use 'KADI_ENV' instead (probably by"
             " simply adjusting your '.env' file accordingly)."
@@ -159,7 +159,7 @@ def _check_environment():
     # As "kadi run" also sets "FLASK_APP", we additionally check "FLASK_DEBUG", which is
     # likely only set by the command.
     if "FLASK_APP" in os.environ and not "FLASK_DEBUG" in os.environ:
-        warnings.warn(
+        raise KadiConfigurationError(
             "'FLASK_APP' is not necessary anymore and can be removed (probably by"
             " simply adjusting your '.env' file accordingly). In the future, instead of"
             " using the 'flask run' or 'flask db' commands, please use 'kadi run' and"
@@ -257,7 +257,7 @@ def _init_config(app, config):
                         " configuration file?"
                     )
 
-                raise AssertionError(msg)
+                raise KadiConfigurationError(msg)
 
 
 def _init_plugin_manager(app):
