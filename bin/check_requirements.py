@@ -37,6 +37,10 @@ def check_requirements():
 
         with open(filepath, encoding="utf-8") as f:
             for line in f.readlines():
+                # Skip comments.
+                if line.startswith("# "):
+                    continue
+
                 requirement = line.split("==")
                 requirements[requirement[0]] = {
                     "extra": extra,

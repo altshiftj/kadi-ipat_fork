@@ -7,12 +7,14 @@ charset-normalizer==2.1.0
 click==8.1.3
 cryptography==37.0.4
 defusedxml==0.7.1
+# Version >=8 only works with Elasticsearch 8.
 elasticsearch==7.17.4
 elasticsearch-dsl==7.4.0
 email-validator==1.2.1
+# Version >=2.2 requires updates of Authlib, Flask-SQLAlchemy and sphinxcontrib-httpdomain first.
 Flask==2.1.3
 Flask-Babel==2.0.0
-Flask-Limiter==2.5.0
+Flask-Limiter==2.5.1
 Flask-Login==0.6.2
 Flask-Migrate==3.1.0
 Flask-SQLAlchemy==2.5.1
@@ -22,6 +24,7 @@ fpdf2==2.5.5
 itsdangerous==2.1.2
 Jinja2==3.1.2
 ldap3==2.9.1
+# Version >=2.7 drops support for Python >=3.7 and Redis <6.
 limits==2.6.3
 markdown-it-py==2.1.0
 MarkupSafe==2.1.1
@@ -36,10 +39,11 @@ python-magic==0.4.27
 qrcode==7.3.1
 redis==4.3.4
 requests==2.28.1
-sentry-sdk==1.9.0
-SQLAlchemy==1.4.39
+sentry-sdk==1.9.3
+SQLAlchemy==1.4.40
 SQLAlchemy-Utils==0.38.3
 streaming-form-data==1.10.2
+# Version >=2.2 requires updates of Authlib, Flask-SQLAlchemy and sphinxcontrib-httpdomain first.
 Werkzeug==2.1.2
 WTForms==3.0.1
 zipstream-ng==1.3.4
