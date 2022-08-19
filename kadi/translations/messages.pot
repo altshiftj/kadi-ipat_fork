@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-08-01 22:14+0200\n"
+"POT-Creation-Date: 2022-08-19 21:16+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1192,8 +1192,14 @@ msgid "Records"
 msgstr ""
 
 msgid ""
-"Records are the basic components of Kadi4Mat, as they contain data and "
-"connect it with corresponding metadata."
+"Records are the basic components of Kadi4Mat and can represent any kind "
+"of digital or digitalized object, e.g. arbitrary research data, samples, "
+"experimental devices or even individual processing steps."
+msgstr ""
+
+msgid ""
+"Records consist of metadata that can either stand alone or be linked to "
+"any number of corresponding data."
 msgstr ""
 
 msgid "Records shared with this group"
@@ -1487,11 +1493,6 @@ msgid "Test email"
 msgstr ""
 
 msgid "The actual content of this template, depending on its type."
-msgstr ""
-
-msgid ""
-"The data of a record can consist of an arbitrary number of different "
-"files, all sharing the same metadata, as well as metadata only."
 msgstr ""
 
 #, python-format
