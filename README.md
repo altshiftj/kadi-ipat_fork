@@ -15,7 +15,9 @@ instructions.
 
 ## Development
 
-Contributions to the code are always welcome. Please refer to the [latest
+Contributions to the code are always welcome. However, please consider creating
+an issue first, as described below, if you are planning to make larger changes.
+Please refer to the [latest
 documentation](https://kadi4mat.readthedocs.io/en/latest) for instructions on
 how to set up a development environment of Kadi4Mat as well as other useful
 information.
