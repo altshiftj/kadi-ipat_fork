@@ -78,7 +78,7 @@ export default {
     },
   },
   methods: {
-    newExtra(extraToCopy = null, copyErrors = true) {
+    newExtra(extraToCopy = null, copyErrors = true, copyValues = true) {
       const extra = {
         // To prevent issues when reordering extras, using undo/redo, etc.
         id: kadi.utils.randomAlnum(),
@@ -117,8 +117,8 @@ export default {
 
         if (kadi.utils.isNestedType(extra.type.value)) {
           extra.value.value = [];
-          value.forEach((nestedExtra) => extra.value.value.push(this.newExtra(nestedExtra, copyErrors)));
-        } else {
+          value.forEach((nestedExtra) => extra.value.value.push(this.newExtra(nestedExtra, copyErrors, copyValues)));
+        } else if (copyValues) {
           extra.value.value = value;
         }
       }
@@ -126,8 +126,18 @@ export default {
       return extra;
     },
     addExtra(extra, createCheckpoint = true) {
-      const newExtra = this.newExtra(extra);
+      let newExtra = null;
+
+      // If no extra to copy is given and we are inside a list with at least one extra, copy the structure of the last
+      // extra, without values.
+      if (extra === null && this.nestedType === 'list' && this.extras.length > 0) {
+        newExtra = this.newExtra(this.extras[this.extras.length - 1], true, false);
+      } else {
+        newExtra = this.newExtra(extra);
+      }
+
       this.extras.push(newExtra);
+
       if (createCheckpoint) {
         this.$emit('save-checkpoint');
       }
@@ -135,18 +145,21 @@ export default {
     },
     addExtras(extras, createCheckpoint = true) {
       extras.forEach((extra) => this.addExtra(extra, false));
+
       if (createCheckpoint) {
         this.$emit('save-checkpoint');
       }
     },
     removeExtra(extra, createCheckpoint = true) {
       kadi.utils.removeFromList(this.extras, extra);
+
       if (createCheckpoint) {
         this.$emit('save-checkpoint');
       }
     },
     removeExtras(createCheckpoint = true) {
       this.extras.length = 0;
+
       if (createCheckpoint) {
         this.$emit('save-checkpoint');
       }

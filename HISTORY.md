@@ -21,6 +21,8 @@
 **Changes**
 
 * The "Get started" section on the home page can now be toggled.
+* Adding new list entries in the metadata editor will copy the structure of the
+  last list entry, if applicable, instead of using the default string value.
 
 **Fixes**
 
