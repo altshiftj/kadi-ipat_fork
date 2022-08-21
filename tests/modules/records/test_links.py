@@ -23,11 +23,15 @@ from kadi.modules.records.links import update_record_link
 from kadi.modules.records.models import RecordLink
 
 
-def test_create_record_link(dummy_user, new_record, new_user):
+def test_create_record_link(db, dummy_user, new_record, new_user):
     """Test if record links are created correctly."""
     name = "test"
     record_1 = new_record()
     record_2 = new_record()
+    db.session.commit()
+
+    prev_timestamp_1 = record_1.last_modified
+    prev_timestamp_2 = record_2.last_modified
 
     with pytest.raises(KadiPermissionError):
         create_record_link(name, record_1, record_2, user=new_user())
@@ -36,45 +40,79 @@ def test_create_record_link(dummy_user, new_record, new_user):
         create_record_link(name, record_1, record_1, user=dummy_user)
         assert str(e) == "Cannot link record with itself."
 
+    assert record_1.last_modified == prev_timestamp_1
+    assert record_2.last_modified == prev_timestamp_2
+
     assert create_record_link(name, record_1, record_2, user=dummy_user).name == name
+
+    db.session.commit()
+
+    assert record_1.last_modified != prev_timestamp_1
+    assert record_2.last_modified != prev_timestamp_2
+
+    prev_timestamp_1 = record_1.last_modified
+    prev_timestamp_2 = record_2.last_modified
 
     with pytest.raises(ValueError) as e:
         create_record_link(name, record_1, record_2, user=dummy_user)
         assert str(e) == "Link already exists."
 
+    assert record_1.last_modified == prev_timestamp_1
+    assert record_2.last_modified == prev_timestamp_2
 
-def test_update_record_link(dummy_user, new_record, new_user):
+
+def test_update_record_link(db, dummy_user, new_record, new_user):
     """Test if record links are updated correctly."""
     record_1 = new_record()
     record_2 = new_record()
 
     record_link = create_record_link("test", record_1, record_2, user=dummy_user)
     create_record_link("test2", record_1, record_2, user=dummy_user)
+    db.session.commit()
+
+    prev_timestamp_1 = record_1.last_modified
+    prev_timestamp_2 = record_2.last_modified
 
     with pytest.raises(KadiPermissionError):
         update_record_link(record_link, "test2", user=new_user())
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError) as e:
         update_record_link(record_link, "test2", user=dummy_user)
+        assert str(e) == "Link already exists."
+
+    assert record_1.last_modified == prev_timestamp_1
+    assert record_2.last_modified == prev_timestamp_2
 
     update_record_link(record_link, "test3", user=dummy_user)
+
     assert record_link.name == "test3"
+    assert record_1.last_modified != prev_timestamp_1
+    assert record_2.last_modified != prev_timestamp_2
 
 
 def test_remove_record_link(db, dummy_user, new_record, new_user):
     """Test if record links are removed correctly."""
-    record_link = create_record_link(
-        "test", new_record(), new_record(), user=dummy_user
-    )
+    record_1 = new_record()
+    record_2 = new_record()
+
+    record_link = create_record_link("test", record_1, record_2, user=dummy_user)
     db.session.commit()
+
+    prev_timestamp_1 = record_1.last_modified
+    prev_timestamp_2 = record_2.last_modified
 
     with pytest.raises(KadiPermissionError):
         remove_record_link(record_link, user=new_user())
+
+    assert record_1.last_modified == prev_timestamp_1
+    assert record_2.last_modified == prev_timestamp_2
 
     remove_record_link(record_link, user=dummy_user)
     db.session.commit()
 
     assert not RecordLink.query.all()
+    assert record_1.last_modified != prev_timestamp_1
+    assert record_2.last_modified != prev_timestamp_2
 
 
 def test_get_permitted_record_links(dummy_record, dummy_user, new_record, new_user):

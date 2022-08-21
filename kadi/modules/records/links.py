@@ -99,6 +99,10 @@ def update_record_link(record_link, name, user=None):
 
     record_link.name = name
 
+    # Update the timestamps of both records as well.
+    record_link.record_from.update_timestamp()
+    record_link.record_to.update_timestamp()
+
 
 def remove_record_link(record_link, user=None):
     """Remove an existing record link.
@@ -116,7 +120,10 @@ def remove_record_link(record_link, user=None):
     ) or not has_permission(user, "link", "record", record_link.record_to_id):
         raise KadiPermissionError("No permission to unlink records.")
 
-    db.session.delete(record_link)
+    # Remove the record link via the respective relationships to properly trigger all
+    # related events.
+    record_link.record_from.links_to.remove(record_link)
+    record_link.record_to.linked_from.remove(record_link)
 
 
 def get_permitted_record_links(record_or_id, direction=None, user=None):

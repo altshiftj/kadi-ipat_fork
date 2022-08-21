@@ -27,6 +27,8 @@
 **Fixes**
 
 * Fixed some default values being omitted in JSON Schema template export.
+* Timestamps of linked records are now also updated when removing or changing
+  existing record links.
 
 ## 0.26.0 (2022-07-12)
 
