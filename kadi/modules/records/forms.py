@@ -268,7 +268,7 @@ class NewRecordForm(BaseRecordForm):
                     (c.id, f"@{c.identifier}") for c in collections
                 ]
 
-            if self.copy_permission.data:
+            if self.copy_permission.data is not None:
                 record = Record.query.get_active(self.copy_permission.data)
 
                 if record is not None and has_permission(
@@ -351,7 +351,7 @@ class LinkRecordForm(KadiForm):
         # Set the initial value of the dynamic selection based on the submitted form
         # data.
         if self.is_submitted():
-            if self.record.data:
+            if self.record.data is not None:
                 record = Record.query.get_active(self.record.data)
 
                 if record is not None and has_permission(
@@ -359,7 +359,8 @@ class LinkRecordForm(KadiForm):
                 ):
                     self.record.initial = (record.id, f"@{record.identifier}")
 
-            self.name.initial = (self.name.data, self.name.data)
+            if self.name.data is not None:
+                self.name.initial = (self.name.data, self.name.data)
 
 
 class LinkCollectionsForm(KadiForm):

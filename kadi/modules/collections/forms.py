@@ -170,7 +170,7 @@ class NewCollectionForm(BaseCollectionForm):
                     (r.id, f"@{r.identifier}") for r in records
                 ]
 
-            if self.copy_permission.data:
+            if self.copy_permission.data is not None:
                 collection = Collection.query.get_active(self.copy_permission.data)
 
                 if collection is not None and has_permission(
