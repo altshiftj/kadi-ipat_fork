@@ -64,7 +64,6 @@ def remove_record_link(record_id, link_id):
 
     try:
         _remove_record_link(record_link)
-        db.session.commit()
     except KadiPermissionError as e:
         return json_error_response(403, description=str(e))
 

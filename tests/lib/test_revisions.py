@@ -18,7 +18,7 @@ from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.revisions.utils import get_revision_columns
 from kadi.modules.records.core import update_record
 from kadi.modules.records.models import Record
-from kadi.modules.records.schemas import RecordSchema
+from kadi.modules.records.schemas import RecordRevisionSchema
 
 
 def test_create_revision(db, dummy_record, dummy_user):
@@ -77,7 +77,7 @@ def test_object_revision_schema(dummy_record, dummy_user):
     revision = dummy_record.ordered_revisions.first()
 
     schema = ObjectRevisionSchema(
-        schema=RecordSchema,
+        schema=RecordRevisionSchema,
         api_endpoint="api.get_record_revision",
         view_endpoint="records.view_record_revision",
         endpoint_args={"record_id": dummy_record.id},

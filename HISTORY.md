@@ -17,6 +17,10 @@
   page.
 * Added functionality to also create "Record" templates based on existing
   records in addition to "Extras" templates.
+* Changes to record links are now tracked as part of the record revisions. Note
+  that the revisions will still only require read permissions for the current
+  record, however, only a very limited subset of information will be included
+  in the revisions in regards to the record links.
 
 **Changes**
 

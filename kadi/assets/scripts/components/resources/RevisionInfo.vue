@@ -45,7 +45,7 @@
         <!-- First line, containing the property and either the unchanged value or the potential previous value. -->
         <div class="row">
           <span class="col-md-2">
-            <strong>{{ prop | capitalize }}</strong>
+            <strong>{{ prettyProp(prop) }}</strong>
           </span>
           <!-- Unchanged value. -->
           <div class="col-md-10" v-if="!revision.diff[prop]">
@@ -99,6 +99,9 @@ export default {
     revisionValue(value) {
       // Visualize an empty string using two double quotes.
       return value === '' ? '""' : value;
+    },
+    prettyProp(prop) {
+      return kadi.utils.capitalize(prop).split('_').join(' ');
     },
   },
   mounted() {

@@ -250,6 +250,39 @@ class RecordLinkSchema(KadiSchema):
         }
 
 
+class RecordLinkRevisionSchema(RecordLinkSchema):
+    """Schema to represent record link revisions.
+
+    Additionaly includes the direct serialization of the IDs of the linked records.
+    """
+
+    record_from_id = fields.Integer(dump_only=True)
+
+    record_to_id = fields.Integer(dump_only=True)
+
+
+class RecordRevisionSchema(RecordSchema):
+    """Schema to represent record revisions.
+
+    Additionaly includes the direct serialization of record links with a limited subset
+    of attributes.
+    """
+
+    links_to = fields.Nested(
+        RecordLinkRevisionSchema,
+        only=["record_to_id", "name"],
+        many=True,
+        dump_only=True,
+    )
+
+    linked_from = fields.Nested(
+        RecordLinkRevisionSchema,
+        only=["record_from_id", "name"],
+        many=True,
+        dump_only=True,
+    )
+
+
 class FileSchema(KadiSchema):
     """Schema to represent files.
 

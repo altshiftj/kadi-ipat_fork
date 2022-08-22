@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
@@ -80,7 +79,6 @@ def edit_record_link(record_id, link_id, schema):
 
     try:
         update_record_link(record_link, name)
-        db.session.commit()
     except KadiPermissionError as e:
         return json_error_response(403, description=str(e))
     except ValueError as e:

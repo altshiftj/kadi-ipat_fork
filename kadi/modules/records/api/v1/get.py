@@ -61,6 +61,7 @@ from kadi.modules.records.models import UploadState
 from kadi.modules.records.models import UploadType
 from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import RecordLinkSchema
+from kadi.modules.records.schemas import RecordRevisionSchema
 from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.records.schemas import UploadSchema
 from kadi.modules.records.utils import search_records
@@ -443,7 +444,7 @@ def get_record_revisions(id, page, per_page):
 
     schema = ObjectRevisionSchema(
         many=True,
-        schema=RecordSchema,
+        schema=RecordRevisionSchema,
         api_endpoint="api.get_record_revision",
         view_endpoint="records.view_record_revision",
         endpoint_args={"record_id": record.id},
@@ -474,7 +475,7 @@ def get_record_revision(record_id, revision_id):
     ).first_or_404()
 
     schema = ObjectRevisionSchema(
-        schema=RecordSchema,
+        schema=RecordRevisionSchema,
         api_endpoint="api.get_record_revision",
         view_endpoint="records.view_record_revision",
         endpoint_args={"record_id": record.id},

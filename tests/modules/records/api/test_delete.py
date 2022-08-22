@@ -35,20 +35,18 @@ def test_delete_record(api_client, dummy_access_token, dummy_record):
 
 
 def test_remove_record_link(
-    api_client, db, dummy_access_token, dummy_record, dummy_user, new_record
+    api_client, dummy_access_token, dummy_record, dummy_user, new_record
 ):
     """Test the "api.remove_record_link" endpoint."""
     record_link = create_record_link(
         "test", dummy_record, new_record(), user=dummy_user
     )
-    db.session.commit()
 
     response = api_client(dummy_access_token).delete(
         url_for(
             "api.remove_record_link", record_id=dummy_record.id, link_id=record_link.id
         )
     )
-    db.session.commit()
 
     check_api_response(response, status_code=204)
     assert not RecordLink.query.all()

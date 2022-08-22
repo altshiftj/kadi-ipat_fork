@@ -21,11 +21,25 @@ from kadi.lib.conversion import truncate
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
+from kadi.lib.revisions.core import create_revision
 from kadi.lib.web import url_for
+from kadi.plugins.utils import signal_resource_change
+
+
+def _trigger_record_revisions(record_from, record_to, user):
+    create_revision(record_from, user=user)
+    create_revision(record_to, user=user)
+
+    db.session.commit()
+
+    signal_resource_change(record_from, user=user)
+    signal_resource_change(record_to, user=user)
 
 
 def create_record_link(name, record_from, record_to, user=None):
     """Create a new record link.
+
+    Note that this function may issue a database commit.
 
     :param name: The name of the record link.
     :param record_from: The record that is being linked from.
@@ -61,11 +75,19 @@ def create_record_link(name, record_from, record_to, user=None):
     if previous_link is not None:
         raise ValueError("Link already exists.")
 
-    return RecordLink.create(name=name, record_from=record_from, record_to=record_to)
+    record_link = RecordLink.create(
+        name=name, record_from=record_from, record_to=record_to
+    )
+
+    _trigger_record_revisions(record_from, record_to, user)
+
+    return record_link
 
 
 def update_record_link(record_link, name, user=None):
     """Update an existing record link.
+
+    Note that this function may issue a database commit.
 
     :param record_link: The record link to upate.
     :param name: The new name of the record link.
@@ -99,13 +121,20 @@ def update_record_link(record_link, name, user=None):
 
     record_link.name = name
 
+    record_from = record_link.record_from
+    record_to = record_link.record_to
+
     # Update the timestamps of both records as well.
-    record_link.record_from.update_timestamp()
-    record_link.record_to.update_timestamp()
+    record_from.update_timestamp()
+    record_to.update_timestamp()
+
+    _trigger_record_revisions(record_from, record_to, user)
 
 
 def remove_record_link(record_link, user=None):
     """Remove an existing record link.
+
+    Note that this function may issue a database commit.
 
     :param record_link: The record link to remove.
     :param user: (optional) The user performing the remove operation. Defaults to the
@@ -120,10 +149,15 @@ def remove_record_link(record_link, user=None):
     ) or not has_permission(user, "link", "record", record_link.record_to_id):
         raise KadiPermissionError("No permission to unlink records.")
 
+    record_from = record_link.record_from
+    record_to = record_link.record_to
+
     # Remove the record link via the respective relationships to properly trigger all
     # related events.
-    record_link.record_from.links_to.remove(record_link)
-    record_link.record_to.linked_from.remove(record_link)
+    record_from.links_to.remove(record_link)
+    record_to.linked_from.remove(record_link)
+
+    _trigger_record_revisions(record_from, record_to, user)
 
 
 def get_permitted_record_links(record_or_id, direction=None, user=None):

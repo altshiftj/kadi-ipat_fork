@@ -100,7 +100,6 @@ def add_record_link(id, schema):
 
     try:
         record_link = create_record_link(data["name"], record, linked_record)
-        db.session.commit()
     except KadiPermissionError as e:
         return json_error_response(403, description=str(e))
     except ValueError as e:

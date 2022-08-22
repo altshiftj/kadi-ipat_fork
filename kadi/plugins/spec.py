@@ -421,7 +421,7 @@ def kadi_post_resource_change(resource, user, created):
 
     Note that the hook is only executed after all changes have been persisted in the
     database and the creation or change triggered the creation of a new revision of the
-    given resource. The type of the given resource can also be used to react to specific
+    given resource. The type of the given resource can be used to react to specific
     changes, while the latest revision of the resource can be retrieved via
     ``resource.ordered_revisions.first()``.
 

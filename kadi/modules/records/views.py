@@ -321,7 +321,6 @@ def manage_links(id, qparams):
 
             try:
                 create_record_link(record_form.name.data, record_from, record_to)
-                db.session.commit()
 
                 success(_("Changes saved successfully."))
                 return redirect(url_for("records.manage_links", id=record.id))
