@@ -34,20 +34,32 @@ permissions to be used by the ``kadi`` user:
 The PostgreSQL password file and the actual backup command require some parameters that
 depend on the ``SQLALCHEMY_DATABASE_URI`` configuration value as specified in the Kadi
 configuration file. Please see :ref:`Configuration <installation-configuration>` for
-more details. Based on the example above, the following command could be used to restore
-the backed up database contents, assuming the specified database has been created as
-usual and is still empty:
+more details.
+
+Based on the example above, the following command could be used to restore the backed up
+database contents, assuming the specified database has been created as usual and is
+still empty:
 
 .. code-block:: bash
 
     pg_restore -h <db_host> -U <db_user> -d <db_name> /mnt/backups/kadi/db.dump
+
+.. warning::
+    When restoring from backup, either make sure that the Kadi version that was used
+    when creating the backup matches the one that is used when restoring it, or upgrade
+    the database schema **afterwards** using:
+
+    .. code-block:: bash
+
+        sudo su - kadi  # Switch to the kadi user
+        kadi db upgrade # Upgrade the database schema
 
 For more details about ``pg_dump`` and ``pg_restore``, please see the official
 documentation, e.g. the `following
 <https://www.postgresql.org/docs/current/backup-dump.html>`__ for the current PostgreSQL
 version.
 
-When restoring from backup, the search indices may need to be recreated based on the
+After restoring from backup, the search indices may need to be recreated based on the
 database contents, unless Elasticsearch is hosted or backed up separately. The following
 command can be used to perform this task:
 
@@ -77,15 +89,13 @@ miscellaneous uploads (e.g. profile or group pictures), the contents stored in
 again specified in the Kadi configuration file, please see :ref:`Configuration
 <installation-configuration>` for more details.
 
-When restoring from backup, in order to check for file-related inconsistencies, the
-following command may be used:
+After restoring from backup, in order to check for inconsistencies related to files
+stored in the configured local storage path (``STORAGE_PATH``) and their information
+stored in the database, the following command may be used:
 
 .. code-block:: bash
 
     sudo su - kadi   # Switch to the kadi user
     kadi files check # Check for any inconsistencies
 
-Running this command will check each file, upload and temporary file stored in the
-database as well as the configured local storage path (``STORAGE_PATH``) for
-inconsistencies. Note that running it might take a while to complete, depending on the
-amount of data.
+Note that running it might take a while to complete, depending on the amount of data.
