@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-08-19 21:16+0200\n"
+"POT-Creation-Date: 2022-08-23 10:51+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,21 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.10.3\n"
+
+#, python-format
+msgid ""
+"%(em_open)sExtras%(em_close)s templates are focused on the generic extra "
+"metadata of a record. These kind of templates can be selected and "
+"combined wherever such metadata can be specified, including when creating"
+" other templates."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(em_open)sRecord%(em_close)s templates can contain most of the metadata "
+"that can be specified for a record, including its generic extra metadata,"
+" and can be selected when creating a new record."
+msgstr ""
 
 msgid "A confirmation email has been sent."
 msgstr ""
@@ -25,7 +40,20 @@ msgid ""
 "automatically."
 msgstr ""
 
+msgid "A date and time value which can be selected from a date picker."
+msgstr ""
+
 msgid "A file with that name already exists."
+msgstr ""
+
+msgid ""
+"A nested value which can be used to combine multiple metadata entries "
+"under a single key."
+msgstr ""
+
+msgid ""
+"A nested value which is similar to dictionaries with the difference that "
+"none of the values in a list have a key."
 msgstr ""
 
 msgid "A new personal access token has been created."
@@ -35,6 +63,25 @@ msgid "A password reset email has been sent."
 msgstr ""
 
 msgid "A publishing task is already in progress."
+msgstr ""
+
+#, python-format
+msgid ""
+"A single boolean value which can either be %(em_open)strue%(em_close)s or"
+" %(em_open)sfalse%(em_close)s."
+msgstr ""
+
+msgid ""
+"A single floating point value. Float values can optionally have a unit "
+"further describing them."
+msgstr ""
+
+msgid ""
+"A single integer value. Integer values can optionally have a unit further"
+" describing them."
+msgstr ""
+
+msgid "A single text value."
 msgstr ""
 
 msgid "A test email has been sent."
@@ -86,6 +133,19 @@ msgid "Additional settings"
 msgstr ""
 
 msgid "Advanced search"
+msgstr ""
+
+#, python-format
+msgid ""
+"After logging in, the menu at the top left of the navigation bar allows "
+"access to %(records_a_open)sRecords%(a_close)s, "
+"%(collections_a_open)sCollections%(a_close)s, "
+"%(templates_a_open)sTemplates%(a_close)s, "
+"%(users_a_open)sUsers%(a_close)s and %(groups_a_open)sGroups%(a_close)s. "
+"Each navigation item leads to the corresponding main page of the "
+"respective resource, where existing resources can be searched and, if "
+"applicable, new resources can be created. Details about each resource "
+"type are described in the following sections."
 msgstr ""
 
 msgid "All"
@@ -148,9 +208,18 @@ msgstr ""
 msgid "As template"
 msgstr ""
 
+#, python-format
 msgid ""
-"At the same time, this opens up the possibility to easily branch out into"
-" other disciplines in the future."
+"Aside from the metadata, it is possible to set the visibility of a record"
+" to either %(em_open)sprivate%(em_close)s or "
+"%(em_open)spublic%(em_close)s, the latter giving every logged-in user the"
+" ability to search for the record and view its contents without requiring"
+" explicit read permissions to do so. Finally, a record can be linked to "
+"one or more collections while creating it, which of course may also be "
+"done later."
+msgstr ""
+
+msgid "Attribute"
 msgstr ""
 
 #, python-format
@@ -182,6 +251,34 @@ msgid ""
 "confirmed."
 msgstr ""
 
+msgid ""
+"Besides linking collections to records, collections can also be linked to"
+" other collections, which is shown in this tab. This functionality can be"
+" used to create simple hierarchies of parent and child collections in "
+"order to improve the structuring of multiple resources, e.g. by "
+"representing projects and corresponding subprojects. Note that each "
+"collection may only have one parent collection, while the required "
+"permissions to link collections are handled similarly to other resource "
+"links."
+msgstr ""
+
+msgid ""
+"Besides managing members directly, it is possible to automate the "
+"assignment of roles within a group by specifying rules with different "
+"conditions. Each rule is applied when a new user registers, but it can "
+"also be applied retroactively to all existing users."
+msgstr ""
+
+msgid ""
+"Besides managing the permissions of collections themselves, it is also "
+"possible to manage the roles of users and groups of all linked records in"
+" a collection in the corresponding tab, as collection permissions are "
+"currently not inherited by linked resources. Specifically, this applies "
+"to all linked records where the current user can manage permissions. When"
+" selecting an empty role, the existing roles of all selected users and "
+"groups are removed instead."
+msgstr ""
+
 msgid "Broadcast message"
 msgstr ""
 
@@ -209,6 +306,16 @@ msgid ""
 " the service or to manage all of your connected services."
 msgstr ""
 
+msgid ""
+"Clicking on a file leads to a separate overview page of the corresponding"
+" file, which shows all additional file metadata. Furthermore, many file "
+"types include a built-in preview functionality. Here, it is also possible"
+" to edit a file's metadata or content, where editing the metadata also "
+"allows deleting the file. Some file types may offer direct editing of the"
+" actual file content, otherwise the regular upload functionality can be "
+"used."
+msgstr ""
+
 msgid "Collection"
 msgstr ""
 
@@ -219,6 +326,11 @@ msgid "Collection deleted successfully."
 msgstr ""
 
 msgid "Collections"
+msgstr ""
+
+msgid ""
+"Collections represent logical groupings (e.g. projects, simulation "
+"studies or experiments) of multiple records or other collections."
 msgstr ""
 
 msgid "Collections shared with this group"
@@ -252,6 +364,16 @@ msgid "Connected"
 msgstr ""
 
 msgid "Connected services"
+msgstr ""
+
+#, python-format
+msgid ""
+"Connection summary:\n"
+"* IdP: %(idp_entity_id)s (%(idp_displayname)s)\n"
+"* SP: %(sp_entity_id)s\n"
+"* Time: %(timestamp)s (UTC)\n"
+"\n"
+"Kind regards"
 msgstr ""
 
 msgid "Continue"
@@ -342,16 +464,84 @@ msgstr ""
 msgid "Created templates"
 msgstr ""
 
+msgid ""
+"Creating a new collection is similar to creating new records, except that"
+" only some basic metadata is necessary. Similarly, no files can be "
+"uploaded."
+msgstr ""
+
+msgid ""
+"Creating a new group is again similar to creating other resources. Aside "
+"from basic metadata, a group picture can also be uploaded, which will be "
+"shown on the group overview as well as on search result pages."
+msgstr ""
+
+#, python-format
+msgid ""
+"Creating a new record first requires entering its metadata. This includes"
+" basic information, such as title, (unique) identifier and description. "
+"Additionally, generic extra metadata can be specified, specific for each "
+"different kind of record. This metadata consists of key-value pairs, "
+"where each entry has at least a unique key, a type and a corresponding "
+"value with optional validation instructions. It is also possible to "
+"create templates for the generic metadata, as described in "
+"%(a_open)sTemplates%(a_close)s. The following values types can be used "
+"for this metadata:"
+msgstr ""
+
+msgid ""
+"Creating a new template is similar to creating other kinds of resources. "
+"Each template requires at least setting a title and identifier for the "
+"template itself, while the actual template data depends on the specific "
+"type of template."
+msgstr ""
+
+#, python-format
+msgid ""
+"Creating a personal access token (PAT) gives access to the HTTP API that "
+"Kadi4Mat provides. This API makes it possible to programmatically "
+"interact with most of the resources that can be managed via the graphical"
+" user interface of Kadi4Mat by sending suitable HTTP requests to the "
+"different endpoints the API provides. Detailed information about the API "
+"can be found in Kadi4Mat's %(a_open)sdocumentation%(a_close)s."
+msgstr ""
+
+msgid "Creating new collections"
+msgstr ""
+
+msgid "Creating new groups"
+msgstr ""
+
+msgid "Creating new records"
+msgstr ""
+
+msgid "Creating new templates"
+msgstr ""
+
+msgid "Credentials"
+msgstr ""
+
 msgid "Current password"
 msgstr ""
 
 msgid "Current record template:"
 msgstr ""
 
-msgid "Currently, only username conditions can be specified."
+msgid "Customization"
 msgstr ""
 
-msgid "Customization"
+#, python-format
+msgid ""
+"Dear administrator of the identity provider \"%(idp_displayname)s\",\n"
+"\n"
+"I tried to log in to a service with the entityID \"%(sp_entity_id)s\". "
+"Unfortunately, the login failed because the identity provider "
+"\"%(idp_displayname)s\" did not release the requested user attributes to "
+"this service. To be able to access this service, I kindly ask you to "
+"ensure that your identity provider releases my user attributes to "
+"\"%(sp_entity_id)s\".\n"
+"\n"
+"The attributes that were not released to the service are:"
 msgstr ""
 
 msgid "Delete"
@@ -659,6 +849,11 @@ msgstr ""
 msgid "Groups"
 msgstr ""
 
+msgid ""
+"Groups can be used to group several users together, which primarily "
+"facilitates access management."
+msgstr ""
+
 msgid "Help"
 msgstr ""
 
@@ -693,6 +888,37 @@ msgid ""
 msgstr ""
 
 msgid "Image"
+msgstr ""
+
+msgid ""
+"In this menu, it is possible to change basic user information, which is "
+"displayed on a user's profile. Note that some options might be disabled, "
+"depending on the type of the user account."
+msgstr ""
+
+msgid ""
+"In this menu, users can change their password. Depending on the type of "
+"user account this menu item may be hidden."
+msgstr ""
+
+msgid ""
+"In this menu, users can change their preferences regarding the behavior "
+"or appearance of Kadi4Mat."
+msgstr ""
+
+msgid ""
+"In this menu, users can manage their connections with different third "
+"party services. Each service has to be registered as a plugin in the "
+"application and can be used for different tasks, e.g. publishing "
+"resources. Note that if no services are available in the current Kadi4Mat"
+" instance, this menu item is hidden."
+msgstr ""
+
+msgid ""
+"In this view, all registered users of the current Kadi4Mat instance are "
+"shown. Clicking on a user leads to a separate page, which contains "
+"another navigation menu, providing access to different subpages. The "
+"respective contents of these pages are briefly described below."
 msgstr ""
 
 msgid "Inactive"
@@ -754,13 +980,6 @@ msgid ""
 "Karlsruhe Institute of Technology (KIT)%(strong_close)s."
 msgstr ""
 
-msgid ""
-"Kadi4Mat is supposed to support a close cooperation between "
-"experimenters, theorists and simulators, especially in materials science,"
-" and enable the acquisition of new knowledge and the development of novel"
-" materials."
-msgstr ""
-
 #, python-format
 msgid ""
 "Kadi4Mat is the %(strong_open)sKarlsruhe Data Infrastructure for "
@@ -772,6 +991,12 @@ msgid "Kadi4Mat version"
 msgstr ""
 
 msgid "Karlsruhe Data Infrastructure"
+msgstr ""
+
+msgid ""
+"LDAP also allows logging in using existing user accounts residing in a "
+"specific LDAP installation, e.g. in an Active Directory. This method of "
+"authentication is not necessarily tied to any specific institution."
 msgstr ""
 
 msgid "Language"
@@ -855,6 +1080,9 @@ msgstr ""
 msgid "Login failed"
 msgstr ""
 
+msgid "Login failed due to missing user attributes"
+msgstr ""
+
 msgid "Login with LDAP"
 msgstr ""
 
@@ -900,6 +1128,18 @@ msgstr ""
 msgid "Manage services"
 msgstr ""
 
+msgid "Managing existing collections"
+msgstr ""
+
+msgid "Managing existing groups"
+msgstr ""
+
+msgid "Managing existing records"
+msgstr ""
+
+msgid "Managing existing templates"
+msgstr ""
+
 #, python-format
 msgid "Maximum upload quota exceeded (%(filesize)s)."
 msgstr ""
@@ -927,6 +1167,9 @@ msgid "Name"
 msgstr ""
 
 msgid "Name is already in use."
+msgstr ""
+
+msgid "Navigation"
 msgstr ""
 
 msgid "Navigation footer items"
@@ -1041,6 +1284,14 @@ msgid ""
 msgstr ""
 
 msgid ""
+"Note that group roles are always shown to users being able to manage "
+"permissions, even if the group would normally not be visible. This way, "
+"existing group roles can always be changed and/or removed. Such group "
+"roles only contain very limited information about the group itself (its "
+"ID, title, identifier and visibility)."
+msgstr ""
+
+msgid ""
 "Note that only the actual content of the template (i.e. the template "
 "data) is exported and that the presence and order of properties in the "
 "extra metadata are not enforced."
@@ -1054,16 +1305,45 @@ msgid ""
 " must also be revoked on the service's website."
 msgstr ""
 
+msgid ""
+"Note that users still won't be able to view any linked resources if they "
+"have no explicit permission to do so. However, a very limited subset of "
+"information about record links (the ID of the linked record and the link "
+"name) will always be shown as part of the record revisions."
+msgstr ""
+
 msgid "OR"
+msgstr ""
+
+msgid ""
+"On the record overview page, different views are available, each of which"
+" can be accessed through the respective tab in the navigation menu of a "
+"record. The individual tabs and their contents are briefly described "
+"below."
+msgstr ""
+
+#, python-format
+msgid ""
+"On this page it is possible to see the basic information of a user, such "
+"as username and account type. Users are able to control some of the "
+"information shown on this page via the %(a_open)sSettings%(a_close)s."
+msgstr ""
+
+msgid ""
+"Once the metadata of a record has been created, the actual data of the "
+"record can be added in a separate view, which the application will "
+"redirect to automatically. This is just one part of the various views to "
+"manage records, the next section describes the purpose of the others, "
+"which can be selected after going back to the record overview page."
 msgstr ""
 
 msgid "Only you can view your email address."
 msgstr ""
 
-msgid "Optional type of a record, e.g. dataset, device, etc."
+msgid "Optional type of a record, e.g. dataset, experimental device, etc."
 msgstr ""
 
-msgid "Optional type of this record, e.g. dataset, device, etc."
+msgid "Optional type of this record, e.g. dataset, experimental device, etc."
 msgstr ""
 
 msgid "Outgoing"
@@ -1102,6 +1382,17 @@ msgstr ""
 msgid "Persistent ID:"
 msgstr ""
 
+#, python-format
+msgid ""
+"Please contact your home organization's help desk at "
+"%(a_open)s%(idp_support_contact)s%(a_close)s and request release for the "
+"missing attributes. To do this, click on the button below. This will open"
+" your mail program with the needed technical information to resolve this "
+"issue. You can add additional information and review the email before "
+"sending it. Alternatively, you can manually copy and paste the text from "
+"the following template:"
+msgstr ""
+
 msgid "Please enter the username to confirm:"
 msgstr ""
 
@@ -1133,6 +1424,9 @@ msgid "Profile"
 msgstr ""
 
 msgid "Profile picture"
+msgstr ""
+
+msgid "Provided value"
 msgstr ""
 
 msgid "Public"
@@ -1235,6 +1529,9 @@ msgstr ""
 msgid ""
 "Replacing a file stored in a different storage is currently not "
 "supported, please delete the file first."
+msgstr ""
+
+msgid "Report problem to your home organization's help desk"
 msgstr ""
 
 msgid ""
@@ -1374,6 +1671,15 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
+msgid ""
+"Shibboleth allows logging in using an existing account of a user's home "
+"institution. Each institution needs to be enabled separately in a "
+"Kadi4Mat instance. Note that some institution's identity providers may "
+"not release all required user attributes to Kadi4Mat by default. In this "
+"case, the administrator of the Shibboleth identity provider may need to "
+"be contacted."
+msgstr ""
+
 msgid "Shift"
 msgstr ""
 
@@ -1393,6 +1699,18 @@ msgid "Shown on the index page next to the index image."
 msgstr ""
 
 msgid "Shown on the index page next to the index text."
+msgstr ""
+
+msgid ""
+"Similar to other resources, templates have their own navigation menu, "
+"offering different tabs for viewing and managing templates."
+msgstr ""
+
+msgid ""
+"Similar to records, collections have their own navigation menu, offering "
+"different tabs for viewing and managing collections. As most of the "
+"contents are similar to those of records, only the main differences are "
+"listed in the following sections."
 msgstr ""
 
 msgid "Source code:"
@@ -1432,7 +1750,7 @@ msgstr ""
 msgid "System role"
 msgstr ""
 
-msgid "System role permissions"
+msgid "System roles"
 msgstr ""
 
 msgid "Tags"
@@ -1480,6 +1798,13 @@ msgstr ""
 msgid "Templates"
 msgstr ""
 
+msgid ""
+"Templates enable the creation of blueprints for different resources. "
+"There are multiple types of templates, which define the actual content "
+"that a template can contain. The following types of templates currently "
+"exist:"
+msgstr ""
+
 msgid "Templates shared with this group"
 msgstr ""
 
@@ -1499,12 +1824,40 @@ msgstr ""
 msgid "The default expiration date is %(num)d weeks."
 msgstr ""
 
+msgid ""
+"The following user information in form of SAML attributes is required by "
+"this service:"
+msgstr ""
+
 #, python-format
 msgid ""
 "The goal of this project is to combine the ability to manage and exchange"
 " data, the %(em_open)srepository%(em_close)s, with the possibility to "
 "analyze, visualize and transform said data, the %(em_open)selectronic lab"
-" notebook (ELN)%(em_close)s."
+" notebook (ELN)%(em_close)s. Kadi4Mat is supposed to support a close "
+"cooperation between experimenters, theorists and simulators, especially "
+"in materials science, and enable the acquisition of new knowledge and the"
+" development of novel materials. This is made possible by employing a "
+"modular and generic architecture, which allows to cover the specific "
+"needs of different scientists, each utilizing unique workflows. At the "
+"same time, this opens up the possibility to easily branch out into other "
+"disciplines in the future."
+msgstr ""
+
+#, python-format
+msgid ""
+"The items at the top right of the navigation bar right also provide quick"
+" access to create new resources or search for existing ones. The dropdown"
+" menu on the far right can be used to access the current user's profile "
+"page as well as their created and deleted resources, see also "
+"%(users_a_open)sUsers%(a_close)s. Furthermore, the menu makes it possible"
+" to access the %(settings_a_open)sSettings%(a_close)s and to log out."
+msgstr ""
+
+msgid ""
+"The management of existing groups is similar to other resources as well. "
+"Besides the usual contents, there are additional tabs that allow viewing "
+"resources that have been shared with a group."
 msgstr ""
 
 msgid "The metadata of the template itself."
@@ -1520,13 +1873,20 @@ msgid "The provider is configured incorrectly."
 msgstr ""
 
 msgid ""
-"The selected role is applied to all records listed below, which are all "
-"linked records whose permissions can be changed by the current user."
+"The settings allow managing everything not directly related to the actual"
+" creation and management of resources. The navigation menu of the "
+"settings again provides access to different subpages."
 msgstr ""
 
 msgid ""
-"The selected role is applied to all users of the selected account type "
-"whose username matches the specified one."
+"There are various possible ways to log in to Kadi4Mat. Each Kadi4Mat "
+"instance may have one or more authentication providers registered, which "
+"are briefly described below."
+msgstr ""
+
+msgid ""
+"They can also be grouped into collections or linked to other records, as "
+"described later."
 msgstr ""
 
 msgid "This account is currently inactive."
@@ -1535,10 +1895,28 @@ msgstr ""
 msgid "This checksum (MD5 hash) can be used to verify the integrity of this file."
 msgstr ""
 
+#, python-format
 msgid ""
-"This is made possible by employing a modular and generic architecture, "
-"which allows to cover the specific needs of different scientists, each "
-"utilizing unique workflows."
+"This is where deleted resources can be found, namely deleted records, "
+"collections, templates or groups. Resources can either be restored or "
+"deleted permanently. The latter will also happen automatically after "
+"%(duration)s. Note that only the creator of a resource can restore or "
+"permanently delete it, which is why this menu is only shown for the own "
+"user."
+msgstr ""
+
+msgid ""
+"This method of authentication uses separate accounts local to a specific "
+"Kadi4Mat instance. The credentials of each user consist of the respective"
+" username and password. Depending on the configuration of an instance, "
+"registration of new accounts may or may not be enabled."
+msgstr ""
+
+msgid ""
+"This page shows all accessible resources that a specific user created. "
+"When looking at other users, resources that were (explicitly) shared with"
+" a user, either directly or via groups, are shown as well, including "
+"common groups."
 msgstr ""
 
 msgid ""
@@ -1551,14 +1929,87 @@ msgid ""
 " your account."
 msgstr ""
 
+#, python-format
 msgid ""
-"This view allows easier management of access rights of records inside "
-"this collection."
+"This tab provides a history of changes to a record's metadata, files and "
+"links to other records. By clicking on %(em_open)sView "
+"revision%(em_close)s of a revision item, a separate view will open, "
+"providing a detailed overview of the changes that prompted the creation "
+"of this revision."
+msgstr ""
+
+msgid ""
+"This tab provides an overview of a collection, mainly related to its "
+"metadata. Additionally, the records that are part of a collection are "
+"directly listed in this overview."
+msgstr ""
+
+msgid ""
+"This tab provides an overview of a group, mainly related to its metadata."
+" Additionally, the members of a group are shown in this overview. "
+"Managing the members of a group is comparable to managing the access "
+"permissions of other resources, as group membership is linked to the "
+"access permissions of a group. Specifically, as long as a user has any "
+"role in a group, they are a member of this group as well, while of course"
+" also having the respective permissions their role provides within the "
+"group."
+msgstr ""
+
+msgid ""
+"This tab provides an overview of a record, mainly related to its "
+"metadata. Here, it is possible to edit or copy a record, if the "
+"corresponding permissions are fulfilled, where editing a record also "
+"allows deleting it. Furthermore, records can be exported in various "
+"formats, published or favorited. Note that the publishing functionality "
+"is only available if at least one publication provider has been "
+"registered with the application."
+msgstr ""
+
+#, python-format
+msgid ""
+"This tab provides an overview of the access permissions granted to "
+"individual users or groups of multiple users for a specific record. New "
+"permissions can be granted if the corresponding permissions to do so are "
+"fulfilled, which currently works by using predefined roles. Details about"
+" the specific permissions and actions each role provides can be found by "
+"clicking on the %(em_open)sRoles%(em_close)s popover."
+msgstr ""
+
+msgid ""
+"This tab provides an overview of the files associated with a record. "
+"Given the corresponding permissions, new files can be added, which is "
+"usually done by uploading locally stored files. However, certain types of"
+" files may also be created directly via the web interface. Existing files"
+" can either be downloaded in bulk or individually using the quick "
+"navigation menu of each file. Depending on permissions, this navigation "
+"also shows additional actions to quickly manage files."
+msgstr ""
+
+msgid ""
+"This tab provides an overview of the resources a record is linked with, "
+"which includes other records as well as collections. Collections "
+"represent logical groupings of multiple records, while links between "
+"records can specify their relationship. The latter can also contain "
+"additional metadata, which currently includes the name or type of the "
+"link and a timestamp. Furthermore, record links can be visualized in an "
+"interactive graph. Linking resources requires link permission in both "
+"resources that should be linked together."
+msgstr ""
+
+msgid ""
+"This view allows easier management of access permissions of records "
+"inside this collection. The selected role is applied to all records "
+"listed below, which are all linked records whose permissions can be "
+"changed by the current user."
 msgstr ""
 
 msgid ""
 "This view allows the automated assignment of roles within this group "
-"using rules with different conditions."
+"using rules with different conditions. Currently, only username "
+"conditions can be specified. The selected role is applied to all users of"
+" the selected account type whose username matches the specified one. "
+"Wildcards are supported in the username by using asterisks (*), each "
+"corresponding to a sequence of zero or more arbitrary characters."
 msgstr ""
 
 msgid "Title"
@@ -1701,11 +2152,6 @@ msgid ""
 "and groups are removed instead."
 msgstr ""
 
-msgid ""
-"Wildcards are supported in the username by using asterisks (*), each "
-"corresponding to a sequence of zero or more arbitrary characters."
-msgstr ""
-
 msgid "Workflows"
 msgstr ""
 
@@ -1722,6 +2168,13 @@ msgid "You have to be logged in to access this page."
 msgstr ""
 
 msgid "Your email address has not yet been confirmed."
+msgstr ""
+
+#, python-format
+msgid ""
+"Your home organization %(strong_open)s%(idp_displayname)s%(strong_close)s"
+" (%(idp_entity_id)s) did not provide all information about you that is "
+"required to log in to Kadi4Mat."
 msgstr ""
 
 msgid "Your personal access token"

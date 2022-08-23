@@ -54,10 +54,9 @@
               <strong>{% trans %}Users{% endtrans %}</strong>
               <span class="badge badge-pill badge-light text-muted border border-muted">{$ props.total $}</span>
             </div>
-            <popover-toggle title="{% trans %}System role permissions{% endtrans %}"
-                            toggle-class="btn btn-sm btn-light">
+            <popover-toggle title="{% trans %}System roles{% endtrans %}" toggle-class="btn btn-sm btn-light">
               <template #toggle>
-                <i class="fa-solid fa-circle-info"></i> {% trans %}System role permissions{% endtrans %}
+                <i class="fa-solid fa-circle-info"></i> {% trans %}System roles{% endtrans %}
               </template>
               <template #content>
                 <div class="row">

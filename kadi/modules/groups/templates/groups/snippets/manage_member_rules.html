@@ -19,14 +19,9 @@
   <template #content>
     {% trans trimmed %}
       This view allows the automated assignment of roles within this group using rules with different conditions.
-    {% endtrans %}
-    {% trans %}Currently, only username conditions can be specified.{% endtrans %}
-    {% trans trimmed %}
-      The selected role is applied to all users of the selected account type whose username matches the specified one.
-    {% endtrans %}
-    {% trans trimmed %}
-      Wildcards are supported in the username by using asterisks (*), each corresponding to a sequence of zero or more
-      arbitrary characters.
+      Currently, only username conditions can be specified. The selected role is applied to all users of the selected
+      account type whose username matches the specified one. Wildcards are supported in the username by using asterisks
+      (*), each corresponding to a sequence of zero or more arbitrary characters.
     {% endtrans %}
     <hr>
     {% trans trimmed %}

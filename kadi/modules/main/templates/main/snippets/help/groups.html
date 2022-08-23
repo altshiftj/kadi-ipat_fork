@@ -13,31 +13,43 @@
  # limitations under the License. #}
 
 <h4 id="groups">
-  <strong>Groups</strong>
+  <strong>{% trans %}Groups{% endtrans %}</strong>
 </h4>
-<p>Groups can be used to group several users together, which primarily facilitates access management.</p>
-<h5>Creating new groups</h5>
 <p>
-  Creating a new group is again similar to creating other resources. Aside from basic metadata, a group picture can also
-  be uploaded, which will be shown on the group overview as well as on search result pages.
+  {% trans trimmed %}
+    Groups can be used to group several users together, which primarily facilitates access management.
+  {% endtrans %}
 </p>
-<h5>Managing existing groups</h5>
+<h5>{% trans %}Creating new groups{% endtrans %}</h5>
 <p>
-  The management of existing groups is similar to other resources as well. Besides the usual contents, there are
-  additional tabs that allow viewing resources that have been shared with a group.
+  {% trans trimmed %}
+    Creating a new group is again similar to creating other resources. Aside from basic metadata, a group picture can
+    also be uploaded, which will be shown on the group overview as well as on search result pages.
+  {% endtrans %}
+</p>
+<h5>{% trans %}Managing existing groups{% endtrans %}</h5>
+<p>
+  {% trans trimmed %}
+    The management of existing groups is similar to other resources as well. Besides the usual contents, there are
+    additional tabs that allow viewing resources that have been shared with a group.
+  {% endtrans %}
 </p>
 <dl class="row">
-  <dt class="col-xl-2">Overview</dt>
+  <dt class="col-xl-2">{% trans %}Overview{% endtrans %}</dt>
   <dd class="col-xl-10">
     <p>
-      This tab provides an overview of a group, mainly related to its metadata. Additionally, the members of a group are
-      shown in this overview. Managing the members of a group is comparable to managing the access permissions of other
-      resources, as group membership is linked to the access permissions of a group. Specifically, as long as a user has
-      any role in a group, they are a member of this group as well, while of course also having the respective
-      permissions their role provides within the group.
+      {% trans trimmed %}
+        This tab provides an overview of a group, mainly related to its metadata. Additionally, the members of a group
+        are shown in this overview. Managing the members of a group is comparable to managing the access permissions of
+        other resources, as group membership is linked to the access permissions of a group. Specifically, as long as a
+        user has any role in a group, they are a member of this group as well, while of course also having the
+        respective permissions their role provides within the group.
+      {% endtrans %}
     </p>
-    Besides managing members directly, it is possible to automate the assignment of roles within a group by specifying
-    rules with different conditions. Each rule is applied when a new user registers, but it can also be applied
-    retroactively to all existing users.
+    {% trans trimmed %}
+      Besides managing members directly, it is possible to automate the assignment of roles within a group by specifying
+      rules with different conditions. Each rule is applied when a new user registers, but it can also be applied
+      retroactively to all existing users.
+    {% endtrans %}
   </dd>
 </dl>

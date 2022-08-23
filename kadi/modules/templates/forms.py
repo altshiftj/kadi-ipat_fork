@@ -153,7 +153,9 @@ class BaseRecordTemplateForm(BaseTemplateForm):
         _l("Type"),
         filters=[lower, normalize, none],
         validators=[Length(max=Record.Meta.check_constraints["type"]["length"]["max"])],
-        description=_l("Optional type of a record, e.g. dataset, device, etc."),
+        description=_l(
+            "Optional type of a record, e.g. dataset, experimental device, etc."
+        ),
     )
 
     record_description = LFTextAreaField(

@@ -21,6 +21,7 @@
   that the revisions will still only require read permissions for the current
   record, however, only a very limited subset of information will be included
   in the revisions in regards to the record links.
+* Added German translations for the integrated help page.
 
 **Changes**
 

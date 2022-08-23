@@ -13,19 +13,31 @@
  # limitations under the License. #}
 
 <h4 id="navigation">
-  <strong>Navigation</strong>
+  <strong>{% trans %}Navigation{% endtrans %}</strong>
 </h4>
 <p>
-  After logging in, the menu at the top left of the navigation bar allows access to
-  <a href="#records"><strong>Records</strong></a>, <a href="#collections"><strong>Collections</strong></a>,
-  <a href="#templates"><strong>Templates</strong></a>, <a href="#users"><strong>Users</strong></a> and
-  <a href="#groups"><strong>Groups</strong></a>. Each navigation item leads to the corresponding main page of the
-  respective resource, where existing resources can be searched and, if applicable, new resources can be created.
-  Details about each resource type are described in the following sections.
+  {% trans records_a_open='<a href="#records"><strong>' | safe,
+           collections_a_open='<a href="#collections"><strong>' | safe,
+           templates_a_open='<a href="#templates"><strong>' | safe,
+           users_a_open='<a href="#users"><strong>' | safe,
+           groups_a_open='<a href="#groups"><strong>' | safe,
+           a_close="</strong></a>" | safe,
+           trimmed %}
+    After logging in, the menu at the top left of the navigation bar allows access to {{ records_a_open }}Records{{
+    a_close }}, {{ collections_a_open }}Collections{{ a_close }}, {{ templates_a_open }}Templates{{ a_close }}, {{
+    users_a_open }}Users{{ a_close }} and {{ groups_a_open }}Groups{{ a_close }}. Each navigation item leads to the
+    corresponding main page of the respective resource, where existing resources can be searched and, if applicable, new
+    resources can be created. Details about each resource type are described in the following sections.
+  {% endtrans %}
 </p>
 <p>
-  The items at the top right of the navigation bar right also provide quick access to create new resources or search for
-  existing ones. The dropdown menu on the far right can be used to access the current user's profile page as well as
-  their created and deleted resources, see also <a href="#users"><strong>Users</strong></a>. Furthermore, the menu
-  makes it possible to access the <a href="#settings"><strong>Settings</strong></a> and to log out.
+  {% trans users_a_open='<a href="#users"><strong>' | safe,
+           settings_a_open='<a href="#settings"><strong>' | safe,
+           a_close="</strong></a>" | safe,
+           trimmed %}
+    The items at the top right of the navigation bar right also provide quick access to create new resources or search
+    for existing ones. The dropdown menu on the far right can be used to access the current user's profile page as well
+    as their created and deleted resources, see also {{ users_a_open }}Users{{ a_close }}. Furthermore, the menu makes
+    it possible to access the {{ settings_a_open }}Settings{{ a_close }} and to log out.
+  {% endtrans %}
 </p>

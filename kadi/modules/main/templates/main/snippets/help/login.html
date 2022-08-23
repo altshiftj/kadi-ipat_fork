@@ -13,29 +13,37 @@
  # limitations under the License. #}
 
 <h4 id="login">
-  <strong>Login</strong>
+  <strong>{% trans %}Login{% endtrans %}</strong>
 </h4>
 <p>
-  There are various possible ways to log in to Kadi4Mat. Each Kadi4Mat instance may have one or more authentication
-  providers registered, which are briefly described below.
+  {% trans trimmed %}
+    There are various possible ways to log in to Kadi4Mat. Each Kadi4Mat instance may have one or more authentication
+    providers registered, which are briefly described below.
+  {% endtrans %}
 </p>
 <dl class="row">
-  <dt class="col-xl-2">Credentials</dt>
+  <dt class="col-xl-2">{% trans %}Credentials{% endtrans %}</dt>
   <dd class="col-xl-10">
-    This method of authentication uses separate accounts local to a specific Kadi4Mat instance. The credentials of each
-    user consist of the respective username and password. Depending on the configuration of an instance, registration of
-    new accounts may or may not be enabled.
+    {% trans trimmed %}
+      This method of authentication uses separate accounts local to a specific Kadi4Mat instance. The credentials of
+      each user consist of the respective username and password. Depending on the configuration of an instance,
+      registration of new accounts may or may not be enabled.
+    {% endtrans %}
   </dd>
   <dt class="col-xl-2">Shibboleth</dt>
   <dd class="col-xl-10">
-    Shibboleth allows logging in using an existing account of a user's home institution. Each institution needs to be
-    enabled separately in a Kadi4Mat instance. Note that some institution's identity providers may not release all
-    required user attributes to Kadi4Mat by default. In this case, the administrator of the Shibboleth identity provider
-    may need to be contacted.
+    {% trans trimmed %}
+      Shibboleth allows logging in using an existing account of a user's home institution. Each institution needs to be
+      enabled separately in a Kadi4Mat instance. Note that some institution's identity providers may not release all
+      required user attributes to Kadi4Mat by default. In this case, the administrator of the Shibboleth identity
+      provider may need to be contacted.
+    {% endtrans %}
   </dd>
   <dt class="col-xl-2">LDAP</dt>
   <dd class="col-xl-10">
-    LDAP also allows logging in using existing user accounts residing in a specific LDAP installation, e.g. in an Active
-    Directory. This method of authentication is not necessarily tied to any specific institution.
+    {% trans trimmed %}
+      LDAP also allows logging in using existing user accounts residing in a specific LDAP installation, e.g. in an
+      Active Directory. This method of authentication is not necessarily tied to any specific institution.
+    {% endtrans %}
   </dd>
 </dl>

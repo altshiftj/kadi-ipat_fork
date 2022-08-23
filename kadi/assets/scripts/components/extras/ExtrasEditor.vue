@@ -85,8 +85,10 @@
           </template>
           <template #content>
             <p>
-              {{ $t("An entry's position can be changed by dragging the label of any input (e.g. the 'Key' label).") }}
-              {{ $t('Additionally, the following keyboard shortcuts are supported:') }}
+              {{ $t(
+                `An entry's position can be changed by dragging the label of any input (e.g. the 'Key' label). \
+Additionally, the following keyboard shortcuts are supported:`
+              ) }}
             </p>
             <dl class="row mb-0">
               <dt class="col-3"><strong>{{ $t('Ctrl') }}+Z</strong></dt>
