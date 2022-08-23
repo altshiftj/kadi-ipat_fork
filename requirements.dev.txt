@@ -1,6 +1,6 @@
 black==22.6.0
 build==0.8.0
-jsonschema==4.12.1
+jsonschema==4.14.0
 myst-parser==0.18.0
 pre-commit==2.20.0
 pylint==2.14.5
