@@ -16,9 +16,11 @@ from flask_login import current_user
 from .files import remove_file
 from .files import remove_temporary_file
 from .models import Record
+from .models import RecordLink
 from .models import RecordState
 from .models import RecordVisibility
 from .uploads import remove_upload
+from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.licenses.models import License
 from kadi.lib.resources.core import create_resource
@@ -26,6 +28,7 @@ from kadi.lib.resources.core import delete_resource
 from kadi.lib.resources.core import purge_resource
 from kadi.lib.resources.core import restore_resource
 from kadi.lib.resources.core import update_resource
+from kadi.lib.revisions.core import create_revision
 
 
 def create_record(
@@ -140,6 +143,14 @@ def purge_record(record):
 
     :param record: The record to purge.
     """
+
+    # Determine all linked records for later use before actually deleting the record.
+    linked_records = (
+        record.links_to.with_entities(RecordLink.record_to_id.label("id"))
+        .union(record.linked_from.with_entities(RecordLink.record_from_id.label("id")))
+        .all()
+    )
+
     for file in record.files:
         remove_file(file)
 
@@ -150,3 +161,14 @@ def purge_record(record):
         remove_temporary_file(temporary_file)
 
     purge_resource(record)
+
+    # Since record links are also tracked as part of the revisions, deleting a record
+    # needs to trigger a new revision in all of its linked records. Since records are
+    # usually purged by their creator, we just always take the creator as the user for
+    # the revision.
+    for linked_record in linked_records:
+        record = Record.query.filter(Record.id == linked_record.id).first()
+
+        if record is not None:
+            create_revision(record, user=record.creator)
+            db.session.commit()

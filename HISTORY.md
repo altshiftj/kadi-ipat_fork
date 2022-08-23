@@ -1,5 +1,11 @@
 # Release history
 
+## 0.28.0 (Unreleased)
+
+**Fixes**
+
+* Record link revisions are now updated directly if a linked record is deleted.
+
 ## 0.27.0 (2022-08-23)
 
 **Additions**

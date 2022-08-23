@@ -82,11 +82,15 @@ def test_update_record_link(dummy_user, new_record, new_user):
         update_record_link(record_link, "test2", user=dummy_user)
         assert str(e) == "Link already exists."
 
+    # Perform an update with the same name.
+    update_record_link(record_link, "test", user=dummy_user)
+
     assert record_1.last_modified == prev_timestamp_1
     assert record_2.last_modified == prev_timestamp_2
     assert record_1.revisions.count() == 3
     assert record_2.revisions.count() == 3
 
+    # Perform an update with a new name.
     update_record_link(record_link, "test3", user=dummy_user)
 
     assert record_link.name == "test3"

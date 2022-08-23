@@ -27,13 +27,16 @@ from kadi.plugins.utils import signal_resource_change
 
 
 def _trigger_record_revisions(record_from, record_to, user):
-    create_revision(record_from, user=user)
-    create_revision(record_to, user=user)
+    record_from_revision_created = create_revision(record_from, user=user)
+    record_to_revision_created = create_revision(record_to, user=user)
 
     db.session.commit()
 
-    signal_resource_change(record_from, user=user)
-    signal_resource_change(record_to, user=user)
+    if record_from_revision_created:
+        signal_resource_change(record_from, user=user)
+
+    if record_to_revision_created:
+        signal_resource_change(record_to, user=user)
 
 
 def create_record_link(name, record_from, record_to, user=None):
@@ -124,9 +127,9 @@ def update_record_link(record_link, name, user=None):
     record_from = record_link.record_from
     record_to = record_link.record_to
 
-    # Update the timestamps of both records as well.
-    record_from.update_timestamp()
-    record_to.update_timestamp()
+    if db.session.is_modified(record_link):
+        record_from.update_timestamp()
+        record_to.update_timestamp()
 
     _trigger_record_revisions(record_from, record_to, user)
 

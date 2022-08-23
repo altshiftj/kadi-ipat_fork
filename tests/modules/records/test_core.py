@@ -105,8 +105,13 @@ def test_purge_record(
     )
     db.session.commit()
 
+    prev_timestamp = record.last_modified
+
     purge_record(dummy_record)
 
     assert Record.query.get(dummy_record.id) is None
     # Only the system role should remain.
     assert user.roles.count() == 1
+    # Check if the revisions and the timestamp of the linked record are updated as well.
+    assert record.revisions.count() == 3
+    assert record.last_modified != prev_timestamp
