@@ -22,7 +22,7 @@ from .models import AccessToken
 from .models import AccessTokenScope
 from .utils import get_access_token_scopes
 from kadi.ext.db import db
-from kadi.lib.api.utils import get_api_access_token
+from kadi.lib.api.utils import get_access_token
 from kadi.lib.utils import compact_json
 from kadi.lib.web import get_error_description
 from kadi.lib.web import get_error_message
@@ -139,7 +139,7 @@ def check_access_token_scopes(*scopes, operator="and"):
         access or the current request contains no valid access token at all, ``False``
         otherwise or if the given operator is invalid.
     """
-    access_token = get_api_access_token()
+    access_token = get_access_token()
 
     # Either no access token is supplied in the current request or it has full access.
     if access_token is None or access_token.scopes.count() == 0:
@@ -228,7 +228,7 @@ def internal(func):
 
     @wraps(func)
     def wrapper(*args, **kwargs):
-        access_token = get_api_access_token()
+        access_token = get_access_token()
 
         if access_token is not None:
             abort(404)

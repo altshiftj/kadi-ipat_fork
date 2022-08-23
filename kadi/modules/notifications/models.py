@@ -40,7 +40,7 @@ class Notification(SimpleReprMixin, db.Model):
     """The ID of the user that should receive the notification."""
 
     name = db.Column(db.Text, nullable=False)
-    """The name/type of the notification."""
+    """The name or type of the notification."""
 
     data = db.Column(JSONB, nullable=True)
     """The data of the notification, depending on its type."""
@@ -55,7 +55,7 @@ class Notification(SimpleReprMixin, db.Model):
         """Create a new notification and add it to the database session.
 
         :param user: The user that should receive the notification.
-        :param name: The name/type of the notification.
+        :param name: The name or type of the notification.
         :param data: (optional) The data of the notification.
         :return: The new :class:`.Notification` object.
         """

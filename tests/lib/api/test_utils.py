@@ -15,7 +15,7 @@ import pytest
 from flask import current_app
 
 from kadi.lib.api.models import AccessToken
-from kadi.lib.api.utils import get_api_access_token
+from kadi.lib.api.utils import get_access_token
 from kadi.lib.api.utils import get_api_version
 from kadi.lib.api.utils import is_api_request
 from kadi.lib.api.utils import is_internal_api_request
@@ -67,17 +67,17 @@ def test_get_api_version(endpoint, version, client, user_session):
         assert get_api_version() == version
 
 
-def test_get_api_access_token(api_client, client, dummy_access_token):
+def test_get_access_token(api_client, client, dummy_access_token):
     """Test if the access token is retrieved correctly."""
-    assert get_api_access_token() is None
+    assert get_access_token() is None
 
     with client:
         client.get(url_for("api.index"))
-        assert get_api_access_token() is None
+        assert get_access_token() is None
 
     with api_client(dummy_access_token) as _api_client:
         _api_client.get(url_for("api.index"))
-        access_token = get_api_access_token()
+        access_token = get_access_token()
 
         assert access_token
         assert access_token.token_hash == AccessToken.hash_token(dummy_access_token)

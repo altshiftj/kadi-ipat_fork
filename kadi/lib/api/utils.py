@@ -182,11 +182,13 @@ def get_api_version():
 
 
 @memoize_request
-def get_api_access_token():
+def get_access_token():
     """Get a personal access token from the current request.
 
-    :return: An access token object or ``None`` if no valid bearer token can be found or
-        no request context currently exists.
+    The token has to be included as a "Bearer" token within an "Authorization" header.
+
+    :return: An access token object or ``None`` if no valid token can be found or no
+        request context currently exists.
     """
     if has_request_context():
         auth_header = request.headers.get("Authorization")

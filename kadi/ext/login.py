@@ -23,7 +23,7 @@ from flask_login import LoginManager
 from kadi.ext.csrf import csrf
 from kadi.ext.db import db
 from kadi.lib.api.core import json_error_response
-from kadi.lib.api.utils import get_api_access_token
+from kadi.lib.api.utils import get_access_token
 from kadi.lib.api.utils import is_api_request
 from kadi.lib.utils import utcnow
 from kadi.lib.web import info
@@ -61,7 +61,7 @@ def _load_user_from_session(user_id):
 
 @login.request_loader
 def _load_user_from_request(request):
-    access_token = get_api_access_token()
+    access_token = get_access_token()
 
     if access_token is not None:
         # Restrict token access to API endpoints only.
