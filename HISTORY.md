@@ -55,7 +55,8 @@
   endpoints to retrieve template revisions.
 * Added a new overview page for templates supporting improved filter
   functionality and full-text search. The corresponding API endpoint to
-  retrieve templates was adapted accordingly.
+  retrieve templates was adapted accordingly. Please see the relevant update
+  notes in the documentation.
 * Added functionality to search for exact phrases in the full-text search
   interfaces by using surrounding double quotes in the search query.
 * Added a new plugin hook `kadi_get_preferences_config` to allow for
