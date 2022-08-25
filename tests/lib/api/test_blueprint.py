@@ -35,7 +35,7 @@ def test_api_versioning(api_client, client, dummy_access_token, user_session):
         check_api_response(response)
 
     # Test an unversioned endpoint.
-    endpoint = url_for("api.search_resources")
+    endpoint = url_for("api.quick_search")
 
     # We need to use the session as the endpoint is internal.
     with user_session():
@@ -44,4 +44,4 @@ def test_api_versioning(api_client, client, dummy_access_token, user_session):
 
         for version in const.API_VERSIONS:
             with pytest.raises(BuildError):
-                url_for(f"api.search_resources_{version}")
+                url_for(f"api.quick_search_{version}")

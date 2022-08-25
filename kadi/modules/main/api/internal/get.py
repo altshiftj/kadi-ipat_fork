@@ -11,6 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import os
+
+from flask import current_app
+from flask import send_file
 from flask_login import current_user
 from flask_login import login_required
 
@@ -18,16 +22,88 @@ import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
+from kadi.lib.config.core import get_sys_config
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.resources import RESOURCE_TYPES
 from kadi.lib.resources.schemas import BasicResourceSchema
+from kadi.lib.storage.misc import create_misc_storage
 from kadi.lib.web import qparam
 from kadi.modules.main.utils import get_licenses
 from kadi.modules.main.utils import get_tags
+
+
+@bp.get("/index-image", v=None)
+@internal
+def preview_index_image():
+    """Preview the configured index image directly in the browser."""
+    image_identifier = get_sys_config(const.SYS_CONFIG_INDEX_IMAGE, use_fallback=False)
+    filepath = None
+
+    # Check whether an image that was uploaded via the GUI should be used or try to use
+    # the path specified directly in the config file as fallback, if applicable.
+    if image_identifier:
+        storage = create_misc_storage()
+        filepath = storage.create_filepath(image_identifier)
+
+        if not storage.exists(filepath):
+            filepath = None
+    else:
+        filepath = current_app.config[const.SYS_CONFIG_INDEX_IMAGE]
+
+        if filepath is not None and not os.path.isfile(filepath):
+            filepath = None
+
+    if filepath is not None:
+        return send_file(filepath, mimetype="image/jpeg", download_name="index.jpg")
+
+    return json_error_response(404)
+
+
+@bp.get("/quick-search", v=None)
+@login_required
+@internal
+@qparam("query", parse=normalize)
+def quick_search(qparams):
+    """Search for different resources using a simple query.
+
+    Currently used in the base navigation quick search. Supports resources of type
+    :class:`.Record`, :class:`.Collection`, :class:`.Template` and :class:`.Group`.
+    """
+    resource_queries = []
+
+    for resource_type, resource_meta in RESOURCE_TYPES.items():
+        model = resource_meta["model"]
+
+        resources_query = (
+            get_permitted_objects(current_user, "read", resource_type)
+            .filter(
+                model.state == const.MODEL_STATE_ACTIVE,
+                model.identifier.ilike(f"%{escape_like(qparams['query'])}%"),
+            )
+            .with_entities(
+                model.id,
+                model.identifier,
+                model.last_modified.label("last_modified"),
+                db.literal(resource_type).label("type"),
+                db.literal(str(resource_meta["title"])).label("pretty_type"),
+            )
+        )
+
+        resource_queries.append(resources_query)
+
+    resources = (
+        resource_queries[0]
+        .union(*resource_queries[1:])
+        .order_by(db.desc("last_modified"))
+        .limit(5)
+    )
+
+    return json_response(200, BasicResourceSchema(many=True).dump(resources))
 
 
 @bp.get("/tags/select", v=None)
@@ -78,45 +154,3 @@ def select_licenses(qparams):
         data["results"].append({"id": license.name, "text": license.title})
 
     return json_response(200, data)
-
-
-@bp.get("/search", v=None)
-@login_required
-@internal
-@qparam("query", parse=normalize)
-def search_resources(qparams):
-    """Search for different resources.
-
-    Currently used in the base navigation quick search. Supports resources of type
-    :class:`.Record`, :class:`.Collection`, :class:`.Template` and :class:`.Group`.
-    """
-    resource_queries = []
-
-    for resource_type, resource_meta in RESOURCE_TYPES.items():
-        model = resource_meta["model"]
-
-        resources_query = (
-            get_permitted_objects(current_user, "read", resource_type)
-            .filter(
-                model.state == const.MODEL_STATE_ACTIVE,
-                model.identifier.ilike(f"%{escape_like(qparams['query'])}%"),
-            )
-            .with_entities(
-                model.id,
-                model.identifier,
-                model.last_modified.label("last_modified"),
-                db.literal(resource_type).label("type"),
-                db.literal(str(resource_meta["title"])).label("pretty_type"),
-            )
-        )
-
-        resource_queries.append(resources_query)
-
-    resources = (
-        resource_queries[0]
-        .union(*resource_queries[1:])
-        .order_by(db.desc("last_modified"))
-        .limit(5)
-    )
-
-    return json_response(200, BasicResourceSchema(many=True).dump(resources))

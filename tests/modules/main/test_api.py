@@ -11,21 +11,49 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import pytest
+import os
 
+import pytest
+from flask import current_app
+
+import kadi.lib.constants as const
 from kadi.lib.web import url_for
 from kadi.modules.collections.core import delete_collection
 from kadi.modules.groups.core import delete_group
 from kadi.modules.records.core import delete_record
+from kadi.modules.sysadmin.utils import save_index_image
 from kadi.modules.templates.core import delete_template
 from tests.utils import check_api_response
 
 
-@pytest.mark.parametrize(
-    "endpoint", ["select_tags", "select_licenses", "search_resources"]
-)
+def test_preview_index_image(monkeypatch, tmp_path, client, dummy_image, user_session):
+    """Test the internal "api.preview_index_image" endpoint."""
+    endpoint = url_for("api.preview_index_image")
+
+    # Test with an image provided via an absolute file path.
+    filepath = os.path.join(tmp_path, "index.jpg")
+    monkeypatch.setitem(current_app.config, const.SYS_CONFIG_INDEX_IMAGE, filepath)
+
+    with open(filepath, mode="wb") as f:
+        f.write(dummy_image.getbuffer())
+
+    with user_session():
+        response = client.get(endpoint)
+        check_api_response(response, content_type="image/jpeg")
+        response.close()
+
+    # Test with an image provided via global config item.
+    save_index_image(dummy_image)
+
+    with user_session():
+        response = client.get(endpoint)
+        check_api_response(response, content_type="image/jpeg")
+        response.close()
+
+
+@pytest.mark.parametrize("endpoint", ["quick_search", "select_tags", "select_licenses"])
 def test_internal_endpoints(endpoint, client, user_session):
-    """Test all internal endpoints."""
+    """Test all remaining internal endpoints."""
     with user_session():
         response = client.get(url_for(f"api.{endpoint}"))
         check_api_response(response)
