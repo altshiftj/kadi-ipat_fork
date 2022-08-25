@@ -13,11 +13,10 @@
 # limitations under the License.
 import os
 import sys
-from datetime import datetime
-from datetime import timezone
 
 import kadi.lib.constants as const
 from kadi import __version__
+from kadi.lib.utils import utcnow
 
 
 # Use the development environment when importing the application.
@@ -40,7 +39,7 @@ sys.path.append(os.path.abspath(".."))
 # -- Project information -----------------------------------------------------
 
 project = "Kadi4Mat"
-copyright = f"{datetime.now(timezone.utc).year}, Karlsruhe Institute of Technology"
+copyright = f"{utcnow().year}, Karlsruhe Institute of Technology"
 author = "Karlsruhe Institute of Technology"
 
 # The full version, including alpha/beta/rc tags
