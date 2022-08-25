@@ -135,9 +135,9 @@ def get_preferred_locale():
 
 
 def download_bytes(data, download_name, mimetype=None, as_attachment=True):
-    """Send binary data or a binary stream to a client as a file.
+    """Send a file-like binary object to a client as a file.
 
-    :param data: The binary data or stream to send.
+    :param data: The data object to send.
     :param download_name: The default name the browser should use when downloading the
         file.
     :param mimetype: (optional) The MIME type of the file. Defaults to a MIME type based
@@ -160,6 +160,36 @@ def download_bytes(data, download_name, mimetype=None, as_attachment=True):
         mimetype=mimetype,
         as_attachment=as_attachment,
     )
+
+
+def download_stream(
+    data, download_name, mimetype=None, as_attachment=True, content_length=None
+):
+    """Send an iterable object or generator producing binary data to a client as a file.
+
+    Useful for cases where :func:`download_bytes` cannot be used, as a raw response
+    object is used here instead. Note that the resulting response will never be cached.
+
+    :param data: See :func:`download_bytes`.
+    :param download_name: See :func:`download_bytes`.
+    :param mimetype: (optional) See :func:`download_bytes`.
+    :param as_attachment: (optional) See :func:`download_bytes`.
+    :param content_length: (optional) The content length of the data in bytes. Will be
+        omitted in the response if not provided.
+    :return: The response object.
+    """
+    if mimetype is None:
+        mimetype = guess_type(download_name)[0] or const.MIMETYPE_DEFAULT
+
+    headers = {"Cache-Control": "no-cache, max-age=0"}
+
+    if download_name is not None:
+        headers["Content-Disposition"] = f"attachment; filename={download_name}"
+
+    if content_length is not None:
+        headers["Content-Length"] = content_length
+
+    return current_app.response_class(data, mimetype=mimetype, headers=headers)
 
 
 def paginated(page_max=None, per_page_max=100):

@@ -34,6 +34,7 @@ from kadi.lib.revisions.core import create_revision as _create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.validation import validate_mimetype
+from kadi.lib.web import download_stream
 from kadi.plugins.core import run_hook
 from kadi.plugins.utils import signal_resource_change
 
@@ -211,14 +212,8 @@ def stream_files(record):
         filepath = file.storage.create_filepath(str(file.id))
         zip_stream.add_path(filepath, arcname=file.name)
 
-    # Manually build the response to include the correct "Content-Length" header.
-    headers = {
-        "Cache-Control": "no-cache, max-age=0",
-        "Content-Disposition": f"attachment; filename={record.identifier}.zip",
-        "Content-Length": len(zip_stream),
-    }
-    return current_app.response_class(
-        zip_stream, mimetype="application/zip", headers=headers
+    return download_stream(
+        zip_stream, f"{record.identifier}.zip", content_length=len(zip_stream)
     )
 
 

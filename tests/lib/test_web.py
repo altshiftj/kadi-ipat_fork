@@ -18,6 +18,7 @@ from flask import current_app
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.web import download_bytes
+from kadi.lib.web import download_stream
 from kadi.lib.web import get_locale
 from kadi.lib.web import get_next_url
 from kadi.lib.web import make_next_url
@@ -53,10 +54,25 @@ def test_get_locale(client):
 
 
 def test_download_bytes(request_context):
-    """Test if downloading binary streams works correctly."""
+    """Test if downloading binary data works correctly."""
     data = b"test"
     filename = "test.txt"
     response = download_bytes(data, filename)
+    response.direct_passthrough = False
+
+    assert response.status_code == 200
+    assert response.data == data
+    assert response.content_length == len(data)
+    assert response.mimetype == "text/plain"
+    assert response.headers["Content-Disposition"] == f"attachment; filename={filename}"
+
+
+def test_download_stream(request_context):
+    """Test if downloading streamed data works correctly."""
+    stream = [b"foo", b" ", b"bar"]
+    data = b"".join(stream)
+    filename = "test.txt"
+    response = download_stream(stream, filename, content_length=len(data))
     response.direct_passthrough = False
 
     assert response.status_code == 200
