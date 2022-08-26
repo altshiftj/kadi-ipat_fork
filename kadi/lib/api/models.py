@@ -51,14 +51,14 @@ class AccessToken(SimpleReprMixin, db.Model):
     Restricted to a maximum length of 150 characters.
     """
 
-    token_hash = db.Column(db.Text, index=True, nullable=True)
+    token_hash = db.Column(db.Text, index=True, nullable=False)
     """The actual, hashed token."""
-
-    created_at = db.Column(UTCDateTime, default=utcnow, nullable=False)
-    """The date and time the token was created at."""
 
     expires_at = db.Column(UTCDateTime, nullable=True)
     """The optional date and time the token expires in."""
+
+    created_at = db.Column(UTCDateTime, default=utcnow, nullable=False)
+    """The date and time the token was created at."""
 
     last_used = db.Column(UTCDateTime, nullable=True)
     """The date and time the token was last used."""
@@ -123,21 +123,17 @@ class AccessToken(SimpleReprMixin, db.Model):
             persisting. Defaults to a token created by :meth:`new_token`.
         :return: The new :class:`.AccessToken` object.
         """
-        access_token = cls(user=user, name=name, expires_at=expires_at)
-
         token = token if token is not None else cls.new_token()
-        access_token.set_token(token)
 
+        access_token = cls(
+            user=user,
+            name=name,
+            token_hash=cls.hash_token(token),
+            expires_at=expires_at,
+        )
         db.session.add(access_token)
 
         return access_token
-
-    def set_token(self, token):
-        """Set an access token's actual token.
-
-        :param token: The token, which will be hashed before persisting.
-        """
-        self.token_hash = self.hash_token(token)
 
 
 class AccessTokenScope(SimpleReprMixin, db.Model):

@@ -43,7 +43,7 @@ class Notification(SimpleReprMixin, db.Model):
     """The name or type of the notification."""
 
     data = db.Column(JSONB, nullable=True)
-    """The data of the notification, depending on its type."""
+    """The optional data of the notification, depending on its type."""
 
     created_at = db.Column(UTCDateTime, default=utcnow, nullable=False)
     """The date and time the notification was created at."""

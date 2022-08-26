@@ -425,7 +425,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     """
 
     checksum = db.Column(db.Text, nullable=True)
-    """MD5 checksum to verify the integrity of the file.
+    """MD5 checksum to verify the integrity of the file's content.
 
     Restricted to a maximum length of 256 characters.
     """
@@ -437,7 +437,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     """
 
     magic_mimetype = db.Column(db.Text, nullable=True)
-    """MIME type based on magic numbers in a file's content."""
+    """MIME type based on magic numbers in the file's content."""
 
     storage_type = db.Column(db.Text, nullable=False)
     """The storage type of the file."""

@@ -332,7 +332,7 @@ class Identity(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     """The ID of the identity, auto incremented."""
 
-    # Needs to be nullable because of the post_update when deleting an identity.
+    # Needs to be nullable because of the "post_update" in the "user" relationship.
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
     """The ID of the user the identity belongs to."""
 
@@ -343,7 +343,8 @@ class Identity(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     automatically select from the correct identity table using joined table inheritance.
     """
 
-    # post_update is needed because of the cyclic user/identity reference.
+    # "post_update" is needed because otherwise deleting a user/identity can cause
+    # issues due to the cyclic user/identity relationship.
     user = db.relationship(
         "User",
         foreign_keys="Identity.user_id",
@@ -400,7 +401,7 @@ class LocalIdentity(Identity):
     Restricted to a maximum length of 150 characters.
     """
 
-    password_hash = db.Column(db.Text, nullable=True)
+    password_hash = db.Column(db.Text, nullable=False)
     """Hashed password using PBKDF2 with SHA256 and a salt value of 16 chars."""
 
     email_confirmed = db.Column(db.Boolean, default=False, nullable=False)
