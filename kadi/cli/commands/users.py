@@ -20,7 +20,7 @@ from kadi.cli.utils import danger
 from kadi.cli.utils import echo
 from kadi.cli.utils import success
 from kadi.ext.db import db
-from kadi.lib.utils import random_alnum
+from kadi.lib.security import random_alnum
 from kadi.modules.accounts.forms import NewUserForm
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.providers import LocalProvider

@@ -25,8 +25,8 @@ from kadi.lib.config.core import set_user_config
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import UTCDateTime
-from kadi.lib.jwt import decode_jwt
-from kadi.lib.jwt import encode_jwt
+from kadi.lib.security import decode_jwt
+from kadi.lib.security import encode_jwt
 from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum
 from kadi.lib.utils import utcnow

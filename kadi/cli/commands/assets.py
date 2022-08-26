@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import glob
-import hashlib
 import os
 import re
 import shutil
@@ -25,8 +24,8 @@ from kadi.cli.main import kadi
 from kadi.cli.utils import danger
 from kadi.cli.utils import run_command
 from kadi.cli.utils import success
+from kadi.lib.security import hash_value
 from kadi.lib.utils import compact_json
-
 
 # The following code is a slightly modified version of flask-static-digest, which is
 # licensed under the MIT license and available at the following URL:
@@ -107,7 +106,7 @@ def _compile_assets():
         filename, file_extension = os.path.splitext(rel_filepath)
 
         with open(filepath, mode="rb") as f:
-            digest = hashlib.md5(f.read()).hexdigest()
+            digest = hash_value(f.read(), alg="md5")
 
         digested_filepath = f"{filename}-{digest}{file_extension}"
         manifest[rel_filepath] = digested_filepath

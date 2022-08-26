@@ -85,10 +85,12 @@
           <div class="col-xl-8 order-3 order-xl-2">
             <div class="container">
               {% if user_active %}
+                {% set broadcast_message = get_sys_config(const.SYS_CONFIG_BROADCAST_MESSAGE) %}
+
                 <div id="broadcast-message" v-cloak>
                   <broadcast-message class="mb-4"
-                                     message="{{ get_sys_config(const.SYS_CONFIG_BROADCAST_MESSAGE) }}"
-                                     hash="{{ md5_hash(get_sys_config(const.SYS_CONFIG_BROADCAST_MESSAGE)) }}">
+                                     message="{{ broadcast_message }}"
+                                     hash="{{ hash_value(broadcast_message, alg='md5') }}">
                   </broadcast-message>
                 </div>
               {% endif %}

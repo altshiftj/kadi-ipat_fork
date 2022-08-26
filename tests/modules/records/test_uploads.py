@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import hashlib
 import os
 from io import BytesIO
 
@@ -20,6 +19,7 @@ import pytest
 import kadi.lib.constants as const
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
+from kadi.lib.security import hash_value
 from kadi.lib.storage.local import create_chunk_storage
 from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Upload
@@ -99,7 +99,7 @@ def test_merge_chunks_success(dummy_record, new_upload):
     upload = new_upload(
         size=len(file_data),
         description="test",
-        checksum=hashlib.md5(file_data).hexdigest(),
+        checksum=hash_value(file_data, alg="md5"),
         mimetype="test/test",
     )
     save_chunk(
@@ -125,7 +125,7 @@ def test_merge_chunks_success(dummy_record, new_upload):
         file=file,
         size=len(file_data),
         description="test2",
-        checksum=hashlib.md5(file_data).hexdigest(),
+        checksum=hash_value(file_data, alg="md5"),
     )
     save_chunk(
         upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data)

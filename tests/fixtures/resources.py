@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import hashlib
 from io import BytesIO
 
 import pytest
@@ -21,6 +20,7 @@ from kadi.lib.api.core import create_access_token
 from kadi.lib.api.models import AccessToken
 from kadi.lib.licenses.models import License
 from kadi.lib.revisions.core import create_revision
+from kadi.lib.security import hash_value
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
 from kadi.modules.groups.core import create_group
@@ -124,7 +124,7 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
             record=record,
             name=f"dummy_{count}.jpg",
             size=len(buffer),
-            checksum=hashlib.md5(buffer).hexdigest(),
+            checksum=hash_value(buffer, alg="md5"),
             state=FileState.ACTIVE,
             **kwargs,
         )
@@ -159,7 +159,7 @@ def dummy_file(db, dummy_image, dummy_record, dummy_user):
         record=dummy_record,
         name="dummy.jpg",
         size=len(buffer),
-        checksum=hashlib.md5(buffer).hexdigest(),
+        checksum=hash_value(buffer, alg="md5"),
         mimetype="image/jpeg",
         magic_mimetype="image/jpeg",
         state=FileState.ACTIVE,

@@ -27,7 +27,7 @@ from .utils import save_index_image
 from .utils import sysadmin_required
 from kadi import __version__
 from kadi.ext.db import db
-from kadi.lib.utils import random_alnum
+from kadi.lib.security import random_alnum
 from kadi.lib.web import danger
 from kadi.lib.web import qparam
 from kadi.lib.web import success

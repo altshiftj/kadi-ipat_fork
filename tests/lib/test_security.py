@@ -11,10 +11,34 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from io import BytesIO
+
 import pytest
 
-from kadi.lib.jwt import decode_jwt
-from kadi.lib.jwt import encode_jwt
+from kadi.lib.security import decode_jwt
+from kadi.lib.security import encode_jwt
+from kadi.lib.security import hash_value
+
+
+@pytest.mark.parametrize(
+    "value,alg,is_valid",
+    [
+        ("test", "invalid", False),
+        ("test", None, True),
+        (b"test", None, True),
+        (BytesIO(b"test").getbuffer(), None, True),
+    ],
+)
+def test_hash_value(value, alg, is_valid):
+    """Test if values are hashed correctly."""
+    alg = alg if alg is not None else "md5"
+
+    result = hash_value(value, alg=alg)
+
+    if is_valid:
+        assert result is not None
+    else:
+        assert result is None
 
 
 @pytest.mark.parametrize(

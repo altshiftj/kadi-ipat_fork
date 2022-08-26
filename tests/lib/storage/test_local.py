@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import hashlib
 import os
 from io import BytesIO
 
@@ -20,6 +19,7 @@ import pytest
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
+from kadi.lib.security import hash_value
 from kadi.lib.storage.local import LocalStorage
 
 
@@ -106,7 +106,7 @@ def test_local_storage(tmp_path):
         storage.validate_size(first_filepath, len(file_data), "!=")
 
     # Try determining and validating the checksum of the first file.
-    checksum = hashlib.md5(file_data).hexdigest()
+    checksum = hash_value(file_data, alg="md5")
     assert storage.get_checksum(first_filepath) == checksum
 
     storage.validate_checksum(first_filepath, checksum)

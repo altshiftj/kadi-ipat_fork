@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import hashlib
 import logging
 import os
 import warnings
@@ -63,6 +62,7 @@ from kadi.lib.revisions.core import setup_revisions
 from kadi.lib.revisions.models import Revision
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.search.elasticsearch import es
+from kadi.lib.security import hash_value
 from kadi.lib.tags.models import Tag
 from kadi.lib.tasks.models import Task
 from kadi.lib.utils import compact_json
@@ -406,8 +406,8 @@ def _init_jinja(app):
             "get_plugin_frontend_translations": get_plugin_frontend_translations,
             "get_plugin_scripts": get_plugin_scripts,
             "has_permission": has_permission,
+            "hash_value": hash_value,
             "json_user": json_user,
-            "md5_hash": lambda x: hashlib.md5(x.encode()).hexdigest(),
             "registration_allowed": LocalProvider.registration_allowed,
             "static_url": static_url,
             "template_hook": template_hook,

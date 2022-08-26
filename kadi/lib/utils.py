@@ -13,12 +13,10 @@
 # limitations under the License.
 import math
 import operator
-import string
 from collections import namedtuple
 from datetime import datetime
 from datetime import timezone
 from importlib import import_module
-from secrets import SystemRandom
 
 from flask import json
 
@@ -204,16 +202,6 @@ def utcnow():
     :return: A datetime object as specified in Python's ``datetime`` module.
     """
     return datetime.now(timezone.utc)
-
-
-def random_alnum(length=16):
-    """Generate a (cryprographically secure) random alphanumeric string.
-
-    :param length: (optional) The length of the string.
-    :return: The generated string.
-    """
-    alphanum = string.ascii_letters + string.digits
-    return "".join(SystemRandom().choice(alphanum) for _ in range(length))
 
 
 def compact_json(data):

@@ -11,9 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import hashlib
 from collections import OrderedDict
 from io import BytesIO
+
+from kadi.lib.security import hash_value
 
 
 def initiate_upload(
@@ -30,7 +31,7 @@ def initiate_upload(
 ):
     """Initiate a new chunked upload."""
     size = size if size is not None else len(file_data)
-    checksum = checksum if checksum is not None else hashlib.md5(file_data).hexdigest()
+    checksum = checksum if checksum is not None else hash_value(file_data, alg="md5")
 
     payload = {
         "description": description,
@@ -54,7 +55,7 @@ def initiate_upload(
 def upload_chunk(client, endpoint, index=0, size=None, chunk_data=b"", checksum=None):
     """Upload a chunk of an existing chunked upload."""
     size = size if size is not None else len(chunk_data)
-    checksum = checksum if checksum is not None else hashlib.md5(chunk_data).hexdigest()
+    checksum = checksum if checksum is not None else hash_value(chunk_data, alg="md5")
 
     return client.put(
         endpoint,
@@ -82,7 +83,7 @@ def upload_file(
 ):
     """Directly upload a file."""
     size = size if size is not None else len(file_data)
-    checksum = checksum if checksum is not None else hashlib.md5(file_data).hexdigest()
+    checksum = checksum if checksum is not None else hash_value(file_data, alg="md5")
 
     form_data = OrderedDict()
 

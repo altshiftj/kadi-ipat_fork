@@ -95,12 +95,6 @@ Jinja
 .. automodule:: kadi.lib.jinja
     :members:
 
-JWT
----
-
-.. automodule:: kadi.lib.jwt
-    :members:
-
 Licenses
 --------
 
@@ -216,6 +210,12 @@ Search
     :members:
 
 .. automodule:: kadi.lib.search.elasticsearch
+    :members:
+
+Security
+--------
+
+.. automodule:: kadi.lib.security
     :members:
 
 Storage
