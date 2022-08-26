@@ -177,7 +177,7 @@ class Template(
         :param plain_description: (optional) The plain description of the template.
         :param visibility: (optional) The default visibility of the template.
         :param state: (optional) The state of the template.
-        :return: The new :class:`.Template` object.
+        :return: The new :class:`Template` object.
         """
         template = cls(
             creator=creator,

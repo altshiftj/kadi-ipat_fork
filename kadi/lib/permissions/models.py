@@ -89,7 +89,7 @@ class Permission(SimpleReprMixin, db.Model):
         :param action: The action the permission refers to.
         :param object: The object the permission refers to.
         :param object_id: (optional) The ID of an object.
-        :return: The new :class:`.Permission` object.
+        :return: The new :class:`Permission` object.
         """
         permission = cls(action=action, object=object, object_id=object_id)
         db.session.add(permission)
@@ -184,7 +184,7 @@ class Role(SimpleReprMixin, db.Model):
         :param name: The name of the role.
         :param object: (optional) The object the role refers to.
         :param object_id: (optional) The ID of an object.
-        :return: The new :class:`.Role` object.
+        :return: The new :class:`Role` object.
         """
         role = cls(name=name, object=object, object_id=object_id)
         db.session.add(role)
@@ -242,7 +242,7 @@ class RoleRule(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         :param role: The role the role rule refers to.
         :param type: The type of the role rule.
         :param condition: The condition of the role rule.
-        :return: The new :class:`.RoleRule` object.
+        :return: The new :class:`RoleRule` object.
         """
         role_rule = cls(role=role, type=type, condition=condition)
         db.session.add(role_rule)

@@ -121,7 +121,7 @@ class AccessToken(SimpleReprMixin, db.Model):
         :param expires_at: (optional) The access token's expiration date.
         :param token: (optional) The actual token, which will be hashed before
             persisting. Defaults to a token created by :meth:`new_token`.
-        :return: The new :class:`.AccessToken` object.
+        :return: The new :class:`AccessToken` object.
         """
         token = token if token is not None else cls.new_token()
 
@@ -170,7 +170,7 @@ class AccessTokenScope(SimpleReprMixin, db.Model):
         :param access_token: The access token the scope should belong to.
         :param object: The object of the scope.
         :param action: The action of the scope.
-        :return: The new :class:`.AccessTokenScope` object.
+        :return: The new :class:`AccessTokenScope` object.
         """
         access_token_scope = cls(
             access_token=access_token, object=object, action=action

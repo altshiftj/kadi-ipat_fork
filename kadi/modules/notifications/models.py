@@ -57,7 +57,7 @@ class Notification(SimpleReprMixin, db.Model):
         :param user: The user that should receive the notification.
         :param name: The name or type of the notification.
         :param data: (optional) The data of the notification.
-        :return: The new :class:`.Notification` object.
+        :return: The new :class:`Notification` object.
         """
         notification = cls(user=user, name=name, data=data)
         db.session.add(notification)

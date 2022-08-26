@@ -59,7 +59,7 @@ class Tag(SimpleReprMixin, db.Model):
         """Create a new tag and add it to the database session.
 
         :param name: The name of the tag.
-        :return: The new :class:`.Tag` object.
+        :return: The new :class:`Tag` object.
         """
         tag = cls(name=name)
         db.session.add(tag)

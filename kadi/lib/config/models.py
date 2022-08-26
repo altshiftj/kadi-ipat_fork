@@ -58,7 +58,7 @@ class ConfigItem(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         :param key: The key of the config item.
         :param value: The value of the config item, which needs to be JSON serializable.
         :param user: (optional) The user the config item belongs to.
-        :return: The new :class:`.ConfigItem` object.
+        :return: The new :class:`ConfigItem` object.
         """
         config_item = cls(key=key, value=value, user=user)
         db.session.add(config_item)

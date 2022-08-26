@@ -196,7 +196,7 @@ class Collection(
         :param plain_description: (optional) The plain description of the collection.
         :param visibility: (optional) The default visibility of the collection.
         :param state: (optional) The state of the collection.
-        :return: The new :class:`.Collection` object.
+        :return: The new :class:`Collection` object.
         """
         collection = cls(
             creator=creator,

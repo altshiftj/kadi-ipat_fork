@@ -47,7 +47,7 @@ class License(SimpleReprMixin, db.Model):
         :param name: The name of the license.
         :param title: The title of the license.
         :param url: (optional) The URL of the license.
-        :return: The new :class:`.License` object.
+        :return: The new :class:`License` object.
         """
         license = cls(name=name, title=title, url=url)
         db.session.add(license)

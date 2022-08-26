@@ -48,7 +48,7 @@ class Revision(SimpleReprMixin, db.Model):
         """Create a new revision and add it to the database session.
 
         :param user: The user that triggered the revision.
-        :return: The new :class:`.Revision` object.
+        :return: The new :class:`Revision` object.
         """
         revision = cls(user=user)
         db.session.add(revision)

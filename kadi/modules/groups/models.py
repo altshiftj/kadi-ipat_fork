@@ -173,7 +173,7 @@ class Group(
         :param plain_description: (optional) The plain description of the group.
         :param visibility: (optional) The default visibility of the group.
         :param state: (optional) The state of the group.
-        :return: The new :class:`.Group` object.
+        :return: The new :class:`Group` object.
         """
         group = cls(
             creator=creator,

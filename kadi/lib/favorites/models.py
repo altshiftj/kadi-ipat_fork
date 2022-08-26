@@ -65,7 +65,7 @@ class Favorite(SimpleReprMixin, db.Model):
         :param user: The user the favorite belongs to.
         :param object: The object the favorite refers to.
         :param object_id: The ID of the object.
-        :return: The new :class:`.Favorite` object.
+        :return: The new :class:`Favorite` object.
         """
         favorite = cls(user=user, object=object, object_id=object_id)
         db.session.add(favorite)

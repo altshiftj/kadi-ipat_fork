@@ -64,7 +64,7 @@ class Workflow(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         :param creator: The creator of the workflow.
         :param name: The name of the workflow.
         :param data: The data of the workflow.
-        :return: The new :class:`.Workflow` object.
+        :return: The new :class:`Workflow` object.
         """
         workflow = cls(creator=creator, name=name, data=data)
         db.session.add(workflow)

@@ -124,7 +124,7 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         :param args: (optional) The positional arguments of the task as list.
         :param kwargs: (optional) The keyword arguments of the task as dictionary.
         :param state: (optional) The state of the task.
-        :return: The new :class:`.Task` object.
+        :return: The new :class:`Task` object.
         """
         arguments = {
             "args": args if args is not None else [],

@@ -102,7 +102,7 @@ class OAuth2Token(SimpleReprMixin, db.Model):
         :param access_token: The actual access token.
         :param refresh_token: (optional) The refresh token.
         :param expires_at: (optional) The expiration date and time of the access token.
-        :return: The new :class:`.OAuth2Token` object.
+        :return: The new :class:`OAuth2Token` object.
         """
         oauth2_token = cls(
             user=user,

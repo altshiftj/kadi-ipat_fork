@@ -268,7 +268,7 @@ class Record(
         :param extras: (optional) The extra metadata of the record.
         :param visibility: (optional) The default visibility of the record.
         :param state: (optional) The state of the record.
-        :return: The new :class:`.Record` object.
+        :return: The new :class:`Record` object.
         """
         extras = extras if extras is not None else []
 
@@ -337,7 +337,7 @@ class RecordLink(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         :param name: The name or type of the link.
         :param record_from: The record the link points from.
         :param record_to: The record the link points to.
-        :return: The new :class:`.RecordLink` object.
+        :return: The new :class:`RecordLink` object.
         """
         record_link = cls(name=name, record_from=record_from, record_to=record_to)
         db.session.add(record_link)
@@ -498,7 +498,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         :param magic_mimetype: (optional) The MIME type of the file based on its
             content.
         :param state: (optional) The state of the file.
-        :return: The new :class:`.File` object.
+        :return: The new :class:`File` object.
         """
         if storage is None:
             storage = {"storage_type": const.STORAGE_TYPE_LOCAL}
@@ -701,7 +701,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
             upload.
         :param mimetype: (optional) The MIME type of the upload.
         :param state: The state of the upload.
-        :return: The new :class:`.Upload` object.
+        :return: The new :class:`Upload` object.
         """
         if storage is None:
             storage = {"storage_type": const.STORAGE_TYPE_LOCAL}
@@ -791,7 +791,7 @@ class Chunk(SimpleReprMixin, db.Model):
         :param index: The index of the chunk.
         :param size: The size of the chunk in bytes.
         :param state: (optional) The state of the chunk.
-        :return: The new :class:`.Chunk` object.
+        :return: The new :class:`Chunk` object.
         """
         chunk = cls(upload=upload, index=index, size=size, state=state)
         db.session.add(chunk)
@@ -927,7 +927,7 @@ class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
             MIME type based on the filename or the default MIME type as defined in
             :const:`kadi.lib.constants.MIMETYPE_DEFAULT` if it cannot be guessed.
         :param state: (optional) The state of the temporary file.
-        :return: The new :class:`.TemporaryFile` object.
+        :return: The new :class:`TemporaryFile` object.
         """
         if mimetype is None:
             mimetype = guess_type(name)[0] or const.MIMETYPE_DEFAULT
