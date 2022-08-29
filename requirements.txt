@@ -8,13 +8,13 @@ click==8.1.3
 cryptography==37.0.4
 defusedxml==0.7.1
 # Version >=8 only works with Elasticsearch 8.
-elasticsearch==7.17.4
+elasticsearch==7.17.6
 elasticsearch-dsl==7.4.0
 email-validator==1.2.1
 # Version >=2.2 requires updates of Authlib, Flask-SQLAlchemy and sphinxcontrib-httpdomain first.
 Flask==2.1.3
 Flask-Babel==2.0.0
-Flask-Limiter==2.6.0
+Flask-Limiter==2.6.2
 Flask-Login==0.6.2
 Flask-Migrate==3.1.0
 Flask-SQLAlchemy==2.5.1
