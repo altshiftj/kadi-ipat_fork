@@ -407,13 +407,13 @@ Files
     The maximum total size of locally stored files a single user can upload. Setting
     this configuration value to ``None`` will remove the size limit altogether.
 
-    Defaults to ``10000000000`` (10 GB).
+    Defaults to ``10_000_000_000`` (10 GB).
 
 .. data:: UPLOAD_CHUNKED_BOUNDARY
 
     The maximum size of a single file that can be uploaded directly without chunking.
 
-    Defaults to ``50000000`` (50 MB).
+    Defaults to ``50_000_000`` (50 MB).
 
 Legals
 ~~~~~~

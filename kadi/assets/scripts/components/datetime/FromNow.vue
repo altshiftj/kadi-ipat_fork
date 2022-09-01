@@ -30,7 +30,7 @@ export default {
     timestamp: String,
     interval: {
       type: Number,
-      default: 60000,
+      default: 60_000,
     },
     locale: {
       type: String,

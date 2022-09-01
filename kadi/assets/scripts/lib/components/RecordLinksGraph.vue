@@ -82,7 +82,7 @@ export default {
       width: 0,
       height: 0,
       depth: 1,
-      manyBodyStrength: -2000,
+      manyBodyStrength: -2_000,
       linkStrength: 0.25,
       forceDisabled: false,
       loading: true,

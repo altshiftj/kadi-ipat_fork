@@ -49,7 +49,7 @@ export default {
    */
   filesize(bytes) {
     const numBytes = Number.parseFloat(bytes, 10);
-    const base = 1000;
+    const base = 1_000;
     const prefixes = ['kB', 'MB', 'GB', 'TB', 'PB'];
 
     if (numBytes === 1) {

@@ -85,7 +85,7 @@ class Group(
         check_constraints = {
             "identifier": {"length": {"max": 50}},
             "title": {"length": {"max": 150}},
-            "description": {"length": {"max": 10000}},
+            "description": {"length": {"max": 10_000}},
             "visibility": {"values": GroupVisibility.__values__},
             "state": {"values": GroupState.__values__},
         }
@@ -116,7 +116,7 @@ class Group(
     description = db.Column(db.Text, nullable=False)
     """The description of the group.
 
-    Restricted to a maximum length of 10000 characters.
+    Restricted to a maximum length of 10_000 characters.
     """
 
     plain_description = db.Column(db.Text, nullable=False)

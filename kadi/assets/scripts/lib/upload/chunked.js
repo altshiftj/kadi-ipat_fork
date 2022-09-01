@@ -286,9 +286,9 @@ export default class ChunkedUpload extends BaseUpload {
             return false;
           }
 
-          timeout += 5000;
+          timeout += 5_000;
 
-          const timeoutMsg = $t('Retrying in {{timeout}} seconds.', {timeout: timeout / 1000});
+          const timeoutMsg = $t('Retrying in {{timeout}} seconds.', {timeout: timeout / 1_000});
           kadi.alerts.danger(`${errorMsg} ${timeoutMsg}`, {request: error.request, timeout});
 
           await kadi.utils.sleep(timeout);
@@ -304,8 +304,8 @@ export default class ChunkedUpload extends BaseUpload {
     let timeout = 0;
 
     const _updateStatus = () => {
-      if (timeout < 30000) {
-        timeout += 1000;
+      if (timeout < 30_000) {
+        timeout += 1_000;
       }
 
       axios.get(upload.getStatusEndpoint)

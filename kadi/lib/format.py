@@ -66,7 +66,7 @@ def filesize(num_bytes):
     :return: The formatted file size string.
     """
     num_bytes = float(num_bytes)
-    base = 1000
+    base = 1_000
     prefixes = ["kB", "MB", "GB", "TB", "PB"]
 
     if num_bytes == 1:

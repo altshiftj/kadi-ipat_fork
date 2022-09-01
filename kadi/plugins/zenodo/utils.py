@@ -208,7 +208,7 @@ class FileStreamGenerator(BaseStreamGenerator):
 
     def __iter__(self):
         while True:
-            chunk = self.file.read(8192)
+            chunk = self.file.read(8_192)
 
             if not chunk:
                 break

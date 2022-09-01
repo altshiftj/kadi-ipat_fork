@@ -42,7 +42,7 @@ def test_hash_value(value, alg, is_valid):
 
 
 @pytest.mark.parametrize(
-    "expires_in,is_valid", [(None, True), (1000, True), (-1000, False)]
+    "expires_in,is_valid", [(None, True), (1_000, True), (-1_000, False)]
 )
 def test_encode_decode_jwt(expires_in, is_valid):
     """Test if encoding and decoding JSON web tokens works correctly."""

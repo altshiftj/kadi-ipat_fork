@@ -334,7 +334,7 @@ class DevelopmentConfig(BaseConfig):
 
     MISC_UPLOADS_PATH = os.path.join("{instance_path}", "uploads")
 
-    SMTP_PORT = 8025
+    SMTP_PORT = 8_025
 
     STORAGE_PATH = os.path.join("{instance_path}", "storage")
 

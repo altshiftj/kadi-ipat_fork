@@ -44,7 +44,7 @@ const alertsVm = new Vue({
       let _message = message;
       const settings = {
         request: null,
-        timeout: 5000,
+        timeout: 5_000,
         scrollTo: true,
         ...options,
       };
@@ -143,12 +143,12 @@ if (kadi.globals.user_active) {
       title: null,
       notifications: [],
       lastNotificationDate: null,
-      notificationTimeout: 5000,
+      notificationTimeout: 5_000,
       pollTimeoutHandle: null,
     },
     methods: {
       resetTimeout() {
-        this.notificationTimeout = 5000;
+        this.notificationTimeout = 5_000;
       },
       getNotifications(scrollTo = false, resetTimeout = true) {
         this.lastNotificationDate = new Date();
@@ -186,12 +186,12 @@ if (kadi.globals.user_active) {
         this.pollTimeoutHandle = window.setTimeout(pollNotifications, this.notificationTimeout);
 
         // Slowly increase the polling timeout up to a maximum of 10 seconds.
-        if (this.notificationTimeout < 10000) {
-          this.notificationTimeout += 1000;
+        if (this.notificationTimeout < 10_000) {
+          this.notificationTimeout += 1_000;
         }
 
         // Only actually retrieve the notifications if at least 5 seconds have passed since the last retrieval.
-        if (this.lastNotificationDate === null || new Date() - this.lastNotificationDate >= 5000) {
+        if (this.lastNotificationDate === null || new Date() - this.lastNotificationDate >= 5_000) {
           this.getNotifications(false, false);
         }
       };

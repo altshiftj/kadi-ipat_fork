@@ -15,7 +15,7 @@
 module.exports = {
   'env': {
     'browser': true,
-    'es2017': true,
+    'es2021': true,
     'jquery': true,
   },
   'extends': [
@@ -37,7 +37,7 @@ module.exports = {
     'webpack.config.js',
   ],
   'parserOptions': {
-    'ecmaVersion': 2018,
+    'ecmaVersion': 2021,
     'sourceType': 'module',
   },
   'plugins': [

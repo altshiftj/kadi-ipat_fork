@@ -83,7 +83,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
         """See :class:`.SimpleTimestampMixin`."""
 
         check_constraints = {
-            "about": {"length": {"max": 10000}},
+            "about": {"length": {"max": 10_000}},
             "state": {"values": UserState.__values__},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
@@ -103,7 +103,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     about = db.Column(db.Text, default="", nullable=False)
     """Additional personal information.
 
-    Restricted to a maximum length of 10000 characters.
+    Restricted to a maximum length of 10_000 characters.
     """
 
     image_name = db.Column(UUID(as_uuid=True), nullable=True)

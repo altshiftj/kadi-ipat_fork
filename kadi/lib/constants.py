@@ -15,17 +15,17 @@ from collections import OrderedDict
 
 
 # Amount of bytes (decimal interpretation).
-ONE_KB = 1000
-ONE_MB = 1000 * ONE_KB
-ONE_GB = 1000 * ONE_MB
-ONE_TB = 1000 * ONE_GB
+ONE_KB = 1_000
+ONE_MB = 1_000 * ONE_KB
+ONE_GB = 1_000 * ONE_MB
+ONE_TB = 1_000 * ONE_GB
 
 
 # Amount of bytes (binary interpretation).
-ONE_KIB = 1024
-ONE_MIB = 1024 * ONE_KIB
-ONE_GIB = 1024 * ONE_MIB
-ONE_TIB = 1024 * ONE_GIB
+ONE_KIB = 1_024
+ONE_MIB = 1_024 * ONE_KIB
+ONE_GIB = 1_024 * ONE_MIB
+ONE_TIB = 1_024 * ONE_GIB
 
 
 # Amount of seconds.

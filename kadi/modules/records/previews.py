@@ -59,7 +59,7 @@ def _get_text_content(file):
     with open_file(file, mode="rb") as f:
         # Limit the amount of bytes to use for the encoding detection, as it may be
         # quite slow otherwise.
-        result = charset_normalizer.detect(f.read(16384))
+        result = charset_normalizer.detect(f.read(16_384))
 
         if result["encoding"] is not None:
             # Fall back to UTF-8 if the confidence is not high enough.
@@ -70,7 +70,7 @@ def _get_text_content(file):
 
     try:
         with open_file(file, mode="r", encoding=encoding) as f:
-            data = f.read(100000)
+            data = f.read(100_000)
     except:
         return None
 
@@ -112,7 +112,7 @@ def _get_image_preview(file):
                 if image.format == "TIFF" and image.mode == "I;16":
                     image = image.point(lambda i: i * (1 / 256)).convert("L")
 
-                image.thumbnail((1024, 1024))
+                image.thumbnail((1_024, 1_024))
                 image.save(image_data, format="PNG")
 
             image_data = base64.b64encode(image_data.getvalue()).decode()

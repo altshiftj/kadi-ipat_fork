@@ -88,7 +88,7 @@ class Template(
         check_constraints = {
             "identifier": {"length": {"max": 50}},
             "title": {"length": {"max": 150}},
-            "description": {"length": {"max": 10000}},
+            "description": {"length": {"max": 10_000}},
             "visibility": {"values": TemplateVisibility.__values__},
             "type": {"values": TemplateType.__values__},
             "state": {"values": TemplateState.__values__},
@@ -120,7 +120,7 @@ class Template(
     description = db.Column(db.Text, nullable=False)
     """The description of the template.
 
-    Restricted to a maximum length of 10000 characters.
+    Restricted to a maximum length of 10_000 characters.
     """
 
     plain_description = db.Column(db.Text, nullable=False)

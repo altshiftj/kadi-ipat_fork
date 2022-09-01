@@ -205,7 +205,7 @@ export default {
       originY: 0, // Current Y coordinate of the origin of the visible canvas in relation to the actual canvas.
       width: 0, // Current width of the actual canvas.
       height: 0, // Current height of the actual canvas.
-      maxSize: 5000,
+      maxSize: 5_000,
       tool: 'pen',
       color: '#000000',
       strokeWidth: 3,
