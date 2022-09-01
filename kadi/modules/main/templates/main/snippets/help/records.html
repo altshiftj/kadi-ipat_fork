@@ -95,11 +95,12 @@
   <dt class="col-xl-2">{% trans %}Overview{% endtrans %}</dt>
   <dd class="col-xl-10">
     <p>
-      {% trans trimmed %}
+      {% trans a_open='<a href="#users"><strong>' | safe, a_close="</strong></a>" | safe, trimmed %}
         This tab provides an overview of a record, mainly related to its metadata. Here, it is possible to edit or copy
-        a record, if the corresponding permissions are fulfilled, where editing a record also allows deleting it.
-        Furthermore, records can be exported in various formats, published or favorited. Note that the publishing
-        functionality is only available if at least one publication provider has been registered with the application.
+        a record, if the corresponding permissions are fulfilled, where editing a record also allows deleting it. Note
+        that this will move the record to the trash first, see also {{ a_open }}Users{{ a_close }}. Furthermore, records
+        can be exported in various formats, published or favorited. Note that the publishing functionality is only
+        available if at least one publication provider has been registered with the application.
       {% endtrans %}
     </p>
   </dd>
