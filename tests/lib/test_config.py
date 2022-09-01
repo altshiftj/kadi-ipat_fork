@@ -11,10 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import json
-
 import pytest
 from flask import current_app
+from flask import json
 
 from kadi.ext.db import KadiAesEngine
 from kadi.lib.config.core import get_sys_config

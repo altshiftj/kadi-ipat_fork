@@ -12,11 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import itertools
-import json
 import re
 from collections import OrderedDict
 
 from docutils.parsers.rst import directives
+from flask import json
 from marshmallow import fields
 from marshmallow import missing
 from sphinxcontrib.autohttp.common import import_object
