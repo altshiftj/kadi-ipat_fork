@@ -109,10 +109,11 @@ Additionally, the following keyboard shortcuts are supported:`
       </div>
     </div>
     <div :id="id" class="collapse show">
-      <div v-show="!showTree">
+      <div class="overflow-auto p-1" v-show="!showTree">
         <extras-editor-items :extras="extras"
                              :toggle-duplicate="toggleDuplicate"
                              :show-validation="showValidation"
+                             :template-endpoint="templateEndpoint"
                              @save-checkpoint="saveCheckpoint"
                              ref="extras">
           <div class="form-row align-items-center" v-if="templateEndpoint">
@@ -121,14 +122,14 @@ Additionally, the following keyboard shortcuts are supported:`
                                  :placeholder="$t('Select a metadata template')"
                                  :endpoint="templateEndpoint"
                                  :reset-on-select="true"
-                                 @select="loadTemplate">
+                                 @select="selectTemplate">
               </dynamic-selection>
             </div>
           </div>
         </extras-editor-items>
       </div>
-      <div class="card" v-show="showTree">
-        <div class="card-body text-break py-3 px-3">
+      <div class="card text-break overflow-auto" v-show="showTree">
+        <div class="card-body">
           <extras-editor-tree-view :extras="extras" @focus-extra="focusExtra"></extras-editor-tree-view>
         </div>
       </div>
@@ -258,19 +259,17 @@ export default {
         reset();
       }
     },
-    loadTemplate(data) {
-      axios.get(data.endpoint)
-        .then((response) => {
-          this.extras.slice().forEach((extra) => {
-            // Remove empty extras on the first level.
-            if (this.extraIsEmpty(extra)) {
-              this.$refs.extras.removeExtra(extra, false);
-            }
-          });
+    selectTemplate(template) {
+      this.$refs.extras.loadTemplate(template.endpoint).then((extras) => {
+        this.extras.slice().forEach((extra) => {
+          // Remove empty extras on the first level.
+          if (this.extraIsEmpty(extra)) {
+            this.$refs.extras.removeExtra(extra, false);
+          }
+        });
 
-          this.$refs.extras.addExtras(response.data.data);
-        })
-        .catch((error) => kadi.alerts.danger($t('Error loading template.'), {request: error.request}));
+        this.$refs.extras.addExtras(extras);
+      });
     },
     focusExtra(extra) {
       this.showTree = false;

@@ -1,5 +1,12 @@
 # Release history
 
+## 0.28.0 (Unreleased)
+
+**Additions**
+
+* Added functionality to load "Extras" templates within nested values in the
+  metadata editor.
+
 ## 0.27.1 (2022-08-23)
 
 **Fixes**

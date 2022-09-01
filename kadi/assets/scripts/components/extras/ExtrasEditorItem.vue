@@ -14,10 +14,10 @@
 
 <!-- eslint-disable vue/no-mutating-props -->
 <template>
-  <div class="form-group mb-4">
-    <div class="form-row" :class="{'drag-extra': extra.isDragging}">
-      <!-- Type selection. -->
-      <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}">
+  <div class="form-group d-inline-block d-md-block mb-4 extra">
+    <div class="form-row mr-0" :class="{'drag': extra.isDragging}">
+      <!-- Type selection, which is disabled if validation options have been specified. -->
+      <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-2 mr-xl-0': nestedType}">
         <select class="custom-select custom-select-sm"
                 tabindex="-1"
                 v-model="extra.type.value"
@@ -36,8 +36,8 @@
           <div class="invalid-feedback" v-for="error in extra.type.errors" :key="error">{{ error }}</div>
         </div>
       </div>
-      <!-- Key input. -->
-      <div class="col-xl-4 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}">
+      <!-- Key input, which is disabled if the current item is within a list. -->
+      <div class="col-xl-4 mb-1 mb-xl-0" :class="{'mr-2 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
             <span class="input-group-text">
@@ -51,7 +51,7 @@
                  :value="keyModel"
                  :class="{'has-error': extra.key.errors.length > 0 && !extra.isDragging,
                           'font-weight-bold': isNestedType}"
-                 :readonly="nestedType === 'list'"
+                 :disabled="nestedType === 'list'"
                  :tabindex="nestedType === 'list' ? -1 : 0"
                  @change="changeString('key', $event.target.value)"
                  ref="key">
@@ -60,8 +60,8 @@
           <div class="invalid-feedback" v-for="error in extra.key.errors" :key="error">{{ error }}</div>
         </div>
       </div>
-      <!-- Value input and validation toggle. -->
-      <div class="mb-1 mb-xl-0" :class="{'col-xl-3': showUnit, 'col-xl-5': !showUnit, 'mr-3 mr-xl-0': nestedType}">
+      <!-- Value input, depending on the type, and validation toggle for non-nested types. -->
+      <div class="mb-1 mb-xl-0" :class="{'col-xl-3': showUnit, 'col-xl-5': !showUnit, 'mr-2 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
             <span class="input-group-text">
@@ -72,13 +72,16 @@
               <strong class="text-danger" v-if="isRequired">*</strong>
             </span>
           </div>
+          <!-- Regular input for strings and numeric values, if no validation options have been specified. Also shown
+               for nested types in disabled state if no template endpoint is supplied. -->
           <input class="form-control"
                  :value="valueModel"
                  :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
-                 :readonly="isNestedType"
+                 :disabled="isNestedType"
                  :tabindex="isNestedType ? -1 : 0"
-                 v-if="!hasOptions && !['bool', 'date'].includes(extra.type.value)"
+                 v-if="!hasOptions && !hasTemplateSelection && !['bool', 'date'].includes(extra.type.value)"
                  @change="changeValue($event.target.value)">
+          <!-- Boolean input. -->
           <select class="custom-select"
                   :value="valueModel"
                   :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
@@ -88,6 +91,14 @@
             <option value="true">{{ $t('true') }}</option>
             <option value="false">{{ $t('false') }}</option>
           </select>
+          <!-- Date input. -->
+          <input type="hidden" :value="extra.value.value" v-if="extra.type.value === 'date'">
+          <date-time-picker :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
+                            :initial-value="extra.value.value"
+                            @input="changeValue"
+                            v-if="extra.type.value === 'date'">
+          </date-time-picker>
+          <!-- Selection to be used if validation options have been specified. -->
           <select class="custom-select"
                   :value="valueModel"
                   :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
@@ -96,12 +107,15 @@
             <option value=""></option>
             <option :value="option" :key="i" v-for="(option, i) in extra.validation.value.options">{{ option }}</option>
           </select>
-          <input type="hidden" :value="extra.value.value" v-if="extra.type.value === 'date'">
-          <date-time-picker :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
-                            :initial-value="extra.value.value"
-                            @input="changeValue"
-                            v-if="extra.type.value === 'date'">
-          </date-time-picker>
+          <!-- Template input for nested types, if an endpoint is supplied. -->
+          <dynamic-selection container-classes="select2-single-sm font-italic"
+                             :placeholder="$t('Select a metadata template')"
+                             :endpoint="templateEndpoint"
+                             :reset-on-select="true"
+                             @select="selectTemplate"
+                             v-if="hasTemplateSelection">
+          </dynamic-selection>
+          <!-- Validation toggle. -->
           <div class="input-group-append" v-if="!isNestedType && showValidation">
             <button type="button"
                     class="input-group-text btn"
@@ -116,8 +130,8 @@
           <div class="invalid-feedback" v-for="error in extra.value.errors" :key="error">{{ error }}</div>
         </div>
       </div>
-      <!-- Unit input. -->
-      <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-3 mr-xl-0': nestedType}" v-show="showUnit">
+      <!-- Unit input for numeric values. -->
+      <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-2 mr-xl-0': nestedType}" v-show="showUnit">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
             <span class="input-group-text">
@@ -136,8 +150,8 @@
           <div class="invalid-feedback" v-for="error in extra.unit.errors" :key="error">{{ error }}</div>
         </div>
       </div>
-      <!-- Remove and/or duplication buttons. -->
-      <div class="col-xl-1" :class="{'mr-3 mr-xl-0': nestedType}">
+      <!-- Remove and/or duplication button(s). -->
+      <div class="col-xl-1" :class="{'mr-2 mr-xl-0': nestedType}">
         <div class="d-none d-xl-block pr-2">
           <button type="button"
                   class="btn btn-sm btn-light btn-block"
@@ -170,6 +184,7 @@
         </div>
       </div>
     </div>
+    <!-- Validation instructions for non-nested values. -->
     <div v-show="!isNestedType && extra.editValidation && !extra.isDragging">
       <extras-editor-item-validation :class="{'has-error': extra.validation.errors.length > 0}"
                                      :type="extra.type.value"
@@ -179,13 +194,15 @@
       </extras-editor-item-validation>
       <div class="invalid-feedback" v-for="error in extra.validation.errors" :key="error">{{ error }}</div>
     </div>
-    <div class="card extra mt-1 pl-3 py-2"
-         :class="{'extra-nested': depth % 2 == 0}"
+    <!-- Nested values. -->
+    <div class="card mt-1 pl-3 py-2 extras"
+         :class="{'even': depth % 2 == 0, 'nested': depth > 0}"
          v-show="!extra.isDragging"
          v-if="isNestedType">
       <extras-editor-items :extras="extra.value.value"
                            :toggle-duplicate="toggleDuplicate"
                            :show-validation="showValidation"
+                           :template-endpoint="templateEndpoint"
                            :nested-type="extra.type.value"
                            :depth="depth + 1"
                            @save-checkpoint="$emit('save-checkpoint')">
@@ -194,19 +211,29 @@
   </div>
 </template>
 
-<style scoped>
-.drag-extra {
-  background-color: #dee6ed;
-  border-radius: 0.5rem;
-  padding: 0.5rem 0 0.5rem 0.5rem;
-}
-
+<style lang="scss" scoped>
 .extra {
-  margin-right: -1px;
+  min-width: 275px;
+
+  .drag {
+    background-color: #dee6ed;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0 0.5rem 0.5rem;
+  }
 }
 
-.extra-nested {
-  background-color: #f2f2f2;
+.extras {
+  border-color: #d4d4d4;
+  margin-right: -1px;
+
+  &.even {
+    background-color: #f2f2f2;
+  }
+
+  &.nested {
+    border-bottom-right-radius: 0;
+    border-top-right-radius: 0;
+  }
 }
 
 .sort-handle {
@@ -227,6 +254,7 @@ export default {
     index: Number,
     toggleDuplicate: Boolean,
     showValidation: Boolean,
+    templateEndpoint: String,
     nestedType: String,
     depth: Number,
   },
@@ -253,6 +281,9 @@ export default {
     },
     hasOptions() {
       return this.extra.validation.value && this.extra.validation.value.options;
+    },
+    hasTemplateSelection() {
+      return this.templateEndpoint && this.isNestedType;
     },
   },
   watch: {
@@ -340,6 +371,7 @@ export default {
       if (newValue === '') {
         newValue = null;
       }
+
       this.extra[prop].value = newValue;
 
       if (oldValue !== newValue) {
@@ -367,6 +399,9 @@ export default {
       }
 
       this.$emit('save-checkpoint');
+    },
+    selectTemplate(template) {
+      this.$emit('init-nested-value', template.endpoint);
     },
     keydownHandler(e) {
       if (e.ctrlKey && e.key === 'd') {

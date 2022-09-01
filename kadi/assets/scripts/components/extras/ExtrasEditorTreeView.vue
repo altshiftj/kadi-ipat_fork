@@ -15,44 +15,44 @@
 <template>
   <div>
     <div v-for="(extra, index) in extras" :key="extra.id">
-      <div class="row mb-2 mb-md-0 align-items-center">
+      <div class="row mb-2 mb-md-0 align-items-center cursor-pointer extra" @click="focusExtra(extra, $event)">
         <div class="col-md-9">
           <div class="d-flex align-items-center">
             <collapse-item class="mr-2"
-                           show-icon-class="fa-solid fa-square-plus"
-                           hide-icon-class="fa-solid fa-square-minus"
+                           show-icon-class="fa-solid fa-square-plus collapse-toggle"
+                           hide-icon-class="fa-solid fa-square-minus collapse-toggle"
                            :id="extra.id"
                            v-if="kadi.utils.isNestedType(extra.type.value)">
               <span></span>
             </collapse-item>
-            <button type="button"
-                    class="btn btn-link text-primary text-left w-100 px-0 py-1 key"
-                    @click="$emit('focus-extra', extra)">
-              <strong>{{ extra.key.value || `(${index + 1})` }}</strong>
-            </button>
+            <strong class="py-1">{{ extra.key.value || `(${index + 1})` }}</strong>
           </div>
         </div>
         <div class="col-md-3 d-md-flex justify-content-end">
           <small class="text-muted">{{ extra.type.value | prettyTypeName | capitalize }}</small>
         </div>
       </div>
-      <div class="border-dotted pl-5 ml-1 collapse show"
+      <div class="border-dotted pl-4 ml-1 collapse show"
            :id="extra.id"
            v-if="kadi.utils.isNestedType(extra.type.value)">
-        <extras-editor-tree-view :extras="extra.value.value" @focus-extra="$emit('focus-extra', $event)">
-        </extras-editor-tree-view>
+        <extras-editor-tree-view :extras="extra.value.value" @focus-extra="focusExtra"></extras-editor-tree-view>
       </div>
     </div>
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .border-dotted {
   border-left: 1px dotted #2c3e50;
 }
 
-.key:hover {
-  background-color: #dee6ed;
+.extra {
+  border-radius: 0.25rem;
+  min-width: 150px;
+
+  &:hover {
+    background-color: #dee6ed;
+  }
 }
 </style>
 
@@ -60,6 +60,14 @@
 export default {
   props: {
     extras: Array,
+  },
+  methods: {
+    focusExtra(extra, event = null) {
+      // Do not focus the extra when clicking on the collapse toggle.
+      if (event === null || !event.target.classList.contains('collapse-toggle')) {
+        this.$emit('focus-extra', extra);
+      }
+    },
   },
 };
 </script>

@@ -29,17 +29,18 @@
                               :index="index"
                               :toggle-duplicate="toggleDuplicate"
                               :show-validation="showValidation"
+                              :template-endpoint="templateEndpoint"
                               :nested-type="nestedType"
                               :depth="depth"
                               @remove-extra="removeExtra(extra)"
                               @duplicate-extra="duplicateExtra(extra)"
-                              @init-nested-value="initNestedValue(extra)"
+                              @init-nested-value="initNestedValue(extra, $event)"
                               @save-checkpoint="$emit('save-checkpoint')">
           </extras-editor-item>
         </div>
       </vue-draggable>
     </div>
-    <div class="row align-items-center">
+    <div class="row align-items-center mr-0">
       <div class="col-xl-3">
         <button type="button"
                 class="btn btn-link text-muted p-0"
@@ -49,7 +50,7 @@
           <i class="fa-solid fa-plus mr-1"></i> {{ $t('Add entry') }}
         </button>
       </div>
-      <div class="col-xl-9">
+      <div class="col-xl-9 pr-1">
         <slot></slot>
       </div>
     </div>
@@ -68,6 +69,7 @@ export default {
     extras: Array,
     toggleDuplicate: Boolean,
     showValidation: Boolean,
+    templateEndpoint: String,
     nestedType: {
       type: String,
       default: null,
@@ -174,8 +176,29 @@ export default {
       extra.input.focus();
       kadi.utils.scrollIntoView(extra.input);
     },
-    initNestedValue(extra) {
-      extra.value.value = [this.newExtra()];
+    initNestedValue(extra, templateEndpoint = null) {
+      if (templateEndpoint === null) {
+        extra.value.value = [this.newExtra()];
+      } else {
+        this.loadTemplate(templateEndpoint).then((extras) => {
+          const newExtras = [];
+          for (const _extra of extras) {
+            newExtras.push(this.newExtra(_extra));
+          }
+          extra.value.value = newExtras;
+
+          this.$emit('save-checkpoint');
+        });
+      }
+    },
+    loadTemplate(endpoint) {
+      return axios.get(endpoint)
+        .then((response) => {
+          return response.data.data;
+        })
+        .catch((error) => {
+          kadi.alerts.danger($t('Error loading template.'), {request: error.request});
+        });
     },
     keydownHandler(e) {
       if (e.ctrlKey && e.key === 'i') {
