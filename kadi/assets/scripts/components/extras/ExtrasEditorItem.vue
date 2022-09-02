@@ -36,7 +36,7 @@
           <div class="invalid-feedback" v-for="error in extra.type.errors" :key="error">{{ error }}</div>
         </div>
       </div>
-      <!-- Key input, which is disabled if the current item is within a list. -->
+      <!-- Key input, which is read only if the current item is within a list. -->
       <div class="col-xl-4 mb-1 mb-xl-0" :class="{'mr-2 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
@@ -51,7 +51,7 @@
                  :value="keyModel"
                  :class="{'has-error': extra.key.errors.length > 0 && !extra.isDragging,
                           'font-weight-bold': isNestedType}"
-                 :disabled="nestedType === 'list'"
+                 :readonly="nestedType === 'list'"
                  :tabindex="nestedType === 'list' ? -1 : 0"
                  @change="changeString('key', $event.target.value)"
                  ref="key">
@@ -73,11 +73,11 @@
             </span>
           </div>
           <!-- Regular input for strings and numeric values, if no validation options have been specified. Also shown
-               for nested types in disabled state if no template endpoint is supplied. -->
+               for nested types in read only state if no template endpoint is supplied. -->
           <input class="form-control"
                  :value="valueModel"
                  :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
-                 :disabled="isNestedType"
+                 :readonly="isNestedType"
                  :tabindex="isNestedType ? -1 : 0"
                  v-if="!hasOptions && !hasTemplateSelection && !['bool', 'date'].includes(extra.type.value)"
                  @change="changeValue($event.target.value)">
