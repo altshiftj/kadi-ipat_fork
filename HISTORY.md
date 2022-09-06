@@ -7,6 +7,11 @@
 * Added functionality to load "Extras" templates within nested values in the
   metadata editor.
 
+**Changes**
+
+* Removed the `about` property from the user schema, which is used by all API
+  endpoints returning user information.
+
 ## 0.27.1 (2022-08-23)
 
 **Fixes**

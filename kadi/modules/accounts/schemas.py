@@ -74,8 +74,6 @@ class UserSchema(KadiSchema):
 
     id = fields.Integer(required=True, validate=_validate_user_id)
 
-    about = fields.String(dump_only=True)
-
     is_sysadmin = fields.Bool(dump_only=True)
 
     state = fields.String(dump_only=True)
