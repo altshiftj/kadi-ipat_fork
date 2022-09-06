@@ -246,7 +246,7 @@ def get_linked_resources(model, relationship, actions=None, user=None):
     :param relationship: The many-relationship that represents the linked resources to
         get.
     :param actions: (optional) Further actions to check the access permissions for.
-    :param user: (optional) The user that will be checked for access permissions.
+    :param user: (optional) The user who will be checked for access permissions.
         Defaults to the current user.
     :return: The resulting query of the linked resources.
     """

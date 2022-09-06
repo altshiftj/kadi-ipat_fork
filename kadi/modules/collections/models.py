@@ -120,7 +120,7 @@ class Collection(
     """The ID of the collection, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user that created the collection."""
+    """The ID of the user who created the collection."""
 
     parent_id = db.Column(db.Integer, db.ForeignKey("collection.id"), nullable=True)
     """The optional ID of the parent collection."""
@@ -189,7 +189,7 @@ class Collection(
     ):
         """Create a new collection and add it to the database session.
 
-        :param creator: The user that created the collection.
+        :param creator: The creator of the collection.
         :param identifier: The unique identifier of the collection.
         :param title: The title of the collection.
         :param description: (optional) The description of the collection.

@@ -43,8 +43,8 @@ def create_collection(
 
     :param identifier: See :attr:`.Collection.identifier`.
     :param title: See :attr:`.Collection.title`.
-    :param creator: (optional) The user that created the collection. Defaults to the
-        current user.
+    :param creator: (optional) The creator of the collection. Defaults to the current
+        user.
     :param description: (optional) See :attr:`.Collection.description`.
     :param visibility: (optional) See :attr:`.Collection.visibility`.
     :param state: (optional) See :attr:`.Collection.state`.
@@ -75,7 +75,7 @@ def update_collection(collection, tags=None, user=None, **kwargs):
     :param collection: The collection to update.
     :param tags: (optional) A list of tag names to tag the collection with. See also
         :class:`.Tag`.
-    :param user: (optional) The user that triggered the update. Defaults to the current
+    :param user: (optional) The user who triggered the update. Defaults to the current
         user.
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.resources.core.update_resource`.
@@ -95,8 +95,8 @@ def delete_collection(collection, user=None):
     Uses :func:`kadi.lib.resources.core.delete_resource`.
 
     :param collection: The collection to delete.
-    :param user: (optional) The user that triggered the deletion. Defaults to the
-        current user.
+    :param user: (optional) The user who triggered the deletion. Defaults to the current
+        user.
     """
     user = user if user is not None else current_user
     delete_resource(collection, user=user)
@@ -108,7 +108,7 @@ def restore_collection(collection, user=None):
     Uses :func:`kadi.lib.resources.core.restore_resource`.
 
     :param collection: The collection to restore.
-    :param user: (optional) The user that triggered the restoration. Defaults to the
+    :param user: (optional) The user who triggered the restoration. Defaults to the
         current user.
     """
     user = user if user is not None else current_user

@@ -34,7 +34,7 @@ def get_tags(filter_term="", resource_type=None, user=None):
         name.
     :param resource_type: (optional) A resource type to limit the tags to. One of
         ``"record"`` or ``"collection"``.
-    :param user: (optional) The user that will be checked for access permissions.
+    :param user: (optional) The user who will be checked for access permissions.
         Defaults to the current user.
     :return: The tags as query, ordered by their name in ascending order.
     """

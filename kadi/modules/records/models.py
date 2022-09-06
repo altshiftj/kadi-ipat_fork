@@ -134,7 +134,7 @@ class Record(
     """The ID of the record, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user that created the record."""
+    """The ID of the user who created the record."""
 
     identifier = db.Column(db.Text, index=True, unique=True, nullable=False)
     """The unique identifier of the record.
@@ -258,7 +258,7 @@ class Record(
     ):
         """Create a new record and add it to the database session.
 
-        :param creator: The user that created the record.
+        :param creator: The creator of the record.
         :param identifier: The unique identifier of the record.
         :param title: The title of the record.
         :param type: (optional) The type of the record.
@@ -401,7 +401,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     """The UUID of the file."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user that created the file."""
+    """The ID of the user who created the file."""
 
     record_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
     """The ID of the record the file belongs to."""
@@ -486,7 +486,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     ):
         """Create a new file and add it to the database session.
 
-        :param creator: The user that created the file.
+        :param creator: The creator of the file.
         :param record: The record the file belongs to.
         :param name: The name of the file.
         :param size: The size of the file in bytes.
@@ -573,7 +573,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     """The UUID of the upload."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user that initiated the upload."""
+    """The ID of the user who initiated the upload."""
 
     record_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
     """The ID of the record the upload belongs to."""
@@ -683,7 +683,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     ):
         """Create a new upload and add it to the database session.
 
-        :param creator: The user that initiated the upload.
+        :param creator: The user who is initiating the upload.
         :param record: The record the upload belongs to.
         :param name: The name of the upload.
         :param size: The total size of the upload in bytes.
@@ -867,7 +867,7 @@ class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
     """The UUID of the temporary file."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user that created the temporary file."""
+    """The ID of the user who created the temporary file."""
 
     record_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
     """The ID of the record the temporary file belongs to."""
@@ -918,7 +918,7 @@ class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
     ):
         """Create a new temporary file and add it to the database session.
 
-        :param creator: The user that created the temporary file.
+        :param creator: The creator of the temporary file.
         :param record: The record the temporary file belongs to.
         :param name: The name of the temporary file.
         :param size: The size of the temporary file in bytes.

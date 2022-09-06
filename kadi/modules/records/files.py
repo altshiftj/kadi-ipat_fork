@@ -45,7 +45,7 @@ def update_file(file, user=None, **kwargs):
     Note that this function issues a database commit or rollback.
 
     :param file: The file to update.
-    :param user: (optional) The user that triggered the update. Defaults to the current
+    :param user: (optional) The user who triggered the update. Defaults to the current
         user.
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.db.update_object`.
@@ -91,8 +91,8 @@ def delete_file(file, create_revision=True, user=None):
     :param file: The file to delete.
     :param create_revision: (optional) Flag indicating whether a revision should be
         created for the deletion.
-    :param user: (optional) The user that triggered the deletion. Defaults to the
-        current user.
+    :param user: (optional) The user who triggered the deletion. Defaults to the current
+        user.
     """
     from .uploads import delete_upload
 

@@ -103,7 +103,7 @@ class Template(
     """The ID of the template, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user that created the template."""
+    """The ID of the user who created the template."""
 
     identifier = db.Column(db.Text, index=True, unique=True, nullable=False)
     """The unique identifier of the template.
@@ -168,7 +168,7 @@ class Template(
     ):
         """Create a new template and add it to the database session.
 
-        :param creator: The user that created the template.
+        :param creator: The creator of the template.
         :param identifier: The identifier of the template.
         :param title: The title of the template.
         :param type: The type of the template.

@@ -88,8 +88,7 @@ def start_merge_chunks_task(upload, user=None):
     Note that this function issues one or more database commits.
 
     :param upload: The upload that the chunks belong to.
-    :param user: (optional) The user that started the task. Defaults to the current
-        user.
+    :param user: (optional) The user who started the task. Defaults to the current user.
     :return: The new task object if the task was started successfully, ``None``
         otherwise.
     """

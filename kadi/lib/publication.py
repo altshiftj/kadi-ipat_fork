@@ -37,7 +37,7 @@ def get_publication_providers(resource, user=None):
 
     :param resource: The resource to eventually publish, an instance of :class:`.Record`
         or :class:`.Collection`.
-    :param user: (optional) The user that should be checked for whether they are
+    :param user: (optional) The user who should be checked for whether they are
         connected with the OAuth2 provider the publication provider uses, in which case
         ``"is_connected"`` will be set to ``True`` for the respective provider. Defaults
         to the current user.
@@ -130,7 +130,7 @@ def publish_resource(provider, resource, form_data=None, user=None, task=None):
         :class:`.Collection`.
     :param form_data: (optional) Form data as dictionary to customize the publication
         process.
-    :param user: (optional) The user that started the publication process. Defaults to
+    :param user: (optional) The user who started the publication process. Defaults to
         the current user.
     :param task: (optional) A :class:`.Task` object that that may be provided if this
         function is executed in a background task.

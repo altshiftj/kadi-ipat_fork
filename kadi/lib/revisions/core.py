@@ -82,8 +82,8 @@ def create_revision(obj, user=None):
     Note that this function acquires a lock on the given object.
 
     :param obj: The object to create a new revision for.
-    :param user: (optional) The user that triggered the revision. Defaults to the
-        current user.
+    :param user: (optional) The user who triggered the revision. Defaults to the current
+        user.
     :return: ``True`` if a new revision was created, ``False`` otherwise.
     """
     user = user if user is not None else current_user

@@ -51,8 +51,8 @@ def create_template(
     :param title: See :attr:`.Template.title`.
     :param type: See :attr:`.Template.type`.
     :param data: See :attr:`.Template.data`.
-    :param creator: (optional) The user that created the template. Defaults to the
-        current user.
+    :param creator: (optional) The creator of the template. Defaults to the current
+        user.
     :param description: (optional) See :attr:`.Template.description`.
     :param visibility: (optional) See :attr:`.Template.visibility`.
     :param state: (optional) See :attr:`.Template.state`.
@@ -84,7 +84,7 @@ def update_template(template, data=None, user=None, **kwargs):
 
     :param template: The template to update.
     :param data: (optional) See :attr:`.Template.data`.
-    :param user: (optional) The user that triggered the update. Defaults to the current
+    :param user: (optional) The user who triggered the update. Defaults to the current
         user.
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.db.update_object`.
@@ -110,8 +110,8 @@ def delete_template(template, user=None):
     Uses :func:`kadi.lib.resources.core.delete_resource`.
 
     :param template: The template to delete.
-    :param user: (optional) The user that triggered the deletion. Defaults to the
-        current user.
+    :param user: (optional) The user who triggered the deletion. Defaults to the current
+        user.
     """
     user = user if user is not None else current_user
     delete_resource(template, user=user)
@@ -123,7 +123,7 @@ def restore_template(template, user=None):
     Uses :func:`kadi.lib.resources.core.restore_resource`.
 
     :param template: The template to restore.
-    :param user: (optional) The user that triggered the restoration. Defaults to the
+    :param user: (optional) The user who triggered the restoration. Defaults to the
         current user.
     """
     user = user if user is not None else current_user

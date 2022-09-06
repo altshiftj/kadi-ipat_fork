@@ -54,7 +54,7 @@ class ObjectRevisionSchema(KadiSchema):
     :param endpoint_args: (optional) Additional keyword arguments to append to the API
         and/or view endpoints when building the corresponding URL.
     :param view_object_url: (optional) A URL to view the actual object the current
-        revision refers to. Only relevant for internal usage.
+        revision refers to. Currently only relevant for internal use.
     """
 
     id = fields.Integer(dump_only=True)

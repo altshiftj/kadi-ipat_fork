@@ -35,8 +35,8 @@ def create_resource(model, creator=None, **kwargs):
 
     :param model: The model that represents the type of the new resource. One of
         :class:`.Record`, :class:`.Collection`, :class:`.Template` or :class:`.Group`.
-    :param creator: (optional) The user that created the resource. Defaults to the
-        current user.
+    :param creator: (optional) The creator of the resource. Defaults to the current
+        user.
     :param \**kwargs: Keyword arguments that will be used to intialize the data of the
         new resource. Note that if the given model inherits from :class:`.TaggingMixin`
         and a list of tags is given via ``tags``, these will be set accordingly.
@@ -79,7 +79,7 @@ def update_resource(resource, user=None, **kwargs):
 
     :param resource: The resource to update. An instance of :class:`.Record`,
         :class:`.Collection`, :class:`.Template` or :class:`.Group`.
-    :param user: (optional) The user that triggered the update. Defaults to the current
+    :param user: (optional) The user who triggered the update. Defaults to the current
         user.
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.db.update_object`. Note that if the type of the given resource
@@ -127,8 +127,8 @@ def delete_resource(resource, user=None):
 
     :param resource: The resource to delete. An instance of :class:`.Record`,
         :class:`.Collection`, :class:`.Template` or :class:`.Group`.
-    :param user: (optional) The user that triggered the deletion. Defaults to the
-        current user.
+    :param user: (optional) The user who triggered the deletion. Defaults to the current
+        user.
     """
     user = user if user is not None else current_user
 
@@ -151,7 +151,7 @@ def restore_resource(resource, user=None):
 
     :param resource: The resource to restore. An instance of :class:`.Record`,
         :class:`.Collection`, :class:`.Template` or :class:`.Group`.
-    :param user: (optional) The user that triggered the restoration. Defaults to the
+    :param user: (optional) The user who triggered the restoration. Defaults to the
         current user.
     """
     user = user if user is not None else current_user

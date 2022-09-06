@@ -74,8 +74,8 @@ def start_publish_resource_task(
 ):
     """Publish a resource using a given provider in a background task.
 
-    The created task will be kept in the database and the user that started the task
-    will get notified about its current status as well.
+    The created task will be kept in the database and the user who started the task will
+    get notified about its current status as well.
 
     Note that this function issues one or more database commits.
 
@@ -84,8 +84,7 @@ def start_publish_resource_task(
         :class:`.Collection`.
     :param form_data: (optional) Form data as dictionary to customize the publication
         process.
-    :param user: (optional) The user that started the task. Defaults to the current
-        user.
+    :param user: (optional) The user who started the task. Defaults to the current user.
     :param force_locale: (optional) Flag indicating whether the current locale as
         returned by :func:`kadi.lib.web.get_locale` should be used inside the task. If
         ``False``, the default locale will be used instead given by ``LOCALE_DEFAULT``

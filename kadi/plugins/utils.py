@@ -29,7 +29,7 @@ def signal_resource_change(resource, user=None, created=False):
     Note that this function may issue a database rollback.
 
     :param resource: The resource that was created or changed.
-    :param user: (optional) The user that triggered the creation or change. Defaults to
+    :param user: (optional) The user who triggered the creation or change. Defaults to
         the current user.
     :param created: (optional) Flag indicating if the resource was newly created.
     """

@@ -56,7 +56,7 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """The ID of the task, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
-    """The optional ID of the user that started the task."""
+    """The optional ID of the user who started the task."""
 
     name = db.Column(db.Text, nullable=False)
     """The name of the task."""
@@ -119,7 +119,7 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     def create(cls, *, creator, name, args=None, kwargs=None, state=TaskState.PENDING):
         """Create a new task and add it to the database session.
 
-        :param creator: The user that started the task.
+        :param creator: The user who is starting the task.
         :param name: The name of the task.
         :param args: (optional) The positional arguments of the task as list.
         :param kwargs: (optional) The keyword arguments of the task as dictionary.

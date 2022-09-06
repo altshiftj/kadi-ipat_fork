@@ -39,8 +39,7 @@ def create_group(
 
     :param identifier: See :attr:`.Group.identifier`.
     :param title: See :attr:`.Group.title`.
-    :param creator: (optional) The user that created the group. Defaults to the current
-        user.
+    :param creator: (optional) The creator of the group. Defaults to the current user.
     :param description: (optional) See :attr:`.Group.description`.
     :param visibility: (optional) See :attr:`.Group.visibility`.
     :param state: (optional) See :attr:`.Group.state`.
@@ -66,7 +65,7 @@ def update_group(group, user=None, **kwargs):
     Uses :func:`kadi.lib.resources.core.update_resource`.
 
     :param group: The group to update.
-    :param user: (optional) The user that triggered the update. Defaults to the current
+    :param user: (optional) The user who triggered the update. Defaults to the current
         user.
     :param \**kwargs: Keyword arguments that will be passed to
         :func:`kadi.lib.db.update_object`.
@@ -86,8 +85,8 @@ def delete_group(group, user=None):
     Uses :func:`kadi.lib.resources.core.delete_resource`.
 
     :param group: The group to delete.
-    :param user: (optional) The user that triggered the deletion. Defaults to the
-        current user.
+    :param user: (optional) The user who triggered the deletion. Defaults to the current
+        user.
     """
     user = user if user is not None else current_user
     delete_resource(group, user=user)
@@ -99,7 +98,7 @@ def restore_group(group, user=None):
     Uses :func:`kadi.lib.resources.core.restore_resource`.
 
     :param group: The group to restore.
-    :param user: (optional) The user that triggered the restoration. Defaults to the
+    :param user: (optional) The user who triggered the restoration. Defaults to the
         current user.
     """
     user = user if user is not None else current_user

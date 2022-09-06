@@ -140,7 +140,7 @@ def test_copy_roles(dummy_group, dummy_record, dummy_user, new_record, new_user)
     # the dummy user as admin.
     add_role(user, "record", dummy_record.id, "member")
     # Now also include a group permission to the record to copy from, but don't make the
-    # group readable by the user that does the copy operation yet.
+    # group readable by the user who does the copy operation yet.
     add_role(dummy_group, "record", dummy_record.id, "member")
     copy_roles(record, dummy_record.id)
 

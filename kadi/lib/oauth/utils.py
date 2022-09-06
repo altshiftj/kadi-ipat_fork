@@ -117,7 +117,7 @@ def get_oauth2_providers(user=None):
 
     Note that this function may issue one or more database commits.
 
-    :param user: (optional) The user that should be checked for whether they are
+    :param user: (optional) The user who should be checked for whether they are
         connected with an OAuth2 provider, in which case ``"is_connected"`` will be set
         to ``True`` for the respective provider. Defaults to the current user.
     :return: A list of provider dictionaries in the following form, sorted by whether

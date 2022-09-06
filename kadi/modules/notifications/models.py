@@ -37,7 +37,7 @@ class Notification(SimpleReprMixin, db.Model):
     """The ID of the notification, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user that should receive the notification."""
+    """The ID of the user who should receive the notification."""
 
     name = db.Column(db.Text, nullable=False)
     """The name or type of the notification."""
@@ -54,7 +54,7 @@ class Notification(SimpleReprMixin, db.Model):
     def create(cls, *, user, name, data=None):
         """Create a new notification and add it to the database session.
 
-        :param user: The user that should receive the notification.
+        :param user: The user who should receive the notification.
         :param name: The name or type of the notification.
         :param data: (optional) The data of the notification.
         :return: The new :class:`Notification` object.

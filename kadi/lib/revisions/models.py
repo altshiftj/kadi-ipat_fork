@@ -36,7 +36,7 @@ class Revision(SimpleReprMixin, db.Model):
     """The ID of the revision, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user that triggered the revision."""
+    """The ID of the user who triggered the revision."""
 
     timestamp = db.Column(UTCDateTime, default=utcnow, nullable=False)
     """The timestamp of the revision."""
@@ -47,7 +47,7 @@ class Revision(SimpleReprMixin, db.Model):
     def create(cls, *, user):
         """Create a new revision and add it to the database session.
 
-        :param user: The user that triggered the revision.
+        :param user: The user who is triggering the revision.
         :return: The new :class:`Revision` object.
         """
         revision = cls(user=user)
