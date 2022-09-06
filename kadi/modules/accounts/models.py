@@ -63,6 +63,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
         timestamp_exclude = [
             "identities",
             "records",
+            "record_links",
             "files",
             "temporary_files",
             "uploads",
@@ -150,6 +151,10 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     )
 
     records = db.relationship("Record", lazy="dynamic", back_populates="creator")
+
+    record_links = db.relationship(
+        "RecordLink", lazy="dynamic", back_populates="creator"
+    )
 
     files = db.relationship("File", lazy="dynamic", back_populates="creator")
 

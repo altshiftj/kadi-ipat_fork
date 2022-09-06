@@ -310,6 +310,9 @@ class RecordLink(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     """The ID of the link, auto incremented."""
 
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    """The ID of the user who created the record link."""
+
     name = db.Column(db.Text, nullable=False)
     """The name or type of the link.
 
@@ -322,6 +325,8 @@ class RecordLink(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     record_to_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
     """The ID of the record the link points to."""
 
+    creator = db.relationship("User", back_populates="record_links")
+
     record_from = db.relationship(
         "Record", foreign_keys=record_from_id, back_populates="links_to"
     )
@@ -331,15 +336,18 @@ class RecordLink(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     )
 
     @classmethod
-    def create(cls, *, name, record_from, record_to):
+    def create(cls, *, creator, name, record_from, record_to):
         """Create a new record link and add it to the database session.
 
+        :param creator: The creator of the record link.
         :param name: The name or type of the link.
         :param record_from: The record the link points from.
         :param record_to: The record the link points to.
         :return: The new :class:`RecordLink` object.
         """
-        record_link = cls(name=name, record_from=record_from, record_to=record_to)
+        record_link = cls(
+            creator=creator, name=name, record_from=record_from, record_to=record_to
+        )
         db.session.add(record_link)
 
         return record_link

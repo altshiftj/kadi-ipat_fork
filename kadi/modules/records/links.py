@@ -39,7 +39,7 @@ def _trigger_record_revisions(record_from, record_to, user):
         signal_resource_change(record_to, user=user)
 
 
-def create_record_link(name, record_from, record_to, user=None):
+def create_record_link(name, record_from, record_to, creator=None):
     """Create a new record link.
 
     Note that this function may issue a database commit.
@@ -47,19 +47,18 @@ def create_record_link(name, record_from, record_to, user=None):
     :param name: The name of the record link.
     :param record_from: The record that is being linked from.
     :param record_to: The record that is being linked to.
-    :param user: (optional) The user performing the link operation. Defaults to the
-        current user.
+    :param creator: (optional) The creator of the record link. Defaults to the current
+        user.
     :return: The created record link.
-    :raises KadiPermissionError: If the user performing the operation does not have the
-        necessary permissions.
+    :raises KadiPermissionError: If the creator does not have the necessary permissions.
     :raises ValueError: When trying to link a record with itself or when the same link
         already exists.
     """
-    user = user if user is not None else current_user
+    creator = creator if creator is not None else current_user
 
-    if not has_permission(user, "link", "record", record_from.id) or not has_permission(
-        user, "link", "record", record_to.id
-    ):
+    if not has_permission(
+        creator, "link", "record", record_from.id
+    ) or not has_permission(creator, "link", "record", record_to.id):
         raise KadiPermissionError("No permission to link records.")
 
     if record_from == record_to:
@@ -79,10 +78,10 @@ def create_record_link(name, record_from, record_to, user=None):
         raise ValueError("Link already exists.")
 
     record_link = RecordLink.create(
-        name=name, record_from=record_from, record_to=record_to
+        creator=creator, name=name, record_from=record_from, record_to=record_to
     )
 
-    _trigger_record_revisions(record_from, record_to, user)
+    _trigger_record_revisions(record_from, record_to, creator)
 
     return record_link
 

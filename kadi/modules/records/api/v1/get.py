@@ -260,17 +260,19 @@ def get_record_links(id, page, per_page, qparams):
         )
 
     if qparams["direction"] == "in":
-        schema = RecordLinkSchema(many=True, exclude=["record_to"])
+        excluded_attr = "record_to"
         record_links = record.linked_from.join(RecordLink.record_from).filter(
             RecordLink.record_from_id.in_(record_ids_query)
         )
     else:
-        schema = RecordLinkSchema(many=True, exclude=["record_from"])
+        excluded_attr = "record_from"
         record_links = record.links_to.join(RecordLink.record_to).filter(
             RecordLink.record_to_id.in_(record_ids_query)
         )
 
-    record_links = (
+    schema = RecordLinkSchema(many=True, exclude=[excluded_attr])
+
+    paginated_record_links = (
         record_links.filter(
             db.or_(
                 RecordLink.name.ilike(f"%{escape_like(qparams['filter'])}%"),
@@ -281,11 +283,10 @@ def get_record_links(id, page, per_page, qparams):
         .order_by(RecordLink.created_at.desc())
         .paginate(page, per_page, False)
     )
-
     data = {
-        "items": schema.dump(record_links.items),
+        "items": schema.dump(paginated_record_links.items),
         **create_pagination_data(
-            record_links.total, page, per_page, id=record.id, **qparams
+            paginated_record_links.total, page, per_page, id=record.id, **qparams
         ),
     }
 

@@ -33,10 +33,10 @@ def test_create_record_link(dummy_user, new_record, new_user):
     prev_timestamp_2 = record_2.last_modified
 
     with pytest.raises(KadiPermissionError):
-        create_record_link(name, record_1, record_2, user=new_user())
+        create_record_link(name, record_1, record_2, creator=new_user())
 
     with pytest.raises(ValueError) as e:
-        create_record_link(name, record_1, record_1, user=dummy_user)
+        create_record_link(name, record_1, record_1, creator=dummy_user)
         assert str(e) == "Cannot link record with itself."
 
     assert record_1.last_modified == prev_timestamp_1
@@ -44,7 +44,7 @@ def test_create_record_link(dummy_user, new_record, new_user):
     assert record_1.revisions.count() == 1
     assert record_2.revisions.count() == 1
 
-    assert create_record_link(name, record_1, record_2, user=dummy_user).name == name
+    assert create_record_link(name, record_1, record_2, creator=dummy_user).name == name
 
     assert record_1.last_modified != prev_timestamp_1
     assert record_2.last_modified != prev_timestamp_2
@@ -55,7 +55,7 @@ def test_create_record_link(dummy_user, new_record, new_user):
     prev_timestamp_2 = record_2.last_modified
 
     with pytest.raises(ValueError) as e:
-        create_record_link(name, record_1, record_2, user=dummy_user)
+        create_record_link(name, record_1, record_2, creator=dummy_user)
         assert str(e) == "Link already exists."
 
     assert record_1.last_modified == prev_timestamp_1
@@ -69,8 +69,8 @@ def test_update_record_link(dummy_user, new_record, new_user):
     record_1 = new_record()
     record_2 = new_record()
 
-    record_link = create_record_link("test", record_1, record_2, user=dummy_user)
-    create_record_link("test2", record_1, record_2, user=dummy_user)
+    record_link = create_record_link("test", record_1, record_2, creator=dummy_user)
+    create_record_link("test2", record_1, record_2, creator=dummy_user)
 
     prev_timestamp_1 = record_1.last_modified
     prev_timestamp_2 = record_2.last_modified
@@ -105,7 +105,7 @@ def test_remove_record_link(dummy_user, new_record, new_user):
     record_1 = new_record()
     record_2 = new_record()
 
-    record_link = create_record_link("test", record_1, record_2, user=dummy_user)
+    record_link = create_record_link("test", record_1, record_2, creator=dummy_user)
 
     prev_timestamp_1 = record_1.last_modified
     prev_timestamp_2 = record_2.last_modified
@@ -134,7 +134,7 @@ def test_get_permitted_record_links(dummy_record, dummy_user, new_record, new_us
     # Link a new record with the dummy record, but give the new user only access to the
     # dummy record.
     record_link = create_record_link(
-        "test", dummy_record, new_record(), user=dummy_user
+        "test", dummy_record, new_record(), creator=dummy_user
     )
     add_role(user, "record", dummy_record.id, "member")
 
@@ -153,7 +153,7 @@ def test_get_permitted_record_links(dummy_record, dummy_user, new_record, new_us
 def test_get_record_links_graph(dummy_record, dummy_user, new_record):
     """Test if record link graph data is generated correctly."""
     record = new_record()
-    record_link = create_record_link("test", dummy_record, record, user=dummy_user)
+    record_link = create_record_link("test", dummy_record, record, creator=dummy_user)
 
     data = get_record_links_graph(dummy_record, user=dummy_user)
 

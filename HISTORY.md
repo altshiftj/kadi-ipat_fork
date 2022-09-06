@@ -6,6 +6,10 @@
 
 * Added functionality to load "Extras" templates within nested values in the
   metadata editor.
+* Newly created record links will now store a reference to their creator, which
+  will also be included as `creator` in all relevant API endpoints. For
+  existing record links, the creator of the outgoing record of each link will
+  be used.
 
 **Changes**
 

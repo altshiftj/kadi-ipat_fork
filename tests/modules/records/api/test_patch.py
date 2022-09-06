@@ -43,7 +43,7 @@ def test_edit_record_link(
 ):
     """Test the "api.edit_record_link" endpoint."""
     record_link = create_record_link(
-        "test", dummy_record, new_record(), user=dummy_user
+        "test", dummy_record, new_record(), creator=dummy_user
     )
 
     response = api_client(dummy_access_token).patch(

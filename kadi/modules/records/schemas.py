@@ -214,10 +214,6 @@ class RecordLinkSchema(KadiSchema):
 
     id = fields.Integer(required=True)
 
-    record_from = fields.Nested(RecordSchema, dump_only=True)
-
-    record_to = fields.Nested(RecordSchema, required=True)
-
     name = NonEmptyString(
         required=True,
         filters=[normalize],
@@ -228,9 +224,22 @@ class RecordLinkSchema(KadiSchema):
 
     last_modified = fields.DateTime(dump_only=True)
 
+    creator = fields.Nested(UserSchema, dump_only=True)
+
+    record_from = fields.Nested(RecordSchema, dump_only=True)
+
+    record_to = fields.Nested(RecordSchema, required=True)
+
     _links = fields.Method("_generate_links")
 
     _actions = fields.Method("_generate_actions")
+
+    @post_dump
+    def _post_dump(self, data, **kwargs):
+        if "creator" in data and not check_access_token_scopes("user.read"):
+            del data["creator"]
+
+        return data
 
     def _generate_links(self, obj):
         return {

@@ -539,9 +539,8 @@ def _get_dict_data(record, export_filter, user):
 
             schema = RecordLinkSchema(
                 exclude=[
-                    "_actions",
-                    "_links",
                     exclude_record_field,
+                    *exclude_attrs,
                     *(f"{filter_record_field}.{attr}" for attr in exclude_attrs),
                 ]
             )
