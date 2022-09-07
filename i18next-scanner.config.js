@@ -28,5 +28,10 @@ module.exports = {
       savePath: 'kadi/assets/translations/{{lng}}.json',
     },
     sort: true,
+    trans: {
+      acorn: {
+        ecmaVersion: 2021,
+      }
+    }
   },
 };
