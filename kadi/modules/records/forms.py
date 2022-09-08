@@ -436,6 +436,7 @@ class ChunkForm(KadiForm):
     def __init__(self, chunk_count, chunk_size, *args, **kwargs):
         self.chunk_count = chunk_count
         self.chunk_size = chunk_size
+
         super().__init__(*args, **kwargs)
 
     def validate_index(self, index):

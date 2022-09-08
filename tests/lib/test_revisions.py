@@ -77,7 +77,7 @@ def test_object_revision_schema(dummy_record, dummy_user):
     revision = dummy_record.ordered_revisions.first()
 
     schema = ObjectRevisionSchema(
-        schema=RecordRevisionSchema,
+        RecordRevisionSchema,
         api_endpoint="api.get_record_revision",
         view_endpoint="records.view_record_revision",
         endpoint_args={"record_id": dummy_record.id},
@@ -87,6 +87,12 @@ def test_object_revision_schema(dummy_record, dummy_user):
     assert data["object_id"] == dummy_record.id
     assert data["data"]["tags"] == ["test"]
     assert data["diff"] == {"tags": {"new": ["test"], "prev": []}}
+
+    # Try to compare the revision with itself.
+    schema = ObjectRevisionSchema(RecordRevisionSchema, compared_revision=revision)
+    data = schema.dump(revision)
+
+    assert data["diff"] == {}
 
 
 def test_get_revision_columns(monkeypatch):

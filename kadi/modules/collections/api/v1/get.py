@@ -330,8 +330,8 @@ def get_collection_revisions(id, page, per_page):
     paginated_revisions = collection.ordered_revisions.paginate(page, per_page, False)
 
     schema = ObjectRevisionSchema(
+        CollectionSchema,
         many=True,
-        schema=CollectionSchema,
         api_endpoint="api.get_collection_revision",
         view_endpoint="collections.view_revision",
         endpoint_args={"collection_id": collection.id},
@@ -349,8 +349,13 @@ def get_collection_revisions(id, page, per_page):
 @bp.get("/collections/<int:collection_id>/revisions/<int:revision_id>")
 @permission_required("read", "collection", "collection_id")
 @scopes_required("collection.read")
+@qparam(
+    "revision",
+    parse=int,
+    description="The ID of a revision to compare with instead of the previous one.",
+)
 @status(200, "Return the revision.")
-def get_collection_revision(collection_id, revision_id):
+def get_collection_revision(collection_id, revision_id, qparams):
     """Get a collection revision.
 
     Will return the revision specified by the given *revision_id* of the collection
@@ -361,8 +366,16 @@ def get_collection_revision(collection_id, revision_id):
         Collection.revision_class.id == revision_id
     ).first_or_404()
 
+    compared_revision = None
+
+    if qparams["revision"]:
+        compared_revision = collection.revisions.filter(
+            Collection.revision_class.id == qparams["revision"]
+        ).first()
+
     schema = ObjectRevisionSchema(
-        schema=CollectionSchema,
+        CollectionSchema,
+        compared_revision=compared_revision,
         api_endpoint="api.get_collection_revision",
         view_endpoint="collections.view_revision",
         endpoint_args={"collection_id": collection.id},

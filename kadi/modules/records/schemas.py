@@ -135,6 +135,7 @@ class RecordSchema(KadiSchema):
         **kwargs,
     ):
         super().__init__(**kwargs)
+
         self.previous_record = previous_record
         self.linked_collection = linked_collection
         self.check_identifier = check_identifier
@@ -351,6 +352,7 @@ class FileSchema(KadiSchema):
 
     def __init__(self, record=None, previous_file=None, **kwargs):
         super().__init__(**kwargs)
+
         self.record = record
         self.previous_file = previous_file
 

@@ -202,8 +202,8 @@ def get_template_revisions(id, page, per_page):
     paginated_revisions = template.ordered_revisions.paginate(page, per_page, False)
 
     schema = ObjectRevisionSchema(
+        TemplateSchema,
         many=True,
-        schema=TemplateSchema,
         api_endpoint="api.get_template_revision",
         view_endpoint="templates.view_revision",
         endpoint_args={"template_id": template.id},
@@ -221,8 +221,13 @@ def get_template_revisions(id, page, per_page):
 @bp.get("/templates/<int:template_id>/revisions/<int:revision_id>")
 @permission_required("read", "template", "template_id")
 @scopes_required("template.read")
+@qparam(
+    "revision",
+    parse=int,
+    description="The ID of a revision to compare with instead of the previous one.",
+)
 @status(200, "Return the revision.")
-def get_template_revision(template_id, revision_id):
+def get_template_revision(template_id, revision_id, qparams):
     """Get a template revision.
 
     Will return the revision specified by the given *revision_id* of the template
@@ -233,8 +238,16 @@ def get_template_revision(template_id, revision_id):
         Template.revision_class.id == revision_id
     ).first_or_404()
 
+    compared_revision = None
+
+    if qparams["revision"]:
+        compared_revision = template.revisions.filter(
+            Template.revision_class.id == qparams["revision"]
+        ).first()
+
     schema = ObjectRevisionSchema(
-        schema=TemplateSchema,
+        TemplateSchema,
+        compared_revision=compared_revision,
         api_endpoint="api.get_template_revision",
         view_endpoint="templates.view_revision",
         endpoint_args={"template_id": template.id},

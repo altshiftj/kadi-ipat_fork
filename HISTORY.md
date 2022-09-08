@@ -10,6 +10,11 @@
   will also be included as `creator` in all relevant API endpoints. For
   existing record links, the creator of the outgoing record of each link will
   be used.
+* Added a `revision` query parameter to all API endpoints for retrieving single
+  resource revisions, which can be used to specify a particular revision to
+  compare the current revision with.
+* Added functionality to the revision overview pages to compare the current
+  revision to the latest one.
 
 **Changes**
 
@@ -20,7 +25,8 @@
 
 **Fixes**
 
-* Record link revisions are now updated directly if a linked record is deleted.
+* Record link revisions are now updated directly if a linked record is
+  (permanently) deleted.
 
 ## 0.27.0 (2022-08-23)
 

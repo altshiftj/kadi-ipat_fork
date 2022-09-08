@@ -113,6 +113,7 @@ class CollectionSchema(KadiSchema):
         **kwargs,
     ):
         super().__init__(**kwargs)
+
         self.previous_collection = previous_collection
         self.linked_record = linked_record
         self.parent_collection = parent_collection

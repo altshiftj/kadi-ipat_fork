@@ -30,7 +30,7 @@ class KadiSchema(Schema):
     """Base class for all schemas.
 
     :param _internal: (optional) Flag indicating whether additional data that's only
-        relevant for internal usage should be included when serializing objects. If not
+        relevant for internal use should be included when serializing objects. If not
         set, the value returned by :func:`kadi.lib.api.utils.is_internal_api_request`
         will be taken instead. Note that this flag will generally not get passed
         automatically to any nested schemas.

@@ -170,8 +170,8 @@ def get_group_revisions(id, page, per_page):
     paginated_revisions = group.ordered_revisions.paginate(page, per_page, False)
 
     schema = ObjectRevisionSchema(
+        GroupSchema,
         many=True,
-        schema=GroupSchema,
         api_endpoint="api.get_group_revision",
         view_endpoint="groups.view_revision",
         endpoint_args={"group_id": group.id},
@@ -189,8 +189,13 @@ def get_group_revisions(id, page, per_page):
 @bp.get("/groups/<int:group_id>/revisions/<int:revision_id>")
 @permission_required("read", "group", "group_id")
 @scopes_required("group.read")
+@qparam(
+    "revision",
+    parse=int,
+    description="The ID of a revision to compare with instead of the previous one.",
+)
 @status(200, "Return the revision.")
-def get_group_revision(group_id, revision_id):
+def get_group_revision(group_id, revision_id, qparams):
     """Get a group revision.
 
     Will return the revision specified by the given *revision_id* of the group specified
@@ -201,8 +206,16 @@ def get_group_revision(group_id, revision_id):
         Group.revision_class.id == revision_id
     ).first_or_404()
 
+    compared_revision = None
+
+    if qparams["revision"]:
+        compared_revision = group.revisions.filter(
+            Group.revision_class.id == qparams["revision"]
+        ).first()
+
     schema = ObjectRevisionSchema(
-        schema=GroupSchema,
+        GroupSchema,
+        compared_revision=compared_revision,
         api_endpoint="api.get_group_revision",
         view_endpoint="groups.view_revision",
         endpoint_args={"group_id": group.id},

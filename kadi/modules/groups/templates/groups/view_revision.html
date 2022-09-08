@@ -29,8 +29,9 @@
 
   <div class="card">
     <div class="card-body">
-      <revision-info endpoint="{{ url_for('api.get_group_revision', group_id=group.id, revision_id=revision.id) }}">
-      </revision-info>
+      <revision-item endpoint="{{ url_for('api.get_group_revision', group_id=group.id, revision_id=revision.id) }}"
+                     :latest-revision="{{ group.ordered_revisions.first().id }}">
+      </revision-item>
     </div>
   </div>
 {% endblock %}

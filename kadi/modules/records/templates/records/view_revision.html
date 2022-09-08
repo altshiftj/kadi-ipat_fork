@@ -35,12 +35,13 @@
   <div class="card">
     <div class="card-body">
       {% if revision.model_class.__tablename__ == "record" %}
-        <revision-info endpoint="{{ url_for('api.get_record_revision', record_id=record.id,
-                                            revision_id=revision.id) }}">
-        </revision-info>
+        <revision-item endpoint="{{ url_for('api.get_record_revision', record_id=record.id, revision_id=revision.id) }}"
+                       :latest-revision="{{ record.ordered_revisions.first().id }}">
+        </revision-item>
       {% else %}
-        <revision-info endpoint="{{ url_for('api.get_file_revision', record_id=record.id, revision_id=revision.id) }}">
-        </revision-info>
+        <revision-item endpoint="{{ url_for('api.get_file_revision', record_id=record.id, revision_id=revision.id) }}"
+                       :latest-revision="{{ revision.file.ordered_revisions.first().id }}">
+        </revision-item>
       {% endif %}
     </div>
   </div>

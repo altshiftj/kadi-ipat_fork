@@ -96,6 +96,7 @@ class TemplateSchema(KadiSchema):
 
     def __init__(self, previous_template=None, template_type=None, **kwargs):
         super().__init__(**kwargs)
+
         self.previous_template = previous_template
         self.template_type = template_type
 

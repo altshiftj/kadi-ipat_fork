@@ -71,7 +71,7 @@
               <i class="fa-solid fa-eye"></i> {{ $t('View revision') }}
             </a>
           </div>
-          <div class="col-md-3 d-md-flex justify-content-end">
+          <div class="col-md-3 text-md-right">
             <small class="text-muted">
               <from-now :timestamp="revision.revision.timestamp"></from-now>
             </small>

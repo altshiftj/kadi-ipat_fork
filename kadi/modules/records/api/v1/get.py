@@ -444,8 +444,8 @@ def get_record_revisions(id, page, per_page):
     paginated_revisions = record.ordered_revisions.paginate(page, per_page, False)
 
     schema = ObjectRevisionSchema(
+        RecordRevisionSchema,
         many=True,
-        schema=RecordRevisionSchema,
         api_endpoint="api.get_record_revision",
         view_endpoint="records.view_record_revision",
         endpoint_args={"record_id": record.id},
@@ -463,8 +463,13 @@ def get_record_revisions(id, page, per_page):
 @bp.get("/records/<int:record_id>/revisions/<int:revision_id>")
 @permission_required("read", "record", "record_id")
 @scopes_required("record.read")
+@qparam(
+    "revision",
+    parse=int,
+    description="The ID of a revision to compare with instead of the previous one.",
+)
 @status(200, "Return the record revision.")
-def get_record_revision(record_id, revision_id):
+def get_record_revision(record_id, revision_id, qparams):
     """Get a record revision.
 
     Will return the record revision specified by the given *revision_id* of the record
@@ -475,8 +480,16 @@ def get_record_revision(record_id, revision_id):
         Record.revision_class.id == revision_id
     ).first_or_404()
 
+    compared_revision = None
+
+    if qparams["revision"]:
+        compared_revision = record.revisions.filter(
+            Record.revision_class.id == qparams["revision"]
+        ).first()
+
     schema = ObjectRevisionSchema(
-        schema=RecordRevisionSchema,
+        RecordRevisionSchema,
+        compared_revision=compared_revision,
         api_endpoint="api.get_record_revision",
         view_endpoint="records.view_record_revision",
         endpoint_args={"record_id": record.id},
@@ -641,8 +654,8 @@ def get_file_revisions(id, page, per_page):
     )
 
     schema = ObjectRevisionSchema(
+        FileSchema,
         many=True,
-        schema=FileSchema,
         api_endpoint="api.get_file_revision",
         view_endpoint="records.view_file_revision",
         endpoint_args={"record_id": record.id},
@@ -660,8 +673,13 @@ def get_file_revisions(id, page, per_page):
 @bp.get("/records/<int:record_id>/files/revisions/<int:revision_id>")
 @permission_required("read", "record", "record_id")
 @scopes_required("record.read")
+@qparam(
+    "revision",
+    parse=int,
+    description="The ID of a revision to compare with instead of the previous one.",
+)
 @status(200, "Return the file revision.")
-def get_file_revision(record_id, revision_id):
+def get_file_revision(record_id, revision_id, qparams):
     """Get a file revision.
 
     Will return the file revision specified by the given *revision_id* of the record
@@ -674,15 +692,22 @@ def get_file_revision(record_id, revision_id):
         return json_error_response(404)
 
     view_file_url = None
-    file = File.query.get(revision.file.id)
 
-    if file.state == FileState.ACTIVE:
+    if revision.file.state == FileState.ACTIVE:
         view_file_url = url_for(
-            "records.view_file", record_id=record.id, file_id=file.id
+            "records.view_file", record_id=record.id, file_id=revision.file.id
         )
 
+    compared_revision = None
+
+    if qparams["revision"]:
+        compared_revision = revision.file.revisions.filter(
+            File.revision_class.id == qparams["revision"]
+        ).first()
+
     schema = ObjectRevisionSchema(
-        schema=FileSchema,
+        FileSchema,
+        compared_revision=compared_revision,
         api_endpoint="api.get_file_revision",
         view_endpoint="records.view_file_revision",
         endpoint_args={"record_id": record.id},

@@ -29,9 +29,10 @@
 
   <div class="card">
     <div class="card-body">
-      <revision-info endpoint="{{ url_for('api.get_template_revision', template_id=template.id,
-                                          revision_id=revision.id) }}">
-      </revision-info>
+      <revision-item endpoint="{{ url_for('api.get_template_revision', template_id=template.id,
+                                          revision_id=revision.id) }}"
+                     :latest-revision="{{ template.ordered_revisions.first().id }}">
+      </revision-item>
     </div>
   </div>
 {% endblock %}

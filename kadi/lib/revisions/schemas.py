@@ -44,17 +44,18 @@ class RevisionSchema(KadiSchema):
 class ObjectRevisionSchema(KadiSchema):
     """Schema to represent specific object revisions.
 
-    See :class:`.Revision`.
-
-    :param schema: (optional) The schema to represent the revisioned object with.
+    :param schema: The schema to represent the object revisions with.
+    :param compared_revision: (optional) Another revision object to compare the object
+        revisions with. By default, the comparison always uses the previous object
+        revision, if applicable.
     :param api_endpoint: (optional) An API endpoint to retrieve the current object
         revision.
     :param view_endpoint: (optional) An endpoint to view the current object revision.
-        Only relevant for internal usage.
+        Only relevant for internal use.
     :param endpoint_args: (optional) Additional keyword arguments to append to the API
         and/or view endpoints when building the corresponding URL.
     :param view_object_url: (optional) A URL to view the actual object the current
-        revision refers to. Currently only relevant for internal use.
+        revision refers to. Only relevant for internal use.
     """
 
     id = fields.Integer(dump_only=True)
@@ -71,7 +72,8 @@ class ObjectRevisionSchema(KadiSchema):
 
     def __init__(
         self,
-        schema=None,
+        schema,
+        compared_revision=None,
         api_endpoint=None,
         view_endpoint=None,
         endpoint_args=None,
@@ -79,7 +81,9 @@ class ObjectRevisionSchema(KadiSchema):
         **kwargs,
     ):
         super().__init__(**kwargs)
+
         self.schema = schema
+        self.compared_revision = compared_revision
         self.api_endpoint = api_endpoint
         self.view_endpoint = view_endpoint
         self.endpoint_args = endpoint_args if endpoint_args is not None else {}
@@ -103,32 +107,41 @@ class ObjectRevisionSchema(KadiSchema):
         return str(object_id) if isinstance(object_id, UUID) else object_id
 
     def _generate_data(self, obj):
-        if self.schema is None:
-            return None
-
         cols, rels = get_revision_columns(obj.model_class)
         schema = self.schema(only=cols + [rel[0] for rel in rels])
 
         return schema.dump(obj)
 
     def _generate_diff(self, obj):
-        if self.schema is None:
-            return None
-
         cols, rels = get_revision_columns(obj.model_class)
         schema = self.schema(only=cols + [rel[0] for rel in rels])
 
-        data = schema.dump(obj)
-        prev_data = schema.dump(obj.parent) if obj.parent else {}
+        compared_revision = (
+            self.compared_revision if self.compared_revision is not None else obj.parent
+        )
+
+        revision_data = schema.dump(obj)
+        compared_data = (
+            schema.dump(compared_revision) if compared_revision is not None else {}
+        )
+
+        # If the compared revision is newer than the current revision, we switch the
+        # data in order to create a "correct" diff, in terms of which values are taken
+        # as the new and previous ones.
+        if (
+            compared_revision is not None
+            and compared_revision.revision.timestamp > obj.revision.timestamp
+        ):
+            revision_data, compared_data = compared_data, revision_data
 
         diff = {}
 
-        for key, value in data.items():
-            prev_value = prev_data.get(key)
+        for key, revision_value in revision_data.items():
+            compared_value = compared_data.get(key)
 
             # A simple comparison should be sufficient after the deserialization.
-            if value != prev_value:
-                diff[key] = {"new": value, "prev": prev_value}
+            if revision_value != compared_value:
+                diff[key] = {"new": revision_value, "prev": compared_value}
 
         return diff
 
