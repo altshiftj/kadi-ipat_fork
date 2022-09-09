@@ -1,4 +1,4 @@
-{# Copyright 2020 Karlsruhe Institute of Technology
+{# Copyright 2022 Karlsruhe Institute of Technology
  #
  # Licensed under the Apache License, Version 2.0 (the "License");
  # you may not use this file except in compliance with the License.
@@ -12,26 +12,6 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<p>
-  <i class="fa-solid mr-1 {% if resource.visibility == 'public' %}fa-lock-open{% else %}fa-lock{% endif %}"></i>
-  <span class="h5 font-weight-bold wb-break-all">{{ resource.title }}</span>
-</p>
-<p>
-  @{{ resource.identifier }}
-  <br>
-  <small class="text-muted">{% trans %}Persistent ID:{% endtrans %} {{ resource.id }}</small>
-</p>
-<br>
-<div class="my-3">
-  {% if resource.description %}
-    <markdown-preview input="{{ resource.description }}"></markdown-preview>
-  {% else %}
-    <p>
-      <em class="text-muted">{% trans %}No description.{% endtrans %}</em>
-    </p>
-  {% endif %}
-</div>
-<hr>
 <div class="d-md-flex justify-content-between align-items-center">
   <div class="mb-3 mb-md-0">
     {% trans %}Created by{% endtrans %}

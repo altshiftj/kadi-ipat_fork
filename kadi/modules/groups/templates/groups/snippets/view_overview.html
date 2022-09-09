@@ -42,7 +42,7 @@
        src="{{ url_for('api.preview_group_image', id=group.id) }}">
 {% endif %}
 
-{% snippet "resources/basic_info", resource=group %}
+{% snippet "resources/basic_content", resource=group %}
 
 <hr>
 <resource-permissions-view title="{% trans %}Members{% endtrans %}"

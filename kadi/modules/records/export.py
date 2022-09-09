@@ -436,8 +436,17 @@ class RecordPDF(PDF):
                 )
                 self.set_font()
                 self.set_text_color(r=150, g=150, b=150)
+                # Just take the outgoing record as a base for the link overview URL.
                 self.multi_cell(
-                    link_width, txt=record_link.name, align="C", new_y="TOP"
+                    link_width,
+                    txt=record_link.name,
+                    link=url_for(
+                        "records.view_record_link",
+                        record_id=record_link.record_from_id,
+                        link_id=record_link.id,
+                    ),
+                    align="C",
+                    new_y="TOP",
                 )
                 self.set_text_color(r=0, g=0, b=0)
 

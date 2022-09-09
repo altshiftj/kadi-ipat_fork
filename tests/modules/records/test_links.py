@@ -15,8 +15,11 @@ import pytest
 
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import add_role
+from kadi.lib.web import url_for
+from kadi.modules.records.core import update_record
 from kadi.modules.records.links import create_record_link
 from kadi.modules.records.links import get_permitted_record_links
+from kadi.modules.records.links import get_record_changes
 from kadi.modules.records.links import get_record_links_graph
 from kadi.modules.records.links import remove_record_link
 from kadi.modules.records.links import update_record_link
@@ -150,6 +153,45 @@ def test_get_permitted_record_links(dummy_record, dummy_user, new_record, new_us
     ).all()
 
 
+def test_get_record_changes(dummy_record, dummy_user, new_file, new_record):
+    """Test if changes in records after linking them are determined correctly."""
+    record = new_record()
+    record_link = create_record_link("test", dummy_record, record, creator=dummy_user)
+
+    # The corresponding revisions after creating the link.
+    dummy_record_revision = dummy_record.ordered_revisions.first()
+    record_revision = record.ordered_revisions.first()
+
+    changes = get_record_changes(record_link)
+
+    assert changes == {
+        dummy_record.id: {
+            "record": {"count": 0, "revision": dummy_record_revision},
+            "files": {"count": 0},
+        },
+        record.id: {
+            "record": {"count": 0, "revision": record_revision},
+            "files": {"count": 0},
+        },
+    }
+
+    update_record(dummy_record, identifier="test", user=dummy_user)
+    new_file(record=record)
+
+    changes = get_record_changes(record_link)
+
+    assert changes == {
+        dummy_record.id: {
+            "record": {"count": 1, "revision": dummy_record_revision},
+            "files": {"count": 0},
+        },
+        record.id: {
+            "record": {"count": 0, "revision": record_revision},
+            "files": {"count": 1},
+        },
+    }
+
+
 def test_get_record_links_graph(dummy_record, dummy_user, new_record):
     """Test if record link graph data is generated correctly."""
     record = new_record()
@@ -166,5 +208,10 @@ def test_get_record_links_graph(dummy_record, dummy_user, new_record):
             "name_full": record_link.name,
             "link_index": 1,
             "link_length": len(record_link.name),
+            "url": url_for(
+                "records.view_record_link",
+                record_id=dummy_record.id,
+                link_id=record_link.id,
+            ),
         }
     ]

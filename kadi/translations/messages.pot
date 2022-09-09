@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-09-01 14:06+0200\n"
+"POT-Creation-Date: 2022-09-09 20:02+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -31,6 +31,18 @@ msgid ""
 "that can be specified for a record, including its generic extra metadata,"
 " and can be selected when creating a new record."
 msgstr ""
+
+#, python-format
+msgid "%(num)d new file revision"
+msgid_plural "%(num)d new file revisions"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)d new record revision"
+msgid_plural "%(num)d new record revisions"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "A confirmation email has been sent."
 msgstr ""
@@ -340,6 +352,9 @@ msgid "Collections shared with this user"
 msgstr ""
 
 msgid "Common groups"
+msgstr ""
+
+msgid "Compare changes"
 msgstr ""
 
 msgid "Condition"
@@ -1059,6 +1074,15 @@ msgstr ""
 msgid "Linked records"
 msgstr ""
 
+msgid ""
+"Linking resources requires link permission in both resources that should "
+"be linked together. Note that users still won't be able to view any "
+"linked resources if they have no explicit permission to do so. However, a"
+" very limited subset of information about record links (the ID of the "
+"linked record and the link name) will always be shown as part of the "
+"record revisions."
+msgstr ""
+
 msgid "Links"
 msgstr ""
 
@@ -1305,13 +1329,6 @@ msgid ""
 " must also be revoked on the service's website."
 msgstr ""
 
-msgid ""
-"Note that users still won't be able to view any linked resources if they "
-"have no explicit permission to do so. However, a very limited subset of "
-"information about record links (the ID of the linked record and the link "
-"name) will always be shown as part of the record revisions."
-msgstr ""
-
 msgid "OR"
 msgstr ""
 
@@ -1474,6 +1491,9 @@ msgid "Record created successfully."
 msgstr ""
 
 msgid "Record deleted successfully."
+msgstr ""
+
+msgid "Record link"
 msgstr ""
 
 msgid "Record links"
@@ -1929,13 +1949,15 @@ msgid ""
 " your account."
 msgstr ""
 
+msgid "This record has changed since being linked"
+msgstr ""
+
 #, python-format
 msgid ""
-"This tab provides a history of changes to a record's metadata, files and "
-"links to other records. By clicking on %(em_open)sView "
+"This tab provides a history of changes to a record's metadata, file "
+"metadata and links to other records. By clicking on %(em_open)sView "
 "revision%(em_close)s of a revision item, a separate view will open, "
-"providing a detailed overview of the changes that prompted the creation "
-"of this revision."
+"providing a more detailed overview of the corresponding revision."
 msgstr ""
 
 msgid ""
@@ -1993,9 +2015,10 @@ msgid ""
 "represent logical groupings of multiple records, while links between "
 "records can specify their relationship. The latter can also contain "
 "additional metadata, which currently includes the name or type of the "
-"link and a timestamp. Furthermore, record links can be visualized in an "
-"interactive graph. Linking resources requires link permission in both "
-"resources that should be linked together."
+"link and a timestamp. Record links can also be visualized in an "
+"interactive graph. Clicking on a record link leads to a separate view, "
+"which provides a more detailed overview of the link and the associated "
+"records."
 msgstr ""
 
 msgid ""
@@ -2120,6 +2143,9 @@ msgid "View all"
 msgstr ""
 
 msgid "View all links"
+msgstr ""
+
+msgid "View revisions"
 msgstr ""
 
 msgid "View this collection."

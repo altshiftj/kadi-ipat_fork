@@ -15,6 +15,9 @@
   compare the current revision with.
 * Added functionality to the revision overview pages to compare the current
   revision to the latest one.
+* Added a new overview page for record links, which also includes information
+  about whether there have been changes in the corresponding records since
+  being linked.
 
 **Changes**
 

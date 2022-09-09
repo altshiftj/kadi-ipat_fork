@@ -34,11 +34,14 @@ from .forms import LinkCollectionsForm
 from .forms import LinkRecordForm
 from .forms import NewRecordForm
 from .links import create_record_link
+from .links import get_record_changes
 from .models import File
 from .models import FileState
 from .models import Record
+from .models import RecordLink
 from .schemas import FileSchema
 from kadi.ext.db import db
+from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.exceptions import KadiValidationError
 from kadi.lib.permissions.core import get_permitted_objects
@@ -301,6 +304,35 @@ def publish_record(id, provider):
     )
 
 
+@bp.get("/<int:record_id>/links/<int:link_id>")
+@permission_required("read", "record", "record_id")
+def view_record_link(record_id, link_id):
+    """Page to view a record link."""
+    record = Record.query.get_active_or_404(record_id)
+    record_link = RecordLink.query.get_or_404(link_id)
+
+    if record.id not in {record_link.record_from_id, record_link.record_to_id}:
+        abort(404)
+
+    if record_link.record_from_id == record.id:
+        linked_record_id = record_link.record_to_id
+    else:
+        linked_record_id = record_link.record_from_id
+
+    if not has_permission(current_user, "read", "record", linked_record_id):
+        abort(403)
+
+    record_changes = get_record_changes(record_link)
+
+    return render_template(
+        "records/view_record_link.html",
+        title=_("Record link"),
+        record=record,
+        record_link=record_link,
+        record_changes=record_changes,
+    )
+
+
 @bp.route("/<int:id>/links", methods=["GET", "POST"])
 @permission_required("link", "record", "id")
 @qparam("tab", default="records")
@@ -409,7 +441,8 @@ def add_files(id, qparams):
 
 @bp.get("/<int:record_id>/revisions/<int:revision_id>")
 @permission_required("read", "record", "record_id")
-def view_record_revision(record_id, revision_id):
+@qparam("compare_latest", default=False, parse=parse_boolean_string)
+def view_record_revision(record_id, revision_id, qparams):
     """Page to view a specific revision of a record."""
     record = Record.query.get_active_or_404(record_id)
     revision = record.revisions.filter(
@@ -421,6 +454,7 @@ def view_record_revision(record_id, revision_id):
         title=_("Revision"),
         record=record,
         revision=revision,
+        js_resources={"compare_latest": qparams["compare_latest"]},
     )
 
 

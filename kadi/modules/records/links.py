@@ -13,15 +13,19 @@
 # limitations under the License.
 from flask_login import current_user
 
+from .models import File
 from .models import Record
 from .models import RecordLink
 from .models import RecordState
+from .schemas import RecordRevisionSchema
 from kadi.ext.db import db
 from kadi.lib.conversion import truncate
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.revisions.core import create_revision
+from kadi.lib.revisions.models import Revision
+from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.web import url_for
 from kadi.plugins.utils import signal_resource_change
 
@@ -206,6 +210,102 @@ def get_permitted_record_links(record_or_id, direction=None, user=None):
     return RecordLink.query.filter(db.or_(*filters))
 
 
+def get_record_changes(record_link):
+    """Get all changes of linked records since the given record link was created.
+
+    The changes are based on the record and file revisions of the two linked records
+    that were triggered after the record link was initially created.
+
+    :param record_link: The record link representing the two linked records whose
+        changes should be collected.
+    :return: The changes of the linked records, consisting of the amount of new record
+        and file revisions for each record. For the record revisions, the revision at
+        the point of creation of the record link will also be included. The changes are
+        returned as a dictionary in the following form:
+
+        .. code-block:: python3
+
+            {
+                <record_from_id>: {
+                    "record": {
+                        "count": 0,
+                        "revision": <revision>,
+                    },
+                    "files": {
+                        "count": 0,
+                    },
+                },
+                <record_to_id>: {
+                    "record": {
+                        "count": 1,
+                        "revision": <revision>,
+                    },
+                    "files": {
+                        "count": 2,
+                    },
+                },
+            }
+    """
+    changes = {}
+
+    for record in [record_link.record_from, record_link.record_to]:
+        num_revisions = record.ordered_revisions.filter(
+            Revision.timestamp > record_link.created_at
+        ).count()
+
+        nearest_revision = record.ordered_revisions.filter(
+            Revision.timestamp < record_link.created_at
+        ).first()
+
+        # Due to the creation of record links also triggering new revisions, the child
+        # of the nearest revision is actually the correct one. However, as record link
+        # revisions were added later to the existing revisions, previous links might
+        # appear together with other changes in a single revision, which needs to be
+        # taken into account.
+        if nearest_revision is not None and nearest_revision.child is not None:
+            schema = ObjectRevisionSchema(RecordRevisionSchema, only=["diff"])
+            diff = schema.dump(nearest_revision.child)["diff"]
+
+            # Check if the diff only contains a single change related to creating a
+            # single record link, in which case the child revision is taken instead.
+            if len(diff) == 1:
+                link_revision_key = None
+
+                if "links_to" in diff:
+                    link_revision_key = "links_to"
+                elif "linked_from" in diff:
+                    link_revision_key = "linked_from"
+
+                if link_revision_key is not None:
+                    link_revision = diff[link_revision_key]
+
+                    if len(link_revision["new"]) - len(link_revision["prev"]) == 1:
+                        nearest_revision = nearest_revision.child
+                        # Also adjust the total number of revisions accordingly.
+                        num_revisions -= 1
+
+        changes[record.id] = {
+            "record": {
+                "count": num_revisions,
+                "revision": nearest_revision,
+            }
+        }
+
+        num_revisions = (
+            File.revision_class.query.join(File)
+            .join(Revision)
+            .order_by(Revision.timestamp.desc())
+            .filter(
+                File.record_id == record.id, Revision.timestamp > record_link.created_at
+            )
+            .count()
+        )
+
+        changes[record.id]["files"] = {"count": num_revisions}
+
+    return changes
+
+
 def _append_node(nodes, record):
     nodes.append(
         {
@@ -293,6 +393,12 @@ def _collect_link_data(
                 "name_full": record_link.name,
                 "link_index": link_index,
                 "link_length": link_length,
+                # Just take the outgoing record as a base for the link overview URL.
+                "url": url_for(
+                    "records.view_record_link",
+                    record_id=record_link.record_from_id,
+                    link_id=record_link.id,
+                ),
             }
         )
 

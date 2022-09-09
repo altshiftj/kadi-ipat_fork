@@ -211,6 +211,10 @@ class RecordLinkSchema(KadiSchema):
     """Schema to represent record links.
 
     See :class:`.RecordLink`.
+
+    :param current_record: (optional) The current record in whose context the record
+        links are being serialized, in order to generate corresponding URLs to view each
+        record link. Only relevant for internal use.
     """
 
     id = fields.Integer(required=True)
@@ -235,6 +239,10 @@ class RecordLinkSchema(KadiSchema):
 
     _actions = fields.Method("_generate_actions")
 
+    def __init__(self, current_record=None, **kwargs):
+        super().__init__(**kwargs)
+        self.current_record = current_record
+
     @post_dump
     def _post_dump(self, data, **kwargs):
         if "creator" in data and not check_access_token_scopes("user.read"):
@@ -243,11 +251,20 @@ class RecordLinkSchema(KadiSchema):
         return data
 
     def _generate_links(self, obj):
-        return {
+        links = {
             "self": url_for(
                 "api.get_record_link", record_id=obj.record_from_id, link_id=obj.id
             )
         }
+
+        if self._internal and self.current_record is not None:
+            links["view"] = url_for(
+                "records.view_record_link",
+                record_id=self.current_record.id,
+                link_id=obj.id,
+            )
+
+        return links
 
     def _generate_actions(self, obj):
         return {

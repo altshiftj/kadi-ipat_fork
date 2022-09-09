@@ -36,7 +36,11 @@
             <div class="col-lg-10" v-if="link.editing">
               <input class="form-control my-2" v-model.trim="link.name">
             </div>
-            <div class="col-lg-3" v-if="!link.editing">{{ link.name }}</div>
+            <div class="col-lg-3" v-if="!link.editing">
+              <a :href="link._links.view">
+                <strong>{{ link.name }}</strong>
+              </a>
+            </div>
             <div class="col-lg-3" v-if="!link.editing">
               <a :href="direction === 'out' ? link.record_to._links.view : link.record_from._links.view">
                 <basic-resource-info :resource="direction === 'out' ? link.record_to : link.record_from"
@@ -114,7 +118,15 @@ export default {
           .then(() => kadi.alerts.success($t('Record link changed successfully.'), {scrollTo: false}))
           .catch((error) => {
             link.name = link.prevName;
-            kadi.alerts.danger($t('Error changing record link.'), {request: error.request});
+
+            // As the amount of potential errors is limited here, we can just hard code the error handling for now.
+            if (error.request.status === 400) {
+              kadi.alerts.danger($t('Name cannot be longer than {{length}} characters.', {length: 150}));
+            } else if (error.request.status === 409) {
+              kadi.alerts.danger($t('Link already exists.'));
+            } else {
+              kadi.alerts.danger($t('Error changing record link.'), {request: error.request});
+            }
           })
           .finally(() => link.disabled = false);
       }

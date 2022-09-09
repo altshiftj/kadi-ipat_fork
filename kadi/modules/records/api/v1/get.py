@@ -270,7 +270,7 @@ def get_record_links(id, page, per_page, qparams):
             RecordLink.record_to_id.in_(record_ids_query)
         )
 
-    schema = RecordLinkSchema(many=True, exclude=[excluded_attr])
+    schema = RecordLinkSchema(current_record=record, many=True, exclude=[excluded_attr])
 
     paginated_record_links = (
         record_links.filter(
@@ -465,6 +465,7 @@ def get_record_revisions(id, page, per_page):
 @scopes_required("record.read")
 @qparam(
     "revision",
+    default=None,
     parse=int,
     description="The ID of a revision to compare with instead of the previous one.",
 )
@@ -675,6 +676,7 @@ def get_file_revisions(id, page, per_page):
 @scopes_required("record.read")
 @qparam(
     "revision",
+    default=None,
     parse=int,
     description="The ID of a revision to compare with instead of the previous one.",
 )

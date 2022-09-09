@@ -431,13 +431,16 @@ export default {
         });
 
       linkGroup
+        .append('a')
+        .attr('href', (d) => d.url)
         .append('text')
         .text((d) => d.name)
         .attr('class', `link-label-${this.suffix}`)
         .style('font-family', 'sans-serif')
         .style('font-size', '85%')
         .style('text-anchor', 'middle')
-        .style('cursor', 'default')
+        .on('mouseover', (e) => d3.select(e.target).style('fill', '#2c3e50').style('font-size', '100%'))
+        .on('mouseout', (e) => d3.select(e.target).style('fill', 'black').style('font-size', '85%'))
         .append('title')
         .text((d) => d.name_full);
 

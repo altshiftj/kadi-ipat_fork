@@ -36,7 +36,8 @@
     <div class="card-body">
       {% if revision.model_class.__tablename__ == "record" %}
         <revision-item endpoint="{{ url_for('api.get_record_revision', record_id=record.id, revision_id=revision.id) }}"
-                       :latest-revision="{{ record.ordered_revisions.first().id }}">
+                       :latest-revision="{{ record.ordered_revisions.first().id }}"
+                       :compare-latest="kadi.js_resources.compare_latest">
         </revision-item>
       {% else %}
         <revision-item endpoint="{{ url_for('api.get_file_revision', record_id=record.id, revision_id=revision.id) }}"

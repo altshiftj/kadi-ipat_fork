@@ -116,29 +116,9 @@
         {% endif %}
       </div>
       <hr>
-      <div class="d-lg-flex justify-content-between align-items-center">
-        <div class="mb-3 mb-lg-0">
-          {% trans %}Created by{% endtrans %}
-          <identity-popover :user="{{ json_user(file.creator) }}"></identity-popover>
-        </div>
-        <div>
-          <small>
-            {% trans %}Created at{% endtrans %}
-            <local-timestamp timestamp="{{ file.created_at }}"></local-timestamp>
-            <span class="text-muted">
-              (<from-now timestamp="{{ file.created_at }}"></from-now>)
-            </span>
-          </small>
-          <br>
-          <small>
-            {% trans %}Last modified at{% endtrans %}
-            <local-timestamp timestamp="{{ file.last_modified }}"></local-timestamp>
-            <span class="text-muted">
-              (<from-now timestamp="{{ file.last_modified }}"></from-now>)
-            </span>
-          </small>
-        </div>
-      </div>
+
+      {% snippet "resources/creation_info", resource=file %}
+
       <hr>
       <div v-if="previewData">
         {{ template_hook("kadi_get_preview_templates", file=file) }}

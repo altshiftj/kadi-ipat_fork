@@ -129,14 +129,16 @@
         This tab provides an overview of the resources a record is linked with, which includes other records as well as
         collections. Collections represent logical groupings of multiple records, while links between records can
         specify their relationship. The latter can also contain additional metadata, which currently includes the name
-        or type of the link and a timestamp. Furthermore, record links can be visualized in an interactive graph.
-        Linking resources requires link permission in both resources that should be linked together.
+        or type of the link and a timestamp. Record links can also be visualized in an interactive graph. Clicking on a
+        record link leads to a separate view, which provides a more detailed overview of the link and the associated
+        records.
       {% endtrans %}
     </p>
     {% trans trimmed %}
-      Note that users still won't be able to view any linked resources if they have no explicit permission to do so.
-      However, a very limited subset of information about record links (the ID of the linked record and the link name)
-      will always be shown as part of the record revisions.
+      Linking resources requires link permission in both resources that should be linked together. Note that users still
+      won't be able to view any linked resources if they have no explicit permission to do so. However, a very limited
+      subset of information about record links (the ID of the linked record and the link name) will always be shown as
+      part of the record revisions.
     {% endtrans %}
   </dd>
   <dt class="col-xl-2">{% trans %}Permissions{% endtrans %}</dt>
@@ -158,9 +160,9 @@
   <dt class="col-xl-2">{% trans %}Revisions{% endtrans %}</dt>
   <dd class="col-xl-10">
     {% trans em_open="<em>" | safe, em_close="</em>" | safe, trimmed %}
-      This tab provides a history of changes to a record's metadata, files and links to other records. By clicking on {{
-      em_open }}View revision{{ em_close }} of a revision item, a separate view will open, providing a detailed overview
-      of the changes that prompted the creation of this revision.
+      This tab provides a history of changes to a record's metadata, file metadata and links to other records. By
+      clicking on {{ em_open }}View revision{{ em_close }} of a revision item, a separate view will open, providing a
+      more detailed overview of the corresponding revision.
     {% endtrans %}
   </dd>
 </dl>

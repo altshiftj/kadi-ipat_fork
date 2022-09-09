@@ -11,11 +11,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from functools import partial
+
 import pytest
 
 import kadi.lib.constants as const
 from kadi.lib.permissions.models import Role
 from kadi.lib.web import url_for
+from kadi.modules.records.links import create_record_link
 from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordState
@@ -94,6 +97,22 @@ def test_publish_record(client, dummy_record, user_session):
 
         response = client.post(endpoint)
         check_view_response(response, status_code=404)
+
+
+def test_view_record_link(client, dummy_record, dummy_user, new_record, user_session):
+    """Test the "records.view_record_link" endpoint."""
+    record_link = create_record_link(
+        "test", dummy_record, new_record(), creator=dummy_user
+    )
+    url_generator = partial(url_for, "records.view_record_link", link_id=record_link.id)
+
+    # Test the link page in the context of both linked records.
+    with user_session():
+        response = client.get(url_generator(record_id=record_link.record_from_id))
+        check_view_response(response)
+
+        response = client.get(url_generator(record_id=record_link.record_to_id))
+        check_view_response(response)
 
 
 def test_manage_links_records(

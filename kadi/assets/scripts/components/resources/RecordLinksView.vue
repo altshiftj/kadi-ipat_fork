@@ -21,17 +21,23 @@
       </p>
       <card-deck :items="paginationProps.items">
         <template #default="props">
-          <div class="card-header py-1">{{ props.item.name }}</div>
+          <div class="card-header py-1">
+            <strong>
+              <em class="wb-break-all">{{ props.item.name }}</em>
+            </strong>
+          </div>
           <div class="card-body py-2">
-            <a :href="direction === 'out' ? props.item.record_to._links.view : props.item.record_from._links.view"
-               class="stretched-link">
-              <basic-resource-info :resource="direction === 'out' ? props.item.record_to : props.item.record_from">
-              </basic-resource-info>
+            <a :href="props.item._links.view" class="stretched-link">
+              <basic-resource-info :resource="getLinkedRecord(props.item)" :compact-layout="true"></basic-resource-info>
+            </a>
+            <hr class="my-1">
+            <a class="elevated" :href="getLinkedRecord(props.item)._links.view">
+              <i class="fa-solid fa-eye"></i> {{ $t('View linked record') }}
             </a>
           </div>
           <div class="card-footer py-1">
             <small class="text-muted">
-              {{ $t('Created at') }} <local-timestamp :timestamp="props.item.created_at"></local-timestamp>
+              {{ $t('Last modified') }} <from-now :timestamp="props.item.last_modified"></from-now>
             </small>
           </div>
         </template>
@@ -57,6 +63,11 @@ export default {
     enableFilter: {
       type: Boolean,
       default: true,
+    },
+  },
+  methods: {
+    getLinkedRecord(link) {
+      return this.direction === 'out' ? link.record_to : link.record_from;
     },
   },
 };

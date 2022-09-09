@@ -191,6 +191,7 @@ def get_group_revisions(id, page, per_page):
 @scopes_required("group.read")
 @qparam(
     "revision",
+    default=None,
     parse=int,
     description="The ID of a revision to compare with instead of the previous one.",
 )
