@@ -16,7 +16,7 @@
   <div>
     <div class="row">
       <div class="col-md-6 mb-2 mb-md-0">
-        <button class="btn btn-sm btn-light" :disabled="!showDiff" @click="toggleComparison">
+        <button type="button" class="btn btn-sm btn-light" :disabled="!showDiff" @click="toggleComparison">
           <i class="fa-solid fa-repeat"></i>
           <span v-if="compareLatest_">{{ $t('Compare to previous revision') }}</span>
           <span v-else>{{ $t('Compare to latest revision') }}</span>
@@ -24,7 +24,7 @@
       </div>
       <div class="col-md-6 d-md-flex justify-content-end">
         <div>
-          <button class="btn btn-sm btn-light" @click="toggleDiff">
+          <button type="button" class="btn btn-sm btn-light" @click="toggleDiff">
             <span v-if="showDiff">
               <i class="fa-solid fa-eye"></i> {{ $t('Show current revision') }}
             </span>

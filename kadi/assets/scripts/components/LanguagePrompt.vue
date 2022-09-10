@@ -22,8 +22,8 @@
         </div>
         <div class="col-lg-3 mt-2 mt-lg-0 d-lg-flex justify-content-end">
           <div>
-            <button class="btn btn-sm btn-primary" @click="switchLanguage">Yes</button>
-            <button class="btn btn-sm btn-light" @click="dismissPrompt">No</button>
+            <button type="button" class="btn btn-sm btn-primary" @click="switchLanguage">Yes</button>
+            <button type="button" class="btn btn-sm btn-light" @click="dismissPrompt">No</button>
           </div>
         </div>
       </div>

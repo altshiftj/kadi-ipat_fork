@@ -20,12 +20,12 @@
     <i class="fa-solid fa-link"></i> {% trans %}Manage links{% endtrans %}
   </a>
   <div v-if="!visualizeLinks">
-    <button class="btn btn-sm btn-light my-1" @click="visualizeLinks = true">
+    <button type="button" class="btn btn-sm btn-light my-1" @click="visualizeLinks = true">
       <i class="fa-solid fa-eye"></i> {% trans %}Visualize record links{% endtrans %}
     </button>
   </div>
   <div v-else>
-    <button class="btn btn-sm btn-light my-1" @click="visualizeLinks = false">
+    <button type="button" class="btn btn-sm btn-light my-1" @click="visualizeLinks = false">
       <i class="fa-solid fa-angle-left"></i> {% trans %}View all links{% endtrans %}
     </button>
   </div>

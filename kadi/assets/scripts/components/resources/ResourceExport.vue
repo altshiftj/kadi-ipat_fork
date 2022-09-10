@@ -22,7 +22,11 @@
         </a>
       </div>
       <div class="col-sm-8 d-sm-flex justify-content-end" v-if="isCustomizable">
-        <button class="btn btn-sm btn-light mr-2" :disabled="loading" @click="updatePreview" v-if="showUpdateButton">
+        <button type="button"
+                class="btn btn-sm btn-light mr-2"
+                :disabled="loading"
+                @click="updatePreview"
+                v-if="showUpdateButton">
           <i class="fa-solid fa-eye"></i>
           {{ $t('Update preview') }}
         </button>
