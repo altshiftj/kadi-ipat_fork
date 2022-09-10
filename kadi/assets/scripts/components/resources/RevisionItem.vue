@@ -14,21 +14,34 @@
 
 <template>
   <div>
-    <div v-if="latestRevision">
-      <div class="row align-items-center">
-        <div class="col-md-6 text-muted mb-2 mb-md-0">
-          <i class="fa-solid fa-circle-info"></i>
-          <span v-if="compareLatest_">{{ $t('Comparing to latest revision') }}</span>
-          <span v-else>{{ $t('Comparing to previous revision') }}</span>
-        </div>
-        <div class="col-md-6 d-md-flex justify-content-end">
-          <button class="btn btn-sm btn-light" @click="toggleComparison">
-            <i class="fa-solid fa-repeat"></i>
-            <span v-if="compareLatest_">{{ $t('Compare to previous revision') }}</span>
-            <span v-else>{{ $t('Compare to latest revision') }}</span>
+    <div class="row">
+      <div class="col-md-6 mb-2 mb-md-0">
+        <button class="btn btn-sm btn-light" :disabled="!showDiff" @click="toggleComparison">
+          <i class="fa-solid fa-repeat"></i>
+          <span v-if="compareLatest_">{{ $t('Compare to previous revision') }}</span>
+          <span v-else>{{ $t('Compare to latest revision') }}</span>
+        </button>
+      </div>
+      <div class="col-md-6 d-md-flex justify-content-end">
+        <div>
+          <button class="btn btn-sm btn-light" @click="toggleDiff">
+            <span v-if="showDiff">
+              <i class="fa-solid fa-eye"></i> {{ $t('Show current revision') }}
+            </span>
+            <span v-else>
+              <i class="fa-solid fa-code-compare"></i> {{ $t('Show changes') }}
+            </span>
           </button>
         </div>
       </div>
+    </div>
+    <hr>
+    <div v-if="showDiff">
+      <i class="fa-solid fa-circle-info"></i>
+      <small>
+        <strong v-if="compareLatest_">{{ $t('Comparing to latest revision') }}</strong>
+        <strong v-else>{{ $t('Comparing to previous revision') }}</strong>
+      </small>
       <hr>
     </div>
     <div v-if="!loading">
@@ -39,16 +52,12 @@
           <strong>{{ revision.object_id }}</strong>
         </a>
       </div>
-      <div class="row">
-        <strong class="col-md-3">{{ $t('Revision ID') }}</strong>
-        <span class="col-md-9">{{ revision.id }}</span>
-      </div>
       <div class="row mt-2">
-        <strong class="col-md-3">{{ $t('User') }}</strong>
+        <span class="col-md-3">{{ $t('User') }}</span>
         <identity-popover class="col-md-9" :user="revision.revision.user"></identity-popover>
       </div>
       <div class="row mt-2">
-        <strong class="col-md-3">{{ $t('Timestamp') }}</strong>
+        <span class="col-md-3">{{ $t('Timestamp') }}</span>
         <div class="col-md-9">
           <local-timestamp :timestamp="revision.revision.timestamp"></local-timestamp>
           <br>
@@ -58,39 +67,25 @@
         </div>
       </div>
       <hr>
-      <div v-for="(value, prop, index) in revision.data" :key="prop">
-        <!-- First line, containing the property and either the unchanged value or the potential previous value. -->
+      <div v-for="(value, prop, revisionIndex) in revision.data" :key="prop">
         <div class="row">
-          <span class="col-md-3">
+          <div class="col-md-3">
             <strong>{{ revisionProp(prop) }}</strong>
-          </span>
-          <!-- Unchanged value. -->
-          <div class="col-md-9" v-if="!revision.diff[prop]">
-            <pre class="mb-1" v-if="value !== null">{{ revisionValue(value) }}</pre>
-            <pre class="text-muted" v-else><em>null</em></pre>
           </div>
-          <!-- Potential previous value. -->
-          <div class="col-md-9" v-if="revision.diff[prop]">
-            <div class="crossed diff-delete">
-              <pre class="mb-1" v-if="revision.diff[prop]['prev'] !== null"><!--
-             -->{{ revisionValue(revision.diff[prop]['prev']) }}<!--
-           --></pre>
-              <pre class="text-muted mb-1" v-else><em>null</em></pre>
-            </div>
+          <div class="col-md-9 bg-light rounded">
+            <pre class="mb-0" v-if="showDiff"><!--
+           --><div v-for="(part, partIndex) in getDiff(revision, prop)"
+                   :class="{'font-italic': part.value === null}"
+                   :key="partIndex"><!--
+             --><span class="mb-0 diff-add" v-if="part.added">{{ revisionValue(part.value) }}</span><!--
+             --><span class="mb-0 diff-delete" v-else-if="part.removed">{{ revisionValue(part.value) }}</span><!--
+             --><span class="mb-0" v-else>{{ revisionValue(part.value) }}</span><!--
+           --></div><!--
+         --></pre>
+            <pre class="mb-0" :class="{'font-italic': value === null}" v-else>{{ revisionValue(value) }}</pre>
           </div>
         </div>
-        <!-- Second line, containing the potential new value. -->
-        <div class="row" v-if="revision.diff[prop]">
-          <div class="col-md-9 offset-md-3">
-            <div class="diff-add">
-              <pre class="mb-1" v-if="revision.diff[prop]['new'] !== null"><!--
-             -->{{ revisionValue(revision.diff[prop]['new']) }}<!--
-           --></pre>
-              <pre class="text-muted mb-1" v-else><em>null</em></pre>
-            </div>
-          </div>
-        </div>
-        <br v-if="index < Object.keys(revision.data).length - 1">
+        <br v-if="revisionIndex < Object.keys(revision.data).length - 1">
       </div>
     </div>
     <i class="fa-solid fa-circle-notch fa-spin" v-if="loading"></i>
@@ -98,30 +93,34 @@
 </template>
 
 <style scoped>
+pre {
+  font-size: 90%;
+}
+
 .diff-add {
-  background-color: #ecfdf0;
+  color: #009933;
 }
 
 .diff-delete {
-  background-color: #fbe9eb;
+  color: #ff0000;
 }
 </style>
 
 <script>
+import {diffJson} from 'diff';
+
 export default {
   data() {
     return {
       revision: null,
       loading: true,
+      showDiff: true,
       compareLatest_: this.compareLatest,
     };
   },
   props: {
     endpoint: String,
-    latestRevision: {
-      type: Number,
-      default: null,
-    },
+    latestRevision: Number,
     compareLatest: {
       type: Boolean,
       default: false,
@@ -129,12 +128,27 @@ export default {
   },
   methods: {
     revisionProp(prop) {
-      // Return a slightly more readable property value.
       return kadi.utils.capitalize(prop).split('_').join(' ');
     },
     revisionValue(value) {
-      // Visualize an empty string using two double quotes.
-      return value === '' ? '""' : value;
+      return value === null ? 'null' : value;
+    },
+    getDiff(revision, prop) {
+      const diff = revision.diff[prop];
+
+      if (diff) {
+        // As the null values are converted into strings when using 'diffJson', we handle these cases separately instead
+        // in order to visualize null values differently in the DOM.
+        if (diff.prev === null) {
+          return [{removed: true, value: null}, {added: true, value: diff.new}];
+        } else if (diff.new === null) {
+          return [{removed: true, value: diff.prev}, {added: true, value: null}];
+        }
+
+        return diffJson(diff.prev, diff.new);
+      }
+
+      return [{value: revision.data[prop]}];
     },
     loadRevision() {
       this.loading = true;
@@ -154,6 +168,9 @@ export default {
     toggleComparison() {
       this.compareLatest_ = !this.compareLatest_;
       this.loadRevision();
+    },
+    toggleDiff() {
+      this.showDiff = !this.showDiff;
     },
   },
   mounted() {
