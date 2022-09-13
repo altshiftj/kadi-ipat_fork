@@ -552,6 +552,10 @@ pre {
 
 .select2-container .select2-results__options  {
   word-wrap: break-word;
+
+  .select2-results__option--highlighted {
+    background-color: $primary;
+  }
 }
 
 .select2-hidden-accessible {

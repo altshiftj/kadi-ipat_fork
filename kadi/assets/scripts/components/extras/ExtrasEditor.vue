@@ -109,7 +109,7 @@ Additionally, the following keyboard shortcuts are supported:`
       </div>
     </div>
     <div :id="id" class="collapse show">
-      <div class="overflow-auto p-1" v-show="!showTree">
+      <div class="editor p-1" v-show="!showTree">
         <extras-editor-items :extras="extras"
                              :toggle-duplicate="toggleDuplicate"
                              :show-validation="showValidation"
@@ -137,6 +137,13 @@ Additionally, the following keyboard shortcuts are supported:`
     <input type="hidden" :name="name" :value="serializedExtras">
   </div>
 </template>
+
+<style scoped>
+.editor {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+</style>
 
 <script>
 import undoRedoMixin from 'scripts/lib/components/mixins/undo-redo-mixin';

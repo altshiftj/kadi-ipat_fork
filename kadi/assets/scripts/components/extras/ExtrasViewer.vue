@@ -19,7 +19,7 @@
         <div class="col-md-6">
           <slot></slot>
         </div>
-        <div class="col-md-6 d-md-flex justify-content-end" v-if="hasNestedType">
+        <div class="col-md-6 d-md-flex justify-content-end" v-if="showCollapse && hasNestedType">
           <div class="mb-3">
             <button type="button"
                     class="btn btn-link text-muted p-0 mr-2"
@@ -158,6 +158,10 @@ export default {
       type: String,
       default: 'key',
     },
+    showCollapse: {
+      type: Boolean,
+      default: true,
+    },
     nestedType: {
       type: String,
       default: null,
@@ -207,7 +211,6 @@ export default {
         params.append(this.editParam, key);
       }
       params.append(this.editParam, extra.key || index);
-
 
       url.search = params;
       return url.toString();

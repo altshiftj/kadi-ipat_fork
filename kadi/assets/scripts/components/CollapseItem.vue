@@ -65,16 +65,18 @@ export default {
         return;
       }
 
+      const collapseElem = $(`#${this.id}`);
+
       if (collapse === 'hide') {
         this.isCollapsed_ = true;
         // Modifying the parent like this is not very pretty, but much easier in this case.
-        $(`#${this.id}`).collapse(collapse);
+        collapseElem.collapse(collapse);
       } else if (collapse === 'show') {
         this.isCollapsed_ = false;
-        $(`#${this.id}`).collapse(collapse);
+        collapseElem.collapse(collapse);
       } else {
         this.isCollapsed_ = !this.isCollapsed_;
-        $(`#${this.id}`).collapse('toggle');
+        collapseElem.collapse('toggle');
       }
 
       this.$emit('collapse', this.isCollapsed_);
