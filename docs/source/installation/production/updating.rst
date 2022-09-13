@@ -52,6 +52,7 @@ Afterwards, the application can be updated:
 .. code-block:: bash
 
     sudo su - kadi            # Switch to the kadi user
+    pip install -U pip        # Make sure the newest version of pip is being used
     pip install -U kadi[prod] # Update the application code
     kadi db upgrade           # Upgrade the database schema
 
@@ -132,6 +133,7 @@ Version 0.19.0
   .. code-block:: bash
 
       sudo su - kadi            # Switch to the kadi user
+      pip install -U pip        # Make sure the newest version of pip is being used
       pip install -U kadi[prod] # Update the application code
       kadi db upgrade           # Upgrade the database schema
 

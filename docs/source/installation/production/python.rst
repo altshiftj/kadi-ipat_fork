@@ -5,8 +5,8 @@
 Updating existing installation
 ------------------------------
 
-When updating existing installations, the existing virtual environment where Kadi is
-installed needs to be recreated, e.g. when using a structure as described in the
+When updating Python in existing installations, the existing virtual environment where
+Kadi is installed needs to be recreated, e.g. when using a structure as described in the
 installation instructions:
 
 .. code-block:: bash
@@ -16,7 +16,7 @@ installation instructions:
     python3.x -m venv ${HOME}/venv   # Create the new virtual environment
     source ${HOME}/venv/bin/activate # Activate the new virtual environment
     pip install wheel                # Install the wheel package
-    pip install -U pip               # Update pip
+    pip install -U pip               # Make sure the newest version of pip is being used
     pip install kadi[prod]           # Install Kadi again
 
 When using server configuration files such as described in the installation instructions

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-pip install -e .
+pip install -U pip
+pip install -e .[dev]
 
 kadi assets dev
 kadi db init

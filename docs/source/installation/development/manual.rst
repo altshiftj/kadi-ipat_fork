@@ -238,6 +238,7 @@ again:
 
 .. code-block:: bash
 
+    pip install -U pip    # (Optional) Make sure the newest version of pip is being used
     pip install -e .[dev] # Install any new backend dependencies
     kadi assets dev       # Install any new frontend dependencies and rebuild the assets
     kadi db upgrade       # Upgrade the database schema
