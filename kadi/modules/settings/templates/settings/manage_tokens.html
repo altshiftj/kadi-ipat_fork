@@ -154,6 +154,7 @@
                 </span>
                 <span v-else>
                   <local-timestamp :timestamp="token.last_used"></local-timestamp>
+                  (<from-now :timestamp="token.last_used"></from-now>)
                 </span>
               </small>
             </li>
