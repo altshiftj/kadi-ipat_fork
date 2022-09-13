@@ -7,8 +7,13 @@ variables:
 default:
   image: python:3.9-buster
   before_script:
+    # Always set up the Kadi config file, in case it is needed.
     - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" > /.config.py
     - export KADI_CONFIG_FILE="/.config.py"
+    # If pip is available, update it and install tox.
+    - command -v pip > /dev/null && pip install -U pip && pip install tox
+    # If npm is available, install all packages listed in "package.json".
+    - command -v npm > /dev/null && npm install
 
 stages:
   - pre
@@ -20,7 +25,6 @@ pre-commit:
   tags:
     - docker
   script:
-    - pip install tox
     - tox -e pre-commit
 
 pylint:
@@ -28,7 +32,6 @@ pylint:
   tags:
     - docker
   script:
-    - pip install tox
     - tox -e pylint
 
 npm-audit:
@@ -37,7 +40,6 @@ npm-audit:
     - docker
   image: node:16-buster
   script:
-    - npm install
     - npm run audit
 
 test-py37:
@@ -48,7 +50,6 @@ test-py37:
   services:
     - postgres:13
   script:
-    - pip install tox
     - tox -e py37
   coverage: '/TOTAL.*\s+(\d+%)/'
 
@@ -60,7 +61,6 @@ test-py38:
   services:
     - postgres:13
   script:
-    - pip install tox
     - tox -e py38
   coverage: '/TOTAL.*\s+(\d+%)/'
 
@@ -72,7 +72,6 @@ test-py39:
   services:
     - postgres:13
   script:
-    - pip install tox
     - tox -e py39
   coverage: '/TOTAL.*\s+(\d+%)/'
 
@@ -84,7 +83,6 @@ test-py310:
   services:
     - postgres:13
   script:
-    - pip install tox
     - tox -e py310
   coverage: '/TOTAL.*\s+(\d+%)/'
 
@@ -93,7 +91,6 @@ test-i18n:
   tags:
     - docker
   script:
-    - pip install tox
     - tox -e i18n
 
 test-assets:
@@ -102,7 +99,6 @@ test-assets:
     - docker
   image: node:16-buster
   script:
-    - npm install
     - npm run build
 
 test-docs:
@@ -110,7 +106,6 @@ test-docs:
   tags:
     - docker
   script:
-    - pip install tox
     - tox -e docs
 
 release-pypi:
