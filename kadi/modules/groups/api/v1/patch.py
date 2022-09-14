@@ -53,7 +53,7 @@ def edit_group(id):
 @bp.patch("/groups/<int:group_id>/members/<int:user_id>")
 @permission_required("members", "group", "group_id")
 @scopes_required("group.members")
-@reqschema(RoleSchema(), description="The new member.")
+@reqschema(RoleSchema, description="The new member.")
 @status(204, "Member's role successfully changed.")
 @status(
     409,

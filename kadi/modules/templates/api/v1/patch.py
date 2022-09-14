@@ -56,7 +56,7 @@ def edit_template(id):
 @bp.patch("/templates/<int:template_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "template", "template_id")
 @scopes_required("template.permissions")
-@reqschema(RoleSchema(), description="The new user role.")
+@reqschema(RoleSchema, description="The new user role.")
 @status(204, "User role successfully changed.")
 @status(
     409,
@@ -78,7 +78,7 @@ def change_template_user_role(template_id, user_id, schema):
 @bp.patch("/templates/<int:template_id>/roles/groups/<int:group_id>")
 @permission_required("permissions", "template", "template_id")
 @scopes_required("template.permissions")
-@reqschema(RoleSchema(), description="The new group role.")
+@reqschema(RoleSchema, description="The new group role.")
 @status(204, "Group role successfully changed.")
 @status(409, "A conflict occured while trying to change the role.")
 def change_template_group_role(template_id, group_id, schema):

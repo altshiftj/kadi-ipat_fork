@@ -62,13 +62,15 @@ def reqschema(schema, description="", bind=True):
 
     This information is mainly used when generating the API documentation.
 
-    :param schema: The schema instance to use as base for the request body information.
+    :param schema: The schema class or instance to use as base for the request body
+        information.
     :param description: (optional) Additional description of the request body. Supports
         reST syntax.
     :param bind: (optional) Flag indicating whether the schema should also be injected
-        into the decorated function as keyword argument ``schema``. That way it can be
-        reused more easily.
+        into the decorated function as keyword argument ``schema``.
     """
+    if isinstance(schema, type):
+        schema = schema()
 
     def decorator(func):
         apidoc_meta = {"schema": schema, "description": description}
