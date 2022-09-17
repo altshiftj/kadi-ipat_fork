@@ -18,7 +18,7 @@ from kadi.modules.templates.models import TemplateType
 from kadi.modules.templates.schemas import TemplateSchema
 
 
-def test_template_schema_post_load_record():
+def test_template_schema_record_data():
     """Test if loading "record" data in the "TemplateSchema" works correctly."""
     default_data = {
         "title": "",
@@ -40,7 +40,7 @@ def test_template_schema_post_load_record():
     }
 
 
-def test_template_schema_post_load_extras():
+def test_template_schema_extras_data():
     """Test if loading "extras" data in the "TemplateSchema" works correctly."""
     schema = TemplateSchema(only=["data", "type"])
     assert schema.load({"data": [], "type": "extras"})["data"] == []

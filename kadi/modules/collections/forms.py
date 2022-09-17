@@ -196,7 +196,7 @@ class NewCollectionForm(BaseCollectionForm):
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(identifier, Collection)
+        check_duplicate_identifier(Collection, identifier.data)
 
 
 class EditCollectionForm(BaseCollectionForm):
@@ -215,7 +215,7 @@ class EditCollectionForm(BaseCollectionForm):
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(identifier, Collection, exclude=self.collection)
+        check_duplicate_identifier(Collection, identifier.data, exclude=self.collection)
 
 
 class LinkRecordsForm(KadiForm):

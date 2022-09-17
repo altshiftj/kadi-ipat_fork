@@ -80,11 +80,8 @@ def test_sorted_pluck(data, many, result):
 
 def test_check_duplicate_identifier(dummy_record):
     """Test if checking for a duplicate identifier works correctly."""
-    check_duplicate_identifier({"title": "test"}, Record)
-    check_duplicate_identifier({"identifier": "test"}, Record)
-    check_duplicate_identifier(
-        {"identifier": dummy_record.identifier}, Record, exclude=dummy_record
-    )
+    check_duplicate_identifier(Record, "test")
+    check_duplicate_identifier(Record, dummy_record.identifier, exclude=dummy_record)
 
     with pytest.raises(ValidationError):
-        check_duplicate_identifier({"identifier": dummy_record.identifier}, Record)
+        check_duplicate_identifier(Record, dummy_record.identifier)

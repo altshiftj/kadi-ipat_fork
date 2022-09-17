@@ -16,6 +16,7 @@ from flask_login import current_user
 from marshmallow import fields
 from marshmallow import post_dump
 from marshmallow import post_load
+from marshmallow import validates
 from marshmallow.validate import Length
 from marshmallow.validate import OneOf
 from marshmallow.validate import ValidationError
@@ -36,13 +37,6 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 
 
-def _validate_collection_id(collection_id):
-    # Validating the existence of a collection is especially useful when using the
-    # schema in a nested context, e.g. when linking collections.
-    if Collection.query.get_active(collection_id) is None:
-        raise ValidationError("No collection with this ID exists.")
-
-
 class CollectionSchema(KadiSchema):
     """Schema to represent collections.
 
@@ -58,7 +52,7 @@ class CollectionSchema(KadiSchema):
         corresponding actions.
     """
 
-    id = fields.Integer(required=True, validate=_validate_collection_id)
+    id = fields.Integer(required=True)
 
     identifier = NonEmptyString(
         required=True,
@@ -118,19 +112,26 @@ class CollectionSchema(KadiSchema):
         self.linked_record = linked_record
         self.parent_collection = parent_collection
 
+    @validates("id")
+    def _validate_id(self, value):
+        if Collection.query.get_active(value) is None:
+            raise ValidationError("No collection with this ID exists.")
+
+    @validates("identifier")
+    def _validate_identifier(self, value):
+        check_duplicate_identifier(Collection, value, exclude=self.previous_collection)
+
+    @post_load
+    def _post_load(self, data, **kwargs):
+        if "tags" in data:
+            data["tags"] = list({tag["name"] for tag in data["tags"]})
+
+        return data
+
     @post_dump
     def _post_dump(self, data, **kwargs):
         if "creator" in data and not check_access_token_scopes("user.read"):
             del data["creator"]
-
-        return data
-
-    @post_load
-    def _post_load(self, data, **kwargs):
-        check_duplicate_identifier(data, Collection, exclude=self.previous_collection)
-
-        if "tags" in data:
-            data["tags"] = list({tag["name"] for tag in data["tags"]})
 
         return data
 

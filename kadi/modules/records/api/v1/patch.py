@@ -149,7 +149,10 @@ def edit_file_metadata(record_id, file_id):
     file = record.active_files.filter(File.id == file_id).first_or_404()
 
     data = FileSchema(
-        previous_file=file, only=["name", "description", "mimetype"], partial=True
+        record=record,
+        previous_file=file,
+        only=["name", "description", "mimetype"],
+        partial=True,
     ).load_or_400()
 
     if not update_file(file, **data):

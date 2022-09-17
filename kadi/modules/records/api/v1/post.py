@@ -117,7 +117,7 @@ def add_record_link(id, schema):
     CollectionSchema(only=["id"]), description="The collection to add the record to."
 )
 @status(201, "Record successfully added to collection.")
-@status(409, "The link already exists.")
+@status(409, "When the link already exists.")
 def add_record_collection(id, schema):
     """Add the record specified by the given *id* to a collection."""
     record = Record.query.get_active_or_404(id)

@@ -18,7 +18,6 @@ from wtforms.validators import DataRequired
 from wtforms.validators import InputRequired
 from wtforms.validators import Length
 from wtforms.validators import NumberRange
-from wtforms.validators import StopValidation
 from wtforms.validators import ValidationError
 
 from .extras import ExtrasField
@@ -47,20 +46,14 @@ from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.forms import TagsField
 from kadi.lib.forms import validate_identifier
+from kadi.lib.forms import validate_mimetype
 from kadi.lib.licenses.models import License
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.tags.models import Tag
-from kadi.lib.validation import validate_mimetype
-from kadi.lib.validation import validator
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
 from kadi.modules.templates.models import TemplateType
-
-
-@validator(StopValidation)
-def _validate_mimetype(form, field):
-    validate_mimetype(field.data)
 
 
 class BaseRecordForm(KadiForm):
@@ -299,7 +292,7 @@ class NewRecordForm(BaseRecordForm):
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(identifier, Record)
+        check_duplicate_identifier(Record, identifier.data)
 
 
 class EditRecordForm(BaseRecordForm):
@@ -318,7 +311,7 @@ class EditRecordForm(BaseRecordForm):
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(identifier, Record, exclude=self.record)
+        check_duplicate_identifier(Record, identifier.data, exclude=self.record)
 
 
 class LinkRecordForm(KadiForm):
@@ -441,12 +434,12 @@ class ChunkForm(KadiForm):
 
     def validate_index(self, index):
         # pylint: disable=missing-function-docstring
-        if index.data and index.data >= self.chunk_count:
+        if index.data >= self.chunk_count:
             raise ValidationError(f"Must be less than {self.chunk_count}.")
 
     def validate_size(self, size):
         # pylint: disable=missing-function-docstring
-        if size.data and size.data > self.chunk_size:
+        if size.data > self.chunk_size:
             raise ValidationError(
                 f"Maximum size exceeded ({filesize(self.chunk_size)})."
             )
@@ -474,7 +467,7 @@ class EditFileForm(KadiForm):
         validators=[
             DataRequired(),
             Length(max=File.Meta.check_constraints["mimetype"]["length"]["max"]),
-            _validate_mimetype,
+            validate_mimetype,
         ],
     )
 
@@ -494,13 +487,11 @@ class EditFileForm(KadiForm):
 
     def validate_name(self, name):
         # pylint: disable=missing-function-docstring
-        name = name.data
-        if name is not None:
-            file = File.query.filter(
-                File.record_id == self.file.record_id,
-                File.name == name,
-                File.state == FileState.ACTIVE,
-            ).first()
+        file = File.query.filter(
+            File.record_id == self.file.record_id,
+            File.state == FileState.ACTIVE,
+            File.name == name.data,
+        ).first()
 
-            if file is not None and self.file != file:
-                raise ValidationError(_("Name is already in use."))
+        if file is not None and self.file != file:
+            raise ValidationError(_("Name is already in use."))

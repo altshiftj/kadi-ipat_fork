@@ -300,7 +300,7 @@ class NewTemplateFormMixin:
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(identifier, Template)
+        check_duplicate_identifier(Template, identifier.data)
 
 
 class NewRecordTemplateForm(NewTemplateFormMixin, BaseRecordTemplateForm):
@@ -327,7 +327,7 @@ class EditTemplateFormMixin:
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(identifier, Template, exclude=self.template)
+        check_duplicate_identifier(Template, identifier.data, exclude=self.template)
 
 
 class EditRecordTemplateForm(EditTemplateFormMixin, BaseRecordTemplateForm):

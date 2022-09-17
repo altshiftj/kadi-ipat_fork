@@ -14,6 +14,7 @@
 from flask_login import current_user
 from marshmallow import fields
 from marshmallow import post_dump
+from marshmallow import validates
 from marshmallow.validate import ValidationError
 
 from .models import User
@@ -59,20 +60,13 @@ class IdentitySchema(KadiSchema):
         return None
 
 
-def _validate_user_id(user_id):
-    # Validating the existence of a user is especially useful when using the schema in a
-    # nested context, e.g. when managing user roles.
-    if User.query.get_active(user_id) is None:
-        raise ValidationError("No user with this ID exists.")
-
-
 class UserSchema(KadiSchema):
     """Schema to represent users.
 
     See :class:`.User`.
     """
 
-    id = fields.Integer(required=True, validate=_validate_user_id)
+    id = fields.Integer(required=True)
 
     is_sysadmin = fields.Bool(dump_only=True)
 
@@ -89,6 +83,11 @@ class UserSchema(KadiSchema):
     _links = fields.Method("_generate_links")
 
     _actions = fields.Method("_generate_actions")
+
+    @validates("id")
+    def _validate_id(self, value):
+        if User.query.get_active(value) is None:
+            raise ValidationError("No user with this ID exists.")
 
     @post_dump
     def _post_dump(self, data, **kwargs):

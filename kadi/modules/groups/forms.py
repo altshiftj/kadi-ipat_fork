@@ -87,7 +87,7 @@ class NewGroupForm(BaseGroupForm):
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(identifier, Group)
+        check_duplicate_identifier(Group, identifier.data)
 
 
 class EditGroupForm(BaseGroupForm):
@@ -108,7 +108,7 @@ class EditGroupForm(BaseGroupForm):
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(identifier, Group, exclude=self.group)
+        check_duplicate_identifier(Group, identifier.data, exclude=self.group)
 
 
 class AddMembersForm(KadiForm):

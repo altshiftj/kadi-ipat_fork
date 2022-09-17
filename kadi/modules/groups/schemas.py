@@ -13,7 +13,7 @@
 # limitations under the License.
 from marshmallow import fields
 from marshmallow import post_dump
-from marshmallow import post_load
+from marshmallow import validates
 from marshmallow.validate import Length
 from marshmallow.validate import OneOf
 from marshmallow.validate import ValidationError
@@ -31,13 +31,6 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 
 
-def _validate_group_id(group_id):
-    # Validating the existence of a group is specially useful when using the schema in a
-    # nested context, e.g. when managing group roles.
-    if Group.query.get_active(group_id) is None:
-        raise ValidationError("No group with this ID exists.")
-
-
 class GroupSchema(KadiSchema):
     """Schema to represent groups.
 
@@ -47,7 +40,7 @@ class GroupSchema(KadiSchema):
         checking for duplicates while deserializing.
     """
 
-    id = fields.Integer(required=True, validate=_validate_group_id)
+    id = fields.Integer(required=True)
 
     identifier = NonEmptyString(
         required=True,
@@ -92,16 +85,20 @@ class GroupSchema(KadiSchema):
         super().__init__(**kwargs)
         self.previous_group = previous_group
 
+    @validates("id")
+    def _validate_id(self, value):
+        if Group.query.get_active(value) is None:
+            raise ValidationError("No group with this ID exists.")
+
+    @validates("identifier")
+    def _validate_identifier(self, value):
+        check_duplicate_identifier(Group, value, exclude=self.previous_group)
+
     @post_dump
     def _post_dump(self, data, **kwargs):
         if "creator" in data and not check_access_token_scopes("user.read"):
             del data["creator"]
 
-        return data
-
-    @post_load
-    def _post_load(self, data, **kwargs):
-        check_duplicate_identifier(data, Group, exclude=self.previous_group)
         return data
 
     def _generate_links(self, obj):

@@ -14,6 +14,7 @@
 from marshmallow import fields
 from marshmallow import post_dump
 from marshmallow import post_load
+from marshmallow import validates
 from marshmallow.validate import Length
 from marshmallow.validate import OneOf
 from marshmallow.validate import Range
@@ -21,7 +22,6 @@ from marshmallow.validate import ValidationError
 
 import kadi.lib.constants as const
 from .models import File
-from .models import FileState
 from .models import Record
 from .models import RecordLink
 from .models import Upload
@@ -36,26 +36,13 @@ from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyString
 from kadi.lib.schemas import SortedPluck
 from kadi.lib.schemas import validate_identifier
+from kadi.lib.schemas import validate_mimetype
 from kadi.lib.schemas import ValidateUUID
 from kadi.lib.storage.schemas import StorageSchema
 from kadi.lib.tags.schemas import TagSchema
-from kadi.lib.validation import validate_mimetype
-from kadi.lib.validation import validator
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.records.extras import ExtraSchema
-
-
-def _validate_record_id(record_id):
-    # Validating the existence of a record is especially useful when using the schema in
-    # a nested context, e.g. when linking records.
-    if Record.query.get_active(record_id) is None:
-        raise ValidationError("No record with this ID exists.")
-
-
-@validator(ValidationError)
-def _validate_mimetype(value):
-    validate_mimetype(value)
 
 
 class RecordSchema(KadiSchema):
@@ -73,7 +60,7 @@ class RecordSchema(KadiSchema):
         template. Currently, this is only relevant for the extra metadata.
     """
 
-    id = fields.Integer(required=True, validate=_validate_record_id)
+    id = fields.Integer(required=True)
 
     identifier = NonEmptyString(
         required=True,
@@ -141,6 +128,16 @@ class RecordSchema(KadiSchema):
         self.check_identifier = check_identifier
         self.is_template = is_template
 
+    @validates("id")
+    def _validate_id(self, value):
+        if Record.query.get_active(value) is None:
+            raise ValidationError("No record with this ID exists.")
+
+    @validates("identifier")
+    def _validate_identifier(self, value):
+        if self.check_identifier:
+            check_duplicate_identifier(Record, value, exclude=self.previous_record)
+
     @post_dump
     def _post_dump(self, data, **kwargs):
         if "creator" in data and not check_access_token_scopes("user.read"):
@@ -150,9 +147,6 @@ class RecordSchema(KadiSchema):
 
     @post_load
     def _post_load(self, data, **kwargs):
-        if self.check_identifier:
-            check_duplicate_identifier(data, Record, exclude=self.previous_record)
-
         if data.get("license") is not None:
             data["license"] = data["license"]["name"]
 
@@ -217,7 +211,7 @@ class RecordLinkSchema(KadiSchema):
         record link. Only relevant for internal use.
     """
 
-    id = fields.Integer(required=True)
+    id = fields.Integer(dump_only=True)
 
     name = NonEmptyString(
         required=True,
@@ -342,7 +336,7 @@ class FileSchema(KadiSchema):
         filters=[lower, normalize],
         validate=[
             Length(max=File.Meta.check_constraints["mimetype"]["length"]["max"]),
-            _validate_mimetype,
+            validate_mimetype,
         ],
     )
 
@@ -373,25 +367,20 @@ class FileSchema(KadiSchema):
         self.record = record
         self.previous_file = previous_file
 
-    @post_dump
-    def _post_dump(self, data, **kwargs):
-        if "creator" in data and not check_access_token_scopes("user.read"):
-            del data["creator"]
-
-        return data
-
-    @post_load
-    def _post_load(self, data, **kwargs):
-        name = data.get("name")
-        if name is not None and self.record is not None:
-            file = self.record.files.filter(
-                File.state == FileState.ACTIVE, File.name == name
-            ).first()
+    @validates("name")
+    def _validate_name(self, value):
+        if self.record is not None:
+            file = self.record.active_files.filter(File.name == value).first()
 
             if file is not None and (
                 self.previous_file is None or self.previous_file != file
             ):
-                raise ValidationError("Name is already in use.", "name")
+                raise ValidationError("Name is already in use.")
+
+    @post_dump
+    def _post_dump(self, data, **kwargs):
+        if "creator" in data and not check_access_token_scopes("user.read"):
+            del data["creator"]
 
         return data
 
@@ -473,7 +462,7 @@ class UploadSchema(KadiSchema):
         filters=[lower, normalize],
         validate=[
             Length(max=Upload.Meta.check_constraints["mimetype"]["length"]["max"]),
-            _validate_mimetype,
+            validate_mimetype,
         ],
     )
 

@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from marshmallow import fields
+from marshmallow import validates
 from marshmallow import ValidationError
 
 from kadi.lib.conversion import strip
@@ -20,23 +21,19 @@ from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyString
 
 
-def _validate_license_name(name):
-    # Validating the existence of a license is especially useful when using the schema
-    # in a nested context, e.g. for record licenses.
-    if License.query.filter_by(name=name).first() is None:
-        raise ValidationError("Not a valid license.")
-
-
 class LicenseSchema(KadiSchema):
     """Schema to represent licenses.
 
     See :class:`.License`.
     """
 
-    name = NonEmptyString(
-        required=True, filters=[strip], validate=_validate_license_name
-    )
+    name = NonEmptyString(required=True, filters=[strip])
 
     title = fields.String(dump_only=True)
 
     url = fields.String(dump_only=True)
+
+    @validates("name")
+    def _validate_name(self, value):
+        if License.query.filter_by(name=value).first() is None:
+            raise ValidationError("No license with this name exists.")

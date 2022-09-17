@@ -30,7 +30,6 @@ from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import TagsField
 from kadi.lib.forms import UTCDateTimeField
-from kadi.lib.utils import named_tuple
 from kadi.modules.records.models import Record
 
 
@@ -231,12 +230,8 @@ def test_base_config_form(user_fixture, get_fixture):
 
 def test_check_duplicate_identifier(dummy_record):
     """Test if checking for a duplicate identifier works correctly."""
-    check_duplicate_identifier(named_tuple("Field", data="test"), Record)
-    check_duplicate_identifier(
-        named_tuple("Field", data=dummy_record.identifier), Record, exclude=dummy_record
-    )
+    check_duplicate_identifier(Record, "test")
+    check_duplicate_identifier(Record, dummy_record.identifier, exclude=dummy_record)
 
     with pytest.raises(StopValidation):
-        check_duplicate_identifier(
-            named_tuple("Field", data=dummy_record.identifier), Record
-        )
+        check_duplicate_identifier(Record, dummy_record.identifier)

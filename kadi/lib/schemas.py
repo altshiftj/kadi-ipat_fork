@@ -24,6 +24,7 @@ from .validation import validator
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import check_max_content_length
 from kadi.lib.api.utils import is_internal_api_request
+from kadi.lib.validation import validate_mimetype as _validate_mimetype
 
 
 class KadiSchema(Schema):
@@ -135,19 +136,26 @@ def validate_identifier(value):
     _validate_identifier(value)
 
 
-def check_duplicate_identifier(data, model, exclude=None):
+@validator(ValidationError)
+def validate_mimetype(value):
+    """Validate a MIME type in a schema field.
+
+    Uses :func:`kadi.lib.validation.validate_mimetype`.
+
+    :param value: The field value.
+    """
+    _validate_mimetype(value)
+
+
+def check_duplicate_identifier(model, identifier, exclude=None):
     """Check for a duplicate identifier in a schema.
 
-    Has to be called manually after the usual validation as further arguments are needed
-    for this check.
-
-    :param data: The schema's data.
-    :param model: The model the check the identifier in.
-    :param exclude: (optional) An object that should be excluded in the check.
+    :param model: The model class to check the identifier of.
+    :param identifier: The identifier to check.
+    :param exclude: (optional) An instance of the model that should be excluded in the
+        check.
     """
-    identifier = data.get("identifier")
-    if identifier is not None:
-        obj_to_check = model.query.filter_by(identifier=identifier).first()
+    obj_to_check = model.query.filter_by(identifier=identifier).first()
 
-        if obj_to_check is not None and (exclude is None or exclude != obj_to_check):
-            raise ValidationError("Identifier is already in use.", "identifier")
+    if obj_to_check is not None and (exclude is None or exclude != obj_to_check):
+        raise ValidationError("Identifier is already in use.")

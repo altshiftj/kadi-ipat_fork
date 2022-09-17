@@ -161,6 +161,7 @@ class _ValidationSchema(KadiSchema):
         for option in data["options"]:
             try:
                 value = _validate_value(option, self.value_type)
+
                 if value not in options:
                     options.append(value)
 

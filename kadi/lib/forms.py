@@ -36,6 +36,8 @@ from wtforms.validators import StopValidation
 from .conversion import lower
 from .conversion import normalize
 from .validation import validate_identifier as _validate_identifier
+from .validation import validate_mimetype as _validate_mimetype
+from .validation import validate_username as _validate_username
 from .validation import validate_uuid
 from .validation import validator
 from kadi.lib.config.core import get_sys_config
@@ -406,19 +408,39 @@ def validate_identifier(form, field):
     _validate_identifier(field.data)
 
 
-def check_duplicate_identifier(field, model, exclude=None):
-    """Check for a duplicate identifier in a form field.
+@validator(StopValidation)
+def validate_mimetype(form, field):
+    """Validate a MIME type in a form field.
 
-    Has to be called manually after the usual validation as further arguments are needed
-    for this check.
+    Uses :func:`kadi.lib.validation.validate_mimetype`.
 
-    :param field: The identifier field.
-    :param model: The model the check the identifier in.
-    :param exclude: (optional) An object that should be excluded in the check.
+    :param form: The form object.
+    :param field: The field object.
     """
-    identifier = field.data
-    if identifier is not None:
-        obj_to_check = model.query.filter_by(identifier=identifier).first()
+    _validate_mimetype(field.data)
 
-        if obj_to_check is not None and (exclude is None or exclude != obj_to_check):
-            raise StopValidation(_("Identifier is already in use."))
+
+@validator(StopValidation)
+def validate_username(form, field):
+    """Validate a local username in a form field.
+
+    Uses :func:`kadi.lib.validation.validate_username`.
+
+    :param form: The form object.
+    :param field: The field object.
+    """
+    _validate_username(field.data)
+
+
+def check_duplicate_identifier(model, identifier, exclude=None):
+    """Check for a duplicate identifier in a form.
+
+    :param model: The model class to check the identifier of.
+    :param identifier: The identifier to check.
+    :param exclude: (optional) An instance of the model that should be excluded in the
+        check.
+    """
+    obj_to_check = model.query.filter_by(identifier=identifier).first()
+
+    if obj_to_check is not None and (exclude is None or exclude != obj_to_check):
+        raise StopValidation(_("Identifier is already in use."))

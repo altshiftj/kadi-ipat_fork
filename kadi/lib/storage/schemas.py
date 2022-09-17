@@ -11,18 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask_babel import gettext as _
 from marshmallow import fields
+from marshmallow import validates
 from marshmallow import ValidationError
 
 import kadi.lib.constants as const
 from .core import get_storage
 from kadi.lib.schemas import KadiSchema
-
-
-def _validate_storage(value):
-    if not get_storage(value):
-        raise ValidationError(_("Not a valid storage type."))
 
 
 class StorageSchema(KadiSchema):
@@ -31,8 +26,11 @@ class StorageSchema(KadiSchema):
     See :class:`.BaseStorage`.
     """
 
-    storage_type = fields.String(
-        load_default=const.STORAGE_TYPE_LOCAL, validate=_validate_storage
-    )
+    storage_type = fields.String(load_default=const.STORAGE_TYPE_LOCAL)
 
     storage_name = fields.String(dump_only=True)
+
+    @validates("storage_type")
+    def _validate_storage_type(self, value):
+        if not get_storage(value):
+            raise ValidationError("Not a valid storage type.")

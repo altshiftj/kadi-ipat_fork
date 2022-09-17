@@ -19,7 +19,6 @@ from wtforms.validators import Email
 from wtforms.validators import EqualTo
 from wtforms.validators import Length
 from wtforms.validators import Optional
-from wtforms.validators import StopValidation
 from wtforms.validators import ValidationError
 
 from .models import LocalIdentity
@@ -33,13 +32,7 @@ from kadi.lib.forms import PasswordField
 from kadi.lib.forms import SelectField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
-from kadi.lib.validation import validate_username
-from kadi.lib.validation import validator
-
-
-@validator(StopValidation)
-def _validate_username(form, field):
-    validate_username(field.data)
+from kadi.lib.forms import validate_username as _validate_username
 
 
 def get_login_form(provider):

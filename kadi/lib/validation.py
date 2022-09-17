@@ -43,7 +43,7 @@ def validator(exception_class):
 
 
 def validate_uuid(uuid_string, version=4):
-    """Validate a string agains a specific UUID version.
+    """Validate a string against a specific UUID version.
 
     :param uuid_string: The UUID string.
     :param version: (optional) The UUID version.
@@ -58,7 +58,7 @@ def validate_uuid(uuid_string, version=4):
 
 
 def validate_identifier(value):
-    """Validate the format of an "identifier".
+    """Validate the format of an identifier.
 
     Identifiers can be used to give resources a human-readable, unique identification.
     An identifier is restricted to lowercase alphanumeric characters, hyphens and
@@ -77,7 +77,7 @@ def validate_identifier(value):
 
 
 def validate_mimetype(value):
-    """Validate format of a MIME type.
+    """Validate the format of a MIME type.
 
     A MIME type has to start with at least one alphabetical character, followed by a
     forward slash, followed by lowercase alphanumeric characters or the special
@@ -91,7 +91,7 @@ def validate_mimetype(value):
 
 
 def validate_username(value):
-    """Validate format of a local username.
+    """Validate the format of a local username.
 
     Local usernames are restricted to lowercase alphanumeric characters with single
     hyphens in between.

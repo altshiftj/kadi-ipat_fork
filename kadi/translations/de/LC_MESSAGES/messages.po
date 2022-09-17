@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-09-10 13:21+0200\n"
+"POT-Creation-Date: 2022-09-17 14:27+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1483,9 +1483,6 @@ msgstr ""
 
 msgid "Not a valid license."
 msgstr "Keine gültige Lizenz."
-
-msgid "Not a valid storage type."
-msgstr "Kein gültiger Speichertyp."
 
 msgid ""
 "Not a valid username, valid are alphanumeric characters with single "

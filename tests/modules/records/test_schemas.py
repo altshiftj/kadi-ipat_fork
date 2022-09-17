@@ -19,7 +19,7 @@ from kadi.modules.records.models import FileState
 from kadi.modules.records.schemas import FileSchema
 
 
-def test_file_schema_post_load(dummy_record, dummy_user):
+def test_file_schema_duplicate_file(dummy_record, dummy_user):
     """Test if checking for duplicate files in the "FileSchema" works correctly."""
     file = File.create(
         creator=dummy_user,

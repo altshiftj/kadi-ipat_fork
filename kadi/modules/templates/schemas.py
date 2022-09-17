@@ -14,6 +14,7 @@
 from marshmallow import fields
 from marshmallow import post_dump
 from marshmallow import post_load
+from marshmallow import validates
 from marshmallow import ValidationError
 from marshmallow.validate import Length
 from marshmallow.validate import OneOf
@@ -100,17 +101,12 @@ class TemplateSchema(KadiSchema):
         self.previous_template = previous_template
         self.template_type = template_type
 
-    @post_dump
-    def _post_dump(self, data, **kwargs):
-        if "creator" in data and not check_access_token_scopes("user.read"):
-            del data["creator"]
-
-        return data
+    @validates("identifier")
+    def _validate_identifier(self, value):
+        check_duplicate_identifier(Template, value, exclude=self.previous_template)
 
     @post_load
     def _post_load(self, data, **kwargs):
-        check_duplicate_identifier(data, Template, exclude=self.previous_template)
-
         if "data" not in data:
             return data
 
@@ -152,6 +148,13 @@ class TemplateSchema(KadiSchema):
 
         except ValidationError as e:
             raise ValidationError(e.messages, "data") from e
+
+        return data
+
+    @post_dump
+    def _post_dump(self, data, **kwargs):
+        if "creator" in data and not check_access_token_scopes("user.read"):
+            del data["creator"]
 
         return data
 
