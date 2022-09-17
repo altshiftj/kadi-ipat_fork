@@ -25,6 +25,12 @@
 * Removed the `about` property from the user schema, which is used by all API
   endpoints returning user information.
 
+**Fixes**
+
+* The regular MIME type and description of files are not replaced anymore when
+  updating the content of existing files without explicitely specifying a new
+  MIME type and/or description.
+
 ## 0.27.1 (2022-08-23)
 
 **Fixes**

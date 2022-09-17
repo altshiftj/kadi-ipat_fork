@@ -132,11 +132,15 @@ class StreamingContext:
         def __init__(self):
             self.storage_type = const.STORAGE_TYPE_LOCAL
             self.replace_file = False
-            self.mimetype = const.MIMETYPE_DEFAULT
             self.checksum = None
-            self.description = ""
             self.name = None
             self.size = 0
+
+            # We do not provide default values for MIME type and description at this
+            # stage, so we can detect whether a corresponding value was explicitely
+            # supplied or not.
+            self.mimetype = None
+            self.description = None
 
     def __init__(self, record):
         self.record = record
@@ -239,29 +243,48 @@ def file_factory(streaming_context):
     """
 
     def _file_factory(target):
-        storage_type = streaming_context.form.storage_type
         file_name = streaming_context.form.name
-        file_size = streaming_context.form.size
+        replaced_file = None
 
-        storage = get_storage(storage_type)
+        if streaming_context.replaced_file is not None:
+            replaced_file = streaming_context.record.active_files.filter(
+                File.name == file_name
+            ).first()
+
+        # If no MIME type was provided, take the one from the previous file or fall back
+        # to its default value.
+        mimetype = streaming_context.form.mimetype
+
+        if mimetype is None:
+            if replaced_file is not None:
+                mimetype = replaced_file.mimetype
+            else:
+                mimetype = const.MIMETYPE_DEFAULT
+
+        # If no description was provided, take the one from the previous file or fall
+        # back to its default value.
+        description = streaming_context.form.description
+
+        if description is None:
+            if replaced_file is not None:
+                description = replaced_file.description
+            else:
+                description = ""
+
+        storage = get_storage(streaming_context.form.storage_type)
 
         upload = Upload.create(
             creator=current_user,
             record=streaming_context.record,
-            name=file_name,
-            size=file_size,
-            storage=storage,
+            file=replaced_file,
             upload_type=UploadType.DIRECT,
-            mimetype=streaming_context.form.mimetype,
+            storage=storage,
+            name=file_name,
+            size=streaming_context.form.size,
             checksum=streaming_context.form.checksum,
-            description=streaming_context.form.description,
+            mimetype=mimetype,
+            description=description,
         )
-
-        # Associate the upload with the existing file, if there is one.
-        if streaming_context.replaced_file:
-            upload.file = streaming_context.record.active_files.filter(
-                File.name == file_name
-            ).first()
 
         db.session.commit()
 
