@@ -13,6 +13,8 @@
 # limitations under the License.
 from mimetypes import guess_type
 
+from sqlalchemy.exc import IntegrityError
+
 import kadi.lib.constants as const
 from .files import get_custom_mimetype
 from .models import Chunk
@@ -162,8 +164,9 @@ def complete_file_upload(upload):
     Note that this function issues one or more database commits or rollbacks.
 
     :param upload: The upload to complete.
-    :return: The resulting new or updated file or ``None`` if a file to be
-        replaced by the upload has already been deleted.
+    :return: The newly created or updated file or ``None`` if it could not be created
+        due to a file name conflict or updated due to a replaced file already being
+        deleted.
     :raises KadiFilesizeExceededError: If the upload exceeds the maximum size of its
         storage.
     :raises KadiFilesizeMismatchError: If the actual size of the upload does not match
@@ -190,18 +193,24 @@ def complete_file_upload(upload):
 
         # Check whether the upload replaces an existing file.
         if upload.file is None:
-            file = File.create(
-                creator=upload.creator,
-                record=upload.record,
-                storage=upload.storage,
-                name=upload.name,
-                description=upload.description,
-                size=upload.size,
-                checksum=calculated_checksum,
-            )
-            # Commit here already, so the file can be referenced and deleted later if
-            # something went wrong.
-            db.session.commit()
+            try:
+                file = File.create(
+                    creator=upload.creator,
+                    record=upload.record,
+                    storage=upload.storage,
+                    name=upload.name,
+                    description=upload.description,
+                    size=upload.size,
+                    checksum=calculated_checksum,
+                )
+
+                # Commit here already, so the file can be referenced and deleted later
+                # if something went wrong.
+                db.session.commit()
+
+            except IntegrityError:
+                db.session.rollback()
+                return None
 
             new_file_created = True
         else:

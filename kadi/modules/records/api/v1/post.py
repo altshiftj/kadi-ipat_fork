@@ -370,19 +370,22 @@ def upload_file(id):
 
         for chunk in make_line_iter(request.stream):
             parser.data_received(chunk)
-    except:
+
+    except Exception as e:
         # Make sure to explicitely exhaust the stream when using the development server.
         if current_app.environment == const.ENV_DEVELOPMENT:
             request.stream.exhaust()
 
-        try:
-            if streaming_context.upload is not None:
-                delete_upload(streaming_context.upload)
-                db.session.commit()
+        db.session.rollback()
 
-            raise
-        except ParseFailedException:
+        if streaming_context.upload is not None:
+            delete_upload(streaming_context.upload)
+            db.session.commit()
+
+        if isinstance(e, ParseFailedException):
             return json_error_response(400)
+
+        raise
 
     # Check again if all required fields are received, since the parser can not catch a
     # missing field if the field is expected at the end.

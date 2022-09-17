@@ -13,7 +13,6 @@
 # limitations under the License.
 from flask import current_app
 from flask_login import current_user
-from sqlalchemy.exc import IntegrityError
 
 import kadi.lib.constants as const
 from .core import purge_record
@@ -53,7 +52,7 @@ def _merge_chunks_task(self, upload_id, **kwargs):
             task.result = {"file": str(file.id)}
         else:
             task.state = TaskState.FAILURE
-            task.result = {"error": "File has already been deleted."}
+            task.result = {"error": "Error creating or updating file."}
 
     # Catches time limit exceeded exceptions as well.
     except Exception as e:
@@ -69,8 +68,6 @@ def _merge_chunks_task(self, upload_id, **kwargs):
             ),
         ):
             task.result = {"error": str(e)}
-        elif isinstance(e, IntegrityError):
-            task.result = {"error": "A file with that name already exists."}
         else:
             current_app.logger.exception(e)
             task.result = {"error": "Internal server error."}

@@ -322,6 +322,10 @@ def finish_upload(streaming_context):
 
         try:
             streaming_context.file = complete_file_upload(streaming_context.upload)
+
+            if streaming_context.file is None:
+                abort(json_error_response(400, "Error creating or updating file."))
+
         except (
             KadiFilesizeExceededError,
             KadiFilesizeMismatchError,
