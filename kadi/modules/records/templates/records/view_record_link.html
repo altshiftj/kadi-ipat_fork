@@ -24,11 +24,19 @@
              title=title %}
 {% endblock %}
 
+{% set can_update_link = has_permission(current_user, "link", "record", record_link.record_from_id)
+                         and has_permission(current_user, "link", "record", record_link.record_to_id) %}
+
 {% block content %}
   {% snippet "back_to_record", _module="records", record=record, tab="links" %}
 
   <div class="card">
     <div class="card-body">
+      <a href="{{ url_for('records.manage_links', id=record.id) }}"
+         class="btn btn-sm btn-primary my-1{% if not can_update_link %} disabled{% endif %}">
+        <i class="fa-solid fa-pencil"></i> {% trans %}Edit link{% endtrans %}
+      </a>
+      <hr>
       <div class="row">
         <div class="col-lg-5">
           {% snippet "linked_record",
