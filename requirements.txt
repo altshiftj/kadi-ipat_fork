@@ -1,5 +1,5 @@
 alembic==1.8.1
-Authlib==1.0.1
+Authlib==1.1.0
 Babel==2.10.3
 blinker==1.5
 celery==5.2.7
@@ -10,7 +10,7 @@ defusedxml==0.7.1
 # Version >=8 only works with Elasticsearch 8.
 elasticsearch==7.17.6
 elasticsearch-dsl==7.4.0
-email-validator==1.2.1
+email-validator==1.3.0
 # Version >=2.2 requires updates of Authlib, Flask-SQLAlchemy and sphinxcontrib-httpdomain first.
 Flask==2.1.3
 Flask-Babel==2.0.0
@@ -20,21 +20,21 @@ Flask-Migrate==3.1.0
 Flask-SQLAlchemy==2.5.1
 flask-talisman==1.0.0
 Flask-WTF==1.0.1
-fpdf2==2.5.6
+fpdf2==2.5.7
 itsdangerous==2.1.2
 Jinja2==3.1.2
 ldap3==2.9.1
-# Version >=2.7 drops support for Python >=3.7 and Redis <6.
+# Version >=2.7 drops support for Python <=3.7 and Redis <6.
 limits==2.6.3
 markdown-it-py==2.1.0
 MarkupSafe==2.1.1
-marshmallow==3.17.1
+marshmallow==3.18.0
 mdit-py-plugins==0.3.0
 mdurl==0.1.2
 Pillow==9.2.0
 pluggy==1.0.0
 psycopg2==2.9.3
-PyJWT==2.4.0
+PyJWT==2.5.0
 python-magic==0.4.27
 qrcode==7.3.1
 redis==4.3.4

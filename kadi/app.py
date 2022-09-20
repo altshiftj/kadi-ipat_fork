@@ -441,6 +441,7 @@ def _init_logging(app):
 
     # Setup SMTP logging, if applicable.
     mail_error_logs = app.config["MAIL_ERROR_LOGS"]
+
     if mail_error_logs:
         auth = None
         secure = None
@@ -465,6 +466,10 @@ def _init_logging(app):
     # Disable non-error messages in the Elasticsearch logger, which otherwise seem to
     # propagate to the celery logger.
     logging.getLogger("elasticsearch").setLevel(logging.ERROR)
+
+    # Disable non-error messages in "fonttools", which is used by "fpdf2" but produces
+    # some unwanted log messages.
+    logging.getLogger("fontTools.subset").setLevel(logging.ERROR)
 
 
 def _init_shell_context(app):
