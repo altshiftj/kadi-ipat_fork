@@ -42,8 +42,8 @@ def get_login_form(provider):
     the form of ``"<field_id>_<provider>"``, so rendering multiple forms on a single
     page does not lead to issues because of duplicate IDs.
 
-    :param provider: An authentication provider as specificed in ``AUTH_PROVIDER_TYPES``
-        in the application's configuration.
+    :param provider: An authentication provider as specificed in
+        :const:`kadi.lib.constants.AUTH_PROVIDER_TYPES`.
     :return: The login form.
     """
     form = None

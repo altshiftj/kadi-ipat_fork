@@ -29,13 +29,12 @@
 {% if record %}
   <markdown-field :field="{{ form.description }}"
                   link-endpoint="{{ url_for('api.select_files', record=record.id) }}"
-                  image-endpoint="{{ url_for('api.select_files', record=record.id,
-                                             mimetype=config['IMAGE_MIMETYPES']) }}">
+                  image-endpoint="{{ url_for('api.select_files', record=record.id, mimetype=const.IMAGE_MIMETYPES) }}">
   </markdown-field>
 {% else %}
   <markdown-field :field="{{ form.description }}"
                   link-endpoint="{{ url_for('api.select_files') }}"
-                  image-endpoint="{{ url_for('api.select_files', mimetype=config['IMAGE_MIMETYPES']) }}">
+                  image-endpoint="{{ url_for('api.select_files', mimetype=const.IMAGE_MIMETYPES) }}">
   </markdown-field>
 {% endif %}
 <dynamic-select-field endpoint="{{ url_for('api.select_licenses') }}"

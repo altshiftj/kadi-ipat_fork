@@ -32,7 +32,7 @@
         {% include "groups/snippets/base_group_form.html" %}
 
         <file-field :field="{{ form.image }}"
-                    :mimetypes="{{ config['IMAGE_MIMETYPES'] | escaped_json }}"
+                    :mimetypes="{{ const.IMAGE_MIMETYPES | escaped_json }}"
                     :max-size="{{ config['MAX_IMAGE_SIZE'] }}"
                     :disabled="removeImage">
         </file-field>

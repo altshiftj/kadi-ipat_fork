@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import current_app
-
 import kadi.lib.constants as const
 from kadi.lib.permissions.core import add_role
 from kadi.lib.permissions.models import Permission
@@ -53,11 +51,11 @@ def test_permission_required(client, dummy_record, new_user, user_session):
 
 def test_initialize_system_role(new_user):
     """Test if system roles are initialized correctly."""
-    for role_name in current_app.config["SYSTEM_ROLES"]:
+    for role_name in const.SYSTEM_ROLES:
         # The system roles should already be initialized via the database fixtures.
         assert not initialize_system_role(role_name)
 
-    for name, permissions in current_app.config["SYSTEM_ROLES"].items():
+    for name, permissions in const.SYSTEM_ROLES.items():
         role = Role.query.filter_by(name=name, object=None, object_id=None).one()
 
         for object_name, actions in permissions.items():

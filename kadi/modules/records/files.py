@@ -261,7 +261,7 @@ def get_direct_upload_type(file):
     :return: The direct upload type or ``None`` if no suitable type can be determined.
     """
     if file.size <= 10 * const.ONE_MB:
-        if file.magic_mimetype in current_app.config["IMAGE_MIMETYPES"]:
+        if file.magic_mimetype in const.IMAGE_MIMETYPES:
             return "drawing"
 
         if file.magic_mimetype.startswith("text/") or file.magic_mimetype in [

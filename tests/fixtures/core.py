@@ -210,7 +210,7 @@ def _db(_app):
             with redirect_stderr(f):
                 upgrade(directory=migrations_path, revision="head")
 
-        for role_name in _app.config["SYSTEM_ROLES"]:
+        for role_name in const.SYSTEM_ROLES:
             initialize_system_role(role_name)
 
         database.session.commit()

@@ -18,7 +18,7 @@
   <markdown-field :field="{{ customization_form.broadcast_message }}" :rows="5"></markdown-field>
   <nav-footer-field :field="{{ customization_form.nav_footer_items }}"></nav-footer-field>
   <file-field :field="{{ customization_form.index_image }}"
-              :mimetypes="{{ config['IMAGE_MIMETYPES'] | escaped_json }}"
+              :mimetypes="{{ const.IMAGE_MIMETYPES | escaped_json }}"
               :max-size="{{ config['MAX_IMAGE_SIZE'] }}"
               :disabled="removeImage">
   </file-field>

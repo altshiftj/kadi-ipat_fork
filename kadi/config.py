@@ -113,31 +113,7 @@ class BaseConfig:
     # Kadi #
     ########
 
-    # Additional API scopes that are not tied to any resource permissions.
-    API_SCOPES = {
-        "user": ["read"],
-        "misc": ["manage_trash"],
-    }
-
     AUTH_PROVIDERS = [{"type": const.AUTH_PROVIDER_TYPE_LOCAL}]
-
-    AUTH_PROVIDER_TYPES = {
-        const.AUTH_PROVIDER_TYPE_LOCAL: {
-            "provider": "kadi.modules.accounts.providers.LocalProvider",
-            "identity": "kadi.modules.accounts.models.LocalIdentity",
-            "form": "kadi.modules.accounts.forms.CredentialsLoginForm",
-        },
-        const.AUTH_PROVIDER_TYPE_LDAP: {
-            "provider": "kadi.modules.accounts.providers.LDAPProvider",
-            "identity": "kadi.modules.accounts.models.LDAPIdentity",
-            "form": "kadi.modules.accounts.forms.CredentialsLoginForm",
-        },
-        const.AUTH_PROVIDER_TYPE_SHIB: {
-            "provider": "kadi.modules.accounts.providers.ShibProvider",
-            "identity": "kadi.modules.accounts.models.ShibIdentity",
-            "form": "kadi.modules.accounts.forms.ShibLoginForm",
-        },
-    }
 
     BACKEND_TRANSLATIONS_PATH = os.path.join("{root_path}", "translations")
 
@@ -157,9 +133,6 @@ class BaseConfig:
 
     # Path for fonts used outside the web browser context.
     FONTS_PATH = os.path.join("{root_path}", "assets", "fonts")
-
-    # Supported MIME types for image uploads and direct image previews.
-    IMAGE_MIMETYPES = ["image/jpeg", "image/png"]
 
     # Maximum time in seconds after which inactive files are cleaned up.
     INACTIVE_FILES_MAX_AGE = const.ONE_DAY
@@ -248,22 +221,6 @@ class BaseConfig:
     SMTP_USERNAME = ""
 
     STORAGE_PATH = None
-
-    SYSTEM_ROLES = {
-        "admin": {
-            "record": ["create", "read", "update", "link", "permissions", "delete"],
-            "collection": ["create", "read", "update", "link", "permissions", "delete"],
-            "template": ["create", "read", "update", "permissions", "delete"],
-            "group": ["create", "read", "update", "members", "delete"],
-        },
-        "member": {
-            "record": ["create"],
-            "collection": ["create"],
-            "template": ["create"],
-            "group": ["create"],
-        },
-        "guest": {},
-    }
 
     # Maximum time in seconds after which temporary files are cleaned up.
     TEMPORARY_FILES_MAX_AGE = const.ONE_HOUR

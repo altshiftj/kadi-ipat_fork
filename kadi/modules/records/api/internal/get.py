@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import current_app
 from flask import render_template
 from flask_login import current_user
 from flask_login import login_required
@@ -128,10 +127,7 @@ def preview_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = record.active_files.filter(File.id == file_id).first_or_404()
 
-    if file.magic_mimetype in [
-        *current_app.config["IMAGE_MIMETYPES"],
-        "application/pdf",
-    ]:
+    if file.magic_mimetype in [*const.IMAGE_MIMETYPES, "application/pdf"]:
         return _preview_file(file)
 
     return json_error_response(404)

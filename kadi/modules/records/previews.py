@@ -174,7 +174,7 @@ def get_builtin_preview_data(file):
 
     # Image preview for images that can be previewed directly, in which case the direct
     # preview link to the file is returned.
-    if file.magic_mimetype in current_app.config["IMAGE_MIMETYPES"]:
+    if file.magic_mimetype in const.IMAGE_MIMETYPES:
         return "image", url_for(
             "api.preview_file", record_id=file.record_id, file_id=file.id
         )

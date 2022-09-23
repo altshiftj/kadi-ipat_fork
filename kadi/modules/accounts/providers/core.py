@@ -19,6 +19,7 @@ from collections import OrderedDict
 from flask import current_app
 from sqlalchemy.exc import IntegrityError
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.permissions.core import set_system_role
 from kadi.lib.permissions.tasks import start_apply_role_rules_task
@@ -169,10 +170,9 @@ class BaseProvider(ABC):
 def init_auth_providers(app):
     """Initialize all authentication providers for use in the application.
 
-    Makes use of the ``AUTH_PROVIDER_TYPES`` and ``AUTH_PROVIDERS`` specified in the
-    application's configuration. During initialization, the ``AUTH_PROVIDERS``
-    configuration will be modified to use an ordered dictionary instead and will also
-    include the following additional keys:
+    Makes use of the ``AUTH_PROVIDERS`` specified in the application's configuration.
+    During initialization, the ``AUTH_PROVIDERS`` configuration will be modified to use
+    an ordered dictionary instead and will also include the following additional keys:
 
     * ``"provider_class"``: A reference to the provider class.
     * ``"identity_class"``: A reference to the identity class.
@@ -181,7 +181,6 @@ def init_auth_providers(app):
     :param app: The application object.
     """
     auth_providers = app.config["AUTH_PROVIDERS"]
-    auth_provider_types = app.config["AUTH_PROVIDER_TYPES"]
 
     # Rebuild the configuration using an ordered dict including additional metadata.
     app.config["AUTH_PROVIDERS"] = OrderedDict()
@@ -189,12 +188,12 @@ def init_auth_providers(app):
     for config in auth_providers:
         provider_type = config.get("type")
 
-        if provider_type not in auth_provider_types:
+        if provider_type not in const.AUTH_PROVIDER_TYPES:
             warnings.warn(f"The provider type '{provider_type}' does not exist.")
             continue
 
         # Add class references to the configuration.
-        auth_classes = auth_provider_types.get(provider_type, {})
+        auth_classes = const.AUTH_PROVIDER_TYPES.get(provider_type, {})
 
         provider_class = get_class_by_name(auth_classes.get("provider", ""))
         config["provider_class"] = provider_class

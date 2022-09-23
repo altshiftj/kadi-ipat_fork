@@ -19,6 +19,7 @@ from flask import current_app
 from flask_migrate import downgrade as downgrade_db
 from flask_migrate import upgrade as upgrade_db
 
+import kadi.lib.constants as const
 from kadi.cli.main import kadi
 from kadi.cli.utils import check_env
 from kadi.cli.utils import danger
@@ -49,7 +50,7 @@ def db():
 
 
 def _initialize_db():
-    for role_name in current_app.config["SYSTEM_ROLES"]:
+    for role_name in const.SYSTEM_ROLES:
         role = initialize_system_role(role_name)
 
         if role is not None:

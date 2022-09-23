@@ -52,10 +52,10 @@
         <checkbox-field :field="{{ form.show_email }}"></checkbox-field>
         <markdown-field :field="{{ form.about }}"
                         link-endpoint="{{ url_for('api.select_files') }}"
-                        image-endpoint="{{ url_for('api.select_files', mimetype=config['IMAGE_MIMETYPES']) }}">
+                        image-endpoint="{{ url_for('api.select_files', mimetype=const.IMAGE_MIMETYPES) }}">
         </markdown-field>
         <file-field :field="{{ form.image }}"
-                    :mimetypes="{{ config['IMAGE_MIMETYPES'] | escaped_json }}"
+                    :mimetypes="{{ const.IMAGE_MIMETYPES | escaped_json }}"
                     :max-size="{{ config['MAX_IMAGE_SIZE'] }}"
                     :disabled="removeImage">
         </file-field>

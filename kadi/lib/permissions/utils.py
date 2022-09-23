@@ -18,6 +18,7 @@ from flask import current_app
 from flask_login import current_user
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from .core import create_role_rule
 from .core import has_permission
 from .models import Permission
@@ -82,10 +83,10 @@ def permission_required(action, object_name, object_id_identifier, status_code=4
 def initialize_system_role(role_name):
     """Initialize a system role with corresponding global permissions.
 
-    Will create the given system role as defined in ``SYSTEM_ROLES`` in the
-    application's configuration as well as all permissions for the global actions of the
-    listed objects, which have to be specified in the ``Meta.permissions`` attribute in
-    each corresponding model.
+    Will create the given system role as defined in
+    :const:`kadi.lib.constants.SYSTEM_ROLES` as well as all permissions for the global
+    actions of the corresponding resources, which have to be specified in the
+    ``Meta.permissions`` attribute in each corresponding model.
 
     **Example:**
 
@@ -102,13 +103,11 @@ def initialize_system_role(role_name):
 
     :param role_name: The name of the system role to initialize.
     :return: The created role object or ``None`` if the role already exists.
-    :raises ValueError: If the given role is not a configured system role or if any of
-        the specified global actions is invalid.
+    :raises ValueError: If the given role is not a valid system role or if any of the
+        specified global actions is invalid.
     """
-    system_roles = current_app.config["SYSTEM_ROLES"]
-
-    if role_name not in system_roles:
-        raise ValueError(f"Role '{role_name}' is not a configured system role.")
+    if role_name not in const.SYSTEM_ROLES:
+        raise ValueError(f"Role '{role_name}' is not a valid system role.")
 
     if (
         Role.query.filter_by(name=role_name, object=None, object_id=None).first()
@@ -118,7 +117,7 @@ def initialize_system_role(role_name):
 
     role = Role.create(name=role_name)
 
-    for object_name, global_actions in system_roles[role_name].items():
+    for object_name, global_actions in const.SYSTEM_ROLES[role_name].items():
         model = get_class_by_tablename(object_name)
 
         model_actions = rgetattr(model, "Meta.permissions", {}).get(

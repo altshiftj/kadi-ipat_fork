@@ -14,6 +14,7 @@
 from flask import current_app
 from PIL import Image
 
+import kadi.lib.constants as const
 from .local import LocalStorage
 
 
@@ -43,8 +44,8 @@ def save_as_thumbnail(image_identifier, file_object, max_image_size=(512, 512)):
 
     :param image_identifier: An identifier of the image suitable for an actual file name
         using :meth:`.LocalStorage.create_filepath`.
-    :param file_object: The binary image file object. The image must be one of the image
-        types specified in ``IMAGE_MIMETYPES`` in the application's configuration.
+    :param file_object: The binary image file object. The image must be of one of the
+        image types specified in :const:`kadi.lib.constants.IMAGE_MIMETYPES`.
     :param max_image_size: (optional) The maximum size of the thumbnail.
     :return: ``True`` if the thumbnail was saved successfully, ``False`` otherwise. Note
         that the original image file may be saved regardless of whether the thumbnail
@@ -60,7 +61,7 @@ def save_as_thumbnail(image_identifier, file_object, max_image_size=(512, 512)):
         storage.save(filepath, file_object)
         mimetype = storage.get_mimetype(filepath)
 
-        if mimetype not in current_app.config["IMAGE_MIMETYPES"]:
+        if mimetype not in const.IMAGE_MIMETYPES:
             return False
 
         with Image.open(filepath) as image:

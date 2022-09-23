@@ -209,27 +209,27 @@ def get_access_token():
 def get_access_token_scopes():
     """Get all possible access token scopes.
 
-    The possible scopes are currently combined from the ones set explicitly in
-    ``API_SCOPES`` in the application's configuration and from the possible permissions
-    of the different resources.
+    The possible scopes are combined from all possible permissions (i.e. regular and
+    global actions) of the different resources and some additional scopes as defined in
+    :const:`kadi.lib.constants.ACCESS_TOKEN_SCOPES`.
 
     :return: A dictionary mapping a scope's object to its respective actions.
     """
-    api_scopes = deepcopy(current_app.config["API_SCOPES"])
+    scopes = deepcopy(const.ACCESS_TOKEN_SCOPES)
 
     for object_name in db.metadata.tables:
         model = get_class_by_tablename(object_name)
         permissions = rgetattr(model, "Meta.permissions")
 
         if permissions is not None:
-            api_scopes[object_name] = []
+            scopes[object_name] = []
 
             for action, _ in permissions.get("global_actions", []) + permissions.get(
                 "actions", []
             ):
-                api_scopes[object_name].append(action)
+                scopes[object_name].append(action)
 
-    return api_scopes
+    return scopes
 
 
 def create_pagination_data(total, page, per_page, endpoint=None, **kwargs):
