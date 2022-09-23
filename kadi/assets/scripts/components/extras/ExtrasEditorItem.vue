@@ -36,7 +36,7 @@
           <div class="invalid-feedback" v-for="error in extra.type.errors" :key="error">{{ error }}</div>
         </div>
       </div>
-      <!-- Key input, which is read only if the current item is within a list. -->
+      <!-- Key input, which is readonly if the current item is within a list. -->
       <div class="col-xl-4 mb-1 mb-xl-0" :class="{'mr-2 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
@@ -63,17 +63,13 @@
       <!-- Value input, depending on the type, and validation toggle for non-nested types. -->
       <div class="mb-1 mb-xl-0" :class="{'col-xl-3': showUnit, 'col-xl-5': !showUnit, 'mr-2 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
-          <div class="input-group-prepend sort-handle">
+          <div class="input-group-prepend">
             <span class="input-group-text">
-              <small class="mr-1">
-                <i class="fa-solid fa-sort"></i>
-              </small>
-              {{ $t('Value') }}
-              <strong class="text-danger" v-if="isRequired">*</strong>
+              {{ $t('Value') }} <strong class="text-danger" v-if="isRequired">*</strong>
             </span>
           </div>
           <!-- Regular input for strings and numeric values, if no validation options have been specified. Also shown
-               for nested types in read only state if no template endpoint is supplied. -->
+               for nested types in readonly state if no template endpoint is supplied. -->
           <input class="form-control"
                  :value="valueModel"
                  :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
@@ -88,8 +84,8 @@
                   v-if="!hasOptions && extra.type.value === 'bool'"
                   @change="changeValue($event.target.value)">
             <option value=""></option>
-            <option value="true">{{ $t('true') }}</option>
-            <option value="false">{{ $t('false') }}</option>
+            <option value="true">true</option>
+            <option value="false">false</option>
           </select>
           <!-- Date input. -->
           <input type="hidden" :value="extra.value.value" v-if="extra.type.value === 'date'">
@@ -119,10 +115,10 @@
           <div class="input-group-append" v-if="!isNestedType && showValidation">
             <button type="button"
                     class="input-group-text btn"
+                    :class="{'toggle-active': extra.editValidation}"
                     :title="$t('Toggle validation')"
-                    @click="extra.editValidation = !extra.editValidation">
-              <i class="fa-solid fa-angle-up" v-if="extra.editValidation"></i>
-              <i class="fa-solid fa-angle-down" v-else></i>
+                    @click="editValidation">
+              <i class="fa-solid fa-check"></i>
             </button>
           </div>
         </div>
@@ -133,13 +129,8 @@
       <!-- Unit input for numeric values. -->
       <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-2 mr-xl-0': nestedType}" v-show="showUnit">
         <div class="input-group input-group-sm">
-          <div class="input-group-prepend sort-handle">
-            <span class="input-group-text">
-              <small class="mr-1">
-                <i class="fa-solid fa-sort"></i>
-              </small>
-              {{ $t('Unit') }}
-            </span>
+          <div class="input-group-prepend">
+            <span class="input-group-text">{{ $t('Unit') }}</span>
           </div>
           <input class="form-control"
                  :value="extra.unit.value"
@@ -220,6 +211,14 @@
     border-radius: 0.5rem;
     padding: 0.5rem 0 0.5rem 0.5rem;
   }
+
+  .sort-handle {
+    cursor: pointer;
+  }
+
+  .toggle-active {
+    background-color: #d4dddf;
+  }
 }
 
 .extras {
@@ -234,10 +233,6 @@
     border-bottom-right-radius: 0;
     border-top-right-radius: 0;
   }
-}
-
-.sort-handle {
-  cursor: pointer;
 }
 </style>
 
@@ -403,10 +398,14 @@ export default {
     selectTemplate(template) {
       this.$emit('init-nested-value', template.endpoint);
     },
+    editValidation() {
+      this.extra.editValidation = !this.extra.editValidation;
+    },
     keydownHandler(e) {
       if (e.ctrlKey && e.key === 'd') {
         e.preventDefault();
         e.stopPropagation();
+
         if (this.showValidation) {
           this.extra.editValidation = !this.extra.editValidation;
         }

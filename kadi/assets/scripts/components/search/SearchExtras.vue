@@ -75,7 +75,8 @@ list entries, keys are replaced by the corresponding index in the list instead, 
             </div>
             <select class="custom-select" v-model="query.bool">
               <option value=""></option>
-              <option v-for="(title, value) in selectors.boolValues" :key="value" :value="value">{{ title }}</option>
+              <option value="true">true</option>
+              <option value="false">false</option>
             </select>
           </div>
         </div>
@@ -154,7 +155,6 @@ export default {
         links: {and: $t('AND'), or: $t('OR')},
         dateRanges: {gt: $t('Later'), lt: $t('Before'), bt: $t('Between')},
         numRanges: {gt: $t('Greater'), lt: $t('Less'), bt: $t('Between')},
-        boolValues: {true: $t('true'), false: $t('false')},
       },
     };
   },

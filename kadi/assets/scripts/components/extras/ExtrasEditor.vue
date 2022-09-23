@@ -86,8 +86,8 @@
           <template #content>
             <p>
               {{ $t(
-                `An entry's position can be changed by dragging the label of any input (e.g. the 'Key' label). \
-Additionally, the following keyboard shortcuts are supported:`
+                `An entry's position can be changed by dragging the label of the 'Key' input. Additionally, the \
+following keyboard shortcuts are supported:`
               ) }}
             </p>
             <dl class="row mb-0">

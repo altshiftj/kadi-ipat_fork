@@ -245,6 +245,7 @@ class ExtraSchema(KadiSchema):
                 extra["value"] = extra["value"].strip() or None
 
             value_type = extra.get("type")
+
             if value_type in ["str", "int", "float", "bool", "date", "dict", "list"]:
                 if is_nested_type(value_type):
                     # Set the value to an empty list if it is missing.
@@ -330,6 +331,7 @@ class ExtraSchema(KadiSchema):
                 )
 
             key = extra.get("key")
+
             if key in prev_keys:
                 self._add_validation_error(
                     validation_errors, index, "key", _("Duplicate value.")
