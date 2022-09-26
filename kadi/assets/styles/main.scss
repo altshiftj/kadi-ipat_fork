@@ -507,7 +507,6 @@ pre {
 
     .select2-selection__rendered {
       color: $input-color;
-      margin-left: 5px;
     }
   }
 
@@ -531,10 +530,15 @@ pre {
     background-color: $custom-select-bg;
     box-sizing: border-box;
     border: none;
+    color: #7b8a8b;
     font-size: 100%;
-    margin-top: 6px;
-    padding-left: 10px;
+    margin-top: 7px;
+    padding-left: 15px;
     width: 100% !important;
+
+    &::placeholder {
+      opacity: 1;
+    }
   }
 
   .select2-single-sm.select2-selection {
