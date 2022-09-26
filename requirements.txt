@@ -14,7 +14,7 @@ email-validator==1.3.0
 # Version >=2.2 requires updates of Authlib, Flask-SQLAlchemy and sphinxcontrib-httpdomain first.
 Flask==2.1.3
 Flask-Babel==2.0.0
-Flask-Limiter==2.6.2
+Flask-Limiter==2.6.3
 Flask-Login==0.6.2
 Flask-Migrate==3.1.0
 Flask-SQLAlchemy==2.5.1
