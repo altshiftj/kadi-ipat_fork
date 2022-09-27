@@ -26,14 +26,16 @@
               <em class="wb-break-all">{{ props.item.name }}</em>
             </strong>
           </div>
-          <div class="card-body py-2">
+          <div class="card-body d-flex flex-column justify-content-between py-2">
             <a :href="props.item._links.view" class="stretched-link">
               <basic-resource-info :resource="getLinkedRecord(props.item)" :compact-layout="true"></basic-resource-info>
             </a>
-            <hr class="my-1">
-            <a class="elevated" :href="getLinkedRecord(props.item)._links.view">
-              <i class="fa-solid fa-eye"></i> {{ $t('View linked record') }}
-            </a>
+            <div>
+              <hr class="mb-1">
+              <a class="elevated" :href="getLinkedRecord(props.item)._links.view">
+                <i class="fa-solid fa-eye"></i> {{ $t('View linked record') }}
+              </a>
+            </div>
           </div>
           <div class="card-footer py-1">
             <small class="text-muted">
