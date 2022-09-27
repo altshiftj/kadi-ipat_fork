@@ -17,6 +17,7 @@ from datetime import timezone
 
 from flask import json
 from flask_babel import gettext as _
+from flask_babel import lazy_gettext as _l
 from marshmallow import fields
 from marshmallow import validates_schema
 from marshmallow import ValidationError
@@ -31,7 +32,6 @@ from kadi.lib.format import pretty_type_name
 from kadi.lib.forms import JSONField
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyString
-from kadi.lib.utils import is_iterable
 from kadi.lib.utils import is_special_float
 
 
@@ -78,7 +78,7 @@ class ExtrasJSONB(db.TypeDecorator):
             return value
 
         if isinstance(value, dict):
-            for _, val in value.items():
+            for val in value.values():
                 self.process_result_value(val, dialect)
 
         elif isinstance(value, list) and len(value) > 0 and self._is_extra(value[0]):
@@ -86,13 +86,13 @@ class ExtrasJSONB(db.TypeDecorator):
                 if is_nested_type(extra["type"]):
                     self.process_result_value(extra["value"], dialect)
 
-                elif extra["type"] == "float" and extra["value"]:
+                elif extra["type"] == "float" and extra["value"] is not None:
                     extra["value"] = float(extra["value"])
 
         return value
 
 
-def _validate_value(value, value_type):
+def _validate_extra_value(value, value_type):
     if value_type == "int":
         if type(value).__name__ == value_type and -MAX_INTEGER <= value <= MAX_INTEGER:
             return value
@@ -106,7 +106,7 @@ def _validate_value(value, value_type):
                 return value
 
     elif value_type == "date":
-        # Allow using datetime objects directly.
+        # Allow using datetime objects directly as well.
         if not isinstance(value, datetime):
             value = parse_datetime_string(value)
 
@@ -120,6 +120,8 @@ def _validate_value(value, value_type):
 
 
 class _ValidationSchema(KadiSchema):
+    """Schema to represent the optional validation instructions of extras."""
+
     required = fields.Boolean()
 
     options = fields.List(fields.Raw, validate=[Length(min=1)])
@@ -129,21 +131,27 @@ class _ValidationSchema(KadiSchema):
         self.value_type = value_type
 
     def _flatten_errors(self, errors):
-        flat_messages = []
+        # Flattening the error messages makes working with them easier, as we can then
+        # always expect them to be a flat list of strings per top-level "extra
+        # property".
+
+        flattened_messages = []
 
         for field, error_data in errors.items():
             if isinstance(error_data, dict):
                 for messages in error_data.values():
                     for message in messages:
-                        flat_messages.append(f"{field}: {message}")
+                        flattened_messages.append(f"{field}: {message}")
             else:
                 for message in error_data:
-                    flat_messages.append(f"{field}: {message}")
+                    flattened_messages.append(f"{field}: {message}")
 
-        return flat_messages
+        return flattened_messages
 
     @validates_schema(skip_on_field_errors=False)
     def _validates_schema(self, data, **kwargs):
+        # We currently only need to validate/convert the options further, so skip this
+        # validation if they were not given or invalid.
         if "options" not in data:
             return
 
@@ -156,14 +164,12 @@ class _ValidationSchema(KadiSchema):
                 "options",
             )
 
-        options = []
+        options = set()
 
         for option in data["options"]:
             try:
-                value = _validate_value(option, self.value_type)
-
-                if value not in options:
-                    options.append(value)
+                value = _validate_extra_value(option, self.value_type)
+                options.add(value)
 
             except ValueError as e:
                 raise ValidationError(
@@ -174,7 +180,7 @@ class _ValidationSchema(KadiSchema):
                     "options",
                 ) from e
 
-        data["options"] = options
+        data["options"] = list(options)
 
 
 class ExtraSchema(KadiSchema):
@@ -183,8 +189,8 @@ class ExtraSchema(KadiSchema):
     Also does all necessary conversion and validation when deserializing. See also
     :attr:`.Record.extras`.
 
-    :param is_template: (optional) Flag indicating whether the schema is used inside a
-        template, in which case different validation rules may apply.
+    :param is_template: (optional) Flag indicating whether the schema is used within a
+        template, in which case slightly different validation rules apply.
     """
 
     type = NonEmptyString(required=True, filters=[strip])
@@ -213,11 +219,12 @@ class ExtraSchema(KadiSchema):
         value = extra["value"]
         validation = extra["validation"]
 
-        if not self.is_template and validation.get("required") and value is None:
+        # Handle the "required" validation.
+        if validation.get("required", False) and not self.is_template and value is None:
             self._add_validation_error(errors, index, "value", _("Value is required."))
 
-        # None values always pass the validation. If that is not desirable, "required"
-        # can be used in combination with the "options".
+        # Handle the "options" validation. None values always pass it, if that is not
+        # desirable, "required" can be used in addition.
         if (
             "options" in validation
             and value is not None
@@ -236,40 +243,42 @@ class ExtraSchema(KadiSchema):
     @validates_schema(pass_many=True, skip_on_field_errors=False)
     def _validates_schema(self, data, many, **kwargs):
         data = data if many else [data]
+
+        # To collect all validation errors.
         validation_errors = {}
+        # To check for duplicate keys.
         prev_keys = set()
 
         for index, extra in enumerate(data):
+            # When the extra is completely empty, the input type was likely invalid, so
+            # we skip our custom validation.
+            if not extra:
+                continue
+
             # Strip string values and replace empty string values with None.
-            if isinstance(extra["value"], str):
+            if isinstance(extra.get("value"), str):
                 extra["value"] = extra["value"].strip() or None
 
             value_type = extra.get("type")
 
             if value_type in ["str", "int", "float", "bool", "date", "dict", "list"]:
                 if is_nested_type(value_type):
-                    # Set the value to an empty list if it is missing.
-                    if extra["value"] is None:
+                    # Set the value to an empty list if it is not present or None.
+                    if extra.get("value") is None:
                         extra["value"] = []
+
+                    schema_args = {"is_template": self.is_template, "many": True}
 
                     if value_type == "list":
                         # List values should have no keys at all.
-                        schema = ExtraSchema(
-                            is_template=self.is_template, many=True, exclude=["key"]
-                        )
-                    else:
-                        schema = ExtraSchema(is_template=self.is_template, many=True)
+                        schema_args["exclude"] = ["key"]
+
+                    schema = ExtraSchema(**schema_args)
 
                     try:
-                        extra["value"] = schema.load(extra["value"])
+                        extra["value"] = schema.load(extra.get("value"))
                     except ValidationError as e:
-                        messages = e.messages
-                        # The index of the current error will not be included
-                        # otherwise.
-                        if not is_iterable(extra["value"]):
-                            messages = {0: messages}
-
-                        validation_errors[index] = {"value": messages}
+                        validation_errors[index] = {"value": e.messages}
 
                     if "validation" in extra:
                         self._add_validation_error(
@@ -281,11 +290,12 @@ class ExtraSchema(KadiSchema):
                                 type=pretty_type_name(value_type),
                             ),
                         )
-
                 else:
-                    if extra["value"] is not None:
+                    if extra.get("value") is not None:
                         try:
-                            extra["value"] = _validate_value(extra["value"], value_type)
+                            extra["value"] = _validate_extra_value(
+                                extra["value"], value_type
+                            )
                         except ValueError as e:
                             self._add_validation_error(
                                 validation_errors, index, "value", str(e)
@@ -336,11 +346,19 @@ class ExtraSchema(KadiSchema):
                 self._add_validation_error(
                     validation_errors, index, "key", _("Duplicate value.")
                 )
+
             if key:
                 prev_keys.add(key)
 
         if validation_errors:
             raise ValidationError(validation_errors)
+
+
+# Provide translations for all internal Marshmallow errors that can realistically occur
+# when using the extras form field.
+ERROR_TRANSLATIONS = {
+    "Field may not be null.": _l("Value is required."),
+}
 
 
 class ExtrasField(JSONField):
@@ -382,9 +400,10 @@ class ExtrasField(JSONField):
             for key, value in errors.get(index, {}).items():
                 # Check if we actually have a list of errors for the field itself or a
                 # nested errors dictionary, which will get handled via the recursion
-                # (except for top level "_schema" errors).
+                # (except for top level "_schema" errors, which we can ignore).
                 if isinstance(value, list) and key in extra_formdata:
                     for error in value:
+                        error = ERROR_TRANSLATIONS.get(error, error)
                         extra_formdata[key]["errors"].append(error)
 
             if is_nested_type(extra.get("type")) and isinstance(

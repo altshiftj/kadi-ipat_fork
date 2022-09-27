@@ -204,6 +204,10 @@ def test_extra_schema_success(data, extra, is_template):
     "data,is_template",
     [
         (
+            None,
+            False,
+        ),
+        (
             {},
             False,
         ),
@@ -261,6 +265,10 @@ def test_extra_schema_success(data, extra, is_template):
         ),
         (
             {"type": "dict", "key": "test", "value": {}},
+            False,
+        ),
+        (
+            {"type": "dict", "key": "test", "value": [None]},
             False,
         ),
         (
