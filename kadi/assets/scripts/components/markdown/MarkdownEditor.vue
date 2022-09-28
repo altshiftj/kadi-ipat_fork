@@ -96,6 +96,7 @@
     </div>
     <div v-show="!previewActive">
       <textarea class="form-control editor"
+                spellcheck="false"
                 :id="id"
                 :name="name"
                 :required="required"

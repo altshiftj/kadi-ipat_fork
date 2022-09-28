@@ -59,7 +59,7 @@
           template:
         {% endtrans %}
       </p>
-<textarea id="template" class="form-control" rows="8">{% trans %}Dear administrator of the identity provider "{{ idp_displayname }}",
+<textarea id="template" class="form-control" spellcheck="false" rows="8">{% trans %}Dear administrator of the identity provider "{{ idp_displayname }}",
 
 I tried to log in to a service with the entityID "{{ sp_entity_id }}". Unfortunately, the login failed because the identity provider "{{ idp_displayname }}" did not release the requested user attributes to this service. To be able to access this service, I kindly ask you to ensure that your identity provider releases my user attributes to "{{ sp_entity_id }}".
 

@@ -15,7 +15,8 @@
 <template>
   <base-field :field="field" ref="base">
     <template #default="props">
-      <textarea :id="field.id"
+      <textarea spellcheck="false"
+                :id="field.id"
                 :name="field.name"
                 :required="field.validation.required"
                 :disabled="disabled"
