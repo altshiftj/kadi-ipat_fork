@@ -41,6 +41,10 @@ class SourceComponent extends BuiltinComponent {
     const flowNode = super.toFlow(node);
     // All values are currently stored as strings.
     flowNode.model.value = String(node.data.value);
+
+    // Omit the execution profile.
+    delete flowNode.model.executionProfile;
+
     return flowNode;
   }
 }

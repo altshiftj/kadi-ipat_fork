@@ -114,6 +114,7 @@ import VueRenderPlugin from 'rete-vue-render-plugin';
 
 import WorkflowEditor from 'scripts/lib/workflows/editor';
 import Menu from 'scripts/lib/workflows/core/Menu.vue';
+import noteComponent from 'scripts/lib/workflows/components/note-component';
 import controlComponents from 'scripts/lib/workflows/components/control-components';
 import fileIoComponents from 'scripts/lib/workflows/components/file-io-components';
 import sourceComponents from 'scripts/lib/workflows/components/source-components';
@@ -305,7 +306,7 @@ export default {
       this.$refs.editorContainer.addEventListener('contextmenu', handler, {capture: true});
     }
 
-    // Register plugins.
+    // Register all plugins.
     this.editor.use(AreaPlugin, {snap: {size: 16, dynamic: true}});
     this.editor.use(ConnectionPlugin);
     this.editor.use(VueRenderPlugin);
@@ -317,16 +318,17 @@ export default {
       allocate: () => null,
     });
 
-    // Register components.
+    // Register the note component and all builtin components.
     [
-      ...sourceComponents,
+      noteComponent,
       ...controlComponents,
       ...fileIoComponents,
+      ...sourceComponents,
       ...userInputComponents,
       ...userOutputComponents,
     ].forEach((c) => this.editor.register(c));
 
-    // Setup context menu.
+    // Setup the context menu with the tool selection and all previously registered components.
     if (this.toolsEndpoint) {
       this.menuItems['Select Tools...'] = () => {
         this.toolDialogActive = true;
@@ -364,13 +366,13 @@ export default {
 
     // Handle unsaved changes on all relevant events.
     const events = [
-      'controlchanged',
-      'profilechanged',
       'nodecreated',
       'noderemoved',
       'nodetranslated',
       'connectioncreated',
       'connectionremoved',
+      'controlchanged',
+      'unsavedchanges',
     ];
     this.editor.on(events.join(' '), () => {
       if (!this.editor.silent) {

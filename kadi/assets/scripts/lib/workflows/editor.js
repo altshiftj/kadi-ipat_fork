@@ -23,9 +23,10 @@ export default class WorkflowEditor extends Rete.NodeEditor {
 
     // Register all custom events.
     this.bind('controlchanged');
-    this.bind('profilechanged');
     this.bind('socketenter');
     this.bind('socketleave');
+    // Generic event to react to various kinds of changes.
+    this.bind('unsavedchanges');
 
     // Clear all selected nodes when clicking outside any node.
     this.on('click', () => {
@@ -133,6 +134,7 @@ export default class WorkflowEditor extends Rete.NodeEditor {
 
       // Handle the connections of the node. Only the outputs are considered for each node.
       const iterator = node.outputs.values();
+
       for (let index = 0; index < node.outputs.size; index++) {
         const output = iterator.next().value;
 

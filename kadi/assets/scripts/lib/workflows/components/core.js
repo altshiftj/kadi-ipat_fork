@@ -15,7 +15,7 @@
 import {v4 as uuidv4} from 'uuid';
 import Rete from 'rete';
 
-import Node from 'scripts/lib/workflows/core/Node.vue';
+import VueNode from 'scripts/lib/workflows/core/Node.vue';
 
 export const sockets = {
   str: new Rete.Socket('str'),
@@ -64,7 +64,7 @@ class BaseComponent extends Rete.Component {
   constructor(name, type) {
     super(name);
     this.type = type;
-    this.data.component = Node;
+    this.data.component = VueNode;
     this.data.props = {executionProfiles};
   }
 
@@ -95,7 +95,7 @@ class BaseComponent extends Rete.Component {
       delete node.data._meta;
     }
 
-    // Initialize the custom execution profile, if not already done in the previous step.
+    // Initialize the execution profile, if not already done in the previous step.
     if (!node.executionProfile) {
       node.executionProfile = executionProfiles[0];
     }

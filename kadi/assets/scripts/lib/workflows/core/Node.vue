@@ -205,7 +205,7 @@ export default {
     updateExecutionProfile(profile) {
       if (this.executionProfile !== profile) {
         this.executionProfile = this.node.executionProfile = profile;
-        this.editor.trigger('profilechanged');
+        this.editor.trigger('unsavedchanges');
       }
     },
   },

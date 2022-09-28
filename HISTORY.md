@@ -1,5 +1,11 @@
 # Release history
 
+## 0.29.0 (Unreleased)
+
+**Additions**
+
+* Added a node to specify notes in the experimental workflow editor.
+
 ## 0.28.0 (2022-09-26)
 
 **Additions**
