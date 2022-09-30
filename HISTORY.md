@@ -4,7 +4,8 @@
 
 **Additions**
 
-* Added a node to specify notes in the experimental workflow editor.
+* Added some additional built-in nodes to the experimental workflow editor to
+  specify notes, select bounding boxes and format strings.
 
 ## 0.28.0 (2022-09-26)
 

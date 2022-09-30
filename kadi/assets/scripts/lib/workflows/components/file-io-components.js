@@ -13,7 +13,7 @@
  * limitations under the License. */
 
 import {sockets, commonInputs, commonOutputs, BuiltinComponent} from 'core';
-import ShortcutControl from 'scripts/lib/workflows/controls/shortcut-control';
+import CheckboxControl from 'scripts/lib/workflows/controls/checkbox-control';
 
 const type = 'io';
 const menu = 'File I/O';
@@ -45,7 +45,7 @@ class FileOutputComponent extends BuiltinComponent {
 
   builder(node) {
     super.builder(node);
-    node.addControl(new ShortcutControl('shortcut'));
+    node.addControl(new CheckboxControl('shortcut', 'Shortcut'));
   }
 
   fromFlow(flowNode) {

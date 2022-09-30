@@ -22,8 +22,8 @@ function getControl(connection) {
 
 /** Custom control for predefined values using a dynamically populated select input. Currently unused. */
 export default class SelectControl extends BaseControl {
-  constructor(key) {
-    super(key, VueSelectControl, null);
+  constructor(key, title = null) {
+    super(key, VueSelectControl, null, title);
     this.events = {
       connectioncreated: this.connectioncreated.bind(this),
       connectionremoved: this.connectionremoved.bind(this),

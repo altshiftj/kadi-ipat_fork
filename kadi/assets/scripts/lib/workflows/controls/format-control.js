@@ -1,4 +1,4 @@
-/* Copyright 2021 Karlsruhe Institute of Technology
+/* Copyright 2022 Karlsruhe Institute of Technology
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,11 +13,11 @@
  * limitations under the License. */
 
 import {BaseControl} from 'core';
-import VueShortcutControl from 'ShortcutControl.vue';
+import VueFormatControl from 'FormatControl.vue';
 
-/** Custom control for shortcut boolean values using a checkbox. */
-export default class ShortcutControl extends BaseControl {
-  constructor(key) {
-    super(key, VueShortcutControl, false);
+/** Custom control for format string values using a regular text input and an optional default format. */
+export default class FormatControl extends BaseControl {
+  constructor(key, title = null) {
+    super(key, VueFormatControl, '', title);
   }
 }

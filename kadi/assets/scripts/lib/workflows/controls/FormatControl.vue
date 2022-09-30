@@ -1,4 +1,4 @@
-<!-- Copyright 2021 Karlsruhe Institute of Technology
+<!-- Copyright 2022 Karlsruhe Institute of Technology
    -
    - Licensed under the Apache License, Version 2.0 (the "License");
    - you may not use this file except in compliance with the License.
@@ -13,11 +13,21 @@
    - limitations under the License. -->
 
 <template>
-  <div class="form-check form-check-inline">
-    <input class="form-check-input" type="checkbox" :id="id" v-model="value" @pointerdown.stop>
-    <label class="form-check-label" :for="id">Shortcut</label>
+  <div class="input-group" @pointerdown.stop>
+    <input class="form-control input" :title="value" v-model="value">
+    <div class="input-group-append">
+      <button class="btn btn-light" title="Revert to default" @click="value = defaultFormat">
+        <i class="fa-solid fa-rotate"></i>
+      </button>
+    </div>
   </div>
 </template>
+
+<style scoped>
+.input {
+  width: 160px;
+}
+</style>
 
 <script>
 import {InputControlMixin} from 'core';
@@ -26,11 +36,16 @@ export default {
   mixins: [InputControlMixin],
   data() {
     return {
-      id: kadi.utils.randomAlnum(),
+      defaultFormat: '',
     };
   },
   props: {
-    defaultValue: Boolean,
+    defaultValue: String,
+  },
+  methods: {
+    updateDefaultFormat(defaultFormat) {
+      this.defaultFormat = defaultFormat;
+    },
   },
 };
 </script>

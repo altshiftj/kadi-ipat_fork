@@ -64,13 +64,30 @@ const userInputFile = new BuiltinComponent(
   [commonOutputs.dep, {...commonOutputValues, socket: sockets.str}],
 );
 
+// Deprecated in favor of 'UserInputSelectBoundingBox'.
 const userInputCropImages = new BuiltinComponent(
   'UserInputCropImages',
   type,
-  menu,
+  null,
   [...commonInputs, {key: 'imagePath', title: 'Image Path', socket: sockets.str}],
   [commonOutputs.dep, {key: 'cropInfo', title: 'Crop Info', socket: sockets.str, multi: true}],
+  {validationState: 'warning', validationMessage: 'Deprecated in favor of "UserInputSelectBoundingBox".'},
 );
+
+const userInputSelectBoundingBox = new BuiltinComponent(
+  'UserInputSelectBoundingBox',
+  type,
+  menu,
+  [...commonInputs, {key: 'imagePath', title: 'Image Path', socket: sockets.str}],
+  [
+    commonOutputs.dep,
+    {key: 'x', title: 'X', socket: sockets.int, multi: true},
+    {key: 'y', title: 'Y', socket: sockets.int, multi: true},
+    {key: 'width', title: 'Width', socket: sockets.int, multi: true},
+    {key: 'height', title: 'Height', socket: sockets.int, multi: true},
+  ],
+);
+
 
 const userInputPeriodicTable = new BuiltinComponent(
   'UserInputPeriodicTable',
@@ -80,7 +97,7 @@ const userInputPeriodicTable = new BuiltinComponent(
   [commonOutputs.dep, {key: 'selectedElements', title: 'Selected elements', socket: sockets.str, multi: true}],
 );
 
-/** Choose component that supports dynamically removing/adding option inputs. */
+/** Choose component that supports dynamic option inputs. */
 class ChooseComponent extends BuiltinComponent {
   constructor() {
     super(
@@ -96,10 +113,12 @@ class ChooseComponent extends BuiltinComponent {
     super.builder(node);
 
     node.meta.prevOptions = 0;
-    node.addControl(new PortControl('options', 'Options'));
+
+    const optionsControl = new PortControl('options', 'Options');
+    node.addControl(optionsControl);
 
     this.editor.on('controlchanged', (control) => {
-      if (control.parent !== node) {
+      if (control !== optionsControl) {
         return;
       }
 
@@ -127,8 +146,8 @@ class ChooseComponent extends BuiltinComponent {
 
   fromFlow(flowNode) {
     const node = super.fromFlow(flowNode);
-
     node.data.options = flowNode.model.nOptions;
+
     for (let i = 0; i < node.data.options; i++) {
       node.inputs.set(`option${i}`, {connections: []});
     }
@@ -150,6 +169,7 @@ export default [
   userInputBool,
   userInputFile,
   userInputCropImages,
+  userInputSelectBoundingBox,
   userInputPeriodicTable,
   new ChooseComponent(),
 ];

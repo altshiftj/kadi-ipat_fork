@@ -47,4 +47,4 @@ class NoteComponent extends BuiltinComponent {
   }
 }
 
-export default new NoteComponent();
+export default [new NoteComponent()];

@@ -63,9 +63,11 @@ const builtinInputKeys = [commonInputs.dep.key, commonInputs.pipe.key, commonInp
 class BaseComponent extends Rete.Component {
   constructor(name, type) {
     super(name);
-    this.type = type;
+
     this.data.component = VueNode;
     this.data.props = {executionProfiles};
+
+    this.type = type;
   }
 
   static makeInput(inputData) {
@@ -136,8 +138,11 @@ class BaseComponent extends Rete.Component {
 
 /** Class for all (static) built-in components. */
 export class BuiltinComponent extends BaseComponent {
-  constructor(name, type, menu, inputs = [], outputs = []) {
+  constructor(name, type, menu = null, inputs = [], outputs = [], props = {}) {
     super(name, type);
+
+    this.data.props = {...this.data.props, ...props};
+
     this.menu = menu;
     this.inputs = inputs;
     this.outputs = outputs;

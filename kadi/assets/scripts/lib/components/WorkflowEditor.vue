@@ -112,15 +112,17 @@ import ConnectionPlugin from 'rete-connection-plugin';
 import ContextMenuPlugin from 'rete-context-menu-plugin';
 import VueRenderPlugin from 'rete-vue-render-plugin';
 
-import WorkflowEditor from 'scripts/lib/workflows/editor';
 import Menu from 'scripts/lib/workflows/core/Menu.vue';
-import noteComponent from 'scripts/lib/workflows/components/note-component';
+import WorkflowEditor from 'scripts/lib/workflows/editor';
+import {ToolComponent} from 'scripts/lib/workflows/components/core';
+
+import annotationComponents from 'scripts/lib/workflows/components/annotation-components';
 import controlComponents from 'scripts/lib/workflows/components/control-components';
 import fileIoComponents from 'scripts/lib/workflows/components/file-io-components';
+import miscComponents from 'scripts/lib/workflows/components/misc-components';
 import sourceComponents from 'scripts/lib/workflows/components/source-components';
 import userInputComponents from 'scripts/lib/workflows/components/user-input-components';
 import userOutputComponents from 'scripts/lib/workflows/components/user-output-components';
-import {ToolComponent} from 'scripts/lib/workflows/components/core';
 
 import 'styles/workflows/workflow-editor.scss';
 
@@ -318,14 +320,15 @@ export default {
       allocate: () => null,
     });
 
-    // Register the note component and all builtin components.
+    // Register all builtin components.
     [
-      noteComponent,
+      ...annotationComponents,
       ...controlComponents,
       ...fileIoComponents,
       ...sourceComponents,
       ...userInputComponents,
       ...userOutputComponents,
+      ...miscComponents,
     ].forEach((c) => this.editor.register(c));
 
     // Setup the context menu with the tool selection and all previously registered components.
@@ -340,6 +343,11 @@ export default {
     }
 
     for (const component of this.editor.components.values()) {
+      // Skip components that do not specify a menu item.
+      if (!component.menu) {
+        continue;
+      }
+
       if (!this.menuItems[component.menu]) {
         this.menuItems[component.menu] = {};
       }

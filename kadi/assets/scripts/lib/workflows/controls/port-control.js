@@ -17,8 +17,7 @@ import VuePortControl from 'PortControl.vue';
 
 /** Custom control for dynamically adding/removing inputs or outputs using a number input. */
 export default class PortControl extends BaseControl {
-  constructor(key, title) {
-    super(key, VuePortControl, 3);
-    this.props.title = title;
+  constructor(key, title = null) {
+    super(key, VuePortControl, 3, title);
   }
 }

@@ -16,10 +16,13 @@ import Rete from 'rete';
 
 /** Base class for all custom controls. */
 export class BaseControl extends Rete.Control {
-  constructor(key, component, defaultValue) {
+  constructor(key, component, defaultValue, title = null) {
     super(key);
-    this.component = component;
+
     this.props = {ikey: key, defaultValue};
+
+    this.component = component;
+    this.title = title;
     this.events = {};
   }
 }
@@ -27,9 +30,9 @@ export class BaseControl extends Rete.Control {
 /** Mixin to add common basic functionality to custom control Vue components. */
 export const InputControlMixin = {
   props: {
+    ikey: String,
     getData: Function,
     putData: Function,
-    ikey: String,
   },
   data() {
     return {
@@ -39,6 +42,7 @@ export const InputControlMixin = {
   watch: {
     value() {
       this.validateValue();
+
       if (this.ikey) {
         this.putData(this.ikey, this.value);
       }
@@ -46,6 +50,10 @@ export const InputControlMixin = {
     },
   },
   methods: {
+    // Convenience method for updating a value from the outside.
+    updateValue(value) {
+      this.value = value;
+    },
     validateValue() {
       // Can be overridden for custom validation logic.
     },
@@ -53,6 +61,7 @@ export const InputControlMixin = {
   /* eslint-disable no-undefined */
   mounted() {
     this.value = this.getData(this.ikey);
+
     if (this.value === undefined) {
       if (this.defaultValue !== undefined) {
         this.value = this.defaultValue;
@@ -60,6 +69,7 @@ export const InputControlMixin = {
         this.value = null;
       }
     }
+
     this.putData(this.ikey, this.value);
   },
   /* eslint-enable no-undefined */

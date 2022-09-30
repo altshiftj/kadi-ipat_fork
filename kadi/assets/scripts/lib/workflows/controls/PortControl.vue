@@ -13,15 +13,22 @@
    - limitations under the License. -->
 
 <template>
-  <div>
-    <span class="mr-2">{{ title }}</span>
-    <input class="form-control d-inline input" type="number" :title="value" v-model.number="value" @pointerdown.stop>
+  <div class="input-group" @pointerdown.stop>
+    <input class="form-control input" :title="value" v-model.number="value">
+    <div class="input-group-append">
+      <button class="btn btn-light" title="Remove port" @click="value--">
+        <i class="fa-solid fa-minus"></i>
+      </button>
+      <button class="btn btn-light" title="Add port" @click="value++">
+        <i class="fa-solid fa-plus"></i>
+      </button>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .input {
-  width: 70px;
+  width: 45px;
 }
 </style>
 
@@ -31,7 +38,6 @@ import {InputControlMixin} from 'core';
 export default {
   mixins: [InputControlMixin],
   props: {
-    title: String,
     defaultValue: Number,
   },
   methods: {

@@ -42,6 +42,7 @@ $bg-note: #f5ec9a;
     border: 0;
     border-radius: 0;
     box-shadow: none;
+    color: black;
     height: 35px;
     min-height: 35px;
     overflow: hidden;

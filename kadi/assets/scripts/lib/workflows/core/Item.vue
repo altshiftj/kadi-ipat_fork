@@ -17,6 +17,7 @@
 
 .item {
   @extend .item;
+  width: 205px;
 
   &.hasSubitems:after {
     content: '>';

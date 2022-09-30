@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="node" :class="[selected(), node.type]" :title="node.name">
+  <div class="node" :class="[selected(), node.type]" :title="node.name" ref="node">
     <!-- Title and execution profiles -->
     <div class="mx-3 mb-3 text-center" v-if="node.type !== 'source'">
       <div class="d-flex justify-content-between align-items-center">
@@ -62,7 +62,15 @@
       </div>
       <!-- Controls-->
       <div class="column" v-if="node.controls.size > 0">
-        <div class="control" v-for="control in controls()" :key="control.key" v-control="control"></div>
+        <div class="control" v-for="control in controls()" :key="control.key">
+          <div class="form-row d-flex align-items-center" v-if="control.title">
+            <div class="col-auto title" :title="control.title">
+              <span class="ws-normal">{{ control.title }}</span>
+            </div>
+            <div class="col-auto" v-control="control"></div>
+          </div>
+          <div v-control="control" v-else></div>
+        </div>
       </div>
       <!-- Outputs-->
       <div class="column" v-if="node.outputs.size > 0">
@@ -77,6 +85,9 @@
           </socket>
         </div>
       </div>
+    </div>
+    <div class="validation" :class="validationClass" :style="{width: `${nodeWidth}px`}" v-if="validationClass">
+      {{ validationMessage }}
     </div>
   </div>
 </template>
@@ -123,7 +134,12 @@ $io-margin: 5px;
   }
 
   .control {
+    max-width: 325px;
     padding: $socket-margin $socket-size * 0.5 + $socket-margin;
+
+    .title {
+      min-width: 75px;
+    }
   }
 
   .dropdown-btn {
@@ -140,6 +156,12 @@ $io-margin: 5px;
     margin-bottom: $io-margin;
     margin-top: $io-margin;
     text-align: right;
+  }
+
+  .validation {
+    color: white;
+    padding: 5px;
+    font-size: 85%;
   }
 
   &.env {
@@ -187,16 +209,40 @@ export default {
   },
   data() {
     return {
+      nodeWidth: 0,
       executionProfile: this.node.executionProfile,
       executionProfileIcons: {
         Default: 'fa-solid fa-play',
         Skip: 'fa-solid fa-ban',
         Detached: 'fa-solid fa-link-slash',
       },
+      validationStateClasses: {
+        info: 'bg-info',
+        success: 'bg-success',
+        warning: 'bg-warning',
+        danger: 'bg-danger',
+      },
     };
   },
   props: {
     executionProfiles: Array,
+    validationState: {
+      type: String,
+      default: null,
+    },
+    validationMessage: {
+      type: String,
+      default: null,
+    },
+  },
+  computed: {
+    validationClass() {
+      if (this.validationState in this.validationStateClasses) {
+        return this.validationStateClasses[this.validationState];
+      }
+
+      return '';
+    },
   },
   methods: {
     getExecutionProfileIcon(profile) {
@@ -218,6 +264,11 @@ export default {
         this.editor.on(key, value);
       }
     }
+
+    // Wait until the node has been rendered.
+    this.$nextTick(() => {
+      this.nodeWidth = this.$refs.node.getBoundingClientRect().width;
+    });
   },
 };
 </script>

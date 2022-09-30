@@ -66,7 +66,7 @@ const loop = new BuiltinComponent(
   ],
 );
 
-/** Branch component that supports dynamically removing/adding branch outputs. */
+/** Branch component that supports dynamic branch outputs. */
 class BranchComponent extends BuiltinComponent {
   constructor() {
     super(
@@ -82,10 +82,12 @@ class BranchComponent extends BuiltinComponent {
     super.builder(node);
 
     node.meta.prevBranches = 0;
-    node.addControl(new PortControl('branches', 'Branches'));
+
+    const branchesControl = new PortControl('branches', 'Branches');
+    node.addControl(branchesControl);
 
     this.editor.on('controlchanged', (control) => {
-      if (control.parent !== node) {
+      if (control !== branchesControl) {
         return;
       }
 
@@ -113,8 +115,8 @@ class BranchComponent extends BuiltinComponent {
 
   fromFlow(flowNode) {
     const node = super.fromFlow(flowNode);
-
     node.data.branches = flowNode.model.nBranches;
+
     for (let i = 0; i < node.data.branches; i++) {
       node.outputs.set(`branch${i}`, {connections: []});
     }

@@ -17,7 +17,7 @@ import VueCheckboxControl from 'CheckboxControl.vue';
 
 /** Custom control for boolean values using a checkbox. */
 export default class CheckboxControl extends BaseControl {
-  constructor(key) {
-    super(key, VueCheckboxControl, false);
+  constructor(key, title = null) {
+    super(key, VueCheckboxControl, false, title);
   }
 }
