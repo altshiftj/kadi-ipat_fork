@@ -29,7 +29,7 @@
                   :title="editIdentifier ? $t('Revert to default') : $t('Edit identifier')"
                   @click="toggleEdit">
             <i class="fa-solid fa-pencil" v-if="!editIdentifier"></i>
-            <i class="fa-solid fa-rotate-left" v-if="editIdentifier"></i>
+            <i class="fa-solid fa-rotate" v-if="editIdentifier"></i>
           </button>
         </div>
       </div>

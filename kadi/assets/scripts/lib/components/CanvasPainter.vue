@@ -79,7 +79,7 @@
                    @change="updateCanvasSize">
           </span>
           <button type="button" :title="$t('Reset canvas size')" :class="toolbarBtnClasses" @click="resetCanvasSize">
-            <i class="fa-solid fa-rotate-left"></i>
+            <i class="fa-solid fa-rotate"></i>
           </button>
         </div>
       </div>
