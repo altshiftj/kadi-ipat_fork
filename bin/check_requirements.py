@@ -31,7 +31,7 @@ def check_requirements():
     """Check all Python dependencies for updates."""
     requirements = OrderedDict()
 
-    # Parse the requirement files to collect all direct dependencies.
+    # Parse the requirement files to collect all directly specified dependencies.
     for filename, extra in REQUIREMENTS_FILES:
         filepath = os.path.join(os.path.dirname(__file__), "..", filename)
 
@@ -41,10 +41,15 @@ def check_requirements():
                 if line.startswith("# "):
                     continue
 
-                requirement = line.split("==")
-                requirements[requirement[0]] = {
+                parts = line.split("==")
+
+                package = parts[0]
+                # Remove the environment markers, if applicable.
+                version = parts[1].split(";")[0].strip()
+
+                requirements[package] = {
                     "extra": extra,
-                    "current": requirement[1].strip(),
+                    "current": version,
                     "latest": None,
                 }
 
@@ -59,13 +64,14 @@ def check_requirements():
         if not line:
             break
 
-        package_meta = line.split()
-        package = package_meta[0]
+        parts = line.split()
+        package = parts[0]
 
         if package in requirements:
-            requirements[package]["latest"] = package_meta[2]
+            requirements[package]["latest"] = parts[2]
 
-    # Remove all packages that are already up to date.
+    # Remove all packages that are already up to date. Use a copy of the keys so we can
+    # mutate the requirements while iterating.
     for package in list(requirements.keys()):
         requirement_meta = requirements[package]
 
