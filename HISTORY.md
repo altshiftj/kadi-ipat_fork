@@ -7,6 +7,11 @@
 * Added some additional built-in nodes to the experimental workflow editor to
   specify notes, select bounding boxes and format strings.
 
+**Fixes**
+
+* Fixed a broken package combination preventing Kadi from working on new
+  installations when using Python 3.7.
+
 ## 0.28.0 (2022-09-26)
 
 **Additions**
@@ -57,7 +62,7 @@
 * Added a new plugin hook `kadi_get_translations_bundles` to add custom
   translations for use in the frontend.
 * Added a plugin for InfluxDB integration, enabling sysadmins to configure
-  InfluxDB instances and users to query them through the API of Kadi4Mat.
+  InfluxDB instances and users to query them through the API of Kadi.
 * Added functionality to favorite resources, which are then shown on the home
   page.
 * Added functionality to also create "Record" templates based on existing
@@ -264,9 +269,9 @@
   interface.
 * Added a plugin hook `kadi_get_index_templates` for more complex customization
   needs of the index page.
-* Added a configuration item `ROBOTS_NOINDEX` to exclude a public Kadi4Mat
-  instance from search indices, which is also configurable via the graphical
-  sysadmin interface.
+* Added a configuration item `ROBOTS_NOINDEX` to exclude a public Kadi instance
+  from search indices, which is also configurable via the graphical sysadmin
+  interface.
 * Added a configuration item `BROADCAST_MESSAGE` to specify a global broadcast
   message, which is also configurable via the graphical sysadmin interface.
 * Added a plugin hook `kadi_get_nav_footer_items` for more complex

@@ -21,6 +21,8 @@ Flask-SQLAlchemy==2.5.1
 flask-talisman==1.0.0
 Flask-WTF==1.0.1
 fpdf2==2.5.7
+# Version >=5 requires an update of celery/kombu first.
+importlib_metadata==4.13.0
 itsdangerous==2.1.2
 Jinja2==3.1.2
 ldap3==2.9.1
