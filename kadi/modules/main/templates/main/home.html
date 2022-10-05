@@ -76,18 +76,16 @@
           </div>
           <div class="col-xl-8">
             {% trans trimmed %}
-              Records are the basic components of Kadi4Mat and can represent any kind of digital or digitalized object,
-              e.g. arbitrary research data, samples, experimental devices or even individual processing steps.
-            {% endtrans %}
-            {% trans trimmed %}
-              Records consist of metadata that can either stand alone or be linked to any number of corresponding data.
+              Records are the basic components of Kadi4Mat and can represent any kind of digital or digitalized object
+              via suitable metadata and/or corresponding data, e.g. arbitrary research data, samples, experimental
+              devices or even individual processing steps.
             {% endtrans %}
           </div>
         </div>
       </div>
-      <div class="card-footer text-muted py-1">
+      <div class="card-footer py-1">
         {% set help_url =
-               '<a class="text-muted" href="{}"><strong>{}</strong></a>'
+               '<a class="text-primary" href="{}"><strong>{}</strong></a>'
                .format(url_for("main.help", _anchor="navigation"), _("Help")) %}
 
         {% trans help=help_url | safe, trimmed %}
