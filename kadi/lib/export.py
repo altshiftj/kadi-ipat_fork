@@ -142,14 +142,19 @@ class PDF(FPDF):
 class ROCrate(ZipStream):
     r"""Base RO-Crate export class.
 
-    :param version: The version string that represents the current specification that is
-        used for the RO-Crate.
+    This class behaves like a ``ZipStream``, which can be used to attach file paths and
+    streams. Note that the files and the content of the metadata are currently not
+    synchronized automatically.
+
     :param \*args: Additional arguments to pass to the ``ZipStream``.
+    :param version: (optional) A version string that represents the current
+        specification that is used for the RO-Crate, which will be saved as "version" in
+        the metadata describing the main metadata file.
     :param sized: (optional) Whether the crate should keep track of its size.
     :param \**kwargs: Additional keyword arguments to pass to the ``ZipStream``.
     """
 
-    def __init__(self, version, *args, sized=True, **kwargs):
+    def __init__(self, *args, version=None, sized=True, **kwargs):
         super().__init__(*args, sized=sized, **kwargs)
 
         self.metadata = {
@@ -172,7 +177,6 @@ class ROCrate(ZipStream):
                         "name": "Kadi4Mat",
                         "url": "https://kadi.iam-cms.kit.edu",
                     },
-                    "version": version,
                 },
                 {
                     "@id": "./",
@@ -181,6 +185,9 @@ class ROCrate(ZipStream):
                 },
             ],
         }
+
+        if version is not None:
+            self.root_graph[0]["version"] = version
 
     @property
     def root_graph(self):

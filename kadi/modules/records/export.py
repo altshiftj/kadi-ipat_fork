@@ -474,7 +474,7 @@ class RecordROCrate(ROCrate):
     """
 
     def __init__(self, record_or_records, root_dir, export_filter=None, user=False):
-        super().__init__("1.0")
+        super().__init__(version="1.0")
 
         self.root_dir = root_dir
         self.export_filter = export_filter if export_filter is not None else {}
@@ -483,19 +483,26 @@ class RecordROCrate(ROCrate):
         if not is_iterable(record_or_records):
             record_or_records = [record_or_records]
 
+        # Collect all exported JSON data for potential reuse, since it is already
+        # required when adding the metadata.
+        record_export_data = {}
+
         # Add all record metadata.
         for record in record_or_records:
-            self.add_record_metadata(record)
+            json_data = get_json_data(record, self.export_filter, self.user)
+            record_export_data[record.id] = json_data
+
+            self.add_record_metadata(record, json_data)
 
         # Add the actual files to the RO-Crate, if applicable.
         if not self.export_filter.get("metadata_only", False):
             # Add the RO-Crate metadata file.
-            arcname = os.path.join(root_dir, "ro-crate-metadata.json")
+            arcname = os.path.join(self.root_dir, "ro-crate-metadata.json")
             self.add(self.dump_metadata(), arcname=arcname)
 
             # Add all record data.
             for record in record_or_records:
-                self.add_record_data(record)
+                self.add_record_data(record, record_export_data[record.id])
 
     def _author_entity(self, user_data):
         author = {
@@ -523,7 +530,7 @@ class RecordROCrate(ROCrate):
 
         return linked_record
 
-    def add_record_metadata(self, record):
+    def add_record_metadata(self, record, json_data):
         """Add the metadata of a record to the RO-Crate."""
 
         # To collect all data entities to be added to the root graph.
@@ -534,8 +541,7 @@ class RecordROCrate(ROCrate):
         # To collect all link metadata of a record.
         record_link_metadata = []
 
-        # Get the serialized record metadata. We don't need to pass in the filter here
-        # as we filter all relevant parts out ourselves.
+        # Get the serialized record metadata.
         record_data = get_dict_data(record, self.export_filter, self.user)
         record_identifier = record_data["identifier"]
 
@@ -569,6 +575,7 @@ class RecordROCrate(ROCrate):
 
             record_metadata["license"] = {
                 "@id": license_id,
+                "identifier": record.license.name,
                 "name": record.license.title,
             }
 
@@ -578,6 +585,7 @@ class RecordROCrate(ROCrate):
         json_export_metadata = {
             "@id": f"./{record_identifier}/{record_identifier}.json",
             "@type": "File",
+            "contentSize": str(json_data.getbuffer().nbytes),
             "description": f"JSON export of {record_identifier}.",
             "encodingFormat": const.MIMETYPE_JSON,
             "name": f'{record_data["identifier"]}.json',
@@ -641,11 +649,10 @@ class RecordROCrate(ROCrate):
         self.root_dataset["hasPart"].append({"@id": f"./{record_identifier}/"})
         self.root_graph.extend(data_entities)
 
-    def add_record_data(self, record):
+    def add_record_data(self, record, json_data):
         """Add the data of a record to the RO-Crate."""
 
         # Add the record JSON export file.
-        json_data = get_json_data(record, self.export_filter, self.user)
         arcname = os.path.join(
             self.root_dir, record.identifier, f"{record.identifier}.json"
         )

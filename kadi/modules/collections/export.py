@@ -83,14 +83,14 @@ def get_ro_crate_data(collection, export_filter, user):
     # Check if records should be excluded, which only leaves us with the basic metadata
     # in the RO-Crate.
     if export_filter.get("records", False):
-        linked_records = []
+        records = []
     else:
-        linked_records = get_linked_resources(
-            Record, collection.records, user=user
-        ).order_by(Record.last_modified.desc())
+        records = get_linked_resources(Record, collection.records, user=user).order_by(
+            Record.last_modified.desc()
+        )
 
     ro_crate = RecordROCrate(
-        linked_records, collection.identifier, export_filter=export_filter, user=user
+        records, collection.identifier, export_filter=export_filter, user=user
     )
 
     if export_filter.get("metadata_only", False):
@@ -103,8 +103,7 @@ def get_export_data(collection, export_type, export_filter=None, user=None):
     """Export a collection in a given format.
 
     :param collection: The collection to export.
-    :param export_type: The export type, one of ``"json"``, ``"qr"`` or
-        ``"ro-crate"``.
+    :param export_type: The export type, one of ``"json"``, ``"qr"`` or ``"ro-crate"``.
     :param export_filter: (optional) A dictionary specifying various filters to exclude
         certain information from the returned export data, depending on the export type.
         Only usable in combination with the ``"json"`` and ``"ro-crate"`` export types.
