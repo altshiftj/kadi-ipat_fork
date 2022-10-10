@@ -33,6 +33,9 @@ from kadi.lib.permissions.schemas import UserRoleSchema
 from kadi.lib.permissions.utils import get_group_roles
 from kadi.lib.permissions.utils import get_object_roles
 from kadi.lib.permissions.utils import get_user_roles
+from kadi.lib.utils import compact_json
+from kadi.lib.web import download_bytes
+from kadi.lib.web import download_stream
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.utils import get_filtered_user_ids
@@ -398,3 +401,92 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
                 }
 
     return items, paginated_group_roles.total
+
+
+def get_internal_resource_export(
+    resource,
+    export_type,
+    export_func,
+    export_filter=None,
+    preview=False,
+    download=False,
+):
+    """Get the exported data of a resource for direct preview or download.
+
+    Only used internally, as the preview functionality is only useful in a browser
+    context.
+
+    :param resource: The resource to export. An instance of :class:`.Record` or
+        :class:`.Collection`.
+    :param export_type: A valid export type as defined in
+        :const:`kadi.lib.constants.EXPORT_TYPES`.
+    :param export_func: The export function corresponding to the resource to export.
+    :param export_filter: (optional) A dictionary specifying various export filters,
+        which is passed to the given export function.
+    :param preview: (optional) Whether the exported data should be sent directly to the
+        browser for preview instead of returning a URL. Only relevant for certain export
+        types.
+    :param download: (optional) Whether the exported data should be downloaded as an
+        attachment instead of just previewed.
+    :return: The exported data as a corresponding response object, depending on the
+        given arguments.
+    """
+    export_filter = export_filter if export_filter is not None else {}
+    object_name = resource.__class__.__tablename__
+
+    if export_type not in const.EXPORT_TYPES[object_name]:
+        return json_error_response(404)
+
+    if export_type == "json":
+        return download_bytes(
+            export_func(resource, export_type, export_filter=export_filter),
+            f"{resource.identifier}.json",
+            as_attachment=download,
+        )
+
+    # For these preview types, the preview flag is used to distinguish between returning
+    # a URL, for preview within an HTML element, and returning the data for direct
+    # preview in the browser.
+    if export_type in {"pdf", "qr"}:
+        if preview or download:
+            file_ext = "png" if export_type == "qr" else "pdf"
+
+            return download_bytes(
+                export_func(resource, export_type, export_filter=export_filter),
+                f"{resource.identifier}.{file_ext}",
+                as_attachment=download,
+            )
+
+        return json_response(
+            200,
+            body=url_for(
+                f"api.get_{object_name}_export_internal",
+                id=resource.id,
+                export_type=export_type,
+                preview="true",
+                filter=compact_json(export_filter),
+            ),
+        )
+
+    if export_type == "ro-crate":
+        # Check whether only the JSON-LD file should be generated for preview or the
+        # complete crate.
+        if not download:
+            export_filter["metadata_only"] = True
+
+            return download_bytes(
+                export_func(resource, export_type, export_filter=export_filter),
+                f"{resource.identifier}.json",
+            )
+
+        export_data = export_func(resource, export_type, export_filter=export_filter)
+
+        return download_stream(
+            export_data,
+            f"{resource.identifier}.eln",
+            as_attachment=True,
+            mimetype="application/zip",
+            content_length=len(export_data),
+        )
+
+    return json_response(404)

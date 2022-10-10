@@ -68,6 +68,12 @@ Exceptions
 .. automodule:: kadi.lib.exceptions
     :members:
 
+Export
+------
+
+.. automodule:: kadi.lib.export
+    :members:
+
 Favorites
 ---------
 
@@ -147,12 +153,6 @@ Permissions
     :members:
 
 .. automodule:: kadi.lib.permissions.utils
-    :members:
-
-PDF
----
-
-.. automodule:: kadi.lib.pdf
     :members:
 
 Publication

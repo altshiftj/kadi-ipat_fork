@@ -277,10 +277,18 @@ def export_template(id, export_type):
     if export_type not in export_types:
         abort(404)
 
+    extras = []
+
+    if template.type == TemplateType.RECORD:
+        extras = template.data.get("extras", [])
+
+    if template.type == TemplateType.EXTRAS:
+        extras = template.data
+
     return render_template(
         "templates/export_template.html",
         title=export_types[export_type],
         template=template,
         export_type=export_type,
-        TemplateType=TemplateType,
+        extras=extras,
     )

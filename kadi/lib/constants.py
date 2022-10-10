@@ -60,8 +60,12 @@ ENV_TESTING = "testing"
 
 # Currently supported export types with corresponding titles for different resources.
 EXPORT_TYPES = {
-    "record": OrderedDict([("json", "JSON"), ("pdf", "PDF"), ("qr", "QR Code")]),
-    "collection": OrderedDict([("json", "JSON"), ("qr", "QR Code")]),
+    "record": OrderedDict(
+        [("json", "JSON"), ("pdf", "PDF"), ("qr", "QR Code"), ("ro-crate", "RO-Crate")]
+    ),
+    "collection": OrderedDict(
+        [("json", "JSON"), ("qr", "QR Code"), ("ro-crate", "RO-Crate")]
+    ),
     "template": OrderedDict([("json", "JSON"), ("json-schema", "JSON Schema")]),
 }
 
@@ -150,6 +154,11 @@ SYSTEM_ROLES = {
     "guest": {},
 }
 
+
+# URL of the ELN file format specification.
+URL_ELN_SPEC = (
+    "https://github.com/TheELNConsortium/TheELNFileFormat/blob/master/SPECIFICATION.md"
+)
 
 # URL from which the latest released Kadi version is retrieved.
 URL_PYPI = "https://pypi.org/pypi/kadi/json"

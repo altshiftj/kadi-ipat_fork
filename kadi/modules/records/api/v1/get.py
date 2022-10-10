@@ -43,6 +43,7 @@ from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
 from kadi.lib.utils import compact_json
 from kadi.lib.web import download_bytes
+from kadi.lib.web import download_stream
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -515,7 +516,7 @@ def get_record_revision(record_id, revision_id, qparams):
 def get_record_export(id, export_type, qparams):
     """Export the record specified by the given *id* using a specific *export_type*.
 
-    Currently ``json``, ``pdf`` and ``qr`` are supported as export types.
+    Currently ``json``, ``pdf``, ``qr`` and ``ro-crate`` are supported as export types.
     """
     record = Record.query.get_active_or_404(id)
     export_types = const.EXPORT_TYPES["record"]
@@ -530,8 +531,13 @@ def get_record_export(id, export_type, qparams):
         export_filter["user"] = True
 
     data = get_export_data(record, export_type, export_filter=export_filter)
-    file_ext = "png" if export_type == "qr" else export_type
 
+    if export_type == "ro-crate":
+        return download_stream(
+            data, f"{record.identifier}.eln", mimetype="application/zip"
+        )
+
+    file_ext = "png" if export_type == "qr" else export_type
     return download_bytes(data, f"{record.identifier}.{file_ext}")
 
 

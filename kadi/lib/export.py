@@ -1,4 +1,4 @@
-# Copyright 2021 Karlsruhe Institute of Technology
+# Copyright 2022 Karlsruhe Institute of Technology
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -11,17 +11,19 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import json
 import os
 
 from flask import current_app
 from flask_babel import gettext as _
 from fpdf import FPDF
+from zipstream import ZipStream
 
 from kadi.lib.utils import utcnow
 
 
 class PDF(FPDF):
-    """Base PDF generation class using FPDF.
+    """Base PDF export class using FPDF.
 
     :param title: (optional) The title of the PDF, which will appear in the header on
         each page and in the metadata of the PDF itself.
@@ -68,6 +70,7 @@ class PDF(FPDF):
         :return: The formatted datetime string.
         """
         fmt = "%Y-%m-%d %H:%M:%S"
+
         if include_micro:
             fmt += ".%f"
 
@@ -134,3 +137,74 @@ class PDF(FPDF):
         # Switch back to the original font style.
         self.set_font(style=font_style)
         return num_lines * self.font_size
+
+
+class ROCrate(ZipStream):
+    r"""Base RO-Crate export class.
+
+    :param version: The version string that represents the current specification that is
+        used for the RO-Crate.
+    :param \*args: Additional arguments to pass to the ``ZipStream``.
+    :param sized: (optional) Whether the crate should keep track of its size.
+    :param \**kwargs: Additional keyword arguments to pass to the ``ZipStream``.
+    """
+
+    def __init__(self, version, *args, sized=True, **kwargs):
+        super().__init__(*args, sized=sized, **kwargs)
+
+        self.metadata = {
+            "@context": "https://w3id.org/ro/crate/1.1/context",
+            "@graph": [
+                {
+                    "@type": "CreativeWork",
+                    "@id": "ro-crate-metadata.json",
+                    "about": {
+                        "@id": "./",
+                    },
+                    "conformsTo": {
+                        "@id": "https://w3id.org/ro/crate/1.1",
+                    },
+                    "dateCreated": utcnow().isoformat(),
+                    "sdPublisher": {
+                        "@type": "Organization",
+                        "description": "An open source software for managing research"
+                        " data.",
+                        "name": "Kadi4Mat",
+                        "url": "https://kadi.iam-cms.kit.edu",
+                    },
+                    "version": version,
+                },
+                {
+                    "@id": "./",
+                    "@type": ["Dataset"],
+                    "hasPart": [],
+                },
+            ],
+        }
+
+    @property
+    def root_graph(self):
+        """Get the root graph of the RO-Crate metadata."""
+        return self.metadata["@graph"]
+
+    @property
+    def root_dataset(self):
+        """Get the root dataset of the RO-Crate metadata."""
+        return self.root_graph[1]
+
+    def dump_metadata(self, ensure_ascii=False, indent=2, sort_keys=True, **kwargs):
+        r"""Dump the RO-Crate metadata as JSON.
+
+        :param ensure_ascii: (optional) See ``json.dumps``.
+        :param indent: (optional) See ``json.dumps``.
+        :param sort_keys: (optional) See ``json.dumps``.
+        :param \**kwargs: Additional keyword arguments to pass to ``json.dumps``.
+        :return: The dumped JSON string of the metadata.
+        """
+        return json.dumps(
+            self.metadata,
+            ensure_ascii=ensure_ascii,
+            indent=indent,
+            sort_keys=sort_keys,
+            **kwargs,
+        )
