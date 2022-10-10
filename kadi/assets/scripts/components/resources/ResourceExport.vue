@@ -51,7 +51,7 @@
       </div>
     </div>
     <div v-if="!loading" ref="preview">
-      <div v-if="['json', 'json-schema'].includes(exportType)">
+      <div v-if="['json', 'json-schema', 'ro-crate'].includes(exportType)">
         <div class="card bg-light">
           <div class="mt-3 ml-3">
             <pre class="max-vh-75">{{ exportData }}</pre>
@@ -97,7 +97,7 @@ export default {
       return `${this.endpoint}?download=true&filter=${JSON.stringify(this.filter)}`;
     },
     isCustomizable() {
-      return ['json', 'pdf'].includes(this.exportType);
+      return ['json', 'pdf', 'ro-crate'].includes(this.exportType);
     },
   },
   methods: {

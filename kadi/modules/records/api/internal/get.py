@@ -22,15 +22,15 @@ from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import clamp
 from kadi.lib.conversion import normalize
+from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
+from kadi.lib.resources.api import get_internal_resource_export
 from kadi.lib.resources.api import get_selected_resources
-from kadi.lib.utils import compact_json
-from kadi.lib.web import download_bytes
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
@@ -54,35 +54,15 @@ from kadi.modules.records.previews import preview_file as _preview_file
 @bp.get("/records/<int:id>/export/internal/<export_type>", v=None)
 @permission_required("read", "record", "id")
 @internal
-@qparam("preview", default=False, parse=bool)
-@qparam("download", default=False, parse=bool)
 @qparam("filter", default=lambda: {}, parse=parse_json_object)
+@qparam("preview", default=False, parse=parse_boolean_string)
+@qparam("download", default=False, parse=parse_boolean_string)
 def get_record_export_internal(id, export_type, qparams):
     """Export a record in a specific format."""
     record = Record.query.get_active_or_404(id)
-    export_types = const.EXPORT_TYPES["record"]
 
-    if export_type not in export_types:
-        return json_error_response(404)
-
-    if export_type == "json" or qparams["preview"] or qparams["download"]:
-        file_ext = "png" if export_type == "qr" else export_type
-        return download_bytes(
-            get_export_data(record, export_type, export_filter=qparams["filter"]),
-            f"{record.identifier}.{file_ext}",
-            as_attachment=qparams["download"],
-        )
-
-    return json_response(
-        200,
-        body=url_for(
-            "api.get_record_export_internal",
-            id=record.id,
-            export_type=export_type,
-            preview=True,
-            filter=compact_json(qparams["filter"]),
-        ),
-    )
+    qparams["export_filter"] = qparams.pop("filter")
+    return get_internal_resource_export(record, export_type, get_export_data, **qparams)
 
 
 @bp.get("/records/<int:id>/records/graph", v=None)

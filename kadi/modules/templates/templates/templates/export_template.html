@@ -30,7 +30,7 @@
   <div class="card">
     <div class="card-body">
       {% if export_type == "json-schema" %}
-        <small class="text-muted">
+        <small>
           <i class="fa-solid fa-circle-info"></i>
           {% trans trimmed %}
             Note that only the actual content of the template (i.e. the template data) is exported and that the presence
@@ -39,8 +39,6 @@
         </small>
         <hr class="mt-1">
       {% endif %}
-
-      {% set extras = template.data.get("extras", []) if template.type == TemplateType.RECORD else template.data %}
 
       <resource-export resource-type="template"
                        export-type="{{ export_type }}"

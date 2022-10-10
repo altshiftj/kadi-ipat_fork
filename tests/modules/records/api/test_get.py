@@ -26,8 +26,22 @@ from kadi.modules.records.models import TemporaryFileState
 from tests.utils import check_api_response
 
 
+def _get_export_mimetype(export_type):
+    if export_type == "pdf":
+        return "application/pdf"
+    if export_type == "qr":
+        return "image/png"
+    if export_type == "ro-crate":
+        return "application/zip"
+
+    return const.MIMETYPE_JSON
+
+
 @pytest.mark.parametrize("export_type", const.EXPORT_TYPES["record"])
-def test_get_record_export_internal(export_type, client, dummy_record, user_session):
+@pytest.mark.parametrize("download", [True, False])
+def test_get_record_export_internal(
+    export_type, download, client, dummy_record, user_session
+):
     """Test the internal "api.get_record_export_internal" endpoint."""
     with user_session():
         response = client.get(
@@ -35,9 +49,17 @@ def test_get_record_export_internal(export_type, client, dummy_record, user_sess
                 "api.get_record_export_internal",
                 id=dummy_record.id,
                 export_type=export_type,
+                download=download,
             )
         )
-        check_api_response(response)
+
+        content_type = const.MIMETYPE_JSON
+
+        if download:
+            content_type = _get_export_mimetype(export_type)
+
+        check_api_response(response, content_type=content_type)
+        response.close()
 
 
 def test_get_record_links_graph(client, dummy_record, user_session):
@@ -167,13 +189,7 @@ def test_get_record_export(export_type, client, dummy_record, user_session):
                 "api.get_record_export", id=dummy_record.id, export_type=export_type
             )
         )
-
-        content_type = const.MIMETYPE_JSON
-
-        if export_type == "pdf":
-            content_type = "application/pdf"
-        if export_type == "qr":
-            content_type = "image/png"
+        content_type = _get_export_mimetype(export_type)
 
         check_api_response(response, content_type=content_type)
         response.close()

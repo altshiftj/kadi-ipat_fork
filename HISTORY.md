@@ -1,5 +1,12 @@
 # Release history
 
+## 0.29.0 (Unreleased)
+
+**Additions**
+
+* Added a first version of a RO-Crate export for records and collections, which
+  can also be used via the API.
+
 ## 0.28.1 (2022-10-02)
 
 **Additions**

@@ -25,6 +25,23 @@
 
   <div class="card">
     <div class="card-body">
+      {% if export_type == "ro-crate" %}
+        <small>
+          <i class="fa-solid fa-circle-info"></i>
+          {% trans a_open='<a href="{}" target="_blank" rel="noopener noreferrer"><strong>'
+                          .format(const.URL_ELN_SPEC) | safe,
+                   a_close="</strong></a>" | safe,
+                   em_open="<em>" | safe,
+                   em_close="</em>" | safe,
+                   trimmed %}
+            The structure of the exported RO-Crate follows the {{ a_open }}ELN file format{{ a_close }} specification
+            that is currently under development. Note that the preview is limited to the
+            {{ em_open }}ro-crate-metadata.json{{ em_close }} file of the RO-Crate.
+          {% endtrans %}
+        </small>
+        <hr class="mt-1">
+      {% endif %}
+
       <resource-export resource-type="record"
                        export-type="{{ export_type }}"
                        endpoint="{{ url_for('api.get_record_export_internal', id=record.id, export_type=export_type) }}"

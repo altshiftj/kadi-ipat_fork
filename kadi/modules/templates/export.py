@@ -20,21 +20,17 @@ from flask_login import current_user
 from .models import TemplateType
 from .schemas import TemplateSchema
 from kadi.lib.tags.models import Tag
-from kadi.modules.records.export import _filter_extras as filter_extra_metadata
+from kadi.modules.records.export import filter_extras
 from kadi.modules.records.extras import is_nested_type
 from kadi.modules.records.models import Record
 
 
-JSON_SCHEMA_TYPE_MAPPING = {
-    "str": {"type": ["string", "null"], "minLength": 1},
-    "int": {"type": ["number", "null"]},
-    "float": {"type": ["number", "null"]},
-    "bool": {"type": ["boolean", "null"]},
-    "date": {"type": ["string", "null"], "format": "date-time"},
-}
+def get_dict_data(template, export_filter, user):
+    """Export a template as a dictionary.
 
+    See :func:`get_export_data` for an explanation of the parameters and return value.
+    """
 
-def _get_dict_data(template, export_filter, user):
     # Unnecessary meta attributes to exclude, also depending on whether user information
     # should be excluded.
     if export_filter.get("user", False):
@@ -51,21 +47,33 @@ def _get_dict_data(template, export_filter, user):
 
     if exclude_extras:
         if template.type == TemplateType.RECORD:
-            template_data["data"]["extras"] = filter_extra_metadata(
+            template_data["data"]["extras"] = filter_extras(
                 template_data["data"]["extras"], exclude_extras
             )
         elif template.type == TemplateType.EXTRAS:
-            template_data["data"] = filter_extra_metadata(
-                template_data["data"], exclude_extras
-            )
+            template_data["data"] = filter_extras(template_data["data"], exclude_extras)
 
     return template_data
 
 
-def _get_json_data(template, export_filter, user):
-    template_data = _get_dict_data(template, export_filter, user)
+def get_json_data(template, export_filter, user):
+    """Export a template as a JSON file.
+
+    See :func:`get_export_data` for an explanation of the parameters and return value.
+    """
+    template_data = get_dict_data(template, export_filter, user)
     json_data = json.dumps(template_data, ensure_ascii=False, indent=2, sort_keys=True)
+
     return BytesIO(json_data.encode())
+
+
+JSON_SCHEMA_TYPE_MAPPING = {
+    "str": {"type": ["string", "null"], "minLength": 1},
+    "int": {"type": ["number", "null"]},
+    "float": {"type": ["number", "null"]},
+    "bool": {"type": ["boolean", "null"]},
+    "date": {"type": ["string", "null"], "format": "date-time"},
+}
 
 
 def _extras_to_json_schema(extras):
@@ -125,8 +133,12 @@ def _extras_to_json_schema(extras):
     return extras_schema
 
 
-def _get_json_schema_data(template, user):
-    template_data = _get_dict_data(template, {}, user)
+def get_json_schema_data(template, user):
+    """Export a collection as a JSON Schema file in JSON format.
+
+    See :func:`get_export_data` for an explanation of the parameters and return value.
+    """
+    template_data = get_dict_data(template, {}, user)
     json_schema = {"$schema": "https://json-schema.org/draft/2020-12/schema"}
 
     if template.type == TemplateType.RECORD:
@@ -200,20 +212,19 @@ def _get_json_schema_data(template, user):
             }
         )
 
-    return BytesIO(
-        json.dumps(json_schema, ensure_ascii=False, indent=2, sort_keys=True).encode()
-    )
+    json_data = json.dumps(json_schema, ensure_ascii=False, indent=2, sort_keys=True)
+    return BytesIO(json_data.encode())
 
 
 def get_export_data(template, export_type, export_filter=None, user=None):
     """Export a template in a given format.
 
     :param template: The template to export.
-    :param export_type: The export format, one of ``"json"`` or ``"json-schema"``.
+    :param export_type: The export type, one of ``"json"`` or ``"json-schema"``.
     :param export_filter: (optional) A dictionary specifying various filters in order to
-        exclude certain information from the returned export data. Currently only usable
-        in combination with the ``"json"`` export type. See also
-        :func:`kadi.modules.records.export.get_export_data`.
+        exclude certain information from the returned export data, depending on the
+        export and template type. Only usable in combination with the ``"json"`` export
+        type.
 
         **Example:**
 
@@ -224,8 +235,11 @@ def get_export_data(template, export_type, export_filter=None, user=None):
                 # excluded.
                 "user": False,
                 # A dictionary specifying a filter mask of extra metadata keys to
-                # exclude, which can be used for all templates that contain extra
-                # metadata.
+                # exclude. The value of each key can either be an empty dictionary, to
+                # exclude the whole extra including all of its potentially nested
+                # values, or another dictionary with the same possibilities as in the
+                # parent dictionary. For list entries, indices need to be specified as
+                # strings, starting at 0.
                 "extras": {"sample_key": {}, "sample_list": {"0": {}}},
             }
 
@@ -239,9 +253,9 @@ def get_export_data(template, export_type, export_filter=None, user=None):
     user = user if user is not None else current_user
 
     if export_type == "json":
-        return _get_json_data(template, export_filter, user)
+        return get_json_data(template, export_filter, user)
 
     if export_type == "json-schema":
-        return _get_json_schema_data(template, user)
+        return get_json_schema_data(template, user)
 
     return None
