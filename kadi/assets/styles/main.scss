@@ -526,18 +526,18 @@ pre {
     }
   }
 
-  .select2-search--inline .select2-search__field {
-    background-color: $custom-select-bg;
-    box-sizing: border-box;
-    border: none;
-    color: #7b8a8b;
-    font-size: 100%;
-    margin-top: 7px;
-    padding-left: 15px;
-    width: 100% !important;
+  .select2-selection__rendered .select2-search--inline {
+    &:first-child .select2-search__field {
+      padding-left: 12px;
+    }
 
-    &::placeholder {
-      opacity: 1;
+    .select2-search__field {
+      color: #7b8a8b;
+      margin-top: 7px;
+
+      &::placeholder {
+        opacity: 1;
+      }
     }
   }
 
