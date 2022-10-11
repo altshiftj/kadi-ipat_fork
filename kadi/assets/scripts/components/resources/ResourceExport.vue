@@ -44,14 +44,14 @@
         <div class="card-body">
           <resource-export-filter :resource-type="resourceType"
                                   :extras="extras"
-                                  :allow-extras-propagation="exportType === 'json'"
+                                  :allow-extras-propagation="allowsExtrasPropagation"
                                   @filter="filter = $event">
           </resource-export-filter>
         </div>
       </div>
     </div>
     <div v-if="!loading" ref="preview">
-      <div v-if="['json', 'json-schema', 'ro-crate'].includes(exportType)">
+      <div v-if="hasTextPreview">
         <div class="card bg-light">
           <div class="mt-3 ml-3">
             <pre class="max-vh-75">{{ exportData }}</pre>
@@ -98,6 +98,12 @@ export default {
     },
     isCustomizable() {
       return ['json', 'pdf', 'ro-crate'].includes(this.exportType);
+    },
+    allowsExtrasPropagation() {
+      return ['json', 'ro-crate'].includes(this.exportType);
+    },
+    hasTextPreview() {
+      return ['json', 'json-schema', 'ro-crate'].includes(this.exportType);
     },
   },
   methods: {
