@@ -15,7 +15,6 @@
 import axios from 'axios';
 import i18next from 'i18next';
 import jQuery from 'jquery';
-import qs from 'qs';
 import Vue from 'vue';
 import 'bootstrap';
 import 'select2/dist/js/select2.full.js';
@@ -37,7 +36,7 @@ window.Vue = Vue;
 // Global axios settings.
 axios.defaults.headers.common['X-CSRF-TOKEN'] = kadi.globals.csrf_token;
 axios.defaults.params = {_internal: true};
-axios.defaults.paramsSerializer = (params) => qs.stringify(params, {arrayFormat: 'repeat'});
+axios.defaults.paramsSerializer = {indexes: null};
 
 // Global i18n settings.
 i18next.init({
