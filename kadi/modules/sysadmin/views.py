@@ -53,39 +53,38 @@ from kadi.modules.templates.models import TemplateState
 @sysadmin_required
 def view_information():
     """Page for sysadmins to view general information."""
-    num_users = User.query.filter(
-        User.state == UserState.ACTIVE, User.new_user_id.is_(None)
-    ).count()
-
-    num_records = Record.query.filter(Record.state == RecordState.ACTIVE).count()
-    num_collections = Collection.query.filter(
-        Collection.state == CollectionState.ACTIVE
-    ).count()
-    num_templates = Template.query.filter(
-        Template.state == TemplateState.ACTIVE
-    ).count()
-    num_groups = Group.query.filter(Group.state == GroupState.ACTIVE).count()
-
     files_query = File.query.filter(File.state == FileState.ACTIVE)
-    num_files = files_query.count()
-    local_file_size = (
-        files_query.filter(File.storage_type == const.STORAGE_TYPE_LOCAL)
-        .with_entities(db.func.sum(File.size))
-        .scalar()
-        or 0
-    )
+    stats = {
+        "num_users": User.query.filter(
+            User.state == UserState.ACTIVE,
+            User.new_user_id.is_(None),
+        ).count(),
+        "num_records": Record.query.filter(
+            Record.state == RecordState.ACTIVE,
+        ).count(),
+        "num_collections": Collection.query.filter(
+            Collection.state == CollectionState.ACTIVE,
+        ).count(),
+        "num_templates": Template.query.filter(
+            Template.state == TemplateState.ACTIVE,
+        ).count(),
+        "num_groups": Group.query.filter(
+            Group.state == GroupState.ACTIVE,
+        ).count(),
+        "num_files": files_query.count(),
+        "local_file_size": (
+            files_query.filter(File.storage_type == const.STORAGE_TYPE_LOCAL)
+            .with_entities(db.func.sum(File.size))
+            .scalar()
+            or 0
+        ),
+    }
 
     return render_template(
-        "sysadmin/information.html",
+        "sysadmin/view_information.html",
         title=_("Information"),
         version=__version__,
-        num_users=num_users,
-        num_records=num_records,
-        num_collections=num_collections,
-        num_templates=num_templates,
-        num_groups=num_groups,
-        num_files=num_files,
-        local_file_size=local_file_size,
+        stats=stats,
         js_resources={
             "get_latest_version_endpoint": url_for("api.get_latest_version"),
         },

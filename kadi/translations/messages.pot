@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-10-08 14:42+0200\n"
+"POT-Creation-Date: 2022-10-12 09:03+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -170,6 +170,24 @@ msgid "Allowed are alphanumeric characters with single hyphens in between."
 msgstr ""
 
 msgid "Also known as:"
+msgstr ""
+
+msgid "Amount of active collections"
+msgstr ""
+
+msgid "Amount of active files"
+msgstr ""
+
+msgid "Amount of active groups"
+msgstr ""
+
+msgid "Amount of active records"
+msgstr ""
+
+msgid "Amount of active templates"
+msgstr ""
+
+msgid "Amount of active users"
 msgstr ""
 
 msgid "An optional list of keywords further describing the collection."
@@ -1190,6 +1208,9 @@ msgstr ""
 msgid "Must be one of: %(options)s."
 msgstr ""
 
+msgid "My created resources"
+msgstr ""
+
 msgid "Name"
 msgstr ""
 
@@ -1740,6 +1761,9 @@ msgid ""
 "listed in the following sections."
 msgstr ""
 
+msgid "Size of locally stored files"
+msgstr ""
+
 msgid "Source code:"
 msgstr ""
 
@@ -1754,6 +1778,9 @@ msgid "Stable (reflecting the latest release):"
 msgstr ""
 
 msgid "State changed successfully."
+msgstr ""
+
+msgid "Statistics"
 msgstr ""
 
 msgid "Storage type:"
@@ -2063,27 +2090,6 @@ msgid "Token invalid or expired."
 msgstr ""
 
 msgid "Token removed successfully."
-msgstr ""
-
-msgid "Total amount of active collections"
-msgstr ""
-
-msgid "Total amount of active files"
-msgstr ""
-
-msgid "Total amount of active groups"
-msgstr ""
-
-msgid "Total amount of active records"
-msgstr ""
-
-msgid "Total amount of active templates"
-msgstr ""
-
-msgid "Total amount of active users"
-msgstr ""
-
-msgid "Total size of locally stored files"
 msgstr ""
 
 msgid "Trash"

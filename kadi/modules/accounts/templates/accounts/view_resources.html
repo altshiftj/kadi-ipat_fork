@@ -20,15 +20,17 @@
 {% endblock %}
 
 {% block content %}
+  {% set is_current = user == current_user %}
+
   <div class="card">
     {% include "accounts/snippets/view_user_menu.html" %}
 
-    <nav-tabs :tabs="['records', 'collections', 'templates', 'groups']">
+    <nav-tabs :tabs="['records', 'collections', 'templates', 'groups'{% if is_current %}, 'statistics'{% endif %}]">
       <template #records-head>
         {% trans %}Records{% endtrans %}
       </template>
       <template #records-body>
-        {% if user == current_user %}
+        {% if is_current %}
           <resource-view title="{% trans %}Favorite records{% endtrans %}"
                          placeholder="{% trans %}No records.{% endtrans %}"
                          endpoint="{{ url_for('api.get_favorite_resources', resource_type='record') }}">
@@ -51,7 +53,7 @@
         {% trans %}Collections{% endtrans %}
       </template>
       <template #collections-body>
-        {% if user == current_user %}
+        {% if is_current %}
           <resource-view title="{% trans %}Favorite collections{% endtrans %}"
                          placeholder="{% trans %}No collections.{% endtrans %}"
                          endpoint="{{ url_for('api.get_favorite_resources', resource_type='collection') }}">
@@ -74,7 +76,7 @@
         {% trans %}Templates{% endtrans %}
       </template>
       <template #templates-body>
-        {% if user == current_user %}
+        {% if is_current %}
           <resource-view title="{% trans %}Favorite templates{% endtrans %}"
                          placeholder="{% trans %}No templates.{% endtrans %}"
                          endpoint="{{ url_for('api.get_favorite_resources', resource_type='template') }}">
@@ -97,7 +99,7 @@
         {% trans %}Groups{% endtrans %}
       </template>
       <template #groups-body>
-        {% if user == current_user %}
+        {% if is_current %}
           <resource-view title="{% trans %}Favorite groups{% endtrans %}"
                          placeholder="{% trans %}No groups.{% endtrans %}"
                          endpoint="{{ url_for('api.get_favorite_resources', resource_type='group') }}">
@@ -115,6 +117,25 @@
           {% snippet "advanced_search", _module="accounts", endpoint="groups.groups", user=user %}
         </resource-view>
       </template>
+
+      {% if is_current %}
+        <template #statistics-head>
+          <i class="fa-solid fa-circle-info"></i> {% trans %}Statistics{% endtrans %}
+        </template>
+        <template #statistics-body>
+          <div class="mb-2">
+            <strong>{% trans %}My created resources{% endtrans %}</strong>
+          </div>
+          <ul class="list-group">
+            {% snippet "stat", title=_("Amount of active records"), value=stats["num_records"] %}
+            {% snippet "stat", title=_("Amount of active collections"), value=stats["num_collections"] %}
+            {% snippet "stat", title=_("Amount of active templates"), value=stats["num_templates"] %}
+            {% snippet "stat", title=_("Amount of active groups"), value=stats["num_groups"] %}
+            {% snippet "stat", title=_("Amount of active files"), value=stats["num_files"] %}
+            {% snippet "stat", title=_("Size of locally stored files"), value=stats["local_file_size"] | filesize %}
+          </ul>
+        </template>
+      {% endif %}
     </nav-tabs>
   </div>
 {% endblock %}

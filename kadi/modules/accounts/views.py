@@ -43,9 +43,19 @@ from kadi.lib.web import danger
 from kadi.lib.web import get_next_url
 from kadi.lib.web import success
 from kadi.lib.web import url_for
+from kadi.modules.collections.models import Collection
+from kadi.modules.collections.models import CollectionState
+from kadi.modules.groups.models import Group
+from kadi.modules.groups.models import GroupState
 from kadi.modules.notifications.mails import send_email_confirmation_mail
 from kadi.modules.notifications.mails import send_password_reset_mail
+from kadi.modules.records.models import File
+from kadi.modules.records.models import FileState
+from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordState
 from kadi.modules.sysadmin.utils import legals_acceptance_required
+from kadi.modules.templates.models import Template
+from kadi.modules.templates.models import TemplateState
 
 
 @bp.get("/login")
@@ -441,8 +451,37 @@ def view_resources(id):
             url_for("accounts.view_resources", id=user.new_user_id), code=301
         )
 
+    stats = None
+
+    if user == current_user:
+        files_query = user.files.filter(File.state == FileState.ACTIVE)
+        stats = {
+            "num_records": user.records.filter(
+                Record.state == RecordState.ACTIVE,
+            ).count(),
+            "num_collections": user.collections.filter(
+                Collection.state == CollectionState.ACTIVE,
+            ).count(),
+            "num_templates": user.templates.filter(
+                Template.state == TemplateState.ACTIVE,
+            ).count(),
+            "num_groups": user.groups.filter(
+                Group.state == GroupState.ACTIVE,
+            ).count(),
+            "num_files": files_query.count(),
+            "local_file_size": (
+                files_query.filter(File.storage_type == const.STORAGE_TYPE_LOCAL)
+                .with_entities(db.func.sum(File.size))
+                .scalar()
+                or 0
+            ),
+        }
+
     return render_template(
-        "accounts/view_resources.html", title=_("Resources"), user=user
+        "accounts/view_resources.html",
+        title=_("Resources"),
+        user=user,
+        stats=stats,
     )
 
 

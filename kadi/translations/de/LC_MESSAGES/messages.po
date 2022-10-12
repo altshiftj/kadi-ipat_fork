@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-10-08 14:42+0200\n"
+"POT-Creation-Date: 2022-10-12 09:03+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -206,6 +206,24 @@ msgstr ""
 
 msgid "Also known as:"
 msgstr "Auch bekannt als:"
+
+msgid "Amount of active collections"
+msgstr "Anzahl der aktiven Collections"
+
+msgid "Amount of active files"
+msgstr "Anzahl der aktiven Dateien"
+
+msgid "Amount of active groups"
+msgstr "Anzahl der aktiven Gruppen"
+
+msgid "Amount of active records"
+msgstr "Anzahl der aktiven Records"
+
+msgid "Amount of active templates"
+msgstr "Anzahl der aktiven Templates"
+
+msgid "Amount of active users"
+msgstr "Anzahl der aktiven Benutzer"
 
 msgid "An optional list of keywords further describing the collection."
 msgstr ""
@@ -1382,6 +1400,9 @@ msgstr "Mehr Informationen:"
 msgid "Must be one of: %(options)s."
 msgstr "Muss einer der folgenden Werte sein: %(options)s."
 
+msgid "My created resources"
+msgstr "Meine erstellten Ressourcen"
+
 msgid "Name"
 msgstr "Name"
 
@@ -2023,6 +2044,9 @@ msgstr ""
 "Da die meisten Inhalte denen von Records ähnlich sind, werden in den "
 "folgenden Abschnitten nur die wichtigsten Unterschiede aufgeführt."
 
+msgid "Size of locally stored files"
+msgstr "Größe der lokal gespeicherten Dateien"
+
 msgid "Source code:"
 msgstr "Quellcode:"
 
@@ -2043,6 +2067,9 @@ msgstr "Stable (entspricht dem neuesten Release):"
 
 msgid "State changed successfully."
 msgstr "Zustand erfolgreich geändert."
+
+msgid "Statistics"
+msgstr "Statistiken"
 
 msgid "Storage type:"
 msgstr "Speichertyp:"
@@ -2485,27 +2512,6 @@ msgstr "Token ungültig oder abgelaufen."
 
 msgid "Token removed successfully."
 msgstr "Token erfolgreich entfernt."
-
-msgid "Total amount of active collections"
-msgstr "Gesamtzahl der aktiven Collections"
-
-msgid "Total amount of active files"
-msgstr "Gesamtzahl der aktiven Dateien"
-
-msgid "Total amount of active groups"
-msgstr "Gesamtzahl der aktiven Gruppen"
-
-msgid "Total amount of active records"
-msgstr "Gesamtzahl der aktiven Records"
-
-msgid "Total amount of active templates"
-msgstr "Gesamtzahl der aktiven Templates"
-
-msgid "Total amount of active users"
-msgstr "Gesamtzahl der aktiven Benutzer"
-
-msgid "Total size of locally stored files"
-msgstr "Gesamtgröße der lokal gespeicherten Dateien"
 
 msgid "Trash"
 msgstr "Papierkorb"

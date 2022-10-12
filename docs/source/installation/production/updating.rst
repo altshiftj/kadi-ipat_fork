@@ -110,7 +110,7 @@ Version 0.21.0
 Version 0.19.0
 ~~~~~~~~~~~~~~
 
-* Support for Python version 3.6 was removed, as official support for this version ends
+* Support for Python version 3.6 was removed, as official support for this version ended
   in December 2021. For existing installations that use Python 3.6, please see the
   instructions on how to install and use a
   :ref:`different Python version <installation-production-python>`.
