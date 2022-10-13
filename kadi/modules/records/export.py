@@ -35,6 +35,7 @@ from kadi.lib.export import ROCrate
 from kadi.lib.format import filesize
 from kadi.lib.format import pretty_type_name
 from kadi.lib.utils import is_iterable
+from kadi.lib.utils import utcnow
 from kadi.lib.web import url_for
 
 
@@ -521,6 +522,8 @@ class RecordROCrate(ROCrate):
         linked_record = {
             "@id": url_for("records.view_record", id=record_data["id"]),
             "@type": "Dataset",
+            "dateCreated": record_data["created_at"],
+            "dateModified": record_data["last_modified"],
             "identifier": record_data["identifier"],
             "name": record_data["title"],
         }
@@ -586,6 +589,7 @@ class RecordROCrate(ROCrate):
             "@id": f"./{record_identifier}/{record_identifier}.json",
             "@type": "File",
             "contentSize": str(json_data.getbuffer().nbytes),
+            "dateCreated": utcnow().isoformat(),
             "description": f"JSON export of {record_identifier}.",
             "encodingFormat": const.MIMETYPE_JSON,
             "name": f'{record_data["identifier"]}.json',
@@ -605,6 +609,8 @@ class RecordROCrate(ROCrate):
                 "@id": file_id,
                 "@type": "File",
                 "contentSize": str(file_data["size"]),
+                "dateCreated": file_data["created_at"],
+                "dateModified": file_data["last_modified"],
                 "encodingFormat": file_data["mimetype"],
                 "identifier": file_data["id"],
                 "name": file_data["name"],
@@ -628,6 +634,8 @@ class RecordROCrate(ROCrate):
                     record_id=record.id,
                     link_id=link_data["id"],
                 ),
+                "dateCreated": link_data["created_at"],
+                "dateModified": link_data["last_modified"],
                 "mentions": linked_record_metadata,
                 "name": link_data["name"],
             }
