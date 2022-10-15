@@ -164,12 +164,14 @@ class _ValidationSchema(KadiSchema):
                 "options",
             )
 
-        options = set()
+        options = []
 
         for option in data["options"]:
             try:
                 value = _validate_extra_value(option, self.value_type)
-                options.add(value)
+
+                if value not in options:
+                    options.append(value)
 
             except ValueError as e:
                 raise ValidationError(
@@ -180,7 +182,7 @@ class _ValidationSchema(KadiSchema):
                     "options",
                 ) from e
 
-        data["options"] = list(options)
+        data["options"] = options
 
 
 class ExtraSchema(KadiSchema):

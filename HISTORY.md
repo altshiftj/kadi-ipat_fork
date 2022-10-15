@@ -9,6 +9,11 @@
 * Added a new tab to the resource menu of the own user to get an overview of
   some basic statistics related to the created resources.
 
+**Fixes**
+
+* Fixed the ordering of generic record metadata validation options sometimes
+  being inconsistent.
+
 ## 0.28.1 (2022-10-02)
 
 **Additions**
