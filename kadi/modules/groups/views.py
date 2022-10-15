@@ -206,7 +206,7 @@ def view_revision(group_id, revision_id):
 def delete_group(id):
     """Endpoint to delete an existing group.
 
-    Does basically the same as the corresponding API endpoint.
+    Works the same as the corresponding API endpoint.
     """
     group = Group.query.get_active_or_404(id)
     _delete_group(group)

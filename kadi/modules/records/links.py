@@ -55,8 +55,8 @@ def create_record_link(name, record_from, record_to, creator=None):
         user.
     :return: The created record link.
     :raises KadiPermissionError: If the creator does not have the necessary permissions.
-    :raises ValueError: When trying to link a record with itself or when the same link
-        already exists.
+    :raises ValueError: When trying to link a record with itself or the link already
+        exists.
     """
     creator = creator if creator is not None else current_user
 

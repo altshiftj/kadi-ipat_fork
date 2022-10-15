@@ -35,9 +35,10 @@ def _get_relationship_values(obj, relationship, attrs):
     if is_many_relationship(obj.__class__, relationship):
         values = []
 
-        # Always order by ID to get predictable results.
+        # Always order by ID to get deterministic results.
         for relationship_obj in relationship_obj.order_by("id"):
             values_dict = {}
+
             for attr in attrs:
                 values_dict[attr] = to_primitive_type(getattr(relationship_obj, attr))
 
@@ -48,6 +49,7 @@ def _get_relationship_values(obj, relationship, attrs):
     else:
         if relationship_obj is not None:
             values = {}
+
             for attr in attrs:
                 values[attr] = to_primitive_type(getattr(relationship_obj, attr))
         else:

@@ -148,9 +148,9 @@ class NewCollectionForm(BaseCollectionForm):
     submit = SubmitField(_l("Create Collection"))
 
     def __init__(self, *args, collection=None, user=None, **kwargs):
+        user = user if user is not None else current_user
         super().__init__(*args, collection=collection, **kwargs)
 
-        user = user if user is not None else current_user
         linkable_record_ids_query = (
             get_permitted_objects(user, "read", "record")
             .intersect(get_permitted_objects(user, "link", "record"))

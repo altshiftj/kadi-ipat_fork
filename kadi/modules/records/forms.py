@@ -241,9 +241,9 @@ class NewRecordForm(BaseRecordForm):
     def __init__(
         self, *args, record=None, template=None, collection=None, user=None, **kwargs
     ):
+        user = user if user is not None else current_user
         super().__init__(*args, record=record, template=template, **kwargs)
 
-        user = user if user is not None else current_user
         linkable_collection_ids_query = (
             get_permitted_objects(user, "read", "collection")
             .intersect(get_permitted_objects(user, "link", "collection"))
@@ -340,8 +340,8 @@ class LinkRecordForm(KadiForm):
     submit = SubmitField(_l("Link record"))
 
     def __init__(self, *args, user=None, **kwargs):
-        super().__init__(*args, **kwargs)
         user = user if user is not None else current_user
+        super().__init__(*args, **kwargs)
 
         # Set the initial value of the dynamic selection based on the submitted form
         # data.

@@ -248,22 +248,6 @@ def view_revision(template_id, revision_id):
     )
 
 
-@bp.post("/<int:id>/delete")
-@permission_required("delete", "template", "id")
-def delete_template(id):
-    """Endpoint to delete an existing template.
-
-    Does basically the same as the corresponding API endpoint.
-    """
-    template = Template.query.get_active_or_404(id)
-
-    _delete_template(template)
-    db.session.commit()
-
-    success(_("Template deleted successfully."))
-    return redirect(url_for("templates.templates"))
-
-
 @bp.get("/<int:id>/export/<export_type>")
 @permission_required("read", "template", "id")
 def export_template(id, export_type):
@@ -292,3 +276,19 @@ def export_template(id, export_type):
         export_type=export_type,
         extras=extras,
     )
+
+
+@bp.post("/<int:id>/delete")
+@permission_required("delete", "template", "id")
+def delete_template(id):
+    """Endpoint to delete an existing template.
+
+    Works the same as the corresponding API endpoint.
+    """
+    template = Template.query.get_active_or_404(id)
+
+    _delete_template(template)
+    db.session.commit()
+
+    success(_("Template deleted successfully."))
+    return redirect(url_for("templates.templates"))

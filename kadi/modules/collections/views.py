@@ -367,7 +367,7 @@ def view_revision(collection_id, revision_id):
 def delete_collection(id):
     """Endpoint to delete an existing collection.
 
-    Does basically the same as the corresponding API endpoint.
+    Works the same as the corresponding API endpoint.
     """
     collection = Collection.query.get_active_or_404(id)
     _delete_collection(collection)

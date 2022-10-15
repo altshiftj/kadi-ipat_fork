@@ -274,7 +274,7 @@ class RecordLinkSchema(KadiSchema):
 class RecordLinkRevisionSchema(RecordLinkSchema):
     """Schema to represent record link revisions.
 
-    Additionaly includes the direct serialization of the IDs of the linked records.
+    Additionally includes the direct serialization of the IDs of the linked records.
     """
 
     record_from_id = fields.Integer(dump_only=True)
@@ -285,7 +285,7 @@ class RecordLinkRevisionSchema(RecordLinkSchema):
 class RecordRevisionSchema(RecordSchema):
     """Schema to represent record revisions.
 
-    Additionaly includes the direct serialization of record links with a limited subset
+    Additionally includes the direct serialization of record links with a limited subset
     of attributes.
     """
 

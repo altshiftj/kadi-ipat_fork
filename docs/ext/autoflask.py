@@ -444,7 +444,7 @@ class AutoflaskBase(_AutoflaskBase):
 class Autoflask(AutoflaskBase, AutoflaskDirective):
     """Modified ``autoflask`` directive.
 
-    Has some modified output, default values and filters and additionaly provides the
+    Has some modified output, default values and filters and additionally provides the
     following options:
 
     * ``:version:`` Specify a single API version that should be documented (based on the

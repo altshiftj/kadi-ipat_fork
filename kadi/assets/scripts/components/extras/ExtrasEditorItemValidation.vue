@@ -152,6 +152,7 @@ export default {
 
       if (this.initialValues.options) {
         this.removeOption(0);
+
         for (const option of this.initialValues.options) {
           this.addOption(option);
         }

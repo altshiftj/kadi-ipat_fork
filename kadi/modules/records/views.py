@@ -304,35 +304,6 @@ def publish_record(id, provider):
     )
 
 
-@bp.get("/<int:record_id>/links/<int:link_id>")
-@permission_required("read", "record", "record_id")
-def view_record_link(record_id, link_id):
-    """Page to view a record link."""
-    record = Record.query.get_active_or_404(record_id)
-    record_link = RecordLink.query.get_or_404(link_id)
-
-    if record.id not in {record_link.record_from_id, record_link.record_to_id}:
-        abort(404)
-
-    if record_link.record_from_id == record.id:
-        linked_record_id = record_link.record_to_id
-    else:
-        linked_record_id = record_link.record_from_id
-
-    if not has_permission(current_user, "read", "record", linked_record_id):
-        abort(403)
-
-    record_changes = get_record_changes(record_link)
-
-    return render_template(
-        "records/view_record_link.html",
-        title=_("Record link"),
-        record=record,
-        record_link=record_link,
-        record_changes=record_changes,
-    )
-
-
 @bp.route("/<int:id>/links", methods=["GET", "POST"])
 @permission_required("link", "record", "id")
 @qparam("tab", default="records")
@@ -376,6 +347,35 @@ def manage_links(id, qparams):
         record_form=record_form,
         collections_form=collections_form,
         record=record,
+    )
+
+
+@bp.get("/<int:record_id>/links/<int:link_id>")
+@permission_required("read", "record", "record_id")
+def view_record_link(record_id, link_id):
+    """Page to view a record link."""
+    record = Record.query.get_active_or_404(record_id)
+    record_link = RecordLink.query.get_or_404(link_id)
+
+    if record.id not in {record_link.record_from_id, record_link.record_to_id}:
+        abort(404)
+
+    if record_link.record_from_id == record.id:
+        linked_record_id = record_link.record_to_id
+    else:
+        linked_record_id = record_link.record_from_id
+
+    if not has_permission(current_user, "read", "record", linked_record_id):
+        abort(403)
+
+    record_changes = get_record_changes(record_link)
+
+    return render_template(
+        "records/view_record_link.html",
+        title=_("Record link"),
+        record=record,
+        record_link=record_link,
+        record_changes=record_changes,
     )
 
 
@@ -437,57 +437,6 @@ def add_files(id, qparams):
             ],
         },
     )
-
-
-@bp.get("/<int:record_id>/revisions/<int:revision_id>")
-@permission_required("read", "record", "record_id")
-@qparam("compare_latest", default=False, parse=parse_boolean_string)
-def view_record_revision(record_id, revision_id, qparams):
-    """Page to view a specific revision of a record."""
-    record = Record.query.get_active_or_404(record_id)
-    revision = record.revisions.filter(
-        Record.revision_class.id == revision_id
-    ).first_or_404()
-
-    return render_template(
-        "records/view_revision.html",
-        title=_("Revision"),
-        record=record,
-        revision=revision,
-        js_resources={"compare_latest": qparams["compare_latest"]},
-    )
-
-
-@bp.get("/<int:record_id>/files/revisions/<int:revision_id>")
-@permission_required("read", "record", "record_id")
-def view_file_revision(record_id, revision_id):
-    """Page to view a specific file revision of a record."""
-    record = Record.query.get_active_or_404(record_id)
-    revision = File.revision_class.query.get_or_404(revision_id)
-
-    if record.id != revision.file.record_id:
-        abort(404)
-
-    return render_template(
-        "records/view_revision.html",
-        title=_("Revision"),
-        record=record,
-        revision=revision,
-    )
-
-
-@bp.post("/<int:id>/delete")
-@permission_required("delete", "record", "id")
-def delete_record(id):
-    """Endpoint to delete an existing record.
-
-    Does basically the same as the corresponding API endpoint.
-    """
-    record = Record.query.get_active_or_404(id)
-    _delete_record(record)
-
-    success(_("Record deleted successfully."))
-    return redirect(url_for("records.records"))
 
 
 @bp.get("/<int:record_id>/files/<uuid:file_id>")
@@ -554,12 +503,63 @@ def edit_file_metadata(record_id, file_id):
     )
 
 
+@bp.get("/<int:record_id>/revisions/<int:revision_id>")
+@permission_required("read", "record", "record_id")
+@qparam("compare_latest", default=False, parse=parse_boolean_string)
+def view_record_revision(record_id, revision_id, qparams):
+    """Page to view a specific revision of a record."""
+    record = Record.query.get_active_or_404(record_id)
+    revision = record.revisions.filter(
+        Record.revision_class.id == revision_id
+    ).first_or_404()
+
+    return render_template(
+        "records/view_revision.html",
+        title=_("Revision"),
+        record=record,
+        revision=revision,
+        js_resources={"compare_latest": qparams["compare_latest"]},
+    )
+
+
+@bp.get("/<int:record_id>/files/revisions/<int:revision_id>")
+@permission_required("read", "record", "record_id")
+def view_file_revision(record_id, revision_id):
+    """Page to view a specific file revision of a record."""
+    record = Record.query.get_active_or_404(record_id)
+    revision = File.revision_class.query.get_or_404(revision_id)
+
+    if record.id != revision.file.record_id:
+        abort(404)
+
+    return render_template(
+        "records/view_revision.html",
+        title=_("Revision"),
+        record=record,
+        revision=revision,
+    )
+
+
+@bp.post("/<int:id>/delete")
+@permission_required("delete", "record", "id")
+def delete_record(id):
+    """Endpoint to delete an existing record.
+
+    Works the same as the corresponding API endpoint.
+    """
+    record = Record.query.get_active_or_404(id)
+    _delete_record(record)
+
+    success(_("Record deleted successfully."))
+    return redirect(url_for("records.records"))
+
+
 @bp.post("/<int:record_id>/files/<uuid:file_id>/delete")
 @permission_required("update", "record", "record_id")
 def delete_file(record_id, file_id):
     """Endpoint to delete an existing file.
 
-    Does basically the same as the corresponding API endpoint.
+    Works the same as the corresponding API endpoint.
     """
     record = Record.query.get_active_or_404(record_id)
     file = record.active_files.filter(File.id == file_id).first_or_404()

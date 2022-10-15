@@ -65,7 +65,7 @@ def edit_record(id):
     description="The metadata of the new record link.",
 )
 @status(200, "Return the updated record link.")
-@status(409, "When the same link already exists.")
+@status(409, "The link already exists.")
 def edit_record_link(record_id, link_id, schema):
     """Update a record link.
 

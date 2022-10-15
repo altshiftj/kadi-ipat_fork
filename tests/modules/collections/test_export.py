@@ -138,7 +138,6 @@ def test_get_export_data_ro_crate(
             else:
                 assert len(namelist) == 4
 
-            if not exclude_records:
                 root_dir = dummy_collection.identifier
                 filepaths = [
                     os.path.join(root_dir, "ro-crate-metadata.json"),

@@ -184,11 +184,16 @@ class Record(
       array. Except for list values, it always needs to be present.
     * **value**: The value of the extra depending on its type. Defaults to ``null`` for
       simple values and an empty array for nested types.
-    * **unit**: The optional unit of the value, which is only present when the type is
+    * **unit**: A unit the value corresponds to, which is only present when the type is
       one of ``"int"`` or ``"float"``. Defaults to ``null``.
-    * **validation**: An object containing additional validation instructions for the
-      values of non-nested types. Currently, ``"required"`` and ``"options"`` are
-      supported.
+    * **validation**: An optional object containing additional validation instructions
+      for the values of non-nested types. The following instructions are currently
+      supported:
+
+      * **required**: A boolean value indicating whether the value of the extra should
+        be required, i.e. not ``null``.
+      * **options**: An array containing an enumeration of possible values that the
+        extra can have, which all need to match the type of the extra.
     """
 
     visibility = db.Column(db.Text, index=True, nullable=False)
