@@ -68,7 +68,7 @@
       <div class="container-fluid mb-4">
         <div class="form-row">
           <div class="col-xl-2 order-1 order-xl-1">
-            <div id="notification-alerts" class="container" v-cloak>
+            <div id="notification-alerts" class="container-fluid" v-cloak>
               {% for category, message in get_flashed_messages(with_categories=true) %}
                 <notification-alert class="mb-4" message="{{ message }}" type="{{ category }}"></notification-alert>
               {% endfor %}
@@ -83,7 +83,7 @@
           </div>
 
           <div class="col-xl-8 order-3 order-xl-2">
-            <div class="container">
+            <div class="container-fluid">
               {% if user_active %}
                 {% set broadcast_message = get_sys_config(const.SYS_CONFIG_BROADCAST_MESSAGE) %}
 
@@ -112,7 +112,7 @@
           </div>
 
           <div class="col-xl-2 order-2 order-xl-3">
-            <div id="notification-toasts" class="container" v-cloak>
+            <div id="notification-toasts" class="container-fluid" v-cloak>
               <notification-toast class="mb-4" v-for="n in notifications" :key="n.id" :notification="n">
               </notification-toast>
             </div>

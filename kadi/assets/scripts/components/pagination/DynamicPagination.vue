@@ -92,6 +92,7 @@ export default {
 
       const _updateData = () => {
         const args = {...this.args};
+
         if (this.enableFilter) {
           args.filter = this.filter;
         }
