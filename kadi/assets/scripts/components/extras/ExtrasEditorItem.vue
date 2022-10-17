@@ -36,7 +36,7 @@
           <div class="invalid-feedback" v-for="error in extra.type.errors" :key="error">{{ error }}</div>
         </div>
       </div>
-      <!-- Key input, which is readonly if the current item is within a list. -->
+      <!-- Key input, which is readonly if the current item is within a list, and term IRI toggle. -->
       <div class="col-xl-4 mb-1 mb-xl-0" :class="{'mr-2 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend sort-handle">
@@ -55,6 +55,15 @@
                  :tabindex="nestedType === 'list' ? -1 : 0"
                  @change="changeString('key', $event.target.value)"
                  ref="key">
+          <div class="input-group-append">
+            <button type="button"
+                    class="input-group-text btn"
+                    :class="{'toggle-active': extra.editTerm}"
+                    :title="$t('Toggle term IRI')"
+                    @click="editTerm">
+              <i class="fa-solid fa-link"></i>
+            </button>
+          </div>
         </div>
         <div v-show="!extra.isDragging">
           <div class="invalid-feedback" v-for="error in extra.key.errors" :key="error">{{ error }}</div>
@@ -175,8 +184,23 @@
         </div>
       </div>
     </div>
+    <!-- Term IRI input. -->
+    <div v-show="extra.editTerm && !extra.isDragging">
+      <div class="card mt-1 mr-2" :class="{'has-error': extra.term.errors.length > 0}">
+        <div class="form-row align-items-center my-2 mx-1">
+          <div class="col-sm-2 text-muted mb-2 mb-sm-0">{{ $t('Term IRI') }}</div>
+          <div class="col-sm-10">
+            <input class="form-control form-control-sm" v-model="extra.term.value">
+            <small class="form-text text-muted">
+              {{ $t('An IRI specifying an existing term that the metadatum should represent.') }}
+            </small>
+          </div>
+        </div>
+      </div>
+      <div class="invalid-feedback" v-for="error in extra.term.errors" :key="error">{{ error }}</div>
+    </div>
     <!-- Validation instructions for non-nested values. -->
-    <div v-show="!isNestedType && extra.editValidation && !extra.isDragging">
+    <div v-show="extra.editValidation && !isNestedType && !extra.isDragging">
       <extras-editor-item-validation :class="{'has-error': extra.validation.errors.length > 0}"
                                      :type="extra.type.value"
                                      :convert-value="convertValue"
@@ -398,7 +422,12 @@ export default {
     selectTemplate(template) {
       this.$emit('init-nested-value', template.endpoint);
     },
+    editTerm() {
+      this.extra.editValidation = false;
+      this.extra.editTerm = !this.extra.editTerm;
+    },
     editValidation() {
+      this.extra.editTerm = false;
       this.extra.editValidation = !this.extra.editValidation;
     },
     keydownHandler(e) {
@@ -416,6 +445,9 @@ export default {
     this.extra.input = this.$refs.key;
     this.prevType = this.extra.type.value;
 
+    if (this.extra.term.errors.length > 0) {
+      this.extra.editTerm = true;
+    }
     if (this.extra.validation.errors.length > 0) {
       this.extra.editValidation = true;
     }

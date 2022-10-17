@@ -85,23 +85,26 @@ export default {
         // To prevent issues when reordering extras, using undo/redo, etc.
         id: kadi.utils.randomAlnum(),
         isDragging: false,
+        editTerm: false,
         editValidation: false,
         type: {value: 'str', errors: []},
         key: {value: null, errors: []},
         value: {value: null, errors: []},
         unit: {value: null, errors: []},
+        term: {value: null, errors: []},
         validation: {value: null, errors: []},
       };
 
       // Always perform a deep copy if an extra is to be copied.
       if (extraToCopy) {
+        extra.editTerm = extraToCopy.editTerm || false;
         extra.editValidation = extraToCopy.editValidation || false;
 
         // Assume the extra is formatted as formdata if the type (which should always exist) is an object.
         const isFormdata = kadi.utils.isObject(extraToCopy.type);
 
         // Copy all properties completely except for the value, since it might be nested.
-        for (const prop of ['type', 'key', 'value', 'unit', 'validation']) {
+        for (const prop of ['type', 'key', 'value', 'unit', 'term', 'validation']) {
           if (extraToCopy[prop]) {
             if (prop !== 'value') {
               const value = isFormdata ? extraToCopy[prop].value : extraToCopy[prop];

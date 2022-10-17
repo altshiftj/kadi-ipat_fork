@@ -80,7 +80,7 @@ def new_record(schema):
 @permission_required("link", "record", "id")
 @scopes_required("record.link")
 @reqschema(
-    RecordLinkSchema(only=["record_to.id", "name"]),
+    RecordLinkSchema(only=["name", "term", "record_to.id"]),
     description="The metadata of the new record link.",
 )
 @status(201, "Return the new record link.")
@@ -88,7 +88,7 @@ def new_record(schema):
     409,
     "When trying to link the record with itself or the link already exists.",
 )
-def add_record_link(id, schema):
+def new_record_link(id, schema):
     """Create a new record link.
 
     Will create a new direct (outgoing) record link from the record specified by the
@@ -96,10 +96,12 @@ def add_record_link(id, schema):
     """
     record = Record.query.get_active_or_404(id)
     data = schema.load_or_400()
-    linked_record = Record.query.get_active_or_404(data["record_to"]["id"])
+    linked_record = Record.query.get_active_or_404(data.pop("record_to")["id"])
 
     try:
-        record_link = create_record_link(data["name"], record, linked_record)
+        record_link = create_record_link(
+            record_from=record, record_to=linked_record, **data
+        )
     except KadiPermissionError as e:
         return json_error_response(403, description=str(e))
     except ValueError as e:

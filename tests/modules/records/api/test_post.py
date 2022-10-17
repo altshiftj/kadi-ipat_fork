@@ -40,12 +40,12 @@ def test_new_record(api_client, dummy_access_token):
     assert Record.query.filter_by(identifier="test").one()
 
 
-def test_add_record_link(api_client, dummy_access_token, dummy_record, new_record):
-    """Test the "api.add_record_link" endpoint."""
+def test_new_record_link(api_client, dummy_access_token, dummy_record, new_record):
+    """Test the "api.new_record_link" endpoint."""
     record = new_record()
 
     response = api_client(dummy_access_token).post(
-        url_for("api.add_record_link", id=dummy_record.id),
+        url_for("api.new_record_link", id=dummy_record.id),
         json={"name": "test", "record_to": {"id": record.id}},
     )
 

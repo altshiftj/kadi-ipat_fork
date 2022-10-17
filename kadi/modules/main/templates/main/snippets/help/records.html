@@ -31,9 +31,9 @@
     Creating a new record first requires entering its metadata. This includes basic information, such as title, (unique)
     identifier and description. Additionally, generic extra metadata can be specified, specific for each different kind
     of record. This metadata consists of key-value pairs, where each entry has at least a unique key, a type and a
-    corresponding value with optional validation instructions. It is also possible to create templates for the generic
-    metadata, as described in {{ a_open }}Templates{{ a_close }}. The following values types can be used for this
-    metadata:
+    corresponding value. Optionally, an additional term IRI (Internationalized Resource Identifier) and validation
+    instructions can be specified. It is also possible to create templates for the generic metadata, as described in
+    {{ a_open }}Templates{{ a_close }}. The following values types can be used for this metadata:
   {% endtrans %}
 </p>
 <dl class="row mb-0">
@@ -128,10 +128,9 @@
       {% trans trimmed %}
         This tab provides an overview of the resources a record is linked with, which includes other records as well as
         collections. Collections represent logical groupings of multiple records, while links between records can
-        specify their relationship. The latter can also contain additional metadata, which currently includes the name
-        or type of the link and a timestamp. Record links can also be visualized in an interactive graph. Clicking on a
-        record link leads to a separate view, which provides a more detailed overview of the link and the associated
-        records.
+        specify their relationship and also contain additional metadata. Record links can also be visualized in an
+        interactive graph. Clicking on a record link leads to a separate view, which provides a more detailed overview
+        of the link and the associated records.
       {% endtrans %}
     </p>
     {% trans trimmed %}

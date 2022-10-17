@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_babel import gettext as _
 from flask_login import current_user
 
 from .models import File
@@ -20,6 +21,7 @@ from .models import RecordState
 from .schemas import RecordRevisionSchema
 from kadi.ext.db import db
 from kadi.lib.conversion import truncate
+from kadi.lib.db import update_object
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
@@ -43,16 +45,17 @@ def _trigger_record_revisions(record_from, record_to, user):
         signal_resource_change(record_to, user=user)
 
 
-def create_record_link(name, record_from, record_to, creator=None):
+def create_record_link(*, name, record_from, record_to, creator=None, term=None):
     """Create a new record link.
 
     Note that this function may issue a database commit.
 
-    :param name: The name of the record link.
+    :param name: See :attr:`.RecordLink.name`.
     :param record_from: The record that is being linked from.
     :param record_to: The record that is being linked to.
     :param creator: (optional) The creator of the record link. Defaults to the current
         user.
+    :param term: (optional) See :attr:`.RecordLink.term`.
     :return: The created record link.
     :raises KadiPermissionError: If the creator does not have the necessary permissions.
     :raises ValueError: When trying to link a record with itself or the link already
@@ -77,12 +80,16 @@ def create_record_link(name, record_from, record_to, creator=None):
     )
 
     # Disallow duplicate links. Note that this constraint is not enforced on the
-    # database level.
+    # database level, which is why it is checked here instead.
     if previous_link is not None:
-        raise ValueError("Link already exists.")
+        raise ValueError(_("Link already exists."))
 
     record_link = RecordLink.create(
-        creator=creator, name=name, record_from=record_from, record_to=record_to
+        creator=creator,
+        name=name,
+        record_from=record_from,
+        record_to=record_to,
+        term=term,
     )
 
     _trigger_record_revisions(record_from, record_to, creator)
@@ -90,18 +97,19 @@ def create_record_link(name, record_from, record_to, creator=None):
     return record_link
 
 
-def update_record_link(record_link, name, user=None):
-    """Update an existing record link.
+def update_record_link(record_link, user=None, **kwargs):
+    r"""Update an existing record link.
 
     Note that this function may issue a database commit.
 
     :param record_link: The record link to upate.
-    :param name: The new name of the record link.
     :param user: (optional) The user performing the update operation. Defaults to the
         current user.
+    :param \**kwargs: Keyword arguments that will be passed to
+        :func:`kadi.lib.db.update_object`.
     :raises KadiPermissionError: If the user performing the operation does not have the
         necessary permissions.
-    :raises ValueError: When the same link already exists.
+    :raises ValueError: When the link already exists.
     """
     user = user if user is not None else current_user
 
@@ -110,22 +118,23 @@ def update_record_link(record_link, name, user=None):
     ) or not has_permission(user, "link", "record", record_link.record_to_id):
         raise KadiPermissionError("No permission to update record link.")
 
-    previous_link = (
-        RecordLink.query.filter_by(
-            name=name,
-            record_from_id=record_link.record_from_id,
-            record_to_id=record_link.record_to_id,
+    if "name" in kwargs:
+        previous_link = (
+            RecordLink.query.filter_by(
+                name=kwargs["name"],
+                record_from_id=record_link.record_from_id,
+                record_to_id=record_link.record_to_id,
+            )
+            .with_entities(RecordLink.id)
+            .first()
         )
-        .with_entities(RecordLink.id)
-        .first()
-    )
 
-    # Disallow duplicate links. Note that this constraint is not strictly enforced on
-    # the database level, so race conditions might be possible.
-    if previous_link is not None and previous_link.id != record_link.id:
-        raise ValueError("Link already exists.")
+        # Disallow duplicate links. Note that this constraint is not enforced on the
+        # database level, which is why it is checked here instead.
+        if previous_link is not None and previous_link.id != record_link.id:
+            raise ValueError(_("Link already exists."))
 
-    record_link.name = name
+    update_object(record_link, **kwargs)
 
     record_from = record_link.record_from
     record_to = record_link.record_to
@@ -153,7 +162,7 @@ def remove_record_link(record_link, user=None):
     if not has_permission(
         user, "link", "record", record_link.record_from_id
     ) or not has_permission(user, "link", "record", record_link.record_to_id):
-        raise KadiPermissionError("No permission to unlink records.")
+        raise KadiPermissionError("No permission to remove record link.")
 
     record_from = record_link.record_from
     record_to = record_link.record_to

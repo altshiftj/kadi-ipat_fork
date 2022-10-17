@@ -219,6 +219,9 @@ export default {
         if (['int', 'float'].includes(newExtra.type)) {
           newExtra.unit = extra.unit.value;
         }
+        if (extra.term.value) {
+          newExtra.term = extra.term.value;
+        }
         if (extra.validation.value) {
           newExtra.validation = extra.validation.value;
         }
@@ -236,6 +239,7 @@ export default {
       if (extra.key.value === null
           && extra.value.value === null
           && extra.unit.value === null
+          && extra.term.value === null
           && extra.validation.value === null
           && nestedType !== 'list') {
         return true;

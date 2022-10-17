@@ -208,6 +208,36 @@ def view_template(id):
     return render_template("templates/view_template.html", template=template)
 
 
+@bp.get("/<int:id>/export/<export_type>")
+@permission_required("read", "template", "id")
+def export_template(id, export_type):
+    """Page to view the exported data of a template.
+
+    Currently ``"json"`` and ``"json-schema"`` are supported as export types.
+    """
+    template = Template.query.get_active_or_404(id)
+    export_types = const.EXPORT_TYPES["template"]
+
+    if export_type not in export_types:
+        abort(404)
+
+    extras = []
+
+    if template.type == TemplateType.RECORD:
+        extras = template.data.get("extras", [])
+
+    if template.type == TemplateType.EXTRAS:
+        extras = template.data
+
+    return render_template(
+        "templates/export_template.html",
+        title=export_types[export_type],
+        template=template,
+        export_type=export_type,
+        extras=extras,
+    )
+
+
 @bp.route("/<int:id>/permissions", methods=["GET", "POST"])
 @permission_required("permissions", "template", "id")
 def manage_permissions(id):
@@ -245,36 +275,6 @@ def view_revision(template_id, revision_id):
         title=_("Revision"),
         template=template,
         revision=revision,
-    )
-
-
-@bp.get("/<int:id>/export/<export_type>")
-@permission_required("read", "template", "id")
-def export_template(id, export_type):
-    """Page to view the exported data of a template.
-
-    Currently ``"json"`` and ``"json-schema"`` are supported as export types.
-    """
-    template = Template.query.get_active_or_404(id)
-    export_types = const.EXPORT_TYPES["template"]
-
-    if export_type not in export_types:
-        abort(404)
-
-    extras = []
-
-    if template.type == TemplateType.RECORD:
-        extras = template.data.get("extras", [])
-
-    if template.type == TemplateType.EXTRAS:
-        extras = template.data
-
-    return render_template(
-        "templates/export_template.html",
-        title=export_types[export_type],
-        template=template,
-        export_type=export_type,
-        extras=extras,
     )
 
 

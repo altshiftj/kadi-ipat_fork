@@ -82,8 +82,8 @@ class Record(
             "state",
             "license[name]",
             "tags[name]",
-            "links_to[record_to_id,name]",
-            "linked_from[record_from_id,name]",
+            "links_to[record_to_id, name, term]",
+            "linked_from[record_from_id, name, term]",
         ]
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""
 
@@ -186,6 +186,8 @@ class Record(
       simple values and an empty array for nested types.
     * **unit**: A unit the value corresponds to, which is only present when the type is
       one of ``"int"`` or ``"float"``. Defaults to ``null``.
+    * **term**: An optional IRI (Internationalized Resource Identifier) as string, which
+      can be used to specify an existing term that the extra should represent.
     * **validation**: An optional object containing additional validation instructions
       for the values of non-nested types. The following instructions are currently
       supported:
@@ -305,6 +307,7 @@ class RecordLink(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
         check_constraints = {
             "name": {"length": {"max": 150}},
+            "term": {"length": {"max": 2_048}},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
@@ -319,9 +322,15 @@ class RecordLink(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """The ID of the user who created the record link."""
 
     name = db.Column(db.Text, nullable=False)
-    """The name or type of the link.
+    """The name of the link.
 
     Restricted to a maximum length of 150 characters.
+    """
+
+    term = db.Column(db.Text, nullable=True)
+    """An optional IRI of an existing term that the link should represent.
+
+    Restricted to a maximum length of 2_048 characters.
     """
 
     record_from_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
@@ -341,17 +350,22 @@ class RecordLink(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     )
 
     @classmethod
-    def create(cls, *, creator, name, record_from, record_to):
+    def create(cls, *, creator, name, record_from, record_to, term=None):
         """Create a new record link and add it to the database session.
 
         :param creator: The creator of the record link.
-        :param name: The name or type of the link.
+        :param name: The name of the link.
         :param record_from: The record the link points from.
         :param record_to: The record the link points to.
+        :param term: (optional) The term the record link should represent.
         :return: The new :class:`RecordLink` object.
         """
         record_link = cls(
-            creator=creator, name=name, record_from=record_from, record_to=record_to
+            creator=creator,
+            name=name,
+            record_from=record_from,
+            record_to=record_to,
+            term=term,
         )
         db.session.add(record_link)
 

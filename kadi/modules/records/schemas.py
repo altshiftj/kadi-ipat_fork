@@ -185,7 +185,7 @@ class RecordSchema(KadiSchema):
             "delete": url_for("api.delete_record", id=obj.id),
             "new_upload": url_for("api.new_upload", id=obj.id),
             "upload_file": url_for("api.upload_file", id=obj.id),
-            "link_record": url_for("api.add_record_link", id=obj.id),
+            "link_record": url_for("api.new_record_link", id=obj.id),
             "link_collection": url_for("api.add_record_collection", id=obj.id),
             "add_user_role": url_for("api.add_record_user_role", id=obj.id),
             "add_group_role": url_for("api.add_record_group_role", id=obj.id),
@@ -207,8 +207,8 @@ class RecordLinkSchema(KadiSchema):
     See :class:`.RecordLink`.
 
     :param current_record: (optional) The current record in whose context the record
-        links are being serialized, in order to generate corresponding URLs to view each
-        record link. Only relevant for internal use.
+        links are being serialized, in order to generate corresponding URLs to view or
+        edit each record link. Only relevant for internal use.
     """
 
     id = fields.Integer(dump_only=True)
@@ -217,6 +217,11 @@ class RecordLinkSchema(KadiSchema):
         required=True,
         filters=[normalize],
         validate=Length(max=RecordLink.Meta.check_constraints["name"]["length"]["max"]),
+    )
+
+    term = NonEmptyString(
+        filters=[strip],
+        validate=Length(max=RecordLink.Meta.check_constraints["term"]["length"]["max"]),
     )
 
     created_at = fields.DateTime(dump_only=True)
@@ -257,6 +262,11 @@ class RecordLinkSchema(KadiSchema):
                 record_id=self.current_record.id,
                 link_id=obj.id,
             )
+            links["edit"] = url_for(
+                "records.edit_record_link",
+                record_id=self.current_record.id,
+                link_id=obj.id,
+            )
 
         return links
 
@@ -291,14 +301,14 @@ class RecordRevisionSchema(RecordSchema):
 
     links_to = fields.Nested(
         RecordLinkRevisionSchema,
-        only=["record_to_id", "name"],
+        only=["record_to_id", "name", "term"],
         many=True,
         dump_only=True,
     )
 
     linked_from = fields.Nested(
         RecordLinkRevisionSchema,
-        only=["record_from_id", "name"],
+        only=["record_from_id", "name", "term"],
         many=True,
         dump_only=True,
     )

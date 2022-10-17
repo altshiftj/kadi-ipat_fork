@@ -85,8 +85,12 @@ def test_filter_extras(extras, filter, result):
 
 def test_get_export_data_json(dummy_collection, dummy_record, dummy_user, new_record):
     """Test if the record JSON export works correctly."""
-    create_record_link("out", dummy_record, new_record(), creator=dummy_user)
-    create_record_link("in", new_record(), dummy_record, creator=dummy_user)
+    create_record_link(
+        name="out", record_from=dummy_record, record_to=new_record(), creator=dummy_user
+    )
+    create_record_link(
+        name="in", record_from=new_record(), record_to=dummy_record, creator=dummy_user
+    )
 
     export_filter = {"user": True, "links": "in"}
     json_data = get_export_data(
@@ -116,7 +120,9 @@ def test_get_export_data_json(dummy_collection, dummy_record, dummy_user, new_re
 def test_get_export_data_pdf(dummy_file, dummy_record, dummy_user, new_record):
     """Test if the record PDF export works correctly."""
     record = new_record()
-    create_record_link("test", dummy_record, record, creator=dummy_user)
+    create_record_link(
+        name="test", record_from=dummy_record, record_to=record, creator=dummy_user
+    )
 
     # Check handling of unicode characters and some extra metadata with a date.
     dummy_record.description = b"\xf0\x9f\x90\xb1".decode()
@@ -147,7 +153,12 @@ def test_get_export_data_ro_crate(
     metadata_only, dummy_file, dummy_record, dummy_user, new_record
 ):
     """Test if the record RO-Crate export works correctly."""
-    create_record_link("test", dummy_record, new_record(), creator=dummy_user)
+    create_record_link(
+        name="test",
+        record_from=dummy_record,
+        record_to=new_record(),
+        creator=dummy_user,
+    )
 
     export_filter = {"metadata_only": metadata_only}
     export_data = get_export_data(

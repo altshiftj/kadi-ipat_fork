@@ -83,17 +83,18 @@
               {{ extra.type | prettyTypeName | capitalize }}
             </small>
           </div>
-          <!-- Edit link and validation toggle. -->
+          <!-- Edit link and additional information toggle. -->
           <div class="col-md-1 d-md-flex justify-content-end">
             <button type="button"
-                    class="float-right mr-3 mr-md-0"
-                    :title="$t('Toggle validation')"
+                    class="float-md-right mr-3 mr-md-0"
+                    :title="$t('Toggle additional information')"
                     :class="toolbarBtnClasses"
-                    @click="extra.showValidation = !extra.showValidation"
-                    v-if="extra.validation">
-              <i class="fa-solid fa-angle-up" v-if="extra.showValidation"></i>
+                    @click="extra.showDetails = !extra.showDetails"
+                    v-if="extra.term || extra.validation">
+              <i class="fa-solid fa-angle-up" v-if="extra.showDetails"></i>
               <i class="fa-solid fa-angle-down" v-else></i>
-              <span class="d-md-none">{{ $t('Toggle validation') }}</span>
+              <span class="d-md-none">{{ $t('Toggle additional information') }}</span>
+              <br>
             </button>
             <a :title="$t('Edit extra')"
                :class="toolbarBtnClasses"
@@ -104,11 +105,24 @@
             </a>
           </div>
         </div>
-        <div v-if="extra.showValidation">
-          <hr class="my-1">
-          <div class="row text-muted mb-2 mb-md-0" v-for="(value, key) in extra.validation" :key="key">
-            <small class="col-md-4">{{ key | capitalize }}</small>
-            <small class="col-md-8">{{ value }}</small>
+        <div v-if="extra.showDetails">
+          <div class="card card-body bg-light text-muted py-1 px-2 my-1 mr-2">
+            <div class="row my-2 my-sm-0" v-if="extra.term">
+              <small class="col-sm-4">{{ $t('Term IRI') }}</small>
+              <small class="col-sm-8">
+                <a class="text-muted" target="_blank" rel="noopener noreferrer" :href="extra.term">
+                  <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>
+                  <strong>{{ extra.term }}</strong>
+                </a>
+              </small>
+            </div>
+            <div v-if="extra.validation">
+              <hr class="my-1" v-if="extra.term">
+              <div class="row my-2 my-sm-0" v-for="(value, key) in extra.validation" :key="key">
+                <small class="col-sm-4">{{ $t('Validation') }} ({{ validationKeys[key] || key }})</small>
+                <small class="col-sm-8">{{ value }}</small>
+              </div>
+            </div>
           </div>
         </div>
         <div v-if="kadi.utils.isNestedType(extra.type) && extra.value.length > 0">
@@ -146,6 +160,10 @@ export default {
     return {
       extras_: this.extras,
       isCollapsing: false,
+      validationKeys: {
+        required: $t('Required'),
+        options: $t('Options'),
+      },
     };
   },
   props: {
@@ -192,6 +210,7 @@ export default {
     visitExtras(extras, callback) {
       extras.forEach((extra) => {
         callback(extra);
+
         if (kadi.utils.isNestedType(extra.type)) {
           this.visitExtras(extra.value, callback);
         }
@@ -219,7 +238,7 @@ export default {
   created() {
     this.visitExtras(this.extras_, (extra) => {
       extra.id = kadi.utils.randomAlnum();
-      this.$set(extra, 'showValidation', false);
+      this.$set(extra, 'showDetails', false);
       this.$set(extra, 'isCollapsed', false);
     });
   },

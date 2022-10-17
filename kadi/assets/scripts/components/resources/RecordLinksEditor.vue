@@ -27,52 +27,45 @@
         <li class="list-group-item bg-light py-2">
           <div class="row">
             <div class="col-lg-3">{{ $t('Name') }}</div>
-            <div class="col-lg-3">{{ $t('Record') }}</div>
+            <div class="col-lg-4">{{ $t('Record') }}</div>
             <div class="col-lg-3">{{ $t('Created at') }}</div>
           </div>
         </li>
         <li class="list-group-item py-1" v-for="link in props.items" :key="link.id">
           <div class="row align-items-center">
-            <div class="col-lg-10" v-if="link.editing">
-              <input class="form-control my-2" v-model.trim="link.name">
-            </div>
-            <div class="col-lg-3" v-if="!link.editing">
+            <div class="col-lg-3 mb-2 mb-lg-0">
               <a :href="link._links.view">
                 <strong>{{ link.name }}</strong>
               </a>
+              <br>
+              <a :href="link._links.edit">
+                <small>
+                  <i class="fa-solid fa-pencil"></i> {{ $t('Edit link') }}
+                </small>
+              </a>
             </div>
-            <div class="col-lg-3" v-if="!link.editing">
+            <div class="col-lg-4 mb-2 mb-lg-0">
               <a :href="direction === 'out' ? link.record_to._links.view : link.record_from._links.view">
                 <basic-resource-info :resource="direction === 'out' ? link.record_to : link.record_from"
                                      :compact-layout="true">
                 </basic-resource-info>
               </a>
             </div>
-            <div class="col-lg-4" v-if="!link.editing">
+            <div class="col-lg-4 mb-2 mb-lg-0">
               <local-timestamp :timestamp="link.created_at"></local-timestamp>
               <br>
               <small class="text-muted">
                 (<from-now :timestamp="link.created_at"></from-now>)
               </small>
             </div>
-            <div class="col-lg-2 d-lg-flex justify-content-end">
-              <div class="btn-group">
-                <button type="button"
-                        class="btn btn-sm btn-light"
-                        :title="$t('Edit link')"
-                        :disabled="link.disabled"
-                        @click="editLink(link)">
-                  <i class="fa-solid fa-pencil" v-if="!link.editing"></i>
-                  <i class="fa-solid fa-check" v-else></i>
-                </button>
-                <button type="button"
-                        class="btn btn-sm btn-light"
-                        :title="$t('Remove link')"
-                        :disabled="link.disabled"
-                        @click="removeLink(link)">
-                  <i class="fa-solid fa-trash"></i>
-                </button>
-              </div>
+            <div class="col-lg-1 d-lg-flex justify-content-end">
+              <button type="button"
+                      class="btn btn-sm btn-light"
+                      :title="$t('Remove link')"
+                      :disabled="link.disabled"
+                      @click="removeLink(link)">
+                <i class="fa-solid fa-trash"></i>
+              </button>
             </div>
           </div>
         </li>
@@ -101,36 +94,6 @@ export default {
     },
   },
   methods: {
-    editLink(link) {
-      if (!link.editing) {
-        this.$set(link, 'editing', true);
-        link.prevName = link.name;
-      } else {
-        this.$set(link, 'editing', false);
-
-        if (link.name === link.prevName) {
-          return;
-        }
-
-        this.$set(link, 'disabled', true);
-
-        axios.patch(link._actions.edit, {name: link.name})
-          .then(() => kadi.alerts.success($t('Record link changed successfully.'), {scrollTo: false}))
-          .catch((error) => {
-            link.name = link.prevName;
-
-            // As the amount of potential errors is limited here, we can just hard code the error handling for now.
-            if (error.request.status === 400) {
-              kadi.alerts.danger($t('Name cannot be longer than {{length}} characters.', {length: 150}));
-            } else if (error.request.status === 409) {
-              kadi.alerts.danger($t('Link already exists.'));
-            } else {
-              kadi.alerts.danger($t('Error changing record link.'), {request: error.request});
-            }
-          })
-          .finally(() => link.disabled = false);
-      }
-    },
     removeLink(link) {
       if (!window.confirm($t('Are you sure you want to remove this record link?'))) {
         return;

@@ -99,7 +99,9 @@ def test_purge_record(
 
     add_role(user, "record", dummy_record.id, "member")
     add_link(dummy_record.collections, dummy_collection, user=dummy_user)
-    create_record_link("test", dummy_record, record, creator=dummy_user)
+    create_record_link(
+        name="test", record_from=dummy_record, record_to=record, creator=dummy_user
+    )
     TemporaryFile.create(
         creator=dummy_user, record=dummy_record, name="test.txt", size=0
     )

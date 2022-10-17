@@ -144,6 +144,36 @@ def test_extras_jsonb(dummy_record):
                 "type": "str",
                 "key": "test",
                 "value": None,
+                "validation": {"options": ["test", "test"]},
+            },
+            {
+                "type": "str",
+                "key": "test",
+                "value": None,
+                "validation": {"options": ["test"]},
+            },
+            False,
+        ),
+        (
+            {
+                "type": "str",
+                "key": "test",
+                "value": "test",
+                "validation": {"required": True, "options": ["test"]},
+            },
+            None,
+            False,
+        ),
+        (
+            {"type": "str", "key": "test", "value": "test", "term": "test"},
+            None,
+            False,
+        ),
+        (
+            {
+                "type": "str",
+                "key": "test",
+                "value": None,
                 "validation": {"required": True},
             },
             None,
@@ -164,31 +194,6 @@ def test_extras_jsonb(dummy_record):
             },
             None,
             True,
-        ),
-        (
-            {
-                "type": "str",
-                "key": "test",
-                "value": None,
-                "validation": {"options": ["test", "test"]},
-            },
-            {
-                "type": "str",
-                "key": "test",
-                "value": None,
-                "validation": {"options": ["test"]},
-            },
-            False,
-        ),
-        (
-            {
-                "type": "str",
-                "key": "test",
-                "value": "test",
-                "validation": {"required": True, "options": ["test"]},
-            },
-            None,
-            False,
         ),
     ],
 )
@@ -216,7 +221,15 @@ def test_extra_schema_success(data, extra, is_template):
             False,
         ),
         (
+            {"type": "str", "key": None},
+            False,
+        ),
+        (
             {"type": "str", "key": " "},
+            False,
+        ),
+        (
+            {"type": None, "key": "test"},
             False,
         ),
         (
@@ -287,6 +300,10 @@ def test_extra_schema_success(data, extra, is_template):
             False,
         ),
         (
+            {"type": "str", "key": "test", "validation": None},
+            False,
+        ),
+        (
             {"type": "str", "key": "test", "validation": {"required": True}},
             False,
         ),
@@ -318,6 +335,14 @@ def test_extra_schema_success(data, extra, is_template):
         ),
         (
             {"type": "bool", "key": "test", "validation": {"options": [True]}},
+            False,
+        ),
+        (
+            {"type": "str", "key": "test", "value": "test", "term": None},
+            False,
+        ),
+        (
+            {"type": "str", "key": "test", "value": "test", "term": " "},
             False,
         ),
         (
@@ -361,6 +386,7 @@ def test_extra_schema_error(data, is_template):
                     "key": {"value": "test", "errors": []},
                     "value": {"value": None, "errors": []},
                     "unit": {"value": None, "errors": []},
+                    "term": {"value": None, "errors": []},
                     "validation": {"value": None, "errors": []},
                 }
             ],
@@ -375,6 +401,7 @@ def test_extra_schema_error(data, is_template):
                     "key": {"value": "test", "errors": []},
                     "value": {"value": None, "errors": ["Value is required."]},
                     "unit": {"value": None, "errors": []},
+                    "term": {"value": None, "errors": []},
                     "validation": {"value": {"required": True}, "errors": []},
                 }
             ],

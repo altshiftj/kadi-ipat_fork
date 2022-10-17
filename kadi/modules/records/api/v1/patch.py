@@ -61,7 +61,7 @@ def edit_record(id):
 @permission_required("link", "record", "record_id")
 @scopes_required("record.link")
 @reqschema(
-    RecordLinkSchema(only=["name"]),
+    RecordLinkSchema(only=["name", "term"], partial=True),
     description="The metadata of the new record link.",
 )
 @status(200, "Return the updated record link.")
@@ -75,10 +75,10 @@ def edit_record_link(record_id, link_id, schema):
     record = Record.query.get_active_or_404(record_id)
     record_link = record.links_to.filter(RecordLink.id == link_id).first_or_404()
 
-    name = schema.load_or_400()["name"]
+    data = schema.load_or_400()
 
     try:
-        update_record_link(record_link, name)
+        update_record_link(record_link, **data)
     except KadiPermissionError as e:
         return json_error_response(403, description=str(e))
     except ValueError as e:

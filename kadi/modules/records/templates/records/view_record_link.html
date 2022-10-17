@@ -12,17 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% extends "records/manage_record_base.html" %}
-
-{% block breadcrumbs %}
-  {{ super() }}
-  {% snippet "breadcrumb",
-             url=url_for("records.view_record", id=record.id, tab="links"),
-             title=record.title %}
-  {% snippet "breadcrumb",
-             url=url_for("records.view_record_link", record_id=record.id, link_id=record_link.id),
-             title=title %}
-{% endblock %}
+{% extends "records/manage_record_link_base.html" %}
 
 {% set can_update_link = has_permission(current_user, "link", "record", record_link.record_from_id)
                          and has_permission(current_user, "link", "record", record_link.record_to_id) %}
@@ -32,7 +22,7 @@
 
   <div class="card">
     <div class="card-body">
-      <a href="{{ url_for('records.manage_links', id=record.id) }}"
+      <a href="{{ url_for('records.edit_record_link', record_id=record.id, link_id=record_link.id) }}"
          class="btn btn-sm btn-primary my-1{% if not can_update_link %} disabled{% endif %}">
         <i class="fa-solid fa-pencil"></i> {% trans %}Edit link{% endtrans %}
       </a>
@@ -51,6 +41,15 @@
           <strong>
             <em class="wb-break-all">{{ record_link.name }}</em>
           </strong>
+          {% if record_link.term %}
+            <br>
+            <a href="{{ record_link.term }}" target="_blank" rel="noopener noreferrer">
+              <small>
+                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>
+                <strong>{{ record_link.term }}</strong>
+              </small>
+            </a>
+          {% endif %}
         </div>
         <div class="col-lg-5">
           {% snippet "linked_record",

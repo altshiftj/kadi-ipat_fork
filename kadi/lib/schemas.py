@@ -13,6 +13,7 @@
 # limitations under the License.
 from flask import abort
 from flask import request
+from flask_babel import gettext as _
 from marshmallow import fields
 from marshmallow import Schema
 from marshmallow import ValidationError
@@ -91,7 +92,7 @@ class NonEmptyString(fields.String):
         output = super()._deserialize(value, attr, data, **kwargs)
 
         if not output.strip():
-            raise ValidationError("String must not be empty.")
+            raise ValidationError(_("String must not be empty."))
 
         for _filter in self.filters:
             output = _filter(output)

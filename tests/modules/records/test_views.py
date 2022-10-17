@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import partial
-
 import pytest
 
 import kadi.lib.constants as const
@@ -21,6 +19,7 @@ from kadi.lib.web import url_for
 from kadi.modules.records.links import create_record_link
 from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import RecordState
 from kadi.modules.records.models import RecordVisibility
 from tests.utils import check_view_response
@@ -99,22 +98,6 @@ def test_publish_record(client, dummy_record, user_session):
         check_view_response(response, status_code=404)
 
 
-def test_view_record_link(client, dummy_record, dummy_user, new_record, user_session):
-    """Test the "records.view_record_link" endpoint."""
-    record_link = create_record_link(
-        "test", dummy_record, new_record(), creator=dummy_user
-    )
-    url_generator = partial(url_for, "records.view_record_link", link_id=record_link.id)
-
-    # Test the link page in the context of both linked records.
-    with user_session():
-        response = client.get(url_generator(record_id=record_link.record_from_id))
-        check_view_response(response)
-
-        response = client.get(url_generator(record_id=record_link.record_to_id))
-        check_view_response(response)
-
-
 def test_manage_links_records(
     client, dummy_collection, dummy_group, dummy_record, new_record, user_session
 ):
@@ -149,6 +132,63 @@ def test_manage_links_collections(
 
         check_view_response(response)
         assert dummy_record.collections.one() == dummy_collection
+
+
+@pytest.mark.parametrize("direction", ["from", "to"])
+def test_view_record_link(
+    direction, client, dummy_record, dummy_user, new_record, user_session
+):
+    """Test the "records.view_record_link" endpoint."""
+    record_link = create_record_link(
+        name="test",
+        record_from=dummy_record,
+        record_to=new_record(),
+        creator=dummy_user,
+    )
+
+    if direction == "from":
+        record_id = record_link.record_from_id
+    else:
+        record_id = record_link.record_to_id
+
+    with user_session():
+        response = client.get(
+            url_for(
+                "records.view_record_link", link_id=record_link.id, record_id=record_id
+            )
+        )
+        check_view_response(response)
+
+
+@pytest.mark.parametrize("direction", ["from", "to"])
+def test_edit_record_link(
+    direction, client, dummy_record, dummy_user, new_record, user_session
+):
+    """Test the "records.edit_record_link" endpoint."""
+    record_link = create_record_link(
+        name="test",
+        record_from=dummy_record,
+        record_to=new_record(),
+        creator=dummy_user,
+    )
+
+    if direction == "from":
+        record_id = record_link.record_from_id
+    else:
+        record_id = record_link.record_to_id
+
+    endpoint = url_for(
+        "records.edit_record_link", link_id=record_link.id, record_id=record_id
+    )
+
+    with user_session():
+        response = client.get(endpoint)
+        check_view_response(response)
+
+        response = client.post(endpoint, data={"name": "test2"})
+
+        check_view_response(response, status_code=302)
+        assert record_link.name == "test2"
 
 
 def test_manage_permissions(client, dummy_group, dummy_record, new_user, user_session):
@@ -186,6 +226,33 @@ def test_add_files(client, dummy_record, user_session):
         check_view_response(response)
 
 
+def test_view_file(client, dummy_file, dummy_record, user_session):
+    """Test the "records.view_file" endpoint."""
+    with user_session():
+        response = client.get(
+            url_for(
+                "records.view_file", record_id=dummy_record.id, file_id=dummy_file.id
+            )
+        )
+        check_view_response(response)
+
+
+def test_edit_file_metadata(client, dummy_file, dummy_record, user_session):
+    """Test the "records.edit_file_metadata" endpoint."""
+    endpoint = url_for(
+        "records.edit_file_metadata", record_id=dummy_record.id, file_id=dummy_file.id
+    )
+
+    with user_session():
+        response = client.get(endpoint)
+        check_view_response(response)
+
+        response = client.post(endpoint, data={"name": "test.txt"})
+
+        check_view_response(response, status_code=302)
+        assert dummy_file.name == "test.txt"
+
+
 def test_view_record_revision(client, dummy_record, user_session):
     """Test the "records.view_record_revision" endpoint."""
     with user_session():
@@ -221,31 +288,34 @@ def test_delete_record(client, dummy_record, user_session):
         assert dummy_record.state == RecordState.DELETED
 
 
-def test_view_file(client, dummy_file, dummy_record, user_session):
-    """Test the "records.view_file" endpoint."""
-    with user_session():
-        response = client.get(
-            url_for(
-                "records.view_file", record_id=dummy_record.id, file_id=dummy_file.id
-            )
-        )
-        check_view_response(response)
-
-
-def test_edit_file_metadata(client, dummy_file, dummy_record, user_session):
-    """Test the "records.edit_file_metadata" endpoint."""
-    endpoint = url_for(
-        "records.edit_file_metadata", record_id=dummy_record.id, file_id=dummy_file.id
+@pytest.mark.parametrize("direction", ["from", "to"])
+def test_remove_record_link(
+    direction, client, dummy_record, dummy_user, new_record, user_session
+):
+    """Test the "records.remove_record_link" endpoint."""
+    record_link = create_record_link(
+        name="test",
+        record_from=dummy_record,
+        record_to=new_record(),
+        creator=dummy_user,
     )
 
-    with user_session():
-        response = client.get(endpoint)
-        check_view_response(response)
+    if direction == "from":
+        record_id = record_link.record_from_id
+    else:
+        record_id = record_link.record_to_id
 
-        response = client.post(endpoint, data={"name": "test.txt"})
+    with user_session():
+        response = client.post(
+            url_for(
+                "records.remove_record_link",
+                link_id=record_link.id,
+                record_id=record_id,
+            )
+        )
 
         check_view_response(response, status_code=302)
-        assert dummy_file.name == "test.txt"
+        assert not RecordLink.query.all()
 
 
 def test_delete_file(client, dummy_file, dummy_record, user_session):

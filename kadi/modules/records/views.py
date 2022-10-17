@@ -30,11 +30,14 @@ from .files import update_file
 from .forms import AddPermissionsForm
 from .forms import EditFileForm
 from .forms import EditRecordForm
+from .forms import EditRecordLinkForm
 from .forms import LinkCollectionsForm
-from .forms import LinkRecordForm
 from .forms import NewRecordForm
+from .forms import NewRecordLinkForm
 from .links import create_record_link
 from .links import get_record_changes
+from .links import remove_record_link as _remove_record_link
+from .links import update_record_link
 from .models import File
 from .models import FileState
 from .models import Record
@@ -311,29 +314,33 @@ def manage_links(id, qparams):
     """Page to link a record to other records or collections."""
     record = Record.query.get_active_or_404(id)
 
-    record_form = LinkRecordForm(suffix="record")
+    record_form = NewRecordLinkForm(suffix="record")
     collections_form = LinkCollectionsForm(suffix="collections")
 
-    if qparams["tab"] == "records" and record_form.validate_on_submit():
-        linked_record = Record.query.get_active(record_form.record.data)
+    if qparams["tab"] == "records" and request.method == "POST":
+        if record_form.validate():
+            linked_record = Record.query.get_active(record_form.record.data)
 
-        if linked_record is not None:
-            link_direction = record_form.link_direction.data
-            record_from = record if link_direction == "out" else linked_record
-            record_to = linked_record if link_direction == "out" else record
+            if linked_record is not None:
+                link_direction = record_form.link_direction.data
+                record_from = record if link_direction == "out" else linked_record
+                record_to = linked_record if link_direction == "out" else record
 
-            try:
-                create_record_link(record_form.name.data, record_from, record_to)
+                try:
+                    create_record_link(
+                        record_from=record_from,
+                        record_to=record_to,
+                        name=record_form.name.data,
+                        term=record_form.term.data,
+                    )
 
-                success(_("Changes saved successfully."))
-                return redirect(url_for("records.manage_links", id=record.id))
+                    success(_("Record link created successfully."))
+                    return redirect(url_for("records.manage_links", id=record.id))
 
-            except (KadiPermissionError, ValueError):
-                pass
-
-            # Assume duplicate links if something went wrong, as this is the only error
-            # that should realistically happen here.
-            danger(_("Link already exists."))
+                except (ValueError, KadiPermissionError) as e:
+                    danger(str(e))
+        else:
+            danger(_("Error creating record link."))
 
     if qparams["tab"] == "collections" and collections_form.validate_on_submit():
         add_links(record.collections, Collection, collections_form.collections.data)
@@ -350,13 +357,7 @@ def manage_links(id, qparams):
     )
 
 
-@bp.get("/<int:record_id>/links/<int:link_id>")
-@permission_required("read", "record", "record_id")
-def view_record_link(record_id, link_id):
-    """Page to view a record link."""
-    record = Record.query.get_active_or_404(record_id)
-    record_link = RecordLink.query.get_or_404(link_id)
-
+def _check_record_link_permissions(record, record_link, action):
     if record.id not in {record_link.record_from_id, record_link.record_to_id}:
         abort(404)
 
@@ -365,17 +366,66 @@ def view_record_link(record_id, link_id):
     else:
         linked_record_id = record_link.record_from_id
 
-    if not has_permission(current_user, "read", "record", linked_record_id):
+    if not has_permission(current_user, action, "record", linked_record_id):
         abort(403)
+
+
+@bp.get("/<int:record_id>/links/<int:link_id>")
+@permission_required("read", "record", "record_id")
+def view_record_link(record_id, link_id):
+    """Page to view a record link."""
+    record = Record.query.get_active_or_404(record_id)
+    record_link = RecordLink.query.get_or_404(link_id)
+
+    _check_record_link_permissions(record, record_link, "read")
 
     record_changes = get_record_changes(record_link)
 
     return render_template(
         "records/view_record_link.html",
-        title=_("Record link"),
         record=record,
         record_link=record_link,
         record_changes=record_changes,
+    )
+
+
+@bp.route("/<int:record_id>/links/<int:link_id>/edit", methods=["GET", "POST"])
+@permission_required("link", "record", "record_id")
+def edit_record_link(record_id, link_id):
+    """Page to edit an existing record link."""
+    record = Record.query.get_active_or_404(record_id)
+    record_link = RecordLink.query.get_or_404(link_id)
+
+    _check_record_link_permissions(record, record_link, "link")
+
+    form = EditRecordLinkForm(record_link)
+
+    if request.method == "POST":
+        if form.validate():
+            try:
+                update_record_link(
+                    record_link, name=form.name.data, term=form.term.data
+                )
+
+                success(_("Changes saved successfully."))
+                return redirect(
+                    url_for(
+                        "records.view_record_link",
+                        record_id=record.id,
+                        link_id=record_link.id,
+                    )
+                )
+            except (ValueError, KadiPermissionError) as e:
+                danger(str(e))
+        else:
+            danger(_("Error editing record link."))
+
+    return render_template(
+        "records/edit_record_link.html",
+        title=_("Edit record link"),
+        record=record,
+        record_link=record_link,
+        form=form,
     )
 
 
@@ -552,6 +602,27 @@ def delete_record(id):
 
     success(_("Record deleted successfully."))
     return redirect(url_for("records.records"))
+
+
+@bp.post("/<int:record_id>/links/<int:link_id>/delete")
+@permission_required("link", "record", "record_id")
+def remove_record_link(record_id, link_id):
+    """Endpoint to delete an existing record link.
+
+    Works the same as the corresponding API endpoint.
+    """
+    record = Record.query.get_active_or_404(record_id)
+    record_link = RecordLink.query.get_or_404(link_id)
+
+    _check_record_link_permissions(record, record_link, "link")
+
+    try:
+        _remove_record_link(record_link)
+        success(_("Record link removed successfully."))
+    except KadiPermissionError:
+        pass
+
+    return redirect(url_for("records.view_record", id=record.id, tab="links"))
 
 
 @bp.post("/<int:record_id>/files/<uuid:file_id>/delete")

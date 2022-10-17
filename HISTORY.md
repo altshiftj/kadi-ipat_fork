@@ -8,6 +8,9 @@
   can also be used via the API.
 * Added a new tab to the resource menu of the own user to get an overview of
   some basic statistics related to the created resources.
+* Added functionality to specify term IRIs for individual generic record
+  metadata entries and record links.
+* Added a new submenu for editing existing record links.
 
 **Fixes**
 

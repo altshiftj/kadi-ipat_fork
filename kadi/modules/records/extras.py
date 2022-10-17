@@ -141,10 +141,10 @@ class _ValidationSchema(KadiSchema):
             if isinstance(error_data, dict):
                 for messages in error_data.values():
                     for message in messages:
-                        flattened_messages.append(f"{field}: {message}")
+                        flattened_messages.append(f"{field.capitalize()}: {message}")
             else:
                 for message in error_data:
-                    flattened_messages.append(f"{field}: {message}")
+                    flattened_messages.append(f"{field.capitalize()}: {message}")
 
         return flattened_messages
 
@@ -202,6 +202,8 @@ class ExtraSchema(KadiSchema):
     value = fields.Raw(load_default=None)
 
     unit = NonEmptyString(load_default=None, filters=[normalize])
+
+    term = NonEmptyString(filters=[strip])
 
     validation = fields.Dict()
 
@@ -392,6 +394,7 @@ class ExtrasField(JSONField):
                 "key": {"value": None, "errors": []},
                 "value": {"value": None, "errors": []},
                 "unit": {"value": None, "errors": []},
+                "term": {"value": None, "errors": []},
                 "validation": {"value": None, "errors": []},
             }
 

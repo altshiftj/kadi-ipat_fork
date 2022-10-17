@@ -39,7 +39,10 @@ def test_remove_record_link(
 ):
     """Test the "api.remove_record_link" endpoint."""
     record_link = create_record_link(
-        "test", dummy_record, new_record(), creator=dummy_user
+        name="test",
+        record_from=dummy_record,
+        record_to=new_record(),
+        creator=dummy_user,
     )
 
     response = api_client(dummy_access_token).delete(

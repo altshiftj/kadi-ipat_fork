@@ -314,14 +314,11 @@ class EditRecordForm(BaseRecordForm):
         check_duplicate_identifier(Record, identifier.data, exclude=self.record)
 
 
-class LinkRecordForm(KadiForm):
-    """A form for use in linking records with other records.
+class BaseRecordLinkForm(KadiForm):
+    """Base form class for use in creating or updating record links.
 
-    :param user: (optional) A user that will be used for checking various permissions
-        when prefilling the form. Defaults to the current user.
+    :param record_link: (optional) A record link used for prefilling the form.
     """
-
-    record = DynamicSelectField(_l("Record"), validators=[DataRequired()], coerce=int)
 
     name = DynamicSelectField(
         _l("Name"),
@@ -330,8 +327,48 @@ class LinkRecordForm(KadiForm):
             DataRequired(),
             Length(max=RecordLink.Meta.check_constraints["name"]["length"]["max"]),
         ],
-        description=_l("The name or type of the link."),
+        description=_l("The name of the link."),
     )
+
+    term = StringField(
+        _l("Term IRI"),
+        filters=[strip, none],
+        validators=[
+            Length(max=RecordLink.Meta.check_constraints["term"]["length"]["max"])
+        ],
+        description=_l(
+            "An IRI specifying an existing term that the link should represent."
+        ),
+    )
+
+    def __init__(self, *args, record_link=None, **kwargs):
+        data = None
+
+        # Prefill all simple fields using the "data" attribute.
+        if record_link is not None:
+            data = {"term": record_link.term}
+
+        super().__init__(*args, data=data, **kwargs)
+
+        # Prefill all other fields separately, depending on whether the form was
+        # submitted or not.
+        if self.is_submitted():
+            if self.name.data is not None:
+                self.name.initial = (self.name.data, self.name.data)
+
+        elif record_link is not None:
+            if record_link.name is not None:
+                self._fields["name"].initial = (record_link.name, record_link.name)
+
+
+class NewRecordLinkForm(BaseRecordLinkForm):
+    """A form for use in creating new record links.
+
+    :param user: (optional) A user that will be used for checking various access
+        permissions when prefilling the form. Defaults to the current user.
+    """
+
+    record = DynamicSelectField(_l("Record"), validators=[DataRequired()], coerce=int)
 
     link_direction = SelectField(
         _l("Link direction"), choices=[("out", _l("Outgoing")), ("in", _l("Incoming"))]
@@ -343,8 +380,6 @@ class LinkRecordForm(KadiForm):
         user = user if user is not None else current_user
         super().__init__(*args, **kwargs)
 
-        # Set the initial value of the dynamic selection based on the submitted form
-        # data.
         if self.is_submitted():
             if self.record.data is not None:
                 record = Record.query.get_active(self.record.data)
@@ -354,8 +389,17 @@ class LinkRecordForm(KadiForm):
                 ):
                     self.record.initial = (record.id, f"@{record.identifier}")
 
-            if self.name.data is not None:
-                self.name.initial = (self.name.data, self.name.data)
+
+class EditRecordLinkForm(BaseRecordLinkForm):
+    """A form for use in editing existing record links.
+
+    :param record_link: The record link to edit, used for prefilling the form.
+    """
+
+    submit = SubmitField(_l("Save changes"))
+
+    def __init__(self, record_link, *args, **kwargs):
+        super().__init__(*args, record_link=record_link, **kwargs)
 
 
 class LinkCollectionsForm(KadiForm):
