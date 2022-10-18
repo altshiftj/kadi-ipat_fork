@@ -39,7 +39,7 @@
     </div>
     <ul class="list-group" :class="{'mb-2': depth > 0}">
       <li class="list-group-item extra py-1 pl-3 pr-0"
-          :class="{'extra-nested': depth % 2 == 1}"
+          :class="{'odd': depth % 2 == 1, 'nested': depth > 0}"
           v-for="(extra, index) in extras_"
           :key="extra.id">
         <div class="row align-items-center"
@@ -143,10 +143,15 @@
 <style lang="scss" scoped>
 .extra {
   margin-right: -1px;
-}
 
-.extra-nested {
-  background-color: #f2f2f2;
+  &.odd {
+    background-color: #f2f2f2;
+  }
+
+  &.nested {
+    border-bottom-right-radius: 0;
+    border-top-right-radius: 0;
+  }
 }
 
 .text-toolbar {
