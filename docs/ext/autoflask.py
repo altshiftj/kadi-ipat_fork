@@ -172,11 +172,11 @@ def http_directive(method, paths, docstring, apidoc_meta):
     yield ""
     versions = apidoc_meta.get("versions", const.API_VERSIONS)
     versions = [
-        f"``{v}``" + (" (**latest**)" if v == const.API_VERSIONS[-1] else "")
+        f"``{v}``" + (" (*latest*)" if v == const.API_VERSIONS[-1] else "")
         for v in versions
     ]
     versions.reverse()
-    yield f"  *Versions:* {', '.join(versions)}"
+    yield f"  **Versions:** {', '.join(versions)}"
 
     # Required scopes.
     if "scopes_required" in apidoc_meta:
@@ -185,7 +185,7 @@ def http_directive(method, paths, docstring, apidoc_meta):
         required_scopes = f"`` *{operator}* ``".join(scopes)
 
         yield ""
-        yield f"  *Required scopes:* ``{required_scopes}``"
+        yield f"  **Required scopes:** ``{required_scopes}``"
 
     # Query parameters.
     if "qparams" in apidoc_meta or "pagination" in apidoc_meta:
@@ -254,7 +254,7 @@ def http_directive(method, paths, docstring, apidoc_meta):
         reqform_meta = apidoc_meta["reqform"]
 
         yield ""
-        yield f"  **Request form data** (Encoding: ``{reqform_meta['enctype']}``)"
+        yield f"  **Request form data** (*Encoding:* ``{reqform_meta['enctype']}``)"
         yield ""
 
         if reqform_meta["description"]:
