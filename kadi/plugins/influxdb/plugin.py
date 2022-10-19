@@ -68,6 +68,7 @@ def kadi_get_translations_bundles(locale):
             "Database disabled.": "Datenbank deaktiviert.",
             "Name": "Name",
             "Token": "Token",
+            "Configured globally": "Global konfiguriert",
         }
     }
     return translations.get(locale)
@@ -102,7 +103,13 @@ def influxdb_query(name, qparams):
     user_config = get_user_config(key=USER_CONFIG_INFLUXDBS, default=[], decrypt=True)
     user_config = {config["name"]: config for config in user_config}
 
-    if name not in user_config or not user_config[name]["token"]:
+    # Global provided token.
+    if plugin_config[name].get("token"):
+        used_token = plugin_config[name]["token"]
+    # User provided token.
+    elif name in user_config and user_config[name].get("token"):
+        used_token = user_config[name]["token"]
+    else:
         return json_error_response(
             401, f"No access token was supplied for InfluxDB '{name}'."
         )
@@ -114,7 +121,7 @@ def influxdb_query(name, qparams):
         content_type = DEFAULT_CONTENT_TYPE
 
     headers = {
-        "Authorization": f"Token {user_config[name]['token']}",
+        "Authorization": f"Token {used_token}",
         "Content-Type": content_type,
     }
 
@@ -162,6 +169,7 @@ def kadi_get_preferences_config():
         if _validate_instance_config(plugin_config, name):
             influxdbs[name] = {
                 "title": plugin_config[name].get("title", name),
+                "has_token": bool(plugin_config[name].get("token")),
                 "query_endpoint": url_for("api.influxdb_query", name=name, orgID="..."),
             }
 

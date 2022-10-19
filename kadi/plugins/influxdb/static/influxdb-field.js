@@ -55,9 +55,15 @@ Vue.component('InfluxdbField', {
           <div class="row align-items-center">
             <div class="col-md-6 mb-2 mb-md-0">{$ preference.title $}</div>
             <div class="col-md-6 mb-2 mb-md-0">
-              <input class="form-control form-control-sm" type="password" v-model="preference.token"/>
+              <span v-if="!influxdbs[preference.name] || !influxdbs[preference.name].has_token">
+                <input class="form-control form-control-sm" type="password" v-model="preference.token"/>
+              </span>
+              <span v-else>
+                {$ $t('Configured globally') $}
+              </span>
             </div>
           </div>
+
           <small class="text-danger" v-if="!influxdbs[preference.name]">
             <i class="fa-solid fa-triangle-exclamation"></i> {$ $t('Database disabled.') $}
           </small>
