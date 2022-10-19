@@ -81,8 +81,28 @@
         <quick-search endpoint="{{ url_for('api.quick_search') }}"></quick-search>
       </li>
 
+      <li class="nav-item dropdown align-self-center mr-2">
+        <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
+          <i class="fa-solid fa-circle-question"></i>
+        </a>
+        <div class="dropdown-menu dropdown-menu-right">
+          <a class="dropdown-item" href="{{ url_for('main.about') }}">
+            <i class="fa-solid fa-circle-info"></i> {% trans %}About{% endtrans %}
+          </a>
+          <a class="dropdown-item" href="{{ url_for('main.help') }}">
+            <i class="fa-solid fa-circle-question"></i> {% trans %}Help{% endtrans %}
+          </a>
+          <a class="dropdown-item"
+             href="{{ const.URL_RTD_STABLE }}/HISTORY.html"
+             target="_blank"
+             rel="noopener noreferrer">
+            <i class="fa-solid fa-rocket"></i> {% trans %}What's new{% endtrans %}
+          </a>
+        </div>
+      </li>
+
       <li class="nav-item dropdown">
-        <a class="nav-link dropdown-toggle pr-0" href="#" data-toggle="dropdown">
+        <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
           {% if current_user.image_name %}
             <img class="rounded" width="30" src="{{ url_for('api.preview_user_image', id=current_user.id) }}">
           {% else %}
@@ -90,33 +110,27 @@
           {% endif %}
         </a>
         <div class="dropdown-menu dropdown-menu-right">
-          <div class="dropdown-header ws-normal">
-            <strong class="text-default">{{ current_user.identity.displayname }}</strong>
-            <br>
-            @{{ current_user.identity.username }}
-          </div>
-          <div class="dropdown-divider"></div>
           <a class="dropdown-item" href="{{ url_for('accounts.view_user', id=current_user.id) }}">
-            <i class="fa-solid fa-user fa-xs"></i> {% trans %}Profile{% endtrans %}
+            <i class="fa-solid fa-user"></i> {% trans %}Profile{% endtrans %}
           </a>
           <a class="dropdown-item" href="{{ url_for('accounts.view_resources', id=current_user.id) }}">
-            <i class="fa-solid fa-database fa-xs"></i> {% trans %}Resources{% endtrans %}
+            <i class="fa-solid fa-database"></i> {% trans %}Resources{% endtrans %}
           </a>
           <a class="dropdown-item" href="{{ url_for('accounts.manage_trash') }}">
-            <i class="fa-solid fa-trash fa-xs"></i> {% trans %}Trash{% endtrans %}
+            <i class="fa-solid fa-trash"></i> {% trans %}Trash{% endtrans %}
           </a>
           <div class="dropdown-divider"></div>
           <a class="dropdown-item" href="{{ url_for('settings.edit_profile') }}">
-            <i class="fa-solid fa-gear fa-xs"></i> {% trans %}Settings{% endtrans %}
+            <i class="fa-solid fa-gear"></i> {% trans %}Settings{% endtrans %}
           </a>
           {% if current_user.is_sysadmin %}
             <a class="dropdown-item" href="{{ url_for('sysadmin.view_information') }}">
-              <i class="fa-solid fa-screwdriver-wrench fa-xs"></i> {% trans %}Sysadmin{% endtrans %}
+              <i class="fa-solid fa-screwdriver-wrench"></i> {% trans %}Sysadmin{% endtrans %}
             </a>
           {% endif %}
           <div class="dropdown-divider"></div>
           <a class="dropdown-item" href="{{ url_for('accounts.logout') }}">
-            <i class="fa-solid fa-arrow-right-from-bracket fa-xs"></i> {% trans %}Logout{% endtrans %}
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> {% trans %}Logout{% endtrans %}
           </a>
         </div>
       </li>

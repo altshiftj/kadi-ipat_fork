@@ -11,6 +11,8 @@
 * Added functionality to specify term IRIs for individual generic record
   metadata entries and record links.
 * Added a new submenu for editing existing record links.
+* Added an additional menu to the top navigation bar to quickly navigate to
+  various informational pages.
 
 **Fixes**
 
