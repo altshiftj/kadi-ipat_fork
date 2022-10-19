@@ -94,7 +94,8 @@ plugin:
             "<name>": {              # Required
                 "url": "<base_url>", # Required
                 "title": "<title>",  # Optional
-                "timeout": 5         # Optional
+                "timeout": 5,        # Optional
+                "token": "<token>"   # Optional
             }
         }
     }
@@ -104,9 +105,17 @@ as dictionary. The only required value within this dictionary is the ``url``, sp
 the base URL (i.e. without ``/api/...``) of the InfluxDB instance to use.
 
 The ``title`` specifies how an InfluxDB instance to be configured by a user is displayed
-in the UI, which defaults to the configured ``name``. The ``timeout`` value specifies
-the maximum amount of seconds a proxied request to an InfluxDB instance can last before
-it is aborted. If not specified, a default timeout of ``10`` seconds is used.
+in the UI, which defaults to the configured ``name``.
+
+The ``timeout`` value specifies the maximum amount of seconds a proxied request to an
+InfluxDB instance can last before it is aborted. If not specified, a default timeout of
+``10`` seconds is used.
+
+``token`` configures a global token for all users. If a user token already exists for a
+given instance, it is ignored and the global token is used instead.
+
+.. warning::
+    Be careful which scopes and buckets are accessible with the provided global token.
 
 Once set up, users will be able to configure their connection to an InfluxDB instance by
 providing a corresponding API token in their user preferences, which is stored encrypted
