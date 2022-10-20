@@ -13,6 +13,8 @@
 * Added a new submenu for editing existing record links.
 * Added an additional menu to the top navigation bar to quickly navigate to
   various informational pages.
+* Added functionality to specify global tokens for databases configured within
+  the InfluxDB plugin.
 
 **Fixes**
 

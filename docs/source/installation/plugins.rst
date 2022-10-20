@@ -94,7 +94,7 @@ plugin:
             "<name>": {              # Required
                 "url": "<base_url>", # Required
                 "title": "<title>",  # Optional
-                "timeout": 5,        # Optional
+                "timeout": 10,       # Optional
                 "token": "<token>"   # Optional
             }
         }

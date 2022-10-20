@@ -65,10 +65,10 @@ def kadi_get_scripts():
 def kadi_get_translations_bundles(locale):
     translations = {
         "de": {
+            "Configured globally": "Global konfiguriert",
             "Database disabled.": "Datenbank deaktiviert.",
             "Name": "Name",
             "Token": "Token",
-            "Configured globally": "Global konfiguriert",
         }
     }
     return translations.get(locale)
@@ -103,7 +103,7 @@ def influxdb_query(name, qparams):
     user_config = get_user_config(key=USER_CONFIG_INFLUXDBS, default=[], decrypt=True)
     user_config = {config["name"]: config for config in user_config}
 
-    # Global provided token.
+    # Globally provided token.
     if plugin_config[name].get("token"):
         used_token = plugin_config[name]["token"]
     # User provided token.
