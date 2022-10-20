@@ -26,6 +26,7 @@ import kadi.lib.constants as const
 from .elasticsearch import es
 from kadi.ext.db import db
 from kadi.lib.format import timestamp
+from kadi.lib.utils import as_list
 from kadi.lib.utils import get_class_by_name
 
 
@@ -312,8 +313,7 @@ def search_index(index, query=None, sort="_score", filter_ids=None, start=0, end
     if filter_ids is not None:
         search = search.filter("ids", values=filter_ids)
 
-    if not isinstance(sort, list):
-        sort = [sort]
+    sort = as_list(sort)
 
     search = search.sort(*sort)
     search = search[start:end]

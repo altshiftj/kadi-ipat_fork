@@ -88,21 +88,6 @@ def named_tuple(tuple_name, **kwargs):
     return NamedTuple(*list(kwargs.values()))
 
 
-def find_dict_in_list(dict_list, key, value):
-    """Find a dictionary with a specific key and value in a list.
-
-    :param dict_list: A list of dictionaries to search.
-    :param key: The key to search for.
-    :param value: The value to search for.
-    :return: The dictionary or ``None`` if it was not found.
-    """
-    for item in dict_list:
-        if key in item and item[key] == value:
-            return item
-
-    return None
-
-
 def compare(left, op, right):
     """Compare two values with a given operator.
 
@@ -160,6 +145,27 @@ def get_class_by_name(name):
     return getattr(mod, names[1], None)
 
 
+def utcnow():
+    """Create a timezone aware datetime object of the current time in UTC.
+
+    :return: A datetime object as specified in Python's ``datetime`` module.
+    """
+    return datetime.now(timezone.utc)
+
+
+def compact_json(data):
+    """Serialize data to a JSON formatted string without any unnecessary spaces.
+
+    Uses the JSON encoder provided by Flask, which can deal with some additional types.
+    Note that unicode characters contained in the given data will be output as-is rather
+    than them being escaped.
+
+    :param data: The data to serialize.
+    :return: The JSON formatted string.
+    """
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+
+
 def is_special_float(value):
     """Check if a float value is a special value, i.e. ``nan`` or ``inf``.
 
@@ -196,25 +202,19 @@ def is_quoted(value):
     return value.startswith('"') and value.endswith('"') and len(value) >= 2
 
 
-def utcnow():
-    """Create a timezone aware datetime object of the current time in UTC.
+def find_dict_in_list(dict_list, key, value):
+    """Find a dictionary with a specific key and value in a list.
 
-    :return: A datetime object as specified in Python's ``datetime`` module.
+    :param dict_list: A list of dictionaries to search.
+    :param key: The key to search for.
+    :param value: The value to search for.
+    :return: The dictionary or ``None`` if it was not found.
     """
-    return datetime.now(timezone.utc)
+    for item in dict_list:
+        if key in item and item[key] == value:
+            return item
 
-
-def compact_json(data):
-    """Serialize data to a JSON formatted string without any unnecessary spaces.
-
-    Uses the JSON encoder provided by Flask, which can deal with some additional types.
-    Note that unicode characters contained in the given data will be output as-is rather
-    than them being escaped.
-
-    :param data: The data to serialize.
-    :return: The JSON formatted string.
-    """
-    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    return None
 
 
 def flatten_list(values):
@@ -235,3 +235,12 @@ def flatten_list(values):
             flattened_result.append(value)
 
     return flattened_result
+
+
+def as_list(value):
+    """Wrap a value inside a list if the given value is not a list already.
+
+    :param value: The value to potentially wrap.
+    :return: The original or wrapper value.
+    """
+    return value if isinstance(value, list) else [value]

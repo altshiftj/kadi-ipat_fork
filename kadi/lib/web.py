@@ -31,6 +31,7 @@ from werkzeug.routing import BaseConverter
 
 import kadi.lib.constants as const
 from kadi.lib.cache import memoize_request
+from kadi.lib.utils import as_list
 
 
 class IdentifierConverter(BaseConverter):
@@ -277,7 +278,7 @@ def qparam(
     """
     location = location if location is not None else name
     parse = parse if parse is not None else []
-    parse = parse if isinstance(parse, list) else [parse]
+    parse = as_list(parse)
 
     def decorator(func):
         # If a callable was provided, it needs to be evaluated each time.

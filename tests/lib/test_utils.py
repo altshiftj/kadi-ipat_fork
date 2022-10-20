@@ -13,6 +13,7 @@
 # limitations under the License.
 import pytest
 
+from kadi.lib.utils import as_list
 from kadi.lib.utils import find_dict_in_list
 from kadi.lib.utils import flatten_list
 from kadi.lib.utils import get_class_by_name
@@ -63,15 +64,6 @@ def test_named_tuple():
     assert test_tuple.b == 2
 
 
-def test_find_dict_in_list():
-    """Test if dictionaries in lists are found correctly."""
-    dict_list = [{"a": 1}, {"b": None}]
-
-    assert find_dict_in_list(dict_list, "a", 1) == {"a": 1}
-    assert find_dict_in_list(dict_list, "b", None) == {"b": None}
-    assert find_dict_in_list(dict_list, "c", None) is None
-
-
 def test_rgetattr():
     """Test if recursively getting an attribute works correctly."""
     test_obj = named_tuple("Test", a=named_tuple("Test2", b="test"))
@@ -120,6 +112,15 @@ def test_is_quoted(value, result):
     assert is_quoted(value) is result
 
 
+def test_find_dict_in_list():
+    """Test if dictionaries in lists are found correctly."""
+    dict_list = [{"a": 1}, {"b": None}]
+
+    assert find_dict_in_list(dict_list, "a", 1) == {"a": 1}
+    assert find_dict_in_list(dict_list, "b", None) == {"b": None}
+    assert find_dict_in_list(dict_list, "c", None) is None
+
+
 @pytest.mark.parametrize(
     "value,result",
     [
@@ -132,3 +133,12 @@ def test_is_quoted(value, result):
 def test_flatten_list(value, result):
     """Test if lists are flattened correctly."""
     assert flatten_list(value) == result
+
+
+@pytest.mark.parametrize(
+    "value,result",
+    [("foo", ["foo"]), (["foo"], ["foo"]), ([], [])],
+)
+def test_as_list(value, result):
+    """Test if values are wrapped inside lists correctly."""
+    assert as_list(value) == result

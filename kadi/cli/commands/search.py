@@ -28,6 +28,7 @@ from kadi.lib.search.core import add_to_index
 from kadi.lib.search.core import create_index
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.search.elasticsearch import es
+from kadi.lib.utils import as_list
 
 
 @kadi.group()
@@ -106,7 +107,7 @@ def reindex(tablename, i_am_sure):
     """
     if not i_am_sure:
         hosts = current_app.config["ELASTICSEARCH_HOSTS"]
-        hosts = [hosts] if not isinstance(hosts, list) else hosts
+        hosts = as_list(hosts)
 
         warning(
             "This might rebuild one or more search indices of instance(s)"
@@ -175,7 +176,7 @@ def remove(index, i_am_sure):
     """
     if not i_am_sure:
         hosts = current_app.config["ELASTICSEARCH_HOSTS"]
-        hosts = [hosts] if not isinstance(hosts, list) else hosts
+        hosts = as_list(hosts)
 
         warning(
             f"This might remove one or more search indices of instance(s)"

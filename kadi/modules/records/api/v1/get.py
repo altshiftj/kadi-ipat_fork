@@ -41,6 +41,7 @@ from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
+from kadi.lib.utils import as_list
 from kadi.lib.utils import compact_json
 from kadi.lib.web import download_bytes
 from kadi.lib.web import download_stream
@@ -71,7 +72,7 @@ from kadi.modules.records.utils import search_records
 def _parse_extra_search_queries(extras_str):
     try:
         extras = json.loads(extras_str)
-        extras = extras if isinstance(extras, list) else []
+        extras = as_list(extras)
     except:
         return []
 
