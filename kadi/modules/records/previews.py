@@ -138,6 +138,44 @@ def _get_text_preview(data, encoding):
     return {"lines": data.rstrip().splitlines(), "encoding": encoding}
 
 
+# Prefix of the (OpenXML based) MS office MIME types.
+MS_OFFICE_PREFIX = "application/vnd.openxmlformats-officedocument"
+
+# MIME types that currently should not be previewed at all, rather than showing an
+# "incorrect" preview (namely, the archive one).
+IGNORED_MIMETYPES = [
+    f"{MS_OFFICE_PREFIX}.wordprocessingml.document",
+    f"{MS_OFFICE_PREFIX}.presentationml.presentation",
+]
+
+ARCHIVE_MIMETYPES = [
+    "application/gzip",
+    "application/x-bzip2",
+    "application/x-tar",
+    "application/zip",
+]
+AUDIO_MIMETYPES = [
+    "audio/flac",
+    "audio/mpeg",
+    "audio/ogg",
+    "audio/wav",
+    "audio/x-wav",
+]
+IMAGE_MIMETYPES = [
+    "image/bmp",
+    "image/gif",
+    "image/tiff",
+    "image/x-bmp",
+    "image/x-ms-bmp",
+]
+STL_MIMETYPES = [
+    "application/sla",
+    "model/stl",
+    "model/x.stl-ascii",
+    "model/x.stl-binary",
+]
+
+
 def get_builtin_preview_data(file):
     """Get the preview data of a file based on all built-in preview types.
 
@@ -145,25 +183,16 @@ def get_builtin_preview_data(file):
     :return: The preview type and preview data as tuple or `None`` if none of the
         built-in preview types are suitable.
     """
+    if file.mimetype in IGNORED_MIMETYPES:
+        return None
 
     # Archive preview, which consists of a list of archive contents.
-    if file.magic_mimetype in [
-        "application/gzip",
-        "application/x-bzip2",
-        "application/x-tar",
-        "application/zip",
-    ]:
+    if file.magic_mimetype in ARCHIVE_MIMETYPES:
         filepath = file.storage.create_filepath(str(file.id))
         return "archive", get_archive_contents(filepath, file.magic_mimetype)
 
     # Audio preview, which just returns the download link of the file.
-    if file.magic_mimetype in [
-        "audio/flac",
-        "audio/mpeg",
-        "audio/ogg",
-        "audio/wav",
-        "audio/x-wav",
-    ]:
+    if file.magic_mimetype in AUDIO_MIMETYPES:
         return "audio", url_for(
             "api.download_file", record_id=file.record_id, file_id=file.id
         )
@@ -181,9 +210,7 @@ def get_builtin_preview_data(file):
                 return "csv", csv_data
 
     # Excel preview, which just returns the download link of the file.
-    if file.magic_mimetype == (
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    ):
+    if file.magic_mimetype == f"{MS_OFFICE_PREFIX}.spreadsheetml.sheet":
         return "excel", url_for(
             "api.download_file", record_id=file.record_id, file_id=file.id
         )
@@ -197,13 +224,7 @@ def get_builtin_preview_data(file):
 
     # Image preview for images that cannot be previewed directly. These images are
     # converted to a base64 encoded PNG thumbnail.
-    if file.magic_mimetype in [
-        "image/bmp",
-        "image/gif",
-        "image/tiff",
-        "image/x-bmp",
-        "image/x-ms-bmp",
-    ]:
+    if file.magic_mimetype in IMAGE_MIMETYPES:
         image_data = _get_image_preview(file)
 
         if image_data is not None:
@@ -238,15 +259,10 @@ def get_builtin_preview_data(file):
         )
 
     # STL preview, which just returns the download link of the file.
-    if file.magic_mimetype in [
-        const.MIMETYPE_DEFAULT,
-        "text/plain",
-    ] and file.mimetype in [
-        "application/sla",
-        "model/stl",
-        "model/x.stl-ascii",
-        "model/x.stl-binary",
-    ]:
+    if (
+        file.magic_mimetype in [const.MIMETYPE_DEFAULT, "text/plain"]
+        and file.mimetype in STL_MIMETYPES
+    ):
         return "stl", url_for(
             "api.download_file", record_id=file.record_id, file_id=file.id
         )

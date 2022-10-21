@@ -23,6 +23,7 @@
 * Renamed the `MAX_UPLOAD_USER_QUOTA` configuration item to just
   `UPLOAD_USER_QUOTA`. Note that the old configuration key will continue to
   work as is for the time being and is not being deprecated yet.
+* PPTX and DOCX files are not previewed as archives anymore to avoid confusion.
 
 **Fixes**
 
