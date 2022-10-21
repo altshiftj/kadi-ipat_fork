@@ -438,6 +438,8 @@ class AddPermissionsForm(KadiForm):
 class ChunkForm(KadiForm):
     """A form for use in uploading file chunks.
 
+    Currently only used within the API.
+
     :param chunk_count: The total amount of chunks that the upload this chunk is part of
         has. Will be used to validate the chunk's index.
     :param chunk_size: The configured chunk size.

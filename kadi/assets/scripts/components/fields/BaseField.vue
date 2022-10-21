@@ -82,6 +82,7 @@ export default {
         this.handleValidData('minLengthInvalid', 'minLengthWarning');
       }
     },
+    // Apply all available client-side validation based on the field.
     validate(data) {
       if (this.field.validation.min && this.field.validation.max) {
         this.validateMinMaxLength(data);

@@ -52,9 +52,8 @@ def preview_file(file):
     )
 
 
-def _get_text_content(file):
+def _get_file_encoding(file):
     encoding = None
-    data = None
 
     with open_file(file, mode="rb") as f:
         # Limit the amount of bytes to use for the encoding detection, as it may be
@@ -65,20 +64,20 @@ def _get_text_content(file):
             # Fall back to UTF-8 if the confidence is not high enough.
             encoding = result["encoding"] if result["confidence"] > 0.5 else "utf-8"
 
+    return encoding
+
+
+def _get_text_data(file):
+    encoding = _get_file_encoding(file)
+
     if encoding is None:
         return None
 
     try:
         with open_file(file, mode="r", encoding=encoding) as f:
-            data = f.read(100_000)
+            return {"data": f.read(100_000), "encoding": encoding}
     except:
         return None
-
-    return data, encoding
-
-
-def _get_text_preview(data, encoding):
-    return {"lines": data.rstrip().splitlines(), "encoding": encoding}
 
 
 def _get_csv_preview(data, encoding):
@@ -122,6 +121,23 @@ def _get_image_preview(file):
     return f"data:image/png;base64,{image_data}"
 
 
+def _get_json_preview(file):
+    encoding = _get_file_encoding(file)
+
+    if encoding is None:
+        return None
+
+    try:
+        with open_file(file, mode="r", encoding=encoding) as f:
+            return {"json": json.load(f), "encoding": encoding}
+    except:
+        return None
+
+
+def _get_text_preview(data, encoding):
+    return {"lines": data.rstrip().splitlines(), "encoding": encoding}
+
+
 def get_builtin_preview_data(file):
     """Get the preview data of a file based on all built-in preview types.
 
@@ -156,10 +172,10 @@ def get_builtin_preview_data(file):
     # metadata (encoding and whether a header is detected). Note that all text-based
     # mimetypes are allowed as base.
     if file.magic_mimetype.startswith("text/") and file.mimetype == const.MIMETYPE_CSV:
-        content = _get_text_content(file)
+        text_data = _get_text_data(file)
 
-        if content is not None:
-            csv_data = _get_csv_preview(content[0], content[1])
+        if text_data is not None:
+            csv_data = _get_csv_preview(text_data["data"], text_data["encoding"])
 
             if csv_data is not None:
                 return "csv", csv_data
@@ -193,13 +209,27 @@ def get_builtin_preview_data(file):
         if image_data is not None:
             return "image", image_data
 
+    # JSON preview, which directly returns the parsed JSON content of the file. If the
+    # file exceeds the configured preview max size, the textual fallback will be used
+    # instead to preview only a subset of the JSON data.
+    if (
+        file.magic_mimetype == const.MIMETYPE_JSON
+        and file.size <= current_app.config["PREVIEW_MAX_SIZE"]
+    ):
+        json_data = _get_json_preview(file)
+
+        if json_data is not None:
+            return "json", json_data
+
     # Markdown preview, which consists of lines of text and the corresponding encoding.
     # Note that all text-based mimetypes are allowed as base.
     if file.magic_mimetype.startswith("text/") and file.mimetype == "text/markdown":
-        content = _get_text_content(file)
+        text_data = _get_text_data(file)
 
-        if content is not None:
-            return "markdown", _get_text_preview(content[0], content[1])
+        if text_data is not None:
+            return "markdown", _get_text_preview(
+                text_data["data"], text_data["encoding"]
+            )
 
     # PDF preview, which just returns the direct preview link of the file.
     if file.magic_mimetype == "application/pdf":
@@ -274,9 +304,9 @@ def get_preview_data(file, use_fallback=True):
             return None
 
     if preview_data is None and use_fallback:
-        content = _get_text_content(file)
+        text_data = _get_text_data(file)
 
-        if content is not None:
-            return "text", _get_text_preview(content[0], content[1])
+        if text_data is not None:
+            return "text", _get_text_preview(text_data["data"], text_data["encoding"])
 
     return preview_data

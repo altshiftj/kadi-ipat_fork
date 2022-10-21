@@ -37,6 +37,9 @@
                   :max-file-size="{{ config['PREVIEW_MAX_SIZE'] }}">
   </builtin-viewer>
 </div>
+<div v-if="previewData.type === 'json'">
+  <json-viewer :json="previewData.data.json" :encoding="previewData.data.encoding"></json-viewer>
+</div>
 <div v-if="previewData.type === 'markdown'">
   <markdown-viewer :lines="previewData.data.lines" :encoding="previewData.data.encoding"></markdown-viewer>
 </div>

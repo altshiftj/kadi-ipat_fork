@@ -105,6 +105,11 @@ export default {
     return toInsert + string;
   },
 
+  /** Check if a variable is an array. */
+  isArray(value) {
+    return Array.isArray(value);
+  },
+
   /** Check if the type of an extra metadata entry is nested. */
   isNestedType(type) {
     return ['dict', 'list'].includes(type);
@@ -112,7 +117,7 @@ export default {
 
   /** Check if a variable is an object. */
   isObject(value) {
-    return value !== null && typeof value === 'object' && !Array.isArray(value);
+    return value !== null && typeof value === 'object' && !kadi.utils.isArray(value);
   },
 
   /** Paginate a list given a page and the amount of items per page. */

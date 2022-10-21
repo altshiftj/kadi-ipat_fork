@@ -15,6 +15,8 @@
   various informational pages.
 * Added functionality to specify global tokens for databases configured within
   the InfluxDB plugin.
+* Added a separate preview for JSON files, which uses a hierarchical view
+  instead of raw text.
 
 **Changes**
 
