@@ -25,10 +25,16 @@
   </csv-viewer>
 </div>
 <div v-if="previewData.type === 'excel'">
-  <excel-viewer :sheet-url="previewData.data" :file-size="{{ file.size }}"></excel-viewer>
+  <excel-viewer :sheet-url="previewData.data"
+                :file-size="{{ file.size }}"
+                :max-file-size="{{ config['PREVIEW_MAX_SIZE'] }}">
+  </excel-viewer>
 </div>
 <div v-if="previewData.type === 'image'">
-  <builtin-viewer :preview-type="previewData.type" :url="previewData.data" :file-size="{{ file.size }}">
+  <builtin-viewer :preview-type="previewData.type"
+                  :url="previewData.data"
+                  :file-size="{{ file.size }}"
+                  :max-file-size="{{ config['PREVIEW_MAX_SIZE'] }}">
   </builtin-viewer>
 </div>
 <div v-if="previewData.type === 'markdown'">
@@ -39,7 +45,10 @@
   </builtin-viewer>
 </div>
 <div v-if="previewData.type === 'stl'">
-  <stl-viewer :model-url="previewData.data" :file-size="{{ file.size }}"></stl-viewer>
+  <stl-viewer :model-url="previewData.data"
+              :file-size="{{ file.size }}"
+              :max-file-size="{{ config['PREVIEW_MAX_SIZE'] }}">
+  </stl-viewer>
 </div>
 <div v-if="previewData.type === 'video'">
   <video class="w-100" preload="metadata" controls :src="previewData.data"></video>

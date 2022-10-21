@@ -91,12 +91,12 @@ export default {
       currentSheet: [],
       loading: true,
       forceLoad: false,
-      maxFileSize: 25 * (10 ** 6), // 25 MB.
     };
   },
   props: {
     sheetUrl: String,
     fileSize: Number,
+    maxFileSize: Number,
   },
   methods: {
     loadWorkbook() {

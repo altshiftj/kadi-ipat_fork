@@ -179,6 +179,9 @@ class BaseConfig:
 
     PLUGINS = []
 
+    # Maximum size for file previews which are sent directly to the browser.
+    PREVIEW_MAX_SIZE = 25 * const.ONE_MB
+
     PRIVACY_POLICY = ""
 
     PROXY_FIX_ENABLE = False

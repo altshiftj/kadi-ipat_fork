@@ -38,13 +38,13 @@ export default {
   data() {
     return {
       forceLoad: false,
-      maxFileSize: 25 * (10 ** 6), // 25 MB.
     };
   },
   props: {
     previewType: String,
     url: String,
     fileSize: Number,
+    maxFileSize: Number,
   },
 };
 </script>
