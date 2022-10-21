@@ -37,62 +37,36 @@ from kadi.ext.login import login
 from kadi.ext.migrate import migrate
 from kadi.ext.oauth import oauth
 from kadi.ext.talisman import talisman
-from kadi.lib.api.models import AccessToken
-from kadi.lib.api.models import AccessTokenScope
 from kadi.lib.config.core import get_sys_config
-from kadi.lib.config.models import ConfigItem
 from kadi.lib.conversion import truncate
+from kadi.lib.db import get_class_by_tablename
 from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import StateTimestampMixin
 from kadi.lib.exceptions import KadiConfigurationError
-from kadi.lib.favorites.models import Favorite
 from kadi.lib.format import duration
 from kadi.lib.format import filesize
-from kadi.lib.licenses.models import License
-from kadi.lib.oauth.models import OAuth2Token
 from kadi.lib.oauth.utils import has_oauth2_providers
 from kadi.lib.permissions.core import has_permission
-from kadi.lib.permissions.models import Permission
-from kadi.lib.permissions.models import Role
-from kadi.lib.permissions.models import RoleRule
 from kadi.lib.permissions.tasks import _apply_role_rules_task
 from kadi.lib.permissions.utils import get_object_roles
 from kadi.lib.resources.tasks import _publish_resource_task
 from kadi.lib.revisions.core import setup_revisions
-from kadi.lib.revisions.models import Revision
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.search.elasticsearch import es
 from kadi.lib.security import hash_value
-from kadi.lib.tags.models import Tag
-from kadi.lib.tasks.models import Task
 from kadi.lib.utils import compact_json
 from kadi.lib.utils import flatten_list
 from kadi.lib.web import get_locale
 from kadi.lib.web import IdentifierConverter
 from kadi.lib.web import static_url
 from kadi.lib.web import url_for
-from kadi.modules.accounts.models import Identity
-from kadi.modules.accounts.models import LDAPIdentity
-from kadi.modules.accounts.models import LocalIdentity
-from kadi.modules.accounts.models import ShibIdentity
-from kadi.modules.accounts.models import User
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.providers.core import init_auth_providers
 from kadi.modules.accounts.utils import json_user
-from kadi.modules.collections.models import Collection
-from kadi.modules.groups.models import Group
 from kadi.modules.main.tasks import _clean_resources_task
-from kadi.modules.notifications.models import Notification
 from kadi.modules.notifications.tasks import _send_mail_task
-from kadi.modules.records.models import Chunk
-from kadi.modules.records.models import File
-from kadi.modules.records.models import Record
-from kadi.modules.records.models import RecordLink
-from kadi.modules.records.models import TemporaryFile
-from kadi.modules.records.models import Upload
 from kadi.modules.records.tasks import _merge_chunks_task
 from kadi.modules.records.tasks import _purge_record_task
-from kadi.modules.templates.models import Template
 from kadi.modules.workflows.models import Workflow
 from kadi.plugins import impl
 from kadi.plugins import spec
@@ -468,36 +442,13 @@ def _init_shell_context(app):
             "es": es,
         }
 
-        for model in [
-            AccessToken,
-            AccessTokenScope,
-            Chunk,
-            Collection,
-            ConfigItem,
-            Favorite,
-            File,
-            Group,
-            Identity,
-            LDAPIdentity,
-            License,
-            LocalIdentity,
-            Template,
-            Notification,
-            OAuth2Token,
-            Permission,
-            Record,
-            RecordLink,
-            Revision,
-            Role,
-            RoleRule,
-            ShibIdentity,
-            Tag,
-            Task,
-            TemporaryFile,
-            Upload,
-            User,
-            Workflow,
-        ]:
-            imports[model.__name__] = model
+        # Also import all database models.
+        imports["Workflow"] = Workflow
+
+        for tablename in db.metadata.tables:
+            model = get_class_by_tablename(tablename)
+
+            if model is not None:
+                imports[model.__name__] = model
 
         return imports
