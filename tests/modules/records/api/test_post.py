@@ -117,7 +117,7 @@ def test_new_upload(
     user_quota, status_code, monkeypatch, api_client, dummy_access_token, dummy_record
 ):
     """Test the "api.new_upload" endpoint."""
-    monkeypatch.setitem(current_app.config, "MAX_UPLOAD_USER_QUOTA", user_quota)
+    monkeypatch.setitem(current_app.config, "UPLOAD_USER_QUOTA", user_quota)
 
     response = initiate_upload(
         api_client(dummy_access_token),
@@ -164,7 +164,7 @@ def test_direct_upload(
     user_quota, status_code, monkeypatch, api_client, dummy_access_token, dummy_record
 ):
     """Test the general behavior of the "api.upload_file" endpoint."""
-    monkeypatch.setitem(current_app.config, "MAX_UPLOAD_USER_QUOTA", user_quota)
+    monkeypatch.setitem(current_app.config, "UPLOAD_USER_QUOTA", user_quota)
 
     client = api_client(dummy_access_token)
 

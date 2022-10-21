@@ -16,6 +16,12 @@
 * Added functionality to specify global tokens for databases configured within
   the InfluxDB plugin.
 
+**Changes**
+
+* Renamed the `MAX_UPLOAD_USER_QUOTA` configuration item to just
+  `UPLOAD_USER_QUOTA`. Note that the old configuration key will continue to
+  work as is for the time being and is not being deprecated yet.
+
 **Fixes**
 
 * Fixed the ordering of generic record metadata validation options sometimes

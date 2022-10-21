@@ -402,7 +402,7 @@ Files
         corresponding ``XSendFilePath`` directive needs to be adapted according to the
         new path.
 
-.. data:: MAX_UPLOAD_USER_QUOTA
+.. data:: UPLOAD_USER_QUOTA
 
     The maximum total size of locally stored files a single user can upload. Setting
     this configuration value to ``None`` will remove the size limit altogether.

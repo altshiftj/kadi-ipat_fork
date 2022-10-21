@@ -167,8 +167,6 @@ class BaseConfig:
 
     MANIFEST_PATH = os.path.join("{static_path}", "manifest.json")
 
-    MAX_UPLOAD_USER_QUOTA = 10 * const.ONE_GB
-
     MIGRATIONS_PATH = os.path.join("{root_path}", "migrations")
 
     MISC_UPLOADS_PATH = None
@@ -230,6 +228,8 @@ class BaseConfig:
     UPLOAD_CHUNK_SIZE = 10 * const.ONE_MB
 
     UPLOAD_CHUNKED_BOUNDARY = 50 * const.ONE_MB
+
+    UPLOAD_USER_QUOTA = 10 * const.ONE_GB
 
     # Maximum time in seconds after which uploads are cleaned up.
     UPLOADS_MAX_AGE = const.ONE_DAY

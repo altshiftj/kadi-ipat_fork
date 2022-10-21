@@ -31,7 +31,7 @@ def test_edit_file_data(
     dummy_record,
 ):
     """Test the "api.edit_file_data" endpoint."""
-    monkeypatch.setitem(current_app.config, "MAX_UPLOAD_USER_QUOTA", user_quota)
+    monkeypatch.setitem(current_app.config, "UPLOAD_USER_QUOTA", user_quota)
 
     # The fact that the dummy file exceeds the quota already should not matter, since it
     # is replaced.

@@ -70,7 +70,7 @@ def check_storage_compatibility(current_storage, new_storage):
 def check_upload_user_quota(user=None, additional_size=0):
     """Check the configured maximum quota of a user's locally stored file uploads.
 
-    Uses the value ``MAX_UPLOAD_USER_QUOTA`` in the application's configuration.
+    Uses the value ``UPLOAD_USER_QUOTA`` in the application's configuration.
 
     :param user: (optional) The user to check the quota of. Defaults to the current
         user.
@@ -80,9 +80,9 @@ def check_upload_user_quota(user=None, additional_size=0):
     """
     user = user if user is not None else current_user
 
-    max_quota = current_app.config["MAX_UPLOAD_USER_QUOTA"]
+    user_quota = current_app.config["UPLOAD_USER_QUOTA"]
 
-    if max_quota is not None:
+    if user_quota is not None:
         total_file_size = (
             user.files.filter(
                 File.storage_type == const.STORAGE_TYPE_LOCAL,
@@ -105,12 +105,12 @@ def check_upload_user_quota(user=None, additional_size=0):
 
         total_size = (total_file_size or 0) + (total_upload_size or 0)
 
-        if (total_size + additional_size) > max_quota:
+        if (total_size + additional_size) > user_quota:
             return json_error_response(
                 413,
                 description=_(
                     "Maximum upload quota exceeded (%(filesize)s).",
-                    filesize=filesize(max_quota),
+                    filesize=filesize(user_quota),
                 ),
             )
 

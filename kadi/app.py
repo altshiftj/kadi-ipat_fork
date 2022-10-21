@@ -168,6 +168,20 @@ def create_app(environment=None, config=None):
     return app
 
 
+CONFIG_REQUIRED = [
+    "SQLALCHEMY_DATABASE_URI",
+    "STORAGE_PATH",
+    "MISC_UPLOADS_PATH",
+    "SERVER_NAME",
+    "SECRET_KEY",
+]
+
+CONFIG_DEPRECATED = [
+    ("RATELIMIT_STORAGE_URI", "RATELIMIT_STORAGE_URL"),
+    ("UPLOAD_USER_QUOTA", "MAX_UPLOAD_USER_QUOTA"),
+]
+
+
 def _init_config(app, config):
     app.config.from_object(CONFIG_CLASSES[app.environment])
 
@@ -210,19 +224,15 @@ def _init_config(app, config):
     if app.config["PROXY_FIX_ENABLE"]:
         app.wsgi_app = ProxyFix(app.wsgi_app, **app.config["PROXY_FIX_HEADERS"])
 
-    # Allow the previous (now deprecated) way to set the storage used for rate limiting.
-    if "RATELIMIT_STORAGE_URL" in app.config:
-        app.config["RATELIMIT_STORAGE_URI"] = app.config["RATELIMIT_STORAGE_URL"]
+    # Map various renamed config keys to their new counterpart. These should probably be
+    # marked as deprecated in the future, but for now we just allow both.
+    for (new_key, old_key) in CONFIG_DEPRECATED:
+        if new_key not in app.config and old_key in app.config:
+            app.config[new_key] = app.config[old_key]
 
     # Verify that the most important, required config values have at least been set.
     if not app.testing:
-        for key in [
-            "SQLALCHEMY_DATABASE_URI",
-            "STORAGE_PATH",
-            "MISC_UPLOADS_PATH",
-            "SERVER_NAME",
-            "SECRET_KEY",
-        ]:
+        for key in CONFIG_REQUIRED:
             if not app.config[key]:
                 msg = f"The '{key}' configuration value has not been set."
 
