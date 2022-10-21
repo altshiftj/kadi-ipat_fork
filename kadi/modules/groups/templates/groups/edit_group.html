@@ -33,7 +33,7 @@
 
         <file-field :field="{{ form.image }}"
                     :mimetypes="{{ const.IMAGE_MIMETYPES | escaped_json }}"
-                    :max-size="{{ config['MAX_IMAGE_SIZE'] }}"
+                    :max-size="{{ config['IMAGES_MAX_SIZE'] }}"
                     :disabled="removeImage">
         </file-field>
 

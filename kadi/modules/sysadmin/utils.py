@@ -59,7 +59,7 @@ def save_index_image(file_object):
     config_item = set_sys_config(const.SYS_CONFIG_INDEX_IMAGE, str(uuid4()))
 
     if not save_as_thumbnail(
-        config_item.value, file_object, max_image_size=(1_024, 1_024)
+        config_item.value, file_object, max_resolution=(1_024, 1_024)
     ):
         delete_index_image()
 

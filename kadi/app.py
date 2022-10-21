@@ -194,7 +194,7 @@ def _init_config(app, config):
     max_size = max(
         app.config["UPLOAD_CHUNK_SIZE"],
         app.config["UPLOAD_CHUNKED_BOUNDARY"],
-        app.config["MAX_IMAGE_SIZE"],
+        app.config["IMAGES_MAX_SIZE"],
     )
     app.config["MAX_CONTENT_LENGTH"] = max_size + const.ONE_MB
 

@@ -134,6 +134,9 @@ class BaseConfig:
     # Path for fonts used outside the web browser context.
     FONTS_PATH = os.path.join("{root_path}", "assets", "fonts")
 
+    # Maximum size in bytes for user and group images.
+    IMAGES_MAX_SIZE = 10 * const.ONE_MB
+
     # Maximum time in seconds after which inactive files are cleaned up.
     INACTIVE_FILES_MAX_AGE = const.ONE_DAY
 
@@ -163,9 +166,6 @@ class BaseConfig:
     MAIL_SUBJECT_HEADER = "Kadi4Mat"
 
     MANIFEST_PATH = os.path.join("{static_path}", "manifest.json")
-
-    # Maximum size in bytes for user and group images.
-    MAX_IMAGE_SIZE = 10 * const.ONE_MB
 
     MAX_UPLOAD_USER_QUOTA = 10 * const.ONE_GB
 

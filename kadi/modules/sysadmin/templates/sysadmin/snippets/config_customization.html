@@ -19,7 +19,7 @@
   <nav-footer-field :field="{{ customization_form.nav_footer_items }}"></nav-footer-field>
   <file-field :field="{{ customization_form.index_image }}"
               :mimetypes="{{ const.IMAGE_MIMETYPES | escaped_json }}"
-              :max-size="{{ config['MAX_IMAGE_SIZE'] }}"
+              :max-size="{{ config['IMAGES_MAX_SIZE'] }}"
               :disabled="removeImage">
   </file-field>
 
