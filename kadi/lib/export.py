@@ -11,10 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import json
 import os
 
 from flask import current_app
+from flask import json
 from flask_babel import gettext as _
 from fpdf import FPDF
 from zipstream import ZipStream
