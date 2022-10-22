@@ -146,7 +146,7 @@ following keyboard shortcuts are supported:`
 </style>
 
 <script>
-import undoRedoMixin from 'scripts/lib/components/mixins/undo-redo-mixin';
+import undoRedoMixin from 'scripts/components/mixins/undo-redo-mixin';
 
 export default {
   mixins: [undoRedoMixin],

@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import BaseUpload from 'scripts/lib/upload/core.js';
+import BaseUpload from 'scripts/lib/uploads/core.js';
 
 /** Upload provider for chunked uploads. */
 export default class ChunkedUpload extends BaseUpload {

@@ -68,8 +68,8 @@ Vue.filter('filesize', kadi.utils.filesize);
 Vue.filter('prettyTypeName', kadi.utils.prettyTypeName);
 Vue.filter('truncate', kadi.utils.truncate);
 
-// All Vue components inside the 'components' directory are registered globally.
-const requireComponent = require.context('./components', true, /\.vue$/);
+// All Vue components inside 'components/global' are registered globally.
+const requireComponent = require.context('./components/global', true, /\.vue$/);
 
 requireComponent.keys().forEach((fileName) => {
   const componentConfig = requireComponent(fileName);

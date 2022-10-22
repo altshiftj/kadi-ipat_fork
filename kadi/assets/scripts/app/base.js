@@ -12,10 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import BroadcastMessage from 'scripts/lib/components/base/BroadcastMessage.vue';
-import NotificationAlert from 'scripts/lib/components/base/NotificationAlert.vue';
-import NotificationToast from 'scripts/lib/components/base/NotificationToast.vue';
-import QuickSearch from 'scripts/lib/components/base/QuickSearch.vue';
+import BroadcastMessage from 'scripts/components/local/base/BroadcastMessage.vue';
+import NotificationAlert from 'scripts/components/local/base/NotificationAlert.vue';
+import NotificationToast from 'scripts/components/local/base/NotificationToast.vue';
+import QuickSearch from 'scripts/components/local/base/QuickSearch.vue';
 
 // Stop the logo animation once the site loaded and the current animation iteration finished.
 const stopAnimation = () => [].forEach.call(document.querySelectorAll('.kadi-logo'), (el) => {

@@ -12,10 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import CanvasPainter from 'scripts/lib/components/CanvasPainter.vue';
-import TextEditor from 'scripts/lib/components/TextEditor.vue';
-import UploadManager from 'scripts/lib/components/UploadManager.vue';
-import WorkflowEditor from 'scripts/lib/components/WorkflowEditor.vue';
+import CanvasPainter from 'scripts/components/local/CanvasPainter.vue';
+import TextEditor from 'scripts/components/local/TextEditor.vue';
+import UploadManager from 'scripts/components/local/UploadManager.vue';
+import WorkflowEditor from 'scripts/components/local/WorkflowEditor.vue';
 
 new Vue({
   el: '#vm',

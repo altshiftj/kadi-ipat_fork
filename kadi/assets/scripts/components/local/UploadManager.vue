@@ -183,9 +183,9 @@
 </style>
 
 <script>
-import ChunkedUpload from 'scripts/lib/upload/chunked.js';
-import DirectUpload from 'scripts/lib/upload/direct.js';
-import UploadDropzone from 'scripts/lib/components/UploadDropzone.vue';
+import ChunkedUpload from 'scripts/lib/uploads/chunked.js';
+import DirectUpload from 'scripts/lib/uploads/direct.js';
+import UploadDropzone from 'scripts/components/local/UploadDropzone.vue';
 
 export default {
   components: {
