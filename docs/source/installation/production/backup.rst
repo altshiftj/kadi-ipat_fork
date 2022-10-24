@@ -12,6 +12,8 @@ useful tools and the relevant configuration values of Kadi4Mat in order to get s
     In order to keep the database and file system used to store local files in sync,
     both backups should always be performed as simultaneously as possible.
 
+.. _installation-production-backup-database:
+
 Database backups
 ----------------
 

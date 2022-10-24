@@ -67,6 +67,21 @@ Finally, all services can be started again:
 
     sudo systemctl start apache2 kadi-uwsgi kadi-celery kadi-celerybeat
 
+(Optional) Updating dependencies
+--------------------------------
+
+When also updating any dependencies Kadi4Mat relies on, additional update steps may be
+required. Generally, please refer to the documentation of the respective dependency and
+make sure that the application has been backed up and is not running, as mentioned
+above.
+
+For updating the used PostgreSQL version in particular, it is usually recommended to
+migrate existing data using the same procedure as when handling :ref:`database backups
+<installation-production-backup-database>`. For updating the used Python version, please
+refer to the instructions about :ref:`using different Python versions
+<installation-production-python-updating>`, as the described update steps should be the
+same even when not compiling Python from source.
+
 .. _installation-production-update-notes:
 
 Update notes

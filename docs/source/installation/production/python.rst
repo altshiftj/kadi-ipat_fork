@@ -2,6 +2,8 @@
 
 .. include:: ../_python.rst
 
+.. _installation-production-python-updating:
+
 Updating existing installation
 ------------------------------
 
