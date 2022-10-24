@@ -17,6 +17,8 @@
   the InfluxDB plugin.
 * Added a separate preview for JSON files, which uses a hierarchical view
   instead of raw text.
+* Added buttons to the full-text search interfaces to easily toggle exact
+  matching for the given queries.
 
 **Changes**
 

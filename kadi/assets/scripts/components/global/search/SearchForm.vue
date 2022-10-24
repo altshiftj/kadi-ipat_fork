@@ -21,13 +21,20 @@
       <div class="mb-2 mb-xl-0" :class="{'col-xl-6': extrasSearch, 'col-xl-8': !extrasSearch}">
         <div class="input-group">
           <input class="form-control"
-                 :placeholder="$t('Search query')"
                  :id="queryId"
+                 :placeholder="$t('Search title, identifier and description')"
                  v-model="query"
                  @keydown.enter="search">
           <clear-button :input="query" :input-id="queryId" @clear-input="query = ''"></clear-button>
           <div class="input-group-append">
-            <button type="button" class="btn btn-light" @click="search">
+            <button type="button"
+                    class="btn btn-light"
+                    :disabled="!query"
+                    :title="$t('Toggle exact match')"
+                    @click="toggleQuotation">
+              <i class="fa-solid fa-quote-left"></i>
+            </button>
+            <button type="button" class="btn btn-light" :title="$t('Execute search')" @click="search">
               <i class="fa-solid fa-magnifying-glass"></i> {{ $t('Search') }}
             </button>
           </div>
@@ -47,6 +54,7 @@
         <collapse-item class="btn btn-block btn-light"
                        :id="extrasId"
                        :is-collapsed="!extrasSearchActive"
+                       :title="$t('Search extra metadata')"
                        @collapse="extrasSearchActive = !$event">
           {{ $t('Extras') }}
         </collapse-item>
@@ -103,6 +111,13 @@ export default {
     },
   },
   methods: {
+    toggleQuotation() {
+      if (kadi.utils.isQuoted(this.query)) {
+        this.query = this.query.slice(1, this.query.length - 1);
+      } else {
+        this.query = `"${this.query}"`;
+      }
+    },
     search() {
       // Do not search if nothing changed.
       if (this.query === this.prevQuery

@@ -120,6 +120,11 @@ export default {
     return value !== null && typeof value === 'object' && !kadi.utils.isArray(value);
   },
 
+  /** Check if a string value is quoted, i.e. surrounded by double quotes. */
+  isQuoted(string) {
+    return string.startsWith('"') && string.endsWith('"') && string.length >= 2;
+  },
+
   /** Paginate a list given a page and the amount of items per page. */
   paginateList(list, page, perPage) {
     const start = (page - 1) * perPage;

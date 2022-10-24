@@ -29,8 +29,7 @@
               {{ $t(
                 `This menu allows searching the generic extra metadata of records, including keys, types and different \
 kinds of values based on the selected types. Multiple such queries can be combined with an 'AND' or an 'OR' operation \
-in the form of '(Q1 AND Q2) OR (Q3 AND Q4)'. Exact matches for keys and string values can be required by using double \
-quotes, e.g. "key".`
+in the form of '(Q1 AND Q2) OR (Q3 AND Q4)'.`
               ) }}
               <hr class="my-1">
               {{ $t(
@@ -60,6 +59,15 @@ list entries, keys are replaced by the corresponding index in the list instead, 
               <span class="input-group-text">{{ $t('Key') }}</span>
             </div>
             <input class="form-control" v-model="query.key" @keydown.enter="search">
+            <div class="input-group-append">
+              <button type="button"
+                      class="btn btn-light"
+                      :disabled="!query.key"
+                      :title="$t('Toggle exact match')"
+                      @click="toggleQuotation(query, 'key')">
+                <i class="fa-solid fa-quote-left"></i>
+              </button>
+            </div>
           </div>
         </div>
         <div class="col-xl-5 mb-1 mb-xl-0" v-if="['str', 'bool'].includes(query.type)">
@@ -68,6 +76,15 @@ list entries, keys are replaced by the corresponding index in the list instead, 
               <span class="input-group-text">{{ $t('Value') }}</span>
             </div>
             <input class="form-control" v-model="query.str" @keydown.enter="search">
+            <div class="input-group-append">
+              <button type="button"
+                      class="btn btn-light"
+                      :disabled="!query.str"
+                      :title="$t('Toggle exact match')"
+                      @click="toggleQuotation(query, 'value')">
+                <i class="fa-solid fa-quote-left"></i>
+              </button>
+            </div>
           </div>
           <div class="input-group input-group-sm" v-if="query.type === 'bool'">
             <div class="input-group-prepend">
@@ -199,6 +216,13 @@ export default {
     },
   },
   methods: {
+    toggleQuotation(query, prop) {
+      if (kadi.utils.isQuoted(query[prop])) {
+        query[prop] = query[prop].slice(1, query[prop].length - 1);
+      } else {
+        query[prop] = `"${query[prop]}"`;
+      }
+    },
     addQuery(query = null, index = null) {
       const newQuery = {
         id: kadi.utils.randomAlnum(),
@@ -257,6 +281,7 @@ export default {
   mounted() {
     try {
       const queries = JSON.parse(this.extras);
+
       if (Array.isArray(queries) && queries.length > 0) {
         queries.forEach((query) => this.addQuery(query));
       } else {

@@ -90,15 +90,17 @@ def search_records(
             [
                 {
                     # The link type, one of "and" or "or". Note that the link type of
-                    # the first query does not actually matter and can be left out.
+                    # the first query does not actually matter and can also be left out.
                     "link": "and",
-                    # The key of the metadata entry.
+                    # The key of the metadata entry. Supports exact matches when
+                    # surrounded by double quotes.
                     "key": "sample key",
                     # The type of the metadata entry, one of "str", "numeric", "bool" or
                     # "date". Note that there are no separate types for integer and
                     # float values.
                     "type": "str",
                     # The string value of the metadata entry if the type is "str".
+                    # Supports exact matches when surrounded by double quotes.
                     "str": "string",
                     # The numeric value of the metadata entry if the type is "numeric".
                     # Either a minimum value, a maximum value or both can be specified.
