@@ -53,8 +53,11 @@ def check_requirements():
                     "latest": None,
                 }
 
-    # Get the latest versions of all outdated packages via pip.
-    result = subprocess.run(["pip", "list", "--outdated"], stdout=subprocess.PIPE)
+    # Get the latest versions of all outdated packages via pip. Suppress stderr in order
+    # to ignore possible output about new pip versions.
+    result = subprocess.run(
+        ["pip", "list", "--outdated"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+    )
     lines = [line.strip() for line in result.stdout.decode().splitlines()]
 
     # Ignore the first two header lines when iterating.
