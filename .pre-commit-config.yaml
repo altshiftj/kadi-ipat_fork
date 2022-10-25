@@ -32,7 +32,7 @@ repos:
           - "-x"
           - "kadi/migrations"
   - repo: https://github.com/asottile/reorder_python_imports
-    rev: v3.8.5
+    rev: v3.9.0
     hooks:
       - id: reorder-python-imports
         args:
@@ -42,7 +42,7 @@ repos:
     hooks:
       - id: black
   - repo: https://github.com/pre-commit/mirrors-eslint
-    rev: v8.25.0
+    rev: v8.26.0
     hooks:
       - id: eslint
         types:
@@ -52,6 +52,6 @@ repos:
           - "--quiet"
           - "--fix"
         additional_dependencies:
-          - eslint@8.25.0
+          - eslint@8.26.0
           - eslint-plugin-html@7.1.0
           - eslint-plugin-vue@9.6.0
