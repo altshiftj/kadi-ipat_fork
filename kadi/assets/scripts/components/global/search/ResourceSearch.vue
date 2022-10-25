@@ -68,7 +68,9 @@
                   </div>
                   <div class="col-sm-4 mt-2 mt-sm-0 d-flex justify-content-sm-end align-items-end"
                        v-if="hasExtras(resource)">
-                    <collapse-item :id="`extras-${resource.id}`" :is-collapsed="true">
+                    <collapse-item :id="`extras-${resource.id}`"
+                                   :is-collapsed="true"
+                                   @collapse="renderExtras(resource)">
                       {{ $t('Extra metadata') }}
                     </collapse-item>
                   </div>
@@ -77,7 +79,8 @@
             </div>
           </a>
           <div class="collapse mt-3" :id="`extras-${resource.id}`" v-if="hasExtras(resource)">
-            <extras-viewer :extras="resource.extras" :show-collapse="false"></extras-viewer>
+            <extras-viewer :extras="resource.extras" :show-collapse="false" v-if="renderedExtras[resource.id]">
+            </extras-viewer>
           </div>
         </div>
         <div class="list-group-item" v-if="!loading && resources.length === 0">
@@ -109,6 +112,8 @@ export default {
   data() {
     return {
       resources: [],
+      // To keep track of all resource IDs where the extra metadata has at least been shown once.
+      renderedExtras: {},
       total: 0,
       perPage: 10,
       pageParam: 'page',
@@ -129,6 +134,9 @@ export default {
   methods: {
     hasExtras(resource) {
       return resource.extras && resource.extras.length > 0;
+    },
+    renderExtras(resource) {
+      this.$set(this.renderedExtras, resource.id, true);
     },
     updatePage(page) {
       const url = kadi.utils.setSearchParam(this.pageParam, page);
@@ -156,6 +164,7 @@ export default {
         axios.get(this.endpoint, {params})
           .then((response) => {
             const data = response.data;
+
             this.resources = data.items;
             this.total = data._pagination.total_items;
             this.perPage = Number.parseInt(kadi.utils.getSearchParam('per_page'), 10) || 10;
