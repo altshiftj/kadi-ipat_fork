@@ -95,7 +95,8 @@ plugin:
                 "url": "<base_url>", # Required
                 "title": "<title>",  # Optional
                 "timeout": 10,       # Optional
-                "token": "<token>"   # Optional
+                "token": "<token>",  # Optional
+                "groups": []         # Optional
             }
         }
     }
@@ -116,6 +117,9 @@ given instance, it is ignored and the global token is used instead.
 
 .. warning::
     Be careful which scopes and buckets are accessible with the provided global token.
+
+``groups`` allow to specify a single group id or a list of group id's, which restricts
+access to the InfluxDB instance to these groups.
 
 Once set up, users will be able to configure their connection to an InfluxDB instance by
 providing a corresponding API token in their user preferences, which is stored encrypted

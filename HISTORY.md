@@ -1,5 +1,16 @@
 # Release history
 
+## [Unreleased]
+
+**Additions**
+
+* Added functionality to manage access on group level for databases configured within
+  the InfluxDB plugin.
+
+**Changes**
+
+**Fixes**
+
 ## 0.29.0 (2022-10-25)
 
 **Additions**
