@@ -23,7 +23,10 @@ from . import DEFAULT_CONTENT_TYPE
 from . import PLUGIN_NAME
 from . import USER_CONFIG_INFLUXDBS
 from .utils import InfluxDBConfigForm
+from kadi.lib.utils import as_list
 from kadi.lib.web import qparam
+from kadi.modules.groups.models import Group
+from kadi.modules.groups.utils import get_user_groups
 from kadi.plugins import api_bp
 from kadi.plugins import const
 from kadi.plugins import get_plugin_config
@@ -32,7 +35,6 @@ from kadi.plugins import hookimpl
 from kadi.plugins import json_error_response
 from kadi.plugins import json_response
 from kadi.plugins import url_for
-
 
 bp = Blueprint(
     PLUGIN_NAME,
@@ -66,7 +68,8 @@ def kadi_get_translations_bundles(locale):
     translations = {
         "de": {
             "Configured globally": "Global konfiguriert",
-            "Database disabled.": "Datenbank deaktiviert.",
+            "Database disabled or no access rights.": "Datenbank deaktiviert "
+            "oder keine Zugriffsrechte.",
             "Name": "Name",
             "Token": "Token",
         }
@@ -100,12 +103,19 @@ def influxdb_query(name, qparams):
     if not _validate_instance_config(plugin_config, name):
         return json_error_response(500, f"InfluxDB '{name}' is configured incorrectly.")
 
+    used_plugin_config = plugin_config[name]
+
+    if not _has_group_access(
+        _get_group_ids(), as_list(used_plugin_config.get("groups"))
+    ):
+        return json_error_response(403)
+
     user_config = get_user_config(key=USER_CONFIG_INFLUXDBS, default=[], decrypt=True)
     user_config = {config["name"]: config for config in user_config}
 
     # Globally provided token.
-    if plugin_config[name].get("token"):
-        used_token = plugin_config[name]["token"]
+    if used_plugin_config.get("token"):
+        used_token = used_plugin_config["token"]
     # User provided token.
     elif name in user_config and user_config[name].get("token"):
         used_token = user_config[name]["token"]
@@ -126,12 +136,12 @@ def influxdb_query(name, qparams):
     }
 
     try:
-        url = f"{plugin_config[name]['url']}/api/v2/query?orgID={qparams['orgID']}"
+        url = f"{used_plugin_config['url']}/api/v2/query?orgID={qparams['orgID']}"
         response = requests.post(
             url=url,
             data=request.data,
             headers=headers,
-            timeout=plugin_config[name].get("timeout", 10),
+            timeout=used_plugin_config.get("timeout", 10),
         )
 
     except requests.ConnectionError:
@@ -165,8 +175,12 @@ def kadi_get_preferences_config():
     plugin_config = get_plugin_config(PLUGIN_NAME)
     influxdbs = {}
 
+    user_groups = _get_group_ids()
+
     for name in plugin_config:
-        if _validate_instance_config(plugin_config, name):
+        if _validate_instance_config(plugin_config, name) and _has_group_access(
+            user_groups, as_list(plugin_config[name].get("groups"))
+        ):
             influxdbs[name] = {
                 "title": plugin_config[name].get("title", name),
                 "has_token": bool(plugin_config[name].get("token")),
@@ -189,3 +203,12 @@ def kadi_get_preferences_config():
             "influxdb/preferences.html", form=form, influxdbs=influxdbs
         ),
     }
+
+
+def _get_group_ids():
+    user_groups = get_user_groups().with_entities(Group.id).all()
+    return [id for (id,) in user_groups]
+
+
+def _has_group_access(user_groups, db_groups):
+    return db_groups is None or bool(set(user_groups).intersection(db_groups))

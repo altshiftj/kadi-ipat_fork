@@ -64,7 +64,7 @@ Vue.component('InfluxdbField', {
             </div>
           </div>
           <small class="text-danger" v-if="!influxdbs[preference.name]">
-            <i class="fa-solid fa-triangle-exclamation"></i> {$ $t('Database disabled.') $}
+            <i class="fa-solid fa-triangle-exclamation"></i> {$ $t('Database disabled or no access rights.') $}
           </small>
           <small v-else>
             <i class="fa-solid fa-circle-info"></i> {$ influxdbs[preference.name].query_endpoint $}
