@@ -91,13 +91,13 @@ miscellaneous uploads (e.g. profile or group pictures), the contents stored in
 again specified in the Kadi configuration file, please see :ref:`Configuration
 <installation-configuration>` for more details.
 
-After restoring from backup, in order to check for inconsistencies related to files
-stored in the configured local storage path (``STORAGE_PATH``) and their information
-stored in the database, the following command may be used:
+After restoring from backup, in order to check for inconsistencies related to the file
+information stored in the database, the following command may be used:
 
 .. code-block:: bash
 
-    sudo su - kadi   # Switch to the kadi user
-    kadi files check # Check for any inconsistencies
+    sudo su - kadi          # Switch to the kadi user
+    kadi files check --help # Check for any inconsistencies
 
-Note that running it might take a while to complete, depending on the amount of data.
+Note that running it might take a while to complete, depending on the amount of stored
+data.
