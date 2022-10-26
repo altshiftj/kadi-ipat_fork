@@ -68,8 +68,8 @@ def kadi_get_translations_bundles(locale):
     translations = {
         "de": {
             "Configured globally": "Global konfiguriert",
-            "Database disabled or no access rights.": "Datenbank deaktiviert "
-            "oder keine Zugriffsrechte.",
+            "Database disabled or no access rights.": "Datenbank deaktiviert oder keine"
+            " Zugriffsrechte.",
             "Name": "Name",
             "Token": "Token",
         }
@@ -87,6 +87,15 @@ def _validate_instance_config(plugin_config, name):
         return False
 
     return True
+
+
+def _get_group_ids():
+    user_groups = get_user_groups().with_entities(Group.id).all()
+    return {id for (id,) in user_groups}
+
+
+def _has_group_access(user_groups, db_groups):
+    return db_groups is None or bool(user_groups.intersection(db_groups))
 
 
 @api_bp.post("/influxdb/<name>/query")
@@ -203,12 +212,3 @@ def kadi_get_preferences_config():
             "influxdb/preferences.html", form=form, influxdbs=influxdbs
         ),
     }
-
-
-def _get_group_ids():
-    user_groups = get_user_groups().with_entities(Group.id).all()
-    return [id for (id,) in user_groups]
-
-
-def _has_group_access(user_groups, db_groups):
-    return db_groups is None or bool(set(user_groups).intersection(db_groups))

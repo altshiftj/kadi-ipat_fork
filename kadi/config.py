@@ -34,6 +34,7 @@ class BaseConfig:
         },
     }
 
+    # So we don't retry forever if the broker is not reachable.
     CELERY_BROKER_TRANSPORT_OPTIONS = {
         "max_retries": 3,
         "interval_start": 0,
@@ -43,6 +44,7 @@ class BaseConfig:
 
     CELERY_BROKER_URL = "redis://localhost:6379/0"
 
+    # Will default to "True" in a future release.
     CELERY_WORKER_CANCEL_LONG_RUNNING_TASKS_ON_CONNECTION_LOSS = True
 
     CELERY_WORKER_REDIRECT_STDOUTS = False
@@ -80,16 +82,18 @@ class BaseConfig:
 
     SQLALCHEMY_DATABASE_URI = None
 
-    # Pessimistic disconnect handling.
+    # To enable pessimistic disconnect handling.
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
+    # Will default to "False" in a future release.
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     ##################
     # Flask-Talisman #
     ##################
 
-    # Some options are only turned off since they are handled separately already.
+    # The options "force_https" and "session_cookie_secure" are only turned off since
+    # they are handled separately already.
     FLASK_TALISMAN_OPTIONS = {
         "content_security_policy": {
             "default-src": "'self'",

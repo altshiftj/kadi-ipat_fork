@@ -137,7 +137,7 @@ def test_flatten_list(value, result):
 
 @pytest.mark.parametrize(
     "value,result",
-    [("foo", ["foo"]), (["foo"], ["foo"]), ([], [])],
+    [("foo", ["foo"]), (["foo"], ["foo"]), ([], []), (None, None)],
 )
 def test_as_list(value, result):
     """Test if values are wrapped inside lists correctly."""

@@ -241,6 +241,7 @@ def as_list(value):
     """Wrap a value inside a list if the given value is not a list already.
 
     :param value: The value to potentially wrap.
-    :return: The original or wrapper value if value is not ``None`` else ``None``.
+    :return: The original or wrapped value. If the given value is ``None``, the value
+        will always be returned as is.
     """
     return value if isinstance(value, list) else [value] if value else None
