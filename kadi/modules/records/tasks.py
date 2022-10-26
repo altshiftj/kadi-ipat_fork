@@ -96,20 +96,26 @@ def start_merge_chunks_task(upload, user=None):
     )
 
 
-@celery.task(name="kadi.records.purge_record")
+@celery.task(name="kadi.records.purge_record", soft_time_limit=const.ONE_HOUR)
 def _purge_record_task(record_id, **kwargs):
     record = Record.query.get(record_id)
 
     try:
         purge_record(record)
+
+    # Catches time limit exceeded exceptions as well.
     except Exception as e:
         current_app.logger.exception(e)
         db.session.rollback()
 
         # In case the state of the record was already changed, make sure to reset it so
-        # another attempt can be made to purge it as part of the periodic task.
+        # another attempt can be made to purge it as part of the periodic cleanup task.
         record.state = RecordState.DELETED
         db.session.commit()
+
+        return False
+
+    return True
 
 
 def start_purge_record_task(record):

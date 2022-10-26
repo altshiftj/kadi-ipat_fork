@@ -11,6 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from celery.exceptions import SoftTimeLimitExceeded
+from flask import current_app
+
+import kadi.lib.constants as const
 from kadi.ext.celery import celery
 from kadi.lib.resources.utils import clean_resources
 from kadi.lib.tasks.utils import clean_tasks
@@ -18,9 +22,16 @@ from kadi.modules.accounts.utils import clean_users
 from kadi.modules.records.utils import clean_files
 
 
-@celery.task(name="kadi.main.clean_resources")
+@celery.task(name="kadi.main.clean_resources", soft_time_limit=const.ONE_HOUR)
 def _clean_resources_task(**kwargs):
-    clean_users(inside_task=True)
-    clean_resources(inside_task=True)
-    clean_files(inside_task=True)
-    clean_tasks(inside_task=True)
+    try:
+        clean_users(inside_task=True)
+        clean_resources(inside_task=True)
+        clean_files(inside_task=True)
+        clean_tasks(inside_task=True)
+
+    except SoftTimeLimitExceeded as e:
+        current_app.logger.exception(e)
+        return False
+
+    return True
