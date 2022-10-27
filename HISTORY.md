@@ -7,6 +7,11 @@
 * Added functionality to manage access on group level for databases configured
   within the InfluxDB plugin.
 
+**Fixes**
+
+* Fixed the old `MAX_UPLOAD_USER_QUOTA` configuration key not working anymore
+  and the application falling back to the default quota instead.
+
 ## 0.29.0 (2022-10-25)
 
 **Additions**
@@ -29,7 +34,7 @@
 
 **Changes**
 
-* Renamed the `MAX_UPLOAD_USER_QUOTA` configuration item to just
+* Renamed the `MAX_UPLOAD_USER_QUOTA` configuration to just
   `UPLOAD_USER_QUOTA`. Note that the old configuration key will continue to
   work as is for the time being and is not being deprecated yet.
 * PPTX and DOCX files are not previewed as archives anymore to avoid confusion.
