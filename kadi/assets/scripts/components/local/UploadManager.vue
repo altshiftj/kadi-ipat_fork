@@ -386,14 +386,13 @@ export default {
         return replaceFile;
       }
 
-      // Check if some quota was exceeded or some other error occured.
-      const errorType = error.request.status === 413 ? 'warning' : 'danger';
-      // If applicable, use the error message from the backend.
-      const errorMsg = error.response.data.description
-        ? error.response.data.description
-        : $t('Error initiating upload.');
-
-      kadi.alerts.danger(errorMsg, {request: error.request, type: errorType});
+      if (error.request.status === 413) {
+        kadi.alerts.warning(error.response.data.description);
+      } else if (error.response.data.description) {
+        kadi.alerts.danger(error.response.data.description, {request: error.request});
+      } else {
+        kadi.alerts.danger($t('Error initiating upload.'), {request: error.request});
+      }
 
       this.cancelUploads(true, upload);
       return false;
