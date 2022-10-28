@@ -132,25 +132,34 @@ def merge_chunks(upload, task=None):
     chunk_storage = create_chunk_storage()
     upload_storage = upload.storage
 
-    upload_path = upload_storage.create_filepath(str(upload.id))
-    upload_storage.ensure_filepath_exists(upload_path)
+    try:
+        upload_path = upload_storage.create_filepath(str(upload.id))
+        upload_storage.ensure_filepath_exists(upload_path)
 
-    upload_file = upload_storage.open(upload_path, mode="wb")
+        upload_file = upload_storage.open(upload_path, mode="wb")
 
-    # Merge the uploaded chunks.
-    for chunk in upload.active_chunks.order_by(Chunk.index.asc()):
-        chunk_path = chunk_storage.create_filepath(f"{upload.id}-{chunk.index}")
-        chunk_file = chunk_storage.open(chunk_path)
+        # Merge the uploaded chunks.
+        for chunk in upload.active_chunks.order_by(Chunk.index.asc()):
+            chunk_path = chunk_storage.create_filepath(f"{upload.id}-{chunk.index}")
+            chunk_file = chunk_storage.open(chunk_path)
 
-        upload_file.write(chunk_file.read())
+            upload_file.write(chunk_file.read())
 
-        chunk_storage.close(chunk_file)
+            chunk_storage.close(chunk_file)
 
-        if task is not None:
-            task.update_progress((chunk.index + 1) / upload.chunk_count * 100)
-            db.session.commit()
+            if task is not None:
+                task.update_progress((chunk.index + 1) / upload.chunk_count * 100)
+                db.session.commit()
 
-    upload_storage.close(upload_file)
+        upload_storage.close(upload_file)
+
+    except:
+        db.session.rollback()
+
+        upload.state = UploadState.INACTIVE
+        db.session.commit()
+
+        raise
 
     return complete_file_upload(upload)
 
