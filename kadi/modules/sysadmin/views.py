@@ -27,6 +27,7 @@ from .utils import save_index_image
 from .utils import sysadmin_required
 from kadi import __version__
 from kadi.ext.db import db
+from kadi.lib.format import filesize
 from kadi.lib.security import random_alnum
 from kadi.lib.web import danger
 from kadi.lib.web import qparam
@@ -54,6 +55,13 @@ from kadi.modules.templates.models import TemplateState
 def view_information():
     """Page for sysadmins to view general information."""
     files_query = File.query.filter(File.state == FileState.ACTIVE)
+    local_file_size = (
+        files_query.filter(File.storage_type == const.STORAGE_TYPE_LOCAL)
+        .with_entities(db.func.sum(File.size))
+        .scalar()
+        or 0
+    )
+
     stats = {
         "num_users": User.query.filter(
             User.state == UserState.ACTIVE,
@@ -72,12 +80,7 @@ def view_information():
             Group.state == GroupState.ACTIVE,
         ).count(),
         "num_files": files_query.count(),
-        "local_file_size": (
-            files_query.filter(File.storage_type == const.STORAGE_TYPE_LOCAL)
-            .with_entities(db.func.sum(File.size))
-            .scalar()
-            or 0
-        ),
+        "local_file_size": filesize(local_file_size),
     }
 
     return render_template(

@@ -1,5 +1,12 @@
 # Release history
 
+## 0.30.0 (Unreleased)
+
+**Additions**
+
+* Added information about the globally configured user upload quota to the user
+  statistics overview.
+
 ## 0.29.1 (2022-10-27)
 
 **Additions**

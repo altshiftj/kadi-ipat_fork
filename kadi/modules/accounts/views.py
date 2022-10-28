@@ -38,6 +38,7 @@ from .utils import login_user
 from kadi.ext.db import db
 from kadi.ext.limiter import limiter
 from kadi.lib.db import update_object
+from kadi.lib.format import filesize
 from kadi.lib.utils import utcnow
 from kadi.lib.web import danger
 from kadi.lib.web import get_next_url
@@ -455,6 +456,20 @@ def view_resources(id):
 
     if user == current_user:
         files_query = user.files.filter(File.state == FileState.ACTIVE)
+        local_file_size = (
+            files_query.filter(File.storage_type == const.STORAGE_TYPE_LOCAL)
+            .with_entities(db.func.sum(File.size))
+            .scalar()
+            or 0
+        )
+        local_file_size = filesize(local_file_size)
+
+        # Add the user quota information to the formatted file size, if applicable.
+        upload_user_quota = current_app.config["UPLOAD_USER_QUOTA"]
+
+        if upload_user_quota is not None:
+            local_file_size += f" / {filesize(upload_user_quota)}"
+
         stats = {
             "num_records": user.records.filter(
                 Record.state == RecordState.ACTIVE,
@@ -469,12 +484,7 @@ def view_resources(id):
                 Group.state == GroupState.ACTIVE,
             ).count(),
             "num_files": files_query.count(),
-            "local_file_size": (
-                files_query.filter(File.storage_type == const.STORAGE_TYPE_LOCAL)
-                .with_entities(db.func.sum(File.size))
-                .scalar()
-                or 0
-            ),
+            "local_file_size": local_file_size,
         }
 
     return render_template(
