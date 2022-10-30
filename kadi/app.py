@@ -40,6 +40,7 @@ from kadi.ext.talisman import talisman
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.conversion import truncate
 from kadi.lib.db import get_class_by_tablename
+from kadi.lib.db import has_pending_revisions
 from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import StateTimestampMixin
 from kadi.lib.exceptions import KadiConfigurationError
@@ -139,6 +140,8 @@ def create_app(environment=None, config=None):
     _init_jinja(app)
     _init_shell_context(app)
 
+    _check_database(app)
+
     return app
 
 
@@ -205,7 +208,8 @@ def _init_config(app, config):
         if old_key in app.config:
             app.config[new_key] = app.config[old_key]
 
-    # Verify that the most important, required config values have at least been set.
+    # If not testing, verify that the most important, required config values have at
+    # least been set.
     if not app.testing:
         for key in CONFIG_REQUIRED:
             if not app.config[key]:
@@ -453,3 +457,19 @@ def _init_shell_context(app):
                 imports[model.__name__] = model
 
         return imports
+
+
+def _check_database(app):
+    # If in a production environment and the app was not created via the CLI, check for
+    # pending database revisions. Certain CLI commands may still perform this check
+    # separately, regardless of environment, if required.
+    if (
+        app.environment == const.ENV_PRODUCTION
+        and os.environ.get("KADI_APP_FROM_CLI") != "1"
+    ):
+        with app.app_context():
+            if has_pending_revisions():
+                raise KadiConfigurationError(
+                    "The database schema is not up to date. Maybe you forgot to run"
+                    " 'kadi db upgrade'?"
+                )

@@ -15,7 +15,7 @@ import click
 from celery.bin.celery import celery as celery_cmd
 
 from kadi.cli.main import kadi
-from kadi.ext.db import db
+from kadi.cli.utils import check_database
 
 
 # This wrapper command ensures that the correct celery application is being used and
@@ -31,12 +31,7 @@ from kadi.ext.db import db
 @click.pass_context
 def celery(ctx):
     """Wrapper command for celery."""
-
-    # Test the database connection before actually starting celery, since it might be
-    # needed for persisting task information. The engine needs to be disposed
-    # afterwards, as otherwise it gets copied to each worker.
-    db.engine.connect()
-    db.engine.dispose()
+    check_database()
 
     args = []
 

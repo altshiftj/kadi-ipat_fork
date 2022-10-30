@@ -19,6 +19,8 @@ import click
 from flask import current_app
 
 import kadi.lib.constants as const
+from kadi.ext.db import db
+from kadi.lib.db import has_pending_revisions
 
 
 def check_env(func):
@@ -52,6 +54,31 @@ def check_env(func):
             func(*args, **kwargs)
 
     return wrapper
+
+
+def check_database():
+    """Check if the database is reachable and has no pending revisions."""
+    if has_pending_revisions():
+        danger(
+            "The database schema is not up to date. Maybe you forgot to run 'kadi db"
+            " upgrade'?"
+        )
+        sys.exit(1)
+
+    # Make sure to dispose the engine again after checking for pending revisions, so
+    # no connections get copied to any child processes.
+    db.engine.dispose()
+
+
+def run_command(cmd):
+    """Run an external command and exit if it returns a non-zero status code.
+
+    :param cmd: The command to run as a list of arguments.
+    """
+    result = subprocess.run(cmd)
+
+    if result.returncode != 0:
+        sys.exit(result.returncode)
 
 
 def echo(msg="", **kwargs):
@@ -96,14 +123,3 @@ def success(msg="", **kwargs):
     :param \**kwargs: See :func:`echo`.
     """
     echo(msg, fg="green", **kwargs)
-
-
-def run_command(cmd):
-    """Run an external command and exit if it returns a non-zero status code.
-
-    :param cmd: The command to run as a list of arguments.
-    """
-    result = subprocess.run(cmd)
-
-    if result.returncode != 0:
-        sys.exit(result.returncode)

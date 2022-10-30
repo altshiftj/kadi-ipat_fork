@@ -11,8 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import os
+from contextlib import redirect_stderr
 from datetime import timezone
 
+import alembic
+from flask import current_app
 from sqlalchemy import UniqueConstraint
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm.properties import ColumnProperty
@@ -275,6 +279,7 @@ def length_constraint(col, min_value=None, max_value=None):
     if max_value is not None:
         if min_value is not None:
             constraint += " AND "
+
         constraint += f"char_length({col}) <= {max_value}"
 
     return check_constraint(constraint, name=f"{col}_length")
@@ -296,6 +301,7 @@ def range_constraint(col, min_value=None, max_value=None):
     if max_value is not None:
         if min_value is not None:
             constraint += " AND "
+
         constraint += f"{col} <= {max_value}"
 
     return check_constraint(constraint, name=f"{col}_range")
@@ -468,19 +474,37 @@ def has_extension(extension_name):
 
     :param extension_name: The name of the extension.
     :return: ``True`` if the extension is installed, ``False`` if the extension is not
-        installed, the database is not reachable or the database is not PostgreSQL.
+        installed or the database is not PostgreSQL.
     """
     if db.engine.name != "postgresql":
         return False
 
-    try:
-        with db.engine.connect() as connection:
-            return (
-                connection.execute(
-                    db.text("SELECT * FROM pg_extension WHERE extname=:extname"),
-                    {"extname": extension_name},
-                ).first()
-                is not None
-            )
-    except:
-        return False
+    with db.engine.connect() as connection:
+        return (
+            connection.execute(
+                db.text("SELECT * FROM pg_extension WHERE extname=:extname"),
+                {"extname": extension_name},
+            ).first()
+            is not None
+        )
+
+
+def has_pending_revisions():
+    """Check if the database has pending revisions.
+
+    :return: ``True`` if there are pending revisions, ``False`` otherwise.
+    """
+    migration_config = current_app.extensions["migrate"].migrate.get_config()
+    script_dir = alembic.script.ScriptDirectory.from_config(migration_config)
+    latest_revision = script_dir.get_current_head()
+
+    # pylint: disable=unspecified-encoding
+    with open(os.devnull, mode="w") as f:
+        with redirect_stderr(f):
+            with db.engine.connect() as connection:
+                migration_context = (
+                    alembic.runtime.migration.MigrationContext.configure(connection)
+                )
+                current_revision = migration_context.get_current_revision()
+
+    return current_revision != latest_revision
