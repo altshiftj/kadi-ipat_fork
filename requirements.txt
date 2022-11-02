@@ -1,23 +1,24 @@
 alembic==1.8.1
 Authlib==1.1.0
-Babel==2.10.3
+Babel==2.11.0
 blinker==1.5
 celery==5.2.7
 # Version >=3 requires an update of requests first.
 charset-normalizer==2.1.1
 click==8.1.3
-cryptography==38.0.1
+cryptography==38.0.3
 defusedxml==0.7.1
 # Version >=8 only works with Elasticsearch 8.
-elasticsearch==7.17.6
+elasticsearch==7.17.7
 elasticsearch-dsl==7.4.0
 email-validator==1.3.0
 # Version >=2.2 requires updates of Authlib, Flask-SQLAlchemy and sphinxcontrib-httpdomain first.
 Flask==2.1.3
 Flask-Babel==2.0.0
-Flask-Limiter==2.6.3
+Flask-Limiter==2.7.0
 Flask-Login==0.6.2
 Flask-Migrate==3.1.0
+# Version >=3.0 requires an update of Flask first.
 Flask-SQLAlchemy==2.5.1
 flask-talisman==1.0.0
 Flask-WTF==1.0.1
@@ -34,9 +35,9 @@ MarkupSafe==2.1.1
 marshmallow==3.18.0
 mdit-py-plugins==0.3.1
 mdurl==0.1.2
-Pillow==9.2.0
+Pillow==9.3.0
 pluggy==1.0.0
-psycopg2==2.9.4
+psycopg2==2.9.5
 PyJWT==2.6.0
 python-magic==0.4.27
 qrcode==7.3.1
