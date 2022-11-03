@@ -27,11 +27,11 @@
         <div v-for="(extra, index) in extras" :key="extra.id">
           <extras-editor-item :extra="extra"
                               :index="index"
-                              :toggle-duplicate="toggleDuplicate"
                               :show-validation="showValidation"
                               :template-endpoint="templateEndpoint"
                               :nested-type="nestedType"
                               :depth="depth"
+                              @add-extra="addExtra(null, index, true)"
                               @remove-extra="removeExtra(extra)"
                               @duplicate-extra="duplicateExtra(extra)"
                               @init-nested-value="initNestedValue(extra, $event)"
@@ -40,17 +40,13 @@
         </div>
       </vue-draggable>
     </div>
-    <div class="row align-items-center mr-0">
+    <div class="form-row align-items-center mr-0">
       <div class="col-xl-3">
-        <button type="button"
-                class="btn btn-link text-muted p-0"
-                tabindex="-1"
-                :title="`${$t('Add entry')} (${$t('Ctrl')}+I)`"
-                @click="addExtra(null)">
-          <i class="fa-solid fa-plus mr-1"></i> {{ $t('Add entry') }}
+        <button type="button" class="btn btn-link text-muted p-0" tabindex="-1" @click="addExtra(null, null, true)">
+          <i class="fa-solid fa-plus mr-1"></i> {{ $t('Add extra') }}
         </button>
       </div>
-      <div class="col-xl-9 pr-1">
+      <div class="col-xl-9">
         <slot></slot>
       </div>
     </div>
@@ -67,9 +63,9 @@ export default {
   },
   props: {
     extras: Array,
-    toggleDuplicate: Boolean,
     showValidation: Boolean,
     templateEndpoint: String,
+    // Can also be used to detect whether we are in a nested context at all.
     nestedType: {
       type: String,
       default: null,
@@ -130,7 +126,7 @@ export default {
 
       return extra;
     },
-    addExtra(extra, createCheckpoint = true) {
+    addExtra(extra = null, index = null, focus = false, createCheckpoint = true) {
       let newExtra = null;
 
       // If no extra to copy is given and we are inside a list with at least one extra, copy the structure of the last
@@ -141,15 +137,24 @@ export default {
         newExtra = this.newExtra(extra);
       }
 
-      this.extras.push(newExtra);
+      if (index !== null) {
+        this.extras.splice(index + 1, 0, newExtra);
+      } else {
+        this.extras.push(newExtra);
+      }
+
+      if (focus) {
+        this.$nextTick(() => this.focusExtra(newExtra));
+      }
 
       if (createCheckpoint) {
         this.$emit('save-checkpoint');
       }
+
       return newExtra;
     },
     addExtras(extras, createCheckpoint = true) {
-      extras.forEach((extra) => this.addExtra(extra, false));
+      extras.forEach((extra) => this.addExtra(extra, null, false, false));
 
       if (createCheckpoint) {
         this.$emit('save-checkpoint');
@@ -176,8 +181,10 @@ export default {
       this.$emit('save-checkpoint');
     },
     focusExtra(extra) {
-      extra.input.focus();
-      kadi.utils.scrollIntoView(extra.input);
+      this.$nextTick(() => {
+        extra.input.focus();
+        kadi.utils.scrollIntoView(extra.input);
+      });
     },
     initNestedValue(extra, templateEndpoint = null) {
       if (templateEndpoint === null) {
@@ -203,14 +210,6 @@ export default {
           kadi.alerts.danger($t('Error loading template.'), {request: error.request});
         });
     },
-    keydownHandler(e) {
-      if (e.ctrlKey && e.key === 'i') {
-        e.preventDefault();
-        e.stopPropagation();
-        const newExtra = this.addExtra(null);
-        this.$nextTick(() => this.focusExtra(newExtra));
-      }
-    },
     startDrag(e) {
       const extra = e.item._underlying_vm_;
       extra.isDragging = true;
@@ -223,12 +222,6 @@ export default {
         this.$emit('save-checkpoint');
       }
     },
-  },
-  mounted() {
-    this.$el.addEventListener('keydown', this.keydownHandler);
-  },
-  beforeDestroy() {
-    this.$el.removeEventListener('keydown', this.keydownHandler);
   },
 };
 </script>

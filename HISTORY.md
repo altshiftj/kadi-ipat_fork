@@ -7,6 +7,11 @@
 * Added information about the globally configured user upload quota to the user
   statistics overview.
 
+**Changes**
+
+* Adjusted the layout and functionality of the generic metadata editor to be
+  more intuitive.
+
 ## 0.29.1 (2022-10-27)
 
 **Additions**

@@ -23,7 +23,7 @@
                v-for="(resourceConfig, index) in currentLayout"
                :key="resourceConfig.resource">
             <div class="sort-handle pb-2">
-              <i class="fa-solid fa-sort"></i>
+              <i class="fa-solid fa-bars"></i>
               <strong>{{ resourceTypes[resourceConfig.resource] }}</strong>
             </div>
             <div class="form-row">

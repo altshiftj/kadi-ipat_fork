@@ -14,12 +14,11 @@
 
 <!-- eslint-disable vue/no-mutating-props -->
 <template>
-  <div class="form-group d-inline-block d-md-block mb-4 extra">
+  <div class="form-group d-inline-block d-md-block mb-3 extra">
     <div class="form-row mr-0" :class="{'drag': extra.isDragging}">
       <!-- Type selection, which is disabled if validation options have been specified. -->
       <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-2 mr-xl-0': nestedType}">
         <select class="custom-select custom-select-sm"
-                tabindex="-1"
                 v-model="extra.type.value"
                 :class="{'has-error': extra.type.errors.length > 0 && !extra.isDragging}"
                 :disabled="hasOptions && !extra.editValidation"
@@ -39,13 +38,8 @@
       <!-- Key input, which is readonly if the current item is within a list, and term IRI toggle. -->
       <div class="col-xl-4 mb-1 mb-xl-0" :class="{'mr-2 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
-          <div class="input-group-prepend sort-handle">
-            <span class="input-group-text">
-              <small class="mr-1">
-                <i class="fa-solid fa-sort"></i>
-              </small>
-              {{ $t('Key') }}
-            </span>
+          <div class="input-group-prepend">
+            <span class="input-group-text">{{ $t('Key') }}</span>
           </div>
           <input class="form-control"
                  :value="keyModel"
@@ -58,6 +52,7 @@
           <div class="input-group-append">
             <button type="button"
                     class="input-group-text btn"
+                    tabindex="-1"
                     :class="{'toggle-active': extra.editTerm}"
                     :title="$t('Toggle term IRI')"
                     @click="editTerm">
@@ -70,7 +65,7 @@
         </div>
       </div>
       <!-- Value input, depending on the type, and validation toggle for non-nested types. -->
-      <div class="mb-1 mb-xl-0" :class="{'col-xl-3': showUnit, 'col-xl-5': !showUnit, 'mr-2 mr-xl-0': nestedType}">
+      <div class="mb-1 mb-xl-0" :class="{'col-xl-2': showUnit, 'col-xl-4': !showUnit, 'mr-2 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend">
             <span class="input-group-text">
@@ -150,37 +145,33 @@
           <div class="invalid-feedback" v-for="error in extra.unit.errors" :key="error">{{ error }}</div>
         </div>
       </div>
-      <!-- Remove and/or duplication button(s). -->
-      <div class="col-xl-1" :class="{'mr-2 mr-xl-0': nestedType}">
-        <div class="d-none d-xl-block pr-2">
-          <button type="button"
-                  class="btn btn-sm btn-light btn-block"
-                  tabindex="-1"
-                  :title="toggleDuplicate ? $t('Duplicate') : $t('Remove')"
-                  @click="toggleDuplicate ? $emit('duplicate-extra') : $emit('remove-extra')">
-            <i class="fa-solid fa-xmark" v-if="!toggleDuplicate"></i>
-            <i class="fa-solid fa-copy" v-else></i>
-            <span class="d-xl-none pl-1">
-              <span v-if="!toggleDuplicate">{{ $t('Remove') }}</span>
-              <span v-else>{{ $t('Duplicate') }}</span>
-            </span>
-          </button>
-        </div>
-        <div class="btn-group w-100 d-xl-none">
+      <!-- Buttons for adding, removing or duplicating extras and sort handle. -->
+      <div class="col-xl-2" :class="{'mr-2 mr-xl-0': nestedType}">
+        <div class="btn-group w-100">
           <button type="button"
                   class="btn btn-sm btn-light"
                   tabindex="-1"
-                  :title="$t('Remove')"
+                  :title="`${$t('Add extra')} (${$t('Ctrl')}+I)`"
+                  @click="$emit('add-extra')">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+          <button type="button"
+                  class="btn btn-sm btn-light"
+                  tabindex="-1"
+                  :title="$t('Remove extra')"
                   @click="$emit('remove-extra')">
-            <i class="fa-solid fa-xmark pr-1"></i> {{ $t('Remove') }}
+            <i class="fa-solid fa-xmark"></i>
           </button>
           <button type="button"
                   class="btn btn-sm btn-light"
                   tabindex="-1"
-                  :title="$t('Duplicate')"
+                  :title="$t('Duplicate extra')"
                   @click="$emit('duplicate-extra')">
-            <i class="fa-solid fa-copy pr-1"></i> {{ $t('Duplicate') }}
+            <i class="fa-solid fa-copy"></i>
           </button>
+          <span class="btn btn-sm btn-light disabled sort-handle" tabindex="-1">
+            <i class="fa-solid fa-bars"></i>
+          </span>
         </div>
       </div>
     </div>
@@ -215,7 +206,6 @@
          v-show="!extra.isDragging"
          v-if="isNestedType">
       <extras-editor-items :extras="extra.value.value"
-                           :toggle-duplicate="toggleDuplicate"
                            :show-validation="showValidation"
                            :template-endpoint="templateEndpoint"
                            :nested-type="extra.type.value"
@@ -228,8 +218,6 @@
 
 <style lang="scss" scoped>
 .extra {
-  min-width: 275px;
-
   .drag {
     background-color: #dee6ed;
     border-radius: 0.5rem;
@@ -238,6 +226,10 @@
 
   .sort-handle {
     cursor: pointer;
+
+    &:hover {
+      background-color: white;
+    }
   }
 
   .toggle-active {
@@ -248,6 +240,10 @@
 .extras {
   border-color: #d4d4d4;
   margin-right: -1px;
+
+  @media (min-width: 1200px) {
+    min-width: 750px;
+  }
 
   &.even {
     background-color: #f2f2f2;
@@ -271,7 +267,6 @@ export default {
   props: {
     extra: Object,
     index: Number,
-    toggleDuplicate: Boolean,
     showValidation: Boolean,
     templateEndpoint: String,
     nestedType: String,
@@ -431,13 +426,11 @@ export default {
       this.extra.editValidation = !this.extra.editValidation;
     },
     keydownHandler(e) {
-      if (e.ctrlKey && e.key === 'd') {
+      if (e.ctrlKey && e.key === 'i') {
         e.preventDefault();
         e.stopPropagation();
 
-        if (this.showValidation) {
-          this.extra.editValidation = !this.extra.editValidation;
-        }
+        this.$emit('add-extra');
       }
     },
   },

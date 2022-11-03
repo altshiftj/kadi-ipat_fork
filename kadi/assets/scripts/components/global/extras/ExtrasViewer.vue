@@ -185,6 +185,7 @@ export default {
       type: Boolean,
       default: true,
     },
+    // Can also be used to detect whether we are in a nested context at all.
     nestedType: {
       type: String,
       default: null,

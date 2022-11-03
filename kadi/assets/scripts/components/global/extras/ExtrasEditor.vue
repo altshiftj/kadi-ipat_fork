@@ -15,7 +15,7 @@
 <template>
   <div class="mb-4" tabindex="-1" ref="editor">
     <div class="row mb-2">
-      <div class="col-xl-3">
+      <div class="col-xl-3 mb-2 mb-xl-0">
         <collapse-item class="text-default" :id="id">{{ label }}</collapse-item>
       </div>
       <div class="col-xl-9 d-xl-flex justify-content-end">
@@ -37,18 +37,6 @@
             <i class="fa-solid fa-rotate-right"></i> {{ $t('Redo') }}
           </button>
           <button type="button"
-                  class="btn btn-link text-primary d-none d-xl-block"
-                  tabindex="-1"
-                  :title="toggleDuplicateTitle"
-                  @click="toggleDuplicate = !toggleDuplicate">
-            <span v-if="toggleDuplicate">
-              <i class="fa-solid fa-xmark"></i> {{ $t('Remove') }}
-            </span>
-            <span v-else>
-              <i class="fa-solid fa-copy"></i> {{ $t('Duplicate') }}
-            </span>
-          </button>
-          <button type="button"
                   class="btn btn-link text-primary"
                   tabindex="-1"
                   :title="$t('Reset editor')"
@@ -68,50 +56,23 @@
             </span>
           </button>
           <button type="button"
-                  class="btn btn-link"
+                  class="btn btn-link text-primary"
                   tabindex="-1"
-                  :class="{'text-primary': showValidation, 'text-muted': !showValidation}"
-                  :title="showValidation ? $t('Hide validation') : $t('Show validation')"
+                  :title="$t('Toggle validation')"
                   @click="showValidation = !showValidation"
                   v-if="!isTemplate">
             <span>
-              <i class="fa-solid fa-check"></i> {{ $t('Validation') }}
+              <i class="fa-solid fa-eye" v-if="!showValidation"></i>
+              <i class="fa-solid fa-eye-slash" v-else></i>
+              {{ $t('Validation') }}
             </span>
           </button>
         </div>
-        <popover-toggle toggle-class="btn btn-sm btn-link text-muted">
-          <template #toggle>
-            <i class="fa-solid fa-circle-question"></i> {{ $t('Help') }}
-          </template>
-          <template #content>
-            <p>
-              {{ $t(
-                `An entry's position can be changed by dragging the label of the 'Key' input. Additionally, the \
-following keyboard shortcuts are supported:`
-              ) }}
-            </p>
-            <dl class="row mb-0">
-              <dt class="col-3"><strong>{{ $t('Ctrl') }}+Z</strong></dt>
-              <dd class="col-9">{{ $t('Undo the last step (up to 10 steps are recorded).') }}</dd>
-              <dt class="col-3"><strong>{{ $t('Ctrl') }}+Y</strong></dt>
-              <dd class="col-9">{{ $t('Redo the previous step (up to 10 steps are recorded).') }}</dd>
-              <dt class="col-3"><strong>{{ $t('Ctrl') }}+B</strong></dt>
-              <dd class="col-9">{{ $t('Toggle the duplicate/remove button.') }}</dd>
-              <dt class="col-3"><strong>{{ $t('Ctrl') }}+E</strong></dt>
-              <dd class="col-9">{{ $t('Toggle the tree/editor view.') }}</dd>
-              <dt class="col-3"><strong>{{ $t('Ctrl') }}+D</strong></dt>
-              <dd class="col-9">{{ $t('Toggle the validation menu of the current entry.') }}</dd>
-              <dt class="col-3"><strong>{{ $t('Ctrl') }}+I</strong></dt>
-              <dd class="col-9">{{ $t('Add a new entry in the same layer as the current entry.') }}</dd>
-            </dl>
-          </template>
-        </popover-toggle>
       </div>
     </div>
     <div :id="id" class="collapse show">
       <div class="editor p-1" v-show="!showTree">
         <extras-editor-items :extras="extras"
-                             :toggle-duplicate="toggleDuplicate"
                              :show-validation="showValidation"
                              :template-endpoint="templateEndpoint"
                              @save-checkpoint="saveCheckpoint"
@@ -153,7 +114,6 @@ export default {
   data() {
     return {
       extras: [],
-      toggleDuplicate: false,
       showTree: false,
       showValidation: false,
       numInitialFields: 3,
@@ -192,11 +152,6 @@ export default {
   computed: {
     serializedExtras() {
       return JSON.stringify(this.serializeExtras(this.extras));
-    },
-    toggleDuplicateTitle() {
-      const shortcut = `(${$t('Ctrl')}+B)`;
-      const text = this.toggleDuplicate ? $t('Show remove button') : $t('Show duplicate button');
-      return `${text} ${shortcut}`;
     },
   },
   methods: {
@@ -248,7 +203,7 @@ export default {
     },
     initializeFields() {
       for (let i = 0; i < this.numInitialFields; i++) {
-        this.$refs.extras.addExtra(null, false);
+        this.$refs.extras.addExtra(null, null, false, false);
       }
     },
     resetEditor() {
@@ -284,7 +239,7 @@ export default {
     },
     focusExtra(extra) {
       this.showTree = false;
-      this.$nextTick(() => this.$refs.extras.focusExtra(extra));
+      this.$refs.extras.focusExtra(extra);
     },
     keydownHandler(e) {
       if (e.ctrlKey) {
@@ -301,10 +256,6 @@ export default {
           e.preventDefault();
           this.$refs.editor.focus();
           this.redo();
-          break;
-        case 'b':
-          e.preventDefault();
-          this.toggleDuplicate = !this.toggleDuplicate;
           break;
         case 'e':
           e.preventDefault();
@@ -375,7 +326,7 @@ export default {
       }
 
       if (extra) {
-        this.$nextTick(() => this.$refs.extras.focusExtra(extra));
+        this.focusExtra(extra);
       }
     }
 
