@@ -11,6 +11,8 @@
 
 * Adjusted the layout and functionality of the generic metadata editor to be
   more intuitive.
+* When viewing diffs of individual revisions, only attributes with changes will
+  be shown instead of all data.
 
 ## 0.29.1 (2022-10-27)
 

@@ -67,25 +67,28 @@
         </div>
       </div>
       <hr>
+      <em class="text-muted" v-if="showDiff && !hasDiff()">{{ $t('No changes.') }}</em>
       <div v-for="(value, prop, revisionIndex) in revision.data" :key="prop">
-        <div class="row">
-          <div class="col-md-3">
-            <strong>{{ revisionProp(prop) }}</strong>
+        <div v-if="!showDiff || hasDiff(prop)">
+          <div class="row">
+            <div class="col-md-3">
+              <strong>{{ revisionProp(prop) }}</strong>
+            </div>
+            <div class="col-md-9 bg-light rounded">
+              <pre class="mb-0" v-if="showDiff"><!--
+             --><div v-for="(part, partIndex) in getDiff(prop)"
+                     :class="{'font-italic': part.value === null}"
+                     :key="partIndex"><!--
+               --><span class="mb-0 diff-add" v-if="part.added">{{ revisionValue(part.value) }}</span><!--
+               --><span class="mb-0 diff-delete" v-else-if="part.removed">{{ revisionValue(part.value) }}</span><!--
+               --><span class="mb-0" v-else>{{ revisionValue(part.value) }}</span><!--
+             --></div><!--
+           --></pre>
+              <pre class="mb-0" :class="{'font-italic': value === null}" v-else>{{ revisionValue(value) }}</pre>
+            </div>
           </div>
-          <div class="col-md-9 bg-light rounded">
-            <pre class="mb-0" v-if="showDiff"><!--
-           --><div v-for="(part, partIndex) in getDiff(revision, prop)"
-                   :class="{'font-italic': part.value === null}"
-                   :key="partIndex"><!--
-             --><span class="mb-0 diff-add" v-if="part.added">{{ revisionValue(part.value) }}</span><!--
-             --><span class="mb-0 diff-delete" v-else-if="part.removed">{{ revisionValue(part.value) }}</span><!--
-             --><span class="mb-0" v-else>{{ revisionValue(part.value) }}</span><!--
-           --></div><!--
-         --></pre>
-            <pre class="mb-0" :class="{'font-italic': value === null}" v-else>{{ revisionValue(value) }}</pre>
-          </div>
+          <br v-if="revisionIndex < Object.keys(revision.data).length - 1">
         </div>
-        <br v-if="revisionIndex < Object.keys(revision.data).length - 1">
       </div>
     </div>
     <i class="fa-solid fa-circle-notch fa-spin" v-if="loading"></i>
@@ -133,8 +136,15 @@ export default {
     revisionValue(value) {
       return value === null ? 'null' : value;
     },
-    getDiff(revision, prop) {
-      const diff = revision.diff[prop];
+    hasDiff(prop = null) {
+      if (prop === null) {
+        return Object.keys(this.revision.diff).length > 0;
+      }
+
+      return Boolean(this.revision.diff[prop]);
+    },
+    getDiff(prop) {
+      const diff = this.revision.diff[prop];
 
       if (diff) {
         // As the null values are converted into strings when using 'diffJson', we handle these cases separately instead
@@ -148,7 +158,7 @@ export default {
         return diffJson(diff.prev, diff.new);
       }
 
-      return [{value: revision.data[prop]}];
+      return [{value: this.revision.data[prop]}];
     },
     loadRevision() {
       this.loading = true;
