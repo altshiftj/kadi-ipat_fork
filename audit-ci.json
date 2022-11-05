@@ -3,7 +3,9 @@
     "GHSA-ww39-953v-wcq6|i18next-scanner>vinyl-fs>glob-stream>glob-parent",
     "GHSA-29mw-wpgm-hmr9|rete-context-menu-plugin>lodash-es",
     "GHSA-35jh-r3h4-6jhm|rete-context-menu-plugin>lodash-es",
-    "GHSA-p6mc-m468-83gw|rete-context-menu-plugin>lodash-es"
+    "GHSA-p6mc-m468-83gw|rete-context-menu-plugin>lodash-es",
+    "GHSA-76p3-8jx3-jpfq|vue-loader>loader-utils",
+    "GHSA-76p3-8jx3-jpfq|vue-style-loader>loader-utils>"
   ],
   "low": true,
   "package-manager": "npm"
