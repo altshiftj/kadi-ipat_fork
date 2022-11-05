@@ -27,6 +27,9 @@
         <i class="fa-solid fa-pencil"></i> {% trans %}Edit link{% endtrans %}
       </a>
       <hr>
+      <p>
+        <small class="text-muted">{% trans %}Persistent ID:{% endtrans %} {{ record_link.id }}</small>
+      </p>
       <div class="row">
         <div class="col-lg-5">
           {% snippet "linked_record",
@@ -35,7 +38,7 @@
                      current_record=record,
                      changes=record_changes[record_link.record_from_id] %}
         </div>
-        <div class="col-lg-2 text-center my-4">
+        <div class="col-lg-2 d-flex flex-column align-self-center text-center my-4 my-lg-0">
           <i class="fa-solid fa-right-long fa-xl mb-2"></i>
           <br>
           <strong>

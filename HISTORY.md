@@ -6,6 +6,8 @@
 
 * Added information about the globally configured user upload quota to the user
   statistics overview.
+* Persistent IDs of record links and revisions are now shown (again) on their
+  respective pages.
 
 **Changes**
 
