@@ -6,7 +6,7 @@ cd "$(dirname $(readlink -f $0))/.."
 # Install Node.js.
 apt update
 apt install -y curl
-curl -fsSL https://deb.nodesource.com/setup_16.x | bash -
+curl -fsSL https://deb.nodesource.com/setup_18.x | bash -
 apt install -y nodejs
 
 # Install the application with all development requirements.

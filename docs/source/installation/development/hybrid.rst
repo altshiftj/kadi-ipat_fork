@@ -25,7 +25,7 @@ container and persist all data in a named volume called ``postgres``:
 
 .. code-block:: bash
 
-    sudo docker run --name postgres -d -p 5432:5432 -v postgres:/var/lib/postgresql/data -e POSTGRES_DB=kadi -e POSTGRES_USER=kadi -e POSTGRES_PASSWORD=kadi postgres:13
+    sudo docker run --name postgres -d -p 5432:5432 -v postgres:/var/lib/postgresql/data -e POSTGRES_DB=kadi -e POSTGRES_USER=kadi -e POSTGRES_PASSWORD=kadi postgres:15
 
 Redis can be run via the following command, which will expose port 6379 of the container
 and persist all data in a named volume called ``redis``:

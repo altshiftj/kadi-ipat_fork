@@ -21,7 +21,7 @@ LTS version can be installed using:
 .. code-block:: bash
 
     sudo apt install curl
-    curl -fsSL https://deb.nodesource.com/setup_16.x | sudo bash -
+    curl -fsSL https://deb.nodesource.com/setup_18.x | sudo bash -
     sudo apt install nodejs
 
 For more information, see also :ref:`assets <development-overview-assets>`.
