@@ -14,6 +14,7 @@
 from flask import Blueprint
 
 import kadi.lib.constants as const
+from kadi.lib.utils import as_list
 
 
 class APIBlueprint(Blueprint):
@@ -33,13 +34,11 @@ class APIBlueprint(Blueprint):
             def get_records():
                 pass
 
-        The specified API version has to be valid, i.e. it has to be contained in the
-        list of available API versions as defined in
-        :const:`kadi.lib.constants.API_VERSIONS`. If no versions are given, the endpoint
-        defaults to all versions, i.e. if an endpoint did not change between versions it
-        does not have to be modified or duplicated. In any case, the normal endpoint
-        without any version will be created as well, pointing to the same function as
-        the endpoint with the latest version.
+        The specified API versions all have to be valid, i.e. they have to be part of
+        the available API versions defined in :const:`kadi.lib.constants.API_VERSIONS`.
+        If no versions are given, the endpoint defaults to all available versions. In
+        any case, the normal endpoint without any version will be created as well,
+        pointing to the same function as the endpoint with the latest version.
 
         For example, the above code would lead to the following endpoints and URLs
         (assuming an URL prefix of ``"/api"``), where the last two endpoints would point
@@ -59,21 +58,21 @@ class APIBlueprint(Blueprint):
         :param rule: The URL rule as string.
         :param endpoint: (optional) The endpoint for the registered URL rule. Defaults
             to the name of the function with the version appended, if present.
-        :param v: (optional) A list of strings specifying the API versions.
+        :param v: (optional) A string or list of strings specifying the supported API
+            versions.
         :param \**options: Additional options to be forwarded to the underlying rule
             system of Flask.
         """
 
         def decorator(func):
             endpoint = options.pop("endpoint", func.__name__)
-            versions = options.pop("v", const.API_VERSIONS)
+            versions = as_list(options.pop("v", const.API_VERSIONS))
+
+            apidoc_meta = []
 
             if versions is None:
-                apidoc_meta = None
                 self.add_url_rule(rule, endpoint, func, **options)
             else:
-                apidoc_meta = []
-
                 for version in versions:
                     if version not in const.API_VERSIONS:
                         continue
