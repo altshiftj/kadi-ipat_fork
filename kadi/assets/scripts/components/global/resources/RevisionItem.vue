@@ -72,13 +72,13 @@
       </div>
       <hr>
       <em class="text-muted" v-if="showDiff && !hasDiff()">{{ $t('No changes.') }}</em>
-      <div v-for="(value, prop, revisionIndex) in revision.data" :key="prop">
+      <div v-for="(value, prop) in revision.data" :key="prop">
         <div v-if="!showDiff || hasDiff(prop)">
-          <div class="row">
-            <div class="col-md-3">
+          <div class="row mt-3">
+            <div class="col-md-3 mb-2">
               <strong>{{ revisionProp(prop) }}</strong>
             </div>
-            <div class="col-md-9 bg-light rounded">
+            <div class="col-md-9 bg-light rounded py-2">
               <pre class="mb-0" v-if="showDiff"><!--
              --><div v-for="(part, partIndex) in getDiff(prop)"
                      :class="{'font-italic': part.value === null}"
@@ -91,7 +91,6 @@
               <pre class="mb-0" :class="{'font-italic': value === null}" v-else>{{ revisionValue(value) }}</pre>
             </div>
           </div>
-          <br v-if="revisionIndex < Object.keys(revision.data).length - 1">
         </div>
       </div>
     </div>
