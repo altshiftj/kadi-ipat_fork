@@ -91,11 +91,10 @@ class ObjectRevisionSchema(KadiSchema):
 
     @post_dump
     def _post_dump(self, data, **kwargs):
-        if "data" in data and data["data"] is None:
-            del data["data"]
-
-        if "diff" in data and data["diff"] is None:
-            del data["diff"]
+        # Directly include the attributes of the base revision.
+        if "revision" in data:
+            revision_data = data.pop("revision")
+            data.update(revision_data)
 
         if "_links" in data and not data["_links"]:
             del data["_links"]

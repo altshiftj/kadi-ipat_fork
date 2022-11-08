@@ -15,6 +15,9 @@
   more intuitive.
 * When viewing diffs of individual revisions, only attributes with changes will
   be shown instead of all data.
+* The `timestamp` and `user` attributes of base revisions are now included
+  directly in each revision object when retrieving revisions via the API
+  instead of in a nested `revision` object.
 
 ## 0.29.1 (2022-10-27)
 

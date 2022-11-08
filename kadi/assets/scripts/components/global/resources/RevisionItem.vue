@@ -58,15 +58,15 @@
       </div>
       <div class="row mb-2">
         <span class="col-md-3">{{ $t('User') }}</span>
-        <identity-popover class="col-md-9" :user="revision.revision.user"></identity-popover>
+        <identity-popover class="col-md-9" :user="revision.user"></identity-popover>
       </div>
       <div class="row">
         <span class="col-md-3">{{ $t('Timestamp') }}</span>
         <div class="col-md-9">
-          <local-timestamp :timestamp="revision.revision.timestamp"></local-timestamp>
+          <local-timestamp :timestamp="revision.timestamp"></local-timestamp>
           <br>
           <small class="text-muted">
-            (<from-now :timestamp="revision.revision.timestamp"></from-now>)
+            (<from-now :timestamp="revision.timestamp"></from-now>)
           </small>
         </div>
       </div>

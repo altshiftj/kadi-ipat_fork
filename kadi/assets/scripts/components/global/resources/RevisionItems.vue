@@ -54,7 +54,7 @@
             </span>
           </div>
           <div class="col-md-8">
-            <identity-popover class="mr-1" :user="revision.revision.user"></identity-popover>
+            <identity-popover class="mr-1" :user="revision.user"></identity-popover>
             <span class="mr-1" v-if="revision.data.state === activeState">
               <span v-if="revision.diff.state">
                 <em v-if="revision.diff.state.prev === null">{{ $t('created', {context: 'revision'}) }}</em>
@@ -73,7 +73,7 @@
           </div>
           <div class="col-md-3 text-md-right">
             <small class="text-muted">
-              <from-now :timestamp="revision.revision.timestamp"></from-now>
+              <from-now :timestamp="revision.timestamp"></from-now>
             </small>
           </div>
         </div>
