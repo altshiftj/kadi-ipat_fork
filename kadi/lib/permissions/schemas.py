@@ -61,7 +61,7 @@ class RoleRuleSchema(KadiSchema):
 
     condition = fields.Raw(dump_only=True)
 
-    role = fields.Nested(RoleSchema, dump_only=True)
+    role = fields.Nested(RoleSchema, exclude=["permissions"], dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
 
@@ -85,7 +85,7 @@ class UserRoleSchema(KadiSchema):
 
     user = fields.Nested(UserSchema, required=True)
 
-    role = fields.Nested(RoleSchema, required=True)
+    role = fields.Nested(RoleSchema, exclude=["permissions"], required=True)
 
     _actions = fields.Method("_generate_actions")
 
@@ -139,7 +139,7 @@ class GroupRoleSchema(KadiSchema):
 
     group = fields.Nested(GroupSchema, required=True)
 
-    role = fields.Nested(RoleSchema, required=True)
+    role = fields.Nested(RoleSchema, exclude=["permissions"], required=True)
 
     _actions = fields.Method("_generate_actions")
 

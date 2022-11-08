@@ -18,6 +18,10 @@
 * The `timestamp` and `user` attributes of base revisions are now included
   directly in each revision object when retrieving revisions via the API
   instead of in a nested `revision` object.
+* User roles, group roles and role rules retrieved via the API will not include
+  the permissions of each role anymore, as these are currently static anyways.
+  To retrieve role permissions in general, the existing `/roles` endpoint may
+  be used.
 
 ## 0.29.1 (2022-10-27)
 
