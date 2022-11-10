@@ -67,6 +67,12 @@ new Vue({
         this.fileTypes[origin].uploading = false;
       }
     },
+    uploadDisabled(fileType) {
+      return !this.fileTypes[fileType].unsavedChanges
+        || this.fileTypes[fileType].uploading
+        || !this.fileTypes[fileType].filename
+        || this.fileTypes[fileType].filename.length > 256;
+    },
     _uploadFile(file, fileType) {
       // When trying to replace a file that is currently being edited (or that has just been created via direct upload),
       // we skip the confirmation for replacing existing files.

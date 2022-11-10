@@ -13,7 +13,7 @@
  * limitations under the License. */
 
 import {BuiltinComponent} from 'core';
-import VueNote from 'scripts/lib/workflows/core/Note.vue';
+import VueNote from 'scripts/lib/workflows/view/Note.vue';
 
 /** Class for the note component, which uses a separate Vue component for its node and has no inputs or outputs. */
 class NoteComponent extends BuiltinComponent {

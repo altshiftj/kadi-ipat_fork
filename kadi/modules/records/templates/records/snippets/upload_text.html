@@ -20,10 +20,7 @@
       <div class="col-md-4 mb-md-0 mb-2">
         <button type="button"
                 class="btn btn-sm btn-block btn-primary"
-                :disabled="!fileTypes.text.unsavedChanges
-                           || fileTypes.text.uploading
-                           || !fileTypes.text.filename
-                           || fileTypes.text.filename.length > 256"
+                :disabled="uploadDisabled('text')"
                 @click="saveText(props.document, props.newline)">
           <i class="fa-solid fa-upload"></i> {% trans %}Upload as file{% endtrans %}
         </button>

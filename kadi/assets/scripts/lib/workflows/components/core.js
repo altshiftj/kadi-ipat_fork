@@ -15,7 +15,7 @@
 import {v4 as uuidv4} from 'uuid';
 import Rete from 'rete';
 
-import VueNode from 'scripts/lib/workflows/core/Node.vue';
+import VueNode from 'scripts/lib/workflows/view/Node.vue';
 
 export const sockets = {
   str: new Rete.Socket('str'),

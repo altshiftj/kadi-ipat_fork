@@ -21,10 +21,7 @@
       <div class="col-md-4 mb-md-0 mb-2">
         <button type="button"
                 class="btn btn-sm btn-block btn-primary"
-                :disabled="!fileTypes.drawing.unsavedChanges
-                           || fileTypes.drawing.uploading
-                           || !fileTypes.drawing.filename
-                           || fileTypes.drawing.filename.length > 256"
+                :disabled="uploadDisabled('drawing')"
                 @click="saveDrawing(props.canvas)">
           <i class="fa-solid fa-upload"></i> {% trans %}Upload as file{% endtrans %}
         </button>

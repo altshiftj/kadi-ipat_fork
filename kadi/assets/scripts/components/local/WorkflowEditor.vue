@@ -112,9 +112,9 @@ import ConnectionPlugin from 'rete-connection-plugin';
 import ContextMenuPlugin from 'rete-context-menu-plugin';
 import VueRenderPlugin from 'rete-vue-render-plugin';
 
-import Menu from 'scripts/lib/workflows/core/Menu.vue';
 import WorkflowEditor from 'scripts/lib/workflows/editor';
 import {ToolComponent} from 'scripts/lib/workflows/components/core';
+import VueMenu from 'scripts/lib/workflows/view/Menu.vue';
 
 import annotationComponents from 'scripts/lib/workflows/components/annotation-components';
 import controlComponents from 'scripts/lib/workflows/components/control-components';
@@ -313,7 +313,7 @@ export default {
     this.editor.use(ConnectionPlugin);
     this.editor.use(VueRenderPlugin);
     this.editor.use(ContextMenuPlugin, {
-      vueComponent: Menu,
+      vueComponent: VueMenu,
       searchBar: true,
       delay: 0,
       items: this.menuItems,
