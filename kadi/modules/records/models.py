@@ -860,7 +860,8 @@ class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
 
     Currently not used anymore, as the only previous usage, packaging multiple record
     files for downloading them, has been replaced with zipping the files on the fly and
-    streaming the resulting archive to the client.
+    streaming the resulting archive to the client. Will probably be removed or
+    repurposed in the future, including related functionality.
     """
 
     class Meta:

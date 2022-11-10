@@ -2,7 +2,7 @@ General
 =======
 
 This section contains some general tips and considerations about developing or
-contributing to Kadi4Mat.
+contributing to |kadi|.
 
 Useful tools
 ------------
@@ -128,7 +128,7 @@ ESLint
 all JavaScript code throughout the project, including any code snippets inside script
 tags and Vue.js components. It should be already installed and can be applied on the
 whole ``kadi`` folder using the ``eslint`` script exposed by the ``npm`` command. Note
-that ``npm`` needs access to the ``package.json`` file, see also :ref:`Managing frontend
+that npm needs access to the ``package.json`` file, see also :ref:`Managing frontend
 dependencies <development-general-frontend-dependencies>`.
 
 .. code-block:: bash
@@ -213,8 +213,8 @@ Managing dependencies
 All Python dependencies are currently specified via the ``requirements*.txt`` files,
 which list all direct dependencies used in the project. All package versions are pinned
 in order to ensure installations that are mostly deterministic. In order to check for
-new package versions, the following helper script that is included in the Kadi4Mat
-source code can be used:
+new package versions, the following helper script that is included in the |kadi| source
+code can be used:
 
 .. code-block:: bash
 
@@ -259,8 +259,8 @@ manager of `Node.js <https://nodejs.org/en>`__. The corresponding ``npm`` comman
 the dependencies and configuration options as specified in the ``package.json`` file, so
 it must always be run somewhere inside the application's root directory. Additionally, a
 ``package-lock.json`` file is generated automatically each time the ``package.json``
-file is updated by ``npm`` to ensure deterministic installations. In order to install a
-new dependency, the following command can be used.
+file is updated by npm to ensure deterministic installations. In order to install a new
+dependency, the following command can be used.
 
 .. code-block:: bash
 
@@ -286,6 +286,24 @@ commands can be used:
 Especially in case of major updates, any updated dependencies should always be checked
 for potentially breaking changes beforehand and for any issues that may arise in the
 application after the update.
+
+Security audits
+~~~~~~~~~~~~~~~
+
+npm offers built-in functionality to check all installed packages and subpackages for
+known vulnerabilities. As sometimes certain vulnerabilities may not be relevant for
+various reasons, e.g. false positives or the affected package is only used during
+development, it is possible to ignore certain vulnerabilities using `audit-ci
+<https://github.com/IBM/audit-ci>`__ via the ``audit-ci.json`` file found inside the
+application's root directory.
+
+The modified security audit can then be run using the following command. Note that npm
+needs access to the ``package.json`` file, see also :ref:`Managing frontend dependencies
+<development-general-frontend-dependencies>`.
+
+.. code-block:: bash
+
+    npm run audit
 
 Common issues
 -------------

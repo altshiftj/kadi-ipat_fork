@@ -8,17 +8,15 @@ themselves. The sections are separated by API version, while each section is its
 separated by the different resources that the API provides access to.
 
 .. warning::
-    As long as Kadi4Mat is still in beta, endpoints and/or resource representations are
-    still subject to change. Once Kadi4Mat version **1.0.0+** is released, version
-    **v1** of the API will be considered stable and backwards incompatible changes will
-    be reflected in a new API version, if necessary.
+    As long as |kadi| is still in beta, API endpoints and/or resource representations
+    are still subject to change without prior deprecation notice.
 
 The documentation of each endpoint additionally includes its versions, as the
-implementation of an endpoint might not change between API versions, required access
-token scopes, query parameters and/or request data as well as status codes specific to
-the endpoint. If not otherwise noted, the common request/response formats and status
-codes, as explained in the :ref:`general <httpapi-general>` section, apply for each of
-the documented endpoints.
+functionality of an endpoint might not have changed between different API versions,
+required access token scopes, query parameters and/or request data as well as status
+codes specific to the endpoint. If not otherwise noted, the common request/response
+formats and status codes, as explained in the :ref:`general <httpapi-general>` section,
+apply for each of the documented endpoints.
 
 .. toctree::
     :maxdepth: 2

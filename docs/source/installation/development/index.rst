@@ -3,9 +3,9 @@
 Development
 ===========
 
-.. include:: ../_systems.rst
+.. include:: ../snippets/systems.rst
 
-This section describes how to install Kadi4Mat in a development environment. There are
+This section describes how to install |kadi| in a development environment. There are
 currently three ways to perform the installation: :ref:`manual
 <installation-development-manual>` installation, installation via :ref:`Docker
 <installation-development-docker>` containers and a :ref:`hybrid
@@ -16,7 +16,7 @@ development environment is set up and are therefore the recommended installation
 at the moment.
 
 Regardless of the method of installation, the first step is always to obtain the source
-code of Kadi4Mat using `git <https://git-scm.com>`__, which might have to be installed
+code of |kadi| using `git <https://git-scm.com>`__, which might have to be installed
 first using:
 
 .. code-block:: bash

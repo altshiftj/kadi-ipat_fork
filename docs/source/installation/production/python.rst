@@ -1,6 +1,6 @@
 .. _installation-production-python:
 
-.. include:: ../_python.rst
+.. include:: ../snippets/python.rst
 
 .. _installation-production-python-updating:
 

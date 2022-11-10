@@ -3,6 +3,15 @@
 General
 =======
 
+The HTTP API of |kadi| makes it possible to programmatically interact with most of the
+resources that can be managed via the graphical user interface by sending suitable HTTP
+requests to the different endpoints the API provides.
+
+.. tip::
+    In parallel to the API itself, a Python wrapper library called `kadi-apy
+    <https://kadi-apy.readthedocs.io/en/stable>`__ is also under development, which can
+    be used as an alternative to using the API directly.
+
 Using the API
 -------------
 
@@ -11,7 +20,8 @@ All API endpoints start with the ``/api`` prefix, e.g.
 version, e.g. ``/api/v1``. This way, an explicit API version to use can be specified,
 which may be useful to ensure that applications or scripts that make use of the API do
 not break in case backwards incompatible changes to the API are introduced. When
-omitting the explicit version, the latest version will always be used by default.
+omitting the explicit version, the latest (in development) version will always be used
+by default.
 
 Using the API requires a suitable client that can send HTTP requests. Some examples
 include simple command line tools such as `curl <https://curl.se>`__, graphical tools
@@ -87,13 +97,12 @@ includes a ``_pagination`` property like the following:
 
 Two other common properties include the ``_links`` property and the ``_actions``
 property. These properties consist of different endpoints that can be used to either get
-additional information about a resource (e.g. ``_links.revisions`` to get the revisions
-of a record) or to perform certain actions relating to a resource (e.g.
-``_actions.delete`` to delete a record). Both properties can either be included as an
-additional property of a resource (including in a ``_pagination``), or as an additional
-meta property, similar to the ``_pagination`` property itself in the example above. This
-is mostly for convenience, so any related endpoints can be retrieved from the data
-itself withouth needing to build them manually.
+additional information about a resource (e.g. ``_links.files`` to get the files of a
+record) or to perform certain actions relating to a resource (e.g. ``_actions.delete``
+to delete a record). Both properties can either be included as an additional property of
+a resource, or as an additional meta property, similar to the ``_pagination`` property
+in the example above. This is mostly for convenience, so any related endpoints can be
+retrieved from the data itself withouth needing to build them manually.
 
 Whenever some error occurs, i.e. a status code greater than or equal to ``400`` is
 returned, a corresponding error object will be returned as well. This object always

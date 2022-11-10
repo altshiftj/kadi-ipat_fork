@@ -4,7 +4,7 @@ Overview
 ========
 
 This section is intended to give a brief overview about the general structure of
-Kadi4Mat's source code. Specifically, the focus lies on everything contained inside the
+|kadi|'s source code. Specifically, the focus lies on everything contained inside the
 ``kadi`` directory.
 
 .. _development-overview-assets:

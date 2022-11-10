@@ -4,7 +4,7 @@ Plugins
 =======
 
 This section describes how plugins can be developed to extend the functionality of
-Kadi4Mat without having to touch the main application code. As currently all first party
+|kadi| without having to touch the main application code. As currently all first party
 plugins are part of the main application package, all existing examples can be found in
 the :mod:`kadi.plugins` module. This also includes code not implemented as a separate
 plugin, but still using the plugin hooks.
@@ -12,7 +12,7 @@ plugin, but still using the plugin hooks.
 Plugin infrastructure
 ---------------------
 
-The plugin infrastructure in Kadi4Mat builds upon `pluggy
+The plugin infrastructure in |kadi| builds upon `pluggy
 <https://pluggy.readthedocs.io/en/stable>`__, a simple and flexible plugin system. It
 allows implementing different plugin interface functions, called hook specifications,
 which a plugin can choose to implement. Each hook will be called in certain places in
@@ -60,21 +60,18 @@ To see a list of all currently existing hook specifications, please refer to the
 :ref:`API reference <apiref-plugins-hooks>`.
 
 .. warning::
-    As long as Kadi4Mat is still in beta, hook specifications are still subject to
-    change. Once Kadi4Mat version **1.0.0+** is released, backwards incompatible changes
-    will only be done in major releases, if necessary, and deprecated hooks will be
-    marked accordingly.
+    As long as |kadi| is still in beta, hook specifications are still subject to change
+    without prior deprecation notice.
 
 Plugin API
 ----------
 
-As plugins might need to make use of Kadi4Mat's internal functionality in order to
+As plugins might need to make use of |kadi|'s internal functionality in order to
 properly implement any plugin hooks, a subset of the most relevant functions, classes
 and modules are available via the :mod:`kadi.plugins` module, as also shown in the
 example above. This module defines the public API that third party plugins may use
 without fear of unexpected breaking changes.
 
 .. warning::
-    As long as Kadi4Mat is still in beta, the public plugin API is still subject to
-    change. Once Kadi4Mat version **1.0.0+** is released, backwards incompatible changes
-    will only be done in major releases, if necessary.
+    As long as |kadi| is still in beta, the public plugin API is still subject to change
+    without prior deprecation notice.

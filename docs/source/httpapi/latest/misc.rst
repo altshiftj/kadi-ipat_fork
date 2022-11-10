@@ -3,6 +3,8 @@
 Miscellaneous
 =============
 
+.. include:: ../snippets/misc.rst
+
 GET
 ---
 

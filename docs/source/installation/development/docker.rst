@@ -41,7 +41,7 @@ Running the application
 -----------------------
 
 To initially start the application as well as all necessary services, the following
-script included in the Kadi4Mat source code can be used, which will first build all
+script included in the |kadi| source code can be used, which will first build all
 services and then start them in the background:
 
 .. code-block:: bash

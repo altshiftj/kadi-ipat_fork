@@ -3,10 +3,10 @@
 Backing up the application
 ==========================
 
-Aside from potentially backing up the installed application itself, including any
+Aside from backing up the installed application itself, or at least all of the important
 configuration files, it is important to regularly create backups of the database and
 locally stored files in production environments. The following sections highlight some
-useful tools and the relevant configuration values of Kadi4Mat in order to get started.
+useful tools and the relevant configuration values of |kadi| in order to get started.
 
 .. warning::
     In order to keep the database and file system used to store local files in sync,

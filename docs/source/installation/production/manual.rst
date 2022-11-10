@@ -11,12 +11,12 @@ machine.
     Please make sure that there are no existing users with this name on the machine
     where the installation is being performed.
 
-.. include:: ../_dependencies.rst
+.. include:: ../snippets/dependencies.rst
 
 Elasticsearch
 ~~~~~~~~~~~~~
 
-.. include:: ../_elasticsearch.rst
+.. include:: ../snippets/elasticsearch.rst
 
 Apache
 ~~~~~~
@@ -30,8 +30,8 @@ this, including all additionally required modules:
 
     sudo apt install apache2 libapache2-mod-proxy-uwsgi libapache2-mod-xsendfile
 
-Installing Kadi4Mat
--------------------
+Installing |kadi|
+-----------------
 
 Before installing the application, it is best to create a dedicated ``kadi`` user that
 the application and all required services will run under:
@@ -88,8 +88,8 @@ Kadi4Mat.**
 
 .. _installation-production-manual-configuration-kadi4mat:
 
-Kadi4Mat
-~~~~~~~~
+|kadi|
+~~~~~~
 
 While most of the application configuration values have usable defaults configured, some
 values need to be specified explicitly when using a production environment. For this, a
@@ -131,16 +131,16 @@ configuration file.
 .. code-block:: python3
 
     SQLALCHEMY_DATABASE_URI = "postgresql://kadi:<password>@localhost/kadi"
-    SMTP_HOST = "localhost"
-    SMTP_PASSWORD = ""
-    SMTP_PORT = 25
-    SMTP_USE_TLS = False
-    SMTP_USERNAME = ""
-    MAIL_NO_REPLY = "no-reply@kadi4mat.example.edu"
     STORAGE_PATH = "/opt/kadi/storage"
     MISC_UPLOADS_PATH = "/opt/kadi/uploads"
     SERVER_NAME = "kadi4mat.example.edu"
     SECRET_KEY = "<secret_key>"
+    SMTP_HOST = "localhost"
+    SMTP_PORT = 25
+    SMTP_USERNAME = ""
+    SMTP_PASSWORD = ""
+    SMTP_USE_TLS = False
+    MAIL_NO_REPLY = "no-reply@kadi4mat.example.edu"
 
 .. warning::
     Make sure to have a valid :ref:`configuration file <installation-configuration>`
@@ -186,15 +186,15 @@ when the system boots, the following commands can be used:
     sudo systemctl enable kadi-uwsgi
 
 Additionally, a logrotate config file can be created to make sure that any log files
-created by uWSGI are rotated and compressed once a week:
+created by uWSGI, found at ``/var/log/uwsgi``, are rotated and compressed once a week:
 
 .. code-block:: bash
 
     echo -e "/var/log/uwsgi/*.log {\n  copytruncate\n  compress\n  delaycompress\n  missingok\n  notifempty\n  rotate 10\n  weekly\n}" | sudo tee /etc/logrotate.d/uwsgi
 
-As uWSGI serves the actual Kadi4Mat application, potential errors will most likely end
-up in the uWSGI log files, unless they occur within a background task run via celery.
-All log files of uWSGI can be found at ``/var/log/uwsgi``.
+As uWSGI serves the actual |kadi| application, potential errors will most likely end up
+in these log files, unless they occur within a background task run via celery (as
+described later).
 
 .. _installation-production-manual-apache:
 
@@ -279,7 +279,7 @@ automatically when the system boots, the following commands can be used:
     sudo systemctl enable kadi-celery kadi-celerybeat
 
 Additionally, a logrotate config file can be created to make sure that any log files
-created by celery (in ``/var/log/celery``) are rotated and compressed once a week:
+created by celery, found at ``/var/log/celery``, are rotated and compressed once a week:
 
 .. code-block:: bash
 
@@ -302,13 +302,13 @@ Finally, all new and modified services have to be restarted:
 
     sudo systemctl restart apache2 kadi-uwsgi kadi-celery kadi-celerybeat
 
-Accessing Kadi4Mat
-------------------
+Accessing |kadi|
+----------------
 
-Kadi4Mat should now be reachable at ``https://<server_name>`` via any web client. Again,
+|kadi| should now be reachable at ``https://<server_name>`` via any web client. Again,
 the ``<server_name>`` placeholder has to be substituted with the actual name or IP of
 the host that was also configured via the Kadi configuration file as ``SERVER_NAME``.
 
-To be able to access Kadi4Mat from a different machine, make sure that any firewall that
+To be able to access |kadi| from a different machine, make sure that any firewall that
 may run on the server does not block access to ports 80 and 443, which are the default
 HTTP(S) ports.

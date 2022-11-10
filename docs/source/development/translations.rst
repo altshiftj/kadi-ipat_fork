@@ -77,7 +77,7 @@ Another thing that the key fallback allows is to automatically extract all trans
 strings using the `i18next-scanner <https://i18next.github.io/i18next-scanner/>`__
 utility, which uses the configuration as specified in ``i18next-scanner.config.js``. The
 tool can be used by running the ``i18n`` script exposed by the ``npm`` command. Note
-that ``npm`` needs access to the ``package.json`` file, see also :ref:`Managing frontend
+that npm needs access to the ``package.json`` file, see also :ref:`Managing frontend
 dependencies <development-general-frontend-dependencies>`.
 
 .. code-block:: bash

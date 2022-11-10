@@ -9,7 +9,7 @@ in running some of the listed dependencies in Docker containers, without losing 
 flexibility, please refer to the :ref:`hybrid <installation-development-hybrid>`
 installation as well.
 
-.. include:: ../_dependencies.rst
+.. include:: ../snippets/dependencies.rst
 
 Node.js
 ~~~~~~~
@@ -58,10 +58,10 @@ Elasticsearch
 
         kadi search reindex
 
-.. include:: ../_elasticsearch.rst
+.. include:: ../snippets/elasticsearch.rst
 
-Installing Kadi4Mat
--------------------
+Installing |kadi|
+-----------------
 
 To create and activate a new virtual environment for the application, the following
 commands can be used:
@@ -117,8 +117,8 @@ on.
 
 .. _installation-development-manual-configuration-kadi4mat:
 
-Kadi4Mat
-~~~~~~~~
+|kadi|
+~~~~~~
 
 In order for the application (or more specifically, its command line interface, as
 explained in the next section) to know which environment it should run in, the

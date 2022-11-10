@@ -102,9 +102,10 @@ html_logo = "_images/kadi_rtd.svg"
 # A custom favicon for the browser to use.
 html_favicon = "_images/favicon.ico"
 
-# Substitutions that will be available in every source file. Mostly used as a workaround
-# for dynamic content, since Sphinx does not support nested markup.
+# Substitutions that will be available in every source file. Some of these are used as a
+# workaround for dynamic content, since Sphinx does not support nested markup.
 rst_prolog = f"""
+.. |kadi| replace:: Kadi4Mat
 .. |install-script| replace:: https://gitlab.com/iam-cms/kadi/-/raw/v{release}/bin/install_production.sh
 .. |install-script-link| replace:: `here <https://gitlab.com/iam-cms/kadi/-/blob/v{release}/bin/install_production.sh>`__
 """

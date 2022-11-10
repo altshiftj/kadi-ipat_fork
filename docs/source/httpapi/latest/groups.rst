@@ -1,9 +1,7 @@
 Groups
 ======
 
-For more detailed information about the contents of the requested/returned
-representation of groups, see also :class:`.Group`. For possible role values, see also
-the :ref:`Miscellaneous <httpapi-latest-misc>` endpoints.
+.. include:: ../snippets/groups.rst
 
 GET
 ---

@@ -3,8 +3,8 @@
 Updating the application
 ========================
 
-This section describes how to update an existing Kadi4Mat installation. It is highly
-recommended to always keep a productive Kadi4Mat installation up to date.
+This section describes how to update an existing |kadi| installation. It is highly
+recommended to always keep a productive |kadi| installation up to date.
 
 Preparations
 ------------
@@ -17,7 +17,7 @@ Preparations
 **Before performing the update**, it is highly recommended to take a look at the
 :ref:`update notes <installation-production-update-notes>` below to be informed about
 any new installation requirements or other changes between versions. The current version
-that a Kadi4Mat installation uses can be retrieved in various ways:
+that a |kadi| installation uses can be retrieved in various ways:
 
 * Via the *Information* tab in the sysadmin web interface, which will also show whether
   the current version is up to date. See :ref:`Configuration
@@ -32,15 +32,14 @@ that a Kadi4Mat installation uses can be retrieved in various ways:
         kadi --version # Get the current Kadi version
 
 Please also check whether any third party :ref:`plugins <installation-plugins>` that may
-be used are still compatible with the new Kadi4Mat version to be installed, as plugin
-hook specifications and especially internal APIs of Kadi4Mat that a plugin might use are
-subject to change.
+be used are still compatible with the new |kadi| version to be installed, as plugin hook
+specifications and APIs of |kadi| that a plugin might use are subject to change.
 
 Performing the update
 ---------------------
 
-When updating Kadi4Mat, it is recommended to first stop the celery services and
-afterwards the web and application server:
+When updating |kadi|, it is recommended to first stop the celery services and afterwards
+the web and application server:
 
 .. code-block:: bash
 
@@ -70,10 +69,11 @@ Finally, all services can be started again:
 (Optional) Updating dependencies
 --------------------------------
 
-When also updating any dependencies Kadi4Mat relies on, additional update steps may be
+When (also) updating any dependencies |kadi| relies on, additional update steps may be
 required. Generally, please refer to the documentation of the respective dependency and
-make sure that the application has been backed up and is not running, as mentioned
-above.
+make sure that the application has been backed up. Depending on which kind of dependency
+should be updated, it might be necessary to stop the application beforehand, as
+explained above.
 
 For updating the used PostgreSQL version in particular, it is usually recommended to
 migrate existing data using the same procedure as when handling :ref:`database backups
@@ -96,8 +96,8 @@ Version 0.26.0
 ~~~~~~~~~~~~~~
 
 * Full-text search functionality was added for templates. In order to create the
-  corresponding search index and to add existing templates to it, the Kadi CLI can be
-  used:
+  corresponding search index and to add existing templates to it after updating, the
+  Kadi CLI can be used:
 
   .. code-block:: bash
 
@@ -196,8 +196,8 @@ Version 0.16.0
 
 * The existing search mappings for records, collections and groups were changed in order
   to improve exact matches and searches with short queries. To apply the new mappings in
-  existing installations, existing data has to be reindexed using the Kadi CLI by
-  running:
+  existing installations, existing data has to be reindexed after updating using the
+  Kadi CLI by running:
 
   .. code-block:: bash
 
@@ -234,8 +234,8 @@ Version 0.15.0
 * The Python package to use the PostgreSQL database ``psycopg2-binary`` was replaced
   with ``psycopg2``, as the former is not actually supposed to be used in productive
   environments. As the new package needs to be built from source, it requires some
-  additional build prerequisites. For existing installations, these can be installed via
-  APT by running the following command:
+  additional build prerequisites before updating. For existing installations, these can
+  be installed via APT by running the following command:
 
   .. code-block:: bash
 

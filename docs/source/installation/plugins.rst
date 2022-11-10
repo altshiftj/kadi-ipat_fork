@@ -4,9 +4,9 @@ Plugins
 =======
 
 This section explains how plugins can be installed and configured to extend the
-functionality of Kadi4Mat. It is recommended to have a working Kadi4Mat
-:ref:`installation <installation>` before reading through this section. For
-general information about configuring Kadi4Mat, please also see :ref:`Configuration
+functionality of |kadi|. It is recommended to have a working |kadi|
+:ref:`installation <installation>` before reading through this section. For general
+information about configuring |kadi|, please also see :ref:`Configuration
 <installation-configuration>`.
 
 Installing plugins
@@ -14,7 +14,7 @@ Installing plugins
 
 Plugins can either be part of the main application package or implemented as independent
 Python packages, which have to be installed separately in the same virtual environment
-that Kadi4Mat itself was installed in. In both cases, plugins are configured via the
+that |kadi| itself was installed in. In both cases, plugins are configured via the
 ``PLUGINS`` configuration value in the Kadi configuration file after they have been
 installed:
 
@@ -43,12 +43,12 @@ First party plugins
 -------------------
 
 Currently, all first party plugins are part of the main application package and are
-therefore available automatically after installing Kadi4Mat.
+therefore available automatically after installing |kadi|.
 
 Zenodo
 ~~~~~~
 
-The ``zenodo`` plugin allows users to connect their Kadi4Mat account to a `Zenodo
+The ``zenodo`` plugin allows users to connect their |kadi| account to a `Zenodo
 <https://zenodo.org>`__ account in order to upload records directly to the Zenodo
 repository. The following configuration values have to be specified when using this
 plugin:
@@ -66,12 +66,12 @@ plugin:
 The ``client_id`` and ``client_secret`` can be obtained directly via Zenodo by
 navigating to *Applications > Developer Applications* in the account settings page.
 Besides setting some metadata that will be displayed to users of the particular instance
-of Kadi4Mat, the following settings are necessary for the integration to work correctly:
+of |kadi|, the following settings are necessary for the integration to work correctly:
 
  * Redirect URIs: ``https://<base_url>/settings/services/authorize/zenodo``
  * Client type: ``Confidential``
 
-The ``<base_url>`` in the redirect URI value is the base URL of the Kadi4Mat instance to
+The ``<base_url>`` in the redirect URI value is the base URL of the |kadi| instance to
 use, e.g. ``kadi4mat.example.edu``, not the URL of the configured Zenodo instance.
 
 The ``base_url`` in the plugin config on the other hand specifies the URL of the Zenodo
@@ -84,7 +84,7 @@ InfluxDB
 
 The ``influxdb`` plugin allows sysadmins to configure one or more `InfluxDB
 <https://www.influxdata.com/>`__ instances, which allows users to query them through the
-API of Kadi4Mat. The following configuration values have to be specified when using this
+API of |kadi|. The following configuration values have to be specified when using this
 plugin:
 
 .. code-block:: python3
@@ -118,13 +118,13 @@ given instance, it is ignored and the global token is used instead.
 .. warning::
     Be careful which scopes and buckets are accessible with the provided global token.
 
-``groups`` allows specifying a single group ID or a list of group IDs within Kadi4Mat,
+``groups`` allows specifying a single group ID or a list of group IDs within |kadi|,
 which restricts access to the InfluxDB instance to these groups. It is recommended to
 only specify groups that are manageable by the sysadmin.
 
 Once set up, users will be able to configure their connection to an InfluxDB instance by
 providing a corresponding API token in their user preferences, which is stored encrypted
-in Kadi4Mat. Afterwards, the InfluxDB instance can be queried using the proxy endpoint
-``/api/influxdb/<name>/query?orgID=<orgID>`` of Kadi4Mat, with the ``<name>`` replaced
+in |kadi|. Afterwards, the InfluxDB instance can be queried using the proxy endpoint
+``/api/influxdb/<name>/query?orgID=<orgID>`` of |kadi|, with the ``<name>`` replaced
 by the corresponding identifier of the configured InfluxDB instance and the ``<orgID>``
 replaced by an organization ID within InfluxDB.

@@ -3,7 +3,7 @@
 Installation via setup script
 =============================
 
-The setup bash script to install Kadi4Mat can always be found on GitLab, e.g. the latest
+The setup bash script to install |kadi| can always be found on GitLab, e.g. the latest
 stable version is available |install-script-link|. It is supposed to be run on a freshly
 installed (virtual) machine.
 

@@ -1,10 +1,7 @@
 Templates
 =========
 
-For more detailed information about the contents of the requested/returned
-representation of templates, see also :class:`.Template` (and :attr:`.Template.data`).
-For possible role values, see also the :ref:`Miscellaneous <httpapi-latest-misc>`
-endpoints.
+.. include:: ../snippets/templates.rst
 
 GET
 ---

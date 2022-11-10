@@ -43,14 +43,19 @@
   </dd>
   <dt class="col-xl-2">{% trans %}Access tokens{% endtrans %}</dt>
   <dd class="col-xl-10">
-    {% trans a_open='<a href="{}" target="_blank" rel="noopener noreferrer"><strong>'
-                    .format(url_for("main.about")) | safe,
+    {% trans a_docs_open='<a href="{}" target="_blank" rel="noopener noreferrer"><strong>'
+                         .format(const.URL_RTD_LATEST) | safe,
+             a_api_open='<a href="{}" target="_blank" rel="noopener noreferrer"><strong>'
+                        .format(url_for("api.index")) | safe,
              a_close="</strong></a>" | safe,
+             api_link=url_for("api.index"),
              trimmed %}
       Creating a personal access token (PAT) gives access to the HTTP API that Kadi4Mat provides. This API makes it
       possible to programmatically interact with most of the resources that can be managed via the graphical user
       interface of Kadi4Mat by sending suitable HTTP requests to the different endpoints the API provides. Detailed
-      information about the API can be found in Kadi4Mat's {{ a_open }}documentation{{ a_close }}.
+      information about the API can be found in Kadi4Mat's {{ a_docs_open }}documentation{{ a_close }}. Some parts of
+      the API may also be tested out directly via the browser by navigating to {{ a_api_open }}{{ api_link }}{{ a_close
+      }}.
     {% endtrans %}
   </dd>
   <dt class="col-xl-2">{% trans %}Connected services{% endtrans %}</dt>

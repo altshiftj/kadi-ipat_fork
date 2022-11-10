@@ -338,7 +338,11 @@ def finish_upload(record_id, upload_id):
     "A file with the name of the upload already exists. The file will be returned as"
     " part of the error response as the ``file`` property.",
 )
-@status(413, "An upload quota was exceeded.")
+@status(
+    413,
+    "An upload quota was exceeded or the upload is too large to be uploaded via this"
+    " endpoint.",
+)
 @reqform(
     [
         ("storage_type", {"type": "String", "default": const.STORAGE_TYPE_LOCAL}),

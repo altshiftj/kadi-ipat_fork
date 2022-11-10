@@ -1,6 +1,6 @@
 .. _installation-development-python:
 
-.. include:: ../_python.rst
+.. include:: ../snippets/python.rst
 
 When using the :ref:`virtualenvwrapper <development-general-tools-virtualenvwrapper>`
 tool, the new environment can still be managed using the tool after initially creating

@@ -1,5 +1,5 @@
-Welcome to Kadi4Mat's documentation!
-====================================
+Welcome to |kadi|'s documentation!
+==================================
 
 |pypi| |license| |zenodo|
 
@@ -18,33 +18,36 @@ Welcome to Kadi4Mat's documentation!
 **Kadi4Mat** is the **Karlsruhe Data Infrastructure for Materials Science**, an open
 source software for managing research data.
 
-------------------------------------
+----
 
 This documentation is mainly focused on the administration and development of and with
-Kadi4Mat. It contains instructions on how to install and configure Kadi4Mat, some
-general topics about developing or contributing to Kadi4Mat, information about the HTTP
-API Kadi4Mat provides as well as an overview and API reference of the source code
-itself.
+|kadi|. It contains instructions on how to install, maintain and configure |kadi|, some
+general topics about developing or contributing to |kadi|, information about the HTTP
+API |kadi| provides as well as an overview and API reference of the source code itself.
 
-For more information about Kadi4Mat, especially from a user perspective, check out its
-`website <https://kadi.iam-cms.kit.edu>`__. The source code of the project can be found
-on `GitLab <https://gitlab.com/iam-cms/kadi>`__.
+For more end-user oriented information about |kadi|, including a public demo instance,
+check out its `website <https://kadi.iam-cms.kit.edu>`__. The source code of the project
+can be found on `GitLab <https://gitlab.com/iam-cms/kadi>`__.
+
+----
 
 .. toctree::
     :name: installation
-    :caption: Installation & Configuration
+    :caption: Installation & Maintenance
     :maxdepth: 1
 
     installation/production/index
     installation/development/index
-    installation/configuration
+    installation/configuration/index
     installation/plugins
 
-This chapter contains instructions on how to install, update and :ref:`configure
-<installation-configuration>` Kadi4Mat as well as its :ref:`plugins
+This chapter contains instructions on how to install, maintain and :ref:`configure
+<installation-configuration>` |kadi| as well as its :ref:`plugins
 <installation-plugins>`. For regular installations, please refer to the :ref:`production
 <installation-production>` instructions. For development installations, please refer to
 the :ref:`development <installation-development>` instructions.
+
+----
 
 .. toctree::
     :name: development
@@ -58,13 +61,15 @@ the :ref:`development <installation-development>` instructions.
     development/translations
     development/plugins
 
-This chapter covers various information about developing or contributing to Kadi4Mat.
+This chapter covers various information about developing or contributing to |kadi|.
 Before reading this chapter, make sure you have a working :ref:`development
 <installation-development>` environment. Some sections assume that a :ref:`manual
 <installation-development-manual>` or :ref:`hybrid <installation-development-hybrid>`
 development installation is being used, however, most aspects should also apply to
 :ref:`Docker <installation-development-docker>` installations with some variations and
 limitations.
+
+----
 
 .. toctree::
     :name: httpapi
@@ -74,16 +79,11 @@ limitations.
     httpapi/general
     httpapi/endpoints
 
-This chapter covers the HTTP API provided by Kadi4Mat, namely some :ref:`general
+This chapter covers the HTTP API provided by |kadi|, namely some :ref:`general
 <httpapi-general>` information as well as a list of all available API :ref:`endpoints
-<httpapi-endpoints>`. This API makes it possible to programmatically interact with most
-of the resources that can be managed via the graphical user interface of Kadi4Mat by
-sending suitable HTTP requests to the different endpoints the API provides.
+<httpapi-endpoints>`.
 
-.. tip::
-    In parallel to the API itself, a Python wrapper library called `kadi-apy
-    <https://kadi-apy.readthedocs.io/en/stable>`__ is also under development, which can
-    be used as an alternative to using the API directly.
+----
 
 .. toctree::
     :name: apiref
@@ -94,8 +94,10 @@ sending suitable HTTP requests to the different endpoints the API provides.
     apiref/modules
     apiref/plugins
 
-This chapter serves as an API reference for the source code of Kadi4Mat, currently
-focused on the backend code.
+This chapter serves as an API reference for the source code of |kadi|, currently focused
+on the backend code.
+
+----
 
 .. toctree::
     :name: release-history
