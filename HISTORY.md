@@ -8,6 +8,7 @@
   statistics overview.
 * Persistent IDs of record links and revisions are now shown (again) on their
   respective pages.
+* Added a preview for HDF5 files.
 
 **Changes**
 

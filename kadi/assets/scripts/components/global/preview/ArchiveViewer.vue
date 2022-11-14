@@ -13,15 +13,15 @@
    - limitations under the License. -->
 
 <template>
-  <div :class="{'card bg-light max-vh-75 overflow-auto': !isNested}">
-    <div :class="{'mt-3 mr-4': !isNested}">
-      <ul>
+  <div :class="{'card bg-light max-vh-75 overflow-auto': depth === 0}">
+    <div :class="{'mt-3 mr-4': depth === 0}">
+      <ul :style="listWidth">
         <li v-for="entry in entries_" :key="entry.id">
-          <div class="d-flex justify-content-between entry px-1" v-if="!entry.is_dir">
-            <div class="max-w-75">
+          <div class="entry d-flex justify-content-between px-1" v-if="!entry.is_dir">
+            <div class="wb-break-all">
               <i class="fa-solid fa-file"></i> {{ entry.name }}
             </div>
-            <small>{{ entry.size | filesize }}</small>
+            <small class="size text-right">{{ entry.size | filesize }}</small>
           </div>
           <div v-if="entry.is_dir">
             <collapse-item class="px-1"
@@ -30,7 +30,7 @@
                            :id="entry.id">
               <strong>{{ entry.name }}</strong>
             </collapse-item>
-            <archive-viewer class="collapse show" :id="entry.id" :entries="entry.children" :is-nested="true">
+            <archive-viewer class="collapse show" :id="entry.id" :entries="entry.children" :depth="depth + 1">
             </archive-viewer>
           </div>
         </li>
@@ -43,6 +43,10 @@
 .entry:hover {
   background-color: #dee6ed;
 }
+
+.size {
+  min-width: 100px;
+}
 </style>
 
 <script>
@@ -54,9 +58,14 @@ export default {
   },
   props: {
     entries: Array,
-    isNested: {
-      type: Boolean,
-      default: false,
+    depth: {
+      type: Number,
+      default: 0,
+    },
+  },
+  computed: {
+    listWidth() {
+      return `min-width: ${Math.max(600 - (50 * this.depth), 300)}px`;
     },
   },
   mounted() {

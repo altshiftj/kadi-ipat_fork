@@ -13,9 +13,14 @@
 # limitations under the License.
 import base64
 import csv
+import tarfile
+import zipfile
+from collections import OrderedDict
 from io import BytesIO
 
 import charset_normalizer
+import h5py
+import numpy as np
 from flask import current_app
 from flask import json
 from flask import send_file
@@ -23,119 +28,8 @@ from PIL import Image
 
 import kadi.lib.constants as const
 from .files import open_file
-from kadi.lib.archives import get_archive_contents
 from kadi.lib.web import url_for
 from kadi.plugins.core import run_hook
-
-
-def preview_file(file):
-    """Send a file to a client for previewing in a browser.
-
-    Note that this can potentially pose a security risk, so this should only be used for
-    files that are safe for displaying. Uses the content-based MIME type of the file to
-    set the content type of the response (see :attr:`.File.magic_mimetype`).
-
-    :param file: The :class:`.File` to send to the client.
-    :return: The response object.
-    """
-    storage = file.storage
-    filepath = storage.create_filepath(str(file.id))
-
-    # See ".files.download_file" for why we use a file path here and why the conditional
-    # flag is set as it is.
-    return send_file(
-        filepath,
-        mimetype=file.magic_mimetype,
-        download_name=file.name,
-        etag=False,
-        conditional=current_app.environment == const.ENV_DEVELOPMENT,
-    )
-
-
-def _get_file_encoding(file):
-    encoding = None
-
-    with open_file(file, mode="rb") as f:
-        # Limit the amount of bytes to use for the encoding detection, as it may be
-        # quite slow otherwise.
-        result = charset_normalizer.detect(f.read(16_384))
-
-        if result["encoding"] is not None:
-            # Fall back to UTF-8 if the confidence is not high enough.
-            encoding = result["encoding"] if result["confidence"] > 0.5 else "utf-8"
-
-    return encoding
-
-
-def _get_text_data(file):
-    encoding = _get_file_encoding(file)
-
-    if encoding is None:
-        return None
-
-    try:
-        with open_file(file, mode="r", encoding=encoding) as f:
-            return {"data": f.read(100_000), "encoding": encoding}
-    except:
-        return None
-
-
-def _get_csv_preview(data, encoding):
-    rows = []
-    sniffer = csv.Sniffer()
-
-    try:
-        dialect = sniffer.sniff(data)
-        has_header = sniffer.has_header(data)
-
-        for row in csv.reader(data.splitlines(), dialect=dialect):
-            # Ignore completely empty rows.
-            if len(row) > 0:
-                rows.append(row)
-
-            if len(rows) >= 100:
-                break
-    except:
-        return None
-
-    return {"rows": rows, "encoding": encoding, "has_header": has_header}
-
-
-def _get_image_preview(file):
-    image_data = BytesIO()
-
-    with open_file(file) as f:
-        try:
-            with Image.open(f) as image:
-                # Special handling to support 16 bit TIFF images.
-                if image.format == "TIFF" and image.mode == "I;16":
-                    image = image.point(lambda i: i * (1 / 256)).convert("L")
-
-                image.thumbnail((1_024, 1_024))
-                image.save(image_data, format="PNG")
-
-            image_data = base64.b64encode(image_data.getvalue()).decode()
-        except:
-            return None
-
-    return f"data:image/png;base64,{image_data}"
-
-
-def _get_json_preview(file):
-    encoding = _get_file_encoding(file)
-
-    if encoding is None:
-        return None
-
-    try:
-        with open_file(file, mode="r", encoding=encoding) as f:
-            return {"json": json.load(f), "encoding": encoding}
-    except:
-        return None
-
-
-def _get_text_preview(data, encoding):
-    return {"lines": data.rstrip().splitlines(), "encoding": encoding}
 
 
 # Prefix of the (OpenXML based) MS office MIME types.
@@ -186,10 +80,12 @@ def get_builtin_preview_data(file):
     if file.mimetype in IGNORED_MIMETYPES:
         return None
 
-    # Archive preview, which consists of a list of archive contents.
+    # Archive preview, which consists of a hierarchical list of contents and metadata.
     if file.magic_mimetype in ARCHIVE_MIMETYPES:
-        filepath = file.storage.create_filepath(str(file.id))
-        return "archive", get_archive_contents(filepath, file.magic_mimetype)
+        archive_data = _get_archive_preview(file)
+
+        if archive_data is not None:
+            return "archive", archive_data
 
     # Audio preview, which just returns the download link of the file.
     if file.magic_mimetype in AUDIO_MIMETYPES:
@@ -214,6 +110,13 @@ def get_builtin_preview_data(file):
         return "excel", url_for(
             "api.download_file", record_id=file.record_id, file_id=file.id
         )
+
+    # HDF5 preview, which consists of a hierarchical list of contents and metadata.
+    if file.magic_mimetype == "application/x-hdf":
+        hdf_data = _get_hdf_preview(file)
+
+        if hdf_data is not None:
+            return "hdf", hdf_data
 
     # Image preview for images that can be previewed directly, in which case the direct
     # preview link to the file is returned.
@@ -326,3 +229,255 @@ def get_preview_data(file, use_fallback=True):
             return "text", _get_text_preview(text_data["data"], text_data["encoding"])
 
     return preview_data
+
+
+def preview_file(file):
+    """Send a file to a client for previewing in a browser.
+
+    Note that this can potentially pose a security risk, so this should only be used for
+    files that are safe for displaying. Uses the content-based MIME type of the file to
+    set the content type of the response (see :attr:`.File.magic_mimetype`).
+
+    :param file: The :class:`.File` to send to the client.
+    :return: The response object.
+    """
+    storage = file.storage
+    filepath = storage.create_filepath(str(file.id))
+
+    # See ".files.download_file" for why we use a file path here and why the conditional
+    # flag is set as it is.
+    return send_file(
+        filepath,
+        mimetype=file.magic_mimetype,
+        download_name=file.name,
+        etag=False,
+        conditional=current_app.environment == const.ENV_DEVELOPMENT,
+    )
+
+
+def _archive_contents_to_list(contents):
+    results = []
+
+    for name, content in contents.items():
+        item = {"name": name, **content}
+
+        if content["is_dir"]:
+            item["children"] = _archive_contents_to_list(item["children"])
+
+        results.append(item)
+
+    return sorted(results, key=lambda item: (not item["is_dir"], item["name"]))
+
+
+def _get_archive_preview(file):
+    filepath = file.storage.create_filepath(str(file.id))
+    entries = []
+
+    if file.magic_mimetype == "application/zip":
+        try:
+            with zipfile.ZipFile(filepath) as zip_file:
+                entries = zip_file.infolist()[:250]
+
+        except zipfile.BadZipFile:
+            return None
+    else:
+        try:
+            with tarfile.open(filepath) as tar_file:
+                num_entries = 0
+
+                for entry in tar_file:
+                    entries.append(entry)
+                    num_entries += 1
+
+                    if num_entries >= 250:
+                        break
+
+        except tarfile.TarError:
+            return None
+
+    contents = OrderedDict()
+
+    for entry in entries:
+        if isinstance(entry, zipfile.ZipInfo):
+            is_dir = entry.filename.endswith("/")
+            size = entry.file_size
+            items = entry.filename.split("/")
+
+            if not is_dir:
+                name = items[-1]
+                parents = items[:-1]
+            else:
+                name = items[-2]
+                parents = items[:-2]
+
+        elif isinstance(entry, tarfile.TarInfo):
+            is_dir = entry.isdir()
+            size = entry.size
+            items = entry.name.split("/")
+            name = items[-1]
+            parents = items[:-1]
+
+        current_dir = contents
+
+        for parent in parents:
+            if parent not in current_dir:
+                # Depending on how the archive was created, not all directories might be
+                # listed separately.
+                current_dir[parent] = {"is_dir": True, "children": OrderedDict()}
+
+            current_dir = current_dir[parent]["children"]
+
+        # Depending on how the archive was created, some entries might be listed
+        # multiple times.
+        if name in current_dir:
+            continue
+
+        current_dir[name] = {"is_dir": is_dir}
+
+        if not is_dir:
+            current_dir[name]["size"] = size
+        else:
+            current_dir[name]["children"] = OrderedDict()
+
+    return _archive_contents_to_list(contents)
+
+
+def _get_file_encoding(file):
+    encoding = None
+
+    with open_file(file, mode="rb") as f:
+        # Limit the amount of bytes to use for the encoding detection, as it may be
+        # quite slow otherwise.
+        result = charset_normalizer.detect(f.read(16_384))
+
+        if result["encoding"] is not None:
+            # Fall back to UTF-8 if the confidence is not high enough.
+            encoding = result["encoding"] if result["confidence"] > 0.5 else "utf-8"
+
+    return encoding
+
+
+def _get_text_data(file):
+    encoding = _get_file_encoding(file)
+
+    if encoding is None:
+        return None
+
+    try:
+        with open_file(file, mode="r", encoding=encoding) as f:
+            return {"data": f.read(100_000), "encoding": encoding}
+    except:
+        return None
+
+
+def _get_csv_preview(data, encoding):
+    rows = []
+    sniffer = csv.Sniffer()
+
+    try:
+        dialect = sniffer.sniff(data)
+        has_header = sniffer.has_header(data)
+
+        for row in csv.reader(data.splitlines(), dialect=dialect):
+            # Ignore completely empty rows.
+            if len(row) > 0:
+                rows.append(row)
+
+            if len(rows) >= 100:
+                break
+    except:
+        return None
+
+    return {"rows": rows, "encoding": encoding, "has_header": has_header}
+
+
+def _convert_hdf_attr(attr):
+    if isinstance(attr, np.ndarray):
+        attrs = []
+
+        for _attr in attr:
+            attrs.append(_convert_hdf_attr(_attr))
+
+        return attrs
+
+    try:
+        attr = attr.item()
+
+        if isinstance(attr, bytes):
+            attr = attr.decode()
+
+        return attr
+    except:
+        return str(attr)
+
+
+def _get_hdf_contents(h5_file):
+    entry = {
+        "name": h5_file.name.split("/")[-1] or "/",
+        "is_group": False,
+        "attrs": {},
+    }
+
+    for key, value in h5_file.attrs.items():
+        entry["attrs"][key] = _convert_hdf_attr(value)
+
+    if isinstance(h5_file, h5py.Group):
+        entry["is_group"] = True
+        entry["children"] = []
+
+        for value in h5_file.values():
+            entry["children"].append(_get_hdf_contents(value))
+
+    else:
+        entry["meta"] = {}
+
+        for attr in ["dtype", "ndim", "shape", "maxshape", "size", "nbytes"]:
+            entry["meta"][attr] = str(getattr(h5_file, attr, ""))
+
+    return entry
+
+
+def _get_hdf_preview(file):
+    with open_file(file) as f:
+        try:
+            h5_file = h5py.File(f)
+            return [_get_hdf_contents(h5_file)]
+        except:
+            return None
+
+
+def _get_image_preview(file):
+    image_data = BytesIO()
+
+    with open_file(file) as f:
+        try:
+            with Image.open(f) as image:
+                # Special handling to support 16 bit TIFF images.
+                if image.format == "TIFF" and image.mode == "I;16":
+                    image = image.point(lambda i: i * (1 / 256)).convert("L")
+
+                image.thumbnail((1_024, 1_024))
+                image.save(image_data, format="PNG")
+
+            image_data = base64.b64encode(image_data.getvalue()).decode()
+        except:
+            return None
+
+    return f"data:image/png;base64,{image_data}"
+
+
+def _get_json_preview(file):
+    encoding = _get_file_encoding(file)
+
+    if encoding is None:
+        return None
+
+    try:
+        with open_file(file, mode="r", encoding=encoding) as f:
+            return {"json": json.load(f), "encoding": encoding}
+    except:
+        return None
+
+
+def _get_text_preview(data, encoding):
+    return {"lines": data.rstrip().splitlines(), "encoding": encoding}

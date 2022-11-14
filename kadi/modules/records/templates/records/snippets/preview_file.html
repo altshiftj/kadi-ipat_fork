@@ -30,6 +30,9 @@
                 :max-file-size="{{ config['PREVIEW_MAX_SIZE'] }}">
   </excel-viewer>
 </div>
+<div v-if="previewData.type === 'hdf'">
+  <hdf-viewer :entries="previewData.data"></hdf-viewer>
+</div>
 <div v-if="previewData.type === 'image'">
   <builtin-viewer :preview-type="previewData.type"
                   :url="previewData.data"

@@ -23,12 +23,6 @@ API
 .. automodule:: kadi.lib.api.utils
     :members:
 
-Archives
---------
-
-.. automodule:: kadi.lib.archives
-    :members:
-
 Cache
 -----
 
