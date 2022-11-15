@@ -335,8 +335,9 @@ def finish_upload(record_id, upload_id):
 )
 @status(
     409,
-    "A file with the name of the upload already exists. The file will be returned as"
-    " part of the error response as the ``file`` property.",
+    "A file with the name of the upload already exists and ``replace_file`` is not"
+    " ``true``. The file will be returned as part of the error response as the ``file``"
+    " property.",
 )
 @status(
     413,
@@ -364,7 +365,8 @@ def upload_file(id):
 
     This endpoint can be used to directly upload files smaller than the configured
     ``UPLOAD_CHUNKED_BOUNDARY`` (which defaults to 50 MB), but it does not support
-    resumable uploads.
+    resumable uploads. Note that compared to chunked uploads, this endpoint can also be
+    used to directly update the data of existing files.
     """
     check_max_content_length()
 
