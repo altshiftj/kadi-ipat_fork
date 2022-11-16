@@ -97,6 +97,7 @@ def ls():
     "--model",
     "tablename",
     help="The name of a searchable model whose index should be rebuilt.",
+    type=click.Choice(["record", "collection", "template", "group"]),
 )
 @click.option("--i-am-sure", is_flag=True)
 def reindex(tablename, i_am_sure):
