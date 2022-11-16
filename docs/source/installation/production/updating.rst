@@ -38,13 +38,12 @@ specifications and APIs of |kadi| that a plugin might use are subject to change.
 Performing the update
 ---------------------
 
-When updating |kadi|, it is recommended to first stop the celery services and afterwards
-the web and application server:
+When updating |kadi|, it is recommended to first stop the celery services as well as the
+web and application server:
 
 .. code-block:: bash
 
-    sudo systemctl stop kadi-celery kadi-celerybeat
-    sudo systemctl stop apache2 kadi-uwsgi
+    sudo systemctl stop apache2 kadi-uwsgi kadi-celery kadi-celerybeat
 
 Afterwards, the application can be updated:
 
