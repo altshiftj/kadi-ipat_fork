@@ -33,10 +33,7 @@
                 <div class="row mb-2 mb-sm-0">
                   <div class="col-sm-7">
                     <small>
-                      <i class="fa-solid mr-1"
-                         :class="{'fa-lock': resource.visibility === 'private',
-                                  'fa-lock-open': resource.visibility === 'public'}">
-                      </i>
+                      <resource-visibility :visibility="resource.visibility"></resource-visibility>
                     </small>
                     <strong :class="{'mr-2': resource.type}">{{ resource.title }}</strong>
                     <span class="badge badge-primary badge-mt-minus font-weight-normal" v-if="resource.type">

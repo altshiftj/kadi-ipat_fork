@@ -31,10 +31,7 @@
                v-if="props.item._links.image">
           <p>
             <small>
-              <i class="fa-solid mr-1"
-                 :class="{'fa-lock': props.item.visibility === 'private',
-                          'fa-lock-open': props.item.visibility === 'public'}">
-              </i>
+              <resource-visibility :visibility="props.item.visibility"></resource-visibility>
             </small>
             <strong class="wb-break-all">{{ props.item.title }}</strong>
             <br>

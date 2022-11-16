@@ -21,9 +21,7 @@
       <span v-else>{{ resource.type | truncate(25) }}</span>
     </span>
     <small>
-      <i class="fa-solid mr-1"
-         :class="{'fa-lock': resource.visibility === 'private', 'fa-lock-open': resource.visibility === 'public'}">
-      </i>
+      <resource-visibility :visibility="resource.visibility"></resource-visibility>
     </small>
     <strong class="wb-break-all">{{ resource.title }}</strong>
     <br>

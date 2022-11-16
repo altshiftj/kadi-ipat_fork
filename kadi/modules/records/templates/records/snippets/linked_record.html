@@ -22,7 +22,7 @@
       {% endif %}
 
       <small>
-        <i class="fa-solid mr-1 {% if record.visibility == 'public' %}fa-lock-open{% else %}fa-lock{% endif %}"></i>
+        <resource-visibility visibility="{{ record.visibility }}"></resource-visibility>
       </small>
       <strong class="wb-break-all">{{ record.title }}</strong>
       <br>

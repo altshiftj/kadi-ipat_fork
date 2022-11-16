@@ -165,7 +165,7 @@ pre {
   color: $primary;
 }
 
-// To be used for buttons/links/etc. that should still be clickable inside a stretched link.
+// To be used for buttons, links, tooltips, etc. that should still be clickable inside a stretched link.
 .elevated {
   position: relative;
   z-index: 2;
