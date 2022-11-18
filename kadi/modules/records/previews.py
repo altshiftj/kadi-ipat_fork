@@ -69,6 +69,15 @@ STL_MIMETYPES = [
     "model/x.stl-binary",
 ]
 
+# Maximum amount of entries for archive-like previews.
+MAX_ARCHIVE_ENTRIES = 250
+# Maximum amount of rows for CSV previews.
+MAX_CSV_ROWS = 250
+# Maximum amount of chars to read for text-based previews.
+MAX_TEXT_CHARS = 100_000
+# Maximum width/height for image thumbnails.
+MAX_THUMBNAIL_RESOLUTION = 1_024
+
 
 def get_builtin_preview_data(file):
     """Get the preview data of a file based on all built-in preview types.
@@ -80,7 +89,7 @@ def get_builtin_preview_data(file):
     if file.mimetype in IGNORED_MIMETYPES:
         return None
 
-    # Archive preview, which consists of a hierarchical list of contents and metadata.
+    # Archive preview, which consists of a hierarchical list of entries and metadata.
     if file.magic_mimetype in ARCHIVE_MIMETYPES:
         archive_data = _get_archive_preview(file)
 
@@ -111,7 +120,7 @@ def get_builtin_preview_data(file):
             "api.download_file", record_id=file.record_id, file_id=file.id
         )
 
-    # HDF5 preview, which consists of a hierarchical list of contents and metadata.
+    # HDF5 preview, which consists of a hierarchical list of entries and metadata.
     if file.magic_mimetype == "application/x-hdf":
         hdf_data = _get_hdf_preview(file)
 
@@ -255,14 +264,14 @@ def preview_file(file):
     )
 
 
-def _archive_contents_to_list(contents):
+def _archive_entries_to_list(entries):
     results = []
 
-    for name, content in contents.items():
-        item = {"name": name, **content}
+    for name, entry in entries.items():
+        item = {"name": name, **entry}
 
-        if content["is_dir"]:
-            item["children"] = _archive_contents_to_list(item["children"])
+        if entry["is_dir"]:
+            item["children"] = _archive_entries_to_list(item["children"])
 
         results.append(item)
 
@@ -271,53 +280,53 @@ def _archive_contents_to_list(contents):
 
 def _get_archive_preview(file):
     filepath = file.storage.create_filepath(str(file.id))
-    entries = []
+    infolist = []
 
     if file.magic_mimetype == "application/zip":
         try:
             with zipfile.ZipFile(filepath) as zip_file:
-                entries = zip_file.infolist()[:250]
+                infolist = zip_file.infolist()[:MAX_ARCHIVE_ENTRIES]
 
         except zipfile.BadZipFile:
             return None
     else:
         try:
             with tarfile.open(filepath) as tar_file:
-                num_entries = 0
+                num_items = 0
 
-                for entry in tar_file:
-                    entries.append(entry)
-                    num_entries += 1
+                for item in tar_file:
+                    infolist.append(item)
+                    num_items += 1
 
-                    if num_entries >= 250:
+                    if num_items >= MAX_ARCHIVE_ENTRIES:
                         break
 
         except tarfile.TarError:
             return None
 
-    contents = OrderedDict()
+    entries = OrderedDict()
 
-    for entry in entries:
-        if isinstance(entry, zipfile.ZipInfo):
-            is_dir = entry.filename.endswith("/")
-            size = entry.file_size
-            items = entry.filename.split("/")
+    for item in infolist:
+        if isinstance(item, zipfile.ZipInfo):
+            is_dir = item.filename.endswith("/")
+            size = item.file_size
+            parts = item.filename.split("/")
 
             if not is_dir:
-                name = items[-1]
-                parents = items[:-1]
+                name = parts[-1]
+                parents = parts[:-1]
             else:
-                name = items[-2]
-                parents = items[:-2]
+                name = parts[-2]
+                parents = parts[:-2]
 
-        elif isinstance(entry, tarfile.TarInfo):
-            is_dir = entry.isdir()
-            size = entry.size
-            items = entry.name.split("/")
-            name = items[-1]
-            parents = items[:-1]
+        elif isinstance(item, tarfile.TarInfo):
+            is_dir = item.isdir()
+            size = item.size
+            parts = item.name.split("/")
+            name = parts[-1]
+            parents = parts[:-1]
 
-        current_dir = contents
+        current_dir = entries
 
         for parent in parents:
             if parent not in current_dir:
@@ -339,7 +348,7 @@ def _get_archive_preview(file):
         else:
             current_dir[name]["children"] = OrderedDict()
 
-    return _archive_contents_to_list(contents)
+    return _archive_entries_to_list(entries)
 
 
 def _get_file_encoding(file):
@@ -365,7 +374,7 @@ def _get_text_data(file):
 
     try:
         with open_file(file, mode="r", encoding=encoding) as f:
-            return {"data": f.read(100_000), "encoding": encoding}
+            return {"data": f.read(MAX_TEXT_CHARS), "encoding": encoding}
     except:
         return None
 
@@ -383,7 +392,7 @@ def _get_csv_preview(data, encoding):
             if len(row) > 0:
                 rows.append(row)
 
-            if len(rows) >= 100:
+            if len(rows) >= MAX_CSV_ROWS:
                 break
     except:
         return None
@@ -411,12 +420,15 @@ def _convert_hdf_attr(attr):
         return str(attr)
 
 
-def _get_hdf_contents(h5_file):
+def _get_hdf_entries(h5_file, entry_count=0):
     entry = {
         "name": h5_file.name.split("/")[-1] or "/",
         "is_group": False,
         "attrs": {},
     }
+
+    # Record the total amount of entries, taking into account the recursion.
+    entry_count += 1
 
     for key, value in h5_file.attrs.items():
         entry["attrs"][key] = _convert_hdf_attr(value)
@@ -426,7 +438,11 @@ def _get_hdf_contents(h5_file):
         entry["children"] = []
 
         for value in h5_file.values():
-            entry["children"].append(_get_hdf_contents(value))
+            if entry_count >= MAX_ARCHIVE_ENTRIES:
+                break
+
+            new_entry, entry_count = _get_hdf_entries(value, entry_count=entry_count)
+            entry["children"].append(new_entry)
 
     else:
         entry["meta"] = {}
@@ -434,14 +450,15 @@ def _get_hdf_contents(h5_file):
         for attr in ["dtype", "ndim", "shape", "maxshape", "size", "nbytes"]:
             entry["meta"][attr] = str(getattr(h5_file, attr, ""))
 
-    return entry
+    return entry, entry_count
 
 
 def _get_hdf_preview(file):
     with open_file(file) as f:
         try:
             h5_file = h5py.File(f)
-            return [_get_hdf_contents(h5_file)]
+            hdf_data = _get_hdf_entries(h5_file)[0]
+            return [hdf_data]
         except:
             return None
 
@@ -456,7 +473,7 @@ def _get_image_preview(file):
                 if image.format == "TIFF" and image.mode == "I;16":
                     image = image.point(lambda i: i * (1 / 256)).convert("L")
 
-                image.thumbnail((1_024, 1_024))
+                image.thumbnail((MAX_THUMBNAIL_RESOLUTION, MAX_THUMBNAIL_RESOLUTION))
                 image.save(image_data, format="PNG")
 
             image_data = base64.b64encode(image_data.getvalue()).decode()
