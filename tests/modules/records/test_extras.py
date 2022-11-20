@@ -375,7 +375,6 @@ def test_extra_schema_error(data, is_template):
     "data,is_valid,result,formdata",
     [
         (None, True, [], []),
-        ("[", False, "Invalid JSON data.", []),
         (
             [{"type": "str", "key": "test"}],
             True,

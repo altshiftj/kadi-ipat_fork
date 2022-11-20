@@ -15,22 +15,19 @@
 <submission-form>
   {{ render_csrf() }}
 
-  <dynamic-select-field endpoint="{{ url_for('api.select_users') }}"
-                        placeholder="{% trans %}Search for users{% endtrans %}"
-                        :field="{{ members_form.users }}"
-                        :request-params="{resource_type: 'group', resource_id: {{ group.id }}}"
-                        :multiple="true">
-  </dynamic-select-field>
-  <select-field :field="{{ members_form.role }}"></select-field>
+  <roles-field users-endpoint="{{ url_for('api.select_users') }}"
+               :user-request-params="{resource_type: 'group', resource_id: {{ group.id }}}"
+               :field="{{ members_form.roles }}">
+  </roles-field>
   <div class="d-flex justify-content-between">
     <submit-field :field="{{ members_form.submit }}"></submit-field>
     <roles-popover :roles="{{ get_object_roles('group') | escaped_json }}"></roles-popover>
   </div>
 </submission-form>
 <hr>
-<resource-permissions-editor title="{% trans %}Members{% endtrans %}"
-                             placeholder="{% trans %}No members.{% endtrans %}"
-                             endpoint="{{ url_for('api.get_group_members', id=group.id, exclude=[group.user_id]) }}"
-                             :roles="{{ get_object_roles('group') | escaped_json }}"
-                             :per-page="10">
-</resource-permissions-editor>
+<resource-roles-editor title="{% trans %}Members{% endtrans %}"
+                       placeholder="{% trans %}No members.{% endtrans %}"
+                       endpoint="{{ url_for('api.get_group_members', id=group.id, exclude=[group.user_id]) }}"
+                       :roles="{{ get_object_roles('group') | escaped_json }}"
+                       :per-page="10">
+</resource-roles-editor>

@@ -17,11 +17,8 @@ import kadi.lib.constants as const
 from .utils import add_link
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import add_role
-from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.core import remove_role
-from kadi.lib.permissions.utils import get_group_roles
-from kadi.lib.permissions.utils import get_user_roles
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 
@@ -52,98 +49,50 @@ def add_links(relationship, model, resource_ids, user=None):
             pass
 
 
-def add_roles(model, subject_ids, resource, role_name, user=None):
-    """Convenience function to add an existing role to users or groups.
+def update_roles(resource, roles, user=None):
+    """Convenience function to update roles of users and groups.
 
     For ease of use in view functions. Uses
-    :func:`kadi.lib.permissions.core.add_role` but silently ignores any errors.
+    :func:`kadi.lib.permissions.core.remove_role` and
+    :func:`kadi.lib.permissions.core.add_role`, but silently ignores any errors.
 
-    :param model: The model of the subject. One of :class:`.User` or :class:`.Group`.
-    :param subject_ids: A list of subject IDs that the role should be added to.
-    :param resource: The resource the role refers to, an instance of :class:`.Record`,
+    :param resource: The resource the roles refer to, an instance of :class:`.Record`,
         :class:`.Collection`, :class:`.Template` or :class:`.Group`.
+    :param roles: A list of dictionaries containing the type, ID and role name of each
+        subject whose role should be updated, which needs to correspond to the structure
+        of :class:`.RolesField`.
     :param user: (optional) The user performing the operation. Defaults to the current
         user.
-    :param role_name: See :func:`kadi.lib.permissions.core.add_role`.
     """
     user = user if user is not None else current_user
 
-    if model == Group:
-        subjects_query = get_permitted_objects(user, "read", "group")
-    else:
-        subjects_query = model.query
+    for role_meta in roles:
+        subject = None
 
-    subjects_query = subjects_query.filter(
-        model.id.in_(subject_ids), model.state == const.MODEL_STATE_ACTIVE
-    )
+        if role_meta["subject_type"] == "user":
+            subject = User.query.get_active(role_meta["subject_id"])
 
-    for subject in subjects_query:
-        # If the subjects contain the creator of a resource, nothing will happen as they
-        # have a role already, so no special handling is needed.
-        try:
-            add_role(subject, resource.__tablename__, resource.id, role_name)
-        except ValueError:
-            pass
+        # Groups can currently not have roles in other groups.
+        elif not isinstance(resource, Group):
+            group = Group.query.get_active(role_meta["subject_id"])
 
+            # Only groups readable by the given user can be granted roles.
+            if group is not None and has_permission(user, "read", "group", group.id):
+                subject = group
 
-def remove_roles(model, subject_ids, resource):
-    """Convenience function to remove roles of users or groups.
+        if subject is not None:
+            # Do nothing if the subject is the creator of the resource.
+            if subject == resource.creator:
+                continue
 
-    For ease of use in view functions. Uses
-    :func:`kadi.lib.permissions.core.remove_role`. Note that in case of users, the
-    resource creator's role will always stay intact.
-
-    :param model: The model of the subject. One of :class:`.User` or :class:`.Group`.
-    :param subject_ids: A list of subject IDs that the role should be removed from.
-    :param resource: The resource the role refers to, an instance of :class:`.Record`,
-        :class:`.Collection`, :class:`.Template` or :class:`.Group`.
-    """
-    subjects = model.query.filter(model.id.in_(subject_ids))
-
-    for subject in subjects:
-        if not isinstance(subject, User) or subject != resource.creator:
+            # Always remove any roles first. This also allows easily changing existing
+            # roles, if applicable.
             remove_role(subject, resource.__tablename__, resource.id)
 
-
-def copy_roles(resource, resource_id):
-    """Convenience function to copy the roles of another resource.
-
-    For ease of use in view functions. The creator of the given resource needs
-    permission to read the resource to copy the roles from. Additionally, only group
-    roles of groups that the creator can read are copied.
-
-    :param resource: The resource the new roles should be added to. An instance of
-        :class:`.Record` or :class:`.Collection`.
-    :param resource_id: The ID of the resource to copy the roles from. The type of this
-        object will always be the same than the one of ``resource``.
-    """
-    if resource_id is None:
-        return
-
-    object_name = resource.__tablename__
-    copied_resource = resource.__class__.query.get_active(resource_id)
-
-    if copied_resource is None or not has_permission(
-        resource.creator, "read", object_name, copied_resource.id
-    ):
-        return
-
-    # The resource creator does not need to be filtered out, as they should already have
-    # a role, which will not be overwritten when using "add_role".
-    user_roles_query = get_user_roles(object_name, object_id=copied_resource.id)
-
-    for user, role in user_roles_query:
-        add_role(user, object_name, resource.id, role.name)
-
-    # Limit the copied group roles to groups that the creator can at least read.
-    group_roles_query = get_group_roles(
-        object_name, object_id=copied_resource.id
-    ).filter(
-        Group.id.in_(
-            get_permitted_objects(resource.creator, "read", "group").with_entities(
-                Group.id
-            )
-        )
-    )
-    for group, role in group_roles_query:
-        add_role(group, object_name, resource.id, role.name)
+            if role_meta["role"] is not None:
+                try:
+                    add_role(
+                        subject, resource.__tablename__, resource.id, role_meta["role"]
+                    )
+                except ValueError:
+                    pass

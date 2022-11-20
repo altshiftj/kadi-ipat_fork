@@ -28,7 +28,6 @@ from kadi.lib.forms import JSONField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import StringField
-from kadi.lib.forms import TagsField
 from kadi.lib.forms import UTCDateTimeField
 from kadi.modules.records.models import Record
 
@@ -67,32 +66,6 @@ def test_dynamic_multi_select_field(data, is_valid, result):
 
     assert form.validate() is is_valid
     assert form.test.data == result
-
-
-@pytest.mark.parametrize(
-    "data,is_valid,result",
-    [
-        (None, True, []),
-        ({"test": [" A ", "a", "a   b"]}, True, ["a", "a b"]),
-        ({"test": ["abcd"]}, False, "Tags cannot be longer than 3 characters."),
-        ({"test": [" "]}, False, "Tags must not be empty."),
-    ],
-)
-def test_tags_field(data, is_valid, result):
-    """Test if the custom "TagsField" works correctly."""
-
-    class _TestForm(KadiForm):
-        test = TagsField("Test", max_len=3)
-
-    form = _TestForm(formdata=MultiDict(data))
-
-    assert form.validate() is is_valid
-
-    if is_valid:
-        assert form.test.data == result
-    else:
-        assert form.test.data == []
-        assert result in form.errors["test"]
 
 
 @pytest.mark.parametrize(

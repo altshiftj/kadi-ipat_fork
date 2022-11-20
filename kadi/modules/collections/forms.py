@@ -25,16 +25,15 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.forms import check_duplicate_identifier
 from kadi.lib.forms import DynamicMultiSelectField
-from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import SelectField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
-from kadi.lib.forms import TagsField
 from kadi.lib.forms import validate_identifier
 from kadi.lib.permissions.core import get_permitted_objects
-from kadi.lib.permissions.core import has_permission
+from kadi.lib.resources.forms import RolesField
+from kadi.lib.resources.forms import TagsField
 from kadi.lib.tags.models import Tag
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordState
@@ -133,19 +132,16 @@ class NewCollectionForm(BaseCollectionForm):
     linked_records = DynamicMultiSelectField(
         _l("Linked records"),
         coerce=int,
-        description=_l("Link this collection with one or multiple records."),
+        description=_l("Directly link this collection with one or more records."),
     )
 
-    copy_permission = DynamicSelectField(
+    roles = RolesField(
         _l("Permissions"),
-        coerce=int,
-        description=_l(
-            "Copy the permissions of another collection. Note that only group roles of"
-            " readable groups are copied."
-        ),
+        roles=[(r, r.capitalize()) for r, _ in Collection.Meta.permissions["roles"]],
+        description=_l("Directly add user or group roles to this collection."),
     )
 
-    submit = SubmitField(_l("Create Collection"))
+    submit = SubmitField(_l("Create collection"))
 
     def __init__(self, *args, collection=None, user=None, **kwargs):
         user = user if user is not None else current_user
@@ -170,16 +166,7 @@ class NewCollectionForm(BaseCollectionForm):
                     (r.id, f"@{r.identifier}") for r in records
                 ]
 
-            if self.copy_permission.data is not None:
-                collection = Collection.query.get_active(self.copy_permission.data)
-
-                if collection is not None and has_permission(
-                    user, "read", "collection", collection.id
-                ):
-                    self.copy_permission.initial = (
-                        collection.id,
-                        f"@{collection.identifier}",
-                    )
+            self.roles.set_initial_data(user=user)
 
         elif collection is not None:
             records = collection.records.filter(
@@ -189,10 +176,7 @@ class NewCollectionForm(BaseCollectionForm):
                 (r.id, f"@{r.identifier}") for r in records
             ]
 
-            self._fields["copy_permission"].initial = (
-                collection.id,
-                f"@{collection.identifier}",
-            )
+            self.roles.set_initial_data(resource=collection, user=user)
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring
@@ -238,42 +222,30 @@ class LinkCollectionsForm(KadiForm):
     submit = SubmitField(_l("Link collections"))
 
 
-class BaseAddPermissionsForm(KadiForm):
-    """Base form class for use in adding user or group roles concerning collections."""
+class BaseRolesForm(KadiForm):
+    """Base form class for use in managing user or group roles of collections."""
 
-    users = DynamicMultiSelectField(_l("Users"), coerce=int)
-
-    groups = DynamicMultiSelectField(_l("Groups"), coerce=int)
+    roles = RolesField(
+        _l("New permissions"),
+        roles=[(r, r.capitalize()) for r, _ in Collection.Meta.permissions["roles"]],
+    )
 
     def validate(self, extra_validators=None):
         success = super().validate(extra_validators=extra_validators)
 
-        if success and (self.users.data or self.groups.data):
+        if success and self.roles.data:
             return True
 
         return False
 
 
-class AddCollectionPermissionsForm(BaseAddPermissionsForm):
+class AddCollectionRolesForm(BaseRolesForm):
     """A form for use in adding user or group roles to a collection."""
-
-    role = SelectField(
-        _l("Role"),
-        choices=[(r, r.capitalize()) for r, _ in Collection.Meta.permissions["roles"]],
-    )
 
     submit = SubmitField(_l("Add permissions"))
 
 
-class AddRecordsPermissionsForm(BaseAddPermissionsForm):
-    """A form for use in adding or removing user or group roles of linked records."""
-
-    records = DynamicMultiSelectField(_l("Records"), coerce=int)
-
-    role = SelectField(
-        _l("Role"),
-        choices=[("", "")]
-        + [(r, r.capitalize()) for r, _ in Record.Meta.permissions["roles"]],
-    )
+class UpdateRecordsRolesForm(BaseRolesForm):
+    """A form for use in updating user or group roles of linked records."""
 
     submit = SubmitField(_l("Apply permissions"))

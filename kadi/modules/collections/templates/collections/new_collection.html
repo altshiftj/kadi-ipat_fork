@@ -38,10 +38,13 @@
                               :request-params="{action: 'link'}"
                               :multiple="true">
         </dynamic-select-field>
-        <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
-                              placeholder="{% trans %}Search for collections{% endtrans %}"
-                              :field="{{ form.copy_permission }}">
-        </dynamic-select-field>
+        <roles-field users-endpoint="{{ url_for('api.select_users') }}"
+                     groups-endpoint="{{ url_for('api.select_groups') }}"
+                     :user-request-params="{exclude: {{ current_user.id }}}"
+                     :field="{{ form.roles }}">
+          <roles-popover :small-layout="true" :roles="{{ get_object_roles('collection') | escaped_json }}">
+          </roles-popover>
+        </roles-field>
         <submit-field :field="{{ form.submit }}"></submit-field>
       </submission-form>
     </div>

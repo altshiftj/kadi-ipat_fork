@@ -32,37 +32,30 @@
       <submission-form>
         {{ render_csrf() }}
 
-        <dynamic-select-field endpoint="{{ url_for('api.select_users') }}"
-                              placeholder="{% trans %}Search for users{% endtrans %}"
-                              :field="{{ form.users }}"
-                              :request-params="{resource_type: 'template', resource_id: {{ template.id }}}"
-                              :multiple="true">
-        </dynamic-select-field>
-        <dynamic-select-field endpoint="{{ url_for('api.select_groups') }}"
-                              placeholder="{% trans %}Search for groups{% endtrans %}"
-                              :field="{{ form.groups }}"
-                              :request-params="{resource_type: 'template', resource_id: {{ template.id }}}"
-                              :multiple="true">
-        </dynamic-select-field>
-        <select-field :field="{{ form.role }}"></select-field>
+        <roles-field users-endpoint="{{ url_for('api.select_users') }}"
+                     groups-endpoint="{{ url_for('api.select_groups') }}"
+                     :user-request-params="{resource_type: 'template', resource_id: {{ template.id }}}"
+                     :group-request-params="{resource_type: 'template', resource_id: {{ template.id }}}"
+                     :field="{{ form.roles }}">
+        </roles-field>
         <div class="d-flex justify-content-between">
           <submit-field :field="{{ form.submit }}"></submit-field>
           <roles-popover :roles="{{ get_object_roles('template') | escaped_json }}"></roles-popover>
         </div>
       </submission-form>
       <hr>
-      <resource-permissions-editor title="{% trans %}User roles{% endtrans %}"
-                                   placeholder="{% trans %}No users.{% endtrans %}"
-                                   endpoint="{{ url_for('api.get_template_user_roles', id=template.id,
-                                                        exclude=[template.user_id]) }}"
-                                   :roles="{{ get_object_roles('template') | escaped_json }}">
-      </resource-permissions-editor>
+      <resource-roles-editor title="{% trans %}User roles{% endtrans %}"
+                             placeholder="{% trans %}No users.{% endtrans %}"
+                             endpoint="{{ url_for('api.get_template_user_roles', id=template.id,
+                                                  exclude=[template.user_id]) }}"
+                             :roles="{{ get_object_roles('template') | escaped_json }}">
+      </resource-roles-editor>
       <hr>
-      <resource-permissions-editor title="{% trans %}Group roles{% endtrans %}"
-                                   placeholder="{% trans %}No groups.{% endtrans %}"
-                                   endpoint="{{ url_for('api.get_template_group_roles', id=template.id) }}"
-                                   :roles="{{ get_object_roles('template') | escaped_json }}">
-      </resource-permissions-editor>
+      <resource-roles-editor title="{% trans %}Group roles{% endtrans %}"
+                             placeholder="{% trans %}No groups.{% endtrans %}"
+                             endpoint="{{ url_for('api.get_template_group_roles', id=template.id) }}"
+                             :roles="{{ get_object_roles('template') | escaped_json }}">
+      </resource-roles-editor>
     </div>
   </div>
 {% endblock %}

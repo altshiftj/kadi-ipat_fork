@@ -25,12 +25,12 @@ from .core import create_collection
 from .core import delete_collection as _delete_collection
 from .core import link_collections
 from .core import update_collection
-from .forms import AddCollectionPermissionsForm
-from .forms import AddRecordsPermissionsForm
+from .forms import AddCollectionRolesForm
 from .forms import EditCollectionForm
 from .forms import LinkCollectionsForm
 from .forms import LinkRecordsForm
 from .forms import NewCollectionForm
+from .forms import UpdateRecordsRolesForm
 from .models import Collection
 from .models import CollectionState
 from .utils import get_child_collections
@@ -44,16 +44,13 @@ from kadi.lib.publication import get_publication_provider
 from kadi.lib.publication import get_publication_providers
 from kadi.lib.resources.tasks import start_publish_resource_task
 from kadi.lib.resources.views import add_links
-from kadi.lib.resources.views import add_roles
-from kadi.lib.resources.views import copy_roles
-from kadi.lib.resources.views import remove_roles
+from kadi.lib.resources.views import update_roles
 from kadi.lib.web import danger
 from kadi.lib.web import info
 from kadi.lib.web import qparam
 from kadi.lib.web import success
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
-from kadi.modules.groups.models import Group
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordState
 
@@ -108,7 +105,7 @@ def new_collection(qparams):
 
             if collection:
                 add_links(collection.records, Record, form.linked_records.data)
-                copy_roles(collection, form.copy_permission.data)
+                update_roles(collection, form.roles.data)
                 db.session.commit()
 
                 success(_("Collection created successfully."))
@@ -294,16 +291,11 @@ def manage_permissions(id, qparams):
     """Page to manage access permissions of a collection."""
     collection = Collection.query.get_active_or_404(id)
 
-    collection_form = AddCollectionPermissionsForm(suffix="collection")
-    records_form = AddRecordsPermissionsForm(suffix="records")
+    collection_form = AddCollectionRolesForm(suffix="collection")
+    records_form = UpdateRecordsRolesForm(suffix="records")
 
     if qparams["tab"] == "collection" and collection_form.validate_on_submit():
-        add_roles(
-            User, collection_form.users.data, collection, collection_form.role.data
-        )
-        add_roles(
-            Group, collection_form.groups.data, collection, collection_form.role.data
-        )
+        update_roles(collection, collection_form.roles.data)
         db.session.commit()
 
         success(_("Changes saved successfully."))
@@ -318,16 +310,7 @@ def manage_permissions(id, qparams):
         records = collection.records.filter(Record.id.in_(record_ids_query))
 
         for record in records:
-            # Always remove the roles first, which easily allows changing existing roles
-            # as well.
-            remove_roles(User, records_form.users.data, record)
-            remove_roles(Group, records_form.groups.data, record)
-
-            if records_form.role.data:
-                add_roles(User, records_form.users.data, record, records_form.role.data)
-                add_roles(
-                    Group, records_form.groups.data, record, records_form.role.data
-                )
+            update_roles(record, records_form.roles.data)
 
         db.session.commit()
 

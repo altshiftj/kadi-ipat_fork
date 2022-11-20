@@ -145,7 +145,7 @@ list entries, keys are replaced by the corresponding index in the list instead, 
             </date-time-picker>
           </div>
         </div>
-        <div class="btn-group btn-group-sm col-xl-1">
+        <div class="col-xl-1 btn-group btn-group-sm">
           <button type="button" class="btn btn-light" :title="$t('Add search field')" @click="addQuery(null, index)">
             <i class="fa-solid fa-plus"></i>
           </button>

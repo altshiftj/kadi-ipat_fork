@@ -164,6 +164,9 @@ Resources
 .. automodule:: kadi.lib.resources.core
     :members:
 
+.. automodule:: kadi.lib.resources.forms
+    :members:
+
 .. automodule:: kadi.lib.resources.schemas
     :members:
 

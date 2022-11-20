@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import pytest
+from flask import json
 
 import kadi.lib.constants as const
 from kadi.lib.permissions.models import Role
@@ -203,7 +204,22 @@ def test_manage_permissions(client, dummy_group, dummy_record, new_user, user_se
 
         response = client.post(
             endpoint,
-            data={"users": [user.id], "groups": [dummy_group.id], "role": new_role},
+            data={
+                "roles": json.dumps(
+                    [
+                        {
+                            "subject_type": "user",
+                            "subject_id": user.id,
+                            "role": new_role,
+                        },
+                        {
+                            "subject_type": "group",
+                            "subject_id": dummy_group.id,
+                            "role": new_role,
+                        },
+                    ]
+                )
+            },
         )
 
         check_view_response(response, status_code=302)

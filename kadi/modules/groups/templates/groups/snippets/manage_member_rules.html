@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<popover-toggle class="float-right" toggle-class="btn btn-sm btn-light text-muted py-0">
+<popover-toggle class="float-right" toggle-class="btn btn-sm btn-light text-muted">
   <template #toggle>
     <i class="fa-solid fa-circle-question"></i> {% trans %}Help{% endtrans %}
   </template>
@@ -32,7 +32,7 @@
 <submission-form>
   {{ render_csrf() }}
 
-  <select-field :field="{{ rules_form.role }}"></select-field>
+  <select-field class="pt-2" :field="{{ rules_form.role }}"></select-field>
   <div class="row">
     <div class="col-lg">
       <select-field :field="{{ rules_form.identity_type }}"></select-field>

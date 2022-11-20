@@ -44,12 +44,13 @@ from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import SelectField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
-from kadi.lib.forms import TagsField
 from kadi.lib.forms import validate_identifier
 from kadi.lib.forms import validate_mimetype
 from kadi.lib.licenses.models import License
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
+from kadi.lib.resources.forms import RolesField
+from kadi.lib.resources.forms import TagsField
 from kadi.lib.tags.models import Tag
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
@@ -224,16 +225,13 @@ class NewRecordForm(BaseRecordForm):
     linked_collections = DynamicMultiSelectField(
         _l("Linked collections"),
         coerce=int,
-        description=_l("Link this record with one or multiple collections."),
+        description=_l("Directly link this record with one or more collections."),
     )
 
-    copy_permission = DynamicSelectField(
+    roles = RolesField(
         _l("Permissions"),
-        coerce=int,
-        description=_l(
-            "Copy the permissions of another record. Note that only group roles of"
-            " readable groups are copied."
-        ),
+        roles=[(r, r.capitalize()) for r, _ in Record.Meta.permissions["roles"]],
+        description=_l("Directly add user or group roles to this record."),
     )
 
     submit = SubmitField(_l("Create record"))
@@ -263,13 +261,7 @@ class NewRecordForm(BaseRecordForm):
                     (c.id, f"@{c.identifier}") for c in collections
                 ]
 
-            if self.copy_permission.data is not None:
-                record = Record.query.get_active(self.copy_permission.data)
-
-                if record is not None and has_permission(
-                    user, "read", "record", record.id
-                ):
-                    self.copy_permission.initial = (record.id, f"@{record.identifier}")
+            self.roles.set_initial_data(user=user)
 
         else:
             if record is not None:
@@ -280,10 +272,7 @@ class NewRecordForm(BaseRecordForm):
                     (c.id, f"@{c.identifier}") for c in collections
                 ]
 
-                self._fields["copy_permission"].initial = (
-                    record.id,
-                    f"@{record.identifier}",
-                )
+                self.roles.set_initial_data(resource=record, user=user)
 
             elif collection is not None:
                 self._fields["linked_collections"].initial = [
@@ -412,16 +401,12 @@ class LinkCollectionsForm(KadiForm):
     submit = SubmitField(_l("Link collections"))
 
 
-class AddPermissionsForm(KadiForm):
+class AddRolesForm(KadiForm):
     """A form for use in adding user or group roles to a record."""
 
-    users = DynamicMultiSelectField(_l("Users"), coerce=int)
-
-    groups = DynamicMultiSelectField(_l("Groups"), coerce=int)
-
-    role = SelectField(
-        _l("Role"),
-        choices=[(r, r.capitalize()) for r, _ in Record.Meta.permissions["roles"]],
+    roles = RolesField(
+        _l("New permissions"),
+        roles=[(r, r.capitalize()) for r, _ in Record.Meta.permissions["roles"]],
     )
 
     submit = SubmitField(_l("Add permissions"))
@@ -429,7 +414,7 @@ class AddPermissionsForm(KadiForm):
     def validate(self, extra_validators=None):
         success = super().validate(extra_validators=extra_validators)
 
-        if success and (self.users.data or self.groups.data):
+        if success and self.roles.data:
             return True
 
         return False

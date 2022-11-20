@@ -32,7 +32,7 @@ from kadi.ext.db import db
 from kadi.lib.permissions.tasks import start_apply_role_rules_task
 from kadi.lib.permissions.utils import create_username_role_rule
 from kadi.lib.permissions.utils import permission_required
-from kadi.lib.resources.views import add_roles
+from kadi.lib.resources.views import update_roles
 from kadi.lib.web import danger
 from kadi.lib.web import qparam
 from kadi.lib.web import success
@@ -153,7 +153,7 @@ def manage_members(id, qparams):
     rules_form = AddRulesForm(suffix="rules")
 
     if qparams["tab"] == "members" and members_form.validate_on_submit():
-        add_roles(User, members_form.users.data, group, members_form.role.data)
+        update_roles(group, members_form.roles.data)
         db.session.commit()
 
         success(_("Changes saved successfully."))

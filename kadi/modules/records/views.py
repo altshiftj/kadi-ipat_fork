@@ -27,7 +27,7 @@ from .core import update_record
 from .files import delete_file as _delete_file
 from .files import get_direct_upload_type
 from .files import update_file
-from .forms import AddPermissionsForm
+from .forms import AddRolesForm
 from .forms import EditFileForm
 from .forms import EditRecordForm
 from .forms import EditRecordLinkForm
@@ -54,8 +54,7 @@ from kadi.lib.publication import get_publication_provider
 from kadi.lib.publication import get_publication_providers
 from kadi.lib.resources.tasks import start_publish_resource_task
 from kadi.lib.resources.views import add_links
-from kadi.lib.resources.views import add_roles
-from kadi.lib.resources.views import copy_roles
+from kadi.lib.resources.views import update_roles
 from kadi.lib.storage.core import get_storages
 from kadi.lib.validation import validate_uuid
 from kadi.lib.web import danger
@@ -66,7 +65,6 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
-from kadi.modules.groups.models import Group
 from kadi.modules.templates.models import Template
 from kadi.modules.templates.models import TemplateType
 
@@ -174,7 +172,7 @@ def new_record(qparams):
 
             if record:
                 add_links(record.collections, Collection, form.linked_collections.data)
-                copy_roles(record, form.copy_permission.data)
+                update_roles(record, form.roles.data)
                 db.session.commit()
 
                 success(_("Record created successfully."))
@@ -434,11 +432,10 @@ def edit_record_link(record_id, link_id):
 def manage_permissions(id):
     """Page to manage access permissions of a record."""
     record = Record.query.get_active_or_404(id)
-    form = AddPermissionsForm()
+    form = AddRolesForm()
 
     if form.validate_on_submit():
-        add_roles(User, form.users.data, record, form.role.data)
-        add_roles(Group, form.groups.data, record, form.role.data)
+        update_roles(record, form.roles.data)
         db.session.commit()
 
         success(_("Changes saved successfully."))

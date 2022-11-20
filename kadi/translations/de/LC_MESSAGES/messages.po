@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-11-10 09:51+0100\n"
+"POT-Creation-Date: 2022-11-20 13:49+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -523,20 +523,6 @@ msgstr "Record kopieren"
 msgid "Copy template"
 msgstr "Template kopieren"
 
-msgid ""
-"Copy the permissions of another collection. Note that only group roles of"
-" readable groups are copied."
-msgstr ""
-"Zugriffsrechte einer anderen Collection kopieren. Beachten Sie, dass nur "
-"Gruppenrollen von lesbaren Gruppen kopiert werden."
-
-msgid ""
-"Copy the permissions of another record. Note that only group roles of "
-"readable groups are copied."
-msgstr ""
-"Zugriffsrechte eines anderen Records kopieren. Beachten Sie, dass nur "
-"Gruppenrollen von lesbaren Gruppen kopiert werden."
-
 msgid "Could not apply rule retroactively."
 msgstr "Die Regel konnte nicht rückwirkend angewendet werden."
 
@@ -552,7 +538,7 @@ msgstr "Die E-Mail zum Zurücksetzen des Passworts konnte nicht gesendet werden.
 msgid "Could not send test email."
 msgstr "Test-E-Mail konnte nicht gesendet werden."
 
-msgid "Create Collection"
+msgid "Create collection"
 msgstr "Collection erstellen"
 
 msgid "Create drawing"
@@ -775,6 +761,21 @@ msgstr "Gelöschte Ressourcen"
 
 msgid "Description"
 msgstr "Beschreibung"
+
+msgid "Directly add user or group roles to this collection."
+msgstr "Benutzer- oder Gruppenrollen direkt zu dieser Collection hinzufügen."
+
+msgid "Directly add user or group roles to this record."
+msgstr "Benutzer- oder Gruppenrollen direkt zu diesem Record hinzufügen."
+
+msgid "Directly add user or group roles to this template."
+msgstr "Benutzer- oder Gruppenrollen direkt zu diesem Template hinzufügen."
+
+msgid "Directly link this collection with one or more records."
+msgstr "Diese Collection direkt mit einem oder mehreren Records verlinken."
+
+msgid "Directly link this record with one or more collections."
+msgstr "Diesen Record direkt mit einer oder mehreren Collections verlinken."
 
 msgid "Disconnect service"
 msgstr "Dienst trennen"
@@ -1299,12 +1300,6 @@ msgstr "Record verlinken"
 msgid "Link records"
 msgstr "Records verlinken"
 
-msgid "Link this collection with one or multiple records."
-msgstr "Diese Collection mit einem oder mehreren Records verlinken."
-
-msgid "Link this record with one or multiple collections."
-msgstr "Record mit einer oder mehreren Collections verlinken."
-
 msgid "Linked child collections"
 msgstr "Verlinkte Kind-Collections"
 
@@ -1462,8 +1457,14 @@ msgstr "Neue Collection"
 msgid "New group"
 msgstr "Neue Gruppe"
 
+msgid "New members"
+msgstr "Neue Mitglieder"
+
 msgid "New password"
 msgstr "Neues Passwort"
+
+msgid "New permissions"
+msgstr "Neue Zugriffsrechte"
 
 msgid "New record"
 msgstr "Neuer Record"
@@ -1977,14 +1978,8 @@ msgstr "Nach einer Lizenz suchen"
 msgid "Search for collections"
 msgstr "Nach Collections suchen"
 
-msgid "Search for groups"
-msgstr "Nach Gruppen suchen"
-
 msgid "Search for records"
 msgstr "Nach Records suchen"
-
-msgid "Search for users"
-msgstr "Nach Benutzern suchen"
 
 #, python-format
 msgid "See what's new in Kadi4Mat version %(version)s."
@@ -2670,12 +2665,10 @@ msgstr "Willkommen bei Kadi4Mat."
 msgid "What's new"
 msgstr "Neuigkeiten"
 
-msgid ""
-"When selecting an empty role, the existing roles of all selected users "
-"and groups are removed instead."
+msgid "When selecting an empty role, any existing role will be removed instead."
 msgstr ""
-"Beim Auswählen einer leeren Rolle werden stattdessen die vorhandenen "
-"Rollen aller ausgewählten Benutzer und Gruppen entfernt."
+"Wenn Sie eine leere Rolle auswählen, werden stattdessen bereits "
+"existierende Rollen entfernt."
 
 msgid "Workflows"
 msgstr "Workflows"

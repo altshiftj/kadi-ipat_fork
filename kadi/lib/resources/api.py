@@ -95,8 +95,7 @@ def remove_link(relationship, resource, user=None):
 def add_role(subject, resource, role_name, user=None):
     """Convenience function to add an existing role to a user or group.
 
-    For ease of use in API endpoints. Uses
-    :func:`kadi.lib.permissions.core.add_role`.
+    For ease of use in API endpoints. Uses :func:`kadi.lib.permissions.core.add_role`.
 
     Note that this function may issue a database commit.
 
@@ -134,8 +133,7 @@ def remove_role(subject, resource):
     """Convenience function to remove an existing role of a user or group.
 
     For ease of use in API endpoints. Uses
-    :func:`kadi.lib.permissions.core.remove_role`. If the given subject is the creator
-    of the given resource, the role will not be removed.
+    :func:`kadi.lib.permissions.core.remove_role`.
 
     Note that this function may issue a database commit.
 

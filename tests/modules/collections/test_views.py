@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import pytest
+from flask import json
 
 import kadi.lib.constants as const
 from kadi.lib.permissions.models import Role
@@ -155,7 +156,22 @@ def test_manage_permissions_collection(
 
         response = client.post(
             endpoint,
-            data={"users": [user.id], "groups": [dummy_group.id], "role": new_role},
+            data={
+                "roles": json.dumps(
+                    [
+                        {
+                            "subject_type": "user",
+                            "subject_id": user.id,
+                            "role": new_role,
+                        },
+                        {
+                            "subject_type": "group",
+                            "subject_id": dummy_group.id,
+                            "role": new_role,
+                        },
+                    ]
+                )
+            },
         )
 
         check_view_response(response, status_code=302)
@@ -186,33 +202,48 @@ def test_manage_permissions_records(
         "collections.manage_permissions", id=dummy_collection.id, tab="records"
     )
     new_role = "member"
-    user = new_user()
 
+    user_1 = new_user()
+    user_2 = new_user()
+    record = new_record(creator=user_2)
+
+    # Link a record whose permissions can be changed.
     add_link(dummy_collection.records, dummy_record, user=dummy_user)
-
-    # Append that link directly, without checking permissions, so we can test if
-    # permissions of that record are actually not granted.
-    record = new_record(creator=new_user())
-    dummy_collection.records.append(record)
+    # Link a record whose permissions cannot be changed.
+    add_link(dummy_collection.records, record, user=user_2)
 
     with user_session():
         response = client.get(endpoint)
         check_view_response(response)
 
-        # Add a role.
         response = client.post(
             endpoint,
-            data={"users": [user.id], "groups": [dummy_group.id], "role": new_role},
+            data={
+                "roles": json.dumps(
+                    [
+                        {
+                            "subject_type": "user",
+                            "subject_id": user_1.id,
+                            "role": new_role,
+                        },
+                        {
+                            "subject_type": "group",
+                            "subject_id": dummy_group.id,
+                            "role": new_role,
+                        },
+                    ]
+                )
+            },
         )
 
         check_view_response(response, status_code=302)
-        assert user.roles.filter(
+        assert user_1.roles.filter(
             Role.object == "record",
             Role.object_id == dummy_record.id,
             Role.name == new_role,
         ).one()
         assert (
-            user.roles.filter(
+            user_1.roles.filter(
                 Role.object == "record", Role.object_id == record.id
             ).first()
             is None
@@ -225,25 +256,6 @@ def test_manage_permissions_records(
         assert (
             dummy_group.roles.filter(
                 Role.object == "record", Role.object_id == record.id
-            ).first()
-            is None
-        )
-
-        # Remove the role again.
-        response = client.post(
-            endpoint, data={"users": [user.id], "groups": [dummy_group.id], "role": ""}
-        )
-
-        check_view_response(response, status_code=302)
-        assert (
-            user.roles.filter(
-                Role.object == "record", Role.object_id == dummy_record.id
-            ).first()
-            is None
-        )
-        assert (
-            dummy_group.roles.filter(
-                Role.object == "record", Role.object_id == dummy_record.id
             ).first()
             is None
         )

@@ -27,8 +27,8 @@ class PluginConfigForm(BaseConfigForm):
 
     :param plugin_name: The unique name of the plugin, which is also passed to
         :class:`.BaseConfigForm` as ``key_prefix`` and ``suffix``.
-    :param user: (optional) The user to pass to :class:`kadi.lib.forms.BaseConfigForm`.
-        Defaults to the current user.
+    :param user: (optional) The user to pass to :class:`.BaseConfigForm`. Defaults to
+        the current user.
     """
 
     def __init__(self, plugin_name, *args, user=None, **kwargs):

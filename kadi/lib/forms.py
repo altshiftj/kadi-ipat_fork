@@ -16,7 +16,6 @@ from datetime import timezone
 from flask import json
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
-from flask_babel import ngettext
 from flask_wtf import FlaskForm
 from markupsafe import escape
 from wtforms import BooleanField as _BooleanField
@@ -33,8 +32,6 @@ from wtforms import TextAreaField
 from wtforms.validators import Length
 from wtforms.validators import StopValidation
 
-from .conversion import lower
-from .conversion import normalize
 from .validation import validate_identifier as _validate_identifier
 from .validation import validate_mimetype as _validate_mimetype
 from .validation import validate_username as _validate_username
@@ -209,48 +206,6 @@ class DynamicMultiSelectField(DictFieldMixin, SelectMultipleField):
 
         data["data"] = self.initial
         return data
-
-
-class TagsField(DynamicMultiSelectField):
-    """Custom dynamic multi select field specifically for tags.
-
-    Tags must not be empty, are automatically converted to lowercase and whitespaces are
-    stripped and normalized. Additionally, duplicate tags are filtered out.
-
-    :param max_len: (optional) The maximum length of each tag.
-    """
-
-    def __init__(self, *args, max_len=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.max_len = max_len
-
-    def process_formdata(self, valuelist):
-        super().process_formdata(valuelist)
-
-        data = []
-
-        for value in self.data:
-            for converter in [lower, normalize]:
-                value = converter(value)
-
-            if not value:
-                self.data = self.default
-                raise ValueError(_("Tags must not be empty."))
-
-            if self.max_len is not None and len(value) > self.max_len:
-                self.data = self.default
-                raise ValueError(
-                    ngettext(
-                        "Tags cannot be longer than %(num)d character.",
-                        "Tags cannot be longer than %(num)d characters.",
-                        num=self.max_len,
-                    )
-                )
-
-            if value not in data:
-                data.append(value)
-
-        self.data = data
 
 
 class JSONField(DictFieldMixin, Field):

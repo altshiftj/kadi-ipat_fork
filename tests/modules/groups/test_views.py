@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import json
+
 import kadi.lib.constants as const
 from kadi.lib.permissions.models import Role
 from kadi.lib.web import url_for
@@ -79,7 +81,14 @@ def test_manage_members_members(client, dummy_group, new_user, user_session):
         response = client.get(endpoint)
         check_view_response(response)
 
-        response = client.post(endpoint, data={"users": [user.id], "role": "member"})
+        response = client.post(
+            endpoint,
+            data={
+                "roles": json.dumps(
+                    [{"subject_type": "user", "subject_id": user.id, "role": new_role}]
+                )
+            },
+        )
 
         check_view_response(response, status_code=302)
         assert user.roles.filter(

@@ -15,6 +15,7 @@ from copy import deepcopy
 
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
+from flask_login import current_user
 from wtforms.validators import DataRequired
 from wtforms.validators import Length
 from wtforms.validators import ValidationError
@@ -27,16 +28,16 @@ from kadi.lib.conversion import none
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.forms import check_duplicate_identifier
-from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import SelectField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
-from kadi.lib.forms import TagsField
 from kadi.lib.forms import validate_identifier
 from kadi.lib.licenses.models import License
+from kadi.lib.resources.forms import RolesField
+from kadi.lib.resources.forms import TagsField
 from kadi.lib.tags.models import Tag
 from kadi.modules.records.extras import ExtrasField
 from kadi.modules.records.extras import is_nested_type
@@ -128,8 +129,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
     """Base form class for use in creating or updating record templates.
 
     :param template: (optional) See :class:`BaseTemplateForm`.
-    :param record: (optional) A record used for prefilling the template data. Note that
-        all values of the extra metadata will be removed.
+    :param record: (optional) A record used for prefilling the template data.
     """
 
     record_title = StringField(
@@ -276,8 +276,7 @@ class BaseExtrasTemplateForm(BaseTemplateForm):
     """Base form class for use in creating or updating extras templates.
 
     :param template: (optional) See :class:`BaseTemplateForm`.
-    :param record: (optional) A record used for prefilling the extra template metadata.
-        Note that all values of the extras will be removed.
+    :param record: (optional) A record used for prefilling the template data.
     """
 
     extras = ExtrasField(_l("Extra metadata"), is_template=True)
@@ -294,9 +293,30 @@ class BaseExtrasTemplateForm(BaseTemplateForm):
 
 
 class NewTemplateFormMixin:
-    """Mixin class for forms used in creating new templates."""
+    """Mixin class for forms used in creating new templates.
+
+    :param template: (optional) See :class:`BaseTemplateForm`.
+    :param user: (optional) A user that will be used for checking various access
+        permissions when prefilling the form. Defaults to the current user.
+    """
+
+    roles = RolesField(
+        _l("Permissions"),
+        roles=[(r, r.capitalize()) for r, _ in Template.Meta.permissions["roles"]],
+        description=_l("Directly add user or group roles to this template."),
+    )
 
     submit = SubmitField(_l("Create template"))
+
+    def __init__(self, *args, template=None, user=None, **kwargs):
+        user = user if user is not None else current_user
+        super().__init__(*args, template=template, **kwargs)
+
+        if self.is_submitted():
+            self.roles.set_initial_data(user=user)
+        else:
+            if template is not None:
+                self.roles.set_initial_data(resource=template, user=user)
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring
@@ -338,16 +358,12 @@ class EditExtrasTemplateForm(EditTemplateFormMixin, BaseExtrasTemplateForm):
     """A form for use in updating extras templates."""
 
 
-class AddPermissionsForm(KadiForm):
-    """A form for use in adding user or group roles to a record."""
+class AddRolesForm(KadiForm):
+    """A form for use in adding user or group roles to a template."""
 
-    users = DynamicMultiSelectField(_l("Users"), coerce=int)
-
-    groups = DynamicMultiSelectField(_l("Groups"), coerce=int)
-
-    role = SelectField(
-        _l("Role"),
-        choices=[(r, r.capitalize()) for r, _ in Template.Meta.permissions["roles"]],
+    roles = RolesField(
+        _l("New permissions"),
+        roles=[(r, r.capitalize()) for r, _ in Template.Meta.permissions["roles"]],
     )
 
     submit = SubmitField(_l("Add permissions"))
@@ -355,7 +371,7 @@ class AddPermissionsForm(KadiForm):
     def validate(self, extra_validators=None):
         success = super().validate(extra_validators=extra_validators)
 
-        if success and (self.users.data or self.groups.data):
+        if success and self.roles.data:
             return True
 
         return False

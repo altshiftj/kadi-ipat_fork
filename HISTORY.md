@@ -9,6 +9,10 @@
 * Persistent IDs of record links and revisions are now shown (again) on their
   respective pages.
 * Added a preview for HDF5 files.
+* Added a more powerful role editor to manage permissions and members of all
+  existing resource types.
+* Added functionality to directly specify permissions while creating new
+  templates.
 
 **Changes**
 
@@ -23,6 +27,8 @@
   the permissions of each role anymore, as these are currently static anyways.
   To retrieve role permissions in general, the existing `/roles` endpoint may
   be used.
+* Replaced the functionality to copy permissions when creating new records and
+  collections with a more powerful role editor.
 
 ## 0.29.1 (2022-10-27)
 

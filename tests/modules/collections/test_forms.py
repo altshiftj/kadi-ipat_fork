@@ -35,7 +35,4 @@ def test_new_collection_form(
     assert form.linked_records.initial == [
         (dummy_record.id, f"@{dummy_record.identifier}")
     ]
-    assert form.copy_permission.initial == (
-        dummy_collection.id,
-        f"@{dummy_collection.identifier}",
-    )
+    assert form.roles.initial == []

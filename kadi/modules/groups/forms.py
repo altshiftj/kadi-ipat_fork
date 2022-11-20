@@ -24,7 +24,6 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.forms import BooleanField
 from kadi.lib.forms import check_duplicate_identifier
-from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import FileField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
@@ -32,6 +31,7 @@ from kadi.lib.forms import SelectField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.forms import validate_identifier
+from kadi.lib.resources.forms import RolesField
 
 
 class BaseGroupForm(KadiForm):
@@ -114,11 +114,9 @@ class EditGroupForm(BaseGroupForm):
 class AddMembersForm(KadiForm):
     """A form for use in adding members (i.e. user roles) to a group."""
 
-    users = DynamicMultiSelectField(_l("Users"), coerce=int)
-
-    role = SelectField(
-        _l("Role"),
-        choices=[(r, r.capitalize()) for r, _ in Group.Meta.permissions["roles"]],
+    roles = RolesField(
+        _l("New members"),
+        roles=[(r, r.capitalize()) for r, _ in Group.Meta.permissions["roles"]],
     )
 
     submit = SubmitField(_l("Add members"))
@@ -126,7 +124,7 @@ class AddMembersForm(KadiForm):
     def validate(self, extra_validators=None):
         success = super().validate(extra_validators=extra_validators)
 
-        if success and self.users.data:
+        if success and self.roles.data:
             return True
 
         return False

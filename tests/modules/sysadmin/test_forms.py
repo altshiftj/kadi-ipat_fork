@@ -23,7 +23,6 @@ from kadi.modules.sysadmin.forms import NavFooterField
     [
         (None, True, []),
         ({"test": '[["foo", "bar"]]'}, True, [["foo", "bar"]]),
-        ({"test": '["foo", "bar"}'}, False, "Invalid JSON data."),
         ({"test": '["foo", "bar"]'}, False, "Invalid data structure."),
         ({"test": '{"foo": "bar"}'}, False, "Invalid data structure."),
     ],

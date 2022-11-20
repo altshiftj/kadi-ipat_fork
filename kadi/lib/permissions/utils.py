@@ -29,6 +29,7 @@ from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
+from kadi.modules.accounts.models import UserState
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.models import GroupState
 
@@ -147,12 +148,16 @@ def initialize_system_role(role_name):
 def get_user_roles(object_name, object_id=None):
     """Get all users and roles for a specific object or object type.
 
+    Note that inactive users will be filtered out.
+
     :param object_name: The type of the object.
     :param object_id: (optional) The ID of a specific object.
     :return: The users and corresponding roles of the object(s) as query.
     """
     user_roles_query = (
-        db.session.query(User, Role).join(User.roles).filter(Role.object == object_name)
+        db.session.query(User, Role)
+        .join(User.roles)
+        .filter(Role.object == object_name, User.state == UserState.ACTIVE)
     )
 
     if object_id:

@@ -25,13 +25,13 @@
   </roles-popover>
 </div>
 <hr>
-<resource-permissions-view title="{% trans %}User roles{% endtrans %}"
-                           placeholder="{% trans %}No users.{% endtrans %}"
-                           endpoint="{{ url_for('api.get_record_user_roles', id=record.id) }}"
-                           :creator="{{ record.user_id }}">
-</resource-permissions-view>
+<resource-roles-view title="{% trans %}User roles{% endtrans %}"
+                     placeholder="{% trans %}No users.{% endtrans %}"
+                     endpoint="{{ url_for('api.get_record_user_roles', id=record.id) }}"
+                     :creator="{{ record.user_id }}">
+</resource-roles-view>
 <hr>
-<resource-permissions-view title="{% trans %}Group roles{% endtrans %}"
-                           placeholder="{% trans %}No groups.{% endtrans %}"
-                           endpoint="{{ url_for('api.get_record_group_roles', id=record.id) }}">
-</resource-permissions-view>
+<resource-roles-view title="{% trans %}Group roles{% endtrans %}"
+                     placeholder="{% trans %}No groups.{% endtrans %}"
+                     endpoint="{{ url_for('api.get_record_group_roles', id=record.id) }}">
+</resource-roles-view>

@@ -24,7 +24,7 @@ from .blueprint import bp
 from .core import create_template
 from .core import delete_template as _delete_template
 from .core import update_template
-from .forms import AddPermissionsForm
+from .forms import AddRolesForm
 from .forms import EditExtrasTemplateForm
 from .forms import EditRecordTemplateForm
 from .forms import NewExtrasTemplateForm
@@ -33,13 +33,12 @@ from .models import Template
 from kadi.ext.db import db
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
-from kadi.lib.resources.views import add_roles
+from kadi.lib.resources.views import update_roles
 from kadi.lib.web import danger
 from kadi.lib.web import qparam
 from kadi.lib.web import success
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
-from kadi.modules.groups.models import Group
 from kadi.modules.records.models import Record
 from kadi.modules.templates.models import TemplateType
 
@@ -130,6 +129,9 @@ def new_template(type, qparams):
             )
 
             if template:
+                update_roles(template, form.roles.data)
+                db.session.commit()
+
                 success(_("Template created successfully."))
                 return redirect(url_for("templates.view_template", id=template.id))
 
@@ -243,11 +245,10 @@ def export_template(id, export_type):
 def manage_permissions(id):
     """Page to manage access permissions of a template."""
     template = Template.query.get_active_or_404(id)
-    form = AddPermissionsForm()
+    form = AddRolesForm()
 
     if form.validate_on_submit():
-        add_roles(User, form.users.data, template, form.role.data)
-        add_roles(Group, form.groups.data, template, form.role.data)
+        update_roles(template, form.roles.data)
         db.session.commit()
 
         success(_("Changes saved successfully."))

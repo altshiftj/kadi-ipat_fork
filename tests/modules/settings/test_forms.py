@@ -30,7 +30,6 @@ from kadi.modules.settings.forms import HomeLayoutField
             const.USER_CONFIG_HOME_LAYOUT_DEFAULT,
         ),
         ({"test": "[]"}, True, []),
-        ({"test": "[}"}, False, "Invalid JSON data."),
         ({"test": "[{}]"}, False, "Invalid data structure."),
     ],
 )

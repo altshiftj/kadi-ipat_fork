@@ -12,37 +12,29 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<popover-toggle class="float-right" toggle-class="btn btn-sm btn-light text-muted py-0">
-  <template #toggle>
-    <i class="fa-solid fa-circle-question"></i> {% trans %}Help{% endtrans %}
-  </template>
-  <template #content>
-    {% trans trimmed %}
-      This view allows easier management of access permissions of records inside this collection. The selected role is
-      applied to all records listed below, which are all linked records whose permissions can be changed by the current
-      user.
-    {% endtrans %}
-    <hr>
-    {% trans trimmed %}
-      When selecting an empty role, the existing roles of all selected users and groups are removed instead.
-    {% endtrans %}
-  </template>
-</popover-toggle>
 <submission-form>
   {{ render_csrf() }}
 
-  <dynamic-select-field endpoint="{{ url_for('api.select_users') }}"
-                        placeholder="{% trans %}Search for users{% endtrans %}"
-                        :field="{{ records_form.users }}"
-                        :request-params="{exclude: {{ collection.user_id }}}"
-                        :multiple="true">
-  </dynamic-select-field>
-  <dynamic-select-field endpoint="{{ url_for('api.select_groups') }}"
-                        placeholder="{% trans %}Search for groups{% endtrans %}"
-                        :field="{{ records_form.groups }}"
-                        :multiple="true">
-  </dynamic-select-field>
-  <select-field :field="{{ records_form.role }}"></select-field>
+  <roles-field users-endpoint="{{ url_for('api.select_users') }}"
+               groups-endpoint="{{ url_for('api.select_groups') }}"
+               :user-request-params="{exclude: {{ current_user.id }}}"
+               :show-empty-role="true"
+               :field="{{ records_form.roles }}">
+    <popover-toggle toggle-class="btn btn-sm btn-light text-muted">
+      <template #toggle>
+        <i class="fa-solid fa-circle-question"></i> {% trans %}Help{% endtrans %}
+      </template>
+      <template #content>
+        {% trans trimmed %}
+          This view allows easier management of access permissions of records inside this collection. The selected role
+          is applied to all records listed below, which are all linked records whose permissions can be changed by the
+          current user.
+        {% endtrans %}
+        <hr>
+        {% trans %}When selecting an empty role, any existing role will be removed instead.{% endtrans %}
+      </template>
+    </popover-toggle>
+  </roles-field>
   <div class="d-flex justify-content-between">
     <submit-field :field="{{ records_form.submit }}"></submit-field>
     <roles-popover :roles="{{ get_object_roles('record') | escaped_json }}"></roles-popover>

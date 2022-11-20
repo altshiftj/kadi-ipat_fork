@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-11-10 09:51+0100\n"
+"POT-Creation-Date: 2022-11-20 13:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -430,16 +430,6 @@ msgstr ""
 msgid "Copy template"
 msgstr ""
 
-msgid ""
-"Copy the permissions of another collection. Note that only group roles of"
-" readable groups are copied."
-msgstr ""
-
-msgid ""
-"Copy the permissions of another record. Note that only group roles of "
-"readable groups are copied."
-msgstr ""
-
 msgid "Could not apply rule retroactively."
 msgstr ""
 
@@ -455,7 +445,7 @@ msgstr ""
 msgid "Could not send test email."
 msgstr ""
 
-msgid "Create Collection"
+msgid "Create collection"
 msgstr ""
 
 msgid "Create drawing"
@@ -632,6 +622,21 @@ msgid "Deleted resources"
 msgstr ""
 
 msgid "Description"
+msgstr ""
+
+msgid "Directly add user or group roles to this collection."
+msgstr ""
+
+msgid "Directly add user or group roles to this record."
+msgstr ""
+
+msgid "Directly add user or group roles to this template."
+msgstr ""
+
+msgid "Directly link this collection with one or more records."
+msgstr ""
+
+msgid "Directly link this record with one or more collections."
 msgstr ""
 
 msgid "Disconnect service"
@@ -1108,12 +1113,6 @@ msgstr ""
 msgid "Link records"
 msgstr ""
 
-msgid "Link this collection with one or multiple records."
-msgstr ""
-
-msgid "Link this record with one or multiple collections."
-msgstr ""
-
 msgid "Linked child collections"
 msgstr ""
 
@@ -1260,7 +1259,13 @@ msgstr ""
 msgid "New group"
 msgstr ""
 
+msgid "New members"
+msgstr ""
+
 msgid "New password"
+msgstr ""
+
+msgid "New permissions"
 msgstr ""
 
 msgid "New record"
@@ -1702,13 +1707,7 @@ msgstr ""
 msgid "Search for collections"
 msgstr ""
 
-msgid "Search for groups"
-msgstr ""
-
 msgid "Search for records"
-msgstr ""
-
-msgid "Search for users"
 msgstr ""
 
 #, python-format
@@ -2240,9 +2239,7 @@ msgstr ""
 msgid "What's new"
 msgstr ""
 
-msgid ""
-"When selecting an empty role, the existing roles of all selected users "
-"and groups are removed instead."
+msgid "When selecting an empty role, any existing role will be removed instead."
 msgstr ""
 
 msgid "Workflows"
