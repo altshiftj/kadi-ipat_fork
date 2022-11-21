@@ -171,7 +171,7 @@ class RolesField(JSONField):
             for group, role in get_group_roles(
                 resource.__tablename__, object_id=resource.id
             ):
-                # Exclude any role that is not readable by the given user.
+                # Exclude any group that is not readable by the given user.
                 if group is not None and has_permission(
                     user, "read", "group", group.id
                 ):

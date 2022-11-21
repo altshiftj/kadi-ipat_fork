@@ -86,7 +86,9 @@ def test_roles_field_submit(data, is_valid, result):
         assert result in form.errors["test"]
 
 
-def test_roles_field_initial_data(dummy_group, dummy_record, dummy_user, new_user):
+def test_roles_field_initial_data(
+    dummy_group, dummy_record, dummy_user, new_group, new_user
+):
     """Test if prefilling the custom "RolesField" works correctly."""
 
     class _TestForm(KadiForm):
@@ -95,13 +97,18 @@ def test_roles_field_initial_data(dummy_group, dummy_record, dummy_user, new_use
     form = _TestForm(formdata=MultiDict())
 
     user = new_user()
+    # Not readable by the dummy user.
+    group = new_group(creator=user)
     add_role(user, "record", dummy_record.id, "member")
     add_role(dummy_group, "record", dummy_record.id, "member")
+    add_role(group, "record", dummy_record.id, "member")
 
     data = [
         {"subject_type": "user", "subject_id": user.id, "role": "member"},
         {"subject_type": "group", "subject_id": dummy_group.id, "role": "member"},
+        {"subject_type": "group", "subject_id": group.id, "role": "member"},
     ]
+
     initial_data = [
         {
             "subject_type": "user",

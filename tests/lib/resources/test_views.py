@@ -83,7 +83,7 @@ def test_update_roles(dummy_group, dummy_record, dummy_user, new_group, new_user
     )
     assert not group.roles.filter(Role.object == "group").all()
 
-    # Try adding a new group role to a non-readable group.
+    # Try adding a new group role to a group not readable by the dummy user.
     group = new_group(creator=user)
 
     update_roles(
