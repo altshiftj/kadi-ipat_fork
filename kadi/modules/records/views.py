@@ -182,13 +182,20 @@ def new_record(qparams):
 
         danger(_("Error creating record."))
 
+    record_template = (
+        current_template
+        if current_template is not None
+        and current_template.type == TemplateType.RECORD
+        and copied_record is None
+        else None
+    )
+
     return render_template(
         "records/new_record.html",
         title=_("New record"),
         form=form,
-        current_template=current_template if copied_record is None else None,
+        record_template=record_template,
         show_template_selection=copied_record is None,
-        TemplateType=TemplateType,
         redirect=qparams["redirect"],
         js_resources={"title_field": form.title.to_dict()},
     )

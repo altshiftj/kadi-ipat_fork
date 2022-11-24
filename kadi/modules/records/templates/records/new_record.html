@@ -20,77 +20,80 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card">
-    {% if current_template is not none and current_template.type == TemplateType.RECORD %}
-      <div class="card-header">
-        <div class="row">
-          <div class="col-md-6">
-            {% trans %}Current record template:{% endtrans %}
-            <a href="{{ url_for('templates.view_template', id=current_template.id) }}">
-              <strong>{{ current_template.title }}</strong>
-            </a>
-          </div>
-          <div class="col-md-6 d-md-flex justify-content-end">
-            {% if current_template.description %}
-              <collapse-item id="template-description"></collapse-item>
+  {% if show_template_selection %}
+    <div class="card bg-light mb-4">
+      <div class="card-body py-2">
+        <div class="row d-flex align-items-center">
+          <div class="col-md-6 order-2 order-md-1">
+            {% if record_template is not none %}
+              {% trans %}Current record template:{% endtrans %}
+              <a href="{{ url_for('templates.view_template', id=record_template.id) }}">
+                <strong>{{ record_template.title }}</strong>
+              </a>
             {% endif %}
           </div>
+          <div class="col-md-6 order-1 order-md-2 mb-2 mb-md-0">
+            <dynamic-selection placeholder="{% trans %}Select a record template{% endtrans %}"
+                               endpoint="{{ url_for('api.select_templates', type='record') }}"
+                               container-classes="select2-single-sm"
+                               :reset-on-select="true"
+                               @select="selectTemplate">
+            </dynamic-selection>
+          </div>
         </div>
-        {% if current_template.description %}
+
+        {% if record_template is not none and record_template.description %}
+          <hr class="my-2">
+          <collapse-item id="template-description">{% trans %}Toggle template description{% endtrans %}</collapse-item>
           <div id="template-description" class="collapse show mt-2">
             <div class="card">
               <div class="card-body pb-1">
-                <markdown-preview input="{{ current_template.description }}"></markdown-preview>
+                <markdown-preview input="{{ record_template.description }}"></markdown-preview>
               </div>
             </div>
           </div>
         {% endif %}
       </div>
-    {% endif %}
+    </div>
+  {% endif %}
 
-    <div class="card-body">
-      <submission-form action="?redirect={{ redirect }}">
-        {{ render_csrf() }}
+  <submission-form action="?redirect={{ redirect }}">
+    {{ render_csrf() }}
 
-        <div class="row">
-          <div class="col-md-6 d-flex align-items-end order-2 order-md-1">
-            <h5 class="font-weight-bold{% if show_template_selection %} mb-0{% endif %}">
-              {% trans %}Metadata{% endtrans %}
-            </h5>
-          </div>
-          <div class="col-md-6 mb-3 mb-md-0 order-1 order-md-2">
-            {% if show_template_selection %}
-              <dynamic-selection placeholder="{% trans %}Select a record template{% endtrans %}"
-                                 endpoint="{{ url_for('api.select_templates', type='record') }}"
-                                 container-classes="select2-single-sm"
-                                 :reset-on-select="true"
-                                 @select="selectTemplate">
-              </dynamic-selection>
-            {% endif %}
-          </div>
-        </div>
-        <hr class="{% if not show_template_selection %}mt-0{% endif %}">
-
+    <div class="card mb-4">
+      <div class="card-header py-2">
+        <strong>{% trans %}Metadata{% endtrans %}</strong>
+      </div>
+      <div class="card-body">
         {% include "records/snippets/base_record_form.html" %}
-
-        <h5 class="font-weight-bold">{% trans %}Additional settings{% endtrans %}</h5>
-        <hr class="mt-0">
+      </div>
+    </div>
+    <div class="card mb-4">
+      <div class="card-header py-2">
+        <strong>{% trans %}Additional settings{% endtrans %}</strong>
+      </div>
+      <div class="card-body">
         <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
                               placeholder="{% trans %}Search for collections{% endtrans %}"
                               :field="{{ form.linked_collections }}"
                               :request-params="{action: 'link'}"
                               :multiple="true">
         </dynamic-select-field>
-        <roles-field users-endpoint="{{ url_for('api.select_users') }}"
+        <roles-field class="mb-0"
+                     users-endpoint="{{ url_for('api.select_users') }}"
                      groups-endpoint="{{ url_for('api.select_groups') }}"
                      :user-request-params="{exclude: {{ current_user.id }}}"
                      :field="{{ form.roles }}">
           <roles-popover :small-layout="true" :roles="{{ get_object_roles('record') | escaped_json }}"></roles-popover>
         </roles-field>
-        <submit-field :field="{{ form.submit }}"></submit-field>
-      </submission-form>
+      </div>
     </div>
-  </div>
+    <div class="card bg-light">
+      <div class="card-body py-2">
+        <submit-field class="my-1" :field="{{ form.submit }}"></submit-field>
+      </div>
+    </div>
+  </submission-form>
 {% endblock %}
 
 {% block scripts %}

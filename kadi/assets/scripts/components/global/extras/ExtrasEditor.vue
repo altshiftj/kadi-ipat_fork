@@ -13,8 +13,8 @@
    - limitations under the License. -->
 
 <template>
-  <div class="mb-4" tabindex="-1" ref="editor">
-    <div class="row mb-2">
+  <div tabindex="-1" ref="editor">
+    <div class="row">
       <div class="col-xl-3 mb-2 mb-xl-0">
         <collapse-item class="text-default" :id="id">{{ label }}</collapse-item>
       </div>
@@ -70,8 +70,8 @@
         </div>
       </div>
     </div>
-    <div :id="id" class="collapse show">
-      <div class="editor p-1" v-show="!showTree">
+    <div :id="id" class="collapse show mt-2">
+      <div class="content p-1" v-show="!showTree">
         <extras-editor-items :extras="extras"
                              :show-validation="showValidation"
                              :template-endpoint="templateEndpoint"
@@ -100,7 +100,7 @@
 </template>
 
 <style scoped>
-.editor {
+.content {
   overflow-x: auto;
   overflow-y: hidden;
 }

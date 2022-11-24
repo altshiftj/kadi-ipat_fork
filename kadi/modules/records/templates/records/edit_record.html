@@ -23,20 +23,22 @@
 {% block content %}
   {% snippet "back_to_record", _module="records", record=record, tab="overview" %}
 
-  <div class="card">
-    <div class="card-body">
-      <submission-form>
-        {{ render_csrf() }}
+  <submission-form>
+    {{ render_csrf() }}
 
-        {% snippet "resources/submit", resource=record, form=form, delete_text=_("Delete record"), pos="top" %}
+    {% snippet "resources/submit_edit", resource=record, form=form, delete_text=_("Delete record"), small=True %}
+
+    <div class="card my-4">
+      <div class="card-body">
         {% include "records/snippets/base_record_form.html" %}
-        {% snippet "resources/submit", resource=record, form=form, delete_text=_("Delete record"), pos="bottom" %}
-      </submission-form>
-      <form action="{{ url_for('records.delete_record', id=record.id) }}" method="post" ref="delete">
-        {{ render_csrf() }}
-      </form>
+      </div>
     </div>
-  </div>
+
+    {% snippet "resources/submit_edit", resource=record, form=form, delete_text=_("Delete record") %}
+  </submission-form>
+  <form action="{{ url_for('records.delete_record', id=record.id) }}" method="post" ref="delete">
+    {{ render_csrf() }}
+  </form>
 {% endblock %}
 
 {% block scripts %}

@@ -12,8 +12,6 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% include "templates/snippets/base_template_form.html" %}
-
 <text-field :field="{{ form.record_title }}"></text-field>
 <div class="row">
   <div class="col-lg">
@@ -43,7 +41,8 @@
                       :tags="true"
                       placeholder="{% trans %}Enter or search for tags{% endtrans %}">
 </dynamic-select-field>
-<extras-field template-endpoint="{{ url_for('api.select_templates', type='extras') }}"
+<extras-field class="mb-0"
+              template-endpoint="{{ url_for('api.select_templates', type='extras') }}"
               :field="{{ form.record_extras }}"
               :edit-extra-keys="kadi.js_resources.edit_extra_keys"
               :is-template="true">

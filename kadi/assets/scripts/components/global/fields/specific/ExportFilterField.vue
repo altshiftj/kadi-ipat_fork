@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="mb-3">
+  <div class="form-group">
     <label class="form-control-label">{{ field.label }}</label>
     <div class="card">
       <div class="card-body">

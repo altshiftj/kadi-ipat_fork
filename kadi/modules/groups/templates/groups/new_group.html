@@ -20,21 +20,26 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card">
-    <div class="card-body">
-      <submission-form enctype="multipart/form-data">
-        {{ render_csrf() }}
+  <submission-form enctype="multipart/form-data">
+    {{ render_csrf() }}
 
+    <div class="card mb-4">
+      <div class="card-body">
         {% include "groups/snippets/base_group_form.html" %}
 
-        <file-field :field="{{ form.image }}"
+        <file-field class="mb-0"
+                    :field="{{ form.image }}"
                     :mimetypes="{{ const.IMAGE_MIMETYPES | escaped_json }}"
                     :max-size="{{ config['IMAGES_MAX_SIZE'] }}">
         </file-field>
-        <submit-field :field="{{ form.submit }}"></submit-field>
-      </submission-form>
+      </div>
     </div>
-  </div>
+    <div class="card bg-light">
+      <div class="card-body py-2">
+        <submit-field class="my-1" :field="{{ form.submit }}"></submit-field>
+      </div>
+    </div>
+  </submission-form>
 {% endblock %}
 
 {% block scripts %}

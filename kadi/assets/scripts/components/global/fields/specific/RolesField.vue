@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="mb-3">
+  <div class="form-group">
     <div class="row d-flex align-items-end">
       <div class="col-sm-6">
         <label class="form-control-label">{{ field.label }}</label>

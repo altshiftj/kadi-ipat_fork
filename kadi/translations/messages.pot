@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-11-20 13:49+0100\n"
+"POT-Creation-Date: 2022-11-24 13:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -142,6 +142,9 @@ msgid "Add rule"
 msgstr ""
 
 msgid "Additional settings"
+msgstr ""
+
+msgid "Additional settings of the template itself."
 msgstr ""
 
 msgid "Advanced search"
@@ -2123,6 +2126,9 @@ msgid "Title"
 msgstr ""
 
 msgid "Toggle filters"
+msgstr ""
+
+msgid "Toggle template description"
 msgstr ""
 
 msgid "Token invalid or expired."

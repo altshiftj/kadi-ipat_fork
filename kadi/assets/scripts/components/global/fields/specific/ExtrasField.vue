@@ -13,14 +13,16 @@
    - limitations under the License. -->
 
 <template>
-  <extras-editor :id="field.id"
-                 :name="field.name"
-                 :label="field.label"
-                 :initial-values="field.data"
-                 :edit-extra-keys="editExtraKeys"
-                 :template-endpoint="templateEndpoint"
-                 :is-template="isTemplate">
-  </extras-editor>
+  <div class="form-group">
+    <extras-editor :id="field.id"
+                   :name="field.name"
+                   :label="field.label"
+                   :initial-values="field.data"
+                   :edit-extra-keys="editExtraKeys"
+                   :template-endpoint="templateEndpoint"
+                   :is-template="isTemplate">
+    </extras-editor>
+  </div>
 </template>
 
 <script>

@@ -57,6 +57,7 @@
         {% endfor %}
       </div>
     </div>
+
     {% if publication_providers %}
       <div class="btn-group">
         <button type="button" class="btn btn-sm btn-light dropdown-toggle my-1" data-toggle="dropdown">
@@ -72,6 +73,7 @@
         </div>
       </div>
     {% endif %}
+
     <favorite-resource favorite-endpoint="{{ url_for('api.toggle_favorite_collection', id=collection.id) }}"
                        :is-favorite="{{ collection.is_favorite() | escaped_json }}">
     </favorite-resource>

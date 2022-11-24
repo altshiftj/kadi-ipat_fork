@@ -13,35 +13,33 @@
    - limitations under the License. -->
 
 <template>
-  <div>
+  <div class="form-group" :class="{'required': field.validation.required}">
     <label class="form-control-label" :for="field.id">{{ field.label }}</label>
-    <div class="form-group" :class="{'required': field.validation.required}">
-      <div class="input-group">
-        <div class="input-group-prepend" v-if="fileSelected">
-          <button type="button" class="btn btn-sm clear-btn" @click="clearFiles">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-        <div class="custom-file">
-          <input type="file"
-                 class="custom-file-input"
-                 :lang="kadi.globals.locale"
-                 :id="field.id"
-                 :name="field.name"
-                 :required="field.validation.required"
-                 :accept="mimetypes"
-                 :disabled="disabled"
-                 @change="changeFile"
-                 ref="files">
-          <label class="custom-file-label" :class="{'has-error': field.errors.length > 0 || errorMessage}">
-            {{ message }}
-          </label>
-        </div>
+    <div class="input-group">
+      <div class="input-group-prepend" v-if="fileSelected">
+        <button type="button" class="btn btn-sm clear-btn" @click="clearFiles">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
-      <div v-for="error in field.errors" :key="error" class="invalid-feedback">{{ error }}</div>
-      <div class="invalid-feedback">{{ errorMessage }}</div>
-      <small class="form-text text-muted" v-if="field.errors.length === 0 && !errorMessage">{{ description }}</small>
+      <div class="custom-file">
+        <input type="file"
+               class="custom-file-input"
+               :lang="kadi.globals.locale"
+               :id="field.id"
+               :name="field.name"
+               :required="field.validation.required"
+               :accept="mimetypes"
+               :disabled="disabled"
+               @change="changeFile"
+               ref="files">
+        <label class="custom-file-label" :class="{'has-error': field.errors.length > 0 || errorMessage}">
+          {{ message }}
+        </label>
+      </div>
     </div>
+    <div v-for="error in field.errors" :key="error" class="invalid-feedback">{{ error }}</div>
+    <div class="invalid-feedback">{{ errorMessage }}</div>
+    <small class="form-text text-muted" v-if="field.errors.length === 0 && !errorMessage">{{ description }}</small>
   </div>
 </template>
 

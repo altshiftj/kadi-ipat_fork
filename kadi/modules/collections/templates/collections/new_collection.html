@@ -20,35 +20,44 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card">
-    <div class="card-body">
-      <submission-form>
-        {{ render_csrf() }}
+  <submission-form>
+    {{ render_csrf() }}
 
-        <h5 class="font-weight-bold">{% trans %}Metadata{% endtrans %}</h5>
-        <hr class="mt-0">
-
+    <div class="card mb-4">
+      <div class="card-header py-2">
+        <strong>{% trans %}Metadata{% endtrans %}</strong>
+      </div>
+      <div class="card-body">
         {% include "collections/snippets/base_collection_form.html" %}
-
-        <h5 class="font-weight-bold">{% trans %}Additional settings{% endtrans %}</h5>
-        <hr class="mt-0">
+      </div>
+    </div>
+    <div class="card mb-4">
+      <div class="card-header py-2">
+        <strong>{% trans %}Additional settings{% endtrans %}</strong>
+      </div>
+      <div class="card-body">
         <dynamic-select-field endpoint="{{ url_for('api.select_records') }}"
                               placeholder="{% trans %}Search for records{% endtrans %}"
                               :field="{{ form.linked_records }}"
                               :request-params="{action: 'link'}"
                               :multiple="true">
         </dynamic-select-field>
-        <roles-field users-endpoint="{{ url_for('api.select_users') }}"
+        <roles-field class="mb-0"
+                     users-endpoint="{{ url_for('api.select_users') }}"
                      groups-endpoint="{{ url_for('api.select_groups') }}"
                      :user-request-params="{exclude: {{ current_user.id }}}"
                      :field="{{ form.roles }}">
           <roles-popover :small-layout="true" :roles="{{ get_object_roles('collection') | escaped_json }}">
           </roles-popover>
         </roles-field>
-        <submit-field :field="{{ form.submit }}"></submit-field>
-      </submission-form>
+      </div>
     </div>
-  </div>
+    <div class="card bg-light">
+      <div class="card-body py-2">
+        <submit-field class="my-1" :field="{{ form.submit }}"></submit-field>
+      </div>
+    </div>
+  </submission-form>
 {% endblock %}
 
 {% block scripts %}

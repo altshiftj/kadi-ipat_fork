@@ -23,24 +23,26 @@
 {% block content %}
   {% snippet "back_to_collection", _module="collections", collection=collection, tab="overview" %}
 
-  <div class="card">
-    <div class="card-body">
-      <submission-form>
-        {{ render_csrf() }}
+  <submission-form>
+    {{ render_csrf() }}
 
-        {% snippet "resources/submit", resource=collection, form=form, delete_text=_("Delete collection"), pos="top" %}
+    {% snippet "resources/submit_edit",
+               resource=collection,
+               form=form,
+               delete_text=_("Delete collection"),
+               small=True %}
+
+    <div class="card my-4">
+      <div class="card-body">
         {% include "collections/snippets/base_collection_form.html" %}
-        {% snippet "resources/submit",
-                   resource=collection,
-                   form=form,
-                   delete_text=_("Delete collection"),
-                   pos="bottom" %}
-      </submission-form>
-      <form action="{{ url_for('collections.delete_collection', id=collection.id) }}" method="post" ref="delete">
-        {{ render_csrf() }}
-      </form>
+      </div>
     </div>
-  </div>
+
+    {% snippet "resources/submit_edit", resource=collection, form=form, delete_text=_("Delete collection") %}
+  </submission-form>
+  <form action="{{ url_for('collections.delete_collection', id=collection.id) }}" method="post" ref="delete">
+    {{ render_csrf() }}
+  </form>
 {% endblock %}
 
 {% block scripts %}

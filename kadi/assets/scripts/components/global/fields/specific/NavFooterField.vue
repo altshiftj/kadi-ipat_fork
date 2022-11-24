@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="mb-3">
+  <div class="form-group">
     <label class="form-control-label">{{ field.label }}</label>
     <div v-for="(item, index) in items" :key="index">
       <div class="form-row" :class="{'mb-4 mb-md-2': index < items.length - 1}">

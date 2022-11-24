@@ -19,7 +19,8 @@
                 image-endpoint="{{ url_for('api.select_files', mimetype=const.IMAGE_MIMETYPES) }}">
 </markdown-field>
 <select-field :field="{{ form.visibility }}"></select-field>
-<dynamic-select-field endpoint="{{ url_for('api.select_tags') }}"
+<dynamic-select-field class="mb-0"
+                      endpoint="{{ url_for('api.select_tags') }}"
                       :field="{{ form.tags }}"
                       :max-input-length="{{ form.tags.max_len }}"
                       :multiple="true"
