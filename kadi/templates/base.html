@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% from "macros.html" import preload_font, render_csrf, render_js %}
+{% from "macros.html" import render_csrf, render_js %}
 
 {% set user_active = current_user.is_authenticated
                      and not current_user.needs_email_confirmation
@@ -29,8 +29,6 @@
 <html>
   <head>
     {% include "snippets/base/meta.html" %}
-
-    {% block head %}{% endblock %}
 
     <title>{% block title %}{% if title %}{{ title }} · Kadi4Mat{% else %}Kadi4Mat{% endif %}{% endblock %}</title>
   </head>

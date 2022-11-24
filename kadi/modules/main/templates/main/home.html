@@ -14,10 +14,6 @@
 
 {% extends "base.html" %}
 
-{% block head %}
-  <link rel="preload" href="{{ static_url('images/kadi_bg.png') }}" as="image" type="image/png">
-{% endblock %}
-
 {% block content %}
   <language-prompt class="mb-4" preferred-locale="{{ preferred_locale }}"></language-prompt>
   <div class="card bg-primary text-white mb-4">
