@@ -1,6 +1,6 @@
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.3.0
+    rev: v4.4.0
     hooks:
       - id: check-case-conflict
       - id: check-executables-have-shebangs
@@ -42,7 +42,7 @@ repos:
     hooks:
       - id: black
   - repo: https://github.com/pre-commit/mirrors-eslint
-    rev: v8.27.0
+    rev: v8.28.0
     hooks:
       - id: eslint
         types:
@@ -52,6 +52,6 @@ repos:
           - "--quiet"
           - "--fix"
         additional_dependencies:
-          - eslint@8.27.0
+          - eslint@8.28.0
           - eslint-plugin-html@7.1.0
-          - eslint-plugin-vue@9.7.0
+          - eslint-plugin-vue@9.8.0
