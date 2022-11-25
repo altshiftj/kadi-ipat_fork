@@ -19,7 +19,7 @@
         <button type="button" class="btn btn-sm btn-light" :disabled="!showDiff" @click="toggleComparison">
           <i class="fa-solid fa-repeat"></i>
           <span v-if="compareLatest_">{{ $t('Compare to previous revision') }}</span>
-          <span v-else>{{ $t('Compare to latest revision') }}</span>
+          <span v-else>{{ $t('Compare to current state') }}</span>
         </button>
       </div>
       <div class="col-md-6 d-md-flex justify-content-end">
@@ -36,14 +36,6 @@
       </div>
     </div>
     <hr>
-    <div v-if="showDiff">
-      <i class="fa-solid fa-circle-info"></i>
-      <small>
-        <strong v-if="compareLatest_">{{ $t('Comparing to latest revision') }}</strong>
-        <strong v-else>{{ $t('Comparing to previous revision') }}</strong>
-      </small>
-      <hr>
-    </div>
     <div v-if="!loading">
       <div class="row mb-2">
         <span class="col-md-3">{{ $t('Persistent ID') }}</span>
@@ -71,6 +63,17 @@
         </div>
       </div>
       <hr>
+      <div v-if="showDiff">
+        <div class="card bg-light">
+          <div class="card-body py-2">
+            <i class="fa-solid fa-circle-info"></i>
+            <small>
+              <strong v-if="compareLatest_">{{ $t('Comparing to current state') }}</strong>
+              <strong v-else>{{ $t('Comparing to previous revision') }}</strong>
+            </small>
+          </div>
+        </div>
+      </div>
       <em class="text-muted" v-if="showDiff && !hasDiff()">{{ $t('No changes.') }}</em>
       <div v-for="(value, prop) in revision.data" :key="prop">
         <div v-if="!showDiff || hasDiff(prop)">
@@ -78,17 +81,19 @@
             <div class="col-md-3 mb-2">
               <strong>{{ revisionProp(prop) }}</strong>
             </div>
-            <div class="col-md-9 bg-light rounded py-2">
-              <pre class="mb-0" v-if="showDiff"><!--
-             --><div v-for="(part, partIndex) in getDiff(prop)"
-                     :class="{'font-italic': part.value === null}"
-                     :key="partIndex"><!--
-               --><span class="mb-0 diff-add" v-if="part.added">{{ revisionValue(part.value) }}</span><!--
-               --><span class="mb-0 diff-delete" v-else-if="part.removed">{{ revisionValue(part.value) }}</span><!--
-               --><span class="mb-0" v-else>{{ revisionValue(part.value) }}</span><!--
-             --></div><!--
-           --></pre>
-              <pre class="mb-0" :class="{'font-italic': value === null}" v-else>{{ revisionValue(value) }}</pre>
+            <div class="col-md-9">
+              <div class="bg-light rounded p-2">
+                <pre class="mb-0" v-if="showDiff"><!--
+               --><div v-for="(part, partIndex) in getDiff(prop)"
+                       :class="{'font-italic': part.value === null}"
+                       :key="partIndex"><!--
+                 --><span class="mb-0 diff-add" v-if="part.added">{{ revisionValue(part.value) }}</span><!--
+                 --><span class="mb-0 diff-delete" v-else-if="part.removed">{{ revisionValue(part.value) }}</span><!--
+                 --><span class="mb-0" v-else>{{ revisionValue(part.value) }}</span><!--
+               --></div><!--
+             --></pre>
+                <pre class="mb-0" :class="{'font-italic': value === null}" v-else>{{ revisionValue(value) }}</pre>
+              </div>
             </div>
           </div>
         </div>
