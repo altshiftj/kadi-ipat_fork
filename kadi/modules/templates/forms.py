@@ -22,12 +22,14 @@ from wtforms.validators import ValidationError
 
 from .models import Template
 from .models import TemplateVisibility
+from kadi.ext.db import db
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import none
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.forms import check_duplicate_identifier
+from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
@@ -36,9 +38,12 @@ from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.forms import validate_identifier
 from kadi.lib.licenses.models import License
+from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.resources.forms import RolesField
 from kadi.lib.resources.forms import TagsField
 from kadi.lib.tags.models import Tag
+from kadi.modules.collections.models import Collection
+from kadi.modules.collections.models import CollectionState
 from kadi.modules.records.extras import ExtrasField
 from kadi.modules.records.extras import is_nested_type
 from kadi.modules.records.models import Record
@@ -47,7 +52,8 @@ from kadi.modules.records.models import Record
 class BaseTemplateForm(KadiForm):
     """Base form class for use in creating or updating templates.
 
-    :param template: (optional) A template used for prefilling the form.
+    :param template: (optional) A template used for prefilling the form, which must be
+        of the correct type corresponding to each form class.
     """
 
     title = StringField(
@@ -130,6 +136,8 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
     :param template: (optional) See :class:`BaseTemplateForm`.
     :param record: (optional) A record used for prefilling the template data.
+    :param user: (optional) A user that will be used for checking various access
+        permissions when prefilling the form. Defaults to the current user.
     """
 
     record_title = StringField(
@@ -168,23 +176,31 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
     record_license = DynamicSelectField(
         _l("License"),
-        description=_l(
-            "Specifying an optional license can determine the conditions for the"
-            " correct reuse of data and metadata when the record is published or simply"
-            " shared with other users. A license can also be uploaded as a file, in"
-            " which case one of the 'Other' licenses can be chosen."
-        ),
+        description=_l("Optional license of a record."),
     )
 
     record_tags = TagsField(
         _l("Tags"),
         max_len=Tag.Meta.check_constraints["name"]["length"]["max"],
-        description=_l("An optional list of keywords further describing the record."),
+        description=_l("An optional list of keywords further describing a record."),
     )
 
     record_extras = ExtrasField(_l("Extra metadata"), is_template=True)
 
-    def __init__(self, *args, template=None, record=None, **kwargs):
+    record_collections = DynamicMultiSelectField(
+        _l("Linked collections"),
+        coerce=int,
+        description=_l("Directly link a record with one or more collections."),
+    )
+
+    record_roles = RolesField(
+        _l("Permissions"),
+        roles=[(r, r.capitalize()) for r, _ in Record.Meta.permissions["roles"]],
+        description=_l("Directly add user or group roles to a record."),
+    )
+
+    def __init__(self, *args, template=None, record=None, user=None, **kwargs):
+        user = user if user is not None else current_user
         data = None
 
         # Prefill all simple fields using the "data" attribute.
@@ -205,6 +221,12 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
         super().__init__(*args, template=template, data=data, **kwargs)
 
+        linkable_collection_ids_query = (
+            get_permitted_objects(user, "link", "collection")
+            .filter(Collection.state == CollectionState.ACTIVE)
+            .with_entities(Collection.id)
+        )
+
         # Prefill all other fields separately, depending on whether the form was
         # submitted or not.
         if self.is_submitted():
@@ -224,9 +246,22 @@ class BaseRecordTemplateForm(BaseTemplateForm):
                 (tag, tag) for tag in sorted(self.record_tags.data)
             ]
 
+            if self.record_collections.data:
+                collections = Collection.query.filter(
+                    db.and_(
+                        Collection.id.in_(linkable_collection_ids_query),
+                        Collection.id.in_(self.record_collections.data),
+                    )
+                )
+                self.record_collections.initial = [
+                    (c.id, f"@{c.identifier}") for c in collections
+                ]
+
+            self.record_roles.set_initial_data(user=user, keep_user_roles=True)
+
         elif template is not None:
             if template.data.get("type") is not None:
-                self._fields["record_type"].initial = (
+                self.record_type.initial = (
                     template.data["type"],
                     template.data["type"],
                 )
@@ -235,28 +270,49 @@ class BaseRecordTemplateForm(BaseTemplateForm):
                 license = License.query.filter_by(name=template.data["license"]).first()
 
                 if license is not None:
-                    self._fields["record_license"].initial = (
-                        license.name,
-                        license.title,
-                    )
+                    self.record_license.initial = (license.name, license.title)
 
-            self._fields["record_tags"].initial = [
+            self.record_tags.initial = [
                 (tag, tag) for tag in sorted(template.data.get("tags", []))
             ]
 
+            if template.data.get("collections"):
+                collections = Collection.query.filter(
+                    db.and_(
+                        Collection.id.in_(linkable_collection_ids_query),
+                        Collection.id.in_(template.data["collections"]),
+                    )
+                )
+                self.record_collections.initial = [
+                    (c.id, f"@{c.identifier}") for c in collections
+                ]
+
+            self.record_roles.set_initial_data(
+                data=template.data.get("roles", []), user=user, keep_user_roles=True
+            )
+
         elif record is not None:
             if record.type is not None:
-                self._fields["record_type"].initial = (record.type, record.type)
+                self.record_type.initial = (record.type, record.type)
 
             if record.license is not None:
-                self._fields["record_license"].initial = (
+                self.record_license.initial = (
                     record.license.name,
                     record.license.title,
                 )
 
-            self._fields["record_tags"].initial = [
+            self.record_tags.initial = [
                 (tag.name, tag.name) for tag in record.tags.order_by("name")
             ]
+
+            collections = record.collections.filter(
+                Collection.id.in_(linkable_collection_ids_query)
+            )
+            self.record_collections.initial = [
+                (c.id, f"@{c.identifier}") for c in collections
+            ]
+
+            self.record_roles.set_initial_data(resource=record, user=user)
 
     def validate_record_identifier(self, record_identifier):
         # pylint: disable=missing-function-docstring
@@ -310,13 +366,12 @@ class NewTemplateFormMixin:
 
     def __init__(self, *args, template=None, user=None, **kwargs):
         user = user if user is not None else current_user
-        super().__init__(*args, template=template, **kwargs)
+        super().__init__(*args, template=template, user=user, **kwargs)
 
         if self.is_submitted():
             self.roles.set_initial_data(user=user)
-        else:
-            if template is not None:
-                self.roles.set_initial_data(resource=template, user=user)
+        elif template is not None:
+            self.roles.set_initial_data(resource=template, user=user)
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring

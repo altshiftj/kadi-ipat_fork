@@ -75,7 +75,7 @@
       <div class="card-body">
         <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
                               placeholder="{% trans %}Search for collections{% endtrans %}"
-                              :field="{{ form.linked_collections }}"
+                              :field="{{ form.collections }}"
                               :request-params="{action: 'link'}"
                               :multiple="true">
         </dynamic-select-field>

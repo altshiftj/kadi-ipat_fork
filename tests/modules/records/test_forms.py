@@ -21,59 +21,69 @@ from kadi.modules.records.models import FileState
 
 
 def test_new_record_form_record(
-    dummy_collection, dummy_license, dummy_record, dummy_user, new_collection, new_user
+    dummy_collection, dummy_license, dummy_user, new_collection, new_record, new_user
 ):
     """Test if prefilling a "NewRecordForm" with a record works correctly."""
-    tag = "test"
-    dummy_record.set_tags([tag])
-    dummy_record.type = "test"
-    dummy_record.license = dummy_license
-    add_link(dummy_record.collections, dummy_collection, user=dummy_user)
+    record = new_record(type="test", license=dummy_license.name, tags=["test"])
 
     user = new_user()
     # This collection should not appear in the linked collections in the form.
     collection = new_collection(creator=user)
-    add_link(dummy_record.collections, collection, user=user)
+    add_link(record.collections, collection, user=user)
+    add_link(record.collections, dummy_collection, user=dummy_user)
 
-    form = NewRecordForm(record=dummy_record, user=dummy_user)
+    form = NewRecordForm(record=record, user=dummy_user)
 
-    assert form.title.data == dummy_record.title
-    assert form.type.initial == (dummy_record.type, dummy_record.type)
+    tag = record.tags.first().name
+
+    assert form.identifier.data == record.identifier
+    assert form.type.initial == (record.type, record.type)
     assert form.license.initial == (dummy_license.name, dummy_license.title)
     assert form.tags.initial == [(tag, tag)]
-    assert form.linked_collections.initial == [
+    assert form.collections.initial == [
         (dummy_collection.id, f"@{dummy_collection.identifier}")
     ]
     assert form.roles.initial == []
 
 
 def test_new_record_form_template(
-    dummy_license, dummy_template, dummy_user, new_collection
+    dummy_collection, dummy_license, dummy_user, new_collection, new_template, new_user
 ):
-    """Test if prefilling a "NewRecordForm" with a template works correctly."""
-    dummy_template.data = {
-        "title": "test",
-        "type": "test",
-        "license": dummy_license.name,
-        "tags": ["test"],
-        "extras": [],
-    }
-    tag = dummy_template.data["tags"][0]
-    type = dummy_template.data["type"]
+    """Test if prefilling a "NewRecordForm" with a record template works correctly."""
 
-    form = NewRecordForm(template=dummy_template, user=dummy_user)
+    # This collection should not appear in the linked collections in the form.
+    collection = new_collection(creator=new_user())
 
-    assert form.title.data == dummy_template.data["title"]
-    assert form.type.initial == (type, type)
+    template = new_template(
+        data={
+            "identifier": "test",
+            "type": "test",
+            "license": dummy_license.name,
+            "tags": ["test"],
+            "collections": [dummy_collection.id, collection.id],
+            "roles": [],
+        }
+    )
+
+    form = NewRecordForm(template=template, user=dummy_user)
+
+    template_type = template.data["type"]
+    tag = template.data["tags"][0]
+
+    assert form.identifier.data == template.data["identifier"]
+    assert form.type.initial == (template_type, template_type)
     assert form.license.initial == (dummy_license.name, dummy_license.title)
     assert form.tags.initial == [(tag, tag)]
-    assert form.extras.data == dummy_template.data["extras"]
+    assert form.collections.initial == [
+        (dummy_collection.id, f"@{dummy_collection.identifier}")
+    ]
+    assert form.roles.initial == []
 
 
 def test_new_record_form_collection(dummy_collection, dummy_user):
     """Test if prefilling a "NewRecordForm" with a collection works correctly."""
     form = NewRecordForm(collection=dummy_collection, user=dummy_user)
-    assert form.linked_collections.initial == [
+    assert form.collections.initial == [
         (dummy_collection.id, f"@{dummy_collection.identifier}")
     ]
 

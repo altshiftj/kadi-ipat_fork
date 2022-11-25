@@ -14,12 +14,9 @@
 from flask_babel import gettext as _
 from flask_babel import ngettext
 from flask_login import current_user
-from marshmallow import fields
-from marshmallow import validates
 from marshmallow import ValidationError
-from marshmallow.validate import OneOf
-from marshmallow.validate import Range
 
+from .schemas import ResourceRolesSchema
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.forms import DynamicMultiSelectField
@@ -27,7 +24,6 @@ from kadi.lib.forms import JSONField
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import get_group_roles
 from kadi.lib.permissions.utils import get_user_roles
-from kadi.lib.schemas import KadiSchema
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 
@@ -74,29 +70,6 @@ class TagsField(DynamicMultiSelectField):
         self.data = data
 
 
-class _RolesSchema(KadiSchema):
-    subject_type = fields.String(required=True, validate=OneOf(["user", "group"]))
-
-    subject_id = fields.Integer(required=True, validate=Range(min=1))
-
-    role = fields.String(required=True, allow_none=True)
-
-    @validates("role")
-    def _validate_role(self, value):
-        if value is None:
-            return
-
-        for role, _ in self.roles:
-            if value == role:
-                return
-
-        raise ValidationError(f"Must be one of: {self.roles}.")
-
-    def __init__(self, roles, **kwargs):
-        super().__init__(**kwargs)
-        self.roles = roles
-
-
 class RolesField(JSONField):
     """Custom field to process and validate user and group roles of resources.
 
@@ -123,7 +96,8 @@ class RolesField(JSONField):
 
         if valuelist:
             try:
-                schema = _RolesSchema(self.roles, many=True)
+                roles = [r for r, _ in self.roles]
+                schema = ResourceRolesSchema(roles, many=True)
                 self.data = schema.load(self.data)
 
             except ValidationError as e:
@@ -135,7 +109,9 @@ class RolesField(JSONField):
         data["roles"] = [(val, str(title)) for val, title in self.roles]
         return data
 
-    def set_initial_data(self, data=None, resource=None, user=None):
+    def set_initial_data(
+        self, data=None, resource=None, user=None, keep_user_roles=False
+    ):
         """Set the initial data of this field.
 
         Can be used to prefill the dynamic selections of this field's corresponding
@@ -148,6 +124,8 @@ class RolesField(JSONField):
             :class:`.Collection` or :class:`.Template`.
         :param user: (optional) A user that will be used for checking various access
             permissions when setting the data. Defaults to the current user.
+        :param keep_user_roles: (optional) Flag indicating whether to keep any roles of
+            the given user.
         """
         data = data if data is not None else getattr(self, "data", [])
         user = user if user is not None else current_user
@@ -158,8 +136,7 @@ class RolesField(JSONField):
             for _user, role in get_user_roles(
                 resource.__tablename__, object_id=resource.id
             ):
-                # Exclude any role of the given user.
-                if _user != user:
+                if keep_user_roles or _user != user:
                     initial_data.append(
                         {
                             "subject_type": "user",
@@ -190,11 +167,12 @@ class RolesField(JSONField):
                 if role_meta["subject_type"] == "user":
                     _user = User.query.get_active(role_meta["subject_id"])
 
-                    if _user is not None:
+                    if _user is not None and (keep_user_roles or _user != user):
                         subject = [_user.id, f"@{_user.identity.username}"]
                 else:
                     group = Group.query.get_active(role_meta["subject_id"])
 
+                    # Exclude any group that is not readable by the given user.
                     if group is not None and has_permission(
                         user, "read", "group", group.id
                     ):

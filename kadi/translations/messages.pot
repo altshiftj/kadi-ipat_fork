@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-11-24 13:46+0100\n"
+"POT-Creation-Date: 2022-11-25 16:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -27,9 +27,12 @@ msgstr ""
 
 #, python-format
 msgid ""
-"%(em_open)sRecord%(em_close)s templates can contain most of the metadata "
+"%(em_open)sRecord%(em_close)s templates can contain all of the metadata "
 "that can be specified for a record, including its generic extra metadata,"
-" and can be selected when creating a new record."
+" linked collections and permissions. Note that concerning collections and"
+" groups, only their IDs will be visible to users who can access the "
+"template. Record templates can be selected in most places where new "
+"records can be created."
 msgstr ""
 
 #, python-format
@@ -194,6 +197,9 @@ msgid "Amount of active users"
 msgstr ""
 
 msgid "An IRI specifying an existing term that the link should represent."
+msgstr ""
+
+msgid "An optional list of keywords further describing a record."
 msgstr ""
 
 msgid "An optional list of keywords further describing the collection."
@@ -627,6 +633,9 @@ msgstr ""
 msgid "Description"
 msgstr ""
 
+msgid "Directly add user or group roles to a record."
+msgstr ""
+
 msgid "Directly add user or group roles to this collection."
 msgstr ""
 
@@ -634,6 +643,9 @@ msgid "Directly add user or group roles to this record."
 msgstr ""
 
 msgid "Directly add user or group roles to this template."
+msgstr ""
+
+msgid "Directly link a record with one or more collections."
 msgstr ""
 
 msgid "Directly link this collection with one or more records."
@@ -1412,6 +1424,9 @@ msgid ""
 msgstr ""
 
 msgid "Only you can view your email address."
+msgstr ""
+
+msgid "Optional license of a record."
 msgstr ""
 
 msgid "Optional type of a record, e.g. dataset, experimental device, etc."

@@ -116,7 +116,7 @@ class BaseCollectionForm(KadiForm):
         if self.is_submitted():
             self.tags.initial = [(tag, tag) for tag in sorted(self.tags.data)]
         elif collection is not None:
-            self._fields["tags"].initial = [
+            self.tags.initial = [
                 (tag.name, tag.name) for tag in collection.tags.order_by("name")
             ]
 
@@ -129,7 +129,7 @@ class NewCollectionForm(BaseCollectionForm):
         permissions when prefilling the form. Defaults to the current user.
     """
 
-    linked_records = DynamicMultiSelectField(
+    records = DynamicMultiSelectField(
         _l("Linked records"),
         coerce=int,
         description=_l("Directly link this collection with one or more records."),
@@ -148,23 +148,20 @@ class NewCollectionForm(BaseCollectionForm):
         super().__init__(*args, collection=collection, **kwargs)
 
         linkable_record_ids_query = (
-            get_permitted_objects(user, "read", "record")
-            .intersect(get_permitted_objects(user, "link", "record"))
+            get_permitted_objects(user, "link", "record")
             .filter(Record.state == RecordState.ACTIVE)
             .with_entities(Record.id)
         )
 
         if self.is_submitted():
-            if self.linked_records.data:
+            if self.records.data:
                 records = Record.query.filter(
                     db.and_(
                         Record.id.in_(linkable_record_ids_query),
-                        Record.id.in_(self.linked_records.data),
+                        Record.id.in_(self.records.data),
                     )
                 )
-                self.linked_records.initial = [
-                    (r.id, f"@{r.identifier}") for r in records
-                ]
+                self.records.initial = [(r.id, f"@{r.identifier}") for r in records]
 
             self.roles.set_initial_data(user=user)
 
@@ -172,9 +169,7 @@ class NewCollectionForm(BaseCollectionForm):
             records = collection.records.filter(
                 Record.id.in_(linkable_record_ids_query)
             )
-            self._fields["linked_records"].initial = [
-                (r.id, f"@{r.identifier}") for r in records
-            ]
+            self.records.initial = [(r.id, f"@{r.identifier}") for r in records]
 
             self.roles.set_initial_data(resource=collection, user=user)
 

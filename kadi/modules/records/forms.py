@@ -173,32 +173,26 @@ class BaseRecordForm(KadiForm):
 
         elif record is not None:
             if record.type is not None:
-                self._fields["type"].initial = (record.type, record.type)
+                self.type.initial = (record.type, record.type)
 
             if record.license is not None:
-                self._fields["license"].initial = (
-                    record.license.name,
-                    record.license.title,
-                )
+                self.license.initial = (record.license.name, record.license.title)
 
-            self._fields["tags"].initial = [
+            self.tags.initial = [
                 (tag.name, tag.name) for tag in record.tags.order_by("name")
             ]
 
         elif template is not None and template.type == TemplateType.RECORD:
             if template.data.get("type") is not None:
-                self._fields["type"].initial = (
-                    template.data["type"],
-                    template.data["type"],
-                )
+                self.type.initial = (template.data["type"], template.data["type"])
 
             if template.data.get("license") is not None:
                 license = License.query.filter_by(name=template.data["license"]).first()
 
                 if license is not None:
-                    self._fields["license"].initial = (license.name, license.title)
+                    self.license.initial = (license.name, license.title)
 
-            self._fields["tags"].initial = [
+            self.tags.initial = [
                 (tag, tag) for tag in sorted(template.data.get("tags", []))
             ]
 
@@ -222,7 +216,7 @@ class NewRecordForm(BaseRecordForm):
         permissions when prefilling the form. Defaults to the current user.
     """
 
-    linked_collections = DynamicMultiSelectField(
+    collections = DynamicMultiSelectField(
         _l("Linked collections"),
         coerce=int,
         description=_l("Directly link this record with one or more collections."),
@@ -243,21 +237,20 @@ class NewRecordForm(BaseRecordForm):
         super().__init__(*args, record=record, template=template, **kwargs)
 
         linkable_collection_ids_query = (
-            get_permitted_objects(user, "read", "collection")
-            .intersect(get_permitted_objects(user, "link", "collection"))
+            get_permitted_objects(user, "link", "collection")
             .filter(Collection.state == CollectionState.ACTIVE)
             .with_entities(Collection.id)
         )
 
         if self.is_submitted():
-            if self.linked_collections.data:
+            if self.collections.data:
                 collections = Collection.query.filter(
                     db.and_(
                         Collection.id.in_(linkable_collection_ids_query),
-                        Collection.id.in_(self.linked_collections.data),
+                        Collection.id.in_(self.collections.data),
                     )
                 )
-                self.linked_collections.initial = [
+                self.collections.initial = [
                     (c.id, f"@{c.identifier}") for c in collections
                 ]
 
@@ -268,14 +261,32 @@ class NewRecordForm(BaseRecordForm):
                 collections = record.collections.filter(
                     Collection.id.in_(linkable_collection_ids_query)
                 )
-                self._fields["linked_collections"].initial = [
+                self.collections.initial = [
                     (c.id, f"@{c.identifier}") for c in collections
                 ]
 
                 self.roles.set_initial_data(resource=record, user=user)
 
-            elif collection is not None:
-                self._fields["linked_collections"].initial = [
+            elif template is not None and template.type == TemplateType.RECORD:
+                if template.data.get("collections"):
+                    collections = Collection.query.filter(
+                        db.and_(
+                            Collection.id.in_(linkable_collection_ids_query),
+                            Collection.id.in_(template.data["collections"]),
+                        )
+                    )
+                    self.collections.initial = [
+                        (c.id, f"@{c.identifier}") for c in collections
+                    ]
+
+                self.roles.set_initial_data(
+                    data=template.data.get("roles", []), user=user
+                )
+
+            # If a collection is given, overwrite all values set previously for the
+            # linked collections.
+            if collection is not None:
+                self.collections.initial = [
                     (collection.id, f"@{collection.identifier}")
                 ]
 
@@ -347,7 +358,7 @@ class BaseRecordLinkForm(KadiForm):
 
         elif record_link is not None:
             if record_link.name is not None:
-                self._fields["name"].initial = (record_link.name, record_link.name)
+                self.name.initial = (record_link.name, record_link.name)
 
 
 class NewRecordLinkForm(BaseRecordLinkForm):
@@ -369,14 +380,11 @@ class NewRecordLinkForm(BaseRecordLinkForm):
         user = user if user is not None else current_user
         super().__init__(*args, **kwargs)
 
-        if self.is_submitted():
-            if self.record.data is not None:
-                record = Record.query.get_active(self.record.data)
+        if self.is_submitted() and self.record.data is not None:
+            record = Record.query.get_active(self.record.data)
 
-                if record is not None and has_permission(
-                    user, "read", "record", record.id
-                ):
-                    self.record.initial = (record.id, f"@{record.identifier}")
+            if record is not None and has_permission(user, "read", "record", record.id):
+                self.record.initial = (record.id, f"@{record.identifier}")
 
 
 class EditRecordLinkForm(BaseRecordLinkForm):

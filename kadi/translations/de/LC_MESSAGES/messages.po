@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-11-24 13:46+0100\n"
+"POT-Creation-Date: 2022-11-25 16:00+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -32,14 +32,20 @@ msgstr ""
 
 #, python-format
 msgid ""
-"%(em_open)sRecord%(em_close)s templates can contain most of the metadata "
+"%(em_open)sRecord%(em_close)s templates can contain all of the metadata "
 "that can be specified for a record, including its generic extra metadata,"
-" and can be selected when creating a new record."
+" linked collections and permissions. Note that concerning collections and"
+" groups, only their IDs will be visible to users who can access the "
+"template. Record templates can be selected in most places where new "
+"records can be created."
 msgstr ""
-"%(em_open)sRecord%(em_close)s-Templates können die meisten Metadaten "
-"enthalten, die für einen Record angegeben werden können, einschließlich "
-"seiner generischen Extra-Metadaten, und können beim Erstellen eines neuen"
-" Records ausgewählt werden."
+"%(em_open)sRecord%(em_close)s-Templates können alle Metadaten enthalten, "
+"die für einen Record angegeben werden können, einschließlich seiner "
+"generischen Extra-Metadaten, verknüpften Collections und Zugriffsrechte. "
+"Beachten Sie, dass bezüglich Collections und Gruppen nur deren IDs "
+"sichtbar sind für Benutzer, die auf das Template zugreifen können. "
+"Record-Templates können an den meisten Stellen ausgewählt werden, an "
+"denen neue Records erstellt werden können."
 
 #, python-format
 msgid "%(num)d new file revision"
@@ -232,6 +238,11 @@ msgid "An IRI specifying an existing term that the link should represent."
 msgstr ""
 "Ein IRI, der einen bestehenden Term angibt, den der Link repräsentieren "
 "soll."
+
+msgid "An optional list of keywords further describing a record."
+msgstr ""
+"Eine optionale Liste von Schlüsselwörtern zur weiteren Beschreibung eines"
+" Records."
 
 msgid "An optional list of keywords further describing the collection."
 msgstr ""
@@ -765,6 +776,9 @@ msgstr "Gelöschte Ressourcen"
 msgid "Description"
 msgstr "Beschreibung"
 
+msgid "Directly add user or group roles to a record."
+msgstr "Benutzer- oder Gruppenrollen direkt zu einem Record hinzufügen."
+
 msgid "Directly add user or group roles to this collection."
 msgstr "Benutzer- oder Gruppenrollen direkt zu dieser Collection hinzufügen."
 
@@ -773,6 +787,9 @@ msgstr "Benutzer- oder Gruppenrollen direkt zu diesem Record hinzufügen."
 
 msgid "Directly add user or group roles to this template."
 msgstr "Benutzer- oder Gruppenrollen direkt zu diesem Template hinzufügen."
+
+msgid "Directly link a record with one or more collections."
+msgstr "Einen Record direkt mit einer oder mehreren Collections verlinken."
 
 msgid "Directly link this collection with one or more records."
 msgstr "Diese Collection direkt mit einem oder mehreren Records verlinken."
@@ -1644,6 +1661,9 @@ msgstr ""
 
 msgid "Only you can view your email address."
 msgstr "Nur Sie können Ihre E-Mail-Adresse sehen."
+
+msgid "Optional license of a record."
+msgstr "Optionale Lizenz eines Records."
 
 msgid "Optional type of a record, e.g. dataset, experimental device, etc."
 msgstr "Optionaler Typ eines Records, z. B. Datensatz, Versuchsgerät, etc."

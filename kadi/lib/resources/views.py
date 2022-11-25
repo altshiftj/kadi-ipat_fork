@@ -23,15 +23,15 @@ from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 
 
-def add_links(relationship, model, resource_ids, user=None):
+def add_links(model, relationship, resource_ids, user=None):
     """Convenience function to link multiple resources together.
 
     For ease of use in view functions. Uses :func:`kadi.lib.resources.utils.add_link`
     but silently ignores any errors.
 
-    :param relationship: See :func:`kadi.lib.resources.utils.add_link`.
     :param model: The model of which the resources to append are instances of. One of
         :class:`.Record` or :class:`.Collection`.
+    :param relationship: See :func:`kadi.lib.resources.utils.add_link`.
     :param resource_ids: A list of resource IDs that should be linked referring to
         instances of the given model.
     :param user: (optional) See :func:`kadi.lib.resources.utils.add_link`.
@@ -60,7 +60,7 @@ def update_roles(resource, roles, user=None):
         :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     :param roles: A list of dictionaries containing the type, ID and role name of each
         subject whose role should be updated, which needs to correspond to the structure
-        of :class:`.RolesField`.
+        of :class:`.ResourceRolesSchema`.
     :param user: (optional) The user performing the operation. Defaults to the current
         user.
     """

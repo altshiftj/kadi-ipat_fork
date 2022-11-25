@@ -21,12 +21,31 @@
       <div class="col-lg-9 mb-2">
         {% if not value %}
           -
+        {% elif key == "collections" %}
+          {% for collection in value %}
+            <span class="badge badge-light border border-muted font-weight-normal">
+              Collection ID: {{ collection }}
+            </span>
+          {% endfor %}
         {% elif key == "description" %}
-          <markdown-preview input="{{ value }}"></markdown-preview>
+          <div class="card">
+            <div class="card-body pb-1">
+              <markdown-preview input="{{ value }}"></markdown-preview>
+            </div>
+          </div>
+        {% elif key == "roles" %}
+          {% for role in value %}
+            <span class="badge badge-light border border-muted font-weight-normal">
+              {% if role["subject_type"] == "user" %}User ID:{% else %}Group ID:{% endif %}
+              {{ role["subject_id"] }} ({{ role["role"] | capitalize }})
+            </span>
+          {% endfor %}
         {% elif key == "tags" %}
           {% for tag in sorted(value) %}
             <span class="badge badge-light border border-muted font-weight-normal">{{ tag }}</span>
           {% endfor %}
+        {% elif key == "type" %}
+          <span class="badge badge-primary font-weight-normal">{{ value }}</span>
         {% else %}
           {{ value }}
         {% endif %}

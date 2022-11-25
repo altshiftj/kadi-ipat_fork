@@ -25,8 +25,10 @@
   <dt class="col-xl-2">Record</dt>
   <dd class="col-xl-10">
     {% trans em_open="<em>" | safe, em_close="</em>" | safe, trimmed %}
-      {{ em_open }}Record{{ em_close }} templates can contain most of the metadata that can be specified for a record,
-      including its generic extra metadata, and can be selected when creating a new record.
+      {{ em_open }}Record{{ em_close }} templates can contain all of the metadata that can be specified for a record,
+      including its generic extra metadata, linked collections and permissions. Note that concerning collections and
+      groups, only their IDs will be visible to users who can access the template. Record templates can be selected in
+      most places where new records can be created.
     {% endtrans %}
   </dd>
   <dt class="col-xl-2">Extras</dt>

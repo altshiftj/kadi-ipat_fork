@@ -104,7 +104,7 @@ def new_collection(qparams):
             )
 
             if collection:
-                add_links(collection.records, Record, form.linked_records.data)
+                add_links(Record, collection.records, form.records.data)
                 update_roles(collection, form.roles.data)
                 db.session.commit()
 
@@ -255,7 +255,7 @@ def manage_links(id, qparams):
     collections_form = LinkCollectionsForm(suffix="collections")
 
     if qparams["tab"] == "records" and records_form.validate_on_submit():
-        add_links(collection.records, Record, records_form.records.data)
+        add_links(Record, collection.records, records_form.records.data)
         db.session.commit()
 
         success(_("Changes saved successfully."))

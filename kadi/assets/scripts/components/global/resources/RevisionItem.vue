@@ -64,7 +64,7 @@
       </div>
       <hr>
       <div v-if="showDiff">
-        <div class="card bg-light">
+        <div class="card bg-light mb-3">
           <div class="card-body py-2">
             <i class="fa-solid fa-circle-info"></i>
             <small>

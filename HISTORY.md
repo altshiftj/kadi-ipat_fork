@@ -13,6 +13,8 @@
   existing resource types.
 * Added functionality to directly specify permissions while creating new
   templates.
+* Added the ability to specify linked collections and permissions in "Record"
+  templates.
 
 **Changes**
 

@@ -27,8 +27,8 @@ def test_add_links(dummy_record, dummy_user, new_collection, new_user):
     ]
 
     add_links(
-        dummy_record.collections,
         Collection,
+        dummy_record.collections,
         [valid_collection.id, *invalid_collection_ids, invalid_collection_ids[-1] + 1],
         user=dummy_user,
     )

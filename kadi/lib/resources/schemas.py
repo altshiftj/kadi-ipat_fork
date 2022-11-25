@@ -12,6 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from marshmallow import fields
+from marshmallow import validates
+from marshmallow import ValidationError
+from marshmallow.validate import OneOf
+from marshmallow.validate import Range
 
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
@@ -62,3 +66,31 @@ class DeletedResourceSchema(BasicResourceSchema):
             "restore": url_for(f"api.restore_{obj.type}", id=obj.id),
             "purge": url_for(f"api.purge_{obj.type}", id=obj.id),
         }
+
+
+class ResourceRolesSchema(KadiSchema):
+    """Schema to represent user and group roles of different resources.
+
+    Mainly useful in combination with :func:`kadi.lib.resources.views.update_roles`.
+
+    :param roles: A list of valid role values.
+    """
+
+    subject_type = fields.String(required=True, validate=OneOf(["user", "group"]))
+
+    subject_id = fields.Integer(required=True, validate=Range(min=1))
+
+    role = fields.String(required=True, allow_none=True)
+
+    @validates("role")
+    def _validate_role(self, value):
+        # Always accept None values.
+        if value is None:
+            return
+
+        if value not in self.roles:
+            raise ValidationError(f"Must be one of: {', '.join(self.roles)}.")
+
+    def __init__(self, roles, **kwargs):
+        super().__init__(**kwargs)
+        self.roles = set(roles)

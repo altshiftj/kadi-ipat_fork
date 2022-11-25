@@ -115,6 +115,8 @@ def new_template(type, qparams):
                     "license": form.record_license.data,
                     "tags": form.record_tags.data,
                     "extras": form.record_extras.data,
+                    "collections": form.record_collections.data,
+                    "roles": form.record_roles.data,
                 }
             else:
                 data = form.extras.data
@@ -169,6 +171,8 @@ def edit_template(id, qparams):
                     "license": form.record_license.data,
                     "tags": form.record_tags.data,
                     "extras": form.record_extras.data,
+                    "collections": form.record_collections.data,
+                    "roles": form.record_roles.data,
                 }
             else:
                 data = form.extras.data

@@ -41,9 +41,20 @@
                       :tags="true"
                       placeholder="{% trans %}Enter or search for tags{% endtrans %}">
 </dynamic-select-field>
-<extras-field class="mb-0"
-              template-endpoint="{{ url_for('api.select_templates', type='extras') }}"
+<extras-field template-endpoint="{{ url_for('api.select_templates', type='extras') }}"
               :field="{{ form.record_extras }}"
               :edit-extra-keys="kadi.js_resources.edit_extra_keys"
               :is-template="true">
 </extras-field>
+<dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
+                      placeholder="{% trans %}Search for collections{% endtrans %}"
+                      :field="{{ form.record_collections }}"
+                      :request-params="{action: 'link'}"
+                      :multiple="true">
+</dynamic-select-field>
+<roles-field class="mb-0"
+             users-endpoint="{{ url_for('api.select_users') }}"
+             groups-endpoint="{{ url_for('api.select_groups') }}"
+             :field="{{ form.record_roles }}">
+  <roles-popover :small-layout="true" :roles="{{ get_object_roles('record') | escaped_json }}"></roles-popover>
+</roles-field>

@@ -18,6 +18,7 @@ from marshmallow import validates
 from marshmallow import ValidationError
 from marshmallow.validate import Length
 from marshmallow.validate import OneOf
+from marshmallow.validate import Range
 
 from .models import Template
 from .models import TemplateType
@@ -25,6 +26,7 @@ from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.resources.schemas import ResourceRolesSchema
 from kadi.lib.schemas import check_duplicate_identifier
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import NonEmptyString
@@ -32,7 +34,48 @@ from kadi.lib.schemas import validate_identifier
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.records.extras import ExtraSchema
+from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
+
+
+class _RecordTemplateSchema(RecordSchema):
+    collections = fields.List(fields.Integer(validate=Range(min=1)))
+
+    roles = fields.Nested(
+        lambda: ResourceRolesSchema(
+            roles=[r for r, _ in Record.Meta.permissions["roles"]], many=True
+        )
+    )
+
+    def __init__(self, **kwargs):
+        kwargs["check_identifier"] = False
+        kwargs["is_template"] = True
+        kwargs["partial"] = True
+        kwargs["exclude"] = ["id", "visibility"]
+
+        super().__init__(**kwargs)
+
+    @post_load
+    def _post_load(self, data, **kwargs):
+        # Fill in any missing default values of the data manually, so the resulting
+        # template data is always consistent in regards to the loaded keys.
+        default_values = {
+            "title": "",
+            "identifier": "",
+            "type": None,
+            "description": "",
+            "license": None,
+            "tags": [],
+            "extras": [],
+            "collections": [],
+            "roles": [],
+        }
+
+        for key, value in default_values.items():
+            if key not in data:
+                data[key] = value
+
+        return data
 
 
 class TemplateSchema(KadiSchema):
@@ -112,40 +155,16 @@ class TemplateSchema(KadiSchema):
 
         current_type = data.get("type") or self.template_type
 
+        if current_type == TemplateType.RECORD:
+            schema = _RecordTemplateSchema()
+        elif current_type == TemplateType.EXTRAS:
+            schema = ExtraSchema(is_template=True, many=True)
+        else:
+            # Will also be triggered when providing an invalid template type directly.
+            raise ValidationError("Invalid value.", "type")
+
         try:
-            if current_type == TemplateType.RECORD:
-                data["data"] = RecordSchema(
-                    check_identifier=False,
-                    is_template=True,
-                    exclude=["id", "visibility"],
-                    partial=True,
-                ).load(data["data"])
-
-                # Since the RecordSchema is loaded partially, we fill any missing
-                # default values manually.
-                defaults = {
-                    "title": "",
-                    "identifier": "",
-                    "type": None,
-                    "description": "",
-                    "license": None,
-                    "tags": [],
-                    "extras": [],
-                }
-
-                for key, value in defaults.items():
-                    if key not in data["data"]:
-                        data["data"][key] = value
-
-            elif current_type == TemplateType.EXTRAS:
-                data["data"] = ExtraSchema(is_template=True, many=True).load(
-                    data["data"]
-                )
-
-            else:
-                # Will also be triggered when providing an invalid type directly.
-                raise ValidationError("Invalid value.", "type")
-
+            data["data"] = schema.load(data["data"])
         except ValidationError as e:
             raise ValidationError(e.messages, "data") from e
 
