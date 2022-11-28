@@ -1,5 +1,12 @@
 # Release history
 
+## 0.31.0 (Unreleased)
+
+**Changes**
+
+* The current depth value in the record link visualization is now also applied
+  when navigating to another record via the respective hyperlink.
+
 ## 0.30.0 (2022-11-28)
 
 **Additions**

@@ -24,6 +24,8 @@ new Vue({
     renderLinksGraph: false,
     visualizeLinks: false,
     visualizeLinksParam: 'visualize',
+    linkDepth: 1,
+    linkDepthParam: 'depth',
     linkDirection: '',
     linkFilter: '',
   },
@@ -37,6 +39,10 @@ new Vue({
       const url = kadi.utils.setSearchParam(this.visualizeLinksParam, this.visualizeLinks);
       kadi.utils.replaceState(url);
     },
+    linkDepth() {
+      const url = kadi.utils.setSearchParam(this.linkDepthParam, this.linkDepth);
+      kadi.utils.replaceState(url);
+    },
   },
   methods: {
     changeTab(tab) {
@@ -44,13 +50,18 @@ new Vue({
 
       let url = null;
 
-      if (this.currentTab === 'links') {
-        url = kadi.utils.setSearchParam(this.visualizeLinksParam, this.visualizeLinks);
-      } else {
-        url = kadi.utils.removeSearchParam(this.visualizeLinksParam);
-      }
+      for (const [param, value] of [
+        [this.visualizeLinksParam, this.visualizeLinks],
+        [this.linkDepthParam, this.linkDepth],
+      ]) {
+        if (this.currentTab === 'links') {
+          url = kadi.utils.setSearchParam(param, value);
+        } else {
+          url = kadi.utils.removeSearchParam(param);
+        }
 
-      kadi.utils.replaceState(url);
+        kadi.utils.replaceState(url);
+      }
     },
     deleteFile(file) {
       if (!window.confirm($t('Are you sure you want to delete this file?'))) {
@@ -73,12 +84,19 @@ new Vue({
           file.disabled = false;
         });
     },
+    updateLinkDepth(depth) {
+      this.linkDepth = depth;
+    },
   },
   created() {
     const visualizeLinks = kadi.utils.getSearchParam(this.visualizeLinksParam);
-
     if (visualizeLinks === 'true') {
       this.visualizeLinks = true;
+    }
+
+    const linkDepth = kadi.utils.getSearchParam(this.linkDepthParam);
+    if (linkDepth) {
+      this.linkDepth = Number.parseInt(linkDepth, 10) || 1;
     }
   },
 });

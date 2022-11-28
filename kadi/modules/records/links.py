@@ -315,7 +315,7 @@ def get_record_changes(record_link):
     return changes
 
 
-def _append_node(nodes, record):
+def _append_node(nodes, record, depth):
     nodes.append(
         {
             "id": record.id,
@@ -324,7 +324,11 @@ def _append_node(nodes, record):
             "type": truncate(record.type, 25),
             "type_full": record.type,
             "url": url_for(
-                "records.view_record", id=record.id, tab="links", visualize="true"
+                "records.view_record",
+                id=record.id,
+                tab="links",
+                visualize="true",
+                depth=depth,
             ),
         }
     )
@@ -333,6 +337,7 @@ def _append_node(nodes, record):
 def _collect_link_data(
     record_id,
     link_direction,
+    depth,
     nodes,
     links,
     processed_record_ids,
@@ -364,7 +369,7 @@ def _collect_link_data(
             new_record_ids.add(record.id)
 
             if record.id not in added_record_ids:
-                _append_node(nodes, record)
+                _append_node(nodes, record, depth)
                 added_record_ids.add(record.id)
 
         # The link indices are used to calculate the "curve" of a link when rendering
@@ -454,7 +459,7 @@ def get_record_links_graph(record, depth=1, direction=None, user=None):
     added_record_ids = set()
 
     # Add the start record itself to the nodes.
-    _append_node(nodes, record)
+    _append_node(nodes, record, depth)
     added_record_ids.add(record.id)
 
     for _ in range(0, depth):
@@ -471,6 +476,7 @@ def get_record_links_graph(record, depth=1, direction=None, user=None):
             new_record_ids |= _collect_link_data(
                 record_id,
                 link_direction,
+                depth,
                 nodes,
                 links,
                 processed_record_ids,

@@ -19,7 +19,7 @@
       <button type="button"
               :title="$t('Decrease link depth')"
               :class="toolbarBtnClasses"
-              :disabled="depth <= 1"
+              :disabled="depth <= minDepth"
               @click="depth--">
         <i class="fa-solid fa-angle-left"></i>
       </button>
@@ -27,7 +27,7 @@
       <button type="button"
               :title="$t('Increase link depth')"
               :class="toolbarBtnClasses"
-              :disabled="depth >= 3"
+              :disabled="depth >= maxDepth"
               @click="depth++">
         <i class="fa-solid fa-angle-right"></i>
       </button>
@@ -81,7 +81,9 @@ export default {
       excludedTypes: [],
       width: 0,
       height: 0,
-      depth: 1,
+      depth: null,
+      minDepth: 1,
+      maxDepth: 3,
       manyBodyStrength: -2_000,
       linkStrength: 0.25,
       forceDisabled: false,
@@ -96,6 +98,10 @@ export default {
   props: {
     endpoint: String,
     startRecord: Number,
+    initialDepth: {
+      type: Number,
+      default: 1,
+    },
     direction: {
       type: String,
       default: '',
@@ -122,6 +128,8 @@ export default {
       this.updateTimeoutHandle = window.setTimeout(() => {
         this.updateData().then(() => this.forceDisabled = false);
       }, 500);
+
+      this.$emit('update-depth', this.depth);
     },
     forceDisabled() {
       if (this.forceDisabled) {
@@ -541,6 +549,8 @@ export default {
     },
   },
   mounted() {
+    this.depth = kadi.utils.clamp(this.initialDepth, this.minDepth, this.maxDepth);
+
     this.svg = d3.select(this.$refs.svgContainer).append('svg');
     this.graphContainer = this.svg.append('g').attr('id', 'graph');
     this.legendContainer = this.svg.append('g').attr('id', 'legend');

@@ -31,6 +31,11 @@ export default {
     return string.charAt(0).toUpperCase() + string.slice(1);
   },
 
+  /** Clamp a numeric value to the inclusive range of the given min and max values. */
+  clamp(value, min, max) {
+    return Math.min(Math.max(value, min), max);
+  },
+
   /** Wrapper of the 'window.confirm' function for inline usage. */
   confirm(text, callback, ...args) {
     if (window.confirm(text)) {

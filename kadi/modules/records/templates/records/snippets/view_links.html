@@ -53,9 +53,11 @@
   </div>
   <record-links-graph endpoint="{{ url_for('api.get_record_links_graph', id=record.id) }}"
                       :start-record="{{ record.id }}"
+                      :initial-depth="linkDepth"
                       :direction="linkDirection"
                       :filter="linkFilter"
                       :is-rendered="currentTab === 'links' && visualizeLinks"
+                      @update-depth="updateLinkDepth"
                       v-if="renderLinksGraph">
   </record-links-graph>
 </div>
