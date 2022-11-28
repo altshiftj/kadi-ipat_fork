@@ -19,7 +19,7 @@
       <button type="button"
               :title="$t('Decrease link depth')"
               :class="toolbarBtnClasses"
-              :disabled="depth <= minDepth"
+              :disabled="!initialized || depth <= minDepth"
               @click="depth--">
         <i class="fa-solid fa-angle-left"></i>
       </button>
@@ -27,13 +27,14 @@
       <button type="button"
               :title="$t('Increase link depth')"
               :class="toolbarBtnClasses"
-              :disabled="depth >= maxDepth"
+              :disabled="!initialized || depth >= maxDepth"
               @click="depth++">
         <i class="fa-solid fa-angle-right"></i>
       </button>
       <button type="button"
               :title="$t('Toggle forces')"
               :class="toolbarBtnClasses + (forceDisabled ? ' border-active' : '')"
+              :disabled="!initialized"
               @click="forceDisabled = !forceDisabled">
         <i class="fa-solid fa-thumbtack"></i>
       </button>
@@ -87,6 +88,7 @@ export default {
       manyBodyStrength: -2_000,
       linkStrength: 0.25,
       forceDisabled: false,
+      initialized: false,
       loading: true,
       updateTimeoutHandle: null,
       colors: {
@@ -122,12 +124,14 @@ export default {
   },
   watch: {
     depth() {
-      this.loading = true;
+      if (this.initialized) {
+        this.loading = true;
 
-      window.clearTimeout(this.updateTimeoutHandle);
-      this.updateTimeoutHandle = window.setTimeout(() => {
-        this.updateData().then(() => this.forceDisabled = false);
-      }, 500);
+        window.clearTimeout(this.updateTimeoutHandle);
+        this.updateTimeoutHandle = window.setTimeout(() => {
+          this.updateData().then(() => this.forceDisabled = false);
+        }, 500);
+      }
 
       this.$emit('update-depth', this.depth);
     },
@@ -601,7 +605,10 @@ export default {
       });
 
     this.resizeView(false);
-    this.updateData().then(() => this.resetView());
+    this.updateData().then(() => {
+      this.resetView();
+      this.initialized = true;
+    });
 
     window.addEventListener('resize', this.resizeView);
   },
