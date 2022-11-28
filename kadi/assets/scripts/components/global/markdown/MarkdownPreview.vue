@@ -61,7 +61,7 @@ export default {
       return this.renderToken(tokens[idx], [['class', 'font-weight-bold'], ['style', `font-size: ${sizes[level]}rem`]]);
     };
     this.renderer.renderer.rules.image = (tokens, idx) => {
-      return this.renderToken(tokens[idx], [['class', 'img-fluid']], '/>');
+      return this.renderToken(tokens[idx], [['style', 'max-width: 33%']], '/>');
     };
     this.renderer.renderer.rules.link_open = (tokens, idx) => {
       return this.renderToken(tokens[idx], [['style', 'color: #1e8cbe']]);

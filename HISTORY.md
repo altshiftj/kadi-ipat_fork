@@ -6,6 +6,8 @@
 
 * The current depth value in the record link visualization is now also applied
   when navigating to another record via the respective hyperlink.
+* The maximum width of images specified in Markdown descriptions is now limited
+  to one third of the available width.
 
 ## 0.30.0 (2022-11-28)
 
