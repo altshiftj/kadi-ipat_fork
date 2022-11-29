@@ -9,6 +9,11 @@
 * The maximum width of images specified in Markdown descriptions is now limited
   to one third of the available width.
 
+**Fixes**
+
+* Fixed the creation of record templates via the API potentially producing
+  invalid template data.
+
 ## 0.30.0 (2022-11-28)
 
 **Additions**

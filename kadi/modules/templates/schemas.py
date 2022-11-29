@@ -57,6 +57,12 @@ class _RecordTemplateSchema(RecordSchema):
 
     @post_load
     def _post_load(self, data, **kwargs):
+        if data.get("license") is not None:
+            data["license"] = data["license"]["name"]
+
+        if "tags" in data:
+            data["tags"] = list({tag["name"] for tag in data["tags"]})
+
         # Fill in any missing default values of the data manually, so the resulting
         # template data is always consistent in regards to the loaded keys.
         default_values = {
