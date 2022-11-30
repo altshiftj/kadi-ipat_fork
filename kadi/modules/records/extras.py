@@ -30,8 +30,8 @@ from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.conversion import strip
 from kadi.lib.format import pretty_type_name
 from kadi.lib.forms import JSONField
+from kadi.lib.schemas import FilteredString
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import NonEmptyString
 from kadi.lib.utils import is_special_float
 
 
@@ -66,7 +66,7 @@ class ExtrasJSONB(db.TypeDecorator):
 
     def _is_extra(self, value):
         # Extras always include a type and value, so this should be good enough to
-        # detect them.
+        # detect them, as long as we don't have to deal with arbitrary JSON data.
         if isinstance(value, dict) and "type" in value and "value" in value:
             return True
 
@@ -195,15 +195,15 @@ class ExtraSchema(KadiSchema):
         template, in which case slightly different validation rules apply.
     """
 
-    type = NonEmptyString(required=True, filters=[strip])
+    type = FilteredString(required=True, filters=[strip])
 
-    key = NonEmptyString(required=True, filters=[normalize])
+    key = FilteredString(required=True, filters=[normalize])
 
     value = fields.Raw(load_default=None)
 
-    unit = NonEmptyString(load_default=None, filters=[normalize])
+    unit = FilteredString(load_default=None, filters=[normalize])
 
-    term = NonEmptyString(filters=[strip])
+    term = FilteredString(filters=[strip])
 
     validation = fields.Dict()
 

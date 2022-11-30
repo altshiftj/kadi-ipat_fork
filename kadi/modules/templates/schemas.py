@@ -28,8 +28,8 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.resources.schemas import ResourceRolesSchema
 from kadi.lib.schemas import check_duplicate_identifier
+from kadi.lib.schemas import FilteredString
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import NonEmptyString
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
@@ -97,7 +97,7 @@ class TemplateSchema(KadiSchema):
 
     id = fields.Integer(dump_only=True)
 
-    identifier = NonEmptyString(
+    identifier = FilteredString(
         required=True,
         filters=[lower, strip],
         validate=[
@@ -106,7 +106,7 @@ class TemplateSchema(KadiSchema):
         ],
     )
 
-    title = NonEmptyString(
+    title = FilteredString(
         required=True,
         filters=[normalize],
         validate=Length(max=Template.Meta.check_constraints["title"]["length"]["max"]),
@@ -122,7 +122,7 @@ class TemplateSchema(KadiSchema):
         validate=OneOf(Template.Meta.check_constraints["visibility"]["values"])
     )
 
-    type = NonEmptyString(
+    type = FilteredString(
         required=True,
         filters=[lower, strip],
         validate=OneOf(Template.Meta.check_constraints["type"]["values"]),

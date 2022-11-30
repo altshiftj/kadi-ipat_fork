@@ -16,8 +16,8 @@ from marshmallow.validate import Length
 from .models import Tag
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
+from kadi.lib.schemas import FilteredString
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import NonEmptyString
 
 
 class TagSchema(KadiSchema):
@@ -26,7 +26,7 @@ class TagSchema(KadiSchema):
     See :class:`.Tag`.
     """
 
-    name = NonEmptyString(
+    name = FilteredString(
         required=True,
         filters=[lower, normalize],
         validate=Length(max=Tag.Meta.check_constraints["name"]["length"]["max"]),

@@ -16,8 +16,8 @@ from marshmallow import fields
 from .utils import get_action_description
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import strip
+from kadi.lib.schemas import FilteredString
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import NonEmptyString
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.groups.models import Group
@@ -44,7 +44,7 @@ class RoleSchema(KadiSchema):
     See :class:`.Role`.
     """
 
-    name = NonEmptyString(required=True, filters=[lower, strip])
+    name = FilteredString(required=True, filters=[lower, strip])
 
     permissions = fields.Nested(PermissionSchema, many=True, dump_only=True)
 

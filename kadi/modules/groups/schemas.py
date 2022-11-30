@@ -24,8 +24,8 @@ from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.schemas import check_duplicate_identifier
+from kadi.lib.schemas import FilteredString
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import NonEmptyString
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
@@ -42,7 +42,7 @@ class GroupSchema(KadiSchema):
 
     id = fields.Integer(required=True)
 
-    identifier = NonEmptyString(
+    identifier = FilteredString(
         required=True,
         filters=[lower, strip],
         validate=[
@@ -51,7 +51,7 @@ class GroupSchema(KadiSchema):
         ],
     )
 
-    title = NonEmptyString(
+    title = FilteredString(
         required=True,
         filters=[normalize],
         validate=Length(max=Group.Meta.check_constraints["title"]["length"]["max"]),

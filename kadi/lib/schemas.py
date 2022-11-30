@@ -75,23 +75,25 @@ class KadiSchema(Schema):
         return data
 
 
-class NonEmptyString(fields.String):
-    """String field that does not allow empty or whitespace only strings.
+class FilteredString(fields.String):
+    """Custom string field that allows for additional filtering and validation.
 
-    Additionally allows to set custom filter functions that can be used to further
-    convert the output for deserialization.
-
-    :param filters: (optional) List of filter/conversion functions.
+    :param allow_ws_only: (optional) Flag indicating whether strings that are empty or
+        only contain whitespace will be considered valid.
+    :param filters: (optional) A list of filter or conversion functions that will be
+        applied when deserializing the field data.
     """
 
-    def __init__(self, *args, filters=None, **kwargs):
+    def __init__(self, *args, allow_ws_only=False, filters=None, **kwargs):
         super().__init__(*args, **kwargs)
+
+        self.allow_ws_only = allow_ws_only
         self.filters = filters if filters is not None else []
 
     def _deserialize(self, value, attr, data, **kwargs):
         output = super()._deserialize(value, attr, data, **kwargs)
 
-        if not output.strip():
+        if not self.allow_ws_only and not output.strip():
             raise ValidationError(_("String must not be empty."))
 
         for _filter in self.filters:

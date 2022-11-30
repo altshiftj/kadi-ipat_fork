@@ -28,8 +28,8 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.schemas import check_duplicate_identifier
+from kadi.lib.schemas import FilteredString
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import NonEmptyString
 from kadi.lib.schemas import SortedPluck
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.tags.schemas import TagSchema
@@ -54,7 +54,7 @@ class CollectionSchema(KadiSchema):
 
     id = fields.Integer(required=True)
 
-    identifier = NonEmptyString(
+    identifier = FilteredString(
         required=True,
         filters=[lower, strip],
         validate=[
@@ -65,7 +65,7 @@ class CollectionSchema(KadiSchema):
         ],
     )
 
-    title = NonEmptyString(
+    title = FilteredString(
         required=True,
         filters=[normalize],
         validate=Length(

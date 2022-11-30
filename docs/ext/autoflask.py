@@ -27,7 +27,7 @@ from sphinxcontrib.autohttp.flask_base import prepare_docstring
 from werkzeug.http import HTTP_STATUS_CODES
 
 import kadi.lib.constants as const
-from kadi.lib.schemas import NonEmptyString
+from kadi.lib.schemas import FilteredString
 
 
 # The following code is a slightly modified version of httpdomain's autoflask directive
@@ -105,7 +105,7 @@ def _reqschema(fields, indent=4):
 
 def _get_reqschema_fields(schema):
     type_mapping = {
-        NonEmptyString: "String",
+        FilteredString: "String",
         fields.String: "String",
         fields.Integer: "Integer",
         fields.Float: "Float",

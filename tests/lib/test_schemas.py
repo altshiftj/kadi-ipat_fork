@@ -18,7 +18,7 @@ from werkzeug.exceptions import HTTPException
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import strip
 from kadi.lib.schemas import check_duplicate_identifier
-from kadi.lib.schemas import NonEmptyString
+from kadi.lib.schemas import FilteredString
 from kadi.lib.schemas import SortedPluck
 from kadi.lib.tags.schemas import TagSchema
 from kadi.modules.records.models import Record
@@ -42,24 +42,27 @@ def test_kadi_schema(data, is_valid, request_context):
 
 
 @pytest.mark.parametrize(
-    "data,filters,result",
+    "data,allow_ws_only,filters,result",
     [
-        (None, [], None),
-        (" ", [], None),
-        ("test", [], "test"),
-        (" test ", [], " test "),
-        (" Test ", [lower, strip], "test"),
+        (None, False, [], None),
+        (" ", False, [], None),
+        ("test", False, [], "test"),
+        (" test ", False, [], " test "),
+        (" Test ", False, [lower, strip], "test"),
+        ("", True, [], ""),
+        (" ", True, [], " "),
+        (" ", True, [strip], ""),
     ],
 )
-def test_non_empty_string(data, filters, result):
-    """Test if the custom "NonEmptyString" fields works correctly."""
-    field = NonEmptyString(filters=filters)
+def test_filtered_string(data, allow_ws_only, filters, result):
+    """Test if the custom "FilteredString" field works correctly."""
+    field = FilteredString(allow_ws_only=allow_ws_only, filters=filters)
 
     if result is not None:
         assert field.deserialize(data) == result
     else:
         with pytest.raises(ValidationError):
-            NonEmptyString().deserialize(data)
+            FilteredString().deserialize(data)
 
 
 @pytest.mark.parametrize(
@@ -71,7 +74,7 @@ def test_non_empty_string(data, filters, result):
     ],
 )
 def test_sorted_pluck(data, many, result):
-    """Test if the custom "SortedPluck" fields works correctly."""
+    """Test if the custom "SortedPluck" field works correctly."""
     assert (
         SortedPluck(TagSchema, "name", many=many)._serialize(data, "name", None)
         == result

@@ -32,8 +32,8 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.licenses.schemas import LicenseSchema
 from kadi.lib.schemas import check_duplicate_identifier
+from kadi.lib.schemas import FilteredString
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import NonEmptyString
 from kadi.lib.schemas import SortedPluck
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.schemas import validate_mimetype
@@ -62,7 +62,7 @@ class RecordSchema(KadiSchema):
 
     id = fields.Integer(required=True)
 
-    identifier = NonEmptyString(
+    identifier = FilteredString(
         required=True,
         filters=[lower, strip],
         validate=[
@@ -71,13 +71,13 @@ class RecordSchema(KadiSchema):
         ],
     )
 
-    title = NonEmptyString(
+    title = FilteredString(
         required=True,
         filters=[normalize],
         validate=Length(max=Record.Meta.check_constraints["title"]["length"]["max"]),
     )
 
-    type = NonEmptyString(
+    type = FilteredString(
         allow_none=True,
         filters=[lower, normalize],
         validate=Length(max=Record.Meta.check_constraints["type"]["length"]["max"]),
@@ -213,13 +213,13 @@ class RecordLinkSchema(KadiSchema):
 
     id = fields.Integer(dump_only=True)
 
-    name = NonEmptyString(
+    name = FilteredString(
         required=True,
         filters=[normalize],
         validate=Length(max=RecordLink.Meta.check_constraints["name"]["length"]["max"]),
     )
 
-    term = NonEmptyString(
+    term = FilteredString(
         filters=[strip],
         validate=Length(max=RecordLink.Meta.check_constraints["term"]["length"]["max"]),
     )
@@ -327,7 +327,7 @@ class FileSchema(KadiSchema):
 
     id = fields.String(required=True, validate=ValidateUUID(version=4))
 
-    name = NonEmptyString(
+    name = FilteredString(
         required=True,
         filters=[normalize],
         validate=Length(max=File.Meta.check_constraints["name"]["length"]["max"]),
@@ -342,7 +342,7 @@ class FileSchema(KadiSchema):
         validate=Length(max=File.Meta.check_constraints["description"]["length"]["max"])
     )
 
-    mimetype = NonEmptyString(
+    mimetype = FilteredString(
         filters=[lower, normalize],
         validate=[
             Length(max=File.Meta.check_constraints["mimetype"]["length"]["max"]),
@@ -350,7 +350,7 @@ class FileSchema(KadiSchema):
         ],
     )
 
-    checksum = NonEmptyString(
+    checksum = FilteredString(
         filters=[strip],
         validate=Length(max=File.Meta.check_constraints["checksum"]["length"]["max"]),
     )
@@ -451,7 +451,7 @@ class UploadSchema(KadiSchema):
 
     id = fields.String(dump_only=True)
 
-    name = NonEmptyString(
+    name = FilteredString(
         required=True,
         filters=[normalize],
         validate=Length(max=Upload.Meta.check_constraints["name"]["length"]["max"]),
@@ -468,7 +468,7 @@ class UploadSchema(KadiSchema):
         )
     )
 
-    mimetype = NonEmptyString(
+    mimetype = FilteredString(
         filters=[lower, normalize],
         validate=[
             Length(max=Upload.Meta.check_constraints["mimetype"]["length"]["max"]),
@@ -476,7 +476,7 @@ class UploadSchema(KadiSchema):
         ],
     )
 
-    checksum = NonEmptyString(
+    checksum = FilteredString(
         filters=[strip],
         validate=Length(max=Upload.Meta.check_constraints["checksum"]["length"]["max"]),
     )
