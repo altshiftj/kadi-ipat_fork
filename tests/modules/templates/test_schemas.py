@@ -11,42 +11,52 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
+
 from kadi.modules.templates.models import TemplateType
+from kadi.modules.templates.schemas import DEFAULT_RECORD_DATA
 from kadi.modules.templates.schemas import TemplateSchema
 
 
-def test_template_schema_record_data():
-    """Test if loading "record" data in the "TemplateSchema" works correctly."""
-    default_data = {
-        "title": "",
-        "identifier": "",
-        "type": None,
-        "description": "",
-        "license": None,
-        "tags": [],
-        "extras": [],
-        "collections": [],
-        "roles": [],
-    }
-
-    schema = TemplateSchema(only=["data", "type"])
-    assert (
-        schema.load({"data": {}, "type": TemplateType.RECORD})["data"] == default_data
-    )
-
+@pytest.mark.parametrize(
+    "data,result",
+    [
+        ({}, None),
+        (
+            {"title": " ", "identifier": " "},
+            {"title": "", "identifier": ""},
+        ),
+        (
+            {
+                "title": "test",
+                "identifier": "test",
+                "type": "test",
+                "description": "test",
+                # Use the name of the dummy license.
+                "license": "test",
+                "tags": ["test"],
+                "extras": [{"type": "str", "key": "test", "value": None}],
+                "collections": [123],
+                "roles": [
+                    {"subject_type": "user", "subject_id": 123, "role": "member"}
+                ],
+            },
+            None,
+        ),
+    ],
+)
+def test_template_schema_record_data(data, result, dummy_license):
+    """Test if loading record data in the "TemplateSchema" works correctly."""
     schema = TemplateSchema(only=["data"], template_type=TemplateType.RECORD)
-    assert schema.load({"data": {"title": "test"}})["data"] == {
-        **default_data,
-        "title": "test",
-    }
+
+    if result is None:
+        result = data
+
+    assert schema.load({"data": data})["data"] == {**DEFAULT_RECORD_DATA, **result}
 
 
-def test_template_schema_extras_data():
-    """Test if loading "extras" data in the "TemplateSchema" works correctly."""
-    schema = TemplateSchema(only=["data", "type"])
-    assert schema.load({"data": [], "type": TemplateType.EXTRAS})["data"] == []
-
+@pytest.mark.parametrize("data", [[], [{"type": "str", "key": "test", "value": None}]])
+def test_template_schema_extras_data(data):
+    """Test if loading extras data in the "TemplateSchema" works correctly."""
     schema = TemplateSchema(only=["data"], template_type=TemplateType.EXTRAS)
-    assert schema.load({"data": [{"type": "str", "key": "test"}]})["data"] == [
-        {"type": "str", "key": "test", "value": None}
-    ]
+    assert schema.load({"data": data})["data"] == data

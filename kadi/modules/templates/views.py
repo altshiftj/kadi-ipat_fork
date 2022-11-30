@@ -106,36 +106,24 @@ def new_template(type, qparams):
 
     if request.method == "POST":
         if form.validate():
-            if template_type == TemplateType.RECORD:
-                data = {
-                    "title": form.record_title.data,
-                    "identifier": form.record_identifier.data,
-                    "type": form.record_type.data,
-                    "description": form.record_description.data,
-                    "license": form.record_license.data,
-                    "tags": form.record_tags.data,
-                    "extras": form.record_extras.data,
-                    "collections": form.record_collections.data,
-                    "roles": form.record_roles.data,
-                }
-            else:
-                data = form.extras.data
+            template_data = form.template_data
 
-            template = create_template(
-                type=template_type,
-                title=form.title.data,
-                identifier=form.identifier.data,
-                description=form.description.data,
-                visibility=form.visibility.data,
-                data=data,
-            )
+            if template_data is not None:
+                template = create_template(
+                    type=template_type,
+                    title=form.title.data,
+                    identifier=form.identifier.data,
+                    description=form.description.data,
+                    visibility=form.visibility.data,
+                    data=template_data,
+                )
 
-            if template:
-                update_roles(template, form.roles.data)
-                db.session.commit()
+                if template:
+                    update_roles(template, form.roles.data)
+                    db.session.commit()
 
-                success(_("Template created successfully."))
-                return redirect(url_for("templates.view_template", id=template.id))
+                    success(_("Template created successfully."))
+                    return redirect(url_for("templates.view_template", id=template.id))
 
         danger(_("Error creating template."))
 
@@ -162,35 +150,25 @@ def edit_template(id, qparams):
 
     if request.method == "POST":
         if form.validate():
-            if template.type == TemplateType.RECORD:
-                data = {
-                    "title": form.record_title.data,
-                    "identifier": form.record_identifier.data,
-                    "type": form.record_type.data,
-                    "description": form.record_description.data,
-                    "license": form.record_license.data,
-                    "tags": form.record_tags.data,
-                    "extras": form.record_extras.data,
-                    "collections": form.record_collections.data,
-                    "roles": form.record_roles.data,
-                }
-            else:
-                data = form.extras.data
+            template_data = form.template_data
 
-            if update_template(
-                template,
-                title=form.title.data,
-                identifier=form.identifier.data,
-                description=form.description.data,
-                visibility=form.visibility.data,
-                data=data,
-            ):
-                success(_("Changes saved successfully."))
+            if template_data is not None:
+                if update_template(
+                    template,
+                    title=form.title.data,
+                    identifier=form.identifier.data,
+                    description=form.description.data,
+                    visibility=form.visibility.data,
+                    data=template_data,
+                ):
+                    success(_("Changes saved successfully."))
 
-                if form.submit_quit.data:
-                    return redirect(url_for("templates.view_template", id=template.id))
+                    if form.submit_quit.data:
+                        return redirect(
+                            url_for("templates.view_template", id=template.id)
+                        )
 
-                return redirect(url_for("templates.edit_template", id=template.id))
+                    return redirect(url_for("templates.edit_template", id=template.id))
 
         danger(_("Error editing template."))
 

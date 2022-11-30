@@ -11,8 +11,11 @@
 
 **Fixes**
 
-* Fixed the creation of record templates via the API potentially producing
-  invalid template data.
+* Fixed the creation or update of record templates via the API potentially
+  leading to invalid template data being persisted. Note that affected
+  templates that have been created between this and the previous release will
+  not be migrated automatically. However, they can easily be fixed by updating
+  or recreating them again via the API.
 
 ## 0.30.0 (2022-11-28)
 

@@ -54,8 +54,6 @@ class RecordSchema(KadiSchema):
         checking for duplicates while deserializing.
     :param linked_collection: (optional) A collection that is linked to each record that
         should be serialized. Will be used to build endpoints for corresponding actions.
-    :param check_identifier: (optional) Flag indicating whether the identifier should be
-        checked for duplicates.
     :param is_template: (optional) Flag indicating whether the schema is used inside a
         template. Currently, this is only relevant for the extra metadata.
     """
@@ -117,7 +115,6 @@ class RecordSchema(KadiSchema):
         self,
         previous_record=None,
         linked_collection=None,
-        check_identifier=True,
         is_template=False,
         **kwargs,
     ):
@@ -125,7 +122,6 @@ class RecordSchema(KadiSchema):
 
         self.previous_record = previous_record
         self.linked_collection = linked_collection
-        self.check_identifier = check_identifier
         self.is_template = is_template
 
     @validates("id")
@@ -135,8 +131,7 @@ class RecordSchema(KadiSchema):
 
     @validates("identifier")
     def _validate_identifier(self, value):
-        if self.check_identifier:
-            check_duplicate_identifier(Record, value, exclude=self.previous_record)
+        check_duplicate_identifier(Record, value, exclude=self.previous_record)
 
     @post_dump
     def _post_dump(self, data, **kwargs):

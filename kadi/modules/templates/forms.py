@@ -16,12 +16,14 @@ from copy import deepcopy
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from flask_login import current_user
+from marshmallow import ValidationError as SchemaValidationError
 from wtforms.validators import DataRequired
 from wtforms.validators import Length
 from wtforms.validators import ValidationError
 
 from .models import Template
 from .models import TemplateVisibility
+from .schemas import RecordTemplateSchema
 from kadi.ext.db import db
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
@@ -113,6 +115,15 @@ class BaseTemplateForm(KadiForm):
                 data = new_data
 
         super().__init__(*args, data=data, **kwargs)
+
+    @property
+    def template_data(self):
+        """Get the collected template data.
+
+        The data may optionally be validated again. If it is invalid, ``None`` should be
+        returned instead.
+        """
+        return None
 
 
 def _remove_extra_values(extras):
@@ -327,6 +338,29 @@ class BaseRecordTemplateForm(BaseTemplateForm):
         ):
             raise ValidationError(_("Not a valid license."))
 
+    @property
+    def template_data(self):
+        data = {
+            "title": self.record_title.data,
+            "identifier": self.record_identifier.data,
+            "type": self.record_type.data,
+            "description": self.record_description.data,
+            "license": self.record_license.data,
+            "tags": self.record_tags.data,
+            "extras": self.record_extras.data,
+            "collections": self.record_collections.data,
+            "roles": self.record_roles.data,
+        }
+
+        try:
+            # Validate the collected data with the corresponding schema again to ensure
+            # it is consistent.
+            data = RecordTemplateSchema().load(data)
+        except SchemaValidationError:
+            return None
+
+        return data
+
 
 class BaseExtrasTemplateForm(BaseTemplateForm):
     """Base form class for use in creating or updating extras templates.
@@ -346,6 +380,10 @@ class BaseExtrasTemplateForm(BaseTemplateForm):
             data = {"extras": _remove_extra_values(record.extras)}
 
         super().__init__(*args, template=template, data=data, **kwargs)
+
+    @property
+    def template_data(self):
+        return self.extras.data
 
 
 class NewTemplateFormMixin:

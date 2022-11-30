@@ -38,50 +38,73 @@ from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
 
 
-class _RecordTemplateSchema(RecordSchema):
+# Default values of record templates.
+DEFAULT_RECORD_DATA = {
+    "title": "",
+    "identifier": "",
+    "type": None,
+    "description": "",
+    "license": None,
+    "tags": [],
+    "extras": [],
+    "collections": [],
+    "roles": [],
+}
+
+
+class RecordTemplateSchema(RecordSchema):
+    """Schema to represent record templates.
+
+    See :class:`.Template`.
+    """
+
+    identifier = FilteredString(
+        allow_ws_only=True,
+        filters=[lower, strip],
+        validate=[
+            Length(max=Record.Meta.check_constraints["identifier"]["length"]["max"])
+        ],
+    )
+
+    title = FilteredString(
+        allow_ws_only=True,
+        filters=[normalize],
+        validate=Length(max=Record.Meta.check_constraints["title"]["length"]["max"]),
+    )
+
     collections = fields.List(fields.Integer(validate=Range(min=1)))
 
     roles = fields.Nested(
-        lambda: ResourceRolesSchema(
+        ResourceRolesSchema(
             roles=[r for r, _ in Record.Meta.permissions["roles"]], many=True
         )
     )
 
     def __init__(self, **kwargs):
-        kwargs["check_identifier"] = False
         kwargs["is_template"] = True
         kwargs["partial"] = True
-        kwargs["exclude"] = ["id", "visibility"]
+        kwargs["exclude"] = ["id", "visibility", *kwargs.pop("exclude", [])]
 
         super().__init__(**kwargs)
 
     @post_load
     def _post_load(self, data, **kwargs):
-        if data.get("license") is not None:
-            data["license"] = data["license"]["name"]
-
-        if "tags" in data:
-            data["tags"] = list({tag["name"] for tag in data["tags"]})
+        data = super()._post_load(data, **kwargs)
 
         # Fill in any missing default values of the data manually, so the resulting
-        # template data is always consistent in regards to the loaded keys.
-        default_values = {
-            "title": "",
-            "identifier": "",
-            "type": None,
-            "description": "",
-            "license": None,
-            "tags": [],
-            "extras": [],
-            "collections": [],
-            "roles": [],
-        }
-
-        for key, value in default_values.items():
+        # template data is always consistent in regards to the included keys.
+        for key, value in DEFAULT_RECORD_DATA.items():
             if key not in data:
                 data[key] = value
 
         return data
+
+    @validates("identifier")
+    def _validate_identifier(self, value):
+        # Skip the duplicate check and also skip the format validation if the identifier
+        # value is empty.
+        if value:
+            validate_identifier(value)
 
 
 class TemplateSchema(KadiSchema):
@@ -162,7 +185,7 @@ class TemplateSchema(KadiSchema):
         current_type = data.get("type") or self.template_type
 
         if current_type == TemplateType.RECORD:
-            schema = _RecordTemplateSchema()
+            schema = RecordTemplateSchema()
         elif current_type == TemplateType.EXTRAS:
             schema = ExtraSchema(is_template=True, many=True)
         else:
