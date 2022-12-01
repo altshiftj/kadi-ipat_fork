@@ -550,7 +550,7 @@ def edit_file_metadata(record_id, file_id):
 
     return render_template(
         "records/edit_file_metadata.html",
-        title=_("Edit metadata"),
+        title=_("Edit file"),
         form=form,
         record=record,
         file=file,

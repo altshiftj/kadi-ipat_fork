@@ -54,7 +54,7 @@
         <div class="d-md-inline d-flex flex-column">
           <a href="{{ url_for('records.edit_file_metadata', record_id=record.id, file_id=file.id) }}"
              class="btn btn-sm btn-primary my-1{% if not can_update_record %} disabled{% endif %}">
-            <i class="fa-solid fa-pencil"></i> {% trans %}Edit metadata{% endtrans %}
+            <i class="fa-solid fa-pencil"></i> {% trans %}Edit file{% endtrans %}
           </a>
           <a href="{{ url_for('records.add_files', id=record.id, file=file.id) }}"
              class="btn btn-sm btn-primary my-1{% if not can_update_record %} disabled{% endif %}">

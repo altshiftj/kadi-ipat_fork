@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-11-25 16:00+0100\n"
+"POT-Creation-Date: 2022-12-01 13:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -683,13 +683,13 @@ msgstr ""
 msgid "Edit collection"
 msgstr ""
 
+msgid "Edit file"
+msgstr ""
+
 msgid "Edit group"
 msgstr ""
 
 msgid "Edit link"
-msgstr ""
-
-msgid "Edit metadata"
 msgstr ""
 
 msgid "Edit profile"
