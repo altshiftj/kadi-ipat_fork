@@ -79,10 +79,6 @@ export default class DirectUpload extends BaseUpload {
       upload.viewFileEndpoint = data._links.view;
       upload.state = 'completed';
 
-      if (data._meta) {
-        upload.replacedFile = data._meta.replaced_file || null;
-      }
-
       this.successCallback(upload, data);
     } catch (error) {
       // Check if the request was canceled.

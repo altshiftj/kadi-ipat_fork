@@ -1,5 +1,12 @@
 # Release history
 
+## 0.31.0 (Unreleased)
+
+**Changes**
+
+* Removed the `_meta.replaced_file` attribute included in responses when
+  directly replacing files via the API.
+
 ## 0.30.1 (2022-11-29)
 
 **Changes**

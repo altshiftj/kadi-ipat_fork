@@ -327,12 +327,7 @@ def finish_upload(record_id, upload_id):
 @bp.post("/records/<int:id>/files")
 @permission_required("update", "record", "id")
 @scopes_required("record.update")
-@status(
-    201,
-    "The upload was successful. The file will be returned as part of the response. If a"
-    " replace takes place, the replaced file is contained in the"
-    " ``_meta.replaced_file`` property.",
-)
+@status(201, "Return the new file.")
 @status(
     409,
     "A file with the name of the upload already exists and ``replace_file`` is not"
@@ -402,9 +397,4 @@ def upload_file(id):
     if response is not None:
         return response
 
-    data = FileSchema().dump(streaming_context.file)
-
-    if streaming_context.replaced_file is not None:
-        data["_meta"] = {"replaced_file": streaming_context.replaced_file}
-
-    return json_response(201, data)
+    return json_response(201, FileSchema().dump(streaming_context.file))

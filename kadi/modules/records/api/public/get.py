@@ -761,8 +761,9 @@ def get_uploads(id):
 @scopes_required("record.update")
 @status(
     200,
-    "Return the upload and additional metadata in the ``_meta`` property, depending on"
-    " the state of the upload.",
+    "Return the upload and additional metadata in the ``_meta`` property. This property"
+    " will either contain the new ``file``, the ``progress`` of the upload processing"
+    " task or an ``error`` message, depending on the state of the upload.",
 )
 def get_upload_status(record_id, upload_id):
     """Get the status of a chunked upload.

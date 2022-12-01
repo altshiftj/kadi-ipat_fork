@@ -53,7 +53,7 @@ DEFAULT_RECORD_DATA = {
 
 
 class RecordTemplateSchema(RecordSchema):
-    """Schema to represent record templates.
+    """Schema to represent the data of record templates.
 
     See :class:`.Template`.
     """
