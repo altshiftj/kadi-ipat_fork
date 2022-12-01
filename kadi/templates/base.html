@@ -43,9 +43,10 @@
           {# "js_resources" is used as a uniform way to easily pass JSON serializable data directly to the frontend. #}
           js_resources: {{ (js_resources or {}) | tojson }},
           globals: {
-            csrf_token: '{{ csrf_token() }}',
+            csrf_token: {{ csrf_token() | tojson }},
+            environment: {{ environment | tojson }},
             experimental_features: {{ config["EXPERIMENTAL_FEATURES"] | tojson }},
-            locale: '{{ get_locale() }}',
+            locale: {{ get_locale() | tojson }},
             user_active: {{ user_active | tojson }},
           },
         };

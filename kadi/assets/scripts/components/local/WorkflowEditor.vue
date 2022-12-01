@@ -160,10 +160,6 @@ export default {
       type: Boolean,
       default: true,
     },
-    enableDebugMenu: {
-      type: Boolean,
-      default: false,
-    },
   },
   computed: {
     toolbarBtnClasses() {
@@ -354,7 +350,7 @@ export default {
       this.menuItems[component.menu][component.name] = () => this.addNode(component);
     }
 
-    if (this.enableDebugMenu) {
+    if (kadi.globals.environment === 'development') {
       this.menuItems.Debug = {
         /* eslint-disable no-console */
         'Dump Flow': () => console.info(this.editor.toFlow()),

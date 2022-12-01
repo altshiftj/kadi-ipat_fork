@@ -364,6 +364,7 @@ def _init_jinja(app):
     app.jinja_env.globals.update(
         {
             "const": const,
+            "environment": app.environment,
             "get_locale": get_locale,
             "get_object_roles": get_object_roles,
             "get_sys_config": get_sys_config,
