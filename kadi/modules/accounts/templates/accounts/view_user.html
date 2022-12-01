@@ -19,6 +19,13 @@
     {% include "accounts/snippets/view_user_menu.html" %}
 
     <div class="card-body">
+      {% if user == current_user %}
+        <a href="{{ url_for('settings.edit_profile') }}" class="btn btn-sm btn-primary">
+          <i class="fa-solid fa-pencil"></i> {% trans %}Edit profile{% endtrans %}
+        </a>
+        <hr>
+      {% endif %}
+
       {% if user.image_name %}
         <img class="img-max-150 img-thumbnail float-sm-right mb-4 ml-0 ml-sm-4"
              src="{{ url_for('api.preview_user_image', id=user.id) }}">
@@ -76,26 +83,13 @@
           </p>
         {% endif %}
       </div>
-      <br>
-      <div class="row align-items-end">
-        <div class="col-md-8">
-          <small>
-            {% trans %}Member since{% endtrans %}
-            <local-timestamp timestamp="{{ user.created_at }}"></local-timestamp>
-            <span class="text-muted">
-              (<from-now timestamp="{{ user.created_at }}"></from-now>)
-            </span>
-          </small>
-        </div>
-
-        {% if user == current_user %}
-          <div class="col-md-4 d-md-flex justify-content-end mt-2 mt-md-0">
-            <a href="{{ url_for('settings.edit_profile') }}" class="btn btn-sm btn-light">
-              <i class="fa-solid fa-pencil"></i> {% trans %}Edit profile{% endtrans %}
-            </a>
-          </div>
-        {% endif %}
-      </div>
+      <small>
+        {% trans %}Member since{% endtrans %}
+        <local-timestamp timestamp="{{ user.created_at }}"></local-timestamp>
+        <span class="text-muted">
+          (<from-now timestamp="{{ user.created_at }}"></from-now>)
+        </span>
+      </small>
 
       {% if user.identities.count() > 1 %}
         <hr>
