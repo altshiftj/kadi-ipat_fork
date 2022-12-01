@@ -7,6 +7,10 @@
 * Removed the `_meta.replaced_file` attribute included in responses when
   directly replacing files via the API.
 
+**Fixes**
+
+* Fixed the layout of user and group images with much larger height than width.
+
 ## 0.30.1 (2022-11-29)
 
 **Changes**

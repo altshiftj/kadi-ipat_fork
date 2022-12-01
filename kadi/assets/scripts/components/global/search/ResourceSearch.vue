@@ -27,7 +27,7 @@
           <a :href="resource._links.view">
             <div class="row">
               <div class="col-sm-2 d-flex align-items-center mb-2 mb-sm-0" v-if="resource._links.image">
-                <img class="img-thumbnail" width="100" :src="resource._links.image">
+                <img class="img-max-100 img-thumbnail" :src="resource._links.image">
               </div>
               <div :class="{'col-sm-10': resource._links.image, 'col-sm-12': !resource._links.image}">
                 <div class="row mb-2 mb-sm-0">

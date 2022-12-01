@@ -37,8 +37,7 @@
 {{ template_hook("kadi_get_resource_overview_templates", resource=group) }}
 
 {% if group.image_name %}
-  <img class="img-thumbnail float-md-right mb-4 ml-0 ml-md-4"
-       width="150"
+  <img class="img-max-150 img-thumbnail float-md-right mb-4 ml-0 ml-md-4"
        src="{{ url_for('api.preview_group_image', id=group.id) }}">
 {% endif %}
 

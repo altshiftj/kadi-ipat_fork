@@ -25,8 +25,7 @@
             <span v-if="props.item.data">{{ props.item.type | capitalize }}</span>
             <span v-else>{{ props.item.type | truncate(25) }}</span>
           </span>
-          <img class="img-thumbnail float-right ml-2"
-               width="75"
+          <img class="img-max-75 img-thumbnail float-right ml-2"
                :src="props.item._links.image"
                v-if="props.item._links.image">
           <p>

@@ -408,6 +408,12 @@ pre {
   }
 }
 
+/* Classes for commonly used max sizes for images */
+
+@each $size in 30, 75, 100, 150 {
+  .img-max-#{$size} { max-height: #{$size}px; max-width: #{$size}px; }
+}
+
 /* CodeMirror */
 
 .cm-editor {

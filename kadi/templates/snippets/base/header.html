@@ -101,10 +101,10 @@
         </div>
       </li>
 
-      <li class="nav-item dropdown">
+      <li class="nav-item dropdown align-self-center">
         <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
           {% if current_user.image_name %}
-            <img class="rounded" width="30" src="{{ url_for('api.preview_user_image', id=current_user.id) }}">
+            <img class="img-max-30 rounded" src="{{ url_for('api.preview_user_image', id=current_user.id) }}">
           {% else %}
             <i class="fa-solid fa-user"></i>
           {% endif %}

@@ -29,8 +29,7 @@
           <div class="card-body py-2">
             <a :is="getLink(props.item) ? 'a' : 'div'" :href="getLink(props.item)" :class="getLinkClass(props.item)">
               <div v-if="props.item.user">
-                <img class="img-thumbnail float-right ml-2"
-                     width="75"
+                <img class="img-max-75 img-thumbnail float-right ml-2"
                      :src="props.item.user._links.image"
                      v-if="props.item.user._links.image">
                 <strong class="wb-break-all">{{ props.item.user.identity.displayname }}</strong>
@@ -40,8 +39,7 @@
                 <small class="text-muted">{{ $t('Account type:') }} {{ props.item.user.identity.identity_name }}</small>
               </div>
               <div v-if="props.item.group">
-                <img class="img-thumbnail float-right ml-2"
-                     width="75"
+                <img class="img-max-75 img-thumbnail float-right ml-2"
                      :src="props.item.group._links.image"
                      v-if="props.item.group._links.image">
                 <basic-resource-info :resource="props.item.group"></basic-resource-info>

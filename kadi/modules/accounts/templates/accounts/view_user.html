@@ -20,8 +20,7 @@
 
     <div class="card-body">
       {% if user.image_name %}
-        <img class="img-thumbnail float-sm-right mb-4 ml-0 ml-sm-4"
-             width="150"
+        <img class="img-max-150 img-thumbnail float-sm-right mb-4 ml-0 ml-sm-4"
              src="{{ url_for('api.preview_user_image', id=user.id) }}">
       {% endif %}
 

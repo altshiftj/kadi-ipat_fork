@@ -28,8 +28,7 @@
         <template #default="props">
           <div class="card-body py-2">
             <a :href="props.item._links.view" class="stretched-link">
-              <img class="img-thumbnail float-right ml-2"
-                   width="75"
+              <img class="img-max-75 img-thumbnail float-right ml-2"
                    :src="props.item._links.image"
                    v-if="props.item._links.image">
               <basic-resource-info :resource="props.item" :compact-layout="compactLayout"></basic-resource-info>
