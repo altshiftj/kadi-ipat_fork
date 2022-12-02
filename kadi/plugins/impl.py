@@ -23,6 +23,9 @@ from kadi.modules.groups.blueprint import bp as groups_bp
 from kadi.modules.main.blueprint import bp as main_bp
 from kadi.modules.notifications.blueprint import bp as notifications_bp
 from kadi.modules.records.blueprint import bp as records_bp
+from kadi.modules.records.dashboards import (
+    get_custom_mimetype as get_dashboard_mimetype,
+)
 from kadi.modules.records.previews import get_builtin_preview_data
 from kadi.modules.settings.blueprint import bp as settings_bp
 from kadi.modules.sysadmin.blueprint import bp as sysadmin_bp
@@ -61,7 +64,13 @@ def kadi_get_storages():
 
 @hookimpl(tryfirst=True)
 def kadi_get_custom_mimetype(file, base_mimetype):
-    return get_workflow_mimetype(file, base_mimetype)
+    for get_custom_mimetype in [get_workflow_mimetype, get_dashboard_mimetype]:
+        custom_mimetype = get_custom_mimetype(file, base_mimetype)
+
+        if custom_mimetype:
+            return custom_mimetype
+
+    return None
 
 
 @hookimpl(tryfirst=True)

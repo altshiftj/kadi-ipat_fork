@@ -16,6 +16,8 @@ import os
 import zipfile
 from io import BytesIO
 
+import pytest
+
 import kadi.lib.constants as const
 from kadi.lib.storage.local import create_default_local_storage
 from kadi.modules.records.files import delete_file
@@ -102,22 +104,36 @@ def test_stream_files(dummy_file, dummy_record):
     assert zip_item.file_size == dummy_file.size
 
 
-def test_get_custom_mimetype(new_file):
+@pytest.mark.parametrize(
+    "file_data,mimetype",
+    [
+        (b'{"nodes":[], "connections":[]}', const.MIMETYPE_FLOW),
+        (
+            b"""
+            <program name="test">
+                <param name="test" type="test"></param>
+            </program>
+            """,
+            const.MIMETYPE_TOOL,
+        ),
+        (
+            b"""
+            {
+                "name": "dashboard",
+                "panels": []
+            }
+            """,
+            const.MIMETYPE_DASHBOARD,
+        ),
+    ],
+)
+def test_get_custom_mimetype(new_file, file_data, mimetype):
     """Test if determining custom MIME types works correctly.
 
     Based on the built-in custom MIME types.
     """
-    file = new_file(file_data=b'{"nodes":[], "connections":[]}')
-    assert get_custom_mimetype(file) == const.MIMETYPE_FLOW
-
-    file = new_file(
-        file_data=b"""
-        <program name="test">
-            <param name="test" type="test"></param>
-        </program>
-        """
-    )
-    assert get_custom_mimetype(file) == const.MIMETYPE_TOOL
+    file = new_file(file_data=file_data)
+    assert get_custom_mimetype(file) == mimetype
 
 
 def test_get_direct_upload_type(new_file):
