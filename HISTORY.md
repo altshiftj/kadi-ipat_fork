@@ -2,6 +2,10 @@
 
 ## 0.31.0 (Unreleased)
 
+**Additions**
+
+* Added dashboards to records as an experimental feature.
+
 **Changes**
 
 * Removed the `_meta.replaced_file` attribute included in responses when
@@ -9,7 +13,8 @@
 
 **Fixes**
 
-* Fixed the layout of user and group images with much larger height than width.
+* Fixed the layout of user and group images with heights much larger than their
+  width.
 
 ## 0.30.1 (2022-11-29)
 
