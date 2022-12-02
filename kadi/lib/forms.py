@@ -18,6 +18,7 @@ from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from flask_wtf import FlaskForm
 from markupsafe import escape
+from werkzeug.datastructures import FileStorage
 from wtforms import BooleanField as _BooleanField
 from wtforms import DateTimeField
 from wtforms import Field
@@ -43,8 +44,12 @@ from kadi.lib.config.core import set_sys_config
 from kadi.lib.utils import compact_json
 
 
-class DictFieldMixin:
-    """Mixin class to add a common dictionary conversion to custom fields."""
+class CustomFieldMixin:
+    """Mixin class for all custom fields and for wrapping existing fields.
+
+    Adds a common dictionary conversion to all inheriting fields and also handles some
+    common corner cases.
+    """
 
     def __call__(self):
         """Render a JSON representation of this field for use in HTML templates.
@@ -53,6 +58,22 @@ class DictFieldMixin:
             :meth:`to_dict` serialized as JSON.
         """
         return escape(compact_json(self.to_dict()))
+
+    def process_formdata(self, valuelist):
+        # pylint: disable=missing-function-docstring
+        if valuelist:
+            # The file should always be listed first.
+            value = valuelist[0]
+
+            is_file = isinstance(value, FileStorage)
+            is_file_field = isinstance(self, FileField)
+
+            # This is a workaround to handle corner cases where a file is expected but a
+            # string is supplied and vice versa.
+            if (is_file and not is_file_field) or (not is_file and is_file_field):
+                raise ValueError("Incorrect value format.")
+
+        super().process_formdata(valuelist)
 
     def to_dict(self):
         """Convert this field into a dictionary representation."""
@@ -79,24 +100,24 @@ class DictFieldMixin:
         return data
 
 
-class BooleanField(DictFieldMixin, _BooleanField):
-    """Regular boolean field inheriting from :class:`DictFieldMixin`."""
+class BooleanField(CustomFieldMixin, _BooleanField):
+    """Regular boolean field inheriting from :class:`CustomFieldMixin`."""
 
 
-class IntegerField(DictFieldMixin, _IntegerField):
-    """Regular integer field inheriting from :class:`DictFieldMixin`."""
+class IntegerField(CustomFieldMixin, _IntegerField):
+    """Regular integer field inheriting from :class:`CustomFieldMixin`."""
 
 
-class StringField(DictFieldMixin, _StringField):
-    """Regular string field inheriting from :class:`DictFieldMixin`."""
+class StringField(CustomFieldMixin, _StringField):
+    """Regular string field inheriting from :class:`CustomFieldMixin`."""
 
 
-class SubmitField(DictFieldMixin, _SubmitField):
-    """Regular submit field inheriting from :class:`DictFieldMixin`."""
+class SubmitField(CustomFieldMixin, _SubmitField):
+    """Regular submit field inheriting from :class:`CustomFieldMixin`."""
 
 
-class PasswordField(DictFieldMixin, _PasswordField):
-    """Regular password field inheriting from :class:`DictFieldMixin`."""
+class PasswordField(CustomFieldMixin, _PasswordField):
+    """Regular password field inheriting from :class:`CustomFieldMixin`."""
 
     def to_dict(self):
         data = super().to_dict()
@@ -105,7 +126,7 @@ class PasswordField(DictFieldMixin, _PasswordField):
         return data
 
 
-class FileField(DictFieldMixin, _FileField):
+class FileField(CustomFieldMixin, _FileField):
     """Custom file field."""
 
     def to_dict(self):
@@ -115,7 +136,7 @@ class FileField(DictFieldMixin, _FileField):
         return data
 
 
-class LFTextAreaField(DictFieldMixin, TextAreaField):
+class LFTextAreaField(CustomFieldMixin, TextAreaField):
     """Custom text area field that converts *CRLF* to *LF*."""
 
     def process_formdata(self, valuelist):
@@ -125,7 +146,7 @@ class LFTextAreaField(DictFieldMixin, TextAreaField):
             self.data = self.data.replace("\r\n", "\n")
 
 
-class UTCDateTimeField(DictFieldMixin, DateTimeField):
+class UTCDateTimeField(CustomFieldMixin, DateTimeField):
     """Custom timezone aware DateTimeField using UTC.
 
     :param date_format: (optional) The date format to use for parsing and serializing.
@@ -148,7 +169,7 @@ class UTCDateTimeField(DictFieldMixin, DateTimeField):
         return data
 
 
-class SelectField(DictFieldMixin, _SelectField):
+class SelectField(CustomFieldMixin, _SelectField):
     """Custom select field."""
 
     def to_dict(self):
@@ -162,7 +183,7 @@ class SelectField(DictFieldMixin, _SelectField):
         return data
 
 
-class DynamicSelectField(DictFieldMixin, _SelectField):
+class DynamicSelectField(CustomFieldMixin, _SelectField):
     """Custom select field for dynamically generated selections.
 
     The instance variable ``initial`` can be used to set an initial value to prefill the
@@ -185,7 +206,7 @@ class DynamicSelectField(DictFieldMixin, _SelectField):
         return data
 
 
-class DynamicMultiSelectField(DictFieldMixin, SelectMultipleField):
+class DynamicMultiSelectField(CustomFieldMixin, SelectMultipleField):
     """Custom multi select field for dynamically generated selections.
 
     The instance variable ``initial`` can be used to set initial values to prefill the
@@ -208,17 +229,20 @@ class DynamicMultiSelectField(DictFieldMixin, SelectMultipleField):
         return data
 
 
-class JSONField(DictFieldMixin, Field):
+class JSONField(CustomFieldMixin, Field):
     """Custom field that processes its data as JSON."""
 
     def _value(self):
         return self.data
 
     def process_formdata(self, valuelist):
+        super().process_formdata(valuelist)
+
         if valuelist:
             try:
                 self.data = json.loads(valuelist[0])
             except Exception as e:
+                self.data = self.default
                 raise ValueError(_("Invalid JSON data.")) from e
 
     def to_dict(self):

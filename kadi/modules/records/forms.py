@@ -473,12 +473,12 @@ class ChunkForm(KadiForm):
 
     def validate_index(self, index):
         # pylint: disable=missing-function-docstring
-        if index.data >= self.chunk_count:
+        if index.data is not None and index.data >= self.chunk_count:
             raise ValidationError(f"Must be less than {self.chunk_count}.")
 
     def validate_size(self, size):
         # pylint: disable=missing-function-docstring
-        if size.data > self.chunk_size:
+        if size.data is not None and size.data > self.chunk_size:
             raise ValidationError(
                 f"Maximum size exceeded ({filesize(self.chunk_size)})."
             )

@@ -43,7 +43,7 @@ export default {
     }
   },
 
-  /** Perform a deep copy of an object or array consisting of simple values. */
+  /** Perform a deep copy of an object or array consisting of (de)serializable values. */
   deepClone(value) {
     return JSON.parse(JSON.stringify(value));
   },
