@@ -13,11 +13,13 @@
  * limitations under the License. */
 
 import RecordLinksGraph from 'scripts/components/local/RecordLinksGraph.vue';
+import DashboardViewer from 'scripts/components/local/dashboard/DashboardViewer.vue';
 
 new Vue({
   el: '#vm',
   components: {
     RecordLinksGraph,
+    DashboardViewer,
   },
   data: {
     currentTab: null,

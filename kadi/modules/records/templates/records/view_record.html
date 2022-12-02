@@ -21,7 +21,7 @@
 
 {% block content %}
   <div class="card">
-    <nav-tabs :tabs="['overview', 'files', 'links', 'permissions', 'revisions']" @change-tab="changeTab">
+    <nav-tabs :tabs="['overview', 'files', 'links', 'permissions', 'revisions' {% if config['EXPERIMENTAL_FEATURES'] %}, 'dashboard'{% endif %}]" @change-tab="changeTab">
       <template #overview-head>
         <strong>{% trans %}Overview{% endtrans %}</strong>
       </template>
@@ -52,6 +52,14 @@
       <template #revisions-body>
         {% include "records/snippets/view_revisions.html" %}
       </template>
+      {% if config['EXPERIMENTAL_FEATURES'] %}
+        <template #dashboard-head>
+          <i class="fa-solid fa-chart-line"></i> {% trans %}Dashboard{% endtrans %}
+        </template>
+        <template #dashboard-body>
+          {% include "records/snippets/view_dashboard.html" %}
+        </template>
+      {% endif %}
     </nav-tabs>
   </div>
 {% endblock %}
