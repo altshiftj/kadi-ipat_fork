@@ -55,36 +55,36 @@
   </grid-item>
 </template>
 
-<style scoped>
-  .vue-grid-item {
-    touch-action: none;
-  }
+<style lang="scss" scoped>
+.dashboard-panel-action {
+  color: #95a5a6;
 
-  .vue-grid-item:not(.vue-grid-placeholder) {
-    border: 1px solid #ced4da;
+  &:hover {
+    color: black;
+    cursor: pointer;
+  }
+}
+
+.info {
+  bottom: 0;
+  position: absolute;
+  right: -3em;
+}
+
+.vue-grid-item {
+  touch-action: none;
+
+  &:not(.vue-grid-placeholder) {
     background-color: white;
+    border: 1px solid #ced4da;
     border-radius: 0.5rem;
     padding: 0.5rem;
   }
 
-  .vue-grid-item.vue-draggable-dragging {
+  &.vue-draggable-dragging {
     opacity: 0.5;
   }
-
-  .dashboard-panel-action {
-    color: #95a5a6;
-  }
-
-  .dashboard-panel-action:hover {
-    color: black;
-    cursor: pointer;
-  }
-
-  .info {
-    position: absolute;
-    bottom: 0;
-    right: -3em;
-  }
+}
 </style>
 
 <script>

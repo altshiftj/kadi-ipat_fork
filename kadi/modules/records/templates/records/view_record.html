@@ -21,7 +21,9 @@
 
 {% block content %}
   <div class="card">
-    <nav-tabs :tabs="['overview', 'files', 'links', 'permissions', 'revisions' {% if config['EXPERIMENTAL_FEATURES'] %}, 'dashboard'{% endif %}]" @change-tab="changeTab">
+    <nav-tabs :tabs="['overview', 'files', 'links', 'permissions', 'revisions'
+                      {% if config['EXPERIMENTAL_FEATURES'] %}, 'dashboard'{% endif %}]"
+              @change-tab="changeTab">
       <template #overview-head>
         <strong>{% trans %}Overview{% endtrans %}</strong>
       </template>

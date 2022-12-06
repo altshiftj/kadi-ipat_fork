@@ -14,7 +14,6 @@
 
 <template>
   <div>
-
     <dashboard-panel-settings ref="panelSettings"
                               :panel="editedPanel"
                               @update-panel-settings="updatePanelSettings">
@@ -123,27 +122,26 @@
 
       </grid-layout>
     </div>
-
   </div>
 </template>
 
-<style scoped lang="scss">
-  $col-num: 12;
-  $row-height: 50px;
+<style lang="scss" scoped>
+$col-num: 12;
+$row-height: 50px;
 
-  .grid-lines {
-    background-image:
-      repeating-linear-gradient(#ccc 0 1px, transparent 1px 100%),
-      repeating-linear-gradient(90deg, #ccc 0 1px, transparent 1px 100%);
-    background-size: calc(100%/$col-num) $row-height;
-    border-right: 1px solid #ccc;
-    border-bottom: 1px solid #ccc;
-  }
+.grid-lines {
+  background-image:
+    repeating-linear-gradient(#ccc 0 1px, transparent 1px 100%),
+    repeating-linear-gradient(90deg, #ccc 0 1px, transparent 1px 100%);
+  background-size: calc(100%/$col-num) $row-height;
+  border-bottom: 1px solid #ccc;
+  border-right: 1px solid #ccc;
+}
 
-  ::v-deep .vue-grid-item.vue-grid-placeholder {
-    background: green !important;
-    border-radius: 0.5rem;
-  }
+::v-deep .vue-grid-item.vue-grid-placeholder {
+  background: green !important;
+  border-radius: 0.5rem;
+}
 </style>
 
 <script>

@@ -127,7 +127,7 @@ def test_stream_files(dummy_file, dummy_record):
         ),
     ],
 )
-def test_get_custom_mimetype(new_file, file_data, mimetype):
+def test_get_custom_mimetype(file_data, mimetype, new_file):
     """Test if determining custom MIME types works correctly.
 
     Based on the built-in custom MIME types.

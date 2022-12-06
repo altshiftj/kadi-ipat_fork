@@ -30,6 +30,8 @@
               <a href="{{ url_for('templates.view_template', id=record_template.id) }}">
                 <strong>{{ record_template.title }}</strong>
               </a>
+            {% else %}
+              <em class="text-muted">{% trans %}No record template selected.{% endtrans %}</em>
             {% endif %}
           </div>
           <div class="col-md-6 order-1 order-md-2 mb-2 mb-md-0">

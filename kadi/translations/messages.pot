@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-12-01 13:50+0100\n"
+"POT-Creation-Date: 2022-12-06 09:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -572,6 +572,9 @@ msgid "Current record template:"
 msgstr ""
 
 msgid "Customization"
+msgstr ""
+
+msgid "Dashboard"
 msgstr ""
 
 #, python-format
@@ -1329,6 +1332,9 @@ msgid "No preview available."
 msgstr ""
 
 msgid "No record links."
+msgstr ""
+
+msgid "No record template selected."
 msgstr ""
 
 msgid "No records."
