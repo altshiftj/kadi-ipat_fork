@@ -14,7 +14,7 @@
 
 {% set can_update_record = has_permission(current_user, "update", "record", record.id) %}
 
- <dashboard-viewer :dashboard-files="{{ dashboards }}"
+ <dashboard-viewer select-endpoint="{{ url_for('api.select_files', record=record.id, mimetype=const.MIMETYPE_DASHBOARD) }}"
                    {% if can_update_record %}
                       direct-upload-endpoint="{{ url_for('api.upload_file', id=record.id) }}"
                    {% endif %}>

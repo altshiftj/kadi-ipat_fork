@@ -240,6 +240,7 @@ def select_mimetypes(qparams):
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=strip)
 @qparam("record", default=None, parse=int)
+@qparam("order_by_record", default=None, parse=int)
 @qparam("mimetype", multiple=True)
 def select_files(qparams):
     """Search record files in dynamic selections.
@@ -247,7 +248,9 @@ def select_files(qparams):
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the files of
     records the current user has read permission for are returned.
     """
-    files_query = get_permitted_files(filter_term=qparams["term"])
+    files_query = get_permitted_files(
+        filter_term=qparams["term"], record_id=qparams["record"]
+    )
 
     # Exclude files not matching the MIME types.
     if qparams["mimetype"]:
@@ -256,8 +259,8 @@ def select_files(qparams):
     order = [File.name]
 
     # List all files belonging to a certain record first.
-    if qparams["record"] is not None:
-        order.insert(0, Record.id != qparams["record"])
+    if qparams["order_by_record"] is not None:
+        order.insert(0, Record.id != qparams["order_by_record"])
 
     paginated_files = files_query.order_by(*order).paginate(
         page=qparams["page"], per_page=10, error_out=False
@@ -277,6 +280,12 @@ def select_files(qparams):
                 ),
                 "preview_endpoint": url_for(
                     "api.preview_file", record_id=file.record_id, file_id=file.id
+                ),
+                "download_endpoint": url_for(
+                    "api.download_file", record_id=file.record_id, file_id=file.id
+                ),
+                "delete_endpoint": url_for(
+                    "api.delete_file", record_id=file.record_id, file_id=file.id
                 ),
                 "body": render_template(
                     "records/snippets/select_file.html",
