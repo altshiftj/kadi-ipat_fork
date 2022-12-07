@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from defusedxml.ElementTree import parse
+from flask import current_app
 from flask import json
 
 import kadi.lib.constants as const
@@ -50,20 +51,21 @@ def get_custom_mimetype(file, base_mimetype):
         if base_mimetype == const.MIMETYPE_XML:
             try:
                 tree = parse(f)
-                root = tree.getroot()
-
-                # Tools can currently either be normal "programs" or "environments",
-                # which only differ in their root tag.
-                if root.tag in ["program", "env"] and "name" in root.attrib:
-                    for child in root:
-                        if child.tag != "param" or any(
-                            attr not in child.attrib for attr in ["name", "type"]
-                        ):
-                            return None
-
-                return const.MIMETYPE_TOOL
             except:
                 return None
+
+            root = tree.getroot()
+
+            # Tools can currently either be normal "programs" or "environments", which
+            # only differ in their root tag.
+            if root.tag in ["program", "env"] and "name" in root.attrib:
+                for child in root:
+                    if child.tag != "param" or any(
+                        attr not in child.attrib for attr in ["name", "type"]
+                    ):
+                        return None
+
+                return const.MIMETYPE_TOOL
 
     return None
 
@@ -72,7 +74,8 @@ def parse_tool_file(file):
     """Parse a tool file.
 
     :param file: The file whose contents should be parsed.
-    :return: The parsed tool file as dictionary or ``None`` if it could not be parsed.
+    :return: The parsed tool file as dictionary or ``None`` if the file is no tool file
+        or could not be parsed.
     """
     if file.magic_mimetype != const.MIMETYPE_TOOL:
         return None
@@ -98,7 +101,8 @@ def parse_tool_file(file):
                         "required": param.attrib.get("required") == "true",
                     }
                 )
-        except:
+        except Exception as e:
+            current_app.logger.exception(e)
             return None
 
         return tool

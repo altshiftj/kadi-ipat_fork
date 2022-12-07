@@ -15,6 +15,7 @@
 
 * Fixed the layout of user and group images with heights much larger than their
   width.
+* Fixed the MIME type of XML files sometimes being detected incorrectly.
 
 ## 0.30.1 (2022-11-29)
 

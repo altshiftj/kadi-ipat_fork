@@ -107,7 +107,15 @@ def test_stream_files(dummy_file, dummy_record):
 @pytest.mark.parametrize(
     "file_data,mimetype",
     [
-        (b'{"nodes":[], "connections":[]}', const.MIMETYPE_FLOW),
+        (
+            b"""
+            {
+                "nodes": [],
+                "connections": []
+            }
+            """,
+            const.MIMETYPE_FLOW,
+        ),
         (
             b"""
             <program name="test">
@@ -125,6 +133,23 @@ def test_stream_files(dummy_file, dummy_record):
             """,
             const.MIMETYPE_DASHBOARD,
         ),
+        (
+            b"""
+            <foo name="bar">
+                <baz"></param>
+            </foo>
+            """,
+            None,
+        ),
+        (
+            b"""
+            {
+                "foo": [],
+                "bar": []
+            }
+            """,
+            None,
+        ),
     ],
 )
 def test_get_custom_mimetype(file_data, mimetype, new_file):
@@ -133,7 +158,12 @@ def test_get_custom_mimetype(file_data, mimetype, new_file):
     Based on the built-in custom MIME types.
     """
     file = new_file(file_data=file_data)
-    assert get_custom_mimetype(file) == mimetype
+    custom_mimetype = get_custom_mimetype(file)
+
+    if mimetype is None:
+        assert custom_mimetype is None
+    else:
+        assert custom_mimetype == mimetype
 
 
 def test_get_direct_upload_type(new_file):

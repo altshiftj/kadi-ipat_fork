@@ -50,16 +50,24 @@
                           @{{ item.record }}
                         </div>
                         <div class="col-lg-5 mb-2 mb-lg-0">
-                          <strong>{{ item.tool.name }}</strong>
-                          <small>[{{ item.tool.type }}]</small>
-                          <span v-if="item.tool.version">
-                            <br>
-                            Version {{ item.tool.version }}
-                          </span>
+                          <div v-if="item.tool">
+                            <strong>{{ item.tool.name }}</strong>
+                            <small>[{{ item.tool.type }}]</small>
+                            <span v-if="item.tool.version">
+                              <br>
+                              Version {{ item.tool.version }}
+                            </span>
+                          </div>
+                          <div v-else>
+                            <em class="text-muted">Invalid tool description.</em>
+                          </div>
                         </div>
                         <div class="col-lg-2 d-lg-flex justify-content-end">
                           <div>
-                            <button type="button" class="btn btn-light btn-sm" @click="addTool(item.tool)">
+                            <button type="button"
+                                    class="btn btn-light btn-sm"
+                                    :disabled="!item.tool"
+                                    @click="addTool(item.tool)">
                               <i class="fa-solid fa-plus"></i>
                             </button>
                           </div>
