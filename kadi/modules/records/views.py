@@ -251,12 +251,6 @@ def view_record(id):
     return render_template(
         "records/view_record.html",
         record=record,
-        # TODO: Add an internal selection-endpoint for dashboard files.
-        dashboards=FileSchema(many=True, exclude=["creator"]).dump(
-            record.active_files.filter(
-                File.magic_mimetype == const.MIMETYPE_DASHBOARD
-            ).all()
-        ),
         publication_providers=get_publication_providers(record),
         FileState=FileState,
     )

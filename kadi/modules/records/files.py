@@ -30,6 +30,7 @@ from kadi.lib.db import acquire_lock
 from kadi.lib.db import escape_like
 from kadi.lib.db import update_object
 from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.permissions.core import has_permission
 from kadi.lib.revisions.core import create_revision as _create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.storage.local import create_default_local_storage
@@ -284,7 +285,7 @@ def get_direct_upload_type(file):
     return None
 
 
-def get_permitted_files(filter_term="", user=None):
+def get_permitted_files(filter_term="", record_id=None, user=None):
     """Convenience function to get all active record files that a user can access.
 
     In this context having access to a file means having read permission for the record
@@ -292,17 +293,25 @@ def get_permitted_files(filter_term="", user=None):
 
     :param filter_term: (optional) A (case insensitive) term to filter the files by
         their name or record identifier.
+    :param record_id: (optional) A record id by which to filter the files.
     :param user: (optional) The user to check for access permissions. Defaults to the
         current user.
     :return: The permitted file objects as query.
     """
     user = user if user is not None else current_user
 
-    record_ids_query = (
-        get_permitted_objects(user, "read", "record")
-        .filter(Record.state == RecordState.ACTIVE)
-        .with_entities(Record.id)
-    )
+    record_ids_query = []
+
+    if record_id:
+        record = Record.query.get_active(record_id)
+        if record is not None and has_permission(user, "read", "record", record.id):
+            record_ids_query = [record.id]
+    else:
+        record_ids_query = (
+            get_permitted_objects(user, "read", "record")
+            .filter(Record.state == RecordState.ACTIVE)
+            .with_entities(Record.id)
+        )
 
     files_query = File.query.join(Record).filter(
         File.state == FileState.ACTIVE,

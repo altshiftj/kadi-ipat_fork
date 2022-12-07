@@ -37,17 +37,15 @@
         </div>
       </div>
 
-      <div class="col-md-4 d-flex align-items-center" v-if="!dashboardFiles_ || dashboardFiles_.length">
-        <span class="text-muted mr-2">Dashboards:</span>
-        <select class="custom-select custom-select-sm"
-                v-model="selectedDashboardFile">
-          <option v-for="dashboardFile in dashboardFiles_"
-                  :key="dashboardFile.name"
-                  :value="dashboardFile">
-            {{ dashboardFile.name }}
-          </option>
-        </select>
+      <div class="col-md-4 d-flex align-items-center">
+        <dynamic-selection container-classes="select2-single-sm"
+                           :placeholder="$t('Select a dashboard')"
+                           :endpoint="selectEndpoint"
+                           :reset-on-select="true"
+                           @select="selectDashboard">
+        </dynamic-selection>
       </div>
+
     </div>
 
     <div class="row" v-if="inEditMode">
@@ -93,14 +91,14 @@
 
     <hr>
 
-    <div class="text-center" v-if="state === 'empty'">
-      {{ $t('No dashboards available.') }}
+    <div class="dashboard-content d-flex justify-content-center align-items-center" v-if="state === 'empty'">
+      {{ $t('No dashboard selected.') }}
     </div>
-    <div class="text-center" v-else-if="state === 'loading'">
+    <div class="dashboard-content d-flex justify-content-center align-items-center" v-else-if="state === 'loading'">
       <i class="fa-solid fa-circle-notch fa-spin h3"></i>
     </div>
-    <div v-else-if="state === 'loaded'">
-      <grid-layout :class="{'grid-lines': inEditMode}"
+    <div v-else-if="state === 'loaded'" class="dashboard-content">
+      <grid-layout :class="{'grid-lines': inEditMode && activeDashboard.panels.length}"
                    :layout.sync="activeDashboard.panels"
                    :col-num="12"
                    :row-height="50"
@@ -142,6 +140,10 @@ $row-height: 50px;
   background: green !important;
   border-radius: 0.5rem;
 }
+
+.dashboard-content {
+  min-height: $row-height * 4;
+}
 </style>
 
 <script>
@@ -173,13 +175,12 @@ export default {
       inEditMode: false,
       directUpload: null,
       selectedDashboardFile: null,
-      dashboardFiles_: [],
       availablePanels: [],
       unsavedChanges_: false,
     };
   },
   props: {
-    dashboardFiles: Array,
+    selectEndpoint: String,
     directUploadEndpoint: String,
     unsavedChanges: {
       type: Boolean,
@@ -187,9 +188,6 @@ export default {
     },
   },
   watch: {
-    selectedDashboardFile() {
-      this.loadDashboard(this.selectedDashboardFile);
-    },
     directUploadEndpoint() {
       this.initUpload();
     },
@@ -226,7 +224,7 @@ export default {
     addPanel(selectedPanel) {
       // Always add panel manually at the end. The lib would place it at the first free spot which could destroy the
       // existing layout.
-      const maxY = Math.max(...this.activeDashboard.panels.map((panel) => panel.y + panel.h));
+      const maxY = Math.max(0, ...this.activeDashboard.panels.map((panel) => panel.y + panel.h));
 
       const item = {
         x: 0,
@@ -269,8 +267,8 @@ export default {
       this.leaveEditMode();
 
       // New dashboard is not saved and canceled.
-      if (!this.selectedDashboardFile && this.dashboardFiles_.length > 0) {
-        this.selectedDashboardFile = this.dashboardFiles_[0];
+      if (!this.selectedDashboardFile) {
+        this.state = 'empty';
       }
     },
     leaveEditMode() {
@@ -335,14 +333,14 @@ export default {
 
       this.directUpload.upload(upload);
     },
-    loadDashboard(dashboardFile) {
-      if (!dashboardFile) {
+    loadDashboard(downloadEndpoint) {
+      if (!downloadEndpoint) {
         return;
       }
 
       this.state = 'loading';
 
-      axios.get(dashboardFile._links.download)
+      axios.get(downloadEndpoint)
         .then((response) => {
           this.initDashboard(response.data);
         })
@@ -359,22 +357,23 @@ export default {
         return;
       }
 
-      axios.delete(this.selectedDashboardFile._actions.delete)
+      axios.delete(this.selectedDashboardFile.delete_endpoint)
         .then(() => {
           kadi.alerts.success($t('File deleted successfully.'), {scrollTo: false});
 
-          this.dashboardFiles_ = this.dashboardFiles_.filter((file) => file.id !== this.selectedDashboardFile.id);
-
-          if (this.dashboardFiles_.length === 0) {
-            this.selectedDashboardFile = null;
-            this.resetDashboard();
-          } else {
-            this.selectedDashboardFile = this.dashboardFiles_[0];
-          }
+          this.resetDashboard();
+          this.selectDashboard(null);
         })
         .catch((error) => {
           kadi.alerts.danger($t('Error deleting file.'), {request: error.request});
         });
+    },
+    selectDashboard(dashboardFile) {
+      this.selectedDashboardFile = dashboardFile;
+
+      if (dashboardFile) {
+        this.loadDashboard(dashboardFile.download_endpoint);
+      }
     },
     showPanelSettings(panel) {
       this.editedPanel = panel;
@@ -395,8 +394,10 @@ export default {
     },
     onLayoutUploadSuccess(upload, data) {
       if (!upload.replacedFile) {
-        this.dashboardFiles_.push(data);
-        this.selectedDashboardFile = data;
+        this.selectedDashboardFile = {
+          download_endpoint: data._links.download,
+          delete_endpoint: data._actions.delete,
+        };
       }
 
       this.unsavedChanges_ = false;
@@ -443,9 +444,6 @@ export default {
     this.availablePanels.sort(sortByName);
 
     this.initUpload();
-
-    this.dashboardFiles_ = kadi.utils.deepClone(this.dashboardFiles).sort(sortByName);
-    this.selectedDashboardFile = this.dashboardFiles_.length > 0 ? this.dashboardFiles_[0] : null;
 
     window.addEventListener('beforeunload', this.beforeUnload);
   },
