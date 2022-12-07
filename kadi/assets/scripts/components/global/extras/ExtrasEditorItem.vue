@@ -38,7 +38,7 @@
       <!-- Key input, which is readonly if the current item is within a list, and term IRI toggle. -->
       <div class="col-xl-4 mb-1 mb-xl-0" :class="{'mr-2 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
-          <div class="input-group-prepend">
+          <div class="input-group-prepend cursor-default">
             <span class="input-group-text">{{ $t('Key') }}</span>
           </div>
           <input class="form-control"
@@ -68,8 +68,10 @@
       <div class="mb-1 mb-xl-0" :class="{'col-xl-2': showUnit, 'col-xl-4': !showUnit, 'mr-2 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend">
-            <span class="input-group-text">
-              {{ $t('Value') }} <strong class="text-danger" v-if="isRequired">*</strong>
+            <span class="input-group-text cursor-default">
+              <tooltip-item :title="valueTooltip">
+                {{ $t('Value') }} <strong class="text-danger" v-if="isRequired">*</strong>
+              </tooltip-item>
             </span>
           </div>
           <!-- Regular input for strings and numeric values, if no validation options have been specified. Also shown
@@ -133,7 +135,7 @@
       <!-- Unit input for numeric values. -->
       <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-2 mr-xl-0': nestedType}" v-show="showUnit">
         <div class="input-group input-group-sm">
-          <div class="input-group-prepend">
+          <div class="input-group-prepend cursor-default">
             <span class="input-group-text">{{ $t('Unit') }}</span>
           </div>
           <input class="form-control"
@@ -195,7 +197,7 @@
       <extras-editor-item-validation :class="{'has-error': extra.validation.errors.length > 0}"
                                      :type="extra.type.value"
                                      :convert-value="convertValue"
-                                     :initial-values="extra.validation.value"
+                                     :initial-validation="extra.validation.value"
                                      @validate="validate">
       </extras-editor-item-validation>
       <div class="invalid-feedback" v-for="error in extra.validation.errors" :key="error">{{ error }}</div>
@@ -284,6 +286,25 @@ export default {
     valueModel() {
       return this.isNestedType ? '' : this.extra.value.value;
     },
+    valueTooltip() {
+      let title = '';
+
+      if (this.hasRange) {
+        const range = this.extra.validation.value.range;
+
+        if (range.min !== null) {
+          title += `${$t('Minimum')}: ${range.min}`;
+        }
+        if (range.max !== null) {
+          if (range.min) {
+            title += ', ';
+          }
+          title += `${$t('Maximum')}: ${range.max}`;
+        }
+      }
+
+      return title;
+    },
     showUnit() {
       return ['int', 'float'].includes(this.extra.type.value);
     },
@@ -291,10 +312,16 @@ export default {
       return kadi.utils.isNestedType(this.extra.type.value);
     },
     isRequired() {
-      return this.extra.validation.value && this.extra.validation.value.required;
+      const validation = this.extra.validation.value;
+      return validation && validation.required;
     },
     hasOptions() {
-      return this.extra.validation.value && this.extra.validation.value.options;
+      const validation = this.extra.validation.value;
+      return validation && validation.options && validation.options.length > 0;
+    },
+    hasRange() {
+      const validation = this.extra.validation.value;
+      return validation && validation.range && (validation.range.min !== null || validation.range.max !== null);
     },
     hasTemplateSelection() {
       return this.templateEndpoint && this.isNestedType;
@@ -308,17 +335,35 @@ export default {
     },
   },
   methods: {
-    convertValue(value) {
+    clampRangeValue(value) {
+      if (!this.hasRange) {
+        return value;
+      }
+
+      const range = this.extra.validation.value.range;
+
+      if (range.min !== null && this.extra.value.value < range.min) {
+        return range.min;
+      }
+      if (range.max !== null && this.extra.value.value > range.max) {
+        return range.max;
+      }
+
+      return value;
+    },
+    convertValue(value, applyValidation = false) {
       if (value === null) {
         return value;
       }
 
       let newValue = value;
+
       if (typeof newValue === 'string') {
         newValue = newValue.trim();
       }
 
       const type = this.extra.type.value;
+
       if (type === 'str') {
         newValue = String(newValue);
       } else if (['int', 'float'].includes(type)) {
@@ -342,6 +387,10 @@ export default {
           } else if (!window.isFinite(newValue)) {
             newValue = Number.MAX_VALUE;
           }
+
+          if (applyValidation) {
+            newValue = this.clampRangeValue(newValue);
+          }
         }
       } else if (type === 'bool') {
         if (newValue === 'true') {
@@ -358,7 +407,7 @@ export default {
       return newValue;
     },
     changeType() {
-      this.extra.value.value = this.convertValue(this.extra.value.value);
+      this.extra.value.value = this.convertValue(this.extra.value.value, true);
 
       const specialInputTypes = ['bool', 'date'];
       if ((!this.isNestedType && kadi.utils.isNestedType(this.prevType))
@@ -372,6 +421,7 @@ export default {
       }
 
       this.prevType = this.extra.type.value;
+
       // No need to create a checkpoint here, since changing a type also triggers the "validate" function, which will
       // create the checkpoint only after possible changes in the validation based on the type have occured as well.
     },
@@ -397,7 +447,7 @@ export default {
       // See comment in 'changeString'.
       this.extra.value.value = value;
 
-      const newValue = this.convertValue(value);
+      const newValue = this.convertValue(value, true);
       this.extra.value.value = newValue;
 
       if (oldValue !== newValue) {
@@ -407,10 +457,15 @@ export default {
     validate(validation) {
       this.extra.validation.value = validation;
 
-      // Reset the value if it is not in any of the options.
-      if (validation && validation.options && !validation.options.includes(this.extra.value.value)) {
-        this.extra.value.value = null;
+      // Apply the validation to the current value, if applicable.
+      if (this.hasOptions) {
+        const options = this.extra.validation.value.options;
+
+        if (!options.includes(this.extra.value.value)) {
+          this.extra.value.value = null;
+        }
       }
+      this.extra.value.value = this.clampRangeValue(this.extra.value.value);
 
       this.$emit('save-checkpoint');
     },

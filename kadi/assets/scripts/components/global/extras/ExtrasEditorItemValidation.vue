@@ -20,27 +20,44 @@
         <input type="checkbox" class="align-middle" v-model="required">
       </div>
     </div>
-    <div v-if="['str', 'int', 'float'].includes(type)">
-      <div class="form-row align-items-center my-2 mx-1">
-        <div class="col-sm-2 text-muted mb-2 mb-sm-0">{{ $t('Options') }}</div>
-        <div class="col-sm-10">
-          <div class="form-row"
-               :class="{'mb-2': index < options.length - 1}"
-               :key="option.id"
-               v-for="(option, index) in options">
-            <div class="col-sm-10 mb-1 mb-sm-0">
-              <input class="form-control form-control-sm"
-                     :value="option.value"
-                     @change="changeOption(option, $event.target.value)">
+    <div class="form-row align-items-center my-2 mx-1" v-if="['str', 'int', 'float'].includes(type)">
+      <div class="col-sm-2 text-muted mb-2 mb-sm-0">{{ $t('Options') }}</div>
+      <div class="col-sm-10">
+        <div class="form-row"
+             :class="{'mb-2': index < options.length - 1}"
+             :key="option.id"
+             v-for="(option, index) in options">
+          <div class="col-sm-10 mb-1 mb-sm-0">
+            <input class="form-control form-control-sm"
+                   :value="option.value"
+                   @change="changeOption(option, $event.target.value)">
+          </div>
+          <div class="col-sm-2 btn-group btn-group-sm">
+            <button type="button" class="btn btn-light" @click="addOption(null, index)">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+            <button type="button" class="btn btn-light" @click="removeOption(index)" v-if="options.length > 1">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="form-row align-items-center my-2 mx-1" v-if="['int', 'float'].includes(type)">
+      <div class="col-sm-2 text-muted mb-2 mb-sm-0">{{ $t('Range') }}</div>
+      <div class="col-sm-10">
+        <div class="d-flex justify-content-between">
+          <div class="input-group input-group-sm mr-1">
+            <div class="input-group-prepend cursor-default">
+              <span class="input-group-text">{{ $t('Minimum') }}</span>
             </div>
-            <div class="col-sm-2 btn-group btn-group-sm">
-              <button type="button" class="btn btn-light" @click="addOption(null, index)">
-                <i class="fa-solid fa-plus"></i>
-              </button>
-              <button type="button" class="btn btn-light" @click="removeOption(index)" v-if="options.length > 1">
-                <i class="fa-solid fa-xmark"></i>
-              </button>
+            <input class="form-control" :value="range.min" @change="changeRange('min', $event.target.value)">
+          </div>
+          <div class="input-group input-group-sm ml-1">
+            <div class="input-group-prepend cursor-default">
+              <span class="input-group-text">{{ $t('Maximum') }}</span>
             </div>
+            <input class="form-control" :value="range.max" @change="changeRange('max', $event.target.value)">
           </div>
         </div>
       </div>
@@ -55,12 +72,16 @@ export default {
       initialized: false,
       required: false,
       options: [],
+      range: {
+        min: null,
+        max: null,
+      },
     };
   },
   props: {
     type: String,
     convertValue: Function,
-    initialValues: {
+    initialValidation: {
       type: Object,
       default: () => ({}),
     },
@@ -70,6 +91,10 @@ export default {
       for (const option of this.options) {
         this.changeOption(option, option.value, false);
       }
+      for (const prop of ['min', 'max']) {
+        this.changeRange(prop, this.range[prop], false);
+      }
+
       this.updateValidation();
     },
     required() {
@@ -87,12 +112,9 @@ export default {
         return;
       }
 
-      const validation = {};
-
-      // Omit the required property if it is false.
-      if (this.required) {
-        validation.required = true;
-      }
+      const validation = {
+        required: this.required,
+      };
 
       if (['str', 'int', 'float'].includes(this.type)) {
         validation.options = [];
@@ -102,15 +124,13 @@ export default {
             validation.options.push(option.value);
           }
         }
-
-        // Omit the options property if it is empty.
-        if (validation.options.length === 0) {
-          delete validation.options;
-        }
       }
 
-      // Emit null if the validation object is empty.
-      this.$emit('validate', Object.keys(validation).length === 0 ? null : validation);
+      if (['int', 'float'].includes(this.type)) {
+        validation.range = {min: this.range.min, max: this.range.max};
+      }
+
+      this.$emit('validate', validation);
     },
     addOption(option = null, index = null) {
       const newOption = {
@@ -131,13 +151,27 @@ export default {
       }
     },
     changeOption(option, value, updateValidation = true) {
-      const oldValue = option.value;
+      const prevValue = option.value;
+      // Set the value to the given value as is first, as otherwise the view is not updated correctly if the converted
+      // value ('newValue') is the same as before.
       option.value = value;
 
       const newValue = this.convertValue(value);
       option.value = newValue;
 
-      if (updateValidation && oldValue !== newValue) {
+      if (updateValidation && prevValue !== newValue) {
+        this.updateValidation();
+      }
+    },
+    changeRange(prop, value, updateValidation = true) {
+      const prevValue = this.range[prop];
+      // See comment in 'changeOption'.
+      this.range[prop] = value;
+
+      const newValue = this.convertValue(value);
+      this.range[prop] = newValue;
+
+      if (updateValidation && prevValue !== newValue) {
         this.updateValidation();
       }
     },
@@ -147,19 +181,29 @@ export default {
 
     // This initialization is enough, since the whole component is re-rendered anyways when e.g. using the undo/redo
     // functionality.
-    if (this.initialValues) {
-      this.required = this.initialValues.required || false;
+    if (this.initialValidation) {
+      this.required = this.initialValidation.required || false;
 
-      if (this.initialValues.options) {
+      const options = this.initialValidation.options;
+
+      if (options && options.length > 0) {
         this.removeOption(0);
 
-        for (const option of this.initialValues.options) {
+        for (const option of this.initialValidation.options) {
           this.addOption(option);
+        }
+      }
+
+      const range = this.initialValidation.range;
+
+      if (range) {
+        for (const prop of ['min', 'max']) {
+          this.range[prop] = range[prop];
         }
       }
     }
 
-    // Skip first potential change.
+    // Skip the first potential change.
     this.$nextTick(() => this.initialized = true);
   },
 };

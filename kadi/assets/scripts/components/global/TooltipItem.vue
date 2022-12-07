@@ -31,6 +31,11 @@ export default {
       default: 'top',
     },
   },
+  watch: {
+    title() {
+      $(this.$refs.tooltip).attr('data-original-title', this.title).tooltip('update');
+    },
+  },
   mounted() {
     $(this.$refs.tooltip).tooltip({
       container: this.container,

@@ -34,46 +34,59 @@ def test_extras_jsonb(dummy_record):
 @pytest.mark.parametrize(
     "data,extra,is_template",
     [
+        # Trimming of type, normalization of key and default value.
         (
-            {"type": " str ", "key": " test "},
-            {"type": "str", "key": "test", "value": None},
+            {"type": " str ", "key": " te  st "},
+            {"type": "str", "key": "te st", "value": None},
             False,
         ),
-        (
-            {"type": "str", "key": "test", "value": None},
-            None,
-            False,
-        ),
+        # Trimming of a string value.
         (
             {"type": "str", "key": "test", "value": " test "},
             {"type": "str", "key": "test", "value": "test"},
             False,
         ),
+        # Replacement of empty strings and unit with an invalid type.
         (
             {"type": "str", "key": "test", "value": " ", "unit": None},
             {"type": "str", "key": "test", "value": None},
             False,
         ),
+        # Default unit value.
         (
-            {"type": "int", "key": "test", "value": " "},
+            {"type": "int", "key": "test"},
             {"type": "int", "key": "test", "value": None, "unit": None},
             False,
         ),
+        # Normalization of unit value.
+        (
+            {"type": "int", "key": "test", "unit": " foo  bar "},
+            {"type": "int", "key": "test", "value": None, "unit": "foo bar"},
+            False,
+        ),
+        # Int value.
         (
             {"type": "int", "key": "test", "value": 123},
             {"type": "int", "key": "test", "value": 123, "unit": None},
             False,
         ),
+        # Float value as an int.
         (
             {"type": "float", "key": "test", "value": -123, "unit": None},
             None,
             False,
         ),
+        # Float value in scientific notation.
         (
-            {"type": "float", "key": "test", "value": 1e123, "unit": " cm "},
-            {"type": "float", "key": "test", "value": 1e123, "unit": "cm"},
+            {
+                "type": "float",
+                "key": "test",
+                "value": 1e123,
+            },
+            {"type": "float", "key": "test", "value": 1e123, "unit": None},
             False,
         ),
+        # Date value in "Zulu" time.
         (
             {"type": "date", "key": "test", "value": "2020-01-01T12:34:56.789Z"},
             {
@@ -83,6 +96,7 @@ def test_extras_jsonb(dummy_record):
             },
             False,
         ),
+        # Date value as "datetime" object.
         (
             {
                 "type": "date",
@@ -96,16 +110,25 @@ def test_extras_jsonb(dummy_record):
             },
             False,
         ),
+        # Boolean value.
         (
             {"type": "bool", "key": "test", "value": True},
             None,
             False,
         ),
+        # Empty dictionary value.
         (
             {"type": "dict", "key": "test"},
             {"type": "dict", "key": "test", "value": []},
             False,
         ),
+        # Empty list value.
+        (
+            {"type": "list", "key": "test", "value": []},
+            None,
+            False,
+        ),
+        # Dict value with nested string.
         (
             {
                 "type": "dict",
@@ -115,6 +138,7 @@ def test_extras_jsonb(dummy_record):
             None,
             False,
         ),
+        # List value with nested string.
         (
             {
                 "type": "list",
@@ -124,11 +148,24 @@ def test_extras_jsonb(dummy_record):
             None,
             False,
         ),
+        # Empty validation instructions.
         (
             {"type": "str", "key": "test", "value": "test", "validation": {}},
             {"type": "str", "key": "test", "value": "test"},
             False,
         ),
+        # Required validation that can be omitted.
+        (
+            {
+                "type": "str",
+                "key": "test",
+                "value": None,
+                "validation": {"required": False},
+            },
+            {"type": "str", "key": "test", "value": None},
+            False,
+        ),
+        # Required validation.
         (
             {
                 "type": "str",
@@ -139,36 +176,7 @@ def test_extras_jsonb(dummy_record):
             None,
             False,
         ),
-        (
-            {
-                "type": "str",
-                "key": "test",
-                "value": None,
-                "validation": {"options": ["test", "test"]},
-            },
-            {
-                "type": "str",
-                "key": "test",
-                "value": None,
-                "validation": {"options": ["test"]},
-            },
-            False,
-        ),
-        (
-            {
-                "type": "str",
-                "key": "test",
-                "value": "test",
-                "validation": {"required": True, "options": ["test"]},
-            },
-            None,
-            False,
-        ),
-        (
-            {"type": "str", "key": "test", "value": "test", "term": "test"},
-            None,
-            False,
-        ),
+        # Required validation for an empty value in a template.
         (
             {
                 "type": "str",
@@ -179,6 +187,7 @@ def test_extras_jsonb(dummy_record):
             None,
             True,
         ),
+        # Required validation for an empty, nested value in a template.
         (
             {
                 "type": "dict",
@@ -195,6 +204,128 @@ def test_extras_jsonb(dummy_record):
             None,
             True,
         ),
+        # Options validation that can be omitted.
+        (
+            {
+                "type": "str",
+                "key": "test",
+                "value": None,
+                "validation": {"options": []},
+            },
+            {
+                "type": "str",
+                "key": "test",
+                "value": None,
+            },
+            False,
+        ),
+        # Options validation without a value.
+        (
+            {
+                "type": "str",
+                "key": "test",
+                "validation": {"options": ["test"]},
+            },
+            {
+                "type": "str",
+                "key": "test",
+                "value": None,
+                "validation": {"options": ["test"]},
+            },
+            False,
+        ),
+        # Options validation with one duplicate option.
+        (
+            {
+                "type": "str",
+                "key": "test",
+                "value": None,
+                "validation": {"options": ["test", "test"]},
+            },
+            {
+                "type": "str",
+                "key": "test",
+                "value": None,
+                "validation": {"options": ["test"]},
+            },
+            False,
+        ),
+        # Combination of required and options validation.
+        (
+            {
+                "type": "str",
+                "key": "test",
+                "value": "test",
+                "validation": {"required": True, "options": ["test"]},
+            },
+            None,
+            False,
+        ),
+        # Range validation that can be omitted.
+        (
+            {
+                "type": "int",
+                "key": "test",
+                "value": None,
+                "validation": {"range": {"max": None}},
+            },
+            {"type": "int", "key": "test", "value": None, "unit": None},
+            False,
+        ),
+        # Range validation without a value and without a max range.
+        (
+            {"type": "int", "key": "test", "validation": {"range": {"min": 1}}},
+            {
+                "type": "int",
+                "key": "test",
+                "value": None,
+                "unit": None,
+                "validation": {"range": {"min": 1, "max": None}},
+            },
+            False,
+        ),
+        # Range validation with a min int value.
+        (
+            {
+                "type": "int",
+                "key": "test",
+                "value": 1,
+                "unit": None,
+                "validation": {"range": {"min": 1, "max": None}},
+            },
+            None,
+            False,
+        ),
+        # Range validation with a min and max (as int) float value.
+        (
+            {
+                "type": "float",
+                "key": "test",
+                "value": 2.0,
+                "unit": None,
+                "validation": {"required": True, "range": {"min": 1.0, "max": 3}},
+            },
+            None,
+            False,
+        ),
+        # Combination of required and range validation.
+        (
+            {
+                "type": "float",
+                "key": "test",
+                "value": 2.0,
+                "unit": None,
+                "validation": {"required": True, "range": {"min": 1.1, "max": None}},
+            },
+            None,
+            False,
+        ),
+        # Term value.
+        (
+            {"type": "str", "key": "test", "value": "test", "term": "test"},
+            None,
+            False,
+        ),
     ],
 )
 def test_extra_schema_success(data, extra, is_template):
@@ -206,169 +337,121 @@ def test_extra_schema_success(data, extra, is_template):
 
 
 @pytest.mark.parametrize(
-    "data,is_template",
+    "data",
     [
-        (
-            None,
-            False,
-        ),
-        (
-            {},
-            False,
-        ),
-        (
-            {"type": "str"},
-            False,
-        ),
-        (
-            {"type": "str", "key": None},
-            False,
-        ),
-        (
-            {"type": "str", "key": " "},
-            False,
-        ),
-        (
-            {"type": None, "key": "test"},
-            False,
-        ),
-        (
-            {"type": "test", "key": "test"},
-            False,
-        ),
-        (
-            {"type": "str", "key": "test", "unit": "test"},
-            False,
-        ),
-        (
-            {"type": "str", "key": "test", "value": 123},
-            False,
-        ),
-        (
-            {"type": "int", "key": "test", "value": "123"},
-            False,
-        ),
-        (
-            {"type": "int", "key": "test", "value": 123.0},
-            False,
-        ),
-        (
-            {"type": "int", "key": "test", "value": MAX_INTEGER + 1},
-            False,
-        ),
-        (
-            {"type": "int", "key": "test", "value": -(MAX_INTEGER + 1)},
-            False,
-        ),
-        (
-            {"type": "float", "key": "test", "value": math.inf},
-            False,
-        ),
-        (
-            {"type": "float", "key": "test", "value": math.nan},
-            False,
-        ),
-        (
-            {"type": "bool", "key": "test", "value": "true"},
-            False,
-        ),
-        (
-            {"type": "date", "key": "test", "value": "test"},
-            False,
-        ),
-        (
-            {"type": "dict", "key": "test", "value": {}},
-            False,
-        ),
-        (
-            {"type": "dict", "key": "test", "value": [None]},
-            False,
-        ),
-        (
-            {
-                "type": "dict",
-                "key": "test",
-                "value": [
-                    {"type": "str", "key": "test"},
-                    {"type": "str", "key": "test"},
-                ],
-            },
-            False,
-        ),
-        (
-            {"type": "list", "key": "test", "value": [{"type": "str", "key": "test"}]},
-            False,
-        ),
-        (
-            {"type": "str", "key": "test", "validation": None},
-            False,
-        ),
-        (
-            {"type": "str", "key": "test", "validation": {"required": True}},
-            False,
-        ),
-        (
-            {"type": "dict", "key": "test", "validation": {"required": False}},
-            False,
-        ),
-        (
-            {
-                "type": "dict",
-                "key": "test",
-                "value": [
-                    {"type": "str", "key": "test", "validation": {"required": True}}
-                ],
-            },
-            False,
-        ),
-        (
-            {"type": "str", "key": "test", "validation": {"options": []}},
-            False,
-        ),
-        (
-            {"type": "str", "key": "test", "validation": {"options": [None]}},
-            False,
-        ),
-        (
-            {"type": "str", "key": "test", "validation": {"options": [1]}},
-            False,
-        ),
-        (
-            {"type": "bool", "key": "test", "validation": {"options": [True]}},
-            False,
-        ),
-        (
-            {"type": "str", "key": "test", "value": "test", "term": None},
-            False,
-        ),
-        (
-            {"type": "str", "key": "test", "value": "test", "term": " "},
-            False,
-        ),
-        (
-            {
-                "type": "str",
-                "key": "test",
-                "value": "test",
-                "validation": {"options": ["test2"]},
-            },
-            False,
-        ),
-        (
-            {
-                "type": "str",
-                "key": "test",
-                "value": "test",
-                "validation": {"options": ["test2"]},
-            },
-            True,
-        ),
+        # Invalid input type.
+        None,
+        # Valid input type, but empty.
+        {},
+        # Missing a key.
+        {"type": "str"},
+        # Invalid key.
+        {"type": "str", "key": None},
+        # Invalid key.
+        {"type": "str", "key": " "},
+        # Invalid type.
+        {"type": None, "key": "test"},
+        # Invalid type.
+        {"type": "test", "key": "test"},
+        # Unit with an invalid type.
+        {"type": "str", "key": "test", "unit": "test"},
+        # Invalid unit.
+        {"type": "int", "key": "test", "unit": " "},
+        # Invalid unit.
+        {"type": "int", "key": "test", "unit": 123},
+        # Invalid string value.
+        {"type": "str", "key": "test", "value": 123},
+        # Invalid int value.
+        {"type": "int", "key": "test", "value": "123"},
+        # Invalid int value.
+        {"type": "int", "key": "test", "value": 123.0},
+        # Invalid int value.
+        {"type": "int", "key": "test", "value": MAX_INTEGER + 1},
+        # Invalid int value.
+        {"type": "int", "key": "test", "value": -(MAX_INTEGER + 1)},
+        # Invalid float value.
+        {"type": "float", "key": "test", "value": math.inf},
+        # Invalid float value.
+        {"type": "float", "key": "test", "value": math.nan},
+        # Invalid bool value.
+        {"type": "bool", "key": "test", "value": "true"},
+        # Invalid date value.
+        {"type": "date", "key": "test", "value": "test"},
+        # Invalid input type for nested value.
+        {"type": "dict", "key": "test", "value": {}},
+        # Invalid input type for nested value.
+        {"type": "dict", "key": "test", "value": [None]},
+        # Duplicate key within a nested value.
+        {
+            "type": "dict",
+            "key": "test",
+            "value": [
+                {"type": "str", "key": "test"},
+                {"type": "str", "key": "test"},
+            ],
+        },
+        # Key within a list value.
+        {"type": "list", "key": "test", "value": [{"type": "str", "key": "test"}]},
+        # Invalid input type for validation.
+        {"type": "str", "key": "test", "validation": None},
+        # Validation for a nested type.
+        {"type": "dict", "key": "test", "validation": {"required": True}},
+        # Required validation with missing value.
+        {"type": "str", "key": "test", "validation": {"required": True}},
+        # Required validation with missing value in a nested context.
+        {
+            "type": "dict",
+            "key": "test",
+            "value": [{"type": "str", "key": "test", "validation": {"required": True}}],
+        },
+        # Options validation with invalid options.
+        {"type": "str", "key": "test", "validation": {"options": [None]}},
+        # Options validation for a bool type.
+        {"type": "bool", "key": "test", "validation": {"options": [True]}},
+        # Options validation with an invalid value.
+        {
+            "type": "str",
+            "key": "test",
+            "value": "test",
+            "validation": {"options": ["test2"]},
+        },
+        # Range validation with an invalid range.
+        {
+            "type": "int",
+            "key": "test",
+            "validation": {"range": {"min": "a", "max": True}},
+        },
+        # Range validation with an invalid range.
+        {
+            "type": "int",
+            "key": "test",
+            "validation": {"range": {"max": MAX_INTEGER + 1}},
+        },
+        # Range validation with an invalid range.
+        {
+            "type": "float",
+            "key": "test",
+            "validation": {"range": {"min": math.nan}},
+        },
+        # Range validation with an invalid value.
+        {
+            "type": "int",
+            "key": "test",
+            "value": 1,
+            "validation": {"range": {"min": 2}},
+        },
+        # Range validation with a min value larger than the max one.
+        {"type": "int", "key": "test", "validation": {"range": {"min": 2, "max": 1}}},
+        # Invalid term.
+        {"type": "str", "key": "test", "term": None},
+        # Invalid term.
+        {"type": "str", "key": "test", "term": " "},
     ],
 )
-def test_extra_schema_error(data, is_template):
+def test_extra_schema_error(data):
     """Test if the extra schema validates invalid extras correctly."""
     with pytest.raises(ValidationError):
-        ExtraSchema(is_template=is_template).load(data)
+        ExtraSchema().load(data)
 
 
 @pytest.mark.parametrize(

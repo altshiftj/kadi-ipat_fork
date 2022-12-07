@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-12-06 09:36+0100\n"
+"POT-Creation-Date: 2022-12-07 10:54+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1446,11 +1446,22 @@ msgstr "Mitglieder"
 msgid "Metadata"
 msgstr "Metadaten"
 
+msgid "Minimum value cannot be greater than maximum value."
+msgstr "Das Minimum kann nicht größer als das Maximum sein."
+
 msgid "Miscellaneous"
 msgstr "Sonstiges"
 
 msgid "More information:"
 msgstr "Mehr Informationen:"
+
+#, python-format
+msgid "Must be equal to or greater than %(min)s."
+msgstr "Muss gleich oder größer sein als %(min)s."
+
+#, python-format
+msgid "Must be equal to or smaller than %(max)s."
+msgstr "Muss gleich oder kleiner sein als %(max)s."
 
 #, python-format
 msgid "Must be one of: %(options)s."
@@ -1580,10 +1591,6 @@ msgstr ""
 "Kein gültiger Benutzername, gültig sind alphanumerische Zeichen mit "
 "einzelnen Bindestrichen dazwischen."
 
-#, python-format
-msgid "Not all values are a valid %(type)s."
-msgstr "Nicht alle Werte sind gültige Typen."
-
 msgid ""
 "Note that a success message only indicates that the background task for "
 "sending emails was started successfully."
@@ -1676,6 +1683,9 @@ msgstr "Optionaler Typ eines Records, z. B. Datensatz, Versuchsgerät, etc."
 
 msgid "Optional type of this record, e.g. dataset, experimental device, etc."
 msgstr "Optionaler Typ dieses Records, z. B. Datensatz, Versuchsgerät, etc."
+
+msgid "Options"
+msgstr "Optionen"
 
 msgid "Outgoing"
 msgstr "Ausgehend"
@@ -1813,6 +1823,9 @@ msgstr "Ressource wird publiziert..."
 msgid "Publishing task started successfully."
 msgstr "Publizierungs-Task erfolgreich gestartet."
 
+msgid "Range"
+msgstr "Wertebereich"
+
 msgid "Read only access."
 msgstr "Nur Lesezugriff."
 
@@ -1920,6 +1933,9 @@ msgstr ""
 "Verlangen Sie von allen Nutzern, dass sie die Nutzungsbedingungen "
 "und/oder die Datenschutzerklärung akzeptieren, wenn mindestens eine von "
 "diesen konfiguriert ist."
+
+msgid "Required"
+msgstr "Erforderlich"
 
 msgid "Resend"
 msgstr "Erneut senden"

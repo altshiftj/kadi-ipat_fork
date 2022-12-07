@@ -168,6 +168,7 @@ export default {
       validationKeys: {
         required: $t('Required'),
         options: $t('Options'),
+        range: $t('Range'),
       },
     };
   },

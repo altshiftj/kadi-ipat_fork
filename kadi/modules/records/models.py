@@ -173,29 +173,39 @@ class Record(
     extras = db.Column(ExtrasJSONB, nullable=False)
     """The extra metadata of the record.
 
-    The extras are stored in JSON format as an array of objects. Each object contains
-    some or all of the following properties:
+    The extras are stored in JSON format as an array of objects, each object
+    corresponding to an enhanced key/value-pair representing the metadatum. Each object
+    contains some or all of the following properties:
 
-    * **type**: The type of the extra, which is always present and is one of ``"str"``,
-      ``"int"``, ``"float"``, ``"bool"``, ``"date"``, ``"dict"`` or ``"list"``.
-      Dictionaries and lists contain nested values, the only difference between these
-      types is that list values have no keys.
-    * **key**: The key of the extra as string, which needs to be unique inside each
+    * **type**: The type of the extra, which is always present and must be one of
+      ``"str"``, ``"int"``, ``"float"``, ``"bool"``, ``"date"``, ``"dict"`` or
+      ``"list"``. Dictionaries (``"dict"``) and lists (``"list"``) contain nested
+      values, the only difference being that list values have no keys. All other types
+      contain literal values of the corresponding type, either a string (``"str"``),
+      integer (``"int"``), float (``"float"``), boolean (``"bool"``) or date
+      (``"date"``) value as an ISO 8601 formatted string.
+    * **key**: The key of the extra as string, which needs to be unique within each
       array. Except for list values, it always needs to be present.
     * **value**: The value of the extra depending on its type. Defaults to ``null`` for
-      simple values and an empty array for nested types.
-    * **unit**: A unit the value corresponds to, which is only present when the type is
-      one of ``"int"`` or ``"float"``. Defaults to ``null``.
+      literal values and an empty array for nested types.
+    * **unit**: A unit the value corresponds to as string. Only usable in combination
+      with the ``"int"`` or ``"float"`` type. Defaults to ``null``.
     * **term**: An optional IRI (Internationalized Resource Identifier) as string, which
       can be used to specify an existing term that the extra should represent.
-    * **validation**: An optional object containing additional validation instructions
-      for the values of non-nested types. The following instructions are currently
-      supported:
+    * **validation**: An optional object containing additional, also optional,
+      validation instructions for the values of non-nested types. The following
+      instructions are currently supported:
 
       * **required**: A boolean value indicating whether the value of the extra should
         be required, i.e. not ``null``.
-      * **options**: An array containing an enumeration of possible values that the
-        extra can have, which all need to match the type of the extra.
+      * **options**: An array containing an enumeration of (distinct) possible values
+        that the extra can have, which all need to match the type of the extra. Only
+        usable in combination with the ``"str"``, ``"int"`` or ``"float"`` type.
+      * **range**: An object containing a maximum (``"max"``) and minimum (``"min"``)
+        value to restrict the range of the value an extra can have. Each range value may
+        also be ``null``, in which case the values are only limited in one direction.
+        Note that the range is always inclusive. Only usable in combination with the
+        ``"int"`` or ``"float"`` type.
     """
 
     visibility = db.Column(db.Text, index=True, nullable=False)
