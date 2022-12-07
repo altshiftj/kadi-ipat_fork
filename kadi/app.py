@@ -39,7 +39,6 @@ from kadi.ext.oauth import oauth
 from kadi.ext.talisman import talisman
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.conversion import truncate
-from kadi.lib.db import get_class_by_tablename
 from kadi.lib.db import has_pending_revisions
 from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import StateTimestampMixin
@@ -68,7 +67,7 @@ from kadi.modules.main.tasks import _clean_resources_task
 from kadi.modules.notifications.tasks import _send_mail_task
 from kadi.modules.records.tasks import _merge_chunks_task
 from kadi.modules.records.tasks import _purge_record_task
-from kadi.modules.workflows.models import Workflow
+from kadi.modules.workflows.models import Workflow  # pylint: disable=unused-import
 from kadi.plugins import impl
 from kadi.plugins import spec
 from kadi.plugins.core import run_hook
@@ -133,14 +132,11 @@ def create_app(environment=None, config=None):
 
     _init_config(app, config)
     _init_logging(app)
-    _init_plugin_manager(app)
+    _init_plugins(app)
     _init_extensions(app)
     _init_celery(app)
     _init_app(app)
     _init_jinja(app)
-    _init_shell_context(app)
-
-    _check_database(app)
 
     return app
 
@@ -225,7 +221,50 @@ def _init_config(app, config):
                 raise KadiConfigurationError(msg)
 
 
-def _init_plugin_manager(app):
+def _init_logging(app):
+    formatter = logging.Formatter(
+        "%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]"
+    )
+
+    # Flasks default handler is a StreamHandler writing to the stream specified by the
+    # WSGI server or to stderr outside of a request.
+    default_handler.setFormatter(formatter)
+    app.logger.setLevel(logging.INFO)
+
+    # Setup SMTP logging, if applicable.
+    mail_error_logs = app.config["MAIL_ERROR_LOGS"]
+
+    if mail_error_logs:
+        auth = None
+        secure = None
+
+        if app.config["SMTP_USERNAME"] and app.config["SMTP_PASSWORD"]:
+            auth = (app.config["SMTP_USERNAME"], app.config["SMTP_PASSWORD"])
+            if app.config["SMTP_USE_TLS"]:
+                secure = ()
+
+        mail_handler = SMTPHandler(
+            mailhost=(app.config["SMTP_HOST"], app.config["SMTP_PORT"]),
+            fromaddr=app.config["MAIL_NO_REPLY"],
+            toaddrs=mail_error_logs,
+            subject=f"[{app.config['MAIL_SUBJECT_HEADER']}] Error log",
+            credentials=auth,
+            secure=secure,
+        )
+        mail_handler.setFormatter(formatter)
+        mail_handler.setLevel(logging.ERROR)
+        app.logger.addHandler(mail_handler)
+
+    # Disable non-error messages in the Elasticsearch logger, which otherwise seem to
+    # propagate to the celery logger.
+    logging.getLogger("elasticsearch").setLevel(logging.ERROR)
+
+    # Disable non-error messages in "fonttools", which is used by "fpdf2" but produces
+    # some unwanted log messages.
+    logging.getLogger("fontTools.subset").setLevel(logging.ERROR)
+
+
+def _init_plugins(app):
     plugin_manager = PluginManager("kadi")
     plugin_manager.add_hookspecs(spec)
 
@@ -329,6 +368,22 @@ def _init_backend_translations(app):
     app.config["BABEL_TRANSLATION_DIRECTORIES"] = translations_path
 
 
+def _check_database(app):
+    # If in a production environment and the app was not created via the CLI, check for
+    # pending database revisions. Certain CLI commands may still perform this check
+    # separately, regardless of environment, if required.
+    if (
+        app.environment == const.ENV_PRODUCTION
+        and os.environ.get("KADI_APP_FROM_CLI") != "1"
+    ):
+        with app.app_context():
+            if has_pending_revisions():
+                raise KadiConfigurationError(
+                    "The database schema is not up to date. Maybe you forgot to run"
+                    " 'kadi db upgrade'?"
+                )
+
+
 def _init_app(app):
     # Register custom URL converters.
     app.url_map.converters["identifier"] = IdentifierConverter
@@ -353,6 +408,14 @@ def _init_app(app):
 
     SimpleTimestampMixin.register_timestamp_listener()
     StateTimestampMixin.register_timestamp_listener()
+
+    # Check if the database is up to date, if applicable.
+    _check_database(app)
+
+    # Setup some values that will be imported automatically when running "kadi shell".
+    @app.shell_context_processor
+    def _shell_context():
+        return {"const": const}
 
 
 def _init_jinja(app):
@@ -393,84 +456,3 @@ def _init_jinja(app):
 
     # Register all custom extensions.
     app.jinja_env.add_extension("kadi.lib.jinja.SnippetExtension")
-
-
-def _init_logging(app):
-    formatter = logging.Formatter(
-        "%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]"
-    )
-
-    # Flasks default handler is a StreamHandler writing to the stream specified by the
-    # WSGI server or to stderr outside of a request.
-    default_handler.setFormatter(formatter)
-    app.logger.setLevel(logging.INFO)
-
-    # Setup SMTP logging, if applicable.
-    mail_error_logs = app.config["MAIL_ERROR_LOGS"]
-
-    if mail_error_logs:
-        auth = None
-        secure = None
-
-        if app.config["SMTP_USERNAME"] and app.config["SMTP_PASSWORD"]:
-            auth = (app.config["SMTP_USERNAME"], app.config["SMTP_PASSWORD"])
-            if app.config["SMTP_USE_TLS"]:
-                secure = ()
-
-        mail_handler = SMTPHandler(
-            mailhost=(app.config["SMTP_HOST"], app.config["SMTP_PORT"]),
-            fromaddr=app.config["MAIL_NO_REPLY"],
-            toaddrs=mail_error_logs,
-            subject=f"[{app.config['MAIL_SUBJECT_HEADER']}] Error log",
-            credentials=auth,
-            secure=secure,
-        )
-        mail_handler.setFormatter(formatter)
-        mail_handler.setLevel(logging.ERROR)
-        app.logger.addHandler(mail_handler)
-
-    # Disable non-error messages in the Elasticsearch logger, which otherwise seem to
-    # propagate to the celery logger.
-    logging.getLogger("elasticsearch").setLevel(logging.ERROR)
-
-    # Disable non-error messages in "fonttools", which is used by "fpdf2" but produces
-    # some unwanted log messages.
-    logging.getLogger("fontTools.subset").setLevel(logging.ERROR)
-
-
-def _init_shell_context(app):
-    @app.shell_context_processor
-    def _shell_context():
-        # The listed values will be imported automatically when running "kadi shell".
-        imports = {
-            "const": const,
-            "db": db,
-            "es": es,
-        }
-
-        # Also import all database models.
-        imports["Workflow"] = Workflow
-
-        for tablename in db.metadata.tables:
-            model = get_class_by_tablename(tablename)
-
-            if model is not None:
-                imports[model.__name__] = model
-
-        return imports
-
-
-def _check_database(app):
-    # If in a production environment and the app was not created via the CLI, check for
-    # pending database revisions. Certain CLI commands may still perform this check
-    # separately, regardless of environment, if required.
-    if (
-        app.environment == const.ENV_PRODUCTION
-        and os.environ.get("KADI_APP_FROM_CLI") != "1"
-    ):
-        with app.app_context():
-            if has_pending_revisions():
-                raise KadiConfigurationError(
-                    "The database schema is not up to date. Maybe you forgot to run"
-                    " 'kadi db upgrade'?"
-                )

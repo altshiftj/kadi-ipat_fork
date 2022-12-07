@@ -167,7 +167,9 @@ def get_group_members(id, page, per_page, qparams):
 def get_group_revisions(id, page, per_page):
     """Get the revisions of the group specified by the given *id*."""
     group = Group.query.get_active_or_404(id)
-    paginated_revisions = group.ordered_revisions.paginate(page, per_page, False)
+    paginated_revisions = group.ordered_revisions.paginate(
+        page=page, per_page=per_page, error_out=False
+    )
 
     schema = ObjectRevisionSchema(
         GroupSchema,
@@ -177,7 +179,7 @@ def get_group_revisions(id, page, per_page):
         endpoint_args={"group_id": group.id},
     )
     data = {
-        "items": schema.dump(paginated_revisions.items),
+        "items": schema.dump(paginated_revisions),
         **create_pagination_data(
             paginated_revisions.total, page, per_page, id=group.id
         ),
@@ -250,11 +252,11 @@ def _get_group_resources(resource_type, group_id, page, per_page, qparams):
             ),
         )
         .order_by(model.last_modified.desc())
-        .paginate(page, per_page, False)
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
 
     data = {
-        "items": schema(many=True).dump(paginated_resources.items),
+        "items": schema(many=True).dump(paginated_resources),
         **create_pagination_data(
             paginated_resources.total, page, per_page, id=group.id, **qparams
         ),

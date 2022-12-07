@@ -85,7 +85,7 @@ def encode_jwt(payload, expires_in=None):
     if expires_in is not None:
         payload["exp"] = time() + expires_in
 
-    return jwt.encode(payload, current_app.config["SECRET_KEY"], algorithm="HS256")
+    return jwt.encode(payload, current_app.secret_key, algorithm="HS256")
 
 
 def decode_jwt(token):
@@ -96,6 +96,6 @@ def decode_jwt(token):
         expired.
     """
     try:
-        return jwt.decode(token, current_app.config["SECRET_KEY"], algorithms=["HS256"])
+        return jwt.decode(token, current_app.secret_key, algorithms=["HS256"])
     except jwt.InvalidTokenError:
         return None

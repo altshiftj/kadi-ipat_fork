@@ -172,7 +172,7 @@ def search_resources(
         paginated_resources = (
             model.query.filter(model.id.in_(filter_ids))
             .order_by(model.last_modified.desc())
-            .paginate(page, per_page, False)
+            .paginate(page=page, per_page=per_page, error_out=False)
         )
         return paginated_resources.items, paginated_resources.total
 

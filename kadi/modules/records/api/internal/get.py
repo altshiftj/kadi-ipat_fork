@@ -186,14 +186,14 @@ def select_record_types(qparams):
         .distinct()
         .order_by(Record.type)
         .with_entities(Record.type)
-        .paginate(qparams["page"], 10, False)
+        .paginate(page=qparams["page"], per_page=10, error_out=False)
     )
 
     data = {
         "results": [],
         "pagination": {"more": paginated_records.has_next},
     }
-    for record in paginated_records.items:
+    for record in paginated_records:
         data["results"].append({"id": record.type, "text": record.type})
 
     return json_response(200, data)
@@ -221,14 +221,14 @@ def select_mimetypes(qparams):
         .distinct()
         .order_by(File.mimetype)
         .with_entities(File.mimetype)
-        .paginate(qparams["page"], 10, False)
+        .paginate(page=qparams["page"], per_page=10, error_out=False)
     )
 
     data = {
         "results": [],
         "pagination": {"more": paginated_files.has_next},
     }
-    for file in paginated_files.items:
+    for file in paginated_files:
         data["results"].append({"id": file.mimetype, "text": file.mimetype})
 
     return json_response(200, data)
@@ -259,13 +259,15 @@ def select_files(qparams):
     if qparams["record"] is not None:
         order.insert(0, Record.id != qparams["record"])
 
-    paginated_files = files_query.order_by(*order).paginate(qparams["page"], 10, False)
+    paginated_files = files_query.order_by(*order).paginate(
+        page=qparams["page"], per_page=10, error_out=False
+    )
 
     data = {
         "results": [],
         "pagination": {"more": paginated_files.has_next},
     }
-    for file in paginated_files.items:
+    for file in paginated_files:
         data["results"].append(
             {
                 "id": file.id,
@@ -313,14 +315,14 @@ def select_link_names(qparams):
         .distinct()
         .order_by(RecordLink.name)
         .with_entities(RecordLink.name)
-        .paginate(qparams["page"], 10, False)
+        .paginate(page=qparams["page"], per_page=10, error_out=False)
     )
 
     data = {
         "results": [],
         "pagination": {"more": paginated_record_links.has_next},
     }
-    for record_link in paginated_record_links.items:
+    for record_link in paginated_record_links:
         data["results"].append({"id": record_link.name, "text": record_link.name})
 
     return json_response(200, data)

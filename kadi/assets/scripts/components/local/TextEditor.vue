@@ -64,6 +64,7 @@ import {
   gutter,
   highlightActiveLine,
   highlightActiveLineGutter,
+  highlightWhitespace,
   keymap,
   lineNumbers,
 } from '@codemirror/view';
@@ -141,6 +142,7 @@ export default {
           gutter(),
           highlightActiveLine(),
           highlightActiveLineGutter(),
+          highlightWhitespace(),
           history(),
           keymap.of([tabBinding, ...historyKeymap]),
           lineNumbers(),

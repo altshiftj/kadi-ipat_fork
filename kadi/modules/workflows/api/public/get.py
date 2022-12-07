@@ -52,12 +52,12 @@ def get_workflows(page, per_page, qparams):
         get_permitted_files(filter_term=qparams["filter"])
         .filter(File.magic_mimetype == const.MIMETYPE_FLOW)
         .order_by(File.last_modified.desc())
-        .paginate(page, per_page, False)
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
 
     items = [
         {"record_identifier": file.record.identifier, **FileSchema().dump(file)}
-        for file in paginated_files.items
+        for file in paginated_files
     ]
     data = {
         "items": items,
@@ -91,7 +91,7 @@ def get_workflow_tools(page, per_page, qparams):
         get_permitted_files(filter_term=qparams["filter"])
         .filter(File.magic_mimetype == const.MIMETYPE_TOOL)
         .order_by(File.last_modified.desc())
-        .paginate(page, per_page, False)
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
 
     items = [
@@ -100,7 +100,7 @@ def get_workflow_tools(page, per_page, qparams):
             "tool": parse_tool_file(file),
             **FileSchema().dump(file),
         }
-        for file in paginated_files.items
+        for file in paginated_files
     ]
     data = {
         "items": items,

@@ -31,10 +31,10 @@ def get_access_tokens(page, per_page):
     """Get all access tokens of the current user."""
     paginated_tokens = current_user.access_tokens.order_by(
         AccessToken.created_at.desc()
-    ).paginate(page, per_page, False)
+    ).paginate(page=page, per_page=per_page, error_out=False)
 
     data = {
-        "items": AccessTokenSchema(many=True).dump(paginated_tokens.items),
+        "items": AccessTokenSchema(many=True).dump(paginated_tokens),
         **create_pagination_data(paginated_tokens.total, page, per_page),
     }
 

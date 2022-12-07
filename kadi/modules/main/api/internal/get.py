@@ -120,13 +120,13 @@ def select_tags(qparams):
     """
     paginated_tags = get_tags(
         filter_term=qparams["term"], resource_type=qparams["type"]
-    ).paginate(qparams["page"], 10, False)
+    ).paginate(page=qparams["page"], per_page=10, error_out=False)
 
     data = {
         "results": [],
         "pagination": {"more": paginated_tags.has_next},
     }
-    for tag in paginated_tags.items:
+    for tag in paginated_tags:
         data["results"].append({"id": tag.name, "text": tag.name})
 
     return json_response(200, data)
@@ -143,14 +143,14 @@ def select_licenses(qparams):
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`.
     """
     paginated_licenses = get_licenses(filter_term=qparams["term"]).paginate(
-        qparams["page"], 10, False
+        page=qparams["page"], per_page=10, error_out=False
     )
 
     data = {
         "results": [],
         "pagination": {"more": paginated_licenses.has_next},
     }
-    for license in paginated_licenses.items:
+    for license in paginated_licenses:
         data["results"].append({"id": license.name, "text": license.title})
 
     return json_response(200, data)

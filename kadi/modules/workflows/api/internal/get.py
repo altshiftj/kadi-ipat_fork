@@ -40,7 +40,7 @@ def select_workflow_tools(page, per_page, qparams):
         get_permitted_files(filter_term=qparams["filter"])
         .filter(File.magic_mimetype == const.MIMETYPE_TOOL)
         .order_by(File.name)
-        .paginate(page, per_page, False)
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
 
     items = [
@@ -50,7 +50,7 @@ def select_workflow_tools(page, per_page, qparams):
             "record": file.record.identifier,
             "tool": parse_tool_file(file),
         }
-        for file in paginated_files.items
+        for file in paginated_files
     ]
     data = {
         "items": items,

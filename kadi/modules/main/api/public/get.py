@@ -95,10 +95,10 @@ def get_tags(page, per_page, qparams):
     """Get all tags of resources the current user can access."""
     paginated_tags = _get_tags(
         filter_term=qparams["filter"], resource_type=qparams["type"]
-    ).paginate(page, per_page, False)
+    ).paginate(page=page, per_page=per_page, error_out=False)
 
     data = {
-        "items": TagSchema(many=True).dump(paginated_tags.items),
+        "items": TagSchema(many=True).dump(paginated_tags),
         **create_pagination_data(paginated_tags.total, page, per_page, **qparams),
     }
 
@@ -117,11 +117,11 @@ def get_tags(page, per_page, qparams):
 def get_licenses(page, per_page, qparams):
     """Get all licenses."""
     paginated_licenses = _get_licenses(filter_term=qparams["filter"]).paginate(
-        page, per_page, False
+        page=page, per_page=per_page, error_out=False
     )
 
     data = {
-        "items": LicenseSchema(many=True).dump(paginated_licenses.items),
+        "items": LicenseSchema(many=True).dump(paginated_licenses),
         **create_pagination_data(paginated_licenses.total, page, per_page, **qparams),
     }
 
@@ -172,10 +172,10 @@ def get_trash(page, per_page, qparams):
         queries[0]
         .union(*queries[1:])
         .order_by(db.desc("last_modified"))
-        .paginate(page, per_page, False)
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
 
-    items = DeletedResourceSchema(many=True).dump(paginated_resources.items)
+    items = DeletedResourceSchema(many=True).dump(paginated_resources)
     data = {
         "items": items,
         **create_pagination_data(paginated_resources.total, page, per_page),

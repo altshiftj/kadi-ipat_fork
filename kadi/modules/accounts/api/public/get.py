@@ -88,11 +88,11 @@ def get_users(page, per_page, qparams):
         users_query = users_query.filter(User.is_sysadmin == true())
 
     paginated_users = users_query.order_by(User.created_at.desc()).paginate(
-        page, per_page, False
+        page=page, per_page=per_page, error_out=False
     )
 
     data = {
-        "items": UserSchema(many=True).dump(paginated_users.items),
+        "items": UserSchema(many=True).dump(paginated_users),
         **create_pagination_data(paginated_users.total, page, per_page, **qparams),
     }
 
@@ -191,11 +191,11 @@ def _get_user_resources(resource_type, user_id, page, per_page, qparams):
             ),
         )
         .order_by(model.last_modified.desc())
-        .paginate(page, per_page, False)
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
 
     data = {
-        "items": schema(many=True).dump(paginated_resources.items),
+        "items": schema(many=True).dump(paginated_resources),
         **create_pagination_data(
             paginated_resources.total, page, per_page, id=user.id, **qparams
         ),
@@ -350,11 +350,11 @@ def get_user_groups(id, page, per_page, qparams):
             )
         )
         .order_by(Group.last_modified.desc())
-        .paginate(page, per_page, False)
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
 
     data = {
-        "items": GroupSchema(many=True).dump(paginated_groups.items),
+        "items": GroupSchema(many=True).dump(paginated_groups),
         **create_pagination_data(
             paginated_groups.total, page, per_page, id=user.id, **qparams
         ),

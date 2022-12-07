@@ -32,13 +32,12 @@ def run(ctx):
     """Wrapper command for the Flask development server."""
     check_database()
 
-    os.environ["FLASK_APP"] = os.path.join(current_app.root_path, "wsgi.py")
-    os.environ["FLASK_DEBUG"] = "1"
+    app_path = os.path.join(current_app.root_path, "wsgi.py")
 
     try:
         # Running the dev server in a subprocess allows it to function the same as when
         # running it via the Flask CLI, i.e. the dev server will not crash on syntax
         # errors or invalid imports.
-        subprocess.run(["flask", "run", *ctx.args])
+        subprocess.run(["flask", "--app", app_path, "--debug", "run", *ctx.args])
     except KeyboardInterrupt:
         pass

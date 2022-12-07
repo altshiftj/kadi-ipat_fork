@@ -266,14 +266,14 @@ def get_selected_resources(
         resources_query = resources_query.filter(*filters)
 
     paginated_resources = resources_query.order_by(model.title).paginate(
-        page, 10, False
+        page=page, per_page=10, error_out=False
     )
 
     data = {
         "results": [],
         "pagination": {"more": paginated_resources.has_next},
     }
-    for resource in paginated_resources.items:
+    for resource in paginated_resources:
         data["results"].append(
             {
                 "id": resource.id,
@@ -321,10 +321,9 @@ def get_resource_user_roles(
             db.case(when, value=Role.name).desc(),
             User.id,
         )
-        .paginate(page, per_page, False)
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
-
-    items = UserRoleSchema(obj=resource).dump_from_iterable(paginated_user_roles.items)
+    items = UserRoleSchema(obj=resource).dump_from_iterable(paginated_user_roles)
 
     return items, paginated_user_roles.total
 
@@ -377,11 +376,9 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
 
     paginated_group_roles = group_roles_query.order_by(
         db.case(when, value=Role.name).desc(), Group.id
-    ).paginate(page, per_page, False)
+    ).paginate(page=page, per_page=per_page, error_out=False)
 
-    items = GroupRoleSchema(obj=resource).dump_from_iterable(
-        paginated_group_roles.items
-    )
+    items = GroupRoleSchema(obj=resource).dump_from_iterable(paginated_group_roles)
 
     if include_all_groups:
         group_ids = {g.id for g in group_ids_query}

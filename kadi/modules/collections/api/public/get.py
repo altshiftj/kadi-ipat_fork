@@ -185,12 +185,12 @@ def get_collection_records(id, page, per_page, qparams):
             ),
         )
         .order_by(Record.last_modified.desc())
-        .paginate(page, per_page, False)
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
 
     data = {
         "items": RecordSchema(many=True, linked_collection=collection).dump(
-            paginated_records.items
+            paginated_records
         ),
         **create_pagination_data(
             paginated_records.total, page, per_page, id=collection.id, **qparams
@@ -233,12 +233,12 @@ def get_child_collections(id, page, per_page, qparams):
             ),
         )
         .order_by(Collection.last_modified.desc())
-        .paginate(page, per_page, False)
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
 
     data = {
         "items": CollectionSchema(many=True, parent_collection=collection).dump(
-            paginated_collections.items
+            paginated_collections
         ),
         **create_pagination_data(
             paginated_collections.total, page, per_page, id=collection.id, **qparams
@@ -328,7 +328,9 @@ def get_collection_group_roles(id, page, per_page, qparams):
 def get_collection_revisions(id, page, per_page):
     """Get the revisions of the collection specified by the given *id*."""
     collection = Collection.query.get_active_or_404(id)
-    paginated_revisions = collection.ordered_revisions.paginate(page, per_page, False)
+    paginated_revisions = collection.ordered_revisions.paginate(
+        page=page, per_page=per_page, error_out=False
+    )
 
     schema = ObjectRevisionSchema(
         CollectionSchema,
@@ -338,7 +340,7 @@ def get_collection_revisions(id, page, per_page):
         endpoint_args={"collection_id": collection.id},
     )
     data = {
-        "items": schema.dump(paginated_revisions.items),
+        "items": schema.dump(paginated_revisions),
         **create_pagination_data(
             paginated_revisions.total, page, per_page, id=collection.id
         ),

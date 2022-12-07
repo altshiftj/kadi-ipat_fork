@@ -85,9 +85,6 @@ class BaseConfig:
     # To enable pessimistic disconnect handling.
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
-    # Will default to "False" in a future release.
-    SQLALCHEMY_TRACK_MODIFICATIONS = False
-
     ##################
     # Flask-Talisman #
     ##################

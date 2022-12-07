@@ -58,7 +58,7 @@ def test_csrf_api_session(monkeypatch, clear_user, client, user_session):
         # Set the session cookie containing the CSRF token.
         client.get("/")
 
-        # Clear the current user to trigger to session loader again.
+        # Clear the current user to trigger the session loader again.
         clear_user()
 
         response = client.post(
@@ -68,7 +68,7 @@ def test_csrf_api_session(monkeypatch, clear_user, client, user_session):
         check_api_response(response, status_code=400)
         assert "The CSRF token is missing." in response.get_json()["description"]
 
-        # Clear the current user to trigger to session loader again.
+        # Clear the current user to trigger the session loader again.
         clear_user()
 
         response = client.post(

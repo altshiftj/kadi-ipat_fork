@@ -199,7 +199,9 @@ def get_template_group_roles(id, page, per_page, qparams):
 def get_template_revisions(id, page, per_page):
     """Get the revisions of the template specified by the given *id*."""
     template = Template.query.get_active_or_404(id)
-    paginated_revisions = template.ordered_revisions.paginate(page, per_page, False)
+    paginated_revisions = template.ordered_revisions.paginate(
+        page=page, per_page=per_page, error_out=False
+    )
 
     schema = ObjectRevisionSchema(
         TemplateSchema,
@@ -209,7 +211,7 @@ def get_template_revisions(id, page, per_page):
         endpoint_args={"template_id": template.id},
     )
     data = {
-        "items": schema.dump(paginated_revisions.items),
+        "items": schema.dump(paginated_revisions),
         **create_pagination_data(
             paginated_revisions.total, page, per_page, id=template.id
         ),

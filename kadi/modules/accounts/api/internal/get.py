@@ -90,11 +90,11 @@ def get_favorite_resources(resource_type, page, per_page):
             ),
         )
         .order_by(model.last_modified.desc())
-        .paginate(page, per_page, False)
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
 
     data = {
-        "items": schema(many=True).dump(paginated_resources.items),
+        "items": schema(many=True).dump(paginated_resources),
         **create_pagination_data(
             paginated_resources.total, page, per_page, resource_type=resource_type
         ),
@@ -164,14 +164,14 @@ def select_users(qparams):
         identity_queries[0]
         .union(*identity_queries[1:])
         .order_by("displayname")
-        .paginate(qparams["page"], 10, False)
+        .paginate(page=qparams["page"], per_page=10, error_out=False)
     )
 
     data = {
         "results": [],
         "pagination": {"more": paginated_identities.has_next},
     }
-    for identity in paginated_identities.items:
+    for identity in paginated_identities:
         data["results"].append(
             {
                 "id": identity.user_id,

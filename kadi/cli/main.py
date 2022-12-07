@@ -42,6 +42,7 @@ class KadiGroup(FlaskGroup):
         super().__init__(
             add_default_commands=False,
             add_version_option=False,
+            set_debug_flag=False,
             create_app=create_app,
             **kwargs,
         )
@@ -56,7 +57,8 @@ class KadiGroup(FlaskGroup):
             echo(__version__)
             ctx.exit()
 
-        self.params.append(
+        # Also removes the global parameters added by Flask.
+        self.params = [
             click.Option(
                 ["--version"],
                 help="Print the Kadi version and exit.",
@@ -65,7 +67,7 @@ class KadiGroup(FlaskGroup):
                 expose_value=False,
                 callback=_print_version,
             )
-        )
+        ]
 
     def _load_plugin_commands(self):
         pass

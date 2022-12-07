@@ -283,10 +283,10 @@ def get_record_links(id, page, per_page, qparams):
             ),
         )
         .order_by(RecordLink.created_at.desc())
-        .paginate(page, per_page, False)
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
     data = {
-        "items": schema.dump(paginated_record_links.items),
+        "items": schema.dump(paginated_record_links),
         **create_pagination_data(
             paginated_record_links.total, page, per_page, id=record.id, **qparams
         ),
@@ -349,11 +349,11 @@ def get_record_collections(id, page, per_page, qparams):
             ),
         )
         .order_by(Collection.last_modified.desc())
-        .paginate(page, per_page, False)
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
     data = {
         "items": CollectionSchema(many=True, linked_record=record).dump(
-            paginated_collections.items
+            paginated_collections
         ),
         **create_pagination_data(
             paginated_collections.total, page, per_page, id=record.id, **qparams
@@ -443,7 +443,9 @@ def get_record_group_roles(id, page, per_page, qparams):
 def get_record_revisions(id, page, per_page):
     """Get the record revisions of the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
-    paginated_revisions = record.ordered_revisions.paginate(page, per_page, False)
+    paginated_revisions = record.ordered_revisions.paginate(
+        page=page, per_page=per_page, error_out=False
+    )
 
     schema = ObjectRevisionSchema(
         RecordRevisionSchema,
@@ -453,7 +455,7 @@ def get_record_revisions(id, page, per_page):
         endpoint_args={"record_id": record.id},
     )
     data = {
-        "items": schema.dump(paginated_revisions.items),
+        "items": schema.dump(paginated_revisions),
         **create_pagination_data(
             paginated_revisions.total, page, per_page, id=record.id
         ),
@@ -561,11 +563,11 @@ def get_files(id, page, per_page, qparams):
             File.name.ilike(f"%{escape_like(qparams['filter'])}%")
         )
         .order_by(File.last_modified.desc())
-        .paginate(page, per_page, False)
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
 
     data = {
-        "items": FileSchema(many=True).dump(paginated_files.items),
+        "items": FileSchema(many=True).dump(paginated_files),
         "_actions": {
             "new_upload": url_for("api.new_upload", id=record.id),
             "upload_file": url_for("api.upload_file", id=record.id),
@@ -658,7 +660,7 @@ def get_file_revisions(id, page, per_page):
         .join(Revision)
         .filter(File.record_id == record.id)
         .order_by(Revision.timestamp.desc())
-        .paginate(page, per_page, False)
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
 
     schema = ObjectRevisionSchema(
@@ -669,7 +671,7 @@ def get_file_revisions(id, page, per_page):
         endpoint_args={"record_id": record.id},
     )
     data = {
-        "items": schema.dump(paginated_revisions.items),
+        "items": schema.dump(paginated_revisions),
         **create_pagination_data(
             paginated_revisions.total, page, per_page, id=record.id
         ),

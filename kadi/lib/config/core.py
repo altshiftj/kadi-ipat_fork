@@ -21,6 +21,7 @@ from kadi.ext.db import db
 from kadi.ext.db import KadiAesEngine
 from kadi.lib.cache import memoize_request
 from kadi.lib.exceptions import KadiDecryptionKeyError
+from kadi.lib.utils import compact_json
 
 
 class _Missing:
@@ -169,7 +170,7 @@ def set_user_config(key, value, user=None, encrypt=False):
 
     if encrypt:
         engine = KadiAesEngine.create()
-        value = engine.encrypt(json.dumps(value))
+        value = engine.encrypt(compact_json(value))
 
     return ConfigItem.update_or_create(key=key, value=value, user=user)
 

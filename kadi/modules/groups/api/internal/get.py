@@ -66,11 +66,11 @@ def get_group_role_rules(id, page, per_page):
     role_rules = (
         get_role_rules("group", group.id)
         .order_by(RoleRule.created_at.desc())
-        .paginate(page, per_page, False)
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
 
     data = {
-        "items": RoleRuleSchema(many=True).dump(role_rules.items),
+        "items": RoleRuleSchema(many=True).dump(role_rules),
         **create_pagination_data(role_rules.total, page, per_page, id=group.id),
     }
     return json_response(200, data)

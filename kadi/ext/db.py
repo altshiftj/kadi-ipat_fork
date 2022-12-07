@@ -13,9 +13,9 @@
 # limitations under the License.
 from flask import abort
 from flask import current_app
-from flask_sqlalchemy import BaseQuery
-from flask_sqlalchemy import Model
 from flask_sqlalchemy import SQLAlchemy
+from flask_sqlalchemy.model import Model
+from flask_sqlalchemy.query import Query
 from sqlalchemy import MetaData
 from sqlalchemy_utils.types.encrypted.encrypted_type import AesEngine
 
@@ -56,7 +56,7 @@ class KadiModel(Model):
         return not equal
 
 
-class KadiBaseQuery(BaseQuery):
+class KadiQuery(Query):
     """Custom SQLAlchemy query class."""
 
     def get_active(self, ident, attr="state", value=const.MODEL_STATE_ACTIVE):
@@ -114,7 +114,7 @@ class KadiAesEngine(AesEngine):
 
         :return: The secret key.
         """
-        return current_app.config["SECRET_KEY"]
+        return current_app.secret_key
 
     @classmethod
     def create(cls):
@@ -146,4 +146,4 @@ class KadiAesEngine(AesEngine):
 
 
 metadata = MetaData(naming_convention=NAMING_CONVENTION)
-db = SQLAlchemy(metadata=metadata, model_class=KadiModel, query_class=KadiBaseQuery)
+db = SQLAlchemy(metadata=metadata, model_class=KadiModel, query_class=KadiQuery)
