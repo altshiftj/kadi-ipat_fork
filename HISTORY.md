@@ -12,6 +12,8 @@
 
 * Removed the `_meta.replaced_file` attribute included in responses when
   directly replacing files via the API.
+* Ranges for numeric and date values specified in the generic record metadata
+  search are now inclusive.
 
 **Fixes**
 

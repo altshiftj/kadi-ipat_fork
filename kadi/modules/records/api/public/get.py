@@ -94,7 +94,7 @@ def _parse_extra_search_queries(extras_str):
     parse=_parse_extra_search_queries,
     description="An URL-encoded array of JSON objects to specify the search within the"
     " extra metadata of a record. See :func:`kadi.modules.records.utils.search_records`"
-    " for an example (in Python syntax).",
+    " for a more detailed description (in Python syntax).",
 )
 @qparam(
     "sort",

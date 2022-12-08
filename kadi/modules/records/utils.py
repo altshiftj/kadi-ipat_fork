@@ -90,28 +90,30 @@ def search_records(
             [
                 {
                     # The link type, one of "and" or "or". Note that the link type of
-                    # the first query does not actually matter and can also be left out.
+                    # the first query can also be left out.
                     "link": "and",
-                    # The key of the metadata entry. Supports exact matches when
-                    # surrounded by double quotes.
+                    # The key of the metadatum. Supports exact matches when surrounded
+                    # by double quotes.
                     "key": "sample key",
-                    # The type of the metadata entry, one of "str", "numeric", "bool" or
-                    # "date". Note that there are no separate types for integer and
-                    # float values.
+                    # The type of the metadatum, one of "str", "numeric" (for integer
+                    # and float values), "bool" or "date".
                     "type": "str",
-                    # The string value of the metadata entry if the type is "str".
-                    # Supports exact matches when surrounded by double quotes.
+                    # The string value of the metadatum if the type is "str". Supports
+                    # exact matches when surrounded by double quotes.
                     "str": "string",
-                    # The numeric value of the metadata entry if the type is "numeric".
-                    # Either a minimum value, a maximum value or both can be specified.
-                    # Specifying a unit is optional.
+                    # Restrictions about the numeric value of the metadatum if the type
+                    # is "numeric". Either a minimum value ("min"), a maximum value
+                    # ("max") or both can be specified. Note that the range is always
+                    # inclusive. Units ("unit") can optionally be specified as well and
+                    # are always matched exactly.
                     "numeric": {"min": 0, "max": 1, "unit": "cm"},
-                    # The boolean value of the metadata entry if the type is "bool", one
-                    # of True, "true", False or "false".
+                    # The boolean value of the metadatum if the type is "bool", one of
+                    # True, "true", False or "false".
                     "bool": True,
-                    # The formatted date value of the metadata entry if the type is
-                    # "date". Either a minimum value, a maximum value or both can be
-                    # specified.
+                    # Restrictions about the date value of the metadatum if the type is
+                    # "date". Either a minimum value ("min"), a maximum value ("max") or
+                    # both can be specified as a formatted date string. Note that the
+                    # range is always inclusive.
                     "date": {
                         "min": "2020-07-01T00:00:00.000Z",
                         "max": "2020-07-02T00:00:00.000Z",
@@ -289,12 +291,12 @@ def _dict_to_query(query_dict):
         unit_value = str(numeric_dict.get("unit", ""))
 
         if min_value:
-            int_query.append(Query("range", extras_int__value={"gt": min_value}))
-            float_query.append(Query("range", extras_float__value={"gt": min_value}))
+            int_query.append(Query("range", extras_int__value={"gte": min_value}))
+            float_query.append(Query("range", extras_float__value={"gte": min_value}))
 
         if max_value:
-            int_query.append(Query("range", extras_int__value={"lt": max_value}))
-            float_query.append(Query("range", extras_float__value={"lt": max_value}))
+            int_query.append(Query("range", extras_int__value={"lte": max_value}))
+            float_query.append(Query("range", extras_float__value={"lte": max_value}))
 
         if unit_value:
             int_query.append(Query("match", extras_int__unit=unit_value))
@@ -342,10 +344,10 @@ def _dict_to_query(query_dict):
         max_value = str(date_dict.get("max", ""))
 
         if min_value:
-            date_query.append(Query("range", extras_date__value={"gt": min_value}))
+            date_query.append(Query("range", extras_date__value={"gte": min_value}))
 
         if max_value:
-            date_query.append(Query("range", extras_date__value={"lt": max_value}))
+            date_query.append(Query("range", extras_date__value={"lte": max_value}))
 
         if extra_key:
             date_query.append(_make_extra_key_query("date", extra_key))
