@@ -15,7 +15,7 @@
 <template>
   <div>
     <div class="mb-4 collapse" :id="extrasId" :class="{'show': showExtrasSearch}" v-if="extrasSearch">
-      <search-extras :extras="extras" @change="extras = $event" @search="search"></search-extras>
+      <search-extras :query-string="extras" @change="extras = $event" @search="search"></search-extras>
     </div>
     <div class="form-row">
       <div class="mb-2 mb-xl-0" :class="{'col-xl-6': extrasSearch, 'col-xl-8': !extrasSearch}">

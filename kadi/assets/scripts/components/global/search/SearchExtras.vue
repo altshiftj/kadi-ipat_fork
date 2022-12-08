@@ -26,20 +26,16 @@
               <i class="fa-solid fa-circle-question"></i> {{ $t('Help') }}
             </template>
             <template #content>
-              {{ $t(
-                `This menu allows searching the generic extra metadata of records, including keys, types and different \
-kinds of values based on the selected types. Multiple such queries can be combined with an 'AND' or an 'OR' operation \
-in the form of '(Q1 AND Q2) OR (Q3 AND Q4)'.`
-              ) }}
+              {{ $t(`This menu allows searching the generic extra metadata of records, including keys, types and \
+different kinds of values based on the selected types. Multiple such queries can be combined with an 'AND' or an 'OR' \
+operation in the form of '(Q1 AND Q2) OR (Q3 AND Q4)'.`) }}
               <hr class="my-1">
-              {{ $t(
-                `Note that keys inside of nested metadata entries are indexed in the form of 'key_1.key_2'. In case of \
-list entries, keys are replaced by the corresponding index in the list instead, starting at 1.`
-              ) }}
+              {{ $t(`Note that keys inside of nested metadata entries are indexed in the form of 'key_1.key_2'. In \
+case of list entries, keys are replaced by the corresponding index in the list instead, starting at 1.`) }}
             </template>
           </popover-toggle>
           <select class="custom-select custom-select-sm" v-model="query.link" v-if="index > 0">
-            <option v-for="(title, value) in selectors.links" :key="value" :value="value">{{ title }}</option>
+            <option v-for="link in links" :key="link[0]" :value="link[0]">{{ link[1] }}</option>
           </select>
         </div>
         <div class="col-xl-2 mb-1 mb-xl-0">
@@ -49,7 +45,7 @@ list entries, keys are replaced by the corresponding index in the list instead, 
             </div>
             <select class="custom-select custom-select-sm" v-model="query.type">
               <option value=""></option>
-              <option v-for="(title, value) in selectors.types" :key="value" :value="value">{{ title }}</option>
+              <option v-for="type in types" :key="type[0]" :value="type[0]">{{ type[1] }}</option>
             </select>
           </div>
         </div>
@@ -70,8 +66,8 @@ list entries, keys are replaced by the corresponding index in the list instead, 
             </div>
           </div>
         </div>
-        <div class="col-xl-5 mb-1 mb-xl-0" v-if="['str', 'bool'].includes(query.type)">
-          <div class="input-group input-group-sm" v-if="query.type === 'str'">
+        <div class="col-xl-5 mb-1 mb-xl-0" v-if="query.type === 'str'">
+          <div class="input-group input-group-sm">
             <div class="input-group-prepend">
               <span class="input-group-text">{{ $t('Value') }}</span>
             </div>
@@ -81,12 +77,38 @@ list entries, keys are replaced by the corresponding index in the list instead, 
                       class="btn btn-light"
                       :disabled="!query.str"
                       :title="$t('Toggle exact match')"
-                      @click="toggleQuotation(query, 'value')">
+                      @click="toggleQuotation(query, 'str')">
                 <i class="fa-solid fa-quote-left"></i>
               </button>
             </div>
           </div>
-          <div class="input-group input-group-sm" v-if="query.type === 'bool'">
+        </div>
+        <div class="col-xl-3 mb-1 mb-xl-0" v-if="query.type === 'numeric'">
+          <div class="d-flex justify-content-between">
+            <div class="input-group input-group-sm mr-1">
+              <div class="input-group-prepend">
+                <span class="input-group-text">&ge;</span>
+              </div>
+              <input class="form-control" v-model="query.numeric.min" @keydown.enter="search">
+            </div>
+            <div class="input-group input-group-sm ml-1">
+              <div class="input-group-prepend">
+                <span class="input-group-text">&le;</span>
+              </div>
+              <input class="form-control" v-model="query.numeric.max" @keydown.enter="search">
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-2 mb-1 mb-xl-0" v-if="query.type === 'numeric'">
+          <div class="input-group input-group-sm">
+            <div class="input-group-prepend">
+              <span class="input-group-text">{{ $t('Unit') }}</span>
+            </div>
+            <input class="form-control" v-model="query.numeric.unit" @keydown.enter="search">
+          </div>
+        </div>
+        <div class="col-xl-5 mb-1 mb-xl-0" v-if="query.type === 'bool'">
+          <div class="input-group input-group-sm">
             <div class="input-group-prepend">
               <span class="input-group-text">{{ $t('Value') }}</span>
             </div>
@@ -97,52 +119,20 @@ list entries, keys are replaced by the corresponding index in the list instead, 
             </select>
           </div>
         </div>
-        <div class="col-xl-1 mb-1 mb-xl-0" v-if="['numeric', 'date'].includes(query.type)">
-          <select class="custom-select custom-select-sm" v-model="query.range" v-if="query.type === 'numeric'">
-            <option v-for="(title, value) in selectors.numRanges" :key="value" :value="value">{{ title }}</option>
-          </select>
-          <select class="custom-select custom-select-sm" v-model="query.range" v-if="query.type === 'date'">
-            <option v-for="(title, value) in selectors.dateRanges" :key="value" :value="value">{{ title }}</option>
-          </select>
-        </div>
-        <div class="col-xl-2 mb-1 mb-xl-0" v-if="query.type === 'numeric'">
-          <div class="input-group input-group-sm">
-            <input class="form-control"
-                   key="numMin"
-                   :placeholder="$t('Minimum')"
-                   v-model="query.numeric.min"
-                   @keydown.enter="search"
-                   v-if="['gt', 'bt'].includes(query.range)">
-            <input class="form-control"
-                   key="numMax"
-                   :placeholder="$t('Maximum')"
-                   v-model="query.numeric.max"
-                   @keydown.enter="search"
-                   v-if="['lt', 'bt'].includes(query.range)">
-          </div>
-        </div>
-        <div class="col-xl-2 mb-1 mb-xl-0" v-if="query.type === 'numeric'">
-          <div class="input-group input-group-sm">
-            <div class="input-group-prepend">
-              <span class="input-group-text">{{ $t('Unit') }}</span>
+        <div class="col-xl-5 mb-1 mb-xl-0" v-if="query.type === 'date'">
+          <div class="d-flex justify-content-between">
+            <div class="input-group input-group-sm mr-1">
+              <div class="input-group-prepend">
+                <span class="input-group-text">&ge;</span>
+              </div>
+              <date-time-picker :initial-value="query.date.min" @input="query.date.min = $event"></date-time-picker>
             </div>
-            <input class="form-control" key="numUnit" v-model="query.numeric.unit" @keydown.enter="search">
-          </div>
-        </div>
-        <div class="col-xl-4 mb-1 mb-xl-0" v-if="query.type === 'date'">
-          <div class="input-group input-group-sm">
-            <date-time-picker key="dateMin"
-                              :placeholder="$t('Start date')"
-                              :initial-value="query.date.min"
-                              @input="query.date.min = $event"
-                              v-if="['gt', 'bt'].includes(query.range)">
-            </date-time-picker>
-            <date-time-picker key="dateMax"
-                              :placeholder="$t('End date')"
-                              :initial-value="query.date.max"
-                              @input="query.date.max = $event"
-                              v-if="['lt', 'bt'].includes(query.range)">
-            </date-time-picker>
+            <div class="input-group input-group-sm ml-1">
+              <div class="input-group-prepend">
+                <span class="input-group-text">&le;</span>
+              </div>
+              <date-time-picker :initial-value="query.date.max" @input="query.date.max = $event"></date-time-picker>
+            </div>
           </div>
         </div>
         <div class="col-xl-1 btn-group btn-group-sm">
@@ -167,47 +157,61 @@ export default {
   data() {
     return {
       queries: [],
-      selectors: {
-        types: {str: 'String', numeric: $t('Numeric'), bool: 'Boolean', date: 'Date'},
-        links: {and: $t('AND'), or: $t('OR')},
-        dateRanges: {gt: $t('Later'), lt: $t('Before'), bt: $t('Between')},
-        numRanges: {gt: $t('Greater'), lt: $t('Less'), bt: $t('Between')},
-      },
+      links: [['and', $t('AND')], ['or', $t('OR')]],
+      types: [['str', 'String'], ['numeric', $t('Numeric')], ['bool', 'Boolean'], ['date', 'Date']],
     };
   },
   props: {
-    extras: String,
+    queryString: String,
   },
   watch: {
     queries: {
       handler() {
         const results = [];
+
         for (const query of this.queries) {
-          const result = {
-            link: query.link,
-            type: query.type,
-            key: query.key,
-          };
+          // A query needs at least a type or key in order to be included in the serialized result.
+          if (!query.type && !query.key) {
+            continue;
+          }
 
-          if (['numeric', 'date'].includes(query.type)) {
-            result[query.type] = {...query[query.type]};
+          const result = {};
 
-            // Ignore the max value in this case.
-            if (query.range === 'gt') {
-              result[query.type].max = '';
+          for (const prop of ['link', 'type', 'key']) {
+            if (query[prop]) {
+              result[prop] = query[prop];
             }
-            // Ignore the min value in this case.
-            if (query.range === 'lt') {
-              result[query.type].min = '';
+          }
+
+          if (query.type === 'numeric') {
+            result.numeric = {};
+
+            for (const prop of ['min', 'max', 'unit']) {
+              if (query.numeric[prop]) {
+                result.numeric[prop] = query.numeric[prop];
+              }
             }
-          } else if (query.type) {
+
+            if (Object.keys(result.numeric).length === 0) {
+              delete result.numeric;
+            }
+          } else if (query.type === 'date') {
+            result.date = {};
+
+            for (const prop of ['min', 'max']) {
+              if (query.date[prop]) {
+                result.date[prop] = query.date[prop];
+              }
+            }
+
+            if (Object.keys(result.date).length === 0) {
+              delete result.date;
+            }
+          } else if (query.type && query[query.type]) {
             result[query.type] = query[query.type];
           }
 
-          // A query needs at least a type or key in order to be included in the serialized query.
-          if (result.type || result.key) {
-            results.push(result);
-          }
+          results.push(result);
         }
 
         this.$emit('change', JSON.stringify(results));
@@ -227,41 +231,41 @@ export default {
       const newQuery = {
         id: kadi.utils.randomAlnum(),
         link: 'and',
-        type: '',
-        key: '',
-        str: '',
-        numeric: {min: '', max: '', unit: ''},
-        bool: '',
-        date: {min: '', max: ''},
-        range: 'gt',
+        type: null,
+        key: null,
+        str: null,
+        numeric: {min: null, max: null, unit: null},
+        bool: null,
+        date: {min: null, max: null},
       };
 
       if (query) {
-        newQuery.link = query.link || 'and';
-        newQuery.key = query.key || '';
-
-        // Validate the type at least, since it is used to render the view in certain ways.
-        if (Object.keys(this.selectors.types).includes(query.type)) {
-          newQuery.type = query.type;
+        for (const prop of ['link', 'type', 'key']) {
+          newQuery[prop] = query[prop] || newQuery[prop];
         }
 
-        if (['numeric', 'date'].includes(newQuery.type)) {
-          newQuery[newQuery.type] = {
-            min: query[newQuery.type].min || '',
-            max: query[newQuery.type].max || '',
-          };
+        // Validate at least the type, since it is used to set the corresponding values and to conditionally render the
+        // corresponding inputs.
+        if (!this.types.map((type) => type[0]).includes(newQuery.type)) {
+          newQuery.type = null;
+        }
 
-          if (newQuery.type === 'numeric') {
-            newQuery[newQuery.type].unit = query[newQuery.type].unit || '';
-          }
+        const type = newQuery.type;
 
-          if (newQuery[newQuery.type].min && newQuery[newQuery.type].max) {
-            newQuery.range = 'bt';
-          } else if (newQuery[newQuery.type].max) {
-            newQuery.range = 'lt';
+        if (type === 'numeric') {
+          if (query.numeric) {
+            for (const prop of ['min', 'max', 'unit']) {
+              newQuery.numeric[prop] = query.numeric[prop] || newQuery.numeric[prop];
+            }
           }
-        } else if (newQuery.type) {
-          newQuery[newQuery.type] = query[newQuery.type] || '';
+        } else if (type === 'date') {
+          if (query.date) {
+            for (const prop of ['min', 'max']) {
+              newQuery.date[prop] = query.date[prop] || newQuery.date[prop];
+            }
+          }
+        } else if (type) {
+          newQuery[type] = query[type] || newQuery[type];
         }
       }
 
@@ -280,7 +284,7 @@ export default {
   },
   mounted() {
     try {
-      const queries = JSON.parse(this.extras);
+      const queries = JSON.parse(this.queryString);
 
       if (Array.isArray(queries) && queries.length > 0) {
         queries.forEach((query) => this.addQuery(query));

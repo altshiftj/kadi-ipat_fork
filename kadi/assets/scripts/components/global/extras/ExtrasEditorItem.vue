@@ -293,13 +293,13 @@ export default {
         const range = this.extra.validation.value.range;
 
         if (range.min !== null) {
-          title += `${$t('Minimum')}: ${range.min}`;
+          title += `\u2265 ${range.min}`;
         }
         if (range.max !== null) {
           if (range.min) {
             title += ', ';
           }
-          title += `${$t('Maximum')}: ${range.max}`;
+          title += `\u2264 ${range.max}`;
         }
       }
 
