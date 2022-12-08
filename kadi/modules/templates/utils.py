@@ -35,14 +35,14 @@ def search_templates(
     :func:`kadi.lib.resources.utils.search_resources`.
 
     :param search_query: (optional) See
-        func:`kadi.lib.resources.utils.search_resources`.
+        :func:`kadi.lib.resources.utils.search_resources`.
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param visibility: (optional) See
-        func:`kadi.lib.resources.utils.get_filtered_resources`.
+        :func:`kadi.lib.resources.utils.get_filtered_resources`.
     :param user_ids: (optional) See
-        func:`kadi.lib.resources.utils.get_filtered_resources`.
+        :func:`kadi.lib.resources.utils.get_filtered_resources`.
     :param template_type: (optional) A type value to filter the templates with.
     :param user: (optional) The user to check for any permissions regarding the searched
         templates. Defaults to the current user.

@@ -40,14 +40,14 @@ def search_groups(
     :func:`kadi.lib.resources.utils.search_resources`.
 
     :param search_query: (optional) See
-        func:`kadi.lib.resources.utils.search_resources`.
+        :func:`kadi.lib.resources.utils.search_resources`.
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param visibility: (optional) See
-        func:`kadi.lib.resources.utils.get_filtered_resources`.
+        :func:`kadi.lib.resources.utils.get_filtered_resources`.
     :param user_ids: (optional) See
-        func:`kadi.lib.resources.utils.get_filtered_resources`.
+        :func:`kadi.lib.resources.utils.get_filtered_resources`.
     :param member_only: (optional) Flag indicating whether to exclude groups without
         membership.
     :param user: (optional) The user to check for any permissions regarding the searched

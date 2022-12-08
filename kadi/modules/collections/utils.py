@@ -40,14 +40,14 @@ def search_collections(
     :func:`kadi.lib.resources.utils.search_resources`.
 
     :param search_query: (optional) See
-        func:`kadi.lib.resources.utils.search_resources`.
+        :func:`kadi.lib.resources.utils.search_resources`.
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param visibility: (optional) See
-        func:`kadi.lib.resources.utils.get_filtered_resources`.
+        :func:`kadi.lib.resources.utils.get_filtered_resources`.
     :param user_ids: (optional) See
-        func:`kadi.lib.resources.utils.get_filtered_resources`.
+        :func:`kadi.lib.resources.utils.get_filtered_resources`.
     :param tags: (optional) A list of tag names to filter the collections with.
     :param tag_operator: (optional) The operator to filter the tags with. One of
         ``"or"`` or ``"and"``.
