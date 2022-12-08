@@ -15,5 +15,8 @@
 {% extends "groups/base.html" %}
 
 {% block title %}
-  {% if title %}{{ title }} ·{% endif %} {{ group.title | truncate(50) }} · {% trans %}Groups{% endtrans %} · Kadi4Mat
+  {% if title %}{{ title }} &middot;{% endif %}
+  {{ group.title | truncate(50) }} &middot;
+  {% trans %}Groups{% endtrans %} &middot;
+  Kadi4Mat
 {% endblock %}

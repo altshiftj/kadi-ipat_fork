@@ -15,8 +15,11 @@
 {% extends "records/base.html" %}
 
 {% block title %}
-  {% if title %}{{ title }} ·{% endif %}
-  {{ file.name | truncate(50) }} · {{ record.title | truncate(50) }} · {% trans %}Records{% endtrans %} · Kadi4Mat
+  {% if title %}{{ title }} &middot;{% endif %}
+  {{ file.name | truncate(50) }} &middot;
+  {{ record.title | truncate(50) }} &middot;
+  {% trans %}Records{% endtrans %} &middot;
+  Kadi4Mat
 {% endblock %}
 
 {% block breadcrumbs %}

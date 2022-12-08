@@ -30,7 +30,11 @@
   <head>
     {% include "snippets/base/meta.html" %}
 
-    <title>{% block title %}{% if title %}{{ title }} · Kadi4Mat{% else %}Kadi4Mat{% endif %}{% endblock %}</title>
+    <title>
+      {% block title %}
+        {% if title %}{{ title }} &middot; Kadi4Mat{% else %}Kadi4Mat{% endif %}
+      {% endblock %}
+    </title>
   </head>
   <body>
     <header>

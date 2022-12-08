@@ -15,7 +15,9 @@
 {% extends "base.html" %}
 
 {% block title %}
-  {% if title %}{{ title }} ·{% endif %} {% trans %}Sysadmin{% endtrans %} · Kadi4Mat
+  {% if title %}{{ title }} &middot;{% endif %}
+  {% trans %}Sysadmin{% endtrans %} &middot;
+  Kadi4Mat
 {% endblock %}
 
 {% block breadcrumbs %}

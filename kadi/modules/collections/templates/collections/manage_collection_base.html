@@ -15,6 +15,8 @@
 {% extends "collections/base.html" %}
 
 {% block title %}
-  {% if title %}{{ title }} ·{% endif %}
-  {{ collection.title | truncate(50) }} · {% trans %}Collections{% endtrans %} · Kadi4Mat
+  {% if title %}{{ title }} &middot;{% endif %}
+  {{ collection.title | truncate(50) }} &middot;
+  {% trans %}Collections{% endtrans %} &middot;
+  Kadi4Mat
 {% endblock %}
