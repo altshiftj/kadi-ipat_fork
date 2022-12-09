@@ -27,7 +27,7 @@
       {% snippet "navbar_item", url=url_for("accounts.users"), title=_("Users"), key="U" %}
       {% snippet "navbar_item", url=url_for("groups.groups"), title=_("Groups"), key="G" %}
 
-      {% if config["EXPERIMENTAL_FEATURES"] %}
+      {% if config["WORKFLOW_FEATURES"] %}
         {% snippet "navbar_item", url=url_for("workflows.workflows"), title=_("Workflows") %}
       {% endif %}
     {% endif %}

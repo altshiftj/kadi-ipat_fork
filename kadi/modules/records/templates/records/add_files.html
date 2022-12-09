@@ -24,7 +24,7 @@
   {% snippet "back_to_record", _module="records", record=record, file=current_file, tab="files" %}
 
   <div class="card">
-    <nav-tabs :tabs="['files', 'drawing', 'text'{% if config['EXPERIMENTAL_FEATURES'] %}, 'workflow'{% endif %}]"
+    <nav-tabs :tabs="['files', 'drawing', 'text'{% if config['WORKFLOW_FEATURES'] %}, 'workflow'{% endif %}]"
               :preload="['files']"
               @change-tab="changeTab"
               ref="navTabs">
@@ -47,7 +47,7 @@
         {% include "records/snippets/upload_text.html" %}
       </template>
 
-      {% if config['EXPERIMENTAL_FEATURES'] %}
+      {% if config['WORKFLOW_FEATURES'] %}
         <template #workflow-head>
           Create workflow
         </template>

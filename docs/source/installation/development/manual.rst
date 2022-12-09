@@ -133,8 +133,8 @@ content needs to be added:
     KADI_ENV=development
 
 For the ``development`` environment, all configuration values, e.g. regarding the
-database, have default values set, which correspond to the configuration described in
-this documentation, so no further changes should be necessary.
+database, have usable default values set. These correspond to the configuration
+described in this documentation, so no further changes should be necessary.
 
 **If necessary**, customizing any configuration values is best done using the
 ``KADI_CONFIG_FILE`` environment variable. This variable needs to point to a valid

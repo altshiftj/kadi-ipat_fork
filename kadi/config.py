@@ -127,7 +127,7 @@ class BaseConfig:
 
     ENFORCE_LEGALS = False
 
-    EXPERIMENTAL_FEATURES = True
+    EXPERIMENTAL_FEATURES = False
 
     # Maximum time in seconds after which finished tasks are cleaned up.
     FINISHED_TASKS_MAX_AGE = const.ONE_WEEK
@@ -238,6 +238,8 @@ class BaseConfig:
     # Maximum time in seconds after which uploads are cleaned up.
     UPLOADS_MAX_AGE = const.ONE_DAY
 
+    WORKFLOW_FEATURES = False
+
 
 class ProductionConfig(BaseConfig):
     """Production configuration."""
@@ -255,8 +257,6 @@ class ProductionConfig(BaseConfig):
     ########
     # Kadi #
     ########
-
-    EXPERIMENTAL_FEATURES = False
 
     LOCALE_COOKIE_SECURE = True
 
@@ -292,6 +292,8 @@ class DevelopmentConfig(BaseConfig):
     AUTH_PROVIDERS = [
         {"type": const.AUTH_PROVIDER_TYPE_LOCAL, "allow_registration": True}
     ]
+
+    EXPERIMENTAL_FEATURES = True
 
     MISC_UPLOADS_PATH = os.path.join("{instance_path}", "uploads")
 
@@ -357,6 +359,8 @@ class TestingConfig(BaseConfig):
             "idps": [{"name": "Test", "entity_id": "https://idp.example.com"}],
         },
     ]
+
+    EXPERIMENTAL_FEATURES = True
 
 
 CONFIG_CLASSES = {

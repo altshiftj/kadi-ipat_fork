@@ -164,7 +164,7 @@ def _init_config(app, config):
     if config is not None:
         app.config.update(config)
 
-    # Interpolate all placeholders, though make sure that the paths are always absolute.
+    # Interpolate all placeholders, and make sure that the paths are always absolute.
     interpolations = {
         "instance_path": os.path.abspath(app.instance_path),
         "root_path": os.path.abspath(app.root_path),
@@ -196,6 +196,10 @@ def _init_config(app, config):
     # Specify the amount of "X-Forwarded-*" header values to trust.
     if app.config["PROXY_FIX_ENABLE"]:
         app.wsgi_app = ProxyFix(app.wsgi_app, **app.config["PROXY_FIX_HEADERS"])
+
+    # Automatically enable all workflow features when experimental features are enabled.
+    if app.config["EXPERIMENTAL_FEATURES"]:
+        app.config["WORKFLOW_FEATURES"] = True
 
     # Map various renamed config keys to their new counterpart. These should probably be
     # marked as deprecated in the future, but for now we just allow both. Note that the

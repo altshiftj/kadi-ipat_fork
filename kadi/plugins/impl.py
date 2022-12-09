@@ -37,7 +37,7 @@ from kadi.plugins import hookimpl
 
 @hookimpl(tryfirst=True)
 def kadi_register_blueprints(app):
-    if app.config["EXPERIMENTAL_FEATURES"]:
+    if app.config["WORKFLOW_FEATURES"]:
         import kadi.modules.workflows.api  # pylint: disable=unused-import
 
         app.register_blueprint(workflows_bp)

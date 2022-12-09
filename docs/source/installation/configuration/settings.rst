@@ -293,6 +293,19 @@ Miscellaneous
 
     Defaults to ``False``.
 
+.. data:: WORKFLOW_FEATURES
+
+    Enable all workflow features that are stable enough to not be classified as
+    experimental anymore. Note that these features might still not be complete in
+    various ways, but enabling and using them should not lead to any issues.
+
+    .. note::
+        This is a temporary flag that will be removed again once all workflow-related
+        functionality is fully usable via |kadi|'s web interface.
+
+    Defaults to ``False``. If ``EXPERIMENTAL_FEATURES`` is ``True``, this flag will
+    automatically be set to ``True`` as well.
+
 Plugins
 -------
 
