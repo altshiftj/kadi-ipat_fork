@@ -13,17 +13,15 @@
    - limitations under the License. -->
 
 <template>
-  <div>
-    <markdown-editor :id="id"
-                     :name="id"
-                     :rows="16"
-                     :initial-value="settings.input"
-                     :link-endpoint="endpoints.link"
-                     :image-endpoint="endpoints.image"
-                     :selection-dropdown-parent="settingsDialogSelector"
-                     @input="onInput">
-    </markdown-editor>
-  </div>
+  <markdown-editor :id="id"
+                   :name="id"
+                   :rows="16"
+                   :initial-value="settings.input"
+                   :link-endpoint="endpoints.link"
+                   :image-endpoint="endpoints.image"
+                   :selection-dropdown-parent="settingsDialogSelector"
+                   @input="onInput">
+  </markdown-editor>
 </template>
 
 <script>

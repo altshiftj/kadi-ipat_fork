@@ -78,11 +78,11 @@
       <div v-for="(value, prop) in revision.data" :key="prop">
         <div v-if="!showDiff || hasDiff(prop)">
           <div class="row mt-3">
-            <div class="col-md-3 mb-2">
+            <div class="col-md-3">
               <strong>{{ revisionProp(prop) }}</strong>
             </div>
             <div class="col-md-9">
-              <div class="bg-light rounded p-2">
+              <div class="bg-light rounded p-2 mt-2">
                 <pre class="mb-0" v-if="showDiff"><!--
                --><div v-for="(part, partIndex) in getDiff(prop)"
                        :class="{'font-italic': part.value === null}"

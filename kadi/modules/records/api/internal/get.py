@@ -271,26 +271,20 @@ def select_files(qparams):
         "pagination": {"more": paginated_files.has_next},
     }
     for file in paginated_files:
+        endpoint_args = {"record_id": file.record_id, "file_id": file.id}
         data["results"].append(
             {
                 "id": file.id,
                 "text": file.name,
-                "view_endpoint": url_for(
-                    "records.view_file", record_id=file.record_id, file_id=file.id
-                ),
-                "preview_endpoint": url_for(
-                    "api.preview_file", record_id=file.record_id, file_id=file.id
-                ),
-                "download_endpoint": url_for(
-                    "api.download_file", record_id=file.record_id, file_id=file.id
-                ),
-                "delete_endpoint": url_for(
-                    "api.delete_file", record_id=file.record_id, file_id=file.id
-                ),
+                "view_endpoint": url_for("records.view_file", **endpoint_args),
+                "preview_endpoint": url_for("api.preview_file", **endpoint_args),
+                "download_endpoint": url_for("api.download_file", **endpoint_args),
+                "delete_endpoint": url_for("api.delete_file", **endpoint_args),
                 "body": render_template(
                     "records/snippets/select_file.html",
                     file=file,
                     record_id=qparams["record"],
+                    highlighted_record_id=qparams["order_by_record"],
                 ),
             }
         )

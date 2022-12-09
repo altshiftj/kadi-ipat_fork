@@ -293,21 +293,22 @@ def get_permitted_files(filter_term="", record_id=None, user=None):
 
     :param filter_term: (optional) A (case insensitive) term to filter the files by
         their name or record identifier.
-    :param record_id: (optional) A record id by which to filter the files.
+    :param record_id: (optional) A record ID by which to filter the files.
     :param user: (optional) The user to check for access permissions. Defaults to the
         current user.
     :return: The permitted file objects as query.
     """
     user = user if user is not None else current_user
 
-    record_ids_query = []
+    record_ids_filter = []
 
-    if record_id:
+    if record_id is not None:
         record = Record.query.get_active(record_id)
+
         if record is not None and has_permission(user, "read", "record", record.id):
-            record_ids_query = [record.id]
+            record_ids_filter = [record.id]
     else:
-        record_ids_query = (
+        record_ids_filter = (
             get_permitted_objects(user, "read", "record")
             .filter(Record.state == RecordState.ACTIVE)
             .with_entities(Record.id)
@@ -315,7 +316,7 @@ def get_permitted_files(filter_term="", record_id=None, user=None):
 
     files_query = File.query.join(Record).filter(
         File.state == FileState.ACTIVE,
-        Record.id.in_(record_ids_query),
+        Record.id.in_(record_ids_filter),
         db.or_(
             File.name.ilike(f"%{escape_like(filter_term)}%"),
             Record.identifier.ilike(f"%{escape_like(filter_term)}%"),

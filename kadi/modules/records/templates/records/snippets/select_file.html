@@ -12,12 +12,16 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<strong>{{ file.name }}</strong>
-<br>
-<small>
-  {% if file.record.id == record_id %}
-    <strong>@{{ file.record.identifier }}</strong>
-  {% else %}
-    @{{ file.record.identifier }}
-  {% endif %}
-</small>
+{% if record_id %}
+  <span>{{ file.name }}</span>
+{% else %}
+  <strong>{{ file.name }}</strong>
+  <br>
+  <small>
+    {% if file.record.id == highlighted_record_id %}
+      <strong>@{{ file.record.identifier }}</strong>
+    {% else %}
+      @{{ file.record.identifier }}
+    {% endif %}
+  </small>
+{% endif %}

@@ -172,12 +172,16 @@ def test_get_direct_upload_type(new_file):
     assert get_direct_upload_type(file) == "text"
 
 
-def test_get_permitted_files(dummy_file, dummy_user, new_user):
+def test_get_permitted_files(dummy_file, dummy_record, dummy_user, new_user):
     """Test if permitted files are determined correctly."""
     user = new_user()
 
     assert (
         get_permitted_files(filter_term=dummy_file.name, user=dummy_user).one()
+        == dummy_file
+    )
+    assert (
+        get_permitted_files(record_id=dummy_record.id, user=dummy_user).one()
         == dummy_file
     )
     assert not get_permitted_files(user=user).all()

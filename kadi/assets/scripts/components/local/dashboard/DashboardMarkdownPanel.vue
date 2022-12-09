@@ -13,9 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div>
-    <markdown-preview :input="input"></markdown-preview>
-  </div>
+  <markdown-preview :input="input"></markdown-preview>
 </template>
 
 <script>
