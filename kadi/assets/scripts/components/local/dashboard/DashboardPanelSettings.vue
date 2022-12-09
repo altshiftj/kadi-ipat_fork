@@ -15,6 +15,7 @@
 <template>
   <div ref="modalDialog"
        class="modal fade"
+       id="dashboard-panel-settings-modal"
        tabindex="-1">
     <div class="modal-dialog modal-lg">
       <div class="modal-content">
@@ -44,8 +45,11 @@
             <div v-if="panel_.settingsComponent">
               <hr>
               <component :is="panel_.settingsComponent"
-                         :i="panel_.i"
-                         :settings="panel_.settings">
+                         :id="panel_.i"
+                         :settings="panel_.settings"
+                         :endpoints="endpoints"
+                         :settings-dialog-selector="settingsDialogSelector"
+                         @settings-updated="onSettingsUpdated">
               </component>
             </div>
           </div>
@@ -54,7 +58,7 @@
           <button type="button"
                   class="btn btn-primary"
                   data-dismiss="modal"
-                  @click="$emit('update-panel-settings', panel_)">
+                  @click="$emit('panel-updated', panel_)">
             {{ $t('Apply') }}
           </button>
           <button type="button" class="btn btn-secondary" data-dismiss="modal">
@@ -67,14 +71,21 @@
 </template>
 
 <script>
+import DashboardMarkdownSettings from './DashboardMarkdownSettings.vue';
+
 export default {
+  components: {
+    DashboardMarkdownSettings,
+  },
   data() {
     return {
       panel_: {},
+      settingsDialogSelector: '',
     };
   },
   props: {
     panel: Object,
+    endpoints: Object,
   },
   watch: {
     panel() {
@@ -85,6 +96,12 @@ export default {
     show() {
       $(this.$refs.modalDialog).modal('show');
     },
+    onSettingsUpdated(newSettings) {
+      this.panel_.settings = newSettings;
+    },
+  },
+  mounted() {
+    this.settingsDialogSelector = `#${this.$refs.modalDialog.id}`;
   },
 };
 </script>

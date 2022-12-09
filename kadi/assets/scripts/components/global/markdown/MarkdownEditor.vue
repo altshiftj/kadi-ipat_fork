@@ -78,6 +78,7 @@
                                  :placeholder="$t('Select a record file to link to')"
                                  :endpoint="linkEndpoint"
                                  :reset-on-select="true"
+                                 :dropdown-parent="selectionDropdownParent"
                                  @select="selectLink">
               </dynamic-selection>
             </div>
@@ -89,6 +90,7 @@
                              :placeholder="$t('Select an uploaded JPEG or PNG image')"
                              :endpoint="imageEndpoint"
                              :reset-on-select="true"
+                             :dropdown-parent="selectionDropdownParent"
                              @select="selectImage">
           </dynamic-selection>
         </div>
@@ -313,6 +315,10 @@ export default {
     hasError: {
       type: Boolean,
       default: false,
+    },
+    selectionDropdownParent: {
+      type: String,
+      default: null,
     },
   },
   computed: {

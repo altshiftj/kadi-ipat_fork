@@ -16,7 +16,8 @@
   <div>
     <dashboard-panel-settings ref="panelSettings"
                               :panel="editedPanel"
-                              @update-panel-settings="updatePanelSettings">
+                              :endpoints="endpoints"
+                              @panel-updated="onPanelUpdated">
     </dashboard-panel-settings>
 
     <div v-if="!inEditMode" class="row">
@@ -175,13 +176,21 @@ export default {
       inEditMode: false,
       directUpload: null,
       selectedDashboardFile: null,
-      availablePanels: [],
+      availablePanels: [
+        {
+          'name': 'Markdown',
+          'viewComponent': 'DashboardMarkdownPanel',
+          'settingsComponent': 'DashboardMarkdownSettings',
+        },
+      ],
       unsavedChanges_: false,
     };
   },
   props: {
     selectEndpoint: String,
     directUploadEndpoint: String,
+    linkEndpoint: String,
+    imageEndpoint: String,
     unsavedChanges: {
       type: Boolean,
       default: false,
@@ -207,6 +216,12 @@ export default {
   computed: {
     isEditable() {
       return this.directUpload !== null;
+    },
+    endpoints() {
+      return {
+        image: this.imageEndpoint,
+        link: this.linkEndpoint,
+      };
     },
   },
   methods: {
@@ -234,7 +249,7 @@ export default {
         i: kadi.utils.randomAlnum(),
         title: $t('Title'),
         subtitle: $t('Subtitle'),
-        settings: null,
+        settings: {},
         viewComponent: selectedPanel.viewComponent,
         settingsComponent: selectedPanel.settingsComponent,
       };
@@ -379,7 +394,7 @@ export default {
       this.editedPanel = panel;
       this.$refs.panelSettings.show();
     },
-    updatePanelSettings(editedPanel) {
+    onPanelUpdated(editedPanel) {
       const panel = this.findPanel(editedPanel.i);
 
       panel.title = editedPanel.title;
