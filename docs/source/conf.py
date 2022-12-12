@@ -20,7 +20,7 @@ from kadi.lib.utils import utcnow
 
 
 # Use the development environment when importing the application.
-os.environ["KADI_ENV"] = const.ENV_DEVELOPMENT
+os.environ[const.VAR_ENV] = const.ENV_DEVELOPMENT
 
 
 # Configuration file for the Sphinx documentation builder.

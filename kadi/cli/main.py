@@ -48,7 +48,7 @@ class KadiGroup(FlaskGroup):
         )
 
         # Set a global flag that indicates that the app was created from the CLI.
-        os.environ["KADI_APP_FROM_CLI"] = "1"
+        os.environ[const.VAR_CLI] = "1"
 
         def _print_version(ctx, param, value):
             if not value or ctx.resilient_parsing:

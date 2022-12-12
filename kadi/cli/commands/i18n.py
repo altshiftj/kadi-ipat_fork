@@ -17,6 +17,7 @@ import sys
 import click
 from flask import current_app
 
+import kadi.lib.constants as const
 from kadi.cli.main import kadi
 from kadi.cli.utils import danger
 from kadi.cli.utils import run_command
@@ -65,6 +66,8 @@ def _pybabel_extract(translations_path):
 
 
 def _load_plugins():
+    os.environ[const.VAR_API_BP] = "1"
+
     # Always load all plugins, even if not configured, since they might specify a custom
     # translations path.
     current_app.plugin_manager.load_setuptools_entrypoints(

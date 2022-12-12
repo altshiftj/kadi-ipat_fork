@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import os
+
 from flask import Blueprint
 
 import kadi.lib.constants as const
@@ -94,6 +96,12 @@ class APIBlueprint(Blueprint):
             return func
 
         return decorator
+
+    def _check_setup_finished(self, *args):
+        # This environment variable check can be used as a workaround to disable the
+        # checks regarding the route setup order of this blueprint in certain cases.
+        if os.environ.get(const.VAR_API_BP) != "1":
+            super()._check_setup_finished(*args)
 
 
 bp = APIBlueprint("api", __name__, url_prefix="/api")

@@ -179,3 +179,10 @@ USER_CONFIG_HOME_LAYOUT_DEFAULT = [
     {"resource": "record", "visibility": "all", "creator": "any", "max_items": 6},
     {"resource": "collection", "visibility": "all", "creator": "any", "max_items": 4},
 ]
+
+
+# Environment variables defined and used within Kadi.
+VAR_API_BP = "KADI_IGNORE_API_BP_SETUP_CHECK"
+VAR_CLI = "KADI_APP_FROM_CLI"
+VAR_CONFIG = "KADI_CONFIG_FILE"
+VAR_ENV = "KADI_ENV"

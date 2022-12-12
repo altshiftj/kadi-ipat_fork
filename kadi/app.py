@@ -97,7 +97,7 @@ class Kadi(Flask):
 
     def __init__(self, import_name, environment=None):
         if environment is None:
-            environment = os.environ.get("KADI_ENV", const.ENV_PRODUCTION)
+            environment = os.environ.get(const.VAR_ENV, const.ENV_PRODUCTION)
 
         if environment not in [
             const.ENV_PRODUCTION,
@@ -111,12 +111,12 @@ class Kadi(Flask):
 
         super().__init__(import_name)
 
-        self.config["KADI_ENV"] = environment
+        self.config[const.VAR_ENV] = environment
 
     @property
     def environment(self):
         """Get the current environment of the application."""
-        return self.config["KADI_ENV"]
+        return self.config[const.VAR_ENV]
 
 
 def create_app(environment=None, config=None):
@@ -158,8 +158,8 @@ CONFIG_DEPRECATED = [
 def _init_config(app, config):
     app.config.from_object(CONFIG_CLASSES[app.environment])
 
-    if os.environ.get("KADI_CONFIG_FILE"):
-        app.config.from_envvar("KADI_CONFIG_FILE")
+    if os.environ.get(const.VAR_CONFIG):
+        app.config.from_envvar(const.VAR_CONFIG)
 
     if config is not None:
         app.config.update(config)
@@ -216,7 +216,7 @@ def _init_config(app, config):
                 msg = f"The '{key}' configuration value has not been set."
 
                 # Add some additional information if the app was created via the CLI.
-                if os.environ.get("KADI_APP_FROM_CLI") == "1":
+                if os.environ.get(const.VAR_CLI) == "1":
                     msg += (
                         " Maybe the Kadi CLI does not have access to the Kadi"
                         " configuration file?"
@@ -376,10 +376,7 @@ def _check_database(app):
     # If in a production environment and the app was not created via the CLI, check for
     # pending database revisions. Certain CLI commands may still perform this check
     # separately, regardless of environment, if required.
-    if (
-        app.environment == const.ENV_PRODUCTION
-        and os.environ.get("KADI_APP_FROM_CLI") != "1"
-    ):
+    if app.environment == const.ENV_PRODUCTION and os.environ.get(const.VAR_CLI) != "1":
         with app.app_context():
             if has_pending_revisions():
                 raise KadiConfigurationError(
