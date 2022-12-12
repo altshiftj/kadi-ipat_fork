@@ -229,7 +229,7 @@ def manage_tokens():
         title=_("Access tokens"),
         form=form,
         new_token=new_token,
-        js_resources={
+        js_context={
             "current_scopes": current_scopes,
             "access_token_scopes": get_access_token_scopes(),
         },

@@ -72,8 +72,7 @@
 
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
+    kadi.base.newVue({
       data: {
         removeImage: false,
       },

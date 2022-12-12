@@ -368,7 +368,7 @@ export default {
 
         this.resetView();
       };
-      image.onerror = () => kadi.alerts.danger($t('Error loading image.'));
+      image.onerror = () => kadi.base.flashDanger($t('Error loading image.'));
 
       image.src = url;
     },

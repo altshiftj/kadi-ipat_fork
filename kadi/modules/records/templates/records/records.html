@@ -52,7 +52,7 @@
                        endpoint="{{ url_for('api.select_users') }}"
                        title="{% trans %}Filter by creator{% endtrans %}"
                        placeholder="{% trans %}Select users{% endtrans %}"
-                       :initial-values="kadi.js_resources.users"
+                       :initial-values="kadi.context.users"
                        @search="search">
         </search-filter>
         <search-filter class="mb-4"
@@ -60,7 +60,7 @@
                        endpoint="{{ url_for('api.select_collections') }}"
                        title="{% trans %}Filter by collection{% endtrans %}"
                        placeholder="{% trans %}Select collections{% endtrans %}"
-                       :initial-values="kadi.js_resources.collections"
+                       :initial-values="kadi.context.collections"
                        @search="search">
           <div class="card-footer py-2 px-3">
             <search-toggle label="{% trans %}Include child collections{% endtrans %}"
@@ -109,17 +109,16 @@
 
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
+    kadi.base.newVue({
       data: {
-        newRecordEndpoint: kadi.js_resources.new_record_endpoint,
+        newRecordEndpoint: kadi.context.new_record_endpoint,
       },
       methods: {
         selectTemplate(template) {
-          this.newRecordEndpoint = `${kadi.js_resources.new_record_endpoint}?template=${template.id}`;
+          this.newRecordEndpoint = `${kadi.context.new_record_endpoint}?template=${template.id}`;
         },
         unselectTemplate() {
-          this.newRecordEndpoint = kadi.js_resources.new_record_endpoint;
+          this.newRecordEndpoint = kadi.context.new_record_endpoint;
         },
         search() {
           this.$refs.search.search();

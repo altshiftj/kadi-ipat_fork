@@ -97,7 +97,7 @@ def records(qparams):
     return render_template(
         "records/records.html",
         title=_("Records"),
-        js_resources={
+        js_context={
             "new_record_endpoint": url_for("records.new_record"),
             "users": [(u.id, f"@{u.identity.username}") for u in users],
             "collections": [(c.id, f"@{c.identifier}") for c in collections],
@@ -197,7 +197,7 @@ def new_record(qparams):
         record_template=record_template,
         show_template_selection=copied_record is None,
         redirect=qparams["redirect"],
-        js_resources={"title_field": form.title.to_dict()},
+        js_context={"title_field": form.title.to_dict()},
     )
 
 
@@ -236,7 +236,7 @@ def edit_record(id, qparams):
         title=_("Edit record"),
         form=form,
         record=record,
-        js_resources={
+        js_context={
             "title_field": form.title.to_dict(),
             "edit_extra_keys": qparams["key"],
         },
@@ -482,7 +482,7 @@ def add_files(id, qparams):
         title=_("Add files"),
         record=record,
         current_file=current_file,
-        js_resources={
+        js_context={
             "file_type": file_upload_type,
             "current_file": current_file_data,
             "storage_types": [
@@ -517,7 +517,7 @@ def view_file(record_id, file_id):
         file=file,
         prev_file=prev_file,
         next_file=next_file,
-        js_resources={
+        js_context={
             "get_file_preview_endpoint": url_for(
                 "api.get_file_preview", record_id=record.id, file_id=file.id
             )
@@ -572,7 +572,7 @@ def view_record_revision(record_id, revision_id, qparams):
         title=_("Revision"),
         record=record,
         revision=revision,
-        js_resources={"compare_latest": qparams["compare_latest"]},
+        js_context={"compare_latest": qparams["compare_latest"]},
     )
 
 

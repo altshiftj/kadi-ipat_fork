@@ -52,8 +52,7 @@
 
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
+    kadi.base.newVue({
       methods: {
         deleteFile() {
           if (window.confirm('{{ _("Are you sure you want to delete this file?") }}')) {

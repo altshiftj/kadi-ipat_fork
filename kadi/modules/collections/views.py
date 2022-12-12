@@ -71,7 +71,7 @@ def collections(qparams):
     return render_template(
         "collections/collections.html",
         title=_("Collections"),
-        js_resources={"users": [(u.id, f"@{u.identity.username}") for u in users]},
+        js_context={"users": [(u.id, f"@{u.identity.username}") for u in users]},
     )
 
 
@@ -119,7 +119,7 @@ def new_collection(qparams):
         "collections/new_collection.html",
         title=_("New collection"),
         form=form,
-        js_resources={"title_field": form.title.to_dict()},
+        js_context={"title_field": form.title.to_dict()},
     )
 
 
@@ -158,7 +158,7 @@ def edit_collection(id):
         title=_("Edit collection"),
         form=form,
         collection=collection,
-        js_resources={"title_field": form.title.to_dict()},
+        js_context={"title_field": form.title.to_dict()},
     )
 
 
@@ -173,7 +173,7 @@ def view_collection(id):
         publication_providers=get_publication_providers(collection),
         parents=get_parent_collections(collection),
         has_children=len(get_child_collections(collection)) > 0,
-        js_resources={
+        js_context={
             "get_records_endpoint": url_for(
                 "api.get_collection_records", id=collection.id
             ),

@@ -65,10 +65,9 @@
 
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
+    kadi.base.newVue({
       data: {
-        tabs: kadi.js_resources.providers,
+        tabs: kadi.context.providers,
         tabParam: 'tab',
         storageKey: 'shib_idp',
         saveIdp: false,

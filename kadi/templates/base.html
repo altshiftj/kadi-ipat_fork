@@ -44,8 +44,9 @@
     <main>
       <script nonce="{{ csp_nonce() }}">
         const kadi = {
-          {# "js_resources" is used as a uniform way to easily pass JSON serializable data directly to the frontend. #}
-          js_resources: {{ (js_resources or {}) | tojson }},
+          {# Namespace for contextual data that is passed directly from the backend via "js_context". #}
+          context: {{ (js_context or {}) | tojson }},
+          {# Namespace for global variables. #}
           globals: {
             csrf_token: {{ csrf_token() | tojson }},
             environment: {{ environment | tojson }},
@@ -68,20 +69,14 @@
         <script src="{{ script }}"></script>
       {% endfor %}
 
-      <div class="container-fluid mb-4">
+      <div class="container-fluid px-2 mb-4">
         <div class="form-row">
           <div class="col-xl-2 order-1 order-xl-1">
-            <div id="notification-alerts" class="container-fluid" v-cloak>
+            <div id="base-flash-messages" class="container-fluid pr-xl-0" v-cloak>
               {% for category, message in get_flashed_messages(with_categories=true) %}
-                <notification-alert class="mb-4" message="{{ message }}" type="{{ category }}"></notification-alert>
+                <flash-message class="mb-4" message="{{ message }}" type="{{ category }}"></flash-message>
               {% endfor %}
-              <notification-alert class="mb-4"
-                                  v-for="alert in alerts"
-                                  :key="alert.id"
-                                  :message="alert.message"
-                                  :type="alert.type"
-                                  :timeout="alert.timeout">
-              </notification-alert>
+              <flash-messages ref="component"></flash-messages>
             </div>
           </div>
 
@@ -90,7 +85,7 @@
               {% if user_active %}
                 {% set broadcast_message = get_sys_config(const.SYS_CONFIG_BROADCAST_MESSAGE) %}
 
-                <div id="broadcast-message" v-cloak>
+                <div id="base-broadcast-message" v-cloak>
                   <broadcast-message class="mb-4"
                                      message="{{ broadcast_message }}"
                                      hash="{{ hash_value(broadcast_message, alg='md5') }}">
@@ -108,16 +103,16 @@
               {% endif %}
 
               {# As most pages use Vue, the container below is inserted into every page. #}
-              <div id="vm" v-cloak>
+              <div id="base-content" v-cloak>
                 {% block content %}{% endblock %}
               </div>
             </div>
           </div>
 
           <div class="col-xl-2 order-2 order-xl-3">
-            <div id="notification-toasts" class="container-fluid" v-cloak>
-              <notification-toast class="mb-4" v-for="n in notifications" :key="n.id" :notification="n">
-              </notification-toast>
+            <div id="base-notification-manager" class="container-fluid pl-xl-0" v-cloak>
+              <notification-manager endpoint="{{ url_for('api.get_notifications') }}" ref="component">
+              </notification-manager>
             </div>
           </div>
         </div>
@@ -133,7 +128,7 @@
     {% block scripts %}
       {# As most pages use Vue, the script below is inserted into every page per default. #}
       <script nonce="{{ csp_nonce() }}">
-        new Vue({el: '#vm'});
+        kadi.base.newVue();
       </script>
     {% endblock %}
   </body>

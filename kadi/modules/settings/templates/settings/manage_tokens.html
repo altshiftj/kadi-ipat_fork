@@ -166,8 +166,7 @@
 
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
+    kadi.base.newVue({
       data: {
         scopes: {},
         scopesCollapsed: true,
@@ -183,10 +182,10 @@
           axios.delete(token._actions.remove)
             .then(() => {
               this.$refs.pagination.update();
-              kadi.alerts.success('{{ _("Token removed successfully.") }}', {scrollTo: false});
+              kadi.base.flashSuccess('{{ _("Token removed successfully.") }}', {scrollTo: false});
             })
             .catch((error) => {
-              kadi.alerts.danger('{{ _("Error removing token.") }}', {request: error.request});
+              kadi.base.flashDanger('{{ _("Error removing token.") }}', {request: error.request});
               token.disabled = false;
             });
         },
@@ -205,8 +204,8 @@
         },
       },
       mounted() {
-        const accessTokenScopes = kadi.js_resources.access_token_scopes;
-        const currentScopes = kadi.js_resources.current_scopes;
+        const accessTokenScopes = kadi.context.access_token_scopes;
+        const currentScopes = kadi.context.current_scopes;
         const scopes = {};
 
         for (const object in accessTokenScopes) {

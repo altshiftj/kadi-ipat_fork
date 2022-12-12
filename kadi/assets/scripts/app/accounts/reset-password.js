@@ -14,8 +14,7 @@
 
 import PasswordStrength from 'scripts/components/local/PasswordStrength.vue';
 
-new Vue({
-  el: '#vm',
+kadi.base.newVue({
   components: {
     PasswordStrength,
   },

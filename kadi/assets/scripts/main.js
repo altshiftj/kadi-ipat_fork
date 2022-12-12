@@ -25,6 +25,7 @@ import 'styles/main.scss';
 
 // Globally accessible objects.
 window.kadi = kadi;
+// Namespace for global utility functions.
 window.kadi.utils = utils;
 
 window.$t = i18next.t;

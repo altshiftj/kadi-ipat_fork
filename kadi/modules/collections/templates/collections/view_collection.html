@@ -52,18 +52,17 @@
 
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
+    kadi.base.newVue({
       data: {
         includeChildCollections: false,
       },
       computed: {
         getRecordsEndpoint() {
-          const baseEndpoint = kadi.js_resources.get_records_endpoint;
+          const baseEndpoint = kadi.context.get_records_endpoint;
           return this.includeChildCollections ? `${baseEndpoint}?children=true` : baseEndpoint;
         },
         searchRecordsEndpoint() {
-          const baseEndpoint = kadi.js_resources.search_records_endpoint;
+          const baseEndpoint = kadi.context.search_records_endpoint;
           return this.includeChildCollections ? `${baseEndpoint}&child_collections=true` : baseEndpoint;
         },
       },

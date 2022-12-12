@@ -207,7 +207,7 @@ export default {
           return response.data.data;
         })
         .catch((error) => {
-          kadi.alerts.danger($t('Error loading template.'), {request: error.request});
+          kadi.base.flashDanger($t('Error loading template.'), {request: error.request});
         });
     },
     startDrag(e) {

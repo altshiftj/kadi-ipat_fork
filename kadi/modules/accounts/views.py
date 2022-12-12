@@ -80,7 +80,7 @@ def login():
         title=_("Login"),
         forms=forms,
         next_url=get_next_url(),
-        js_resources={"providers": providers},
+        js_context={"providers": providers},
     )
 
 

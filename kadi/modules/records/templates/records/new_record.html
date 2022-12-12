@@ -100,11 +100,10 @@
 
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
+    kadi.base.newVue({
       data: {
         title: '',
-        titleField: kadi.js_resources.title_field,
+        titleField: kadi.context.title_field,
       },
       methods: {
         selectTemplate(template) {

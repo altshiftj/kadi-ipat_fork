@@ -330,7 +330,7 @@ export default {
     },
     saveDashboard() {
       if (!this.isEditable || !this.activeDashboard.name) {
-        kadi.alerts.danger($t('Error saving dashboard.'));
+        kadi.base.flashDanger($t('Error saving dashboard.'));
         return;
       }
 
@@ -360,7 +360,7 @@ export default {
           this.initDashboard(response.data);
         })
         .catch((error) => {
-          kadi.alerts.danger($t('Error loading dashboard.'), {request: error.request});
+          kadi.base.flashDanger($t('Error loading dashboard.'), {request: error.request});
         });
     },
     deleteDashboard() {
@@ -374,13 +374,13 @@ export default {
 
       axios.delete(this.selectedDashboardFile.delete_endpoint)
         .then(() => {
-          kadi.alerts.success($t('File deleted successfully.'), {scrollTo: false});
+          kadi.base.flashSuccess($t('File deleted successfully.'), {scrollTo: false});
 
           this.resetDashboard();
           this.selectDashboard(null);
         })
         .catch((error) => {
-          kadi.alerts.danger($t('Error deleting file.'), {request: error.request});
+          kadi.base.flashDanger($t('Error deleting file.'), {request: error.request});
         });
     },
     selectDashboard(dashboardFile) {
@@ -419,7 +419,7 @@ export default {
       this.saveCheckpoint();
       this.leaveEditMode();
 
-      kadi.alerts.success($t('Dashboard saved successfully.'), {type: 'success', scrollTo: false});
+      kadi.base.flashSuccess($t('Dashboard saved successfully.'), {type: 'success', scrollTo: false});
     },
     onLayoutUploadError(error, upload) {
       if (error.request.status === 409) {
@@ -431,7 +431,7 @@ export default {
         return window.confirm(replaceMsg);
       }
 
-      kadi.alerts.danger($t('Error saving dashboard.'), {request: error.request});
+      kadi.base.flashDanger($t('Error saving dashboard.'), {request: error.request});
 
       return false;
     },

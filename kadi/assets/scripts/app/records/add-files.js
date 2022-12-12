@@ -17,8 +17,7 @@ import TextEditor from 'scripts/components/local/TextEditor.vue';
 import UploadManager from 'scripts/components/local/UploadManager.vue';
 import WorkflowEditor from 'scripts/components/local/WorkflowEditor.vue';
 
-new Vue({
-  el: '#vm',
+kadi.base.newVue({
   components: {
     CanvasPainter,
     TextEditor,
@@ -59,7 +58,7 @@ new Vue({
       if (origin in this.fileTypes) {
         this.fileTypes[origin].uploading = false;
         this.fileTypes[origin].currentFile = file;
-        kadi.alerts.success($t('File uploaded successfully.'), {scrollTo: false});
+        kadi.base.flashSuccess($t('File uploaded successfully.'), {scrollTo: false});
       }
     },
     uploadCanceled(upload, origin) {
@@ -149,8 +148,8 @@ new Vue({
     },
   },
   mounted() {
-    const fileType = kadi.js_resources.file_type;
-    const currentFile = kadi.js_resources.current_file;
+    const fileType = kadi.context.file_type;
+    const currentFile = kadi.context.current_file;
 
     if (fileType !== null && fileType in this.fileTypes) {
       this.fileTypes[fileType].currentFile = currentFile;

@@ -16,8 +16,7 @@ import ExcelViewer from 'scripts/components/local/preview/ExcelViewer.vue';
 import StlViewer from 'scripts/components/local/preview/StlViewer.vue';
 import WorkflowEditor from 'scripts/components/local/WorkflowEditor.vue';
 
-new Vue({
-  el: '#vm',
+kadi.base.newVue({
   components: {
     ExcelViewer,
     StlViewer,
@@ -28,14 +27,14 @@ new Vue({
     initialized: false,
   },
   mounted() {
-    axios.get(kadi.js_resources.get_file_preview_endpoint)
+    axios.get(kadi.context.get_file_preview_endpoint)
       .then((response) => {
         this.previewData = response.data;
         this.initialized = true;
       })
       .catch((error) => {
         if (error.request.status !== 404) {
-          kadi.alerts.danger($t('Error loading file preview.'), {request: error.request});
+          kadi.base.flashDanger($t('Error loading file preview.'), {request: error.request});
         } else {
           this.initialized = true;
         }

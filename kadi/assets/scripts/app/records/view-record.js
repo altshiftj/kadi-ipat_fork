@@ -15,8 +15,7 @@
 import DashboardViewer from 'scripts/components/local/dashboard/DashboardViewer.vue';
 import RecordLinksGraph from 'scripts/components/local/RecordLinksGraph.vue';
 
-new Vue({
-  el: '#vm',
+kadi.base.newVue({
   components: {
     DashboardViewer,
     RecordLinksGraph,
@@ -79,10 +78,10 @@ new Vue({
           if (this.$refs.fileRevisionsPagination) {
             this.$refs.fileRevisionsPagination.update();
           }
-          kadi.alerts.success($t('File deleted successfully.'), {scrollTo: false});
+          kadi.base.flashSuccess($t('File deleted successfully.'), {scrollTo: false});
         })
         .catch((error) => {
-          kadi.alerts.danger($t('Error deleting file.'), {request: error.request});
+          kadi.base.flashDanger($t('Error deleting file.'), {request: error.request});
           file.disabled = false;
         });
     },

@@ -387,11 +387,11 @@ export default {
       }
 
       if (error.request.status === 413) {
-        kadi.alerts.warning(error.response.data.description);
+        kadi.base.flashWarning(error.response.data.description);
       } else if (error.response.data.description) {
-        kadi.alerts.danger(error.response.data.description, {request: error.request});
+        kadi.base.flashDanger(error.response.data.description, {request: error.request});
       } else {
-        kadi.alerts.danger($t('Error initiating upload.'), {request: error.request});
+        kadi.base.flashDanger($t('Error initiating upload.'), {request: error.request});
       }
 
       this.cancelUploads(true, upload);
@@ -461,7 +461,7 @@ export default {
           .then(() => _removeUpload(_upload))
           .catch((error) => {
             if (error.request.status !== 404) {
-              kadi.alerts.danger($t('Error removing upload.'), {request: error.request});
+              kadi.base.flashDanger($t('Error removing upload.'), {request: error.request});
             } else {
               _removeUpload(_upload);
             }
@@ -557,7 +557,7 @@ export default {
         this.uploads = this.uploads.concat(fetchedUploads);
       })
       .catch((error) => {
-        kadi.alerts.danger($t('Error loading uploads.'), {request: error.request});
+        kadi.base.flashDanger($t('Error loading uploads.'), {request: error.request});
       });
 
     const directUploadProvider = new DirectUpload(

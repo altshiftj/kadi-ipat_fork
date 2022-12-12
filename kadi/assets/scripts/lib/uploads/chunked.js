@@ -136,9 +136,9 @@ export default class ChunkedUpload extends BaseUpload {
       upload.state = 'uploading';
 
       if (error.request.status === 413) {
-        kadi.alerts.warning(error.response.data.description);
+        kadi.base.flashWarning(error.response.data.description);
       } else {
-        kadi.alerts.danger($t('Error finishing upload.'), {request: error.request});
+        kadi.base.flashDanger($t('Error finishing upload.'), {request: error.request});
       }
 
       this.pauseCallback(upload);
@@ -280,7 +280,7 @@ export default class ChunkedUpload extends BaseUpload {
 
           // There is no point in retrying when some quota was exceeded.
           if (error.request.status === 413) {
-            kadi.alerts.warning(error.response.data.description);
+            kadi.base.flashWarning(error.response.data.description);
             this.pauseCallback(upload);
             return false;
           }
@@ -288,7 +288,7 @@ export default class ChunkedUpload extends BaseUpload {
           timeout += 5_000;
 
           const timeoutMsg = $t('Retrying in {{timeout}} seconds.', {timeout: timeout / 1_000});
-          kadi.alerts.danger(`${errorMsg} ${timeoutMsg}`, {request: error.request, timeout});
+          kadi.base.flashDanger(`${errorMsg} ${timeoutMsg}`, {request: error.request, timeout});
 
           await kadi.utils.sleep(timeout);
           /* eslint-enable no-await-in-loop */
@@ -318,7 +318,7 @@ export default class ChunkedUpload extends BaseUpload {
             this.successCallback(upload, data);
           } else if (data._meta.error) {
             // The upload finished with an error.
-            kadi.alerts.danger(data._meta.error);
+            kadi.base.flashDanger(data._meta.error);
 
             this.cancelCallback(true, upload);
           } else {
@@ -327,7 +327,7 @@ export default class ChunkedUpload extends BaseUpload {
           }
         })
         .catch((error) => {
-          kadi.alerts.danger($t('Error updating upload status.'), {request: error.request});
+          kadi.base.flashDanger($t('Error updating upload status.'), {request: error.request});
         });
     };
 

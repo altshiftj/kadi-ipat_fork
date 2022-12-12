@@ -56,7 +56,7 @@ def groups(qparams):
     return render_template(
         "groups/groups.html",
         title=_("Groups"),
-        js_resources={"users": [(u.id, f"@{u.identity.username}") for u in users]},
+        js_context={"users": [(u.id, f"@{u.identity.username}") for u in users]},
     )
 
 
@@ -90,7 +90,7 @@ def new_group():
         "groups/new_group.html",
         title=_("New group"),
         form=form,
-        js_resources={"title_field": form.title.to_dict()},
+        js_context={"title_field": form.title.to_dict()},
     )
 
 
@@ -130,7 +130,7 @@ def edit_group(id):
         title=_("Edit group"),
         form=form,
         group=group,
-        js_resources={"title_field": form.title.to_dict()},
+        js_context={"title_field": form.title.to_dict()},
     )
 
 

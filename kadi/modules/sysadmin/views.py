@@ -88,7 +88,7 @@ def view_information():
         title=_("Information"),
         version=__version__,
         stats=stats,
-        js_resources={
+        js_context={
             "get_latest_version_endpoint": url_for("api.get_latest_version"),
         },
     )

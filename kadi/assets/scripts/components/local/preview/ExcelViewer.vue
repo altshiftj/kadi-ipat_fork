@@ -113,7 +113,7 @@ export default {
           this.sheetNames = this.workbook.SheetNames;
           this.loadSheet(this.sheetNames[0]);
         })
-        .catch((error) => kadi.alerts.danger($t('Error loading workbook.'), {request: error.request}))
+        .catch((error) => kadi.base.flashDanger($t('Error loading workbook.'), {request: error.request}))
         .finally(() => this.loading = false);
     },
     loadSheet(name) {

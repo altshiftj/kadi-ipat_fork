@@ -91,8 +91,7 @@
     </div>
   {% endif %}
 
-  <div :class="{'mb-4': kadi.js_resources.latest_resources.length > 0}"
-       v-if="kadi.js_resources.favorite_resources.length > 0">
+  <div :class="{'mb-4': kadi.context.latest_resources.length > 0}" v-if="kadi.context.favorite_resources.length > 0">
     <div class="d-flex justify-content-between">
       <h4 class="mb-3">
         <strong>{% trans %}Favorites{% endtrans %}</strong>
@@ -101,9 +100,9 @@
         <strong>{% trans %}View all{% endtrans %}</strong>
       </a>
     </div>
-    <resource-index-view :resources="kadi.js_resources.favorite_resources"></resource-index-view>
+    <resource-index-view :resources="kadi.context.favorite_resources"></resource-index-view>
   </div>
-  <div v-if="kadi.js_resources.latest_resources.length > 0">
+  <div v-if="kadi.context.latest_resources.length > 0">
     <div class="d-flex justify-content-between">
       <h4 class="mb-3">
         <strong>{% trans %}Latest updates{% endtrans %}</strong>
@@ -112,7 +111,7 @@
         <strong>{% trans %}Configure{% endtrans %}</strong>
       </a>
     </div>
-    <div v-for="(resource, index) in kadi.js_resources.latest_resources">
+    <div v-for="(resource, index) in kadi.context.latest_resources">
       <div class="d-flex justify-content-between">
         <h5>
           <strong>{$ resource.title $}</strong>
@@ -122,15 +121,14 @@
         </a>
       </div>
       <resource-index-view :resources="resource.items"></resource-index-view>
-      <br v-if="index < kadi.js_resources.latest_resources.length - 1">
+      <br v-if="index < kadi.context.latest_resources.length - 1">
     </div>
   </div>
 {% endblock %}
 
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
+    kadi.base.newVue({
       data: {
         versionStorageKey: 'hide_version_msg',
         showVersionMsg: false,
@@ -138,14 +136,14 @@
       methods: {
         dismissVersion() {
           // Store the current version in the local storage when dismissing it.
-          window.localStorage.setItem(this.versionStorageKey, kadi.js_resources.version);
+          window.localStorage.setItem(this.versionStorageKey, kadi.context.version);
           this.showVersionMsg = false;
         },
       },
       mounted() {
         // Check if the version changed since the last time it was dismissed. If it did, show the message and delete the
         // old version from the local storage, if applicable.
-        if (window.localStorage.getItem(this.versionStorageKey) !== kadi.js_resources.version) {
+        if (window.localStorage.getItem(this.versionStorageKey) !== kadi.context.version) {
           window.localStorage.removeItem(this.versionStorageKey);
           this.showVersionMsg = true;
         }

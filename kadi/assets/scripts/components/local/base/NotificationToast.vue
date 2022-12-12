@@ -15,35 +15,44 @@
 <template>
   <div class="toast mw-100" data-animation="false" data-autohide="false" data-delay="0" ref="toast">
     <div class="toast-header bg-primary">
-      <span class="mr-auto">{{ notification.data.title }}</span>
-      <button type="button" class="ml-2 close text-white" @click="dismiss(notification)">
+      <span class="mr-auto">{{ title }}</span>
+      <button type="button" class="ml-2 close text-white" @click="dismiss">
         <i class="fa-solid fa-xmark fa-xs"></i>
       </button>
     </div>
     <div class="toast-body py-2">
-      <div class="wb-break-all" v-html="notification.data.body"></div>
+      <div class="notification-body" v-html="body"></div>
       <div class="mt-1">
         <small class="text-muted">
-          <from-now :timestamp="notification.created_at"></from-now>
+          <from-now :timestamp="timestamp"></from-now>
         </small>
       </div>
     </div>
   </div>
 </template>
 
+<style>
+.notification-body {
+  overflow-wrap: break-word;
+}
+</style>
+
 <script>
 export default {
   props: {
-    notification: Object,
+    title: String,
+    body: String,
+    timestamp: String,
+    dismissEndpoint: String,
   },
   methods: {
     dismiss() {
-      axios.delete(this.notification._actions.dismiss)
+      axios.delete(this.dismissEndpoint)
         .then(() => {
           $(this.$refs.toast).toast('dispose');
-          kadi.getNotifications();
+          kadi.base.getNotifications();
         })
-        .catch((error) => kadi.alerts.danger($t('Error dismissing notification.'), {request: error.request}));
+        .catch((error) => kadi.base.flashDanger($t('Error dismissing notification.'), {request: error.request}));
     },
   },
   mounted() {

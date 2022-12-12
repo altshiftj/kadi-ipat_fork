@@ -78,14 +78,13 @@
 
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
+    kadi.base.newVue({
       data: {
         latestVersion: null,
         latestVersionInitialized: false,
       },
       mounted() {
-        axios.get(kadi.js_resources.get_latest_version_endpoint)
+        axios.get(kadi.context.get_latest_version_endpoint)
           .then((response) => this.latestVersion = response.data.latest_version)
           .finally(() => this.latestVersionInitialized = true);
       },

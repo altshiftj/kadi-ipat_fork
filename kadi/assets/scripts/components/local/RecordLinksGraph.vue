@@ -548,7 +548,7 @@ export default {
           this.excludedTypes = [];
           this.filterNodes();
         })
-        .catch((error) => kadi.alerts.danger($t('Error loading record links.'), {request: error.request}))
+        .catch((error) => kadi.base.flashDanger($t('Error loading record links.'), {request: error.request}))
         .finally(() => this.loading = false);
     },
   },

@@ -96,8 +96,7 @@
 
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
+    kadi.base.newVue({
       methods: {
         restoreResource(resource) {
           if (!window.confirm('{{ _("Are you sure you want to restore this resource?") }}')) {
@@ -109,10 +108,10 @@
           axios.post(resource._actions.restore)
             .then(() => {
               this.$refs.pagination.update();
-              kadi.alerts.success('{{ _("Resource restored successfully.") }}', {scrollTo: false});
+              kadi.base.flashSuccess('{{ _("Resource restored successfully.") }}', {scrollTo: false});
             })
             .catch((error) => {
-              kadi.alerts.danger('{{ _("Error restoring resource.") }}', {request: error.request});
+              kadi.base.flashDanger('{{ _("Error restoring resource.") }}', {request: error.request});
               resource.disabled = false;
             });
         },
@@ -126,10 +125,10 @@
           axios.post(resource._actions.purge)
             .then(() => {
               this.$refs.pagination.update();
-              kadi.alerts.success('{{ _("Resource deleted successfully.") }}', {scrollTo: false});
+              kadi.base.flashSuccess('{{ _("Resource deleted successfully.") }}', {scrollTo: false});
             })
             .catch((error) => {
-              kadi.alerts.danger('{{ _("Error deleting resource.") }}', {request: error.request});
+              kadi.base.flashDanger('{{ _("Error deleting resource.") }}', {request: error.request});
               resource.disabled = false;
             });
         },

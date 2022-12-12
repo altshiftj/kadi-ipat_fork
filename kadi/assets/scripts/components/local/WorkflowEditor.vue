@@ -238,20 +238,20 @@ export default {
             this.editor.fromFlow(response.data)
               .then((success) => {
                 if (!success) {
-                  kadi.alerts.warning('Could not fully reconstruct workflow.');
+                  kadi.base.flashWarning('Could not fully reconstruct workflow.');
                 }
               })
               .catch((error) => {
                 console.error(error);
-                kadi.alerts.danger('Error parsing workflow data.');
+                kadi.base.flashDanger('Error parsing workflow data.');
               })
               .finally(() => this.resetView());
           } catch (error) {
             console.error(error);
-            kadi.alerts.danger('Error parsing workflow data.');
+            kadi.base.flashDanger('Error parsing workflow data.');
           }
         })
-        .catch((error) => kadi.alerts.danger('Error loading workflow.', {request: error.request}));
+        .catch((error) => kadi.base.flashDanger('Error loading workflow.', {request: error.request}));
     },
     addTool(tool) {
       const componentName = ToolComponent.nameFromTool(tool);

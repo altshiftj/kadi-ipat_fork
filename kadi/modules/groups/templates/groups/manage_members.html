@@ -43,8 +43,7 @@
 
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
+    kadi.base.newVue({
       methods: {
         removeRule(rule) {
           if (!window.confirm('{{ _("Are you sure you want to remove this rule?") }}')) {
@@ -56,10 +55,10 @@
           axios.delete(rule._actions.remove)
             .then(() => {
               this.$refs.pagination.update();
-              kadi.alerts.success('{{ _("Rule removed successfully.") }}', {scrollTo: false});
+              kadi.base.flashSuccess('{{ _("Rule removed successfully.") }}', {scrollTo: false});
             })
             .catch((error) => {
-              kadi.alerts.danger('{{ _("Error removing rule.") }}', {request: error.request});
+              kadi.base.flashDanger('{{ _("Error removing rule.") }}', {request: error.request});
               rule.disabled = false;
             });
         },

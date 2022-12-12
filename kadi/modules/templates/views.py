@@ -59,7 +59,7 @@ def templates(qparams):
     return render_template(
         "templates/templates.html",
         title=_("Templates"),
-        js_resources={"users": [(u.id, f"@{u.identity.username}") for u in users]},
+        js_context={"users": [(u.id, f"@{u.identity.username}") for u in users]},
     )
 
 
@@ -132,7 +132,7 @@ def new_template(type, qparams):
         title=_("New template"),
         template_type=template_type,
         form=form,
-        js_resources={"title_field": form.title.to_dict()},
+        js_context={"title_field": form.title.to_dict()},
     )
 
 
@@ -177,7 +177,7 @@ def edit_template(id, qparams):
         title=_("Edit template"),
         template=template,
         form=form,
-        js_resources={
+        js_context={
             "title_field": form.title.to_dict(),
             "edit_extra_keys": qparams["key"],
         },

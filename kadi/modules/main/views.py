@@ -46,7 +46,7 @@ def index():
         title=_("Home"),
         version=__version__,
         preferred_locale=preferred_locale,
-        js_resources={
+        js_context={
             "version": __version__,
             "favorite_resources": get_favorite_resources(),
             "latest_resources": get_latest_resources(),

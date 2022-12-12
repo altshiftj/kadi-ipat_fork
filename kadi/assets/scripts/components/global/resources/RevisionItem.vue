@@ -181,7 +181,7 @@ export default {
           this.revision = response.data;
           this.loading = false;
         })
-        .catch((error) => kadi.alerts.danger($t('Error loading revision.'), {request: error.request}));
+        .catch((error) => kadi.base.flashDanger($t('Error loading revision.'), {request: error.request}));
     },
     toggleComparison() {
       this.compareLatest_ = !this.compareLatest_;

@@ -54,7 +54,7 @@
                        endpoint="{{ url_for('api.select_users') }}"
                        title="{% trans %}Filter by creator{% endtrans %}"
                        placeholder="{% trans %}Select users{% endtrans %}"
-                       :initial-values="kadi.js_resources.users"
+                       :initial-values="kadi.context.users"
                        @search="search">
         </search-filter>
         <search-selection class="mb-4"
@@ -75,8 +75,7 @@
 
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
-    new Vue({
-      el: '#vm',
+    kadi.base.newVue({
       methods: {
         search() {
           this.$refs.search.search();

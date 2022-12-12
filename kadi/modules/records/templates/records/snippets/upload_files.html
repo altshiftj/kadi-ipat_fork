@@ -15,7 +15,7 @@
 <upload-manager new-upload-endpoint="{{ url_for('api.new_upload', id=record.id) }}"
                 get-uploads-endpoint="{{ url_for('api.get_uploads', id=record.id) }}"
                 direct-upload-endpoint="{{ url_for('api.upload_file', id=record.id) }}"
-                :storage-types="kadi.js_resources.storage_types"
+                :storage-types="kadi.context.storage_types"
                 :chunked-upload-boundary="{{ config['UPLOAD_CHUNKED_BOUNDARY'] }}"
                 @upload-completed="uploadCompleted"
                 @upload-canceled="uploadCanceled"
