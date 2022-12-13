@@ -75,7 +75,8 @@ def launch_task(
         arguments need to be JSON serializable.
     :param user: (optional) The user who started the task.
     :param keep: (optional) Flag indicating whether the task should be kept in the
-        database. See also :class:`.Task`.
+        database until their expiration date (via the periodic cleanup task). See also
+        :class:`.Task`.
     :param notify: (optional) Flag indicating whether the user who started the task
         should be notified about its status, in which case a new instance of
         :class:`.Notification` of type ``"task_status"`` will be created for that user.
