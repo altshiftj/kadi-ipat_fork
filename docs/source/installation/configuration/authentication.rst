@@ -1,29 +1,42 @@
+.. _installation-configuration-authentication:
+
 Authentication
 ==============
 
-This section explains all configuration related to authentication.
+This section explains all configuration related to user authentication.
 
 .. data:: AUTH_PROVIDERS
 
     This configuration value specifies the authentication providers to be used for
     logging in to |kadi|. One or more providers can be specified as a list of
     dictionaries, where each dictionary needs to at least contain the type of the
-    authentication provider.
+    authentication provider. Please see the sections below for more details about each
+    provider.
 
     Defaults to:
 
     .. code-block:: python3
 
-        [{"type": "local"}]
+        [
+            {
+                "type": "local",
+            },
+        ]
 
-Each authentication provider also contains various specific configuration options, which
-are all left at their default values for the provider configured in the example above.
-The following sections describe each provider and its options in more detail. Note that
-all of the listed configuration items are the default options of the respective
-provider.
+.. tip::
+    :ref:`Sysadmins <installation-configuration-sysadmins>` can also manage some aspects
+    regarding existing users via the graphical sysadmin interface.
+
+Provider configuration
+----------------------
+
+Each authentication provider may contain various, provider-specific configuration
+options that may need to be changed in order to make the provider work properly. The
+following sections describe each provider and its options in more detail. Note that all
+of the listed configuration values represent the defaults of the respective provider.
 
 Local
------
+~~~~~
 
 Accounts based on local authentication are managed by |kadi| itself. Therefore, this
 option requires separate accounts to use |kadi|, but is also the easiest option to set
@@ -46,7 +59,7 @@ addresses of local accounts are not confirmed by default.
         "email_confirmation_required": False,
     }
 
-If not allowing users to register their own accounts, local accounts can be created
+If not allowing users to register their own accounts, local accounts can also be created
 manually via the Kadi CLI after installing and configuring |kadi| successfully:
 
 .. code-block:: bash
@@ -60,7 +73,7 @@ manually via the Kadi CLI after installing and configuring |kadi| successfully:
     graphical sysadmin interface.
 
 LDAP
-----
+~~~~
 
 Accounts based on LDAP authentication are managed by a directory service implementing
 the LDAP protocol. Therefore, this option allows to use existing user accounts. LDAP
@@ -128,7 +141,7 @@ through |kadi|. Email addresses of LDAP accounts are confirmed by default.
     }
 
 Shibboleth
-----------
+~~~~~~~~~~
 
 Accounts based on Shibboleth authentication are managed by one or more institutions.
 Therefore, this option allows to use existing user accounts. Shibboleth accounts cannot

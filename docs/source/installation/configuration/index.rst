@@ -24,28 +24,42 @@ constants defined in the |kadi| source code (using the ``kadi`` Python package):
 
     # Rest of the config file.
 
-Whenever changing the configuration file in production environments once |kadi| is
-installed successfully, it may be necessary to restart the application and/or dependent
-services for any changes to take effect, similar to performing an :ref:`update
-<installation-production-updating>`.
+.. note::
+    Whenever changing the configuration file in production environments once |kadi| is
+    installed successfully, it may be necessary to restart the application and/or
+    dependent services for any changes to take effect, similar to performing an
+    :ref:`update <installation-production-updating>`.
 
 .. _installation-configuration-sysadmins:
 
-.. tip::
-    Some configurations can also be adjusted via a graphical sysadmin interface, which
-    also does not require a restart of the application. This interface can be found
-    below the *Settings* menu item in the dropdown menu on the far right of the
-    navigation bar in |kadi|, once a user is set as a sysadmin. To initially set a user
-    as sysadmin, the Kadi CLI can be used after installing and configuring |kadi|
-    successfully:
+Sysadmins
+---------
 
-    .. code-block:: bash
+Some configurations can also be adjusted via a graphical sysadmin interface, which also
+does not require a restart of the application. This interface can be found below the
+*Settings* menu item in the dropdown menu on the far right of the navigation bar in
+|kadi|, once a user is set as a sysadmin. To initially set a user as sysadmin, the Kadi
+CLI can be used after installing and configuring |kadi| successfully:
 
-        sudo su - kadi                # Switch to the kadi user (in production environments)
-        kadi users sysadmin <user_id> # Set the user given by <user_id> as sysadmin
+.. code-block:: bash
 
-    Note that configuration values set via this interface take precedence over any
-    values specified via a configuration file.
+    sudo su - kadi                # Switch to the kadi user (in production environments)
+    kadi users sysadmin <user_id> # Set the user given by its ID via <user_id> as sysadmin
+
+If not already known, the (persistent) ID of a user can be retrieved via the web
+interface on the overview page of the corresponding user.
+
+.. note::
+    Configuration values set via this interface take precedence over any values
+    specified via a configuration file.
+
+Reference
+---------
+
+The following sections contain the configuration reference related to
+:ref:`authentication <installation-configuration-authentication>` and other
+:ref:`settings <installation-configuration-settings>`. Note that all listed default
+values correspond to production environments.
 
 .. toctree::
     :maxdepth: 1

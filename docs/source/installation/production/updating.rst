@@ -19,9 +19,9 @@ Preparations
 any new installation requirements or other changes between versions. The current version
 that a |kadi| installation uses can be retrieved in various ways:
 
-* Via the *Information* tab in the sysadmin web interface, which will also show whether
-  the current version is up to date. See :ref:`Configuration
-  <installation-configuration>` for more information about this interface.
+* Via the *Information* tab in the graphical :ref:`sysadmin
+  <installation-configuration-sysadmins>` interface, which will also show whether the
+  current version is up to date.
 * Via the web interface at the bottom left of the *About* page when being logged in.
 * Via the :ref:`HTTP API <httpapi>` using the ``/api/info`` endpoint.
 * Via the Kadi CLI directly on the server:

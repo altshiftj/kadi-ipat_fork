@@ -1,5 +1,7 @@
 .. |sysadmin-ui| replace:: *Can also be set via the graphical sysadmin interface.*
 
+.. _installation-configuration-settings:
+
 Settings
 ========
 
@@ -134,9 +136,8 @@ Emails
     Defaults to ``"localhost"``, ``25``, ``""``, ``""`` and ``False``.
 
 .. tip::
-    Sysadmins can also test the sending of emails via the graphical sysadmin interface.
-    See the :ref:`Sysadmins <installation-configuration-sysadmins>` section on the use
-    of this interface.
+    :ref:`Sysadmins <installation-configuration-sysadmins>` can also test the sending of
+    emails via the graphical sysadmin interface.
 
 .. data:: MAIL_NO_REPLY
 
