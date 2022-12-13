@@ -79,6 +79,7 @@ export default {
   methods: {
     toggleEdit() {
       this.editIdentifier = !this.editIdentifier;
+
       if (!this.editIdentifier) {
         this.identifier = this.generateIdentifier(this.input);
       }
@@ -89,6 +90,12 @@ export default {
       identifier = identifier.toLowerCase();
       identifier = identifier.replace(/[^a-z0-9-_ ]+/g, '');
       identifier = identifier.replace(/[ ]+/g, '-');
+
+      // When not editing, also collapse multiple hyphens/underscores.
+      if (!this.editIdentifier) {
+        identifier = identifier.replace(/[-]+/g, '-');
+        identifier = identifier.replace(/[_]+/g, '_');
+      }
 
       if (!this.editIdentifier && this.field.validation.max) {
         identifier = identifier.substring(0, this.field.validation.max);
