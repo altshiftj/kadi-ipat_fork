@@ -94,15 +94,15 @@ def validate_username(value):
     """Validate the format of a local username.
 
     Local usernames are restricted to lowercase alphanumeric characters with single
-    hyphens in between.
+    hyphens or underscores in between.
 
     :param value: The username string.
     :raises KadiValidationError: If the validation fails.
     """
-    if not re.match("^[a-z0-9](-?[a-z0-9]+)*$", value):
+    if not re.match("^[a-z0-9]([-_]?[a-z0-9]+)*$", value):
         raise KadiValidationError(
             _(
                 "Not a valid username, valid are alphanumeric characters with single"
-                " hyphens in between."
+                " hyphens or underscores in between."
             )
         )

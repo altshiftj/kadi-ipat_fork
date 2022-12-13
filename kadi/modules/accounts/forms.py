@@ -100,7 +100,10 @@ class NewUserForm(KadiForm):
             _validate_username,
         ],
         description=(
-            _l("Allowed are alphanumeric characters with single hyphens in between.")
+            _l(
+                "Allowed are alphanumeric characters with single hyphens or underscores"
+                " in between."
+            )
         ),
     )
 

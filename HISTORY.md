@@ -16,6 +16,8 @@
   directly replacing files via the API.
 * Ranges for numeric and date values specified in the generic record metadata
   search are now inclusive.
+* Local usernames may now also contain single underscores in between
+  alphanumeric characters.
 
 **Fixes**
 

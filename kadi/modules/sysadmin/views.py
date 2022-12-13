@@ -176,9 +176,9 @@ def manage_users():
             ):
                 success(_("User created successfully."))
 
-                # Manually reset all fields, as redirecting would also clear the
-                # generated password value.
-                form.username.data = form.email.data = form.displayname.data = ""
+                # Manually clear the form, as redirecting would also clear the generated
+                # password value.
+                form = NewUserForm(formdata=None)
             else:
                 danger(_("Error registering user."))
                 return redirect(url_for("sysadmin.manage_users"))
