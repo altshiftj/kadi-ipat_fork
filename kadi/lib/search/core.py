@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from collections import OrderedDict
-
 from elasticsearch.exceptions import ConnectionError as ElasticsearchConnectionError
 from elasticsearch.exceptions import ElasticsearchException
 from elasticsearch.exceptions import NotFoundError
@@ -119,10 +117,9 @@ class SearchableMixin:
         if response is None or not response.hits:
             return [], 0
 
-        hits = OrderedDict([(int(hit.meta.id), hit) for hit in response.hits])
-        ids = list(hits.keys())
-
+        ids = [int(hit.meta.id) for hit in response.hits]
         when = []
+
         for index, id in enumerate(ids):
             when.append((id, index))
 
@@ -300,12 +297,12 @@ def search_index(index, query=None, sort="_score", filter_ids=None, start=0, end
     :param start: (optional) The start index of the results to return.
     :param end: (optional) The end index of the results to return.
     :return: A response object as returned by the Elasticsearch DSL or ``None`` if the
-        request returned an error.
+        request returned an error. Note that only the metadata will be returned as part
+        of the search results, without any field data.
     :raises elasticsearch.exceptions.ConnectionError: If no connection could be
         established to Elasticsearch.
     """
     search = Search(using=es, index=index)
-    search = search.extra(track_total_hits=True)
 
     if query:
         search = search.query(query)
@@ -313,10 +310,11 @@ def search_index(index, query=None, sort="_score", filter_ids=None, start=0, end
     if filter_ids is not None:
         search = search.filter("ids", values=filter_ids)
 
-    sort = as_list(sort)
-
-    search = search.sort(*sort)
-    search = search[start:end]
+    search = (
+        search.sort(*as_list(sort))
+        .extra(track_total_hits=True)
+        .source(False)[start:end]
+    )
 
     try:
         response = search.execute()
