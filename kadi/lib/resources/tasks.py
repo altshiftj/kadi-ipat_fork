@@ -87,8 +87,7 @@ def start_publish_resource_task(
     :param user: (optional) The user who started the task. Defaults to the current user.
     :param force_locale: (optional) Flag indicating whether the current locale as
         returned by :func:`kadi.lib.web.get_locale` should be used inside the task. If
-        ``False``, the default locale will be used instead given by ``LOCALE_DEFAULT``
-        as configured in the application's configuration.
+        ``False``, the default locale will be used instead.
     :return: A tuple containing a flag whether a previous publishing task was already
         started by the given user (in which case no new task will be started) and either
         the new task object or ``None``, depending on whether the task was started
@@ -108,7 +107,7 @@ def start_publish_resource_task(
     if force_locale:
         locale = get_locale()
     else:
-        locale = current_app.config["LOCALE_DEFAULT"]
+        locale = const.LOCALE_DEFAULT
 
     return True, launch_task(
         "kadi.resources.publish_resource",

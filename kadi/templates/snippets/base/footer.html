@@ -43,7 +43,7 @@
     <div class="dropdown-menu dropdown-menu-right mb-3">
       <strong class="dropdown-header text-default">{% trans %}Select a language{% endtrans %}</strong>
       <div class="dropdown-divider mt-0"></div>
-      {% for locale, language in config["LOCALES"].items() %}
+      {% for locale, language in const.LOCALES.items() %}
         <a class="dropdown-item" href="?locale={{ locale }}">
           {{ language }}
           {% if locale == get_locale() %}

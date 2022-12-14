@@ -93,13 +93,12 @@ def get_locale():
 
     The ``locale`` query parameter of the current request will take precedence, followed
     by the locale cookie as configured by ``LOCALE_COOKIE_NAME`` in the application's
-    configuration and finally the default locale. The chosen locale has to be valid,
-    i.e. it has to be configured in the application's configuration in ``LOCALES``.
+    configuration and finally the default locale.
 
-    :return: The current locale. If no valid locale could be found, ``LOCALE_DEFAULT``
-        will be returned as configured in the application's configuration.
+    :return: The current locale. If no valid locale could be found, the default locale
+        will be returned.
     """
-    default_locale = current_app.config["LOCALE_DEFAULT"]
+    default_locale = const.LOCALE_DEFAULT
 
     if not has_request_context():
         return default_locale
@@ -113,7 +112,7 @@ def get_locale():
     else:
         locale = default_locale
 
-    if locale in current_app.config["LOCALES"]:
+    if locale in const.LOCALES:
         return locale
 
     return default_locale
@@ -122,17 +121,12 @@ def get_locale():
 def get_preferred_locale():
     """Get the preferred locale of the current user's client.
 
-    The preferred locale has to be valid, i.e. it has to be configured in the
-    application's configuration in ``LOCALES``.
-
-    :return: The preferred locale. If no matching locale could be found,
-        ``LOCALE_DEFAULT`` will be returned as configured in the application's
-        configuration.
+    :return: The preferred locale. If no matching locale could be found, the default
+        locale will be returned.
     """
-    default_locale = current_app.config["LOCALE_DEFAULT"]
-    locales = list(current_app.config["LOCALES"].keys())
-
-    return request.accept_languages.best_match(locales, default=default_locale)
+    return request.accept_languages.best_match(
+        list(const.LOCALES), default=const.LOCALE_DEFAULT
+    )
 
 
 def download_bytes(data, download_name, mimetype=None, as_attachment=True):

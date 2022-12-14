@@ -74,6 +74,18 @@ EXPORT_TYPES = {
 IMAGE_MIMETYPES = ["image/jpeg", "image/png"]
 
 
+# All locales that are currently available with corresponding titles.
+LOCALES = OrderedDict(
+    [
+        ("en", "English"),
+        ("de", "Deutsch"),
+    ]
+)
+
+# The default locale.
+LOCALE_DEFAULT = "en"
+
+
 # Preferred MIME type for CSV files.
 MIMETYPE_CSV = "text/csv"
 # Custom MIME type for dashboard files.

@@ -14,6 +14,7 @@
 from flask import current_app
 from flask_login import current_user
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.utils import flatten_list
 from kadi.plugins.core import run_hook
@@ -73,7 +74,7 @@ def get_plugin_frontend_translations():
     """
     translations = {}
 
-    for locale in current_app.config["LOCALES"]:
+    for locale in const.LOCALES:
         translations[locale] = {}
 
         try:

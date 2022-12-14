@@ -15,6 +15,7 @@ from urllib.parse import urlparse
 
 from flask import current_app
 
+import kadi.lib.constants as const
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.web import download_bytes
@@ -31,7 +32,7 @@ from kadi.lib.web import url_for
 def test_get_locale(client):
     """Test if determining the locale works correctly."""
     new_locale = "de"
-    default_locale = current_app.config["LOCALE_DEFAULT"]
+    default_locale = const.LOCALE_DEFAULT
 
     with client:
         # Outside a request context.

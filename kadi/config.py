@@ -13,7 +13,6 @@
 # limitations under the License.
 import os
 import socket
-from collections import OrderedDict
 
 from celery.schedules import crontab
 
@@ -147,18 +146,9 @@ class BaseConfig:
 
     LEGAL_NOTICE = ""
 
-    LOCALES = OrderedDict(
-        [
-            ("en", "English"),
-            ("de", "Deutsch"),
-        ]
-    )
-
     LOCALE_COOKIE_NAME = "locale"
 
     LOCALE_COOKIE_SECURE = False
-
-    LOCALE_DEFAULT = "en"
 
     MAIL_ERROR_LOGS = []
 
