@@ -13,38 +13,40 @@
    - limitations under the License. -->
 
 <template>
-  <div class="dropdown" :id="`dropdown-${id}`" :class="{'show': dropdownActive}">
-    <div class="input-group input-group-sm responsive-width" @click="showDropdown">
-      <input class="form-control custom-input" :placeholder="$t('Quick search')" v-model="query" ref="input">
+  <div class="dropdown" :id="`dropdown-${id}`" :class="{'active': dropdownActive}">
+    <div class="responsive-width input-group input-group-sm" @click="showDropdown">
+      <input class="custom-input form-control" :placeholder="$t('Quick search')" v-model="query" ref="input">
       <div class="input-group-append" v-if="query">
-        <button type="button" class="btn btn-sm clear-btn input-group-append-content" @click.stop="clearQuery">
+        <button type="button" class="input-group-append-content clear-btn btn btn-sm" @click.stop="clearQuery">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <div class="input-group-append" v-else>
-        <span class="search-btn input-group-text input-group-append-content">
+        <span class="input-group-append-content search-btn input-group-text">
           <i class="fa-solid fa-magnifying-glass fa-sm"></i>
         </span>
       </div>
     </div>
-    <div class="dropdown-menu responsive-width p-0 mt-2" :class="{'d-block': dropdownActive}">
+    <div class="responsive-width dropdown-menu p-0 mt-2" :class="{'d-block': dropdownActive}">
       <div v-if="initialized">
         <div class="px-2 my-1" v-if="items.length === 0">
-          <strong class="text-muted font-sm">{{ $t('No results.') }}</strong>
+          <strong class="font-sm text-muted">{{ $t('No results.') }}</strong>
         </div>
         <div v-for="(item, index) in items" :key="item._links.view" v-else>
           <a class="dropdown-item p-2" :href="item._links.view">
             <div class="d-flex justify-content-between">
-              <strong class="font-sm">@{{ item.identifier }}</strong>
-              <div>
+              <strong class="font-title">{{ item.title | truncate(50) }}</strong>
+              <div class="type">
                 <span class="badge badge-light border border-muted font-weight-normal ml-3">
                   {{ item.pretty_type }}
                 </span>
               </div>
             </div>
-            <small>
+            <span class="font-identifier">@{{ item.identifier }}</span>
+            <br>
+            <span class="font-timestamp text-muted">
               {{ $t('Last modified') }} <from-now :timestamp="item.last_modified"></from-now>
-            </small>
+            </span>
           </a>
           <div class="dropdown-divider m-0" v-if="index < items.length - 1"></div>
         </div>
@@ -64,11 +66,10 @@
   background-color: #1a252f;
   border: none;
   box-shadow: none;
-  cursor: pointer;
   -webkit-appearance: none;
 }
 
-.dropdown.show {
+.dropdown.active {
   .custom-input, .clear-btn, .search-btn {
     background-color: white !important;
   }
@@ -79,8 +80,16 @@
   word-break: break-all;
 }
 
-.font-sm {
+.font-identifier {
   font-size: 90%;
+}
+
+.font-timestamp {
+  font-size: 80%;
+}
+
+.font-title {
+  font-size: 95%;
 }
 
 .input-group-append-content {
@@ -96,6 +105,12 @@
 
   @media (min-width: 1200px) {
     width: 300px;
+  }
+}
+
+.type {
+  @media (max-width: 1200px) {
+    display: none;
   }
 }
 </style>
@@ -123,6 +138,7 @@ export default {
   methods: {
     search() {
       window.clearTimeout(this.searchTimeoutHandle);
+
       this.searchTimeoutHandle = window.setTimeout(() => {
         axios.get(`${this.endpoint}?query=${this.query}`)
           .then((response) => {

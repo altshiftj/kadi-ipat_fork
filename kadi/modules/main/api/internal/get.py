@@ -74,6 +74,7 @@ def quick_search(qparams):
     Currently used in the base navigation quick search. Supports resources of type
     :class:`.Record`, :class:`.Collection`, :class:`.Template` and :class:`.Group`.
     """
+    query = escape_like(qparams["query"])
     resource_queries = []
 
     for resource_type, resource_meta in RESOURCE_TYPES.items():
@@ -83,10 +84,14 @@ def quick_search(qparams):
             get_permitted_objects(current_user, "read", resource_type)
             .filter(
                 model.state == const.MODEL_STATE_ACTIVE,
-                model.identifier.ilike(f"%{escape_like(qparams['query'])}%"),
+                db.or_(
+                    model.title.ilike(f"%{query}%"),
+                    model.identifier.ilike(f"%{query}%"),
+                ),
             )
             .with_entities(
                 model.id,
+                model.title,
                 model.identifier,
                 model.last_modified.label("last_modified"),
                 db.literal(resource_type).label("type"),
