@@ -144,9 +144,12 @@ def kadi_get_translations_bundles(locale):
 
     Each bundle should consist of a dictionary, mapping the texts to translate to their
     corresponding translated values according to the given locale. This dictionary may
-    of course also be constructed by loading an external JSON file, containing the
-    actual translations. If a certain locale should be ignored, ``None`` can be returned
-    instead.
+    also be constructed by loading an external JSON file, containing the actual
+    translations.
+
+    If a certain locale should be ignored, ``None`` can be returned instead. The same
+    can be done to limit the translations to certain pages based on e.g. the current
+    endpoint (``request.endpoint``) or other requirements.
 
     The translations can then be used by calling the globally available ``$t`` function
     with the corresponding text to translate:

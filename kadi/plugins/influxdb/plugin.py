@@ -36,6 +36,7 @@ from kadi.plugins import json_error_response
 from kadi.plugins import json_response
 from kadi.plugins import url_for
 
+
 bp = Blueprint(
     PLUGIN_NAME,
     __name__,
@@ -43,6 +44,17 @@ bp = Blueprint(
     template_folder="templates",
     static_folder="static",
 )
+
+
+TRANSLATIONS = {
+    "de": {
+        "Configured globally": "Global konfiguriert",
+        "Database disabled or no access rights.": "Datenbank deaktiviert oder keine"
+        " Zugriffsrechte.",
+        "Name": "Name",
+        "Token": "Token",
+    }
+}
 
 
 @hookimpl
@@ -65,16 +77,10 @@ def kadi_get_scripts():
 
 @hookimpl
 def kadi_get_translations_bundles(locale):
-    translations = {
-        "de": {
-            "Configured globally": "Global konfiguriert",
-            "Database disabled or no access rights.": "Datenbank deaktiviert oder keine"
-            " Zugriffsrechte.",
-            "Name": "Name",
-            "Token": "Token",
-        }
-    }
-    return translations.get(locale)
+    if request.endpoint != "settings.manage_preferences":
+        return None
+
+    return TRANSLATIONS.get(locale)
 
 
 def _validate_instance_config(plugin_config, name):
