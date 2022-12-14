@@ -234,18 +234,22 @@ def setup_revisions():
     ``revision_class`` as well as a convenience property to retrieve the revisions in
     descending order of their timestamp as ``ordered_revisions``.
     """
+
+    # Make a copy of the keys as we might be adding new tables while iterating.
     for tablename in list(db.metadata.tables.keys()):
         model = get_class_by_tablename(tablename)
 
         if rgetattr(model, "Meta.revision", None) is not None:
-            classname = f"{model.__name__}Revision"
-            tablename = f"{model.__tablename__}_revision"
+            revision_classname = f"{model.__name__}Revision"
+            revision_tablename = f"{model.__tablename__}_revision"
 
-            # Stops SQLAlchemy from complaining on server reload.
-            if db.metadata.tables.get(tablename) is not None:
+            # Stops SQLAlchemy from complaining when the dev server is reloading.
+            if db.metadata.tables.get(revision_tablename) is not None:
                 return
 
-            revision_model = _make_revision_model(model, classname, tablename)
+            revision_model = _make_revision_model(
+                model, revision_classname, revision_tablename
+            )
 
             # Setup some convenience attributes.
             model.revision_class = revision_model

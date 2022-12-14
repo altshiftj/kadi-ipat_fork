@@ -84,7 +84,7 @@ def named_tuple(tuple_name, **kwargs):
     :param \**kwargs: The keys and values of the tuple.
     :return: The ``namedtuple`` instance.
     """
-    NamedTuple = namedtuple(tuple_name, list(kwargs.keys()))
+    NamedTuple = namedtuple(tuple_name, list(kwargs))
     return NamedTuple(*list(kwargs.values()))
 
 

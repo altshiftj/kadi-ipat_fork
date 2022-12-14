@@ -42,7 +42,7 @@ def get_custom_mimetype(file, base_mimetype):
 
             if (
                 isinstance(data, dict)
-                and len(data.keys()) <= 3
+                and len(data) <= 3
                 and isinstance(data.get("nodes"), list)
                 and isinstance(data.get("connections"), list)
             ):

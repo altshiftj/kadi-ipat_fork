@@ -73,9 +73,9 @@ def check_requirements():
         if package in requirements:
             requirements[package]["latest"] = parts[2]
 
-    # Remove all packages that are already up to date. Use a copy of the keys so we can
+    # Remove all packages that are already up to date. Make a copy of the keys so we can
     # mutate the requirements while iterating.
-    for package in list(requirements.keys()):
+    for package in list(requirements):
         requirement_meta = requirements[package]
 
         if (

@@ -68,7 +68,7 @@ def login():
     if current_user.is_authenticated:
         return redirect(url_for("main.index"))
 
-    providers = list(current_app.config["AUTH_PROVIDERS"].keys())
+    providers = list(current_app.config["AUTH_PROVIDERS"])
     forms = []
 
     for provider in providers:

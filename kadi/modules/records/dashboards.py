@@ -36,7 +36,7 @@ def get_custom_mimetype(file, base_mimetype):
 
         if (
             isinstance(data, dict)
-            and len(data.keys()) <= 2
+            and len(data) <= 2
             and isinstance(data.get("name"), str)
             and isinstance(data.get("panels"), list)
         ):
