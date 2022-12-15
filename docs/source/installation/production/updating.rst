@@ -15,7 +15,7 @@ Preparations
     application.
 
 **Before performing the update**, it is highly recommended to take a look at the
-:ref:`update notes <installation-production-update-notes>` below to be informed about
+:ref:`update notes <installation-production-updating-notes>` below to be informed about
 any new installation requirements or other changes between versions. The current version
 that a |kadi| installation uses can be retrieved in various ways:
 
@@ -35,11 +35,13 @@ Please also check whether any third party :ref:`plugins <installation-plugins>` 
 be used are still compatible with the new |kadi| version to be installed, as plugin hook
 specifications and APIs of |kadi| that a plugin might use are subject to change.
 
+.. _installation-production-updating-performing:
+
 Performing the update
 ---------------------
 
-When updating |kadi|, it is recommended to first stop the celery services as well as the
-web and application server:
+When updating |kadi|, it is recommended to first stop the web and application server as
+well as the celery services:
 
 .. code-block:: bash
 
@@ -81,7 +83,7 @@ refer to the instructions about :ref:`using different Python versions
 <installation-production-python-updating>`, as the described update steps should be the
 same even when not compiling Python from source.
 
-.. _installation-production-update-notes:
+.. _installation-production-updating-notes:
 
 Update notes
 ------------
@@ -136,20 +138,13 @@ Version 0.19.0
 
   .. code-block:: bash
 
-      sudo systemctl stop kadi-celery kadi-celerybeat # Stop the celery services
-      sudo systemctl stop apache2 uwsgi               # Stop all other services
-      sudo systemctl disable uwsgi                    # Disable the old uWSGI service
-      sudo apt install libpcre3-dev                   # Install an additional dependency needed to install uWSGI
+      sudo systemctl stop apache2 uwsgi kadi-celery kadi-celerybeat # Stop all services
+      sudo systemctl disable uwsgi                                  # Disable the old uWSGI service
+      sudo apt install libpcre3-dev                                 # Install an additional dependency needed to install uWSGI
 
   Simply disabling the existing service should be sufficient. Afterwards, the new
-  version of uWSGI can be installed via pip by updating the application code:
-
-  .. code-block:: bash
-
-      sudo su - kadi            # Switch to the kadi user
-      pip install -U pip        # Make sure the newest version of pip is being used
-      pip install -U kadi[prod] # Update the application code
-      kadi db upgrade           # Upgrade the database schema
+  version of uWSGI can be installed via pip by simply updating the application code
+  :ref:`as usual <installation-production-updating-performing>`.
 
   To generate a basic configuration for uWSGI, the Kadi CLI can be used:
 

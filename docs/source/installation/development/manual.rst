@@ -245,5 +245,5 @@ again:
     kadi i18n compile     # Recompile any new backend translations
 
 While mainly intended for productive installations, it is also recommended to take a
-look at the :ref:`update notes <installation-production-update-notes>`, since some of
+look at the :ref:`update notes <installation-production-updating-notes>`, since some of
 the listed changes may also be relevant for development environments.

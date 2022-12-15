@@ -103,5 +103,5 @@ existing images of other services, which can both be done by running ``run_docke
 again as described above.
 
 While mainly intended for productive installations, it is also recommended to take a
-look at the :ref:`update notes <installation-production-update-notes>`, since some of
+look at the :ref:`update notes <installation-production-updating-notes>`, since some of
 the listed changes may also be relevant for development environments.
