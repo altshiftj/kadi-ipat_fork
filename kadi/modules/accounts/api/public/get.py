@@ -180,14 +180,15 @@ def _get_user_resources(resource_type, user_id, page, per_page, qparams):
         resource_viewer, "read", resource_type, check_defaults=not qparams["shared"]
     ).with_entities(model.id)
 
+    filter_term = escape_like(qparams["filter"])
     paginated_resources = (
         model.query.filter(
             model.state == const.MODEL_STATE_ACTIVE,
             model.user_id == resource_creator.id,
             model.id.in_(object_ids_query),
             db.or_(
-                model.title.ilike(f"%{escape_like(qparams['filter'])}%"),
-                model.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
+                model.title.ilike(f"%{filter_term}%"),
+                model.identifier.ilike(f"%{filter_term}%"),
             ),
         )
         .order_by(model.last_modified.desc())
@@ -342,11 +343,12 @@ def get_user_groups(id, page, per_page, qparams):
             ),
         )
 
+    filter_term = escape_like(qparams["filter"])
     paginated_groups = (
         user_groups.filter(
             db.or_(
-                Group.title.ilike(f"%{escape_like(qparams['filter'])}%"),
-                Group.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
+                Group.title.ilike(f"%{filter_term}%"),
+                Group.identifier.ilike(f"%{filter_term}%"),
             )
         )
         .order_by(Group.last_modified.desc())

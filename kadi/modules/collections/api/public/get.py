@@ -177,11 +177,12 @@ def get_collection_records(id, page, per_page, qparams):
             Record, collection.records, actions=qparams["action"]
         )
 
+    filter_term = escape_like(qparams["filter"])
     paginated_records = (
         records_query.filter(
             db.or_(
-                Record.title.ilike(f"%{escape_like(qparams['filter'])}%"),
-                Record.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
+                Record.title.ilike(f"%{filter_term}%"),
+                Record.identifier.ilike(f"%{filter_term}%"),
             ),
         )
         .order_by(Record.last_modified.desc())
@@ -224,12 +225,13 @@ def get_child_collections(id, page, per_page, qparams):
     """Get the child collections of the collection specified by the given *id*."""
     collection = Collection.query.get_active_or_404(id)
 
+    filter_term = escape_like(qparams["filter"])
     paginated_collections = (
         get_linked_resources(Collection, collection.children, actions=qparams["action"])
         .filter(
             db.or_(
-                Collection.title.ilike(f"%{escape_like(qparams['filter'])}%"),
-                Collection.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
+                Collection.title.ilike(f"%{filter_term}%"),
+                Collection.identifier.ilike(f"%{filter_term}%"),
             ),
         )
         .order_by(Collection.last_modified.desc())

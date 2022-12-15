@@ -300,6 +300,7 @@ def get_permitted_files(filter_term="", record_id=None, user=None):
     """
     user = user if user is not None else current_user
 
+    filter_term = escape_like(filter_term)
     record_ids_filter = []
 
     if record_id is not None:
@@ -318,8 +319,8 @@ def get_permitted_files(filter_term="", record_id=None, user=None):
         File.state == FileState.ACTIVE,
         Record.id.in_(record_ids_filter),
         db.or_(
-            File.name.ilike(f"%{escape_like(filter_term)}%"),
-            Record.identifier.ilike(f"%{escape_like(filter_term)}%"),
+            File.name.ilike(f"%{filter_term}%"),
+            Record.identifier.ilike(f"%{filter_term}%"),
         ),
     )
 

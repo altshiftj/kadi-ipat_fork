@@ -118,6 +118,7 @@ def select_users(qparams):
     with multiple identities are only returned once, using their latest identity, and
     merged users are always excluded, as they do not have any identities anymore.
     """
+    filter_term = escape_like(qparams["term"])
     excluded_ids = qparams["exclude"]
     resource_type = qparams["resource_type"]
     resource_id = qparams["resource_id"]
@@ -146,8 +147,8 @@ def select_users(qparams):
                 User.state == UserState.ACTIVE,
                 User.id.notin_(excluded_ids),
                 db.or_(
-                    model.displayname.ilike(f"%{escape_like(qparams['term'])}%"),
-                    model.username.ilike(f"%{escape_like(qparams['term'])}%"),
+                    model.displayname.ilike(f"%{filter_term}%"),
+                    model.username.ilike(f"%{filter_term}%"),
                 ),
             )
             .with_entities(

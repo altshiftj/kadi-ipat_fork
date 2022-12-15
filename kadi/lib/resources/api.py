@@ -247,13 +247,14 @@ def get_selected_resources(
     user = user if user is not None else current_user
 
     object_name = model.__tablename__
+    filter_term = escape_like(filter_term)
 
     resources_query = get_permitted_objects(user, "read", object_name).filter(
         model.state == const.MODEL_STATE_ACTIVE,
         model.id.notin_(exclude),
         db.or_(
-            model.title.ilike(f"%{escape_like(filter_term)}%"),
-            model.identifier.ilike(f"%{escape_like(filter_term)}%"),
+            model.title.ilike(f"%{filter_term}%"),
+            model.identifier.ilike(f"%{filter_term}%"),
         ),
     )
 
@@ -348,7 +349,9 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
         of user roles.
     """
     user = user if user is not None else current_user
+
     object_name = resource.__class__.__tablename__
+    filter_term = escape_like(filter_term)
 
     group_ids_query = get_permitted_objects(user, "read", "group").with_entities(
         Group.id
@@ -357,8 +360,8 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
     # Already filtered for active groups.
     group_roles_query = get_group_roles(object_name, object_id=resource.id).filter(
         db.or_(
-            Group.title.ilike(f"%{escape_like(filter_term)}%"),
-            Group.identifier.ilike(f"%{escape_like(filter_term)}%"),
+            Group.title.ilike(f"%{filter_term}%"),
+            Group.identifier.ilike(f"%{filter_term}%"),
         )
     )
 

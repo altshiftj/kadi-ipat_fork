@@ -274,17 +274,19 @@ def get_record_links(id, page, per_page, qparams):
 
     schema = RecordLinkSchema(current_record=record, many=True, exclude=[excluded_attr])
 
+    filter_term = escape_like(qparams["filter"])
     paginated_record_links = (
         record_links.filter(
             db.or_(
-                RecordLink.name.ilike(f"%{escape_like(qparams['filter'])}%"),
-                Record.title.ilike(f"%{escape_like(qparams['filter'])}%"),
-                Record.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
+                RecordLink.name.ilike(f"%{filter_term}%"),
+                Record.title.ilike(f"%{filter_term}%"),
+                Record.identifier.ilike(f"%{filter_term}%"),
             ),
         )
         .order_by(RecordLink.created_at.desc())
         .paginate(page=page, per_page=per_page, error_out=False)
     )
+
     data = {
         "items": schema.dump(paginated_record_links),
         **create_pagination_data(
@@ -340,17 +342,19 @@ def get_record_collections(id, page, per_page, qparams):
     """Get the collections the record specified by the given *id* is part of."""
     record = Record.query.get_active_or_404(id)
 
+    filter_term = escape_like(qparams["filter"])
     paginated_collections = (
         get_linked_resources(Collection, record.collections, actions=qparams["action"])
         .filter(
             db.or_(
-                Collection.title.ilike(f"%{escape_like(qparams['filter'])}%"),
-                Collection.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
+                Collection.title.ilike(f"%{filter_term}%"),
+                Collection.identifier.ilike(f"%{filter_term}%"),
             ),
         )
         .order_by(Collection.last_modified.desc())
         .paginate(page=page, per_page=per_page, error_out=False)
     )
+
     data = {
         "items": CollectionSchema(many=True, linked_record=record).dump(
             paginated_collections

@@ -78,12 +78,15 @@ def get_licenses(filter_term=""):
         their title or name.
     :return: The licenses as query, ordered by their title in ascending order.
     """
-    return License.query.filter(
+    filter_term = escape_like(filter_term)
+    licenses_query = License.query.filter(
         db.or_(
-            License.title.ilike(f"%{escape_like(filter_term)}%"),
-            License.name.ilike(f"%{escape_like(filter_term)}%"),
+            License.title.ilike(f"%{filter_term}%"),
+            License.name.ilike(f"%{filter_term}%"),
         )
     ).order_by(License.title)
+
+    return licenses_query
 
 
 def get_favorite_resources(max_items=6, user=None):

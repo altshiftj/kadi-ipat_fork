@@ -93,14 +93,15 @@ def get_filtered_user_ids(filter_term):
         or display name.
     :return: The filtered user IDs as query.
     """
+    filter_term = escape_like(filter_term)
     identity_queries = []
 
     for provider_config in current_app.config["AUTH_PROVIDERS"].values():
         model = provider_config["identity_class"]
         identities_query = model.query.filter(
             db.or_(
-                model.displayname.ilike(f"%{escape_like(filter_term)}%"),
-                model.username.ilike(f"%{escape_like(filter_term)}%"),
+                model.displayname.ilike(f"%{filter_term}%"),
+                model.username.ilike(f"%{filter_term}%"),
             ),
         ).with_entities(model.user_id.label("id"))
 

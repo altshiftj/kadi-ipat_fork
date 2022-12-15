@@ -241,14 +241,15 @@ def _get_group_resources(resource_type, group_id, page, per_page, qparams):
         current_user, "read", resource_type
     ).with_entities(model.id)
 
+    filter_term = escape_like(qparams["filter"])
     paginated_resources = (
         model.query.filter(
             model.state == const.MODEL_STATE_ACTIVE,
             model.id.in_(group_object_ids_query),
             model.id.in_(user_object_ids_query),
             db.or_(
-                model.title.ilike(f"%{escape_like(qparams['filter'])}%"),
-                model.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
+                model.title.ilike(f"%{filter_term}%"),
+                model.identifier.ilike(f"%{filter_term}%"),
             ),
         )
         .order_by(model.last_modified.desc())
