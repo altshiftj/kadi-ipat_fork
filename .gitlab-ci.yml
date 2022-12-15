@@ -8,10 +8,12 @@ default:
   image: python:3.10-bullseye
   before_script:
     # Always set up the Kadi config file, in case it is needed.
-    - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" > /.config.py
-    - export KADI_CONFIG_FILE="/.config.py"
+    - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" > /kadi.py
+    - export KADI_CONFIG_FILE="/kadi.py"
+    # Retrieve the tox version to install from "requirements.dev.txt".
+    - TOX_VERSION=$(grep -oP "tox==\K.*" requirements.dev.txt)
     # If pip is available, update it and install tox.
-    - command -v pip > /dev/null && pip install -U pip && pip install tox
+    - command -v pip > /dev/null && pip install -U pip && pip install tox==${TOX_VERSION}
     # If npm is available, install all packages listed in "package.json".
     - command -v npm > /dev/null && npm install
 
