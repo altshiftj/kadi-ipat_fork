@@ -26,6 +26,7 @@
 * Fixed the MIME type of XML files sometimes being detected incorrectly.
 * Fixed the exact match toggle for string values in the generic record metadata
   search.
+* Fixed the ordering of tags in record templates sometimes being inconsistent.
 
 ## 0.30.1 (2022-11-29)
 

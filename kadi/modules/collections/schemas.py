@@ -124,7 +124,7 @@ class CollectionSchema(KadiSchema):
     @post_load
     def _post_load(self, data, **kwargs):
         if "tags" in data:
-            data["tags"] = list({tag["name"] for tag in data["tags"]})
+            data["tags"] = sorted(list({tag["name"] for tag in data["tags"]}))
 
         return data
 

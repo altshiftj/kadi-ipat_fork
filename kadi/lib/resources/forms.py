@@ -32,7 +32,8 @@ class TagsField(DynamicMultiSelectField):
     """Custom dynamic multi select field for tagging resources.
 
     Tags must not be empty, are automatically converted to lowercase and whitespaces are
-    stripped and normalized. Additionally, duplicate tags are filtered out.
+    stripped and normalized. Additionally, the result will be sorted and duplicate tags
+    will be filtered out.
 
     :param max_len: (optional) The maximum length of each tag.
     """
@@ -67,7 +68,7 @@ class TagsField(DynamicMultiSelectField):
             if value not in data:
                 data.append(value)
 
-        self.data = data
+        self.data = sorted(data)
 
 
 class RolesField(JSONField):

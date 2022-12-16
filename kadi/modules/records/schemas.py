@@ -146,7 +146,7 @@ class RecordSchema(KadiSchema):
             data["license"] = data["license"]["name"]
 
         if "tags" in data:
-            data["tags"] = list({tag["name"] for tag in data["tags"]})
+            data["tags"] = sorted(list({tag["name"] for tag in data["tags"]}))
 
         return data
 

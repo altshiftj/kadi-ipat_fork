@@ -27,6 +27,10 @@ from kadi.modules.templates.schemas import TemplateSchema
             {"title": "", "identifier": ""},
         ),
         (
+            {"tags": [" B ", "a", "c   d", "A"]},
+            {"tags": ["a", "b", "c d"]},
+        ),
+        (
             {
                 "title": "test",
                 "identifier": "test",

@@ -24,7 +24,7 @@ from kadi.lib.resources.forms import TagsField
     "data,is_valid,result",
     [
         (None, True, []),
-        ({"test": [" A ", "a", "a   b"]}, True, ["a", "a b"]),
+        ({"test": [" B ", "a", "c   d", "A"]}, True, ["a", "b", "c d"]),
         ({"test": ["abcd"]}, False, "Tags cannot be longer than 3 characters."),
         ({"test": [" "]}, False, "Tags must not be empty."),
     ],
