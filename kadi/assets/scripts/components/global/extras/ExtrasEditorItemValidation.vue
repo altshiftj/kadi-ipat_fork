@@ -15,37 +15,43 @@
 <template>
   <div class="card mt-1 mr-2">
     <div class="form-row align-items-center my-2 mx-1">
-      <div class="col-sm-2 text-muted mb-2 mb-sm-0">{{ $t('Required') }}</div>
-      <div class="col-sm-10">
+      <div class="col-md-2 text-muted mb-2 mb-md-0">{{ $t('Required') }}</div>
+      <div class="col-md-10">
         <input type="checkbox" class="align-middle" v-model="required">
       </div>
     </div>
     <div class="form-row align-items-center my-2 mx-1" v-if="['str', 'int', 'float'].includes(type)">
-      <div class="col-sm-2 text-muted mb-2 mb-sm-0">{{ $t('Options') }}</div>
-      <div class="col-sm-10">
-        <div class="form-row"
-             :class="{'mb-2': index < options.length - 1}"
-             :key="option.id"
-             v-for="(option, index) in options">
-          <div class="col-sm-10 mb-1 mb-sm-0">
-            <input class="form-control form-control-sm"
-                   :value="option.value"
-                   @change="changeOption(option, $event.target.value)">
+      <div class="col-md-2 text-muted mb-2 mb-md-0">{{ $t('Options') }}</div>
+      <div class="col-md-10">
+        <vue-draggable handle=".sort-handle" :list="options" :force-fallback="true" @end="endDrag">
+          <div class="form-row my-1" :key="option.id" v-for="(option, index) in options">
+            <div class="col-md-10 mb-1 mb-md-0">
+              <input class="form-control form-control-sm"
+                     :value="option.value"
+                     @change="changeOption(option, $event.target.value)">
+            </div>
+            <div class="col-md-2 btn-group btn-group-sm">
+              <button type="button" class="btn btn-light" tabindex="-1" @click="addOption(null, index)">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+              <button type="button"
+                      class="btn btn-light"
+                      tabindex="-1"
+                      @click="removeOption(index)"
+                      v-if="options.length > 1">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+              <span class="btn btn-sm btn-light disabled sort-handle" tabindex="-1">
+                <i class="fa-solid fa-bars"></i>
+              </span>
+            </div>
           </div>
-          <div class="col-sm-2 btn-group btn-group-sm">
-            <button type="button" class="btn btn-light" @click="addOption(null, index)">
-              <i class="fa-solid fa-plus"></i>
-            </button>
-            <button type="button" class="btn btn-light" @click="removeOption(index)" v-if="options.length > 1">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-          </div>
-        </div>
+        </vue-draggable>
       </div>
     </div>
     <div class="form-row align-items-center my-2 mx-1" v-if="['int', 'float'].includes(type)">
-      <div class="col-sm-2 text-muted mb-2 mb-sm-0">{{ $t('Range') }}</div>
-      <div class="col-sm-10">
+      <div class="col-md-2 text-muted mb-2 mb-md-0">{{ $t('Range') }}</div>
+      <div class="col-md-10">
         <div class="d-flex justify-content-between">
           <div class="input-group input-group-sm mr-1">
             <div class="input-group-prepend cursor-default">
@@ -65,8 +71,23 @@
   </div>
 </template>
 
+<style lang="scss" scoped>
+.sort-handle {
+  cursor: pointer;
+
+  &:hover {
+    background-color: white;
+  }
+}
+</style>
+
 <script>
+import VueDraggable from 'vuedraggable';
+
 export default {
+  components: {
+    VueDraggable,
+  },
   data() {
     return {
       initialized: false,
@@ -146,6 +167,7 @@ export default {
     },
     removeOption(index) {
       const option = this.options.splice(index, 1)[0];
+
       if (option.value !== null) {
         this.updateValidation();
       }
@@ -172,6 +194,11 @@ export default {
       this.range[prop] = newValue;
 
       if (updateValidation && prevValue !== newValue) {
+        this.updateValidation();
+      }
+    },
+    endDrag(e) {
+      if (e.oldIndex !== e.newIndex) {
         this.updateValidation();
       }
     },

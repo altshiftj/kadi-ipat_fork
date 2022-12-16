@@ -121,6 +121,7 @@
           <div class="input-group-append" v-if="!isNestedType && showValidation">
             <button type="button"
                     class="input-group-text btn"
+                    tabindex="-1"
                     :class="{'toggle-active': extra.editValidation}"
                     :title="$t('Toggle validation')"
                     @click="editValidation">
