@@ -87,14 +87,17 @@ export default {
     generateIdentifier(value) {
       let identifier = value;
 
+      // Lowercase all characters, replace invalid ones and replace spaces with hyphens.
       identifier = identifier.toLowerCase();
-      identifier = identifier.replace(/[^a-z0-9-_ ]+/g, '');
-      identifier = identifier.replace(/[ ]+/g, '-');
+      identifier = identifier.replace(/[^a-z0-9-_ ]+/g, '').replace(/[ ]+/g, '-');
 
-      // When not editing, also collapse multiple hyphens/underscores.
+      // When not editing, also collapse multiple hyphens/underscores and remove trailing hyphens/underscores.
       if (!this.editIdentifier) {
-        identifier = identifier.replace(/[-]+/g, '-');
-        identifier = identifier.replace(/[_]+/g, '_');
+        identifier = identifier
+          .replace(/[-]+/g, '-')
+          .replace(/[_]+/g, '_')
+          .replace(/^[-_]+/g, '')
+          .replace(/[-_]+$/g, '');
       }
 
       if (!this.editIdentifier && this.field.validation.max) {
