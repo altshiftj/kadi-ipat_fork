@@ -22,20 +22,24 @@
 
     <div v-if="!inEditMode" class="row">
       <div class="col-md-8">
-        <div v-if="isEditable">
-          <button class="btn btn-sm btn-primary my-1" @click="newDashboard">
-            <i class="fa-solid fa-plus"></i>
-            {{ $t('New') }}
-          </button>
-          <button class="btn btn-sm btn-primary my-1" v-if="selectedDashboardFile" @click="enterEditMode">
-            <i class="fa-solid fa-pencil"></i>
-            {{ $t('Edit') }}
-          </button>
-          <button class="btn btn-sm btn-primary my-1" v-if="selectedDashboardFile" @click="deleteDashboard">
-            <i class="fa-solid fa-trash"></i>
-            {{ $t('Delete') }}
-          </button>
-        </div>
+        <button class="btn btn-sm btn-primary my-1" :disabled="!isEditable" @click="newDashboard">
+          <i class="fa-solid fa-plus"></i>
+          {{ $t('New') }}
+        </button>
+        <button class="btn btn-sm btn-primary my-1"
+                :disabled="!isEditable"
+                v-if="selectedDashboardFile"
+                @click="enterEditMode">
+          <i class="fa-solid fa-pencil"></i>
+          {{ $t('Edit') }}
+        </button>
+        <button class="btn btn-sm btn-primary my-1"
+                :disabled="!isEditable"
+                v-if="selectedDashboardFile"
+                @click="deleteDashboard">
+          <i class="fa-solid fa-trash"></i>
+          {{ $t('Delete') }}
+        </button>
       </div>
 
       <div class="col-md-4 d-flex align-items-center">

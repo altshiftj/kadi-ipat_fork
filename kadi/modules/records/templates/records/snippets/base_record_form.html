@@ -29,7 +29,8 @@
 {% if record %}
   <markdown-field :field="{{ form.description }}"
                   link-endpoint="{{ url_for('api.select_files', order_by_record=record.id) }}"
-                  image-endpoint="{{ url_for('api.select_files', order_by_record=record.id, mimetype=const.IMAGE_MIMETYPES) }}">
+                  image-endpoint="{{ url_for('api.select_files', order_by_record=record.id,
+                                             mimetype=const.IMAGE_MIMETYPES) }}">
   </markdown-field>
 {% else %}
   <markdown-field :field="{{ form.description }}"
