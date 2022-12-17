@@ -33,6 +33,7 @@
   search are now inclusive.
 * Local usernames may now also contain single underscores in between
   alphanumeric characters.
+* The quick search now also allows filtering by title.
 * Made the generic record metadata validation options sortable via the GUI.
 
 **Fixes**
