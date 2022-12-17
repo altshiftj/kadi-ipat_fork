@@ -107,7 +107,7 @@
                   v-if="hasOptions"
                   @change="changeValue($event.target.value)">
             <option value=""></option>
-            <option :value="option" :key="i" v-for="(option, i) in extra.validation.value.options">{{ option }}</option>
+            <option :value="option" v-for="option in extra.validation.value.options" :key="option">{{ option }}</option>
           </select>
           <!-- Template input for nested types, if an endpoint is supplied. -->
           <dynamic-selection container-classes="select2-single-sm font-italic"

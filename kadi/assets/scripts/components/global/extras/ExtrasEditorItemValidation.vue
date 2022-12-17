@@ -178,7 +178,15 @@ export default {
       // value ('newValue') is the same as before.
       option.value = value;
 
-      const newValue = this.convertValue(value);
+      let newValue = this.convertValue(value);
+
+      // Check if this option already exists and reset the new value if so.
+      const index = this.options.findIndex((o) => o.value === newValue && o.id !== option.id);
+
+      if (index !== -1) {
+        newValue = null;
+      }
+
       option.value = newValue;
 
       if (updateValidation && prevValue !== newValue) {

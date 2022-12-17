@@ -136,7 +136,7 @@ def test_stream_files(dummy_file, dummy_record):
         (
             b"""
             <foo name="bar">
-                <baz"></param>
+                <baz></baz>
             </foo>
             """,
             None,
