@@ -1,5 +1,12 @@
 # Release history
 
+## 0.32.0 (Unreleased)
+
+**Fixes**
+
+* Empty values are not clamped to a valid value anymore when changing the range
+  validation of the generic record metadata editor.
+
 ## 0.31.0 (2022-12-17)
 
 **Additions**

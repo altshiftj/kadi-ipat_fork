@@ -308,14 +308,26 @@ def test_extras_jsonb(dummy_record):
             None,
             False,
         ),
-        # Combination of required and range validation.
+        # Combination of range and required validation.
         (
             {
                 "type": "float",
                 "key": "test",
                 "value": 2.0,
                 "unit": None,
-                "validation": {"required": True, "range": {"min": 1.1, "max": None}},
+                "validation": {"range": {"min": 1.1, "max": None}, "required": True},
+            },
+            None,
+            False,
+        ),
+        # Combination of range and options validation.
+        (
+            {
+                "type": "float",
+                "key": "test",
+                "value": 1.5,
+                "unit": None,
+                "validation": {"range": {"min": 1.0, "max": 2.0}, "options": [1.5]},
             },
             None,
             False,

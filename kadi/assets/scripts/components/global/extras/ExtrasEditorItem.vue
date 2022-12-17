@@ -459,14 +459,17 @@ export default {
       this.extra.validation.value = validation;
 
       // Apply the validation to the current value, if applicable.
-      if (this.hasOptions) {
-        const options = this.extra.validation.value.options;
+      if (this.extra.value.value) {
+        if (this.hasOptions) {
+          const options = this.extra.validation.value.options;
 
-        if (!options.includes(this.extra.value.value)) {
-          this.extra.value.value = null;
+          if (!options.includes(this.extra.value.value)) {
+            this.extra.value.value = null;
+          }
         }
+
+        this.extra.value.value = this.clampRangeValue(this.extra.value.value);
       }
-      this.extra.value.value = this.clampRangeValue(this.extra.value.value);
 
       this.$emit('save-checkpoint');
     },
