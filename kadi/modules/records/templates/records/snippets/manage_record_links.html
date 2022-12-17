@@ -15,10 +15,35 @@
 <submission-form>
   {{ render_csrf() }}
 
+  <div v-if="selectedRecord">
+    <div class="card bg-light">
+      <div class="card-header py-1">
+        <strong>{% trans %}Link preview{% endtrans %}</strong>
+      </div>
+      <div class="card-body py-2">
+        <div class="row d-flex align-items-center">
+          <div class="col-sm-5">
+            <em v-if="linkDirection === 'out'">{$ currentRecord $}</em>
+            <span v-else>{$ selectedRecord $}</span>
+          </div>
+          <div class="col-sm-2 d-sm-flex justify-content-center">
+            <i class="fa-solid fa-right-long fa-xl"></i>
+          </div>
+          <div class="col-sm-5 d-sm-flex justify-content-end">
+            <span v-if="linkDirection === 'out'">{$ selectedRecord $}</span>
+            <em v-else>{$ currentRecord $}</em>
+          </div>
+        </div>
+      </div>
+    </div>
+    <hr>
+  </div>
   <dynamic-select-field placeholder="{% trans %}Search for records{% endtrans %}"
                         endpoint="{{ url_for('api.select_records') }}"
                         :field="{{ record_form.record }}"
-                        :request-params="{action: 'link', exclude: {{ record.id }}}">
+                        :request-params="{action: 'link', exclude: {{ record.id }}}"
+                        @select="selectedRecord = $event.text"
+                        @unselect="selectedRecord = null">
   </dynamic-select-field>
   <dynamic-select-field endpoint="{{ url_for('api.select_link_names') }}"
                         placeholder="{% trans %}Enter or search for a name{% endtrans %}"
@@ -26,7 +51,7 @@
                         :tags="true">
   </dynamic-select-field>
   <text-field :field="{{ record_form.term }}"></text-field>
-  <select-field :field="{{ record_form.link_direction }}"></select-field>
+  <select-field :field="{{ record_form.link_direction }}" @select="linkDirection = $event"></select-field>
   <submit-field :field="{{ record_form.submit }}"></submit-field>
 </submission-form>
 <hr>

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-12-13 09:57+0100\n"
+"POT-Creation-Date: 2022-12-17 13:32+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1318,6 +1318,9 @@ msgstr "Collections verlinken"
 
 msgid "Link direction"
 msgstr "Linkrichtung"
+
+msgid "Link preview"
+msgstr "Linkvorschau"
 
 msgid "Link record"
 msgstr "Record verlinken"

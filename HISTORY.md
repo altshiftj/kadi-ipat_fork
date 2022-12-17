@@ -9,6 +9,8 @@
   range of numeric values.
 * Added a new configuration key `WORKFLOW_FEATURES` to enable workflow-related
   functionality independent of experimental features.
+* Added a small preview when linking records to help with determining the
+  desired link direction.
 
 **Changes**
 
