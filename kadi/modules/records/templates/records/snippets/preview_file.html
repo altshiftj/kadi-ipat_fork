@@ -47,7 +47,10 @@
   <markdown-viewer :lines="previewData.data.lines" :encoding="previewData.data.encoding"></markdown-viewer>
 </div>
 <div v-if="previewData.type === 'pdf'">
-  <builtin-viewer :preview-type="previewData.type" :url="previewData.data" :file-size="{{ file.size }}">
+  <builtin-viewer :preview-type="previewData.type"
+                  :url="previewData.data"
+                  :file-size="{{ file.size }}"
+                  :max-file-size="{{ config['PREVIEW_MAX_SIZE'] }}">
   </builtin-viewer>
 </div>
 <div v-if="previewData.type === 'stl'">
