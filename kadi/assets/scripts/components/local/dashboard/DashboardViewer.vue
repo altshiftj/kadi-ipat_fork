@@ -46,7 +46,6 @@
                            @select="selectDashboard">
         </dynamic-selection>
       </div>
-
     </div>
 
     <div class="row" v-if="inEditMode">
@@ -71,35 +70,34 @@
 
       <div class="col-md-4 d-flex align-items-center">
         <span class="text-muted mr-2">Name:</span>
-        <input class="form-control form-control-sm" v-model="activeDashboard.name" />
+        <input class="form-control form-control-sm" v-model="activeDashboard.name">
       </div>
 
-      <div class="col-md-2 d-md-flex justify-content-end">
-        <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">
-          {{ $t('Add panel') }}
-        </button>
-        <div class="dropdown-menu">
-          <a v-for="(availablePanel, i) in availablePanels"
-             :key="i"
-             class="dropdown-item"
-             href="#"
-             @click="addPanel(availablePanel)">
-            {{ availablePanel.name }}
-          </a>
+      <div class="col-md-2 d-md-flex align-items-center justify-content-end">
+        <div class="dropdown">
+          <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">
+            {{ $t('Add panel') }}
+          </button>
+          <div class="dropdown-menu">
+            <a v-for="(availablePanel, i) in availablePanels"
+               :key="i"
+               class="dropdown-item"
+               href="#"
+               @click="addPanel(availablePanel)">
+              {{ availablePanel.name }}
+            </a>
+          </div>
         </div>
       </div>
     </div>
 
     <hr>
 
-    <div class="dashboard-content d-flex justify-content-center align-items-center" v-if="state === 'empty'">
-      {{ $t('No dashboard selected.') }}
-    </div>
-    <div class="dashboard-content d-flex justify-content-center align-items-center" v-else-if="state === 'loading'">
-      <i class="fa-solid fa-circle-notch fa-spin h3"></i>
-    </div>
-    <div v-else-if="state === 'loaded'" class="dashboard-content">
-      <grid-layout :class="{'grid-lines': inEditMode && activeDashboard.panels.length}"
+    <em v-if="state === 'empty'" class="text-muted">{{ $t('No dashboard selected.') }}</em>
+    <i v-else-if="state === 'loading'" class="fa-solid fa-circle-notch fa-spin"></i>
+    <div v-else-if="state === 'loaded'">
+      <grid-layout class="dashboard-content"
+                   :class="{'grid-lines': inEditMode}"
                    :layout.sync="activeDashboard.panels"
                    :col-num="12"
                    :row-height="50"
@@ -110,7 +108,6 @@
                    :prevent-collision="true"
                    :margin="[0, 0]"
                    :use-css-transforms="true">
-
         <dashboard-panel v-for="panel in activeDashboard.panels"
                          :key="panel.i"
                          :panel="panel"
@@ -118,7 +115,6 @@
                          @show-panel-settings="showPanelSettings"
                          @remove-panel="removePanel">
         </dashboard-panel>
-
       </grid-layout>
     </div>
   </div>
@@ -128,11 +124,15 @@
 $col-num: 12;
 $row-height: 50px;
 
+.dashboard-content {
+  min-height: $row-height * 4;
+}
+
 .grid-lines {
   background-image:
     repeating-linear-gradient(#ccc 0 1px, transparent 1px 100%),
     repeating-linear-gradient(90deg, #ccc 0 1px, transparent 1px 100%);
-  background-size: calc(100%/$col-num) $row-height;
+  background-size: calc(100% / $col-num) $row-height;
   border-bottom: 1px solid #ccc;
   border-right: 1px solid #ccc;
 }
@@ -140,10 +140,6 @@ $row-height: 50px;
 ::v-deep .vue-grid-item.vue-grid-placeholder {
   background: green !important;
   border-radius: 0.5rem;
-}
-
-.dashboard-content {
-  min-height: $row-height * 4;
 }
 </style>
 
