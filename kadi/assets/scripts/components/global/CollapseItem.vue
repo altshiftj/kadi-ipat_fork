@@ -23,6 +23,9 @@
 export default {
   data() {
     return {
+      // Note that no collapsing is actually done based on this initial value in order to prevent unnecessary collapse
+      // animations when loading pages. While icon and collapse text are effected, the collapsible content is not and
+      // should be initialized accordingly using the 'show' class.
       isCollapsed_: this.isCollapsed,
       cooldownHandle: null,
     };
@@ -65,11 +68,12 @@ export default {
         return;
       }
 
+      // Modifying an outside element like this is not very pretty, but much easier in this case. Note that the
+      // collapsible element should at least include the 'collapse' class and potentially the 'show' class as well.
       const collapseElem = $(`#${this.id}`);
 
       if (collapse === 'hide') {
         this.isCollapsed_ = true;
-        // Modifying the parent like this is not very pretty, but much easier in this case.
         collapseElem.collapse(collapse);
       } else if (collapse === 'show') {
         this.isCollapsed_ = false;

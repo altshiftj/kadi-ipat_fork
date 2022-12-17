@@ -55,3 +55,13 @@
     </nav-tabs>
   </div>
 {% endblock %}
+
+{% block scripts %}
+  <script nonce="{{ csp_nonce() }}">
+    kadi.base.newVue({
+      mounted() {
+        kadi.base.visitItem('group', '{{ group.title }}', '{{ group.identifier }}', '/groups/{{ group.id }}');
+      },
+    });
+  </script>
+{% endblock %}

@@ -43,6 +43,7 @@ from .models import FileState
 from .models import Record
 from .models import RecordLink
 from .schemas import FileSchema
+from .schemas import RecordSchema
 from kadi.ext.db import db
 from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.exceptions import KadiPermissionError
@@ -248,11 +249,14 @@ def edit_record(id, qparams):
 def view_record(id):
     """Page to view a record."""
     record = Record.query.get_active_or_404(id)
+    schema = RecordSchema(only=["id", "title", "identifier"])
+
     return render_template(
         "records/view_record.html",
         record=record,
         publication_providers=get_publication_providers(record),
         FileState=FileState,
+        js_context={"record": schema.dump(record)},
     )
 
 

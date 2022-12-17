@@ -271,7 +271,7 @@ class KadiForm(FlaskForm):
 
 
 class BaseConfigForm(KadiForm):
-    """Base form class for use in setting config items.
+    r"""Base form class for use in setting config items.
 
     All fields in an inheriting form will be populated automatically from suitable
     config items stored in the database, if applicable. As keys for the config items,
@@ -286,12 +286,14 @@ class BaseConfigForm(KadiForm):
         ``"<key_prefix>_<field_name>"``.
     :param ignored_fields: (optional) A set of field names, as specified in the class
         attributes, to ignore when prepopulating the form and when setting the values of
-        config items in the database via :meth:`set_config_values`.
+        config items in the database via :meth:`set_config_values`. Note that the
+        ``"submit"`` field is always ignored.
     :param encrypted_fields: (optional) A set of field names, as specified in the class
         attributes, to use encryption/decryption for when prepopulating the form and
         when setting the values of config items in the database via
         :meth:`set_config_values`. Note that this only works for user-specific config
         items.
+    :param \**kwargs: Additional keyword arguments to pass to :class:`.KadiForm`.
     """
 
     submit = SubmitField(_l("Save changes"))

@@ -14,20 +14,20 @@
 
 <template>
   <div class="dropdown" :id="`dropdown-${id}`" :class="{'active': dropdownActive}">
-    <div class="responsive-width input-group input-group-sm" @click="showDropdown">
-      <input class="custom-input form-control" :placeholder="$t('Quick search')" v-model="query" ref="input">
+    <div class="input-group input-group-sm responsive-width" @click="showDropdown">
+      <input class="form-control custom-input" :placeholder="$t('Quick search')" v-model="query" ref="input">
       <div class="input-group-append" v-if="query">
-        <button type="button" class="input-group-append-content clear-btn btn btn-sm" @click.stop="clearQuery">
+        <button type="button" class="btn btn-sm clear-btn input-group-append-content" @click.stop="clearQuery">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <div class="input-group-append" v-else>
-        <span class="input-group-append-content search-btn input-group-text">
+        <span class="input-group-text search-btn input-group-append-content">
           <i class="fa-solid fa-magnifying-glass fa-sm"></i>
         </span>
       </div>
     </div>
-    <div class="responsive-width dropdown-menu p-0 mt-2" :class="{'d-block': dropdownActive}">
+    <div class="dropdown-menu p-0 mt-2 responsive-width" :class="{'d-block': dropdownActive}">
       <div v-if="initialized">
         <div class="px-2 my-1" v-if="items.length === 0">
           <strong class="font-sm text-muted">{{ $t('No results.') }}</strong>
@@ -44,7 +44,7 @@
             </div>
             <span class="font-identifier">@{{ item.identifier }}</span>
             <br>
-            <span class="font-timestamp text-muted">
+            <span class="text-muted font-timestamp">
               {{ $t('Last modified') }} <from-now :timestamp="item.last_modified"></from-now>
             </span>
           </a>

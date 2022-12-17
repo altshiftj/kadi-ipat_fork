@@ -29,12 +29,7 @@
                    v-if="!kadi.utils.isNestedType(extra.type)">
               {{ extra.key || `(${index + 1})` }}
             </label>
-            <collapse-item show-icon-class=""
-                           hide-icon-class=""
-                           :id="extra.id"
-                           :is-collapsed="extra.collapsed"
-                           @collapse="extra.collapsed = $event"
-                           v-else>
+            <collapse-item show-icon-class="" hide-icon-class="" :id="extra.id" :is-collapsed="true" v-else>
               <strong class="key" :class="{'text-muted': extra.disabled}">{{ extra.key || `(${index + 1})` }}</strong>
             </collapse-item>
           </div>

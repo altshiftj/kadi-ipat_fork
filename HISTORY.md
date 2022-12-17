@@ -11,6 +11,7 @@
   functionality independent of experimental features.
 * Added a small preview when linking records to help with determining the
   desired link direction.
+* Added a new sidebar to show recently visited resources.
 
 **Changes**
 

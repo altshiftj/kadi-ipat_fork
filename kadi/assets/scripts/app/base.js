@@ -17,6 +17,7 @@ import FlashMessage from 'scripts/components/local/base/FlashMessage.vue';
 import FlashMessages from 'scripts/components/local/base/FlashMessages.vue';
 import NotificationManager from 'scripts/components/local/base/NotificationManager.vue';
 import QuickSearch from 'scripts/components/local/base/QuickSearch.vue';
+import RecentlyVisited from 'scripts/components/local/base/RecentlyVisited.vue';
 
 // Stop the logo animation once the site is loaded and the current animation iteration is finished.
 document.querySelectorAll('.kadi-logo').forEach((el) => {
@@ -36,15 +37,22 @@ kadi.base = {
 
 // Vue instance for handling flash messages.
 const flashMessages = new Vue({el: '#base-flash-messages', components: {FlashMessage, FlashMessages}});
-const flashComponent = flashMessages.$refs.component;
+const fmComponent = flashMessages.$refs.component;
 
 Object.assign(kadi.base, {
-  flashDanger: flashComponent.flashDanger,
-  flashInfo: flashComponent.flashInfo,
-  flashSuccess: flashComponent.flashSuccess,
-  flashWarning: flashComponent.flashWarning,
+  flashDanger: fmComponent.flashDanger,
+  flashInfo: fmComponent.flashInfo,
+  flashSuccess: fmComponent.flashSuccess,
+  flashWarning: fmComponent.flashWarning,
 });
 
+// Vue instance for handling recently visited resources.
+const recentlyVisited = new Vue({el: '#base-recently-visited', components: {RecentlyVisited}});
+const rvComponent = recentlyVisited.$refs.component;
+
+kadi.base.visitItem = rvComponent.addItem;
+
+// Initializations that should only be performed for active users.
 if (kadi.globals.user_active) {
   // Register global keyboard shortcuts.
   const keyMap = {
@@ -79,7 +87,7 @@ if (kadi.globals.user_active) {
 
   // Vue instance for handling notifications.
   const notificationManager = new Vue({el: '#base-notification-manager', components: {NotificationManager}});
-  const notificationComponent = notificationManager.$refs.component;
+  const nmComponent = notificationManager.$refs.component;
 
-  kadi.base.getNotifications = notificationComponent.getNotifications;
+  kadi.base.getNotifications = nmComponent.getNotifications;
 }

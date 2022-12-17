@@ -66,6 +66,14 @@
           return this.includeChildCollections ? `${baseEndpoint}&child_collections=true` : baseEndpoint;
         },
       },
+      mounted() {
+        kadi.base.visitItem(
+          'collection',
+          '{{ collection.title }}',
+          '{{ collection.identifier }}',
+          '/collections/{{ collection.id }}',
+        );
+      },
     });
   </script>
 {% endblock %}

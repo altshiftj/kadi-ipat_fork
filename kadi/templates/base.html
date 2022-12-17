@@ -72,11 +72,16 @@
       <div class="container-fluid px-2 mb-4">
         <div class="form-row">
           <div class="col-xl-2 order-1 order-xl-1">
-            <div id="base-flash-messages" class="container-fluid pr-xl-0" v-cloak>
-              {% for category, message in get_flashed_messages(with_categories=true) %}
-                <flash-message class="mb-4" message="{{ message }}" type="{{ category }}"></flash-message>
-              {% endfor %}
-              <flash-messages ref="component"></flash-messages>
+            <div class="container-fluid pr-xl-0">
+              <div id="base-flash-messages" v-cloak>
+                {% for category, message in get_flashed_messages(with_categories=true) %}
+                  <flash-message class="mb-4" message="{{ message }}" type="{{ category }}"></flash-message>
+                {% endfor %}
+                <flash-messages ref="component"></flash-messages>
+              </div>
+              <div id="base-recently-visited" v-cloak>
+                <recently-visited class="mb-4" ref="component"></recently-visited>
+              </div>
             </div>
           </div>
 

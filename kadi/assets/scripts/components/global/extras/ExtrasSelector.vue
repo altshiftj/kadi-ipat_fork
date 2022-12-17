@@ -38,9 +38,9 @@ export default {
     initializeExtras(extras) {
       extras.forEach((extra) => {
         extra.id = kadi.utils.randomAlnum();
+
         this.$set(extra, 'checked', false);
         this.$set(extra, 'disabled', false);
-        this.$set(extra, 'collapsed', false);
 
         if (kadi.utils.isNestedType(extra.type)) {
           this.initializeExtras(extra.value);

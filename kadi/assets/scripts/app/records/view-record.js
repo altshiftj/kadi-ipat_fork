@@ -100,4 +100,8 @@ kadi.base.newVue({
       this.linkDepth = Number.parseInt(linkDepth, 10) || 1;
     }
   },
+  mounted() {
+    const record = kadi.context.record;
+    kadi.base.visitItem('record', record.title, record.identifier, `/records/${record.id}`);
+  },
 });
