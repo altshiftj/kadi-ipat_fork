@@ -76,7 +76,7 @@
 
       <div class="my-5">
         {% if user.about %}
-          <markdown-preview input="{{ user.about }}"></markdown-preview>
+          <markdown-renderer input="{{ user.about }}"></markdown-renderer>
         {% else %}
           <p>
             <em class="text-muted">{% trans %}No information provided.{% endtrans %}</em>

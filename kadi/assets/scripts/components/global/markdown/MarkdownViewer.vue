@@ -31,7 +31,7 @@
     </div>
     <div class="card bg-light" :class="{'max-vh-75 overflow-auto': showMarkdown}">
       <div class="mt-3 mx-3" v-show="showMarkdown">
-        <markdown-preview :input="lines.join('\n')"></markdown-preview>
+        <markdown-renderer :input="lines.join('\n')"></markdown-renderer>
       </div>
       <div v-show="!showMarkdown">
         <text-viewer :lines="lines" :show-border="false"></text-viewer>

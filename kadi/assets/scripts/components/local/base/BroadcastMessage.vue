@@ -18,7 +18,7 @@
       <button type="button" class="close text-primary" @click="dismissBroadcast">
         <i class="fa-solid fa-xmark fa-xs"></i>
       </button>
-      <markdown-preview :input="message"></markdown-preview>
+      <markdown-renderer :input="message"></markdown-renderer>
     </div>
   </div>
 </template>

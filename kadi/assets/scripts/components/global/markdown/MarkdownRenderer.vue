@@ -64,7 +64,11 @@ export default {
       return this.renderToken(tokens[idx], [['style', 'max-width: 33%']], '/>');
     };
     this.renderer.renderer.rules.link_open = (tokens, idx) => {
-      return this.renderToken(tokens[idx], [['style', 'color: #1e8cbe']]);
+      return this.renderToken(tokens[idx], [
+        ['target', '_blank'],
+        ['rel', 'noopener noreferrer'],
+        ['style', 'color: #1e8cbe'],
+      ]);
     };
     this.renderer.renderer.rules.table_open = (tokens, idx) => {
       return this.renderToken(tokens[idx], [['class', 'table table-sm table-bordered table-hover']]);

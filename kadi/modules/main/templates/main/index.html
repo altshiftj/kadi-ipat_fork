@@ -74,7 +74,7 @@
               <img class="img-thumbnail" src="{{ url_for('api.preview_index_image') }}">
             </div>
             <div class="col-lg pt-4">
-              <markdown-preview input="{{ index_text }}"></markdown-preview>
+              <markdown-renderer input="{{ index_text }}"></markdown-renderer>
             </div>
           </div>
         </div>
@@ -84,7 +84,7 @@
         </div>
       {% elif index_text %}
         <div class="card-body pb-1">
-          <markdown-preview input="{{ index_text }}"></markdown-preview>
+          <markdown-renderer input="{{ index_text }}"></markdown-renderer>
         </div>
       {% endif %}
     </div>

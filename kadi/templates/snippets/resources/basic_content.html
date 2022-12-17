@@ -24,7 +24,7 @@
 <br>
 <div class="my-3">
   {% if resource.description %}
-    <markdown-preview input="{{ resource.description }}"></markdown-preview>
+    <markdown-renderer input="{{ resource.description }}"></markdown-renderer>
   {% else %}
     <p>
       <em class="text-muted">{% trans %}No description.{% endtrans %}</em>
