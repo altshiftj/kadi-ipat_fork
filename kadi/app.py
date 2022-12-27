@@ -260,7 +260,7 @@ def _init_logging(app):
         app.logger.addHandler(mail_handler)
 
     # Disable non-error messages in the Elasticsearch logger, which otherwise seem to
-    # propagate to the celery logger.
+    # propagate to the Celery logger.
     logging.getLogger("elasticsearch").setLevel(logging.ERROR)
 
     # Disable non-error messages in "fonttools", which is used by "fpdf2" but produces
@@ -304,7 +304,7 @@ def _init_extensions(app):
 
 
 def _init_celery(app):
-    # This function will initialize celery for use in both the application and the
+    # This function will initialize Celery for use in both the application and the
     # actual worker processes to start and execute tasks respectively.
 
     config_prefix = "CELERY_"

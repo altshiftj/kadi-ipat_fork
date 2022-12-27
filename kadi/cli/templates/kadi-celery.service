@@ -1,5 +1,5 @@
 [Unit]
-Description=Kadi celery service
+Description=Kadi Celery service
 After=network.target
 After=postgresql.service
 After=elasticsearch.service

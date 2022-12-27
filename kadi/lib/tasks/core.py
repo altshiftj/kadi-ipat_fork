@@ -64,7 +64,7 @@ def launch_task(
     notify=False,
     notification_data=None,
 ):
-    """Launch a new celery task by name.
+    """Launch a new Celery task by name.
 
     Note that this function issues one or more database commits if ``keep`` is ``True``.
 

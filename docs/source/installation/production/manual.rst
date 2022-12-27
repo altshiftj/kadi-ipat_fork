@@ -193,7 +193,7 @@ created by uWSGI, found at ``/var/log/uwsgi``, are rotated and compressed once a
     echo -e "/var/log/uwsgi/*.log {\n  copytruncate\n  compress\n  delaycompress\n  missingok\n  notifempty\n  rotate 10\n  weekly\n}" | sudo tee /etc/logrotate.d/uwsgi
 
 As uWSGI serves the actual |kadi| application, potential errors will most likely end up
-in these log files, unless they occur within a background task run via celery (as
+in these log files, unless they occur within a background task run via Celery (as
 described later).
 
 .. _installation-production-manual-apache:
@@ -246,17 +246,17 @@ Finally, all additionally required Apache modules have to be activated as well:
 Note that any potential errors regarding Apache can be found inside the log files at
 ``/var/log/apache2``.
 
-celery
+Celery
 ~~~~~~
 
-To run celery as a background service, it is recommended to set it up as a systemd
+To run Celery as a background service, it is recommended to set it up as a systemd
 service. To generate the necessary unit file, the Kadi CLI can be used again:
 
 .. code-block:: bash
 
     (kadi) kadi utils celery --out ${HOME}/kadi-celery.service
 
-celery beat, used to execute periodic tasks, needs its own unit file as well:
+Celery Beat, used to execute periodic tasks, needs its own unit file as well:
 
 .. code-block:: bash
 
@@ -279,7 +279,7 @@ automatically when the system boots, the following commands can be used:
     sudo systemctl enable kadi-celery kadi-celerybeat
 
 Additionally, a logrotate config file can be created to make sure that any log files
-created by celery, found at ``/var/log/celery``, are rotated and compressed once a week:
+created by Celery, found at ``/var/log/celery``, are rotated and compressed once a week:
 
 .. code-block:: bash
 

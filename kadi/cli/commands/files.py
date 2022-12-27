@@ -66,7 +66,7 @@ def clean(i_am_sure):
     Aside from the files stored in the configured local storage path (STORAGE_PATH),
     this command will also delete all general user uploads (MISC_UPLOADS_PATH).
 
-    Should preferably only be run while the application and celery are not running.
+    Should preferably only be run while the application and Celery are not running.
     """
     storage_path = current_app.config["STORAGE_PATH"]
     misc_uploads_path = current_app.config["MISC_UPLOADS_PATH"]
@@ -106,7 +106,7 @@ def clean(i_am_sure):
 def check(validate_checksums, check_storage):
     """Check all files stored in the database for inconsistencies.
 
-    Should preferably be run while the application and celery are not running.
+    Should preferably be run while the application and Celery are not running.
     """
     num_inconsistencies = 0
     inconsistent_items = []

@@ -326,14 +326,14 @@ This amount should be fine in most cases. However, note that this might use more
 Code running inside a background task is not updated
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-When modifying Python code that is run as part of a background task via celery and the
-celery worker itself is already running, it needs to be restarted to pick up any new
+When modifying Python code that is run as part of a background task via Celery and the
+Celery worker itself is already running, it needs to be restarted to pick up any new
 changes.
 
 There is currently no built-in way to automatically restart the worker on code changes.
 However, the code that is actually executed in the task should generally be runnable
 outside of a task as well. Doing so may be more convenient at first before testing the
-celery integration.
+Celery integration.
 
 Can't locate revision identified by <identifier>
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

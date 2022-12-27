@@ -59,7 +59,7 @@ Redis
 
 `Redis <https://redis.io>`__ is an in-memory data structure that can be used for
 different purposes. Currently it is used as cache for request rate limiting and as a
-message broker for running asynchronous tasks with `celery
+message broker for running asynchronous tasks with `Celery
 <https://docs.celeryq.dev/en/stable/>`__, a distributed task queue. Any up to date
 version **>=5** should work, which can be installed like this:
 

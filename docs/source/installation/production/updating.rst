@@ -41,7 +41,7 @@ Performing the update
 ---------------------
 
 When updating |kadi|, it is recommended to first stop the web and application server as
-well as the celery services:
+well as the Celery services:
 
 .. code-block:: bash
 

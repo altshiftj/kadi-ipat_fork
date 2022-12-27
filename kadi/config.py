@@ -299,7 +299,7 @@ class TestingConfig(BaseConfig):
     # Celery #
     ##########
 
-    # Ensure celery is never used.
+    # Ensure Celery is never used.
     CELERY_BROKER_URL = None
 
     #################

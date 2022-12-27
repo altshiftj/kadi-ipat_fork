@@ -319,8 +319,8 @@
 
 **Fixes**
 
-* Fixed celery wrapper command not working anymore for subcommands other than
-  the celery worker.
+* Fixed Celery wrapper command not working anymore for subcommands other than
+  the Celery worker.
 
 ## 0.23.0 (2022-03-23)
 
@@ -345,7 +345,7 @@
 
 **Fixes**
 
-* Fixed celery workers sometimes not consuming tasks anymore after reconnecting
+* Fixed Celery workers sometimes not consuming tasks anymore after reconnecting
   with Redis.
 
 ## 0.22.0 (2022-02-16)
@@ -902,7 +902,7 @@
   their current form but rather lead to confusion. Something similar might be
   brought back in the future again.
 * Added and improved some more translations.
-* Migrate celery configuration to new format.
+* Migrate Celery configuration to new format.
 * Various smaller bug fixes and improvements.
 
 ## 0.1.2 (2020-09-22)

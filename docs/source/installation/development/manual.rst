@@ -210,7 +210,7 @@ Afterwards, the application should run locally on port 5000:
 
     firefox http://localhost:5000
 
-To be able to run asynchronous background tasks with celery (needed for example when
+To be able to run asynchronous background tasks with Celery (needed for example when
 processing chunked file uploads or sending emails), the following command can be run in
 a separate terminal:
 
@@ -218,7 +218,7 @@ a separate terminal:
 
     kadi celery worker -B --loglevel=INFO
 
-This will start the normal celery worker as well as celery beat, which is used for
+This will start the normal Celery worker as well as Celery Beat, which is used for
 periodic tasks (e.g. for removing expired, deleted resources) in a single process, which
 is convenient for development.
 

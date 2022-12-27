@@ -93,8 +93,8 @@ Dependencies
 
 .. data:: CELERY_BROKER_URL
 
-    The connection string to use for the celery broker that communicates between |kadi|
-    and the celery workers. Using Redis is recommended, which can be specified in the
+    The connection string to use for the Celery broker that communicates between |kadi|
+    and the Celery workers. Using Redis is recommended, which can be specified in the
     form of ``"redis://<user>:<password>@<host>:<port>/<db>"``.
 
     This value only needs to be changed when running Redis on a different machine/port

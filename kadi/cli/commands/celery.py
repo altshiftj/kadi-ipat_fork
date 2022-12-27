@@ -18,7 +18,7 @@ from kadi.cli.main import kadi
 from kadi.cli.utils import check_database
 
 
-# This wrapper command ensures that the correct celery application is being used and
+# This wrapper command ensures that the correct Celery application is being used and
 # that it gets initialized correctly by creating the Flask application as normal. It
 # also leads to an application context being pushed, which is needed for the pre- and
 # post-run handlers, while the tasks themselves run in their own application context.
@@ -30,7 +30,7 @@ from kadi.cli.utils import check_database
 )
 @click.pass_context
 def celery(ctx):
-    """Wrapper command for celery."""
+    """Wrapper command for Celery."""
     check_database()
 
     args = []
