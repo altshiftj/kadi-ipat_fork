@@ -257,7 +257,8 @@ Legals
     .. note::
         Note that due to technical limitations, changes to one of the enforced legal
         notices are only tracked when specifying them via the graphical sysadmin
-        interface, i.e. only in this case users are required to accept them again.
+        interface, i.e. only in this case existing users are required to accept them
+        again.
 
 .. data:: LEGAL_NOTICE
 
@@ -368,7 +369,7 @@ System
 .. data:: PROXY_FIX_HEADERS
 
     These values specify which HTTP headers are set by how many proxies if
-    ``PROXY_FIX_ENABLE`` is set. The headers that are taken into account are:
+    ``PROXY_FIX_ENABLE`` is ``True``. The headers that are taken into account are:
 
     * ``X-Forwarded-For``, as specified via ``"x_for"``
     * ``X-Forwarded-Proto``, as specified via ``"x_proto"``

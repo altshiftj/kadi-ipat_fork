@@ -211,10 +211,10 @@ Managing dependencies
 ~~~~~~~~~~~~~~~~~~~~~
 
 All Python dependencies are currently specified via the ``requirements*.txt`` files,
-which list all direct dependencies used in the project. All package versions are pinned
-in order to ensure installations that are mostly deterministic. In order to check for
-new package versions, the following helper script that is included in the |kadi| source
-code can be used:
+which list all direct or major dependencies used in the project. All package versions
+are pinned in order to ensure installations that are (mostly) deterministic. In order to
+check for new package versions, the following helper script that is included in the
+|kadi| source code can be used:
 
 .. code-block:: bash
 

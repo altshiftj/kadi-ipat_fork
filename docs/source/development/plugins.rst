@@ -66,11 +66,12 @@ To see a list of all currently existing hook specifications, please refer to the
 Plugin API
 ----------
 
-As plugins might need to make use of |kadi|'s internal functionality in order to
-properly implement any plugin hooks, a subset of the most relevant functions, classes
-and modules are available via the :mod:`kadi.plugins` module, as also shown in the
-example above. This module defines the public API that third party plugins may use
-without fear of unexpected breaking changes.
+As plugins might need to make use of some of |kadi|'s internal functionality in order to
+properly implement any hooks, a subset of the most relevant functions, classes and
+modules that a plugin might want to use are available via the :mod:`kadi.plugins`
+module, as also shown in the example above and listed in ``kadi/plugins/__init__.py``.
+This module defines the public API that third party plugins may use without fear of
+unexpected breaking changes.
 
 .. warning::
     As long as |kadi| is still in beta, the public plugin API is still subject to change
