@@ -25,12 +25,12 @@ from . import USER_CONFIG_INFLUXDBS
 from .utils import InfluxDBConfigForm
 from kadi.lib.utils import as_list
 from kadi.lib.web import qparam
-from kadi.modules.groups.models import Group
 from kadi.modules.groups.utils import get_user_groups
 from kadi.plugins import api_bp
 from kadi.plugins import const
 from kadi.plugins import get_plugin_config
 from kadi.plugins import get_user_config
+from kadi.plugins import Group
 from kadi.plugins import hookimpl
 from kadi.plugins import json_error_response
 from kadi.plugins import json_response
