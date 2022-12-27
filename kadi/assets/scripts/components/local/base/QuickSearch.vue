@@ -101,10 +101,10 @@
 }
 
 .responsive-width {
-  width: 200px;
+  width: 225px;
 
   @media (min-width: 1200px) {
-    width: 300px;
+    width: 350px;
   }
 }
 
