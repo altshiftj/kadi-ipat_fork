@@ -94,14 +94,20 @@ def test_purge_record(
     new_record,
 ):
     """Test if records are purged correctly."""
-    user = new_user()
-    record = new_record()
 
-    add_role(user, "record", dummy_record.id, "member")
-    add_link(dummy_record.collections, dummy_collection, user=dummy_user)
+    # Create a new user and a new record created by this user.
+    user = new_user()
+    record = new_record(creator=user)
+
+    # Give the new user permission to create record links as well.
+    add_role(user, "record", dummy_record.id, "collaborator")
+    # Use the new user as creator of the record link.
     create_record_link(
-        name="test", record_from=dummy_record, record_to=record, creator=dummy_user
+        name="test", record_from=dummy_record, record_to=record, creator=user
     )
+
+    # Setup some other links and related resources, aside from the dummy resources.
+    add_link(dummy_record.collections, dummy_collection, user=dummy_user)
     TemporaryFile.create(
         creator=dummy_user, record=dummy_record, name="test.txt", size=0
     )
@@ -112,8 +118,10 @@ def test_purge_record(
     purge_record(dummy_record)
 
     assert Record.query.get(dummy_record.id) is None
-    # Only the system role should remain.
-    assert user.roles.count() == 1
+    # Only the system role and the role of the created record should remain.
+    assert user.roles.count() == 2
     # Check if the revisions and the timestamp of the linked record are updated as well.
     assert record.revisions.count() == 3
     assert record.last_modified != prev_timestamp
+    # Check if the creator of the purged record is used for the latest revision.
+    assert record.ordered_revisions.first().revision.user == dummy_user

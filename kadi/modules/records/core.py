@@ -135,20 +135,26 @@ def restore_record(record, user=None):
 def purge_record(record):
     """Purge an existing record.
 
-    This will also remove all files and uploads of the record.
+    This will also remove all files, uploads and temporary files of the record.
 
     Uses :func:`kadi.lib.resources.core.purge_resource`.
 
     :param record: The record to purge.
     """
 
-    # Determine all linked records for later use before actually deleting the record.
-    linked_records = (
-        record.links_to.with_entities(RecordLink.record_to_id.label("id"))
-        .union(record.linked_from.with_entities(RecordLink.record_from_id.label("id")))
+    # Save some references for later use before actually deleting the record, including
+    # all record links the record is part of.
+    record_id = record.id
+    record_creator = record.creator
+    record_link_attrs = [RecordLink.record_from_id, RecordLink.record_to_id]
+
+    record_links = (
+        record.links_to.with_entities(*record_link_attrs)
+        .union(record.linked_from.with_entities(*record_link_attrs))
         .all()
     )
 
+    # Perform the actual deletions.
     for file in record.files:
         remove_file(file)
 
@@ -160,13 +166,20 @@ def purge_record(record):
 
     purge_resource(record)
 
-    # Since record links are also tracked as part of the revisions, deleting a record
-    # needs to trigger a new revision in all of its linked records. Since records are
-    # usually purged by their creator, we just always take the creator as the user for
-    # the revision.
-    for linked_record in linked_records:
-        record = Record.query.filter(Record.id == linked_record.id).first()
+    # Since record links are also tracked as part of the revisions, deleting the record
+    # needs to trigger a new revision in all of its linked records. Since records can
+    # currently only be purged by their creator, we simply take the creator of the
+    # purged record as the user for the revisions, even if the initial deletion may have
+    # technically been performed by someone else.
+    for record_link in record_links:
+        if record_link.record_from_id == record_id:
+            linked_record_id = record_link.record_to_id
+        else:
+            linked_record_id = record_link.record_from_id
 
-        if record is not None:
-            create_revision(record, user=record.creator)
-            db.session.commit()
+        linked_record = Record.query.filter(Record.id == linked_record_id).first()
+
+        # Note that the checks in this function already ensure that only a single
+        # revision is created, even if a record is linked multiple times.
+        create_revision(linked_record, user=record_creator)
+        db.session.commit()

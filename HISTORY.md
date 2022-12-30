@@ -11,6 +11,8 @@
 * Empty values are not clamped to a valid value anymore when changing the range
   validation of the generic record metadata editor.
 * Fixed the preview of PDF files loading automatically regardless of file size.
+* When completely deleting a record, its creator is now correctly used for any
+  potential revisions concerning linked records.
 
 ## 0.31.0 (2022-12-17)
 
