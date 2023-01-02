@@ -96,17 +96,13 @@
                 ref="canvas">
         </canvas>
       </div>
-      <svg class="d-none" :height="strokeWidth" :width="strokeWidth" ref="cursorPen">
-        <circle stroke-width="0px" :cx="strokeWidth / 2" :cy="strokeWidth / 2" :r="strokeWidth / 2" :fill="color">
-        </circle>
-      </svg>
-      <svg class="d-none" :height="strokeWidth + 2" :width="strokeWidth + 2" ref="cursorEraser">
+      <svg class="d-none" :height="strokeWidth + 2" :width="strokeWidth + 2" ref="cursor">
         <circle stroke="black"
                 stroke-width="1px"
-                fill="white"
                 :cx="(strokeWidth / 2) + 1"
                 :cy="(strokeWidth / 2) + 1"
-                :r="strokeWidth / 2">
+                :r="strokeWidth / 2"
+                :fill="tool === 'pen' ? color : 'white'">
         </circle>
       </svg>
     </div>
@@ -329,8 +325,7 @@ export default {
       this.$nextTick(() => {
         let cursor = 'default';
         if (this.tool === 'pen' || this.tool === 'eraser') {
-          const svg = this.tool === 'pen' ? this.$refs.cursorPen : this.$refs.cursorEraser;
-          const data = window.btoa(new XMLSerializer().serializeToString(svg));
+          const data = window.btoa(new XMLSerializer().serializeToString(this.$refs.cursor));
           cursor = `url("data:image/svg+xml;base64,${data}") ${this.strokeWidth / 2} ${this.strokeWidth / 2}, auto`;
         } else if (this.tool === 'move') {
           cursor = 'move';
