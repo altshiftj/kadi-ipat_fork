@@ -91,13 +91,30 @@ miscellaneous uploads (e.g. profile or group pictures), the contents stored in
 again specified in the Kadi configuration file, please see :ref:`Configuration
 <installation-configuration>` for more details.
 
-After restoring from backup, in order to check for inconsistencies related to the file
-information stored in the database, the following command may be used:
+After restoring from backup, to ensure that the application can handle the files
+correctly, the previous ownership and permissions of all files should be restored (if
+not already the case), depending on the user under which the application is running. For
+this, the following commands can be used, assuming the directory ``/opt/kadi/storage``
+is used as the configured ``STORAGE_PATH``:
+
+.. code-block:: bash
+
+    sudo chown -R kadi:www-data /opt/kadi/storage
+
+    sudo find /opt/kadi/storage -type d -exec chmod 750 {} \;
+    sudo find /opt/kadi/storage -type f -exec chmod 640 {} \;
+
+The same process can be repeated for the configured ``MISC_UPLOADS_PATH``, which usually
+corresponds to ``/opt/kadi/uploads``.
+
+Additionally, in order to verify that there are no inconsistencies related to the files
+stored in ``STORAGE_PATH`` and the file information stored in the database, the
+following command may be used:
 
 .. code-block:: bash
 
     sudo su - kadi          # Switch to the kadi user
-    kadi files check --help # Check for any inconsistencies
+    kadi files check --help # See how to check for any file inconsistencies
 
 Note that running it might take a while to complete, depending on the amount of stored
 data.

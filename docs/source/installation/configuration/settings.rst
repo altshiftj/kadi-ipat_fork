@@ -9,57 +9,99 @@ This section explains all configuration not related to authentication. This incl
 configuration of all dependencies that |kadi| relies on, as well as other
 system-relevant and miscellaneous configuration.
 
-Customization
--------------
+System
+------
 
-.. data:: BROADCAST_MESSAGE
+.. data:: SERVER_NAME
 
-    Markdown formatted text shown at the top of all pages to all logged-in users. Users
-    are able to dismiss a broadcast message, but it will reappear whenever its content
-    is changed.
-
-    Defaults to ``""``.
-
-    |sysadmin-ui|
-
-.. data:: NAV_FOOTER_ITEMS
-
-    A list of additional navigation items, which are shown on all pages in the footer
-    next to the existing items. Each item consists of a list containing its title and an
-    absolute or relative URL, e.g.:
-
-    .. code-block:: python3
-
-        NAV_FOOTER_ITEMS = [
-           ["My Link", "https://example.com"],
-        ]
-
-    For more complex customization needs, see also
-    :func:`kadi.plugins.spec.kadi_get_nav_footer_items`.
-
-    Defaults to ``[]``.
-
-    |sysadmin-ui|
-
-.. data:: INDEX_IMAGE
-
-    An absolute path to a JPEG or PNG image file, which will be shown on the index page
-    next to the ``INDEX_TEXT``. For more complex customization needs, see also
-    :func:`kadi.plugins.spec.kadi_get_index_templates`.
+    The name or IP of the host that |kadi| runs on, e.g. ``"kadi4mat.example.edu"``.
 
     Defaults to ``None``.
 
-    |sysadmin-ui|
+    .. note::
+        Note that changing this value **after** performing a production setup requires
+        some changes to the generated Apache config file as well. Namely, the
+        corresponding ``ServerName`` and ``Redirect`` directives need to be adapted
+        according to the new server name. Additionally, when still using a self-signed
+        certificate, a new one needs to be generated and configured via the
+        ``SSLCertificate*`` directives. For generating the certificate, please refer
+        back to the :ref:`manual installation <installation-production-manual-apache>`
+        instructions.
 
-.. data:: INDEX_TEXT
+.. data:: SECRET_KEY
 
-    Markdown formatted text, which will be shown on the index page next to the
-    ``INDEX_IMAGE``. For more complex customization needs, see also
-    :func:`kadi.plugins.spec.kadi_get_index_templates`.
+    The secret key is used for most things that require encryption or signatures in
+    |kadi|, so it should be an appropriately secure value and must always be kept
+    secret. The following command can be used to generate a suitable value:
 
-    Defaults to ``""``.
+    .. code-block:: bash
 
-    |sysadmin-ui|
+        tr -dc '[:alnum:]' < /dev/urandom | head -c20
+
+    Defaults to ``None``.
+
+    .. warning::
+        Note that changing the secret key will invalidate all encrypted values
+        previously stored in the database as well as all signed cookies.
+
+.. data:: PROXY_FIX_ENABLE
+
+    This flag needs to be enabled if |kadi| runs behind one or more proxy servers to
+    ensure that e.g. IP addresses reported to the application cannot be spoofed by users
+    via HTTP headers. When enabling this flag, ``PROXY_FIX_HEADERS`` may need to be
+    adjusted accordingly as well.
+
+    Note that when following along with the installation instructions in this
+    documentation, this value must **not** be enabled, i.e. everything can be left as is
+    in this regard.
+
+    Defaults to ``False``.
+
+.. data:: PROXY_FIX_HEADERS
+
+    These values specify which HTTP headers are set by how many proxy servers if
+    ``PROXY_FIX_ENABLE`` is ``True``. The headers that are taken into account are:
+
+    * ``X-Forwarded-For``, as specified via ``"x_for"``
+    * ``X-Forwarded-Proto``, as specified via ``"x_proto"``
+    * ``X-Forwarded-Host``, as specified via ``"x_host"``
+    * ``X-Forwarded-Port``, as specified via ``"x_port"``
+    * ``X-Forwarded-Prefix``, as specified via ``"x_prefix"``
+
+    The number after each entry, as seen in the example below, specify how many values
+    to trust for each header, i.e. the corresponding number of proxies.
+
+    Defaults to:
+
+    .. code-block:: python3
+
+        {
+            "x_for": 1,
+            "x_proto": 1,
+            "x_host": 1,
+            "x_port": 0,
+            "x_prefix": 0,
+        }
+
+.. data:: EXPERIMENTAL_FEATURES
+
+    Enable experimental features, **which may not yet be stable, fully tested and/or
+    feature complete.**
+
+    Defaults to ``False``.
+
+.. data:: WORKFLOW_FEATURES
+
+    Enable all workflow features that are stable enough to not be classified as
+    experimental anymore. Note that these features might still not be complete in
+    various ways, but enabling and using them should not lead to any issues.
+
+    .. note::
+        This is a temporary flag that will be removed again once all workflow-related
+        functionality is fully usable via |kadi|'s web interface.
+
+    Defaults to ``False``. If ``EXPERIMENTAL_FEATURES`` is ``True``, this flag will
+    automatically be set to ``True`` as well.
 
 Dependencies
 ------------
@@ -115,55 +157,6 @@ Dependencies
 
     Defaults to ``"redis://localhost:6379/0"``.
 
-.. data:: SENTRY_DSN
-
-    A Sentry DSN (Data Source Name) which can be used to integrate the `Sentry
-    <https://sentry.io>`__ error monitoring tool with |kadi|.
-
-    Defaults to ``None``.
-
-Emails
-------
-
-.. data:: SMTP_HOST; SMTP_PORT; SMTP_USERNAME; SMTP_PASSWORD; SMTP_USE_TLS
-
-    These values specify the SMTP connection needed to send emails via |kadi|, most
-    importantly the SMTP host (``SMTP_HOST``) and port (``SMTP_PORT``). If the SMTP
-    server requires authentication, the username and password can be specified using
-    ``SMTP_USERNAME`` and ``SMTP_PASSWORD``. If ``SMTP_USE_TLS`` is enabled, STARTTLS
-    will be used for an encrypted SMTP connection.
-
-    Defaults to ``"localhost"``, ``25``, ``""``, ``""`` and ``False``.
-
-.. tip::
-    :ref:`Sysadmins <installation-configuration-sysadmins>` can also test the sending of
-    emails via the graphical sysadmin interface.
-
-.. data:: MAIL_NO_REPLY
-
-    The email address that will be used to send no-reply emails from, e.g. for
-    confirming email addresses or password reset requests for local accounts.
-
-    Defaults to ``"no-reply@<fqdn>"``, where ``<fqdn>`` is the fully qualified domain
-    name of the server.
-
-.. data:: MAIL_ERROR_LOGS
-
-    A list of email addresses that will receive logs of unexpected/uncaught errors and
-    exceptions using Python's ``SMTPHandler``. As this will send an email for each
-    individual error, setting up Sentry via ``SENTRY_DSN`` may be the preferred way for
-    error monitoring.
-
-    Defaults to ``[]``.
-
-.. data:: MAIL_SUBJECT_HEADER
-
-    A header value to be included in the subject field of all emails sent by the
-    application. The header and subject values are combined in the form of
-    ``[<MAIL_SUBJECT_HEADER>] <subject>``.
-
-    Defaults to ``"Kadi4Mat"``.
-
 Files
 -----
 
@@ -217,6 +210,100 @@ Files
     The maximum size of a single file that can be uploaded directly without chunking.
 
     Defaults to ``50_000_000`` (50 MB).
+
+Emails
+------
+
+.. data:: SMTP_HOST; SMTP_PORT; SMTP_USERNAME; SMTP_PASSWORD; SMTP_USE_TLS
+
+    These values specify the SMTP connection needed to send emails via |kadi|, most
+    importantly the SMTP host (``SMTP_HOST``) and port (``SMTP_PORT``). If the SMTP
+    server requires authentication, the username and password can be specified using
+    ``SMTP_USERNAME`` and ``SMTP_PASSWORD``. If ``SMTP_USE_TLS`` is enabled, STARTTLS
+    will be used for an encrypted SMTP connection.
+
+    Defaults to ``"localhost"``, ``25``, ``""``, ``""`` and ``False``.
+
+.. tip::
+    :ref:`Sysadmins <installation-configuration-sysadmins>` can also test the sending of
+    emails via the graphical sysadmin interface.
+
+.. data:: MAIL_NO_REPLY
+
+    The email address that will be used to send no-reply emails from, e.g. for
+    confirming email addresses or password reset requests for local accounts.
+
+    Defaults to ``"no-reply@<fqdn>"``, where ``<fqdn>`` is the fully qualified domain
+    name of the server.
+
+.. data:: MAIL_SUBJECT_HEADER
+
+    A header value to be included in the subject field of all emails sent by the
+    application. The header and subject values are combined in the form of
+    ``[<MAIL_SUBJECT_HEADER>] <subject>``.
+
+    Defaults to ``"Kadi4Mat"``.
+
+.. data:: MAIL_ERROR_LOGS
+
+    A list of email addresses that will receive logs of unexpected/uncaught errors and
+    exceptions using Python's ``SMTPHandler``. As this will send an email for each
+    individual error, setting up Sentry via ``SENTRY_DSN`` may be the preferred way for
+    error monitoring.
+
+    Defaults to ``[]``.
+
+Customization
+-------------
+
+.. data:: BROADCAST_MESSAGE
+
+    Markdown formatted text shown at the top of all pages to all logged-in users. Users
+    are able to dismiss a broadcast message, but it will reappear whenever its content
+    is changed.
+
+    Defaults to ``""``.
+
+    |sysadmin-ui|
+
+.. data:: NAV_FOOTER_ITEMS
+
+    A list of additional navigation items, which are shown on all pages in the footer
+    next to the existing items. Each item consists of a list containing its title and an
+    absolute or relative URL, e.g.:
+
+    .. code-block:: python3
+
+        NAV_FOOTER_ITEMS = [
+           ["My Link", "https://example.com"],
+        ]
+
+    For more complex customization needs, see also
+    :func:`kadi.plugins.spec.kadi_get_nav_footer_items`.
+
+    Defaults to ``[]``.
+
+    |sysadmin-ui|
+
+.. data:: INDEX_IMAGE
+
+    An absolute path to a JPEG or PNG image file, which will be shown on the index page
+    next to the ``INDEX_TEXT``. For more complex customization needs, see also
+    :func:`kadi.plugins.spec.kadi_get_index_templates`.
+
+    Defaults to ``None``.
+
+    |sysadmin-ui|
+
+.. data:: INDEX_TEXT
+
+    Markdown formatted text, which will be shown on the index page next to the
+    ``INDEX_IMAGE``. For more complex customization needs, see also
+    :func:`kadi.plugins.spec.kadi_get_index_templates`.
+
+    Defaults to ``""``.
+
+    |sysadmin-ui|
 
 Legals
 ------
@@ -287,26 +374,12 @@ Miscellaneous
 
     |sysadmin-ui|
 
+.. data:: SENTRY_DSN
 
-.. data:: EXPERIMENTAL_FEATURES
+    A Sentry DSN (Data Source Name) which can be used to integrate the `Sentry
+    <https://sentry.io>`__ error monitoring tool with |kadi|.
 
-    Enable experimental features, **which may not yet be stable, fully tested and/or
-    feature complete.**
-
-    Defaults to ``False``.
-
-.. data:: WORKFLOW_FEATURES
-
-    Enable all workflow features that are stable enough to not be classified as
-    experimental anymore. Note that these features might still not be complete in
-    various ways, but enabling and using them should not lead to any issues.
-
-    .. note::
-        This is a temporary flag that will be removed again once all workflow-related
-        functionality is fully usable via |kadi|'s web interface.
-
-    Defaults to ``False``. If ``EXPERIMENTAL_FEATURES`` is ``True``, this flag will
-    automatically be set to ``True`` as well.
+    Defaults to ``None``.
 
 Plugins
 -------
@@ -317,77 +390,3 @@ Plugins
     <installation-plugins>` section for more information.
 
     Defaults to ``[]`` and ``{}``.
-
-System
-------
-
-.. data:: SERVER_NAME
-
-    The name or IP of the host that |kadi| runs on, e.g. ``"kadi4mat.example.edu"``.
-
-    Defaults to ``None``.
-
-    .. note::
-        Note that changing this value **after** performing a production setup requires
-        some changes to the generated Apache config file as well. Namely, the
-        corresponding ``ServerName`` and ``Redirect`` directives need to be adapted
-        according to the new server name. Additionally, when still using a self-signed
-        certificate, a new one needs to be generated and configured via the
-        ``SSLCertificate*`` directives. For generating the certificate, please refer
-        back to the :ref:`manual installation <installation-production-manual-apache>`
-        instructions.
-
-.. data:: SECRET_KEY
-
-    The secret key is used for most things that require encryption or signatures in
-    |kadi|, so it should be an appropriately secure value and must always be kept
-    secret. The following command can be used to generate a suitable value:
-
-    .. code-block:: bash
-
-        tr -dc '[:alnum:]' < /dev/urandom | head -c20
-
-    Defaults to ``None``.
-
-    .. warning::
-        Note that changing the secret key will invalidate all encrypted values
-        previously stored in the database as well as all signed cookies.
-
-.. data:: PROXY_FIX_ENABLE
-
-    This flag needs to be enabled if |kadi| runs behind an HTTP proxy to ensure that
-    e.g. IP addresses reported to the application cannot be spoofed by users via HTTP
-    headers. When enabling this flag, ``PROXY_FIX_HEADERS`` may need to be adjusted
-    accordingly as well.
-
-    Note that when following along with the installation instructions in this
-    documentation, this value must **not** be enabled, i.e. everything can be left as is
-    in this regard.
-
-    Defaults to ``False``.
-
-.. data:: PROXY_FIX_HEADERS
-
-    These values specify which HTTP headers are set by how many proxies if
-    ``PROXY_FIX_ENABLE`` is ``True``. The headers that are taken into account are:
-
-    * ``X-Forwarded-For``, as specified via ``"x_for"``
-    * ``X-Forwarded-Proto``, as specified via ``"x_proto"``
-    * ``X-Forwarded-Host``, as specified via ``"x_host"``
-    * ``X-Forwarded-Port``, as specified via ``"x_port"``
-    * ``X-Forwarded-Prefix``, as specified via ``"x_prefix"``
-
-    The number after each entry, as seen in the example below, specify how many values
-    to trust for each header.
-
-    Defaults to:
-
-    .. code-block:: python3
-
-        {
-            "x_for": 1,
-            "x_proto": 1,
-            "x_host": 1,
-            "x_port": 0,
-            "x_prefix": 0,
-        }
