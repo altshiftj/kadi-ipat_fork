@@ -13,12 +13,13 @@
 # limitations under the License.
 from flask import current_app
 
+import kadi.lib.constants as const
 from kadi.ext.celery import celery
 from kadi.lib.mails import send_mail
 from kadi.lib.tasks.core import launch_task
 
 
-@celery.task(name="kadi.notifications.send_mail", max_retries=5, bind=True)
+@celery.task(name=const.TASK_SEND_MAIL, max_retries=5, bind=True)
 def _send_mail_task(
     self,
     *,
@@ -83,7 +84,7 @@ def start_send_mail_task(
         email will be sent successfully as well.
     """
     return launch_task(
-        "kadi.notifications.send_mail",
+        const.TASK_SEND_MAIL,
         kwargs={
             "subject": subject,
             "message": message,

@@ -28,7 +28,7 @@ from kadi.modules.accounts.models import User
 
 
 @celery.task(
-    name="kadi.resources.publish_resource", soft_time_limit=const.ONE_HOUR, bind=True
+    name=const.TASK_PUBLISH_RESOURCE, soft_time_limit=const.ONE_HOUR, bind=True
 )
 def _publish_resource_task(
     self, provider, resource_type, resource_id, form_data, locale, **kwargs
@@ -97,7 +97,7 @@ def start_publish_resource_task(
     user = user if user is not None else current_user
 
     task = user.tasks.filter(
-        Task.name == "kadi.resources.publish_resource",
+        Task.name == const.TASK_PUBLISH_RESOURCE,
         Task.state.in_([TaskState.PENDING, TaskState.RUNNING]),
     ).first()
 
@@ -110,7 +110,7 @@ def start_publish_resource_task(
         locale = const.LOCALE_DEFAULT
 
     return True, launch_task(
-        "kadi.resources.publish_resource",
+        const.TASK_PUBLISH_RESOURCE,
         args=(
             provider,
             resource.__class__.__tablename__,

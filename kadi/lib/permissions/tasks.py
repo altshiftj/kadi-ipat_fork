@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import kadi.lib.constants as const
 from .core import apply_role_rule
 from kadi.ext.celery import celery
 from kadi.ext.db import db
@@ -19,7 +20,7 @@ from kadi.lib.tasks.core import launch_task
 from kadi.modules.accounts.models import User
 
 
-@celery.task(name="kadi.permissions.apply_role_rules")
+@celery.task(name=const.TASK_APPLY_ROLE_RULES)
 def _apply_role_rules_task(role_rule_id, user_id, **kwargs):
     user = None
 
@@ -67,6 +68,4 @@ def start_apply_role_rules_task(role_rule=None, user=None):
     if user is not None:
         user_id = user.id
 
-    return launch_task(
-        "kadi.permissions.apply_role_rules", args=(role_rule_id, user_id)
-    )
+    return launch_task(const.TASK_APPLY_ROLE_RULES, args=(role_rule_id, user_id))

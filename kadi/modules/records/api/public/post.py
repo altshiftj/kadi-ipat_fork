@@ -207,11 +207,14 @@ def purge_record(id):
     # as a deleted resource anymore and will not be picked up by the periodic cleanup
     # task (even if unlikely).
     record.state = RecordState.PURGED
+    db.session.commit()
 
     if not start_purge_record_task(record):
+        record.state = RecordState.DELETED
+        db.session.commit()
+
         return json_error_response(503, description="Error starting purge record task.")
 
-    db.session.commit()
     return json_response(202)
 
 
@@ -311,9 +314,7 @@ def finish_upload(record_id, upload_id):
     upload.state = UploadState.PROCESSING
     db.session.commit()
 
-    task = start_merge_chunks_task(upload)
-
-    if not task:
+    if not start_merge_chunks_task(upload):
         upload.state = UploadState.ACTIVE
         db.session.commit()
 

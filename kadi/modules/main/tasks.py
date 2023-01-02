@@ -22,7 +22,7 @@ from kadi.modules.accounts.utils import clean_users
 from kadi.modules.records.utils import clean_files
 
 
-@celery.task(name="kadi.main.clean_resources", soft_time_limit=const.ONE_HOUR)
+@celery.task(name=const.TASK_CLEAN_RESOURCES, soft_time_limit=const.ONE_HOUR)
 def _clean_resources_task(**kwargs):
     try:
         clean_users(inside_task=True)

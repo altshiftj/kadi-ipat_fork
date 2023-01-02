@@ -790,7 +790,7 @@ def get_upload_status(record_id, upload_id):
     if upload.state != UploadState.ACTIVE:
         task = Task.query.filter(
             Task.state != TaskState.REVOKED,
-            Task.name == "kadi.records.merge_chunks",
+            Task.name == const.TASK_MERGE_CHUNKS,
             Task.arguments["args"][0].astext == str(upload.id),
         ).first()
 

@@ -376,6 +376,20 @@ def clean_files(inside_task=False):
         a task. In that case, additional information will be logged.
     """
 
+    # Remove expired inactive files.
+    expiration_date = utcnow() - timedelta(
+        seconds=current_app.config["INACTIVE_FILES_MAX_AGE"]
+    )
+    files = File.query.filter(
+        File.state == FileState.INACTIVE, File.last_modified < expiration_date
+    )
+
+    if inside_task and files.count() > 0:
+        current_app.logger.info(f"Cleaning {files.count()} inactive file(s).")
+
+    for file in files:
+        remove_file(file, delete_from_db=False)
+
     # Remove expired and inactive uploads.
     active_expiration_date = utcnow() - timedelta(
         seconds=current_app.config["UPLOADS_MAX_AGE"]
@@ -405,20 +419,6 @@ def clean_files(inside_task=False):
 
     for upload in uploads:
         remove_upload(upload)
-
-    # Remove expired inactive files.
-    expiration_date = utcnow() - timedelta(
-        seconds=current_app.config["INACTIVE_FILES_MAX_AGE"]
-    )
-    files = File.query.filter(
-        File.state == FileState.INACTIVE, File.last_modified < expiration_date
-    )
-
-    if inside_task and files.count() > 0:
-        current_app.logger.info(f"Cleaning {files.count()} inactive file(s).")
-
-    for file in files:
-        remove_file(file, delete_from_db=False)
 
     # Remove expired temporary files.
     expiration_date = utcnow() - timedelta(

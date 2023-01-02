@@ -14,6 +14,7 @@
 from flask import render_template
 from flask_babel import gettext as _
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
@@ -50,7 +51,7 @@ def create_notification_data(notification):
             body = _("Task revoked.")
 
         # Publish resource task.
-        if task.name == "kadi.resources.publish_resource":
+        if task.name == const.TASK_PUBLISH_RESOURCE:
             title = _("Publish resource")
 
             if task.state == TaskState.RUNNING:

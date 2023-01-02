@@ -20,6 +20,7 @@ import sys
 import click
 from flask import current_app
 
+import kadi.lib.constants as const
 from kadi.cli.main import kadi
 from kadi.cli.utils import check_env
 from kadi.cli.utils import danger
@@ -184,7 +185,7 @@ def check(validate_checksums, check_storage):
         # have been canceled forcefully.
         elif upload.state == UploadState.PROCESSING:
             task = Task.query.filter(
-                Task.name == "kadi.records.merge_chunks",
+                Task.name == const.TASK_MERGE_CHUNKS,
                 Task.arguments["args"][0].astext == str(upload.id),
             ).first()
 

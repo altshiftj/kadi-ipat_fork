@@ -31,9 +31,7 @@ from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
 
 
-@celery.task(
-    name="kadi.records.merge_chunks", soft_time_limit=const.ONE_HOUR, bind=True
-)
+@celery.task(name=const.TASK_MERGE_CHUNKS, soft_time_limit=const.ONE_HOUR, bind=True)
 def _merge_chunks_task(self, upload_id, **kwargs):
     task = Task.query.get(self.request.id)
     upload = Upload.query.get(upload_id)
@@ -92,11 +90,11 @@ def start_merge_chunks_task(upload, user=None):
     user = user if user is not None else current_user
 
     return launch_task(
-        "kadi.records.merge_chunks", args=(str(upload.id),), user=user, keep=True
+        const.TASK_MERGE_CHUNKS, args=(str(upload.id),), user=user, keep=True
     )
 
 
-@celery.task(name="kadi.records.purge_record", soft_time_limit=const.ONE_HOUR)
+@celery.task(name=const.TASK_PURGE_RECORD, soft_time_limit=const.ONE_HOUR)
 def _purge_record_task(record_id, **kwargs):
     record = Record.query.get(record_id)
 
@@ -126,4 +124,4 @@ def start_purge_record_task(record):
 
     :param record: The record to purge.
     """
-    return launch_task("kadi.records.purge_record", args=(record.id,))
+    return launch_task(const.TASK_PURGE_RECORD, args=(record.id,))

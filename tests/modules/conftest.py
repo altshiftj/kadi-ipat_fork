@@ -14,6 +14,7 @@
 import pytest
 from flask_login import current_user
 
+import kadi.lib.constants as const
 from kadi.lib.permissions.core import apply_role_rule
 from kadi.lib.permissions.models import RoleRule
 from kadi.lib.tasks.models import Task
@@ -60,7 +61,7 @@ def _auth_providers(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _send_mail_task(monkeypatch):
-    """Fixture to patch the background task "kadi.notifications.send_mail".
+    """Fixture to patch the "send_mail" background task.
 
     Simulates the result the actual task would produce if an email would have been sent
     successfully. The function to launch the task is patched in all relevant modules
@@ -83,7 +84,7 @@ def _send_mail_task(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _apply_role_rules_task(monkeypatch, db):
-    """Fixture to patch the background task "kadi.permissions.apply_role_rules".
+    """Fixture to patch the "apply_role_rules" background task.
 
     Simulates the result the actual task would produce. The function to launch the task
     is patched in all relevant modules where it is used.
@@ -114,7 +115,7 @@ def _apply_role_rules_task(monkeypatch, db):
 
 @pytest.fixture(autouse=True)
 def _purge_record_task(monkeypatch):
-    """Fixture to patch the background task "kadi.records.purge_record".
+    """Fixture to patch the "purge_record" background task.
 
     Simulates the result the actual task would produce. The function to launch the task
     is patched in all relevant modules where it is used.
@@ -134,7 +135,7 @@ def _purge_record_task(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _merge_chunks_task(monkeypatch, db):
-    """Fixture to patch the background task "kadi.records.merge_chunks".
+    """Fixture to patch the "merge_chunks" background task.
 
     Simulates the result the actual task would produce. The function to launch the task
     is patched in all relevant modules where it is used.
@@ -146,7 +147,7 @@ def _merge_chunks_task(monkeypatch, db):
         user = user if user is not None else current_user
 
         task = Task.create(
-            name="kadi.records.merge_chunks",
+            name=const.TASK_MERGE_CHUNKS,
             creator=user,
             args=[str(upload.id)],
             state=TaskState.RUNNING,
