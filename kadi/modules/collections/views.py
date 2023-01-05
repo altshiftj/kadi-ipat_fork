@@ -45,10 +45,10 @@ from kadi.lib.publication import get_publication_providers
 from kadi.lib.resources.tasks import start_publish_resource_task
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import update_roles
-from kadi.lib.web import danger
-from kadi.lib.web import info
+from kadi.lib.web import flash_danger
+from kadi.lib.web import flash_info
+from kadi.lib.web import flash_success
 from kadi.lib.web import qparam
-from kadi.lib.web import success
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.records.models import Record
@@ -108,12 +108,12 @@ def new_collection(qparams):
                 update_roles(collection, form.roles.data)
                 db.session.commit()
 
-                success(_("Collection created successfully."))
+                flash_success(_("Collection created successfully."))
                 return redirect(
                     url_for("collections.view_collection", id=collection.id)
                 )
 
-        danger(_("Error creating collection."))
+        flash_danger(_("Error creating collection."))
 
     return render_template(
         "collections/new_collection.html",
@@ -140,7 +140,7 @@ def edit_collection(id):
                 visibility=form.visibility.data,
                 tags=form.tags.data,
             ):
-                success(_("Changes saved successfully."))
+                flash_success(_("Changes saved successfully."))
 
                 if form.submit_quit.data:
                     return redirect(
@@ -151,7 +151,7 @@ def edit_collection(id):
                     url_for("collections.edit_collection", id=collection.id)
                 )
 
-        danger(_("Error editing collection."))
+        flash_danger(_("Error editing collection."))
 
     return render_template(
         "collections/edit_collection.html",
@@ -228,11 +228,11 @@ def publish_collection(id, provider):
         )
 
         if not status:
-            info(_("A publishing task is already in progress."))
+            flash_info(_("A publishing task is already in progress."))
         elif not task:
-            danger(_("Error starting publishing task."))
+            flash_danger(_("Error starting publishing task."))
         else:
-            success(_("Publishing task started successfully."))
+            flash_success(_("Publishing task started successfully."))
 
         return redirect(endpoint)
 
@@ -258,7 +258,7 @@ def manage_links(id, qparams):
         add_links(Record, collection.records, records_form.records.data)
         db.session.commit()
 
-        success(_("Changes saved successfully."))
+        flash_success(_("Changes saved successfully."))
 
     elif qparams["tab"] == "collections" and collections_form.validate_on_submit():
         collections_query = Collection.query.filter(
@@ -273,7 +273,7 @@ def manage_links(id, qparams):
                 pass
 
         db.session.commit()
-        success(_("Changes saved successfully."))
+        flash_success(_("Changes saved successfully."))
 
     return render_template(
         "collections/manage_links.html",
@@ -298,7 +298,7 @@ def manage_permissions(id, qparams):
         update_roles(collection, collection_form.roles.data)
         db.session.commit()
 
-        success(_("Changes saved successfully."))
+        flash_success(_("Changes saved successfully."))
         return redirect(url_for("collections.manage_permissions", id=collection.id))
 
     if qparams["tab"] == "records" and records_form.validate_on_submit():
@@ -314,7 +314,7 @@ def manage_permissions(id, qparams):
 
         db.session.commit()
 
-        success(_("Changes saved successfully."))
+        flash_success(_("Changes saved successfully."))
         return redirect(
             url_for("collections.manage_permissions", id=collection.id, tab="records")
         )
@@ -355,5 +355,5 @@ def delete_collection(id):
     collection = Collection.query.get_active_or_404(id)
     _delete_collection(collection)
 
-    success(_("Collection deleted successfully."))
+    flash_success(_("Collection deleted successfully."))
     return redirect(url_for("collections.collections"))

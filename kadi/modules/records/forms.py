@@ -438,6 +438,11 @@ class ChunkForm(KadiForm):
     :param chunk_size: The configured chunk size.
     """
 
+    class Meta:
+        """Container to store meta class attributes."""
+
+        csrf = False
+
     checksum = StringField(
         filters=[strip],
         validators=[Length(max=File.Meta.check_constraints["name"]["length"]["max"])],

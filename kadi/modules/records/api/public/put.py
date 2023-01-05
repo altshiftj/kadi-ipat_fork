@@ -136,7 +136,7 @@ def upload_chunk(record_id, upload_id):
     ).first_or_404()
 
     chunk_size = current_app.config["UPLOAD_CHUNK_SIZE"]
-    form = ChunkForm(upload.chunk_count, chunk_size, meta={"csrf": False})
+    form = ChunkForm(upload.chunk_count, chunk_size)
 
     if not form.validate():
         return json_error_response(400, errors=form.errors)

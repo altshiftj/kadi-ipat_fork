@@ -47,7 +47,17 @@ class IdentifierConverter(BaseConverter):
         return value.strip().lower()
 
 
-def info(message):
+def flash_danger(message):
+    """Flash a danger message to the next request.
+
+    Uses :func:`flash` with a fixed ``"danger"`` category.
+
+    :param message: The message to be flashed.
+    """
+    flash(message, category="danger")
+
+
+def flash_info(message):
     """Flash an info message to the next request.
 
     Uses :func:`flash` with a fixed ``"info"`` category.
@@ -57,27 +67,7 @@ def info(message):
     flash(message, category="info")
 
 
-def danger(message):
-    """Flash a success message to the next request.
-
-    Uses :func:`flash` with a fixed ``"danger"`` category.
-
-    :param message: The message to be flashed.
-    """
-    flash(message, category="danger")
-
-
-def warning(message):
-    """Flash a success message to the next request.
-
-    Uses :func:`flash` with a fixed ``"warning"`` category.
-
-    :param message: The message to be flashed.
-    """
-    flash(message, category="warning")
-
-
-def success(message):
+def flash_success(message):
     """Flash a success message to the next request.
 
     Uses :func:`flash` with a fixed ``"success"`` category.
@@ -85,6 +75,16 @@ def success(message):
     :param message: The message to be flashed.
     """
     flash(message, category="success")
+
+
+def flash_warning(message):
+    """Flash a warning message to the next request.
+
+    Uses :func:`flash` with a fixed ``"warning"`` category.
+
+    :param message: The message to be flashed.
+    """
+    flash(message, category="warning")
 
 
 @memoize_request

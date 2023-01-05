@@ -16,14 +16,14 @@ import os
 from flask_babel import lazy_gettext as _l
 from zipstream import ZipStream
 
-import kadi.lib.constants as const
-from kadi.ext.db import db
-from kadi.lib.forms import BooleanField
-from kadi.lib.forms import JSONField
-from kadi.lib.forms import KadiForm
-from kadi.lib.forms import SelectField
 from kadi.lib.utils import is_iterable
 from kadi.modules.records.export import get_export_data
+from kadi.plugins import BooleanField
+from kadi.plugins import const
+from kadi.plugins import db
+from kadi.plugins import JSONField
+from kadi.plugins import KadiForm
+from kadi.plugins import SelectField
 
 
 class ExportFilterField(JSONField):

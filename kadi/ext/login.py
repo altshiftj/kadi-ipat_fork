@@ -25,7 +25,7 @@ from kadi.lib.api.utils import get_access_token
 from kadi.lib.api.utils import is_api_request
 from kadi.lib.security import hash_value
 from kadi.lib.utils import utcnow
-from kadi.lib.web import info
+from kadi.lib.web import flash_info
 from kadi.lib.web import make_next_url
 from kadi.modules.accounts.models import User
 
@@ -84,5 +84,5 @@ def _unauthorized():
             401, description="No valid access token was supplied."
         )
 
-    info(_("You have to be logged in to access this page."))
+    flash_info(_("You have to be logged in to access this page."))
     return redirect(make_next_url(request.url))

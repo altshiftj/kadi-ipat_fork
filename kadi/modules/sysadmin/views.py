@@ -29,9 +29,9 @@ from kadi import __version__
 from kadi.ext.db import db
 from kadi.lib.format import filesize
 from kadi.lib.security import random_alnum
-from kadi.lib.web import danger
+from kadi.lib.web import flash_danger
+from kadi.lib.web import flash_success
 from kadi.lib.web import qparam
-from kadi.lib.web import success
 from kadi.lib.web import url_for
 from kadi.modules.accounts.forms import NewUserForm
 from kadi.modules.accounts.models import User
@@ -128,9 +128,9 @@ def manage_config(qparams):
             if send_test_mail(
                 current_user.identity.email, current_user.identity.displayname
             ):
-                success(_("A test email has been sent."))
+                flash_success(_("A test email has been sent."))
             else:
-                danger(_("Could not send test email."))
+                flash_danger(_("Could not send test email."))
 
             return redirect(url_for("sysadmin.manage_config", tab=qparams["tab"]))
 
@@ -141,7 +141,7 @@ def manage_config(qparams):
     if save_changes:
         db.session.commit()
 
-        success(_("Changes saved successfully."))
+        flash_success(_("Changes saved successfully."))
         return redirect(url_for("sysadmin.manage_config", tab=qparams["tab"]))
 
     return render_template(
@@ -174,16 +174,16 @@ def manage_users():
                 displayname=form.displayname.data,
                 password=new_password,
             ):
-                success(_("User created successfully."))
+                flash_success(_("User created successfully."))
 
                 # Manually clear the form, as redirecting would also clear the generated
                 # password value.
                 form = NewUserForm(formdata=None)
             else:
-                danger(_("Error registering user."))
+                flash_danger(_("Error registering user."))
                 return redirect(url_for("sysadmin.manage_users"))
         else:
-            danger(_("Error registering user."))
+            flash_danger(_("Error registering user."))
 
     return render_template(
         "sysadmin/manage_users.html",

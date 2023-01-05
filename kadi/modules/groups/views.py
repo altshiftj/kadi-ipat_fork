@@ -33,9 +33,9 @@ from kadi.lib.permissions.tasks import start_apply_role_rules_task
 from kadi.lib.permissions.utils import create_username_role_rule
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.views import update_roles
-from kadi.lib.web import danger
+from kadi.lib.web import flash_danger
+from kadi.lib.web import flash_success
 from kadi.lib.web import qparam
-from kadi.lib.web import success
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 
@@ -81,10 +81,10 @@ def new_group():
 
                 db.session.commit()
 
-                success(_("Group created successfully."))
+                flash_success(_("Group created successfully."))
                 return redirect(url_for("groups.view_group", id=group.id))
 
-        danger(_("Error creating group."))
+        flash_danger(_("Error creating group."))
 
     return render_template(
         "groups/new_group.html",
@@ -116,14 +116,14 @@ def edit_group(id):
                     save_group_image(group, request.files[form.image.name])
 
                 db.session.commit()
-                success(_("Changes saved successfully."))
+                flash_success(_("Changes saved successfully."))
 
                 if form.submit_quit.data:
                     return redirect(url_for("groups.view_group", id=group.id))
 
                 return redirect(url_for("groups.edit_group", id=group.id))
 
-        danger(_("Error editing group."))
+        flash_danger(_("Error editing group."))
 
     return render_template(
         "groups/edit_group.html",
@@ -156,7 +156,7 @@ def manage_members(id, qparams):
         update_roles(group, members_form.roles.data)
         db.session.commit()
 
-        success(_("Changes saved successfully."))
+        flash_success(_("Changes saved successfully."))
         return redirect(url_for("groups.manage_members", id=group.id))
 
     if qparams["tab"] == "rules" and rules_form.validate_on_submit():
@@ -170,11 +170,11 @@ def manage_members(id, qparams):
 
         if role_rule:
             db.session.commit()
-            success(_("Changes saved successfully."))
+            flash_success(_("Changes saved successfully."))
 
             if rules_form.retroactive.data:
                 if not start_apply_role_rules_task(role_rule=role_rule):
-                    danger(_("Could not apply rule retroactively."))
+                    flash_danger(_("Could not apply rule retroactively."))
 
         return redirect(url_for("groups.manage_members", id=group.id, tab="rules"))
 
@@ -211,5 +211,5 @@ def delete_group(id):
     group = Group.query.get_active_or_404(id)
     _delete_group(group)
 
-    success(_("Group deleted successfully."))
+    flash_success(_("Group deleted successfully."))
     return redirect(url_for("groups.groups"))

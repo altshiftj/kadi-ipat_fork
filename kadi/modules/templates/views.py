@@ -34,9 +34,9 @@ from kadi.ext.db import db
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.views import update_roles
-from kadi.lib.web import danger
+from kadi.lib.web import flash_danger
+from kadi.lib.web import flash_success
 from kadi.lib.web import qparam
-from kadi.lib.web import success
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.records.models import Record
@@ -122,10 +122,10 @@ def new_template(type, qparams):
                     update_roles(template, form.roles.data)
                     db.session.commit()
 
-                    success(_("Template created successfully."))
+                    flash_success(_("Template created successfully."))
                     return redirect(url_for("templates.view_template", id=template.id))
 
-        danger(_("Error creating template."))
+        flash_danger(_("Error creating template."))
 
     return render_template(
         "templates/new_template.html",
@@ -161,7 +161,7 @@ def edit_template(id, qparams):
                     visibility=form.visibility.data,
                     data=template_data,
                 ):
-                    success(_("Changes saved successfully."))
+                    flash_success(_("Changes saved successfully."))
 
                     if form.submit_quit.data:
                         return redirect(
@@ -170,7 +170,7 @@ def edit_template(id, qparams):
 
                     return redirect(url_for("templates.edit_template", id=template.id))
 
-        danger(_("Error editing template."))
+        flash_danger(_("Error editing template."))
 
     return render_template(
         "templates/edit_template.html",
@@ -233,7 +233,7 @@ def manage_permissions(id):
         update_roles(template, form.roles.data)
         db.session.commit()
 
-        success(_("Changes saved successfully."))
+        flash_success(_("Changes saved successfully."))
         return redirect(url_for("templates.manage_permissions", id=template.id))
 
     return render_template(
@@ -273,5 +273,5 @@ def delete_template(id):
     _delete_template(template)
     db.session.commit()
 
-    success(_("Template deleted successfully."))
+    flash_success(_("Template deleted successfully."))
     return redirect(url_for("templates.templates"))

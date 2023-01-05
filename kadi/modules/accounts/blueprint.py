@@ -23,7 +23,7 @@ import kadi.lib.constants as const
 from .providers import ShibProvider
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import is_api_request
-from kadi.lib.web import danger
+from kadi.lib.web import flash_danger
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import UserState
 
@@ -58,7 +58,7 @@ def _before_app_request():
                     401, description="This account is currently inactive."
                 )
 
-            danger(_("This account is currently inactive."))
+            flash_danger(_("This account is currently inactive."))
             return redirect(url)
 
         # The listed endpoints should still work even if the current user does require

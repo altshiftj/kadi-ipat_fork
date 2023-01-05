@@ -38,9 +38,9 @@ from kadi.lib.oauth.utils import get_oauth2_provider
 from kadi.lib.oauth.utils import get_oauth2_providers
 from kadi.lib.oauth.utils import get_oauth2_token
 from kadi.lib.oauth.utils import has_oauth2_providers
-from kadi.lib.web import danger
+from kadi.lib.web import flash_danger
+from kadi.lib.web import flash_success
 from kadi.lib.web import qparam
-from kadi.lib.web import success
 from kadi.lib.web import url_for
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.utils import delete_user_image
@@ -55,9 +55,9 @@ def _send_email_confirmation_mail(identity):
     if send_email_confirmation_mail(
         identity.email, identity.displayname, token, expires_in
     ):
-        success(_("A confirmation email has been sent."))
+        flash_success(_("A confirmation email has been sent."))
     else:
-        danger(_("Could not send confirmation email."))
+        flash_danger(_("Could not send confirmation email."))
 
 
 @bp.route("", methods=["GET", "POST"])
@@ -106,11 +106,11 @@ def edit_profile(qparams):
 
             db.session.commit()
 
-            success(_("Changes saved successfully."))
+            flash_success(_("Changes saved successfully."))
             return redirect(url_for("settings.edit_profile"))
 
         else:
-            danger(_("Error updating profile."))
+            flash_danger(_("Error updating profile."))
 
     return render_template(
         "settings/edit_profile.html", title=_("Profile"), form=form, identity=identity
@@ -135,10 +135,10 @@ def change_password():
         ):
             db.session.commit()
 
-            success(_("Password changed successfully."))
+            flash_success(_("Password changed successfully."))
             return redirect(url_for("settings.change_password"))
 
-        danger(_("Error changing password."))
+        flash_danger(_("Error changing password."))
 
     return render_template(
         "settings/change_password.html", title=_("Password"), form=form
@@ -172,11 +172,11 @@ def manage_preferences(qparams):
                 save_changes = True
                 plugin_form.set_config_values()
             else:
-                danger(_("Error changing preferences."))
+                flash_danger(_("Error changing preferences."))
 
     if save_changes:
         db.session.commit()
-        success(_("Changes saved successfully."))
+        flash_success(_("Changes saved successfully."))
 
         endpoint_args = {"tab": qparams["tab"]}
 
@@ -214,7 +214,7 @@ def manage_tokens():
             )
             db.session.commit()
 
-            success(_("Access token created successfully."))
+            flash_success(_("Access token created successfully."))
 
             # Manually reset all fields, as redirecting would also clear the new token
             # value.
@@ -222,7 +222,7 @@ def manage_tokens():
             form.expires_at.data = form.expires_at.default()
             current_scopes = []
         else:
-            danger(_("Error creating access token."))
+            flash_danger(_("Error creating access token."))
 
     return render_template(
         "settings/manage_tokens.html",
@@ -252,7 +252,7 @@ def manage_services(qparams):
             db.session.delete(oauth2_token)
             db.session.commit()
 
-        success(_("Service disconnected successfully."))
+        flash_success(_("Service disconnected successfully."))
         return redirect(url_for("settings.manage_services"))
 
     providers = get_oauth2_providers()
@@ -297,7 +297,7 @@ def oauth2_authorize(provider):
     except Exception as e:
         current_app.logger.exception(e)
 
-        danger(_("Error connecting service."))
+        flash_danger(_("Error connecting service."))
         return redirect(url_for("settings.manage_services"))
 
     create_oauth2_token(
@@ -310,5 +310,5 @@ def oauth2_authorize(provider):
     )
     db.session.commit()
 
-    success(_("Service connected successfully."))
+    flash_success(_("Service connected successfully."))
     return redirect(url_for("settings.manage_services"))
