@@ -30,7 +30,7 @@
   {% endif %}
 
   {% for title, url in get_sys_config(const.SYS_CONFIG_NAV_FOOTER_ITEMS) %}
-    <a class="text-white mr-4" href="{{ url }}">{{ title }}</a>
+    <a class="text-white mr-4" href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ title }}</a>
   {% endfor %}
 
   {{ template_hook("kadi_get_nav_footer_items") }}

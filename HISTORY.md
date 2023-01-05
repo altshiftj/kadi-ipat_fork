@@ -4,7 +4,8 @@
 
 **Changes**
 
-* Hyperlinks in Markdown descriptions are now always opened in a new tab.
+* Hyperlinks in Markdown descriptions and configured navigation footer items
+  are now always opened in a new tab.
 
 **Fixes**
 
