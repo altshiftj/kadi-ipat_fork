@@ -29,6 +29,7 @@ from kadi.lib.resources.core import purge_resource
 from kadi.lib.resources.core import restore_resource
 from kadi.lib.resources.core import update_resource
 from kadi.lib.revisions.core import create_revision
+from kadi.plugins.utils import signal_resource_change
 
 
 def create_record(
@@ -181,5 +182,8 @@ def purge_record(record):
 
         # Note that the checks in this function already ensure that only a single
         # revision is created, even if a record is linked multiple times.
-        create_revision(linked_record, user=record_creator)
+        revision_created = create_revision(linked_record, user=record_creator)
         db.session.commit()
+
+        if revision_created:
+            signal_resource_change(linked_record, user=record_creator)
