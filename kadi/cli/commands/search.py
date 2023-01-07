@@ -18,10 +18,10 @@ from elasticsearch.exceptions import NotFoundError
 from flask import current_app
 
 from kadi.cli.main import kadi
-from kadi.cli.utils import danger
 from kadi.cli.utils import echo
-from kadi.cli.utils import success
-from kadi.cli.utils import warning
+from kadi.cli.utils import echo_danger
+from kadi.cli.utils import echo_success
+from kadi.cli.utils import echo_warning
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.search.core import add_to_index
@@ -42,7 +42,7 @@ def _get_searchable_models(tablename=None):
         model = get_class_by_tablename(tablename)
 
         if model is None or not issubclass(model, SearchableMixin):
-            warning(f"'{tablename}' is not a searchable model.")
+            echo_warning(f"'{tablename}' is not a searchable model.")
             sys.exit(1)
 
         return [model]
@@ -64,10 +64,10 @@ def init():
     """Create the search indices for all searchable models."""
     for model in _get_searchable_models():
         if create_index(model) is None:
-            danger(f"Error creating index for '{model.__tablename__}'.")
+            echo_danger(f"Error creating index for '{model.__tablename__}'.")
             sys.exit(1)
 
-    success("Search indices created successfully.")
+    echo_success("Search indices created successfully.")
 
 
 @search.command()
@@ -110,7 +110,7 @@ def reindex(tablename, i_am_sure):
         hosts = current_app.config["ELASTICSEARCH_HOSTS"]
         hosts = as_list(hosts)
 
-        warning(
+        echo_warning(
             "This might rebuild one or more search indices of instance(s)"
             f" '{', '.join(hosts)}'. If you are sure you want to do this, use the flag"
             " --i-am-sure."
@@ -124,14 +124,14 @@ def reindex(tablename, i_am_sure):
 
         # Make sure an initial index always exists.
         if not create_index(model):
-            danger(f"Error creating initial index for '{tablename}'.")
+            echo_danger(f"Error creating initial index for '{tablename}'.")
             sys.exit(1)
 
         old_index = list(es.indices.get_alias(tablename).keys())[0]
         new_index = create_index(model, force=True)
 
         if new_index is None:
-            danger(f"Error creating new index for '{tablename}'.")
+            echo_danger(f"Error creating new index for '{tablename}'.")
             sys.exit(1)
 
         # Populate the new index.
@@ -143,7 +143,7 @@ def reindex(tablename, i_am_sure):
 
         for obj in model_query.order_by("created_at"):
             if not add_to_index(obj, index=new_index):
-                danger(f"Error indexing {tablename} with ID '{obj.id}'.")
+                echo_danger(f"Error indexing {tablename} with ID '{obj.id}'.")
                 es.indices.delete(new_index)
                 sys.exit(1)
 
@@ -164,7 +164,7 @@ def reindex(tablename, i_am_sure):
             f" '{new_index}'."
         )
 
-    success("Search indices rebuilt successfully.")
+    echo_success("Search indices rebuilt successfully.")
 
 
 @search.command()
@@ -179,7 +179,7 @@ def remove(index, i_am_sure):
         hosts = current_app.config["ELASTICSEARCH_HOSTS"]
         hosts = as_list(hosts)
 
-        warning(
+        echo_warning(
             f"This might remove one or more search indices of instance(s)"
             f" '{', '.join(hosts)}'. If you are sure you want to do this, use the flag"
             " --i-am-sure."
@@ -190,7 +190,7 @@ def remove(index, i_am_sure):
         indices = list(es.indices.get(index).keys())
 
         if not indices:
-            warning(f"No indices found for '{index}'.")
+            echo_warning(f"No indices found for '{index}'.")
             sys.exit(1)
 
         for _index in indices:
@@ -198,7 +198,7 @@ def remove(index, i_am_sure):
             es.indices.delete(_index)
 
     except NotFoundError:
-        warning(f"No indices found for '{index}'.")
+        echo_warning(f"No indices found for '{index}'.")
         sys.exit(1)
 
-    success("Search indices removed successfully.")
+    echo_success("Search indices removed successfully.")

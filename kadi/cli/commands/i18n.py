@@ -19,10 +19,10 @@ from flask import current_app
 
 import kadi.lib.constants as const
 from kadi.cli.main import kadi
-from kadi.cli.utils import danger
+from kadi.cli.utils import echo_danger
+from kadi.cli.utils import echo_success
+from kadi.cli.utils import echo_warning
 from kadi.cli.utils import run_command
-from kadi.cli.utils import success
-from kadi.cli.utils import warning
 from kadi.plugins.core import run_hook
 
 
@@ -83,9 +83,9 @@ def _get_translations_path(plugin_name):
             if hasattr(plugin, "kadi_get_translations_paths"):
                 return plugin.kadi_get_translations_paths()
 
-            danger("The given plugin does not specify a translations path.")
+            echo_danger("The given plugin does not specify a translations path.")
         else:
-            danger("No plugin with that name could be found.")
+            echo_danger("No plugin with that name could be found.")
 
         sys.exit(1)
 
@@ -99,7 +99,7 @@ def _get_translations_path(plugin_name):
 def init(lang, plugin, i_am_sure):
     """Add a new language to the backend translations."""
     if not i_am_sure:
-        warning(
+        echo_warning(
             f"This might replace existing translations for language '{lang}'. If you"
             " are sure you want to do this, use the flag --i-am-sure."
         )
@@ -114,7 +114,7 @@ def init(lang, plugin, i_am_sure):
     _pybabel_extract(translations_path)
     run_command(cmd)
 
-    success("Initialization completed successfully.")
+    echo_success("Initialization completed successfully.")
 
 
 @i18n.command()
@@ -130,7 +130,7 @@ def update(plugin):
     _pybabel_extract(translations_path)
     run_command(cmd)
 
-    success("Update completed successfully.")
+    echo_success("Update completed successfully.")
 
 
 @i18n.command()
@@ -146,4 +146,4 @@ def compile():
         cmd = ["pybabel", "compile", "-d", path]
         run_command(cmd)
 
-    success("Compilation completed successfully.")
+    echo_success("Compilation completed successfully.")

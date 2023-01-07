@@ -23,10 +23,10 @@ from flask import current_app
 import kadi.lib.constants as const
 from kadi.cli.main import kadi
 from kadi.cli.utils import check_env
-from kadi.cli.utils import danger
 from kadi.cli.utils import echo
-from kadi.cli.utils import success
-from kadi.cli.utils import warning
+from kadi.cli.utils import echo_danger
+from kadi.cli.utils import echo_success
+from kadi.cli.utils import echo_warning
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
@@ -73,7 +73,7 @@ def clean(i_am_sure):
     misc_uploads_path = current_app.config["MISC_UPLOADS_PATH"]
 
     if not i_am_sure:
-        warning(
+        echo_warning(
             f"This will remove all data in '{storage_path}' and '{misc_uploads_path}'."
             " If you are sure you want to do this, use the flag --i-am-sure."
         )
@@ -85,7 +85,7 @@ def clean(i_am_sure):
     for item in os.listdir(misc_uploads_path):
         _remove_path(os.path.join(misc_uploads_path, item))
 
-    success("Storage cleaned successfully.")
+    echo_success("Storage cleaned successfully.")
 
 
 @files.command()
@@ -136,7 +136,7 @@ def check(validate_checksums, check_storage):
                     num_inconsistencies += 1
                     inconsistent_items.append(File.query.get(file.id))
 
-                    danger(
+                    echo_danger(
                         f"[{num_inconsistencies}] Mismatched"
                         f" {'checksum' if validate_checksums else 'size'} for active"
                         f" file object in database with ID '{file.id}' and data at"
@@ -146,7 +146,7 @@ def check(validate_checksums, check_storage):
                 num_inconsistencies += 1
                 inconsistent_items.append(File.query.get(file.id))
 
-                danger(
+                echo_danger(
                     f"[{num_inconsistencies}] Found orphaned active file object in"
                     f" database with ID '{file.id}'."
                 )
@@ -160,7 +160,7 @@ def check(validate_checksums, check_storage):
             num_inconsistencies += 1
             inconsistent_items.append(File.query.get(file.id))
 
-            danger(
+            echo_danger(
                 f"[{num_inconsistencies}] Found deleted file object in database with ID"
                 f" '{file.id}' and data at '{filepath}'."
             )
@@ -196,7 +196,7 @@ def check(validate_checksums, check_storage):
                 if task is not None:
                     inconsistent_items.append(task)
 
-                danger(
+                echo_danger(
                     f"[{num_inconsistencies}] Found processing upload object in"
                     f" database with ID '{upload.id}' and non-pending task with ID"
                     f" '{task.id}'."
@@ -221,7 +221,7 @@ def check(validate_checksums, check_storage):
             num_inconsistencies += 1
             inconsistent_items.append(TemporaryFile.query.get(temporary_file.id))
 
-            danger(
+            echo_danger(
                 f"[{num_inconsistencies}] Found orphaned active temporary file object"
                 f" in database with ID '{temporary_file.id}'."
             )
@@ -249,7 +249,7 @@ def check(validate_checksums, check_storage):
 
                 # This should normally not happen, but we check for it just in case.
                 if match is None:
-                    warning(f"Found unexpected data at '{path}'.")
+                    echo_warning(f"Found unexpected data at '{path}'.")
                     continue
 
                 object_id = match.group(1).replace(os.sep, "")
@@ -283,7 +283,7 @@ def check(validate_checksums, check_storage):
                         num_inconsistencies += 1
                         inconsistent_items.append(path)
 
-                        danger(
+                        echo_danger(
                             f"[{num_inconsistencies}] Found orphaned file data at"
                             f" '{path}'."
                         )
@@ -313,15 +313,15 @@ def check(validate_checksums, check_storage):
                         num_inconsistencies += 1
                         inconsistent_items.append(path)
 
-                        danger(
+                        echo_danger(
                             f"[{num_inconsistencies}] Found orphaned chunk data at"
                             f" '{path}'."
                         )
 
     if num_inconsistencies == 0:
-        success("Files checked successfully.")
+        echo_success("Files checked successfully.")
     else:
-        warning(
+        echo_warning(
             f"Found {num_inconsistencies}"
             f" {'inconsistency' if num_inconsistencies == 1 else 'inconsistencies'}."
         )
@@ -351,4 +351,4 @@ def check(validate_checksums, check_storage):
                     # behind.
                     os.remove(item)
 
-            success("Inconsistencies resolved successfully.")
+            echo_success("Inconsistencies resolved successfully.")

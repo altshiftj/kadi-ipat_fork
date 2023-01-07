@@ -19,10 +19,10 @@ from flask import current_app
 from jinja2 import Template
 
 from kadi.cli.main import kadi
-from kadi.cli.utils import danger
 from kadi.cli.utils import echo
+from kadi.cli.utils import echo_danger
+from kadi.cli.utils import echo_success
 from kadi.cli.utils import run_command
-from kadi.cli.utils import success
 
 
 DEFAULT_USER = "kadi"
@@ -57,11 +57,11 @@ def _generate_config(template_name, outfile=None, **kwargs):
 
     if outfile is not None:
         if os.path.exists(outfile.name):
-            danger(f"'{outfile.name}' already exists.")
+            echo_danger(f"'{outfile.name}' already exists.")
             sys.exit(1)
 
         outfile.write(f"{rendered_template}\n")
-        success(f"File '{outfile.name}' generated successfully.")
+        echo_success(f"File '{outfile.name}' generated successfully.")
     else:
         echo(f"\n{rendered_template}", bold=True)
 

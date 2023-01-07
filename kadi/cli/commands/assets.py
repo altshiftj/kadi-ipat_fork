@@ -21,9 +21,9 @@ import click
 from flask import current_app
 
 from kadi.cli.main import kadi
-from kadi.cli.utils import danger
+from kadi.cli.utils import echo_danger
+from kadi.cli.utils import echo_success
 from kadi.cli.utils import run_command
-from kadi.cli.utils import success
 from kadi.lib.security import hash_value
 from kadi.lib.utils import compact_json
 
@@ -62,7 +62,7 @@ def assets():
 
 def _run_npm(args, prefix):
     if not shutil.which("npm"):
-        danger("'npm' not found in PATH, maybe Node.js is not installed?")
+        echo_danger("'npm' not found in PATH, maybe Node.js is not installed?")
         sys.exit(1)
 
     if prefix is not None:
@@ -158,7 +158,7 @@ def build(prefix):
 
     _compile_assets()
 
-    success("Assets built successfully.")
+    echo_success("Assets built successfully.")
 
 
 @assets.command()
@@ -174,7 +174,7 @@ def dev(prefix):
     _run_npm(["install"], prefix=prefix)
     _run_npm(["run", "dev"], prefix=prefix)
 
-    success("Assets built successfully.")
+    echo_success("Assets built successfully.")
 
 
 @assets.command()

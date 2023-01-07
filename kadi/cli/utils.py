@@ -45,7 +45,7 @@ def check_env(func):
             if force:
                 func(*args, **kwargs)
             else:
-                warning(
+                echo_warning(
                     "This command should normally not be run in a production"
                     " environment. If you want to run it regardless, use the flag"
                     " --force."
@@ -59,7 +59,7 @@ def check_env(func):
 def check_database():
     """Check if the database is reachable and has no pending revisions."""
     if has_pending_revisions():
-        danger(
+        echo_danger(
             "The database schema is not up to date. Maybe you forgot to run 'kadi db"
             " upgrade'?"
         )
@@ -92,18 +92,7 @@ def echo(msg="", **kwargs):
     click.secho(msg, **kwargs)
 
 
-def warning(msg="", **kwargs):
-    r"""Print a warning message to a file or stdout.
-
-    Uses :func:`echo` with a fixed yellow foreground color.
-
-    :param msg: (optional) See :func:`echo`.
-    :param \**kwargs: See :func:`echo`.
-    """
-    echo(msg, fg="yellow", **kwargs)
-
-
-def danger(msg="", **kwargs):
+def echo_danger(msg="", **kwargs):
     r"""Print an error message to a file or stdout.
 
     Uses :func:`echo` with a fixed red foreground color.
@@ -114,7 +103,7 @@ def danger(msg="", **kwargs):
     echo(msg, fg="red", **kwargs)
 
 
-def success(msg="", **kwargs):
+def echo_success(msg="", **kwargs):
     r"""Print a success message to a file or stdout.
 
     Uses :func:`echo` with a fixed green foreground color.
@@ -123,3 +112,14 @@ def success(msg="", **kwargs):
     :param \**kwargs: See :func:`echo`.
     """
     echo(msg, fg="green", **kwargs)
+
+
+def echo_warning(msg="", **kwargs):
+    r"""Print a warning message to a file or stdout.
+
+    Uses :func:`echo` with a fixed yellow foreground color.
+
+    :param msg: (optional) See :func:`echo`.
+    :param \**kwargs: See :func:`echo`.
+    """
+    echo(msg, fg="yellow", **kwargs)

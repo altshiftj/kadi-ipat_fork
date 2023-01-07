@@ -22,10 +22,10 @@ from flask_migrate import upgrade as upgrade_db
 import kadi.lib.constants as const
 from kadi.cli.main import kadi
 from kadi.cli.utils import check_env
-from kadi.cli.utils import danger
 from kadi.cli.utils import echo
-from kadi.cli.utils import success
-from kadi.cli.utils import warning
+from kadi.cli.utils import echo_danger
+from kadi.cli.utils import echo_success
+from kadi.cli.utils import echo_warning
 from kadi.ext.db import db as database
 from kadi.lib.db import update_object
 from kadi.lib.licenses.models import License
@@ -77,7 +77,7 @@ def upgrade(revision):
     upgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision=revision)
 
     database.session.commit()
-    success("Upgrade completed successfully.")
+    echo_success("Upgrade completed successfully.")
 
 
 @db.command()
@@ -90,7 +90,7 @@ def downgrade(revision, i_am_sure):
     The default behavior is to downgrade a single revision.
     """
     if not i_am_sure:
-        warning(
+        echo_warning(
             "This can potentially erase some data of database"
             f" '{current_app.config['SQLALCHEMY_DATABASE_URI']}'. If you are sure you"
             " want to do this, use the flag --i-am-sure."
@@ -100,7 +100,7 @@ def downgrade(revision, i_am_sure):
     downgrade_db(directory=current_app.config["MIGRATIONS_PATH"], revision=revision)
 
     database.session.commit()
-    success("Downgrade completed successfully.")
+    echo_success("Downgrade completed successfully.")
 
 
 @db.command()
@@ -110,7 +110,7 @@ def init():
     _initialize_db()
 
     database.session.commit()
-    success("Initialization completed successfully.")
+    echo_success("Initialization completed successfully.")
 
 
 @db.command()
@@ -119,7 +119,7 @@ def init():
 def reset(i_am_sure):
     """Reset and reinitialize the database."""
     if not i_am_sure:
-        warning(
+        echo_warning(
             "This will erase all data of database"
             f" '{current_app.config['SQLALCHEMY_DATABASE_URI']}'. If you are sure you"
             " want to do this, use the flag --i-am-sure."
@@ -131,7 +131,7 @@ def reset(i_am_sure):
     _initialize_db()
 
     database.session.commit()
-    success("Reset completed successfully.")
+    echo_success("Reset completed successfully.")
 
 
 @db.command()
@@ -150,7 +150,7 @@ def licenses():
         if license.name not in builtin_licenses and license.name not in plugin_licenses:
             current_records = license.records.count()
 
-            warning(
+            echo_warning(
                 f"Found deprecated license '{license.name}' in database, which is"
                 f" currently used by {current_records} record(s)."
             )
@@ -172,13 +172,13 @@ def licenses():
             echo(f"Added new license '{name}'.")
         else:
             if name in builtin_licenses:
-                warning(f"License '{name}' is built-in and cannot be changed.")
+                echo_warning(f"License '{name}' is built-in and cannot be changed.")
             else:
                 update_object(license, title=title, url=url)
                 echo(f"Updated license '{name}'.")
 
     database.session.commit()
-    success("Licenses updated successfully.")
+    echo_success("Licenses updated successfully.")
 
 
 SAMPLE_EXTRAS = [
@@ -341,7 +341,7 @@ def _create_group(
 def sample_data(i_am_sure):
     """Reset the database and setup some sample users and resources."""
     if not i_am_sure:
-        warning(
+        echo_warning(
             "This will erase all data of database"
             f" '{current_app.config['SQLALCHEMY_DATABASE_URI']}' and replace it with"
             " sample data. If you are sure you want to do this, use the flag"
@@ -354,7 +354,7 @@ def sample_data(i_am_sure):
     _initialize_db()
 
     if not LocalProvider.is_registered():
-        danger("The local provider is not registered in the application.")
+        echo_danger("The local provider is not registered in the application.")
         sys.exit(1)
 
     echo("Setting up sample users...")
@@ -416,4 +416,4 @@ def sample_data(i_am_sure):
     _create_group(user)
 
     database.session.commit()
-    success("Setup completed successfully.")
+    echo_success("Setup completed successfully.")

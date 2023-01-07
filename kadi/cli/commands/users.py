@@ -16,9 +16,9 @@ import sys
 import click
 
 from kadi.cli.main import kadi
-from kadi.cli.utils import danger
 from kadi.cli.utils import echo
-from kadi.cli.utils import success
+from kadi.cli.utils import echo_danger
+from kadi.cli.utils import echo_success
 from kadi.ext.db import db
 from kadi.lib.security import random_alnum
 from kadi.modules.accounts.forms import NewUserForm
@@ -33,14 +33,14 @@ def users():
 
 def _print_validation_error(form, field):
     for error in form.errors.get(field, []):
-        danger(f"[{field.capitalize()}] {error}")
+        echo_danger(f"[{field.capitalize()}] {error}")
 
 
 @users.command()
 def create():
     """Create a new local user."""
     if not LocalProvider.is_registered():
-        danger("The local provider is not registered in the application.")
+        echo_danger("The local provider is not registered in the application.")
         sys.exit(1)
 
     username_field = "username"
@@ -81,10 +81,10 @@ def create():
         )
 
         if identity is not None:
-            success(f"User with ID {identity.user.id} created successfully.\n")
+            echo_success(f"User with ID {identity.user.id} created successfully.\n")
             echo(f"Initial user password: {password}")
         else:
-            danger("Error creating user.")
+            echo_danger("Error creating user.")
 
 
 @users.command()
@@ -94,7 +94,7 @@ def sysadmin(user_id):
     user = User.query.get(user_id)
 
     if user is None:
-        danger(f"No valid user found with ID {user_id}.")
+        echo_danger(f"No valid user found with ID {user_id}.")
         sys.exit(1)
 
     echo(f"Found user with ID {user_id} with the following identities:")
@@ -110,4 +110,4 @@ def sysadmin(user_id):
         user.is_sysadmin = not user.is_sysadmin
         db.session.commit()
 
-        success("User updated successfully.")
+        echo_success("User updated successfully.")
