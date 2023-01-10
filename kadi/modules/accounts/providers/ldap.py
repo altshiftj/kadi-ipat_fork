@@ -59,9 +59,9 @@ class LDAPProvider(BaseProvider):
     @classmethod
     def _make_connection(cls, user_dn=None, username=None, password=None):
         config = cls.get_config()
-        encryption = config["encryption"]
+        encryption = config["encryption"].lower()
 
-        use_ssl = encryption.lower() == "ldaps" if encryption is not None else False
+        use_ssl = encryption == "ldaps" if encryption is not None else False
         server = make_server(
             config["host"],
             port=config["port"],
@@ -73,6 +73,7 @@ class LDAPProvider(BaseProvider):
             return None
 
         user = None
+
         if user_dn is not None:
             user = user_dn
         elif username is not None:
@@ -81,9 +82,7 @@ class LDAPProvider(BaseProvider):
             else:
                 user = f"{config['username_attr']}={username},{config['users_dn']}"
 
-        use_starttls = (
-            encryption.lower() == "starttls" if encryption is not None else False
-        )
+        use_starttls = encryption == "starttls" if encryption is not None else False
 
         return make_connection(
             server, user=user, password=password, use_starttls=use_starttls
@@ -169,11 +168,13 @@ class LDAPProvider(BaseProvider):
 
         # Try authenticating as the user.
         connection = cls._make_connection(username=username, password=password)
+
         if connection is None or not bind(connection):
             return cls.UserInfo(False)
 
         # Then check if another user was configured to use for the LDAP operations.
         bind_user = config["bind_user"]
+
         if bind_user is not None:
             unbind(connection)
             connection = cls._make_connection(
@@ -235,11 +236,13 @@ class LDAPProvider(BaseProvider):
 
         # Try authenticating as the user.
         connection = cls._make_connection(username=username, password=old_password)
+
         if connection is None or not bind(connection):
             return False
 
         # Then check if another user was configured to use for the LDAP operations.
         bind_user = config["bind_user"]
+
         if bind_user is not None:
             unbind(connection)
             connection = cls._make_connection(
@@ -250,6 +253,7 @@ class LDAPProvider(BaseProvider):
                 return False
 
         kwargs = {}
+
         if config["send_old_password"]:
             kwargs["old_password"] = old_password
 

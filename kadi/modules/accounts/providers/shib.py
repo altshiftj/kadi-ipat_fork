@@ -72,9 +72,9 @@ class ShibProvider(BaseProvider):
         config = cls.get_config()
         environ = cls._get_current_environment()
 
+        env_encoding = config["env_encoding"]
         value = environ.get(key)
 
-        env_encoding = config["env_encoding"]
         if env_encoding != "utf-8":
             # Environment variables may not always be utf-8 encoded, at least those
             # coming from Apache seem to be not.
@@ -101,8 +101,8 @@ class ShibProvider(BaseProvider):
             return [("", "")]
 
         config = cls.get_config()
-
         choices = []
+
         for idp in config["idps"]:
             choices.append((idp.get("entity_id", ""), idp.get("name", "")))
 
@@ -166,6 +166,7 @@ class ShibProvider(BaseProvider):
         environ = cls._get_current_environment()
 
         entity_id = environ.get(config["idp_entity_id_attr"])
+
         if entity_id is not None:
             idp = find_dict_in_list(config["idps"], "entity_id", entity_id)
             return idp is not None
@@ -195,9 +196,10 @@ class ShibProvider(BaseProvider):
         idp_support_contact = cls._get_env_value(config["idp_support_contact_attr"])
 
         if idp_support_contact is not None:
-            # The contact email address should generally be specified as a "mailto:"
-            # attribute, so we extract the actual email address.
+            # The contact email address is generally specified as a "mailto:" attribute,
+            # so we try to extract the actual email address.
             parts = idp_support_contact.split(":", 1)
+
             if len(parts) > 1:
                 idp_support_contact = parts[1]
 

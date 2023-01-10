@@ -32,6 +32,7 @@ def make_upn(username, dn):
         return None
 
     dcs = []
+
     for rdn in rdns:
         if rdn[0].lower() == "dc":
             dcs.append(rdn[1])
@@ -145,8 +146,8 @@ def search(
         return None
 
     entry = connection.entries[0]
-
     results = {}
+
     for attr, ldap_attr in attribute_map.items():
         try:
             value = entry[ldap_attr].value
