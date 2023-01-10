@@ -31,11 +31,13 @@ def upgrade():
 
     # Lowercase all existing record types in templates.
     templates = conn.execute(
-        """
-        SELECT id, data
-        FROM template
-        WHERE type='record'
-        """
+        sa.text(
+            """
+            SELECT id, data
+            FROM template
+            WHERE type='record'
+            """
+        )
     )
 
     for template in templates:

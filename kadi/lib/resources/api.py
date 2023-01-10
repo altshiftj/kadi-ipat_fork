@@ -307,9 +307,10 @@ def get_resource_user_roles(
     exclude = exclude if exclude is not None else []
     object_name = resource.__class__.__tablename__
 
-    when = []
+    whens = []
+
     for index, role in enumerate(get_object_roles(object_name)):
-        when.append((role["name"], index))
+        whens.append((role["name"], index))
 
     paginated_user_roles = (
         get_user_roles(object_name, object_id=resource.id)
@@ -319,7 +320,7 @@ def get_resource_user_roles(
         )
         .order_by(
             (User.id == resource.user_id).desc(),
-            db.case(when, value=Role.name).desc(),
+            db.case(*whens, value=Role.name).desc(),
             User.id,
         )
         .paginate(page=page, per_page=per_page, error_out=False)
@@ -373,12 +374,13 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
     else:
         group_roles_query = group_roles_query.filter(Group.id.in_(group_ids_query))
 
-    when = []
+    whens = []
+
     for index, role in enumerate(get_object_roles(object_name)):
-        when.append((role["name"], index))
+        whens.append((role["name"], index))
 
     paginated_group_roles = group_roles_query.order_by(
-        db.case(when, value=Role.name).desc(), Group.id
+        db.case(*whens, value=Role.name).desc(), Group.id
     ).paginate(page=page, per_page=per_page, error_out=False)
 
     items = GroupRoleSchema(obj=resource).dump_from_iterable(paginated_group_roles)

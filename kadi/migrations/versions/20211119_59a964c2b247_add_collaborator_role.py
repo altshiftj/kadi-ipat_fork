@@ -21,36 +21,42 @@ depends_on = None
 def _upgrade_resources(conn, resource_type):
     # Collect and iterate through all existing resources of the given resource type.
     resources = conn.execute(
-        """
-        SELECT id
-        FROM {resource}
-        """.format(
-            resource=resource_type
+        sa.text(
+            """
+            SELECT id
+            FROM {resource}
+            """.format(
+                resource=resource_type
+            )
         )
     )
 
     for resource in resources:
         # Add the "collaborator" role itself to each resource.
         role = conn.execute(
-            """
-            INSERT INTO role (name, object, object_id)
-            VALUES ('collaborator', '{resource}', {resource_id})
-            RETURNING id
-            """.format(
-                resource=resource_type, resource_id=resource.id
+            sa.text(
+                """
+                INSERT INTO role (name, object, object_id)
+                VALUES ('collaborator', '{resource}', {resource_id})
+                RETURNING id
+                """.format(
+                    resource=resource_type, resource_id=resource.id
+                )
             )
         ).fetchone()
 
         # Collect the permissions needed for the new "collaborator" role.
         permissions = conn.execute(
-            """
-            SELECT id
-            FROM permission
-            WHERE action IN ('read', 'link')
-                  AND object='{resource}'
-                  AND object_id={resource_id}
-            """.format(
-                resource=resource_type, resource_id=resource.id
+            sa.text(
+                """
+                SELECT id
+                FROM permission
+                WHERE action IN ('read', 'link')
+                      AND object='{resource}'
+                      AND object_id={resource_id}
+                """.format(
+                    resource=resource_type, resource_id=resource.id
+                )
             )
         )
 
@@ -79,13 +85,15 @@ def _downgrade_resources(conn, resource_type):
     for subject_type in ["user_role", "group_role"]:
         # Collect all existing "collaborator" roles of the given resource type.
         collab_roles = conn.execute(
-            """
-            SELECT role.id, role.object_id
-            FROM {subject}
-            JOIN role ON role.id={subject}.role_id
-            WHERE role.name='collaborator' AND role.object='{resource}'
-            """.format(
-                subject=subject_type, resource=resource_type
+            sa.text(
+                """
+                SELECT role.id, role.object_id
+                FROM {subject}
+                JOIN role ON role.id={subject}.role_id
+                WHERE role.name='collaborator' AND role.object='{resource}'
+                """.format(
+                    subject=subject_type, resource=resource_type
+                )
             )
         )
 
@@ -93,12 +101,16 @@ def _downgrade_resources(conn, resource_type):
             # For each existing "collaborator" role, get the corresponding "member" role
             # of the same resource.
             member_role = conn.execute(
-                """
-                SELECT id
-                FROM role
-                WHERE name='member' AND object='{resource}' AND object_id={object_id}
-                """.format(
-                    resource=resource_type, object_id=collab_role.object_id
+                sa.text(
+                    """
+                    SELECT id
+                    FROM role
+                    WHERE name='member'
+                          AND object='{resource}'
+                          AND object_id={object_id}
+                    """.format(
+                        resource=resource_type, object_id=collab_role.object_id
+                    )
                 )
             ).fetchone()
 

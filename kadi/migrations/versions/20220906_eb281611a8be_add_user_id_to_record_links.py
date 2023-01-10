@@ -27,20 +27,24 @@ def upgrade():
     # Update all existing record links by simply taking the user ID of the outgoing
     # record as creator.
     record_links = conn.execute(
-        """
-        SELECT id, record_from_id
-        FROM record_link
-        """
+        sa.text(
+            """
+            SELECT id, record_from_id
+            FROM record_link
+            """
+        )
     )
 
     for record_link in record_links:
         record = conn.execute(
-            """
-            SELECT user_id
-            FROM record
-            WHERE id={record_id}
-            """.format(
-                record_id=record_link.record_from_id
+            sa.text(
+                """
+                SELECT user_id
+                FROM record
+                WHERE id={record_id}
+                """.format(
+                    record_id=record_link.record_from_id
+                )
             )
         ).fetchone()
 

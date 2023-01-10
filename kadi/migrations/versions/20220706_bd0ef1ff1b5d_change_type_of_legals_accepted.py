@@ -22,10 +22,12 @@ def upgrade():
     conn = op.get_bind()
 
     users = conn.execute(
-        """
-        SELECT id, legals_accepted
-        FROM "user"
-        """
+        sa.text(
+            """
+            SELECT id, legals_accepted
+            FROM "user"
+            """
+        )
     )
 
     op.drop_column("user", "legals_accepted")
@@ -55,10 +57,12 @@ def downgrade():
     conn = op.get_bind()
 
     users = conn.execute(
-        """
-        SELECT id, legals_accepted
-        FROM "user"
-        """
+        sa.text(
+            """
+            SELECT id, legals_accepted
+            FROM "user"
+            """
+        )
     )
 
     op.drop_column("user", "legals_accepted")

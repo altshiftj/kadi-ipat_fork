@@ -58,20 +58,24 @@ def downgrade():
     # Add back the global link group permission for the "admin" system role if it
     # exists, i.e. if the database was initialized beforehand.
     role = conn.execute(
-        """
-        SELECT id
-        FROM role
-        WHERE name='admin' AND object IS NULL AND object_id IS NULL
-        """
+        sa.text(
+            """
+            SELECT id
+            FROM role
+            WHERE name='admin' AND object IS NULL AND object_id IS NULL
+            """
+        )
     ).fetchone()
 
     if role is not None:
         permission = conn.execute(
-            """
-            INSERT INTO permission (action, object, object_id)
-            VALUES ('link', 'group', NULL)
-            RETURNING id
-            """
+            sa.text(
+                """
+                INSERT INTO permission (action, object, object_id)
+                VALUES ('link', 'group', NULL)
+                RETURNING id
+                """
+            )
         ).fetchone()
 
         op.execute(
@@ -86,32 +90,38 @@ def downgrade():
     # Add back the regular link group permissions for existing groups for the "editor"
     # and "admin" roles.
     groups = conn.execute(
-        """
-        SELECT id
-        FROM "group"
-        """
+        sa.text(
+            """
+            SELECT id
+            FROM "group"
+            """
+        )
     )
 
     for group in groups:
         permission = conn.execute(
-            """
-            INSERT INTO permission (action, object, object_id)
-            VALUES ('link', 'group', {object_id})
-            RETURNING id
-            """.format(
-                object_id=group.id
+            sa.text(
+                """
+                INSERT INTO permission (action, object, object_id)
+                VALUES ('link', 'group', {object_id})
+                RETURNING id
+                """.format(
+                    object_id=group.id
+                )
             )
         ).fetchone()
 
         roles = conn.execute(
-            """
-            SELECT id
-            FROM role
-            WHERE name IN ('editor', 'admin')
-                  AND object='group'
-                  AND object_id={object_id}
-            """.format(
-                object_id=group.id
+            sa.text(
+                """
+                SELECT id
+                FROM role
+                WHERE name IN ('editor', 'admin')
+                      AND object='group'
+                      AND object_id={object_id}
+                """.format(
+                    object_id=group.id
+                )
             )
         )
 

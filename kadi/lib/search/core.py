@@ -118,14 +118,14 @@ class SearchableMixin:
             return [], 0
 
         ids = [int(hit.meta.id) for hit in response.hits]
-        when = []
+        whens = []
 
         for index, id in enumerate(ids):
-            when.append((id, index))
+            whens.append((id, index))
 
         results = (
             cls.query.filter(cls.id.in_(ids))
-            .order_by(db.case(when, value=cls.id))
+            .order_by(db.case(*whens, value=cls.id))
             .all()
         )
 

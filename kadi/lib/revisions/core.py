@@ -101,10 +101,10 @@ def create_revision(obj, user=None):
     if not _has_changes(obj, parent_revision, columns, relationships):
         return False
 
-    revision = Revision.create(user=user)
     obj_revision = obj.revision_class()
+    db.session.add(obj_revision)
 
-    obj_revision.revision = revision
+    obj_revision.revision = Revision.create(user=user)
     obj_revision.parent = parent_revision
     setattr(obj_revision, obj.__tablename__, obj)
 
@@ -119,7 +119,6 @@ def create_revision(obj, user=None):
 
         setattr(obj_revision, relationship, values)
 
-    db.session.add(obj_revision)
     return True
 
 
