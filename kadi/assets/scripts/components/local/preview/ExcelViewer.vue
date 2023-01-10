@@ -104,14 +104,19 @@ export default {
 
       axios.get(this.sheetUrl, {responseType: 'arraybuffer'})
         .then((response) => {
-          this.workbook = read(response.data, {
-            cellDates: true,
-            cellFormula: false,
-            cellHTML: false,
-            cellText: false,
-          });
-          this.sheetNames = this.workbook.SheetNames;
-          this.loadSheet(this.sheetNames[0]);
+          try {
+            this.workbook = read(response.data, {
+              cellDates: true,
+              cellFormula: false,
+              cellHTML: false,
+              cellText: false,
+            });
+            this.sheetNames = this.workbook.SheetNames;
+            this.loadSheet(this.sheetNames[0]);
+          } catch (error) {
+            console.error(error);
+            kadi.base.flashDanger('Error parsing workbook.');
+          }
         })
         .catch((error) => kadi.base.flashDanger($t('Error loading workbook.'), {request: error.request}))
         .finally(() => this.loading = false);
