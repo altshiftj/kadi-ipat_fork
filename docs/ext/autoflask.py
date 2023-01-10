@@ -31,9 +31,9 @@ from kadi.lib.schemas import FilteredString
 
 
 # The following code is a slightly modified version of httpdomain's autoflask directive
-# and helper functions, which are licensed under the two-clause BSD license and
-# available at the following URL:
-# https://github.com/sphinx-contrib/httpdomain/tree/1.8.0/sphinxcontrib/autohttp
+# and corresponding utility functions, which are licensed under the two-clause BSD
+# license and available at the following URL:
+# https://github.com/sphinx-contrib/httpdomain/tree/1.8.1/sphinxcontrib/autohttp
 #
 # Copyright (c) 2010 by the contributors (see AUTHORS file).
 # All rights reserved.

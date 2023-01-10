@@ -16,9 +16,9 @@ import socket
 from .encoding import punycode
 
 
-# The following code is taken almost verbatim from Django's email module, which is
-# licensed under the three-clause BSD license and available at the following URL:
-# https://github.com/django/django/tree/4.0.4/django/core/mail
+# The following code is a slightly modified version of Django's email utility module,
+# which is licensed under the three-clause BSD license and available at the following
+# URL: https://github.com/django/django/tree/4.1.5/django/core/mail
 #
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.

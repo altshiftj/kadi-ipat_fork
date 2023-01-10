@@ -15,9 +15,10 @@ import datetime
 from decimal import Decimal
 
 
-# The following code is taken almost verbatim from Django's encoding utilities, which
-# are licensed under the three-clause BSD license and available at the following URL:
-# https://github.com/django/django/blob/4.0.4/django/utils/encoding.py
+# The following code is a slightly modified and very simplified version of Django's
+# encoding utilities, which are licensed under the three-clause BSD license and
+# available at the following URL:
+# https://github.com/django/django/blob/4.1.5/django/utils/encoding.py
 #
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.

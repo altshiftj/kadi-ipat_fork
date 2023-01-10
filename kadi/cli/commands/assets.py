@@ -27,9 +27,86 @@ from kadi.cli.utils import run_command
 from kadi.lib.security import hash_value
 from kadi.lib.utils import compact_json
 
-# The following code is a slightly modified version of flask-static-digest, which is
-# licensed under the MIT license and available at the following URL:
-# https://github.com/nickjj/flask-static-digest/tree/v0.2.1
+
+@kadi.group()
+def assets():
+    """Utility commands for asset management."""
+
+
+prefix_option = click.option(
+    "-p",
+    "--prefix",
+    type=click.Path(exists=True),
+    help="The path that contains all configuration files needed by npm.",
+)
+
+
+@assets.command()
+@prefix_option
+def build(prefix):
+    """Build and compile all static assets for use in production.
+
+    This will install all missing frontend dependencies, run webpack to build all
+    minified asset bundles and then tag all static files using their MD5 hash.
+    Additionally, a manifest file "manifest.json" mapping the original files to their
+    tagged counterparts will also be created.
+    """
+    _clean_assets()
+
+    _run_npm(["install"], prefix=prefix)
+    _run_npm(["run", "build"], prefix=prefix)
+
+    _compile_assets()
+
+    echo_success("Assets built successfully.")
+
+
+@assets.command()
+@prefix_option
+def dev(prefix):
+    """Build all static assets for use in development.
+
+    This will install all missing frontend dependencies and then run webpack to build
+    all asset bundles.
+    """
+    _clean_assets()
+
+    _run_npm(["install"], prefix=prefix)
+    _run_npm(["run", "dev"], prefix=prefix)
+
+    echo_success("Assets built successfully.")
+
+
+@assets.command()
+@prefix_option
+def watch(prefix):
+    """Build and watch all static assets for use in development.
+
+    This will install all missing frontend dependencies and then run webpack to build
+    and watch all asset bundles.
+    """
+    _clean_assets()
+
+    _run_npm(["install"], prefix=prefix)
+    _run_npm(["run", "watch"], prefix=prefix)
+
+
+def _run_npm(args, prefix):
+    if not shutil.which("npm"):
+        echo_danger("'npm' not found in PATH, maybe Node.js is not installed?")
+        sys.exit(1)
+
+    if prefix is not None:
+        prefix = ["--prefix", prefix]
+    else:
+        prefix = []
+
+    run_command(["npm"] + args + prefix)
+
+
+# The following code is a slightly modified version of flask-static-digest's core
+# functionality, which is licensed under the MIT license and available at the following
+# URL: https://github.com/nickjj/flask-static-digest/tree/v0.2.1
 #
 # The MIT License (MIT)
 #
@@ -53,24 +130,6 @@ from kadi.lib.utils import compact_json
 # CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 # TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 # SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-
-@kadi.group()
-def assets():
-    """Utility commands for asset management."""
-
-
-def _run_npm(args, prefix):
-    if not shutil.which("npm"):
-        echo_danger("'npm' not found in PATH, maybe Node.js is not installed?")
-        sys.exit(1)
-
-    if prefix is not None:
-        prefix = ["--prefix", prefix]
-    else:
-        prefix = []
-
-    run_command(["npm"] + args + prefix)
 
 
 def _is_compiled_file(filepath):
@@ -131,61 +190,3 @@ def _clean_assets():
         os.remove(current_app.config["MANIFEST_PATH"])
     except FileNotFoundError:
         pass
-
-
-prefix_option = click.option(
-    "-p",
-    "--prefix",
-    type=click.Path(exists=True),
-    help="The path that contains all configuration files needed by npm.",
-)
-
-
-@assets.command()
-@prefix_option
-def build(prefix):
-    """Build and compile all static assets for use in production.
-
-    This will install all missing frontend dependencies, run webpack to build all
-    minified asset bundles and then tag all static files using their MD5 hash.
-    Additionally, a manifest file "manifest.json" mapping the original files to their
-    tagged counterparts will also be created.
-    """
-    _clean_assets()
-
-    _run_npm(["install"], prefix=prefix)
-    _run_npm(["run", "build"], prefix=prefix)
-
-    _compile_assets()
-
-    echo_success("Assets built successfully.")
-
-
-@assets.command()
-@prefix_option
-def dev(prefix):
-    """Build all static assets for use in development.
-
-    This will install all missing frontend dependencies and then run webpack to build
-    all asset bundles.
-    """
-    _clean_assets()
-
-    _run_npm(["install"], prefix=prefix)
-    _run_npm(["run", "dev"], prefix=prefix)
-
-    echo_success("Assets built successfully.")
-
-
-@assets.command()
-@prefix_option
-def watch(prefix):
-    """Build and watch all static assets for use in development.
-
-    This will install all missing frontend dependencies and then run webpack to build
-    and watch all asset bundles.
-    """
-    _clean_assets()
-
-    _run_npm(["install"], prefix=prefix)
-    _run_npm(["run", "watch"], prefix=prefix)
