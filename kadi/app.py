@@ -76,17 +76,6 @@ from kadi.plugins.utils import get_plugin_frontend_translations
 from kadi.plugins.utils import get_plugin_scripts
 
 
-# This warning can happen when accessing the server the application runs on directly by
-# IP address. Werkzeug will just return an invalid match (404) in this case, triggering
-# the usual error handling of the application.
-warnings.filterwarnings(
-    "ignore",
-    module="flask.app",
-    category=UserWarning,
-    message="Current server name '.*' doesn't match configured server name '.*'",
-)
-
-
 class Kadi(Flask):
     r"""The main application class.
 
