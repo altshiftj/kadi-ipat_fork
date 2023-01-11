@@ -32,13 +32,13 @@
         </div>
       {% endif %}
 
-      <search-per-page class="mb-4" @search="search"></search-per-page>
-      <div class="mb-2">
+      <div class="mb-4">
         <collapse-item class="btn btn-sm btn-block btn-light" id="filter-toggle">
           {% trans %}Toggle filters{% endtrans %}
         </collapse-item>
       </div>
       <div id="filter-toggle" class="collapse show">
+        <search-per-page class="mb-4" @search="search"></search-per-page>
         <search-selection class="mb-4"
                           param="visibility"
                           title="{% trans %}Filter by visibility{% endtrans %}"
