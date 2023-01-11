@@ -42,6 +42,7 @@ from kadi.lib.forms import PasswordField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.forms import UTCDateTimeField
+from kadi.lib.resources import RESOURCE_TYPES
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.utils import utcnow
 from kadi.modules.accounts.models import LocalIdentity
@@ -128,9 +129,7 @@ class ChangePasswordForm(KadiForm):
 
 
 class _HomeLayoutSchema(KadiSchema):
-    resource = fields.String(
-        required=True, validate=OneOf(["record", "collection", "template", "group"])
-    )
+    resource = fields.String(required=True, validate=OneOf(list(RESOURCE_TYPES)))
 
     visibility = fields.String(
         required=True,
