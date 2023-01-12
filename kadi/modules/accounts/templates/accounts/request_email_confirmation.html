@@ -17,10 +17,10 @@
 {% block content %}
   <div class="card">
     <div class="card-body">
-      {% trans email="<strong>{}</strong>".format(email) | safe, trimmed %}
+      {% trans email="<strong>{}</strong>".format(email) | safe %}
         Before proceeding, your registered email address {{ email }} needs to be confirmed.
       {% endtrans %}
-      {% trans trimmed %}
+      {% trans %}
         If you have not received a confirmation email yet, please click the button below to resend it.
       {% endtrans %}
       <hr>

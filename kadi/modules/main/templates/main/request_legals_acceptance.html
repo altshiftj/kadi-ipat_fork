@@ -19,7 +19,7 @@
 {% block content %}
   <div class="card">
     <div class="card-body">
-      {% trans legal_notices=legal_notices | safe, trimmed %}
+      {% trans legal_notices=legal_notices | safe %}
         Before proceeding, you must accept our {{ legal_notices }}.
       {% endtrans %}
       {% trans %}Links to all legal notices can also be found in the navigation footer at any time.{% endtrans %}

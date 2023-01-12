@@ -22,7 +22,7 @@
                 ref="uploadManager">
   <small class="text-muted">
     <i class="fa-solid fa-circle-info"></i>
-    {% trans duration=config["UPLOADS_MAX_AGE"] | duration, trimmed %}
+    {% trans duration=config["UPLOADS_MAX_AGE"] | duration %}
       Inactive uploads will be deleted automatically after {{ duration }}.
     {% endtrans %}
   </small>

@@ -21,8 +21,7 @@
            templates_a_open='<a href="#templates"><strong>' | safe,
            users_a_open='<a href="#users"><strong>' | safe,
            groups_a_open='<a href="#groups"><strong>' | safe,
-           a_close="</strong></a>" | safe,
-           trimmed %}
+           a_close="</strong></a>" | safe %}
     After logging in, the menu at the top left of the navigation bar allows access to {{ records_a_open }}Records{{
     a_close }}, {{ collections_a_open }}Collections{{ a_close }}, {{ templates_a_open }}Templates{{ a_close }}, {{
     users_a_open }}Users{{ a_close }} and {{ groups_a_open }}Groups{{ a_close }}. Each navigation item leads to the
@@ -33,8 +32,7 @@
 <p>
   {% trans users_a_open='<a href="#users"><strong>' | safe,
            settings_a_open='<a href="#settings"><strong>' | safe,
-           a_close="</strong></a>" | safe,
-           trimmed %}
+           a_close="</strong></a>" | safe %}
     The first two items at the top right of the navigation bar right also provide quick access to create new resources
     and search for existing ones. The two dropdown menus on the far right can be used to quickly navigate to various
     informational pages and to access the current user's profile page, including their created and deleted resources
@@ -43,7 +41,7 @@
   {% endtrans %}
 </p>
 <p>
-  {% trans trimmed %}
+  {% trans %}
     In addition to the navigation bar, a navigation footer is available on the bottom of all pages, regardless of being
     logged in or not. This footer provides quick navigation to various informational pages and also contains a selection
     for switching the current language.

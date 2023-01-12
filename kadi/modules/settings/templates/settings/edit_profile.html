@@ -47,7 +47,9 @@
 
         <text-field :field="{{ form.displayname }}"></text-field>
         <text-field :field="{{ form.email }}"
-                    {% if identity.type != const.AUTH_PROVIDER_TYPE_LOCAL %}:disabled="true"{% endif %}>
+                    {% if identity.type != const.AUTH_PROVIDER_TYPE_LOCAL %}
+                      :disabled="true"
+                    {% endif %}>
         </text-field>
         <checkbox-field :field="{{ form.show_email }}"></checkbox-field>
         <markdown-field :field="{{ form.about }}"

@@ -17,14 +17,14 @@
     <i class="fa-solid fa-circle-question"></i> {% trans %}Help{% endtrans %}
   </template>
   <template #content>
-    {% trans trimmed %}
+    {% trans %}
       This view allows the automated assignment of roles within this group using rules with different conditions.
       Currently, only username conditions can be specified. The selected role is applied to all users of the selected
       account type whose username matches the specified one. Wildcards are supported in the username by using asterisks
       (*), each corresponding to a sequence of zero or more arbitrary characters.
     {% endtrans %}
     <hr>
-    {% trans trimmed %}
+    {% trans %}
       Each rule is applied when a new user registers, but it can also be applied retroactively to all existing users.
     {% endtrans %}
   </template>

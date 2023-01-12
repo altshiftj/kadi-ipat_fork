@@ -38,7 +38,7 @@
             <div class="col-lg-8 d-lg-flex justify-content-end">
               <small class="text-muted">
                 <i class="fa-solid fa-circle-info"></i>
-                {% trans duration=config["DELETED_RESOURCES_MAX_AGE"] | duration, trimmed %}
+                {% trans duration=config["DELETED_RESOURCES_MAX_AGE"] | duration %}
                   Resources will be deleted permanently after {{ duration }}.
                 {% endtrans %}
               </small>

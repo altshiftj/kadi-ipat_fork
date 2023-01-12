@@ -71,7 +71,7 @@
             </a>
           </div>
           <div class="col-xl-8">
-            {% trans trimmed %}
+            {% trans %}
               Records are the basic components of Kadi4Mat and can represent any kind of digital or digitalized object
               via suitable metadata and/or corresponding data, e.g. arbitrary research data, samples, experimental
               devices or even individual processing steps.
@@ -84,7 +84,7 @@
                '<a class="text-primary" href="{}"><strong>{}</strong></a>'
                .format(url_for("main.help", _anchor="navigation"), _("Help")) %}
 
-        {% trans help=help_url | safe, trimmed %}
+        {% trans help=help_url | safe %}
           For more information about records and other types of resources, see the {{ help }} page.
         {% endtrans %}
       </div>

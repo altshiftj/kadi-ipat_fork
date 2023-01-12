@@ -16,7 +16,7 @@
   <strong>{% trans %}Login{% endtrans %}</strong>
 </h4>
 <p>
-  {% trans trimmed %}
+  {% trans %}
     There are various possible ways to log in to Kadi4Mat. Each Kadi4Mat instance may have one or more authentication
     providers registered, which are briefly described below.
   {% endtrans %}
@@ -24,7 +24,7 @@
 <dl class="row">
   <dt class="col-xl-2">{% trans %}Credentials{% endtrans %}</dt>
   <dd class="col-xl-10">
-    {% trans trimmed %}
+    {% trans %}
       This method of authentication uses separate accounts local to a specific Kadi4Mat instance. The credentials of
       each user consist of the respective username and password. Depending on the configuration of an instance,
       registration of new accounts may or may not be enabled.
@@ -32,7 +32,7 @@
   </dd>
   <dt class="col-xl-2">Shibboleth</dt>
   <dd class="col-xl-10">
-    {% trans trimmed %}
+    {% trans %}
       Shibboleth allows logging in using an existing account of a user's home institution. Each institution needs to be
       enabled separately in a Kadi4Mat instance. Note that some institution's identity providers may not release all
       required user attributes to Kadi4Mat by default. In this case, the administrator of the Shibboleth identity
@@ -41,7 +41,7 @@
   </dd>
   <dt class="col-xl-2">LDAP</dt>
   <dd class="col-xl-10">
-    {% trans trimmed %}
+    {% trans %}
       LDAP also allows logging in using existing user accounts residing in a specific LDAP installation, e.g. in an
       Active Directory. This method of authentication is not necessarily tied to any specific institution.
     {% endtrans %}

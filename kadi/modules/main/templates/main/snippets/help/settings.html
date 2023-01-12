@@ -16,7 +16,7 @@
   <strong>{% trans %}Settings{% endtrans %}</strong>
 </h4>
 <p>
-  {% trans trimmed %}
+  {% trans %}
     The settings allow managing everything not directly related to the actual creation and management of resources. The
     navigation menu of the settings again provides access to different subpages.
   {% endtrans %}
@@ -24,20 +24,20 @@
 <dl class="row">
   <dt class="col-xl-2">{% trans %}Profile{% endtrans %}</dt>
   <dd class="col-xl-10">
-    {% trans trimmed %}
+    {% trans %}
       In this menu, it is possible to change basic user information, which is displayed on a user's profile. Note that
       some options might be disabled, depending on the type of the user account.
     {% endtrans %}
   </dd>
   <dt class="col-xl-2">{% trans %}Password{% endtrans %}</dt>
   <dd class="col-xl-10">
-    {% trans trimmed %}
+    {% trans %}
       In this menu, users can change their password. Depending on the type of user account this menu item may be hidden.
     {% endtrans %}
   </dd>
   <dt class="col-xl-2">{% trans %}Preferences{% endtrans %}</dt>
   <dd class="col-xl-10">
-    {% trans trimmed %}
+    {% trans %}
       In this menu, users can change their preferences regarding the behavior or appearance of Kadi4Mat.
     {% endtrans %}
   </dd>
@@ -48,8 +48,7 @@
              a_api_open='<a href="{}" target="_blank" rel="noopener noreferrer"><strong>'
                         .format(url_for("api.index")) | safe,
              a_close="</strong></a>" | safe,
-             api_link=url_for("api.index"),
-             trimmed %}
+             api_link=url_for("api.index") %}
       Creating a personal access token (PAT) gives access to the HTTP API that Kadi4Mat provides. This API makes it
       possible to programmatically interact with most of the resources that can be managed via the graphical user
       interface of Kadi4Mat by sending suitable HTTP requests to the different endpoints the API provides. Detailed
@@ -60,7 +59,7 @@
   </dd>
   <dt class="col-xl-2">{% trans %}Connected services{% endtrans %}</dt>
   <dd class="col-xl-10">
-    {% trans trimmed %}
+    {% trans %}
       In this menu, users can manage their connections with different third party services. Each service has to be
       registered as a plugin in the application and can be used for different tasks, e.g. publishing resources. Note
       that if no services are available in the current Kadi4Mat instance, this menu item is hidden.
