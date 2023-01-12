@@ -153,17 +153,32 @@ def utcnow():
     return datetime.now(timezone.utc)
 
 
-def compact_json(data):
-    """Serialize data to a JSON formatted string without any unnecessary spaces.
+def compact_json(data, ensure_ascii=False, sort_keys=True):
+    """Serialize data to a compact JSON formatted string.
 
     Uses the JSON encoder provided by Flask, which can deal with some additional types.
-    Note that unicode characters contained in the given data will be output as-is rather
-    than them being escaped.
 
     :param data: The data to serialize.
+    :param ensure_ascii: (optional) Whether to escape non-ASCII characters.
+    :param sort_keys: (optional) Whether to sort the output of dictionaries by key.
     :return: The JSON formatted string.
     """
-    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    return json.dumps(
+        data, ensure_ascii=ensure_ascii, sort_keys=sort_keys, separators=(",", ":")
+    )
+
+
+def formatted_json(data, ensure_ascii=False, sort_keys=True):
+    """Serialize data to a user-readable JSON formatted string.
+
+    Uses the JSON encoder provided by Flask, which can deal with some additional types.
+
+    :param data: The data to serialize.
+    :param ensure_ascii: (optional) Whether to escape non-ASCII characters.
+    :param sort_keys: (optional) Whether to sort the output of dictionaries by key.
+    :return: The JSON formatted string.
+    """
+    return json.dumps(data, ensure_ascii=ensure_ascii, sort_keys=sort_keys, indent=2)
 
 
 def is_special_float(value):

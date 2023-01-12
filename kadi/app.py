@@ -15,6 +15,7 @@ import logging
 import os
 import warnings
 from collections import OrderedDict
+from functools import partial
 from logging.handlers import SMTPHandler
 
 import sentry_sdk
@@ -409,7 +410,10 @@ def _init_app(app):
 
 
 def _init_jinja(app):
-    # Provide access to some useful builtins in all templates.
+    # Register all custom extensions.
+    app.jinja_env.add_extension("kadi.lib.jinja.SnippetExtension")
+
+    # Provide global access to some useful builtins in all templates.
     for builtin in [any, bool, len, list, reversed, sorted]:
         app.jinja_env.globals[builtin.__name__] = builtin
 
@@ -434,15 +438,18 @@ def _init_jinja(app):
         }
     )
 
+    json_dumps_func = partial(compact_json, ensure_ascii=True, sort_keys=False)
+
     # Register all globally used custom filters.
     app.jinja_env.filters.update(
         {
             "duration": duration,
             "filesize": filesize,
-            "tojson_escaped": compact_json,
+            "tojson_escaped": json_dumps_func,
             "truncate": truncate,
         }
     )
 
-    # Register all custom extensions.
-    app.jinja_env.add_extension("kadi.lib.jinja.SnippetExtension")
+    # Configure some custom policies.
+    app.jinja_env.policies["json.dumps_function"] = json_dumps_func
+    app.jinja_env.policies["json.dumps_kwargs"] = {}

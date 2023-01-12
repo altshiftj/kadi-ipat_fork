@@ -14,12 +14,12 @@
 from copy import deepcopy
 from io import BytesIO
 
-from flask import json
 from flask_login import current_user
 
 from .models import TemplateType
 from .schemas import TemplateSchema
 from kadi.lib.tags.models import Tag
+from kadi.lib.utils import formatted_json
 from kadi.modules.records.export import filter_extras
 from kadi.modules.records.extras import is_nested_type
 from kadi.modules.records.models import Record
@@ -62,7 +62,7 @@ def get_json_data(template, export_filter, user):
     See :func:`get_export_data` for an explanation of the parameters and return value.
     """
     template_data = get_dict_data(template, export_filter, user)
-    json_data = json.dumps(template_data, ensure_ascii=False, indent=2, sort_keys=True)
+    json_data = formatted_json(template_data)
 
     return BytesIO(json_data.encode())
 
@@ -221,7 +221,7 @@ def get_json_schema_data(template, user):
             }
         )
 
-    json_data = json.dumps(json_schema, ensure_ascii=False, indent=2, sort_keys=True)
+    json_data = formatted_json(json_schema)
     return BytesIO(json_data.encode())
 
 

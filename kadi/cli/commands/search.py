@@ -74,7 +74,6 @@ def init():
 @search.command()
 def ls():
     """List the search indices for all searchable models."""
-
     for model in _get_searchable_models():
         tablename = model.__tablename__
 

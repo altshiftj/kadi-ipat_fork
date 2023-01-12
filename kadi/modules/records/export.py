@@ -34,6 +34,7 @@ from kadi.lib.export import PDF
 from kadi.lib.export import ROCrate
 from kadi.lib.format import filesize
 from kadi.lib.format import pretty_type_name
+from kadi.lib.utils import formatted_json
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import utcnow
 from kadi.lib.web import url_for
@@ -792,7 +793,7 @@ def get_json_data(record, export_filter, user):
     See :func:`get_export_data` for an explanation of the parameters and return value.
     """
     record_data = get_dict_data(record, export_filter, user)
-    json_data = json.dumps(record_data, ensure_ascii=False, indent=2, sort_keys=True)
+    json_data = formatted_json(record_data)
 
     return BytesIO(json_data.encode())
 

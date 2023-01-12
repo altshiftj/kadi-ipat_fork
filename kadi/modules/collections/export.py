@@ -14,11 +14,11 @@
 from io import BytesIO
 
 import qrcode
-from flask import json
 from flask_login import current_user
 
 from .schemas import CollectionSchema
 from kadi.lib.resources.utils import get_linked_resources
+from kadi.lib.utils import formatted_json
 from kadi.lib.web import url_for
 from kadi.modules.records.export import get_dict_data as get_record_dict_data
 from kadi.modules.records.export import RecordROCrate
@@ -54,9 +54,7 @@ def get_json_data(collection, export_filter, user):
             record_data = get_record_dict_data(record, export_filter, user)
             collection_data["records"].append(record_data)
 
-    json_data = json.dumps(
-        collection_data, ensure_ascii=False, indent=2, sort_keys=True
-    )
+    json_data = formatted_json(collection_data)
     return BytesIO(json_data.encode())
 
 

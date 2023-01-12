@@ -14,11 +14,11 @@
 import os
 
 from flask import current_app
-from flask import json
 from flask_babel import gettext as _
 from fpdf import FPDF
 from zipstream import ZipStream
 
+from kadi.lib.utils import formatted_json
 from kadi.lib.utils import utcnow
 
 
@@ -199,19 +199,9 @@ class ROCrate(ZipStream):
         """Get the root dataset of the RO-Crate metadata."""
         return self.root_graph[1]
 
-    def dump_metadata(self, ensure_ascii=False, indent=2, sort_keys=True, **kwargs):
-        r"""Dump the RO-Crate metadata as JSON.
+    def dump_metadata(self):
+        """Dump the RO-Crate metadata as formatted JSON string.
 
-        :param ensure_ascii: (optional) See ``json.dumps``.
-        :param indent: (optional) See ``json.dumps``.
-        :param sort_keys: (optional) See ``json.dumps``.
-        :param \**kwargs: Additional keyword arguments to pass to ``json.dumps``.
-        :return: The dumped JSON string of the metadata.
+        :return: The JSON formatted string.
         """
-        return json.dumps(
-            self.metadata,
-            ensure_ascii=ensure_ascii,
-            indent=indent,
-            sort_keys=sort_keys,
-            **kwargs,
-        )
+        return formatted_json(self.metadata)

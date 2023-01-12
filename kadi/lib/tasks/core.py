@@ -98,6 +98,7 @@ def launch_task(
         return None if keep else False
 
     task = None
+
     if keep:
         task = Task.create(creator=user, name=name, args=list(args), kwargs=kwargs)
         db.session.commit()

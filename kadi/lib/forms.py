@@ -52,12 +52,12 @@ class CustomFieldMixin:
     """
 
     def __call__(self):
-        """Render a JSON representation of this field for use in HTML templates.
+        """Convert this field into a JSON representation for use in HTML templates.
 
         :return: An escaped markup object representing the dictionary returned by
             :meth:`to_dict` serialized as JSON.
         """
-        return escape(compact_json(self.to_dict()))
+        return escape(compact_json(self.to_dict(), ensure_ascii=True, sort_keys=False))
 
     def process_formdata(self, valuelist):
         # pylint: disable=missing-function-docstring

@@ -73,13 +73,13 @@ def delete_user_image(user):
 
 
 def json_user(user):
-    """Convert a user into a JSON representation.
+    """Convert a user into a JSON representation for use in HTML templates.
 
     :param user: The user to convert.
     :return: The converted user.
     """
-    schema = UserSchema(_internal=True)
-    return compact_json(schema.dump(user))
+    json_data = UserSchema(_internal=True).dump(user)
+    return compact_json(json_data, ensure_ascii=True, sort_keys=False)
 
 
 def get_filtered_user_ids(filter_term):
