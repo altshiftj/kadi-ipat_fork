@@ -143,7 +143,7 @@ def _extras_to_json_schema(extras):
 
 
 def get_json_schema_data(template, user):
-    """Export a collection as a JSON Schema file in JSON format.
+    """Export a template as a JSON Schema file in JSON format.
 
     See :func:`get_export_data` for an explanation of the parameters and return value.
     """

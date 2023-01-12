@@ -1,14 +1,14 @@
 # Translations template for Kadi4Mat.
-# Copyright (C) 2022 Karlsruhe Institute of Technology
+# Copyright (C) 2023 Karlsruhe Institute of Technology
 # This file is distributed under the same license as the Kadi4Mat project.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2022.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2023.
 #
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-12-17 13:32+0100\n"
+"POT-Creation-Date: 2023-01-12 11:19+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1408,7 +1408,8 @@ msgstr ""
 msgid ""
 "Note that only the actual content of the template (i.e. the template "
 "data) is exported and that the presence and order of properties in the "
-"extra metadata are not enforced."
+"extra metadata are not enforced. Furthermore, units for numeric values "
+"are added as an additional keyword to each property."
 msgstr ""
 
 msgid "Note that preview data may be truncated."
