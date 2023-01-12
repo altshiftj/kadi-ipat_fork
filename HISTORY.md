@@ -1,5 +1,11 @@
 # Release history
 
+## 0.32.0 (Unreleased)
+
+**Fixes**
+
+* Fixed the range validation missing in the JSON Schema template export.
+
 ## 0.31.1 (2023-01-09)
 
 **Changes**

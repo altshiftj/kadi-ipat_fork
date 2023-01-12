@@ -58,37 +58,40 @@ def test_get_export_data_json(template_type, dummy_user, new_template):
 
 @pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
 @pytest.mark.parametrize(
-    "extra,instance",
+    "extra,data",
     [
+        # String value with required validation and options.
         (
             {
-                "key": "test",
                 "type": "str",
+                "key": "test",
                 "value": None,
                 "validation": {"required": True, "options": ["test1", "test2"]},
             },
             {"test": "test1"},
         ),
+        # Integer value with a range validation.
         (
             {
-                "key": "test",
                 "type": "int",
+                "key": "test",
                 "value": 1,
                 "unit": None,
-                "validation": {"required": True},
+                "validation": {"range": {"min": 1, "max": 2}},
             },
-            {"test": 2},
+            {"test": 1},
         ),
+        # Optional float value.
         (
             {
-                "key": "test",
                 "type": "float",
+                "key": "test",
                 "value": None,
                 "unit": "test",
-                "validation": {"options": [1.5, 2.5]},
             },
-            {"test": 1.5},
+            {"test": None},
         ),
+        # Regular boolean value.
         (
             {
                 "key": "test",
@@ -97,6 +100,7 @@ def test_get_export_data_json(template_type, dummy_user, new_template):
             },
             {"test": True},
         ),
+        # Regular date value.
         (
             {
                 "key": "test",
@@ -105,6 +109,7 @@ def test_get_export_data_json(template_type, dummy_user, new_template):
             },
             {"test": "2020-01-01T12:34:56.789Z"},
         ),
+        # Nested dictionary value.
         (
             {
                 "key": "test",
@@ -116,6 +121,7 @@ def test_get_export_data_json(template_type, dummy_user, new_template):
             },
             {"test": {"test1": "test", "test2": True}},
         ),
+        # Nested list value.
         (
             {
                 "key": "test",
@@ -130,7 +136,7 @@ def test_get_export_data_json(template_type, dummy_user, new_template):
     ],
 )
 def test_get_export_data_json_schema(
-    template_type, extra, instance, dummy_user, new_template
+    template_type, extra, data, dummy_user, new_template
 ):
     """Test if the template JSON Schema export works correctly."""
     template = new_template(type=template_type)
@@ -149,7 +155,7 @@ def test_get_export_data_json_schema(
     assert "$schema" in json_schema
 
     if template_type == TemplateType.RECORD:
-        instance = {"identifier": "test", "title": "test", "extras": instance}
+        data = {"identifier": "test", "title": "test", "extras": data}
 
     validator = Draft202012Validator(schema=json_schema, format_checker=FormatChecker())
-    assert validator.is_valid(instance=instance)
+    assert validator.is_valid(instance=data)

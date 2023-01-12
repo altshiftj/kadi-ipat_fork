@@ -130,6 +130,15 @@ def _extras_to_json_schema(extras):
 
                     extras_schema[extra_key]["enum"] = options
 
+                if "range" in extra["validation"]:
+                    value_range = extra["validation"]["range"]
+
+                    if value_range["min"] is not None:
+                        extras_schema[extra_key]["minimum"] = value_range["min"]
+
+                    if value_range["max"] is not None:
+                        extras_schema[extra_key]["maximum"] = value_range["max"]
+
     return extras_schema
 
 
