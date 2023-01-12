@@ -21,7 +21,7 @@
   </a>
   <roles-popover class="my-1"
                  :small-layout="true"
-                 :roles="{{ get_object_roles('record') | escaped_json }}">
+                 :roles="{{ get_object_roles('record') | tojson_escaped }}">
   </roles-popover>
 </div>
 <hr>

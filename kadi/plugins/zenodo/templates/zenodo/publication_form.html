@@ -27,7 +27,7 @@
 <div id="collapse-customization" class="collapse">
   <export-filter-field resource-type="record"
                        :field="{{ form.export_filter }}"
-                       {% if resource.extras %}:extras="{{ resource.extras | escaped_json }}"{% endif %}>
+                       {% if resource.extras %}:extras="{{ resource.extras | tojson_escaped }}"{% endif %}>
   </export-filter-field>
 </div>
 <checkbox-field :field="{{ form.package_data }}"></checkbox-field>

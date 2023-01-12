@@ -56,5 +56,5 @@
              users-endpoint="{{ url_for('api.select_users') }}"
              groups-endpoint="{{ url_for('api.select_groups') }}"
              :field="{{ form.record_roles }}">
-  <roles-popover :small-layout="true" :roles="{{ get_object_roles('record') | escaped_json }}"></roles-popover>
+  <roles-popover :small-layout="true" :roles="{{ get_object_roles('record') | tojson_escaped }}"></roles-popover>
 </roles-field>

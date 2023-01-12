@@ -34,7 +34,7 @@
 
         <file-field {% if not group.image_name %}class="mb-0"{% endif %}
                     :field="{{ form.image }}"
-                    :mimetypes="{{ const.IMAGE_MIMETYPES | escaped_json }}"
+                    :mimetypes="{{ const.IMAGE_MIMETYPES | tojson_escaped }}"
                     :max-size="{{ config['IMAGES_MAX_SIZE'] }}"
                     :disabled="removeImage">
         </file-field>

@@ -72,7 +72,7 @@
     {% endif %}
 
     <favorite-resource favorite-endpoint="{{ url_for('api.toggle_favorite_record', id=record.id) }}"
-                       :is-favorite="{{ record.is_favorite() | escaped_json }}">
+                       :is-favorite="{{ record.is_favorite() | tojson_escaped }}">
     </favorite-resource>
   </div>
 </div>
@@ -125,7 +125,7 @@
   <extras-viewer {% if can_update_record %}
                  edit-endpoint="{{ url_for('records.edit_record', id=record.id) }}"
                  {% endif %}
-                 :extras="{{ record.extras | escaped_json }}">
+                 :extras="{{ record.extras | tojson_escaped }}">
 {% endif %}
     <p>
       <strong>{% trans %}Extra metadata{% endtrans %}</strong>

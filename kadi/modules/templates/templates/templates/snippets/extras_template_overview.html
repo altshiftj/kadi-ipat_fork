@@ -16,7 +16,7 @@
   <extras-viewer {% if can_update_template %}
                  edit-endpoint="{{ url_for('templates.edit_template', id=template.id) }}"
                  {% endif %}
-                 :extras="{{ template.data | escaped_json }}">
+                 :extras="{{ template.data | tojson_escaped }}">
     <div class="mb-2">
       <strong>Extras</strong>
     </div>

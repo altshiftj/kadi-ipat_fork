@@ -12,4 +12,4 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<influxdb-field :field="{{ form.influxdbs }}" :influxdbs="{{ influxdbs | escaped_json }}"></influxdb-field>
+<influxdb-field :field="{{ form.influxdbs }}" :influxdbs="{{ influxdbs | tojson_escaped }}"></influxdb-field>

@@ -44,7 +44,7 @@
       </div>
     </div>
     <favorite-resource favorite-endpoint="{{ url_for('api.toggle_favorite_template', id=template.id) }}"
-                       :is-favorite="{{ template.is_favorite() | escaped_json }}">
+                       :is-favorite="{{ template.is_favorite() | tojson_escaped }}">
     </favorite-resource>
   </div>
 </div>

@@ -439,7 +439,7 @@ def _init_jinja(app):
         {
             "duration": duration,
             "filesize": filesize,
-            "escaped_json": compact_json,
+            "tojson_escaped": compact_json,
             "truncate": truncate,
         }
     )

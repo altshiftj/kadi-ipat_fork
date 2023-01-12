@@ -44,7 +44,7 @@
       <resource-export resource-type="template"
                        export-type="{{ export_type }}"
                        endpoint="{{ url_for('api.get_template_export', id=template.id, export_type=export_type) }}"
-                       :extras="{{ extras | escaped_json }}">
+                       :extras="{{ extras | tojson_escaped }}">
       </resource-export>
     </div>
   </div>

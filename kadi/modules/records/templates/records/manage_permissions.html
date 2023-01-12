@@ -36,7 +36,7 @@
         </roles-field>
         <div class="d-flex justify-content-between">
           <submit-field :field="{{ form.submit }}"></submit-field>
-          <roles-popover :roles="{{ get_object_roles('record') | escaped_json }}"></roles-popover>
+          <roles-popover :roles="{{ get_object_roles('record') | tojson_escaped }}"></roles-popover>
         </div>
       </submission-form>
       <hr>
@@ -44,13 +44,13 @@
                              placeholder="{% trans %}No users.{% endtrans %}"
                              endpoint="{{ url_for('api.get_record_user_roles', id=record.id,
                                                   exclude=[record.user_id]) }}"
-                             :roles="{{ get_object_roles('record') | escaped_json }}">
+                             :roles="{{ get_object_roles('record') | tojson_escaped }}">
       </resource-roles-editor>
       <hr>
       <resource-roles-editor title="{% trans %}Group roles{% endtrans %}"
                              placeholder="{% trans %}No groups.{% endtrans %}"
                              endpoint="{{ url_for('api.get_record_group_roles', id=record.id) }}"
-                             :roles="{{ get_object_roles('record') | escaped_json }}">
+                             :roles="{{ get_object_roles('record') | tojson_escaped }}">
       </resource-roles-editor>
     </div>
   </div>

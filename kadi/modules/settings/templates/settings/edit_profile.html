@@ -48,7 +48,7 @@
         <text-field :field="{{ form.displayname }}"></text-field>
         <text-field :field="{{ form.email }}"
                     {% if identity.type != const.AUTH_PROVIDER_TYPE_LOCAL %}
-                      :disabled="true"
+                    :disabled="true"
                     {% endif %}>
         </text-field>
         <checkbox-field :field="{{ form.show_email }}"></checkbox-field>
@@ -57,7 +57,7 @@
                         image-endpoint="{{ url_for('api.select_files', mimetype=const.IMAGE_MIMETYPES) }}">
         </markdown-field>
         <file-field :field="{{ form.image }}"
-                    :mimetypes="{{ const.IMAGE_MIMETYPES | escaped_json }}"
+                    :mimetypes="{{ const.IMAGE_MIMETYPES | tojson_escaped }}"
                     :max-size="{{ config['IMAGES_MAX_SIZE'] }}"
                     :disabled="removeImage">
         </file-field>

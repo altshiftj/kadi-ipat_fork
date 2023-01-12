@@ -75,7 +75,7 @@
     {% endif %}
 
     <favorite-resource favorite-endpoint="{{ url_for('api.toggle_favorite_collection', id=collection.id) }}"
-                       :is-favorite="{{ collection.is_favorite() | escaped_json }}">
+                       :is-favorite="{{ collection.is_favorite() | tojson_escaped }}">
     </favorite-resource>
   </div>
 </div>

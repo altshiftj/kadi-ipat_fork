@@ -38,7 +38,7 @@
                      groups-endpoint="{{ url_for('api.select_groups') }}"
                      :user-request-params="{exclude: {{ current_user.id }}}"
                      :field="{{ form.roles }}">
-          <roles-popover :small-layout="true" :roles="{{ get_object_roles('template') | escaped_json }}">
+          <roles-popover :small-layout="true" :roles="{{ get_object_roles('template') | tojson_escaped }}">
           </roles-popover>
         </roles-field>
       </div>

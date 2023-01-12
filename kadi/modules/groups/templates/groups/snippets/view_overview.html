@@ -28,7 +28,7 @@
   </div>
   <div>
     <favorite-resource favorite-endpoint="{{ url_for('api.toggle_favorite_group', id=group.id) }}"
-                       :is-favorite="{{ group.is_favorite() | escaped_json }}">
+                       :is-favorite="{{ group.is_favorite() | tojson_escaped }}">
     </favorite-resource>
   </div>
 </div>
@@ -51,7 +51,7 @@
                      :per-page="9">
   <template #default="props">
     <div class="col-md-8 d-flex justify-content-md-end mb-4 mb-md-0">
-      <roles-popover :small-layout="true" :roles="{{ get_object_roles('group') | escaped_json }}">
+      <roles-popover :small-layout="true" :roles="{{ get_object_roles('group') | tojson_escaped }}">
       </roles-popover>
     </div>
   </template>

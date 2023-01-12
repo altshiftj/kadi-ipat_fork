@@ -44,7 +44,7 @@
       <resource-export resource-type="record"
                        export-type="{{ export_type }}"
                        endpoint="{{ url_for('api.get_record_export_internal', id=record.id, export_type=export_type) }}"
-                       :extras="{{ record.extras | escaped_json }}">
+                       :extras="{{ record.extras | tojson_escaped }}">
       </resource-export>
     </div>
   </div>

@@ -37,7 +37,7 @@
   </roles-field>
   <div class="d-flex justify-content-between">
     <submit-field :field="{{ records_form.submit }}"></submit-field>
-    <roles-popover :roles="{{ get_object_roles('record') | escaped_json }}"></roles-popover>
+    <roles-popover :roles="{{ get_object_roles('record') | tojson_escaped }}"></roles-popover>
   </div>
 </submission-form>
 <hr>

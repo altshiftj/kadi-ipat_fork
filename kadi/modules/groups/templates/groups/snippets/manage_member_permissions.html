@@ -21,13 +21,13 @@
   </roles-field>
   <div class="d-flex justify-content-between">
     <submit-field :field="{{ members_form.submit }}"></submit-field>
-    <roles-popover :roles="{{ get_object_roles('group') | escaped_json }}"></roles-popover>
+    <roles-popover :roles="{{ get_object_roles('group') | tojson_escaped }}"></roles-popover>
   </div>
 </submission-form>
 <hr>
 <resource-roles-editor title="{% trans %}Members{% endtrans %}"
                        placeholder="{% trans %}No members.{% endtrans %}"
                        endpoint="{{ url_for('api.get_group_members', id=group.id, exclude=[group.user_id]) }}"
-                       :roles="{{ get_object_roles('group') | escaped_json }}"
+                       :roles="{{ get_object_roles('group') | tojson_escaped }}"
                        :per-page="10">
 </resource-roles-editor>
