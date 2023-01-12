@@ -14,7 +14,7 @@
 
 <div class="card card-action {% if record == current_record %}bg-light{% endif %}">
   <div class="card-body">
-    <a href="{{ url_for('records.view_record', id=record.id) }}" class="stretched-link">
+    <a class="text-default stretched-link" href="{{ url_for('records.view_record', id=record.id) }}">
       {% if record.type %}
         <span class="float-right ml-4">
           <span class="badge badge-primary font-weight-normal">{{ record.type }}</span>
@@ -34,7 +34,7 @@
 {% if changes["record"]["count"] > 0 or changes["files"]["count"] > 0 %}
   <div class="card mt-2">
     <div class="card-header py-0">
-      <collapse-item id="revision-info-{{ record.id }}" :is-collapsed="true">
+      <collapse-item id="revision-info-{{ record.id }}" class="text-default" :is-collapsed="true">
         <small>
           <strong>{% trans %}This record has changed since being linked{% endtrans %}</strong>
         </small>

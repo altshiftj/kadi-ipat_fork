@@ -19,7 +19,7 @@
         <strong>{{ props.item.pretty_type }}</strong>
       </div>
       <div class="card-body">
-        <a :href="props.item._links.view" class="stretched-link">
+        <a class="text-default stretched-link" :href="props.item._links.view">
           <span class="badge badge-primary badge-mt-plus font-weight-normal float-right ml-3" v-if="props.item.type">
             <!-- Check whether we are dealing with a template or a record. -->
             <span v-if="props.item.data">{{ props.item.type | capitalize }}</span>

@@ -27,7 +27,7 @@
       <card-deck :items="paginationProps.items">
         <template #default="props">
           <div class="card-body py-2">
-            <a :href="props.item._links.view" class="stretched-link">
+            <a class="text-default stretched-link" :href="props.item._links.view">
               <img class="img-max-75 img-thumbnail float-right ml-2"
                    :src="props.item._links.image"
                    v-if="props.item._links.image">

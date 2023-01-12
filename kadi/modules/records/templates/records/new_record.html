@@ -46,7 +46,9 @@
 
         {% if record_template is not none and record_template.description %}
           <hr class="my-2">
-          <collapse-item id="template-description">{% trans %}Toggle template description{% endtrans %}</collapse-item>
+          <collapse-item id="template-description" class="text-default">
+            {% trans %}Toggle template description{% endtrans %}
+          </collapse-item>
           <div id="template-description" class="collapse show mt-2">
             <div class="card">
               <div class="card-body pb-1">

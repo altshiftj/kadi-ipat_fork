@@ -24,7 +24,7 @@
     <div class="card-body results">
       <div class="list-group list-group-flush">
         <div class="list-group-item list-group-item-action text-body" v-for="resource in resources" :key="resource.id">
-          <a :href="resource._links.view">
+          <a class="text-default" :href="resource._links.view">
             <div class="row">
               <div class="col-sm-2 d-flex align-items-center mb-2 mb-sm-0" v-if="resource._links.image">
                 <img class="img-max-100 img-thumbnail" :src="resource._links.image">
@@ -65,7 +65,8 @@
                   </div>
                   <div class="col-sm-4 mt-2 mt-sm-0 d-flex justify-content-sm-end align-items-end"
                        v-if="hasExtras(resource)">
-                    <collapse-item :id="`extras-${resource.id}`"
+                    <collapse-item class="text-default"
+                                   :id="`extras-${resource.id}`"
                                    :is-collapsed="true"
                                    @collapse="renderExtras(resource)">
                       {{ $t('Extra metadata') }}

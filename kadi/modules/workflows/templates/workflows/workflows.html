@@ -53,7 +53,7 @@
       <card-deck :items="paginationProps.items">
         <template #default="props">
           <div class="card-body">
-            <a :href="props.item._links.view" class="stretched-link">
+            <a class="text-default stretched-link" :href="props.item._links.view">
               <span class="h5">
                 <strong>{$ props.item.name | truncate(100) $}</strong>
               </span>

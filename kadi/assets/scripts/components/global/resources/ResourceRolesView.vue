@@ -83,7 +83,7 @@ export default {
       return item.user ? item.user._links.view : (item.group._links ? item.group._links.view : '');
     },
     getLinkClass(item) {
-      return (item.group && !item.group._links) ? 'text-muted' : 'stretched-link';
+      return (item.group && !item.group._links) ? 'text-muted' : 'text-default stretched-link';
     },
   },
 };

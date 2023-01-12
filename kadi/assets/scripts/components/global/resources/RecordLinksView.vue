@@ -21,26 +21,24 @@
       </p>
       <card-deck :items="paginationProps.items">
         <template #default="props">
-          <div class="card-header py-1">
-            <strong>
-              <em class="wb-break-all">{{ props.item.name }}</em>
-            </strong>
-          </div>
-          <div class="card-body d-flex flex-column justify-content-between py-2">
-            <a :href="props.item._links.view" class="stretched-link">
+          <div class="card-body py-2">
+            <a class="text-default stretched-link" :href="props.item._links.view">
+              <strong>
+                <em class="wb-break-all">{{ props.item.name }}</em>
+              </strong>
+              <hr class="my-2">
               <basic-resource-info :resource="getLinkedRecord(props.item)" :compact-layout="true"></basic-resource-info>
             </a>
-            <div>
-              <hr class="mb-1">
-              <a class="elevated" :href="getLinkedRecord(props.item)._links.view">
-                <i class="fa-solid fa-eye"></i> {{ $t('View linked record') }}
-              </a>
-            </div>
           </div>
           <div class="card-footer py-1">
             <small class="text-muted">
               {{ $t('Last modified') }} <from-now :timestamp="props.item.last_modified"></from-now>
             </small>
+          </div>
+          <div class="card-footer elevated py-1">
+            <a :href="getLinkedRecord(props.item)._links.view">
+              <i class="fa-solid fa-eye"></i> {{ $t('View linked record') }}
+            </a>
           </div>
         </template>
       </card-deck>

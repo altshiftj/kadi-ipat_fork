@@ -33,7 +33,7 @@
           <strong class="font-sm text-muted">{{ $t('No results.') }}</strong>
         </div>
         <div v-for="(item, index) in items" :key="item._links.view" v-else>
-          <a class="dropdown-item p-2" :href="item._links.view">
+          <a class="dropdown-item text-default p-2" :href="item._links.view">
             <div class="d-flex justify-content-between">
               <strong class="font-title">{{ item.title | truncate(50) }}</strong>
               <div class="type">
@@ -78,6 +78,10 @@
 .dropdown-item {
   white-space: normal;
   word-break: break-all;
+
+  &:focus, &:hover {
+    background-color: #ecf0f1;
+  }
 }
 
 .font-identifier {

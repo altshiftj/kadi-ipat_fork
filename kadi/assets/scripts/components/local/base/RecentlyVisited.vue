@@ -15,14 +15,14 @@
 <template>
   <div class="card" v-show="items.length > 0" v-if="kadi.globals.user_active">
     <div class="card-header py-1">
-      <collapse-item :id="id" :is-collapsed="collapsed" @collapse="collapsed = $event">
+      <collapse-item class="text-default" :id="id" :is-collapsed="collapsed" @collapse="collapsed = $event">
         <strong>{{ $t('Recently visited') }}</strong>
       </collapse-item>
     </div>
     <div class="card-body collapse items" :id="id" ref="body">
       <div class="list-group list-group-flush">
         <div class="list-group-item list-group-item-action text-body" v-for="item in items" :key="item.id">
-          <a class="stretched-link wb-break-all" :href="item.endpoint">
+          <a class="text-default stretched-link wb-break-all" :href="item.endpoint">
             <div class="d-flex justify-content-between">
               <strong class="font-title">{{ item.title | truncate(50) }}</strong>
               <div class="type">
