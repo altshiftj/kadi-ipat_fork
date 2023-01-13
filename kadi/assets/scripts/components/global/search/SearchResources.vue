@@ -23,7 +23,7 @@
     </div>
     <div class="card-body results">
       <div class="list-group list-group-flush">
-        <div class="list-group-item list-group-item-action text-body" v-for="resource in resources" :key="resource.id">
+        <div class="list-group-item list-group-item-action" v-for="resource in resources" :key="resource.id">
           <a class="text-default" :href="resource._links.view">
             <div class="row">
               <div class="col-sm-2 d-flex align-items-center mb-2 mb-sm-0" v-if="resource._links.image">

@@ -33,10 +33,11 @@
 
 {% if changes["record"]["count"] > 0 or changes["files"]["count"] > 0 %}
   <div class="card mt-2">
-    <div class="card-header py-0">
-      <collapse-item id="revision-info-{{ record.id }}" class="text-default" :is-collapsed="true">
+    {# The transform is required to not make the stretched link spread beyond the card header. #}
+    <div class="card-header border-bottom-0 py-1" style="transform: rotate(0);">
+      <collapse-item id="revision-info-{{ record.id }}" class="text-default stretched-link" :is-collapsed="true">
         <small>
-          <strong>{% trans %}This record has changed since being linked{% endtrans %}</strong>
+          {% trans %}This record has changed since being linked{% endtrans %}
         </small>
       </collapse-item>
     </div>
