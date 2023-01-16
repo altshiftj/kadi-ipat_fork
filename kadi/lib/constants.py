@@ -13,6 +13,8 @@
 # limitations under the License.
 from collections import OrderedDict
 
+from flask_babel import lazy_gettext as _l
+
 
 # Additional access token scopes that are not tied to any resource permissions.
 ACCESS_TOKEN_SCOPES = {
@@ -131,6 +133,40 @@ ONE_MINUTE = 60
 ONE_HOUR = 60 * ONE_MINUTE
 ONE_DAY = 24 * ONE_HOUR
 ONE_WEEK = 7 * ONE_DAY
+
+
+# All currently available main resource types and their corresponding model class,
+# schema class and other attributes.
+RESOURCE_TYPES = {
+    "record": {
+        "model": "kadi.modules.records.models.Record",
+        "schema": "kadi.modules.records.schemas.RecordSchema",
+        "title": _l("Record"),
+        "title_plural": _l("Records"),
+        "endpoint": "records.records",
+    },
+    "collection": {
+        "model": "kadi.modules.collections.models.Collection",
+        "schema": "kadi.modules.collections.schemas.CollectionSchema",
+        "title": _l("Collection"),
+        "title_plural": _l("Collections"),
+        "endpoint": "collections.collections",
+    },
+    "template": {
+        "model": "kadi.modules.templates.models.Template",
+        "schema": "kadi.modules.templates.schemas.TemplateSchema",
+        "title": _l("Template"),
+        "title_plural": _l("Templates"),
+        "endpoint": "templates.templates",
+    },
+    "group": {
+        "model": "kadi.modules.groups.models.Group",
+        "schema": "kadi.modules.groups.schemas.GroupSchema",
+        "title": _l("Group"),
+        "title_plural": _l("Groups"),
+        "endpoint": "groups.groups",
+    },
+}
 
 
 # Type values for all built-in storage providers.

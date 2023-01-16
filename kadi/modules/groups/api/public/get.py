@@ -29,9 +29,9 @@ from kadi.lib.db import escape_like
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
-from kadi.lib.resources import RESOURCE_TYPES
 from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
+from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -230,8 +230,8 @@ def get_group_revision(group_id, revision_id, qparams):
 def _get_group_resources(resource_type, group_id, page, per_page, qparams):
     group = Group.query.get_active_or_404(group_id)
 
-    model = RESOURCE_TYPES[resource_type]["model"]
-    schema = RESOURCE_TYPES[resource_type]["schema"]
+    model = get_class_by_name(const.RESOURCE_TYPES[resource_type]["model"])
+    schema = get_class_by_name(const.RESOURCE_TYPES[resource_type]["schema"])
 
     group_object_ids_query = get_permitted_objects(
         group, "read", resource_type, check_defaults=False

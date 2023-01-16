@@ -29,9 +29,9 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.permissions.core import get_permitted_objects
-from kadi.lib.resources import RESOURCE_TYPES
 from kadi.lib.resources.schemas import BasicResourceSchema
 from kadi.lib.storage.misc import create_misc_storage
+from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import qparam
 from kadi.modules.main.utils import get_licenses
 from kadi.modules.main.utils import get_tags
@@ -77,8 +77,8 @@ def quick_search(qparams):
     query = escape_like(qparams["query"])
     resource_queries = []
 
-    for resource_type, resource_meta in RESOURCE_TYPES.items():
-        model = resource_meta["model"]
+    for resource_type, resource_type_meta in const.RESOURCE_TYPES.items():
+        model = get_class_by_name(resource_type_meta["model"])
 
         resources_query = (
             get_permitted_objects(current_user, "read", resource_type)
@@ -95,7 +95,7 @@ def quick_search(qparams):
                 model.identifier,
                 model.last_modified.label("last_modified"),
                 db.literal(resource_type).label("type"),
-                db.literal(str(resource_meta["title"])).label("pretty_type"),
+                db.literal(str(resource_type_meta["title"])).label("pretty_type"),
             )
         )
 

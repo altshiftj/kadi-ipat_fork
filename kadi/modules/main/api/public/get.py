@@ -26,9 +26,9 @@ from kadi.lib.conversion import normalize
 from kadi.lib.db import escape_like
 from kadi.lib.licenses.schemas import LicenseSchema
 from kadi.lib.permissions.utils import get_object_roles
-from kadi.lib.resources import RESOURCE_TYPES
 from kadi.lib.resources.schemas import DeletedResourceSchema
 from kadi.lib.tags.schemas import TagSchema
+from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -72,7 +72,7 @@ def get_resource_roles():
     """Get all possible roles and corresponding permissions of all resources."""
     roles = {}
 
-    for resource_type in RESOURCE_TYPES:
+    for resource_type in const.RESOURCE_TYPES:
         roles[resource_type] = get_object_roles(resource_type)
 
     return json_response(200, roles)
@@ -152,8 +152,8 @@ def get_trash(page, per_page, qparams):
     """
     queries = []
 
-    for resource_type, resource_meta in RESOURCE_TYPES.items():
-        model = resource_meta["model"]
+    for resource_type, resource_type_meta in const.RESOURCE_TYPES.items():
+        model = get_class_by_name(resource_type_meta["model"])
 
         resources_query = model.query.filter(
             model.state == const.MODEL_STATE_DELETED,
@@ -164,7 +164,7 @@ def get_trash(page, per_page, qparams):
             model.identifier,
             model.last_modified.label("last_modified"),
             db.literal(resource_type).label("type"),
-            db.literal(str(resource_meta["title"])).label("pretty_type"),
+            db.literal(str(resource_type_meta["title"])).label("pretty_type"),
         )
         queries.append(resources_query)
 

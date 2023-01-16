@@ -11,8 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import kadi.lib.constants as const
 from kadi.lib.favorites.models import Favorite
-from kadi.lib.resources import RESOURCE_TYPES
 from kadi.lib.tags.models import Tag
 from kadi.lib.web import url_for
 from kadi.modules.collections.schemas import CollectionSchema
@@ -50,13 +50,13 @@ def test_get_licenses(dummy_license):
 def test_get_favorite_resources(dummy_collection, dummy_record, dummy_user):
     """Test if favorited resources for the home page are retrieved correctly."""
     object_name = "record"
-    record_meta = RESOURCE_TYPES[object_name]
+    record_meta = const.RESOURCE_TYPES[object_name]
 
     Favorite.create(user=dummy_user, object=object_name, object_id=dummy_record.id)
 
     assert get_favorite_resources(user=dummy_user) == [
         {
-            **record_meta["schema"](_internal=True).dump(dummy_record),
+            **RecordSchema(_internal=True).dump(dummy_record),
             "pretty_type": str(record_meta["title"]),
         }
     ]
@@ -66,8 +66,8 @@ def test_get_latest_resources(
     dummy_collection, dummy_group, dummy_template, dummy_record, dummy_user
 ):
     """Test if the latest resources for the home page are retrieved correctly."""
-    record_meta = RESOURCE_TYPES["record"]
-    collection_meta = RESOURCE_TYPES["collection"]
+    record_meta = const.RESOURCE_TYPES["record"]
+    collection_meta = const.RESOURCE_TYPES["collection"]
 
     assert get_latest_resources(user=dummy_user) == [
         {

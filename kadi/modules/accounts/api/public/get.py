@@ -31,7 +31,7 @@ from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.permissions.core import get_permitted_objects
-from kadi.lib.resources import RESOURCE_TYPES
+from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -171,8 +171,8 @@ def _get_user_resources(resource_type, user_id, page, per_page, qparams):
         resource_creator = current_user
         resource_viewer = user
 
-    model = RESOURCE_TYPES[resource_type]["model"]
-    schema = RESOURCE_TYPES[resource_type]["schema"]
+    model = get_class_by_name(const.RESOURCE_TYPES[resource_type]["model"])
+    schema = get_class_by_name(const.RESOURCE_TYPES[resource_type]["schema"])
 
     # Do not check the default permissions when retrieving the (explicitly) shared
     # resources.

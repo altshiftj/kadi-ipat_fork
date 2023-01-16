@@ -17,6 +17,7 @@ import click
 from elasticsearch.exceptions import NotFoundError
 from flask import current_app
 
+import kadi.lib.constants as const
 from kadi.cli.main import kadi
 from kadi.cli.utils import echo
 from kadi.cli.utils import echo_danger
@@ -24,7 +25,6 @@ from kadi.cli.utils import echo_success
 from kadi.cli.utils import echo_warning
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
-from kadi.lib.resources import RESOURCE_TYPES
 from kadi.lib.search.core import add_to_index
 from kadi.lib.search.core import create_index
 from kadi.lib.search.core import SearchableMixin
@@ -97,7 +97,7 @@ def ls():
     "--model",
     "tablename",
     help="The name of a searchable model whose index should be rebuilt.",
-    type=click.Choice(list(RESOURCE_TYPES)),
+    type=click.Choice(list(const.RESOURCE_TYPES)),
 )
 @click.option("--i-am-sure", is_flag=True)
 def reindex(tablename, i_am_sure):

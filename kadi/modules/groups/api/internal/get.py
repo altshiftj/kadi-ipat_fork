@@ -15,6 +15,7 @@ from flask import send_file
 from flask_login import current_user
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
@@ -27,9 +28,9 @@ from kadi.lib.permissions.schemas import RoleRuleSchema
 from kadi.lib.permissions.utils import get_group_roles
 from kadi.lib.permissions.utils import get_role_rules
 from kadi.lib.permissions.utils import permission_required
-from kadi.lib.resources import RESOURCE_TYPES
 from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.storage.misc import create_misc_storage
+from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.modules.groups.models import Group
@@ -97,11 +98,11 @@ def select_groups(qparams):
     # If applicable, exclude groups that already have any role in the specified
     # resource.
     if (
-        resource_type in RESOURCE_TYPES
+        resource_type in const.RESOURCE_TYPES
         and resource_type != "group"
         and resource_id is not None
     ):
-        model = RESOURCE_TYPES[resource_type]["model"]
+        model = get_class_by_name(const.RESOURCE_TYPES[resource_type]["model"])
         resource = model.query.get_active(resource_id)
 
         if resource is not None and has_permission(

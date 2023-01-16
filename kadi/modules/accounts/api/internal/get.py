@@ -32,8 +32,8 @@ from kadi.lib.favorites.models import Favorite
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import get_user_roles
-from kadi.lib.resources import RESOURCE_TYPES
 from kadi.lib.storage.misc import create_misc_storage
+from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -73,11 +73,11 @@ def preview_user_image(id):
 @paginated
 def get_favorite_resources(resource_type, page, per_page):
     """Get all favorited resources of a specific type of the current user."""
-    if resource_type not in RESOURCE_TYPES:
+    if resource_type not in const.RESOURCE_TYPES:
         abort(404)
 
-    model = RESOURCE_TYPES[resource_type]["model"]
-    schema = RESOURCE_TYPES[resource_type]["schema"]
+    model = get_class_by_name(const.RESOURCE_TYPES[resource_type]["model"])
+    schema = get_class_by_name(const.RESOURCE_TYPES[resource_type]["schema"])
 
     paginated_resources = (
         get_permitted_objects(current_user, "read", resource_type)
@@ -124,8 +124,8 @@ def select_users(qparams):
     resource_id = qparams["resource_id"]
 
     # If applicable, exclude users that already have any role in the specified resource.
-    if resource_type in RESOURCE_TYPES and resource_id is not None:
-        model = RESOURCE_TYPES[resource_type]["model"]
+    if resource_type in const.RESOURCE_TYPES and resource_id is not None:
+        model = get_class_by_name(const.RESOURCE_TYPES[resource_type]["model"])
         resource = model.query.get_active(resource_id)
 
         if resource is not None and has_permission(

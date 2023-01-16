@@ -19,8 +19,8 @@ from kadi.lib.db import escape_like
 from kadi.lib.favorites.models import Favorite
 from kadi.lib.licenses.models import License
 from kadi.lib.permissions.core import get_permitted_objects
-from kadi.lib.resources import RESOURCE_TYPES
 from kadi.lib.tags.models import Tag
+from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.utils import get_user_groups
@@ -102,7 +102,7 @@ def get_favorite_resources(max_items=6, user=None):
 
     resource_queries = []
 
-    for resource_type, resource_meta in RESOURCE_TYPES.items():
+    for resource_type, resource_type_meta in const.RESOURCE_TYPES.items():
         favorite_ids_query = user.favorites.filter(
             Favorite.object == resource_type
         ).with_entities(Favorite.object_id)
@@ -110,7 +110,7 @@ def get_favorite_resources(max_items=6, user=None):
         if not favorite_ids_query.count():
             continue
 
-        model = resource_meta["model"]
+        model = get_class_by_name(resource_type_meta["model"])
 
         # Only query the ID, modification date and type, as the resulting resources will
         # not be serialized as-is.
@@ -142,15 +142,15 @@ def get_favorite_resources(max_items=6, user=None):
     serialized_resources = []
 
     for resource in resources:
-        resource_meta = RESOURCE_TYPES[resource.type]
+        resource_type_meta = const.RESOURCE_TYPES[resource.type]
 
-        model = resource_meta["model"]
-        schema = resource_meta["schema"](_internal=True)
+        model = get_class_by_name(resource_type_meta["model"])
+        schema = get_class_by_name(resource_type_meta["schema"])
 
         serialized_resources.append(
             {
-                **schema.dump(model.query.get(resource.id)),
-                "pretty_type": resource_meta["title"],
+                **schema(_internal=True).dump(model.query.get(resource.id)),
+                "pretty_type": resource_type_meta["title"],
             }
         )
 
@@ -159,10 +159,10 @@ def get_favorite_resources(max_items=6, user=None):
 
 def _get_resource_data(resource_config, user):
     resource_type = resource_config["resource"]
-    resource_type_meta = RESOURCE_TYPES[resource_type]
+    resource_type_meta = const.RESOURCE_TYPES[resource_type]
 
-    model = resource_type_meta["model"]
-    schema = resource_type_meta["schema"]
+    model = get_class_by_name(resource_type_meta["model"])
+    schema = get_class_by_name(resource_type_meta["schema"])
 
     endpoint_args = {}
 
