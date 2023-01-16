@@ -1,25 +1,21 @@
 # Translations template for Kadi4Mat.
-# Copyright (C) 2022 Karlsruhe Institute of Technology
+# Copyright (C) 2023 Karlsruhe Institute of Technology
 # This file is distributed under the same license as the Kadi4Mat project.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2022.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2023.
 #
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2022-07-29 09:01+0200\n"
+"POT-Creation-Date: 2023-01-16 13:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.10.3\n"
-
-#, python-format
-msgid "All resources will be uploaded as type %(em_open)sDataset%(em_close)s."
-msgstr ""
+"Generated-By: Babel 2.11.0\n"
 
 msgid "As long as Zenodo supports the license"
 msgstr ""
@@ -37,11 +33,6 @@ msgstr ""
 msgid "Both"
 msgstr ""
 
-msgid ""
-"Connecting your account to Zenodo makes it possible to directly upload "
-"resources to Zenodo."
-msgstr ""
-
 msgid "Customize export data"
 msgstr ""
 
@@ -54,20 +45,10 @@ msgstr ""
 msgid "Export data to exclude"
 msgstr ""
 
-msgid ""
-"Furthermore, your current display name will be used as the first author "
-"in Zenodo."
-msgstr ""
-
 msgid "Include export data"
 msgstr ""
 
 msgid "Invalid form data:"
-msgstr ""
-
-msgid ""
-"It allows researchers to deposit and publish data sets, research "
-"software, reports, and any other research related digital objects."
 msgstr ""
 
 msgid "License"
@@ -79,10 +60,13 @@ msgstr ""
 msgid "Note that Zenodo only supports a limited amount of Markdown/HTML tags"
 msgstr ""
 
+#, python-format
 msgid ""
 "Note that resources uploaded to Zenodo will not be published directly, "
 "i.e. each upload can be reviewed and adjusted via Zenodo before "
-"publishing."
+"publishing. All resources will be uploaded as type "
+"%(em_open)sDataset%(em_close)s. Furthermore, your current display name "
+"will be used as the first author in Zenodo."
 msgstr ""
 
 msgid "Package collection data"
@@ -133,5 +117,8 @@ msgstr ""
 
 msgid ""
 "Zenodo is a general-purpose open-access repository developed and operated"
-" by CERN."
+" by CERN. It allows researchers to deposit and publish data sets, "
+"research software, reports, and any other research related digital "
+"objects. Connecting your account to Zenodo makes it possible to directly "
+"upload resources to Zenodo."
 msgstr ""

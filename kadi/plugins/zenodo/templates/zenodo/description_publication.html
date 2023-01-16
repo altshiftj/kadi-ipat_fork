@@ -14,14 +14,11 @@
 
 <p>
   <i class="fa-solid fa-circle-info"></i>
-  {% trans %}
-    Note that resources uploaded to Zenodo will not be published directly, i.e. each upload can be reviewed and adjusted
-    via Zenodo before publishing.
-  {% endtrans %}
   {% trans em_open="<em>" | safe, em_close="</em>" | safe %}
-    All resources will be uploaded as type {{ em_open }}Dataset{{ em_close }}.
+    Note that resources uploaded to Zenodo will not be published directly, i.e. each upload can be reviewed and adjusted
+    via Zenodo before publishing. All resources will be uploaded as type {{ em_open }}Dataset{{ em_close }}.
+    Furthermore, your current display name will be used as the first author in Zenodo.
   {% endtrans %}
-  {% trans %}Furthermore, your current display name will be used as the first author in Zenodo.{% endtrans %}
 </p>
 
 {% if resource_type == "record" %}
