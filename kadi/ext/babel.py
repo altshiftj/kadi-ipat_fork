@@ -13,12 +13,5 @@
 # limitations under the License.
 from flask_babel import Babel
 
-from kadi.lib.web import get_locale
-
 
 babel = Babel()
-
-
-@babel.localeselector
-def _localeselector():
-    return get_locale().replace("-", "_")

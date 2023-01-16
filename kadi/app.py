@@ -275,8 +275,24 @@ def _init_plugins(app):
     app.plugin_manager = plugin_manager
 
 
+def _init_backend_translations(app):
+    # See also "kadi.cli.commands.i18n".
+    translations_path = app.config["BACKEND_TRANSLATIONS_PATH"]
+    plugin_translations_paths = run_hook("kadi_get_translations_paths")
+
+    if plugin_translations_paths:
+        # List the main translations path last, so it will take precedence.
+        translations_path = f"{';'.join(plugin_translations_paths)};{translations_path}"
+
+    app.config["BABEL_TRANSLATION_DIRECTORIES"] = translations_path
+
+
 def _init_extensions(app):
-    babel.init_app(app)
+    # Needs to be done before initializing Flask-Babel.
+    with app.app_context():
+        _init_backend_translations(app)
+
+    babel.init_app(app, locale_selector=lambda: get_locale().replace("-", "_"))
     csrf.init_app(app)
     db.init_app(app)
     limiter.init_app(app)
@@ -286,6 +302,7 @@ def _init_extensions(app):
     talisman.init_app(app, **app.config["FLASK_TALISMAN_OPTIONS"])
 
     sentry_dsn = app.config["SENTRY_DSN"]
+
     if sentry_dsn:
         # pylint: disable=abstract-class-instantiated
         sentry_sdk.init(
@@ -350,29 +367,16 @@ def _register_storages(app):
     app.config["STORAGES"] = storages
 
 
-def _init_backend_translations(app):
-    # See also "kadi.cli.commands.i18n".
-    translations_path = app.config["BACKEND_TRANSLATIONS_PATH"]
-    plugin_translations_paths = run_hook("kadi_get_translations_paths")
-
-    if plugin_translations_paths:
-        # List the main translations path last, so it will take precedence.
-        translations_path = f"{';'.join(plugin_translations_paths)};{translations_path}"
-
-    app.config["BABEL_TRANSLATION_DIRECTORIES"] = translations_path
-
-
 def _check_database(app):
     # If in a production environment and the app was not created via the CLI, check for
     # pending database revisions. Certain CLI commands may still perform this check
     # separately, regardless of environment, if required.
     if app.environment == const.ENV_PRODUCTION and os.environ.get(const.VAR_CLI) != "1":
-        with app.app_context():
-            if has_pending_revisions():
-                raise KadiConfigurationError(
-                    "The database schema is not up to date. Maybe you forgot to run"
-                    " 'kadi db upgrade'?"
-                )
+        if has_pending_revisions():
+            raise KadiConfigurationError(
+                "The database schema is not up to date. Maybe you forgot to run 'kadi"
+                " db upgrade'?"
+            )
 
 
 def _init_app(app):
@@ -389,7 +393,6 @@ def _init_app(app):
     with app.app_context():
         _register_capabilities(app)
         _register_storages(app)
-        _init_backend_translations(app)
 
         run_hook("kadi_register_blueprints", app=app)
         run_hook("kadi_register_oauth2_providers", registry=oauth)
@@ -401,7 +404,8 @@ def _init_app(app):
     StateTimestampMixin.register_timestamp_listener()
 
     # Check if the database is up to date, if applicable.
-    _check_database(app)
+    with app.app_context():
+        _check_database(app)
 
     # Setup some values that will be imported automatically when running "kadi shell".
     @app.shell_context_processor

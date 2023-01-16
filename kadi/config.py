@@ -60,6 +60,12 @@ class BaseConfig:
 
     SESSION_COOKIE_NAME = "kadi_session"
 
+    ###############
+    # Flask-Babel #
+    ###############
+
+    BABEL_DEFAULT_LOCALE = const.LOCALE_DEFAULT
+
     #################
     # Flask-Limiter #
     #################
