@@ -453,3 +453,5 @@ def _init_jinja(app):
     # Configure some custom policies.
     app.jinja_env.policies["json.dumps_function"] = json_dumps_func
     app.jinja_env.policies["json.dumps_kwargs"] = {}
+    # Needs to be specified in addition to the Babel configuration.
+    app.jinja_env.policies["ext.i18n.trimmed"] = True
