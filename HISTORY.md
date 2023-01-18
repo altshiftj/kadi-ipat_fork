@@ -2,6 +2,11 @@
 
 ## 0.32.0 (Unreleased)
 
+**Additions**
+
+* Added functionality to save the current settings and filters in the search
+  pages of different resources.
+
 **Fixes**
 
 * Fixed the range validation missing in the JSON Schema template export.

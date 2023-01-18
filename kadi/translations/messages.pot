@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-01-12 11:19+0100\n"
+"POT-Creation-Date: 2023-01-18 14:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1737,6 +1737,9 @@ msgid "Save new password"
 msgstr ""
 
 msgid "Save selection"
+msgstr ""
+
+msgid "Saved searches"
 msgstr ""
 
 msgid "Scopes"

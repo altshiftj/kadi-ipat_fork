@@ -203,6 +203,12 @@ Search
 .. automodule:: kadi.lib.search.elasticsearch
     :members:
 
+.. automodule:: kadi.lib.search.models
+    :members:
+
+.. automodule:: kadi.lib.search.schemas
+    :members:
+
 Security
 --------
 

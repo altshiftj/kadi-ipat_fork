@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-01-12 11:19+0100\n"
+"POT-Creation-Date: 2023-01-18 14:57+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1767,7 +1767,7 @@ msgstr ""
 " darauf zugreifen können."
 
 msgid "Please select your institution"
-msgstr "Bitte wählen Sie ihre Institution aus"
+msgstr "Bitte wählen Sie ihre Institution"
 
 msgid "Preferences"
 msgstr "Präferenzen"
@@ -2017,6 +2017,9 @@ msgstr "Neues Passwort speichern"
 msgid "Save selection"
 msgstr "Auswahl speichern"
 
+msgid "Saved searches"
+msgstr "Gespeicherte Suchen"
+
 msgid "Scopes"
 msgstr "Scopes"
 
@@ -2050,7 +2053,7 @@ msgid "Select a language"
 msgstr "Wählen Sie eine Sprache"
 
 msgid "Select a record template"
-msgstr "Wählen Sie ein Record-Template aus"
+msgstr "Wählen Sie ein Record-Template"
 
 msgid "Select collections"
 msgstr "Collections auswählen"

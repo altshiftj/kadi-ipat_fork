@@ -19,6 +19,8 @@ from kadi.lib.db import escape_like
 from kadi.lib.favorites.models import Favorite
 from kadi.lib.licenses.models import License
 from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.search.models import SavedSearch
+from kadi.lib.search.schemas import SavedSearchSchema
 from kadi.lib.tags.models import Tag
 from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import url_for
@@ -155,6 +157,41 @@ def get_favorite_resources(max_items=6, user=None):
         )
 
     return serialized_resources
+
+
+def get_resource_searches(user=None):
+    """Get a list of serialized saved resource searches of the given user.
+
+    :param user: (optional) The user the saved searches belong to. Defaults to the
+        current user.
+    :return: The serialized searches as a list of dictionaries, each search additionally
+        containing its corresponding resource type in a human-readable manner as
+        ``pretty_type``.
+    """
+    user = user if user is not None else current_user
+
+    whens = [
+        (resource_type, index)
+        for index, resource_type in enumerate(const.RESOURCE_TYPES)
+    ]
+    saved_searches = user.saved_searches.filter(
+        SavedSearch.object.in_(const.RESOURCE_TYPES)
+    ).order_by(db.case(*whens, value=SavedSearch.object), SavedSearch.name)
+
+    schema = SavedSearchSchema(_internal=True)
+    serialized_searches = []
+
+    for saved_search in saved_searches:
+        serialized_searches.append(
+            {
+                **schema.dump(saved_search),
+                "pretty_type": const.RESOURCE_TYPES[saved_search.object][
+                    "title_plural"
+                ],
+            }
+        )
+
+    return serialized_searches
 
 
 def _get_resource_data(resource_config, user):

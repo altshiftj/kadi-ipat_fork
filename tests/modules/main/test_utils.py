@@ -13,12 +13,15 @@
 # limitations under the License.
 import kadi.lib.constants as const
 from kadi.lib.favorites.models import Favorite
+from kadi.lib.search.models import SavedSearch
+from kadi.lib.search.schemas import SavedSearchSchema
 from kadi.lib.tags.models import Tag
 from kadi.lib.web import url_for
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.main.utils import get_favorite_resources
 from kadi.modules.main.utils import get_latest_resources
 from kadi.modules.main.utils import get_licenses
+from kadi.modules.main.utils import get_resource_searches
 from kadi.modules.main.utils import get_tags
 from kadi.modules.records.schemas import RecordSchema
 
@@ -58,6 +61,23 @@ def test_get_favorite_resources(dummy_collection, dummy_record, dummy_user):
         {
             **RecordSchema(_internal=True).dump(dummy_record),
             "pretty_type": str(record_meta["title"]),
+        }
+    ]
+
+
+def test_get_resource_searches(dummy_user):
+    """Test if resource searches for the home page are retrieved correctly."""
+    object_name = "record"
+    record_meta = const.RESOURCE_TYPES[object_name]
+
+    saved_search = SavedSearch.create(
+        user=dummy_user, name="test", object=object_name, query_string="foo=bar"
+    )
+
+    assert get_resource_searches(user=dummy_user) == [
+        {
+            **SavedSearchSchema(_internal=True).dump(saved_search),
+            "pretty_type": str(record_meta["title_plural"]),
         }
     ]
 

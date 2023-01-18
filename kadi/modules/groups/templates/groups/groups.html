@@ -24,6 +24,12 @@
         </a>
       {% endif %}
 
+      <saved-search class="mb-4"
+                    object-type="group"
+                    select-endpoint="{{ url_for('api.select_saved_searches') }}"
+                    create-endpoint="{{ url_for('api.new_saved_search') }}"
+                    load-base-endpoint="{{ url_for('api.get_saved_search', id=0)[:-2] }}">
+      </saved-search>
       <div class="mb-4">
         <collapse-item id="filter-toggle" class="btn btn-sm btn-block btn-light text-left px-4">
           {% trans %}Toggle filters{% endtrans %}

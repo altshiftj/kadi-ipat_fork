@@ -30,6 +30,8 @@ from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.resources.schemas import BasicResourceSchema
+from kadi.lib.search.models import SavedSearch
+from kadi.lib.search.schemas import SavedSearchSchema
 from kadi.lib.storage.misc import create_misc_storage
 from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import qparam
@@ -109,6 +111,51 @@ def quick_search(qparams):
     )
 
     return json_response(200, BasicResourceSchema(many=True).dump(resources))
+
+
+@bp.get("/saved-searches/<int:id>", v=None)
+@login_required
+@internal
+def get_saved_search(id):
+    """Get a saved search of the current user."""
+    saved_search = current_user.saved_searches.filter(
+        SavedSearch.id == id
+    ).first_or_404()
+
+    return json_response(200, SavedSearchSchema().dump(saved_search))
+
+
+@bp.get("/saved-searches/select", v=None)
+@login_required
+@internal
+@qparam("page", default=1, parse=int)
+@qparam("term", parse=normalize)
+@qparam("object")
+def select_saved_searches(qparams):
+    """Search saved searches in dynamic selections.
+
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the saved
+    searches of the current user are returned.
+    """
+    searches_query = current_user.saved_searches.filter(
+        SavedSearch.name.ilike(f"%{escape_like(qparams['term'])}%"),
+    )
+
+    if qparams["object"]:
+        searches_query = searches_query.filter(SavedSearch.object == qparams["object"])
+
+    paginated_searches = searches_query.order_by(SavedSearch.name).paginate(
+        page=qparams["page"], per_page=10, error_out=False
+    )
+
+    data = {
+        "results": [],
+        "pagination": {"more": paginated_searches.has_next},
+    }
+    for saved_search in paginated_searches:
+        data["results"].append({"id": saved_search.id, "text": saved_search.name})
+
+    return json_response(200, data)
 
 
 @bp.get("/tags/select", v=None)

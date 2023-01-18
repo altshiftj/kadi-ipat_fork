@@ -194,9 +194,13 @@ export default {
     return url;
   },
 
-  /** Replace the current URL while retaining the old navigation history. */
+  /** Replace the current URL while retaining the old navigation history.
+   *
+   * Also dispatches a 'native' 'replacestate' event to the window.
+   */
   replaceState(url) {
     window.history.replaceState(null, '', url);
+    window.dispatchEvent(new Event('replacestate'));
   },
 
   /** Scroll an element into the view using a specific alignment relative to it. */

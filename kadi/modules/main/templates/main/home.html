@@ -34,6 +34,7 @@
       </div>
     </div>
   </div>
+
   <div class="card bg-light mb-4" v-if="showVersionMsg">
     <div class="card-body py-3">
       <button type="button" class="close text-primary" @click="dismissVersion">
@@ -91,7 +92,8 @@
     </div>
   {% endif %}
 
-  <div :class="{'mb-4': kadi.context.latest_resources.length > 0}" v-if="kadi.context.favorite_resources.length > 0">
+  <div :class="{'mb-4': kadi.context.saved_searches.length > 0 || kadi.context.latest_resources.length > 0}"
+       v-if="kadi.context.favorite_resources.length > 0">
     <div class="d-flex justify-content-between">
       <h4 class="mb-3">
         <strong>{% trans %}Favorites{% endtrans %}</strong>
@@ -102,6 +104,27 @@
     </div>
     <resource-index-view :resources="kadi.context.favorite_resources"></resource-index-view>
   </div>
+
+  <div :class="{'mb-4': kadi.context.latest_resources.length > 0}" v-if="kadi.context.saved_searches.length > 0">
+    <div class="d-flex justify-content-between">
+      <h4 class="mb-3">
+        <strong>{% trans %}Saved searches{% endtrans %}</strong>
+      </h4>
+    </div>
+    <card-deck :items="kadi.context.saved_searches" :max-cards="4">
+      <template #default="props">
+        <div class="card-header py-1">
+          <strong>{$ props.item.pretty_type $}</strong>
+        </div>
+        <div class="card-body py-2">
+          <a class="text-default stretched-link" :href="props.item._links.view">
+            <i class="fa-solid fa-magnifying-glass"></i> {$ props.item.name $}
+          </a>
+        </div>
+      </template>
+    </card-deck>
+  </div>
+
   <div v-if="kadi.context.latest_resources.length > 0">
     <div class="d-flex justify-content-between">
       <h4 class="mb-3">

@@ -75,7 +75,7 @@
             </div>
             <div class="col-md-8">
               <dynamic-selection container-classes="select2-single-sm"
-                                 :placeholder="$t('Select a record file to link to')"
+                                 :placeholder="$t('Select a record file to link')"
                                  :endpoint="linkEndpoint"
                                  :reset-on-select="true"
                                  :dropdown-parent="selectionDropdownParent"

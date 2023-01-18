@@ -23,6 +23,7 @@ from .blueprint import bp
 from .forms import LegalsAcceptanceForm
 from .utils import get_favorite_resources
 from .utils import get_latest_resources
+from .utils import get_resource_searches
 from kadi import __version__
 from kadi.ext.db import db
 from kadi.lib.config.core import get_sys_config
@@ -49,6 +50,7 @@ def index():
         js_context={
             "version": __version__,
             "favorite_resources": get_favorite_resources(),
+            "saved_searches": get_resource_searches(),
             "latest_resources": get_latest_resources(),
         },
     )

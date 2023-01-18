@@ -71,6 +71,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
             "templates",
             "groups",
             "favorites",
+            "saved_searches",
             "workflows",
             "revisions",
             "tasks",
@@ -174,6 +175,13 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
 
     favorites = db.relationship(
         "Favorite", lazy="dynamic", back_populates="user", cascade="all, delete-orphan"
+    )
+
+    saved_searches = db.relationship(
+        "SavedSearch",
+        lazy="dynamic",
+        back_populates="user",
+        cascade="all, delete-orphan",
     )
 
     workflows = db.relationship(
