@@ -61,9 +61,9 @@ class RecordTemplateSchema(RecordSchema):
     identifier = FilteredString(
         allow_ws_only=True,
         filters=[lower, strip],
-        validate=[
-            Length(max=Record.Meta.check_constraints["identifier"]["length"]["max"])
-        ],
+        validate=Length(
+            max=Record.Meta.check_constraints["identifier"]["length"]["max"]
+        ),
     )
 
     title = FilteredString(

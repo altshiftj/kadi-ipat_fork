@@ -46,8 +46,7 @@ class Favorite(SimpleReprMixin, db.Model):
     object = db.Column(db.Text, nullable=False)
     """The type of object the favorite refers to.
 
-    Currently always refers to a specific model, in which case the object type is equal
-    to that model's table name.
+    Currently always refers to a specific model via its table name.
     """
 
     object_id = db.Column(db.Integer, nullable=False)

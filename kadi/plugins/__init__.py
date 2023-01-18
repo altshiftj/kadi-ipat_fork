@@ -19,7 +19,6 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp as api_bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
-from kadi.lib.capabilities import has_capabilities
 from kadi.lib.config.core import get_user_config
 from kadi.lib.config.core import MISSING
 from kadi.lib.config.core import remove_user_config
@@ -39,6 +38,7 @@ from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.schemas import KadiSchema
+from kadi.lib.utils import has_capabilities
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group

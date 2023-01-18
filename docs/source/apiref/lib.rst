@@ -29,12 +29,6 @@ Cache
 .. automodule:: kadi.lib.cache
     :members:
 
-Capabilities
-------------
-
-.. automodule:: kadi.lib.capabilities
-    :members:
-
 Config
 ------
 

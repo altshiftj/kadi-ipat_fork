@@ -169,7 +169,7 @@ pre {
   color: $primary;
 }
 
-// To be used for buttons, links, tooltips, etc. that should still be clickable inside a stretched link.
+// For elements that should still be clickable inside a stretched link.
 .elevated {
   position: relative;
   z-index: 2;
@@ -291,6 +291,11 @@ pre {
   width: 350px;
 }
 
+// For limiting the reach of a stretched link.
+.stretched-link-container {
+  transform: rotate(0);
+}
+
 .text-default {
   color: #212529 !important;
 }
@@ -404,7 +409,7 @@ pre {
 
     @each $prop, $abbrev in (width: w, height: h) {
       @each $size, $length in $sizes {
-        .#{$abbrev}#{$infix}-#{$size} { #{$prop}: $length !important; }
+        .#{$abbrev}#{$infix}-#{$size}     { #{$prop}: $length !important; }
         .max-#{$abbrev}#{$infix}-#{$size} { max-#{$prop}: $length !important; }
         .min-#{$abbrev}#{$infix}-#{$size} { min-#{$prop}: $length !important; }
       }

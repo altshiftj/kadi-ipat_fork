@@ -152,29 +152,26 @@ def get_json_schema_data(template, user):
 
     if template.type == TemplateType.RECORD:
         # Add the fixed record metadata to the record properties.
+        record_constraints = Record.Meta.check_constraints
         record_properties = {
             "identifier": {
                 "type": "string",
                 "pattern": "^[a-z0-9-_]+$",
-                "maxLength": Record.Meta.check_constraints["identifier"]["length"][
-                    "max"
-                ],
+                "maxLength": record_constraints["identifier"]["length"]["max"],
             },
             "title": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": Record.Meta.check_constraints["title"]["length"]["max"],
+                "maxLength": record_constraints["title"]["length"]["max"],
             },
             "type": {
                 "type": ["string", "null"],
                 "minLength": 1,
-                "maxLength": Record.Meta.check_constraints["type"]["length"]["max"],
+                "maxLength": record_constraints["type"]["length"]["max"],
             },
             "description": {
                 "type": "string",
-                "maxLength": Record.Meta.check_constraints["description"]["length"][
-                    "max"
-                ],
+                "maxLength": record_constraints["description"]["length"]["max"],
             },
             "license": {
                 "type": ["string", "null"],

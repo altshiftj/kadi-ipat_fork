@@ -14,7 +14,7 @@
 import pytest
 from flask import current_app
 
-from kadi.lib.capabilities import has_capabilities
+from kadi.lib.utils import has_capabilities
 
 
 @pytest.mark.parametrize(

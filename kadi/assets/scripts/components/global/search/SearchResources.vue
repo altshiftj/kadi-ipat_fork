@@ -23,7 +23,7 @@
     </div>
     <div class="card-body results">
       <div class="list-group list-group-flush">
-        <div class="list-group-item list-group-item-action" v-for="resource in resources" :key="resource.id">
+        <div class="list-group-item list-group-item-action text-body" v-for="resource in resources" :key="resource.id">
           <a class="text-default" :href="resource._links.view">
             <div class="row">
               <div class="col-sm-2 d-flex align-items-center mb-2 mb-sm-0" v-if="resource._links.image">
@@ -153,10 +153,10 @@ export default {
 
       const _updateData = () => {
         const params = {};
-        const searchParam = new URLSearchParams(new URL(window.location).search);
+        const searchParams = new URLSearchParams(new URL(window.location).search);
 
-        for (const key of searchParam.keys()) {
-          params[key] = searchParam.getAll(key);
+        for (const key of searchParams.keys()) {
+          params[key] = searchParams.getAll(key);
         }
 
         axios.get(this.endpoint, {params})

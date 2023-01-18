@@ -268,7 +268,7 @@ export default {
     },
     getCheckpointData(triggerChange = true) {
       if (triggerChange) {
-        // Dispatch a native change event every time a checkpoint is created, unless expliticely specified not to.
+        // If applicable, dispatch a 'native' change event as well every time a checkpoint is created.
         this.$el.dispatchEvent(new Event('change', {bubbles: true}));
       }
 

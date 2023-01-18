@@ -38,7 +38,7 @@ def strip(value):
 
 
 def normalize(value):
-    """Normalize and strip all whitespaces in one or multiple strings.
+    """Normalize all and strip surrounding whitespaces in one or multiple strings.
 
     :param value: A single string or a list of strings to normalize.
     :return: The normalized string(s) or ``None`` if the input was ``None`` as well.

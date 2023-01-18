@@ -137,11 +137,12 @@ export default {
 
       // Automatically add a new role input if the last one is empty, i.e. no subject is selected.
       const numRoles = this.roles.length;
+
       if (numRoles > 0 && this.roles[numRoles - 1].subject !== null) {
         this.addRole();
       }
 
-      // Dispatch a native change event as well to trigger unsaved changes.
+      // Dispatch a 'native' change event as well.
       this.$el.dispatchEvent(new Event('change', {bubbles: true}));
     },
     addRole(role = null, index = null) {

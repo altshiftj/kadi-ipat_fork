@@ -87,19 +87,19 @@ export default {
   /** Get one or multiple values of a search parameter of the current URL. */
   getSearchParam(param, getAll = false) {
     const url = new URL(window.location);
-    const params = new URLSearchParams(url.search);
+    const searchParams = new URLSearchParams(url.search);
 
     if (getAll) {
-      return params.getAll(param);
+      return searchParams.getAll(param);
     }
-    return params.get(param);
+    return searchParams.get(param);
   },
 
   /** Check if the current URL contains a certain search parameter. */
   hasSearchParam(param) {
     const url = new URL(window.location);
-    const params = new URLSearchParams(url.search);
-    return params.has(param);
+    const searchParams = new URLSearchParams(url.search);
+    return searchParams.has(param);
   },
 
   /** Insert a string at a given position inside another string. */
@@ -171,26 +171,26 @@ export default {
   /** Remove a single or all search parameter values of the current URL and return the new URL. */
   removeSearchParam(param, value = null) {
     const url = new URL(window.location);
-    const params = new URLSearchParams(url.search);
+    const searchParams = new URLSearchParams(url.search);
 
     if (value === null) {
-      params.delete(param);
+      searchParams.delete(param);
     } else {
-      const values = params.getAll(param);
+      const values = searchParams.getAll(param);
 
       kadi.utils.removeFromList(values, String(value));
-      params.delete(param);
+      searchParams.delete(param);
 
       for (const value of values) {
-        if (!params.has(param)) {
-          params.set(param, value);
+        if (!searchParams.has(param)) {
+          searchParams.set(param, value);
         } else {
-          params.append(param, value);
+          searchParams.append(param, value);
         }
       }
     }
 
-    url.search = params;
+    url.search = searchParams;
     return url;
   },
 
@@ -223,15 +223,15 @@ export default {
   /** Replace or append values to a search parameter of the current URL and return the new URL. */
   setSearchParam(param, value, replace = true) {
     const url = new URL(window.location);
-    const params = new URLSearchParams(url.search);
+    const searchParams = new URLSearchParams(url.search);
 
-    if (replace || !params.has(param)) {
-      params.set(param, value);
+    if (replace || !searchParams.has(param)) {
+      searchParams.set(param, value);
     } else {
-      params.append(param, value);
+      searchParams.append(param, value);
     }
 
-    url.search = params;
+    url.search = searchParams;
     return url;
   },
 

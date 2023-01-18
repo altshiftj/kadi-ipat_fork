@@ -18,6 +18,7 @@ from datetime import datetime
 from datetime import timezone
 from importlib import import_module
 
+from flask import current_app
 from flask import json
 
 
@@ -260,3 +261,15 @@ def as_list(value):
         will always be returned as is.
     """
     return value if isinstance(value, list) else [value] if value else None
+
+
+def has_capabilities(*capabilities):
+    """Check if the current Kadi instance has all given capabilities.
+
+    :param capabilities: One or more capabilities to check.
+    :return: ``True`` if all given capabilities are available, ``False`` otherwise.
+    """
+    satisfied_capabilities = [
+        c in current_app.config["CAPABILITIES"] for c in capabilities
+    ]
+    return all(satisfied_capabilities)

@@ -53,8 +53,10 @@ export default {
   computed: {
     groupedItems() {
       const items = [];
+
       for (let i = 0; i < this.items.length; i += this.numCards) {
         const itemGroup = {id: i, items: []};
+
         for (let j = i; j < this.items.length && j < i + this.numCards; j++) {
           itemGroup.items.push(this.items[j]);
         }

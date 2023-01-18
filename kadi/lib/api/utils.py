@@ -156,9 +156,9 @@ def is_internal_api_request():
     """Check if the current API request is an "internal" one.
 
     An API request is marked as internal if it includes a query parameter ``_internal``
-    with any value (e.g. ``"https://...?_internal=true"``). It does not matter whether
-    the request uses the session or a personal access token. This can be useful for e.g.
-    returning additional data that is only relevant for internal use.
+    with any value (e.g. ``"https://...?_internal=true"``). This can be useful for e.g.
+    returning additional data that is only relevant for internal use. Note that it does
+    not matter whether the request uses the session or a personal access token.
 
     :return: ``True`` if the request is internal, ``False`` otherwise.
     """

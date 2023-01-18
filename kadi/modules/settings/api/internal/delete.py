@@ -17,7 +17,6 @@ from flask_login import login_required
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
-from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.models import AccessToken
 
@@ -26,11 +25,8 @@ from kadi.lib.api.models import AccessToken
 @login_required
 @internal
 def remove_access_token(id):
-    """Remove an access token."""
-    token = AccessToken.query.get_or_404(id)
-
-    if token.user != current_user:
-        return json_error_response(404)
+    """Remove an access token of the current user."""
+    token = current_user.access_tokens.filter(AccessToken.id == id).first_or_404()
 
     db.session.delete(token)
     db.session.commit()

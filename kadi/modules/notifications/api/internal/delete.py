@@ -17,7 +17,6 @@ from flask_login import login_required
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
-from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.modules.notifications.core import (
     dismiss_notification as _dismiss_notification,
@@ -29,11 +28,10 @@ from kadi.modules.notifications.models import Notification
 @login_required
 @internal
 def dismiss_notification(id):
-    """Dismiss a notification."""
-    notification = Notification.query.get_or_404(id)
-
-    if notification.user != current_user:
-        return json_error_response(404)
+    """Dismiss a notification of the current user."""
+    notification = current_user.notifications.filter(
+        Notification.id == id
+    ).first_or_404(id)
 
     _dismiss_notification(notification)
     db.session.commit()

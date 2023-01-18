@@ -231,14 +231,14 @@ export default {
     },
     getEditLink(extra, index) {
       const url = new URL(this.editEndpoint);
-      const params = new URLSearchParams(url.search);
+      const searchParams = new URLSearchParams(url.search);
 
       for (const key of this.nestedKeys) {
-        params.append(this.editParam, key);
+        searchParams.append(this.editParam, key);
       }
-      params.append(this.editParam, extra.key || index);
+      searchParams.append(this.editParam, extra.key || index);
 
-      url.search = params;
+      url.search = searchParams;
       return url.toString();
     },
   },

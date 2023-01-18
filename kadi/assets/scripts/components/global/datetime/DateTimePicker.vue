@@ -86,7 +86,7 @@ export default {
   },
   mounted() {
     this.$el.addEventListener('change', (e) => {
-      if (!e.propagate) {
+      if (!e._propagate) {
         e.stopPropagation();
       }
     });
@@ -113,9 +113,12 @@ export default {
         // Ignore the change event triggered by a potential initial value.
         if (this.initialValueSet) {
           this.$emit('input', this.altInput);
+
+          // Dispatch a 'native' change event as well.
           const event = new Event('change', {bubbles: true});
           // Only let our own event through.
-          event.propagate = true;
+          event._propagate = true;
+
           this.$el.dispatchEvent(event);
         } else {
           this.initialValueSet = true;

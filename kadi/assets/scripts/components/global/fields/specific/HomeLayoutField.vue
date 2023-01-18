@@ -45,7 +45,8 @@
               </div>
               <div class="col-md-4">
                 {{ $t('Maximum amount of items:') }} {{ resourceConfig.max_items }}
-                <range-slider :max="10"
+                <range-slider class="pt-1"
+                              :max="10"
                               :step="2"
                               :initial-value="resourceConfig.max_items"
                               @input="resourceConfig.max_items = $event">
