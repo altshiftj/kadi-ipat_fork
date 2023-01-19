@@ -144,13 +144,8 @@ def new_record(qparams):
         if qparams["collection"] is not None:
             linked_collection = Collection.query.get_active(qparams["collection"])
 
-            if linked_collection is not None and (
-                not has_permission(
-                    current_user, "read", "collection", linked_collection.id
-                )
-                or not has_permission(
-                    current_user, "link", "collection", linked_collection.id
-                )
+            if linked_collection is not None and not has_permission(
+                current_user, "link", "collection", linked_collection.id
             ):
                 linked_collection = None
 

@@ -132,6 +132,10 @@ class BaseRecordForm(KadiForm):
 
     extras = ExtrasField(_l("Extra metadata"))
 
+    def _prefill_license(self, license):
+        if license is not None:
+            self.license.initial = (license.name, license.title)
+
     def __init__(self, *args, record=None, template=None, **kwargs):
         data = None
 
@@ -165,9 +169,7 @@ class BaseRecordForm(KadiForm):
 
             if self.license.data is not None:
                 license = License.query.filter_by(name=self.license.data).first()
-
-                if license is not None:
-                    self.license.initial = (license.name, license.title)
+                self._prefill_license(license)
 
             self.tags.initial = [(tag, tag) for tag in sorted(self.tags.data)]
 
@@ -175,8 +177,7 @@ class BaseRecordForm(KadiForm):
             if record.type is not None:
                 self.type.initial = (record.type, record.type)
 
-            if record.license is not None:
-                self.license.initial = (record.license.name, record.license.title)
+            self._prefill_license(record.license)
 
             self.tags.initial = [
                 (tag.name, tag.name) for tag in record.tags.order_by("name")
@@ -188,9 +189,7 @@ class BaseRecordForm(KadiForm):
 
             if template.data.get("license") is not None:
                 license = License.query.filter_by(name=template.data["license"]).first()
-
-                if license is not None:
-                    self.license.initial = (license.name, license.title)
+                self._prefill_license(license)
 
             self.tags.initial = [
                 (tag, tag) for tag in sorted(template.data.get("tags", []))
@@ -230,6 +229,11 @@ class NewRecordForm(BaseRecordForm):
 
     submit = SubmitField(_l("Create record"))
 
+    def _prefill_collections(self, collections):
+        self.collections.initial = [
+            (collection.id, f"@{collection.identifier}") for collection in collections
+        ]
+
     def __init__(
         self, *args, record=None, template=None, collection=None, user=None, **kwargs
     ):
@@ -250,9 +254,7 @@ class NewRecordForm(BaseRecordForm):
                         Collection.id.in_(self.collections.data),
                     )
                 )
-                self.collections.initial = [
-                    (c.id, f"@{c.identifier}") for c in collections
-                ]
+                self._prefill_collections(collections)
 
             self.roles.set_initial_data(user=user)
 
@@ -261,9 +263,7 @@ class NewRecordForm(BaseRecordForm):
                 collections = record.collections.filter(
                     Collection.id.in_(linkable_collection_ids_query)
                 )
-                self.collections.initial = [
-                    (c.id, f"@{c.identifier}") for c in collections
-                ]
+                self._prefill_collections(collections)
 
                 self.roles.set_initial_data(resource=record, user=user)
 
@@ -275,9 +275,7 @@ class NewRecordForm(BaseRecordForm):
                             Collection.id.in_(template.data["collections"]),
                         )
                     )
-                    self.collections.initial = [
-                        (c.id, f"@{c.identifier}") for c in collections
-                    ]
+                    self._prefill_collections(collections)
 
                 self.roles.set_initial_data(
                     data=template.data.get("roles", []), user=user
@@ -286,9 +284,7 @@ class NewRecordForm(BaseRecordForm):
             # If a collection is given, overwrite all values set previously for the
             # linked collections.
             if collection is not None:
-                self.collections.initial = [
-                    (collection.id, f"@{collection.identifier}")
-                ]
+                self._prefill_collections([collection])
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring

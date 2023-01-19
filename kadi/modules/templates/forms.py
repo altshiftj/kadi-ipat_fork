@@ -210,6 +210,15 @@ class BaseRecordTemplateForm(BaseTemplateForm):
         description=_l("Directly add user or group roles to a record."),
     )
 
+    def _prefill_record_license(self, license):
+        if license is not None:
+            self.record_license.initial = (license.name, license.title)
+
+    def _prefill_record_collections(self, collections):
+        self.record_collections.initial = [
+            (collection.id, f"@{collection.identifier}") for collection in collections
+        ]
+
     def __init__(self, *args, template=None, record=None, user=None, **kwargs):
         user = user if user is not None else current_user
         data = None
@@ -249,9 +258,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
             if self.record_license.data is not None:
                 license = License.query.filter_by(name=self.record_license.data).first()
-
-                if license is not None:
-                    self.record_license.initial = (license.name, license.title)
+                self._prefill_record_license(license)
 
             self.record_tags.initial = [
                 (tag, tag) for tag in sorted(self.record_tags.data)
@@ -264,9 +271,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
                         Collection.id.in_(self.record_collections.data),
                     )
                 )
-                self.record_collections.initial = [
-                    (c.id, f"@{c.identifier}") for c in collections
-                ]
+                self._prefill_record_collections(collections)
 
             self.record_roles.set_initial_data(user=user, keep_user_roles=True)
 
@@ -279,9 +284,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
             if template.data.get("license") is not None:
                 license = License.query.filter_by(name=template.data["license"]).first()
-
-                if license is not None:
-                    self.record_license.initial = (license.name, license.title)
+                self._prefill_record_license(license)
 
             self.record_tags.initial = [
                 (tag, tag) for tag in sorted(template.data.get("tags", []))
@@ -294,9 +297,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
                         Collection.id.in_(template.data["collections"]),
                     )
                 )
-                self.record_collections.initial = [
-                    (c.id, f"@{c.identifier}") for c in collections
-                ]
+                self._prefill_record_collections(collections)
 
             self.record_roles.set_initial_data(
                 data=template.data.get("roles", []), user=user, keep_user_roles=True
@@ -306,11 +307,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
             if record.type is not None:
                 self.record_type.initial = (record.type, record.type)
 
-            if record.license is not None:
-                self.record_license.initial = (
-                    record.license.name,
-                    record.license.title,
-                )
+            self._prefill_record_license(record.license)
 
             self.record_tags.initial = [
                 (tag.name, tag.name) for tag in record.tags.order_by("name")
@@ -319,9 +316,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
             collections = record.collections.filter(
                 Collection.id.in_(linkable_collection_ids_query)
             )
-            self.record_collections.initial = [
-                (c.id, f"@{c.identifier}") for c in collections
-            ]
+            self._prefill_record_collections(collections)
 
             self.record_roles.set_initial_data(resource=record, user=user)
 

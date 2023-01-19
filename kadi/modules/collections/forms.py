@@ -143,6 +143,11 @@ class NewCollectionForm(BaseCollectionForm):
 
     submit = SubmitField(_l("Create collection"))
 
+    def _prefill_records(self, records):
+        self.records.initial = [
+            (record.id, f"@{record.identifier}") for record in records
+        ]
+
     def __init__(self, *args, collection=None, user=None, **kwargs):
         user = user if user is not None else current_user
         super().__init__(*args, collection=collection, **kwargs)
@@ -161,7 +166,7 @@ class NewCollectionForm(BaseCollectionForm):
                         Record.id.in_(self.records.data),
                     )
                 )
-                self.records.initial = [(r.id, f"@{r.identifier}") for r in records]
+                self._prefill_records(records)
 
             self.roles.set_initial_data(user=user)
 
@@ -169,7 +174,7 @@ class NewCollectionForm(BaseCollectionForm):
             records = collection.records.filter(
                 Record.id.in_(linkable_record_ids_query)
             )
-            self.records.initial = [(r.id, f"@{r.identifier}") for r in records]
+            self._prefill_records(records)
 
             self.roles.set_initial_data(resource=collection, user=user)
 
