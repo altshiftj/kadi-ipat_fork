@@ -41,7 +41,7 @@
             <i class="fa-solid fa-square-plus"></i>
           </a>
           <div class="dropdown-menu dropdown-menu-left dropdown-menu-md-right dropdown-menu-xl-left">
-            <div class="dropdown-header text-default">
+            <div class="dropdown-header">
               <strong>{% trans %}New resource{% endtrans %}</strong>
             </div>
             {% if can_create_records %}
@@ -60,10 +60,7 @@
               </a>
             {% endif %}
             {% if can_create_templates %}
-              {% if any([can_create_records, can_create_collections, can_create_groups]) %}
-                <div class="dropdown-divider"></div>
-              {% endif %}
-              <div class="dropdown-header text-default">
+              <div class="dropdown-header">
                 <strong>{% trans %}New template{% endtrans %}</strong>
               </div>
               <a class="dropdown-item" href="{{ url_for('templates.new_template', type='record') }}">
