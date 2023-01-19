@@ -12,9 +12,13 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% if resource.__class__.__tablename__ == "record" and resource.type %}
+{% if resource.type %}
   <span class="badge badge-primary badge-mt-plus font-weight-normal float-right ml-3">
-    {{ resource.type | truncate(25) }}
+    {% if resource.__class__.__tablename__ == "record" %}
+      {{ resource.type | truncate(25) }}
+    {% else %}
+      {{ resource.type | capitalize }}
+    {% endif %}
   </span>
 {% endif %}
 
