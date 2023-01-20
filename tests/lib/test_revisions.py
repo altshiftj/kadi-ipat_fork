@@ -33,13 +33,13 @@ def test_create_revision(db, dummy_record, dummy_user):
     assert first_revision.revision.user_id == dummy_user.id
     assert first_revision.parent is None
 
-    # Create a revision without any changes.
+    # Try to create a revision without any changes.
     create_revision(dummy_record, user=dummy_user)
     db.session.commit()
 
     assert dummy_record.revisions.count() == 1
 
-    # Create a revision with actual changes.
+    # Try to create a revision with actual changes.
     identifier = tag = "test"
     dummy_record.identifier = identifier
     dummy_record.set_tags([tag])

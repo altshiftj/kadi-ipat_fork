@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask_login import current_user
 from sqlalchemy import null
 from sqlalchemy.dialects.postgresql import JSONB
 
@@ -84,11 +83,9 @@ def create_revision(obj, user=None):
     Note that this function acquires a lock on the given object.
 
     :param obj: The object to create a new revision for.
-    :param user: (optional) The user who triggered the revision. Defaults to the current
-        user.
+    :param user: (optional) The user who triggered the revision.
     :return: ``True`` if a new revision was created, ``False`` otherwise.
     """
-    user = user if user is not None else current_user
 
     # Acquire a lock on the given object to ensure that the parent revision is always
     # the latest one.

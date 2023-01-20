@@ -7,6 +7,15 @@
 * Added functionality to save the current settings and filters in the search
   pages of different resources.
 
+**Changes**
+
+* Revisions that are triggered due to a referenced resource being completely
+  deleted will not be associated with a user anymore, e.g. when deleting a
+  linked record. This is mainly to avoid confusion, as there is no user that
+  can clearly be associated with these revisions.
+* The `user` returned as part of revision objects via the API may now be `null`
+  in cases like the one mentioned above.
+
 **Fixes**
 
 * Fixed the range validation missing in the JSON Schema template export.

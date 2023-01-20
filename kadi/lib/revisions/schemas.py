@@ -60,6 +60,8 @@ class ObjectRevisionSchema(KadiSchema):
 
     id = fields.Integer(dump_only=True)
 
+    # If applicable, the nested contents will be included directly in the data after
+    # dumping with this schema.
     revision = fields.Nested(RevisionSchema, dump_only=True)
 
     object_id = fields.Method("_generate_object_id")

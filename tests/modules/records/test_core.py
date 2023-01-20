@@ -123,5 +123,5 @@ def test_purge_record(
     # Check if the revisions and the timestamp of the linked record are updated as well.
     assert record.revisions.count() == 3
     assert record.last_modified != prev_timestamp
-    # Check if the creator of the purged record is used for the latest revision.
-    assert record.ordered_revisions.first().revision.user == dummy_user
+    # Check if the latest revision has no associated user.
+    assert record.ordered_revisions.first().revision.user is None

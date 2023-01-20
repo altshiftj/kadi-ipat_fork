@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import current_app
-from flask_login import current_user
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
@@ -30,12 +29,9 @@ def signal_resource_change(resource, user=None, created=False):
     Note that this function may issue a database rollback.
 
     :param resource: The resource that was created or changed.
-    :param user: (optional) The user who triggered the creation or change. Defaults to
-        the current user.
+    :param user: (optional) The user who triggered the revision.
     :param created: (optional) Flag indicating if the resource was newly created.
     """
-    user = user if user is not None else current_user
-
     try:
         run_hook(
             "kadi_post_resource_change", resource=resource, user=user, created=created

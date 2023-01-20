@@ -30,11 +30,16 @@
             </span>
           </div>
           <div class="col-md-8">
-            <identity-popover class="mr-1" :user="revision.user"></identity-popover>
-            <em class="mr-1">{{ getRevisionType(revision).text }}</em>
+            <span v-if="revision.user">
+              <identity-popover :user="revision.user"></identity-popover>
+              <em>{{ getRevisionType(revision).textUser }}</em>
+            </span>
             <slot :revision="revision">
               <strong>{{ revision.data.title }}</strong>
             </slot>
+            <span v-if="!revision.user">
+              <em>{{ getRevisionType(revision).text }}</em>
+            </span>
             <br>
             <a :href="revision._links.view">
               <i class="fa-solid fa-eye"></i> {{ $t('View revision') }}
@@ -59,22 +64,26 @@ export default {
         created: {
           color: 'text-success',
           icon: 'fa-plus',
-          text: $t('created', {context: 'revision'}),
+          text: $t('was created'),
+          textUser: $t('created', {context: 'revision'}),
         },
         updated: {
           color: 'text-primary',
           icon: 'fa-pencil',
-          text: $t('updated', {context: 'revision'}),
+          text: $t('was updated'),
+          textUser: $t('updated', {context: 'revision'}),
         },
         deleted: {
           color: 'text-danger',
           icon: 'fa-trash',
-          text: $t('deleted', {context: 'revision'}),
+          text: $t('was deleted'),
+          textUser: $t('deleted', {context: 'revision'}),
         },
         restored: {
           color: 'text-info',
           icon: 'fa-trash-arrow-up',
-          text: $t('restored', {context: 'revision'}),
+          text: $t('was restored'),
+          textUser: $t('restored', {context: 'revision'}),
         },
       },
     };

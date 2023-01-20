@@ -35,8 +35,13 @@ class Revision(SimpleReprMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     """The ID of the revision, auto incremented."""
 
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user who triggered the revision."""
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
+    """The optional ID of the user who triggered the revision.
+
+    May be omitted if there is no user that can clearly be associated with a certain
+    revision, e.g. when automatically triggering a revision after deleting a resource
+    that was referenced in the revisioned resource.
+    """
 
     timestamp = db.Column(UTCDateTime, default=utcnow, nullable=False)
     """The timestamp of the revision."""
@@ -44,10 +49,10 @@ class Revision(SimpleReprMixin, db.Model):
     user = db.relationship("User", back_populates="revisions")
 
     @classmethod
-    def create(cls, *, user):
+    def create(cls, *, user=None):
         """Create a new revision and add it to the database session.
 
-        :param user: The user who is triggering the revision.
+        :param user: (optional) The user who triggered the revision.
         :return: The new :class:`Revision` object.
         """
         revision = cls(user=user)

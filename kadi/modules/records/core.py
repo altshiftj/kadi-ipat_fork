@@ -146,9 +146,7 @@ def purge_record(record):
     # Save some references for later use before actually deleting the record, including
     # all record links the record is part of.
     record_id = record.id
-    record_creator = record.creator
     record_link_attrs = [RecordLink.record_from_id, RecordLink.record_to_id]
-
     record_links = (
         record.links_to.with_entities(*record_link_attrs)
         .union(record.linked_from.with_entities(*record_link_attrs))
@@ -168,10 +166,8 @@ def purge_record(record):
     purge_resource(record)
 
     # Since record links are also tracked as part of the revisions, deleting the record
-    # should also trigger a new revision in all of its linked records (regardless of
-    # their state). Since records can currently only be purged by their creator, we
-    # simply take the creator of the purged record as the user for the revisions, even
-    # if the initial deletion may have technically been performed by someone else.
+    # should also trigger a new revision in all of its linked records, regardless of
+    # their state.
     for record_link in record_links:
         if record_link.record_from_id == record_id:
             linked_record_id = record_link.record_to_id
@@ -182,8 +178,8 @@ def purge_record(record):
 
         # Note that the checks in this function already ensure that only a single
         # revision is created, even if a record is linked multiple times.
-        revision_created = create_revision(linked_record, user=record_creator)
+        revision_created = create_revision(linked_record)
         db.session.commit()
 
         if revision_created:
-            signal_resource_change(linked_record, user=record_creator)
+            signal_resource_change(linked_record)

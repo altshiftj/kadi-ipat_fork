@@ -304,5 +304,9 @@
   "updated": "aktualisiert",
   "updated_revision": "hat aktualisiert",
   "upload completed": "Upload abgeschlossen",
-  "uploads completed": "Uploads abgeschlossen"
+  "uploads completed": "Uploads abgeschlossen",
+  "was created": "wurde erstellt",
+  "was deleted": "wurde gelöscht",
+  "was restored": "wurde wiederhergestellt",
+  "was updated": "wurde aktualisiert"
 }

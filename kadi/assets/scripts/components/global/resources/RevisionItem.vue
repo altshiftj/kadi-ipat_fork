@@ -50,7 +50,10 @@
       </div>
       <div class="row mb-2">
         <span class="col-md-3">{{ $t('User') }}</span>
-        <identity-popover class="col-md-9" :user="revision.user"></identity-popover>
+        <span class="col-md-9">
+          <identity-popover :user="revision.user" v-if="revision.user"></identity-popover>
+          <span v-else>-</span>
+        </span>
       </div>
       <div class="row">
         <span class="col-md-3">{{ $t('Timestamp') }}</span>

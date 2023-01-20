@@ -431,7 +431,8 @@ def kadi_post_resource_change(resource, user, created):
     :param resource: The resource that was created or changed, either a
         :class:`.Record`, :class:`.File`, :class:`.Collection`, :class:`.Template` or
         :class:`.Group`.
-    :param user: The :class:`.User` who triggered the creation or change.
+    :param user: The :class:`.User` who triggered the revision. May be ``None`` in some
+        cases, see :attr:`.Revision.user_id`.
     :param created: Flag indicating if the resource was newly created.
     """
 

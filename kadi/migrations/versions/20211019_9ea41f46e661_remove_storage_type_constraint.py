@@ -24,6 +24,6 @@ def upgrade():
 
 
 def downgrade():
-    # We do not re-add the constraint, since this could lead to various types of
-    # conflicts when using custom storages.
+    # Do not re-add the constraint here, since this could potentially lead to various
+    # types of conflicts when using custom storages.
     pass

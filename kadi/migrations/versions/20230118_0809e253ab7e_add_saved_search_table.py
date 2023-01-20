@@ -39,6 +39,7 @@ def upgrade():
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_saved_search")),
     )
+
     with op.batch_alter_table("saved_search", schema=None) as batch_op:
         batch_op.create_index(
             "ix_saved_search_user_id_object", ["user_id", "object"], unique=False
