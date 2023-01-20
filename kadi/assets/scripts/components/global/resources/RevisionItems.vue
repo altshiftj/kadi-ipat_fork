@@ -24,45 +24,14 @@
            :class="{'mb-3': index < props.items.length - 1}">
         <div class="form-row align-items-center">
           <div class="col-md-1 d-md-flex justify-content-center d-none d-md-block">
-            <span v-if="revision.data.state === activeState">
-              <span v-if="revision.diff.state">
-                <span v-if="revision.diff.state.prev === null">
-                  <span class="fa-stack">
-                    <i class="fa-solid fa-circle fa-stack-2x text-success"></i>
-                    <i class="fa-solid fa-plus fa-stack-1x text-white"></i>
-                  </span>
-                </span>
-                <span v-else>
-                  <span class="fa-stack">
-                    <i class="fa-solid fa-circle fa-stack-2x text-info"></i>
-                    <i class="fa-solid fa-trash-arrow-up fa-stack-1x text-white"></i>
-                  </span>
-                </span>
-              </span>
-              <span v-if="!revision.diff.state">
-                <span class="fa-stack">
-                  <i class="fa-solid fa-circle fa-stack-2x text-primary"></i>
-                  <i class="fa-solid fa-pencil fa-stack-1x text-white"></i>
-                </span>
-              </span>
-            </span>
-            <span v-if="revision.data.state === deletedState">
-              <span class="fa-stack">
-                <i class="fa-solid fa-circle fa-stack-2x text-danger"></i>
-                <i class="fa-solid fa-trash fa-stack-1x text-white"></i>
-              </span>
+            <span class="fa-stack">
+              <i class="fa-solid fa-circle fa-stack-2x" :class="getRevisionType(revision).color"></i>
+              <i class="fa-solid fa-stack-1x text-white" :class="getRevisionType(revision).icon"></i>
             </span>
           </div>
           <div class="col-md-8">
             <identity-popover class="mr-1" :user="revision.user"></identity-popover>
-            <span class="mr-1" v-if="revision.data.state === activeState">
-              <span v-if="revision.diff.state">
-                <em v-if="revision.diff.state.prev === null">{{ $t('created', {context: 'revision'}) }}</em>
-                <em v-else>{{ $t('restored', {context: 'revision'}) }}</em>
-              </span>
-              <em v-if="!revision.diff.state">{{ $t('updated', {context: 'revision'}) }}</em>
-            </span>
-            <em class="mr-1" v-if="revision.data.state === deletedState">{{ $t('deleted', {context: 'revision'}) }}</em>
+            <em class="mr-1">{{ getRevisionType(revision).text }}</em>
             <slot :revision="revision">
               <strong>{{ revision.data.title }}</strong>
             </slot>
@@ -84,6 +53,32 @@
 
 <script>
 export default {
+  data() {
+    return {
+      revisionType: {
+        created: {
+          color: 'text-success',
+          icon: 'fa-plus',
+          text: $t('created', {context: 'revision'}),
+        },
+        updated: {
+          color: 'text-primary',
+          icon: 'fa-pencil',
+          text: $t('updated', {context: 'revision'}),
+        },
+        deleted: {
+          color: 'text-danger',
+          icon: 'fa-trash',
+          text: $t('deleted', {context: 'revision'}),
+        },
+        restored: {
+          color: 'text-info',
+          icon: 'fa-trash-arrow-up',
+          text: $t('restored', {context: 'revision'}),
+        },
+      },
+    };
+  },
   props: {
     endpoint: String,
     title: {
@@ -94,12 +89,30 @@ export default {
       type: String,
       default: 'active',
     },
-    deletedState: {
-      type: String,
-      default: 'deleted',
-    },
   },
   methods: {
+    getRevisionType(revision) {
+      // To decide on the revision type, the 'state' property in the revision data and potentially the diff is checked.
+      if (revision.data.state === this.activeState) {
+        // For active states, check if there is also a corresponding diff. If so, the revision either represents a
+        // creation or restoration, depending on the previous state. Otherwise, we assume an update.
+        if (revision.diff.state) {
+          if (revision.diff.state.prev === null) {
+            return this.revisionType.created;
+          }
+          return this.revisionType.restored;
+        }
+
+        return this.revisionType.updated;
+      }
+
+      // For other state values, we assume the state represents the item's deleted state. If there is a corresponding
+      // diff, we assume a deletion, and an update otherwise.
+      if (revision.diff.state) {
+        return this.revisionType.deleted;
+      }
+      return this.revisionType.updated;
+    },
     // Convenience function for forcing an update from outside.
     update() {
       this.$refs.pagination.update();

@@ -168,10 +168,10 @@ def purge_record(record):
     purge_resource(record)
 
     # Since record links are also tracked as part of the revisions, deleting the record
-    # needs to trigger a new revision in all of its linked records. Since records can
-    # currently only be purged by their creator, we simply take the creator of the
-    # purged record as the user for the revisions, even if the initial deletion may have
-    # technically been performed by someone else.
+    # should also trigger a new revision in all of its linked records (regardless of
+    # their state). Since records can currently only be purged by their creator, we
+    # simply take the creator of the purged record as the user for the revisions, even
+    # if the initial deletion may have technically been performed by someone else.
     for record_link in record_links:
         if record_link.record_from_id == record_id:
             linked_record_id = record_link.record_to_id

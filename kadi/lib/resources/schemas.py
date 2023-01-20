@@ -57,6 +57,8 @@ class BasicResourceSchema(KadiSchema):
 class DeletedResourceSchema(BasicResourceSchema):
     """Schema to represent the basic attributes of deleted resources."""
 
+    # We simply use the last modification date, as it should not change for deleted
+    # resources even when updating them.
     last_modified = fields.DateTime(dump_only=True, data_key="deleted_at")
 
     _actions = fields.Method("_generate_actions")
