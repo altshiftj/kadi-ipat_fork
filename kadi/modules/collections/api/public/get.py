@@ -43,6 +43,7 @@ from kadi.lib.web import url_for
 from kadi.modules.collections.export import get_export_data
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
+from kadi.modules.collections.schemas import CollectionRevisionSchema
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.collections.utils import get_child_collection_records
 from kadi.modules.collections.utils import search_collections
@@ -301,7 +302,7 @@ def get_collection_user_roles(id, page, per_page, qparams):
 def get_collection_group_roles(id, page, per_page, qparams):
     """Get the group roles of the collection specified by the given *id*.
 
-    If a user can manage permissions in this collection, all group roles are returned.
+    If a user can manage permissions of this collection, all group roles are returned.
     However, groups that a user can normally not read include only a limited subset of
     attributes.
     """
@@ -335,7 +336,7 @@ def get_collection_revisions(id, page, per_page):
     )
 
     schema = ObjectRevisionSchema(
-        CollectionSchema,
+        CollectionRevisionSchema,
         many=True,
         api_endpoint="api.get_collection_revision",
         view_endpoint="collections.view_revision",
@@ -380,7 +381,7 @@ def get_collection_revision(collection_id, revision_id, qparams):
         ).first()
 
     schema = ObjectRevisionSchema(
-        CollectionSchema,
+        CollectionRevisionSchema,
         compared_revision=compared_revision,
         api_endpoint="api.get_collection_revision",
         view_endpoint="collections.view_revision",

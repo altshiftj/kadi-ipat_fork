@@ -32,9 +32,18 @@
                delete_text=_("Delete collection"),
                small=True %}
 
-    <div class="card my-4">
+    {% include "collections/snippets/base_collection_form.html" %}
+
+    <div class="card mb-4">
+      <div class="card-header py-2">
+        <strong>{% trans %}Additional settings{% endtrans %}</strong>
+      </div>
       <div class="card-body">
-        {% include "collections/snippets/base_collection_form.html" %}
+        <dynamic-select-field class="mb-0"
+                              endpoint="{{ url_for('api.select_templates', type='record') }}"
+                              placeholder="{% trans %}Search for record templates{% endtrans %}"
+                              :field="{{ form.record_template }}">
+        </dynamic-select-field>
       </div>
     </div>
 

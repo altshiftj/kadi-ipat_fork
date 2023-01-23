@@ -25,6 +25,7 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.forms import check_duplicate_identifier
 from kadi.lib.forms import DynamicMultiSelectField
+from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import SelectField
@@ -32,17 +33,23 @@ from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.forms import validate_identifier
 from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.permissions.core import has_permission
 from kadi.lib.resources.forms import RolesField
 from kadi.lib.resources.forms import TagsField
 from kadi.lib.tags.models import Tag
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordState
+from kadi.modules.templates.models import Template
+from kadi.modules.templates.models import TemplateState
+from kadi.modules.templates.models import TemplateType
 
 
 class BaseCollectionForm(KadiForm):
     """Base form class for use in creating or updating collections.
 
     :param collection: (optional) A collection used for prefilling the form.
+    :param user: (optional) A user that will be used for checking various access
+        permissions when prefilling the form. Defaults to the current user.
     """
 
     title = StringField(
@@ -97,7 +104,27 @@ class BaseCollectionForm(KadiForm):
         ),
     )
 
-    def __init__(self, *args, collection=None, **kwargs):
+    record_template = DynamicSelectField(
+        _l("Default record template"),
+        coerce=int,
+        description=_l(
+            "A record template that will be used as a default when adding new records"
+            " to this collection."
+        ),
+    )
+
+    def _prefill_record_template(self, template):
+        if (
+            template is not None
+            and template.state == TemplateState.ACTIVE
+            and template.type == TemplateType.RECORD
+            and has_permission(self.user, "read", "template", template.id)
+        ):
+            self.record_template.initial = (template.id, f"@{template.identifier}")
+
+    def __init__(self, *args, collection=None, user=None, **kwargs):
+        self.user = user if user is not None else current_user
+
         data = None
 
         # Prefill all simple fields using the "data" attribute.
@@ -115,18 +142,24 @@ class BaseCollectionForm(KadiForm):
         # submitted or not.
         if self.is_submitted():
             self.tags.initial = [(tag, tag) for tag in sorted(self.tags.data)]
+
+            if self.record_template.data:
+                template = Template.query.get(self.record_template.data)
+                self._prefill_record_template(template)
+
         elif collection is not None:
             self.tags.initial = [
                 (tag.name, tag.name) for tag in collection.tags.order_by("name")
             ]
+
+            self._prefill_record_template(collection.record_template)
 
 
 class NewCollectionForm(BaseCollectionForm):
     """A form for use in creating new collections.
 
     :param collection: (optional) See :class:`BaseCollectionForm`.
-    :param user: (optional) A user that will be used for checking various access
-        permissions when prefilling the form. Defaults to the current user.
+    :param user: (optional) See :class:`BaseCollectionForm`.
     """
 
     records = DynamicMultiSelectField(
@@ -150,7 +183,7 @@ class NewCollectionForm(BaseCollectionForm):
 
     def __init__(self, *args, collection=None, user=None, **kwargs):
         user = user if user is not None else current_user
-        super().__init__(*args, collection=collection, **kwargs)
+        super().__init__(*args, collection=collection, user=user, **kwargs)
 
         linkable_record_ids_query = (
             get_permitted_objects(user, "link", "record")
@@ -187,15 +220,16 @@ class EditCollectionForm(BaseCollectionForm):
     """A form for use in editing existing collections.
 
     :param collection: The collection to edit, used for prefilling the form.
+    :param user: (optional) See :class:`BaseCollectionForm`.
     """
 
     submit = SubmitField(_l("Save changes"))
 
     submit_quit = SubmitField(_l("Save changes and quit"))
 
-    def __init__(self, collection, *args, **kwargs):
+    def __init__(self, collection, *args, user=None, **kwargs):
         self.collection = collection
-        super().__init__(*args, collection=collection, **kwargs)
+        super().__init__(*args, collection=collection, user=user, **kwargs)
 
     def validate_identifier(self, identifier):
         # pylint: disable=missing-function-docstring

@@ -68,7 +68,7 @@ def update_group(group, user=None, **kwargs):
     :param user: (optional) The user who triggered the update. Defaults to the current
         user.
     :param \**kwargs: Keyword arguments that will be passed to
-        :func:`kadi.lib.resources.update_resource`.
+        :func:`kadi.lib.resources.update_resource`. See also :func:`create_group`.
     :return: See :func:`kadi.lib.resources.core.update_resource`.
     """
     user = user if user is not None else current_user

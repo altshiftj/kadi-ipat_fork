@@ -65,14 +65,16 @@ def test_restore_group(dummy_group, dummy_user):
     assert dummy_group.revisions.count() == 3
 
 
-def test_purge_group(db, dummy_group, new_user):
+def test_purge_group(db, new_group, new_user):
     """Test if groups are purged correctly."""
     user = new_user()
-    add_role(user, "group", dummy_group.id, "member")
+    group = new_group()
+
+    add_role(user, "group", group.id, "member")
     db.session.commit()
 
-    purge_group(dummy_group)
+    purge_group(group)
 
-    assert Group.query.get(dummy_group.id) is None
+    assert Group.query.get(group.id) is None
     # Only the system role should remain.
     assert user.roles.count() == 1

@@ -418,7 +418,7 @@ def get_record_user_roles(id, page, per_page, qparams):
 def get_record_group_roles(id, page, per_page, qparams):
     """Get the group roles of the record specified by the given *id*.
 
-    If a user can manage permissions in this record, all group roles are returned.
+    If a user can manage permissions of this record, all group roles are returned.
     However, groups that a user can normally not read include only a limited subset of
     attributes.
     """

@@ -56,6 +56,9 @@ class Template(
         search_mapping = "kadi.modules.templates.mappings.TemplateMapping"
         """See :class:`.SearchableMixin`."""
 
+        timestamp_exclude = ["collections"]
+        """See :class:`.StateTimestampMixin`."""
+
         revision = ["identifier", "title", "description", "visibility", "data", "state"]
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""
 
@@ -151,6 +154,10 @@ class Template(
     """The state of the template."""
 
     creator = db.relationship("User", back_populates="templates")
+
+    collections = db.relationship(
+        "Collection", lazy="dynamic", back_populates="record_template"
+    )
 
     @classmethod
     def create(

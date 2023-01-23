@@ -36,9 +36,24 @@
         <a href="{{ url_for('collections.manage_links', id=collection.id) }}" class="dropdown-item">
           {% trans %}Existing record{% endtrans %}
         </a>
+
+        {% if record_template %}
+          <div class="dropdown-header">
+            <strong>{% trans %}New record{% endtrans %}</strong>
+          </div>
+          <a href="{{ url_for('records.new_record', collection=collection.id, template=record_template.id) }}"
+             class="dropdown-item{% if not can_create_records %} disabled{% endif %}">
+            {% trans %}Default template{% endtrans %}
+          </a>
+        {% endif %}
+
         <a href="{{ url_for('records.new_record', collection=collection.id) }}"
            class="dropdown-item{% if not can_create_records %} disabled{% endif %}">
-          {% trans %}New record{% endtrans %}
+          {% if record_template %}
+            {% trans %}No template{% endtrans %}
+          {% else %}
+            {% trans %}New record{% endtrans %}
+          {% endif %}
         </a>
       </div>
     </div>
@@ -80,6 +95,35 @@
   </div>
 </div>
 <hr>
+
+{% if record_template %}
+  <div class="card bg-light mt-2 mb-3">
+    <div class="card-body py-2">
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="mr-2">
+          {% trans %}Default record template:{% endtrans %}
+          <a href="{{ url_for('templates.view_template', id=record_template.id) }}"
+             target="_blank"
+             rel="noopener noreferrer">
+            <strong>{{ record_template.title }}</strong>
+          </a>
+        </div>
+        <popover-toggle toggle-class="btn btn-sm btn-light text-muted">
+          <template #toggle>
+            <i class="fa-solid fa-circle-question"></i> {% trans %}Help{% endtrans %}
+          </template>
+          <template #content>
+            {% trans em_open="<em>" | safe, em_close="</em>" | safe %}
+              This record template will be applied automatically when selecting {{ em_open }}Default template{{ em_close
+              }} when adding new records to this collection via {{ em_open }}Add record{{ em_close }}.
+            {% endtrans %}
+          </template>
+        </popover-toggle>
+      </div>
+    </div>
+  </div>
+  <hr>
+{% endif %}
 
 {{ template_hook("kadi_get_resource_overview_templates", resource=collection) }}
 

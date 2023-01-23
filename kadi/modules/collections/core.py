@@ -25,6 +25,22 @@ from kadi.lib.resources.core import delete_resource
 from kadi.lib.resources.core import purge_resource
 from kadi.lib.resources.core import restore_resource
 from kadi.lib.resources.core import update_resource
+from kadi.modules.templates.models import Template
+from kadi.modules.templates.models import TemplateType
+
+
+def _get_record_template(template_id, user):
+    if template_id is not None:
+        template = Template.query.get_active(template_id)
+
+        if (
+            template is not None
+            and template.type == TemplateType.RECORD
+            and has_permission(user, "read", "template", template.id)
+        ):
+            return template
+
+    return None
 
 
 def create_collection(
@@ -32,10 +48,11 @@ def create_collection(
     identifier,
     title,
     creator=None,
+    record_template=None,
+    tags=None,
     description="",
     visibility=CollectionVisibility.PRIVATE,
     state=CollectionState.ACTIVE,
-    tags=None,
 ):
     """Create a new collection.
 
@@ -45,25 +62,28 @@ def create_collection(
     :param title: See :attr:`.Collection.title`.
     :param creator: (optional) The creator of the collection. Defaults to the current
         user.
+    :param record_template: (optional) The ID of the record template of this collection.
+    :param tags: (optional) A list of tag names to tag the collection with. See also
+        :class:`.Tag`.
     :param description: (optional) See :attr:`.Collection.description`.
     :param visibility: (optional) See :attr:`.Collection.visibility`.
     :param state: (optional) See :attr:`.Collection.state`.
-    :param tags: (optional) A list of tag names to tag the collection with. See also
-        :class:`.Tag`.
     :return: See :func:`kadi.lib.resources.core.create_resource`.
     """
     creator = creator if creator is not None else current_user
+    record_template = _get_record_template(record_template, creator)
 
     return create_resource(
         Collection,
+        tags=tags,
         creator=creator,
+        record_template=record_template,
         identifier=identifier,
         title=title,
         description=description,
         plain_description=strip_markdown(description),
         visibility=visibility,
         state=state,
-        tags=tags,
     )
 
 
@@ -78,7 +98,8 @@ def update_collection(collection, tags=None, user=None, **kwargs):
     :param user: (optional) The user who triggered the update. Defaults to the current
         user.
     :param \**kwargs: Keyword arguments that will be passed to
-        :func:`kadi.lib.resources.core.update_resource`.
+        :func:`kadi.lib.resources.core.update_resource`. See also
+        :func:`create_collection`.
     :return: See :func:`kadi.lib.resources.core.update_resource`.
     """
     user = user if user is not None else current_user
@@ -86,7 +107,12 @@ def update_collection(collection, tags=None, user=None, **kwargs):
     if "description" in kwargs:
         kwargs["plain_description"] = strip_markdown(kwargs["description"])
 
-    return update_resource(collection, user=user, tags=tags, **kwargs)
+    if "record_template" in kwargs:
+        kwargs["record_template"] = _get_record_template(
+            kwargs["record_template"], user
+        )
+
+    return update_resource(collection, tags=tags, user=user, **kwargs)
 
 
 def delete_collection(collection, user=None):

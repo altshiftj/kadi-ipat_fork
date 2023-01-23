@@ -39,7 +39,6 @@ from .links import get_record_changes
 from .links import remove_record_link as _remove_record_link
 from .links import update_record_link
 from .models import File
-from .models import FileState
 from .models import Record
 from .models import RecordLink
 from .schemas import FileSchema
@@ -250,7 +249,6 @@ def view_record(id):
         "records/view_record.html",
         record=record,
         publication_providers=get_publication_providers(record),
-        FileState=FileState,
         js_context={"record": schema.dump(record)},
     )
 

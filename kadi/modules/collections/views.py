@@ -53,6 +53,7 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordState
+from kadi.modules.templates.models import TemplateState
 
 
 @bp.get("")
@@ -101,6 +102,7 @@ def new_collection(qparams):
                 description=form.description.data,
                 visibility=form.visibility.data,
                 tags=form.tags.data,
+                record_template=form.record_template.data,
             )
 
             if collection:
@@ -139,6 +141,7 @@ def edit_collection(id):
                 description=form.description.data,
                 visibility=form.visibility.data,
                 tags=form.tags.data,
+                record_template=form.record_template.data,
             ):
                 flash_success(_("Changes saved successfully."))
 
@@ -167,12 +170,21 @@ def edit_collection(id):
 def view_collection(id):
     """Page to view a collection."""
     collection = Collection.query.get_active_or_404(id)
+    record_template = collection.record_template
+
+    if record_template is not None and (
+        record_template.state != TemplateState.ACTIVE
+        or not has_permission(current_user, "read", "template", record_template.id)
+    ):
+        record_template = None
+
     return render_template(
         "collections/view_collection.html",
         collection=collection,
+        record_template=record_template,
         publication_providers=get_publication_providers(collection),
-        parents=get_parent_collections(collection),
         has_children=len(get_child_collections(collection)) > 0,
+        parents=get_parent_collections(collection),
         js_context={
             "get_records_endpoint": url_for(
                 "api.get_collection_records", id=collection.id

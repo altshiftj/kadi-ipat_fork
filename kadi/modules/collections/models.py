@@ -69,6 +69,7 @@ class Collection(
             "visibility",
             "state",
             "tags[name]",
+            "record_template[id]",
         ]
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""
 
@@ -153,6 +154,15 @@ class Collection(
     visibility = db.Column(db.Text, index=True, nullable=False)
     """The default visibility of the collection."""
 
+    record_template_id = db.Column(
+        db.Integer, db.ForeignKey("template.id"), nullable=True
+    )
+    """The optional ID of a record template associated with the collection.
+
+    If specified, the template will be used as a default when adding new records to the
+    collection.
+    """
+
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the collection."""
 
@@ -163,6 +173,8 @@ class Collection(
         remote_side="Collection.id",
         backref=db.backref("children", lazy="dynamic"),
     )
+
+    record_template = db.relationship("Template", back_populates="collections")
 
     records = db.relationship(
         "Record",
@@ -185,6 +197,7 @@ class Collection(
         description="",
         plain_description="",
         visibility=CollectionVisibility.PRIVATE,
+        record_template=None,
         state=CollectionState.ACTIVE,
     ):
         """Create a new collection and add it to the database session.
@@ -195,6 +208,7 @@ class Collection(
         :param description: (optional) The description of the collection.
         :param plain_description: (optional) The plain description of the collection.
         :param visibility: (optional) The default visibility of the collection.
+        :param record_template: (optional) The record template of the collection.
         :param state: (optional) The state of the collection.
         :return: The new :class:`Collection` object.
         """
@@ -205,6 +219,7 @@ class Collection(
             description=description,
             plain_description=plain_description,
             visibility=visibility,
+            record_template=record_template,
             state=state,
         )
         db.session.add(collection)

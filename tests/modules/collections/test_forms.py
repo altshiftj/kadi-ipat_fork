@@ -16,10 +16,10 @@ from kadi.modules.collections.forms import NewCollectionForm
 
 
 def test_new_collection_form(
-    dummy_record, dummy_user, new_collection, new_record, new_user
+    dummy_record, dummy_template, dummy_user, new_collection, new_record, new_user
 ):
     """Test if prefilling a "NewCollectionForm" with a collection works correctly."""
-    collection = new_collection(tags=["test"])
+    collection = new_collection(tags=["test"], record_template=dummy_template.id)
 
     user = new_user()
     # This record should not appear in the linked records in the form.
@@ -33,5 +33,9 @@ def test_new_collection_form(
 
     assert form.identifier.data == collection.identifier
     assert form.tags.initial == [(tag, tag)]
+    assert form.record_template.initial == (
+        dummy_template.id,
+        f"@{dummy_template.identifier}",
+    )
     assert form.records.initial == [(dummy_record.id, f"@{dummy_record.identifier}")]
     assert form.roles.initial == []

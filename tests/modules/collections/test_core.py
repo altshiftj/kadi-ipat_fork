@@ -28,7 +28,7 @@ from kadi.modules.collections.models import CollectionState
 from kadi.modules.collections.models import CollectionVisibility
 
 
-def test_create_collection(dummy_user):
+def test_create_collection(dummy_template, dummy_user):
     """Test if collections are created correctly."""
     collection = create_collection(
         creator=dummy_user,
@@ -36,11 +36,13 @@ def test_create_collection(dummy_user):
         title="test",
         description="# test",
         visibility=CollectionVisibility.PRIVATE,
+        record_template=dummy_template.id,
         tags=["test"],
     )
 
     assert Collection.query.filter_by(identifier="test").one() == collection
     assert collection.plain_description == "test"
+    assert collection.record_template == dummy_template
     assert collection.revisions.count() == 1
     assert Tag.query.filter_by(name="test").one()
     assert dummy_user.roles.filter_by(
@@ -48,13 +50,18 @@ def test_create_collection(dummy_user):
     ).one()
 
 
-def test_update_collection(dummy_collection, dummy_user):
+def test_update_collection(dummy_collection, dummy_template, dummy_user):
     """Test if collections are updated correctly."""
     update_collection(
-        dummy_collection, description="# test", tags=["test"], user=dummy_user
+        dummy_collection,
+        description="# test",
+        record_template=dummy_template.id,
+        tags=["test"],
+        user=dummy_user,
     )
 
     assert dummy_collection.plain_description == "test"
+    assert dummy_collection.record_template == dummy_template
     assert dummy_collection.revisions.count() == 2
     assert Tag.query.filter_by(name="test").one()
 
@@ -76,16 +83,27 @@ def test_restore_collection(dummy_collection, dummy_user):
     assert dummy_collection.revisions.count() == 3
 
 
-def test_purge_collection(db, dummy_collection, dummy_record, dummy_user, new_user):
+def test_purge_collection(
+    db,
+    dummy_collection,
+    dummy_record,
+    dummy_template,
+    dummy_user,
+    new_collection,
+    new_user,
+):
     """Test if collections are purged correctly."""
     user = new_user()
-    add_role(user, "collection", dummy_collection.id, "member")
-    add_link(dummy_collection.records, dummy_record, user=dummy_user)
+    collection = new_collection(record_template=dummy_template.id)
+
+    add_role(user, "collection", collection.id, "member")
+    add_link(collection.records, dummy_record, user=dummy_user)
+    link_collections(collection, dummy_collection, user=dummy_user)
     db.session.commit()
 
-    purge_collection(dummy_collection)
+    purge_collection(collection)
 
-    assert Collection.query.get(dummy_collection.id) is None
+    assert Collection.query.get(collection.id) is None
     # Only the system role should remain.
     assert user.roles.count() == 1
 

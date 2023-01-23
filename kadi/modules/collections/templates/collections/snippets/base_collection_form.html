@@ -12,18 +12,25 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<text-field :field="titleField" @input="title = $event"></text-field>
-<identifier-field :field="{{ form.identifier }}" :input="title"></identifier-field>
-<markdown-field :field="{{ form.description }}"
-                link-endpoint="{{ url_for('api.select_files') }}"
-                image-endpoint="{{ url_for('api.select_files', mimetype=const.IMAGE_MIMETYPES) }}">
-</markdown-field>
-<select-field :field="{{ form.visibility }}"></select-field>
-<dynamic-select-field class="mb-0"
-                      endpoint="{{ url_for('api.select_tags') }}"
-                      :field="{{ form.tags }}"
-                      :max-input-length="{{ form.tags.max_len }}"
-                      :multiple="true"
-                      :tags="true"
-                      placeholder="{% trans %}Enter or search for tags{% endtrans %}">
-</dynamic-select-field>
+<div class="card my-4">
+  <div class="card-header py-2">
+    <strong>{% trans %}Metadata{% endtrans %}</strong>
+  </div>
+  <div class="card-body">
+    <text-field :field="titleField" @input="title = $event"></text-field>
+    <identifier-field :field="{{ form.identifier }}" :input="title"></identifier-field>
+    <markdown-field :field="{{ form.description }}"
+                    link-endpoint="{{ url_for('api.select_files') }}"
+                    image-endpoint="{{ url_for('api.select_files', mimetype=const.IMAGE_MIMETYPES) }}">
+    </markdown-field>
+    <select-field :field="{{ form.visibility }}"></select-field>
+    <dynamic-select-field class="mb-0"
+                          endpoint="{{ url_for('api.select_tags') }}"
+                          placeholder="{% trans %}Enter or search for tags{% endtrans %}"
+                          :field="{{ form.tags }}"
+                          :max-input-length="{{ form.tags.max_len }}"
+                          :multiple="true"
+                          :tags="true">
+    </dynamic-select-field>
+  </div>
+</div>

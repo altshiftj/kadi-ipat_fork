@@ -26,7 +26,7 @@ from kadi.lib.tags.core import TaggingMixin
 from kadi.plugins.utils import signal_resource_change
 
 
-def create_resource(model, creator=None, **kwargs):
+def create_resource(model, tags=None, creator=None, **kwargs):
     r"""Convenience function to create a new resource.
 
     This will also create all default permissions of the resource.
@@ -35,15 +35,15 @@ def create_resource(model, creator=None, **kwargs):
 
     :param model: The model that represents the type of the new resource. One of
         :class:`.Record`, :class:`.Collection`, :class:`.Template` or :class:`.Group`.
+    :param tags: (optional) A list of tags to tag the resource with if it inherits from
+        :class:`.TaggingMixin`.
     :param creator: (optional) The creator of the resource. Defaults to the current
         user.
     :param \**kwargs: Keyword arguments that will be used to intialize the data of the
-        new resource. Note that if the given model inherits from :class:`.TaggingMixin`
-        and a list of tags is given via ``tags``, these will be set accordingly.
+        new resource.
     :return: The created resource or ``None`` if the resource could not be created.
     """
     creator = creator if creator is not None else current_user
-    tags = kwargs.pop("tags", None)
 
     resource = model.create(creator=creator, **kwargs)
 
@@ -54,8 +54,8 @@ def create_resource(model, creator=None, **kwargs):
         return None
 
     if (
-        isinstance(resource, TaggingMixin)
-        and tags is not None
+        tags is not None
+        and isinstance(resource, TaggingMixin)
         and not resource.set_tags(tags)
     ):
         db.session.rollback()
@@ -72,23 +72,22 @@ def create_resource(model, creator=None, **kwargs):
     return resource
 
 
-def update_resource(resource, user=None, **kwargs):
+def update_resource(resource, tags=None, user=None, **kwargs):
     r"""Convenience function to update an existing resource.
 
     Note that this function may issue a database commit or rollback.
 
     :param resource: The resource to update. An instance of :class:`.Record`,
         :class:`.Collection`, :class:`.Template` or :class:`.Group`.
+    :param tags: (optional) A list of tags to tag the resource with if it inherits from
+        :class:`.TaggingMixin`.
     :param user: (optional) The user who triggered the update. Defaults to the current
         user.
     :param \**kwargs: Keyword arguments that will be passed to
-        :func:`kadi.lib.db.update_object`. Note that if the type of the given resource
-        inherits from :class:`.TaggingMixin` and a list of tags is given via ``tags``,
-        these will be set accordingly.
+        :func:`kadi.lib.db.update_object`.
     :return: ``True`` if the resource was updated successfully, ``False`` otherwise.
     """
     user = user if user is not None else current_user
-    tags = kwargs.pop("tags", None)
 
     if resource.state != const.MODEL_STATE_ACTIVE:
         return False
@@ -102,8 +101,8 @@ def update_resource(resource, user=None, **kwargs):
         return False
 
     if (
-        isinstance(resource, TaggingMixin)
-        and tags is not None
+        tags is not None
+        and isinstance(resource, TaggingMixin)
         and not resource.set_tags(tags)
     ):
         db.session.rollback()

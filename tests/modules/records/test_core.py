@@ -50,18 +50,18 @@ def test_create_record(dummy_license, dummy_user):
     ).one()
 
 
-def test_update_record(dummy_record, dummy_user):
+def test_update_record(dummy_license, dummy_record, dummy_user):
     """Test if records are updated correctly."""
     update_record(
         dummy_record,
         description="# test",
-        license="invalid",
+        license=dummy_license.name,
         tags=["test"],
         user=dummy_user,
     )
 
     assert dummy_record.plain_description == "test"
-    assert dummy_record.license is None
+    assert dummy_record.license == dummy_license
     assert dummy_record.revisions.count() == 2
     assert Tag.query.filter_by(name="test").one()
 
@@ -94,34 +94,26 @@ def test_purge_record(
     new_record,
 ):
     """Test if records are purged correctly."""
-
-    # Create a new user and a new record created by this user.
     user = new_user()
-    record = new_record(creator=user)
+    record = new_record()
 
-    # Give the new user permission to create record links as well.
-    add_role(user, "record", dummy_record.id, "collaborator")
-    # Use the new user as creator of the record link.
+    add_role(user, "record", record.id, "collaborator")
+    add_link(record.collections, dummy_collection, user=dummy_user)
     create_record_link(
-        name="test", record_from=dummy_record, record_to=record, creator=user
+        name="test", record_from=record, record_to=dummy_record, creator=dummy_user
     )
-
-    # Setup some other links and related resources, aside from the dummy resources.
-    add_link(dummy_record.collections, dummy_collection, user=dummy_user)
-    TemporaryFile.create(
-        creator=dummy_user, record=dummy_record, name="test.txt", size=0
-    )
+    TemporaryFile.create(creator=dummy_user, record=record, name="test.txt", size=0)
     db.session.commit()
 
-    prev_timestamp = record.last_modified
+    prev_timestamp = dummy_record.last_modified
 
-    purge_record(dummy_record)
+    purge_record(record)
 
-    assert Record.query.get(dummy_record.id) is None
-    # Only the system role and the role of the created record should remain.
-    assert user.roles.count() == 2
-    # Check if the revisions and the timestamp of the linked record are updated as well.
-    assert record.revisions.count() == 3
-    assert record.last_modified != prev_timestamp
-    # Check if the latest revision has no associated user.
-    assert record.ordered_revisions.first().revision.user is None
+    assert Record.query.get(record.id) is None
+    # Only the system role should remain.
+    assert user.roles.count() == 1
+    # Check if the linked record was also updated and a new revision was created without
+    # an associated user.
+    assert dummy_record.last_modified != prev_timestamp
+    assert dummy_record.revisions.count() == 3
+    assert dummy_record.ordered_revisions.first().revision.user is None

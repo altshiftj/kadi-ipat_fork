@@ -17,12 +17,15 @@ from .models import Template
 from .models import TemplateState
 from .models import TemplateType
 from .models import TemplateVisibility
+from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.resources.core import create_resource
 from kadi.lib.resources.core import delete_resource
 from kadi.lib.resources.core import purge_resource
 from kadi.lib.resources.core import restore_resource
 from kadi.lib.resources.core import update_resource
+from kadi.lib.revisions.core import create_revision
+from kadi.plugins.utils import signal_resource_change
 
 
 def _check_template_data(template_type, template_data):
@@ -87,7 +90,7 @@ def update_template(template, data=None, user=None, **kwargs):
     :param user: (optional) The user who triggered the update. Defaults to the current
         user.
     :param \**kwargs: Keyword arguments that will be passed to
-        :func:`kadi.lib.resources.update_resource`.
+        :func:`kadi.lib.resources.update_resource`. See also :func:`create_template`.
     :return: See :func:`kadi.lib.resources.core.update_resource`.
     """
     user = user if user is not None else current_user
@@ -137,4 +140,19 @@ def purge_template(template):
 
     :param template: The template to purge.
     """
+
+    # Save references to the collections that use the template as default record
+    # template before actually deleting it.
+    collections = template.collections.all()
+
     purge_resource(template)
+
+    # Since default record templates are also tracked as part of the collection
+    # revisions, deleting the template should also trigger a new revision in all
+    # corresponding collections, regardless of their state.
+    for collection in collections:
+        revision_created = create_revision(collection)
+        db.session.commit()
+
+        if revision_created:
+            signal_resource_change(collection)

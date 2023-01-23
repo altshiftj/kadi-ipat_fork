@@ -154,6 +154,7 @@ class AddRulesForm(KadiForm):
         super().__init__(*args, **kwargs)
 
         choices = []
+
         for provider_type, config in current_app.config["AUTH_PROVIDERS"].items():
             choices.append(
                 (

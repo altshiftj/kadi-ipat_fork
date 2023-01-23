@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-01-18 14:57+0100\n"
+"POT-Creation-Date: 2023-01-23 12:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -78,6 +78,11 @@ msgid "A password reset email has been sent."
 msgstr ""
 
 msgid "A publishing task is already in progress."
+msgstr ""
+
+msgid ""
+"A record template that will be used as a default when adding new records "
+"to this collection."
 msgstr ""
 
 #, python-format
@@ -507,10 +512,14 @@ msgstr ""
 msgid "Created templates"
 msgstr ""
 
+#, python-format
 msgid ""
 "Creating a new collection is similar to creating new records, except that"
-" only some basic metadata is necessary. Similarly, no files can be "
-"uploaded."
+" only some basic metadata is necessary. Additionally, it is possible to "
+"specify a %(a_open)sRecord Template%(a_close)s to use as default when "
+"adding new records to a collection. Note that a limited subset of "
+"information about such templates (the ID of the template) will always be "
+"shown as part of the collection revisions."
 msgstr ""
 
 msgid ""
@@ -591,6 +600,15 @@ msgid ""
 "\"%(sp_entity_id)s\".\n"
 "\n"
 "The attributes that were not released to the service are:"
+msgstr ""
+
+msgid "Default record template"
+msgstr ""
+
+msgid "Default record template:"
+msgstr ""
+
+msgid "Default template"
 msgstr ""
 
 msgid "Delete"
@@ -1359,6 +1377,9 @@ msgstr ""
 msgid "No rules."
 msgstr ""
 
+msgid "No template"
+msgstr ""
+
 msgid "No templates."
 msgstr ""
 
@@ -1759,6 +1780,9 @@ msgstr ""
 msgid "Search for collections"
 msgstr ""
 
+msgid "Search for record templates"
+msgstr ""
+
 msgid "Search for records"
 msgstr ""
 
@@ -2085,6 +2109,13 @@ msgid ""
 msgstr ""
 
 msgid "This record has changed since being linked"
+msgstr ""
+
+#, python-format
+msgid ""
+"This record template will be applied automatically when selecting "
+"%(em_open)sDefault template%(em_close)s when adding new records to this "
+"collection via %(em_open)sAdd record%(em_close)s."
 msgstr ""
 
 #, python-format

@@ -37,13 +37,13 @@ def create_record(
     identifier,
     title,
     creator=None,
+    license=None,
+    tags=None,
     type=None,
     description="",
-    license=None,
     extras=None,
     visibility=RecordVisibility.PRIVATE,
     state=RecordState.ACTIVE,
-    tags=None,
 ):
     """Create a new record.
 
@@ -52,15 +52,15 @@ def create_record(
     :param identifier: See :attr:`.Record.identifier`.
     :param title: See :attr:`.Record.title`.
     :param creator: (optional) The creator of the record. Defaults to the current user.
+    :param license: (optional) The name of the license of the record. See also
+        :class:`.License`.
+    :param tags: (optional) A list of tag names to tag the record with. See also
+        :class:`.Tag`.
     :param type: (optional) See :attr:`.Record.type`.
     :param description: (optional) See :attr:`.Record.description`.
-    :param license: (optional) The name of the license to reference the record with. See
-        also :class:`.License`.
     :param extras: (optional) See :attr:`.Record.extras`.
     :param visibility: (optional) See :attr:`.Record.visibility`.
     :param state: (optional) See :attr:`.Record.state`.
-    :param tags: (optional) A list of tag names to tag the record with. See also
-        :class:`.Tag`.
     :return: See :func:`kadi.lib.resources.core.create_resource`.
     """
     creator = creator if creator is not None else current_user
@@ -68,17 +68,17 @@ def create_record(
 
     return create_resource(
         Record,
+        tags=tags,
         creator=creator,
+        license=license,
         identifier=identifier,
         title=title,
         type=type,
         description=description,
         plain_description=strip_markdown(description),
-        license=license,
         extras=extras,
         visibility=visibility,
         state=state,
-        tags=tags,
     )
 
 
@@ -93,7 +93,7 @@ def update_record(record, tags=None, user=None, **kwargs):
     :param user: (optional) The user who triggered the update. Defaults to the current
         user.
     :param \**kwargs: Keyword arguments that will be passed to
-        :func:`kadi.lib.resources.update_resource`.
+        :func:`kadi.lib.resources.update_resource`. See also :func:`create_record`.
     :return: See :func:`kadi.lib.resources.core.update_resource`.
     """
     user = user if user is not None else current_user
@@ -104,7 +104,7 @@ def update_record(record, tags=None, user=None, **kwargs):
     if kwargs.get("license") is not None:
         kwargs["license"] = License.query.filter_by(name=kwargs["license"]).first()
 
-    return update_resource(record, user=user, tags=tags, **kwargs)
+    return update_resource(record, tags=tags, user=user, **kwargs)
 
 
 def delete_record(record, user=None):
@@ -165,16 +165,16 @@ def purge_record(record):
 
     purge_resource(record)
 
-    # Since record links are also tracked as part of the revisions, deleting the record
-    # should also trigger a new revision in all of its linked records, regardless of
-    # their state.
+    # Since record links are also tracked as part of the record revisions, deleting the
+    # record should also trigger a new revision in all of its linked records, regardless
+    # of their state.
     for record_link in record_links:
         if record_link.record_from_id == record_id:
             linked_record_id = record_link.record_to_id
         else:
             linked_record_id = record_link.record_from_id
 
-        linked_record = Record.query.filter(Record.id == linked_record_id).first()
+        linked_record = Record.query.get(linked_record_id)
 
         # Note that the checks in this function already ensure that only a single
         # revision is created, even if a record is linked multiple times.

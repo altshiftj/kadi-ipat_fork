@@ -14,6 +14,7 @@
 import pytest
 
 from kadi.lib.permissions.core import add_role
+from kadi.modules.collections.core import update_collection
 from kadi.modules.templates.core import create_template
 from kadi.modules.templates.core import delete_template
 from kadi.modules.templates.core import purge_template
@@ -81,15 +82,32 @@ def test_restore_template(template_type, dummy_user, new_template):
 
 
 @pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
-def test_purge_template(template_type, db, dummy_user, new_template, new_user):
+def test_purge_template(
+    template_type, db, dummy_collection, dummy_user, new_template, new_user
+):
     """Test if templates are purged correctly."""
-    template = new_template(type=template_type)
     user = new_user()
+    template = new_template(type=template_type)
+
+    if template.type == TemplateType.RECORD:
+        update_collection(
+            dummy_collection, record_template_id=template.id, user=dummy_user
+        )
+
     add_role(user, "template", template.id, "member")
     db.session.commit()
+
+    prev_timestamp = dummy_collection.last_modified
 
     purge_template(template)
 
     assert Template.query.get(template.id) is None
     # Only the system role should remain.
-    assert dummy_user.roles.count() == 1
+    assert user.roles.count() == 1
+
+    if template.type == TemplateType.RECORD:
+        # Check if the collection was also updated and a new revision was created
+        # without an associated user.
+        assert dummy_collection.last_modified != prev_timestamp
+        assert dummy_collection.revisions.count() == 3
+        assert dummy_collection.ordered_revisions.first().revision.user is None

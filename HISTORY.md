@@ -6,6 +6,9 @@
 
 * Added functionality to save the current settings and filters in the search
   pages of different resources.
+* Added functionality to specify a record template for collections that will be
+  used as a default when adding new records to the corresponding collection via
+  the GUI.
 
 **Changes**
 

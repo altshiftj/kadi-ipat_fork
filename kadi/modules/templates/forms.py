@@ -186,8 +186,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
     )
 
     record_license = DynamicSelectField(
-        _l("License"),
-        description=_l("Optional license of a record."),
+        _l("License"), description=_l("Optional license of a record.")
     )
 
     record_tags = TagsField(

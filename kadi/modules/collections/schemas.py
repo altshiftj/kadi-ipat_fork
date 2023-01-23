@@ -35,6 +35,7 @@ from kadi.lib.schemas import validate_identifier
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
+from kadi.modules.records.schemas import RecordSchema
 
 
 class CollectionSchema(KadiSchema):
@@ -186,3 +187,13 @@ class CollectionSchema(KadiSchema):
             )
 
         return actions
+
+
+class CollectionRevisionSchema(CollectionSchema):
+    """Schema to represent collection revisions.
+
+    Additionally includes the serialization of the default record template with a
+    limited subset of attributes.
+    """
+
+    record_template = fields.Nested(RecordSchema, only=["id"], dump_only=True)

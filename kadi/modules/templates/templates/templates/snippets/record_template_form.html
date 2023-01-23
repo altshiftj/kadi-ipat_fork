@@ -35,11 +35,11 @@
                       :field="{{ form.record_license }}">
 </dynamic-select-field>
 <dynamic-select-field endpoint="{{ url_for('api.select_tags') }}"
+                      placeholder="{% trans %}Enter or search for tags{% endtrans %}"
                       :field="{{ form.record_tags }}"
                       :max-input-length="{{ form.record_tags.max_len }}"
                       :multiple="true"
-                      :tags="true"
-                      placeholder="{% trans %}Enter or search for tags{% endtrans %}">
+                      :tags="true">
 </dynamic-select-field>
 <extras-field template-endpoint="{{ url_for('api.select_templates', type='extras') }}"
               :field="{{ form.record_extras }}"

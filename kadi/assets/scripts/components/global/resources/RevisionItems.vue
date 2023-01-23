@@ -38,7 +38,7 @@
               <strong>{{ revision.data.title }}</strong>
             </slot>
             <span v-if="!revision.user">
-              <em>{{ getRevisionType(revision).text }}</em>
+              <em>{{ getRevisionType(revision).textNoUser }}</em>
             </span>
             <br>
             <a :href="revision._links.view">
@@ -64,26 +64,26 @@ export default {
         created: {
           color: 'text-success',
           icon: 'fa-plus',
-          text: $t('was created'),
           textUser: $t('created', {context: 'revision'}),
+          textNoUser: $t('was created'),
         },
         updated: {
           color: 'text-primary',
           icon: 'fa-pencil',
-          text: $t('was updated'),
           textUser: $t('updated', {context: 'revision'}),
+          textNoUser: $t('was updated'),
         },
         deleted: {
           color: 'text-danger',
           icon: 'fa-trash',
-          text: $t('was deleted'),
           textUser: $t('deleted', {context: 'revision'}),
+          textNoUser: $t('was deleted'),
         },
         restored: {
           color: 'text-info',
           icon: 'fa-trash-arrow-up',
-          text: $t('was restored'),
           textUser: $t('restored', {context: 'revision'}),
+          textNoUser: $t('was restored'),
         },
       },
     };

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-01-18 14:57+0100\n"
+"POT-Creation-Date: 2023-01-23 12:17+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -99,6 +99,13 @@ msgstr "Eine E-Mail zum Zurücksetzen des Passworts wurde gesendet."
 
 msgid "A publishing task is already in progress."
 msgstr "Ein Publizierungs-Task läuft bereits."
+
+msgid ""
+"A record template that will be used as a default when adding new records "
+"to this collection."
+msgstr ""
+"Ein Record-Template, das als Standard verwendet wird, wenn neue Records "
+"zu dieser Collection hinzugefügt werden."
 
 #, python-format
 msgid ""
@@ -605,14 +612,22 @@ msgstr "Erstellte Records"
 msgid "Created templates"
 msgstr "Erstellte Templates"
 
+#, python-format
 msgid ""
 "Creating a new collection is similar to creating new records, except that"
-" only some basic metadata is necessary. Similarly, no files can be "
-"uploaded."
+" only some basic metadata is necessary. Additionally, it is possible to "
+"specify a %(a_open)sRecord Template%(a_close)s to use as default when "
+"adding new records to a collection. Note that a limited subset of "
+"information about such templates (the ID of the template) will always be "
+"shown as part of the collection revisions."
 msgstr ""
 "Die Erstellung einer neuen Collection ähnelt dem Erstellen neuer Records,"
 " mit dem Unterschied, dass nur einige grundlegende Metadaten erforderlich"
-" sind. Es können auch keine Dateien hochgeladen werden."
+" sind. Zusätzlich ist es möglich, ein %(a_open)sRecord-"
+"Template%(a_close)s anzugeben, das beim Hinzufügen neuer Records zu einer"
+" Collection als Standard verwendet wird. Beachten Sie, dass eine "
+"begrenzte Menge von Informationen über solche Templates (die ID des "
+"Templates) immer als Teil der Collectionrevisionen angezeigt wird."
 
 msgid ""
 "Creating a new group is again similar to creating other resources. Aside "
@@ -735,6 +750,15 @@ msgstr ""
 "freigibt.\n"
 "\n"
 "Die Attribute, die nicht für den Dienst freigegeben wurden, sind:"
+
+msgid "Default record template"
+msgstr "Standard-Record-Template"
+
+msgid "Default record template:"
+msgstr "Standard-Record-Template:"
+
+msgid "Default template"
+msgstr "Standard-Template"
 
 msgid "Delete"
 msgstr "Löschen"
@@ -1562,6 +1586,9 @@ msgstr "Keine Records."
 msgid "No rules."
 msgstr "Keine Regeln."
 
+msgid "No template"
+msgstr "Kein Template"
+
 msgid "No templates."
 msgstr "Keine Templates."
 
@@ -2039,6 +2066,9 @@ msgstr "Nach einer Lizenz suchen"
 msgid "Search for collections"
 msgstr "Nach Collections suchen"
 
+msgid "Search for record templates"
+msgstr "Nach Record-Templates suchen"
+
 msgid "Search for records"
 msgstr "Nach Records suchen"
 
@@ -2457,6 +2487,16 @@ msgstr ""
 
 msgid "This record has changed since being linked"
 msgstr "Dieser Record hat sich seit seiner Verlinkung geändert"
+
+#, python-format
+msgid ""
+"This record template will be applied automatically when selecting "
+"%(em_open)sDefault template%(em_close)s when adding new records to this "
+"collection via %(em_open)sAdd record%(em_close)s."
+msgstr ""
+"Dieses Record-Template wird automatisch verwendet, wenn Sie %(em_open"
+")sStandard-Template%(em_close)s auswählen beim Hinzufügen neuer Records "
+"zu dieser Collection über %(em_open)sRecord hinzufügen%(em_close)s."
 
 #, python-format
 msgid ""

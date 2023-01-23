@@ -23,14 +23,8 @@
   <submission-form>
     {{ render_csrf() }}
 
-    <div class="card mb-4">
-      <div class="card-header py-2">
-        <strong>{% trans %}Metadata{% endtrans %}</strong>
-      </div>
-      <div class="card-body">
-        {% include "collections/snippets/base_collection_form.html" %}
-      </div>
-    </div>
+    {% include "collections/snippets/base_collection_form.html" %}
+
     <div class="card mb-4">
       <div class="card-header py-2">
         <strong>{% trans %}Additional settings{% endtrans %}</strong>
@@ -41,6 +35,10 @@
                               :field="{{ form.records }}"
                               :request-params="{action: 'link'}"
                               :multiple="true">
+        </dynamic-select-field>
+        <dynamic-select-field endpoint="{{ url_for('api.select_templates', type='record') }}"
+                              placeholder="{% trans %}Search for record templates{% endtrans %}"
+                              :field="{{ form.record_template }}">
         </dynamic-select-field>
         <roles-field class="mb-0"
                      users-endpoint="{{ url_for('api.select_users') }}"
