@@ -16,6 +16,7 @@ API
 
 .. automodule:: kadi.lib.api.models
     :members:
+    :exclude-members: query
 
 .. automodule:: kadi.lib.api.schemas
     :members:
@@ -37,6 +38,7 @@ Config
 
 .. automodule:: kadi.lib.config.models
     :members:
+    :exclude-members: query
 
 Conversion
 ----------
@@ -70,6 +72,7 @@ Favorites
 
 .. automodule:: kadi.lib.favorites.models
     :members:
+    :exclude-members: query
 
 Format
 ------
@@ -94,6 +97,7 @@ Licenses
 
 .. automodule:: kadi.lib.licenses.models
     :members:
+    :exclude-members: query
 
 .. automodule:: kadi.lib.licenses.schemas
     :members:
@@ -121,6 +125,7 @@ OAuth
 
 .. automodule:: kadi.lib.oauth.models
     :members:
+    :exclude-members: query
 
 .. automodule:: kadi.lib.oauth.utils
     :members:
@@ -133,6 +138,7 @@ Permissions
 
 .. automodule:: kadi.lib.permissions.models
     :members:
+    :exclude-members: query
 
 .. automodule:: kadi.lib.permissions.schemas
     :members:
@@ -181,6 +187,7 @@ Revisions
 
 .. automodule:: kadi.lib.revisions.models
     :members:
+    :exclude-members: query
 
 .. automodule:: kadi.lib.revisions.schemas
     :members:
@@ -205,6 +212,7 @@ Search
 
 .. automodule:: kadi.lib.search.models
     :members:
+    :exclude-members: query
 
 .. automodule:: kadi.lib.search.schemas
     :members:
@@ -238,6 +246,7 @@ Tags
 
 .. automodule:: kadi.lib.tags.models
     :members:
+    :exclude-members: query
 
 .. automodule:: kadi.lib.tags.schemas
     :members:
@@ -250,6 +259,7 @@ Tasks
 
 .. automodule:: kadi.lib.tasks.models
     :members:
+    :exclude-members: query
 
 .. automodule:: kadi.lib.tasks.utils
     :members:

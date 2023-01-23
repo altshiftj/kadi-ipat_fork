@@ -16,6 +16,7 @@ Accounts
 
 .. automodule:: kadi.modules.accounts.models
     :members:
+    :exclude-members: query
 
 .. automodule:: kadi.modules.accounts.providers.core
     :members:
@@ -52,6 +53,7 @@ Collections
 
 .. automodule:: kadi.modules.collections.models
     :members:
+    :exclude-members: query
 
 .. automodule:: kadi.modules.collections.schemas
     :members:
@@ -73,6 +75,7 @@ Groups
 
 .. automodule:: kadi.modules.groups.models
     :members:
+    :exclude-members: query
 
 .. automodule:: kadi.modules.groups.schemas
     :members:
@@ -103,6 +106,7 @@ Notifications
 
 .. automodule:: kadi.modules.notifications.models
     :members:
+    :exclude-members: query
 
 .. automodule:: kadi.modules.notifications.schemas
     :members:
@@ -136,6 +140,7 @@ Records
 
 .. automodule:: kadi.modules.records.models
     :members:
+    :exclude-members: query
 
 .. automodule:: kadi.modules.records.previews
     :members:
@@ -190,6 +195,7 @@ Templates
 
 .. automodule:: kadi.modules.templates.models
     :members:
+    :exclude-members: query
 
 .. automodule:: kadi.modules.templates.schemas
     :members:
