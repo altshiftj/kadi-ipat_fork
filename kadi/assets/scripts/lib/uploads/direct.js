@@ -18,31 +18,27 @@ import BaseUpload from 'scripts/lib/uploads/core.js';
 export default class DirectUpload extends BaseUpload {
   constructor(uploadEndpoint, onSuccess, onError) {
     super('direct');
+
     this.uploadEndpoint = uploadEndpoint;
     this.successCallback = onSuccess;
     this.errorCallback = onError;
   }
 
-  create(config) {
-    const upload = super.create(config);
-    upload.file = config.file;
-    upload.size = config.size;
-    return upload;
-  }
-
   async upload(upload) {
     const formData = new FormData();
 
+    // We could already set this flag based on whether the replacement should be forced, but we let the upload manager
+    // handle this instead for consistency, at the potential cost of an additional request.
+    formData.append('replace_file', false);
     formData.append('storage_type', upload.storageType);
-    formData.append('replace_file', upload.forceReplace || false);
-    formData.append('name', upload.file.name);
-    formData.append('size', upload.file.size);
-    formData.append('blob', upload.file);
+    formData.append('name', upload.name);
+    formData.append('size', upload.size);
+    formData.append('blob', upload.blob);
 
-    const uploadState = await this.uploadFile(upload, formData);
+    const retryUpload = await this.uploadFile(upload, formData);
 
-    if (uploadState.retryUpload) {
-      formData.set('replace_file', uploadState.replaceFile);
+    if (retryUpload) {
+      formData.set('replace_file', true);
       await this.uploadFile(upload, formData);
     }
   }
@@ -55,52 +51,47 @@ export default class DirectUpload extends BaseUpload {
   }
 
   async uploadFile(upload, formData) {
-    // The cancel token allows us to cancel an ongoing request.
-    const source = axios.CancelToken.source();
-    upload.source = source;
+    let retryUpload = false;
+
+    const controller = new AbortController();
+    upload.controller = controller;
 
     const config = {
       onUploadProgress: (e) => {
         upload.progress = (e.loaded / e.total) * 100;
       },
-      cancelToken: source.token,
-    };
-
-    const uploadState = {
-      retryUpload: false,
-      replaceFile: false,
+      signal: controller.signal,
     };
 
     try {
       const response = await axios.post(this.uploadEndpoint, formData, config);
-
       const data = response.data;
+
+      upload.state = 'completed';
       upload.createdAt = data.created_at;
       upload.viewFileEndpoint = data._links.view;
-      upload.state = 'completed';
 
       this.successCallback(upload, data);
     } catch (error) {
       // Check if the request was canceled.
       if (axios.isCancel(error)) {
-        return uploadState;
+        return false;
       }
 
-      const errorResult = await this.errorCallback(error, upload);
+      const replaceFile = await this.errorCallback(error, upload);
 
-      if (error.request.status === 409 && errorResult) {
-        uploadState.replaceFile = true;
-        uploadState.retryUpload = true;
+      if (error.request.status === 409 && replaceFile) {
+        retryUpload = true;
 
         // eslint-disable-next-line require-atomic-updates
         upload.replacedFile = error.response.data.file;
       }
     } finally {
       // eslint-disable-next-line require-atomic-updates
-      upload.source = null;
+      upload.controller = null;
     }
 
-    return uploadState;
+    return retryUpload;
   }
   /* eslint-enable class-methods-use-this */
 }

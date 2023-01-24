@@ -54,10 +54,18 @@ kadi.base.newVue({
     changeTab(tab) {
       this.currentTab = tab;
     },
+    uploadDisabled(fileType) {
+      const fileMeta = this.fileTypes[fileType];
+      return !fileMeta.unsavedChanges || fileMeta.uploading || !fileMeta.filename || fileMeta.filename.length > 256;
+    },
     uploadCompleted(file, origin) {
       if (origin in this.fileTypes) {
-        this.fileTypes[origin].uploading = false;
-        this.fileTypes[origin].currentFile = file;
+        const fileMeta = this.fileTypes[origin];
+
+        fileMeta.currentFile = file;
+        fileMeta.uploading = false;
+        fileMeta.unsavedChanges = false;
+
         kadi.base.flashSuccess($t('File uploaded successfully.'), {scrollTo: false});
       }
     },
@@ -66,20 +74,13 @@ kadi.base.newVue({
         this.fileTypes[origin].uploading = false;
       }
     },
-    uploadDisabled(fileType) {
-      return !this.fileTypes[fileType].unsavedChanges
-        || this.fileTypes[fileType].uploading
-        || !this.fileTypes[fileType].filename
-        || this.fileTypes[fileType].filename.length > 256;
-    },
     _uploadFile(file, fileType) {
+      this.fileTypes[fileType].uploading = true;
+
       // When trying to replace a file that is currently being edited (or that has just been created via direct upload),
       // we skip the confirmation for replacing existing files.
       const currentFile = this.fileTypes[fileType].currentFile;
       this.$refs.uploadManager.addFile(file, currentFile && currentFile.name === file.name, fileType);
-
-      this.fileTypes[fileType].uploading = true;
-      this.fileTypes[fileType].unsavedChanges = false;
     },
     uploadFile(file, fileType) {
       const currentFile = this.fileTypes[fileType].currentFile;
@@ -152,9 +153,11 @@ kadi.base.newVue({
     const currentFile = kadi.context.current_file;
 
     if (fileType !== null && fileType in this.fileTypes) {
-      this.fileTypes[fileType].currentFile = currentFile;
-      this.fileTypes[fileType].fileUrl = currentFile._links.download;
-      this.fileTypes[fileType].filename = currentFile.name;
+      const fileMeta = this.fileTypes[fileType];
+
+      fileMeta.currentFile = currentFile;
+      fileMeta.fileUrl = currentFile._links.download;
+      fileMeta.filename = currentFile.name;
 
       // Wait until the content of the previous tab has loaded, as some components rely on the DOM to initialize their
       // size correctly.

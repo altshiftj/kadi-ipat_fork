@@ -19,26 +19,29 @@ export default class BaseUpload {
     this.resumable = resumable;
   }
 
-  create(config) {
+  create(blob, name, size, storageType, origin = null, forceReplace = false) {
     return {
-      storageType: config.storageType,
+      id: kadi.utils.randomAlnum(),
       uploadType: this.uploadType,
-      id: kadi.utils.randomAlnum(), // For use in v-for before the upload has an actual ID.
-      name: config.name,
+      storageType,
+      blob,
+      name,
+      size,
       state: 'pending',
-      origin: config.origin, // To distinguish where an upload originated from.
-      forceReplace: config.forceReplace, // To force replacing an existing file without warning the user.
-      skipReplace: false, // To skip replacing an existing file without warning the user.
       progress: 0,
-      source: null,
-      replacedFile: null,
+      origin, // An identifier to distinguish where an upload originated from.
       createdAt: null,
-      viewFileEndpoint: null,
+      forceReplace, // To force replacing an existing file without warning the user.
+      skipReplace: false, // To skip replacing an existing file without warning the user.
+      replacedFile: null, // A reference to a file that is being replaced.
+      viewFileEndpoint: null, // Endpoint to view the uploaded file.
+      controller: null, // An abort controller to cancel ongoing requests.
     };
   }
 
   /* eslint-disable no-unused-vars */
-  upload(upload) {
+  // eslint-disable-next-line require-await
+  async upload(upload) {
     throw new Error(`Not implemented for upload type '${this.uploadType}'.`);
   }
 

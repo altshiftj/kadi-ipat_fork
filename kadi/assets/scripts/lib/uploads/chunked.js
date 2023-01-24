@@ -18,6 +18,7 @@ import BaseUpload from 'scripts/lib/uploads/core.js';
 export default class ChunkedUpload extends BaseUpload {
   constructor(newUploadEndpoint, getUploadsEndpoint, onSuccess, onError, onCancel, onPause) {
     super('chunked', true);
+
     this.newUploadEndpoint = newUploadEndpoint;
     this.getUploadsEndpoint = getUploadsEndpoint;
     this.successCallback = onSuccess;
@@ -26,32 +27,17 @@ export default class ChunkedUpload extends BaseUpload {
     this.pauseCallback = onPause;
   }
 
-  static initiateUpload(upload, endpoint = null) {
-    let requestFunc = null;
-    let _endpoint = endpoint;
-    const data = {size: upload.size, storage: {storage_type: upload.storageType}};
+  static getTotalChunkSize(upload) {
+    // eslint-disable-next-line no-param-reassign
+    return upload.chunks.reduce((acc, chunk) => (chunk.state === 'active' ? acc += chunk.size : acc), 0);
+  }
 
-    // Initial request to initiate the upload process and to retrieve the upload infos.
-    if (!_endpoint) {
-      requestFunc = axios.post;
-      _endpoint = upload.newUploadEndpoint;
-      data.name = upload.name;
-    } else {
-      requestFunc = axios.put;
+  static getUploadProgress(upload, additionalSize = 0) {
+    // Special case for files with a size of 0.
+    if (upload.size === 0) {
+      return (upload.chunks.length > 0 && upload.chunks[0].state === 'active') ? 100 : 0;
     }
-
-    return requestFunc(_endpoint, data)
-      .then((response) => {
-        const data = response.data;
-        upload.id = data.id;
-        upload.chunkSize = data._meta.chunk_size;
-        upload.chunkCount = data.chunk_count;
-        upload.createdAt = data.created_at;
-        upload.uploadChunkEndpoint = data._actions.upload_chunk;
-        upload.finishUploadEndpoint = data._actions.finish_upload;
-        upload.deleteUploadEndpoint = data._actions.delete;
-        upload.getStatusEndpoint = data._links.status;
-      });
+    return ((ChunkedUpload.getTotalChunkSize(upload) + additionalSize) / upload.size) * 100;
   }
 
   static findNextChunkIndex(upload) {
@@ -68,51 +54,66 @@ export default class ChunkedUpload extends BaseUpload {
     return chunkIndex;
   }
 
-  static getTotalChunkSize(upload) {
-    // eslint-disable-next-line no-param-reassign
-    return upload.chunks.reduce((acc, chunk) => (chunk.state === 'active' ? acc += chunk.size : acc), 0);
+  static uploadChunk(upload, blob, index) {
+    // The chunk and its metadata are uploaded using multipart/form-data encoding.
+    const formData = new FormData();
+
+    formData.append('blob', blob);
+    formData.append('index', index);
+    formData.append('size', blob.size);
+
+    const controller = new AbortController();
+    upload.controller = controller;
+
+    const config = {
+      onUploadProgress: (e) => {
+        // Stop the progress from jumping around when pausing the upload.
+        upload.progress = Math.max(
+          ChunkedUpload.getUploadProgress(upload, Math.min(e.loaded, blob.size)),
+          upload.progress,
+        );
+      },
+      signal: controller.signal,
+    };
+
+    return axios.put(upload.uploadChunkEndpoint, formData, config)
+      .then((response) => {
+        upload.chunks = response.data.chunks;
+        upload.progress = ChunkedUpload.getUploadProgress(upload);
+      })
+      .finally(() => upload.controller = null);
   }
 
-  static getUploadProgress(upload, additionalSize = 0) {
-    // Special case for files with a size of 0.
-    if (upload.size === 0) {
-      return (upload.chunks.length > 0 && upload.chunks[0].state === 'active') ? 100 : 0;
-    }
-    return ((ChunkedUpload.getTotalChunkSize(upload) + additionalSize) / upload.size) * 100;
-  }
 
-  create(config) {
-    const upload = super.create(config);
+  create(blob, name, size, storageType, origin = null, forceReplace = false) {
+    const upload = super.create(blob, name, size, storageType, origin, forceReplace);
 
-    upload.file = config.file;
-    upload.size = config.size;
+    // Storage specific upload properties.
     upload.chunks = [];
-    upload.chunkSize = null;
     upload.chunkCount = null;
+    upload.chunkSize = null;
     upload.uploadChunkEndpoint = null;
     upload.finishUploadEndpoint = null;
     upload.deleteUploadEndpoint = null;
     upload.getStatusEndpoint = null;
-    upload.newUploadEndpoint = this.newUploadEndpoint;
 
     return upload;
   }
 
   async upload(upload) {
     // Check if the upload was already initiated. We could check any property that will be set from the backend.
-    if (!upload.chunkCount) {
+    if (!upload.createdAt) {
       try {
-        await ChunkedUpload.initiateUpload(upload);
+        await this.initiateUpload(upload);
       } catch (error) {
         if (!await this.errorCallback(error, upload)) {
           return;
         }
 
-        // Storage specific errors.
         if (error.request.status === 409) {
           try {
-            // Restart the upload.
-            await ChunkedUpload.initiateUpload(upload, error.response.data.file._actions.edit_data);
+            // Restart the upload using a different endpoint.
+            await this.initiateUpload(upload, error.response.data.file._actions.edit_data);
 
             // eslint-disable-next-line require-atomic-updates
             upload.replacedFile = error.response.data.file;
@@ -166,76 +167,44 @@ export default class ChunkedUpload extends BaseUpload {
     // Special case for files with a size of 0.
     if (upload.size === 0) {
       return upload.state === 'paused'
-        && (upload.file !== null
-        || (upload.chunks.length > 0 && upload.chunks[0].state === 'active'));
+        && (upload.blob !== null || (upload.chunks.length > 0 && upload.chunks[0].state === 'active'));
     }
 
     return upload.state === 'paused'
-      && (upload.file !== null || ChunkedUpload.getTotalChunkSize(upload) === upload.size);
+      && (upload.blob !== null || ChunkedUpload.getTotalChunkSize(upload) === upload.size);
   }
+  /* eslint-enable class-methods-use-this */
 
-  loadUploads() {
-    return axios.get(this.getUploadsEndpoint)
-      .then((response) => {
-        const uploads = [];
+  initiateUpload(upload, endpoint = null) {
+    let requestFunc = null;
+    let _endpoint = endpoint;
 
-        response.data.items.forEach((upload) => {
-          upload.storageType = upload.storage.storage_type;
-          upload.uploadType = upload.upload_type;
-          upload.replacedFile = upload.file;
-          upload.chunkCount = upload.chunk_count;
-          upload.createdAt = upload.created_at;
-          upload.uploadChunkEndpoint = upload._actions.upload_chunk;
-          upload.finishUploadEndpoint = upload._actions.finish_upload;
-          upload.deleteUploadEndpoint = upload._actions.delete;
-          upload.getStatusEndpoint = upload._links.status;
-          upload.chunkSize = response.data._meta.chunk_size;
-          upload.progress = ChunkedUpload.getUploadProgress(upload);
-          upload.file = null;
-          upload.source = null;
-          upload.viewFileEndpoint = null;
-
-          if (upload.state === 'active') {
-            upload.state = 'paused';
-          } else if (upload.state === 'processing') {
-            this.finalizeUpload(upload);
-          }
-
-          uploads.push(upload);
-        });
-
-        return uploads;
-      });
-  }
-
-  uploadChunk(upload, blob, index) {
-    // The chunk and its metadata is uploaded using multipart/form-data encoding.
-    const chunkFormData = new FormData();
-    chunkFormData.append('blob', blob);
-    chunkFormData.append('index', index);
-    chunkFormData.append('size', blob.size);
-
-    // The cancel token allows us to cancel an ongoing request.
-    const source = axios.CancelToken.source();
-    upload.source = source;
-
-    const config = {
-      onUploadProgress: (e) => {
-        // Stop the progress from jumping around when pausing the upload.
-        upload.progress = Math.max(
-          ChunkedUpload.getUploadProgress(upload, Math.min(e.loaded, blob.size)),
-          upload.progress,
-        );
-      },
-      cancelToken: source.token,
+    const data = {
+      size: upload.size,
+      storage: {storage_type: upload.storageType},
     };
 
-    return axios.put(upload.uploadChunkEndpoint, chunkFormData, config)
+    if (!_endpoint) {
+      requestFunc = axios.post;
+      _endpoint = this.newUploadEndpoint;
+      data.name = upload.name;
+    } else {
+      requestFunc = axios.put;
+    }
+
+    // Initial request to initiate the upload process and to retrieve the upload infos.
+    return requestFunc(_endpoint, data)
       .then((response) => {
-        upload.chunks = response.data.chunks;
-        upload.progress = ChunkedUpload.getUploadProgress(upload);
-      })
-      .finally(() => upload.source = null);
+        const data = response.data;
+
+        upload.createdAt = data.created_at;
+        upload.chunkCount = data.chunk_count;
+        upload.chunkSize = data._meta.chunk_size;
+        upload.uploadChunkEndpoint = data._actions.upload_chunk;
+        upload.finishUploadEndpoint = data._actions.finish_upload;
+        upload.deleteUploadEndpoint = data._actions.delete;
+        upload.getStatusEndpoint = data._links.status;
+      });
   }
 
   async uploadChunks(upload) {
@@ -243,7 +212,7 @@ export default class ChunkedUpload extends BaseUpload {
 
     // Loop until all chunks have been uploaded successfully. Currently, the chunks are uploaded sequentially.
     while (true) {
-      // Check if the upload state was modified from outside.
+      // Check if the upload state was modified elsewhere.
       if (upload.state !== 'uploading') {
         return false;
       }
@@ -258,7 +227,8 @@ export default class ChunkedUpload extends BaseUpload {
 
       const start = chunkIndex * upload.chunkSize;
       const end = Math.min(start + upload.chunkSize, upload.size);
-      const blob = upload.file.slice(start, end);
+      const blob = upload.blob.slice(start, end);
+
       let timeout = 0;
 
       // Loop until the current chunk was uploaded successfully or the upload cannot be completed.
@@ -270,7 +240,7 @@ export default class ChunkedUpload extends BaseUpload {
 
         try {
           /* eslint-disable no-await-in-loop */
-          await this.uploadChunk(upload, blob, chunkIndex);
+          await ChunkedUpload.uploadChunk(upload, blob, chunkIndex);
           break;
         } catch (error) {
           // Check if the request was canceled.
@@ -310,6 +280,7 @@ export default class ChunkedUpload extends BaseUpload {
       axios.get(upload.getStatusEndpoint)
         .then((response) => {
           const data = response.data;
+
           if (data._meta.file) {
             // The upload finished successfully.
             upload.state = 'completed';
@@ -333,5 +304,42 @@ export default class ChunkedUpload extends BaseUpload {
 
     window.setTimeout(_updateStatus, 100);
   }
-  /* eslint-enable class-methods-use-this */
+
+  loadUploads() {
+    return axios.get(this.getUploadsEndpoint)
+      .then((response) => {
+        const uploads = [];
+
+        response.data.items.forEach((uploadData) => {
+          // Create a new upload based on the data.
+          const upload = this.create(null, uploadData.name, uploadData.size, uploadData.storage.storage_type);
+
+          // Set the storage specific upload properties.
+          upload.chunks = uploadData.chunks;
+          upload.chunkCount = uploadData.chunk_count;
+          upload.chunkSize = response.data._meta.chunk_size;
+          upload.uploadChunkEndpoint = uploadData._actions.upload_chunk;
+          upload.finishUploadEndpoint = uploadData._actions.finish_upload;
+          upload.deleteUploadEndpoint = uploadData._actions.delete;
+          upload.getStatusEndpoint = uploadData._links.status;
+
+          // Update some other properties based on the data.
+          upload.state = uploadData.state;
+          upload.createdAt = uploadData.created_at;
+          upload.replacedFile = uploadData.file;
+
+          upload.progress = ChunkedUpload.getUploadProgress(upload);
+
+          if (upload.state === 'active') {
+            upload.state = 'paused';
+          } else if (upload.state === 'processing') {
+            this.finalizeUpload(upload);
+          }
+
+          uploads.push(upload);
+        });
+
+        return uploads;
+      });
+  }
 }

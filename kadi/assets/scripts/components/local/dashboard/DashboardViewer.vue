@@ -334,17 +334,8 @@ export default {
         return;
       }
 
-      const filename = `${this.activeDashboard.name}.json`;
-
-      const file = new File([JSON.stringify(this.activeDashboard, null, 2)], filename);
-      const upload = this.directUpload.create({
-        file,
-        size: file.size,
-      });
-
-      upload.name = filename;
-      upload.forceReplace = false;
-      upload.storageType = 'local';
+      const file = new File([JSON.stringify(this.activeDashboard, null, 2)], `${this.activeDashboard.name}.json`);
+      const upload = this.directUpload.create(file, file.name, file.size, 'local');
 
       this.directUpload.upload(upload);
     },

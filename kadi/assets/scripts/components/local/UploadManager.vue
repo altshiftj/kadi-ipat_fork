@@ -212,11 +212,11 @@ export default {
     };
   },
   props: {
-    newUploadEndpoint: String,
-    getUploadsEndpoint: String,
+    chunkedUploadEndpoint: String,
     directUploadEndpoint: String,
-    storageTypes: Array,
+    getUploadsEndpoint: String,
     chunkedUploadBoundary: Number,
+    storageTypes: Array,
     perPage: {
       type: Number,
       default: 5,
@@ -260,16 +260,15 @@ export default {
   },
   methods: {
     addFile(file, force = false, origin = null) {
-      const uploadMethod = file.size < this.chunkedUploadBoundary ? 'direct' : 'chunked';
-
-      const upload = this.uploadTypes[uploadMethod].create({
+      const uploadType = file.size < this.chunkedUploadBoundary ? 'direct' : 'chunked';
+      const upload = this.uploadTypes[uploadType].create(
         file,
-        name: file.name,
-        size: file.size,
-        forceReplace: force,
+        file.name,
+        file.size,
+        this.selectedStorage,
         origin,
-        storageType: this.selectedStorage,
-      });
+        force,
+      );
 
       this.uploadQueue.push(upload);
       this.uploads.push(upload);
@@ -328,8 +327,9 @@ export default {
         }
       }
 
-      this.resumedUpload.file = file;
+      this.resumedUpload.blob = file;
       this.resumedUpload.state = 'pending';
+
       this.uploadQueue.push(this.resumedUpload);
     },
 
@@ -451,9 +451,9 @@ export default {
         }
 
         // Cancel the current request if possible.
-        if (_upload.source) {
-          _upload.source.cancel();
-          _upload.source = null;
+        if (_upload.controller) {
+          _upload.controller.abort();
+          _upload.controller = null;
         }
 
         // Cancel the provider specific upload.
@@ -485,9 +485,9 @@ export default {
         _upload.state = 'paused';
 
         // Cancel the current request if possible.
-        if (_upload.source) {
-          _upload.source.cancel();
-          _upload.source = null;
+        if (_upload.controller) {
+          _upload.controller.abort();
+          _upload.controller = null;
         }
 
         kadi.utils.removeFromList(this.uploadQueue, _upload);
@@ -541,7 +541,7 @@ export default {
   },
   mounted() {
     const chunkedUploadProvider = new ChunkedUpload(
-      this.newUploadEndpoint,
+      this.chunkedUploadEndpoint,
       this.getUploadsEndpoint,
       (upload, data) => this.$emit('upload-completed', data._meta.file, upload.origin),
       this.handleError,
