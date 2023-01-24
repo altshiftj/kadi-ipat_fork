@@ -160,9 +160,10 @@ class RecordSchema(KadiSchema):
         links = {
             "self": url_for("api.get_record", id=obj.id),
             "files": url_for("api.get_files", id=obj.id),
+            "uploads": url_for("api.get_uploads", id=obj.id),
+            "collections": url_for("api.get_record_collections", id=obj.id),
             "records_to": url_for("api.get_record_links", id=obj.id, direction="out"),
             "records_from": url_for("api.get_record_links", id=obj.id, direction="in"),
-            "collections": url_for("api.get_record_collections", id=obj.id),
             "user_roles": url_for("api.get_record_user_roles", id=obj.id),
             "group_roles": url_for("api.get_record_group_roles", id=obj.id),
             "revisions": url_for("api.get_record_revisions", id=obj.id),
@@ -477,7 +478,7 @@ class UploadSchema(KadiSchema):
     )
 
     storage = fields.Nested(
-        StorageSchema, load_default={"storage_type": const.STORAGE_TYPE_LOCAL}
+        StorageSchema, load_default=lambda: {"storage_type": const.STORAGE_TYPE_LOCAL}
     )
 
     upload_type = fields.String(dump_only=True)
