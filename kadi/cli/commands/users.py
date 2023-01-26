@@ -31,11 +31,6 @@ def users():
     """Utility commands for managing users."""
 
 
-def _print_validation_error(form, field):
-    for error in form.errors.get(field, []):
-        echo_danger(f"[{field.capitalize()}] {error}")
-
-
 @users.command()
 def create():
     """Create a new local user."""
@@ -61,9 +56,9 @@ def create():
     )
 
     if not form.validate():
-        _print_validation_error(form, username_field)
-        _print_validation_error(form, displayname_field)
-        _print_validation_error(form, email_field)
+        for field in [username_field, displayname_field, email_field]:
+            for error in form.errors.get(field, []):
+                echo_danger(f"[{field.capitalize()}] {error}")
 
         sys.exit(1)
 

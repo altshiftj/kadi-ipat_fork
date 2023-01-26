@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-01-23 12:17+0100\n"
+"POT-Creation-Date: 2023-01-26 15:24+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -170,9 +170,6 @@ msgstr "Mitglieder hinzufügen"
 
 msgid "Add permissions"
 msgstr "Zugriffsrechte hinzufügen"
-
-msgid "Add record"
-msgstr "Record hinzufügen"
 
 msgid "Add rule"
 msgstr "Regel hinzufügen"

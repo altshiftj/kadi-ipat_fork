@@ -18,6 +18,7 @@
   can clearly be associated with these revisions.
 * The `user` returned as part of revision objects via the API may now be `null`
   in cases like the one mentioned above.
+* Linked records are now also shown in the "Links" tab of collections.
 
 **Fixes**
 

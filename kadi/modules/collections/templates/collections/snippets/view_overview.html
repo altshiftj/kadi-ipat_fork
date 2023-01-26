@@ -30,7 +30,7 @@
               class="btn btn-sm btn-primary dropdown-toggle"
               data-toggle="dropdown"
               {% if not can_link_collection %}disabled{% endif %}>
-        {% trans %}Add record{% endtrans %}
+        {% trans %}Link record{% endtrans %}
       </button>
       <div class="dropdown-menu">
         <a href="{{ url_for('collections.manage_links', id=collection.id) }}" class="dropdown-item">
