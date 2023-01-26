@@ -7,9 +7,11 @@ variables:
 default:
   image: python:3.10-bullseye
   before_script:
+    # Use the development environment when using the Kadi CLI.
+    - export KADI_ENV=development
     # Always set up the Kadi config file, in case it is needed.
     - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" > /kadi.py
-    - export KADI_CONFIG_FILE="/kadi.py"
+    - export KADI_CONFIG_FILE=/kadi.py
     # Retrieve the tox version to install from "requirements.dev.txt".
     - TOX_VERSION=$(grep -oP "tox==\K.*" requirements.dev.txt)
     # If pip is available, update it and install tox.
@@ -35,6 +37,15 @@ pylint:
     - docker
   script:
     - tox -e pylint
+
+check-db:
+  stage: pre
+  tags:
+    - docker
+  services:
+    - postgres:15
+  script:
+    - tox -e check-db
 
 npm-audit:
   stage: pre
