@@ -166,7 +166,7 @@ export default {
           this.currentSearch = response.data;
           kadi.base.flashSuccess($t('Search saved successfully.'));
         })
-        .catch((error) => kadi.base.flashDanger($t('Error saving search.', {request: error.request})))
+        .catch((error) => kadi.base.flashDanger($t('Error saving search.'), {request: error.request}))
         .finally(() => this.finishSaving());
     },
     editSearch() {
@@ -188,7 +188,7 @@ export default {
           this.currentSearch = response.data;
           kadi.base.flashSuccess($t('Search updated successfully.'));
         })
-        .catch((error) => kadi.base.flashDanger($t('Error updating search.', {request: error.request})))
+        .catch((error) => kadi.base.flashDanger($t('Error updating search.'), {request: error.request}))
         .finally(() => this.finishEditing());
     },
     removeSearch() {
@@ -203,19 +203,27 @@ export default {
           this.currentSearch = null;
           kadi.base.flashSuccess($t('Search deleted successfully.'));
         })
-        .catch((error) => kadi.base.flashDanger($t('Error removing search.', {request: error.request})))
+        .catch((error) => kadi.base.flashDanger($t('Error removing search.'), {request: error.request}))
         .finally(() => this.deleting = false);
     },
     loadSearch(id, refreshPage = true) {
+      const errorMsg = $t('Error loading saved search.');
+
       axios.get(`${this.loadBaseEndpoint}/${id}`)
         .then((response) => {
-          if (refreshPage) {
-            window.location.href = response.data._links.view;
+          const data = response.data;
+
+          if (data.object !== this.objectType) {
+            kadi.base.flashDanger(errorMsg);
           } else {
-            this.currentSearch = response.data;
+            if (refreshPage) {
+              window.location.href = data._links.view;
+            } else {
+              this.currentSearch = data;
+            }
           }
         })
-        .catch((error) => kadi.base.flashDanger($t('Error loading search.', {request: error.request})));
+        .catch((error) => kadi.base.flashDanger(errorMsg, {request: error.request}));
     },
   },
   mounted() {
