@@ -238,6 +238,7 @@ class NewRecordForm(BaseRecordForm):
         self, *args, record=None, template=None, collection=None, user=None, **kwargs
     ):
         user = user if user is not None else current_user
+
         super().__init__(*args, record=record, template=template, **kwargs)
 
         linkable_collection_ids_query = (
@@ -374,6 +375,7 @@ class NewRecordLinkForm(BaseRecordLinkForm):
 
     def __init__(self, *args, user=None, **kwargs):
         user = user if user is not None else current_user
+
         super().__init__(*args, **kwargs)
 
         if self.is_submitted() and self.record.data is not None:

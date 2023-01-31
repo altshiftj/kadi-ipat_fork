@@ -398,6 +398,7 @@ class NewTemplateFormMixin:
 
     def __init__(self, *args, template=None, user=None, **kwargs):
         user = user if user is not None else current_user
+
         super().__init__(*args, template=template, user=user, **kwargs)
 
         if self.is_submitted():

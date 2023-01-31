@@ -113,12 +113,15 @@ class BaseCollectionForm(KadiForm):
         ),
     )
 
+    def _check_template_permission(self, template):
+        return has_permission(self.user, "read", "template", template.id)
+
     def _prefill_record_template(self, template):
         if (
             template is not None
             and template.state == TemplateState.ACTIVE
             and template.type == TemplateType.RECORD
-            and has_permission(self.user, "read", "template", template.id)
+            and self._check_template_permission(template)
         ):
             self.record_template.initial = (template.id, f"@{template.identifier}")
 
@@ -183,6 +186,7 @@ class NewCollectionForm(BaseCollectionForm):
 
     def __init__(self, *args, collection=None, user=None, **kwargs):
         user = user if user is not None else current_user
+
         super().__init__(*args, collection=collection, user=user, **kwargs)
 
         linkable_record_ids_query = (
@@ -227,8 +231,19 @@ class EditCollectionForm(BaseCollectionForm):
 
     submit_quit = SubmitField(_l("Save changes and quit"))
 
+    def _check_template_permission(self, template):
+        # See ".core.update_collection" on why this special check is done here.
+        return (
+            has_permission(self.user, "read", "template", template.id)
+            or self.collection.record_template == template
+        )
+
     def __init__(self, collection, *args, user=None, **kwargs):
+        user = user if user is not None else current_user
+
         self.collection = collection
+        self.user = user
+
         super().__init__(*args, collection=collection, user=user, **kwargs)
 
     def validate_identifier(self, identifier):

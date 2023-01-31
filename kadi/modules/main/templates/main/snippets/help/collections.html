@@ -26,8 +26,9 @@
   {% trans a_open='<a href="#templates"><strong>' | safe, a_close="</strong></a>" | safe %}
     Creating a new collection is similar to creating new records, except that only some basic metadata is necessary.
     Additionally, it is possible to specify a {{ a_open }}Record Template{{ a_close }} to use as default when adding new
-    records to a collection. Note that a limited subset of information about such templates (the ID of the template)
-    will always be shown as part of the collection revisions.
+    records to a collection. Note that a limited subset of information about such templates will always be shown as part
+    of the collection revisions (the ID of the template) and when editing the collection (the ID and identifier of the
+    template).
   {% endtrans %}
 </p>
 <h5>{% trans %}Managing existing collections{% endtrans %}</h5>

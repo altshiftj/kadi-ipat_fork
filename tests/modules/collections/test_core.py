@@ -50,7 +50,7 @@ def test_create_collection(dummy_template, dummy_user):
     ).one()
 
 
-def test_update_collection(dummy_collection, dummy_template, dummy_user):
+def test_update_collection(dummy_collection, dummy_template, dummy_user, new_user):
     """Test if collections are updated correctly."""
     update_collection(
         dummy_collection,
@@ -64,6 +64,19 @@ def test_update_collection(dummy_collection, dummy_template, dummy_user):
     assert dummy_collection.record_template == dummy_template
     assert dummy_collection.revisions.count() == 2
     assert Tag.query.filter_by(name="test").one()
+
+    # Check if another user without read permission for the template can also set it, as
+    # long as it matches the one currently in use.
+    user = new_user()
+
+    update_collection(dummy_collection, record_template=dummy_template.id, user=user)
+    assert dummy_collection.record_template == dummy_template
+
+    update_collection(dummy_collection, record_template=None, user=user)
+    assert dummy_collection.record_template is None
+
+    update_collection(dummy_collection, record_template=dummy_template.id, user=user)
+    assert dummy_collection.record_template is None
 
 
 def test_delete_collection(dummy_collection, dummy_user):

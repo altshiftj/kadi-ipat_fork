@@ -102,7 +102,7 @@ def update_record_link(record_link, user=None, **kwargs):
 
     Note that this function may issue a database commit.
 
-    :param record_link: The record link to upate.
+    :param record_link: The record link to update.
     :param user: (optional) The user performing the update operation. Defaults to the
         current user.
     :param \**kwargs: Keyword arguments that will be passed to

@@ -42,24 +42,24 @@ def _before_app_request():
             or current_user.identity is None
             or current_user.identity.type not in auth_providers
         ):
-            url = url_for("main.index")
+            redirect_url = url_for("main.index")
 
             if (
                 current_user.identity is not None
                 and current_user.identity.type == const.AUTH_PROVIDER_TYPE_SHIB
                 and ShibProvider.is_registered()
             ):
-                url = ShibProvider.get_logout_initiator(url)
+                redirect_url = ShibProvider.get_logout_initiator(redirect_url)
 
             logout_user()
 
-            if is_api_request():
-                return json_error_response(
-                    401, description="This account is currently inactive."
-                )
+            error_msg = _("This account is currently inactive.")
 
-            flash_danger(_("This account is currently inactive."))
-            return redirect(url)
+            if is_api_request():
+                return json_error_response(401, description=error_msg)
+
+            flash_danger(error_msg)
+            return redirect(redirect_url)
 
         # The listed endpoints should still work even if the current user does require
         # email confirmation or needs to accept the legal notices before proceeding.

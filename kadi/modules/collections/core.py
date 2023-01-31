@@ -29,14 +29,22 @@ from kadi.modules.templates.models import Template
 from kadi.modules.templates.models import TemplateType
 
 
-def _get_record_template(template_id, user):
+def _get_record_template(template_id, user, collection=None):
     if template_id is not None:
         template = Template.query.get_active(template_id)
 
+        # If the given user does not have read permission for the template but a
+        # collection to update is given, check if the current record template of the
+        # collection matches this template. This is necessary to keep existing record
+        # templates intact, regardless of permissions, especially in cases where the ID
+        # of the existing record template is always supplied (e.g. in forms).
         if (
             template is not None
             and template.type == TemplateType.RECORD
-            and has_permission(user, "read", "template", template.id)
+            and (
+                has_permission(user, "read", "template", template.id)
+                or (collection is not None and collection.record_template == template)
+            )
         ):
             return template
 
@@ -109,7 +117,7 @@ def update_collection(collection, tags=None, user=None, **kwargs):
 
     if "record_template" in kwargs:
         kwargs["record_template"] = _get_record_template(
-            kwargs["record_template"], user
+            kwargs["record_template"], user, collection=collection
         )
 
     return update_resource(collection, tags=tags, user=user, **kwargs)
