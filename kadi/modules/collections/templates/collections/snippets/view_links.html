@@ -19,11 +19,6 @@
   <i class="fa-solid fa-link"></i> {% trans %}Manage links{% endtrans %}
 </a>
 <hr>
-<resource-view title="{% trans %}Records{% endtrans %}"
-               placeholder="{% trans %}No records.{% endtrans %}"
-               :endpoint="kadi.context.get_records_endpoint">
-</resource-view>
-<hr>
 
 {% if parents %}
   <p>
@@ -46,4 +41,9 @@
 <resource-view title="{% trans %}Child collections{% endtrans %}"
                placeholder="{% trans %}No collections.{% endtrans %}"
                endpoint="{{ url_for('api.get_child_collections', id=collection.id) }}">
+</resource-view>
+<hr>
+<resource-view title="{% trans %}Records{% endtrans %}"
+               placeholder="{% trans %}No records.{% endtrans %}"
+               :endpoint="kadi.context.get_records_endpoint">
 </resource-view>

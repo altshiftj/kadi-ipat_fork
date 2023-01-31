@@ -52,7 +52,7 @@
         <span class="col-md-3">{{ $t('User') }}</span>
         <span class="col-md-9">
           <identity-popover :user="revision.user" v-if="revision.user"></identity-popover>
-          <span v-else>-</span>
+          <em class="text-muted" v-else>{{ $t('No user.') }}</em>
         </span>
       </div>
       <div class="row">

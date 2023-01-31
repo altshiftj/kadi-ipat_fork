@@ -166,6 +166,7 @@
   "No record links.": "Keine Record-Links.",
   "No results.": "Keine Ergebnisse.",
   "No revisions.": "Keine Revisionen.",
+  "No user.": "Kein Benutzer.",
   "Note that HTML tags and external images are not supported.": "Beachten Sie, dass HTML-Tags und externe Bilder nicht unterstützt werden.",
   "Note that keys inside of nested metadata entries are indexed in the form of 'key_1.key_2'. In case of list entries, keys are replaced by the corresponding index in the list instead, starting at 1.": "Beachten Sie, dass Schlüssel innerhalb von verschachtelten Metadateneinträgen in der Form 'Schlüssel_1.Schlüssel_2' indiziert werden. Bei Listeneinträgen werden die Schlüssel stattdessen durch den entsprechenden Index in der Liste ersetzt, beginnend bei 1.",
   "Note that text files are always handled using UTF-8 encoding.": "Beachten Sie, dass Textdateien immer in der UTF-8-Kodierung gehandhabt werden.",
