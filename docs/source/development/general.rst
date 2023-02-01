@@ -82,6 +82,12 @@ The hooks can also be run manually on all versioned and indexed files using:
 
     pre-commit run -a
 
+The versions of all hooks can be updated automatically by running:
+
+.. code-block:: bash
+
+    pre-commit autoupdate
+
 black
 ~~~~~
 
