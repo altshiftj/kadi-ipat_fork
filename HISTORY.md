@@ -27,8 +27,6 @@
 * Fixed the range validation missing in the JSON Schema template export.
 * Fixed the displayed revision type being wrong for the rare case of revisions
   being created while the corresponding resource is soft-deleted.
-* Fixed the LDAP authentication not working if no encryption method is
-  specified.
 
 ## 0.31.1 (2023-01-09)
 
