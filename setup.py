@@ -26,16 +26,18 @@ with open(os.path.join("kadi", "version.py"), encoding="utf-8") as f:
     exec(f.read())
 
 
+with open("README.md", encoding="utf-8") as f:
+    long_description = f.read()
+
+
 setup(
     name="kadi",
     version=__version__,
     license="Apache-2.0",
     author="Karlsruhe Institute of Technology",
     description="Karlsruhe Data Infrastructure for Materials Science",
-    long_description=(
-        "Kadi4Mat is the Karlsruhe Data Infrastructure for Materials Science, an open"
-        " source software for managing research data."
-    ),
+    long_description=long_description,
+    long_description_content_type="text/markdown",
     url="https://kadi.iam-cms.kit.edu",
     project_urls={
         "Source code": "https://gitlab.com/iam-cms/kadi",
