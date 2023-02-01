@@ -71,20 +71,24 @@ def unbind(connection):
         pass
 
 
-def make_server(host, port=389, use_ssl=False, validate_cert="REQUIRED"):
+def make_server(host, port=389, use_ssl=False, validate_cert="REQUIRED", ciphers=None):
     """Create a new LDAP ``Server`` object.
 
     :param host: The host name or IP address of the LDAP server.
     :param port: (optional) The port the LDAP server is listening on.
-    :param use_ssl: (optional) Flag indicating whether the whole connection should be
-        secured via SSL.
+    :param use_ssl: (optional) Flag indicating whether the entire connection should be
+        secured via SSL/TLS.
     :param validate_cert: (optional) Whether the certificate of the server should be
         validated. One of ``"NONE"``, ``"OPTIONAL"`` or ``"REQUIRED"``.
+    :param ciphers: (optional) One or more SSL/TLS ciphers to use as a single string
+        according to the OpenSSL cipher list format. May also be set to ``"DEFAULT"``,
+        in which case the default ciphers of the installed OpenSSL version are used.
     :return: The new ``Server`` object or ``None`` if it could not be created.
     """
     try:
         tls = ldap.Tls(
-            validate=getattr(ssl, f"CERT_{validate_cert}", ssl.CERT_REQUIRED)
+            validate=getattr(ssl, f"CERT_{validate_cert}", ssl.CERT_REQUIRED),
+            ciphers=ciphers,
         )
         return ldap.Server(host, port=port, use_ssl=use_ssl, tls=tls)
     except Exception as e:

@@ -131,7 +131,7 @@
     {{ render_js("app/base.js") }}
 
     {% block scripts %}
-      {# As most pages use Vue, the script below is inserted into every page per default. #}
+      {# As most pages use Vue, the script below is inserted into every page by default. #}
       <script nonce="{{ csp_nonce() }}">
         kadi.base.newVue();
       </script>

@@ -43,6 +43,7 @@ class LDAPProvider(BaseProvider):
             "port": 389,
             "encryption": None,
             "validate_cert": True,
+            "ciphers": None,
             "users_dn": "",
             "bind_user": None,
             "bind_pw": None,
@@ -59,14 +60,17 @@ class LDAPProvider(BaseProvider):
     @classmethod
     def _make_connection(cls, user_dn=None, username=None, password=None):
         config = cls.get_config()
-        encryption = config["encryption"].lower()
+        encryption = config["encryption"]
 
-        use_ssl = encryption == "ldaps" if encryption is not None else False
+        if encryption is not None:
+            encryption = encryption.lower()
+
         server = make_server(
             config["host"],
             port=config["port"],
-            use_ssl=use_ssl,
+            use_ssl=encryption == "ldaps" if encryption is not None else False,
             validate_cert="REQUIRED" if config["validate_cert"] else "NONE",
+            ciphers=config["ciphers"],
         )
 
         if server is None:

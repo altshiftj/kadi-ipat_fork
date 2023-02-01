@@ -37,7 +37,7 @@ class Elasticsearch:
 
         Will initialize ``ELASTICSEARCH_HOSTS`` to ``"http://localhost:9200"``,
         ``ELASTICSEARCH_CONFIG`` to ``{}`` and ``ELASTICSEARCH_ENABLE_FALLBACK`` to
-        ``False`` in the application's configuration per default.
+        ``False`` in the application's configuration by default.
 
         :param app: The application object.
         """

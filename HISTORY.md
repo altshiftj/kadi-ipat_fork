@@ -9,6 +9,8 @@
 * Added functionality to specify a record template for collections that will be
   used as a default when adding new records to the corresponding collection via
   the GUI.
+* Added a `ciphers` configuration setting for the LDAP authentication provider
+  to specify custom SSL/TLS ciphers to use for secure connections.
 
 **Changes**
 
@@ -25,6 +27,8 @@
 * Fixed the range validation missing in the JSON Schema template export.
 * Fixed the displayed revision type being wrong for the rare case of revisions
   being created while the corresponding resource is soft-deleted.
+* Fixed the LDAP authentication not working if no encryption method is
+  specified.
 
 ## 0.31.1 (2023-01-09)
 

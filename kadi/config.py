@@ -52,7 +52,7 @@ class BaseConfig:
     # Flask #
     #########
 
-    # Per default, only static files in production environments are "strongly" cached,
+    # By default, only static files in production environments are "strongly" cached,
     # via headers set by the web server.
     SEND_FILE_MAX_AGE_DEFAULT = 0
 

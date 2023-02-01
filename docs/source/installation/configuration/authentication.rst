@@ -92,14 +92,20 @@ through |kadi|. Email addresses of LDAP accounts are confirmed by default.
         # The IP or hostname of the LDAP server.
         "host": "",
         # The port of the LDAP server to connect with. Besides the default port 389,
-        # port 636 is generally used together with SSL.
+        # port 636 is generally used together with SSL/TLS.
         "port": 389,
-        # The encryption method to use. Can be set to "ldaps" to use SSL or "starttls"
-        # to use STARTTLS.
+        # The encryption method to use. Can be set to "ldaps" to use SSL/TLS for the
+        # entire connection or "starttls" to use STARTTLS.
         "encryption": None,
-        # Whether to validate the server's SSL certificate if an encryption method is
-        # set.
+        # Whether to validate the server's SSL/TLS certificate if an encryption method
+        # is set.
         "validate_cert": True,
+        # One or more SSL/TLS ciphers to use as a single string according to the OpenSSL
+        # cipher list format (which separates multiple ciphers with colon) if an
+        # encryption method is set. May also be set to ``"DEFAULT"``, in which case the
+        # default ciphers of the installed OpenSSL version are used. Please be aware of
+        # the possible security implications when changing this value.
+        "ciphers": None,
         # The base DN where users are stored in the LDAP directory, which will be used
         # to perform a simple bind with a user for authentication and to retrieve the
         # additional user attributes after a successful bind. The former works
@@ -110,7 +116,7 @@ through |kadi|. Email addresses of LDAP accounts are confirmed by default.
         # as "<username_attr>=<username>,<users_dn>".
         "users_dn": "",
         # The full DN of a user that should be used to perform any LDAP operations after
-        # a successful bind. Per default, the bound (i.e. authenticated) user will be
+        # a successful bind. By default, the bound (i.e. authenticated) user will be
         # used for these operations.
         "bind_user": None,
         # The password of the "bind_user".
@@ -139,6 +145,20 @@ through |kadi|. Email addresses of LDAP accounts are confirmed by default.
         # some LDAP servers.
         "send_old_password": False,
     }
+
+.. note::
+    If secure connections to the LDAP server fail, this may be a result of newer Python
+    versions by default not using older SSL/TLS ciphers anymore that offer less security
+    (e.g. no perfect forwarding). To see which cipher is used by the server by default,
+    the following command may be used to test the connection:
+
+    .. code-block:: bash
+
+        openssl s_client -connect <host>:<port>
+
+    At the end of the command's output, details about the SSL/TLS session should be
+    listed, including the corresponding SSL/TLS cipher that was used. This value may
+    then be configured via the ``"ciphers"`` setting, as explained above.
 
 Shibboleth
 ~~~~~~~~~~
