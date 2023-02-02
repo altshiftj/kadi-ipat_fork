@@ -148,9 +148,9 @@ through |kadi|. Email addresses of LDAP accounts are confirmed by default.
 
 .. note::
     If secure connections to the LDAP server fail, this may be a result of newer Python
-    versions by default not using older SSL/TLS ciphers anymore that offer less security
-    (e.g. no perfect forwarding). To see which cipher is used by the server by default,
-    the following command may be used to test the connection:
+    versions by default not enabling older SSL/TLS ciphers anymore that offer less
+    security (e.g. no forward secrecy). To see which cipher is used by the server by
+    default, the following command may be used to test the connection:
 
     .. code-block:: bash
 
