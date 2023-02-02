@@ -169,7 +169,7 @@ def http_directive(method, paths, docstring, apidoc_meta):
         yield f"  {line}"
 
     # Versions.
-    versions = apidoc_meta.get("versions", const.API_VERSIONS)
+    versions = apidoc_meta.get(const.APIDOC_VERSIONS_KEY, const.API_VERSIONS)
 
     if versions:
         yield ""
@@ -181,22 +181,26 @@ def http_directive(method, paths, docstring, apidoc_meta):
         yield f"  **Versions:** {', '.join(versions)}"
 
     # Required scopes.
-    if "scopes_required" in apidoc_meta:
-        scopes = apidoc_meta["scopes_required"]["scopes"]
-        operator = apidoc_meta["scopes_required"]["operator"]
+    if const.APIDOC_SCOPES_KEY in apidoc_meta:
+        scopes = apidoc_meta[const.APIDOC_SCOPES_KEY]["scopes"]
+        operator = apidoc_meta[const.APIDOC_SCOPES_KEY]["operator"]
+
         required_scopes = f"`` *{operator}* ``".join(scopes)
 
         yield ""
         yield f"  **Required scopes:** ``{required_scopes}``"
 
     # Query parameters.
-    if "qparams" in apidoc_meta or "pagination" in apidoc_meta:
+    if (
+        const.APIDOC_QPARAMS_KEY in apidoc_meta
+        or const.APIDOC_PAGINATION_KEY in apidoc_meta
+    ):
         yield ""
         yield "  **Query parameters**"
         yield ""
 
         # Pagination.
-        pagination_meta = apidoc_meta.get("pagination")
+        pagination_meta = apidoc_meta.get(const.APIDOC_PAGINATION_KEY)
 
         if pagination_meta:
             page = "    * **page** - The current result page"
@@ -222,7 +226,7 @@ def http_directive(method, paths, docstring, apidoc_meta):
             yield per_page
 
         # Others.
-        for name, qparam_meta in apidoc_meta.get("qparams", {}).items():
+        for name, qparam_meta in apidoc_meta.get(const.APIDOC_QPARAMS_KEY, {}).items():
             qparam = f"    * **{name}** - {qparam_meta['description']}"
 
             if qparam_meta["multiple"]:
@@ -237,8 +241,8 @@ def http_directive(method, paths, docstring, apidoc_meta):
             yield qparam
 
     # JSON request body via a marshmallow schema.
-    if "reqschema" in apidoc_meta:
-        reqschema_meta = apidoc_meta["reqschema"]
+    if const.APIDOC_REQ_SCHEMA_KEY in apidoc_meta:
+        reqschema_meta = apidoc_meta[const.APIDOC_REQ_SCHEMA_KEY]
 
         yield ""
         yield "  **Request JSON object**"
@@ -252,8 +256,8 @@ def http_directive(method, paths, docstring, apidoc_meta):
         yield from _reqschema(fields)
 
     # Form request body.
-    if "reqform" in apidoc_meta:
-        reqform_meta = apidoc_meta["reqform"]
+    if const.APIDOC_REQ_FORM_KEY in apidoc_meta:
+        reqform_meta = apidoc_meta[const.APIDOC_REQ_FORM_KEY]
 
         yield ""
         yield f"  **Request form data** (*Encoding:* ``{reqform_meta['enctype']}``)"
@@ -266,12 +270,12 @@ def http_directive(method, paths, docstring, apidoc_meta):
         yield from _reqform(reqform_meta["form_data"])
 
     # Status codes.
-    if "status_codes" in apidoc_meta:
+    if const.APIDOC_STATUS_CODES_KEY in apidoc_meta:
         yield ""
         yield "  **Status codes**"
         yield ""
 
-        for status, description in apidoc_meta["status_codes"].items():
+        for status, description in apidoc_meta[const.APIDOC_STATUS_CODES_KEY].items():
             yield (
                 f"    * **{status}** (*{HTTP_STATUS_CODES.get(status, 'Unknown')}*)"
                 f" - {description}"
@@ -352,7 +356,7 @@ class AutoflaskBase(_AutoflaskBase):
 
         for method, paths, view_func, view_doc in routes_iter:
             docstring = prepare_docstring(view_doc)
-            apidoc_meta = getattr(view_func, "_apidoc", {})
+            apidoc_meta = getattr(view_func, const.APIDOC_META_ATTR, {})
 
             yield from http_directive(method, paths, docstring, apidoc_meta)
 
@@ -388,6 +392,21 @@ class AutoflaskBase(_AutoflaskBase):
             ):
                 continue
 
+            view_class = getattr(view, "view_class", None)
+
+            if view_class is None:
+                view_func = view
+            else:
+                view_func = getattr(view_class, method.lower(), None)
+
+            # Filter out internal and experimental endpoints.
+            apidoc_meta = getattr(view_func, const.APIDOC_META_ATTR, {})
+
+            if apidoc_meta.get(const.APIDOC_EXPERIMENTAL_KEY, False) or apidoc_meta.get(
+                const.APIDOC_INTERNAL_KEY, False
+            ):
+                continue
+
             # Filter out endpoints not being in the specified packages.
             skip_endpoint = True
 
@@ -402,25 +421,6 @@ class AutoflaskBase(_AutoflaskBase):
 
             # Filter out endpoints not having the correct HTTP methods.
             if self.methods and method.lower() not in self.methods:
-                continue
-
-            view_class = getattr(view, "view_class", None)
-
-            if view_class is None:
-                view_func = view
-            else:
-                view_func = getattr(view_class, method.lower(), None)
-
-            # Filter out internal and experimental endpoints.
-            if getattr(view_func, "_internal", False) or getattr(
-                view_func, "_experimental", False
-            ):
-                continue
-
-            # Filter out endpoints that are not usable via access tokens.
-            scopes_meta = getattr(view_func, "_scope", None)
-
-            if scopes_meta is not None and len(scopes_meta["scopes"]) == 0:
                 continue
 
             # Filter out endpoints not belonging to the given API version.

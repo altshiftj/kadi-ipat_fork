@@ -27,6 +27,22 @@ ACCESS_TOKEN_SCOPES = {
 API_VERSIONS = ["v1"]
 
 
+# Name of the attribute to store the API documentation meta dictionary in view functions
+# for use in the API documentation.
+APIDOC_META_ATTR = "__apidoc__"
+
+# Keys to store various information in the API documentation meta dictionary.
+APIDOC_EXPERIMENTAL_KEY = "experimental"
+APIDOC_INTERNAL_KEY = "internal"
+APIDOC_PAGINATION_KEY = "pagination"
+APIDOC_QPARAMS_KEY = "qparams"
+APIDOC_REQ_FORM_KEY = "reqform"
+APIDOC_REQ_SCHEMA_KEY = "reqschema"
+APIDOC_SCOPES_KEY = "scopes"
+APIDOC_STATUS_CODES_KEY = "status_codes"
+APIDOC_VERSIONS_KEY = "versions"
+
+
 # Type values for all built-in authentication providers and identities.
 AUTH_PROVIDER_TYPE_LDAP = "ldap"
 AUTH_PROVIDER_TYPE_LOCAL = "local"

@@ -28,6 +28,7 @@ from kadi.ext.db import db
 from kadi.lib.cache import memoize_request
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.utils import rgetattr
+from kadi.lib.web import get_apidoc_meta
 from kadi.lib.web import url_for
 
 
@@ -43,14 +44,14 @@ def status(status_code, description):
     """
 
     def decorator(func):
-        if hasattr(func, "_apidoc"):
-            if "status_codes" in func._apidoc:
-                func._apidoc["status_codes"][status_code] = description
-                func._apidoc["status_codes"].move_to_end(status_code, last=False)
-            else:
-                func._apidoc["status_codes"] = OrderedDict([(status_code, description)])
-        else:
-            func._apidoc = {"status_codes": OrderedDict([(status_code, description)])}
+        apidoc_meta = get_apidoc_meta(func)
+
+        status_meta = apidoc_meta.get(const.APIDOC_STATUS_CODES_KEY, OrderedDict())
+        status_meta[status_code] = description
+        status_meta.move_to_end(status_code, last=False)
+
+        if const.APIDOC_STATUS_CODES_KEY not in apidoc_meta:
+            apidoc_meta[const.APIDOC_STATUS_CODES_KEY] = status_meta
 
         return func
 
@@ -73,12 +74,11 @@ def reqschema(schema, description="", bind=True):
         schema = schema()
 
     def decorator(func):
-        apidoc_meta = {"schema": schema, "description": description}
-
-        if hasattr(func, "_apidoc"):
-            func._apidoc["reqschema"] = apidoc_meta
-        else:
-            func._apidoc = {"reqschema": apidoc_meta}
+        apidoc_meta = get_apidoc_meta(func)
+        apidoc_meta[const.APIDOC_REQ_SCHEMA_KEY] = {
+            "schema": schema,
+            "description": description,
+        }
 
         @wraps(func)
         def wrapper(*args, **kwargs):
@@ -123,16 +123,12 @@ def reqform(form_data, description="", enctype="multipart/form-data"):
     """
 
     def decorator(func):
-        apidoc_meta = {
+        apidoc_meta = get_apidoc_meta(func)
+        apidoc_meta[const.APIDOC_REQ_FORM_KEY] = {
             "form_data": form_data,
             "description": description,
             "enctype": enctype,
         }
-
-        if hasattr(func, "_apidoc"):
-            func._apidoc["reqform"] = apidoc_meta
-        else:
-            func._apidoc = {"reqform": apidoc_meta}
 
         return func
 

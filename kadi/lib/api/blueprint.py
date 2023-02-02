@@ -17,6 +17,7 @@ from flask import Blueprint
 
 import kadi.lib.constants as const
 from kadi.lib.utils import as_list
+from kadi.lib.web import get_apidoc_meta
 
 
 class APIBlueprint(Blueprint):
@@ -70,7 +71,7 @@ class APIBlueprint(Blueprint):
             endpoint = options.pop("endpoint", func.__name__)
             versions = as_list(options.pop("v", const.API_VERSIONS))
 
-            apidoc_meta = []
+            versions_meta = []
 
             if versions is None:
                 self.add_url_rule(rule, endpoint, func, **options)
@@ -79,7 +80,7 @@ class APIBlueprint(Blueprint):
                     if version not in const.API_VERSIONS:
                         continue
 
-                    apidoc_meta.append(version)
+                    versions_meta.append(version)
 
                     self.add_url_rule(
                         f"{version}{rule}", f"{endpoint}_{version}", func, **options
@@ -88,10 +89,8 @@ class APIBlueprint(Blueprint):
                     if version == const.API_VERSIONS[-1]:
                         self.add_url_rule(rule, endpoint, func, **options)
 
-            if hasattr(func, "_apidoc"):
-                func._apidoc["versions"] = apidoc_meta
-            else:
-                func._apidoc = {"versions": apidoc_meta}
+            apidoc_meta = get_apidoc_meta(func)
+            apidoc_meta[const.APIDOC_VERSIONS_KEY] = versions_meta
 
             return func
 

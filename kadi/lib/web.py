@@ -187,6 +187,21 @@ def download_stream(
     return current_app.response_class(data, mimetype=mimetype, headers=headers)
 
 
+def get_apidoc_meta(func):
+    """Get the API documentation meta dictionary of a view function.
+
+    If not present yet, a corresponding dictionary will be created first as an attribute
+    of the given view function.
+
+    :param func: The view function.
+    :return: The newly created or existing meta dictionary.
+    """
+    if not hasattr(func, const.APIDOC_META_ATTR):
+        setattr(func, const.APIDOC_META_ATTR, {})
+
+    return getattr(func, const.APIDOC_META_ATTR)
+
+
 def paginated(page_max=None, per_page_max=100):
     """Decorator to parse paginated query parameters.
 
@@ -203,12 +218,11 @@ def paginated(page_max=None, per_page_max=100):
     """
 
     def decorator(func):
-        apidoc_meta = {"page_max": page_max, "per_page_max": per_page_max}
-
-        if hasattr(func, "_apidoc"):
-            func._apidoc["pagination"] = apidoc_meta
-        else:
-            func._apidoc = {"pagination": apidoc_meta}
+        apidoc_meta = get_apidoc_meta(func)
+        apidoc_meta[const.APIDOC_PAGINATION_KEY] = {
+            "page_max": page_max,
+            "per_page_max": per_page_max,
+        }
 
         @wraps(func)
         def wrapper(*args, **kwargs):
@@ -279,20 +293,18 @@ def qparam(
         def _get_default_value(default):
             return default if not callable(default) else default()
 
-        apidoc_meta = {
+        apidoc_meta = get_apidoc_meta(func)
+
+        qparam_meta = apidoc_meta.get(const.APIDOC_QPARAMS_KEY, OrderedDict())
+        qparam_meta[location] = {
             "multiple": multiple,
             "default": _get_default_value(default),
             "description": description,
         }
+        qparam_meta.move_to_end(location, last=False)
 
-        if hasattr(func, "_apidoc"):
-            if "qparams" in func._apidoc:
-                func._apidoc["qparams"][location] = apidoc_meta
-                func._apidoc["qparams"].move_to_end(location, last=False)
-            else:
-                func._apidoc["qparams"] = OrderedDict([(location, apidoc_meta)])
-        else:
-            func._apidoc = {"qparams": OrderedDict([(location, apidoc_meta)])}
+        if const.APIDOC_QPARAMS_KEY not in apidoc_meta:
+            apidoc_meta[const.APIDOC_QPARAMS_KEY] = qparam_meta
 
         @wraps(func)
         def wrapper(*args, **kwargs):

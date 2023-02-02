@@ -24,6 +24,7 @@ from .utils import get_access_token_scopes
 from kadi.ext.db import db
 from kadi.lib.api.utils import get_access_token
 from kadi.lib.utils import compact_json
+from kadi.lib.web import get_apidoc_meta
 from kadi.lib.web import get_error_description
 from kadi.lib.web import get_error_message
 
@@ -189,12 +190,8 @@ def scopes_required(*scopes, operator="and"):
     """
 
     def decorator(func):
-        apidoc_meta = {"scopes": scopes, "operator": operator}
-
-        if hasattr(func, "_apidoc"):
-            func._apidoc["scopes_required"] = apidoc_meta
-        else:
-            func._apidoc = {"scopes_required": apidoc_meta}
+        apidoc_meta = get_apidoc_meta(func)
+        apidoc_meta[const.APIDOC_SCOPES_KEY] = {"scopes": scopes, "operator": operator}
 
         @wraps(func)
         def wrapper(*args, **kwargs):
@@ -217,14 +214,15 @@ def scopes_required(*scopes, operator="and"):
 def internal(func):
     """Decorator to mark an API endpoint as internal.
 
+    The information about an endpoint being internal is also used when generating the
+    API documentation.
+
     Internal endpoints can only be accessed via the session, not via personal access
     tokens. This is not to be confused with
     :func:`kadi.lib.api.utils.is_internal_api_request`.
     """
-
-    # Save the information about an endpoint being internal for use in the API
-    # documentation.
-    func._internal = True
+    apidoc_meta = get_apidoc_meta(func)
+    apidoc_meta[const.APIDOC_INTERNAL_KEY] = True
 
     @wraps(func)
     def wrapper(*args, **kwargs):
@@ -241,13 +239,14 @@ def internal(func):
 def experimental(func):
     """Decorator to mark an API endpoint as experimental.
 
+    The information about an endpoint being experimental is also used when generating
+    the API documentation.
+
     Experimental endpoints can only be called if the ``EXPERIMENTAL_FEATURES`` flag in
     the application's configuration is set.
     """
-
-    # Save the information about an endpoint being experimental for use in the API
-    # documentation.
-    func._experimental = True
+    apidoc_meta = get_apidoc_meta(func)
+    apidoc_meta[const.APIDOC_EXPERIMENTAL_KEY] = True
 
     @wraps(func)
     def wrapper(*args, **kwargs):
