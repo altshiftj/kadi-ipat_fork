@@ -86,7 +86,7 @@
             </div>
             <div class="col-md-9">
               <div class="bg-light rounded p-2 mt-2">
-                <pre class="mb-0" v-if="showDiff"><!--
+                <pre class="mb-0 py-2" v-if="showDiff"><!--
                --><div v-for="(part, partIndex) in getDiff(prop)"
                        :class="{'font-italic': part.value === null}"
                        :key="partIndex"><!--
@@ -95,7 +95,7 @@
                  --><span class="mb-0" v-else>{{ revisionValue(part.value) }}</span><!--
                --></div><!--
              --></pre>
-                <pre class="mb-0" :class="{'font-italic': value === null}" v-else>{{ revisionValue(value) }}</pre>
+                <pre class="mb-0 py-2" :class="{'font-italic': value === null}" v-else>{{ revisionValue(value) }}</pre>
               </div>
             </div>
           </div>
