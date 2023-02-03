@@ -18,11 +18,11 @@ from flask import json
 from marshmallow import ValidationError
 from werkzeug.datastructures import MultiDict
 
+import kadi.lib.constants as const
 from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.forms import KadiForm
 from kadi.modules.records.extras import ExtraSchema
 from kadi.modules.records.extras import ExtrasField
-from kadi.modules.records.extras import MAX_INTEGER
 
 
 def test_extras_jsonb(dummy_record):
@@ -378,9 +378,9 @@ def test_extra_schema_success(data, extra, is_template):
         # Invalid int value.
         {"type": "int", "key": "test", "value": 123.0},
         # Invalid int value.
-        {"type": "int", "key": "test", "value": MAX_INTEGER + 1},
+        {"type": "int", "key": "test", "value": const.EXTRAS_MAX_INTEGER + 1},
         # Invalid int value.
-        {"type": "int", "key": "test", "value": -(MAX_INTEGER + 1)},
+        {"type": "int", "key": "test", "value": const.EXTRAS_MIN_INTEGER - 1},
         # Invalid float value.
         {"type": "float", "key": "test", "value": math.inf},
         # Invalid float value.
@@ -437,7 +437,7 @@ def test_extra_schema_success(data, extra, is_template):
         {
             "type": "int",
             "key": "test",
-            "validation": {"range": {"max": MAX_INTEGER + 1}},
+            "validation": {"range": {"max": const.EXTRAS_MAX_INTEGER + 1}},
         },
         # Range validation with an invalid range.
         {

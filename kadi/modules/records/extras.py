@@ -25,6 +25,7 @@ from marshmallow import validates_schema
 from marshmallow import ValidationError
 from sqlalchemy.dialects.postgresql import JSONB
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_datetime_string
@@ -34,13 +35,6 @@ from kadi.lib.forms import JSONField
 from kadi.lib.schemas import FilteredString
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.utils import is_special_float
-
-
-# Maximum value for integers, so they are always safe for using them in JS contexts as
-# well, where all numbers are 64 bit floating point numbers. This should probably be
-# enough for most use cases, and as a positive side effect, all integer values are
-# indexable by Elasticsearch.
-MAX_INTEGER = 2**53 - 1
 
 
 # Translations for all validation schema fields when using the schema in the extras form
@@ -113,7 +107,10 @@ def _validate_extra_value(value, value_type):
     type_name = type(value).__name__
 
     if value_type == "int":
-        if type_name == value_type and -MAX_INTEGER <= value <= MAX_INTEGER:
+        if (
+            type_name == value_type
+            and const.EXTRAS_MIN_INTEGER <= value <= const.EXTRAS_MAX_INTEGER
+        ):
             return value
 
     elif value_type == "float":

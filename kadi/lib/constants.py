@@ -88,6 +88,14 @@ EXPORT_TYPES = {
 }
 
 
+# Maximum and minimum values for integers in the extra metadata. This way, the values
+# are always safe for using them in JS contexts, where all numbers are 64 bit floating
+# point numbers. This should probably be enough for most use cases, and as a positive
+# side effect, all integer values are indexable by Elasticsearch.
+EXTRAS_MAX_INTEGER = 2**53 - 1
+EXTRAS_MIN_INTEGER = -EXTRAS_MAX_INTEGER
+
+
 # Supported MIME types for image uploads and direct image previews.
 IMAGE_MIMETYPES = ["image/jpeg", "image/png"]
 

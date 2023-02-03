@@ -179,13 +179,21 @@ class Record(
 
     * **type**: The type of the extra, which is always present and must be one of
       ``"str"``, ``"int"``, ``"float"``, ``"bool"``, ``"date"``, ``"dict"`` or
-      ``"list"``. Dictionaries (``"dict"``) and lists (``"list"``) contain nested
-      values, the only difference being that list values have no keys. All other types
-      contain literal values of the corresponding type, either a string (``"str"``),
-      integer (``"int"``), float (``"float"``), boolean (``"bool"``) or date
-      (``"date"``) value as an ISO 8601 formatted string.
+      ``"list"``. Dictionaries (``"dict"``) and lists (``"list"``) contain nested values
+      of the same structure as the top level extra metadata values (i.e. an array of
+      objects), the only difference being that ``"list"`` values have no keys. All other
+      types contain literal values of the corresponding type:
+
+      * ``"str"``: A (non-empty) string value.
+      * ``"int"``: An integer value. Limited to values between ``-(2^53 - 1)`` and
+        ``2^53 - 1``.
+      * ``"float"``: A float value using double-precision (64 Bit) floating point
+        format.
+      * ``"bool"``: A (binary) boolean value, either ``true`` or ``false``.
+      * ``"date"``: A date and time string value according to ISO 8601 format.
+
     * **key**: The key of the extra as string, which needs to be unique within each
-      array. Except for list values, it always needs to be present.
+      array. Except for ``"list"`` values, it always needs to be present.
     * **value**: The value of the extra depending on its type. Defaults to ``null`` for
       literal values and an empty array for nested types.
     * **unit**: A unit the value corresponds to as string. Only usable in combination
