@@ -37,7 +37,9 @@ export default {
       notifications: [],
       title: null,
       lastNotificationDate: null,
-      notificationTimeout: 5_000,
+      currentTimeout: null,
+      baseTimeout: 5_000,
+      maxTimeout: 10_000,
       pollTimeoutHandle: null,
     };
   },
@@ -46,7 +48,7 @@ export default {
   },
   methods: {
     resetTimeout() {
-      this.notificationTimeout = 5_000;
+      this.currentTimeout = this.baseTimeout;
     },
     getNotifications(scrollTo = false, resetTimeout = true) {
       this.lastNotificationDate = new Date();
@@ -77,19 +79,21 @@ export default {
   },
   mounted() {
     this.title = document.title;
+    this.resetTimeout();
 
     // Setup basic notification polling. If possible in the future, this should ideally be replaced using some kind of
     // bidirectional communication.
     const pollNotifications = () => {
-      this.pollTimeoutHandle = window.setTimeout(pollNotifications, this.notificationTimeout);
+      this.pollTimeoutHandle = window.setTimeout(pollNotifications, this.currentTimeout);
 
-      // Slowly increase the polling timeout up to a maximum of 10 seconds.
-      if (this.notificationTimeout < 10_000) {
-        this.notificationTimeout += 1_000;
+      // Slowly increase the polling timeout up to the maximum.
+      if (this.currentTimeout < this.maxTimeout) {
+        this.currentTimeout += 1_000;
       }
 
-      // Only actually retrieve the notifications if at least 5 seconds have passed since the last retrieval.
-      if (this.lastNotificationDate === null || new Date() - this.lastNotificationDate >= 5_000) {
+      // Only actually retrieve the notifications if at least the time of the base notification timeout has passed since
+      // the last retrieval.
+      if (this.lastNotificationDate === null || new Date() - this.lastNotificationDate >= this.baseTimeout) {
         this.getNotifications(false, false);
       }
     };
