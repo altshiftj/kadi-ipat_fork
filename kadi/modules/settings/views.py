@@ -25,18 +25,18 @@ from .blueprint import bp
 from .forms import ChangePasswordForm
 from .forms import CustomizationPreferencesForm
 from .forms import EditProfileForm
-from .forms import NewAccessTokenForm
+from .forms import NewPersonalTokenForm
 from .utils import get_plugin_preferences_configs
 from kadi.ext.db import db
 from kadi.ext.oauth import oauth
-from kadi.lib.api.core import create_access_token
-from kadi.lib.api.models import AccessToken
+from kadi.lib.api.core import create_personal_token
+from kadi.lib.api.models import PersonalToken
 from kadi.lib.api.utils import get_access_token_scopes
 from kadi.lib.db import update_object
-from kadi.lib.oauth.core import create_oauth2_token
+from kadi.lib.oauth.core import create_oauth2_client_token
+from kadi.lib.oauth.utils import get_oauth2_client_token
 from kadi.lib.oauth.utils import get_oauth2_provider
 from kadi.lib.oauth.utils import get_oauth2_providers
-from kadi.lib.oauth.utils import get_oauth2_token
 from kadi.lib.oauth.utils import has_oauth2_providers
 from kadi.lib.web import flash_danger
 from kadi.lib.web import flash_success
@@ -194,45 +194,39 @@ def manage_preferences(qparams):
     )
 
 
-@bp.route("/access-tokens", methods=["GET", "POST"])
+@bp.route("/personal-tokens", methods=["GET", "POST"])
 @login_required
-def manage_tokens():
-    """Page for a user to manage their personal access tokens."""
+def manage_personal_tokens():
+    """Page for a user to manage their personal tokens."""
     new_token = None
-    form = NewAccessTokenForm()
-    current_scopes = request.form.getlist("scopes")
+    form = NewPersonalTokenForm()
 
     if request.method == "POST":
         if form.validate():
-            new_token = AccessToken.new_token()
+            new_token = PersonalToken.new_token()
 
-            create_access_token(
+            create_personal_token(
                 name=form.name.data,
+                scope=form.scope.data,
                 expires_at=form.expires_at.data,
                 token=new_token,
-                scopes=current_scopes,
             )
             db.session.commit()
 
             flash_success(_("Access token created successfully."))
 
-            # Manually reset all fields, as redirecting would also clear the new token
-            # value.
-            form.name.data = form.expires_at.raw_data = ""
-            form.expires_at.data = form.expires_at.default()
-            current_scopes = []
+            # Redirecting here would also clear the new token value, so we clear the
+            # form manually.
+            form.clear()
         else:
             flash_danger(_("Error creating access token."))
 
     return render_template(
-        "settings/manage_tokens.html",
+        "settings/manage_personal_tokens.html",
         title=_("Access tokens"),
         form=form,
         new_token=new_token,
-        js_context={
-            "current_scopes": current_scopes,
-            "access_token_scopes": get_access_token_scopes(),
-        },
+        js_context={"scopes": get_access_token_scopes()},
     )
 
 
@@ -245,11 +239,12 @@ def manage_services(qparams):
         abort(404)
 
     if request.method == "POST":
-        oauth2_token = get_oauth2_token(qparams["disconnect"], delete_on_error=True)
+        provider = qparams["disconnect"]
+        oauth2_client_token = get_oauth2_client_token(provider, delete_on_error=True)
         db.session.commit()
 
-        if oauth2_token is not None:
-            db.session.delete(oauth2_token)
+        if oauth2_client_token is not None:
+            db.session.delete(oauth2_client_token)
             db.session.commit()
 
         flash_success(_("Service disconnected successfully."))
@@ -300,7 +295,7 @@ def oauth2_authorize(provider):
         flash_danger(_("Error connecting service."))
         return redirect(url_for("settings.manage_services"))
 
-    create_oauth2_token(
+    create_oauth2_client_token(
         user=current_user,
         name=provider,
         access_token=token["access_token"],

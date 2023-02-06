@@ -344,11 +344,11 @@ def setup_permissions(object_name, object_id):
         raise ValueError(f"Object '{object_name}' with ID {object_id} does not exist.")
 
     permissions = {}
+
     for action, _ in model.Meta.permissions["actions"]:
         permission = Permission.create(
             action=action, object=object_name, object_id=object_id
         )
-
         permissions[action] = permission
 
     for name, actions in model.Meta.permissions["roles"]:

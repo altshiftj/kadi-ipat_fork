@@ -41,11 +41,11 @@ def test_csrf_session(monkeypatch, client, user_session):
         assert error_message not in response.data
 
 
-def test_csrf_api_access_token(monkeypatch, api_client, dummy_access_token):
+def test_csrf_api_access_token(monkeypatch, api_client, dummy_personal_token):
     """Test if CSRF protection using the API via an access token works correctly."""
     monkeypatch.setitem(current_app.config, "WTF_CSRF_ENABLED", True)
 
-    response = api_client(dummy_access_token).post(
+    response = api_client(dummy_personal_token).post(
         url_for("api.new_record"), json={"identifier": "test", "title": "test"}
     )
     check_api_response(response, status_code=201)

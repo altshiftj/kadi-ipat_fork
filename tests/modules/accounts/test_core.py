@@ -18,10 +18,10 @@ from kadi.modules.accounts.models import User
 
 
 def test_purge_user(
-    dummy_access_token,
     dummy_collection,
     dummy_file,
     dummy_group,
+    dummy_personal_token,
     dummy_record,
     dummy_template,
     dummy_upload,

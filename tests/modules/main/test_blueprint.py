@@ -26,10 +26,10 @@ from tests.utils import get_cookie
     [("/api/404", "get", 404), ("/api/records", "put", 405)],
 )
 def test_app_errorhandler_api_authenticated(
-    endpoint, method, status_code, api_client, dummy_access_token
+    endpoint, method, status_code, api_client, dummy_personal_token
 ):
     """Test if the app error handler works for authenticated API requests."""
-    response = getattr(api_client(dummy_access_token), method)(endpoint)
+    response = getattr(api_client(dummy_personal_token), method)(endpoint)
     check_api_response(response, status_code=status_code)
     # Check for any of the Flask-talisman headers.
     assert "Content-Security-Policy" in response.headers

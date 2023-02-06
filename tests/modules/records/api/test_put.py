@@ -26,8 +26,8 @@ def test_edit_file_data(
     status_code,
     monkeypatch,
     api_client,
-    dummy_access_token,
     dummy_file,
+    dummy_personal_token,
     dummy_record,
 ):
     """Test the "api.edit_file_data" endpoint."""
@@ -36,7 +36,7 @@ def test_edit_file_data(
     # The fact that the dummy file exceeds the quota already should not matter, since it
     # is replaced.
     response = initiate_upload(
-        api_client(dummy_access_token),
+        api_client(dummy_personal_token),
         url_for("api.edit_file_data", record_id=dummy_record.id, file_id=dummy_file.id),
         file_data=10 * b"x",
         replace_file=True,
@@ -54,11 +54,11 @@ def test_upload_chunk(
     status_code,
     monkeypatch,
     api_client,
-    dummy_access_token,
+    dummy_personal_token,
     dummy_record,
 ):
     """Test the "api.upload_chunk" endpoint."""
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
 
     response = initiate_upload(client, url_for("api.new_upload", id=dummy_record.id))
     data = response.get_json()

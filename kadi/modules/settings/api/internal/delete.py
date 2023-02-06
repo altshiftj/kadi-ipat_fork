@@ -18,17 +18,19 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_response
-from kadi.lib.api.models import AccessToken
+from kadi.lib.api.models import PersonalToken
 
 
-@bp.delete("/settings/access-tokens/<int:id>", v=None)
+@bp.delete("/settings/personal-tokens/<int:id>", v=None)
 @login_required
 @internal
-def remove_access_token(id):
-    """Remove an access token of the current user."""
-    token = current_user.access_tokens.filter(AccessToken.id == id).first_or_404()
+def remove_personal_token(id):
+    """Remove a personal token of the current user."""
+    personal_token = current_user.personal_tokens.filter(
+        PersonalToken.id == id
+    ).first_or_404()
 
-    db.session.delete(token)
+    db.session.delete(personal_token)
     db.session.commit()
 
     return json_response(204)

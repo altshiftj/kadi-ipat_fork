@@ -11,41 +11,18 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
 from flask import current_app
 from werkzeug.exceptions import default_exceptions
 from werkzeug.http import HTTP_STATUS_CODES
 
 from kadi.lib.api.core import check_access_token_scopes
-from kadi.lib.api.core import create_access_token
+from kadi.lib.api.core import create_personal_token
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
-from kadi.lib.api.models import AccessToken
-from kadi.lib.api.models import AccessTokenScope
-from kadi.lib.utils import utcnow
+from kadi.lib.api.models import PersonalToken
 from kadi.lib.web import url_for
 from tests.utils import check_api_response
-
-
-def test_create_access_token(db, dummy_user):
-    """Test if access tokens are created correctly."""
-    token = AccessToken.new_token()
-    access_token = create_access_token(
-        name="test",
-        user=dummy_user,
-        expires_at=utcnow(),
-        token=token,
-        scopes=["record.read", "collection.read"],
-    )
-    db.session.commit()
-
-    assert AccessToken.query.filter_by(name="test").one() == access_token
-    assert AccessToken.get_by_token(token) == access_token
-    assert access_token.is_expired
-    assert access_token.scopes.count() == 2
-    assert (
-        access_token.scopes.filter(AccessTokenScope.object == "record").one().action
-        == "read"
-    )
 
 
 def test_json_response():
@@ -85,51 +62,81 @@ def test_json_error_response():
     assert data["description"] == default_exceptions.get(404).description
 
 
-def test_check_access_token_scopes(new_access_token):
-    """Test if scopes of personal access tokens are checked correctly."""
-    full_access_token = new_access_token()
-    scoped_token = new_access_token(scopes=["record.read"])
+@pytest.mark.parametrize(
+    "scope,persisted_scope",
+    [
+        (None, None),
+        ("foo.bar", None),
+        ("record.read record.read", "record.read"),
+        ("  record.read  foo.bar  collection.read  ", "collection.read record.read"),
+    ],
+)
+def test_create_personal_token(scope, persisted_scope, db, dummy_user):
+    """Test if personal tokens are created correctly."""
+    token = PersonalToken.new_token()
+    personal_token = create_personal_token(
+        name="test", user=dummy_user, scope=scope, token=token
+    )
+    db.session.commit()
+
+    assert PersonalToken.query.filter_by(name="test").one() == personal_token
+    assert PersonalToken.get_by_token(token) == personal_token
+    assert personal_token.scope == persisted_scope
+
+
+def test_check_access_token_scopes(new_personal_token):
+    """Test if scopes of access tokens are checked correctly."""
 
     # Test without a request context.
     assert check_access_token_scopes("test.test")
 
-    # Test a token with full access.
-    with current_app.test_request_context(
-        headers={"Authorization": f"Bearer {full_access_token}"}
-    ):
+    # Test an access token with full access.
+    token = new_personal_token()
+
+    with current_app.test_request_context(headers={"Authorization": f"Bearer {token}"}):
         assert check_access_token_scopes("test.test")
 
-    # Test a scoped token.
-    with current_app.test_request_context(
-        headers={"Authorization": f"Bearer {scoped_token}"}
-    ):
+    # Test a scoped access token.
+    token = new_personal_token(scope="collection.read record.read")
+
+    with current_app.test_request_context(headers={"Authorization": f"Bearer {token}"}):
+        assert check_access_token_scopes("collection.read")
         assert check_access_token_scopes("record.read")
         assert check_access_token_scopes(
-            "record.read", "collection.read", operator="or"
+            "record.read", "collection.read", operator="and"
         )
+        assert check_access_token_scopes(
+            "record.read", "collection.read", "group.read", operator="or"
+        )
+
+        assert not check_access_token_scopes("template.read")
         assert not check_access_token_scopes("test.test")
-        assert not check_access_token_scopes("collection.read")
-        assert not check_access_token_scopes("record.read", "collection.read")
+        assert not check_access_token_scopes(
+            "template.read", "group.read", operator="or"
+        )
+        assert not check_access_token_scopes(
+            "record.read", "collection.read", "template.read", operator="and"
+        )
 
 
 def test_scopes_required(
-    api_client, client, dummy_record, new_access_token, user_session
+    api_client, client, dummy_record, new_personal_token, user_session
 ):
     """Test if the "scopes_required" decorator works correctly."""
     endpoint = url_for("api.get_record", id=dummy_record.id)
 
-    # Test the session without any token.
+    # Test the session without any access token.
     with user_session():
         response = client.get(endpoint)
         check_api_response(response)
 
-    # Test a token with full access.
-    token = new_access_token()
+    # Test an access token with full access.
+    token = new_personal_token()
     response = api_client(token).get(endpoint)
     check_api_response(response)
 
-    # Test a scoped token without access.
-    token = new_access_token(scopes=["collection.read"])
+    # Test a scoped access token without access.
+    token = new_personal_token(scope="collection.read")
     response = api_client(token).get(endpoint)
     data = response.get_json()
 
@@ -137,13 +144,13 @@ def test_scopes_required(
     assert data["description"] == "Access token has insufficient scope."
     assert data["scopes"] == ["record.read"]
 
-    # Test a scoped token with access.
-    token = new_access_token(scopes=["record.read"])
+    # Test a scoped access token with access.
+    token = new_personal_token(scope="record.read")
     response = api_client(token).get(endpoint)
     check_api_response(response)
 
 
-def test_internal(api_client, client, dummy_access_token, user_session):
+def test_internal(api_client, client, dummy_personal_token, user_session):
     """Test if the "internal" decorator works correctly."""
     endpoint = url_for("api.select_tags")
 
@@ -151,5 +158,5 @@ def test_internal(api_client, client, dummy_access_token, user_session):
         response = client.get(endpoint)
         check_api_response(response)
 
-    response = api_client(dummy_access_token).get(endpoint)
+    response = api_client(dummy_personal_token).get(endpoint)
     check_api_response(response, status_code=404)

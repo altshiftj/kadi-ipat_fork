@@ -25,7 +25,9 @@ def test_select_workflow_tools(client, user_session):
 
 
 @pytest.mark.parametrize("endpoint", ["get_workflows", "get_workflow_tools"])
-def test_get_workflow_endpoints(endpoint, api_client, dummy_access_token, dummy_record):
+def test_get_workflow_endpoints(
+    endpoint, api_client, dummy_personal_token, dummy_record
+):
     """Test the remaining "api.get_workflow*" endpoints."""
-    response = api_client(dummy_access_token).get(url_for(f"api.{endpoint}"))
+    response = api_client(dummy_personal_token).get(url_for(f"api.{endpoint}"))
     check_api_response(response)

@@ -350,8 +350,7 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
     :param user: The :class:`.User` who started the publication process.
     :param client: The OAuth2 client to use for authenticated requests together with the
         token.
-    :param token: The OAuth2 token to use for authenticated requests together with the
-        client.
+    :param token: The OAuth2 client token in a format usable by the client.
     :param task: A :class:`.Task` object that may be provided if this hook is executed
         in a background task. Can be used to check whether the publishing operation was
         canceled and to update the current progress of the operation via the task.

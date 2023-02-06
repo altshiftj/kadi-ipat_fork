@@ -148,8 +148,8 @@ def client(_app):
 def api_client(_app, clear_user):
     """Fixture to create a client for testing API request.
 
-    The client needs to be instantiated with an access token which will be used for all
-    subsequent requests.
+    The client needs to be instantiated with an access token value, which will be used
+    for all subsequent requests.
     """
 
     class _APIClient(FlaskClient):

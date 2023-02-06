@@ -28,9 +28,9 @@ def test_toggle_favorite_record(client, dummy_record, dummy_user, user_session):
         assert dummy_record.is_favorite(user=dummy_user)
 
 
-def test_edit_record(api_client, dummy_access_token, dummy_record):
+def test_edit_record(api_client, dummy_personal_token, dummy_record):
     """Test the "api.edit_record" endpoint."""
-    response = api_client(dummy_access_token).patch(
+    response = api_client(dummy_personal_token).patch(
         url_for("api.edit_record", id=dummy_record.id), json={"identifier": "test"}
     )
 
@@ -39,7 +39,7 @@ def test_edit_record(api_client, dummy_access_token, dummy_record):
 
 
 def test_edit_record_link(
-    api_client, dummy_access_token, dummy_record, dummy_user, new_record
+    api_client, dummy_personal_token, dummy_record, dummy_user, new_record
 ):
     """Test the "api.edit_record_link" endpoint."""
     record_link = create_record_link(
@@ -49,7 +49,7 @@ def test_edit_record_link(
         creator=dummy_user,
     )
 
-    response = api_client(dummy_access_token).patch(
+    response = api_client(dummy_personal_token).patch(
         url_for(
             "api.edit_record_link", record_id=dummy_record.id, link_id=record_link.id
         ),
@@ -61,11 +61,11 @@ def test_edit_record_link(
 
 
 def test_change_record_user_role(
-    api_client, db, dummy_access_token, dummy_record, dummy_user, new_user
+    api_client, db, dummy_personal_token, dummy_record, dummy_user, new_user
 ):
     """Test the "api.change_record_user_role" endpoint."""
     user = new_user()
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
     endpoint = url_for(
         "api.change_record_user_role", record_id=dummy_record.id, user_id=user.id
     )
@@ -84,10 +84,10 @@ def test_change_record_user_role(
 
 
 def test_change_record_group_role(
-    api_client, db, dummy_access_token, dummy_record, dummy_group
+    api_client, db, dummy_group, dummy_personal_token, dummy_record
 ):
     """Test the "api.change_record_group_role" endpoint."""
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
     endpoint = url_for(
         "api.change_record_group_role",
         record_id=dummy_record.id,
@@ -99,11 +99,11 @@ def test_change_record_group_role(
     )
 
 
-def test_edit_file_metadata(api_client, dummy_access_token, dummy_file, dummy_record):
+def test_edit_file_metadata(api_client, dummy_file, dummy_personal_token, dummy_record):
     """Test the "api.edit_file_metadata" endpoint."""
     new_name = "test"
 
-    response = api_client(dummy_access_token).patch(
+    response = api_client(dummy_personal_token).patch(
         url_for(
             "api.edit_file_metadata", record_id=dummy_record.id, file_id=dummy_file.id
         ),

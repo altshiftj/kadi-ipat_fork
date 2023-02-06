@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from kadi.lib.api.models import AccessToken
+from kadi.lib.api.models import PersonalToken
 from kadi.lib.utils import utcnow
 from kadi.lib.web import make_next_url
 from kadi.lib.web import url_for
@@ -32,50 +32,50 @@ def test_load_user_from_session(client, user_session):
 
 
 def test_load_user_from_request(
-    api_client, client, dummy_access_token, new_access_token
+    api_client, client, dummy_personal_token, new_personal_token
 ):
     """Test if loading a user from a request works correctly."""
 
-    # Test an API endpoint without a token using the regular client.
+    # Test an API endpoint without an access token using the regular client.
     response = client.get(url_for("api.index"))
     check_api_response(response, status_code=401)
 
-    # Test an API endpoint with an invalid token.
+    # Test an API endpoint with an invalid access token.
     response = api_client("test").get(url_for("api.index"))
     check_api_response(response, status_code=401)
 
-    # Test a non-API endpoint with a valid token.
-    response = api_client(dummy_access_token).get(url_for("main.index"))
+    # Test a non-API endpoint with a valid access token.
+    response = api_client(dummy_personal_token).get(url_for("main.index"))
     check_api_response(response, status_code=404)
 
-    # Test an API endpoint with a valid token.
-    response = api_client(dummy_access_token).get(url_for("api.index"))
+    # Test an API endpoint with a valid access token.
+    response = api_client(dummy_personal_token).get(url_for("api.index"))
     check_api_response(response)
 
-    # Test an API endpoint with an expired token.
-    expired_token = new_access_token(expires_at=utcnow())
+    # Test an API endpoint with an expired access token.
+    expired_token = new_personal_token(expires_at=utcnow())
     response = api_client(expired_token).get(url_for("api.index"))
 
     check_api_response(response, status_code=401)
     assert "Access token has expired." in response.get_json()["description"]
 
 
-def test_access_token_last_used(api_client, new_access_token):
-    """Test if the last used date of access tokens is updated correctly."""
+def test_personal_token_last_used(api_client, new_personal_token):
+    """Test if the last used date of personal tokens is updated correctly."""
     endpoint = url_for("api.index")
-    token = new_access_token()
-    access_token = AccessToken.get_by_token(token)
+    token = new_personal_token()
+    personal_token = PersonalToken.get_by_token(token)
 
-    assert access_token.last_used is None
-
-    api_client(token).get(endpoint)
-    last_used = access_token.last_used
-
-    assert last_used
+    assert personal_token.last_used is None
 
     api_client(token).get(endpoint)
+    last_used = personal_token.last_used
 
-    assert access_token.last_used > last_used
+    assert last_used is not None
+
+    api_client(token).get(endpoint)
+
+    assert personal_token.last_used > last_used
 
 
 def test_unauthorized(client, dummy_user, user_session):

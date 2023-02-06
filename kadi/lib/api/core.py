@@ -18,10 +18,8 @@ from flask import current_app
 from flask_login import current_user
 
 import kadi.lib.constants as const
-from .models import AccessToken
-from .models import AccessTokenScope
+from .models import PersonalToken
 from .utils import get_access_token_scopes
-from kadi.ext.db import db
 from kadi.lib.api.utils import get_access_token
 from kadi.lib.utils import compact_json
 from kadi.lib.web import get_apidoc_meta
@@ -90,90 +88,91 @@ def json_error_response(
     return json_response(status_code, body=body, headers=headers)
 
 
-def create_access_token(*, name, user=None, expires_at=None, token=None, scopes=None):
-    """Convenience function to create a new personal access token including its scopes.
+def create_personal_token(*, name, user=None, scope=None, expires_at=None, token=None):
+    """Convenience function to create a new personal token.
 
-    Uses :meth:`.AccessToken.create` to create the access token and also creates and
-    links all given scopes.
+    Uses :meth:`.PersonalToken.create` to create the personal token and ensures that
+    invalid scope values are filtered out.
 
-    :param user: The user the access token belongs to. Defaults to the current user.
-    :param name: The name of the access token.
-    :param expires_at: (optional) The expiration date of the access token.
-    :param token: (optional) The actual token. Defaults to a token created by
-        :meth:`.AccessToken.new_token`.
-    :param scopes: (optional) List of scopes in the form of ``"<object>.<action>"``.
-    :return: The created access token.
+    :param name: See :attr:`.PersonalToken.name`.
+    :param user: (optional) The user the personal token should belong to. Defaults to
+        the current user.
+    :param scope: (optional) See :attr:`.PersonalToken.scope`.
+    :param expires_at: (optional) See :attr:`.PersonalToken.expires_at`.
+    :param token: (optional) The actual token value. Defaults to a token created by
+        :meth:`.PersonalToken.new_token`.
+    :return: The created personal token.
     """
     user = user if user is not None else current_user
-    scopes = scopes if scopes is not None else []
 
-    access_token = AccessToken.create(
-        user=user, name=name, expires_at=expires_at, token=token
+    if scope is not None:
+        access_token_scopes = get_access_token_scopes()
+        valid_scopes = []
+
+        for scope_value in scope.split():
+            parts = scope_value.split(".", 1)
+
+            if len(parts) != 2:
+                continue
+
+            object_name, action = parts
+
+            if (
+                action in access_token_scopes.get(object_name, [])
+                and scope_value not in valid_scopes
+            ):
+                valid_scopes.append(scope_value)
+
+        if valid_scopes:
+            scope = " ".join(sorted(valid_scopes))
+        else:
+            scope = None
+
+    return PersonalToken.create(
+        user=user, name=name, scope=scope, expires_at=expires_at, token=token
     )
-    db.session.flush()
-
-    access_token_scopes = get_access_token_scopes()
-
-    for scope in scopes:
-        parts = scope.split(".", 1)
-        if len(parts) != 2:
-            continue
-
-        object_name, action = parts
-
-        if action in access_token_scopes.get(object_name, []):
-            AccessTokenScope.create(
-                access_token=access_token, object=object_name, action=action
-            )
-
-    return access_token
 
 
 def check_access_token_scopes(*scopes, operator="and"):
-    r"""Check if the current personal access token contains certain scopes.
+    r"""Check if the current access token contains certain scope values.
 
-    :param \*scopes: One or multiple scopes in the form of ``"<object>.<action>"``. See
-        :class:`.AccessTokenScope`.
-    :param operator: (optional) The operator the given scopes should be combined with.
-        One of ``"and"`` or ``"or"``.
-    :return: ``True`` if the access token either contains all required scopes, has full
-        access or the current request contains no valid access token at all, ``False``
-        otherwise or if the given operator is invalid.
+    :param \*scopes: One or multiple scope values to check in the form of
+        ``"<object>.<action>"``.
+    :param operator: (optional) The operator the given scope values should be combined
+        with. One of ``"and"`` or ``"or"``.
+    :return: ``True`` if the access token either contains all given scope values, has
+        full access or the current request contains no valid access token at all,
+        ``False`` otherwise or if the given operator is invalid.
     """
-    access_token = get_access_token()
-
-    # Either no access token is supplied in the current request or it has full access.
-    if access_token is None or access_token.scopes.count() == 0:
-        return True
-
-    access_token_scopes = access_token.scopes.with_entities(
-        AccessTokenScope.object, AccessTokenScope.action
-    ).all()
-
-    required_scopes = []
-    for scope in scopes:
-        required_scopes.append(tuple(scope.split(".", 1)))
-
-    valid_scopes = [scope in access_token_scopes for scope in required_scopes]
-
-    if (
-        operator not in ["and", "or"]
-        or (operator == "and" and not all(valid_scopes))
-        or (operator == "or" and not any(valid_scopes))
-    ):
+    if operator not in ["and", "or"]:
         return False
 
-    return True
+    access_token = get_access_token()
+
+    # Either no access token is supplied in the current request or it has full access
+    # (i.e. no scope).
+    if access_token is None or access_token.scope is None:
+        return True
+
+    current_scopes = access_token.scope.split()
+    valid_scopes = [scope in current_scopes for scope in scopes]
+
+    if (operator == "and" and all(valid_scopes)) or (
+        operator == "or" and any(valid_scopes)
+    ):
+        return True
+
+    return False
 
 
 def scopes_required(*scopes, operator="and"):
-    r"""Decorator to add required access token scopes to an API endpoint.
+    r"""Decorator to add required access token scope values to an API endpoint.
 
-    The scopes are only checked if the current request actually contains a valid
-    personal access token. Therefore, this decorator only makes sense for public API
-    endpoints that can be accessed using a token.
+    The scopes are only checked if the current request actually contains a valid access
+    token. Therefore, this decorator usually only makes sense for public API endpoints
+    that can be accessed by using an access token.
 
-    The scopes are also used when generating the API documentation.
+    The scope values are also used when generating the API documentation.
 
     **Example:**
 
@@ -217,9 +216,8 @@ def internal(func):
     The information about an endpoint being internal is also used when generating the
     API documentation.
 
-    Internal endpoints can only be accessed via the session, not via personal access
-    tokens. This is not to be confused with
-    :func:`kadi.lib.api.utils.is_internal_api_request`.
+    Internal endpoints can only be accessed via the session, not via access tokens. This
+    is not to be confused with :func:`kadi.lib.api.utils.is_internal_api_request`.
     """
     apidoc_meta = get_apidoc_meta(func)
     apidoc_meta[const.APIDOC_INTERNAL_KEY] = True

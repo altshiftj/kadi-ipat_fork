@@ -16,7 +16,7 @@ from collections import OrderedDict
 from flask_babel import lazy_gettext as _l
 
 
-# Additional access token scopes that are not tied to any resource permissions.
+# All additional access token scopes that are not tied to any resource permissions.
 ACCESS_TOKEN_SCOPES = {
     "user": ["read"],
     "misc": ["manage_trash"],

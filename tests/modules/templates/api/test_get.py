@@ -25,23 +25,23 @@ def test_select_templates(client, user_session):
         check_api_response(response)
 
 
-def test_get_templates(api_client, dummy_access_token):
+def test_get_templates(api_client, dummy_personal_token):
     """Test the "api.get_templates" endpoint."""
-    response = api_client(dummy_access_token).get(url_for("api.get_templates"))
+    response = api_client(dummy_personal_token).get(url_for("api.get_templates"))
     check_api_response(response)
 
 
-def test_get_template_by_identifier(api_client, dummy_access_token, dummy_template):
+def test_get_template_by_identifier(api_client, dummy_personal_token, dummy_template):
     """Test the "api.get_template_by_identifier" endpoint."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for("api.get_template_by_identifier", identifier=dummy_template.identifier)
     )
     check_api_response(response)
 
 
-def test_get_template_revision(api_client, dummy_access_token, dummy_template):
+def test_get_template_revision(api_client, dummy_personal_token, dummy_template):
     """Test the "api.get_template_revision" endpoint."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for(
             "api.get_template_revision",
             template_id=dummy_template.id,
@@ -74,10 +74,10 @@ def test_get_template_export(export_type, client, dummy_template, user_session):
     ],
 )
 def test_get_template_endpoints(
-    endpoint, api_client, dummy_access_token, dummy_template
+    endpoint, api_client, dummy_personal_token, dummy_template
 ):
     """Test the remaining "api.get_template*" endpoints."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for(f"api.{endpoint}", id=dummy_template.id)
     )
     check_api_response(response)

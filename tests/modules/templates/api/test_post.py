@@ -26,9 +26,9 @@ from tests.utils import check_api_response
     "template_type,template_data",
     [(TemplateType.RECORD, {}), (TemplateType.EXTRAS, [])],
 )
-def test_new_template(template_type, template_data, api_client, dummy_access_token):
+def test_new_template(template_type, template_data, api_client, dummy_personal_token):
     """Test the "api.new_template" endpoint."""
-    response = api_client(dummy_access_token).post(
+    response = api_client(dummy_personal_token).post(
         url_for("api.new_template"),
         json={
             "type": template_type,
@@ -43,10 +43,10 @@ def test_new_template(template_type, template_data, api_client, dummy_access_tok
 
 
 def test_add_template_user_role(
-    api_client, db, dummy_access_token, dummy_template, new_user
+    api_client, db, dummy_personal_token, dummy_template, new_user
 ):
     """Test the "api.add_template_user_role" endpoint."""
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
     endpoint = url_for("api.add_template_user_role", id=dummy_template.id)
 
     check_api_post_subject_resource_role(
@@ -55,10 +55,10 @@ def test_add_template_user_role(
 
 
 def test_add_template_group_role(
-    api_client, db, dummy_access_token, dummy_template, dummy_group
+    api_client, db, dummy_personal_token, dummy_template, dummy_group
 ):
     """Test the "api.add_template_group_role" endpoint."""
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
     endpoint = url_for("api.add_template_group_role", id=dummy_template.id)
 
     check_api_post_subject_resource_role(
@@ -66,11 +66,11 @@ def test_add_template_group_role(
     )
 
 
-def test_restore_template(api_client, dummy_access_token, dummy_template, dummy_user):
+def test_restore_template(api_client, dummy_personal_token, dummy_template, dummy_user):
     """Test the "api.restore_template" endpoint."""
     delete_template(dummy_template, user=dummy_user)
 
-    response = api_client(dummy_access_token).post(
+    response = api_client(dummy_personal_token).post(
         url_for("api.restore_template", id=dummy_template.id)
     )
 
@@ -78,11 +78,11 @@ def test_restore_template(api_client, dummy_access_token, dummy_template, dummy_
     assert dummy_template.state == TemplateState.ACTIVE
 
 
-def test_purge_template(api_client, dummy_access_token, dummy_template, dummy_user):
+def test_purge_template(api_client, dummy_personal_token, dummy_template, dummy_user):
     """Test the "api.purge_template" endpoint."""
     delete_template(dummy_template, user=dummy_user)
 
-    response = api_client(dummy_access_token).post(
+    response = api_client(dummy_personal_token).post(
         url_for("api.purge_template", id=dummy_template.id)
     )
 

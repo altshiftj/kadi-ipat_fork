@@ -57,7 +57,7 @@ class Template(
         """See :class:`.SearchableMixin`."""
 
         timestamp_exclude = ["collections"]
-        """See :class:`.StateTimestampMixin`."""
+        """See :class:`.BaseTimestampMixin`."""
 
         revision = ["identifier", "title", "description", "visibility", "data", "state"]
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""

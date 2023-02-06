@@ -25,9 +25,9 @@ def test_toggle_favorite_group(client, dummy_group, dummy_user, user_session):
         assert dummy_group.is_favorite(user=dummy_user)
 
 
-def test_edit_group(api_client, dummy_access_token, dummy_group):
+def test_edit_group(api_client, dummy_group, dummy_personal_token):
     """Test the "api.edit_group" endpoint."""
-    response = api_client(dummy_access_token).patch(
+    response = api_client(dummy_personal_token).patch(
         url_for("api.edit_group", id=dummy_group.id), json={"identifier": "test"}
     )
 
@@ -36,11 +36,11 @@ def test_edit_group(api_client, dummy_access_token, dummy_group):
 
 
 def test_change_group_member(
-    api_client, db, dummy_access_token, dummy_group, dummy_user, new_user
+    api_client, db, dummy_group, dummy_personal_token, dummy_user, new_user
 ):
     """Test the "api.change_group_member" endpoint."""
     user = new_user()
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
     endpoint = url_for(
         "api.change_group_member", group_id=dummy_group.id, user_id=user.id
     )

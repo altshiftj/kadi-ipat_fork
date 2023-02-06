@@ -59,15 +59,17 @@ def test_select_collections(client, user_session):
         check_api_response(response)
 
 
-def test_get_collections(api_client, dummy_access_token):
+def test_get_collections(api_client, dummy_personal_token):
     """Test the "api.get_collections" endpoint."""
-    response = api_client(dummy_access_token).get(url_for("api.get_collections"))
+    response = api_client(dummy_personal_token).get(url_for("api.get_collections"))
     check_api_response(response)
 
 
-def test_get_collection_by_identifier(api_client, dummy_access_token, dummy_collection):
+def test_get_collection_by_identifier(
+    api_client, dummy_collection, dummy_personal_token
+):
     """Test the "api.get_collection_by_identifier" endpoint."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for(
             "api.get_collection_by_identifier", identifier=dummy_collection.identifier
         )
@@ -75,9 +77,9 @@ def test_get_collection_by_identifier(api_client, dummy_access_token, dummy_coll
     check_api_response(response)
 
 
-def test_get_collection_revision(api_client, dummy_access_token, dummy_collection):
+def test_get_collection_revision(api_client, dummy_collection, dummy_personal_token):
     """Test the "api.get_collection_revision" endpoint."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for(
             "api.get_collection_revision",
             collection_id=dummy_collection.id,
@@ -116,10 +118,10 @@ def test_get_collection_export(export_type, client, dummy_collection, user_sessi
     ],
 )
 def test_get_collection_endpoints(
-    endpoint, api_client, dummy_access_token, dummy_collection
+    endpoint, api_client, dummy_collection, dummy_personal_token
 ):
     """Test the remaining "api.get_collection*" endpoints."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for(f"api.{endpoint}", id=dummy_collection.id)
     )
     check_api_response(response)

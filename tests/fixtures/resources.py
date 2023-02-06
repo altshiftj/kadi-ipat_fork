@@ -16,8 +16,8 @@ from io import BytesIO
 import pytest
 from PIL import Image
 
-from kadi.lib.api.core import create_access_token
-from kadi.lib.api.models import AccessToken
+from kadi.lib.api.core import create_personal_token
+from kadi.lib.api.models import PersonalToken
 from kadi.lib.licenses.models import License
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.security import hash_value
@@ -327,27 +327,35 @@ def dummy_template(db, dummy_user):
 
 
 @pytest.fixture
-def new_access_token(db, dummy_user):
-    """Fixture to create a factory for creating new access tokens."""
+def new_personal_token(db, dummy_user):
+    """Fixture to create a factory for creating new personal tokens.
 
-    def _new_token(user=None, name=None, token=None, **kwargs):
+    Note that instead of the personal token object, the actual token value will be
+    returned.
+    """
+
+    def _new_personal_token(user=None, name=None, token=None, **kwargs):
         user = user if user is not None else dummy_user
         name = name if name is not None else "token"
-        token = token if token is not None else AccessToken.new_token()
+        token = token if token is not None else PersonalToken.new_token()
 
-        create_access_token(user=user, name=name, token=token, **kwargs)
+        create_personal_token(user=user, name=name, token=token, **kwargs)
 
         db.session.commit()
         return token
 
-    return _new_token
+    return _new_personal_token
 
 
 @pytest.fixture
-def dummy_access_token(db, dummy_user):
-    """Fixture to create a dummy access token."""
-    token = AccessToken.new_token()
-    create_access_token(user=dummy_user, name="dummy-token", token=token)
+def dummy_personal_token(db, dummy_user):
+    """Fixture to create a dummy personal token.
+
+    Note that instead of the personal token object, the actual token value will be
+    returned.
+    """
+    token = PersonalToken.new_token()
+    create_personal_token(user=dummy_user, name="dummy-token", token=token)
 
     db.session.commit()
     return token

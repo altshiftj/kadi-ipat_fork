@@ -27,9 +27,9 @@ def test_toggle_favorite_template(client, dummy_template, dummy_user, user_sessi
         assert dummy_template.is_favorite(user=dummy_user)
 
 
-def test_edit_template(api_client, dummy_access_token, dummy_template):
+def test_edit_template(api_client, dummy_personal_token, dummy_template):
     """Test the "api.edit_template" endpoint."""
-    response = api_client(dummy_access_token).patch(
+    response = api_client(dummy_personal_token).patch(
         url_for("api.edit_template", id=dummy_template.id), json={"identifier": "test"}
     )
 
@@ -38,11 +38,11 @@ def test_edit_template(api_client, dummy_access_token, dummy_template):
 
 
 def test_change_template_user_role(
-    api_client, db, dummy_access_token, dummy_template, dummy_user, new_user
+    api_client, db, dummy_personal_token, dummy_template, dummy_user, new_user
 ):
     """Test the "api.change_template_user_role" endpoint."""
     user = new_user()
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
     endpoint = url_for(
         "api.change_template_user_role", template_id=dummy_template.id, user_id=user.id
     )
@@ -63,10 +63,10 @@ def test_change_template_user_role(
 
 
 def test_change_template_group_role(
-    api_client, db, dummy_access_token, dummy_group, dummy_template
+    api_client, db, dummy_group, dummy_personal_token, dummy_template
 ):
     """Test the "api.change_template_group_role" endpoint."""
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
     endpoint = url_for(
         "api.change_template_group_role",
         template_id=dummy_template.id,

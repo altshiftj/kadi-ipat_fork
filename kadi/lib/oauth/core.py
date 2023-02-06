@@ -17,7 +17,7 @@ from datetime import timezone
 
 from flask_login import current_user
 
-from .models import OAuth2Token
+from .models import OAuth2ClientToken
 from kadi.lib.db import update_object
 from kadi.lib.utils import utcnow
 
@@ -35,7 +35,7 @@ def _expiration_to_datetime(expires_at=None, expires_in=None):
     return expires_at_datetime
 
 
-def create_oauth2_token(
+def create_oauth2_client_token(
     *,
     name,
     access_token,
@@ -44,17 +44,17 @@ def create_oauth2_token(
     expires_at=None,
     expires_in=None,
 ):
-    """Create a new OAuth2 token.
+    """Create a new OAuth2 client token.
 
-    :param name: See :attr:`.OAuth2Token.name`.
-    :param access_token: See :attr:`.OAuth2Token.access_token`.
-    :param refresh_token: (optional) See :attr:`.OAuth2Token.refresh_token`.
-    :param user: (optional) The user the token should belong to. Defaults to the current
-        user.
-    :param expires_at: (optional) The expiration date and time of the access token as
-        Unix timestamp. Will be preferred if ``expires_in`` is also given.
+    :param name: See :attr:`.OAuth2ClientToken.name`.
+    :param access_token: See :attr:`.OAuth2ClientToken.access_token`.
+    :param refresh_token: (optional) See :attr:`.OAuth2ClientToken.refresh_token`.
+    :param user: (optional) The user the client token should belong to. Defaults to the
+        current user.
+    :param expires_at: (optional) The expiration date and time of the access token as a
+        Unix timestamp. Will be prioritized if ``expires_in`` is also given.
     :param expires_in: (optional) The lifetime of the access token in seconds.
-    :return: The created OAuth2 token.
+    :return: The created OAuth2 client token.
     """
     user = user if user is not None else current_user
 
@@ -62,7 +62,7 @@ def create_oauth2_token(
         expires_at=expires_at, expires_in=expires_in
     )
 
-    return OAuth2Token.create(
+    return OAuth2ClientToken.create(
         user=user,
         name=name,
         access_token=access_token,
@@ -71,19 +71,20 @@ def create_oauth2_token(
     )
 
 
-def update_oauth2_token(oauth2_token, expires_at=None, expires_in=None, **kwargs):
-    r"""Update an existing OAuth2 token.
+def update_oauth2_client_token(
+    oauth2_client_token, expires_at=None, expires_in=None, **kwargs
+):
+    r"""Update an existing OAuth2 client token.
 
-    :param oauth2_token: The OAuth2 token to update.
-    :param expires_at: (optional) The expiration date and time of the access token as
-        Unix timestamp. Will be preferred if ``expires_in`` is also given.
-    :param expires_in: (optional) The lifetime of the access token in seconds.
+    :param oauth2_client_token: The client token to update.
+    :param expires_at: (optional) See :func:`create_oauth2_client_token`.
+    :param expires_in: (optional) See :func:`create_oauth2_client_token`.
     :param \**kwargs: Keyword arguments that will be passed to
-        :func:`kadi.lib.db.update_object`.
+        :func:`kadi.lib.db.update_object`. See also :func:`create_oauth2_client_token`.
     """
     if expires_at is not None or expires_in is not None:
         kwargs["expires_at"] = _expiration_to_datetime(
             expires_at=expires_at, expires_in=expires_in
         )
 
-    update_object(oauth2_token, **kwargs)
+    update_object(oauth2_client_token, **kwargs)

@@ -111,23 +111,23 @@ def test_delete_user(client, dummy_user, user_session):
         assert dummy_user.state == UserState.DELETED
 
 
-def test_get_users(api_client, dummy_access_token):
+def test_get_users(api_client, dummy_personal_token):
     """Test the "api.get_users" endpoint."""
-    response = api_client(dummy_access_token).get(url_for("api.get_users"))
+    response = api_client(dummy_personal_token).get(url_for("api.get_users"))
     check_api_response(response)
 
 
-def test_get_current_user(api_client, dummy_access_token, dummy_user):
+def test_get_current_user(api_client, dummy_personal_token, dummy_user):
     """Test the "api.get_current_user" endpoint."""
-    response = api_client(dummy_access_token).get(url_for("api.get_current_user"))
+    response = api_client(dummy_personal_token).get(url_for("api.get_current_user"))
 
     check_api_response(response)
     assert response.get_json()["id"] == dummy_user.id
 
 
-def test_get_user_by_identity(api_client, dummy_access_token, dummy_user):
+def test_get_user_by_identity(api_client, dummy_personal_token, dummy_user):
     """Test the "api.get_user_by_identity" endpoint."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for(
             "api.get_user_by_identity",
             identity_type=dummy_user.identity.type,
@@ -154,9 +154,11 @@ def test_get_user_by_identity(api_client, dummy_access_token, dummy_user):
         ("get_user_groups", {"common": True}),
     ],
 )
-def test_get_user_endpoints(endpoint, args, api_client, dummy_access_token, dummy_user):
+def test_get_user_endpoints(
+    endpoint, args, api_client, dummy_personal_token, dummy_user
+):
     """Test the remaining "api.get_user*" endpoints."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for(f"api.{endpoint}", id=dummy_user.id, **args)
     )
     check_api_response(response)

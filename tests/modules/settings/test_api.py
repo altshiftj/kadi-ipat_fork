@@ -11,25 +11,27 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from kadi.lib.api.models import AccessToken
+from kadi.lib.api.models import PersonalToken
 from kadi.lib.web import url_for
 from tests.utils import check_api_response
 
 
-def test_get_access_tokens(client, user_session):
-    """Test the internal "api.get_access_tokens" endpoint."""
+def test_get_personal_tokens(client, user_session):
+    """Test the internal "api.get_personal_tokens" endpoint."""
     with user_session():
-        response = client.get(url_for("api.get_access_tokens"))
+        response = client.get(url_for("api.get_personal_tokens"))
         check_api_response(response)
 
 
-def test_remove_access_token(client, db, dummy_access_token, user_session):
-    """Test the internal "api.remove_access_token" endpoint."""
-    access_token = AccessToken.get_by_token(dummy_access_token)
+def test_remove_personal_token(client, db, dummy_personal_token, user_session):
+    """Test the internal "api.remove_personal_token" endpoint."""
+    personal_token = PersonalToken.get_by_token(dummy_personal_token)
 
     with user_session():
-        response = client.delete(url_for("api.remove_access_token", id=access_token.id))
+        response = client.delete(
+            url_for("api.remove_personal_token", id=personal_token.id)
+        )
         db.session.commit()
 
         check_api_response(response, status_code=204)
-        assert not AccessToken.query.all()
+        assert not PersonalToken.query.all()

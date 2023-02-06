@@ -65,7 +65,7 @@ def test_before_app_request_session(monkeypatch, client, dummy_user, user_sessio
 
 
 def test_before_app_request_api(
-    monkeypatch, api_client, dummy_access_token, dummy_user
+    monkeypatch, api_client, dummy_personal_token, dummy_user
 ):
     """Test the "before_app_request" handler using an access token."""
     endpoint = url_for("api.index")
@@ -74,7 +74,7 @@ def test_before_app_request_api(
     with monkeypatch.context() as m:
         m.setattr(dummy_user, "state", UserState.INACTIVE)
 
-        response = api_client(dummy_access_token).get(endpoint)
+        response = api_client(dummy_personal_token).get(endpoint)
 
         check_api_response(response, status_code=401)
         assert (
@@ -89,7 +89,7 @@ def test_before_app_request_api(
             True,
         )
 
-        response = api_client(dummy_access_token).get(endpoint)
+        response = api_client(dummy_personal_token).get(endpoint)
 
         check_api_response(response, status_code=401)
         assert (
@@ -100,7 +100,7 @@ def test_before_app_request_api(
     set_sys_config(const.SYS_CONFIG_TERMS_OF_USE, "Test")
     set_sys_config(const.SYS_CONFIG_ENFORCE_LEGALS, True)
 
-    response = api_client(dummy_access_token).get(endpoint)
+    response = api_client(dummy_personal_token).get(endpoint)
 
     check_api_response(response, status_code=401)
     assert "Please accept all legal notices." in response.get_json()["description"]

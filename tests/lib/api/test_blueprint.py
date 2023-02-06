@@ -19,19 +19,19 @@ from kadi.lib.web import url_for
 from tests.utils import check_api_response
 
 
-def test_api_versioning(api_client, client, dummy_access_token, user_session):
+def test_api_versioning(api_client, client, dummy_personal_token, user_session):
     """Test if API versioning works correctly."""
 
     # Test a versioned endpoint.
     endpoint = url_for("api.index")
 
-    response = api_client(dummy_access_token).get(url_for("api.index"))
+    response = api_client(dummy_personal_token).get(url_for("api.index"))
     check_api_response(response)
 
     for version in const.API_VERSIONS:
         endpoint = url_for(f"api.index_{version}")
 
-        response = api_client(dummy_access_token).get(endpoint)
+        response = api_client(dummy_personal_token).get(endpoint)
         check_api_response(response)
 
     # Test an unversioned endpoint.

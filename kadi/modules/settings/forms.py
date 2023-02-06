@@ -28,7 +28,7 @@ from wtforms.validators import Length
 from wtforms.validators import Optional
 
 import kadi.lib.constants as const
-from kadi.lib.api.models import AccessToken
+from kadi.lib.api.models import PersonalToken
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
@@ -188,15 +188,15 @@ class CustomizationPreferencesForm(BaseConfigForm):
         super().__init__(*args, user=user, **kwargs)
 
 
-class NewAccessTokenForm(KadiForm):
-    """A form for use in creating new access tokens."""
+class NewPersonalTokenForm(KadiForm):
+    """A form for use in creating new personal tokens."""
 
     name = StringField(
         _l("Name"),
         filters=[normalize],
         validators=[
             DataRequired(),
-            Length(max=AccessToken.Meta.check_constraints["name"]["length"]["max"]),
+            Length(max=PersonalToken.Meta.check_constraints["name"]["length"]["max"]),
         ],
     )
 
@@ -207,4 +207,18 @@ class NewAccessTokenForm(KadiForm):
         default=lambda: utcnow() + timedelta(days=28),
     )
 
+    scope = StringField(
+        _l("Scopes"),
+        description=_l(
+            "Scopes can restrict a token's access to specific resources or actions. If"
+            " no scopes are selected, full access is granted to the token."
+        ),
+    )
+
     submit = SubmitField(_l("Create token"))
+
+    def clear(self):
+        """Reset all relevant field data of this form to their default values."""
+        self.name.data = self.scope.data = ""
+        self.expires_at.data = self.expires_at.default()
+        self.expires_at.raw_data = None

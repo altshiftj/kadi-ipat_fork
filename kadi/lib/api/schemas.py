@@ -17,38 +17,27 @@ from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
 
 
-class AccessTokenScopeSchema(KadiSchema):
-    """Schema to represent access token scopes.
+class PersonalTokenSchema(KadiSchema):
+    """Schema to represent personal tokens.
 
-    See :class:`.AccessTokenScope`.
-    """
-
-    object = fields.String(dump_only=True)
-
-    action = fields.String(dump_only=True)
-
-
-class AccessTokenSchema(KadiSchema):
-    """Schema to represent personal access tokens.
-
-    See :class:`.AccessToken`.
+    See :class:`.PersonalToken`.
     """
 
     id = fields.Integer(dump_only=True)
 
     name = fields.String(dump_only=True)
 
-    created_at = fields.DateTime(dump_only=True)
+    scope = fields.String(dump_only=True)
 
     expires_at = fields.DateTime(dump_only=True)
 
-    is_expired = fields.Boolean(dump_only=True)
+    created_at = fields.DateTime(dump_only=True)
 
     last_used = fields.DateTime(dump_only=True)
 
-    scopes = fields.Nested(AccessTokenScopeSchema, many=True, dump_only=True)
+    is_expired = fields.Boolean(dump_only=True)
 
     _actions = fields.Method("_generate_actions")
 
     def _generate_actions(self, obj):
-        return {"remove": url_for("api.remove_access_token", id=obj.id)}
+        return {"remove": url_for("api.remove_personal_token", id=obj.id)}

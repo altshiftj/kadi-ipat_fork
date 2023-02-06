@@ -70,7 +70,7 @@ class Record(
         """See :class:`.SearchableMixin`."""
 
         timestamp_exclude = ["temporary_files", "uploads"]
-        """See :class:`.StateTimestampMixin`."""
+        """See :class:`.BaseTimestampMixin`."""
 
         revision = [
             "identifier",
@@ -415,7 +415,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         """See :class:`.SimpleReprMixin`."""
 
         timestamp_exclude = ["uploads"]
-        """See :class:`.StateTimestampMixin`."""
+        """See :class:`.BaseTimestampMixin`."""
 
         revision = ["name", "description", "size", "mimetype", "checksum", "state"]
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""

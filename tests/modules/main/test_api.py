@@ -113,9 +113,9 @@ def test_internal_endpoints(endpoint, client, user_session):
 
 def test_get_trash(
     api_client,
-    dummy_access_token,
     dummy_collection,
     dummy_group,
+    dummy_personal_token,
     dummy_record,
     dummy_template,
     dummy_user,
@@ -126,7 +126,7 @@ def test_get_trash(
     delete_record(dummy_record, user=dummy_user)
     delete_template(dummy_template, user=dummy_user)
 
-    response = api_client(dummy_access_token).get(url_for("api.get_trash"))
+    response = api_client(dummy_personal_token).get(url_for("api.get_trash"))
     resources = response.get_json()["items"]
 
     check_api_response(response)
@@ -140,7 +140,7 @@ def test_get_trash(
 @pytest.mark.parametrize(
     "endpoint", ["index", "get_info", "get_resource_roles", "get_tags", "get_licenses"]
 )
-def test_public_endpoints(endpoint, api_client, dummy_access_token):
+def test_public_endpoints(endpoint, api_client, dummy_personal_token):
     """Test all remaining public endpoints."""
-    response = api_client(dummy_access_token).get(url_for(f"api.{endpoint}"))
+    response = api_client(dummy_personal_token).get(url_for(f"api.{endpoint}"))
     check_api_response(response)

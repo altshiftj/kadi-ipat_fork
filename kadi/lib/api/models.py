@@ -20,8 +20,12 @@ from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import utcnow
 
 
-class AccessToken(SimpleReprMixin, db.Model):
-    """Model to represent personal access tokens."""
+class PersonalToken(SimpleReprMixin, db.Model):
+    """Model to represent personal tokens.
+
+    These kind of access tokens always belong to and are managed by a certain user, so
+    they may also be referred to as personal access tokens (PAT).
+    """
 
     class Meta:
         """Container to store meta class attributes."""
@@ -34,46 +38,45 @@ class AccessToken(SimpleReprMixin, db.Model):
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
-    __tablename__ = "access_token"
+    __tablename__ = "personal_token"
 
     __table_args__ = generate_check_constraints(Meta.check_constraints)
 
     id = db.Column(db.Integer, primary_key=True)
-    """The ID of the access token, auto incremented."""
+    """The ID of the personal token, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user the access token belongs to."""
+    """The ID of the user the personal token belongs to."""
 
     name = db.Column(db.Text, nullable=False)
-    """The name of the access token.
+    """The name of the personal token.
 
     Restricted to a maximum length of 150 characters.
     """
 
+    scope = db.Column(db.Text, nullable=True)
+    """The optional scope of the personal token.
+
+    Represented as a single string defining a list of space-delimited scope values.
+    """
+
     token_hash = db.Column(db.Text, index=True, nullable=False)
-    """The actual, hashed token."""
+    """The actual, hashed token value."""
 
     expires_at = db.Column(UTCDateTime, nullable=True)
-    """The optional date and time the token expires in."""
+    """The optional date and time the personal token expires in."""
 
     created_at = db.Column(UTCDateTime, default=utcnow, nullable=False)
-    """The date and time the token was created at."""
+    """The date and time the personal token was created at."""
 
     last_used = db.Column(UTCDateTime, nullable=True)
-    """The date and time the token was last used."""
+    """The date and time the personal token was last used."""
 
-    user = db.relationship("User", back_populates="access_tokens")
-
-    scopes = db.relationship(
-        "AccessTokenScope",
-        lazy="dynamic",
-        back_populates="access_token",
-        cascade="all, delete-orphan",
-    )
+    user = db.relationship("User", back_populates="personal_tokens")
 
     @property
     def is_expired(self):
-        """Check if the access token is expired."""
+        """Check if the personal token is expired."""
         if self.expires_at is not None:
             return self.expires_at < utcnow()
 
@@ -81,94 +84,52 @@ class AccessToken(SimpleReprMixin, db.Model):
 
     @staticmethod
     def new_token():
-        """Create a new random token.
+        """Create a new random token value.
 
-        :return: The generated token string.
+        :return: The generated token value.
         """
         return random_bytes()
 
     @staticmethod
     def hash_token(token):
-        """Create a secure hash of a token.
+        """Create a secure hash of a token value.
 
-        :param token: The token to hash.
-        :return: The calculated hash as a hexadecimal string.
+        :param token: The token value to hash.
+        :return: The calculated hash as a hexadecimal value.
         """
         return hash_value(token)
 
     @classmethod
     def get_by_token(cls, token):
-        """Get an access token object from the database using a token.
+        """Get a personal token from the database using a token value.
 
-        :param token: The token to search for.
-        :return: The access token object or ``None``.
+        :param token: The token value to search for.
+        :return: The personal token or ``None``.
         """
         token_hash = cls.hash_token(token)
         return cls.query.filter_by(token_hash=token_hash).first()
 
     @classmethod
-    def create(cls, *, user, name, expires_at=None, token=None):
-        """Create a new access token and add it to the database session.
+    def create(cls, *, user, name, scope=None, expires_at=None, token=None):
+        """Create a new personal token and add it to the database session.
 
-        :param user: The user the access token should belong to.
-        :param name: The access token's name.
-        :param expires_at: (optional) The access token's expiration date.
-        :param token: (optional) The actual token, which will be hashed before
-            persisting. Defaults to a token created by :meth:`new_token`.
-        :return: The new :class:`AccessToken` object.
+        :param user: The user the personal token should belong to.
+        :param name: The personal token's name.
+        :param scope: (optional) The personal token's scope.
+        :param expires_at: (optional) The personal token's expiration date.
+        :param token: (optional) The actual token value, which will be hashed before
+            persisting. Defaults to a token value created by :meth:`new_token`.
+        :return: The new :class:`PersonalToken` object.
         """
         token = token if token is not None else cls.new_token()
 
-        access_token = cls(
+        personal_token = cls(
             user=user,
             name=name,
-            token_hash=cls.hash_token(token),
+            scope=scope,
             expires_at=expires_at,
+            token_hash=cls.hash_token(token),
         )
-        db.session.add(access_token)
+        db.session.add(personal_token)
 
-        return access_token
-
-
-class AccessTokenScope(SimpleReprMixin, db.Model):
-    """Model to represent access token scopes."""
-
-    class Meta:
-        """Container to store meta class attributes."""
-
-        representation = ["id", "access_token_id", "object", "action"]
-        """See :class:`.SimpleReprMixin`."""
-
-    __tablename__ = "access_token_scope"
-
-    id = db.Column(db.Integer, primary_key=True)
-    """The ID of the scope, auto incremented."""
-
-    access_token_id = db.Column(
-        db.Integer, db.ForeignKey("access_token.id"), nullable=False
-    )
-    """The ID of the access token the scope belongs to."""
-
-    object = db.Column(db.Text, nullable=False)
-    """The object the action of the scope relates to."""
-
-    action = db.Column(db.Text, nullable=False)
-    """The action the scope allows to do related to its object."""
-
-    access_token = db.relationship("AccessToken", back_populates="scopes")
-
-    @classmethod
-    def create(cls, *, access_token, object, action):
-        """Create a new access token scope and add it to the database session.
-
-        :param access_token: The access token the scope should belong to.
-        :param object: The object of the scope.
-        :param action: The action of the scope.
-        :return: The new :class:`AccessTokenScope` object.
-        """
-        access_token_scope = cls(
-            access_token=access_token, object=object, action=action
-        )
-        db.session.add(access_token_scope)
-
-        return access_token_scope
+        return personal_token

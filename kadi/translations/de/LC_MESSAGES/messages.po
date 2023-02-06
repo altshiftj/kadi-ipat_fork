@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-01-31 16:06+0100\n"
+"POT-Creation-Date: 2023-02-06 12:51+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1540,9 +1540,6 @@ msgstr "Neues Template"
 msgid "Next file"
 msgstr "Nächste Datei"
 
-msgid "No access tokens."
-msgstr "Keine Access Tokens."
-
 msgid "No authentication providers have been configured."
 msgstr "Es wurden keine Authentifizierungsprovider konfiguiert."
 
@@ -1569,6 +1566,9 @@ msgstr "Keine Angaben gemacht."
 
 msgid "No members."
 msgstr "Keine Mitglieder."
+
+msgid "No personal access tokens."
+msgstr "Keine persönlichen Access Tokens."
 
 msgid "No preview available."
 msgstr "Keine Vorschau vorhanden."
@@ -1761,6 +1761,9 @@ msgstr "Zugriffsrechte"
 
 msgid "Persistent ID:"
 msgstr "Persistente ID:"
+
+msgid "Personal access tokens"
+msgstr "Persönliche Access Tokens"
 
 #, python-format
 msgid ""
@@ -2050,11 +2053,12 @@ msgid "Scopes"
 msgstr "Scopes"
 
 msgid ""
-"Scopes can optionally restrict a token's access to specific resources or "
-"actions."
+"Scopes can restrict a token's access to specific resources or actions. If"
+" no scopes are selected, full access is granted to the token."
 msgstr ""
-"Scopes können optional den Zugriff eines Tokens auf bestimmte Ressourcen "
-"oder Aktionen einschränken."
+"Scopes können den Zugriff eines Tokens auf bestimmte Ressourcen oder "
+"Aktionen beschränken. Wenn keine Scopes ausgewählt sind, wird dem Token "
+"der volle Zugriff gewährt."
 
 msgid "Search existing records"
 msgstr "Vorhandene Records suchen"

@@ -17,42 +17,54 @@ Using the API
 
 All API endpoints start with the ``/api`` prefix, e.g.
 ``http://kadi4mat.example.edu/api``. This prefix can optionally be followed by a
-version, e.g. ``/api/v1``. This way, an explicit API version to use can be specified,
-which may be useful to ensure that applications or scripts that make use of the API do
-not break in case backwards incompatible changes to the API are introduced. When
-omitting the explicit version, the latest (in development) version will always be used
-by default.
+version, e.g. ``/api/v1`` (see the next section for possible version values). This way,
+an explicit API version to use can be specified, which may be useful to ensure that
+applications or scripts that make use of the API do not break in case backwards
+incompatible changes to the API are introduced. When omitting the explicit version, the
+latest (in development) version will always be used by default.
 
 Using the API requires a suitable client that can send HTTP requests. Some examples
 include simple command line tools such as `curl <https://curl.se>`__, graphical tools
 such as `Postman <https://www.postman.com>`__ or any programming language that supports
 sending HTTP requests, either natively or through a third-party library, such as the
 popular `requests <https://requests.readthedocs.io/en/latest/>`__ library for Python.
-For some endpoints (namely, all endpoints supporting ``GET`` requests), the normal web
-browser can be used as well, which is an easy way to get accustomed to the API.
 
-While using the API via the browser simply requires being logged in, using it from
-another client generally requires creating a personal access token (PAT) first. Such a
-token can be created via the web interface in the menu found in *Settings > Access
-tokens* and will operate with the same permissions as the user who created the token.
-Besides specifying the name of the token, which becomes especially useful when managing
-multiple tokens, an expiration date can be set. This date can optionally be used to
-prohibit using the token beyond the specified date. If no date is given, the token will
-never expire. As another security feature, a token can be limited to one or multiple
-*scopes*. Scopes can restrict a token's access to specific resources or actions, i.e.
-some endpoints may not be usable at all or they may only return limited information
-about a resource. If no scopes are selected, the token will have full access by default.
+.. tip::
+    For some endpoints (namely, all endpoints supporting ``GET`` requests), the normal
+    web browser can be used as well by simply typing the corresponding URL in the
+    browser's address bar. This is an easy way to get accustomed to the API, however,
+    please note that this requires being logged in.
+
+Generally, using the API requires a suitable access token for authorization. The
+currently available token types are explained in the following sub-sections. Independent
+of token type, the actual token value has to be included as *bearer token* in an
+``Authorization`` HTTP header for each request that should use the token. In the end,
+the header should look like the following:
+
+.. code-block::
+
+    Authorization: Bearer <token>
+
+Without the header, including the valid access token, all endpoints will return a
+``401`` status code. See the later section about other common error status codes.
+
+Personal Access Tokens
+~~~~~~~~~~~~~~~~~~~~~~
+
+Personal access tokens (PATs) can be created via the web interface of Kadi4Mat in the
+menu found in *Settings > Access tokens*. Each token will operate with the same
+permissions as the user who created it. When creating the token, an expiration date can
+optionally be set, which will prohibit using the token beyond the specified date. If no
+date is given, the token will never expire. As another security measure, a token can be
+limited to one or multiple *scopes*. Scopes can restrict a token's access to specific
+resources or actions, i.e. some endpoints may not be usable at all or they may return
+limited information about a resource. If no scopes are selected, full access is granted
+to the token.
 
 .. warning::
-    It is generally recommended to limit the lifetime and scope of access tokens as much
-    as possible. In any case, access tokens should be treated like passwords, so make
-    sure to keep them safe.
-
-After the PAT has been created, it has to be included as bearer token in an
-``Authorization`` header for each request that should use the token. In the end, the
-header should look like the following: ``Authorization: Bearer <token>``. Without this
-header, including the valid PAT, all endpoints will return a ``401`` status code. See
-the later section about other common error status codes.
+    It is generally recommended to limit the lifetime and scope of PATs as much as
+    possible for the specific need of the token. In any case, PATs should be treated
+    like passwords, so make sure to keep them safe.
 
 Common request formats
 ----------------------

@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("settings.manage_tokens"), title=title %}
+  {% snippet "breadcrumb", url=url_for("settings.manage_personal_tokens"), title=title %}
 {% endblock %}
 
 {% block content %}
@@ -51,48 +51,17 @@
           <text-field class="col-lg-8" :field="{{ form.name }}"></text-field>
           <date-time-field class="col-lg-4" :field="{{ form.expires_at }}"></date-time-field>
         </div>
-        <div class="mb-4">
-          <collapse-item id="scopes" class="text-default" :is-collapsed="scopesCollapsed">
-            <strong>{% trans %}Scopes{% endtrans %}</strong>
-          </collapse-item>
-          <span class="text-muted ml-0 ml-lg-3 mt-2 mt-lg-0 d-block d-lg-inline">
-            <i class="fa-solid fa-circle-info"></i>
-            {% trans %}Scopes can optionally restrict a token's access to specific resources or actions.{% endtrans %}
-          </span>
-        </div>
-        <div id="scopes" class="collapse hide mb-4">
-          <div class="d-lg-flex justify-content-between">
-            <div :class="{'mt-4 mt-lg-0': index > 0}" v-for="(actions, object, index) in scopes" :key="object">
-              <input type="checkbox"
-                     class="align-middle"
-                     :id="object"
-                     :checked="allScopesChecked(object)"
-                     @click="checkAllScopes(object, $event)">
-              <label :for="object">
-                <strong>{$ object | capitalize $}</strong>
-              </label>
-              <div v-for="(actionModel, action) in actions" :key="`${object}.${action}`">
-                <input type="checkbox"
-                       class="align-middle"
-                       name="scopes"
-                       v-model="actionModel.checked"
-                       :id="`${object}.${action}`"
-                       :value="`${object}.${action}`">
-                <label :for="`${object}.${action}`">{$ action $}</label>
-              </div>
-            </div>
-          </div>
-        </div>
+        <scopes-field :field="{{ form.scope }}" :scopes="kadi.context.scopes"></scopes-field>
         <submit-field :field="{{ form.submit }}"></submit-field>
       </submission-form>
       <hr>
-      <dynamic-pagination endpoint="{{ url_for('api.get_access_tokens') }}"
-                          placeholder="{% trans %}No access tokens.{% endtrans %}"
+      <dynamic-pagination endpoint="{{ url_for('api.get_personal_tokens') }}"
+                          placeholder="{% trans %}No personal access tokens.{% endtrans %}"
                           :per-page="5"
                           ref="pagination">
         <template #default="props">
           <p>
-            <strong>{% trans %}Access tokens{% endtrans %}</strong>
+            <strong>{% trans %}Personal access tokens{% endtrans %}</strong>
             <span class="badge badge-pill badge-light text-muted border border-muted">{$ props.total $}</span>
           </p>
           <ul class="list-group" v-if="props.total > 0">
@@ -131,12 +100,8 @@
                   </span>
                 </div>
                 <div class="col-md-3 mb-2 mb-md-0">
-                  <div v-if="token.scopes.length > 0">
-                    <span v-for="(scope, index) in token.scopes" :key="`${scope.object}.${scope.action}`">
-                      {$ `${scope.object}.${scope.action}` $}<span v-if="index < token.scopes.length - 1">,</span>
-                    </span>
-                  </div>
-                  <span v-if="token.scopes.length === 0">
+                  <pre class="ws-pre-wrap mb-0" v-if="token.scope">{$ getTokenScopes(token) $}</pre>
+                  <span v-else>
                     <em>{% trans %}Full access{% endtrans %}</em>
                   </span>
                 </div>
@@ -171,11 +136,10 @@
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
-      data: {
-        scopes: {},
-        scopesCollapsed: true,
-      },
       methods: {
+        getTokenScopes(token) {
+          return token.scope.split(' ').join(', ');
+        },
         removeToken(token) {
           if (!window.confirm('{{ _("Are you sure you want to remove this token?") }}')) {
             return;
@@ -193,38 +157,6 @@
               token.disabled = false;
             });
         },
-        checkAllScopes(object, e) {
-          for (const action in this.scopes[object]) {
-            this.scopes[object][action].checked = e.target.checked;
-          }
-        },
-        allScopesChecked(object) {
-          for (const action in this.scopes[object]) {
-            if (!this.scopes[object][action].checked) {
-              return false;
-            }
-          }
-          return true;
-        },
-      },
-      mounted() {
-        const accessTokenScopes = kadi.context.access_token_scopes;
-        const currentScopes = kadi.context.current_scopes;
-        const scopes = {};
-
-        for (const object in accessTokenScopes) {
-          scopes[object] = {};
-
-          accessTokenScopes[object].forEach((action) => {
-            let checked = false;
-            if (currentScopes.includes(`${object}.${action}`)) {
-              checked = true;
-              this.scopesCollapsed = false;
-            }
-            scopes[object][action] = {checked};
-          });
-        }
-        this.scopes = scopes;
       },
     });
   </script>

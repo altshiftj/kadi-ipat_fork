@@ -51,7 +51,7 @@ class Group(
         """See :class:`.SearchableMixin`."""
 
         timestamp_exclude = ["permissions", "roles"]
-        """See :class:`.StateTimestampMixin`."""
+        """See :class:`.BaseTimestampMixin`."""
 
         revision = ["identifier", "title", "description", "visibility", "state"]
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""

@@ -29,7 +29,7 @@
                body='<i class="fa-solid fa-sliders"></i> {}'.format(_("Preferences")) %}
 
     {% snippet "nav_item",
-               url=url_for("settings.manage_tokens"),
+               url=url_for("settings.manage_personal_tokens"),
                body='<i class="fa-solid fa-key"></i> {}'.format(_("Access tokens")) %}
 
     {% if has_oauth2_providers() %}

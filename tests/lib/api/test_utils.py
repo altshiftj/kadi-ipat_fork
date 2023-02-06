@@ -14,7 +14,7 @@
 import pytest
 from flask import current_app
 
-from kadi.lib.api.models import AccessToken
+from kadi.lib.api.models import PersonalToken
 from kadi.lib.api.utils import get_access_token
 from kadi.lib.api.utils import get_api_version
 from kadi.lib.api.utils import is_api_request
@@ -67,27 +67,27 @@ def test_get_api_version(endpoint, version, client, user_session):
         assert get_api_version() == version
 
 
-def test_get_access_token(api_client, client, dummy_access_token):
-    """Test if the access token is retrieved correctly."""
+def test_get_access_token(api_client, client, dummy_personal_token):
+    """Test if access tokens are retrieved correctly."""
     assert get_access_token() is None
 
     with client:
         client.get(url_for("api.index"))
         assert get_access_token() is None
 
-    with api_client(dummy_access_token) as _api_client:
+    with api_client(dummy_personal_token) as _api_client:
         _api_client.get(url_for("api.index"))
         access_token = get_access_token()
 
-        assert access_token
-        assert access_token.token_hash == AccessToken.hash_token(dummy_access_token)
+        assert access_token is not None
+        assert access_token.token_hash == PersonalToken.hash_token(dummy_personal_token)
 
 
-def test_check_max_content_length(monkeypatch, api_client, dummy_access_token):
+def test_check_max_content_length(monkeypatch, api_client, dummy_personal_token):
     """Check if the maximum content length is handled correctly."""
     monkeypatch.setitem(current_app.config, "MAX_CONTENT_LENGTH", 1)
 
-    response = api_client(dummy_access_token).post(
+    response = api_client(dummy_personal_token).post(
         url_for("api.new_record"), json="test"
     )
     check_api_response(response, status_code=413)

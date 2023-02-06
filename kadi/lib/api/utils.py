@@ -23,7 +23,7 @@ from flask import has_request_context
 from flask import request
 
 import kadi.lib.constants as const
-from .models import AccessToken
+from .models import PersonalToken
 from kadi.ext.db import db
 from kadi.lib.cache import memoize_request
 from kadi.lib.db import get_class_by_tablename
@@ -154,7 +154,7 @@ def is_internal_api_request():
     An API request is marked as internal if it includes a query parameter ``_internal``
     with any value (e.g. ``"https://...?_internal=true"``). This can be useful for e.g.
     returning additional data that is only relevant for internal use. Note that it does
-    not matter whether the request uses the session or a personal access token.
+    not matter whether the request uses the session or an access token.
 
     :return: ``True`` if the request is internal, ``False`` otherwise.
     """
@@ -181,9 +181,10 @@ def get_api_version():
 
 @memoize_request
 def get_access_token():
-    """Get a personal access token from the current request.
+    """Get an access token from the current request.
 
-    The token has to be included as a "Bearer" token within an "Authorization" header.
+    Currently, this will always be a personal token. The token value has to be included
+    as a "Bearer" token within an "Authorization" header.
 
     :return: An access token object or ``None`` if no valid token can be found or no
         request context currently exists.
@@ -197,19 +198,19 @@ def get_access_token():
         parts = auth_header.split(None, 1)
 
         if len(parts) == 2 and parts[0].lower() == "bearer":
-            return AccessToken.get_by_token(parts[1])
+            return PersonalToken.get_by_token(parts[1])
 
     return None
 
 
 def get_access_token_scopes():
-    """Get all possible access token scopes.
+    """Get all available access token scopes.
 
-    The possible scopes are combined from all possible permissions (i.e. regular and
-    global actions) of the different resources and some additional scopes as defined in
+    The available scopes are combined from all resource permissions (specifically, all
+    regular and global actions) and some additional scopes as defined in
     :const:`kadi.lib.constants.ACCESS_TOKEN_SCOPES`.
 
-    :return: A dictionary mapping a scope's object to its respective actions.
+    :return: A dictionary mapping a scope's object to a list of respective actions.
     """
     scopes = deepcopy(const.ACCESS_TOKEN_SCOPES)
 
@@ -218,14 +219,17 @@ def get_access_token_scopes():
         permissions = rgetattr(model, "Meta.permissions")
 
         if permissions is not None:
-            scopes[object_name] = []
+            actions = []
 
             for action, _ in permissions.get("global_actions", []) + permissions.get(
                 "actions", []
             ):
-                scopes[object_name].append(action)
+                if action not in actions:
+                    actions.append(action)
 
-    return scopes
+            scopes[object_name] = actions
+
+    return OrderedDict(sorted(scopes.items()))
 
 
 def create_pagination_data(total, page, per_page, endpoint=None, **kwargs):

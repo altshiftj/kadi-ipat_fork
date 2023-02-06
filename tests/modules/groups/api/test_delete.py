@@ -38,9 +38,9 @@ def test_remove_group_role_rule(client, db, user_session, dummy_group):
         assert not RoleRule.query.all()
 
 
-def test_delete_group(api_client, dummy_access_token, dummy_group):
+def test_delete_group(api_client, dummy_group, dummy_personal_token):
     """Test the "api.delete_group" endpoint."""
-    response = api_client(dummy_access_token).delete(
+    response = api_client(dummy_personal_token).delete(
         url_for("api.delete_group", id=dummy_group.id)
     )
 
@@ -49,11 +49,11 @@ def test_delete_group(api_client, dummy_access_token, dummy_group):
 
 
 def test_remove_group_member(
-    api_client, db, dummy_access_token, dummy_group, dummy_user, new_user
+    api_client, db, dummy_group, dummy_personal_token, dummy_user, new_user
 ):
     """Test the "api.remove_group_member" endpoint."""
     user = new_user()
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
     endpoint = url_for(
         "api.remove_group_member", group_id=dummy_group.id, user_id=user.id
     )

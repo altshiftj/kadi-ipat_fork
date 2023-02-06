@@ -42,23 +42,23 @@ def test_select_groups(client, user_session):
         check_api_response(response)
 
 
-def test_get_groups(api_client, dummy_access_token):
+def test_get_groups(api_client, dummy_personal_token):
     """Test the "api.get_groups" endpoint."""
-    response = api_client(dummy_access_token).get(url_for("api.get_groups"))
+    response = api_client(dummy_personal_token).get(url_for("api.get_groups"))
     check_api_response(response)
 
 
-def test_get_group_by_identifier(api_client, dummy_access_token, dummy_group):
+def test_get_group_by_identifier(api_client, dummy_group, dummy_personal_token):
     """Test the "api.get_group_by_identifier" endpoint."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for("api.get_group_by_identifier", identifier=dummy_group.identifier)
     )
     check_api_response(response)
 
 
-def test_get_group_revision(api_client, dummy_access_token, dummy_group):
+def test_get_group_revision(api_client, dummy_group, dummy_personal_token):
     """Test the "api.get_group_revision" endpoint."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for(
             "api.get_group_revision",
             group_id=dummy_group.id,
@@ -79,9 +79,9 @@ def test_get_group_revision(api_client, dummy_access_token, dummy_group):
         "get_group_templates",
     ],
 )
-def test_get_group_endpoints(endpoint, api_client, dummy_access_token, dummy_group):
+def test_get_group_endpoints(endpoint, api_client, dummy_group, dummy_personal_token):
     """Test the remaining "api.get_group*" endpoints."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for(f"api.{endpoint}", id=dummy_group.id)
     )
     check_api_response(response)

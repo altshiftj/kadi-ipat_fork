@@ -15,10 +15,10 @@ from flask import get_flashed_messages
 from flask import json
 
 import kadi.lib.constants as const
-from kadi.lib.api.models import AccessToken
+from kadi.lib.api.models import PersonalToken
 from kadi.lib.config.core import get_user_config
-from kadi.lib.oauth.core import create_oauth2_token
-from kadi.lib.oauth.models import OAuth2Token
+from kadi.lib.oauth.core import create_oauth2_client_token
+from kadi.lib.oauth.models import OAuth2ClientToken
 from kadi.lib.web import url_for
 from tests.utils import check_view_response
 
@@ -89,9 +89,9 @@ def test_manage_preferences_customization(client, dummy_user, user_session):
         )
 
 
-def test_manage_tokens(client, user_session):
-    """Test the "settings.manage_tokens" endpoint."""
-    endpoint = url_for("settings.manage_tokens")
+def test_manage_personal_tokens(client, user_session):
+    """Test the "settings.manage_personal_tokens" endpoint."""
+    endpoint = url_for("settings.manage_personal_tokens")
 
     with user_session():
         response = client.get(endpoint)
@@ -100,7 +100,7 @@ def test_manage_tokens(client, user_session):
         response = client.post(endpoint, data={"name": "test"})
 
         check_view_response(response)
-        assert AccessToken.query.filter_by(name="test").one()
+        assert PersonalToken.query.filter_by(name="test").one()
 
 
 def test_manage_services(monkeypatch, client, db, dummy_user, user_session):
@@ -112,10 +112,10 @@ def test_manage_services(monkeypatch, client, db, dummy_user, user_session):
     provider_name = "test"
     endpoint = url_for("settings.manage_services")
 
-    create_oauth2_token(name=provider_name, access_token="test", user=dummy_user)
+    create_oauth2_client_token(name=provider_name, access_token="test", user=dummy_user)
     db.session.commit()
 
-    assert OAuth2Token.query.one()
+    assert OAuth2ClientToken.query.one()
 
     with user_session():
         response = client.get(endpoint)
@@ -125,7 +125,7 @@ def test_manage_services(monkeypatch, client, db, dummy_user, user_session):
         db.session.commit()
 
         check_view_response(response, status_code=302)
-        assert not OAuth2Token.query.all()
+        assert not OAuth2ClientToken.query.all()
 
 
 def test_oauth2_login(client, user_session):

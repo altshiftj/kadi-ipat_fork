@@ -19,9 +19,9 @@ from tests.modules.utils import check_api_delete_subject_resource_role
 from tests.utils import check_api_response
 
 
-def test_delete_collection(api_client, dummy_access_token, dummy_collection):
+def test_delete_collection(api_client, dummy_collection, dummy_personal_token):
     """Test the "api.delete_collection" endpoint."""
-    response = api_client(dummy_access_token).delete(
+    response = api_client(dummy_personal_token).delete(
         url_for("api.delete_collection", id=dummy_collection.id)
     )
 
@@ -30,13 +30,13 @@ def test_delete_collection(api_client, dummy_access_token, dummy_collection):
 
 
 def test_remove_collection_record(
-    api_client, db, dummy_access_token, dummy_collection, dummy_record, dummy_user
+    api_client, db, dummy_collection, dummy_personal_token, dummy_record, dummy_user
 ):
     """Test the "api.remove_collection_record" endpoint."""
     add_link(dummy_collection.records, dummy_record, user=dummy_user)
     db.session.commit()
 
-    response = api_client(dummy_access_token).delete(
+    response = api_client(dummy_personal_token).delete(
         url_for(
             "api.remove_collection_record",
             collection_id=dummy_collection.id,
@@ -50,14 +50,14 @@ def test_remove_collection_record(
 
 
 def test_remove_child_collection(
-    api_client, db, dummy_access_token, dummy_collection, dummy_user, new_collection
+    api_client, db, dummy_collection, dummy_personal_token, dummy_user, new_collection
 ):
     """Test the "api.remove_child_collection" endpoint."""
     collection = new_collection()
     link_collections(dummy_collection, collection, user=dummy_user)
     db.session.commit()
 
-    response = api_client(dummy_access_token).delete(
+    response = api_client(dummy_personal_token).delete(
         url_for(
             "api.remove_child_collection",
             collection_id=dummy_collection.id,
@@ -71,11 +71,11 @@ def test_remove_child_collection(
 
 
 def test_remove_collection_user_role(
-    api_client, db, dummy_access_token, dummy_collection, dummy_user, new_user
+    api_client, db, dummy_collection, dummy_personal_token, dummy_user, new_user
 ):
     """Test the "api.remove_collection_user_role" endpoint."""
     user = new_user()
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
     endpoint = url_for(
         "api.remove_collection_user_role",
         collection_id=dummy_collection.id,
@@ -98,10 +98,10 @@ def test_remove_collection_user_role(
 
 
 def test_remove_collection_group_role(
-    api_client, db, dummy_access_token, dummy_collection, dummy_group
+    api_client, db, dummy_collection, dummy_group, dummy_personal_token
 ):
     """Test the "api.remove_collection_group_role" endpoint."""
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
     endpoint = url_for(
         "api.remove_collection_group_role",
         collection_id=dummy_collection.id,

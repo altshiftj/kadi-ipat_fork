@@ -132,7 +132,7 @@ def test_qparam():
         _parametrized_func()
 
 
-def test_url_for(api_client, dummy_access_token):
+def test_url_for(api_client, dummy_personal_token):
     """Test if URLs are generated correctly."""
     base_url = (
         f"{current_app.config['PREFERRED_URL_SCHEME']}://"
@@ -146,7 +146,7 @@ def test_url_for(api_client, dummy_access_token):
     assert url_for("api.index_v1", _ignore_version=True) == f"{base_url}/api/v1"
 
     # Test the API versioning with a request context.
-    with api_client(dummy_access_token) as _api_client:
+    with api_client(dummy_personal_token) as _api_client:
         # Make a request to a non-versioned endpoint.
         _api_client.get(url_for("api.index"))
 

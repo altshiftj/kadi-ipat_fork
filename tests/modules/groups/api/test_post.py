@@ -19,9 +19,9 @@ from tests.modules.utils import check_api_post_subject_resource_role
 from tests.utils import check_api_response
 
 
-def test_new_group(api_client, dummy_access_token):
+def test_new_group(api_client, dummy_personal_token):
     """Test the "api.new_group" endpoint."""
-    response = api_client(dummy_access_token).post(
+    response = api_client(dummy_personal_token).post(
         url_for("api.new_group"), json={"identifier": "test", "title": "test"}
     )
 
@@ -29,19 +29,19 @@ def test_new_group(api_client, dummy_access_token):
     assert Group.query.filter_by(identifier="test").one()
 
 
-def test_add_group_member(api_client, db, dummy_access_token, dummy_group, new_user):
+def test_add_group_member(api_client, db, dummy_group, dummy_personal_token, new_user):
     """Test the "api.add_group_member" endpoint."""
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
     endpoint = url_for("api.add_group_member", id=dummy_group.id)
 
     check_api_post_subject_resource_role(db, client, endpoint, new_user(), dummy_group)
 
 
-def test_restore_group(api_client, dummy_access_token, dummy_group, dummy_user):
+def test_restore_group(api_client, dummy_group, dummy_personal_token, dummy_user):
     """Test the "api.restore_group" endpoint."""
     delete_group(dummy_group, user=dummy_user)
 
-    response = api_client(dummy_access_token).post(
+    response = api_client(dummy_personal_token).post(
         url_for("api.restore_group", id=dummy_group.id)
     )
 
@@ -49,11 +49,11 @@ def test_restore_group(api_client, dummy_access_token, dummy_group, dummy_user):
     assert dummy_group.state == GroupState.ACTIVE
 
 
-def test_purge_group(api_client, dummy_access_token, dummy_group, dummy_user):
+def test_purge_group(api_client, dummy_group, dummy_personal_token, dummy_user):
     """Test the "api.purge_group" endpoint."""
     delete_group(dummy_group, user=dummy_user)
 
-    response = api_client(dummy_access_token).post(
+    response = api_client(dummy_personal_token).post(
         url_for("api.purge_group", id=dummy_group.id)
     )
 

@@ -30,9 +30,9 @@ from tests.modules.utils import check_api_post_subject_resource_role
 from tests.utils import check_api_response
 
 
-def test_new_record(api_client, dummy_access_token):
+def test_new_record(api_client, dummy_personal_token):
     """Test the "api.new_record" endpoint."""
-    response = api_client(dummy_access_token).post(
+    response = api_client(dummy_personal_token).post(
         url_for("api.new_record"), json={"identifier": "test", "title": "test"}
     )
 
@@ -40,11 +40,11 @@ def test_new_record(api_client, dummy_access_token):
     assert Record.query.filter_by(identifier="test").one()
 
 
-def test_new_record_link(api_client, dummy_access_token, dummy_record, new_record):
+def test_new_record_link(api_client, dummy_personal_token, dummy_record, new_record):
     """Test the "api.new_record_link" endpoint."""
     record = new_record()
 
-    response = api_client(dummy_access_token).post(
+    response = api_client(dummy_personal_token).post(
         url_for("api.new_record_link", id=dummy_record.id),
         json={"name": "test", "record_to": {"id": record.id}},
     )
@@ -54,10 +54,10 @@ def test_new_record_link(api_client, dummy_access_token, dummy_record, new_recor
 
 
 def test_add_record_collection(
-    api_client, dummy_access_token, dummy_collection, dummy_record
+    api_client, dummy_collection, dummy_personal_token, dummy_record
 ):
     """Test the "api.add_record_collection" endpoint."""
-    response = api_client(dummy_access_token).post(
+    response = api_client(dummy_personal_token).post(
         url_for("api.add_record_collection", id=dummy_record.id),
         json={"id": dummy_collection.id},
     )
@@ -67,20 +67,20 @@ def test_add_record_collection(
 
 
 def test_add_record_user_role(
-    api_client, db, dummy_access_token, dummy_record, new_user
+    api_client, db, dummy_personal_token, dummy_record, new_user
 ):
     """Test the "api.add_record_user_role" endpoint."""
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
     endpoint = url_for("api.add_record_user_role", id=dummy_record.id)
 
     check_api_post_subject_resource_role(db, client, endpoint, new_user(), dummy_record)
 
 
 def test_add_record_group_role(
-    api_client, db, dummy_access_token, dummy_record, dummy_group
+    api_client, db, dummy_personal_token, dummy_record, dummy_group
 ):
     """Test the "api.add_record_group_role" endpoint."""
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
     endpoint = url_for("api.add_record_group_role", id=dummy_record.id)
 
     check_api_post_subject_resource_role(
@@ -88,11 +88,11 @@ def test_add_record_group_role(
     )
 
 
-def test_restore_record(api_client, dummy_access_token, dummy_record, dummy_user):
+def test_restore_record(api_client, dummy_personal_token, dummy_record, dummy_user):
     """Test the "api.restore_record" endpoint."""
     delete_record(dummy_record, user=dummy_user)
 
-    response = api_client(dummy_access_token).post(
+    response = api_client(dummy_personal_token).post(
         url_for("api.restore_record", id=dummy_record.id)
     )
 
@@ -100,11 +100,11 @@ def test_restore_record(api_client, dummy_access_token, dummy_record, dummy_user
     assert dummy_record.state == RecordState.ACTIVE
 
 
-def test_purge_record(api_client, dummy_access_token, dummy_record, dummy_user):
+def test_purge_record(api_client, dummy_personal_token, dummy_record, dummy_user):
     """Test the "api.purge_record" endpoint."""
     delete_record(dummy_record, user=dummy_user)
 
-    response = api_client(dummy_access_token).post(
+    response = api_client(dummy_personal_token).post(
         url_for("api.purge_record", id=dummy_record.id)
     )
 
@@ -114,13 +114,13 @@ def test_purge_record(api_client, dummy_access_token, dummy_record, dummy_user):
 
 @pytest.mark.parametrize("user_quota,status_code", [(10, 201), (5, 413)])
 def test_new_upload(
-    user_quota, status_code, monkeypatch, api_client, dummy_access_token, dummy_record
+    user_quota, status_code, monkeypatch, api_client, dummy_personal_token, dummy_record
 ):
     """Test the "api.new_upload" endpoint."""
     monkeypatch.setitem(current_app.config, "UPLOAD_USER_QUOTA", user_quota)
 
     response = initiate_upload(
-        api_client(dummy_access_token),
+        api_client(dummy_personal_token),
         url_for("api.new_upload", id=dummy_record.id),
         file_data=10 * b"x",
     )
@@ -140,13 +140,13 @@ def test_finish_upload(
     status_code,
     monkeypatch,
     api_client,
-    dummy_access_token,
+    dummy_personal_token,
     dummy_record,
 ):
     """Test the "api.finish_upload" endpoint."""
     monkeypatch.setitem(current_app.config, "UPLOAD_CHUNK_SIZE", 10)
 
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
 
     response = initiate_upload(
         client, url_for("api.new_upload", id=dummy_record.id), file_data=file_data
@@ -161,12 +161,12 @@ def test_finish_upload(
 
 @pytest.mark.parametrize("user_quota,status_code", [(10, 201), (5, 413)])
 def test_direct_upload(
-    user_quota, status_code, monkeypatch, api_client, dummy_access_token, dummy_record
+    user_quota, status_code, monkeypatch, api_client, dummy_personal_token, dummy_record
 ):
     """Test the general behavior of the "api.upload_file" endpoint."""
     monkeypatch.setitem(current_app.config, "UPLOAD_USER_QUOTA", user_quota)
 
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
 
     response = upload_file(
         client, url_for("api.upload_file", id=dummy_record.id), file_data=10 * b"x"
@@ -179,12 +179,12 @@ def test_direct_upload_replace_file(
     replace_file,
     status_code,
     api_client,
-    dummy_access_token,
     dummy_file,
+    dummy_personal_token,
     dummy_record,
 ):
     """Test the "api.upload_file" endpoint when replacing files."""
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
 
     response = upload_file(
         client,
@@ -208,12 +208,12 @@ def test_direct_upload_complete_file_upload(
     checksum,
     description,
     api_client,
-    dummy_access_token,
     dummy_file,
+    dummy_personal_token,
     dummy_record,
 ):
     """Test the "api.upload_file" endpoint when completing invalid uploads."""
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
 
     response = upload_file(
         client,
@@ -276,7 +276,7 @@ def test_direct_upload_form(
     fields,
     status_code,
     api_client,
-    dummy_access_token,
+    dummy_personal_token,
     dummy_record,
 ):
     """Test the general form handling of the "api.upload_file" endpoint."""
@@ -292,7 +292,7 @@ def test_direct_upload_form(
     }
     form_data = OrderedDict([(field, default_form_data[field]) for field in fields])
 
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
 
     response = client.post(
         url_for("api.upload_file", id=dummy_record.id),

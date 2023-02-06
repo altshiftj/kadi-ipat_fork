@@ -76,13 +76,13 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
             "revisions",
             "tasks",
             "notifications",
-            "access_tokens",
-            "oauth2_tokens",
+            "personal_tokens",
+            "oauth2_client_tokens",
             "config_items",
             "permissions",
             "roles",
         ]
-        """See :class:`.SimpleTimestampMixin`."""
+        """See :class:`.BaseTimestampMixin`."""
 
         check_constraints = {
             "about": {"length": {"max": 10_000}},
@@ -204,15 +204,15 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
         cascade="all, delete-orphan",
     )
 
-    access_tokens = db.relationship(
-        "AccessToken",
+    personal_tokens = db.relationship(
+        "PersonalToken",
         lazy="dynamic",
         back_populates="user",
         cascade="all, delete-orphan",
     )
 
-    oauth2_tokens = db.relationship(
-        "OAuth2Token",
+    oauth2_client_tokens = db.relationship(
+        "OAuth2ClientToken",
         lazy="dynamic",
         back_populates="user",
         cascade="all, delete-orphan",

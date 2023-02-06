@@ -138,22 +138,22 @@ def test_select_endpoints(endpoint, client, user_session):
         check_api_response(response)
 
 
-def test_get_records(api_client, dummy_access_token):
+def test_get_records(api_client, dummy_personal_token):
     """Test the "api.get_records" endpoint."""
-    response = api_client(dummy_access_token).get(url_for("api.get_records"))
+    response = api_client(dummy_personal_token).get(url_for("api.get_records"))
     check_api_response(response)
 
 
-def test_get_record_by_identifier(api_client, dummy_access_token, dummy_record):
+def test_get_record_by_identifier(api_client, dummy_personal_token, dummy_record):
     """Test the "api.get_record_by_identifier" endpoint."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for("api.get_record_by_identifier", identifier=dummy_record.identifier)
     )
     check_api_response(response)
 
 
 def test_get_record_link(
-    api_client, dummy_access_token, dummy_record, dummy_user, new_record
+    api_client, dummy_personal_token, dummy_record, dummy_user, new_record
 ):
     """Test the "api.get_record_link" endpoint."""
     record_link = create_record_link(
@@ -163,7 +163,7 @@ def test_get_record_link(
         creator=dummy_user,
     )
 
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for(
             "api.get_record_link", record_id=dummy_record.id, link_id=record_link.id
         )
@@ -171,9 +171,9 @@ def test_get_record_link(
     check_api_response(response)
 
 
-def test_get_record_revision(api_client, dummy_access_token, dummy_record):
+def test_get_record_revision(api_client, dummy_personal_token, dummy_record):
     """Test the "api.get_record_revision" endpoint."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for(
             "api.get_record_revision",
             record_id=dummy_record.id,
@@ -211,34 +211,34 @@ def test_get_record_export(export_type, client, dummy_record, user_session):
     ],
 )
 def test_get_record_endpoints(
-    endpoint, args, api_client, dummy_access_token, dummy_record
+    endpoint, args, api_client, dummy_personal_token, dummy_record
 ):
     """Test the remaining "api.get_record*" endpoints."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for(f"api.{endpoint}", id=dummy_record.id, **args)
     )
     check_api_response(response)
 
 
-def test_get_files(api_client, dummy_access_token, dummy_record):
+def test_get_files(api_client, dummy_personal_token, dummy_record):
     """Test the "api.get_files" endpoint."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for("api.get_files", id=dummy_record.id)
     )
     check_api_response(response)
 
 
-def test_get_file(api_client, dummy_access_token, dummy_file, dummy_record):
+def test_get_file(api_client, dummy_file, dummy_personal_token, dummy_record):
     """Test the "api.get_file" endpoint."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for("api.get_file", record_id=dummy_record.id, file_id=dummy_file.id)
     )
     check_api_response(response)
 
 
-def test_get_file_by_name(api_client, dummy_access_token, dummy_file, dummy_record):
+def test_get_file_by_name(api_client, dummy_file, dummy_personal_token, dummy_record):
     """Test the "api.get_file_by_name" endpoint."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for(
             "api.get_file_by_name", record_id=dummy_record.id, filename=dummy_file.name
         )
@@ -246,35 +246,35 @@ def test_get_file_by_name(api_client, dummy_access_token, dummy_file, dummy_reco
     check_api_response(response)
 
 
-def test_download_file(api_client, dummy_access_token, dummy_file, dummy_record):
+def test_download_file(api_client, dummy_file, dummy_personal_token, dummy_record):
     """Test the "api.download_file" endpoint."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for("api.download_file", record_id=dummy_record.id, file_id=dummy_file.id)
     )
     check_api_response(response, content_type="image/jpeg")
     response.close()
 
 
-def test_download_files(api_client, dummy_access_token, dummy_record):
+def test_download_files(api_client, dummy_personal_token, dummy_record):
     """Test the "api.download_files" endpoint."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for("api.download_files", id=dummy_record.id)
     )
     check_api_response(response, content_type="application/zip")
     response.close()
 
 
-def test_get_file_revisions(api_client, dummy_access_token, dummy_record):
+def test_get_file_revisions(api_client, dummy_personal_token, dummy_record):
     """Test the "api.get_file_revisions" endpoint."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for("api.get_file_revisions", id=dummy_record.id)
     )
     check_api_response(response)
 
 
-def test_get_file_revision(api_client, dummy_access_token, dummy_file, dummy_record):
+def test_get_file_revision(api_client, dummy_file, dummy_personal_token, dummy_record):
     """Test the "api.get_file_revision" endpoint."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for(
             "api.get_file_revision",
             record_id=dummy_record.id,
@@ -284,17 +284,17 @@ def test_get_file_revision(api_client, dummy_access_token, dummy_file, dummy_rec
     check_api_response(response)
 
 
-def test_get_uploads(api_client, dummy_access_token, dummy_record):
+def test_get_uploads(api_client, dummy_personal_token, dummy_record):
     """Test the "api.get_uploads" endpoint."""
-    response = api_client(dummy_access_token).get(
+    response = api_client(dummy_personal_token).get(
         url_for("api.get_uploads", id=dummy_record.id)
     )
     check_api_response(response)
 
 
-def test_get_upload_status(api_client, dummy_access_token, dummy_record):
+def test_get_upload_status(api_client, dummy_personal_token, dummy_record):
     """Test the "api.get_upload_status" endpoint."""
-    client = api_client(dummy_access_token)
+    client = api_client(dummy_personal_token)
     file_data = 10 * b"x"
 
     response = initiate_upload(
