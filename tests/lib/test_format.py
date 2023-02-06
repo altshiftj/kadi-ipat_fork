@@ -47,12 +47,17 @@ def test_duration(value, result):
     [
         (0, "0 Bytes"),
         (1, "1 Byte"),
-        ("150.5", "150 Bytes"),
-        (const.ONE_KB, "1.0 kB"),
-        (const.ONE_MB, "1.0 MB"),
-        (const.ONE_GB, "1.0 GB"),
-        (const.ONE_TB, "1.0 TB"),
-        (1e10 * const.ONE_TB, f"{1e10 / 1e3} PB"),
+        (1.5, "1 Byte"),
+        ("2.5", "2 Bytes"),
+        (const.ONE_KB, "1 kB"),
+        (1.5 * const.ONE_KB, "1.5 kB"),
+        (1.54 * const.ONE_KB, "1.5 kB"),
+        (1.55 * const.ONE_KB, "1.6 kB"),
+        (1.56 * const.ONE_KB, "1.6 kB"),
+        (10 * const.ONE_MB, "10 MB"),
+        (100 * const.ONE_GB, "100 GB"),
+        (const.ONE_TB, "1 TB"),
+        (1500 * 1000 * const.ONE_TB, "1,500 PB"),
     ],
 )
 def test_filesize(value, result):

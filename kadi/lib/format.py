@@ -13,6 +13,7 @@
 # limitations under the License.
 from datetime import timezone
 
+from flask_babel import format_decimal
 from flask_babel import gettext as _
 
 from kadi.lib.utils import utcnow
@@ -21,7 +22,8 @@ from kadi.lib.utils import utcnow
 def duration(seconds):
     """Create a human-readable, translated duration string from an amount of seconds.
 
-    Translations are only supported when having an active request context.
+    Note that locale-aware translations are only supported when having an active request
+    context.
 
     :param seconds: The amount of seconds.
     :return: The formatted duration string.
@@ -47,6 +49,7 @@ def duration(seconds):
 
         if current_value > 0:
             unit = singular
+
             if current_value > 1:
                 unit = plural
 
@@ -58,29 +61,33 @@ def duration(seconds):
 
 
 def filesize(num_bytes):
-    """Create a human-readable file size from a given amount of bytes.
+    """Create a human-readable, localized file size from a given amount of bytes.
 
-    Based on Jinja's ``filesizeformat`` filter.
+    Based on Jinja's ``filesizeformat`` filter. Note that locale-aware localization is
+    only supported when having an active request context.
 
-    :param num_bytes: The amount of bytes.
+    :param num_bytes: The amount of bytes as a string or number.
     :return: The formatted file size string.
     """
-    num_bytes = float(num_bytes)
+    num_bytes = int(float(num_bytes))
     base = 1_000
-    prefixes = ["kB", "MB", "GB", "TB", "PB"]
 
     if num_bytes == 1:
         return "1 Byte"
+
     if num_bytes < base:
-        return f"{int(num_bytes)} Bytes"
+        return f"{num_bytes} Bytes"
 
     unit = 1
-    for i, prefix in enumerate(prefixes):
-        unit = base ** (i + 2)
-        if num_bytes < unit:
-            return f"{base * num_bytes / unit:.1f} {prefix}"
 
-    return f"{base * num_bytes / unit:.1f} {prefixes[-1]}"
+    for i, prefix in enumerate(["kB", "MB", "GB", "TB", "PB"]):
+        unit = base ** (i + 2)
+
+        if num_bytes < unit:
+            break
+
+    formatted_size = format_decimal(f"{base * num_bytes / unit:.1f}")
+    return f"{formatted_size} {prefix}"
 
 
 def timestamp(date_time=None, include_micro=False):

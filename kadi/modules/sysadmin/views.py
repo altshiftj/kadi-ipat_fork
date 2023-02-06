@@ -14,6 +14,7 @@
 from flask import redirect
 from flask import render_template
 from flask import request
+from flask_babel import format_number
 from flask_babel import gettext as _
 from flask_login import current_user
 
@@ -54,6 +55,23 @@ from kadi.modules.templates.models import TemplateState
 @sysadmin_required
 def view_information():
     """Page for sysadmins to view general information."""
+    num_users = User.query.filter(
+        User.state == UserState.ACTIVE,
+        User.new_user_id.is_(None),
+    ).count()
+    num_records = Record.query.filter(
+        Record.state == RecordState.ACTIVE,
+    ).count()
+    num_collections = Collection.query.filter(
+        Collection.state == CollectionState.ACTIVE,
+    ).count()
+    num_templates = Template.query.filter(
+        Template.state == TemplateState.ACTIVE,
+    ).count()
+    num_groups = Group.query.filter(
+        Group.state == GroupState.ACTIVE,
+    ).count()
+
     files_query = File.query.filter(File.state == FileState.ACTIVE)
     local_file_size = (
         files_query.filter(File.storage_type == const.STORAGE_TYPE_LOCAL)
@@ -63,23 +81,12 @@ def view_information():
     )
 
     stats = {
-        "num_users": User.query.filter(
-            User.state == UserState.ACTIVE,
-            User.new_user_id.is_(None),
-        ).count(),
-        "num_records": Record.query.filter(
-            Record.state == RecordState.ACTIVE,
-        ).count(),
-        "num_collections": Collection.query.filter(
-            Collection.state == CollectionState.ACTIVE,
-        ).count(),
-        "num_templates": Template.query.filter(
-            Template.state == TemplateState.ACTIVE,
-        ).count(),
-        "num_groups": Group.query.filter(
-            Group.state == GroupState.ACTIVE,
-        ).count(),
-        "num_files": files_query.count(),
+        "num_users": format_number(num_users),
+        "num_records": format_number(num_records),
+        "num_collections": format_number(num_collections),
+        "num_templates": format_number(num_templates),
+        "num_groups": format_number(num_groups),
+        "num_files": format_number(files_query.count()),
         "local_file_size": filesize(local_file_size),
     }
 
@@ -88,9 +95,7 @@ def view_information():
         title=_("Information"),
         version=__version__,
         stats=stats,
-        js_context={
-            "get_latest_version_endpoint": url_for("api.get_latest_version"),
-        },
+        js_context={"get_latest_version_endpoint": url_for("api.get_latest_version")},
     )
 
 
