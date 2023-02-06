@@ -143,15 +143,15 @@ def sanitize_address(addr, encoding):
             token, rest = parser.get_mailbox(addr)
         except (HeaderParseError, ValueError, IndexError) as e:
             raise ValueError(f'Invalid address "{addr}"') from e
-        else:
-            if rest:
-                # The entire email address must be parsed.
-                raise ValueError(
-                    f'Invalid address; only {token} could be parsed from "{addr}"'
-                )
-            nm = token.display_name or ""
-            localpart = token.local_part
-            domain = token.domain or ""
+
+        if rest:
+            # The entire email address must be parsed.
+            raise ValueError(
+                f'Invalid address; only {token} could be parsed from "{addr}"'
+            )
+        nm = token.display_name or ""
+        localpart = token.local_part
+        domain = token.domain or ""
     else:
         nm, address = addr
         localpart, domain = address.rsplit("@", 1)

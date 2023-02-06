@@ -1,8 +1,9 @@
 [MESSAGES CONTROL]
 disable =
   attribute-defined-outside-init,
+  bad-mcs-classmethod-argument,
   bare-except,
-  broad-except,
+  broad-exception-caught,
   consider-using-f-string,
   cyclic-import,
   duplicate-code,
