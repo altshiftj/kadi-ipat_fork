@@ -293,7 +293,7 @@ export default {
       let opacity = 0;
 
       if (this.excludedTypes.includes(type)) {
-        kadi.utils.removeFromList(this.excludedTypes, type);
+        kadi.utils.removeFromArray(this.excludedTypes, type);
         opacity = 1;
       } else {
         this.excludedTypes.push(type);

@@ -58,7 +58,7 @@ export default {
     handleValidData(invalidFlagVar, warningMessageVar) {
       if (this[invalidFlagVar]) {
         this[invalidFlagVar] = false;
-        kadi.utils.removeFromList(this.errors, this[warningMessageVar]);
+        kadi.utils.removeFromArray(this.errors, this[warningMessageVar]);
       }
     },
     validateMinMaxLength(data) {

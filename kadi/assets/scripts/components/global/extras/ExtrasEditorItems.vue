@@ -161,7 +161,7 @@ export default {
       }
     },
     removeExtra(extra, createCheckpoint = true) {
-      kadi.utils.removeFromList(this.extras, extra);
+      kadi.utils.removeFromArray(this.extras, extra);
 
       if (createCheckpoint) {
         this.$emit('save-checkpoint');

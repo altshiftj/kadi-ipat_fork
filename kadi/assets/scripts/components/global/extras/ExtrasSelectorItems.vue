@@ -63,7 +63,7 @@ export default {
   methods: {
     checkExtra(extra, checked, disable = false) {
       let extras = extra;
-      if (!Array.isArray(extras)) {
+      if (!kadi.utils.isArray(extras)) {
         extras = [extras];
       }
 

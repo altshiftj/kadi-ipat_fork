@@ -320,7 +320,7 @@ export default {
 
         // In case we can't continue with any nested values, just break out of the loop, even if not all keys were
         // processed yet.
-        if (!Array.isArray(currentExtras)) {
+        if (!kadi.utils.isArray(currentExtras)) {
           break;
         }
       }

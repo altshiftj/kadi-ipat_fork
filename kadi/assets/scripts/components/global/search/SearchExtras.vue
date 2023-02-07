@@ -286,7 +286,7 @@ export default {
     try {
       const queries = JSON.parse(this.queryString);
 
-      if (Array.isArray(queries) && queries.length > 0) {
+      if (kadi.utils.isArray(queries) && queries.length > 0) {
         queries.forEach((query) => this.addQuery(query));
       } else {
         this.addQuery();

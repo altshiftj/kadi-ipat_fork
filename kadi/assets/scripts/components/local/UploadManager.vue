@@ -224,7 +224,7 @@ export default {
   },
   computed: {
     paginatedUploads() {
-      return kadi.utils.paginateList(this.uploads, this.page, this.perPage);
+      return kadi.utils.paginateArray(this.uploads, this.page, this.perPage);
     },
     totalUploadSize() {
       /* eslint-disable no-param-reassign */
@@ -419,13 +419,13 @@ export default {
 
       // Remove the upload from the queue regardless of whether it was successful or not. At this point, the upload
       // provider tried its best to upload the file, so we are done.
-      kadi.utils.removeFromList(this.uploadQueue, upload);
+      kadi.utils.removeFromArray(this.uploadQueue, upload);
     },
 
     cancelUploads(force, upload = null) {
       const _removeUpload = (upload) => {
-        kadi.utils.removeFromList(this.uploadQueue, upload);
-        kadi.utils.removeFromList(this.uploads, upload);
+        kadi.utils.removeFromArray(this.uploadQueue, upload);
+        kadi.utils.removeFromArray(this.uploads, upload);
         this.$emit('upload-canceled', upload, upload.origin);
       };
 
@@ -490,7 +490,7 @@ export default {
           _upload.controller = null;
         }
 
-        kadi.utils.removeFromList(this.uploadQueue, _upload);
+        kadi.utils.removeFromArray(this.uploadQueue, _upload);
       }
     },
 

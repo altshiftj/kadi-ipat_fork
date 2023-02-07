@@ -66,24 +66,18 @@ export default {
     },
   },
   methods: {
-    isArrayValue(value) {
-      return kadi.utils.isArray(value);
-    },
-    isObjectValue(value) {
-      return kadi.utils.isObject(value);
-    },
     isNestedValue(value) {
-      return this.isArrayValue(value) || this.isObjectValue(value);
+      return kadi.utils.isArray(value) || kadi.utils.isObject(value);
     },
   },
   mounted() {
-    if (this.isArrayValue(this.json)) {
+    if (kadi.utils.isArray(this.json)) {
       this.data = [];
 
       this.json.forEach((value) => {
         this.data.push({id: kadi.utils.randomAlnum(), value});
       });
-    } else if (this.isObjectValue(this.json)) {
+    } else if (kadi.utils.isObject(this.json)) {
       this.data = {};
 
       for (const [key, value] of Object.entries(this.json)) {

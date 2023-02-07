@@ -12,12 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import moment from 'moment';
-
 export default {
-  /** Wrap a value inside a list if the given value is not a list already. */
-  asList(value) {
-    if (!Array.isArray(value)) {
+  /** Wrap a value inside an array if the given value is not an array already. */
+  asArray(value) {
+    if (!kadi.utils.isArray(value)) {
       return [value];
     }
     return value;
@@ -36,41 +34,46 @@ export default {
     return Math.min(Math.max(value, min), max);
   },
 
-  /** Wrapper of the 'window.confirm' function for inline usage. */
-  confirm(text, callback, ...args) {
-    if (window.confirm(text)) {
-      callback(...args);
-    }
-  },
-
-  /** Perform a deep copy of an object or array consisting of (de)serializable values. */
+  /** Perform a deep copy of an object or array consisting of JSON (de)serializable values. */
   deepClone(value) {
     return JSON.parse(JSON.stringify(value));
   },
 
   /**
-   * Get a human-readable file size from a given amount of bytes.
+   * Create a human-readable, localized file size from a given amount of bytes.
+   *
    * Based on Jinja's 'filesizeformat' filter.
    */
   filesize(bytes) {
-    const numBytes = Number.parseFloat(bytes, 10);
-    const base = 1_000;
     const prefixes = ['kB', 'MB', 'GB', 'TB', 'PB'];
+    const numBytes = Number.parseInt(bytes, 10);
+    const base = 1_000;
 
     if (numBytes === 1) {
       return '1 Byte';
     } else if (numBytes < base) {
-      return `${Math.floor(numBytes)} Bytes`;
+      return `${numBytes} Bytes`;
     }
 
     let unit = 1;
-    for (let i = 0; i < prefixes.length; i++) {
-      unit = base ** (i + 2);
+    let index = 0;
+
+    for (; index < prefixes.length; index++) {
+      unit = base ** (index + 2);
+
       if (numBytes < unit) {
-        return `${Number(base * numBytes / unit).toFixed(1)} ${prefixes[i]}`;
+        break;
       }
     }
-    return `${Number(base * numBytes / unit).toFixed(1)} ${prefixes[prefixes.length - 1]}`;
+
+    if (index >= prefixes.length) {
+      index = prefixes.length - 1;
+    }
+
+    const options = {maximumFractionDigits: 1};
+    const formattedSize = Number(base * numBytes / unit).toLocaleString(kadi.globals.locale, options);
+
+    return `${formattedSize} ${prefixes[index]}`;
   },
 
   /** Get a nested property of an object given a string specifying the property separated by dots. */
@@ -130,11 +133,11 @@ export default {
     return string.startsWith('"') && string.endsWith('"') && string.length >= 2;
   },
 
-  /** Paginate a list given a page and the amount of items per page. */
-  paginateList(list, page, perPage) {
+  /** Paginate an arrary given a page and the amount of items per page. */
+  paginateArray(array, page, perPage) {
     const start = (page - 1) * perPage;
     const end = start + perPage;
-    return list.slice(start, end);
+    return array.slice(start, end);
   },
 
   /** Return a pretty type name based on a Python-like type string. */
@@ -151,20 +154,21 @@ export default {
   /** Generate a (not cryprographically secure) random alphanumeric string with a given length. */
   randomAlnum(length = 16) {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-
     let result = '';
+
     for (let i = 0; i < length; i++) {
       result += chars[Math.floor(Math.random() * chars.length)];
     }
     return result;
   },
 
-  /** Remove all occurences of a given item from a list. */
-  removeFromList(list, item) {
-    let index = list.indexOf(item);
+  /** Remove all occurences of a given item from an array. */
+  removeFromArray(array, item) {
+    let index = array.indexOf(item);
+
     while (index >= 0) {
-      list.splice(index, 1);
-      index = list.indexOf(item);
+      array.splice(index, 1);
+      index = array.indexOf(item);
     }
   },
 
@@ -178,7 +182,7 @@ export default {
     } else {
       const values = searchParams.getAll(param);
 
-      kadi.utils.removeFromList(values, String(value));
+      kadi.utils.removeFromArray(values, String(value));
       searchParams.delete(param);
 
       for (const value of values) {
@@ -194,7 +198,8 @@ export default {
     return url;
   },
 
-  /** Replace the current URL while retaining the old navigation history.
+  /**
+   * Replace the current URL while retaining the old navigation history.
    *
    * Also dispatches a 'native' 'replacestate' event to the window.
    */
@@ -242,11 +247,6 @@ export default {
   /** Sleep for the given amount of milliseconds. */
   sleep(ms) {
     return new Promise((resolve) => window.setTimeout(resolve, ms));
-  },
-
-  /** Build a UTC timestamp from a given valid date string. */
-  timestamp(datestring) {
-    return moment.utc(datestring).format('YYYYMMDDHHmmss');
   },
 
   /** Truncate a string based on a given length. */
