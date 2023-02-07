@@ -86,3 +86,8 @@ dependencies <development-general-frontend-dependencies>`.
 
 The extracted translations are bundled together with all other frontend code as usual.
 See also :ref:`writing frontend code <development-general-frontend-writing-code>`.
+
+.. note::
+    When adding a new language, there are a few other places that need adjustments,
+    namely some used libraries for date handling that may require additional imports to
+    fully support the language in regards to the corresponding localization format.
