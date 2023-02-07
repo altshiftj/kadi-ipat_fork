@@ -23,9 +23,11 @@ module.exports = {
     'plugin:vue/essential',
   ],
   'globals': {
+    'kadi': 'readonly',
     '$t': 'readonly',
     'axios': 'readonly',
-    'kadi': 'readonly',
+    'dayjs': 'readonly',
+    'i18next': 'readonly',
     'Vue': 'readonly',
   },
   'ignorePatterns': [

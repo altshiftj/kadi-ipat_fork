@@ -17,7 +17,6 @@ const path = require('path');
 
 const {CleanWebpackPlugin} = require('clean-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const MomentLocalesPlugin = require('moment-locales-webpack-plugin');
 const VueLoaderPlugin = require('vue-loader/lib/plugin');
 
 const scriptsDir = 'kadi/assets/scripts/';
@@ -107,9 +106,6 @@ module.exports = {
     }),
     new MiniCssExtractPlugin({
       filename: '[name].css',
-    }),
-    new MomentLocalesPlugin({
-      localesToKeep: ['de'],
     }),
     new VueLoaderPlugin(),
   ],

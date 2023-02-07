@@ -17,8 +17,6 @@
 </template>
 
 <script>
-import moment from 'moment';
-
 export default {
   data() {
     return {
@@ -28,13 +26,9 @@ export default {
   },
   props: {
     timestamp: String,
-    interval: {
+    refreshInterval: {
       type: Number,
       default: 60_000,
-    },
-    locale: {
-      type: String,
-      default: kadi.globals.locale,
     },
   },
   watch: {
@@ -44,15 +38,15 @@ export default {
   },
   methods: {
     updateTimestamp() {
-      const localDate = moment(this.timestamp).locale(this.locale);
+      const date = dayjs(this.timestamp);
 
-      this.fromNow = localDate.fromNow();
-      this.title = localDate.format('LL LTS');
+      this.fromNow = date.fromNow();
+      this.title = date.format('LL LTS');
     },
   },
   mounted() {
     this.updateTimestamp();
-    setInterval(() => this.updateTimestamp(), this.interval);
+    setInterval(() => this.updateTimestamp(), this.refreshInterval);
   },
 };
 </script>

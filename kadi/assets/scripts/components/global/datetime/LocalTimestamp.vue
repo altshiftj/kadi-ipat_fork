@@ -17,19 +17,13 @@
 </template>
 
 <script>
-import moment from 'moment';
-
 export default {
   props: {
     timestamp: String,
-    locale: {
-      type: String,
-      default: kadi.globals.locale,
-    },
   },
   computed: {
     localTimestamp() {
-      return moment(this.timestamp).locale(this.locale).format('LL LTS');
+      return dayjs(this.timestamp).format('LL LTS');
     },
   },
 };

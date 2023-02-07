@@ -13,17 +13,23 @@
  * limitations under the License. */
 
 import axios from 'axios';
+import dayjs from 'dayjs';
 import i18next from 'i18next';
 import jQuery from 'jquery';
 import Vue from 'vue';
 import 'bootstrap';
 import 'select2/dist/js/select2.full.js';
 
+// Additional imports for Day.js
+import LocalizedFormat from 'dayjs/plugin/localizedFormat';
+import RelativeTime from 'dayjs/plugin/relativeTime';
+import 'dayjs/locale/de';
+
 import translations from 'translations/translations';
 import utils from 'scripts/lib/utils';
 import 'styles/main.scss';
 
-// Globally accessible objects.
+// Namespace for globally accessible objects.
 window.kadi = kadi;
 // Namespace for global utility functions.
 window.kadi.utils = utils;
@@ -31,6 +37,7 @@ window.kadi.utils = utils;
 window.$t = i18next.t;
 window.$ = window.jQuery = jQuery;
 window.axios = axios;
+window.dayjs = dayjs;
 window.i18next = i18next;
 window.Vue = Vue;
 
@@ -39,7 +46,12 @@ axios.defaults.headers.common['X-CSRF-TOKEN'] = kadi.globals.csrf_token;
 axios.defaults.params = {_internal: true};
 axios.defaults.paramsSerializer = {indexes: null};
 
-// Global i18n settings.
+// Global Day.js settings.
+dayjs.locale(kadi.globals.locale);
+dayjs.extend(LocalizedFormat);
+dayjs.extend(RelativeTime);
+
+// Global i18next settings.
 i18next.init({
   fallbackLng: false,
   keySeparator: false,
@@ -50,7 +62,7 @@ i18next.init({
   supportedLngs: Object.keys(translations),
 });
 
-// Global jQuery AJAX settings.
+// Global jQuery settings.
 $.ajaxSetup({
   headers: {'X-CSRF-TOKEN': kadi.globals.csrf_token},
   traditional: true,
@@ -69,7 +81,7 @@ Vue.filter('filesize', kadi.utils.filesize);
 Vue.filter('prettyTypeName', kadi.utils.prettyTypeName);
 Vue.filter('truncate', kadi.utils.truncate);
 
-// All Vue components inside 'components/global' are registered globally.
+// Global Vue components. All components inside 'components/global' are registered.
 const requireComponent = require.context('./components/global', true, /\.vue$/);
 
 requireComponent.keys().forEach((fileName) => {

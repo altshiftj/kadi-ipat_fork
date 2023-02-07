@@ -57,7 +57,6 @@
 </style>
 
 <script>
-import moment from 'moment';
 import flatpickr from 'flatpickr';
 import 'flatpickr/dist/l10n/de.js';
 
@@ -74,14 +73,10 @@ export default {
       type: String,
       default: '',
     },
-    locale: {
-      type: String,
-      default: kadi.globals.locale,
-    },
   },
   methods: {
     formatDate(date) {
-      return moment(date).locale(this.locale).format('LL LTS');
+      return dayjs(date).format('LL LTS');
     },
   },
   mounted() {
@@ -98,7 +93,7 @@ export default {
       disableMobile: true,
       enableSeconds: true,
       enableTime: true,
-      locale: this.locale,
+      locale: kadi.globals.locale,
       minuteIncrement: 1,
       monthSelectorType: 'static',
       secondIncrement: 1,
@@ -126,7 +121,8 @@ export default {
       },
     });
 
-    const date = moment(this.initialValue, moment.ISO_8601, true);
+    const date = dayjs(this.initialValue);
+
     if (date.isValid()) {
       this.altInput = date.toISOString();
       this.picker.setDate(date.toDate(), true);
