@@ -160,8 +160,8 @@ pre {
   border-width: 1px;
 }
 
-.custom-file-input:lang(de) ~ .custom-file-label::after {
-  content: 'Datei auswählen';
+.custom-file-label[data-i18n]::after {
+  content: attr(data-i18n);
 }
 
 .dropdown-item {

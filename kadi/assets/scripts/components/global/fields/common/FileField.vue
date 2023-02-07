@@ -24,7 +24,6 @@
       <div class="custom-file">
         <input type="file"
                class="custom-file-input"
-               :lang="kadi.globals.locale"
                :id="field.id"
                :name="field.name"
                :required="field.validation.required"
@@ -32,7 +31,9 @@
                :disabled="disabled"
                @change="changeFile"
                ref="files">
-        <label class="custom-file-label" :class="{'has-error': field.errors.length > 0 || errorMessage}">
+        <label class="custom-file-label"
+               :class="{'has-error': field.errors.length > 0 || errorMessage}"
+               :data-i18n="$t('Choose file')">
           {{ message }}
         </label>
       </div>
