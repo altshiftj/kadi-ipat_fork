@@ -16,6 +16,7 @@ from flask import current_app
 from flask import redirect
 from flask import render_template
 from flask import request
+from flask_babel import format_number
 from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
@@ -470,20 +471,26 @@ def view_resources(id):
         if upload_user_quota is not None:
             local_file_size += f" / {filesize(upload_user_quota)}"
 
+        num_records = user.records.filter(
+            Record.state == RecordState.ACTIVE,
+        ).count()
+        num_collections = user.collections.filter(
+            Collection.state == CollectionState.ACTIVE,
+        ).count()
+        num_templates = user.templates.filter(
+            Template.state == TemplateState.ACTIVE,
+        ).count()
+        num_groups = user.groups.filter(
+            Group.state == GroupState.ACTIVE,
+        ).count()
+        num_files = files_query.count()
+
         stats = {
-            "num_records": user.records.filter(
-                Record.state == RecordState.ACTIVE,
-            ).count(),
-            "num_collections": user.collections.filter(
-                Collection.state == CollectionState.ACTIVE,
-            ).count(),
-            "num_templates": user.templates.filter(
-                Template.state == TemplateState.ACTIVE,
-            ).count(),
-            "num_groups": user.groups.filter(
-                Group.state == GroupState.ACTIVE,
-            ).count(),
-            "num_files": files_query.count(),
+            "num_records": format_number(num_records),
+            "num_collections": format_number(num_collections),
+            "num_templates": format_number(num_templates),
+            "num_groups": format_number(num_groups),
+            "num_files": format_number(num_files),
             "local_file_size": local_file_size,
         }
 
