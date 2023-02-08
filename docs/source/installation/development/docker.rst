@@ -13,29 +13,24 @@ Installing the dependencies
 ---------------------------
 
 The only dependency that is needed for this type of installation is `Docker
-<https://www.docker.com>`__, specifically the Docker Engine as well as Docker Compose
-for running multi-container Docker applications.
+<https://www.docker.com>`__, specifically the Docker Engine.
 
 The former can be installed running the following commands:
 
 .. code-block:: bash
 
     sudo apt install apt-transport-https ca-certificates curl gnupg lsb-release
-    curl -fsSL https://download.docker.com/linux/debian/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
-    echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/debian $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
-    sudo apt update && sudo apt install docker-ce docker-ce-cli containerd.io
 
-The latest Docker Compose binary has to be installed separately, which can be done like
-this:
+    # When using Debian
+    sudo mkdir -m 0755 -p /etc/apt/keyrings
+    curl -fsSL https://download.docker.com/linux/debian/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+    # When using Ubuntu
+    sudo mkdir -p /etc/apt/keyrings
+    curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 
-.. code-block:: bash
-
-    sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-    sudo chmod +x /usr/local/bin/docker-compose
-
-If Docker Compose is not usable inside a terminal via ``docker-compose`` afterwards,
-make sure that the ``/usr/local/bin`` directory is included in the ``PATH`` environment
-variable.
+    sudo apt update && sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 
 Running the application
 -----------------------
@@ -49,41 +44,41 @@ services and then start them in the background:
     sudo ${HOME}/workspace/kadi/bin/run_docker.sh
 
 There are various ways to manage and interact with the services, i.e. the running Docker
-containers, after starting them. The most common commands using ``docker-compose`` are
+containers, after starting them. The most common commands using ``docker compose`` are
 explained below. For more detailed instructions it is recommended to check out the
-official documentations of `Docker <https://docs.docker.com>`__ and `Docker Compose
-<https://docs.docker.com/compose>`__. **Note that the** ``docker-compose`` **command
-needs access to the** ``docker-compose.yml`` **file in the project's root directory, so
-it is recommended to always run it directly inside that directory.**
+official documentations of `Docker <https://docs.docker.com>`. **Note that the**
+``docker compose`` **command needs access to the** ``docker-compose.yml`` **file in the
+project's root directory, so it is recommended to always run it directly inside that
+directory.**
 
 To attach a terminal to the live log output of all services, including timestamps, the
 following command can be used:
 
 .. code-block:: bash
 
-    sudo docker-compose logs -tf
+    sudo docker compose logs -tf
 
 To stop and start all services, the following commands can be used respectively:
 
 .. code-block:: bash
 
-    sudo docker-compose stop
-    sudo docker-compose start
+    sudo docker compose stop
+    sudo docker compose start
 
 To run arbitrary commands inside a container, the following command can be used:
 
 .. code-block:: bash
 
-    sudo docker-compose exec <service> <command>
+    sudo docker compose exec <service> <command>
 
 For example, the following commands, which are run in the context of the ``kadi``
 service, are especially useful for development:
 
 .. code-block:: bash
 
-    sudo docker-compose exec kadi kadi db sample-data                                  # Setup some sample users and resources
-    sudo docker-compose exec kadi kadi celery worker -B --loglevel=INFO                # Start Celery to run background tasks
-    sudo docker-compose exec kadi python -m smtpd -n -c DebuggingServer localhost:8025 # Start a local debugging SMTP server
+    sudo docker compose exec kadi kadi db sample-data                                  # Setup some sample users and resources
+    sudo docker compose exec kadi kadi celery worker -B --loglevel=INFO                # Start Celery to run background tasks
+    sudo docker compose exec kadi python -m smtpd -n -c DebuggingServer localhost:8025 # Start a local debugging SMTP server
 
 For more information about these commands, please refer to the :ref:`manual
 <installation-development-manual>` installation instructions.
@@ -96,7 +91,7 @@ using:
 
 .. code-block:: bash
 
-    sudo docker-compose restart
+    sudo docker compose restart
 
 In some cases, it may be necessary to rebuild the main ``kadi`` image or to update
 existing images of other services, which can both be done by running ``run_docker.sh``

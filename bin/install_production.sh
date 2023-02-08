@@ -73,8 +73,8 @@ ES_SOURCE_LIST="/etc/apt/sources.list.d/elastic-7.x.list"
 
 if [[ ! -f ${ES_SOURCE_LIST} ]]; then
   apt install -y wget apt-transport-https gnupg
-  wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | apt-key add -
-  echo "deb https://artifacts.elastic.co/packages/7.x/apt stable main" >> ${ES_SOURCE_LIST}
+  wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo gpg --dearmor -o /usr/share/keyrings/elasticsearch-keyring.gpg
+  echo "deb [signed-by=/usr/share/keyrings/elasticsearch-keyring.gpg] https://artifacts.elastic.co/packages/7.x/apt stable main" >> ${ES_SOURCE_LIST}
   echo "Repository added."
 else
   echo "Repository already exists."
