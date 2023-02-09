@@ -216,7 +216,7 @@ pre {
       border: 1px solid #d8d8d8;
     }
 
-    @include media-breakpoint-down(md) {
+    @include media-breakpoint-down(sm) {
       display: inline-grid;
       margin: 0;
       min-width: 100%;
@@ -237,7 +237,7 @@ pre {
       }
     }
 
-    @include media-breakpoint-down(md) {
+    @include media-breakpoint-down(sm) {
       display: inline-grid;
       margin: 0;
       min-width: 100%;
@@ -262,26 +262,26 @@ pre {
       }
     }
   }
-}
 
-.nav-vertical {
-  .nav-link {
-    border: 1px solid #dee2e6;
-    border-radius: 0;
-    cursor: pointer;
+  &.nav-vertical {
+    .nav-link {
+      border: 1px solid #dee2e6;
+      border-radius: 0;
+      cursor: pointer;
 
-    &.active {
-      border-color: $primary;
-    }
+      &.active {
+        border-color: $primary;
+      }
 
-    &:first-child {
-      @include border-top-radius($nav-tabs-border-radius);
-      border-bottom: none;
-    }
+      &:first-child {
+        @include border-top-radius($nav-tabs-border-radius);
+        border-bottom: none;
+      }
 
-    &:last-child {
-      @include border-bottom-radius($nav-tabs-border-radius);
-      border-top: none;
+      &:last-child {
+        @include border-bottom-radius($nav-tabs-border-radius);
+        border-top: none;
+      }
     }
   }
 }

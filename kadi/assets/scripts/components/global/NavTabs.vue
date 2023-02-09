@@ -15,9 +15,9 @@
 <template>
   <div>
     <div class="card-header">
-      <ul class="nav nav-tabs card-header-tabs">
+      <ul class="nav nav-tabs nav-fill card-header-tabs">
         <li class="nav-item" v-for="tab in tabs" :key="tab">
-          <span class="nav-link" :data-target="`#${tab}-tab`" @click="changeTab(tab)" :ref="`${tab}-trigger`">
+          <span class="nav-link px-2" :data-target="`#${tab}-tab`" @click="changeTab(tab)" :ref="`${tab}-trigger`">
             <slot :name="`${tab}-head`"></slot>
           </span>
         </li>
