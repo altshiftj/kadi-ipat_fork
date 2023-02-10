@@ -217,10 +217,16 @@ class Record(
     """
 
     visibility = db.Column(db.Text, index=True, nullable=False)
-    """The default visibility of the record."""
+    """The default visibility of the record.
+
+    One of ``"private"`` or ``"public"``.
+    """
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the record."""
+    """The state of the record.
+
+    One of ``"active"``, ``"deleted"`` or ``"purged"``.
+    """
 
     creator = db.relationship("User", back_populates="records")
 
@@ -488,7 +494,10 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     """The storage type of the file."""
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the file."""
+    """The state of the file.
+
+    One of ``"active"``, ``"inactive"`` or ``"deleted"``.
+    """
 
     creator = db.relationship("User", back_populates="files")
 
@@ -669,13 +678,19 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the upload."""
+    """The state of the upload.
+
+    One of ``"active"``, ``"inactive"`` or ``"processing"``.
+    """
 
     storage_type = db.Column(db.Text, nullable=False)
     """The storage type of the upload."""
 
     upload_type = db.Column(db.Text, nullable=False)
-    """The type of the upload."""
+    """The type of the upload.
+
+    One of ``"direct"`` or ``"chunked"``.
+    """
 
     creator = db.relationship("User", back_populates="uploads")
 
@@ -824,7 +839,10 @@ class Chunk(SimpleReprMixin, db.Model):
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the chunk."""
+    """The state of the chunk.
+
+    One of ``"active"`` or ``"inactive"``.
+    """
 
     upload = db.relationship("Upload", back_populates="chunks")
 
@@ -944,7 +962,10 @@ class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the temporary file."""
+    """The state of the temporary file.
+
+    One of ``"active"`` or ``"inactive"``.
+    """
 
     creator = db.relationship("User", back_populates="temporary_files")
 

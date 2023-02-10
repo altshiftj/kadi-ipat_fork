@@ -139,7 +139,10 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     """Flag indicating if and when a user accepted the legal notices, if configured."""
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the user."""
+    """The state of the user.
+
+    One of ``"active"``, ``"inactive"`` or ``"deleted"``.
+    """
 
     identity = db.relationship("Identity", foreign_keys="User.latest_identity_id")
 

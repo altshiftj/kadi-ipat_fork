@@ -134,7 +134,8 @@ MIMETYPE_XML = "application/xml"
 
 # Active state value for all stateful models.
 MODEL_STATE_ACTIVE = "active"
-# Deleted state value for all stateful models, usually used to represent soft deletion.
+# Deleted state value for all stateful models. For the main resource types, this is used
+# to represent soft deletion, but may have different semantics in other cases.
 MODEL_STATE_DELETED = "deleted"
 
 # Private visibility value for all supporting models.

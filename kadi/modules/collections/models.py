@@ -152,7 +152,10 @@ class Collection(
     """
 
     visibility = db.Column(db.Text, index=True, nullable=False)
-    """The default visibility of the collection."""
+    """The default visibility of the collection.
+
+    One of ``"private"`` or ``"public"``.
+    """
 
     record_template_id = db.Column(
         db.Integer, db.ForeignKey("template.id"), nullable=True
@@ -164,7 +167,10 @@ class Collection(
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the collection."""
+    """The state of the collection.
+
+    One of ``"active"`` or ``"deleted"``.
+    """
 
     creator = db.relationship("User", back_populates="collections")
 

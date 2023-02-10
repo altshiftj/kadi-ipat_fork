@@ -84,7 +84,10 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """The optional result of the task, depending on the type of task."""
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the task."""
+    """The state of the task.
+
+    One of ``"pending"``, ``"running"``, ``"revoked"``, ``"success"`` or ``"failure"``.
+    """
 
     creator = db.relationship("User", back_populates="tasks")
 

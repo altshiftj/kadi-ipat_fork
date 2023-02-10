@@ -222,7 +222,10 @@ class RoleRule(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """The ID of the role the role rule refers to."""
 
     type = db.Column(db.Text, nullable=False)
-    """The type of the role rule."""
+    """The type of the role rule.
+
+    Currently only ``"username"``.
+    """
 
     condition = db.Column(JSONB, nullable=False)
     """The condition of the role rule, depending on its type.

@@ -134,10 +134,16 @@ class Group(
     """
 
     visibility = db.Column(db.Text, index=True, nullable=False)
-    """The default visibility of the group."""
+    """The default visibility of the group.
+
+    One of ``"private"`` or ``"public"``.
+    """
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the group."""
+    """The state of the group.
+
+    One of ``"active"`` or ``"deleted"``.
+    """
 
     creator = db.relationship("User", back_populates="groups")
 

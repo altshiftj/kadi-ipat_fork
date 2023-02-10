@@ -134,10 +134,16 @@ class Template(
     """
 
     visibility = db.Column(db.Text, index=True, nullable=False)
-    """The default visibility of the template."""
+    """The default visibility of the template.
+
+    One of ``"private"`` or ``"public"``.
+    """
 
     type = db.Column(db.Text, index=True, nullable=False)
-    """The type of the template."""
+    """The type of the template.
+
+    One of ``"record"`` or ``"extras"``.
+    """
 
     data = db.Column(ExtrasJSONB, nullable=False)
     """The data of the template depending on its type.
@@ -145,13 +151,26 @@ class Template(
     The data is stored in JSON format. For each of the template types, it consists of:
 
     * ``"record"``: An object containing all relevant record properties as keys with
-      corresponding values. See also :class:`.Record`.
+      corresponding values. See also :class:`.Record`. Furthermore, some additional
+      settings can be specified:
+
+      * ``"collections"``: An array of collection IDs that the record will directly be
+        linked with, assuming the required permissions are met.
+      * ``"roles"``: An array of objects to define predefined roles that will directly
+        be granted to users and/or groups (assuming the required permissions are met),
+        also referred to as *subjects*. Each object must contain the type of subject
+        (``"subject_type"``), one of ``"user"`` or ``"group"``, the ID of the subject
+        (``"subject_id"``) and the corresponding role (``"role"``).
+
     * ``"extras"``: An array of objects containing the extra metadata of a record. See
       also :attr:`.Record.extras`.
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the template."""
+    """The state of the template.
+
+    One of ``"active"`` or ``"deleted"``.
+    """
 
     creator = db.relationship("User", back_populates="templates")
 
