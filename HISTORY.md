@@ -1,5 +1,13 @@
 # Release history
 
+## 0.33.0 (Unreleased)
+
+**Changes**
+
+* Personal access tokens now include a prefix to distinguish them with other
+  (future) types of access tokens. Note that tokens created previously will
+  continue to work as is.
+
 ## 0.32.0 (2023-02-01)
 
 **Additions**

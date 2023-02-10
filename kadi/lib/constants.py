@@ -23,6 +23,10 @@ ACCESS_TOKEN_SCOPES = {
 }
 
 
+# All available prefixes to distinguish different types of access tokens.
+ACCESS_TOKEN_PREFIX_PAT = "pat_"
+
+
 # All API versions that are currently available.
 API_VERSIONS = ["v1"]
 

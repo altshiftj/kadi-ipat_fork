@@ -24,7 +24,7 @@
     {% include "settings/snippets/menu.html" %}
 
     <div class="card-body">
-      {% if new_token %}
+      {% if token %}
         <div class="card bg-light">
           <div class="card-body">
             <p>
@@ -34,9 +34,9 @@
             </p>
             <strong>{% trans %}Your personal access token{% endtrans %}</strong>
             <div class="input-group input-group-sm">
-              <input class="form-control" readonly="true" value="{{ new_token }}">
+              <input class="form-control" readonly="true" value="{{ token }}">
               <div class="input-group-append">
-                <clipboard-button content="{{ new_token }}" class="input-group-text"></clipboard-button>
+                <clipboard-button content="{{ token }}" class="input-group-text"></clipboard-button>
               </div>
             </div>
           </div>

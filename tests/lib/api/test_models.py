@@ -13,37 +13,42 @@
 # limitations under the License.
 from datetime import timedelta
 
+import pytest
+
+from kadi.lib.api.core import create_personal_token
 from kadi.lib.api.models import PersonalToken
 from kadi.lib.utils import utcnow
 
 
 def test_personal_token_is_expired(dummy_user):
     """Test if the expiration date of personal tokens works correctly."""
-    personal_token = PersonalToken.create(user=dummy_user, name="test")
+    personal_token = create_personal_token(user=dummy_user, name="test")
     assert not personal_token.is_expired
 
-    personal_token = PersonalToken.create(
+    personal_token = create_personal_token(
         user=dummy_user, name="test", expires_at=utcnow() + timedelta(seconds=10)
     )
     assert not personal_token.is_expired
 
-    personal_token = PersonalToken.create(
+    personal_token = create_personal_token(
         user=dummy_user, name="test", expires_at=utcnow() - timedelta(seconds=10)
     )
     assert personal_token.is_expired
 
 
-def test_personal_token_get_by_token(dummy_user):
+@pytest.mark.parametrize("include_prefix", [True, False])
+def test_personal_token_get_by_token(include_prefix, dummy_user):
     """Test if retrieving personal tokens by token value works correctly."""
-    token = PersonalToken.new_token()
-    personal_token = PersonalToken.create(user=dummy_user, name="test", token=token)
+    token = PersonalToken.new_token(include_prefix=include_prefix)
+    personal_token = create_personal_token(user=dummy_user, name="test", token=token)
 
     assert PersonalToken.get_by_token(token) == personal_token
 
 
-def test_personal_token_create(dummy_user):
+@pytest.mark.parametrize("include_prefix", [True, False])
+def test_personal_token_create(include_prefix, dummy_user):
     """Test if creating new personal tokens works correctly."""
-    token = PersonalToken.new_token()
-    personal_token = PersonalToken.create(user=dummy_user, name="test", token=token)
+    token = PersonalToken.new_token(include_prefix=include_prefix)
+    personal_token = create_personal_token(user=dummy_user, name="test", token=token)
 
     assert PersonalToken.hash_token(token) == personal_token.token_hash

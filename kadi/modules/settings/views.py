@@ -198,18 +198,18 @@ def manage_preferences(qparams):
 @login_required
 def manage_personal_tokens():
     """Page for a user to manage their personal tokens."""
-    new_token = None
+    token = None
     form = NewPersonalTokenForm()
 
     if request.method == "POST":
         if form.validate():
-            new_token = PersonalToken.new_token()
+            token = PersonalToken.new_token()
 
             create_personal_token(
                 name=form.name.data,
                 scope=form.scope.data,
                 expires_at=form.expires_at.data,
-                token=new_token,
+                token=token,
             )
             db.session.commit()
 
@@ -225,7 +225,7 @@ def manage_personal_tokens():
         "settings/manage_personal_tokens.html",
         title=_("Access tokens"),
         form=form,
-        new_token=new_token,
+        token=token,
         js_context={"scopes": get_access_token_scopes()},
     )
 

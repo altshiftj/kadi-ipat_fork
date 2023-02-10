@@ -198,7 +198,14 @@ def get_access_token():
         parts = auth_header.split(None, 1)
 
         if len(parts) == 2 and parts[0].lower() == "bearer":
-            return PersonalToken.get_by_token(parts[1])
+            token = parts[1]
+
+            if token.startswith(const.ACCESS_TOKEN_PREFIX_PAT):
+                return PersonalToken.get_by_token(token)
+
+            # Fall back to personal tokens. This also makes us stay backwards-compatible
+            # with personal tokens without a prefix.
+            return PersonalToken.get_by_token(token)
 
     return None
 

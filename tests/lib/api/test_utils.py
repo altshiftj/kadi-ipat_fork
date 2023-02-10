@@ -54,11 +54,7 @@ def test_is_internal_api_request(endpoint, internal, result, client, user_sessio
 
 @pytest.mark.parametrize(
     "endpoint,version",
-    [
-        ("api.index", None),
-        ("main.index", None),
-        ("api.index_v1", "v1"),
-    ],
+    [("api.index", None), ("main.index", None), ("api.index_v1", "v1")],
 )
 def test_get_api_version(endpoint, version, client, user_session):
     """Test if API versions are determined correctly."""
@@ -67,7 +63,8 @@ def test_get_api_version(endpoint, version, client, user_session):
         assert get_api_version() == version
 
 
-def test_get_access_token(api_client, client, dummy_personal_token):
+@pytest.mark.parametrize("include_prefix", [True, False])
+def test_get_access_token(include_prefix, api_client, client, new_personal_token):
     """Test if access tokens are retrieved correctly."""
     assert get_access_token() is None
 
@@ -75,12 +72,15 @@ def test_get_access_token(api_client, client, dummy_personal_token):
         client.get(url_for("api.index"))
         assert get_access_token() is None
 
-    with api_client(dummy_personal_token) as _api_client:
+    token = PersonalToken.new_token(include_prefix=include_prefix)
+    new_personal_token(token=token)
+
+    with api_client(token) as _api_client:
         _api_client.get(url_for("api.index"))
         access_token = get_access_token()
 
         assert access_token is not None
-        assert access_token.token_hash == PersonalToken.hash_token(dummy_personal_token)
+        assert access_token.token_hash == PersonalToken.hash_token(token)
 
 
 def test_check_max_content_length(monkeypatch, api_client, dummy_personal_token):

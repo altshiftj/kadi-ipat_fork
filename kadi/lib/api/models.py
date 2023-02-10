@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import UTCDateTime
@@ -83,12 +84,19 @@ class PersonalToken(SimpleReprMixin, db.Model):
         return False
 
     @staticmethod
-    def new_token():
+    def new_token(include_prefix=True):
         """Create a new random token value.
 
+        :param include_prefix: (optional) Whether to include a prefix before the actual
+            token value to distinguish it with other types of access tokens.
         :return: The generated token value.
         """
-        return random_bytes()
+        token = random_bytes()
+
+        if include_prefix:
+            return f"{const.ACCESS_TOKEN_PREFIX_PAT}{token}"
+
+        return token
 
     @staticmethod
     def hash_token(token):
@@ -97,6 +105,12 @@ class PersonalToken(SimpleReprMixin, db.Model):
         :param token: The token value to hash.
         :return: The calculated hash as a hexadecimal value.
         """
+        prefix = const.ACCESS_TOKEN_PREFIX_PAT
+
+        # Exclude the prefix before hashing the token, if applicable.
+        if token.startswith(prefix):
+            token = token[len(prefix) :]
+
         return hash_value(token)
 
     @classmethod
