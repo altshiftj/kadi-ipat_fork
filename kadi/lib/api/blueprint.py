@@ -16,6 +16,7 @@ import os
 from flask import Blueprint
 
 import kadi.lib.constants as const
+from kadi.ext.csrf import csrf
 from kadi.lib.utils import as_list
 from kadi.lib.web import get_apidoc_meta
 
@@ -104,6 +105,8 @@ class APIBlueprint(Blueprint):
 
 
 bp = APIBlueprint("api", __name__, url_prefix="/api")
+
+csrf.exempt(bp)
 
 
 # pylint: disable=unused-import

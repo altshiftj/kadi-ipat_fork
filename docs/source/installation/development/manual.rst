@@ -245,8 +245,8 @@ again:
 
     pip install -U pip    # (Optional) Make sure the newest version of pip is being used
     pip install -e .[dev] # Install any new backend dependencies
-    kadi assets dev       # Install any new frontend dependencies and rebuild the assets
     kadi db upgrade       # Upgrade the database schema
+    kadi assets dev       # Install any new frontend dependencies and rebuild the assets
     kadi i18n compile     # Recompile any new backend translations
 
 While mainly intended for productive installations, it is also recommended to take a

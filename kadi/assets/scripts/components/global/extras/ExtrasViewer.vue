@@ -74,7 +74,7 @@
                            :is-collapsed="extra.isCollapsed"
                            @collapse="extra.isCollapsed = $event"
                            v-if="kadi.utils.isNestedType(extra.type) && extra.isCollapsed && extra.value.length > 0">
-              <strong>{...}</strong>
+              <strong>[...]</strong>
             </collapse-item>
           </div>
           <!-- Type. -->

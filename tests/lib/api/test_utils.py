@@ -77,10 +77,10 @@ def test_get_access_token(include_prefix, api_client, client, new_personal_token
 
     with api_client(token) as _api_client:
         _api_client.get(url_for("api.index"))
-        access_token = get_access_token()
+        personal_token = get_access_token()
 
-        assert access_token is not None
-        assert access_token.token_hash == PersonalToken.hash_token(token)
+        assert personal_token is not None
+        assert personal_token.token_hash == PersonalToken.hash_token(token)
 
 
 def test_check_max_content_length(monkeypatch, api_client, dummy_personal_token):

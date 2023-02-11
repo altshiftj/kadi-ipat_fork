@@ -83,7 +83,7 @@ def encode_jwt(payload, expires_in=None):
     :return: The encoded token as string.
     """
     if expires_in is not None:
-        payload["exp"] = time() + expires_in
+        payload["exp"] = int(time()) + expires_in
 
     return jwt.encode(payload, current_app.secret_key, algorithm="HS256")
 

@@ -15,8 +15,6 @@ from flask import current_app
 from flask import request
 from flask_wtf.csrf import CSRFProtect
 
-from kadi.lib.api.blueprint import bp as api_bp
-
 
 class KadiCSRFProtect(CSRFProtect):
     """Custom CSRF protection.
@@ -58,4 +56,3 @@ class KadiCSRFProtect(CSRFProtect):
 
 
 csrf = KadiCSRFProtect()
-csrf.exempt(api_bp)

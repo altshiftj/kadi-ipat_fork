@@ -397,22 +397,22 @@ class LocalIdentity(Identity):
     __mapper_args__ = {"polymorphic_identity": Meta.identity_type["type"]}
 
     id = db.Column(db.Integer, db.ForeignKey("identity.id"), primary_key=True)
-    """The ID of the local identity and of the associated identity."""
+    """The ID of the identity and of the associated base identity."""
 
     username = db.Column(db.Text, index=True, unique=True, nullable=False)
-    """Unique username.
+    """The unique username of the identity.
 
     Restricted to a minimum length of 3 and a maximum length of 50 characters.
     """
 
     email = db.Column(db.Text, nullable=False)
-    """Email address.
+    """The email address of the identity.
 
     Restricted to a maximum length of 256 characters.
     """
 
     displayname = db.Column(db.Text, nullable=False)
-    """Display name.
+    """The display name of the identity.
 
     Restricted to a maximum length of 150 characters.
     """
@@ -551,16 +551,16 @@ class LDAPIdentity(Identity):
     __mapper_args__ = {"polymorphic_identity": Meta.identity_type["type"]}
 
     id = db.Column(db.Integer, db.ForeignKey("identity.id"), primary_key=True)
-    """The ID of the LDAP identity and of the associated identity."""
+    """The ID of the identity and of the associated base identity."""
 
     username = db.Column(db.Text, index=True, unique=True, nullable=False)
-    """Unique username."""
+    """The unique username of the identity."""
 
     email = db.Column(db.Text, nullable=False)
-    """Email address."""
+    """The email address of the identity."""
 
     displayname = db.Column(db.Text, nullable=False)
-    """Display name.
+    """The display name of the identity.
 
     Restricted to a maximum length of 150 characters.
     """
@@ -607,16 +607,16 @@ class ShibIdentity(Identity):
     __mapper_args__ = {"polymorphic_identity": Meta.identity_type["type"]}
 
     id = db.Column(db.Integer, db.ForeignKey("identity.id"), primary_key=True)
-    """The ID of the Shibboleth identity and of the associated identity."""
+    """The ID of the identity and of the associated base identity."""
 
     username = db.Column(db.Text, index=True, unique=True, nullable=False)
-    """Unique username."""
+    """The unique username of the identity."""
 
     email = db.Column(db.Text, nullable=False)
-    """Email address."""
+    """The email address of the identity."""
 
     displayname = db.Column(db.Text, nullable=False)
-    """Display name.
+    """The display name of the identity.
 
     Restricted to a maximum length of 150 characters.
     """
