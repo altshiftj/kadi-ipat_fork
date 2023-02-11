@@ -18,6 +18,7 @@ from werkzeug.datastructures import MultiDict
 import kadi.lib.constants as const
 from kadi.lib.forms import KadiForm
 from kadi.modules.settings.forms import HomeLayoutField
+from kadi.modules.settings.forms import ScopesField
 
 
 @pytest.mark.parametrize(
@@ -47,4 +48,33 @@ def test_home_layout_field(data, is_valid, result):
         assert form.test.data == result
     else:
         assert form.test.data == const.USER_CONFIG_HOME_LAYOUT_DEFAULT
+        assert result in form.errors["test"]
+
+
+@pytest.mark.parametrize(
+    "data,is_valid,result",
+    [
+        (None, True, None),
+        ({"test": ""}, True, None),
+        ({"test": "foo.bar"}, False, "One or more scopes are invalid."),
+        (
+            {"test": "record.read collection.read record.read"},
+            True,
+            "collection.read record.read",
+        ),
+    ],
+)
+def test_scopes_field(data, is_valid, result):
+    """Test if the custom "ScopesField" works correctly."""
+
+    class _TestForm(KadiForm):
+        test = ScopesField("Test")
+
+    form = _TestForm(formdata=MultiDict(data))
+
+    assert form.validate() is is_valid
+
+    if is_valid:
+        assert form.test.data == result
+    else:
         assert result in form.errors["test"]

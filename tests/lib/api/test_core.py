@@ -11,16 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import pytest
 from flask import current_app
 from werkzeug.exceptions import default_exceptions
 from werkzeug.http import HTTP_STATUS_CODES
 
 from kadi.lib.api.core import check_access_token_scopes
-from kadi.lib.api.core import create_personal_token
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
-from kadi.lib.api.models import PersonalToken
 from kadi.lib.web import url_for
 from tests.utils import check_api_response
 
@@ -60,28 +57,6 @@ def test_json_error_response():
     assert data["code"] == 404
     assert data["message"] == HTTP_STATUS_CODES.get(404)
     assert data["description"] == default_exceptions.get(404).description
-
-
-@pytest.mark.parametrize(
-    "scope,persisted_scope",
-    [
-        (None, None),
-        ("foo.bar", None),
-        ("record.read record.read", "record.read"),
-        ("  record.read  foo.bar  collection.read  ", "collection.read record.read"),
-    ],
-)
-def test_create_personal_token(scope, persisted_scope, db, dummy_user):
-    """Test if personal tokens are created correctly."""
-    token = PersonalToken.new_token()
-    personal_token = create_personal_token(
-        name="test", user=dummy_user, scope=scope, token=token
-    )
-    db.session.commit()
-
-    assert PersonalToken.query.filter_by(name="test").one() == personal_token
-    assert PersonalToken.get_by_token(token) == personal_token
-    assert personal_token.scope == persisted_scope
 
 
 def test_check_access_token_scopes(new_personal_token):

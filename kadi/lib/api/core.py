@@ -15,11 +15,8 @@ from functools import wraps
 
 from flask import abort
 from flask import current_app
-from flask_login import current_user
 
 import kadi.lib.constants as const
-from .models import PersonalToken
-from .utils import get_access_token_scopes
 from kadi.lib.api.utils import get_access_token
 from kadi.lib.utils import compact_json
 from kadi.lib.web import get_apidoc_meta
@@ -86,51 +83,6 @@ def json_error_response(
         **kwargs,
     }
     return json_response(status_code, body=body, headers=headers)
-
-
-def create_personal_token(*, name, user=None, scope=None, expires_at=None, token=None):
-    """Convenience function to create a new personal token.
-
-    Uses :meth:`.PersonalToken.create` to create the personal token and ensures that
-    invalid scope values are filtered out.
-
-    :param name: See :attr:`.PersonalToken.name`.
-    :param user: (optional) The user the personal token should belong to. Defaults to
-        the current user.
-    :param scope: (optional) See :attr:`.PersonalToken.scope`.
-    :param expires_at: (optional) See :attr:`.PersonalToken.expires_at`.
-    :param token: (optional) The actual token value. Defaults to a token created by
-        :meth:`.PersonalToken.new_token`.
-    :return: The created personal token.
-    """
-    user = user if user is not None else current_user
-
-    if scope is not None:
-        access_token_scopes = get_access_token_scopes()
-        valid_scopes = []
-
-        for scope_value in scope.split():
-            parts = scope_value.split(".", 1)
-
-            if len(parts) != 2:
-                continue
-
-            object_name, action = parts
-
-            if (
-                action in access_token_scopes.get(object_name, [])
-                and scope_value not in valid_scopes
-            ):
-                valid_scopes.append(scope_value)
-
-        if valid_scopes:
-            scope = " ".join(sorted(valid_scopes))
-        else:
-            scope = None
-
-    return PersonalToken.create(
-        user=user, name=name, scope=scope, expires_at=expires_at, token=token
-    )
 
 
 def check_access_token_scopes(*scopes, operator="and"):

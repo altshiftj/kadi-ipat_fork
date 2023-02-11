@@ -29,7 +29,6 @@ from .forms import NewPersonalTokenForm
 from .utils import get_plugin_preferences_configs
 from kadi.ext.db import db
 from kadi.ext.oauth import oauth
-from kadi.lib.api.core import create_personal_token
 from kadi.lib.api.models import PersonalToken
 from kadi.lib.api.utils import get_access_token_scopes
 from kadi.lib.db import update_object
@@ -205,7 +204,8 @@ def manage_personal_tokens():
         if form.validate():
             token = PersonalToken.new_token()
 
-            create_personal_token(
+            PersonalToken.create(
+                user=current_user,
                 name=form.name.data,
                 scope=form.scope.data,
                 expires_at=form.expires_at.data,

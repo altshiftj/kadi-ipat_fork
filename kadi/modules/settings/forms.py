@@ -29,6 +29,7 @@ from wtforms.validators import Optional
 
 import kadi.lib.constants as const
 from kadi.lib.api.models import PersonalToken
+from kadi.lib.api.utils import get_access_token_scopes
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
@@ -188,6 +189,38 @@ class CustomizationPreferencesForm(BaseConfigForm):
         super().__init__(*args, user=user, **kwargs)
 
 
+class ScopesField(StringField):
+    """Custom field to process and validate access token scopes."""
+
+    def process_formdata(self, valuelist):
+        super().process_formdata(valuelist)
+
+        if self.data is not None:
+            scopes = []
+
+            error_msg = _("One or more scopes are invalid.")
+            access_token_scopes = get_access_token_scopes()
+
+            for scope in self.data.split():
+                parts = scope.split(".", 1)
+
+                if len(parts) != 2:
+                    raise ValueError(error_msg)
+
+                object_name, action = parts
+
+                if action not in access_token_scopes.get(object_name, []):
+                    raise ValueError(error_msg)
+
+                if scope not in scopes:
+                    scopes.append(scope)
+
+            if scopes:
+                self.data = " ".join(sorted(scopes))
+            else:
+                self.data = None
+
+
 class NewPersonalTokenForm(KadiForm):
     """A form for use in creating new personal tokens."""
 
@@ -207,7 +240,7 @@ class NewPersonalTokenForm(KadiForm):
         default=lambda: utcnow() + timedelta(days=28),
     )
 
-    scope = StringField(
+    scope = ScopesField(
         _l("Scopes"),
         description=_l(
             "Scopes can restrict a token's access to specific resources or actions. If"

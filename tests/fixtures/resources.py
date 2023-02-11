@@ -16,7 +16,6 @@ from io import BytesIO
 import pytest
 from PIL import Image
 
-from kadi.lib.api.core import create_personal_token
 from kadi.lib.api.models import PersonalToken
 from kadi.lib.licenses.models import License
 from kadi.lib.revisions.core import create_revision
@@ -339,7 +338,7 @@ def new_personal_token(db, dummy_user):
         name = name if name is not None else "token"
         token = token if token is not None else PersonalToken.new_token()
 
-        create_personal_token(user=user, name=name, token=token, **kwargs)
+        PersonalToken.create(user=user, name=name, token=token, **kwargs)
 
         db.session.commit()
         return token
@@ -355,7 +354,7 @@ def dummy_personal_token(db, dummy_user):
     returned.
     """
     token = PersonalToken.new_token()
-    create_personal_token(user=dummy_user, name="dummy-token", token=token)
+    PersonalToken.create(user=dummy_user, name="dummy-token", token=token)
 
     db.session.commit()
     return token
