@@ -12,7 +12,7 @@ python-dotenv==0.21.1
 rfc3339-validator==0.1.4
 # Version >=6 requires Python >=3.8.
 Sphinx==5.3.0
-sphinx-rtd-theme==1.1.1
+sphinx-rtd-theme==1.2.0
 Sphinx-Substitution-Extensions==2022.2.16
 sphinxcontrib-httpdomain==1.8.1
 # Version >=4 requires updates of limits and importlib-metadata first.
