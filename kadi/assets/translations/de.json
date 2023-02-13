@@ -1,4 +1,6 @@
 {
+  "...and {{count}} more": "...und {{count}} weiteres",
+  "...and {{count}} more_plural": "...und {{count}} weitere",
   "A file with the name '{{filename}}' already exists in the current record.": "Eine Datei mit dem Namen '{{filename}}' existiert bereits im aktuellen Record.",
   "AND": "UND",
   "Account type:": "Kontotyp:",
@@ -120,6 +122,7 @@
   "File uploaded successfully.": "Datei erfolgreich hochgeladen.",
   "Filter": "Filtern",
   "Filter rows": "Zeilen filtern",
+  "Full access": "Vollzugriff",
   "Good": "Gut",
   "Group": "Gruppe",
   "Groups": "Gruppen",

@@ -100,10 +100,7 @@
                   </span>
                 </div>
                 <div class="col-md-3 mb-2 mb-md-0">
-                  <pre class="ws-pre-wrap mb-0" v-if="token.scope">{$ getTokenScopes(token) $}</pre>
-                  <span v-else>
-                    <em>{% trans %}Full access{% endtrans %}</em>
-                  </span>
+                  <scopes-viewer :scope="token.scope"></scopes-viewer>
                 </div>
                 <div class="col-md-1 d-md-flex justify-content-end">
                   <button type="button"
@@ -137,9 +134,6 @@
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
       methods: {
-        getTokenScopes(token) {
-          return token.scope.split(' ').join(', ');
-        },
         removeToken(token) {
           if (!window.confirm('{{ _("Are you sure you want to remove this token?") }}')) {
             return;

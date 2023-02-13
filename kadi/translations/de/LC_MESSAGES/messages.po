@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-02-06 12:51+0100\n"
+"POT-Creation-Date: 2023-02-13 17:06+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1077,9 +1077,6 @@ msgstr ""
 msgid "Forgot your password?"
 msgstr "Haben Sie Ihr Passwort vergessen?"
 
-msgid "Full access"
-msgstr "Vollzugriff"
-
 msgid "Further links"
 msgstr "Weiterführende Links"
 
@@ -1710,6 +1707,9 @@ msgstr ""
 "Abschnitt wird der Zweck der anderen Ansichten beschrieben, die "
 "ausgewählt werden können, nachdem Sie zur Übersichtsseite von Records "
 "zurückgekehrt sind."
+
+msgid "One or more scopes are invalid."
+msgstr "Eines oder mehrere Scopes sind ungültig."
 
 msgid "Only you can view your email address."
 msgstr "Nur Sie können Ihre E-Mail-Adresse sehen."

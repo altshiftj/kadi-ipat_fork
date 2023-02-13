@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-02-06 12:51+0100\n"
+"POT-Creation-Date: 2023-02-13 17:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -920,9 +920,6 @@ msgstr ""
 msgid "Forgot your password?"
 msgstr ""
 
-msgid "Full access"
-msgstr ""
-
 msgid "Further links"
 msgstr ""
 
@@ -1462,6 +1459,9 @@ msgid ""
 "redirect to automatically. This is just one part of the various views to "
 "manage records, the next section describes the purpose of the others, "
 "which can be selected after going back to the record overview page."
+msgstr ""
+
+msgid "One or more scopes are invalid."
 msgstr ""
 
 msgid "Only you can view your email address."

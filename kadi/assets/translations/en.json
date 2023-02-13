@@ -1,4 +1,6 @@
 {
+  "...and {{count}} more": "",
+  "...and {{count}} more_plural": "",
   "A file with the name '{{filename}}' already exists in the current record.": "",
   "AND": "",
   "Account type:": "",
@@ -120,6 +122,7 @@
   "File uploaded successfully.": "",
   "Filter": "",
   "Filter rows": "",
+  "Full access": "",
   "Good": "",
   "Group": "",
   "Groups": "",
