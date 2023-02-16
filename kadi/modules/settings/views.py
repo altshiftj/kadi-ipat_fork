@@ -28,7 +28,7 @@ from .forms import EditProfileForm
 from .forms import NewPersonalTokenForm
 from .utils import get_plugin_preferences_configs
 from kadi.ext.db import db
-from kadi.ext.oauth import oauth
+from kadi.ext.oauth import oauth_registry
 from kadi.lib.api.models import PersonalToken
 from kadi.lib.api.utils import get_access_token_scopes
 from kadi.lib.db import update_object
@@ -234,14 +234,13 @@ def manage_personal_tokens():
 @login_required
 @qparam("disconnect")
 def manage_services(qparams):
-    """Page for a user to manage their connected services."""
+    """Page for a user to manage their connected OAuth2 services/providers."""
     if not has_oauth2_providers():
         abort(404)
 
     if request.method == "POST":
         provider = qparams["disconnect"]
-        oauth2_client_token = get_oauth2_client_token(provider, delete_on_error=True)
-        db.session.commit()
+        oauth2_client_token = get_oauth2_client_token(provider)
 
         if oauth2_client_token is not None:
             db.session.delete(oauth2_client_token)
@@ -261,8 +260,8 @@ def manage_services(qparams):
 
 @bp.get("/services/login/<provider>")
 @login_required
-def oauth2_login(provider):
-    """Endpoint to initiate the OAuth2 flow to connect a service."""
+def oauth2_service_login(provider):
+    """Endpoint to initiate the OAuth2 flow to connect a service/provider."""
     oauth2_provider = get_oauth2_provider(provider)
 
     if oauth2_provider is None:
@@ -271,13 +270,22 @@ def oauth2_login(provider):
     if oauth2_provider["is_connected"]:
         return redirect(url_for("settings.manage_services"))
 
-    redirect_uri = url_for("settings.oauth2_authorize", provider=provider)
-    return oauth.create_client(provider).authorize_redirect(redirect_uri)
+    redirect_uri = url_for("settings.oauth2_service_authorize", provider=provider)
+
+    try:
+        client = getattr(oauth_registry, provider)
+    except Exception as e:
+        current_app.logger.exception(e)
+
+        flash_danger(_("Error connecting service."))
+        return redirect(url_for("settings.manage_services"))
+
+    return client.authorize_redirect(redirect_uri)
 
 
 @bp.get("/services/authorize/<provider>")
 @login_required
-def oauth2_authorize(provider):
+def oauth2_service_authorize(provider):
     """Redirect endpoint to handle the OAuth2 authorization code."""
     oauth2_provider = get_oauth2_provider(provider)
 
@@ -288,7 +296,7 @@ def oauth2_authorize(provider):
         return redirect(url_for("settings.manage_services"))
 
     try:
-        token = oauth.create_client(provider).authorize_access_token()
+        token_data = getattr(oauth_registry, provider).authorize_access_token()
     except Exception as e:
         current_app.logger.exception(e)
 
@@ -298,10 +306,10 @@ def oauth2_authorize(provider):
     create_oauth2_client_token(
         user=current_user,
         name=provider,
-        access_token=token["access_token"],
-        refresh_token=token.get("refresh_token"),
-        expires_at=token.get("expires_at"),
-        expires_in=token.get("expires_in"),
+        access_token=token_data["access_token"],
+        refresh_token=token_data.get("refresh_token"),
+        expires_at=token_data.get("expires_at"),
+        expires_in=token_data.get("expires_in"),
     )
     db.session.commit()
 

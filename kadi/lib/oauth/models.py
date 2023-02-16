@@ -79,23 +79,6 @@ class OAuth2ClientToken(SimpleReprMixin, db.Model):
 
         return False
 
-    def to_authlib_token(self):
-        """Convert the client token to a format usable by an Authlib client.
-
-        :return: A dictionary representation of the client token.
-        """
-        expires_at = None
-
-        if self.expires_at is not None:
-            expires_at = int(self.expires_at.timestamp())
-
-        return {
-            "token_type": "bearer",
-            "expires_at": expires_at,
-            "access_token": self.access_token,
-            "refresh_token": self.refresh_token,
-        }
-
     @classmethod
     def create(cls, *, user, name, access_token, refresh_token=None, expires_at=None):
         """Create a new OAuth2 client token and add it to the database session.
@@ -117,3 +100,20 @@ class OAuth2ClientToken(SimpleReprMixin, db.Model):
         db.session.add(oauth2_client_token)
 
         return oauth2_client_token
+
+    def to_authlib_token(self):
+        """Convert the client token to a format usable by an Authlib client.
+
+        :return: A dictionary representation of the client token.
+        """
+        expires_at = None
+
+        if self.expires_at is not None:
+            expires_at = int(self.expires_at.timestamp())
+
+        return {
+            "access_token": self.access_token,
+            "refresh_token": self.refresh_token,
+            "expires_at": expires_at,
+            "token_type": "Bearer",
+        }

@@ -63,7 +63,8 @@
               <input type="submit" class="btn btn-sm btn-danger" value="{% trans %}Disconnect service{% endtrans %}">
             </submission-form>
           {% else %}
-            <a href="{{ url_for('settings.oauth2_login', provider=provider.name) }}" class="btn btn-sm btn-primary">
+            <a href="{{ url_for('settings.oauth2_service_login', provider=provider.name) }}"
+               class="btn btn-sm btn-primary">
               {% trans %}Connect service{% endtrans %}
             </a>
           {% endif %}

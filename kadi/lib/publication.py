@@ -19,7 +19,7 @@ from flask_login import current_user
 from markupsafe import Markup
 
 from kadi.ext.db import db
-from kadi.ext.oauth import oauth
+from kadi.ext.oauth import oauth_registry
 from kadi.lib.oauth.utils import get_oauth2_client_token
 from kadi.lib.oauth.utils import get_oauth2_providers
 from kadi.lib.utils import find_dict_in_list
@@ -142,9 +142,8 @@ def publish_resource(provider, resource, form_data=None, user=None, task=None):
     user = user if user is not None else current_user
 
     oauth2_client_token = get_oauth2_client_token(
-        provider, user=user, delete_on_error=True, auto_refresh=True
+        provider, user=user, auto_refresh=True
     )
-    db.session.commit()
 
     if oauth2_client_token is None:
         return False, _(
@@ -159,7 +158,7 @@ def publish_resource(provider, resource, form_data=None, user=None, task=None):
             resource=resource,
             form_data=form_data,
             user=user,
-            client=oauth.create_client(provider),
+            client=getattr(oauth_registry, provider),
             token=oauth2_client_token.to_authlib_token(),
             task=task,
         )

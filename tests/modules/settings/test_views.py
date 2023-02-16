@@ -128,15 +128,17 @@ def test_manage_services(monkeypatch, client, db, dummy_user, user_session):
         assert not OAuth2ClientToken.query.all()
 
 
-def test_oauth2_login(client, user_session):
-    """Test the "settings.oauth2_login" endpoint."""
+def test_oauth2_service_login(client, user_session):
+    """Test the "settings.oauth2_service_login" endpoint."""
     with user_session():
-        response = client.get(url_for("settings.oauth2_login", provider="test"))
+        response = client.get(url_for("settings.oauth2_service_login", provider="test"))
         check_view_response(response, status_code=404)
 
 
-def test_oauth2_authorize(client, user_session):
-    """Test the "settings.oauth2_authorize" endpoint."""
+def test_oauth2_service_authorize(client, user_session):
+    """Test the "settings.oauth2_service_authorize" endpoint."""
     with user_session():
-        response = client.get(url_for("settings.oauth2_authorize", provider="test"))
+        response = client.get(
+            url_for("settings.oauth2_service_authorize", provider="test")
+        )
         check_view_response(response, status_code=404)

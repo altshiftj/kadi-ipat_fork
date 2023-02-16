@@ -36,7 +36,7 @@ from kadi.ext.db import db
 from kadi.ext.limiter import limiter
 from kadi.ext.login import login
 from kadi.ext.migrate import migrate
-from kadi.ext.oauth import oauth
+from kadi.ext.oauth import oauth_registry
 from kadi.ext.talisman import talisman
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.conversion import truncate
@@ -298,7 +298,7 @@ def _init_extensions(app):
     limiter.init_app(app)
     login.init_app(app)
     migrate.init_app(app, db, directory=app.config["MIGRATIONS_PATH"])
-    oauth.init_app(app)
+    oauth_registry.init_app(app)
     talisman.init_app(app, **app.config["FLASK_TALISMAN_OPTIONS"])
 
     sentry_dsn = app.config["SENTRY_DSN"]
@@ -395,7 +395,7 @@ def _init_app(app):
         _register_storages(app)
 
         run_hook("kadi_register_blueprints", app=app)
-        run_hook("kadi_register_oauth2_providers", registry=oauth)
+        run_hook("kadi_register_oauth2_providers", registry=oauth_registry)
 
     setup_revisions()
     init_auth_providers(app)
