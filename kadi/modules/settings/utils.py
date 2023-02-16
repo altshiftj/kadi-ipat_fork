@@ -16,6 +16,7 @@ from collections import OrderedDict
 
 from flask import current_app
 
+from kadi.plugins import PluginConfigForm
 from kadi.plugins.core import run_hook
 
 
@@ -30,10 +31,15 @@ def get_plugin_preferences_configs():
         dictionary in the form as expected by
         :func:`kadi.plugins.spec.kadi_get_preferences_config`.
     """
-    preferences_configs = run_hook("kadi_get_preferences_config")
-    preferences_configs.sort(key=lambda config: config["title"])
-
     results = OrderedDict()
+
+    try:
+        preferences_configs = run_hook("kadi_get_preferences_config")
+    except Exception as e:
+        current_app.logger.exception(e)
+        return results
+
+    preferences_configs.sort(key=lambda config: config["title"])
 
     for config in preferences_configs:
         if not isinstance(config, dict) or "form" not in config:
@@ -41,6 +47,11 @@ def get_plugin_preferences_configs():
             continue
 
         form = config["form"]
+
+        if not isinstance(form, PluginConfigForm):
+            current_app.logger.error("Form does not inherit from 'PluginConfigForm'.")
+            continue
+
         plugin_name = form.plugin_name
 
         if plugin_name in results:

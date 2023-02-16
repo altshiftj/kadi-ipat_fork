@@ -141,9 +141,7 @@ def publish_resource(provider, resource, form_data=None, user=None, task=None):
     form_data = form_data if form_data is not None else {}
     user = user if user is not None else current_user
 
-    oauth2_client_token = get_oauth2_client_token(
-        provider, user=user, auto_refresh=True
-    )
+    oauth2_client_token = get_oauth2_client_token(provider, user=user, refresh=True)
 
     if oauth2_client_token is None:
         return False, _(

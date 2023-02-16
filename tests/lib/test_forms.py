@@ -72,6 +72,7 @@ def test_dynamic_multi_select_field(data, is_valid, result):
     "data,result",
     [
         (None, None),
+        ({"test": ""}, ""),
         ({"test": "a\nb"}, "a\nb"),
         ({"test": "a\r\nb"}, "a\nb"),
     ],

@@ -26,11 +26,11 @@ from kadi.lib.utils import find_dict_in_list
 from kadi.plugins.core import run_hook
 
 
-def get_oauth2_client_token(name, user=None, auto_refresh=False):
+def get_oauth2_client_token(name, user=None, refresh=False):
     """Get an OAuth2 client token of a user by its name.
 
-    Note that if either the access token or refresh token cannot be decrypted or if the
-    access token is expired and cannot be refreshed (if ``auto_refresh`` is ``True``),
+    Note that if either the access token or refresh token cannot be decrypted or if
+    ``refresh`` is ``True`` while the access token is expired and cannot be refreshed,
     the client token will be deleted automatically.
 
     Note that this function may issue a database commit.
@@ -38,10 +38,10 @@ def get_oauth2_client_token(name, user=None, auto_refresh=False):
     :param name: The name of the client token.
     :param user: (optional) The user the client token belongs to. Defaults to the
         current user.
-    :param auto_refresh: (optional) Flag indicating whether the underlying access token
-        should be refreshed automatically if it is expired. This requires that the
-        OAuth2 provider used to create the token is registered with the application and
-        that a valid refresh token is stored as well.
+    :param refresh: (optional) Flag indicating whether the underlying access token
+        should be refreshed if it is expired. This requires that the OAuth2 provider
+        used to create the token is registered with the application and that a valid
+        refresh token is stored as well.
     :return: The OAuth2 client token or ``None`` if no client token could be retrieved
         or refreshed.
     """
@@ -63,11 +63,7 @@ def get_oauth2_client_token(name, user=None, auto_refresh=False):
 
         return None
 
-    if (
-        auto_refresh
-        and oauth2_client_token is not None
-        and oauth2_client_token.is_expired
-    ):
+    if refresh and oauth2_client_token is not None and oauth2_client_token.is_expired:
         if oauth2_client_token.refresh_token is None:
             oauth2_client_token_query.delete()
             db.session.commit()

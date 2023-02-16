@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from urllib.parse import unquote
+
 from flask import get_flashed_messages
 from flask import json
 
@@ -89,6 +91,24 @@ def test_manage_preferences_customization(client, dummy_user, user_session):
         )
 
 
+def test_manage_preferences_plugins(client, dummy_user, user_session):
+    """Test the "plugins" tab of the "settings.manage_preferences" endpoint."""
+    endpoint = url_for("settings.manage_preferences", tab="plugins", plugin="influxdb")
+    data = [{"name": "test", "token": "test", "title": "test"}]
+
+    with user_session():
+        response = client.get(endpoint)
+        check_view_response(response)
+
+        response = client.post(endpoint, data={"influxdbs": json.dumps(data)})
+
+        check_view_response(response, status_code=302)
+        assert response.location == endpoint
+        assert (
+            get_user_config("INFLUXDB_INFLUXDBS", user=dummy_user, decrypt=True) == data
+        )
+
+
 def test_manage_personal_tokens(client, user_session):
     """Test the "settings.manage_personal_tokens" endpoint."""
     endpoint = url_for("settings.manage_personal_tokens")
@@ -103,13 +123,9 @@ def test_manage_personal_tokens(client, user_session):
         assert PersonalToken.query.filter_by(name="test").one()
 
 
-def test_manage_services(monkeypatch, client, db, dummy_user, user_session):
+def test_manage_services(client, db, dummy_user, user_session):
     """Test the "settings.manage_services" endpoint."""
-    monkeypatch.setattr(
-        "kadi.modules.settings.views.has_oauth2_providers", lambda: True
-    )
-
-    provider_name = "test"
+    provider_name = "zenodo"
     endpoint = url_for("settings.manage_services")
 
     create_oauth2_client_token(name=provider_name, access_token="test", user=dummy_user)
@@ -130,15 +146,24 @@ def test_manage_services(monkeypatch, client, db, dummy_user, user_session):
 
 def test_oauth2_service_login(client, user_session):
     """Test the "settings.oauth2_service_login" endpoint."""
+    provider_name = "zenodo"
+    redirect_uri = url_for("settings.oauth2_service_authorize", provider=provider_name)
+
     with user_session():
-        response = client.get(url_for("settings.oauth2_service_login", provider="test"))
-        check_view_response(response, status_code=404)
+        response = client.get(
+            url_for("settings.oauth2_service_login", provider=provider_name)
+        )
+
+        check_view_response(response, status_code=302)
+        assert f"redirect_uri={redirect_uri}" in unquote(response.location)
 
 
 def test_oauth2_service_authorize(client, user_session):
     """Test the "settings.oauth2_service_authorize" endpoint."""
     with user_session():
         response = client.get(
-            url_for("settings.oauth2_service_authorize", provider="test")
+            url_for("settings.oauth2_service_authorize", provider="zenodo")
         )
-        check_view_response(response, status_code=404)
+
+        check_view_response(response, status_code=302)
+        assert "Error connecting service." in get_flashed_messages()

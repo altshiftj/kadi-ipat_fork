@@ -92,17 +92,15 @@ def test_export_collection(export_type, client, dummy_collection, user_session):
 def test_publish_collection(client, dummy_collection, user_session):
     """Test the "collections.publish_collection" endpoint."""
     endpoint = url_for(
-        "collections.publish_collection",
-        id=dummy_collection.id,
-        provider="test",
+        "collections.publish_collection", id=dummy_collection.id, provider="zenodo"
     )
 
     with user_session():
         response = client.get(endpoint)
-        check_view_response(response, status_code=404)
+        check_view_response(response, status_code=200)
 
         response = client.post(endpoint)
-        check_view_response(response, status_code=404)
+        check_view_response(response, status_code=302)
 
 
 def test_manage_links_records(client, dummy_collection, dummy_record, user_session):

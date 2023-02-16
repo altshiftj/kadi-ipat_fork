@@ -95,7 +95,7 @@ def request_context(_app):
 
 @pytest.fixture
 def user_session(client, dummy_user):
-    """Fixture to create a persistent session with a logged-in local user.
+    """Fixture to create a session context manager with a logged-in local user.
 
     If no username and password are given, the logged-in user will be the dummy user.
     """

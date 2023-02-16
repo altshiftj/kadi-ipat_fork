@@ -57,32 +57,6 @@ TRANSLATIONS = {
 }
 
 
-@hookimpl
-def kadi_register_blueprints(app):
-    app.register_blueprint(bp)
-
-
-@hookimpl
-def kadi_register_capabilities():
-    return "influxdb"
-
-
-@hookimpl
-def kadi_get_scripts():
-    if request.endpoint != "settings.manage_preferences":
-        return None
-
-    return url_for("influxdb.static", filename="influxdb-field.js")
-
-
-@hookimpl
-def kadi_get_translations_bundles(locale):
-    if request.endpoint != "settings.manage_preferences":
-        return None
-
-    return TRANSLATIONS.get(locale)
-
-
 def _validate_instance_config(plugin_config, name):
     instance_config = plugin_config.get(name)
 
@@ -183,6 +157,32 @@ def influxdb_query(name, qparams):
         return json_response(response.status_code, body=response.json())
 
     return current_app.response_class(response.content, mimetype=const.MIMETYPE_CSV)
+
+
+@hookimpl
+def kadi_register_blueprints(app):
+    app.register_blueprint(bp)
+
+
+@hookimpl
+def kadi_register_capabilities():
+    return "influxdb"
+
+
+@hookimpl
+def kadi_get_scripts():
+    if request.endpoint != "settings.manage_preferences":
+        return None
+
+    return url_for("influxdb.static", filename="influxdb-field.js")
+
+
+@hookimpl
+def kadi_get_translations_bundles(locale):
+    if request.endpoint != "settings.manage_preferences":
+        return None
+
+    return TRANSLATIONS.get(locale)
 
 
 @hookimpl

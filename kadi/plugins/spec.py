@@ -213,7 +213,7 @@ def kadi_get_preferences_config():
     adding a custom preferences tab, a plugin has to return a dictionary containing a
     title, form and a callable returning a template.
 
-    The form should be an instance of a class derived from
+    The form needs to be an instance of a class derived from
     :class:`.PluginConfigForm` containing the unique name of the plugin, while the
     template returned by the callable should only contain the rendering of the form
     fields, since the surrounding form element, including the CSRF input field and the

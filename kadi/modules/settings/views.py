@@ -179,7 +179,7 @@ def manage_preferences(qparams):
 
         endpoint_args = {"tab": qparams["tab"]}
 
-        if current_plugin:
+        if qparams["tab"] == "plugins":
             endpoint_args["plugin"] = current_plugin
 
         return redirect(url_for("settings.manage_preferences", **endpoint_args))

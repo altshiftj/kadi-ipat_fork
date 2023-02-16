@@ -358,6 +358,21 @@ class TestingConfig(BaseConfig):
 
     EXPERIMENTAL_FEATURES = True
 
+    PLUGIN_CONFIG = {
+        "influxdb": {
+            "test": {
+                "url": "https://foo.bar",
+            }
+        },
+        "zenodo": {
+            "base_url": "https://foo.bar",
+            "client_id": "foo",
+            "client_secret": "bar",
+        },
+    }
+
+    PLUGINS = ["influxdb", "zenodo"]
+
 
 CONFIG_CLASSES = {
     const.ENV_PRODUCTION: ProductionConfig,
