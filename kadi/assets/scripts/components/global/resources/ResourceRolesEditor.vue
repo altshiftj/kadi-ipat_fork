@@ -50,7 +50,7 @@
             </div>
             <div class="col-md-1 d-md-flex justify-content-end">
               <button type="button"
-                      class="btn btn-sm btn-light"
+                      class="btn btn-sm btn-danger"
                       :title="$t('Remove role')"
                       :disabled="subject.disabled"
                       @click="removeRole(subject)">

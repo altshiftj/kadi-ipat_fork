@@ -60,7 +60,7 @@
             </div>
             <div class="col-lg-1 d-lg-flex justify-content-end">
               <button type="button"
-                      class="btn btn-sm btn-light"
+                      class="btn btn-sm btn-danger"
                       :title="$t('Remove link')"
                       :disabled="link.disabled"
                       @click="removeLink(link)">

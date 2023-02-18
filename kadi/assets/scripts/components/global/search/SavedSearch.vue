@@ -28,7 +28,7 @@
             <button class="btn btn-light fixed-btn" :title="$t('Edit search')" @click="startEditing">
               <i class="fa-solid fa-pencil"></i>
             </button>
-            <button class="btn btn-light fixed-btn" :title="$t('Remove search')" @click="removeSearch">
+            <button class="btn btn-danger fixed-btn" :title="$t('Remove search')" @click="removeSearch">
               <i class="fa-solid fa-trash"></i>
             </button>
           </div>

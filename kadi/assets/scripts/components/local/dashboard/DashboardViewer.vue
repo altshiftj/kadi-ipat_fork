@@ -33,7 +33,7 @@
           <i class="fa-solid fa-pencil"></i>
           {{ $t('Edit') }}
         </button>
-        <button class="btn btn-sm btn-primary my-1"
+        <button class="btn btn-sm btn-danger my-1"
                 :disabled="!isEditable"
                 v-if="selectedDashboardFile"
                 @click="deleteDashboard">

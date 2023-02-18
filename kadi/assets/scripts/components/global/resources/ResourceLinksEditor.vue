@@ -33,7 +33,7 @@
             </div>
             <div class="col-md-2 d-md-flex justify-content-end">
               <button type="button"
-                      class="btn btn-sm btn-light"
+                      class="btn btn-sm btn-danger"
                       :title="$t('Remove link')"
                       :disabled="resource.disabled"
                       @click="removeLink(resource)">
