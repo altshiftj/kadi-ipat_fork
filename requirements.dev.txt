@@ -5,7 +5,7 @@ jsonschema==4.17.3
 myst-parser==0.18.1
 # Version >=3 requires Python >=3.8.
 pre-commit==2.21.0
-pylint==2.16.1
+pylint==2.16.2
 pytest==7.2.1
 pytest-cov==4.0.0
 python-dotenv==0.21.1
