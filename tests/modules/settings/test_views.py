@@ -21,6 +21,7 @@ from kadi.lib.api.models import PersonalToken
 from kadi.lib.config.core import get_user_config
 from kadi.lib.oauth.core import create_oauth2_client_token
 from kadi.lib.oauth.models import OAuth2ClientToken
+from kadi.lib.oauth.models import OAuth2ServerClient
 from kadi.lib.web import url_for
 from tests.utils import check_view_response
 
@@ -121,6 +122,55 @@ def test_manage_personal_tokens(client, user_session):
 
         check_view_response(response)
         assert PersonalToken.query.filter_by(name="test").one()
+
+
+def test_manage_applications(client, user_session):
+    """Test the "settings.manage_applications" endpoint."""
+    endpoint = url_for("settings.manage_applications")
+    client_name = "test"
+
+    with user_session():
+        response = client.get(endpoint)
+        check_view_response(response)
+
+        response = client.post(
+            endpoint,
+            data={
+                "client_name": client_name,
+                "client_uri": "https://foo.bar",
+                "redirect_uris": "https://foo.bar",
+            },
+        )
+
+        check_view_response(response)
+        assert OAuth2ServerClient.query.one().client_name == client_name
+
+
+def test_edit_application(client, dummy_oauth2_server_client, user_session):
+    """Test the "settings.edit_application" endpoint."""
+    new_client_name = f"{dummy_oauth2_server_client}-test"
+    endpoint = url_for("settings.edit_application", id=dummy_oauth2_server_client.id)
+
+    with user_session():
+        response = client.get(endpoint)
+        check_view_response(response)
+
+        response = client.post(endpoint, data={"client_name": new_client_name})
+
+        check_view_response(response, status_code=302)
+        assert dummy_oauth2_server_client.client_name == new_client_name
+
+
+def test_delete_application(client, db, dummy_oauth2_server_client, user_session):
+    """Test the "settings.delete_application" endpoint."""
+    with user_session():
+        response = client.post(
+            url_for("settings.delete_application", id=dummy_oauth2_server_client.id)
+        )
+        db.session.commit()
+
+        check_view_response(response, status_code=302)
+        assert not OAuth2ServerClient.query.all()
 
 
 def test_manage_services(client, db, dummy_user, user_session):

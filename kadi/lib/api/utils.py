@@ -27,6 +27,7 @@ from .models import PersonalToken
 from kadi.ext.db import db
 from kadi.lib.cache import memoize_request
 from kadi.lib.db import get_class_by_tablename
+from kadi.lib.oauth.models import OAuth2ServerToken
 from kadi.lib.utils import rgetattr
 from kadi.lib.web import get_apidoc_meta
 from kadi.lib.web import url_for
@@ -183,8 +184,8 @@ def get_api_version():
 def get_access_token():
     """Get an access token from the current request.
 
-    Currently, this will always be a personal token. The token value has to be included
-    as a "Bearer" token within an "Authorization" header.
+    Currently, this will either be a personal token or an OAuth2 server token. The token
+    value has to be included as a "Bearer" token within an "Authorization" header.
 
     :return: An access token object or ``None`` if no valid token can be found or no
         request context currently exists.
@@ -203,8 +204,12 @@ def get_access_token():
             if token.startswith(const.ACCESS_TOKEN_PREFIX_PAT):
                 return PersonalToken.get_by_token(token)
 
+            if token.startswith(const.ACCESS_TOKEN_PREFIX_OAUTH):
+                return OAuth2ServerToken.get_by_access_token(token)
+
             # Fall back to personal tokens. This also makes us stay backwards-compatible
-            # with personal tokens without a prefix.
+            # with personal tokens without a prefix. For OAuth2 tokens this also means
+            # that the prefix is required.
             return PersonalToken.get_by_token(token)
 
     return None

@@ -46,7 +46,7 @@ Vue.component('InfluxdbField', {
     <div>
       <ul class="list-group mb-3">
         <li class="list-group-item py-2 bg-light">
-          <div class="row align-items-center">
+          <div class="row">
             <div class="col-md-6">{$ $t('Name') $}</div>
             <div class="col-md-6">{$ $t('Token') $}</div>
           </div>

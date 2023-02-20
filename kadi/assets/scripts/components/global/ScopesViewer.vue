@@ -16,7 +16,7 @@
   <div>
     <em v-if="scope === null">{{ $t('Full access') }}</em>
     <div v-else @pointerover="showAllScopes = true" @pointerleave="showAllScopes = false">
-      <pre v-if="showAllScopes" class="ws-pre-wrap mb-0">{{ allScopes }}</pre>
+      <pre v-if="showAllScopes" class="ws-pre-wrap d-inline mb-0">{{ allScopes }}</pre>
       <div v-else>
         <pre class="ws-pre-wrap d-inline mb-0" :class="`d-${hoverTextBreakpoint}-block`">{{ firstShownScopes }}</pre>
         <strong class="ml-2" :class="`ml-${hoverTextBreakpoint}-0`">{{ scopesHoverText }}</strong>

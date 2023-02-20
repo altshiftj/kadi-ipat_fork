@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from authlib.oauth2 import OAuth2Error
 from flask import abort
 from flask import redirect
 from flask import render_template
@@ -20,13 +21,17 @@ from flask_login import login_required
 
 import kadi.lib.constants as const
 from .blueprint import bp
+from .forms import AuthorizeApplicationForm
 from .forms import LegalsAcceptanceForm
 from .utils import get_favorite_resources
 from .utils import get_latest_resources
 from .utils import get_resource_searches
 from kadi import __version__
+from kadi.ext.csrf import csrf
 from kadi.ext.db import db
+from kadi.ext.oauth import oauth_server
 from kadi.lib.config.core import get_sys_config
+from kadi.lib.oauth.core import RevocationEndpoint
 from kadi.lib.web import get_preferred_locale
 from kadi.lib.web import url_for
 
@@ -136,3 +141,51 @@ def request_legals_acceptance():
         title=_("Accept legal notices"),
         form=form,
     )
+
+
+@bp.route("/oauth/authorize", methods=["GET", "POST"])
+@login_required
+def oauth2_server_authorize():
+    """Authorization endpoint for the OAuth2 server implementation."""
+    form = AuthorizeApplicationForm()
+
+    if form.validate_on_submit():
+        # Check if authorization was granted by the user.
+        if form.submit_auth.data:
+            grant_user = current_user
+        else:
+            grant_user = None
+
+        return oauth_server.create_authorization_response(grant_user=grant_user)
+
+    try:
+        grant = oauth_server.get_consent_grant(end_user=current_user)
+    except OAuth2Error as e:
+        return render_template(
+            "main/oauth_error.html",
+            title=e.error,
+            status_code=e.status_code,
+            message=e.error,
+            description=e.description,
+        )
+
+    return render_template(
+        "main/oauth_request_consent.html",
+        title=_("Authorize application"),
+        form=form,
+        client=grant.client,
+    )
+
+
+@bp.post("/oauth/token")
+@csrf.exempt
+def oauth2_server_token():
+    """Token endpoint for the OAuth2 server implementation."""
+    return oauth_server.create_token_response()
+
+
+@bp.post("/oauth/revoke")
+@csrf.exempt
+def oauth2_server_revoke():
+    """Token revocation endpoint for the OAuth2 server implementation."""
+    return oauth_server.create_endpoint_response(RevocationEndpoint.ENDPOINT_NAME)

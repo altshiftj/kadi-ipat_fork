@@ -20,6 +20,7 @@ from kadi.lib.security import encode_jwt
 from kadi.lib.security import hash_value
 
 
+@pytest.mark.parametrize("hexadecimal", [True, False])
 @pytest.mark.parametrize(
     "value,alg,is_valid",
     [
@@ -29,14 +30,17 @@ from kadi.lib.security import hash_value
         (BytesIO(b"test").getbuffer(), None, True),
     ],
 )
-def test_hash_value(value, alg, is_valid):
+def test_hash_value(hexadecimal, value, alg, is_valid):
     """Test if values are hashed correctly."""
     alg = alg if alg is not None else "md5"
 
-    result = hash_value(value, alg=alg)
+    result = hash_value(value, alg=alg, hexadecimal=hexadecimal)
 
     if is_valid:
-        assert result is not None
+        if hexadecimal:
+            assert isinstance(result, str)
+        else:
+            assert isinstance(result, bytes)
     else:
         assert result is None
 

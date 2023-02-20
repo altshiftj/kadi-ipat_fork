@@ -71,7 +71,7 @@ def hash_value(value, alg="sha256", hexadecimal=True):
     if hexadecimal:
         return hashed_value.hexdigest()
 
-    return hashed_value
+    return hashed_value.digest()
 
 
 def encode_jwt(payload, expires_in=None):

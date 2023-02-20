@@ -24,13 +24,15 @@
     {% include "settings/snippets/menu.html" %}
 
     <div class="card-body">
-      {% if token %}
-        <div class="card bg-light">
-          <div class="card-body">
+      <div class="card bg-light">
+        <div class="card-body">
+          {% if token %}
             <p>
               <i class="fa-solid fa-circle-info"></i>
-              {% trans %}A new personal access token has been created.{% endtrans %}
-              {% trans %}Please keep it somewhere safe as you will not be able to access it again.{% endtrans %}
+              {% trans %}
+                A new personal access token has been created. Please keep it somewhere safe as you will not be able to
+                access it again.
+              {% endtrans %}
             </p>
             <strong>{% trans %}Your personal access token{% endtrans %}</strong>
             <div class="input-group input-group-sm">
@@ -39,11 +41,21 @@
                 <clipboard-button content="{{ token }}" class="input-group-text"></clipboard-button>
               </div>
             </div>
-          </div>
-        </div>
-        <hr>
-      {% endif %}
+          {% else %}
+            {% set help_url = '<a class="text-primary" target="_blank" rel="noopener noreferrer" href="{}">'
+                              '<strong>{}</strong>'
+                              '</a>'
+                              .format(url_for("main.help", _anchor="settings"), _("Help")) %}
 
+            <i class="fa-solid fa-circle-info"></i>
+            {% trans help=help_url | safe %}
+              Access tokens can be used to directly interact with the HTTP API that Kadi4Mat provides. Please see the {{
+              help }} page for more information.
+            {% endtrans %}
+          {% endif %}
+        </div>
+      </div>
+      <hr>
       <submission-form>
         {{ render_csrf() }}
 
@@ -66,7 +78,7 @@
           </p>
           <ul class="list-group" v-if="props.total > 0">
             <li class="list-group-item py-2 bg-light">
-              <div class="row align-items-center">
+              <div class="row">
                 <div class="col-md-2">{% trans %}Name{% endtrans %}</div>
                 <div class="col-md-3">{% trans %}Created at{% endtrans %}</div>
                 <div class="col-md-3">{% trans %}Expires at{% endtrans %}</div>

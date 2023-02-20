@@ -32,7 +32,6 @@ from kadi.modules.records.files import update_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import FileState
 from kadi.modules.records.models import TemporaryFile
-from kadi.modules.records.models import TemporaryFileState
 from kadi.modules.records.models import Upload
 from kadi.modules.records.models import UploadState
 from kadi.modules.records.uploads import save_chunk
@@ -187,24 +186,12 @@ def test_get_permitted_files(dummy_file, dummy_record, dummy_user, new_user):
     assert not get_permitted_files(user=user).all()
 
 
-def test_remove_temporary_file(db, dummy_record, dummy_user):
+def test_remove_temporary_file(dummy_temporary_file):
     """Test if removing temporary files works correctly."""
-    file_data = 10 * b"x"
-    storage = create_default_local_storage()
-
-    temporary_file = TemporaryFile.create(
-        creator=dummy_user,
-        record=dummy_record,
-        name="test.txt",
-        size=len(file_data),
-        state=TemporaryFileState.ACTIVE,
-    )
-    db.session.commit()
-
-    filepath = storage.create_filepath(str(temporary_file.id))
-    storage.save(filepath, BytesIO(file_data))
-
-    remove_temporary_file(temporary_file)
+    remove_temporary_file(dummy_temporary_file)
 
     assert not TemporaryFile.query.all()
+
+    storage = create_default_local_storage()
+
     assert not os.listdir(storage.root_directory)

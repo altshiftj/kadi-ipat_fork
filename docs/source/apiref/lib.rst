@@ -16,7 +16,7 @@ API
 
 .. automodule:: kadi.lib.api.models
     :members:
-    :exclude-members: query
+    :exclude-members: AccessTokenMixin, query
 
 .. automodule:: kadi.lib.api.schemas
     :members:
@@ -126,6 +126,9 @@ OAuth
 .. automodule:: kadi.lib.oauth.models
     :members:
     :exclude-members: query
+
+.. automodule:: kadi.lib.oauth.schemas
+    :members:
 
 .. automodule:: kadi.lib.oauth.utils
     :members:

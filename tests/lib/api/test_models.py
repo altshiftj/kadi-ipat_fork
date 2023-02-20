@@ -24,14 +24,7 @@ def test_personal_token_is_expired(dummy_user):
     personal_token = PersonalToken.create(user=dummy_user, name="test")
     assert not personal_token.is_expired
 
-    personal_token = PersonalToken.create(
-        user=dummy_user, name="test", expires_at=utcnow() + timedelta(seconds=10)
-    )
-    assert not personal_token.is_expired
-
-    personal_token = PersonalToken.create(
-        user=dummy_user, name="test", expires_at=utcnow() - timedelta(seconds=10)
-    )
+    personal_token.expires_at = utcnow() - timedelta(seconds=1)
     assert personal_token.is_expired
 
 

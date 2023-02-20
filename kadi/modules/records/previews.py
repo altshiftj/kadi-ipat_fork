@@ -11,10 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import base64
 import csv
 import tarfile
 import zipfile
+from base64 import b64encode
 from collections import OrderedDict
 from io import BytesIO
 
@@ -476,7 +476,7 @@ def _get_image_preview(file):
                 image.thumbnail((MAX_THUMBNAIL_RESOLUTION, MAX_THUMBNAIL_RESOLUTION))
                 image.save(image_data, format="PNG")
 
-            image_data = base64.b64encode(image_data.getvalue()).decode()
+            image_data = b64encode(image_data.getvalue()).decode()
         except:
             return None
 

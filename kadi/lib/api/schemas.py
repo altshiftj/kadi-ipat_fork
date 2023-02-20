@@ -40,4 +40,6 @@ class PersonalTokenSchema(KadiSchema):
     _actions = fields.Method("_generate_actions")
 
     def _generate_actions(self, obj):
-        return {"remove": url_for("api.remove_personal_token", id=obj.id)}
+        return {
+            "remove": url_for("api.remove_personal_token", id=obj.id),
+        }

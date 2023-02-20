@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from datetime import timedelta
+from urllib.parse import urlparse
 
 from flask import current_app
 from flask_babel import gettext as _
@@ -26,6 +27,7 @@ from wtforms.validators import Email
 from wtforms.validators import EqualTo
 from wtforms.validators import Length
 from wtforms.validators import Optional
+from wtforms.validators import URL
 
 import kadi.lib.constants as const
 from kadi.lib.api.models import PersonalToken
@@ -255,3 +257,113 @@ class NewPersonalTokenForm(KadiForm):
         self.name.data = self.scope.data = ""
         self.expires_at.data = self.expires_at.default()
         self.expires_at.raw_data = None
+
+
+class RedirectURIsField(LFTextAreaField):
+    """Custom field to process and validate OAuth2 redirect URIs.
+
+    :param max_len: (optional) The maximum length of each invidiual URI.
+    """
+
+    def __init__(self, *args, max_len=2048, **kwargs):
+        self.max_len = max_len
+
+        kwargs["default"] = []
+        super().__init__(*args, **kwargs)
+
+    def process_formdata(self, valuelist):
+        if valuelist:
+            super().process_formdata(valuelist)
+
+            uris = []
+            error_msg = _("One or more redirect URIs are invalid.")
+
+            for uri in self.data.split("\n"):
+                uri = uri.strip()
+
+                if not uri:
+                    continue
+
+                if len(uri) > self.max_len:
+                    raise ValueError(error_msg)
+
+                result = urlparse(uri)
+
+                if not result.scheme or not result.netloc:
+                    raise ValueError(error_msg)
+
+                if result.scheme != "https":
+                    netloc = result.netloc.split(":", 1)[0]
+
+                    # Allow HTTP in combination with localhost as well.
+                    if netloc != "localhost" or result.scheme != "http":
+                        raise ValueError(error_msg)
+
+                uris.append(uri)
+
+            self.data = uris
+
+    def to_dict(self):
+        data = super().to_dict()
+
+        data["data"] = "\n".join(self.data)
+        return data
+
+
+class BaseApplicationForm(KadiForm):
+    """Base form class for use in creating or updating OAuth2 applications."""
+
+    client_name = StringField(
+        _l("Name"),
+        filters=[normalize],
+        validators=[DataRequired(), Length(max=150)],
+        description=_l("The name of the application (displayed to users)."),
+    )
+
+    client_uri = StringField(
+        _l("Website URL"),
+        filters=[strip],
+        validators=[DataRequired(), Length(max=2048), URL()],
+        description=_l("The URL of the application (displayed to users)."),
+    )
+
+    redirect_uris = RedirectURIsField(
+        _l("Redirect URIs"),
+        validators=[DataRequired()],
+        description=_l(
+            "One or multiple redirect URIs (one per line) that can be used for the"
+            " authorization callback. All URIs must use HTTPS (except for localhost)."
+        ),
+    )
+
+    scope = ScopesField(
+        _l("Scopes"),
+        description=_l(
+            "Scopes can restrict an application's access to specific resources or"
+            " actions. If no scopes are selected, full access is granted to the"
+            " application."
+        ),
+    )
+
+
+class NewApplicationForm(BaseApplicationForm):
+    """A form for use in creating new OAuth2 applications."""
+
+    submit = SubmitField(_l("Register application"))
+
+    def clear(self):
+        """Reset all relevant field data of this form to their default values."""
+        self.client_name.data = self.client_uri.data = self.scope.data = ""
+        self.redirect_uris.data = self.redirect_uris.default
+
+
+class EditApplicationForm(BaseApplicationForm):
+    """A form for use in editing existing OAuth2 application.
+
+    :param application: The application to edit, used for prefilling the form.
+    """
+
+    submit = SubmitField(_l("Save changes"))
+
+    def __init__(self, application, *args, **kwargs):
+        super().__init__(*args, obj=application, **kwargs)

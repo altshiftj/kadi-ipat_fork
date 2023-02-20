@@ -17,7 +17,9 @@
   <span><!--
  --><popover-toggle trigger="hover" toggle-class="" placement="bottom"><!--
    --><template #toggle><!--
-     --><a :href="user._links.view"><!--
+     --><a :href="user._links.view"
+           :target="openInNewTab ? '_blank' : false"
+           :rel="openInNewTab ? 'noopener noreferrer' : false"><!--
        --><slot :user="user"><!--
          --><strong>{{ user.identity.displayname }}</strong><!--
        --></slot><!--
@@ -44,6 +46,10 @@
 export default {
   props: {
     user: Object,
+    openInNewTab: {
+      type: Boolean,
+      default: false,
+    },
   },
 };
 </script>

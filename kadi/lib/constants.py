@@ -24,6 +24,7 @@ ACCESS_TOKEN_SCOPES = {
 
 
 # All available prefixes to distinguish different types of access tokens.
+ACCESS_TOKEN_PREFIX_OAUTH = "oat_"
 ACCESS_TOKEN_PREFIX_PAT = "pat_"
 
 
@@ -143,6 +144,20 @@ MODEL_VISIBILITY_PRIVATE = "private"
 # Public visibility value for all supporting models, usually used to grant default read
 # permission.
 MODEL_VISIBILITY_PUBLIC = "public"
+
+
+# All currently registered OAuth2 grant types.
+OAUTH_GRANT_AUTH_CODE = "authorization_code"
+OAUTH_GRANT_REFRESH_TOKEN = "refresh_token"
+
+# The single response type to allow for OAuth2 clients to request.
+OAUTH_RESPONSE_TYPE = "code"
+
+# The single method to allow for OAuth2 client authentication when requesting a token.
+OAUTH_TOKEN_ENDPOINT_AUTH_METHOD = "client_secret_post"
+
+# The single OAuth2 token type that is currently used.
+OAUTH_TOKEN_TYPE = "Bearer"
 
 
 # Amount of bytes (decimal interpretation).

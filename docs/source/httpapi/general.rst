@@ -35,9 +35,10 @@ popular `requests <https://requests.readthedocs.io/en/latest/>`__ library for Py
     browser's address bar. This is an easy way to get accustomed to the API, however,
     please note that this requires being logged in.
 
-Generally, using the API requires a suitable access token for authorization. The
-currently available token types are explained in the following sub-sections. Independent
-of token type, the actual token value has to be included as *bearer token* in an
+Generally, using the API requires a suitable access token for authorization. Each token
+will operate with the same permissions as the user it belongs to. The currently
+available token types are explained in the following sub-sections. Independent of token
+type, the actual token value has to be included as *bearer token* in an
 ``Authorization`` HTTP header for each request that should use the token. In the end,
 the header should look like the following:
 
@@ -45,26 +46,113 @@ the header should look like the following:
 
     Authorization: Bearer <token>
 
-Without the header, including the valid access token, all endpoints will return a
+Without this header, including the valid access token, all endpoints will return a
 ``401`` status code. See the later section about other common error status codes.
 
 Personal Access Tokens
 ~~~~~~~~~~~~~~~~~~~~~~
 
-Personal access tokens (PATs) can be created via the web interface of Kadi4Mat in the
-menu found in *Settings > Access tokens*. Each token will operate with the same
-permissions as the user who created it. When creating the token, an expiration date can
-optionally be set, which will prohibit using the token beyond the specified date. If no
-date is given, the token will never expire. As another security measure, a token can be
-limited to one or multiple *scopes*. Scopes can restrict a token's access to specific
-resources or actions, i.e. some endpoints may not be usable at all or they may return
-limited information about a resource. If no scopes are selected, full access is granted
-to the token.
+Personal access tokens (PATs) can directly be created via the web interface of Kadi4Mat
+in the menu found in *Settings > Access tokens*. When creating the token, an expiration
+date can optionally be set, which will prohibit using the token beyond the specified
+date. If no date is given, the token will never expire. As another security measure, a
+token can be limited to one or multiple *scopes*. Scopes can restrict a token's access
+to specific resources or actions, i.e. some endpoints may not be usable at all or they
+may return limited information about a resource. If no scopes are selected, full access
+is granted to the token.
 
 .. warning::
     It is generally recommended to limit the lifetime and scope of PATs as much as
     possible for the specific need of the token. In any case, PATs should be treated
     like passwords, so make sure to keep them safe.
+
+OAuth2 Tokens
+~~~~~~~~~~~~~
+
+OAuth2 tokens can be created by first registering an application capable of performing
+the OAuth2 authorization flow via the web interface of Kadi4Mat in the menu found in
+*Settings > Applications*. When creating an application, one or more scopes can be
+selected. Similarly to PATs, if no scopes are selected, full access will be granted to
+the access token. The selected scopes will be used automatically whenever requesting a
+new access token, i.e. scopes requested via the ``scope`` parameter will currently
+always be ignored.
+
+.. warning::
+    It is generally recommended to limit the scope of applications as much as possible
+    for the specific need of the application.
+
+After creating the application, a randomly generated **Client ID** and **Client Secret**
+will be issued, which are required to perform the OAuth2 authorization flow using
+different *grant types*. Currently, only two grant types are supported: the
+**Authorization Code** and the **Refresh Token** grant type. This means that an
+application needs to ensure that it can keep the issued client secret confidential. The
+following endpoints can be used to perform the OAuth2 authorization flow:
+
+.. http:get:: /oauth/authorize
+
+    Ask a user to grant access to your registered application, based on its scopes. The
+    user may need to log in to Kadi4Mat first. If granted, a new authorization code for
+    use in the authorization code grant type will be returned in the redirect using the
+    ``code`` query parameter. Optionally, the query parameters will also include the
+    ``state`` value.
+
+    **Query parameters**
+
+    * **response_type** - Must be set to ``code``.
+    * **client_id** - The client ID that was generated when registering the application.
+    * **redirect_uri** - One of the redirect URIs that was specified when registering
+      the application.
+    * **state** - (optional) A randomly generated string that the server will return
+      unaltered after the user authorizes the application, which the application should
+      verify. Mainly used to prevent CSRF attacks.
+    * **code_challenge** - (optional) The code challenge value when using PKCE. Must be
+      derived from a randomly generated *code verifier*. Mainly used to prevent
+      authorization code interception attacks.
+    * **code_challenge_method** - (optional) The method used for deriving the code
+      challenge from the code verifier. One of ``S256`` or ``plain``.
+
+.. http:post:: /oauth/token
+
+    Exchange an authorization code for an access token (when using the
+    ``authorization_code`` grant type) or request a new access token using a refresh
+    token (when using the ``refresh_token`` grant type). In both cases, the response
+    will always include a new refresh token, which currently never expires and must be
+    used for subsequent refresh requests, as only one access/refresh token pair is
+    active at a time for each user of the application. Note that scope information is
+    only included if at least one scope was selected when creating the application.
+
+    **Request form data** (*Encoding:* ``application/x-www-form-urlencoded``)
+
+    * **grant_type** - One of ``authorization_code`` or ``refresh_token``.
+    * **client_id** - The client ID that was generated when registering the application.
+    * **client_secret** - The client secret that was generated when registering the
+      application.
+    * **code** - (for grant type ``authorization_code``) The authorization code that was
+      received in the previous step.
+    * **redirect_uri** - (for grant type ``authorization_code``) The same redirect URI
+      that was sent in the previous step.
+    * **code_verifier** - (optional, for grant type ``authorization_code``) The derived
+      code verifier when using PKCE.
+    * **refresh_token** - (for grant type ``refresh_token``) The refresh token that was
+      received previously.
+
+It is also possible to revoke existing OAuth2 tokens using the corresponding revocation
+endpoint:
+
+.. http:post:: /oauth/revoke
+
+    Revoke an existing access/refresh token pair.
+
+    **Request form data** (*Encoding:* ``application/x-www-form-urlencoded``)
+
+    * **token** - The token that should be revoked. May either be an access token or
+      refresh token. Note that all access and refresh tokens of a user will be revoked
+      for this application, independent of the given token type.
+    * **client_id** - The client ID that was generated when registering the application.
+    * **client_secret** - The client secret that was generated when registering the
+      application.
+    * **token_type_hint** - (optional) A hint about the token type submitted for
+      revocation. One of ``access_token`` or ``refresh_token``.
 
 Common request formats
 ----------------------

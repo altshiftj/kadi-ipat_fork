@@ -18,6 +18,7 @@ from werkzeug.datastructures import MultiDict
 import kadi.lib.constants as const
 from kadi.lib.forms import KadiForm
 from kadi.modules.settings.forms import HomeLayoutField
+from kadi.modules.settings.forms import RedirectURIsField
 from kadi.modules.settings.forms import ScopesField
 
 
@@ -78,3 +79,37 @@ def test_scopes_field(data, is_valid, result):
         assert form.test.data == result
     else:
         assert result in form.errors["test"]
+
+
+@pytest.mark.parametrize(
+    "data,is_valid,result",
+    [
+        (None, True, []),
+        ({"test": ""}, True, []),
+        ({"test": "https://localhost"}, True, ["https://localhost"]),
+        (
+            {"test": "http://localhost:5000\r\nhttps://example.com"},
+            True,
+            ["http://localhost:5000", "https://example.com"],
+        ),
+        ({"test": "http://example.com"}, False, None),
+        ({"test": "file://test.txt"}, False, None),
+        ({"test": "https://"}, False, None),
+        ({"test": "test"}, False, None),
+        ({"test": f"https://{'x' * 2049}"}, False, None),
+    ],
+)
+def test_redirect_uris_field(data, is_valid, result):
+    """Test if the custom "RedirectURIsField" works correctly."""
+
+    class _TestForm(KadiForm):
+        test = RedirectURIsField("Test")
+
+    form = _TestForm(formdata=MultiDict(data))
+
+    assert form.validate() is is_valid
+
+    if is_valid:
+        assert form.test.data == result
+    else:
+        assert "One or more redirect URIs are invalid." in form.errors["test"]

@@ -32,6 +32,10 @@
                url=url_for("settings.manage_personal_tokens"),
                body='<i class="fa-solid fa-key"></i> {}'.format(_("Access tokens")) %}
 
+    {% snippet "nav_item",
+               url=url_for("settings.manage_applications"),
+               body='<i class="fa-solid fa-user-shield"></i> {}'.format(_("Applications")) %}
+
     {% if has_oauth2_providers() %}
       {% snippet "nav_item",
                  url=url_for("settings.manage_services"),

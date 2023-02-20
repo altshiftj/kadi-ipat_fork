@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-02-13 17:06+0100\n"
+"POT-Creation-Date: 2023-02-20 15:56+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -91,8 +91,21 @@ msgstr ""
 "Ein verschachtelter Wert, der ähnlich wie ein Dictionary ist, mit dem "
 "Unterschied, dass keiner der Werte in einer Liste einen Schlüssel hat."
 
-msgid "A new personal access token has been created."
-msgstr "Ein neues persönliches Access Token wurde erstellt."
+msgid ""
+"A new OAuth2 application has been registered. Please keep the client "
+"secret somewhere safe as you will not be able to access it again."
+msgstr ""
+"Eine neue OAuth2-Applikation wurde registriert. Bitte bewahren Sie das "
+"Client Secret an einem sicheren Ort auf, da Sie später nicht mehr darauf "
+"zugreifen können."
+
+msgid ""
+"A new personal access token has been created. Please keep it somewhere "
+"safe as you will not be able to access it again."
+msgstr ""
+"Ein neues persönliches Access Token wurde erstellt. Bitte bewahren Sie es"
+" an einem sicheren Ort auf, da Sie später nicht mehr darauf zugreifen "
+"können."
 
 msgid "A password reset email has been sent."
 msgstr "Eine E-Mail zum Zurücksetzen des Passworts wurde gesendet."
@@ -144,11 +157,23 @@ msgstr "Über"
 msgid "Accept legal notices"
 msgstr "Rechtliche Hinweise akzeptieren"
 
+msgid "Access revoked successfully."
+msgstr "Zugriff erfolgreich widerrufen."
+
 msgid "Access token created successfully."
 msgstr "Access Token erfolgreich erstellt."
 
 msgid "Access tokens"
 msgstr "Access Tokens"
+
+#, python-format
+msgid ""
+"Access tokens can be used to directly interact with the HTTP API that "
+"Kadi4Mat provides. Please see the %(help)s page for more information."
+msgstr ""
+"Access Tokens können verwendet werden, um direkt mit der HTTP-API zu "
+"interagieren, die Kadi4Mat zur Verfügung stellt. Weitere Informationen "
+"finden Sie auf der %(help)s-Seite."
 
 msgid "Account type"
 msgstr "Kontotyp"
@@ -245,6 +270,9 @@ msgstr ""
 "Ein IRI, der einen bestehenden Term angibt, den der Link repräsentieren "
 "soll."
 
+msgid "An application is requesting access to your account"
+msgstr "Eine Applikation fordert den Zugriff auf Ihr Konto an"
+
 msgid "An optional list of keywords further describing a record."
 msgstr ""
 "Eine optionale Liste von Schlüsselwörtern zur weiteren Beschreibung eines"
@@ -260,6 +288,25 @@ msgstr ""
 "Eine optionale Liste von Schlüsselwörtern zur weiteren Beschreibung des "
 "Records."
 
+msgid "Application deleted successfully."
+msgstr "Applikation erfolgreich gelöscht."
+
+msgid "Application registered successfully."
+msgstr "Applikation erfolgreich registriert."
+
+msgid "Applications"
+msgstr "Applikationen"
+
+#, python-format
+msgid ""
+"Applications can be used to integrate another service with the HTTP API "
+"that Kadi4Mat provides. Please see the %(help)s page for more "
+"information."
+msgstr ""
+"Applikationen können verwendet werden, um einen anderen Dienst mit der "
+"HTTP-API zu integrieren, die Kadi4Mat zur Verfügung stellt. Weitere "
+"Informationen finden Sie auf der %(help)s-Seite."
+
 msgid "Apply permissions"
 msgstr "Zugriffsrechte anwenden"
 
@@ -268,6 +315,9 @@ msgstr "Rückwirkend anwenden"
 
 msgid "Apply template"
 msgstr "Template anwenden"
+
+msgid "Are you sure you want to delete this application?"
+msgstr "Möchten Sie diese Applikation wirklich löschen?"
 
 msgid "Are you sure you want to delete this file?"
 msgstr "Möchten Sie diese Datei wirklich löschen?"
@@ -302,6 +352,9 @@ msgstr "Möchten Sie dieses Token wirklich entfernen?"
 msgid "Are you sure you want to restore this resource?"
 msgstr "Möchten Sie diese Ressource wirklich wiederherstellen?"
 
+msgid "Are you sure you want to revoke access of this application?"
+msgstr "Möchten Sie den Zugriff dieser Applikation wirklich widerrufen?"
+
 msgid "As template"
 msgstr "Als Template"
 
@@ -327,9 +380,21 @@ msgstr ""
 msgid "Attribute"
 msgstr "Attribut"
 
+msgid "Authorize"
+msgstr "Autorisieren"
+
+msgid "Authorize application"
+msgstr "Applikation autorisieren"
+
+msgid "Authorized applications"
+msgstr "Autorisierte Applikationen"
+
 #, python-format
 msgid "Automatically set based on your %(type)s account."
 msgstr "Automatisch festgelegt auf der Grundlage Ihres %(type)s-Kontos."
+
+msgid "Back to applications"
+msgstr "Zurück zu den Applikationen"
 
 msgid "Back to collection"
 msgstr "Zurück zur Collection"
@@ -458,6 +523,12 @@ msgstr ""
 "Löschen der Datei ermöglicht. Bei einigen Dateitypen ist eine direkte "
 "Bearbeitung des eigentlichen Dateiinhalts möglich, ansonsten kann die "
 "reguläre Upload-Funktionalität verwendet werden."
+
+msgid "Client ID"
+msgstr "Client ID"
+
+msgid "Client secret"
+msgstr "Client Secret"
 
 msgid "Collection"
 msgstr "Collection"
@@ -676,27 +747,6 @@ msgstr ""
 "eigentlichen Template-Daten von der jeweiligen Art des Templates "
 "abhängen."
 
-#, python-format
-msgid ""
-"Creating a personal access token (PAT) gives access to the HTTP API that "
-"Kadi4Mat provides. This API makes it possible to programmatically "
-"interact with most of the resources that can be managed via the graphical"
-" user interface of Kadi4Mat by sending suitable HTTP requests to the "
-"different endpoints the API provides. Detailed information about the API "
-"can be found in Kadi4Mat's %(a_docs_open)sdocumentation%(a_close)s. Some "
-"parts of the API may also be tested out directly via the browser by "
-"navigating to %(a_api_open)s%(api_link)s%(a_close)s."
-msgstr ""
-"Die Erstellung eines persönlichen Access Tokens (PAT) ermöglicht den "
-"Zugriff auf die HTTP-API, die Kadi4Mat zur Verfügung stellt. Diese API "
-"ermöglicht die programmatische Interaktion mit den meisten Ressourcen, "
-"die über die grafische Benutzeroberfläche von Kadi4Mat verwaltet werden "
-"können, indem geeignete HTTP-Anfragen an die verschiedenen Endpunkte der "
-"API gesendet werden. Detaillierte Informationen über die API können in "
-"der %(a_docs_open)sDokumentation%(a_close)s von Kadi4Mat gefunden werden."
-" Einige Teile der API können auch direkt über den Browser getestet "
-"werden, durch Navigation zu %(a_api_open)s%(api_link)s%(a_close)s."
-
 msgid "Creating new collections"
 msgstr "Erstellen neuer Collections"
 
@@ -762,6 +812,9 @@ msgstr "Standard-Template"
 msgid "Delete"
 msgstr "Löschen"
 
+msgid "Delete application"
+msgstr "Applikation löschen"
+
 msgid "Delete collection"
 msgstr "Collection löschen"
 
@@ -800,6 +853,9 @@ msgstr "Gelöscht am"
 
 msgid "Deleted resources"
 msgstr "Gelöschte Ressourcen"
+
+msgid "Deny"
+msgstr "Verweigern"
 
 msgid "Description"
 msgstr "Beschreibung"
@@ -853,6 +909,12 @@ msgstr ""
 "Jede Regel wird bei der Registrierung eines neuen Benutzers angewandt, "
 "sie kann aber auch rückwirkend auf alle bestehenden Benutzer angewandt "
 "werden."
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Edit application"
+msgstr "Applikation bearbeiten"
 
 msgid "Edit collection"
 msgstr "Collection bearbeiten"
@@ -953,6 +1015,9 @@ msgstr "Fehler beim Löschen der Ressource."
 msgid "Error deleting user."
 msgstr "Fehler beim Löschen des Benutzers."
 
+msgid "Error editing application."
+msgstr "Fehler beim Bearbeiten der Applikation."
+
 msgid "Error editing collection."
 msgstr "Fehler beim Bearbeiten der Collection."
 
@@ -971,6 +1036,9 @@ msgstr "Fehler beim Bearbeiten des Records."
 msgid "Error editing template."
 msgstr "Fehler beim Bearbeiten des Templates."
 
+msgid "Error registering application."
+msgstr "Fehler beim Registrieren der Applikation."
+
 msgid "Error registering user."
 msgstr "Fehler bei der Registrierung des Benutzers."
 
@@ -983,11 +1051,17 @@ msgstr "Fehler beim Entfernen des Tokens."
 msgid "Error restoring resource."
 msgstr "Fehler beim Wiederherstellen der Ressource."
 
+msgid "Error revoking access."
+msgstr "Fehler beim Widerruf des Zugriffs."
+
 msgid "Error starting publishing task."
 msgstr "Fehler beim Starten des Publizierungs-Tasks."
 
 msgid "Error updating profile."
 msgstr "Fehler beim Aktualisieren des Profils."
+
+msgid "Example authorization request"
+msgstr "Beispielhafte Autorisierungsanfrage"
 
 msgid "Exclude this website from being indexed by all major search engines."
 msgstr ""
@@ -1076,6 +1150,9 @@ msgstr ""
 
 msgid "Forgot your password?"
 msgstr "Haben Sie Ihr Passwort vergessen?"
+
+msgid "Full access"
+msgstr "Vollzugriff"
 
 msgid "Further links"
 msgstr "Weiterführende Links"
@@ -1387,10 +1464,13 @@ msgid "Local"
 msgstr "Lokal"
 
 #, python-format
-msgid "Local user '%(username)s' was registered with an initial password."
+msgid ""
+"Local user '%(username)s' was registered with an initial password. Please"
+" keep it somewhere safe as you will not be able to access it again."
 msgstr ""
 "Der lokale Benutzer '%(username)s' wurde mit einem Initialpasswort "
-"registriert."
+"registriert. Bitte bewahren Sie es an einem sicheren Ort auf, da Sie "
+"später nicht mehr darauf zugreifen können."
 
 msgid "Login"
 msgstr "Anmelden"
@@ -1537,6 +1617,9 @@ msgstr "Neues Template"
 msgid "Next file"
 msgstr "Nächste Datei"
 
+msgid "No applications."
+msgstr "Keine Applikationen."
+
 msgid "No authentication providers have been configured."
 msgstr "Es wurden keine Authentifizierungsprovider konfiguiert."
 
@@ -1627,6 +1710,15 @@ msgstr ""
 "Task zum Versenden von E-Mails erfolgreich gestartet wurde."
 
 msgid ""
+"Note that changing the scopes will require existing users of your "
+"application to redo the authorization flow once their current access "
+"token is expired."
+msgstr ""
+"Beachten Sie, dass eine Änderung der Scopes dazu führt, dass bestehende "
+"Benutzer Ihrer Applikation den Autorisierungs-Flow neu durchführen "
+"müssen, sobald ihr aktuelles Zugriffstoken abgelaufen ist."
+
+msgid ""
 "Note that group roles are always shown to users being able to manage "
 "permissions, even if the group would normally not be visible. This way, "
 "existing group roles can always be changed and/or removed. Such group "
@@ -1708,8 +1800,19 @@ msgstr ""
 "ausgewählt werden können, nachdem Sie zur Übersichtsseite von Records "
 "zurückgekehrt sind."
 
+msgid "One or more redirect URIs are invalid."
+msgstr "Ein oder mehrere Redirect-URIs sind ungültig."
+
 msgid "One or more scopes are invalid."
 msgstr "Eines oder mehrere Scopes sind ungültig."
+
+msgid ""
+"One or multiple redirect URIs (one per line) that can be used for the "
+"authorization callback. All URIs must use HTTPS (except for localhost)."
+msgstr ""
+"Ein oder mehrere Redirect-URIs (einer pro Zeile), die für den "
+"Autorisierungs-Callback verwendet werden können. Alle URIs müssen HTTPS "
+"verwenden (außer localhost)."
 
 msgid "Only you can view your email address."
 msgstr "Nur Sie können Ihre E-Mail-Adresse sehen."
@@ -1789,11 +1892,6 @@ msgstr "Bitte geben Sie den Benutzernamen zur Bestätigung ein:"
 
 msgid "Please enter your username below."
 msgstr "Bitte geben Sie unten Ihren Benutzernamen ein."
-
-msgid "Please keep it somewhere safe as you will not be able to access it again."
-msgstr ""
-"Bitte bewahren Sie es an einem sicheren Ort auf, da Sie später nicht mehr"
-" darauf zugreifen können."
 
 msgid "Please select your institution"
 msgstr "Bitte wählen Sie ihre Institution"
@@ -1931,11 +2029,20 @@ msgstr "Mit dieser Gruppe geteilte Records"
 msgid "Records shared with this user"
 msgstr "Mit diesem Benutzer geteilte Records"
 
+msgid "Redirect URIs"
+msgstr "Redirect-URIs"
+
 msgid "Register"
 msgstr "Registrieren"
 
 msgid "Register a new local user"
 msgstr "Einen neuen lokalen Benutzer registrieren"
+
+msgid "Register application"
+msgstr "Applikation registrieren"
+
+msgid "Registered applications"
+msgstr "Registrierte Applikationen"
 
 msgid "Remove current image"
 msgstr "Aktuelles Bild entfernen"
@@ -2016,6 +2123,9 @@ msgstr "Revision"
 msgid "Revisions"
 msgstr "Revisionen"
 
+msgid "Revoke access"
+msgstr "Zugriff widerrufen"
+
 msgid "Revoked"
 msgstr "Widerrufen"
 
@@ -2059,6 +2169,15 @@ msgstr ""
 "Scopes können den Zugriff eines Tokens auf bestimmte Ressourcen oder "
 "Aktionen beschränken. Wenn keine Scopes ausgewählt sind, wird dem Token "
 "der volle Zugriff gewährt."
+
+msgid ""
+"Scopes can restrict an application's access to specific resources or "
+"actions. If no scopes are selected, full access is granted to the "
+"application."
+msgstr ""
+"Scopes können den Zugriff einer Applikation auf bestimmte Ressourcen oder"
+" Aktionen beschränken. Wenn keine Scopes ausgewählt sind, wird der "
+"Applikation der volle Zugriff gewährt."
 
 msgid "Search existing records"
 msgstr "Vorhandene Records suchen"
@@ -2302,8 +2421,23 @@ msgstr "Nutzungsbedingungen"
 msgid "Test email"
 msgstr "Test-E-Mail"
 
+msgid "The URL of the application (displayed to users)."
+msgstr "Die URL der Applikation (wird den Benutzern angezeigt)."
+
 msgid "The actual content of this template, depending on its type."
 msgstr "Der eigentliche Inhalt dieses Templates, abhängig von seinem Typ."
+
+#, python-format
+msgid ""
+"The application %(client)s, which was created by %(user)s, is requesting "
+"access to your Kadi4Mat account. Please verify the authenticity of the "
+"application before authorizing it to act on your behalf via the HTTP API "
+"of Kadi4Mat."
+msgstr ""
+"Die Applikation %(client)s, die von %(user)s erstellt wurde, beantragt "
+"den Zugriff auf Ihr Kadi4Mat-Konto. Bitte überprüfen Sie die "
+"Authentizität der Applikation, bevor Sie diese dazu autorisieren, in "
+"Ihrem Namen über die HTTP-API von Kadi4Mat zu agieren."
 
 #, python-format
 msgid "The default expiration date is %(num)d weeks."
@@ -2329,6 +2463,9 @@ msgstr ""
 "%(users_a_open)sBenutzer%(a_close)s). Letzteres ermöglicht außerdem den "
 "Zugriff auf die %(settings_a_open)sEinstellungen%(a_close)s und den "
 "Logout."
+
+msgid "The following permissions/scopes are requested by the application:"
+msgstr "Die folgenden Zugriffsrechte/Scopes werden von der Applikation beantragt:"
 
 msgid ""
 "The following user information in form of SAML attributes is required by "
@@ -2378,6 +2515,9 @@ msgstr ""
 msgid "The metadata of the template itself."
 msgstr "Die Metadaten des Templates selbst."
 
+msgid "The name of the application (displayed to users)."
+msgstr "Der Name der Applikation (wird den Benutzern angezeigt)."
+
 msgid "The name of the link."
 msgstr "Der Name des Links."
 
@@ -2386,6 +2526,13 @@ msgstr "Der Anbieter scheiterte mit einem unerwarteten Fehler."
 
 msgid "The provider is configured incorrectly."
 msgstr "Der Provider ist falsch konfiguriert."
+
+msgid ""
+"The service that redirected you here made an invalid authorization "
+"request."
+msgstr ""
+"Der Dienst, der Sie hierher umgeleitet hat, hat eine ungültige "
+"Autorisierungsanfrage gestellt."
 
 msgid ""
 "The settings allow managing everything not directly related to the actual"
@@ -2448,6 +2595,42 @@ msgstr ""
 "ebenfalls automatisch nach %(duration)s. Beachten Sie, dass nur der "
 "Ersteller einer Ressource diese wiederherstellen oder dauerhaft löschen "
 "kann, weshalb dieses Menü nur für den eigenen Benutzer angezeigt wird."
+
+#, python-format
+msgid ""
+"This menu can be used to create and manage personal access tokens (PATs)."
+" Creating a PAT makes it possible to directly interact with the HTTP API "
+"that Kadi4Mat provides. Detailed information about the API and PATs can "
+"be found in Kadi4Mat's %(a_docs_open)sdocumentation%(a_close)s. Some "
+"parts of the API may also be tested out directly via the browser by "
+"navigating to %(a_api_open)s%(api_link)s%(a_close)s."
+msgstr ""
+"Dieses Menü kann dazu verwendet werden, persönliche Access Tokens (PATs) "
+"zu erstellen und zu verwalten. Die Erstellung eines PATs ermöglicht die "
+"direkte Interaktion mit der HTTP-API, die Kadi4Mat zur Verfügung stellt. "
+"Detaillierte Informationen über die API und PATs können in der "
+"%(a_docs_open)sDokumentation%(a_close)s von Kadi4Mat gefunden werden. "
+"Einige Teile der API können auch direkt über den Browser getestet werden,"
+" durch Navigation zu %(a_api_open)s%(api_link)s%(a_close)s."
+
+#, python-format
+msgid ""
+"This menu can be used to register and manage registered or authorized "
+"applications. An application can be used to integrate another service "
+"with the HTTP API that Kadi4Mat provides. For authorization, OAuth2 "
+"tokens are used, which an application can request by implementing the "
+"corresponding OAuth2 authorization flow. Detailed information about the "
+"API and OAuth2 tokens can be found in Kadi4Mat's "
+"%(a_open)sdocumentation%(a_close)s."
+msgstr ""
+"Dieses Menü kann dazu verwendet werden, Applikationen zu registrieren und"
+" registrierte oder autorisierte Applikationen zu verwalten. Eine "
+"Applikation kann verwendet werden, um einen anderen Dienst mit der HTTP-"
+"API zu integrieren, die Kadi4Mat zur Verfügung stellt. Für die "
+"Autorisierung werden OAuth2-Tokens verwendet, die eine Applikation durch "
+"Implementierung des entsprechenden OAuth2-Autorisierungs-Flows anfordern "
+"kann. Detaillierte Informationen zur API und zu OAuth2-Tokens können in "
+"der %(a_open)sDokumentation%(a_close)s von Kadi4Mat gefunden werden."
 
 msgid ""
 "This method of authentication uses separate accounts local to a specific "
@@ -2765,6 +2948,12 @@ msgstr "Record-Links visualisieren"
 
 msgid "Waiting for available resources..."
 msgstr "Warten auf verfügbare Ressourcen..."
+
+msgid "Website"
+msgstr "Website"
+
+msgid "Website URL"
+msgstr "Website-URL"
 
 msgid "Welcome to Kadi4Mat."
 msgstr "Willkommen bei Kadi4Mat."

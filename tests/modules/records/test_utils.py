@@ -17,14 +17,19 @@ from kadi.modules.records.files import delete_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import FileState
 from kadi.modules.records.models import TemporaryFile
-from kadi.modules.records.models import TemporaryFileState
 from kadi.modules.records.models import Upload
 from kadi.modules.records.uploads import delete_upload
 from kadi.modules.records.utils import clean_files
 
 
 def test_clean_files(
-    monkeypatch, dummy_file, dummy_record, dummy_upload, dummy_user, new_upload
+    monkeypatch,
+    dummy_file,
+    dummy_record,
+    dummy_temporary_file,
+    dummy_upload,
+    dummy_user,
+    new_upload,
 ):
     """Test if cleaning files works correctly."""
 
@@ -34,14 +39,6 @@ def test_clean_files(
     delete_upload(dummy_upload)
     # To simulate an inactive file.
     delete_file(dummy_file, user=dummy_user)
-    # To simulate an expired temporary file.
-    TemporaryFile.create(
-        creator=dummy_user,
-        record=dummy_record,
-        name="test.txt",
-        size=0,
-        state=TemporaryFileState.ACTIVE,
-    )
 
     clean_files()
 

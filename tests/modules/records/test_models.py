@@ -15,26 +15,14 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 
 from kadi.modules.records.models import Chunk
-from kadi.modules.records.models import File
 from kadi.modules.records.models import FileState
 
 
-def test_file_uniqueness(db, dummy_record, dummy_user):
+def test_file_uniqueness(db, dummy_file, new_file):
     """Test if the conditional unique constraint of files works correctly."""
-    File.create(
-        creator=dummy_user,
-        record=dummy_record,
-        name="test",
-        size=0,
-        state=FileState.ACTIVE,
-    )
-    file = File.create(
-        creator=dummy_user,
-        record=dummy_record,
-        name="test",
-        size=0,
-        state=FileState.INACTIVE,
-    )
+    file = new_file(state=FileState.INACTIVE)
+
+    file.name = dummy_file.name
     db.session.commit()
 
     with pytest.raises(IntegrityError):

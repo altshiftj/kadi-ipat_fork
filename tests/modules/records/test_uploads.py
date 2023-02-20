@@ -67,8 +67,8 @@ def test_save_chunk_success(dummy_upload):
     )
 
     chunk_storage = create_chunk_storage()
-
     filepath = chunk_storage.create_filepath(f"{dummy_upload.id}-{index}")
+
     assert chunk_storage.exists(filepath)
 
 

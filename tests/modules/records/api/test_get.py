@@ -11,18 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from io import BytesIO
-
 import pytest
 
 import kadi.lib.constants as const
 from .utils import initiate_upload
 from .utils import upload_chunk
-from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.web import url_for
 from kadi.modules.records.links import create_record_link
-from kadi.modules.records.models import TemporaryFile
-from kadi.modules.records.models import TemporaryFileState
 from tests.utils import check_api_response
 
 
@@ -88,36 +83,23 @@ def test_preview_file(client, dummy_file, dummy_record, user_session):
                 "api.preview_file", record_id=dummy_record.id, file_id=dummy_file.id
             )
         )
-        check_api_response(response, content_type="image/jpeg")
+        check_api_response(response, content_type=dummy_file.magic_mimetype)
         response.close()
 
 
-def test_download_temporary_file(client, db, dummy_record, dummy_user, user_session):
+def test_download_temporary_file(
+    client, dummy_record, dummy_temporary_file, user_session
+):
     """Test the internal "api.download_temporary_file" endpoint."""
-    file_data = 10 * b"x"
-    storage = create_default_local_storage()
-
-    temporary_file = TemporaryFile.create(
-        creator=dummy_user,
-        record=dummy_record,
-        name="test.txt",
-        size=len(file_data),
-        state=TemporaryFileState.ACTIVE,
-    )
-    db.session.commit()
-
-    filepath = storage.create_filepath(str(temporary_file.id))
-    storage.save(filepath, BytesIO(file_data))
-
     with user_session():
         response = client.get(
             url_for(
                 "api.download_temporary_file",
                 record_id=dummy_record.id,
-                temporary_file_id=temporary_file.id,
+                temporary_file_id=dummy_temporary_file.id,
             )
         )
-        check_api_response(response, content_type="text/plain; charset=utf-8")
+        check_api_response(response, content_type=dummy_temporary_file.mimetype)
         response.close()
 
 
@@ -251,7 +233,7 @@ def test_download_file(api_client, dummy_file, dummy_personal_token, dummy_recor
     response = api_client(dummy_personal_token).get(
         url_for("api.download_file", record_id=dummy_record.id, file_id=dummy_file.id)
     )
-    check_api_response(response, content_type="image/jpeg")
+    check_api_response(response, content_type=dummy_file.mimetype)
     response.close()
 
 

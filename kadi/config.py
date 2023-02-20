@@ -22,6 +22,18 @@ import kadi.lib.constants as const
 class BaseConfig:
     """Base configuration."""
 
+    ###########
+    # Authlib #
+    ###########
+
+    OAUTH2_ACCESS_TOKEN_GENERATOR = "kadi.lib.oauth.utils.new_oauth2_access_token"
+
+    OAUTH2_REFRESH_TOKEN_GENERATOR = "kadi.lib.oauth.utils.new_oauth2_refresh_token"
+
+    OAUTH2_TOKEN_EXPIRES_IN = {
+        const.OAUTH_GRANT_AUTH_CODE: const.ONE_HOUR,
+    }
+
     ##########
     # Celery #
     ##########
@@ -169,6 +181,9 @@ class BaseConfig:
     MISC_UPLOADS_PATH = None
 
     NAV_FOOTER_ITEMS = []
+
+    # Time in seconds after which OAuth2 authorization codes expire.
+    OAUTH_AUTH_CODE_EXPIRES_IN = 5 * const.ONE_MINUTE
 
     PLUGIN_CONFIG = {}
 

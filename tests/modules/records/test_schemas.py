@@ -14,24 +14,17 @@
 import pytest
 from marshmallow import ValidationError
 
-from kadi.modules.records.models import File
-from kadi.modules.records.models import FileState
 from kadi.modules.records.schemas import FileSchema
 
 
-def test_file_schema_duplicate_file(dummy_record, dummy_user):
+def test_file_schema_duplicate_file(dummy_file, dummy_record):
     """Test if checking for duplicate files in the "FileSchema" works correctly."""
-    file = File.create(
-        creator=dummy_user,
-        record=dummy_record,
-        name="test",
-        size=0,
-        state=FileState.ACTIVE,
-    )
-    payload = {"name": "test"}
+    payload = {"name": dummy_file.name}
 
     FileSchema(only=["name"]).load(payload)
-    FileSchema(only=["name"], record=dummy_record, previous_file=file).load(payload)
+    FileSchema(only=["name"], record=dummy_record, previous_file=dummy_file).load(
+        payload
+    )
 
     with pytest.raises(ValidationError):
         FileSchema(only=["name"], record=dummy_record).load(payload)

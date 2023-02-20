@@ -15,11 +15,130 @@ from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 
+from authlib.oauth2.rfc6749.grants import (
+    AuthorizationCodeGrant as _AuthorizationCodeGrant,
+)
+from authlib.oauth2.rfc6749.grants import RefreshTokenGrant as _RefreshTokenGrant
+from authlib.oauth2.rfc7009 import RevocationEndpoint as _RevocationEndpoint
 from flask_login import current_user
 
+import kadi.lib.constants as const
 from .models import OAuth2ClientToken
+from .models import OAuth2ServerAuthCode
+from .models import OAuth2ServerToken
+from kadi.ext.db import db
 from kadi.lib.db import update_object
 from kadi.lib.utils import utcnow
+
+
+class AuthorizationCodeGrant(_AuthorizationCodeGrant):
+    """OAuth2 authorization code grant."""
+
+    TOKEN_ENDPOINT_AUTH_METHODS = [const.OAUTH_TOKEN_ENDPOINT_AUTH_METHOD]
+
+    def save_authorization_code(self, code, request):
+        oauth2_server_client = request.client
+
+        # We currently always use the scope that was defined during client registration.
+        scope = oauth2_server_client.scope
+
+        # Optional parameters used for PKCE.
+        code_challenge = request.data.get("code_challenge")
+        code_challenge_method = request.data.get("code_challenge_method")
+
+        oauth2_auth_code = OAuth2ServerAuthCode.create(
+            user=request.user,
+            client=oauth2_server_client,
+            code=code,
+            redirect_uri=request.redirect_uri,
+            scope=scope,
+            code_challenge=code_challenge,
+            code_challenge_method=code_challenge_method,
+        )
+        db.session.commit()
+
+        return oauth2_auth_code
+
+    def query_authorization_code(self, code, client):
+        oauth2_auth_code = client.oauth2_server_auth_codes.filter_by(code=code).first()
+
+        if oauth2_auth_code is None or oauth2_auth_code.is_expired():
+            return None
+
+        return oauth2_auth_code
+
+    def delete_authorization_code(self, authorization_code):
+        db.session.delete(authorization_code)
+        db.session.commit()
+
+    def authenticate_user(self, authorization_code):
+        return authorization_code.user
+
+
+class RefreshTokenGrant(_RefreshTokenGrant):
+    """OAuth2 refresh token grant."""
+
+    TOKEN_ENDPOINT_AUTH_METHODS = [const.OAUTH_TOKEN_ENDPOINT_AUTH_METHOD]
+
+    # Always issue a new refresh token in the token response.
+    INCLUDE_NEW_REFRESH_TOKEN = True
+
+    def authenticate_refresh_token(self, refresh_token):
+        oauth2_server_token = OAuth2ServerToken.get_by_refresh_token(refresh_token)
+
+        # If the scope of the retrieved server token does not match the scope of the
+        # client anymore, we simply remove it, so the OAuth flow has to be restarted. In
+        # the future, we could consider allowing narrower scopes.
+        if (
+            oauth2_server_token is not None
+            and oauth2_server_token.scope != oauth2_server_token.client.scope
+        ):
+            db.session.delete(oauth2_server_token)
+            db.session.commit()
+
+            return None
+
+        return oauth2_server_token
+
+    def revoke_old_credential(self, credential):
+        # There is no need to revoke anything here, as currently old server tokens will
+        # be removed anyways by the authorization server whenever a new one is issued.
+        pass
+
+    def authenticate_user(self, credential):
+        return credential.user
+
+
+class RevocationEndpoint(_RevocationEndpoint):
+    """OAuth2 token revocation endpoint."""
+
+    CLIENT_AUTH_METHODS = [const.OAUTH_TOKEN_ENDPOINT_AUTH_METHOD]
+
+    def query_token(self, token_string, token_type_hint):
+        # If a token hint was provided, directly return the result. Note that the
+        # returned token will automatically be checked for the correct client ID after
+        # returning, so there is no need to do it here.
+        if token_type_hint == "access_token":
+            return OAuth2ServerToken.get_by_access_token(token_string)
+
+        if token_type_hint == "refresh_token":
+            return OAuth2ServerToken.get_by_refresh_token(token_string)
+
+        # Otherwise, check if there is a prefix and fall back to simply checking both
+        # token types, starting with the refresh token.
+        if token_string.startswith(const.ACCESS_TOKEN_PREFIX_OAUTH):
+            return OAuth2ServerToken.get_by_access_token(token_string)
+
+        oauth2_server_token = OAuth2ServerToken.get_by_refresh_token(token_string)
+
+        if oauth2_server_token is None:
+            return OAuth2ServerToken.get_by_access_token(token_string)
+
+        return oauth2_server_token
+
+    def revoke_token(self, token, request):
+        db.session.delete(token)
+        db.session.commit()
 
 
 def _expiration_to_datetime(expires_at=None, expires_in=None):

@@ -21,9 +21,11 @@ def test_purge_user(
     dummy_collection,
     dummy_file,
     dummy_group,
+    dummy_oauth2_server_client,
     dummy_personal_token,
     dummy_record,
     dummy_template,
+    dummy_temporary_file,
     dummy_upload,
     dummy_user,
 ):

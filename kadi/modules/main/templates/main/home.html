@@ -81,9 +81,8 @@
         </div>
       </div>
       <div class="card-footer py-1">
-        {% set help_url =
-               '<a class="text-primary" href="{}"><strong>{}</strong></a>'
-               .format(url_for("main.help", _anchor="navigation"), _("Help")) %}
+        {% set help_url = '<a class="text-primary" href="{}"><strong>{}</strong></a>'
+                          .format(url_for("main.help", _anchor="navigation"), _("Help")) %}
 
         {% trans help=help_url | safe %}
           For more information about records and other types of resources, see the {{ help }} page.

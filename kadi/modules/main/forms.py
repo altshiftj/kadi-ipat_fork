@@ -25,3 +25,11 @@ class LegalsAcceptanceForm(KadiForm):
     accept_legals = BooleanField(validators=[DataRequired()])
 
     submit = SubmitField(_l("Continue"))
+
+
+class AuthorizeApplicationForm(KadiForm):
+    """A form for use in authorizing an OAuth2 application."""
+
+    submit_auth = SubmitField(_l("Authorize"))
+
+    submit_deny = SubmitField(_l("Deny"))

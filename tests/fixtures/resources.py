@@ -18,14 +18,19 @@ from PIL import Image
 
 from kadi.lib.api.models import PersonalToken
 from kadi.lib.licenses.models import License
+from kadi.lib.oauth.models import OAuth2ServerClient
+from kadi.lib.oauth.models import OAuth2ServerToken
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.security import hash_value
+from kadi.lib.storage.local import create_default_local_storage
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
 from kadi.modules.groups.core import create_group
 from kadi.modules.records.core import create_record
 from kadi.modules.records.models import File
 from kadi.modules.records.models import FileState
+from kadi.modules.records.models import TemporaryFile
+from kadi.modules.records.models import TemporaryFileState
 from kadi.modules.records.models import Upload
 from kadi.modules.records.models import UploadType
 from kadi.modules.templates.core import create_template
@@ -108,7 +113,9 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
     """Fixture to create a factory for creating new files."""
     count = 0
 
-    def _new_file(creator=None, record=None, file_data=None, **kwargs):
+    def _new_file(
+        creator=None, record=None, file_data=None, state=FileState.ACTIVE, **kwargs
+    ):
         nonlocal count
         count += 1
 
@@ -124,7 +131,7 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
             name=f"dummy_{count}.jpg",
             size=len(buffer),
             checksum=hash_value(buffer, alg="md5"),
-            state=FileState.ACTIVE,
+            state=state,
             **kwargs,
         )
         db.session.flush()
@@ -224,6 +231,28 @@ def dummy_upload(db, dummy_record, dummy_user):
 
     db.session.commit()
     return upload
+
+
+@pytest.fixture
+def dummy_temporary_file(db, dummy_image, dummy_record, dummy_user):
+    """Fixture to create a dummy temporary file."""
+    buffer = dummy_image.getbuffer()
+    storage = create_default_local_storage()
+
+    temporary_file = TemporaryFile.create(
+        creator=dummy_user,
+        record=dummy_record,
+        name="dummy.jpg",
+        size=len(buffer),
+        state=TemporaryFileState.ACTIVE,
+    )
+    db.session.flush()
+
+    filepath = storage.create_filepath(str(temporary_file.id))
+    storage.save(filepath, dummy_image)
+
+    db.session.commit()
+    return temporary_file
 
 
 @pytest.fixture
@@ -358,6 +387,69 @@ def dummy_personal_token(db, dummy_user):
 
     db.session.commit()
     return token
+
+
+@pytest.fixture
+def new_oauth2_server_client(db, dummy_user):
+    """Fixture to create a factory for creating new OAuth2 server clients."""
+
+    def _new_oauth2_server_client(user=None, redirect_uris=None, **kwargs):
+        user = user if user is not None else dummy_user
+        redirect_uris = (
+            redirect_uris if redirect_uris is not None else ["https://foo.bar/callback"]
+        )
+
+        oauth2_server_client = OAuth2ServerClient.create(
+            user=user,
+            redirect_uris=redirect_uris,
+            client_name="test",
+            client_uri="https://foo.bar",
+            **kwargs,
+        )
+
+        db.session.commit()
+        return oauth2_server_client
+
+    return _new_oauth2_server_client
+
+
+@pytest.fixture
+def dummy_oauth2_server_client(db, dummy_user):
+    """Fixture to create a dummy OAuth2 server clients."""
+    oauth2_server_client = OAuth2ServerClient.create(
+        user=dummy_user,
+        client_name="test",
+        client_uri="https://foo.bar",
+        redirect_uris=["https://foo.bar/callback"],
+    )
+
+    db.session.commit()
+    return oauth2_server_client
+
+
+@pytest.fixture
+def new_oauth2_server_token(db, dummy_oauth2_server_client, dummy_user):
+    """Fixture to create a factory for creating new OAuth2 server tokens."""
+
+    def _new_oauth2_server_token(
+        user=None, client=None, access_token=None, refresh_token=None, **kwargs
+    ):
+        user = user if user is not None else dummy_user
+        client = client if client is not None else dummy_oauth2_server_client
+
+        oauth2_server_token = OAuth2ServerToken.create(
+            user=user,
+            client=client,
+            access_token=access_token,
+            refresh_token=refresh_token,
+            expires_in=100,
+            **kwargs,
+        )
+
+        db.session.commit()
+        return oauth2_server_token
+
+    return _new_oauth2_server_token
 
 
 @pytest.fixture

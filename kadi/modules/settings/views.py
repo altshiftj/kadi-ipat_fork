@@ -24,7 +24,9 @@ import kadi.lib.constants as const
 from .blueprint import bp
 from .forms import ChangePasswordForm
 from .forms import CustomizationPreferencesForm
+from .forms import EditApplicationForm
 from .forms import EditProfileForm
+from .forms import NewApplicationForm
 from .forms import NewPersonalTokenForm
 from .utils import get_plugin_preferences_configs
 from kadi.ext.db import db
@@ -33,6 +35,7 @@ from kadi.lib.api.models import PersonalToken
 from kadi.lib.api.utils import get_access_token_scopes
 from kadi.lib.db import update_object
 from kadi.lib.oauth.core import create_oauth2_client_token
+from kadi.lib.oauth.models import OAuth2ServerClient
 from kadi.lib.oauth.utils import get_oauth2_client_token
 from kadi.lib.oauth.utils import get_oauth2_provider
 from kadi.lib.oauth.utils import get_oauth2_providers
@@ -228,6 +231,95 @@ def manage_personal_tokens():
         token=token,
         js_context={"scopes": get_access_token_scopes()},
     )
+
+
+@bp.route("/applications", methods=["GET", "POST"])
+@login_required
+def manage_applications():
+    """Page for a user to manage their registered and authorized OAuth2 applications."""
+    client_secret = None
+    oauth2_server_client = None
+
+    form = NewApplicationForm()
+
+    if request.method == "POST":
+        if form.validate():
+            client_secret = OAuth2ServerClient.new_client_secret()
+            oauth2_server_client = OAuth2ServerClient.create(
+                user=current_user,
+                client_secret=client_secret,
+                client_name=form.client_name.data,
+                client_uri=form.client_uri.data,
+                redirect_uris=form.redirect_uris.data,
+                scope=form.scope.data,
+            )
+            db.session.commit()
+
+            flash_success(_("Application registered successfully."))
+
+            # Redirecting here would also clear the new client secret value, so we clear
+            # the form manually.
+            form.clear()
+        else:
+            flash_danger(_("Error registering application."))
+
+    return render_template(
+        "settings/manage_applications.html",
+        title=_("Applications"),
+        form=form,
+        client_secret=client_secret,
+        client=oauth2_server_client,
+        js_context={"scopes": get_access_token_scopes()},
+    )
+
+
+@bp.route("/applications/<int:id>", methods=["GET", "POST"])
+@login_required
+def edit_application(id):
+    """Page to edit an existing OAuth2 application."""
+    oauth2_server_client = current_user.oauth2_server_clients.filter(
+        OAuth2ServerClient.id == id
+    ).first_or_404()
+
+    form = EditApplicationForm(oauth2_server_client)
+
+    if request.method == "POST":
+        if form.validate():
+            oauth2_server_client.update_client_metadata(
+                client_name=form.client_name.data,
+                client_uri=form.client_uri.data,
+                redirect_uris=form.redirect_uris.data,
+                scope=form.scope.data,
+            )
+            db.session.commit()
+
+            flash_success(_("Changes saved successfully."))
+            return redirect(url_for("settings.manage_applications"))
+
+        flash_danger(_("Error editing application."))
+
+    return render_template(
+        "settings/edit_application.html",
+        title=_("Edit application"),
+        form=form,
+        application=oauth2_server_client,
+        js_context={"scopes": get_access_token_scopes()},
+    )
+
+
+@bp.post("/applications/<int:id>/delete")
+@login_required
+def delete_application(id):
+    """Endpoint to delete an existing OAuth2 application."""
+    oauth2_server_client = current_user.oauth2_server_clients.filter(
+        OAuth2ServerClient.id == id
+    ).first_or_404()
+
+    db.session.delete(oauth2_server_client)
+    db.session.commit()
+
+    flash_success(_("Application deleted successfully."))
+    return redirect(url_for("settings.manage_applications"))
 
 
 @bp.route("/services", methods=["GET", "POST"])

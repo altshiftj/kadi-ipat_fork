@@ -19,6 +19,7 @@ from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_response
 from kadi.lib.api.models import PersonalToken
+from kadi.lib.oauth.models import OAuth2ServerToken
 
 
 @bp.delete("/settings/personal-tokens/<int:id>", v=None)
@@ -31,6 +32,21 @@ def remove_personal_token(id):
     ).first_or_404()
 
     db.session.delete(personal_token)
+    db.session.commit()
+
+    return json_response(204)
+
+
+@bp.delete("/settings/oauth-tokens/<int:id>", v=None)
+@login_required
+@internal
+def remove_oauth2_server_token(id):
+    """Remove an OAuth2 server token of the current user."""
+    oauth2_server_token = current_user.oauth2_server_tokens.filter(
+        OAuth2ServerToken.id == id
+    ).first_or_404()
+
+    db.session.delete(oauth2_server_token)
     db.session.commit()
 
     return json_response(204)

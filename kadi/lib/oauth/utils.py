@@ -12,16 +12,20 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import warnings
+from time import time
 
 from flask import current_app
 from flask_login import current_user
 from markupsafe import Markup
 
+import kadi.lib.constants as const
 from .core import update_oauth2_client_token
 from .models import OAuth2ClientToken
+from .models import OAuth2ServerAuthCode
 from kadi.ext.db import db
 from kadi.ext.oauth import oauth_registry
 from kadi.lib.exceptions import KadiDecryptionKeyError
+from kadi.lib.security import random_bytes
 from kadi.lib.utils import find_dict_in_list
 from kadi.plugins.core import run_hook
 
@@ -94,6 +98,7 @@ def get_oauth2_client_token(name, user=None, refresh=False):
             "expires_in": token_data.get("expires_in"),
         }
 
+        # Only replace the previous refresh token if no new one was issued.
         if "refresh_token" in token_data:
             token_args["refresh_token"] = token_data["refresh_token"]
 
@@ -207,3 +212,50 @@ def get_oauth2_provider(provider, user=None):
 
     providers = get_oauth2_providers(user=user)
     return find_dict_in_list(providers, "name", provider)
+
+
+def new_oauth2_access_token(*args, include_prefix=True, **kwargs):
+    r"""Create a new random access token value for use in OAuth2 server tokens.
+
+    :param include_prefix: (optional) Whether to include a prefix before the actual
+        access token value to distinguish it with other types of access tokens.
+    :return: The generated access token value.
+    """
+    token = random_bytes()
+
+    if include_prefix:
+        return f"{const.ACCESS_TOKEN_PREFIX_OAUTH}{token}"
+
+    return token
+
+
+def new_oauth2_refresh_token(*args, **kwargs):
+    r"""Create a new random refresh token value for use in OAuth2 server tokens.
+
+    :return: The generated refresh token value.
+    """
+    return random_bytes(num_bytes=32)
+
+
+def clean_auth_codes(inside_task=False):
+    """Clean all expired OAuth2 authorization codes.
+
+    Note that this function issues a database commit.
+
+    :param inside_task: (optional) A flag indicating whether the function is executed in
+        a task. In that case, additional information will be logged.
+    """
+    expires_in = current_app.config["OAUTH_AUTH_CODE_EXPIRES_IN"]
+    oauth2_auth_codes = OAuth2ServerAuthCode.query.filter(
+        OAuth2ServerAuthCode.auth_time + expires_in < int(time())
+    )
+
+    if inside_task and oauth2_auth_codes.count() > 0:
+        current_app.logger.info(
+            f"Cleaning {oauth2_auth_codes.count()} expired authorization codes."
+        )
+
+    for oauth2_auth_code in oauth2_auth_codes:
+        db.session.delete(oauth2_auth_code)
+
+    db.session.commit()

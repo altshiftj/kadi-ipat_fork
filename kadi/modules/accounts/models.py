@@ -78,6 +78,9 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
             "notifications",
             "personal_tokens",
             "oauth2_client_tokens",
+            "oauth2_server_clients",
+            "oauth2_server_tokens",
+            "oauth2_server_auth_codes",
             "config_items",
             "permissions",
             "roles",
@@ -221,6 +224,27 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
         cascade="all, delete-orphan",
     )
 
+    oauth2_server_clients = db.relationship(
+        "OAuth2ServerClient",
+        lazy="dynamic",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
+    oauth2_server_tokens = db.relationship(
+        "OAuth2ServerToken",
+        lazy="dynamic",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
+    oauth2_server_auth_codes = db.relationship(
+        "OAuth2ServerAuthCode",
+        lazy="dynamic",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
     config_items = db.relationship(
         "ConfigItem",
         lazy="dynamic",
@@ -304,6 +328,13 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
         db.session.add(user)
 
         return user
+
+    def get_user_id(self):
+        """Get the ID of this user.
+
+        Required for the implementation of the OAuth2 server.
+        """
+        return self.id
 
     def accept_legals(self):
         """Accept the legal notices for this user.

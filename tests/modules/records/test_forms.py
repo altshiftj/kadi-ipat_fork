@@ -16,8 +16,6 @@ from werkzeug.datastructures import MultiDict
 from kadi.lib.resources.utils import add_link
 from kadi.modules.records.forms import EditFileForm
 from kadi.modules.records.forms import NewRecordForm
-from kadi.modules.records.models import File
-from kadi.modules.records.models import FileState
 
 
 def test_new_record_form_record(
@@ -88,28 +86,14 @@ def test_new_record_form_collection(dummy_collection, dummy_user):
     ]
 
 
-def test_file_form_validate_name(dummy_record, dummy_user):
+def test_file_form_validate_name(dummy_file, new_file):
     """Test if checking for duplicate files in the "EditFileForm" works correctly."""
-    file = File.create(
-        creator=dummy_user,
-        record=dummy_record,
-        name="test",
-        size=0,
-        state=FileState.ACTIVE,
-    )
-    File.create(
-        creator=dummy_user,
-        record=dummy_record,
-        name="test2",
-        size=0,
-        state=FileState.ACTIVE,
-    )
-
-    form = EditFileForm(file=file, formdata=MultiDict({"name": "test"}))
+    form = EditFileForm(dummy_file, formdata=MultiDict({"name": dummy_file.name}))
 
     assert form.validate()
 
-    form = EditFileForm(file=file, formdata=MultiDict({"name": "test2"}))
+    file = new_file()
+    form = EditFileForm(dummy_file, formdata=MultiDict({"name": file.name}))
 
     assert not form.validate()
     assert "Name is already in use." in form.errors["name"]

@@ -23,7 +23,6 @@ from kadi.modules.records.links import create_record_link
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordState
 from kadi.modules.records.models import RecordVisibility
-from kadi.modules.records.models import TemporaryFile
 
 
 def test_create_record(dummy_license, dummy_user):
@@ -88,6 +87,7 @@ def test_purge_record(
     dummy_collection,
     dummy_file,
     dummy_record,
+    dummy_temporary_file,
     dummy_upload,
     dummy_user,
     new_user,
@@ -102,8 +102,6 @@ def test_purge_record(
     create_record_link(
         name="test", record_from=record, record_to=dummy_record, creator=dummy_user
     )
-    TemporaryFile.create(creator=dummy_user, record=record, name="test.txt", size=0)
-    db.session.commit()
 
     prev_timestamp = dummy_record.last_modified
 

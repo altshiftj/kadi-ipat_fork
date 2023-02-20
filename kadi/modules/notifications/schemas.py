@@ -39,4 +39,6 @@ class NotificationSchema(KadiSchema):
         return {"title": title, "body": body}
 
     def _generate_actions(self, obj):
-        return {"dismiss": url_for("api.dismiss_notification", id=obj.id)}
+        return {
+            "dismiss": url_for("api.dismiss_notification", id=obj.id),
+        }

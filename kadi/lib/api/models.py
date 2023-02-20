@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from sqlalchemy.orm import declared_attr
+
 import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import generate_check_constraints
@@ -21,7 +23,35 @@ from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import utcnow
 
 
-class PersonalToken(SimpleReprMixin, db.Model):
+class AccessTokenMixin:
+    """Mixin for SQLALchemy models representing access tokens."""
+
+    scope = db.Column(db.Text, nullable=True)
+    """The optional scope of the access token.
+
+    Represented as a single string defining a list of space-delimited scope values.
+    """
+
+    @declared_attr
+    def user_id(cls):  # pylint: disable=no-self-argument
+        """The ID of the user the access token belongs to."""
+        return db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+
+    @declared_attr
+    def user(cls):  # pylint: disable=no-self-argument
+        """The user relationship of the access token.
+
+        A corresponding relationship should also be defined in the user table.
+        """
+        return db.relationship("User", back_populates=f"{cls.__tablename__}s")
+
+    @property
+    def is_expired(self):
+        """Check if the access token is expired."""
+        raise NotImplementedError
+
+
+class PersonalToken(SimpleReprMixin, AccessTokenMixin, db.Model):
     """Model to represent personal tokens.
 
     These kind of access tokens always belong to and are managed by a certain user, so
@@ -46,19 +76,10 @@ class PersonalToken(SimpleReprMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     """The ID of the personal token, auto incremented."""
 
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user the personal token belongs to."""
-
     name = db.Column(db.Text, nullable=False)
     """The name of the personal token.
 
     Restricted to a maximum length of 150 characters.
-    """
-
-    scope = db.Column(db.Text, nullable=True)
-    """The optional scope of the personal token.
-
-    Represented as a single string defining a list of space-delimited scope values.
     """
 
     token_hash = db.Column(db.Text, index=True, nullable=False)
@@ -72,8 +93,6 @@ class PersonalToken(SimpleReprMixin, db.Model):
 
     last_used = db.Column(UTCDateTime, nullable=True)
     """The date and time the personal token was last used."""
-
-    user = db.relationship("User", back_populates="personal_tokens")
 
     @property
     def is_expired(self):
@@ -115,7 +134,7 @@ class PersonalToken(SimpleReprMixin, db.Model):
 
     @classmethod
     def get_by_token(cls, token):
-        """Get a personal token from the database using a token value.
+        """Get a personal token using a token value.
 
         :param token: The token value to search for.
         :return: The personal token or ``None``.
@@ -128,9 +147,9 @@ class PersonalToken(SimpleReprMixin, db.Model):
         """Create a new personal token and add it to the database session.
 
         :param user: The user the personal token should belong to.
-        :param name: The personal token's name.
-        :param scope: (optional) The personal token's scope.
-        :param expires_at: (optional) The personal token's expiration date.
+        :param name: The name of the personal token.
+        :param scope: (optional) The scope of the personal token.
+        :param expires_at: (optional) The expiration date of the personal token.
         :param token: (optional) The actual token value, which will be hashed before
             persisting. Defaults to a token value created by :meth:`new_token`.
         :return: The new :class:`PersonalToken` object.

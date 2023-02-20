@@ -44,6 +44,7 @@ def _update_remember_cookie(response):
 
 
 login = LoginManager()
+
 login._session_identifier_generator = _session_identifier_generator
 login._update_remember_cookie = _update_remember_cookie
 
@@ -69,8 +70,10 @@ def _load_user_from_request(request):
         if access_token.is_expired:
             abort(json_error_response(401, description="Access token has expired."))
 
-        access_token.last_used = utcnow()
-        db.session.commit()
+        # Update the last usage date, if applicable.
+        if hasattr(access_token, "last_used"):
+            access_token.last_used = utcnow()
+            db.session.commit()
 
         return access_token.user
 

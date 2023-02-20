@@ -88,6 +88,8 @@ def json_error_response(
 def check_access_token_scopes(*scopes, operator="and"):
     r"""Check if the current access token contains certain scope values.
 
+    The current access token will be retrieved using :func:`.utils.get_access_token`.
+
     :param \*scopes: One or multiple scope values to check in the form of
         ``"<object>.<action>"``.
     :param operator: (optional) The operator the given scope values should be combined
@@ -120,9 +122,10 @@ def check_access_token_scopes(*scopes, operator="and"):
 def scopes_required(*scopes, operator="and"):
     r"""Decorator to add required access token scope values to an API endpoint.
 
-    The scopes are only checked if the current request actually contains a valid access
-    token. Therefore, this decorator usually only makes sense for public API endpoints
-    that can be accessed by using an access token.
+    Uses :func:`check_access_token_scopes`, so the scopes are only checked if the
+    current request actually contains a valid access token. Therefore, this decorator
+    usually only makes sense for public API endpoints that can be accessed by using an
+    access token.
 
     The scope values are also used when generating the API documentation.
 

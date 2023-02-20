@@ -16,6 +16,7 @@ from flask import current_app
 
 import kadi.lib.constants as const
 from kadi.ext.celery import celery
+from kadi.lib.oauth.utils import clean_auth_codes
 from kadi.lib.resources.utils import clean_resources
 from kadi.lib.tasks.utils import clean_tasks
 from kadi.modules.accounts.utils import clean_users
@@ -29,6 +30,7 @@ def _clean_resources_task(**kwargs):
         clean_resources(inside_task=True)
         clean_files(inside_task=True)
         clean_tasks(inside_task=True)
+        clean_auth_codes(inside_task=True)
 
     except SoftTimeLimitExceeded as e:
         current_app.logger.exception(e)

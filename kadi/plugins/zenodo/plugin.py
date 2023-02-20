@@ -67,7 +67,7 @@ def kadi_get_translations_paths():
 def _compliance_fix(session):
     def _refresh_token_request(url, headers, body):
         # Zenodo requires sending the client ID and secret each time a token is
-        # requested, even for the refresh token grant type.
+        # requested, including the refresh token grant type.
         plugin_config = get_plugin_config(PLUGIN_NAME)
 
         client_id = plugin_config["client_id"]

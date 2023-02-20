@@ -2,11 +2,17 @@
 
 ## 0.33.0 (Unreleased)
 
+**Additions**
+
+* Added an OAuth2 server implementation, which supports the authorization code
+  grant type, the refresh token grant type and the revocation of existing
+  tokens.
+
 **Changes**
 
 * Personal access tokens now include a prefix to distinguish them with other
-  (future) types of access tokens. Note that tokens created previously will
-  continue to work as is.
+  types of access tokens. Note that tokens created previously will continue to
+  work as is.
 
 ## 0.32.0 (2023-02-01)
 
