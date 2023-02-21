@@ -154,7 +154,7 @@ def influxdb_query(name, qparams):
 
     # Return errors that are produced directly by the accessed InfluxDB instance as-is.
     if response.status_code != 200:
-        return json_response(response.status_code, body=response.json())
+        return json_response(response.status_code, response.json())
 
     return current_app.response_class(response.content, mimetype=const.MIMETYPE_CSV)
 

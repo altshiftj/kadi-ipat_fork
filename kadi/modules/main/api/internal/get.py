@@ -13,6 +13,7 @@
 # limitations under the License.
 import os
 
+from flask import abort
 from flask import current_app
 from flask import send_file
 from flask_login import current_user
@@ -134,6 +135,31 @@ def quick_search(qparams):
     )
 
     return json_response(200, BasicResourceSchema(many=True).dump(resources))
+
+
+@bp.get("/check-identifier/<resource_type>", v=None)
+@login_required
+@internal
+@qparam("identifier")
+@qparam("exclude", default=None, parse=int)
+def check_identifier(resource_type, qparams):
+    """Check whether an identifier of a specific resource type already exists."""
+    if resource_type not in const.RESOURCE_TYPES:
+        abort(404)
+
+    data = {"duplicate": False}
+
+    model = get_class_by_name(const.RESOURCE_TYPES[resource_type]["model"])
+    resource = (
+        model.query.filter_by(identifier=qparams["identifier"])
+        .with_entities(model.id)
+        .first()
+    )
+
+    if resource is not None and resource.id != qparams["exclude"]:
+        data["duplicate"] = True
+
+    return json_response(200, data)
 
 
 @bp.get("/saved-searches/select", v=None)

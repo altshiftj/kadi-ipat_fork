@@ -7,6 +7,8 @@
 * Added an OAuth2 server implementation, which supports the authorization code
   grant type, the refresh token grant type and the revocation of existing
   tokens.
+* Inputs fields used to specify unique identifiers now directly check for
+  duplicates.
 
 **Changes**
 

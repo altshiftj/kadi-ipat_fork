@@ -116,6 +116,37 @@ def test_preview_index_image(monkeypatch, tmp_path, client, dummy_image, user_se
         response.close()
 
 
+def test_check_identifier(client, dummy_record, user_session):
+    """Test the internal "api.check_identifier" endpoint."""
+    with user_session():
+        response = client.get(url_for("api.check_identifier", resource_type="test"))
+
+        check_api_response(response, status_code=404)
+
+        response = client.get(
+            url_for(
+                "api.check_identifier",
+                resource_type="record",
+                identifier=dummy_record.identifier,
+            )
+        )
+
+        check_api_response(response)
+        assert response.get_json()["duplicate"] is True
+
+        response = client.get(
+            url_for(
+                "api.check_identifier",
+                resource_type="record",
+                identifier=dummy_record.identifier,
+                exclude=dummy_record.id,
+            )
+        )
+
+        check_api_response(response)
+        assert response.get_json()["duplicate"] is False
+
+
 @pytest.mark.parametrize(
     "endpoint",
     [

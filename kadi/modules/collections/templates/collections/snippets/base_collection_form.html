@@ -18,7 +18,11 @@
   </div>
   <div class="card-body">
     <text-field :field="titleField" @input="title = $event"></text-field>
-    <identifier-field :field="{{ form.identifier }}" :input="title"></identifier-field>
+    <identifier-field check-identifier-endpoint="{{ url_for('api.check_identifier', resource_type='collection') }}"
+                      :field="{{ form.identifier }}"
+                      :input="title"
+                      {% if collection %}:exclude="{{ collection.id }}"{% endif %}>
+    </identifier-field>
     <markdown-field :field="{{ form.description }}"
                     link-endpoint="{{ url_for('api.select_files') }}"
                     image-endpoint="{{ url_for('api.select_files', mimetype=const.IMAGE_MIMETYPES) }}">

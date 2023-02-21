@@ -13,7 +13,11 @@
  # limitations under the License. #}
 
 <text-field :field="titleField" @input="title = $event"></text-field>
-<identifier-field :field="{{ form.identifier }}" :input="title"></identifier-field>
+<identifier-field check-identifier-endpoint="{{ url_for('api.check_identifier', resource_type='group') }}"
+                  :field="{{ form.identifier }}"
+                  :input="title"
+                  {% if group %}:exclude="{{ group.id }}"{% endif %}>
+</identifier-field>
 <markdown-field :field="{{ form.description }}"
                 link-endpoint="{{ url_for('api.select_files') }}"
                 image-endpoint="{{ url_for('api.select_files', mimetype=const.IMAGE_MIMETYPES) }}">

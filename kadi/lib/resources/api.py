@@ -459,7 +459,7 @@ def get_internal_resource_export(
 
         return json_response(
             200,
-            body=url_for(
+            url_for(
                 f"api.get_{object_name}_export_internal",
                 id=resource.id,
                 export_type=export_type,

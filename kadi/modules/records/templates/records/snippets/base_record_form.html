@@ -15,7 +15,11 @@
 <text-field :field="titleField" @input="title = $event"></text-field>
 <div class="row">
   <div class="col-lg">
-    <identifier-field :field="{{ form.identifier }}" :input="title"></identifier-field>
+    <identifier-field check-identifier-endpoint="{{ url_for('api.check_identifier', resource_type='record') }}"
+                      :field="{{ form.identifier }}"
+                      :input="title"
+                      {% if record %}:exclude="{{ record.id }}"{% endif %}>
+    </identifier-field>
   </div>
   <div class="col-lg">
     <dynamic-select-field endpoint="{{ url_for('api.select_record_types') }}"

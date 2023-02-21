@@ -43,6 +43,7 @@ export default {
     return {
       identifier: this.field.data,
       editIdentifier: false,
+      checkIdentifierHandle: null,
     };
   },
   props: {
@@ -54,6 +55,14 @@ export default {
     classes: {
       type: String,
       default: 'form-control form-control-sm',
+    },
+    checkIdentifierEndpoint: {
+      type: String,
+      default: null,
+    },
+    exclude: {
+      type: Number,
+      default: null,
     },
   },
   watch: {
@@ -72,8 +81,12 @@ export default {
       }
 
       this.identifier = identifier;
-      this.$emit('identifier', this.identifier);
       this.$refs.base.validate(this.identifier);
+
+      if (this.checkIdentifierEndpoint) {
+        window.clearTimeout(this.checkIdentifierHandle);
+        this.checkIdentifierHandle = window.setTimeout(this.checkIdentifier, 500);
+      }
     },
   },
   methods: {
@@ -105,6 +118,19 @@ export default {
       }
 
       return identifier;
+    },
+    checkIdentifier() {
+      // This requires the message set via server-side validation to be the same.
+      const errorMsg = $t('Identifier is already in use.');
+
+      axios.get(this.checkIdentifierEndpoint, {params: {identifier: this.identifier, exclude: this.exclude}})
+        .then((response) => {
+          if (response.data.duplicate) {
+            this.$refs.base.addError(errorMsg);
+          } else {
+            this.$refs.base.removeError(errorMsg);
+          }
+        });
     },
   },
   mounted() {

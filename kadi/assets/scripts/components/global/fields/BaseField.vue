@@ -92,6 +92,16 @@ export default {
         this.validateMinLength(data);
       }
     },
+    // Add an additional error message, if not present already.
+    addError(message) {
+      if (this.errors.indexOf(message) === -1) {
+        this.errors.push(message);
+      }
+    },
+    // Remove an error message, if present.
+    removeError(message) {
+      kadi.utils.removeFromArray(this.errors, message);
+    },
   },
   mounted() {
     this.field.errors.forEach((error) => this.errors.push(error));
