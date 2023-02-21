@@ -116,6 +116,9 @@ LOCALES = OrderedDict(
 # The default locale.
 LOCALE_DEFAULT = "en"
 
+# The name of the query parameter for selecting the current locale.
+LOCALE_PARAM_NAME = "locale"
+
 
 # Preferred MIME type for CSV files.
 MIMETYPE_CSV = "text/csv"

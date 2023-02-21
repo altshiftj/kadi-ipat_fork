@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-02-20 15:56+0100\n"
+"POT-Creation-Date: 2023-02-21 13:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1175,9 +1175,6 @@ msgid ""
 "authentication is not necessarily tied to any specific institution."
 msgstr ""
 
-msgid "Language"
-msgstr ""
-
 msgid "Last modified"
 msgstr ""
 
@@ -1900,9 +1897,6 @@ msgid "See what's new in Kadi4Mat version %(version)s."
 msgstr ""
 
 msgid "Select MIME types"
-msgstr ""
-
-msgid "Select a language"
 msgstr ""
 
 msgid "Select a record template"

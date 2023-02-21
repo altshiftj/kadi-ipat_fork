@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-02-20 15:56+0100\n"
+"POT-Creation-Date: 2023-02-21 13:17+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1377,9 +1377,6 @@ msgstr ""
 "Active Directory. Diese Authentifizierungsmethode ist nicht unbedingt an "
 "eine bestimmte Einrichtung gebunden."
 
-msgid "Language"
-msgstr "Sprache"
-
 msgid "Last modified"
 msgstr "Zuletzt geändert"
 
@@ -2200,9 +2197,6 @@ msgstr "Sehen Sie, was neu ist in Kadi4Mat Version %(version)s."
 
 msgid "Select MIME types"
 msgstr "MIME-Typen auswählen"
-
-msgid "Select a language"
-msgstr "Wählen Sie eine Sprache"
 
 msgid "Select a record template"
 msgstr "Wählen Sie ein Record-Template"

@@ -36,22 +36,8 @@
   {{ template_hook("kadi_get_nav_footer_items") }}
 
   <hr class="d-block d-lg-none my-2">
-  <div class="dropup float-lg-right">
-    <a class="text-white dropdown-toggle" href="#" data-toggle="dropdown">
-      <i class="fa-solid fa-globe"></i> {% trans %}Language{% endtrans %}
-    </a>
-    <div class="dropdown-menu dropdown-menu-right mb-3">
-      <strong class="dropdown-header">{% trans %}Select a language{% endtrans %}</strong>
-      {% for locale, language in const.LOCALES.items() %}
-        <a class="dropdown-item" href="?locale={{ locale }}">
-          {{ language }}
-          {% if locale == get_locale() %}
-            <span class="float-right">
-              <i class="fa-solid fa-check fa-sm"></i>
-            </span>
-          {% endif %}
-        </a>
-      {% endfor %}
-    </div>
-  </div>
+  <locale-chooser id="base-locale-chooser"
+                  param="{{ const.LOCALE_PARAM_NAME }}"
+                  :locales="{{ const.LOCALES | tojson_escaped }}">
+  </locale-chooser>
 </div>

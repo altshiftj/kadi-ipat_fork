@@ -15,6 +15,7 @@
 import BroadcastMessage from 'scripts/components/local/base/BroadcastMessage.vue';
 import FlashMessage from 'scripts/components/local/base/FlashMessage.vue';
 import FlashMessages from 'scripts/components/local/base/FlashMessages.vue';
+import LocaleChooser from 'scripts/components/local/base/LocaleChooser.vue';
 import NotificationManager from 'scripts/components/local/base/NotificationManager.vue';
 import QuickSearch from 'scripts/components/local/base/QuickSearch.vue';
 import RecentlyVisited from 'scripts/components/local/base/RecentlyVisited.vue';
@@ -34,6 +35,9 @@ kadi.base = {
     return new Vue({el: '#base-content', ...options});
   },
 };
+
+// Vue instance for the locale chooser in the navigation footer.
+new Vue({el: '#base-locale-chooser', components: {LocaleChooser}});
 
 // Vue instance for handling flash messages.
 const flashMessages = new Vue({el: '#base-flash-messages', components: {FlashMessage, FlashMessages}});

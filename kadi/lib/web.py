@@ -91,9 +91,9 @@ def flash_warning(message):
 def get_locale():
     """Get the current locale.
 
-    The ``locale`` query parameter of the current request will take precedence, followed
-    by the locale cookie as configured by ``LOCALE_COOKIE_NAME`` in the application's
-    configuration and finally the default locale.
+    The locale specified via a query parameter of the current request will take
+    precedence, followed by the locale cookie as configured by ``LOCALE_COOKIE_NAME`` in
+    the application's configuration and finally the default locale.
 
     :return: The current locale. If no valid locale could be found, the default locale
         will be returned.
@@ -105,8 +105,8 @@ def get_locale():
 
     locale_cookie_name = current_app.config["LOCALE_COOKIE_NAME"]
 
-    if "locale" in request.args:
-        locale = request.args.get("locale")
+    if const.LOCALE_PARAM_NAME in request.args:
+        locale = request.args.get(const.LOCALE_PARAM_NAME)
     elif locale_cookie_name in request.cookies:
         locale = request.cookies.get(locale_cookie_name)
     else:
