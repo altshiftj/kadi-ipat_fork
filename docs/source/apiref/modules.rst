@@ -95,25 +95,6 @@ Main
 .. automodule:: kadi.modules.main.utils
     :members:
 
-Notifications
--------------
-
-.. automodule:: kadi.modules.notifications.core
-    :members:
-
-.. automodule:: kadi.modules.notifications.mails
-    :members:
-
-.. automodule:: kadi.modules.notifications.models
-    :members:
-    :exclude-members: query
-
-.. automodule:: kadi.modules.notifications.schemas
-    :members:
-
-.. automodule:: kadi.modules.notifications.tasks
-    :members:
-
 Records
 -------
 

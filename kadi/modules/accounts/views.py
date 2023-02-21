@@ -40,6 +40,8 @@ from kadi.ext.db import db
 from kadi.ext.limiter import limiter
 from kadi.lib.db import update_object
 from kadi.lib.format import filesize
+from kadi.lib.mails.utils import send_email_confirmation_mail
+from kadi.lib.mails.utils import send_password_reset_mail
 from kadi.lib.utils import utcnow
 from kadi.lib.web import flash_danger
 from kadi.lib.web import flash_success
@@ -49,8 +51,6 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.models import GroupState
-from kadi.modules.notifications.mails import send_email_confirmation_mail
-from kadi.modules.notifications.mails import send_password_reset_mail
 from kadi.modules.records.models import File
 from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Record

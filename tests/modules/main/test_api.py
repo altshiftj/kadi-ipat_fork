@@ -17,6 +17,7 @@ import pytest
 from flask import current_app
 
 import kadi.lib.constants as const
+from kadi.lib.notifications.models import Notification
 from kadi.lib.search.models import SavedSearch
 from kadi.lib.web import url_for
 from kadi.modules.collections.core import delete_collection
@@ -31,7 +32,7 @@ SAVED_SEARCH_PARAMS = {"name": "test", "object": "record", "query_string": "foo=
 
 
 def test_new_saved_search(client, user_session):
-    """Test the "api.new_saved_search" endpoint."""
+    """Test the internal "api.new_saved_search" endpoint."""
     with user_session():
         response = client.post(
             url_for("api.new_saved_search"), json=SAVED_SEARCH_PARAMS
@@ -42,7 +43,7 @@ def test_new_saved_search(client, user_session):
 
 
 def test_edit_saved_search(client, dummy_user, user_session):
-    """Test the "api.edit_saved_search" endpoint."""
+    """Test the internal "api.edit_saved_search" endpoint."""
     saved_search = SavedSearch.create(user=dummy_user, **SAVED_SEARCH_PARAMS)
 
     with user_session():
@@ -52,6 +53,21 @@ def test_edit_saved_search(client, dummy_user, user_session):
 
         check_api_response(response, status_code=200)
         assert saved_search.name == "test2"
+
+
+def test_dismiss_notification(client, db, dummy_user, user_session):
+    """Test the internal "api.dismiss_notification" endpoint."""
+    notification = Notification.create(user=dummy_user, name="test")
+    db.session.commit()
+
+    with user_session():
+        response = client.delete(
+            url_for("api.dismiss_notification", id=notification.id)
+        )
+        db.session.commit()
+
+        check_api_response(response, status_code=204)
+        assert not Notification.query.all()
 
 
 def test_remove_saved_search(client, db, dummy_user, user_session):
@@ -67,7 +83,7 @@ def test_remove_saved_search(client, db, dummy_user, user_session):
 
 
 def test_get_saved_search(client, dummy_user, user_session):
-    """Test the "api.get_saved_search" endpoint."""
+    """Test the internal "api.get_saved_search" endpoint."""
     saved_search = SavedSearch.create(user=dummy_user, **SAVED_SEARCH_PARAMS)
 
     with user_session():
@@ -102,7 +118,13 @@ def test_preview_index_image(monkeypatch, tmp_path, client, dummy_image, user_se
 
 @pytest.mark.parametrize(
     "endpoint",
-    ["quick_search", "select_saved_searches", "select_tags", "select_licenses"],
+    [
+        "get_notifications",
+        "quick_search",
+        "select_saved_searches",
+        "select_tags",
+        "select_licenses",
+    ],
 )
 def test_internal_endpoints(endpoint, client, user_session):
     """Test all remaining internal endpoints."""

@@ -20,7 +20,7 @@ from .tasks import start_send_mail_task
 def send_email_confirmation_mail(email, displayname, token, expires_in):
     """Send an email confirmation mail in a background task.
 
-    Uses :func:`kadi.modules.notifications.tasks.start_send_mail_task` to send the mail.
+    Uses :func:`kadi.lib.mails.tasks.start_send_mail_task` to send the mail.
 
     :param email: The recipient address.
     :param displayname: The display name of the addressed user.
@@ -30,14 +30,10 @@ def send_email_confirmation_mail(email, displayname, token, expires_in):
     :param expires_in: The time in seconds the token will expire in.
     :return: ``True`` if the task was started successfully, ``False`` otherwise.
     """
-    kwargs = {"displayname": displayname, "token": token, "expires_in": expires_in}
+    render_args = {"displayname": displayname, "token": token, "expires_in": expires_in}
 
-    text_message = render_template(
-        "notifications/mails/email_confirmation.txt", **kwargs
-    )
-    html_message = render_template(
-        "notifications/mails/email_confirmation.html", **kwargs
-    )
+    text_message = render_template("mails/email_confirmation.txt", **render_args)
+    html_message = render_template("mails/email_confirmation.html", **render_args)
 
     return start_send_mail_task(
         subject=f"[{current_app.config['MAIL_SUBJECT_HEADER']}] Email confirmation",
@@ -50,7 +46,7 @@ def send_email_confirmation_mail(email, displayname, token, expires_in):
 def send_password_reset_mail(email, displayname, token, expires_in):
     """Send a password reset mail in a background task.
 
-    Uses :func:`kadi.modules.notifications.tasks.start_send_mail_task` to send the mail.
+    Uses :func:`kadi.lib.mails.tasks.start_send_mail_task` to send the mail.
 
     :param email: The recipient address.
     :param displayname: The display name of the addressed user.
@@ -60,10 +56,10 @@ def send_password_reset_mail(email, displayname, token, expires_in):
     :param expires_in: The time in seconds the token will expire in.
     :return: ``True`` if the task was started successfully, ``False`` otherwise.
     """
-    kwargs = {"displayname": displayname, "token": token, "expires_in": expires_in}
+    render_args = {"displayname": displayname, "token": token, "expires_in": expires_in}
 
-    text_message = render_template("notifications/mails/password_reset.txt", **kwargs)
-    html_message = render_template("notifications/mails/password_reset.html", **kwargs)
+    text_message = render_template("mails/password_reset.txt", **render_args)
+    html_message = render_template("mails/password_reset.html", **render_args)
 
     return start_send_mail_task(
         subject=f"[{current_app.config['MAIL_SUBJECT_HEADER']}] Password reset request",
@@ -76,18 +72,14 @@ def send_password_reset_mail(email, displayname, token, expires_in):
 def send_test_mail(email, displayname):
     """Send a test mail in a background task.
 
-    Uses :func:`kadi.modules.notifications.tasks.start_send_mail_task` to send the mail.
+    Uses :func:`kadi.lib.mails.tasks.start_send_mail_task` to send the mail.
 
     :param email: The recipient address.
     :param displayname: The display name of the addressed user.
     :return: ``True`` if the task was started successfully, ``False`` otherwise.
     """
-    text_message = render_template(
-        "notifications/mails/test_email.txt", displayname=displayname
-    )
-    html_message = render_template(
-        "notifications/mails/test_email.html", displayname=displayname
-    )
+    text_message = render_template("mails/test_email.txt", displayname=displayname)
+    html_message = render_template("mails/test_email.html", displayname=displayname)
 
     return start_send_mail_task(
         subject=f"[{current_app.config['MAIL_SUBJECT_HEADER']}] Test email",

@@ -114,7 +114,26 @@ LDAP
 Mails
 -----
 
-.. automodule:: kadi.lib.mails
+.. automodule:: kadi.lib.mails.core
+    :members:
+
+.. automodule:: kadi.lib.mails.tasks
+    :members:
+
+.. automodule:: kadi.lib.mails.utils
+    :members:
+
+Notifications
+-------------
+
+.. automodule:: kadi.lib.notifications.core
+    :members:
+
+.. automodule:: kadi.lib.notifications.models
+    :members:
+    :exclude-members: query
+
+.. automodule:: kadi.lib.notifications.schemas
     :members:
 
 OAuth

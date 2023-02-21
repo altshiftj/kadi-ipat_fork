@@ -28,6 +28,8 @@ from kadi.lib.config.core import get_sys_config
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
+from kadi.lib.notifications.models import Notification
+from kadi.lib.notifications.schemas import NotificationSchema
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.resources.schemas import BasicResourceSchema
 from kadi.lib.search.models import SavedSearch
@@ -37,6 +39,27 @@ from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import qparam
 from kadi.modules.main.utils import get_licenses
 from kadi.modules.main.utils import get_tags
+
+
+@bp.get("/notifications", v=None)
+@login_required
+@internal
+def get_notifications():
+    """Get all notifications of the current user."""
+    notifications = current_user.notifications.order_by(Notification.created_at.desc())
+    return json_response(200, NotificationSchema(many=True).dump(notifications))
+
+
+@bp.get("/saved-searches/<int:id>", v=None)
+@login_required
+@internal
+def get_saved_search(id):
+    """Get a saved search of the current user."""
+    saved_search = current_user.saved_searches.filter(
+        SavedSearch.id == id
+    ).first_or_404()
+
+    return json_response(200, SavedSearchSchema().dump(saved_search))
 
 
 @bp.get("/index-image", v=None)
@@ -111,18 +134,6 @@ def quick_search(qparams):
     )
 
     return json_response(200, BasicResourceSchema(many=True).dump(resources))
-
-
-@bp.get("/saved-searches/<int:id>", v=None)
-@login_required
-@internal
-def get_saved_search(id):
-    """Get a saved search of the current user."""
-    saved_search = current_user.saved_searches.filter(
-        SavedSearch.id == id
-    ).first_or_404()
-
-    return json_response(200, SavedSearchSchema().dump(saved_search))
 
 
 @bp.get("/saved-searches/select", v=None)

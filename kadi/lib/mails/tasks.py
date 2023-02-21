@@ -14,8 +14,8 @@
 from flask import current_app
 
 import kadi.lib.constants as const
+from .core import send_mail
 from kadi.ext.celery import celery
-from kadi.lib.mails import send_mail
 from kadi.lib.tasks.core import launch_task
 
 
@@ -73,7 +73,7 @@ def start_send_mail_task(
 ):
     """Send a mail in a background task.
 
-    See :func:`kadi.lib.mails.send_mail` for the possible parameters.
+    See :func:`kadi.lib.mails.core.send_mail` for the possible parameters.
 
     In case the connection to the mail server fails, the task will be retried every 60
     seconds until a maximum defined in ``CELERY_ANNOTATIONS`` in the application's

@@ -22,7 +22,7 @@ from .models import Task
 from .models import TaskState
 from kadi.ext.celery import celery
 from kadi.ext.db import db
-from kadi.modules.notifications.models import Notification
+from kadi.lib.notifications.models import Notification
 
 
 @task_prerun.connect
@@ -86,7 +86,7 @@ def launch_task(
     :param notification_data: (optional) Additional, JSON serializable data which is
         passed to the data dictionary of the :class:`.Notification` as ``"task_meta"``.
         Requires ``notify`` to be ``True``. See also
-        :func:`kadi.modules.notifications.core.create_notification_data`.
+        :func:`kadi.lib.notifications.core.create_notification_data`.
     :return: A boolean indicating whether the task was launched successfully or not if
         ``keep`` is ``False``. A new :class:`.Task` object or ``None`` if ``keep`` is
         ``True``.

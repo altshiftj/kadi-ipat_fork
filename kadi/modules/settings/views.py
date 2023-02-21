@@ -34,6 +34,7 @@ from kadi.ext.oauth import oauth_registry
 from kadi.lib.api.models import PersonalToken
 from kadi.lib.api.utils import get_access_token_scopes
 from kadi.lib.db import update_object
+from kadi.lib.mails.utils import send_email_confirmation_mail
 from kadi.lib.oauth.core import create_oauth2_client_token
 from kadi.lib.oauth.models import OAuth2ServerClient
 from kadi.lib.oauth.utils import get_oauth2_client_token
@@ -47,7 +48,6 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.utils import delete_user_image
 from kadi.modules.accounts.utils import save_user_image
-from kadi.modules.notifications.mails import send_email_confirmation_mail
 
 
 def _send_email_confirmation_mail(identity):

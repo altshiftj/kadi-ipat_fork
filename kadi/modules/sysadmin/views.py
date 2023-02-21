@@ -29,6 +29,7 @@ from .utils import sysadmin_required
 from kadi import __version__
 from kadi.ext.db import db
 from kadi.lib.format import filesize
+from kadi.lib.mails.utils import send_test_mail
 from kadi.lib.security import random_alnum
 from kadi.lib.web import flash_danger
 from kadi.lib.web import flash_success
@@ -42,7 +43,6 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.models import GroupState
-from kadi.modules.notifications.mails import send_test_mail
 from kadi.modules.records.models import File
 from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Record

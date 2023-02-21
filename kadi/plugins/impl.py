@@ -21,7 +21,6 @@ from kadi.modules.accounts.blueprint import bp as accounts_bp
 from kadi.modules.collections.blueprint import bp as collections_bp
 from kadi.modules.groups.blueprint import bp as groups_bp
 from kadi.modules.main.blueprint import bp as main_bp
-from kadi.modules.notifications.blueprint import bp as notifications_bp
 from kadi.modules.records.blueprint import bp as records_bp
 from kadi.modules.records.dashboards import (
     get_custom_mimetype as get_dashboard_mimetype,
@@ -48,7 +47,6 @@ def kadi_register_blueprints(app):
         collections_bp,
         groups_bp,
         main_bp,
-        notifications_bp,
         records_bp,
         settings_bp,
         sysadmin_bp,

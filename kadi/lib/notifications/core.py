@@ -21,9 +21,10 @@ from kadi.lib.tasks.models import TaskState
 
 
 def create_notification_data(notification):
-    """Create a notification suitable for presenting it to a client.
+    """Create notification data suitable for presenting it to a client.
 
-    :param notification: A :class:`.Notification` object.
+    :param notification: A :class:`.Notification` object to use for creating the
+        notification data.
     :return: A tuple containing the title and the HTML body of the notification.
     """
     title = body = notification.name
@@ -56,8 +57,7 @@ def create_notification_data(notification):
 
             if task.state == TaskState.RUNNING:
                 body = render_template(
-                    "notifications/snippets/publish_resource_running.html",
-                    progress=task.progress,
+                    "notifications/publish_resource.html", progress=task.progress
                 )
             elif task.state in [TaskState.SUCCESS, TaskState.FAILURE]:
                 template = (

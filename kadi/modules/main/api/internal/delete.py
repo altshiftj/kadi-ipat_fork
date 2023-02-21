@@ -18,7 +18,26 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_response
+from kadi.lib.notifications.core import (
+    dismiss_notification as _dismiss_notification,
+)
+from kadi.lib.notifications.models import Notification
 from kadi.lib.search.models import SavedSearch
+
+
+@bp.delete("/notifications/<int:id>", v=None)
+@login_required
+@internal
+def dismiss_notification(id):
+    """Dismiss a notification of the current user."""
+    notification = current_user.notifications.filter(
+        Notification.id == id
+    ).first_or_404(id)
+
+    _dismiss_notification(notification)
+    db.session.commit()
+
+    return json_response(204)
 
 
 @bp.delete("/saved-searches/<int:id>", v=None)

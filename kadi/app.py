@@ -47,6 +47,7 @@ from kadi.lib.db import StateTimestampMixin
 from kadi.lib.exceptions import KadiConfigurationError
 from kadi.lib.format import duration
 from kadi.lib.format import filesize
+from kadi.lib.mails.tasks import _send_mail_task
 from kadi.lib.oauth.utils import has_oauth2_providers
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.tasks import _apply_role_rules_task
@@ -66,7 +67,6 @@ from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.providers.core import init_auth_providers
 from kadi.modules.accounts.utils import json_user
 from kadi.modules.main.tasks import _clean_resources_task
-from kadi.modules.notifications.tasks import _send_mail_task
 from kadi.modules.records.tasks import _merge_chunks_task
 from kadi.modules.records.tasks import _purge_record_task
 from kadi.modules.workflows.models import Workflow  # pylint: disable=unused-import
