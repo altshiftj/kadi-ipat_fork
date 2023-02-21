@@ -9,6 +9,8 @@
   tokens.
 * Inputs fields used to specify unique identifiers now directly check for
   duplicates.
+* Added a basic `sort` option for retrieving files of a record via the API,
+  which is also usable via the GUI in the files overview page of a record.
 
 **Changes**
 

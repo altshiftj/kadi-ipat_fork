@@ -553,21 +553,37 @@ def get_record_export(id, export_type, qparams):
 @scopes_required("record.read")
 @paginated
 @qparam("filter", parse=normalize, description="A query to filter the files by name.")
-@status(
-    200,
-    "Return a paginated list of files, sorted by last modification date in descending"
-    " order.",
+@qparam(
+    "sort",
+    default="-last_modified",
+    description="The order of the returned files. One of ``last_modified``,"
+    " ``-last_modified``, ``name``, ``-name``, ``size`` or ``-size``.",
 )
+@status(200, "Return a paginated list of files.")
 def get_files(id, page, per_page, qparams):
     """Get the files of the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
 
-    paginated_files = (
-        record.active_files.filter(
-            File.name.ilike(f"%{escape_like(qparams['filter'])}%")
-        )
-        .order_by(File.last_modified.desc())
-        .paginate(page=page, per_page=per_page, error_out=False)
+    files_query = record.active_files.filter(
+        File.name.ilike(f"%{escape_like(qparams['filter'])}%")
+    )
+    sort = qparams["sort"]
+
+    if sort == "name":
+        order_columm = File.name
+    elif sort == "-name":
+        order_columm = File.name.desc()
+    elif sort == "size":
+        order_columm = File.size
+    elif sort == "-size":
+        order_columm = File.size.desc()
+    elif sort == "last_modified":
+        order_columm = File.last_modified
+    else:
+        order_columm = File.last_modified.desc()
+
+    paginated_files = files_query.order_by(order_columm).paginate(
+        page=page, per_page=per_page, error_out=False
     )
 
     data = {

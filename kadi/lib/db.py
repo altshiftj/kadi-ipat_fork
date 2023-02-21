@@ -339,6 +339,7 @@ def generate_check_constraints(constraints):
     :return: A tuple of CheckConstraint instances.
     """
     results = []
+
     for col, constraint in constraints.items():
         for name, args in constraint.items():
             if name == "length":

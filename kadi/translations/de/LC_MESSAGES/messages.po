@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-02-21 13:17+0100\n"
+"POT-Creation-Date: 2023-02-21 16:53+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -2292,6 +2292,9 @@ msgstr ""
 
 msgid "Size of locally stored files"
 msgstr "Größe der lokal gespeicherten Dateien"
+
+msgid "Sort by"
+msgstr "Sortieren nach"
 
 msgid "Source code:"
 msgstr "Quellcode:"

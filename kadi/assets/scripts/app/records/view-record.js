@@ -22,6 +22,15 @@ kadi.base.newVue({
   },
   data: {
     currentTab: null,
+    sortFiles: '-last_modified',
+    sortFileOptions: [
+      ['-last_modified', $t('Last modified (newest first)')],
+      ['last_modified', $t('Last modified (oldest first)')],
+      ['name', $t('Name (ascending)')],
+      ['-name', $t('Name (descending)')],
+      ['size', $t('Size (ascending)')],
+      ['-size', $t('Size (descending)')],
+    ],
     renderLinksGraph: false,
     visualizeLinks: false,
     visualizeLinksParam: 'visualize',
