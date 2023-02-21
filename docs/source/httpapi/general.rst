@@ -116,10 +116,10 @@ following endpoints can be used to perform the OAuth2 authorization flow:
     Exchange an authorization code for an access token (when using the
     ``authorization_code`` grant type) or request a new access token using a refresh
     token (when using the ``refresh_token`` grant type). In both cases, the response
-    will always include a new refresh token, which currently never expires and must be
-    used for subsequent refresh requests, as only one access/refresh token pair is
-    active at a time for each user of the application. Note that scope information is
-    only included if at least one scope was selected when creating the application.
+    will always include a new refresh token, which must be used for the next refresh
+    request. Before that, refresh tokens do not currently expire. Note that scope
+    information is only included if at least one scope was selected when creating the
+    application.
 
     **Request form data** (*Encoding:* ``application/x-www-form-urlencoded``)
 
@@ -146,8 +146,8 @@ endpoint:
     **Request form data** (*Encoding:* ``application/x-www-form-urlencoded``)
 
     * **token** - The token that should be revoked. May either be an access token or
-      refresh token. Note that all access and refresh tokens of a user will be revoked
-      for this application, independent of the given token type.
+      refresh token. Note that the entire access/refresh token pair will be removed,
+      independent of the given token type.
     * **client_id** - The client ID that was generated when registering the application.
     * **client_secret** - The client secret that was generated when registering the
       application.

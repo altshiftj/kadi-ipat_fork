@@ -74,7 +74,6 @@ def get_authorized_applications(page, per_page):
             OAuth2ServerToken.scope,
             OAuth2ServerClient._client_metadata.label("client"),
         )
-        .distinct()
         .order_by(OAuth2ServerToken.id.desc())
     ).paginate(page=page, per_page=per_page, error_out=False)
 
