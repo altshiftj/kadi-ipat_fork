@@ -34,6 +34,7 @@ from kadi.lib.format import pretty_type_name
 from kadi.lib.forms import JSONField
 from kadi.lib.schemas import FilteredString
 from kadi.lib.schemas import KadiSchema
+from kadi.lib.schemas import validate_iri
 from kadi.lib.utils import is_special_float
 
 
@@ -264,7 +265,7 @@ class ExtraSchema(KadiSchema):
 
     unit = FilteredString(load_default=None, filters=[normalize])
 
-    term = FilteredString(filters=[strip])
+    term = FilteredString(filters=[strip], validate=[validate_iri])
 
     validation = fields.Dict()
 

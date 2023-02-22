@@ -17,6 +17,9 @@
 * Personal access tokens now include a prefix to distinguish them with other
   types of access tokens. Note that tokens created previously will continue to
   work as is.
+* Term IRIs specified in the generic metadata of records or as part of record
+  links are now validated according to RFC3987. Note that existing IRIs are not
+  updated automatically and might need to be adjusted manually.
 
 **Fixes**
 

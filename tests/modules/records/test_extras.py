@@ -458,6 +458,8 @@ def test_extra_schema_success(data, extra, is_template):
         {"type": "str", "key": "test", "term": None},
         # Invalid term.
         {"type": "str", "key": "test", "term": " "},
+        # Invalid term.
+        {"type": "str", "key": "test", "term": "<"},
     ],
 )
 def test_extra_schema_error(data):

@@ -17,6 +17,7 @@ import pytest
 
 from kadi.lib.exceptions import KadiValidationError
 from kadi.lib.validation import validate_identifier
+from kadi.lib.validation import validate_iri
 from kadi.lib.validation import validate_mimetype
 from kadi.lib.validation import validate_username
 from kadi.lib.validation import validate_uuid
@@ -102,3 +103,29 @@ def test_validate_mimetype(value, is_valid):
 def test_validate_username(value, is_valid):
     """Test if local usernames are validated correctly."""
     _validate_value(validate_username, value, is_valid)
+
+
+@pytest.mark.parametrize(
+    "value,is_valid",
+    [
+        ("", True),
+        (".", True),
+        (b"\xf0\x9f\x90\xb1".decode(), True),
+        ("test", True),
+        ("www.test.de", True),
+        ("http://localhost", True),
+        ("https://example.com/foo?bar#baz", True),
+        ("<", False),
+        (">", False),
+        ('"', False),
+        (" ", False),
+        ("{", False),
+        ("}", False),
+        ("\\", False),
+        ("^", False),
+        ("`", False),
+    ],
+)
+def test_validate_iri(value, is_valid):
+    """Test if IRIs are validated correctly."""
+    _validate_value(validate_iri, value, is_valid)

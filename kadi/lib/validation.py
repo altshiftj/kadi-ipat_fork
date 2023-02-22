@@ -15,6 +15,7 @@ import re
 from functools import wraps
 from uuid import UUID
 
+import rfc3987
 from flask_babel import _
 
 from .exceptions import KadiValidationError
@@ -106,3 +107,13 @@ def validate_username(value):
                 " hyphens or underscores in between."
             )
         )
+
+
+def validate_iri(value):
+    """Validate an IRI according to RFC3987.
+
+    :param value: The IRI string.
+    :raises KadiValidationError: If the validation fails.
+    """
+    if rfc3987.match(value, rule="IRI_reference") is None:
+        raise KadiValidationError(_("Not a valid IRI."))

@@ -20,6 +20,7 @@ from marshmallow import ValidationError
 from werkzeug.exceptions import BadRequest
 
 from .validation import validate_identifier as _validate_identifier
+from .validation import validate_iri as _validate_iri
 from .validation import validate_uuid
 from .validation import validator
 from kadi.lib.api.core import json_error_response
@@ -148,6 +149,17 @@ def validate_mimetype(value):
     :param value: The field value.
     """
     _validate_mimetype(value)
+
+
+@validator(ValidationError)
+def validate_iri(value):
+    """Validate an IRI in a schema field.
+
+    Uses :func:`kadi.lib.validation.validate_iri`.
+
+    :param value: The field value.
+    """
+    _validate_iri(value)
 
 
 def check_duplicate_identifier(model, identifier, exclude=None):

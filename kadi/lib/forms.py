@@ -34,9 +34,9 @@ from wtforms.validators import Length
 from wtforms.validators import StopValidation
 
 from .validation import validate_identifier as _validate_identifier
+from .validation import validate_iri as _validate_iri
 from .validation import validate_mimetype as _validate_mimetype
 from .validation import validate_username as _validate_username
-from .validation import validate_uuid
 from .validation import validator
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.config.core import MISSING
@@ -363,20 +363,6 @@ class BaseConfigForm(KadiForm):
         self._iterate_fields(_set_config_value)
 
 
-class ValidateUUID:
-    """Validate a UUID of a specific version in a form field.
-
-    :param version: (optional) The UUID version.
-    """
-
-    def __init__(self, version=4):
-        self.version = version
-
-    @validator(StopValidation)
-    def __call__(self, form, field):
-        validate_uuid(field.data, version=self.version)
-
-
 @validator(StopValidation)
 def validate_identifier(form, field):
     """Validate an identifier in a form field.
@@ -386,7 +372,8 @@ def validate_identifier(form, field):
     :param form: The form object.
     :param field: The field object.
     """
-    _validate_identifier(field.data)
+    if field.data is not None:
+        _validate_identifier(field.data)
 
 
 @validator(StopValidation)
@@ -398,7 +385,8 @@ def validate_mimetype(form, field):
     :param form: The form object.
     :param field: The field object.
     """
-    _validate_mimetype(field.data)
+    if field.data is not None:
+        _validate_mimetype(field.data)
 
 
 @validator(StopValidation)
@@ -410,7 +398,21 @@ def validate_username(form, field):
     :param form: The form object.
     :param field: The field object.
     """
-    _validate_username(field.data)
+    if field.data is not None:
+        _validate_username(field.data)
+
+
+@validator(StopValidation)
+def validate_iri(form, field):
+    """Validate an IRI in a form field.
+
+    Uses :func:`kadi.lib.validation.validate_iri`.
+
+    :param form: The form object.
+    :param field: The field object.
+    """
+    if field.data is not None:
+        _validate_iri(field.data)
 
 
 def check_duplicate_identifier(model, identifier, exclude=None):

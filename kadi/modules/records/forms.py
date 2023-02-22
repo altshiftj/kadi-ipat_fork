@@ -45,6 +45,7 @@ from kadi.lib.forms import SelectField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.forms import validate_identifier
+from kadi.lib.forms import validate_iri
 from kadi.lib.forms import validate_mimetype
 from kadi.lib.licenses.models import License
 from kadi.lib.permissions.core import get_permitted_objects
@@ -331,7 +332,8 @@ class BaseRecordLinkForm(KadiForm):
         _l("Term IRI"),
         filters=[strip, none],
         validators=[
-            Length(max=RecordLink.Meta.check_constraints["term"]["length"]["max"])
+            Length(max=RecordLink.Meta.check_constraints["term"]["length"]["max"]),
+            validate_iri,
         ],
         description=_l(
             "An IRI specifying an existing term that the link should represent."
