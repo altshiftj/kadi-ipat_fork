@@ -184,7 +184,9 @@
         <div class="form-row align-items-center my-2 mx-1">
           <div class="col-sm-2 text-muted mb-2 mb-sm-0">{{ $t('Term IRI') }}</div>
           <div class="col-sm-10">
-            <input class="form-control form-control-sm" v-model="extra.term.value">
+            <input class="form-control form-control-sm"
+                   :value="extra.term.value"
+                   @change="changeString('term', $event.target.value)">
             <small class="form-text text-muted">
               {{ $t('An IRI specifying an existing term that the metadatum should represent.') }}
             </small>

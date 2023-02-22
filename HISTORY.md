@@ -18,6 +18,11 @@
   types of access tokens. Note that tokens created previously will continue to
   work as is.
 
+**Fixes**
+
+* Fixed undo/redo functionality not working when changing term IRI values in
+  the generic record metadata editor.
+
 ## 0.32.0 (2023-02-01)
 
 **Additions**
