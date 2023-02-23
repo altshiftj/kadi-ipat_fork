@@ -3,7 +3,18 @@
 Production
 ==========
 
-.. include:: ../snippets/systems.rst
+.. note::
+    The productive installation has currently been tested under the following
+    Debian-based Linux distributions, which all instructions and provided scripts are
+    based on:
+
+    * **Debian 10** (Buster)
+    * **Debian 11** (Bullseye)
+    * **Ubuntu 20.04 LTS** (Focal Fossa)
+    * **Ubuntu 22.04 LTS** (Jammy Jellyfish)
+
+    It is generally recommended to use the latest version of the respective
+    distribution.
 
 This section describes how to install, :ref:`update <installation-production-updating>`
 and :ref:`backup <installation-production-backup>` |kadi| in a production environment

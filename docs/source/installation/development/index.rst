@@ -3,7 +3,14 @@
 Development
 ===========
 
-.. include:: ../snippets/systems.rst
+.. note::
+    As development is currently taking place mainly under Linux, specifically
+    Debian-based Linux distributions such as **Debian** and **Ubuntu**, all instructions
+    are based on the assumption that one of these systems is used.
+
+    On Windows, it is also possible to use one of these systems via the **Windows
+    Subsystem for Linux (WSL)**. Please see the chapter explaining how to :ref:`develop
+    under WSL <installation-development-wsl>` for some WSL-specific considerations.
 
 This section describes how to install |kadi| in a development environment. There are
 currently three ways to perform the installation: :ref:`manual
@@ -57,3 +64,4 @@ cloning, pointing to the new fork, is always called ``origin``):
     docker
     hybrid
     python
+    wsl
