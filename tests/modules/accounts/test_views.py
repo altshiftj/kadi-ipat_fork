@@ -109,36 +109,53 @@ def test_login_with_provider_shib(client, request_context):
 
 
 @pytest.mark.parametrize("enforce_legals", [True, False])
-def test_register(enforce_legals, client):
+@pytest.mark.parametrize("accept_legals", [True, False])
+def test_register(monkeypatch, enforce_legals, accept_legals, client):
     """Test the "accounts.register" endpoint."""
+    monkeypatch.setitem(
+        current_app.config["AUTH_PROVIDERS"][const.AUTH_PROVIDER_TYPE_LOCAL],
+        "email_confirmation_required",
+        True,
+    )
     set_sys_config(const.SYS_CONFIG_TERMS_OF_USE, "Test")
     set_sys_config(const.SYS_CONFIG_ENFORCE_LEGALS, enforce_legals)
 
     username = "test"
-    response = client.post(
-        url_for("accounts.register"),
-        data={
-            "username": username,
-            "displayname": username,
-            "email": "test@example.com",
-            "password": "test1234",
-            "password2": "test1234",
-        },
-    )
+    flash_msg = "A confirmation email has been sent."
+    endpoint = url_for("accounts.register")
 
-    if enforce_legals:
-        check_view_response(response)
-        assert not LocalIdentity.query.filter_by(username=username).first()
-    else:
-        check_view_response(response, status_code=302)
-        assert response.location == url_for(
-            "accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL
+    response = client.get(endpoint)
+    check_view_response(response)
+
+    with client:
+        response = client.post(
+            endpoint,
+            data={
+                "username": username,
+                "displayname": username,
+                "email": "test@example.com",
+                "password": "test1234",
+                "password2": "test1234",
+                "accept_legals": "true" if accept_legals else "false",
+            },
         )
-        assert (
-            not LocalIdentity.query.filter_by(username=username)
-            .one()
-            .user.legals_accepted
-        )
+
+        if enforce_legals:
+            if accept_legals:
+                local_identity = LocalIdentity.query.filter_by(username=username).one()
+
+                check_view_response(response, status_code=302)
+                assert flash_msg in get_flashed_messages()
+                assert local_identity.user.legals_accepted
+            else:
+                check_view_response(response)
+                assert not LocalIdentity.query.filter_by(username=username).first()
+        else:
+            local_identity = LocalIdentity.query.filter_by(username=username).one()
+
+            check_view_response(response, status_code=302)
+            assert flash_msg in get_flashed_messages()
+            assert not local_identity.user.legals_accepted
 
 
 def test_request_email_confirmation(monkeypatch, client, user_session):
@@ -159,6 +176,7 @@ def test_request_email_confirmation(monkeypatch, client, user_session):
 
         check_view_response(response, status_code=302)
         assert response.location == endpoint
+        assert "A confirmation email has been sent." in get_flashed_messages()
 
 
 def test_confirm_email(monkeypatch, client, dummy_user):

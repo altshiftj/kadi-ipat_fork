@@ -51,12 +51,7 @@ from kadi.modules.accounts.utils import save_user_image
 
 
 def _send_email_confirmation_mail(identity):
-    expires_in = const.ONE_HOUR
-    token = identity.get_email_confirmation_token(expires_in=expires_in)
-
-    if send_email_confirmation_mail(
-        identity.email, identity.displayname, token, expires_in
-    ):
+    if send_email_confirmation_mail(identity):
         flash_success(_("A confirmation email has been sent."))
     else:
         flash_danger(_("Could not send confirmation email."))

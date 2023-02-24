@@ -70,7 +70,7 @@ def _send_mail_task(monkeypatch):
     Executed automatically for each test.
     """
 
-    def _start_send_mail_task(*args):
+    def _start_send_mail_task(*args, **kwargs):
         return True
 
     for module in [

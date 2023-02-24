@@ -130,9 +130,7 @@ def manage_config(qparams):
 
     elif qparams["tab"] == "misc" and request.method == "POST":
         if qparams["action"] == "test_email":
-            if send_test_mail(
-                current_user.identity.email, current_user.identity.displayname
-            ):
+            if send_test_mail(current_user):
                 flash_success(_("A test email has been sent."))
             else:
                 flash_danger(_("Could not send test email."))

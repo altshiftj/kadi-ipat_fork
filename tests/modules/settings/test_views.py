@@ -31,21 +31,23 @@ def test_edit_profile(client, dummy_user, user_session):
     endpoint = url_for("settings.edit_profile")
 
     with user_session():
+        response = client.get(endpoint)
+        check_view_response(response)
+
         response = client.post(url_for("settings.edit_profile", action="confirm_email"))
 
         check_view_response(response, status_code=302)
         assert response.location == endpoint
         assert "A confirmation email has been sent." in get_flashed_messages()
 
-        response = client.get(endpoint)
-        check_view_response(response)
-
         new_email = "test@example.com"
         dummy_user.identity.email_confirmed = True
+
         response = client.post(endpoint, data={"email": new_email})
 
         check_view_response(response, status_code=302)
         assert response.location == endpoint
+        assert "A confirmation email has been sent." in get_flashed_messages()
         assert dummy_user.identity.email == new_email
         assert not dummy_user.identity.email_confirmed
 

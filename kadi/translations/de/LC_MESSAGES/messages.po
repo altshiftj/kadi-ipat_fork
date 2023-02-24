@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-02-22 16:43+0100\n"
+"POT-Creation-Date: 2023-02-24 15:41+0100\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -622,9 +622,6 @@ msgstr "Konnte die neueste Version nicht abrufen"
 
 msgid "Could not send confirmation email."
 msgstr "Bestätigungs-E-Mail konnte nicht gesendet werden."
-
-msgid "Could not send password reset email."
-msgstr "Die E-Mail zum Zurücksetzen des Passworts konnte nicht gesendet werden."
 
 msgid "Could not send test email."
 msgstr "Test-E-Mail konnte nicht gesendet werden."
@@ -2044,6 +2041,9 @@ msgstr "Applikation registrieren"
 msgid "Registered applications"
 msgstr "Registrierte Applikationen"
 
+msgid "Registration completed successfully."
+msgstr "Registrierung erfolgreich abgeschlossen."
+
 msgid "Remove current image"
 msgstr "Aktuelles Bild entfernen"
 
@@ -2974,9 +2974,6 @@ msgstr "Falsche E-Mail-Adresse? Geben Sie hier Ihre neue E-Mail-Adresse ein:"
 
 msgid "You are currently logged in as"
 msgstr "Sie sind momentan eingeloggt als"
-
-msgid "You are now a registered user."
-msgstr "Sie sind jetzt ein registrierter Benutzer."
 
 msgid "You have to be logged in to access this page."
 msgstr "Sie müssen eingeloggt sein, um auf diese Seite zugreifen zu können."

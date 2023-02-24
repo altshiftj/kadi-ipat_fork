@@ -14,76 +14,95 @@
 from flask import current_app
 from flask import render_template
 
+import kadi.lib.constants as const
 from .tasks import start_send_mail_task
 
 
-def send_email_confirmation_mail(email, displayname, token, expires_in):
+def send_email_confirmation_mail(identity, email=None):
     """Send an email confirmation mail in a background task.
 
     Uses :func:`kadi.lib.mails.tasks.start_send_mail_task` to send the mail.
 
-    :param email: The recipient address.
-    :param displayname: The display name of the addressed user.
-    :param token: A JSON web token as returned by
-        :meth:`.LocalIdentity.get_email_confirmation_token` corresponding to the
-        identity of the addressed user.
-    :param expires_in: The time in seconds the token will expire in.
-    :return: ``True`` if the task was started successfully, ``False`` otherwise.
+    :param identity: The local identity of the user whose email should be confirmed.
+    :param email: (optional) The email address to use as the recipient address and to
+        include in the email confirmation token. Defaults to the email address of the
+        given identity.
+    :return: See :func:`kadi.lib.mails.tasks.start_send_mail_task`.
     """
-    render_args = {"displayname": displayname, "token": token, "expires_in": expires_in}
+    email = email if email is not None else identity.email
+
+    expires_in = const.ONE_HOUR
+    token = identity.get_email_confirmation_token(email=email, expires_in=expires_in)
+
+    render_args = {
+        "displayname": identity.displayname,
+        "token": token,
+        "expires_in": expires_in,
+    }
 
     text_message = render_template("mails/email_confirmation.txt", **render_args)
     html_message = render_template("mails/email_confirmation.html", **render_args)
 
+    subject_header = current_app.config["MAIL_SUBJECT_HEADER"]
+
     return start_send_mail_task(
-        subject=f"[{current_app.config['MAIL_SUBJECT_HEADER']}] Email confirmation",
+        subject=f"[{subject_header}] Email confirmation",
+        to_addresses=[email],
         message=text_message,
         html_message=html_message,
-        to_addresses=[email],
     )
 
 
-def send_password_reset_mail(email, displayname, token, expires_in):
+def send_password_reset_mail(identity):
     """Send a password reset mail in a background task.
 
     Uses :func:`kadi.lib.mails.tasks.start_send_mail_task` to send the mail.
 
-    :param email: The recipient address.
-    :param displayname: The display name of the addressed user.
-    :param token: A JSON web token as returned by
-        :meth:`.LocalIdentity.get_password_reset_token` corresponding to the identity of
-        the addressed user.
-    :param expires_in: The time in seconds the token will expire in.
-    :return: ``True`` if the task was started successfully, ``False`` otherwise.
+    :param identity: The local identity of the user whose password should be reset.
+    :return: See :func:`kadi.lib.mails.tasks.start_send_mail_task`.
     """
-    render_args = {"displayname": displayname, "token": token, "expires_in": expires_in}
+    expires_in = const.ONE_HOUR
+    token = identity.get_password_reset_token(expires_in=expires_in)
+
+    render_args = {
+        "displayname": identity.displayname,
+        "token": token,
+        "expires_in": expires_in,
+    }
 
     text_message = render_template("mails/password_reset.txt", **render_args)
     html_message = render_template("mails/password_reset.html", **render_args)
 
+    subject_header = current_app.config["MAIL_SUBJECT_HEADER"]
+
     return start_send_mail_task(
-        subject=f"[{current_app.config['MAIL_SUBJECT_HEADER']}] Password reset request",
+        subject=f"[{subject_header}] Password reset request",
+        to_addresses=[identity.email],
         message=text_message,
         html_message=html_message,
-        to_addresses=[email],
     )
 
 
-def send_test_mail(email, displayname):
+def send_test_mail(user):
     """Send a test mail in a background task.
 
     Uses :func:`kadi.lib.mails.tasks.start_send_mail_task` to send the mail.
 
-    :param email: The recipient address.
-    :param displayname: The display name of the addressed user.
-    :return: ``True`` if the task was started successfully, ``False`` otherwise.
+    :param user: The user to send the test email to.
+    :return: See :func:`kadi.lib.mails.tasks.start_send_mail_task`.
     """
-    text_message = render_template("mails/test_email.txt", displayname=displayname)
-    html_message = render_template("mails/test_email.html", displayname=displayname)
+    text_message = render_template(
+        "mails/test_email.txt", displayname=user.identity.displayname
+    )
+    html_message = render_template(
+        "mails/test_email.html", displayname=user.identity.displayname
+    )
+
+    subject_header = current_app.config["MAIL_SUBJECT_HEADER"]
 
     return start_send_mail_task(
-        subject=f"[{current_app.config['MAIL_SUBJECT_HEADER']}] Test email",
+        subject=f"[{subject_header}] Test email",
+        to_addresses=[user.identity.email],
         message=text_message,
         html_message=html_message,
-        to_addresses=[email],
     )

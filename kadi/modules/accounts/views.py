@@ -212,8 +212,8 @@ def _login_shib(provider, form, next_url):
     return redirect(url_for("accounts.login", next=next_url, tab=provider))
 
 
-def _send_email_confirmation_mail(email, displayname, token, expires_in):
-    if send_email_confirmation_mail(email, displayname, token, expires_in):
+def _send_email_confirmation_mail(identity, email=None):
+    if send_email_confirmation_mail(identity, email=email):
         flash_success(_("A confirmation email has been sent."))
     else:
         flash_danger(_("Could not send confirmation email."))
@@ -245,18 +245,13 @@ def register():
 
             if identity:
                 if LocalProvider.email_confirmation_required():
-                    expires_in = const.ONE_HOUR
-                    token = identity.get_email_confirmation_token(expires_in=expires_in)
-
-                    _send_email_confirmation_mail(
-                        identity.email, identity.displayname, token, expires_in
-                    )
+                    _send_email_confirmation_mail(identity)
 
                 if enforce_legals:
                     identity.user.accept_legals()
                     db.session.commit()
 
-                flash_success(_("You are now a registered user."))
+                flash_success(_("Registration completed successfully."))
                 return redirect(
                     url_for("accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL)
                 )
@@ -286,24 +281,15 @@ def request_password_reset():
         identity = LocalIdentity.query.filter_by(username=form.username.data).first()
 
         if identity:
-            expires_in = const.ONE_HOUR
-            token = identity.get_password_reset_token(expires_in=expires_in)
+            send_password_reset_mail(identity)
 
-            if not send_password_reset_mail(
-                identity.email, identity.displayname, token, expires_in
-            ):
-                flash_danger(_("Could not send password reset email."))
-                return redirect(
-                    url_for("accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL)
-                )
-
+        # Always indicate success, so anonymous users cannot use this functionality to
+        # easily determine existing usernames.
         flash_success(_("A password reset email has been sent."))
         return redirect(url_for("accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL))
 
     return render_template(
-        "accounts/request_password_reset.html",
-        title=_("Password reset"),
-        form=form,
+        "accounts/request_password_reset.html", title=_("Password reset"), form=form
     )
 
 
@@ -357,13 +343,7 @@ def request_email_confirmation():
     form = EmailConfirmationForm()
 
     if form.validate_on_submit():
-        email = form.email.data or email
-        expires_in = const.ONE_HOUR
-        token = identity.get_email_confirmation_token(
-            email=email, expires_in=expires_in
-        )
-
-        _send_email_confirmation_mail(email, identity.displayname, token, expires_in)
+        _send_email_confirmation_mail(identity, email=form.email.data or email)
         return redirect(url_for("accounts.request_email_confirmation"))
 
     return render_template(

@@ -270,7 +270,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
 
     @property
     def email_confirmed(self):
-        """Check if a local user's email is confirmed.
+        """Check if a user's email address is confirmed.
 
         This is the case if the user's current identity is not local or if their email
         address was confirmed explicitely.
@@ -455,10 +455,10 @@ class LocalIdentity(Identity):
     """Indicates whether the user's email has been confirmed or not."""
 
     @staticmethod
-    def _decode_token(token, type):
+    def _decode_token(token, token_type):
         payload = decode_jwt(token)
 
-        if payload is None or payload.get("type") != type:
+        if payload is None or payload.get("type") != token_type:
             return None
 
         return payload

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-02-22 16:43+0100\n"
+"POT-Creation-Date: 2023-02-24 15:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -509,9 +509,6 @@ msgid "Could not retrieve latest version"
 msgstr ""
 
 msgid "Could not send confirmation email."
-msgstr ""
-
-msgid "Could not send password reset email."
 msgstr ""
 
 msgid "Could not send test email."
@@ -1759,6 +1756,9 @@ msgstr ""
 msgid "Registered applications"
 msgstr ""
 
+msgid "Registration completed successfully."
+msgstr ""
+
 msgid "Remove current image"
 msgstr ""
 
@@ -2493,9 +2493,6 @@ msgid "Wrong email address? Enter your new email address here:"
 msgstr ""
 
 msgid "You are currently logged in as"
-msgstr ""
-
-msgid "You are now a registered user."
 msgstr ""
 
 msgid "You have to be logged in to access this page."
