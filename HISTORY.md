@@ -7,7 +7,7 @@
 * Added an OAuth2 server implementation, which supports the authorization code
   grant type, the refresh token grant type and the revocation of existing
   tokens.
-* Inputs fields used to specify unique identifiers now directly check for
+* Input fields used to specify unique identifiers now directly check for
   duplicates.
 * Added a basic `sort` option for retrieving files of a record via the API,
   which is also usable via the GUI in the files overview page of a record.
