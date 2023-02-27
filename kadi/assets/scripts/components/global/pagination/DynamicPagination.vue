@@ -17,13 +17,15 @@
     <slot :items="items" :total="total" :total-unfiltered="totalUnfiltered"></slot>
     <em class="text-muted" v-if="initialized && total === 0">{{ placeholder }}</em>
     <i class="fa-solid fa-circle-notch fa-spin" v-if="!initialized"></i>
-    <div class="row align-items-end" :class="{'mt-4': total > perPage || (enableFilter && initialized)}">
+    <div class="row align-items-end"
+         :class="{'mt-4': total > perPage || enableFilter}"
+         v-show="initialized && totalUnfiltered > 0">
       <div :class="{'col-lg-8 mb-2 mb-lg-0': enableFilter, 'col-lg-12': !enableFilter}" v-show="total > perPage">
         <pagination-control :total="total" :per-page="perPage" @update-page="updatePage" ref="pagination">
           <i class="fa-solid fa-circle-notch fa-spin ml-4 align-self-center" v-if="loading"></i>
         </pagination-control>
       </div>
-      <div class="col-lg-4" v-if="enableFilter && initialized">
+      <div class="col-lg-4" v-if="enableFilter">
         <div class="input-group input-group-sm">
           <input class="form-control" :id="filterId" :placeholder="filterPlaceholder" v-model="filter">
           <clear-button :input-id="filterId" :input="filter" :small="true" @clear-input="filter = ''"></clear-button>
@@ -99,13 +101,16 @@ export default {
 
         axios.get(this.endpoint, {params: {page: this.page, per_page: this.perPage, ...args}})
           .then((response) => {
-            this.initialized = true;
             this.items = response.data.items;
             this.total = response.data._pagination.total_items;
 
+            // Only update the unfiltered total amount if no filter is currently specified. This should at least be the
+            // case once after mounting.
             if (!this.filter) {
               this.totalUnfiltered = this.total;
             }
+
+            this.initialized = true;
           })
           .catch((error) => kadi.base.flashDanger($t('Error loading data.'), {request: error.request, scrollTo: false}))
           .finally(() => this.loading = false);
