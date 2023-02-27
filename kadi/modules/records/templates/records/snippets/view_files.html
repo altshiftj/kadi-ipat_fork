@@ -38,7 +38,7 @@
         <span class="badge badge-pill badge-light text-muted border border-muted">{$ props.total $}</span>
       </div>
       <div class="col-md-5">
-        <div class="input-group input-group-sm">
+        <div class="input-group input-group-sm" v-if="props.totalUnfiltered > 0">
           <div class="input-group-prepend">
             <label class="input-group-text" for="sort-files">{% trans %}Sort by{% endtrans %}</label>
           </div>
