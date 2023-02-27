@@ -134,8 +134,13 @@ export default {
     },
   },
   mounted() {
-    if (this.identifier !== '' || this.input === null) {
+    const hasIdentifier = this.identifier !== '';
+
+    if (hasIdentifier || this.input === null) {
       this.editIdentifier = true;
+    }
+    if (hasIdentifier) {
+      this.checkIdentifier();
     }
   },
 };
