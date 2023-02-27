@@ -3,26 +3,36 @@
 Configuration
 =============
 
-This section explains the most important configuration items which may need to be set or
-changed in order to make |kadi| work properly. The configuration is typically specified
-via a corresponding configuration file. The location of this file and which of the
-configuration items must be set or changed depends on the installation method. It is
-therefore recommended to have a working (or work in progress) |kadi|
-:ref:`installation <installation>` before reading through this section.
+This section explains all configuration items whose default values may need to be
+changed in order to make |kadi| work properly. The configuration is specified via a
+corresponding configuration file. The location of this file (e.g. usually
+``/opt/kadi/config/kadi.py`` for productive installations) and which of the
+configuration items must be specified depends on the installation method. It is
+therefore recommended to have a working (or work in progress) |kadi| :ref:`installation
+<installation>` before reading through this section.
 
 Note that the configuration file of |kadi| is a normal Python file. This means that it
-always has to be syntactically correct, but it also allows imports, calculations and all
-other Python features. For example, it can be used in combination with some useful
-constants defined in the |kadi| source code (using the ``kadi`` Python package):
+always has to be syntactically correct. A basic example of a config file changing the
+values of two configuration items (as further explained in the configuration
+:ref:`reference <installation-configuration-reference>`) may look like the following:
 
 .. code-block:: python3
 
-    import kadi.lib.constants as const
+    # Configure authentication providers to log in to Kadi4Mat.
+    AUTH_PROVIDERS = [
+        {
+            "type": "local",
+        },
+        {
+            "type": "ldap",
+            "host": "ldap.kadi4mat.example.edu",
+        },
+    ]
 
-    SOME_KEY = const.ONE_GB
-    ANOTHER_KEY = 5 * const.ONE_DAY
+    # Configure the name of the Kadi4Mat server.
+    SERVER_NAME = "kadi4mat.example.edu"
 
-    # Rest of the config file.
+    # Rest of the config file...
 
 .. note::
     Whenever changing the configuration file in production environments once |kadi| is
@@ -53,13 +63,15 @@ interface on the overview page of the corresponding user.
     Configuration values set via this interface take precedence over any values
     specified via a configuration file.
 
+.. _installation-configuration-reference:
+
 Reference
 ---------
 
 The following sections contain the configuration reference related to
 :ref:`authentication <installation-configuration-authentication>` and other
 :ref:`settings <installation-configuration-settings>`. Note that all listed default
-values correspond to production environments.
+values correspond to the ones used for production environments.
 
 .. toctree::
     :maxdepth: 1

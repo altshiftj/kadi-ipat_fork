@@ -1,7 +1,7 @@
 .. _development-overview:
 
-Overview
-========
+Project overview
+================
 
 This section is intended to give a brief overview about the general structure of
 |kadi|'s source code. Specifically, the focus lies on everything contained inside the
@@ -45,8 +45,7 @@ in the application. Most of them are Flask extensions, which are specifically ma
 used inside an existing Flask application. They are often just wrappers over other
 libraries, making the integration into a web application context easier. For most
 extensions, a global extension instance is created that can be used throughout the
-application. Generally, this is made possible by storing all configuration values needed
-for an extension to do its work in the current application object.
+application.
 
 lib
 ---
@@ -74,9 +73,8 @@ modules
 This directory is a Python package that contains most of the main functionality
 regarding the management of different resources, users, settings, etc. via the GUI and
 the API. Each module (not to be confused with Python modules) is grouped into a separate
-subdirectory, which structures all the related code and templates. The latter generally
-make use of `Jinja <https://jinja.palletsprojects.com>`__ for server-side rendering. See
-:ref:`Modules <apiref-modules>` for a complete API reference.
+subdirectory, which structures all the related code and templates. See :ref:`Modules
+<apiref-modules>` for a complete API reference.
 
 plugins
 -------
@@ -97,7 +95,9 @@ also :ref:`writing frontend code <development-general-frontend-writing-code>`.
 templates
 ---------
 
-This directory contains common and globally used HTML templates, snippets and macros.
+This directory contains common and globally used HTML templates, snippets and macros,
+mostly making use of the `Jinja <https://jinja.palletsprojects.com>`__ templating
+engine.
 
 translations
 ------------

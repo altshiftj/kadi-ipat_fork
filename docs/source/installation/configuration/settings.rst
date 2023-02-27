@@ -22,11 +22,11 @@ System
         Note that changing this value **after** performing a production setup requires
         some changes to the generated Apache config file as well. Namely, the
         corresponding ``ServerName`` and ``Redirect`` directives need to be adapted
-        according to the new server name. Additionally, when still using a self-signed
-        certificate, a new one needs to be generated and configured via the
-        ``SSLCertificate*`` directives. For generating the certificate, please refer
-        back to the :ref:`manual installation <installation-production-manual-apache>`
-        instructions.
+        according to the new server name. Additionally, SSL/TLS certificates might need
+        to be updated, e.g. when still using a self-signed certificate, a new one needs
+        to be generated and configured via the ``SSLCertificate*`` directives. For
+        generating such a certificate, please refer back to the :ref:`manual
+        installation <installation-production-manual-apache>` instructions.
 
 .. data:: SECRET_KEY
 
@@ -278,8 +278,9 @@ Customization
            ["My Link", "https://example.com"],
         ]
 
-    For more complex customization needs, see also
-    :func:`kadi.plugins.spec.kadi_get_nav_footer_items`.
+    For more complex customization needs, see also how to :ref:`develop
+    <development-plugins>` plugins and the
+    :func:`kadi.plugins.spec.kadi_get_nav_footer_items` plugin hook.
 
     Defaults to ``[]``.
 
@@ -288,8 +289,9 @@ Customization
 .. data:: INDEX_IMAGE
 
     An absolute path to a JPEG or PNG image file, which will be shown on the index page
-    next to the ``INDEX_TEXT``. For more complex customization needs, see also
-    :func:`kadi.plugins.spec.kadi_get_index_templates`.
+    next to the ``INDEX_TEXT``. For more complex customization needs, see also how to
+    :ref:`develop <development-plugins>` plugins and the
+    :func:`kadi.plugins.spec.kadi_get_index_templates` plugin hook.
 
     Defaults to ``None``.
 
@@ -298,8 +300,9 @@ Customization
 .. data:: INDEX_TEXT
 
     Markdown formatted text, which will be shown on the index page next to the
-    ``INDEX_IMAGE``. For more complex customization needs, see also
-    :func:`kadi.plugins.spec.kadi_get_index_templates`.
+    ``INDEX_IMAGE``. For more complex customization needs, see also how to
+    :ref:`develop <development-plugins>` plugins and the
+    :func:`kadi.plugins.spec.kadi_get_index_templates` plugin hook.
 
     Defaults to ``""``.
 

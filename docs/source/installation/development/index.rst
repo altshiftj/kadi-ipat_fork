@@ -10,7 +10,7 @@ Development
 
     On Windows, it is also possible to use one of these systems via the **Windows
     Subsystem for Linux (WSL)**. Please see the chapter explaining how to :ref:`develop
-    under WSL <installation-development-wsl>` for some WSL-specific considerations.
+    under WSL <development-general-wsl>` for some WSL-specific considerations.
 
 This section describes how to install |kadi| in a development environment. There are
 currently three ways to perform the installation: :ref:`manual
@@ -64,4 +64,3 @@ cloning, pointing to the new fork, is always called ``origin``):
     docker
     hybrid
     python
-    wsl

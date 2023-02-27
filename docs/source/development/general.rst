@@ -1,8 +1,8 @@
-General
-=======
+General information
+===================
 
-This section contains some general tips and considerations about developing or
-contributing to |kadi|.
+This section contains some general information, tips and considerations about developing
+or contributing to |kadi|.
 
 Useful tools
 ------------
@@ -162,7 +162,6 @@ the following will suppress errors for unused variables in the specified functio
 ESLint is also part of the pre-commit hooks. As such, it will run automatically on each
 commit or when running the pre-commit hooks manually.
 
-
 Backend development
 -------------------
 
@@ -311,11 +310,53 @@ needs access to the ``package.json`` file, see also :ref:`Managing frontend depe
 
     npm run audit
 
+.. _development-general-wsl:
+
+Developing under WSL
+--------------------
+
+On Windows, it is possible to develop Kadi4Mat using the `Windows Subsystem for Linux
+<https://learn.microsoft.com/en-us/windows/wsl>`__ (WSL), which allows one to run a
+Linux environment without the need for a separate virtual machine or dual booting. This
+chapter focuses on some WSL-specific differences to the regular :ref:`development
+installation <installation-development>` instructions.
+
+.. note::
+    Some of the instructions explained in this chapter may require the use of WSL 2
+    and/or Windows 11.
+
+systemd
+~~~~~~~
+
+As the installation instructions make use of systemd for managing background services,
+it is recommended to setup systemd in WSL as well. Doing so should only require adding
+the following lines to ``/etc/wsl.conf`` within the WSL and restarting it afterwards:
+
+.. code-block:: ini
+
+    [boot]
+    systemd=true
+
+Development environments
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+When choosing a development environment to use in combination with WSL, the easiest
+option is Visual Studio Code (VS Code) in combination with its WSL extension, as
+explained in the official `documentation
+<https://code.visualstudio.com/docs/remote/wsl>`__. This allows one to keep working
+under Windows, while the code itself and all additional tools stay and/or run within the
+WSL.
+
+.. tip::
+    Using other development environments or text editors is possible as well, but will
+    usually require setting up an X server on the Windows side and configuring it to be
+    used by the WSL.
+
 Common issues
 -------------
 
-The Flask dev server and/or the webpack watcher are not working properly
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The Flask dev server and/or the webpack watcher are not picking up changes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Both the Flask development server and webpack use inotify to efficiently watch for any
 file changes to automatically restart the server/rebuild the asset bundles. The number
@@ -338,26 +379,44 @@ changes.
 
 There is currently no built-in way to automatically restart the worker on code changes.
 However, the code that is actually executed in the task should generally be runnable
-outside of a task as well. Doing so may be more convenient at first before testing the
+outside of a task as well, so testing it independently is preferred before testing the
 Celery integration.
 
-Can't locate revision identified by <identifier>
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Database migrations do not work correctly
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-This can happen when working on multiple branches with differing commits while trying to
-run some database related commands. In this case, one of those branches is missing one
-or more database migration scripts/revisions that were already applied previously. At
-least one of those scripts should be associated with the identifier printed in the error
-message.
+Especially when working on multiple branches with differing migration scripts, managing
+database migrations might lead to various kinds of issues, sometimes without printing
+any helpful error message at all when using the Kadi CLI.
 
-The best way to fix it is to simply trying to bring both branches up to date. If this is
-not an option, the database can simply be downgraded again to the lowest common
-revision:
+The best way to fix these kinds of issues is to first identify the current revision that
+is used by the database, e.g. by using the Kadi CLI:
 
 .. code-block:: bash
 
-    kadi migrations downgrade <revision>
+    kadi migrations current
 
-Note that one needs to be on the branch that actually has the missing migration scripts
-to be able to run them. Also, this can potentially erase some data from the database,
-depending on the content of the migration scripts.
+If no revision identifier is printed, it is also possible to directly query the
+database:
+
+.. code-block:: bash
+
+    sudo -Hiu postgres psql -c "SELECT * FROM alembic_version" kadi
+
+For this revision identifier, a corresponding migration script should exist somewhere,
+which needs to be present to upgrade or downgrade the database to the desired version.
+If this is not an option, e.g. if the script was deleted already, it might be easier to
+simply recreate the database, as resetting it via the Kadi CLI likely won't work with a
+broken migration script chain:
+
+.. code-block:: bash
+
+    sudo -Hiu postgres dropdb kadi
+    sudo -Hiu postgres createdb -O kadi kadi -E utf-8
+
+Afterwards, the database can be initialized again using one of the following commands:
+
+.. code-block:: bash
+
+    kadi db init        # Initialize the database
+    kadi db sample-data # Initialize the database and setup some sample users and resources
