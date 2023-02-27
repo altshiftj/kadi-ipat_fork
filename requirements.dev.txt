@@ -8,6 +8,7 @@ pre-commit==2.21.0
 pylint==2.16.2
 pytest==7.2.1
 pytest-cov==4.0.0
+# Version >=1 requires Python >=3.8.
 python-dotenv==0.21.1
 rfc3339-validator==0.1.4
 # Version >=6 requires Python >=3.8.
@@ -18,4 +19,4 @@ sphinxcontrib-httpdomain==1.8.1
 # Version >=4 requires updates of limits and importlib-metadata first.
 tox==3.27.1
 twine==4.0.2
-watchdog==2.2.1
+watchdog==2.3.0
