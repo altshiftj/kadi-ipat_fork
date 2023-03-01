@@ -25,9 +25,13 @@ export default {
     defaultValue: Number,
   },
   methods: {
-    validateValue() {
-      if (window.isNaN(this.value)) {
+    convertValue() {
+      const value = Number(this.value);
+
+      if (window.isNaN(value)) {
         this.value = this.defaultValue;
+      } else {
+        this.value = value;
       }
     },
   },

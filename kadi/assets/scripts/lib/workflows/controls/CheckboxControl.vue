@@ -24,5 +24,16 @@ export default {
   props: {
     defaultValue: Boolean,
   },
+  methods: {
+    convertValue() {
+      if (this.value === 'false') {
+        this.value = false;
+      } else if (this.value === 'true') {
+        this.value = true;
+      } else {
+        this.value = Boolean(this.value);
+      }
+    },
+  },
 };
 </script>

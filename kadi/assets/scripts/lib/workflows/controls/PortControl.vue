@@ -41,15 +41,17 @@ export default {
     defaultValue: Number,
   },
   methods: {
-    validateValue() {
-      if (window.isNaN(this.value)) {
+    convertValue() {
+      const value = Number(this.value);
+
+      if (window.isNaN(value)) {
         this.value = this.defaultValue;
-      } else if (this.value > 99) {
+      } else if (value > 99) {
         this.value = 99;
-      } else if (this.value < 0) {
+      } else if (value < 0) {
         this.value = 0;
       } else {
-        this.value = Math.floor(this.value);
+        this.value = Math.floor(value);
       }
     },
   },

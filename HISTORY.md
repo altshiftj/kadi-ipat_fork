@@ -1,5 +1,12 @@
 # Release history
 
+## 0.34.0 (Unreleased)
+
+**Fixes**
+
+* Fixed boolean input node not being initialized correctly when loading an
+  existing workflow in the experimental workflow editor.
+
 ## 0.33.0 (2023-02-27)
 
 **Additions**

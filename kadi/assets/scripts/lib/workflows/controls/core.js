@@ -41,11 +41,9 @@ export const InputControlMixin = {
   },
   watch: {
     value() {
-      this.validateValue();
+      this.convertValue();
+      this.putData(this.ikey, this.value);
 
-      if (this.ikey) {
-        this.putData(this.ikey, this.value);
-      }
       this.$emit('change-value');
     },
   },
@@ -54,8 +52,8 @@ export const InputControlMixin = {
     updateValue(value) {
       this.value = value;
     },
-    validateValue() {
-      // Can be overridden for custom validation logic.
+    convertValue() {
+      // Can be overridden for custom conversion and validation logic.
     },
   },
   /* eslint-disable no-undefined */
