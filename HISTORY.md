@@ -2,6 +2,11 @@
 
 ## 0.34.0 (Unreleased)
 
+**Additions**
+
+* Added a configuration reference as well as basic setup instructions for
+  Shibboleth authentication to the documentation.
+
 **Fixes**
 
 * Fixed boolean input node not being initialized correctly when loading an

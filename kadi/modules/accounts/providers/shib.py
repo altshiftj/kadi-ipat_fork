@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import current_app
 from flask import request
 from flask_babel import lazy_gettext as _l
 
@@ -38,9 +39,10 @@ class ShibProvider(BaseProvider):
         defaults = {
             "title": _l("Login with Shibboleth"),
             "default_system_role": "member",
+            "idps": [],
             "env_encoding": "latin-1",
             "multivalue_separator": ";",
-            "sp_entity_id": "/shibboleth",
+            "sp_entity_id": None,
             "sp_session_initiator": "/Shibboleth.sso/Login",
             "sp_logout_initiator": "/Shibboleth.sso/Logout",
             "idp_entity_id_attr": "Shib-Identity-Provider",
@@ -51,7 +53,6 @@ class ShibProvider(BaseProvider):
             "displayname_attr": "displayName",
             "firstname_attr": "givenName",
             "lastname_attr": "sn",
-            "idps": [],
         }
         """The default configuration values of the provider.
 
@@ -190,7 +191,14 @@ class ShibProvider(BaseProvider):
 
         config = cls.get_config()
 
-        sp_entity_id = request.url_root[:-1] + config["sp_entity_id"]
+        sp_entity_id = config["sp_entity_id"]
+
+        if sp_entity_id is None:
+            url_scheme = current_app.config["PREFERRED_URL_SCHEME"]
+            server_name = current_app.config["SERVER_NAME"]
+
+            sp_entity_id = f"{url_scheme}://{server_name}/shibboleth"
+
         idp_entity_id = cls._get_env_value(config["idp_entity_id_attr"])
         idp_displayname = cls._get_env_value(config["idp_displayname_attr"])
         idp_support_contact = cls._get_env_value(config["idp_support_contact_attr"])

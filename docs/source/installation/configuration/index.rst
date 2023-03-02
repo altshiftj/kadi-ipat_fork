@@ -63,6 +63,11 @@ interface on the overview page of the corresponding user.
     Configuration values set via this interface take precedence over any values
     specified via a configuration file.
 
+.. warning::
+    Sysadmins should be limited to users that are trustworthy (e.g. users that already
+    have server access anyways), as sysadmins can change |kadi|'s configuration and
+    manage users and their resources.
+
 .. _installation-configuration-reference:
 
 Reference
