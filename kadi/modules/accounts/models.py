@@ -272,7 +272,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     def email_confirmed(self):
         """Check if a user's email address is confirmed.
 
-        This is the case if the user's current identity is not local or if their email
+        This is the case if the user's latest identity is not local or if their email
         address was confirmed explicitely.
         """
         return (

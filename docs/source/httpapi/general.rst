@@ -227,19 +227,22 @@ most if not all endpoints.
     This status code is relevant for any endpoint that requires data to be sent in the
     HTTP request body as JSON object or form data. It will be returned whenever the body
     is either missing, has a syntax error or includes any invalid values or keys. For
-    the last case, additional information about the error(s) will be included in the
-    error response object in the ``errors`` property.
+    the last case, additional information about the errors will be included in the error
+    response object in the ``errors`` property.
 
 401 (*Unauthorized*)
     This status code is relevant for every endpoint and will be returned if either no
-    valid PAT is included in the request, it has expired or its scope is insufficient
-    for the requested endpoint. For the last case, all scopes the endpoint requires will
-    be included as an array in the error response object in the ``scopes`` property.
+    valid access token is included in the request, it has expired or its scope is
+    insufficient for the requested endpoint. For the last case, all scopes the endpoint
+    requires will be included as an array in the error response object in the ``scopes``
+    property. The status code may also be returned if the user associated with an access
+    token is currently not authorized to use the API at all, e.g. if the corresponding
+    account is inactive.
 
 403 (*Forbidden*)
     This status code is relevant for any endpoint that requires certain permissions to
     create, retrieve or update data. It will be returned if the permissions of the user
-    of the current PAT are insufficient.
+    associated with an access token are insufficient.
 
 404 (*Not Found*)
     This status code is relevant for any endpoint with dynamic URL rules. It will be

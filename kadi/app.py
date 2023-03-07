@@ -63,6 +63,7 @@ from kadi.lib.web import get_locale
 from kadi.lib.web import IdentifierConverter
 from kadi.lib.web import static_url
 from kadi.lib.web import url_for
+from kadi.modules.accounts.models import UserState
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.providers.core import init_auth_providers
 from kadi.modules.accounts.utils import json_user
@@ -441,6 +442,7 @@ def _init_jinja(app):
             "static_url": static_url,
             "template_hook": template_hook,
             "url_for": url_for,
+            "UserState": UserState,
         }
     )
 

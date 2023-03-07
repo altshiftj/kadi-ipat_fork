@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from authlib.oauth2 import OAuth2Error
-from flask import abort
 from flask import redirect
 from flask import render_template
 from flask_babel import gettext as _
@@ -22,13 +21,11 @@ from flask_login import login_required
 import kadi.lib.constants as const
 from .blueprint import bp
 from .forms import AuthorizeApplicationForm
-from .forms import LegalsAcceptanceForm
 from .utils import get_favorite_resources
 from .utils import get_latest_resources
 from .utils import get_resource_searches
 from kadi import __version__
 from kadi.ext.csrf import csrf
-from kadi.ext.db import db
 from kadi.ext.oauth import oauth_server
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.oauth.core import RevocationEndpoint
@@ -79,7 +76,7 @@ def terms_of_use():
     config_item = const.SYS_CONFIG_TERMS_OF_USE
 
     if not get_sys_config(config_item):
-        abort(404)
+        return redirect(url_for("main.index"))
 
     return render_template(
         "main/legals.html",
@@ -95,7 +92,7 @@ def privacy_policy():
     config_item = const.SYS_CONFIG_PRIVACY_POLICY
 
     if not get_sys_config(config_item):
-        abort(404)
+        return redirect(url_for("main.index"))
 
     return render_template(
         "main/legals.html",
@@ -111,35 +108,13 @@ def legal_notice():
     config_item = const.SYS_CONFIG_LEGAL_NOTICE
 
     if not get_sys_config(config_item):
-        abort(404)
+        return redirect(url_for("main.index"))
 
     return render_template(
         "main/legals.html",
         title=_("Legal notice"),
         endpoint="legal_notice",
         config_item=config_item,
-    )
-
-
-@bp.route("/accept-legals", methods=["GET", "POST"])
-@login_required
-def request_legals_acceptance():
-    """Page to request acceptance of all legal notices."""
-    if not current_user.needs_legals_acceptance:
-        return redirect(url_for("main.index"))
-
-    form = LegalsAcceptanceForm()
-
-    if form.validate_on_submit():
-        current_user.accept_legals()
-        db.session.commit()
-
-        return redirect(url_for("main.index"))
-
-    return render_template(
-        "main/request_legals_acceptance.html",
-        title=_("Accept legal notices"),
-        form=form,
     )
 
 

@@ -48,7 +48,7 @@ def purge_user(user):
     for group in user.groups:
         purge_group(group)
 
-    # We need to remove the reference to the current identity separately because of the
+    # We need to remove the reference to the latest identity separately because of the
     # cyclic user/identity reference.
     user.identity = None
     db.session.commit()
@@ -107,7 +107,7 @@ def merge_users(first_user, second_user):
     # role of a resource, which should always grant all permissions anyways).
     set_system_role(first_user, old_system_role.name)
 
-    # Remove the reference to the second user's current identity and set the ID of the
+    # Remove the reference to the second user's latest identity and set the ID of the
     # first user ("new_user_id"), marking the second user as merged.
     second_user.identity = None
     second_user.new_user_id = first_user.id

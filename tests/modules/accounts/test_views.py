@@ -21,6 +21,7 @@ from kadi.lib.config.core import set_sys_config
 from kadi.lib.web import get_next_url
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import LocalIdentity
+from kadi.modules.accounts.models import UserState
 from tests.utils import check_view_response
 
 
@@ -108,6 +109,16 @@ def test_login_with_provider_shib(client, request_context):
         assert current_user.is_authenticated
 
 
+def test_logout(client, user_session):
+    """Test the "accounts.logout" endpoint."""
+    with user_session():
+        assert current_user.is_authenticated
+
+        client.get(url_for("accounts.logout"))
+
+        assert not current_user.is_authenticated
+
+
 @pytest.mark.parametrize("enforce_legals", [True, False])
 @pytest.mark.parametrize("accept_legals", [True, False])
 def test_register(monkeypatch, enforce_legals, accept_legals, client):
@@ -158,6 +169,44 @@ def test_register(monkeypatch, enforce_legals, accept_legals, client):
             assert not local_identity.user.legals_accepted
 
 
+def test_request_password_reset(client, dummy_user):
+    """Test the "accounts.request_password_reset" endpoint."""
+    endpoint = url_for("accounts.request_password_reset")
+
+    response = client.get(endpoint)
+    check_view_response(response)
+
+    with client:
+        response = client.post(
+            endpoint, data={"username": dummy_user.identity.username}
+        )
+
+        check_view_response(response, status_code=302)
+        assert response.location == url_for(
+            "accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL
+        )
+        assert "A password reset email has been sent." in get_flashed_messages()
+
+
+def test_reset_password(client, dummy_user):
+    """Test the "accounts.reset_password" endpoint."""
+    token = dummy_user.identity.get_password_reset_token()
+
+    response = client.get(url_for("accounts.reset_password", token=token))
+    check_view_response(response)
+
+    response = client.post(
+        url_for("accounts.reset_password", token=token),
+        data={"password": "test1234", "password2": "test1234"},
+    )
+
+    check_view_response(response, status_code=302)
+    assert response.location == url_for(
+        "accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL
+    )
+    assert dummy_user.identity.check_password("test1234")
+
+
 def test_request_email_confirmation(monkeypatch, client, user_session):
     """Test the "accounts.request_email_confirmation" endpoint."""
     monkeypatch.setitem(
@@ -198,52 +247,37 @@ def test_confirm_email(monkeypatch, client, dummy_user):
     assert dummy_user.identity.email == email
 
 
-def test_request_password_reset(client, dummy_user):
-    """Test the "accounts.request_password_reset" endpoint."""
-    endpoint = url_for("accounts.request_password_reset")
+@pytest.mark.parametrize("enforce_legals", [True, False])
+def test_request_legals_acceptance(enforce_legals, client, dummy_user, user_session):
+    """Test the "accounts.request_legals_acceptance" endpoint."""
+    set_sys_config(const.SYS_CONFIG_TERMS_OF_USE, "Test")
+    set_sys_config(const.SYS_CONFIG_ENFORCE_LEGALS, enforce_legals)
 
-    response = client.get(endpoint)
-    check_view_response(response)
+    endpoint = url_for("accounts.request_legals_acceptance")
 
-    with client:
-        response = client.post(
-            endpoint, data={"username": dummy_user.identity.username}
-        )
+    assert not dummy_user.legals_accepted
 
-        check_view_response(response, status_code=302)
-        assert response.location == url_for(
-            "accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL
-        )
-        assert "A password reset email has been sent." in get_flashed_messages()
-
-
-def test_reset_password(client, dummy_user):
-    """Test the "accounts.reset_password" endpoint."""
-    token = dummy_user.identity.get_password_reset_token()
-
-    response = client.get(url_for("accounts.reset_password", token=token))
-    check_view_response(response)
-
-    response = client.post(
-        url_for("accounts.reset_password", token=token),
-        data={"password": "test1234", "password2": "test1234"},
-    )
-
-    check_view_response(response, status_code=302)
-    assert response.location == url_for(
-        "accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL
-    )
-    assert dummy_user.identity.check_password("test1234")
-
-
-def test_logout(client, user_session):
-    """Test the "accounts.logout" endpoint."""
     with user_session():
-        assert current_user.is_authenticated
+        response = client.get(endpoint)
 
-        client.get(url_for("accounts.logout"))
+        if not enforce_legals:
+            check_view_response(response, status_code=302)
+        else:
+            check_view_response(response)
 
-        assert not current_user.is_authenticated
+            response = client.post(endpoint, data={"accept_legals": True})
+
+            check_view_response(response, status_code=302)
+            assert dummy_user.legals_accepted
+
+
+def test_inactive_user(client, dummy_user, user_session):
+    """Test the "accounts.inactive_user" endpoint."""
+    dummy_user.state = UserState.DELETED
+
+    with user_session():
+        response = client.get(url_for("accounts.inactive_user"))
+        check_view_response(response)
 
 
 def test_users(client, user_session):

@@ -7,6 +7,11 @@
 * Added a configuration reference as well as basic setup instructions for
   Shibboleth authentication to the documentation.
 
+**Changes**
+
+* Inactive users will now be redirected to a corresponding error page instead
+  of being logged out automatically.
+
 **Fixes**
 
 * Fixed boolean input node not being initialized correctly when loading an

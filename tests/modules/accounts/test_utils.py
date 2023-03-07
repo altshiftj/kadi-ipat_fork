@@ -16,22 +16,29 @@ import os
 from flask_login import current_user
 
 from kadi.lib.storage.misc import create_misc_storage
+from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.models import UserState
 from kadi.modules.accounts.utils import clean_users
 from kadi.modules.accounts.utils import delete_user_image
 from kadi.modules.accounts.utils import get_filtered_user_ids
 from kadi.modules.accounts.utils import login_user
+from kadi.modules.accounts.utils import logout_user
 from kadi.modules.accounts.utils import save_user_image
 
 
-def test_login_user(dummy_user, request_context):
-    """Test if logging a user in works correctly."""
+def test_login_logout_user(dummy_user, request_context):
+    """Test if logging a user in and out works correctly."""
     assert not current_user.is_authenticated
 
     login_user(dummy_user.identity)
 
     assert current_user.is_authenticated
+
+    redirect_url = logout_user()
+
+    assert not current_user.is_authenticated
+    assert redirect_url == url_for("main.index")
 
 
 def test_save_user_image(dummy_image, dummy_user):

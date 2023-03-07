@@ -191,3 +191,11 @@ class EmailConfirmationForm(KadiForm):
     )
 
     submit = SubmitField(_l("Resend"))
+
+
+class LegalsAcceptanceForm(KadiForm):
+    """A form for use in mandatory acceptance of legal notices."""
+
+    accept_legals = BooleanField(validators=[DataRequired()])
+
+    submit = SubmitField(_l("Continue"))

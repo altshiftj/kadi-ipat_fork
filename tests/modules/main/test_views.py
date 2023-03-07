@@ -70,30 +70,6 @@ def test_legals(endpoint, config_item, client):
     check_view_response(response)
 
 
-@pytest.mark.parametrize("enforce_legals", [True, False])
-def test_request_legals_acceptance(enforce_legals, client, dummy_user, user_session):
-    """Test the "main.request_legals_acceptance" endpoint."""
-    set_sys_config(const.SYS_CONFIG_TERMS_OF_USE, "Test")
-    set_sys_config(const.SYS_CONFIG_ENFORCE_LEGALS, enforce_legals)
-
-    endpoint = url_for("main.request_legals_acceptance")
-
-    assert not dummy_user.legals_accepted
-
-    with user_session():
-        response = client.get(endpoint)
-
-        if not enforce_legals:
-            check_view_response(response, status_code=302)
-        else:
-            check_view_response(response)
-
-            response = client.post(endpoint, data={"accept_legals": True})
-
-            check_view_response(response, status_code=302)
-            assert dummy_user.legals_accepted
-
-
 def test_oauth2_server_authorize_error(monkeypatch, client, user_session):
     """Test an invalid auth request to the "main.oauth2_server_authorize" endpoint."""
     monkeypatch.setitem(os.environ, "AUTHLIB_INSECURE_TRANSPORT", "true")

@@ -19,4 +19,5 @@ sphinxcontrib-httpdomain==1.8.1
 # Version >=4 requires updates of limits and importlib-metadata first.
 tox==3.27.1
 twine==4.0.2
+# Version >=2.3 leads to excessive auto reloading of the Werkzeug dev server.
 watchdog==2.2.1

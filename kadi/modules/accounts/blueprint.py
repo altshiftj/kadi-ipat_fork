@@ -17,10 +17,8 @@ from flask import redirect
 from flask import request
 from flask_babel import gettext as _
 from flask_login import current_user
-from flask_login import logout_user
 
-import kadi.lib.constants as const
-from .providers import ShibProvider
+from .utils import logout_user
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import is_api_request
 from kadi.lib.web import flash_danger
@@ -34,25 +32,14 @@ bp = Blueprint("accounts", __name__, template_folder="templates")
 @bp.before_app_request
 def _before_app_request():
     if current_user.is_authenticated:
-        auth_providers = current_app.config["AUTH_PROVIDERS"]
-
+        # If the current user was merged or does not have a valid latest identity, they
+        # are logged out completely.
         if (
-            current_user.state != UserState.ACTIVE
-            or current_user.is_merged
+            current_user.is_merged
             or current_user.identity is None
-            or current_user.identity.type not in auth_providers
+            or current_user.identity.type not in current_app.config["AUTH_PROVIDERS"]
         ):
-            redirect_url = url_for("main.index")
-
-            if (
-                current_user.identity is not None
-                and current_user.identity.type == const.AUTH_PROVIDER_TYPE_SHIB
-                and ShibProvider.is_registered()
-            ):
-                redirect_url = ShibProvider.get_logout_initiator(redirect_url)
-
-            logout_user()
-
+            redirect_url = logout_user()
             error_msg = _("This account is currently inactive.")
 
             if is_api_request():
@@ -61,38 +48,63 @@ def _before_app_request():
             flash_danger(error_msg)
             return redirect(redirect_url)
 
-        # The listed endpoints should still work even if the current user does require
-        # email confirmation or needs to accept the legal notices before proceeding.
-        # This list should probably be adjustable in the future.
-        excluded_endpoints = [
-            "accounts.request_email_confirmation",
-            "accounts.confirm_email",
+        # These endpoints should still work even if the current user needs email
+        # confirmation, is inactive or needs to accept the legal notices before
+        # proceeding.
+        if request.endpoint in [
             "accounts.logout",
             "main.about",
             "main.help",
             "main.terms_of_use",
             "main.privacy_policy",
             "main.legal_notice",
-            "main.request_legals_acceptance",
             "static",
-        ]
+        ]:
+            return None
 
-        if request.endpoint not in excluded_endpoints:
-            if current_user.needs_email_confirmation:
-                if is_api_request():
-                    return json_error_response(
-                        401, description="Please confirm your email address."
-                    )
+        # Check if the current user needs email confirmation. We check this before the
+        # user state, so inactive users can still confirm their email address.
+        if current_user.needs_email_confirmation:
+            if request.endpoint in [
+                "accounts.request_email_confirmation",
+                "accounts.confirm_email",
+            ]:
+                return None
 
-                return redirect(url_for("accounts.request_email_confirmation"))
+            if is_api_request():
+                return json_error_response(
+                    401, description="Please confirm your email address."
+                )
 
-            if current_user.needs_legals_acceptance:
-                if is_api_request():
-                    return json_error_response(
-                        401, description="Please accept all legal notices."
-                    )
+            return redirect(url_for("accounts.request_email_confirmation"))
 
-                return redirect(url_for("main.request_legals_acceptance"))
+        # Check if the state of the current user is active.
+        if current_user.state != UserState.ACTIVE:
+            endpoint = "accounts.inactive_user"
+
+            if request.endpoint == endpoint:
+                return None
+
+            if is_api_request():
+                return json_error_response(
+                    401, description="This account is currently inactive."
+                )
+
+            return redirect(url_for(endpoint))
+
+        # Check if the current user needs to accept the legal notices.
+        if current_user.needs_legals_acceptance:
+            endpoint = "accounts.request_legals_acceptance"
+
+            if request.endpoint == endpoint:
+                return None
+
+            if is_api_request():
+                return json_error_response(
+                    401, description="Please accept all legal notices."
+                )
+
+            return redirect(url_for(endpoint))
 
 
 from . import views  # pylint: disable=unused-import

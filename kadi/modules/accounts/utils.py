@@ -14,23 +14,28 @@
 from uuid import uuid4
 
 from flask import current_app
+from flask_login import current_user
 from flask_login import login_user as _login_user
+from flask_login import logout_user as _logout_user
 
+import kadi.lib.constants as const
 from .models import User
 from .models import UserState
+from .providers import ShibProvider
 from .schemas import UserSchema
 from kadi.ext.db import db
 from kadi.lib.db import escape_like
 from kadi.lib.storage.misc import delete_thumbnail
 from kadi.lib.storage.misc import save_as_thumbnail
 from kadi.lib.utils import compact_json
+from kadi.lib.web import url_for
 
 
-def login_user(identity, **kwargs):
-    r"""Login a user by their identity.
+def login_user(identity):
+    """Log in a user by their identity.
 
-    Wraps Flask-Login's ``login_user`` function but also makes sure to update the user's
-    current identity.
+    Wraps Flask-Login's ``login_user`` function but also ensures that the user's latest
+    identity is updated. Note that this function requires an active request context.
 
     :param identity: The identity to log in with.
     :return: ``True`` if the login was successful, ``False`` otherwise.
@@ -39,6 +44,30 @@ def login_user(identity, **kwargs):
     user.identity = identity
 
     return _login_user(user, force=True)
+
+
+def logout_user():
+    """Log out the current user.
+
+    Wraps Flask-Login's ``logout_user`` function. Note that this function requires an
+    active request context.
+
+    :return: The URL to redirect the user to after logging out, depending on their
+        latest identity.
+    """
+    redirect_url = url_for("main.index")
+
+    if (
+        current_user.is_authenticated
+        and current_user.identity is not None
+        and current_user.identity.type == const.AUTH_PROVIDER_TYPE_SHIB
+        and ShibProvider.is_registered()
+    ):
+        redirect_url = ShibProvider.get_logout_initiator(redirect_url)
+
+    _logout_user()
+
+    return redirect_url
 
 
 def save_user_image(user, file_object):

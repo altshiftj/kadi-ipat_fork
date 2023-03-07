@@ -27,10 +27,10 @@ def test_before_app_request_session(monkeypatch, client, dummy_user, user_sessio
     """Test the "before_app_request" handler using a session."""
     endpoint = url_for("main.index")
 
-    # Check if an inactive user is handled correctly.
+    # Check if an invalid identity is handled correctly.
     with user_session():
         with monkeypatch.context() as m:
-            m.setattr(dummy_user, "state", UserState.INACTIVE)
+            m.setitem(current_app.config, "AUTH_PROVIDERS", [])
 
             response = client.get(endpoint)
 
@@ -53,6 +53,16 @@ def test_before_app_request_session(monkeypatch, client, dummy_user, user_sessio
             check_view_response(response, status_code=302)
             assert response.location == url_for("accounts.request_email_confirmation")
 
+    # Check if an inactive user is handled correctly.
+    with user_session():
+        with monkeypatch.context() as m:
+            m.setattr(dummy_user, "state", UserState.INACTIVE)
+
+            response = client.get(endpoint)
+
+            check_view_response(response, status_code=302)
+            assert response.location == url_for("accounts.inactive_user")
+
     # Check if enforced legal notices that were not accepted are handled correctly.
     set_sys_config(const.SYS_CONFIG_TERMS_OF_USE, "Test")
     set_sys_config(const.SYS_CONFIG_ENFORCE_LEGALS, True)
@@ -61,7 +71,7 @@ def test_before_app_request_session(monkeypatch, client, dummy_user, user_sessio
         response = client.get(endpoint)
 
         check_view_response(response, status_code=302)
-        assert response.location == url_for("main.request_legals_acceptance")
+        assert response.location == url_for("accounts.request_legals_acceptance")
 
 
 def test_before_app_request_api(
@@ -70,9 +80,9 @@ def test_before_app_request_api(
     """Test the "before_app_request" handler using an access token."""
     endpoint = url_for("api.index")
 
-    # Check if an inactive user is handled correctly.
+    # Check if an invalid identity is handled correctly.
     with monkeypatch.context() as m:
-        m.setattr(dummy_user, "state", UserState.INACTIVE)
+        m.setitem(current_app.config, "AUTH_PROVIDERS", [])
 
         response = api_client(dummy_personal_token).get(endpoint)
 
@@ -94,6 +104,17 @@ def test_before_app_request_api(
         check_api_response(response, status_code=401)
         assert (
             "Please confirm your email address." in response.get_json()["description"]
+        )
+
+    # Check if an inactive user is handled correctly.
+    with monkeypatch.context() as m:
+        m.setattr(dummy_user, "state", UserState.INACTIVE)
+
+        response = api_client(dummy_personal_token).get(endpoint)
+
+        check_api_response(response, status_code=401)
+        assert (
+            "This account is currently inactive." in response.get_json()["description"]
         )
 
     # Check if enforced legal notices that were not accepted are handled correctly.

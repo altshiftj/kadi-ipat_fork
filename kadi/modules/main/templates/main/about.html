@@ -86,7 +86,7 @@
         </li>
       </ul>
     </div>
-    {% if current_user.is_authenticated %}
+    {% if user_active %}
       <div class="card-footer">
         <a class="badge badge-primary font-weight-normal"
            href="{{ const.URL_RTD_STABLE }}/HISTORY.html"

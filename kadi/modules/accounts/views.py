@@ -20,12 +20,12 @@ from flask_babel import format_number
 from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
-from flask_login import logout_user
 
 import kadi.lib.constants as const
 from .blueprint import bp
 from .forms import EmailConfirmationForm
 from .forms import get_login_form
+from .forms import LegalsAcceptanceForm
 from .forms import RegistrationForm
 from .forms import RequestPasswordResetForm
 from .forms import ResetPasswordForm
@@ -36,6 +36,7 @@ from .providers import LDAPProvider
 from .providers import LocalProvider
 from .providers import ShibProvider
 from .utils import login_user
+from .utils import logout_user
 from kadi.ext.db import db
 from kadi.ext.limiter import limiter
 from kadi.lib.db import update_object
@@ -219,6 +220,13 @@ def _send_email_confirmation_mail(identity, email=None):
         flash_danger(_("Could not send confirmation email."))
 
 
+@bp.get("/logout")
+def logout():
+    """Endpoint to log a user out of the application."""
+    redirect_url = logout_user()
+    return redirect(redirect_url)
+
+
 @bp.route("/register", methods=["GET", "POST"])
 def register():
     """Page to register a new local user."""
@@ -384,20 +392,36 @@ def confirm_email(token):
     return redirect(url_for("main.index"))
 
 
-@bp.get("/logout")
-def logout():
-    """Endpoint to log a user out of the application."""
-    url = url_for("main.index")
+@bp.route("/accept-legals", methods=["GET", "POST"])
+@login_required
+def request_legals_acceptance():
+    """Page to request acceptance of all legal notices."""
+    if not current_user.needs_legals_acceptance:
+        return redirect(url_for("main.index"))
 
-    if (
-        current_user.is_authenticated
-        and current_user.identity.type == const.AUTH_PROVIDER_TYPE_SHIB
-        and ShibProvider.is_registered()
-    ):
-        url = ShibProvider.get_logout_initiator(url)
+    form = LegalsAcceptanceForm()
 
-    logout_user()
-    return redirect(url)
+    if form.validate_on_submit():
+        current_user.accept_legals()
+        db.session.commit()
+
+        return redirect(url_for("main.index"))
+
+    return render_template(
+        "accounts/request_legals_acceptance.html",
+        title=_("Accept legal notices"),
+        form=form,
+    )
+
+
+@bp.get("/inactive-user")
+@login_required
+def inactive_user():
+    """Page to redirect inactive users to."""
+    if current_user.state == UserState.ACTIVE:
+        return redirect(url_for("main.index"))
+
+    return render_template("accounts/inactive_user.html", title=_("Account inactive"))
 
 
 @bp.get("/users")

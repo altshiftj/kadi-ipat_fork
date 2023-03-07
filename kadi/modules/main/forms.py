@@ -12,19 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask_babel import lazy_gettext as _l
-from wtforms.validators import DataRequired
 
-from kadi.lib.forms import BooleanField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import SubmitField
-
-
-class LegalsAcceptanceForm(KadiForm):
-    """A form for use in mandatory acceptance of legal notices."""
-
-    accept_legals = BooleanField(validators=[DataRequired()])
-
-    submit = SubmitField(_l("Continue"))
 
 
 class AuthorizeApplicationForm(KadiForm):
