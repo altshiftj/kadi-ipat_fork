@@ -313,8 +313,8 @@ Configuring Shibboleth
 In order to configure Shibboleth, the main configuration file at
 ``/etc/shibboleth/shibboleth2.xml`` needs to be adjusted. Before doing so, it might be a
 good idea to create a backup of it. Generally, some of this configuration may depend on
-the specific IdPs that should be configured, but the following sections list the most
-important XML element that will require changes:
+the specific IdPs that should be configured, the following sections simply list the most
+important XML elements that require changes:
 
 * ``<ApplicationDefaults>``: This element specifies the general behavior of the SP. The
   following two attributes need to be specified or changed:
@@ -324,6 +324,10 @@ important XML element that will require changes:
     * ``metadataAttributePrefix``: Should be set to ``Meta-``, so |kadi| can extract
       various Shibboleth meta attributes without changing its default configuration.
 
+* ``<Sessions>``: This element configures how SSO sessions should be handled by the SP.
+  While not required by |kadi|, it is highly recommended to change the value of the
+  ``redirectLimit`` attribute to ``exact``, as the default value leaves the SP
+  vulnerable to open redirect attacks.
 * ``<SSO>``: This element specifies the configured single sign-on procotols within the
   SP and generally depends on the IdPs that should be used. However, as |kadi| already
   provides a selection ("discovery") of IdPs on its login page, configured via the
