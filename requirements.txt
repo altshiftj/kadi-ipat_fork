@@ -1,4 +1,4 @@
-alembic==1.10.0
+alembic==1.10.2
 Authlib==1.2.0
 Babel==2.12.1
 blinker==1.5
