@@ -300,16 +300,17 @@ tput setaf 2
 echo "Setup finished successfully!"
 tput sgr0
 tput bold
-echo "After ensuring Kadi4Mat is reachable at 'https://${SERVER_NAME}', please also check and adjust the Kadi configuration file at '${KADI_CONFIG_FILE}'."
+echo "After ensuring Kadi is reachable at 'https://${SERVER_NAME}', please also check and adjust the Kadi configuration file at '${KADI_CONFIG_FILE}'."
 tput sgr0
-echo "If Kadi4Mat is not reachable, please ensure that the default HTTP(s) ports 80 and 443 are accessible."
+echo "If Kadi is not reachable, please ensure that the default HTTP(s) ports 80 and 443 are accessible."
 echo ""
 tput bold
 echo "Please also note the following:"
 tput sgr0
-echo "The web server is currently using a self-signed certificate, which should only be used internally or for testing." \
+echo "The web server is currently using a self-signed certificate, which should only be used internally." \
      "Once you want to use another certificate, make sure to adjust the corresponding values in the Apache configuration file at '${APACHE_CONFIG_FILE}'." \
-     "The generated certificate file ('${CERT_FILE}') and key file ('${KEY_FILE}') can be safely deleted afterwards."
+     "The generated certificate file ('${CERT_FILE}') and key file ('${KEY_FILE}') can be safely deleted afterwards." \
+     "Please also refer to the manual production installation instructions in the documentation for more details."
 
 }
 

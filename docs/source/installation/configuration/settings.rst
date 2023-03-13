@@ -20,13 +20,14 @@ System
 
     .. note::
         Note that changing this value **after** performing a production setup requires
-        some changes to the generated Apache config file as well. Namely, the
+        some changes to the generated Apache configuration file as well. Namely, the
         corresponding ``ServerName`` and ``Redirect`` directives need to be adapted
         according to the new server name. Additionally, SSL/TLS certificates might need
-        to be updated, e.g. when still using a self-signed certificate, a new one needs
-        to be generated and configured via the ``SSLCertificate*`` directives. For
-        generating such a certificate, please refer back to the :ref:`manual
-        installation <installation-production-manual-apache>` instructions.
+        to be updated, e.g. when using a self-signed certificate, a new one needs to be
+        generated and configured via the ``SSLCertificate*`` directives. For generating
+        such a certificate, or a completely new Apache configuration file, please refer
+        back to the :ref:`manual installation <installation-production-manual-apache>`
+        instructions.
 
 .. data:: SECRET_KEY
 
@@ -175,7 +176,7 @@ Files
 
     .. note::
         Note that changing this value **after** performing a production setup requires
-        some changes to the generated Apache config file as well. Namely, the
+        some changes to the generated Apache configuration file as well. Namely, the
         corresponding ``XSendFilePath`` directive needs to be adapted according to the
         new path.
 
@@ -194,7 +195,7 @@ Files
 
     .. note::
         Note that changing this value **after** performing a production setup requires
-        some changes to the generated Apache config file as well. Namely, the
+        some changes to the generated Apache configuration file as well. Namely, the
         corresponding ``XSendFilePath`` directive needs to be adapted according to the
         new path.
 

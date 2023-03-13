@@ -120,7 +120,9 @@ def uwsgi(default, out):
     else:
         uid = click.prompt("User the server will run under", default=DEFAULT_USER)
         gid = click.prompt("Group the server will run under", default=DEFAULT_GROUP)
-        kadi_config = click.prompt("Kadi config file", default=DEFAULT_CONFIG_FILE)
+        kadi_config = click.prompt(
+            "Kadi configuration file", default=DEFAULT_CONFIG_FILE
+        )
 
     _generate_config(
         "kadi-uwsgi.ini",
@@ -148,7 +150,7 @@ def uwsgi_service(default, out):
     else:
         uid = click.prompt("User the service will run under", default=DEFAULT_USER)
         gid = click.prompt("Group the service will run under", default=DEFAULT_GROUP)
-        kadi_ini = click.prompt("uWSGI config file", default=DEFAULT_INI_FILE)
+        kadi_ini = click.prompt("uWSGI configuration file", default=DEFAULT_INI_FILE)
 
     _generate_config(
         "kadi-uwsgi.service",
@@ -174,7 +176,9 @@ def celery(default, out):
     else:
         uid = click.prompt("User the service will run under", default=DEFAULT_USER)
         gid = click.prompt("Group the service will run under", default=DEFAULT_GROUP)
-        kadi_config = click.prompt("Kadi config file", default=DEFAULT_CONFIG_FILE)
+        kadi_config = click.prompt(
+            "Kadi configuration file", default=DEFAULT_CONFIG_FILE
+        )
 
     _generate_config(
         "kadi-celery.service",
@@ -202,7 +206,9 @@ def celerybeat(default, out):
     else:
         uid = click.prompt("User the service will run under", default=DEFAULT_USER)
         gid = click.prompt("Group the service will run under", default=DEFAULT_GROUP)
-        kadi_config = click.prompt("Kadi config file", default=DEFAULT_CONFIG_FILE)
+        kadi_config = click.prompt(
+            "Kadi configuration file", default=DEFAULT_CONFIG_FILE
+        )
 
     _generate_config(
         "kadi-celerybeat.service",

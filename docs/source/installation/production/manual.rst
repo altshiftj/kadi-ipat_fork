@@ -185,8 +185,9 @@ when the system boots, the following commands can be used:
     sudo systemctl daemon-reload
     sudo systemctl enable kadi-uwsgi
 
-Additionally, a logrotate config file can be created to make sure that any log files
-created by uWSGI, found at ``/var/log/uwsgi``, are rotated and compressed once a week:
+Additionally, a logrotate configuration file can be created to make sure that any log
+files created by uWSGI, found at ``/var/log/uwsgi``, are rotated and compressed once a
+week:
 
 .. code-block:: bash
 
@@ -208,10 +209,10 @@ To generate a basic configuration for Apache, the Kadi CLI can be used:
     (kadi) kadi utils apache --out ${HOME}/kadi.conf
 
 The command will ask, among others, for a certificate and a key file, used to encrypt
-the HTTP traffic using SSL/TLS (HTTPS). For testing or internal use, a self signed
-certificate may be used, which can be generated like this (note that the
-``<server_name>`` placeholder has to be substituted with the actual name or IP of the
-host that was also configured via the Kadi configuration file as ``SERVER_NAME``):
+the HTTP traffic using SSL/TLS (HTTPS). For internal use, a self-signed certificate may
+be used, which can be generated like this (note that the ``<server_name>`` placeholder
+has to be substituted with the actual name or IP of the host that was also configured
+via the Kadi configuration file as ``SERVER_NAME``):
 
 .. code-block:: bash
 
@@ -223,8 +224,12 @@ host that was also configured via the Kadi configuration file as ``SERVER_NAME``
     certificates. However, note that the traffic will still be encrypted.
 
 .. tip::
-    A proper SSL/TLS certificate may also be obtained from `Let's Encrypt
-    <https://letsencrypt.org>`__ for free. This is easiest done by using their `Certbot
+    When switching to a proper SSL/TLS certificate, the ``SSLCertificateChainFile``
+    directive might need to be added to the Apache configuration file in order to deploy
+    the full certificate chain to clients. Alternatively, a new Apache configuration
+    file may be generated using the instructions above. This is for example also the
+    case when obtaining a free certificate from `Let's Encrypt
+    <https://letsencrypt.org>`__, which is easiest done by using their `Certbot
     <https://certbot.eff.org>`__ utility. For this to work however, the server should be
     reachable externally on port 80, once the installation process is completed.
 
@@ -278,8 +283,9 @@ automatically when the system boots, the following commands can be used:
     sudo systemctl daemon-reload
     sudo systemctl enable kadi-celery kadi-celerybeat
 
-Additionally, a logrotate config file can be created to make sure that any log files
-created by Celery, found at ``/var/log/celery``, are rotated and compressed once a week:
+Additionally, a logrotate configuration file can be created to make sure that any log
+files created by Celery, found at ``/var/log/celery``, are rotated and compressed once a
+week:
 
 .. code-block:: bash
 
