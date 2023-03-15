@@ -89,16 +89,25 @@ Update notes
 ------------
 
 The following section lists all changes, and corresponding versions, that may require
-additional pre- or post-installation/configuration steps for existing installations. For
-a full list of changes, please also refer to the :ref:`release history
-<release-history>`.
+additional pre- or post-installation steps for existing installations. For all steps
+that are to be performed **after** updating, it is usually still recommended to perform
+them before starting all services again.
+
+.. tip::
+    For a full list of changes, please also refer to the :ref:`release history
+    <release-history>`.
+
+.. note::
+    When updating from very old versions of |kadi|, it should usually be sufficient
+    simply going through all changes step-by-step, starting with the oldest version that
+    is relevant.
 
 Version 0.26.0
 ~~~~~~~~~~~~~~
 
-* Full-text search functionality was added for templates. In order to create the
-  corresponding search index and to add existing templates to it after updating, the
-  Kadi CLI can be used:
+* **After updating:** Full-text search functionality has been added for templates. In
+  order to create the corresponding search index and to add existing templates to it,
+  the Kadi CLI can be used:
 
   .. code-block:: bash
 
@@ -117,24 +126,21 @@ Version 0.26.0
 Version 0.21.0
 ~~~~~~~~~~~~~~
 
-* Renamed the ``FOOTER_NAV_ITEMS`` :ref:`configuration <installation-configuration>`
-  item to ``NAV_FOOTER_ITEMS``, which uses a more simple structure than before and can
-  also be configured via the graphical sysadmin interface. For more complex
-  customization needs, e.g. custom styling or translations, the new
-  :func:`kadi.plugins.spec.kadi_get_nav_footer_items` plugin hook may be used instead.
+* **Before updating:** The ``FOOTER_NAV_ITEMS`` :ref:`configuration
+  <installation-configuration-settings>` item has been renamed to ``NAV_FOOTER_ITEMS``,
+  which uses a more simple structure than before and can also be configured via the
+  graphical sysadmin interface. For more complex customization needs, e.g. custom
+  styling or translations, the new :func:`kadi.plugins.spec.kadi_get_nav_footer_items`
+  plugin hook may be used instead.
 
 Version 0.19.0
 ~~~~~~~~~~~~~~
 
-* Support for Python version 3.6 was removed, as official support for this version ended
-  in December 2021. For existing installations that use Python 3.6, please see the
-  instructions on how to install and use a
-  :ref:`different Python version <installation-production-python>`.
-* The installation of uWSGI is now done via pip instead of APT in the installation
-  instructions and script. This will usually install a newer version and will also make
-  the use of Python versions different from the system installation easier. Therefore,
-  it is recommended to switch in existing installations by carrying out the following
-  steps, which will include all update steps in this case as well:
+* **Before updating:** The installation of uWSGI is now done via pip instead of APT in
+  the installation instructions and script. This will usually install a newer version
+  and will also make the use of Python versions different from the system installation
+  easier. Therefore, existing installations should switch by performing the following
+  steps, which will include most of the usual update steps in this case as well:
 
   .. code-block:: bash
 
@@ -142,11 +148,12 @@ Version 0.19.0
       sudo systemctl disable uwsgi                                  # Disable the old uWSGI service
       sudo apt install libpcre3-dev                                 # Install an additional dependency needed to install uWSGI
 
-  Simply disabling the existing service should be sufficient. Afterwards, the new
+  Simply disabling the old uWSGI service should be sufficient. Afterwards, the new
   version of uWSGI can be installed via pip by simply updating the application code
-  :ref:`as usual <installation-production-updating-performing>`.
+  :ref:`as usual <installation-production-updating-performing>`. Note that the services
+  should not be restarted yet.
 
-  To generate a basic configuration for uWSGI, the Kadi CLI can be used:
+  To generate a new basic configuration for uWSGI, the Kadi CLI can be used:
 
   .. code-block:: bash
 
@@ -173,25 +180,42 @@ Version 0.19.0
 
   Again, the generated configuration should be rechecked as further customization may be
   necessary. Once the configuration is suitable, it can be enabled and started like
-  this (including all other services):
+  this:
 
   .. code-block:: bash
 
       sudo mv /opt/kadi/kadi-uwsgi.service /etc/systemd/system/
       sudo systemctl daemon-reload
       sudo systemctl enable kadi-uwsgi
-      sudo systemctl start apache2 kadi-uwsgi kadi-celery kadi-celerybeat
 
-  In case something related to uWSGI does not work, all relevant errors should end up in
-  the log files at ``/var/log/uwsgi``.
+  Afterwards, the services can be started again :ref:`as usual
+  <installation-production-updating-performing>`, if no additional update steps need to
+  be performed beforehand. In case something related to uWSGI does not work, all
+  relevant errors should end up in the log files at ``/var/log/uwsgi``, as usual.
+* **Before updating:** Support for Python version 3.6 has been removed, as official
+  support for this version ended in December 2021. For existing installations that use
+  this version, please see the instructions on how to install and use a :ref:`different
+  Python version <installation-production-python>`.
 
 Version 0.16.0
 ~~~~~~~~~~~~~~
 
-* The existing search mappings for records, collections and groups were changed in order
-  to improve exact matches and searches with short queries. To apply the new mappings in
-  existing installations, existing data has to be reindexed after updating using the
-  Kadi CLI by running:
+* **Before updating:** The uWSGI configuration template has been adapted. When using a
+  configuration such as described in the installation instructions or as generated by
+  the installation script, the following lines should be added to
+  ``/etc/uwsgi/apps-available/kadi.ini``:
+
+  .. code-block::
+
+    buffer-size = 32768
+    post-buffering = 32768
+
+  These values ensure that the application can properly deal with larger query
+  parameters and slow uploads in certain cases.
+* **After updating:** The existing search mappings for records, collections and groups
+  have been changed in order to improve exact matches and searches with short queries.
+  To apply the new mappings in existing installations, existing data has to be reindexed
+  using the Kadi CLI by running:
 
   .. code-block:: bash
 
@@ -209,27 +233,15 @@ Version 0.16.0
     sudo su - kadi             # Switch to the kadi user
     kadi search ls             # List all search indices
     kadi search remove <index> # Remove all search indices specified by <index>
-* Some of the basic server configuration templates were adapted, most importantly
-  concerning uWSGI. When using a configuration such as described in the installation
-  instructions or as generated by the installation script, the file
-  ``/etc/uwsgi/apps-available/kadi.ini`` should be adapted with the following changes:
-
-  .. code-block::
-
-    buffer-size = 32768
-    post-buffering = 32768
-
-  These values ensure that the application can properly deal with larger query
-  parameters and slow uploads in special cases.
 
 Version 0.15.0
 ~~~~~~~~~~~~~~
 
-* The Python package to use the PostgreSQL database ``psycopg2-binary`` was replaced
-  with ``psycopg2``, as the former is not actually supposed to be used in productive
-  environments. As the new package needs to be built from source, it requires some
-  additional build prerequisites before updating. For existing installations, these can
-  be installed via APT by running the following command:
+* **Before updating:** The Python package ``psycopg2-binary``, to interact with the
+  PostgreSQL database, has been replaced with ``psycopg2``, as the former is not
+  actually supposed to be used in productive environments. As the new package needs to
+  be built from source, it requires some additional build prerequisites. For existing
+  installations, these can be installed via APT by running the following command:
 
   .. code-block:: bash
 
@@ -238,11 +250,11 @@ Version 0.15.0
 Version 0.14.0
 ~~~~~~~~~~~~~~
 
-* The Elasticsearch configuration that is described in the installation instructions and
-  also used in the installation script, which assume a simple, single-node setup, has
-  been adjusted. For existing installations that use this kind of setup, the necessary
-  changes to the configuration file of Elasticsearch can be applied by running the
-  following command:
+* **Before updating:** The Elasticsearch configuration that is described in the
+  installation instructions and also used in the installation script, which assume a
+  simple, single-node setup, has been adjusted. For existing installations that use this
+  kind of setup, the necessary changes to the configuration file of Elasticsearch can be
+  applied by running the following command:
 
   .. code-block:: bash
 

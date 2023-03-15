@@ -24,8 +24,7 @@ otherwise it can be installed using:
     If the currently installed Python version is not suitable, please see the
     instructions on how to install and use a different Python version for
     :ref:`production <installation-production-python>` or :ref:`development
-    <installation-development-python>` installations. Please also note the section about
-    using virtual environments, which will be relevant in a later step.
+    <installation-development-python>` installations.
 
 To create an isolated environment for the application and its dependencies, `Virtualenv
 <https://virtualenv.pypa.io/en/stable>`__ is used, which can be installed like this:

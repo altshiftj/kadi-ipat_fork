@@ -56,9 +56,12 @@ commands can be used:
     (kadi) virtualenv -p python3 ${HOME}/venv
     (kadi) source ${HOME}/venv/bin/activate
 
+.. include:: ../snippets/venv.rst
+
 This will create and activate a new virtual environment named *venv* using Python 3 as
 interpreter. **For all following steps requiring the newly created** ``kadi`` **user,
-the virtual environment is assumed to be active.**
+the virtual environment is assumed to be active** (by sourcing the ``activate`` script,
+which we will automate later on).
 
 Afterwards, the application can be installed like this:
 
@@ -113,7 +116,7 @@ done by setting the ``KADI_CONFIG_FILE`` environment variable:
 
 The above line should also be added to ``~/.profile`` or a similar configuration file
 for convenience, so it is always executed when switching to the ``kadi`` user, together
-with activating the virtual environment:
+with automatically activating the virtual environment:
 
 .. code-block:: bash
 

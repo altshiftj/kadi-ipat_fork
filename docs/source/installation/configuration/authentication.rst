@@ -283,7 +283,6 @@ machine where |kadi| is installed and given suitable permissions:
     sudo chown root:ssl-cert /etc/ssl/private/<key_file>
 
 .. note::
-
     Independent of how the certificate is obtained, once it is expired, a `certificate
     rollover <https://www.switch.ch/aai/guides/sp/certificate-rollover>`__ has to be
     performed.

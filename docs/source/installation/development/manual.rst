@@ -76,12 +76,22 @@ commands can be used:
     virtualenv -p python3 ${HOME}/.venvs/kadi
     source ${HOME}/.venvs/kadi/bin/activate
 
-This will create and activate a new virtual environment named ``kadi`` using Python 3 as
+.. include:: ../snippets/venv.rst
+
+.. tip::
+    When using the :ref:`virtualenvwrapper
+    <development-general-tools-virtualenvwrapper>` tool, the new environment can still
+    be managed using the tool after initially creating it, as long as the new virtual
+    environment was created in the directory specified by the ``WORKON_HOME``
+    environment variable.
+
+This will create and activate a new virtual environment named *kadi* using Python 3 as
 interpreter. The environment is stored inside the ``.venvs`` directory in the current
 user's home directory. This directory can of course be changed freely. For an easier way
 to manage virtual environments, a tool like :ref:`virtualenvwrapper
 <development-general-tools-virtualenvwrapper>` can also be helpful. **For all following
-steps, the virtual environment is assumed to always be active.**
+steps, the virtual environment is assumed to always be active** (by sourcing the
+``activate`` script).
 
 Afterwards, the application can be installed via `pip
 <https://pip.pypa.io/en/stable/>`__ using the previously checked out source code:

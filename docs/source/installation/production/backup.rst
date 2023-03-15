@@ -118,3 +118,26 @@ following command may be used:
 
 Note that running it might take a while to complete, depending on the amount of stored
 data.
+
+(Optional) Redis backups
+------------------------
+
+Generally speaking, it might also make sense to backup Redis, especially if your
+instance of |kadi| makes use of a lot of background tasks. Usually, Redis should already
+be configured by default to save a snapshot of its database to
+``/var/lib/redis/dump.rdb`` in regular intervals, which can simply be backed up as
+usual.
+
+Restoring from backup can then be performed by running the following commands:
+
+.. code-block:: bash
+
+    sudo systemctl stop redis-server
+    sudo mv <backup.rdb> /var/lib/redis/dump.rdb
+    sudo chown redis:redis /var/lib/redis/dump.rdb
+    sudo chmod 660 /var/lib/redis/dump.rdb
+    sudo systemctl start redis-server
+
+For more information about changing the snapshot intervals or performing snapshots on
+demand, please also refer to the official `Redis persistence
+<https://redis.io/docs/management/persistence>`__ documentation.
