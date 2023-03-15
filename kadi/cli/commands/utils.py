@@ -22,7 +22,6 @@ from kadi.cli.main import kadi
 from kadi.cli.utils import echo
 from kadi.cli.utils import echo_danger
 from kadi.cli.utils import echo_success
-from kadi.cli.utils import run_command
 
 
 DEFAULT_USER = "kadi"
@@ -86,12 +85,11 @@ def apache(default, out):
         )
 
     anonip_bin = None
+
     if click.confirm(
-        "Anonymize IP addresses in access logs? Note that this will install the"
-        " 'anonip' package in the current virtual environment if it is not installed"
-        " already."
+        "Anonymize IP addresses in access logs using the 'anonip' Python package?",
+        default=True,
     ):
-        run_command(["pip", "install", "anonip==1.1.0"])
         anonip_bin = os.path.join(sys.prefix, "bin", "anonip")
 
     _generate_config(
