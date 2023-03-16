@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from datetime import timedelta
+
 from flask import abort
 from flask import current_app
 from flask import redirect
@@ -71,7 +73,12 @@ def _load_user_from_request(request):
             abort(json_error_response(401, description="Access token has expired."))
 
         # Update the last usage date, if applicable.
-        if hasattr(access_token, "last_used"):
+        last_used_interval = current_app.config["ACCESS_TOKEN_LAST_USED_INTERVAL"]
+
+        if hasattr(access_token, "last_used") and (
+            access_token.last_used is None
+            or access_token.last_used < utcnow() - timedelta(seconds=last_used_interval)
+        ):
             access_token.last_used = utcnow()
             db.session.commit()
 

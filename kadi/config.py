@@ -131,6 +131,10 @@ class BaseConfig:
     # Kadi #
     ########
 
+    # Amount of seconds specifying the minimum interval to update the last usage date of
+    # access tokens.
+    ACCESS_TOKEN_LAST_USED_INTERVAL = 10
+
     AUTH_PROVIDERS = [{"type": const.AUTH_PROVIDER_TYPE_LOCAL}]
 
     BACKEND_TRANSLATIONS_PATH = os.path.join("{root_path}", "translations")

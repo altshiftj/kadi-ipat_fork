@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import current_app
+
 from kadi.lib.api.models import PersonalToken
 from kadi.lib.utils import utcnow
 from kadi.lib.web import make_next_url
@@ -60,7 +62,7 @@ def test_load_user_from_request(
     assert "Access token has expired." in response.get_json()["description"]
 
 
-def test_personal_token_last_used(api_client, new_personal_token):
+def test_personal_token_last_used(monkeypatch, api_client, new_personal_token):
     """Test if the last used date of personal tokens is updated correctly."""
     endpoint = url_for("api.index")
     token = new_personal_token()
@@ -73,6 +75,11 @@ def test_personal_token_last_used(api_client, new_personal_token):
 
     assert last_used is not None
 
+    api_client(token).get(endpoint)
+
+    assert personal_token.last_used == last_used
+
+    monkeypatch.setitem(current_app.config, "ACCESS_TOKEN_LAST_USED_INTERVAL", 0)
     api_client(token).get(endpoint)
 
     assert personal_token.last_used > last_used
