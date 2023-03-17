@@ -40,7 +40,7 @@
             <div class="card card-body py-2 my-2" v-if="entry.meta">
               <strong>{{ $t('Object info') }}</strong>
               <hr class="my-1">
-              <div class="row mb-2 mb-md-0" v-for="attr in metaAttrs" :key="attr">
+              <div class="row mb-2 mb-md-0" v-for="attr in metaAttrs" :key="attr[1]">
                 <div class="col-md-4">{{ attr[1] }}</div>
                 <div class="col-md-8">{{ entry.meta[attr[0]] }}</div>
               </div>
