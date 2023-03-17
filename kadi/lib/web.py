@@ -137,7 +137,7 @@ def download_bytes(data, download_name, mimetype=None, as_attachment=True):
         file.
     :param mimetype: (optional) The MIME type of the file. Defaults to a MIME type based
         on the given ``download_name`` or the default MIME type as defined in
-        :const:`kadi.lib.constants.MIMETYPE_DEFAULT` if it cannot be guessed.
+        :const:`kadi.lib.constants.MIMETYPE_BINARY` if it cannot be guessed.
     :param as_attachment: (optional) Flag indicating whether the file should be
         displayed in the browser instead of being downloaded. Should only be disabled
         for trusted data or data that is safe for displaying.
@@ -147,7 +147,7 @@ def download_bytes(data, download_name, mimetype=None, as_attachment=True):
         data = BytesIO(data)
 
     if mimetype is None:
-        mimetype = guess_type(download_name)[0] or const.MIMETYPE_DEFAULT
+        mimetype = guess_type(download_name)[0] or const.MIMETYPE_BINARY
 
     return send_file(
         data,
@@ -174,7 +174,7 @@ def download_stream(
     :return: The response object.
     """
     if mimetype is None:
-        mimetype = guess_type(download_name)[0] or const.MIMETYPE_DEFAULT
+        mimetype = guess_type(download_name)[0] or const.MIMETYPE_BINARY
 
     headers = {"Cache-Control": "no-cache, max-age=0"}
 

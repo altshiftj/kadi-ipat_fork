@@ -259,7 +259,7 @@ def file_factory(streaming_context):
             if replaced_file is not None:
                 mimetype = replaced_file.mimetype
             else:
-                mimetype = const.MIMETYPE_DEFAULT
+                mimetype = const.MIMETYPE_BINARY
 
         # If no description was provided, take the one from the previous file or fall
         # back to its default value.

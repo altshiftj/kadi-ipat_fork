@@ -98,6 +98,7 @@
   "Error loading text file.": "Fehler beim Laden der Textdatei.",
   "Error loading uploads.": "Fehler beim Laden der Uploads.",
   "Error loading workbook.": "Fehler beim Laden der Arbeitsmappe.",
+  "Error parsing workbook.": "Fehler beim Einlesen der Arbeitsmappe.",
   "Error removing link.": "Fehler beim Entfernen des Links.",
   "Error removing record link.": "Fehler beim Entfernen des Record-Links.",
   "Error removing role.": "Fehler beim Entfernen der Rolle.",

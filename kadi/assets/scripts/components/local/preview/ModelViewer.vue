@@ -28,7 +28,8 @@
           <button type="button"
                   class="btn btn-link text-muted"
                   :title="$t('Toggle wireframe')"
-                  @click="toggleWireframe">
+                  @click="toggleWireframe"
+                  v-if="material !== null">
             <i class="fa-solid fa-cube"></i>
           </button>
           <button type="button"
@@ -67,18 +68,25 @@
 
 <script>
 import * as THREE from 'three';
+import {OBJLoader} from 'three/examples/jsm/loaders/OBJLoader.js';
 import {STLLoader} from 'three/examples/jsm/loaders/STLLoader.js';
+import {XYZLoader} from 'three/examples/jsm/loaders/XYZLoader.js';
 import {TrackballControls} from 'three/examples/jsm/controls/TrackballControls.js';
 import WebGLUtil from 'three/examples/jsm/capabilities/WebGL.js';
 
 export default {
   data() {
     return {
+      loaders: {
+        'obj': OBJLoader,
+        'stl': STLLoader,
+        'xyz': XYZLoader,
+      },
       renderer: null,
       scene: null,
       camera: null,
       controls: null,
-      mesh: null,
+      material: null,
       distance: 0,
       loading: true,
       error: '',
@@ -86,6 +94,7 @@ export default {
     };
   },
   props: {
+    type: String,
     modelUrl: String,
     fileSize: Number,
     maxFileSize: Number,
@@ -100,7 +109,7 @@ export default {
       this.camera.updateProjectionMatrix();
     },
     toggleWireframe() {
-      this.mesh.material.wireframe = !this.mesh.material.wireframe;
+      this.material.wireframe = !this.material.wireframe;
     },
     toggleFullscreen() {
       if (this.isFullscreen()) {
@@ -130,7 +139,7 @@ export default {
       this.renderer.render(this.scene, this.camera);
       this.controls.update();
     },
-    onLoad(geometry) {
+    onLoad(data) {
       this.loading = false;
 
       this.renderer = new THREE.WebGLRenderer({antialias: true});
@@ -146,18 +155,41 @@ export default {
       this.controls = new TrackballControls(this.camera, this.renderer.domElement);
       this.controls.rotateSpeed = 2;
 
-      this.mesh = new THREE.Mesh(geometry, new THREE.MeshNormalMaterial());
-      this.mesh.geometry.center();
-      this.scene.add(this.mesh);
+      let object = null;
+
+      switch (this.type) {
+      case 'obj':
+        this.material = new THREE.MeshNormalMaterial();
+        object = data;
+
+        object.traverse((child) => {
+          if (child instanceof THREE.Mesh) {
+            child.material = this.material;
+          }
+        });
+        break;
+      case 'stl':
+        this.material = new THREE.MeshNormalMaterial();
+        object = new THREE.Mesh(data, this.material);
+        object.geometry.center();
+        break;
+      case 'xyz':
+        object = new THREE.Points(data, new THREE.PointsMaterial({size: 0.1, color: 0}));
+        break;
+      default:
+        return;
+      }
+
+      this.scene.add(object);
 
       // Calculate a good default distance along the z-axis for the camera relative to the size of the object.
-      const boundingBox = new THREE.Box3().setFromObject(this.mesh);
+      const boundingBox = new THREE.Box3().setFromObject(object);
       const length = boundingBox.getSize(new THREE.Vector3()).length();
       const fov = this.camera.fov / 2 * (Math.PI / 180);
 
       this.distance = length / 2 / Math.tan(fov);
 
-      // Check if the object would be even visible using the calculacted distance. If not, attempt to calculate a new
+      // Check if the object would be even visible using the calculated distance. If not, attempt to calculate a new
       // distance where at least part of the object should be visible.
       if (this.distance - this.camera.far > boundingBox.max.z) {
         this.distance = this.camera.far + boundingBox.max.z - (boundingBox.max.z / 10);
@@ -177,10 +209,17 @@ export default {
     async loadFile() {
       this.forceLoad = true;
       await this.$nextTick();
-      new STLLoader().load(this.modelUrl, this.onLoad, null, this.onError);
+
+      const loader = new this.loaders[this.type]();
+      loader.load(this.modelUrl, this.onLoad, null, this.onError);
     },
   },
   mounted() {
+    if (!(this.type in this.loaders)) {
+      this.error = 'Invalid object type.';
+      return;
+    }
+
     if (!WebGLUtil.isWebGLAvailable()) {
       this.error = $t('WebGL not available.');
       return;

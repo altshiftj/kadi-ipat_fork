@@ -62,12 +62,15 @@ IMAGE_MIMETYPES = [
     "image/x-bmp",
     "image/x-ms-bmp",
 ]
+MARKDOWN_MIMETYPE = "text/markdown"
+OBJ_MIMETYPE = "model/obj"
 STL_MIMETYPES = [
     "application/sla",
     "model/stl",
     "model/x.stl-ascii",
     "model/x.stl-binary",
 ]
+XYZ_MIMETYPE = "chemical/x-xyz"
 
 # Maximum amount of entries for archive-like previews.
 MAX_ARCHIVE_ENTRIES = 250
@@ -89,6 +92,11 @@ def get_builtin_preview_data(file):
     if file.mimetype in IGNORED_MIMETYPES:
         return None
 
+    is_text_based = file.magic_mimetype.startswith("text/")
+    download_url = url_for(
+        "api.download_file", record_id=file.record_id, file_id=file.id
+    )
+
     # Archive preview, which consists of a hierarchical list of entries and metadata.
     if file.magic_mimetype in ARCHIVE_MIMETYPES:
         archive_data = _get_archive_preview(file)
@@ -98,14 +106,13 @@ def get_builtin_preview_data(file):
 
     # Audio preview, which just returns the download link of the file.
     if file.magic_mimetype in AUDIO_MIMETYPES:
-        return "audio", url_for(
-            "api.download_file", record_id=file.record_id, file_id=file.id
-        )
+        return "audio", download_url
 
     # CSV preview, which consists of tabular text data as well as some additional
-    # metadata (encoding and whether a header is detected). Note that all text-based
-    # mimetypes are allowed as base.
-    if file.magic_mimetype.startswith("text/") and file.mimetype == const.MIMETYPE_CSV:
+    # metadata (encoding and whether a header is detected).
+    if file.magic_mimetype == const.MIMETYPE_CSV or (
+        is_text_based and file.mimetype == const.MIMETYPE_CSV
+    ):
         text_data = _get_text_data(file)
 
         if text_data is not None:
@@ -116,9 +123,7 @@ def get_builtin_preview_data(file):
 
     # Excel preview, which just returns the download link of the file.
     if file.magic_mimetype == f"{MS_OFFICE_PREFIX}.spreadsheetml.sheet":
-        return "excel", url_for(
-            "api.download_file", record_id=file.record_id, file_id=file.id
-        )
+        return "excel", download_url
 
     # HDF5 preview, which consists of a hierarchical list of entries and metadata.
     if file.magic_mimetype == "application/x-hdf":
@@ -155,14 +160,21 @@ def get_builtin_preview_data(file):
             return "json", json_data
 
     # Markdown preview, which consists of lines of text and the corresponding encoding.
-    # Note that all text-based mimetypes are allowed as base.
-    if file.magic_mimetype.startswith("text/") and file.mimetype == "text/markdown":
+    if file.magic_mimetype == MARKDOWN_MIMETYPE or (
+        is_text_based and file.mimetype == MARKDOWN_MIMETYPE
+    ):
         text_data = _get_text_data(file)
 
         if text_data is not None:
             return "markdown", _get_text_preview(
                 text_data["data"], text_data["encoding"]
             )
+
+    # OBJ preview, which just returns the download link of the file.
+    if file.magic_mimetype == OBJ_MIMETYPE or (
+        is_text_based and file.mimetype == OBJ_MIMETYPE
+    ):
+        return "obj", download_url
 
     # PDF preview, which just returns the direct preview link of the file.
     if file.magic_mimetype == "application/pdf":
@@ -171,25 +183,25 @@ def get_builtin_preview_data(file):
         )
 
     # STL preview, which just returns the download link of the file.
-    if (
-        file.magic_mimetype in [const.MIMETYPE_DEFAULT, "text/plain"]
+    if file.magic_mimetype in STL_MIMETYPES or (
+        (is_text_based or file.magic_mimetype == const.MIMETYPE_BINARY)
         and file.mimetype in STL_MIMETYPES
     ):
-        return "stl", url_for(
-            "api.download_file", record_id=file.record_id, file_id=file.id
-        )
+        return "stl", download_url
 
     # Video preview, which just returns the download link of the file.
     if file.magic_mimetype == "video/mp4":
-        return "video", url_for(
-            "api.download_file", record_id=file.record_id, file_id=file.id
-        )
+        return "video", download_url
 
     # Workflow preview, which just returns the download link of the file.
     if file.magic_mimetype == const.MIMETYPE_FLOW:
-        return "workflow", url_for(
-            "api.download_file", record_id=file.record_id, file_id=file.id
-        )
+        return "workflow", download_url
+
+    # XYZ preview, which just returns the download link of the file.
+    if file.magic_mimetype == XYZ_MIMETYPE or (
+        is_text_based and file.mimetype == XYZ_MIMETYPE
+    ):
+        return "xyz", download_url
 
     return None
 

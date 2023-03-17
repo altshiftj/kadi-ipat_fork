@@ -534,7 +534,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         description="",
         storage=None,
         checksum=None,
-        mimetype=const.MIMETYPE_DEFAULT,
+        mimetype=const.MIMETYPE_BINARY,
         magic_mimetype=None,
         state=FileState.INACTIVE,
     ):
@@ -738,7 +738,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         chunk_count=None,
         checksum=None,
         calculated_checksum=None,
-        mimetype=const.MIMETYPE_DEFAULT,
+        mimetype=const.MIMETYPE_BINARY,
         state=UploadState.ACTIVE,
     ):
         """Create a new upload and add it to the database session.
@@ -992,12 +992,12 @@ class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
         :param type: (optional) The type of the temporary file.
         :param mimetype: (optional) The MIME type of the temporary file. Defaults to a
             MIME type based on the filename or the default MIME type as defined in
-            :const:`kadi.lib.constants.MIMETYPE_DEFAULT` if it cannot be guessed.
+            :const:`kadi.lib.constants.MIMETYPE_BINARY` if it cannot be guessed.
         :param state: (optional) The state of the temporary file.
         :return: The new :class:`TemporaryFile` object.
         """
         if mimetype is None:
-            mimetype = guess_type(name)[0] or const.MIMETYPE_DEFAULT
+            mimetype = guess_type(name)[0] or const.MIMETYPE_BINARY
 
         temporary_file = cls(
             creator=creator,

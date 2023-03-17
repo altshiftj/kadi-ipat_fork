@@ -46,18 +46,19 @@
 <div v-if="previewData.type === 'markdown'">
   <markdown-viewer :lines="previewData.data.lines" :encoding="previewData.data.encoding"></markdown-viewer>
 </div>
+<div v-if="['obj', 'stl', 'xyz'].includes(previewData.type)">
+  <model-viewer :type="previewData.type"
+                :model-url="previewData.data"
+                :file-size="{{ file.size }}"
+                :max-file-size="{{ config['PREVIEW_MAX_SIZE'] }}">
+  </model-viewer>
+</div>
 <div v-if="previewData.type === 'pdf'">
   <builtin-viewer :preview-type="previewData.type"
                   :url="previewData.data"
                   :file-size="{{ file.size }}"
                   :max-file-size="{{ config['PREVIEW_MAX_SIZE'] }}">
   </builtin-viewer>
-</div>
-<div v-if="previewData.type === 'stl'">
-  <stl-viewer :model-url="previewData.data"
-              :file-size="{{ file.size }}"
-              :max-file-size="{{ config['PREVIEW_MAX_SIZE'] }}">
-  </stl-viewer>
 </div>
 <div v-if="previewData.type === 'video'">
   <video class="w-100" preload="metadata" controls :src="previewData.data"></video>

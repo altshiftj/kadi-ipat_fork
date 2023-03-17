@@ -304,7 +304,7 @@ class LocalStorage(BaseStorage):
         try:
             mimetype = magic.from_file(filepath, mime=True)
         except:
-            return const.MIMETYPE_DEFAULT
+            return const.MIMETYPE_BINARY
 
         # Check some common interchangeable MIME types and return the recommended one,
         # if applicable.

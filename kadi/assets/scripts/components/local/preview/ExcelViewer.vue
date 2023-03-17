@@ -115,7 +115,7 @@ export default {
             this.loadSheet(this.sheetNames[0]);
           } catch (error) {
             console.error(error);
-            kadi.base.flashDanger('Error parsing workbook.');
+            kadi.base.flashDanger($t('Error parsing workbook.'));
           }
         })
         .catch((error) => kadi.base.flashDanger($t('Error loading workbook.'), {request: error.request}))

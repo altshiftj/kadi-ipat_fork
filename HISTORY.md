@@ -6,6 +6,7 @@
 
 * Added a configuration reference as well as basic setup instructions for
   Shibboleth authentication to the documentation.
+* Added previews for OBJ and XYZ files.
 
 **Changes**
 

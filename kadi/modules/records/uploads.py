@@ -256,7 +256,7 @@ def complete_file_upload(upload):
         # filename and fall back to the magic MIME type.
         mimetype = upload.mimetype
 
-        if mimetype == const.MIMETYPE_DEFAULT:
+        if mimetype == const.MIMETYPE_BINARY:
             if custom_mimetype is not None:
                 mimetype = custom_mimetype
             else:

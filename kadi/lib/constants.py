@@ -120,12 +120,12 @@ LOCALE_DEFAULT = "en"
 LOCALE_PARAM_NAME = "locale"
 
 
+# Default MIME type for unspecified binary files.
+MIMETYPE_BINARY = "application/octet-stream"
 # Preferred MIME type for CSV files.
 MIMETYPE_CSV = "text/csv"
 # Custom MIME type for dashboard files.
 MIMETYPE_DASHBOARD = "application/x-dashboard+json"
-# Default MIME type for unspecified binary files.
-MIMETYPE_DEFAULT = "application/octet-stream"
 # Custom MIME type for flow files to define workflows.
 MIMETYPE_FLOW = "application/x-flow+json"
 # Preferred MIME type for JSON files.
