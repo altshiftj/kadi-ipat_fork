@@ -238,7 +238,7 @@ export default {
       }
     }
 
-    // Skip the first potential change.
+    // Skip first potential change.
     this.$nextTick(() => this.initialized = true);
   },
 };

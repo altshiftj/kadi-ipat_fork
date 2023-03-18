@@ -36,7 +36,7 @@
               {{ $t('Details') }}
             </collapse-item>
           </div>
-          <div class="collapse" :id="`${entry.id}-details`">
+          <div :id="`${entry.id}-details`">
             <div class="card card-body py-2 my-2" v-if="entry.meta">
               <strong>{{ $t('Object info') }}</strong>
               <hr class="my-1">
@@ -55,7 +55,7 @@
             </div>
           </div>
           <div v-if="entry.is_group">
-            <hdf-viewer class="collapse show" :id="entry.id" :entries="entry.children" :depth="depth + 1"></hdf-viewer>
+            <hdf-viewer :id="entry.id" :entries="entry.children" :depth="depth + 1"></hdf-viewer>
           </div>
         </li>
       </ul>

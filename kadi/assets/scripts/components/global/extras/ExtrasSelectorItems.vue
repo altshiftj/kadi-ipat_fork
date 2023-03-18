@@ -38,7 +38,7 @@
           <small class="text-muted ml-4 ml-md-0">{{ extra.type | prettyTypeName | capitalize }}</small>
         </div>
       </div>
-      <div class="collapse" :id="extra.id" v-if="kadi.utils.isNestedType(extra.type)">
+      <div :id="extra.id" v-if="kadi.utils.isNestedType(extra.type)">
         <extras-selector-items class="border-dotted pl-5 ml-2" :extras="extra.value"></extras-selector-items>
       </div>
     </div>
@@ -61,16 +61,13 @@ export default {
     extras: Array,
   },
   methods: {
-    checkExtra(extra, checked, disable = false) {
-      let extras = extra;
-      if (!kadi.utils.isArray(extras)) {
-        extras = [extras];
-      }
+    checkExtra(extra, checked, disabled = false) {
+      const extras = kadi.utils.asArray(extra);
 
       extras.forEach((extra) => {
         extra.checked = checked;
 
-        if (disable) {
+        if (disabled) {
           extra.disabled = extra.checked;
         }
         if (kadi.utils.isNestedType(extra.type)) {

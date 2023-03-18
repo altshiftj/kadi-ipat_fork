@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <a tabindex="-1" data-toggle="collapse" :href="id" @click="collapseItem">
+  <a href="#" tabindex="-1" @click.prevent="collapseItem">
     <i :class="iconClass"></i>
     <slot>{{ collapseText }}</slot>
   </a>
@@ -23,11 +23,9 @@
 export default {
   data() {
     return {
-      // Note that no collapsing is actually done based on this initial value in order to prevent unnecessary collapse
-      // animations when loading pages. While icon and collapse text are effected, the collapsible content is not and
-      // should be initialized accordingly using the 'show' class.
+      initialized: false,
       isCollapsed_: this.isCollapsed,
-      cooldownHandle: null,
+      prevDisplay: 'block',
     };
   },
   props: {
@@ -55,6 +53,10 @@ export default {
   },
   watch: {
     isCollapsed() {
+      if (this.isCollapsed_ === this.isCollapsed) {
+        return;
+      }
+
       if (this.isCollapsed) {
         this.collapseItem('hide');
       } else {
@@ -64,31 +66,40 @@ export default {
   },
   methods: {
     collapseItem(collapse = null) {
-      if (this.cooldownHandle !== null) {
-        return;
-      }
-
-      // Modifying an outside element like this is not very pretty, but much easier in this case. Note that the
-      // collapsible element should at least include the 'collapse' class and potentially the 'show' class as well.
-      const collapseElem = $(`#${this.id}`);
-
       if (collapse === 'hide') {
         this.isCollapsed_ = true;
-        collapseElem.collapse(collapse);
       } else if (collapse === 'show') {
         this.isCollapsed_ = false;
-        collapseElem.collapse(collapse);
       } else {
         this.isCollapsed_ = !this.isCollapsed_;
-        collapseElem.collapse('toggle');
       }
 
-      this.$emit('collapse', this.isCollapsed_);
+      const collapseElem = document.getElementById(this.id);
+      const display = collapseElem.style.display;
 
-      this.cooldownHandle = window.setTimeout(() => {
-        this.cooldownHandle = null;
-      }, 400);
+      if (display && display !== 'none') {
+        this.prevDisplay = display;
+      }
+
+      if (this.isCollapsed_) {
+        collapseElem.style.display = 'none';
+      } else {
+        collapseElem.style.display = this.prevDisplay;
+      }
+
+      if (this.initialized) {
+        this.$emit('collapse', this.isCollapsed_);
+      }
     },
+  },
+  mounted() {
+    if (this.isCollapsed_) {
+      this.collapseItem('hide');
+    } else {
+      this.collapseItem('show');
+    }
+
+    this.initialized = true;
   },
 };
 </script>

@@ -70,7 +70,7 @@
         </div>
       </div>
     </div>
-    <div :id="id" class="collapse show mt-2">
+    <div :id="id" class="mt-2">
       <div class="content p-1" v-show="!showTree">
         <extras-editor-items :extras="extras"
                              :show-validation="showValidation"

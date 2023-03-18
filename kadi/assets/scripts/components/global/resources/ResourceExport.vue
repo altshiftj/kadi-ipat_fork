@@ -38,7 +38,7 @@
         </collapse-item>
       </div>
     </div>
-    <div class="collapse mb-4" :id="`collapse-${suffix}`" v-if="isCustomizable">
+    <div class="mb-4" :id="`collapse-${suffix}`" v-if="isCustomizable">
       <strong>{{ $t('Export data to exclude') }}</strong>
       <div class="card mt-1">
         <div class="card-body">

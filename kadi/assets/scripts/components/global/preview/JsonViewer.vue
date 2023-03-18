@@ -26,7 +26,7 @@
                 <pre class="d-inline">{{ index_or_key }}</pre>
               </strong>
             </collapse-item>
-            <json-viewer class="collapse show ml-4" :id="item.id" :json="item.value" :is-nested="true"></json-viewer>
+            <json-viewer class="ml-4" :id="item.id" :json="item.value" :is-nested="true"></json-viewer>
           </div>
           <div v-else>
             <strong>

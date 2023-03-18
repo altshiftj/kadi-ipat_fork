@@ -23,13 +23,11 @@
           <div class="mb-3">
             <button type="button"
                     class="btn btn-link text-muted p-0 mr-2"
-                    :disabled="isCollapsing"
                     @click.prevent="collapseExtras(extras_, true)">
               <i class="fa-solid fa-square-minus"></i> {{ $t('Collapse all') }}
             </button>
             <button type="button"
                     class="btn btn-link text-muted p-0"
-                    :disabled="isCollapsing"
                     @click.prevent="collapseExtras(extras_, false)">
               <i class="fa-solid fa-square-plus"></i> {{ $t('Expand all') }}
             </button>
@@ -126,7 +124,7 @@
           </div>
         </div>
         <div v-if="kadi.utils.isNestedType(extra.type) && extra.value.length > 0">
-          <div :id="extra.id" class="collapse show">
+          <div :id="extra.id">
             <extras-viewer :extras="extra.value"
                            :edit-endpoint="editEndpoint"
                            :nested-type="extra.type"
@@ -164,7 +162,6 @@ export default {
   data() {
     return {
       extras_: this.extras,
-      isCollapsing: false,
       validationKeys: {
         required: $t('Required'),
         options: $t('Options'),
@@ -224,10 +221,7 @@ export default {
       });
     },
     collapseExtras(extras, collapse) {
-      this.isCollapsing = true;
       this.visitExtras(extras, (extra) => extra.isCollapsed = collapse);
-      // Take the collapse cooldown into account.
-      window.setTimeout(() => this.isCollapsing = false, 400);
     },
     getEditLink(extra, index) {
       const url = new URL(this.editEndpoint);

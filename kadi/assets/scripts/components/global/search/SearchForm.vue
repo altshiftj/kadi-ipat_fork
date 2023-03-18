@@ -14,7 +14,7 @@
 
 <template>
   <div>
-    <div class="mb-4 collapse" :id="extrasId" :class="{'show': showExtrasSearch}" v-if="extrasSearch">
+    <div class="mb-4" :id="extrasId" v-if="extrasSearch">
       <search-extras :query-string="extras" @change="extras = $event" @search="search"></search-extras>
     </div>
     <div class="form-row">
@@ -91,7 +91,6 @@ export default {
       extrasId: kadi.utils.randomAlnum(),
       extrasSearchActive: false,
       prevExtrasSearchActive: false,
-      showExtrasSearch: false,
       initialized: false,
     };
   },
@@ -152,7 +151,7 @@ export default {
     if (kadi.utils.hasSearchParam(this.extrasParam)) {
       this.extras = kadi.utils.getSearchParam(this.extrasParam);
       this.prevExtras = this.extras;
-      this.prevExtrasSearchActive = this.extrasSearchActive = this.showExtrasSearch = true;
+      this.prevExtrasSearchActive = this.extrasSearchActive = true;
     }
 
     if (kadi.utils.hasSearchParam(this.sortParam)) {

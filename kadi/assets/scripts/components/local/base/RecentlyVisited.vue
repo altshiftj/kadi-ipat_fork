@@ -22,7 +22,7 @@
         <strong>{{ $t('Recently visited') }}</strong>
       </collapse-item>
     </div>
-    <div class="card-body collapse items" :id="id" ref="body">
+    <div class="card-body items" :id="id">
       <div class="list-group list-group-flush">
         <div class="list-group-item list-group-item-action" v-for="item in items" :key="item.id">
           <a class="text-default stretched-link wb-break-all" :href="item.endpoint">
@@ -172,11 +172,6 @@ export default {
         }
       } catch {
         this.clearItems();
-      }
-
-      if (!this.collapsed) {
-        // Append this class manually once, as it is handled by the collapse item component afterwards.
-        this.$refs.body.classList.add('show');
       }
 
       this.initialized = true;

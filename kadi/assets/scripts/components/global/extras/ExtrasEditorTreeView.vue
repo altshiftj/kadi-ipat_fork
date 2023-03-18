@@ -32,9 +32,7 @@
           <small class="text-muted">{{ extra.type.value | prettyTypeName | capitalize }}</small>
         </div>
       </div>
-      <div class="border-dotted pl-4 ml-1 collapse show"
-           :id="extra.id"
-           v-if="kadi.utils.isNestedType(extra.type.value)">
+      <div class="border-dotted pl-4 ml-1" :id="extra.id" v-if="kadi.utils.isNestedType(extra.type.value)">
         <extras-editor-tree-view :extras="extra.value.value" @focus-extra="focusExtra"></extras-editor-tree-view>
       </div>
     </div>

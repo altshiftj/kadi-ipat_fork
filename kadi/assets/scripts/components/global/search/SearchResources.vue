@@ -76,7 +76,7 @@
               </div>
             </div>
           </a>
-          <div class="collapse mt-3" :id="`extras-${resource.id}`" v-if="hasExtras(resource)">
+          <div class="mt-3" :id="`extras-${resource.id}`" v-if="hasExtras(resource)">
             <extras-viewer :extras="resource.extras" :show-collapse="false" v-if="renderedExtras[resource.id]">
             </extras-viewer>
           </div>
