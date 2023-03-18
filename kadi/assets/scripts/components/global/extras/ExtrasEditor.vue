@@ -19,7 +19,7 @@
         <collapse-item class="text-default" :id="id">{{ label }}</collapse-item>
       </div>
       <div class="col-xl-9 d-xl-flex justify-content-end">
-        <div class="btn-toolbar btn-group-sm">
+        <div class="btn-group-sm">
           <button type="button"
                   class="btn btn-link text-primary"
                   tabindex="-1"

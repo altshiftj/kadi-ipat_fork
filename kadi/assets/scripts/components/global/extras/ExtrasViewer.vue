@@ -20,14 +20,14 @@
           <slot></slot>
         </div>
         <div class="col-md-6 d-md-flex justify-content-end" v-if="showCollapse && hasNestedType">
-          <div class="mb-3">
+          <div class="btn-group-sm mb-2">
             <button type="button"
-                    class="btn btn-link text-muted p-0 mr-2"
+                    class="btn btn-link text-primary"
                     @click.prevent="collapseExtras(extras_, true)">
               <i class="fa-solid fa-square-minus"></i> {{ $t('Collapse all') }}
             </button>
             <button type="button"
-                    class="btn btn-link text-muted p-0"
+                    class="btn btn-link text-primary"
                     @click.prevent="collapseExtras(extras_, false)">
               <i class="fa-solid fa-square-plus"></i> {{ $t('Expand all') }}
             </button>
@@ -77,16 +77,14 @@
           </div>
           <!-- Type. -->
           <div class="col-md-2 d-md-flex justify-content-end">
-            <small class="text-muted mr-3">
-              {{ extra.type | prettyTypeName | capitalize }}
-            </small>
+            <small class="text-muted mr-3">{{ extra.type | prettyTypeName | capitalize }}</small>
           </div>
           <!-- Edit link and additional information toggle. -->
           <div class="col-md-1 d-md-flex justify-content-end">
             <button type="button"
                     class="float-md-right mr-3 mr-md-0"
                     :title="$t('Toggle additional information')"
-                    :class="toolbarBtnClasses"
+                    :class="btnClasses"
                     @click="extra.showDetails = !extra.showDetails"
                     v-if="extra.term || extra.validation">
               <i class="fa-solid fa-angle-up" v-if="extra.showDetails"></i>
@@ -95,7 +93,7 @@
               <br>
             </button>
             <a :title="$t('Edit extra')"
-               :class="toolbarBtnClasses"
+               :class="btnClasses"
                :href="getEditLink(extra, index)"
                v-if="editEndpoint">
               <i class="fa-solid fa-pencil"></i>
@@ -104,11 +102,11 @@
           </div>
         </div>
         <div v-if="extra.showDetails">
-          <div class="card card-body bg-light text-muted py-1 px-2 my-1 mr-2">
+          <div class="card card-body bg-light py-1 px-2 my-1 mr-2">
             <div class="row my-2 my-sm-0" v-if="extra.term">
               <small class="col-sm-4">{{ $t('Term IRI') }}</small>
               <small class="col-sm-8">
-                <a class="text-muted" target="_blank" rel="noopener noreferrer" :href="extra.term">
+                <a class="text-primary" target="_blank" rel="noopener noreferrer" :href="extra.term">
                   <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>
                   <strong>{{ extra.term }}</strong>
                 </a>
@@ -150,10 +148,6 @@
     border-bottom-right-radius: 0;
     border-top-right-radius: 0;
   }
-}
-
-.text-toolbar {
-  color: lighten(#95a5a6, 15%);
 }
 </style>
 
@@ -198,8 +192,8 @@ export default {
     },
   },
   computed: {
-    toolbarBtnClasses() {
-      return 'btn btn-sm text-toolbar py-0 px-0 px-md-2 mr-1';
+    btnClasses() {
+      return 'btn btn-sm text-muted py-0 px-0 px-md-2 mr-1';
     },
     hasNestedType() {
       for (const extra of this.extras_) {

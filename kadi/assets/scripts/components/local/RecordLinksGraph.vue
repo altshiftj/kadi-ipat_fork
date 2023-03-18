@@ -23,7 +23,7 @@
               @click="depth--">
         <i class="fa-solid fa-angle-left"></i>
       </button>
-      <strong class="text-muted">{{ $t('Link depth:') }} {{ depth }}</strong>
+      <strong>{{ $t('Link depth:') }} {{ depth }}</strong>
       <button type="button"
               :title="$t('Increase link depth')"
               :class="toolbarBtnClasses"
@@ -119,7 +119,7 @@ export default {
   },
   computed: {
     toolbarBtnClasses() {
-      return 'btn btn-link text-muted';
+      return 'btn btn-link text-primary';
     },
   },
   watch: {

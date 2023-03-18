@@ -26,20 +26,20 @@
       <div v-else>
         <div class="toolbar mr-1" v-if="!loading">
           <button type="button"
-                  class="btn btn-link text-muted"
+                  class="btn btn-link text-primary"
                   :title="$t('Toggle wireframe')"
                   @click="toggleWireframe"
                   v-if="material !== null">
             <i class="fa-solid fa-cube"></i>
           </button>
           <button type="button"
-                  class="btn btn-link text-muted"
+                  class="btn btn-link text-primary"
                   :title="$t('Reset view')"
                   @click="resetView">
             <i class="fa-solid fa-eye"></i>
           </button>
           <button type="button"
-                  class="btn btn-link text-muted"
+                  class="btn btn-link text-primary"
                   :title="$t('Toggle fullscreen')"
                   @click="toggleFullscreen">
             <i class="fa-solid fa-expand"></i>

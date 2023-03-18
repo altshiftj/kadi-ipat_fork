@@ -171,7 +171,7 @@ export default {
   },
   computed: {
     toolbarBtnClasses() {
-      return 'btn btn-link text-muted';
+      return 'btn btn-link text-primary';
     },
   },
   watch: {
