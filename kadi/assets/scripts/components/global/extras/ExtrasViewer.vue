@@ -14,31 +14,42 @@
 
 <template>
   <div>
-    <div v-if="!nestedType">
-      <div class="row">
-        <div class="col-md-6">
-          <slot></slot>
-        </div>
-        <div class="col-md-6 d-md-flex justify-content-end" v-if="showCollapse && hasNestedType">
-          <div class="btn-group-sm mb-2">
-            <button type="button"
-                    class="btn btn-link text-primary"
-                    @click.prevent="collapseExtras(extras_, true)">
-              <i class="fa-solid fa-square-minus"></i> {{ $t('Collapse all') }}
-            </button>
-            <button type="button"
-                    class="btn btn-link text-primary"
-                    @click.prevent="collapseExtras(extras_, false)">
-              <i class="fa-solid fa-square-plus"></i> {{ $t('Expand all') }}
-            </button>
-          </div>
+    <div class="row mb-2" v-if="!nestedType">
+      <div class="col-lg-6 mb-2 mb-lg-0">
+        <slot></slot>
+      </div>
+      <div class="col-lg-6 d-lg-flex justify-content-end" v-if="showToolbar">
+        <div class="btn-group-sm">
+          <button type="button"
+                  class="btn btn-link text-primary"
+                  @click="collapseExtras(true)"
+                  v-if="hasNestedType">
+            <i class="fa-solid fa-square-minus"></i> {{ $t('Collapse all') }}
+          </button>
+          <button type="button"
+                  class="btn btn-link text-primary"
+                  @click="collapseExtras(false)"
+                  v-if="hasNestedType">
+            <i class="fa-solid fa-square-plus"></i> {{ $t('Expand all') }}
+          </button>
+          <button type="button"
+                  class="btn btn-link text-primary"
+                  @click="hideNullValues_ = !hideNullValues_"
+                  v-if="hasNullValues">
+            <span v-if="hideNullValues_">
+              <i class="fa-solid fa-eye"></i> {{ $t('Show null values') }}
+            </span>
+            <span v-else>
+              <i class="fa-solid fa-eye-slash"></i> {{ $t('Hide null values') }}
+            </span>
+          </button>
         </div>
       </div>
     </div>
     <ul class="list-group" :class="{'mb-2': depth > 0}">
       <li class="list-group-item extra py-1 pl-3 pr-0"
           :class="{'odd': depth % 2 == 1, 'nested': depth > 0}"
-          v-for="(extra, index) in extras_"
+          v-for="(extra, index) in filteredExtras"
           :key="extra.id">
         <div class="row align-items-center"
              :class="{'mb-1': kadi.utils.isNestedType(extra.type) && extra.value.length > 0 && !extra.isCollapsed}">
@@ -127,6 +138,7 @@
                            :edit-endpoint="editEndpoint"
                            :nested-type="extra.type"
                            :nested-keys="[...nestedKeys, extra.key || index]"
+                           :hide-null-values="hideNullValues_"
                            :depth="depth + 1">
             </extras-viewer>
           </div>
@@ -156,6 +168,8 @@ export default {
   data() {
     return {
       extras_: this.extras,
+      hasNullValues: false,
+      hideNullValues_: this.hideNullValues,
       validationKeys: {
         required: $t('Required'),
         options: $t('Options'),
@@ -169,11 +183,11 @@ export default {
       type: String,
       default: null,
     },
-    editParam: {
+    editQueryParam: {
       type: String,
       default: 'key',
     },
-    showCollapse: {
+    showToolbar: {
       type: Boolean,
       default: true,
     },
@@ -185,6 +199,10 @@ export default {
     nestedKeys: {
       type: Array,
       default: () => [],
+    },
+    hideNullValues: {
+      type: Boolean,
+      default: false,
     },
     depth: {
       type: Number,
@@ -203,6 +221,22 @@ export default {
       }
       return false;
     },
+    filteredExtras() {
+      const extras = [];
+
+      for (const extra of this.extras_) {
+        if (!extra.isNull || !this.hideNullValues_) {
+          extras.push(extra);
+        }
+      }
+
+      return extras;
+    },
+  },
+  watch: {
+    hideNullValues() {
+      this.hideNullValues_ = this.hideNullValues;
+    },
   },
   methods: {
     visitExtras(extras, callback) {
@@ -214,28 +248,48 @@ export default {
         }
       });
     },
-    collapseExtras(extras, collapse) {
-      this.visitExtras(extras, (extra) => extra.isCollapsed = collapse);
+    collapseExtras(collapse) {
+      this.visitExtras(this.extras_, (extra) => extra.isCollapsed = collapse);
     },
     getEditLink(extra, index) {
       const url = new URL(this.editEndpoint);
       const searchParams = new URLSearchParams(url.search);
 
       for (const key of this.nestedKeys) {
-        searchParams.append(this.editParam, key);
+        searchParams.append(this.editQueryParam, key);
       }
-      searchParams.append(this.editParam, extra.key || index);
+      searchParams.append(this.editQueryParam, extra.key || index);
 
       url.search = searchParams;
       return url.toString();
     },
+    isNull(extra) {
+      if (kadi.utils.isNestedType(extra.type)) {
+        for (const _extra of extra.value) {
+          if (!this.isNull(_extra)) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      return extra.value === null;
+    },
   },
   created() {
-    this.visitExtras(this.extras_, (extra) => {
-      extra.id = kadi.utils.randomAlnum();
-      this.$set(extra, 'showDetails', false);
-      this.$set(extra, 'isCollapsed', false);
-    });
+    if (!this.nestedType) {
+      this.visitExtras(this.extras_, (extra) => {
+        extra.id = kadi.utils.randomAlnum();
+        extra.isNull = this.isNull(extra);
+
+        if (extra.isNull && !this.hasNullValues) {
+          this.hasNullValues = true;
+        }
+
+        this.$set(extra, 'showDetails', false);
+        this.$set(extra, 'isCollapsed', false);
+      });
+    }
   },
 };
 </script>

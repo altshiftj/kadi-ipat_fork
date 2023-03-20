@@ -127,10 +127,8 @@
                  {% endif %}
                  :extras="{{ record.extras | tojson_escaped }}">
 {% endif %}
-    <p>
-      <strong>{% trans %}Extra metadata{% endtrans %}</strong>
-      <span class="badge badge-pill badge-light text-muted border border-muted">{{ len(record.extras) }}</span>
-    </p>
+    <strong>{% trans %}Extra metadata{% endtrans %}</strong>
+    <span class="badge badge-pill badge-light text-muted border border-muted">{{ len(record.extras) }}</span>
 {% if record.extras %}
   </extras-viewer>
 {% else %}

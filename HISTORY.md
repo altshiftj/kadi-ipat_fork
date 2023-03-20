@@ -7,6 +7,7 @@
 * Added a configuration reference as well as basic setup instructions for
   Shibboleth authentication to the documentation.
 * Added previews for OBJ and XYZ files.
+* Added a toggle to hide `null` values in the generic record metadata viewer.
 
 **Changes**
 

@@ -61,10 +61,11 @@
                   :title="$t('Toggle validation')"
                   @click="showValidation = !showValidation"
                   v-if="!isTemplate">
-            <span>
-              <i class="fa-solid fa-eye" v-if="!showValidation"></i>
-              <i class="fa-solid fa-eye-slash" v-else></i>
-              {{ $t('Validation') }}
+            <span v-if="!showValidation">
+              <i class="fa-solid fa-eye"></i> {{ $t('Show validation') }}
+            </span>
+            <span v-else>
+              <i class="fa-solid fa-eye-slash"></i> {{ $t('Hide validation') }}
             </span>
           </button>
         </div>

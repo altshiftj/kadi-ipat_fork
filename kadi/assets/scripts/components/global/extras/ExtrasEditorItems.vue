@@ -42,7 +42,10 @@
     </div>
     <div class="form-row align-items-center mr-0">
       <div class="col-xl-3">
-        <button type="button" class="btn btn-link text-muted p-0" tabindex="-1" @click="addExtra(null, null, true)">
+        <button type="button"
+                class="btn btn-sm btn-link text-primary p-0"
+                tabindex="-1"
+                @click="addExtra(null, null, true)">
           <i class="fa-solid fa-plus mr-1"></i> {{ $t('Add extra') }}
         </button>
       </div>
