@@ -14,4 +14,4 @@
 from celery import Celery
 
 
-celery = Celery()
+celery = Celery("kadi")
