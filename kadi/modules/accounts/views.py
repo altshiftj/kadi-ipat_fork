@@ -113,7 +113,10 @@ def login_with_provider(provider):
 
 
 def _login_local(provider, form, next_url):
-    if form.validate_on_submit():
+    if request.method == "GET":
+        return redirect(url_for("accounts.login", tab=provider))
+
+    if form.validate():
         user_info = LocalProvider.authenticate(
             username=form.username.data, password=form.password.data
         )
@@ -131,7 +134,10 @@ def _login_local(provider, form, next_url):
 
 
 def _login_ldap(provider, form, next_url):
-    if form.validate_on_submit():
+    if request.method == "GET":
+        return redirect(url_for("accounts.login", tab=provider))
+
+    if form.validate():
         user_info = LDAPProvider.authenticate(
             username=form.username.data, password=form.password.data
         )

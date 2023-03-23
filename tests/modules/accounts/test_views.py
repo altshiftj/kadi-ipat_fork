@@ -41,7 +41,7 @@ def test_login_with_provider_local(client, dummy_user, request_context):
     response = client.get(endpoint)
 
     check_view_response(response, status_code=302)
-    assert response.location == url_for("accounts.login", next=next_url, tab=provider)
+    assert response.location == url_for("accounts.login", tab=provider)
 
     with client:
         # The current user is only available here because of the dummy request context.
@@ -68,7 +68,7 @@ def test_login_with_provider_ldap(client, request_context):
     response = client.get(endpoint)
 
     check_view_response(response, status_code=302)
-    assert response.location == url_for("accounts.login", next=next_url, tab=provider)
+    assert response.location == url_for("accounts.login", tab=provider)
 
     with client:
         assert not current_user.is_authenticated
