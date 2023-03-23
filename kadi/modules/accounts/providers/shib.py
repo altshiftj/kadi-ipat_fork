@@ -39,6 +39,7 @@ class ShibProvider(BaseProvider):
         defaults = {
             "title": _l("Login with Shibboleth"),
             "default_system_role": "member",
+            "activate_users": True,
             "idps": [],
             "env_encoding": "latin-1",
             "multivalue_separator": ";",
@@ -288,9 +289,12 @@ class ShibProvider(BaseProvider):
         system_role = (
             system_role if system_role is not None else config["default_system_role"]
         )
+        activate_user = config["activate_users"]
+
         return cls.create_identity(
-            system_role=system_role,
             identity_model=ShibIdentity,
+            system_role=system_role,
+            activate_user=activate_user,
             apply_role_rules=apply_role_rules,
             username=username,
             email=email,

@@ -97,9 +97,9 @@ def sysadmin(user_id):
         echo(f"  * {identity!r}")
 
     if user.is_sysadmin:
-        prompt = "\nDo you want to remove this user as a system administrator?"
+        prompt = "\nDo you want to remove this user as a sysadmin?"
     else:
-        prompt = "\nDo you want to set this user as a system administrator?"
+        prompt = "\nDo you want to set this user as a sysadmin?"
 
     if click.confirm(prompt):
         user.is_sysadmin = not user.is_sysadmin

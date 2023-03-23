@@ -119,11 +119,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     """
 
     email_is_private = db.Column(db.Boolean, default=True, nullable=False)
-    """Flag indicating whether a user's email address is private.
-
-    A private email is only visible to the user themselves, while a public one is
-    visible to every logged-in user.
-    """
+    """Flag indicating whether a user's email address is private for other users."""
 
     new_user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
     """Points to a new user ID when the user was merged with another one."""
@@ -132,11 +128,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     """Points to the ID of the latest identity the user logged in with."""
 
     is_sysadmin = db.Column(db.Boolean, default=False, nullable=False)
-    """Flag indicating whether a user is a system administrator.
-
-    System administrators are allowed to perform certain administrative actions
-    separately from any permissions.
-    """
+    """Flag indicating whether a user is a sysadmin."""
 
     legals_accepted = db.Column(UTCDateTime, nullable=True)
     """Flag indicating if and when a user accepted the legal notices, if configured."""

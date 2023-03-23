@@ -38,6 +38,7 @@ class LDAPProvider(BaseProvider):
         defaults = {
             "title": _l("Login with LDAP"),
             "default_system_role": "member",
+            "activate_users": True,
             "active_directory": False,
             "host": "",
             "port": 389,
@@ -142,9 +143,12 @@ class LDAPProvider(BaseProvider):
         system_role = (
             system_role if system_role is not None else config["default_system_role"]
         )
+        activate_user = config["activate_users"]
+
         return cls.create_identity(
-            system_role=system_role,
             identity_model=LDAPIdentity,
+            system_role=system_role,
+            activate_user=activate_user,
             apply_role_rules=apply_role_rules,
             username=username,
             email=email,

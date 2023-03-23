@@ -10,6 +10,8 @@
 * Added a toggle to hide `null` values in the generic record metadata viewer.
 * User identities retrieved via the API now include an `email_confirmed`
   property, which is only returned if the email address itself is returned.
+* Added a configuration option to all existing authentication providers to
+  require manual activation of newly registered user accounts.
 
 **Changes**
 

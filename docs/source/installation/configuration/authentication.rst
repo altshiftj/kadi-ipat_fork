@@ -24,8 +24,9 @@ This section explains all configuration related to user authentication.
         ]
 
 .. tip::
-    :ref:`Sysadmins <installation-configuration-sysadmins>` can also manage some aspects
-    regarding existing users via the graphical sysadmin interface.
+    :ref:`Sysadmins <installation-configuration-sysadmins>` can also manage various
+    aspects regarding existing users via the graphical sysadmin interface, e.g.
+    activating or deactivating individual user accounts.
 
 Provider configuration
 ----------------------
@@ -54,6 +55,9 @@ addresses of local accounts are not confirmed by default.
         # The default system role of newly registered users. One of "admin", "member" or
         # "guest".
         "default_system_role": "member",
+        # Whether newly registered users are automatically activated or require manual
+        # activation by a sysadmin.
+        "activate_users": True,
         # Whether to allow users that can access the website of Kadi4Mat to register
         # their own local accounts by specifying their desired username, display name,
         # email address and password.
@@ -94,6 +98,9 @@ through |kadi|. Email addresses of LDAP accounts are confirmed by default.
         # The default system role of newly registered users. One of "admin", "member" or
         # "guest".
         "default_system_role": "member",
+        # Whether newly registered users are automatically activated or require manual
+        # activation by a sysadmin.
+        "activate_users": True,
         # Whether the LDAP server is an Active Directory.
         "active_directory": False,
         # The IP or hostname of the LDAP server.
@@ -200,6 +207,9 @@ organizations, such as the `DFN-AAI <https://doku.tid.dfn.de>`__ or the `SWITCHa
         # The default system role of newly registered users. One of "admin", "member" or
         # "guest".
         "default_system_role": "member",
+        # Whether newly registered users are automatically activated or require manual
+        # activation by a sysadmin.
+        "activate_users": True,
         # A list of valid IdPs. Each IdP has to be specified as a dictionary containing
         # the IdP's entity ID ("entity_id") and display name ("name"), e.g.:
         # [
