@@ -54,25 +54,7 @@
         <small class="text-muted">{% trans %}Persistent ID:{% endtrans %} {{ user.id }}</small>
       </p>
 
-      {% if current_user.is_sysadmin or user == current_user or not user.email_is_private %}
-        <p>
-          {% if user.email_is_private %}
-            <tooltip-item title="{% trans %}Not publicly visible.{% endtrans %}">
-              <i class="fa-solid fa-lock"></i>
-            </tooltip-item>
-          {% endif %}
-
-          <a href="mailto:{{ user.identity.email }}">
-            <strong>{{ user.identity.email }}</strong>
-          </a>
-
-          {% if user.identity.email_confirmed %}
-            <span class="badge badge-light border border-muted font-weight-normal">
-              {% trans %}Confirmed{% endtrans %}
-            </span>
-          {% endif %}
-        </p>
-      {% endif %}
+      {% snippet "view_user_email", _module="accounts", user=user, identity=user.identity %}
 
       <div class="my-5">
         {% if user.about %}
@@ -93,16 +75,22 @@
 
       {% if user.identities.count() > 1 %}
         <hr>
-        <div class="mb-2">{% trans %}Also known as:{% endtrans %}</div>
+        <div class="mb-2">
+          <strong>{% trans %}Also known as:{% endtrans %}</strong>
+        </div>
         <ul class="list-group">
           {% for identity in user.identities %}
             {% if identity != user.identity %}
               <li class="list-group-item py-2">
-                <div class="row">
-                  <div class="col-md-4">
+                <div class="row d-flex align-items-center">
+                  <div class="col-md-4 mb-2 mb-md-0">
                     <strong>{{ identity.displayname }}</strong>
+                    <br>
+                    <small>@{{ identity.username }}</small>
                   </div>
-                  <div class="col-md-4 d-md-flex justify-content-center">@{{ identity.username }}</div>
+                  <div class="col-md-4 mb-2 mb-md-0">
+                    {% snippet "view_user_email", _module="accounts", user=user, identity=identity %}
+                  </div>
                   <div class="col-md-4 d-md-flex justify-content-end">
                     <span class="text-muted">
                       {% trans %}Account type:{% endtrans %} {{ identity.Meta.identity_type["name"] }}
