@@ -27,21 +27,21 @@ a corresponding [merge
 request](https://gitlab.com/iam-cms/kadi/-/merge_requests). Depending on the
 changes, please make sure to add appropriate tests, documentation,
 translations, etc. and add a corresponding entry to the changelog in
-`HISTORY.md` if necessary. You may also add yourself as a contributor to
-`AUTHORS.md`.
+[`HISTORY.md`](https://gitlab.com/iam-cms/kadi/-/blob/master/HISTORY.md) if
+necessary. You may also add yourself as a contributor to
+[`AUTHORS.md`](https://gitlab.com/iam-cms/kadi/-/blob/master/AUTHORS.md).
 
 ## Issues
 
 For any issues regarding Kadi4Mat (bugs, suggestions, discussions, etc.) please
 use the [issue tracker](https://gitlab.com/iam-cms/kadi/-/issues) of this
 project. Make sure to add one or more fitting labels to each issue in order to
-keep them organized. Before creating an issue, please also check whether a
+keep them organized. Before creating a new issue, please also check whether a
 similar issue is already open first. Note that creating new issues requires a
 GitLab account.
 
-For **bugs** in particular, please use the provided `Bug` template when
-creating an issue, which also adds the `Bug` label to the issue automatically.
-For **security-related** issues or concerns, please prefer contacting one of
-the current
-[maintainers](https://gitlab.com/iam-cms/kadi/-/blob/master/AUTHORS.md)
-directly rather than creating a public issue.
+For **bugs** in particular, please use the provided [`Bug`
+template](https://gitlab.com/iam-cms/kadi/-/issues/new?issuable_template=Bug)
+when creating a new issue, which also adds the `Bug` label to the issue
+automatically. For **security-related** issues or concerns, please see
+[`SECURITY.md`](https://gitlab.com/iam-cms/kadi/-/blob/master/SECURITY.md).
