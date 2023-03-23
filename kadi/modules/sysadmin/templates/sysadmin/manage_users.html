@@ -92,7 +92,8 @@
             <ul class="list-group">
               <li class="list-group-item bg-light py-2">
                 <div class="row align-items-center">
-                  <div class="col-xl-5">{% trans %}User{% endtrans %}</div>
+                  <div class="col-xl-2">{% trans %}User{% endtrans %}</div>
+                  <div class="col-xl-3">{% trans %}Email{% endtrans %}</div>
                   <div class="col-xl-2">{% trans %}System role{% endtrans %}</div>
                   <div class="col-xl-2 d-flex align-self-center">
                     <div class="form-check form-check-inline">
@@ -110,10 +111,19 @@
               </li>
               <li class="list-group-item py-2" v-for="user in props.items" :key="user.id">
                 <div class="row align-items-center">
-                  <div class="col-xl-5 mb-2 mb-xl-0">
+                  <div class="col-xl-2 mb-2 mb-xl-0">
                     <identity-popover :user="user"></identity-popover>
                     <br>
                     <small>@{$ user.identity.username $}</small>
+                  </div>
+                  <div class="col-xl-3 mb-2 mb-xl-0">
+                    <a :href="`mailto:${user.identity.email}`">
+                      <strong>{$ user.identity.email $}</strong>
+                    </a>
+                    <span class="badge badge-light border border-muted font-weight-normal"
+                          v-if="user.identity.email_confirmed">
+                      {% trans %}Confirmed{% endtrans %}
+                    </span>
                   </div>
                   <div class="col-xl-2 mb-2 mb-xl-0">
                     <select class="custom-select custom-select-sm"

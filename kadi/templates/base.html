@@ -16,7 +16,7 @@
 
 {% set user_active = current_user.is_authenticated
                      and current_user.state == UserState.ACTIVE
-                     and not current_user.needs_email_confirmation
+                     and not current_user.identity.needs_email_confirmation
                      and not current_user.needs_legals_acceptance %}
 
 {% if user_active %}

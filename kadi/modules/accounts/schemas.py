@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import has_request_context
 from flask_login import current_user
 from marshmallow import fields
 from marshmallow import post_dump
@@ -43,19 +44,40 @@ class IdentitySchema(KadiSchema):
 
     email = fields.Method("_get_email")
 
+    email_confirmed = fields.Method("_get_email_confirmed")
+
     @post_dump
     def _post_dump(self, data, **kwargs):
         if "email" in data and data["email"] is None:
             del data["email"]
 
+        if "email_confirmed" in data and data["email_confirmed"] is None:
+            del data["email_confirmed"]
+
         return data
+
+    def _has_visible_email(self, obj):
+        # If within a request context, only mark the email address as visible if the
+        # current user is a sysadmin, matches the user to be serialized or set their
+        # email to be publicly visible.
+        return not has_request_context() or (
+            current_user.is_sysadmin
+            or obj.user == current_user
+            or not obj.user.email_is_private
+        )
 
     def _get_identity_name(self, obj):
         return str(obj.Meta.identity_type["name"])
 
     def _get_email(self, obj):
-        if obj.user == current_user or not obj.user.email_is_private:
+        if self._has_visible_email(obj):
             return obj.email
+
+        return None
+
+    def _get_email_confirmed(self, obj):
+        if self._has_visible_email(obj):
+            return obj.email_confirmed
 
         return None
 

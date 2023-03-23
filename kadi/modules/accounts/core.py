@@ -107,7 +107,7 @@ def merge_users(first_user, second_user):
     # role of a resource, which should always grant all permissions anyways).
     set_system_role(first_user, old_system_role.name)
 
-    # Remove the reference to the second user's latest identity and set the ID of the
-    # first user ("new_user_id"), marking the second user as merged.
+    # Remove the reference of the second user's latest identity and set the ID of the
+    # first user as the second user's new user ID, marking the second user as merged.
     second_user.identity = None
     second_user.new_user_id = first_user.id

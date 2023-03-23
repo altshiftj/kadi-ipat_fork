@@ -281,7 +281,8 @@ def set_system_role(user, system_role):
     """Set an existing system role for a given user.
 
     :param user: The user to set the system role for.
-    :param system_role: The name of the system role to set.
+    :param system_role: The name of the system role to set as defined in
+        :const:`kadi.lib.constants.SYSTEM_ROLES`.
     :return: ``True`` if the system role was set successfully, ``False`` otherwise or if
         the given system role does not exist.
     """

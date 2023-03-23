@@ -342,7 +342,10 @@ def request_email_confirmation():
     if not LocalProvider.is_registered():
         abort(404)
 
-    if not current_user.needs_email_confirmation:
+    if (
+        current_user.identity.type != const.AUTH_PROVIDER_TYPE_LOCAL
+        or not current_user.identity.needs_email_confirmation
+    ):
         return redirect(url_for("main.index"))
 
     identity = current_user.identity
@@ -372,7 +375,7 @@ def confirm_email(token):
     if not LocalProvider.is_registered():
         abort(404)
 
-    if current_user.is_authenticated and current_user.email_confirmed:
+    if current_user.is_authenticated and current_user.identity.email_confirmed:
         return redirect(url_for("main.index"))
 
     payload = LocalIdentity.decode_email_confirmation_token(token)
@@ -383,7 +386,7 @@ def confirm_email(token):
 
     identity = LocalIdentity.query.get(payload["id"])
 
-    if identity and not identity.email_confirmed:
+    if identity is not None and not identity.email_confirmed:
         update_object(identity, email=payload["email"], email_confirmed=True)
         db.session.commit()
 

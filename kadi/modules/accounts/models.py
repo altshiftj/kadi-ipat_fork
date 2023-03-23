@@ -269,29 +269,6 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
         return self.new_user_id is not None
 
     @property
-    def email_confirmed(self):
-        """Check if a user's email address is confirmed.
-
-        This is the case if the user's latest identity is not local or if their email
-        address was confirmed explicitely.
-        """
-        return (
-            not self.identity.type == const.AUTH_PROVIDER_TYPE_LOCAL
-            or self.identity.email_confirmed
-        )
-
-    @property
-    def needs_email_confirmation(self):
-        """Check if a user needs email confirmation.
-
-        This is the case if the user's email has not yet been confirmed and email
-        confirmation is required by the local authentication provider.
-        """
-        from .providers.local import LocalProvider
-
-        return not self.email_confirmed and LocalProvider.email_confirmation_required()
-
-    @property
     def needs_legals_acceptance(self):
         """Check if a user needs to accept the legal notices.
 
@@ -401,6 +378,22 @@ class Identity(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
     __mapper_args__ = {"polymorphic_identity": "identity", "polymorphic_on": type}
 
+    @property
+    def email_confirmed(self):
+        """Check if an identity's email address is confirmed.
+
+        By default, this is assumed to be the case for all concrete identity types.
+        """
+        return True
+
+    @property
+    def needs_email_confirmation(self):
+        """Check if an identity's email address needs to be confirmed.
+
+        By default, this is assumed to not be the case for all concrete identity types.
+        """
+        return False
+
 
 class LocalIdentity(Identity):
     """Model to represent local identities."""
@@ -453,6 +446,12 @@ class LocalIdentity(Identity):
 
     email_confirmed = db.Column(db.Boolean, default=False, nullable=False)
     """Indicates whether the user's email has been confirmed or not."""
+
+    @property
+    def needs_email_confirmation(self):
+        from .providers.local import LocalProvider
+
+        return LocalProvider.email_confirmation_required() and not self.email_confirmed
 
     @staticmethod
     def _decode_token(token, token_type):

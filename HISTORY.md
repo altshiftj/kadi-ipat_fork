@@ -8,11 +8,15 @@
   Shibboleth authentication to the documentation.
 * Added previews for OBJ and XYZ files.
 * Added a toggle to hide `null` values in the generic record metadata viewer.
+* User identities retrieved via the API now include an `email_confirmed`
+  property, which is only returned if the email address itself is returned.
 
 **Changes**
 
 * Inactive users will now be redirected to a corresponding error page instead
   of being logged out automatically.
+* Email addresses of users are now always visible to sysadmins via the GUI and
+  API.
 
 **Fixes**
 

@@ -62,9 +62,10 @@ def _before_app_request():
         ]:
             return None
 
-        # Check if the current user needs email confirmation. We check this before the
-        # user state, so inactive users can still confirm their email address.
-        if current_user.needs_email_confirmation:
+        # Check if the current user's latest identity needs email confirmation. We check
+        # this before the user state, so inactive users can still confirm their email
+        # address.
+        if current_user.identity.needs_email_confirmation:
             if request.endpoint in [
                 "accounts.request_email_confirmation",
                 "accounts.confirm_email",

@@ -54,10 +54,10 @@
         <small class="text-muted">{% trans %}Persistent ID:{% endtrans %} {{ user.id }}</small>
       </p>
 
-      {% if user == current_user or not user.email_is_private %}
+      {% if current_user.is_sysadmin or user == current_user or not user.email_is_private %}
         <p>
           {% if user.email_is_private %}
-            <tooltip-item title="{% trans %}Only you can view your email address.{% endtrans %}">
+            <tooltip-item title="{% trans %}Not publicly visible.{% endtrans %}">
               <i class="fa-solid fa-lock"></i>
             </tooltip-item>
           {% endif %}
@@ -66,7 +66,7 @@
             <strong>{{ user.identity.email }}</strong>
           </a>
 
-          {% if user.email_confirmed %}
+          {% if user.identity.email_confirmed %}
             <span class="badge badge-light border border-muted font-weight-normal">
               {% trans %}Confirmed{% endtrans %}
             </span>

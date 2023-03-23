@@ -239,11 +239,11 @@ def test_confirm_email(monkeypatch, client, dummy_user):
     email = "test@example.com"
     token = dummy_user.identity.get_email_confirmation_token(email=email)
 
-    assert not dummy_user.email_confirmed
+    assert not dummy_user.identity.email_confirmed
 
     client.get(url_for("accounts.confirm_email", token=token))
 
-    assert dummy_user.email_confirmed
+    assert dummy_user.identity.email_confirmed
     assert dummy_user.identity.email == email
 
 
