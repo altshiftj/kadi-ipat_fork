@@ -468,6 +468,13 @@ def get_internal_resource_export(
             ),
         )
 
+    if export_type == "rdf":
+        return download_bytes(
+            export_func(resource, export_type, export_filter=export_filter),
+            f"{resource.identifier}.ttl",
+            as_attachment=download,
+        )
+
     if export_type == "ro-crate":
         # Check whether only the JSON-LD file should be generated for preview or the
         # complete crate.

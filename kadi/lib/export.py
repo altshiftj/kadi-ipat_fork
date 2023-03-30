@@ -16,10 +16,16 @@ import os
 from flask import current_app
 from flask_babel import gettext as _
 from fpdf import FPDF
+from rdflib import Graph
+from rdflib import Literal
+from rdflib import RDF
+from rdflib import SDO
+from rdflib import URIRef
 from zipstream import ZipStream
 
 from kadi.lib.utils import formatted_json
 from kadi.lib.utils import utcnow
+from kadi.lib.web import url_for
 
 
 class PDF(FPDF):
@@ -205,3 +211,29 @@ class ROCrate(ZipStream):
         :return: The JSON formatted string.
         """
         return formatted_json(self.metadata)
+
+
+class RDFGraph(Graph):
+    """Base RDF graph export class."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, bind_namespaces="rdflib", **kwargs)
+
+    def author_ref(self, user_data):
+        """Create an URI reference of an author.
+
+        :param user_data: The serialized data of the user, via :class:`.UserSchema`, to
+            use as an author.
+        :return: The created URI reference.
+        """
+        author_ref = URIRef(url_for("accounts.view_user", id=user_data["id"]))
+        identity_data = user_data["identity"]
+
+        self.add((author_ref, RDF.type, SDO.Person))
+        self.add((author_ref, SDO.identifier, Literal(identity_data["username"])))
+        self.add((author_ref, SDO.name, Literal(identity_data["displayname"])))
+
+        if "email" in identity_data:
+            self.add((author_ref, SDO.email, Literal(identity_data["email"])))
+
+        return author_ref

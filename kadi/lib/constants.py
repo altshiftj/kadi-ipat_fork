@@ -84,10 +84,21 @@ ENV_TESTING = "testing"
 # Currently supported export types with corresponding titles for different resources.
 EXPORT_TYPES = {
     "record": OrderedDict(
-        [("json", "JSON"), ("pdf", "PDF"), ("qr", "QR Code"), ("ro-crate", "RO-Crate")]
+        [
+            ("json", "JSON"),
+            ("pdf", "PDF"),
+            ("qr", "QR Code"),
+            ("rdf", "RDF (Turtle)"),
+            ("ro-crate", "RO-Crate"),
+        ]
     ),
     "collection": OrderedDict(
-        [("json", "JSON"), ("qr", "QR Code"), ("ro-crate", "RO-Crate")]
+        [
+            ("json", "JSON"),
+            ("qr", "QR Code"),
+            ("rdf", "RDF (Turtle)"),
+            ("ro-crate", "RO-Crate"),
+        ]
     ),
     "template": OrderedDict([("json", "JSON"), ("json-schema", "JSON Schema")]),
 }

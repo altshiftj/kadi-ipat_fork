@@ -18,11 +18,17 @@ from kadi.lib.web import url_for
 from tests.utils import check_api_response
 
 
-def _get_export_mimetype(export_type):
-    if export_type == "qr":
-        return "image/png"
-    if export_type == "ro-crate":
-        return "application/zip"
+def _get_export_mimetype(export_type, download=True):
+    if export_type == "rdf":
+        return "text/turtle; charset=utf-8"
+
+    if download:
+        if export_type == "qr":
+            return "image/png"
+        if export_type == "rdf":
+            return "text/turtle; charset=utf-8"
+        if export_type == "ro-crate":
+            return "application/zip"
 
     return const.MIMETYPE_JSON
 
@@ -45,8 +51,7 @@ def test_get_collection_export_internal(
 
         content_type = const.MIMETYPE_JSON
 
-        if download:
-            content_type = _get_export_mimetype(export_type)
+        content_type = _get_export_mimetype(export_type, download)
 
         check_api_response(response, content_type=content_type)
         response.close()

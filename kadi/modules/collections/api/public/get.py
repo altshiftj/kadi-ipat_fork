@@ -407,7 +407,7 @@ def get_collection_revision(collection_id, revision_id, qparams):
 def get_collection_export(id, export_type, qparams):
     """Export the collection specified by the given *id* using a specific *export_type*.
 
-    Currently ``json``, ``qr`` and ``ro-crate`` are supported as export types.
+    Currently ``json``, ``qr``, ``rdf`` and ``ro-crate`` are supported as export types.
     """
     collection = Collection.query.get_active_or_404(id)
     export_types = const.EXPORT_TYPES["collection"]
@@ -429,6 +429,11 @@ def get_collection_export(id, export_type, qparams):
         return download_stream(
             data, f"{collection.identifier}.eln", mimetype="application/zip"
         )
+    if export_type == "qr":
+        file_ext = "png"
+    elif export_type == "rdf":
+        file_ext = "ttl"
+    else:
+        file_ext = export_type
 
-    file_ext = "png" if export_type == "qr" else export_type
     return download_bytes(data, f"{collection.identifier}.{file_ext}")
