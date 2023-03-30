@@ -54,7 +54,7 @@ class RecordPDF(PDF):
     """Record PDF export class.
 
     :param record: The record to generate the PDF from.
-    :param export_filter: (optional) See :func:`get_export_data`.
+    :param export_filter: (optional) See :func:`get_record_export_data`.
     :param user: (optional) The user to check for various access permissions when
         generating the PDF. Defaults to the current user.
     """
@@ -565,7 +565,7 @@ class RecordRDFGraph(RDFGraph):
 
     def add_record_metadata(self, record):
         """Add the metadata of a record to the RDF graph."""
-        record_data = get_dict_data(record, self.export_filter, self.user)
+        record_data = get_record_dict_data(record, self.export_filter, self.user)
 
         record_ns = Namespace(url_for("records.view_record", id=record.id, _anchor=""))
         self.bind(f"k4m{record.id}", record_ns)
@@ -719,7 +719,7 @@ class RecordROCrate(ROCrate):
     :param record_or_records: A single record or iterable of records to include in the
         RO-Crate.
     :param root_dir: The root directory of the RO-Crate.
-    :param export_filter: (optional) See :func:`get_export_data`.
+    :param export_filter: (optional) See :func:`get_record_export_data`.
     :param user: (optional) The user to check for various access permissions when
         generating the RO-Crate. Defaults to the current user.
     """
@@ -740,7 +740,7 @@ class RecordROCrate(ROCrate):
 
         # Add all record metadata.
         for record in record_or_records:
-            json_data = get_json_data(record, self.export_filter, self.user)
+            json_data = get_record_json_data(record, self.export_filter, self.user)
             record_export_data[record.id] = json_data
 
             self.add_record_metadata(record, json_data)
@@ -795,7 +795,7 @@ class RecordROCrate(ROCrate):
         record_link_metadata = []
 
         # Get the serialized record metadata.
-        record_data = get_dict_data(record, self.export_filter, self.user)
+        record_data = get_record_dict_data(record, self.export_filter, self.user)
         record_identifier = record_data["identifier"]
 
         # Collect the record metadata.
@@ -929,7 +929,7 @@ def filter_extras(extras, excluded_extras):
 
     :param extras: The extras to filter
     :param excluded_extras: A filter mask of extra metadata keys to exclude. See
-        :func:`get_export_data`.
+        :func:`get_record_export_data`.
     :return: A copy of the filtered extras.
     """
     filtered_extras = []
@@ -961,10 +961,10 @@ def filter_extras(extras, excluded_extras):
     return filtered_extras
 
 
-def get_dict_data(record, export_filter, user):
+def get_record_dict_data(record, export_filter, user):
     """Export a record as a dictionary.
 
-    See :func:`get_export_data` for an explanation of the parameters.
+    See :func:`get_record_export_data` for an explanation of the parameters.
 
     :return: The exported record as a dictionary.
     """
@@ -1039,21 +1039,23 @@ def get_dict_data(record, export_filter, user):
     return record_data
 
 
-def get_json_data(record, export_filter, user):
+def get_record_json_data(record, export_filter, user):
     """Export a record as a JSON file.
 
-    See :func:`get_export_data` for an explanation of the parameters and return value.
+    See :func:`get_record_export_data` for an explanation of the parameters and return
+    value.
     """
-    record_data = get_dict_data(record, export_filter, user)
+    record_data = get_record_dict_data(record, export_filter, user)
     json_data = formatted_json(record_data)
 
     return BytesIO(json_data.encode())
 
 
-def get_pdf_data(record, export_filter, user):
+def get_record_pdf_data(record, export_filter, user):
     """Export a record as a PDF file.
 
-    See :func:`get_export_data` for an explanation of the parameters and return value.
+    See :func:`get_record_export_data` for an explanation of the parameters and return
+        value.
     """
     pdf = RecordPDF(record, export_filter=export_filter, user=user)
 
@@ -1064,10 +1066,11 @@ def get_pdf_data(record, export_filter, user):
     return pdf_data
 
 
-def get_qr_data(record):
+def get_record_qr_data(record):
     """Export a record as a QR code in PNG format.
 
-    See :func:`get_export_data` for an explanation of the parameters and return value.
+    See :func:`get_record_export_data` for an explanation of the parameters and return
+        value.
     """
     image = qrcode.make(url_for("records.view_record", id=record.id))
 
@@ -1078,7 +1081,7 @@ def get_qr_data(record):
     return image_data
 
 
-def get_rdf_data(record, export_filter, user):
+def get_record_rdf_data(record, export_filter, user):
     """Export a record as an RDF graph in Turtle format.
 
     See :func:`get_export_data` for an explanation of the parameters and return value.
@@ -1089,10 +1092,11 @@ def get_rdf_data(record, export_filter, user):
     return BytesIO(rdf_data.encode())
 
 
-def get_ro_crate_data(record, export_filter, user):
+def get_record_ro_crate_data(record, export_filter, user):
     """Export a record as a RO-Crate.
 
-    See :func:`get_export_data` for an explanation of the parameters and return value.
+    See :func:`get_record_export_data` for an explanation of the parameters and return
+    value.
     """
     ro_crate = RecordROCrate(
         record, record.identifier, export_filter=export_filter, user=user
@@ -1104,16 +1108,16 @@ def get_ro_crate_data(record, export_filter, user):
     return ro_crate
 
 
-def get_export_data(record, export_type, export_filter=None, user=None):
+def get_record_export_data(record, export_type, export_filter=None, user=None):
     """Export a record in a given format.
 
     :param record: The record to export.
     :param export_type: The export type, one of ``"json"``, ``"pdf"``, ``"qr"``,
         ``"rdf"`` or ``"ro-crate"``.
-    :param export_filter: (optional) A dictionary specifying various filters to exclude
-        certain information from the returned export data, depending on the export type.
-        Only usable in combination with the ``"json"``, ``"pdf"``, ``"rdf"`` and
-        ``"ro-crate"`` export types.
+    :param export_filter: (optional) A dictionary specifying various filters to adjust
+        the returned export data, depending on the export type. Currently only usable in
+        combination with the ``"json"``, ``"pdf"``, ``"qr"`` and ``"ro-crate"`` export
+        types.
 
         **Example:**
 
@@ -1135,7 +1139,8 @@ def get_export_data(record, export_type, export_filter=None, user=None):
                 "extras": {"sample_key": {}, "sample_list": {"0": {}}},
                 # Whether to apply the extras filter mask to any linked records as well.
                 "propagate_extras": False,
-                # Whether to return only the metadata file of an exported RO-Crate.
+                # Whether to return only the metadata file of an exported RO-Crate when
+                # using the "ro-crate" export type.
                 "metadata_only": False,
             }
 
@@ -1151,18 +1156,95 @@ def get_export_data(record, export_type, export_filter=None, user=None):
     user = user if user is not None else current_user
 
     if export_type == "json":
-        return get_json_data(record, export_filter, user)
+        return get_record_json_data(record, export_filter, user)
 
     if export_type == "pdf":
-        return get_pdf_data(record, export_filter, user)
+        return get_record_pdf_data(record, export_filter, user)
 
     if export_type == "qr":
-        return get_qr_data(record)
+        return get_record_qr_data(record)
 
     if export_type == "rdf":
-        return get_rdf_data(record, export_filter, user)
+        return get_record_rdf_data(record, export_filter, user)
 
     if export_type == "ro-crate":
-        return get_ro_crate_data(record, export_filter, user)
+        return get_record_ro_crate_data(record, export_filter, user)
+
+    return None
+
+
+def _to_plain_format(extras, nested_type=None):
+    if nested_type == "list":
+        converted_extras = []
+    else:
+        converted_extras = {}
+
+    for extra in extras:
+        if is_nested_type(extra["type"]):
+            value = _to_plain_format(extra["value"], nested_type=extra["type"])
+        else:
+            value = extra["value"]
+
+        if nested_type == "list":
+            converted_extras.append(value)
+        else:
+            converted_extras[extra["key"]] = value
+
+    return converted_extras
+
+
+def get_extras_json_data(record, export_filter):
+    """Export the extras of a record as a JSON file.
+
+    See :func:`get_extras_export_data` for an explanation of the parameters and return
+    value.
+    """
+    extras = record.extras
+    excluded_extras = export_filter.get("extras")
+
+    if excluded_extras:
+        extras = filter_extras(extras, excluded_extras)
+
+    if export_filter.get("format") == "plain":
+        extras = _to_plain_format(extras)
+
+    json_data = formatted_json(extras)
+    return BytesIO(json_data.encode())
+
+
+def get_extras_export_data(record, export_type, export_filter=None):
+    """Export the extras of a record in a given format.
+
+    :param record: The record whose extras should be exported.
+    :param export_type: The export type, currently only ``"json"``.
+    :param export_filter: (optional) A dictionary specifying various filters to adjust
+        the returned export data.
+
+        **Example:**
+
+        .. code-block:: python3
+
+            {
+                # A dictionary specifying a filter mask of extra metadata keys to
+                # exclude. The value of each key can either be an empty dictionary, to
+                # exclude the whole extra including all of its potentially nested
+                # values, or another dictionary with the same possibilities as in the
+                # parent dictionary. For list entries, indices need to be specified as
+                # strings, starting at 0.
+                "extras": {"sample_key": {}, "sample_list": {"0": {}}},
+                # The format of an exported JSON file when using the "json" export type.
+                # This can either be the regular format used by Kadi4Mat ("standard") or
+                # a simplified format, mapping keys directly to their respective values
+                # ("plain").
+                "format": "standard",
+            }
+
+    :return: The exported record data as an in-memory byte stream or ``None`` if an
+        unknown export type was given.
+    """
+    export_filter = export_filter if export_filter is not None else {}
+
+    if export_type == "json":
+        return get_extras_json_data(record, export_filter)
 
     return None

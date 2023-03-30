@@ -413,12 +413,12 @@ def get_internal_resource_export(
 ):
     """Get the exported data of a resource for direct preview or download.
 
-    Only used internally, as the preview functionality is only useful in a browser
-    context.
+    Only used internally, as the preview functionality of exported data is only useful
+    in a browser context.
 
     :param resource: The resource to export. An instance of :class:`.Record` or
         :class:`.Collection`.
-    :param export_type: A valid export type as defined in
+    :param export_type: A valid export type for the resource as defined in
         :const:`kadi.lib.constants.EXPORT_TYPES`.
     :param export_func: The export function corresponding to the resource to export.
     :param export_filter: (optional) A dictionary specifying various export filters,
@@ -434,13 +434,18 @@ def get_internal_resource_export(
     export_filter = export_filter if export_filter is not None else {}
     object_name = resource.__class__.__tablename__
 
-    if export_type not in const.EXPORT_TYPES[object_name]:
+    export_types = const.EXPORT_TYPES[object_name]
+
+    if export_type not in export_types:
         return json_error_response(404)
+
+    file_ext = export_types[export_type]["ext"]
+    download_name = f"{resource.identifier}.{file_ext}"
 
     if export_type == "json":
         return download_bytes(
             export_func(resource, export_type, export_filter=export_filter),
-            f"{resource.identifier}.json",
+            download_name,
             as_attachment=download,
         )
 
@@ -449,11 +454,9 @@ def get_internal_resource_export(
     # preview in the browser.
     if export_type in {"pdf", "qr"}:
         if preview or download:
-            file_ext = "png" if export_type == "qr" else "pdf"
-
             return download_bytes(
                 export_func(resource, export_type, export_filter=export_filter),
-                f"{resource.identifier}.{file_ext}",
+                download_name,
                 as_attachment=download,
             )
 
@@ -471,7 +474,7 @@ def get_internal_resource_export(
     if export_type == "rdf":
         return download_bytes(
             export_func(resource, export_type, export_filter=export_filter),
-            f"{resource.identifier}.ttl",
+            download_name,
             as_attachment=download,
         )
 
@@ -483,15 +486,14 @@ def get_internal_resource_export(
 
             return download_bytes(
                 export_func(resource, export_type, export_filter=export_filter),
-                f"{resource.identifier}.json",
+                f"{resource.identifier}.jsonld",
             )
 
         export_data = export_func(resource, export_type, export_filter=export_filter)
 
         return download_stream(
             export_data,
-            f"{resource.identifier}.eln",
-            as_attachment=True,
+            download_name,
             mimetype="application/zip",
             content_length=len(export_data),
         )

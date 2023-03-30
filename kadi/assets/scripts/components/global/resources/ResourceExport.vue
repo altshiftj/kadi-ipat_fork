@@ -39,10 +39,10 @@
       </div>
     </div>
     <div class="mb-4" :id="`collapse-${suffix}`" v-if="isCustomizable">
-      <strong>{{ $t('Export data to exclude') }}</strong>
-      <div class="card mt-1">
+      <div class="card">
         <div class="card-body">
           <resource-export-filter :resource-type="resourceType"
+                                  :export-type="exportType"
                                   :extras="extras"
                                   :allow-extras-propagation="allowsExtrasPropagation"
                                   @filter="filter = $event">

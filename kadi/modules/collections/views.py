@@ -199,10 +199,7 @@ def view_collection(id):
 @bp.get("/<int:id>/export/<export_type>")
 @permission_required("read", "collection", "id")
 def export_collection(id, export_type):
-    """Page to view the exported data of a collection.
-
-    Currently ``"json"`` and ``"qr"`` are supported as export type.
-    """
+    """Page to view the exported data of a collection."""
     collection = Collection.query.get_active_or_404(id)
     export_types = const.EXPORT_TYPES["collection"]
 
@@ -211,7 +208,7 @@ def export_collection(id, export_type):
 
     return render_template(
         "collections/export_collection.html",
-        title=export_types[export_type],
+        title=export_types[export_type]["title"],
         collection=collection,
         export_type=export_type,
     )

@@ -81,26 +81,37 @@ ENV_PRODUCTION = "production"
 ENV_TESTING = "testing"
 
 
-# Currently supported export types with corresponding titles for different resources.
+# Currently supported export types with corresponding titles and file extensions for
+# different resource types.
 EXPORT_TYPES = {
     "record": OrderedDict(
         [
-            ("json", "JSON"),
-            ("pdf", "PDF"),
-            ("qr", "QR Code"),
-            ("rdf", "RDF (Turtle)"),
-            ("ro-crate", "RO-Crate"),
+            ("json", {"title": "JSON", "ext": "json"}),
+            ("pdf", {"title": "PDF", "ext": "pdf"}),
+            ("qr", {"title": "QR Code", "ext": "png"}),
+            ("rdf", {"title": "RDF (Turtle)", "ext": "ttl"}),
+            ("ro-crate", {"title": "RO-Crate", "ext": "eln"}),
+        ]
+    ),
+    "extras": OrderedDict(
+        [
+            ("json", {"title": "JSON", "ext": "json"}),
         ]
     ),
     "collection": OrderedDict(
         [
-            ("json", "JSON"),
-            ("qr", "QR Code"),
-            ("rdf", "RDF (Turtle)"),
-            ("ro-crate", "RO-Crate"),
+            ("json", {"title": "JSON", "ext": "json"}),
+            ("qr", {"title": "QR Code", "ext": "png"}),
+            ("rdf", {"title": "RDF (Turtle)", "ext": "ttl"}),
+            ("ro-crate", {"title": "RO-Crate", "ext": "eln"}),
         ]
     ),
-    "template": OrderedDict([("json", "JSON"), ("json-schema", "JSON Schema")]),
+    "template": OrderedDict(
+        [
+            ("json", {"title": "JSON", "ext": "json"}),
+            ("json-schema", {"title": "JSON Schema", "ext": "json"}),
+        ]
+    ),
 }
 
 

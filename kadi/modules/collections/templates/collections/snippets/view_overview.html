@@ -64,10 +64,10 @@
         {% trans %}Export as{% endtrans %}
       </button>
       <div class="dropdown-menu dropdown-menu-right">
-        {% for export_type, title in const.EXPORT_TYPES["collection"].items() %}
+        {% for export_type, export_meta in const.EXPORT_TYPES["collection"].items() %}
           <a href="{{ url_for('collections.export_collection', id=collection.id, export_type=export_type) }}"
              class="dropdown-item">
-            {{ title }}
+            {{ export_meta["title"] }}
           </a>
         {% endfor %}
       </div>

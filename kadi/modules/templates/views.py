@@ -195,10 +195,7 @@ def view_template(id):
 @bp.get("/<int:id>/export/<export_type>")
 @permission_required("read", "template", "id")
 def export_template(id, export_type):
-    """Page to view the exported data of a template.
-
-    Currently ``"json"`` and ``"json-schema"`` are supported as export types.
-    """
+    """Page to view the exported data of a template."""
     template = Template.query.get_active_or_404(id)
     export_types = const.EXPORT_TYPES["template"]
 
@@ -215,7 +212,7 @@ def export_template(id, export_type):
 
     return render_template(
         "templates/export_template.html",
-        title=export_types[export_type],
+        title=export_types[export_type]["title"],
         template=template,
         export_type=export_type,
         extras=extras,

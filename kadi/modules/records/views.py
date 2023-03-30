@@ -253,25 +253,35 @@ def view_record(id):
     )
 
 
-@bp.get("/<int:id>/export/<export_type>")
-@permission_required("read", "record", "id")
-def export_record(id, export_type):
-    """Page to view the exported data of a record.
-
-    Currently ``"json"`` and ``"qr"`` are supported as export type.
-    """
-    record = Record.query.get_active_or_404(id)
-    export_types = const.EXPORT_TYPES["record"]
+def _export_data(record_id, export_type, resource_type, export_endpoint):
+    record = Record.query.get_active_or_404(record_id)
+    export_types = const.EXPORT_TYPES[resource_type]
 
     if export_type not in export_types:
         abort(404)
 
     return render_template(
         "records/export_record.html",
-        title=export_types[export_type],
+        title=export_types[export_type]["title"],
         record=record,
+        resource_type=resource_type,
         export_type=export_type,
+        export_endpoint=url_for(export_endpoint, id=record.id, export_type=export_type),
     )
+
+
+@bp.get("/<int:id>/export/<export_type>")
+@permission_required("read", "record", "id")
+def export_record(id, export_type):
+    """Page to view the exported data of a record."""
+    return _export_data(id, export_type, "record", "api.get_record_export_internal")
+
+
+@bp.get("/<int:id>/extras/export/<export_type>")
+@permission_required("read", "record", "id")
+def export_extras(id, export_type):
+    """Page to view the exported data of the extras of a record."""
+    return _export_data(id, export_type, "extras", "api.get_extras_export")
 
 
 @bp.route("/<int:id>/publish/<provider>", methods=["GET", "POST"])

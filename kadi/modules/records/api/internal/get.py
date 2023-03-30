@@ -34,7 +34,7 @@ from kadi.lib.resources.api import get_selected_resources
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
-from kadi.modules.records.export import get_export_data
+from kadi.modules.records.export import get_record_export_data
 from kadi.modules.records.files import (
     download_temporary_file as _download_temporary_file,
 )
@@ -62,7 +62,9 @@ def get_record_export_internal(id, export_type, qparams):
     record = Record.query.get_active_or_404(id)
 
     qparams["export_filter"] = qparams.pop("filter")
-    return get_internal_resource_export(record, export_type, get_export_data, **qparams)
+    return get_internal_resource_export(
+        record, export_type, get_record_export_data, **qparams
+    )
 
 
 @bp.get("/records/<int:id>/records/graph", v=None)

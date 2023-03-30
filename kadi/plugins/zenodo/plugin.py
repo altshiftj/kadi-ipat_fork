@@ -32,7 +32,7 @@ from .utils import ZipStreamGenerator
 from kadi.lib.conversion import markdown_to_html
 from kadi.lib.licenses.utils import get_builtin_licenses
 from kadi.lib.resources.utils import get_linked_resources
-from kadi.modules.records.export import get_export_data
+from kadi.modules.records.export import get_record_export_data
 from kadi.plugins import db
 from kadi.plugins import get_plugin_config
 from kadi.plugins import hookimpl
@@ -284,7 +284,7 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
                             db.session.commit()
 
                 for export_type in export_types:
-                    export_data = get_export_data(
+                    export_data = get_record_export_data(
                         resource,
                         export_type,
                         export_filter=form.export_filter.data,

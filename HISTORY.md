@@ -14,6 +14,9 @@
   require manual activation of newly registered user accounts.
 * Added a first version of an RDF export for records and collections, which can
   also be used via the API.
+* Added a separate export functionality for the generic record metadata, which
+  can be used via the GUI or API. Currently, it only supports the `json` export
+  type in different formats.
 
 **Changes**
 
@@ -27,6 +30,8 @@
 * Fixed boolean input node not being initialized correctly when loading an
   existing workflow in the experimental workflow editor.
 * Added the missing `revisions` link for templates retrieved via the API.
+* Fixed an incorrect content type potentially being returned when exporting
+  resources.
 
 ## 0.33.0 (2023-02-27)
 

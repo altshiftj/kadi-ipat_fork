@@ -37,10 +37,7 @@ def test_get_export_data_json(template_type, dummy_user, new_template):
     else:
         template.data = [extra_1]
 
-    export_filter = {
-        "user": True,
-        "extras": {"test": {"test": {}}},
-    }
+    export_filter = {"user": True, "extras": {"test": {"test": {}}}}
     json_data = get_export_data(
         template, "json", export_filter=export_filter, user=dummy_user
     )

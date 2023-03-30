@@ -47,9 +47,20 @@
         {% trans %}Export as{% endtrans %}
       </button>
       <div class="dropdown-menu dropdown-menu-right">
-        {% for export_type, title in const.EXPORT_TYPES["record"].items() %}
+        <div class="dropdown-header">
+          <strong>{% trans %}Record{% endtrans %}</strong>
+        </div>
+        {% for export_type, export_meta in const.EXPORT_TYPES["record"].items() %}
           <a href="{{ url_for('records.export_record', id=record.id, export_type=export_type) }}" class="dropdown-item">
-            {{ title }}
+            {{ export_meta["title"] }}
+          </a>
+        {% endfor %}
+        <div class="dropdown-header">
+          <strong>{% trans %}Extras{% endtrans %}</strong>
+        </div>
+        {% for export_type, export_meta in const.EXPORT_TYPES["extras"].items() %}
+          <a href="{{ url_for('records.export_extras', id=record.id, export_type=export_type) }}" class="dropdown-item">
+            {{ export_meta["title"] }}
           </a>
         {% endfor %}
       </div>

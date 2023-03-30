@@ -87,6 +87,18 @@ def test_export_record(export_type, client, dummy_record, user_session):
         check_view_response(response)
 
 
+@pytest.mark.parametrize("export_type", const.EXPORT_TYPES["extras"])
+def test_export_extras(export_type, client, dummy_record, user_session):
+    """Test the "records.export_extras" endpoint."""
+    with user_session():
+        response = client.get(
+            url_for(
+                "records.export_extras", id=dummy_record.id, export_type=export_type
+            )
+        )
+        check_view_response(response)
+
+
 def test_publish_record(client, dummy_record, user_session):
     """Test the "records.publish_record" endpoint."""
     endpoint = url_for("records.publish_record", id=dummy_record.id, provider="zenodo")

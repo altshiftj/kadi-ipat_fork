@@ -25,6 +25,12 @@ def _get_export_mimetype(export_type, download=True):
     if export_type == "rdf":
         return "text/turtle; charset=utf-8"
 
+    if export_type == "ro-crate":
+        if download:
+            return "application/zip"
+
+        return "application/ld+json"
+
     if download:
         if export_type == "pdf":
             return "application/pdf"
@@ -32,8 +38,6 @@ def _get_export_mimetype(export_type, download=True):
             return "image/png"
         if export_type == "rdf":
             return "text/turtle; charset=utf-8"
-        if export_type == "ro-crate":
-            return "application/zip"
 
     return const.MIMETYPE_JSON
 
@@ -175,6 +179,21 @@ def test_get_record_export(export_type, client, dummy_record, user_session):
         response = client.get(
             url_for(
                 "api.get_record_export", id=dummy_record.id, export_type=export_type
+            )
+        )
+        content_type = _get_export_mimetype(export_type)
+
+        check_api_response(response, content_type=content_type)
+        response.close()
+
+
+@pytest.mark.parametrize("export_type", const.EXPORT_TYPES["extras"])
+def test_get_extras_export(export_type, client, dummy_record, user_session):
+    """Test the "api.get_extras_export" endpoint."""
+    with user_session():
+        response = client.get(
+            url_for(
+                "api.get_extras_export", id=dummy_record.id, export_type=export_type
             )
         )
         content_type = _get_export_mimetype(export_type)

@@ -229,10 +229,9 @@ def get_export_data(template, export_type, export_filter=None, user=None):
 
     :param template: The template to export.
     :param export_type: The export type, one of ``"json"`` or ``"json-schema"``.
-    :param export_filter: (optional) A dictionary specifying various filters in order to
-        exclude certain information from the returned export data, depending on the
-        export and template type. Only usable in combination with the ``"json"`` export
-        type.
+    :param export_filter: (optional) A dictionary specifying various filters to adjust
+        the returned export data, depending on the export and template type. Only usable
+        in combination with the ``"json"`` export type.
 
         **Example:**
 

@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from io import BytesIO
+
 from flask_login import current_user
 from flask_login import login_required
 
@@ -398,16 +400,16 @@ def get_collection_revision(collection_id, revision_id, qparams):
     "filter",
     default=lambda: {},
     parse=parse_json_object,
-    description="An URL-encoded JSON object to specify various filters to exclude"
-    " certain information from the returned export data. See the ``export_filter``"
-    " parameter in :func:`kadi.modules.collections.export.get_export_data` for a more"
-    " detailed description (in Python syntax).",
+    description="An URL-encoded JSON object to specify various filters to adjust"
+    " the returned export data. See the ``export_filter`` parameter in"
+    " :func:`kadi.modules.collections.export.get_export_data` for a more detailed"
+    " description (in Python syntax).",
 )
 @status(200, "Return the exported collection data.")
 def get_collection_export(id, export_type, qparams):
-    """Export the collection specified by the given *id* using a specific *export_type*.
+    """Export the collection specified by the given *id*.
 
-    Currently ``json``, ``qr``, ``rdf`` and ``ro-crate`` are supported as export types.
+    Currently, ``json``, ``qr``, ``rdf`` and ``ro-crate`` are supported as export types.
     """
     collection = Collection.query.get_active_or_404(id)
     export_types = const.EXPORT_TYPES["collection"]
@@ -425,15 +427,18 @@ def get_collection_export(id, export_type, qparams):
 
     data = get_export_data(collection, export_type, export_filter=export_filter)
 
-    if export_type == "ro-crate":
-        return download_stream(
-            data, f"{collection.identifier}.eln", mimetype="application/zip"
-        )
-    if export_type == "qr":
-        file_ext = "png"
-    elif export_type == "rdf":
-        file_ext = "ttl"
-    else:
-        file_ext = export_type
+    file_ext = export_types[export_type]["ext"]
+    download_name = f"{collection.identifier}.{file_ext}"
 
-    return download_bytes(data, f"{collection.identifier}.{file_ext}")
+    if export_type == "ro-crate":
+        if not isinstance(data, BytesIO):
+            return download_stream(
+                data,
+                download_name,
+                mimetype="application/zip",
+                content_length=len(data),
+            )
+
+        download_name = f"{collection.identifier}.jsonld"
+
+    return download_bytes(data, download_name)

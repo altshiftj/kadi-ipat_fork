@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from io import BytesIO
+
 from flask import current_app
 from flask import json
 from flask_login import current_user
@@ -50,7 +52,8 @@ from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
-from kadi.modules.records.export import get_export_data
+from kadi.modules.records.export import get_extras_export_data
+from kadi.modules.records.export import get_record_export_data
 from kadi.modules.records.files import download_file as _download_file
 from kadi.modules.records.files import stream_files
 from kadi.modules.records.models import File
@@ -514,16 +517,16 @@ def get_record_revision(record_id, revision_id, qparams):
     "filter",
     default=lambda: {},
     parse=parse_json_object,
-    description="An URL-encoded JSON object to specify various filters to exclude"
-    " certain information from the returned export data. See the ``export_filter``"
-    " parameter in :func:`kadi.modules.records.export.get_export_data` for a more"
-    " detailed description (in Python syntax).",
+    description="An URL-encoded JSON object to specify various filters to adjust"
+    " the returned export data. See the ``export_filter`` parameter in"
+    " :func:`kadi.modules.records.export.get_record_export_data` for a more detailed"
+    " description (in Python syntax).",
 )
 @status(200, "Return the exported record data.")
 def get_record_export(id, export_type, qparams):
-    """Export the record specified by the given *id* using a specific *export_type*.
+    """Export the record specified by the given *id*.
 
-    Currently ``json``, ``pdf``, ``qr``, ``rdf`` and ``ro-crate`` are supported as
+    Currently, ``json``, ``pdf``, ``qr``, ``rdf`` and ``ro-crate`` are supported as
     export types.
     """
     record = Record.query.get_active_or_404(id)
@@ -538,21 +541,53 @@ def get_record_export(id, export_type, qparams):
     if not check_access_token_scopes("user.read"):
         export_filter["user"] = True
 
-    data = get_export_data(record, export_type, export_filter=export_filter)
+    data = get_record_export_data(record, export_type, export_filter=export_filter)
+
+    file_ext = export_types[export_type]["ext"]
+    download_name = f"{record.identifier}.{file_ext}"
 
     if export_type == "ro-crate":
-        return download_stream(
-            data, f"{record.identifier}.eln", mimetype="application/zip"
-        )
+        if not isinstance(data, BytesIO):
+            return download_stream(
+                data,
+                download_name,
+                mimetype="application/zip",
+                content_length=len(data),
+            )
 
-    if export_type == "qr":
-        file_ext = "png"
-    elif export_type == "rdf":
-        file_ext = "ttl"
-    else:
-        file_ext = export_type
+        download_name = f"{record.identifier}.jsonld"
 
-    return download_bytes(data, f"{record.identifier}.{file_ext}")
+    return download_bytes(data, download_name)
+
+
+@bp.get("/records/<int:id>/extras/export/<export_type>")
+@permission_required("read", "record", "id")
+@scopes_required("record.read")
+@qparam(
+    "filter",
+    default=lambda: {},
+    parse=parse_json_object,
+    description="An URL-encoded JSON object to specify various filters to adjust"
+    " the returned export data. See the ``export_filter`` parameter in"
+    " :func:`kadi.modules.records.export.get_extras_export_data` for a more detailed"
+    " description (in Python syntax).",
+)
+@status(200, "Return the exported extras data.")
+def get_extras_export(id, export_type, qparams):
+    """Export the extras of a record specified by the given *id*.
+
+    Currently, only ``json`` is supported as export type.
+    """
+    record = Record.query.get_active_or_404(id)
+    export_types = const.EXPORT_TYPES["extras"]
+
+    if export_type not in export_types:
+        return json_error_response(404)
+
+    data = get_extras_export_data(record, export_type, export_filter=qparams["filter"])
+    file_ext = export_types[export_type]["ext"]
+
+    return download_bytes(data, f"{record.identifier}-extras.{file_ext}")
 
 
 @bp.get("/records/<int:id>/files")

@@ -22,13 +22,17 @@ def _get_export_mimetype(export_type, download=True):
     if export_type == "rdf":
         return "text/turtle; charset=utf-8"
 
+    if export_type == "ro-crate":
+        if download:
+            return "application/zip"
+
+        return "application/ld+json"
+
     if download:
         if export_type == "qr":
             return "image/png"
         if export_type == "rdf":
             return "text/turtle; charset=utf-8"
-        if export_type == "ro-crate":
-            return "application/zip"
 
     return const.MIMETYPE_JSON
 
@@ -48,8 +52,6 @@ def test_get_collection_export_internal(
                 download=download,
             )
         )
-
-        content_type = const.MIMETYPE_JSON
 
         content_type = _get_export_mimetype(export_type, download)
 

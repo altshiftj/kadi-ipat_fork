@@ -25,7 +25,7 @@ from kadi.lib.export import RDFGraph
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.utils import formatted_json
 from kadi.lib.web import url_for
-from kadi.modules.records.export import get_dict_data as get_record_dict_data
+from kadi.modules.records.export import get_record_dict_data
 from kadi.modules.records.export import RecordRDFGraph
 from kadi.modules.records.export import RecordROCrate
 from kadi.modules.records.models import Record
@@ -161,10 +161,9 @@ def get_export_data(collection, export_type, export_filter=None, user=None):
     :param collection: The collection to export.
     :param export_type: The export type, one of ``"json"``, ``"qr"``, ``"rdf"`` or
         ``"ro-crate"``.
-    :param export_filter: (optional) A dictionary specifying various filters to exclude
-        certain information from the returned export data, depending on the export type.
-        Only usable in combination with the ``"json"``, ``"rdf"`` and ``"ro-crate"``
-        export types.
+    :param export_filter: (optional) A dictionary specifying various filters to adjust
+        the returned export data, depending on the export type. Only usable in
+        combination with the ``"json"``, ``"rdf"`` and ``"ro-crate"`` export types.
 
         **Example:**
 

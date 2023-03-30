@@ -17,7 +17,7 @@ from flask_babel import lazy_gettext as _l
 from zipstream import ZipStream
 
 from kadi.lib.utils import is_iterable
-from kadi.modules.records.export import get_export_data
+from kadi.modules.records.export import get_record_export_data
 from kadi.plugins import BooleanField
 from kadi.plugins import const
 from kadi.plugins import db
@@ -68,7 +68,7 @@ class BaseZenodoForm(KadiForm):
         ),
     )
 
-    export_filter = ExportFilterField(_l("Export data to exclude"))
+    export_filter = ExportFilterField(_l("Customize export data"))
 
 
 class RecordZenodoForm(BaseZenodoForm):
@@ -169,7 +169,7 @@ class ZipStreamGenerator(BaseStreamGenerator):
 
             # Add all record export data to the ZIP stream.
             for export_type in export_types:
-                export_data = get_export_data(
+                export_data = get_record_export_data(
                     record, export_type, export_filter=export_filter, user=user
                 )
                 arcname = f"{record.identifier}.{export_type}"

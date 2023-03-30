@@ -266,16 +266,16 @@ def get_template_revision(template_id, revision_id, qparams):
     "filter",
     default=lambda: {},
     parse=parse_json_object,
-    description="An URL-encoded JSON object to specify various filters to exclude"
-    " certain information from the returned export data. See the ``export_filter``"
-    " parameter in :func:`kadi.modules.templates.export.get_export_data` for a more"
-    " detailed description (in Python syntax).",
+    description="An URL-encoded JSON object to specify various filters to adjust"
+    " the returned export data. See the ``export_filter`` parameter in"
+    " :func:`kadi.modules.templates.export.get_export_data` for a more detailed"
+    " description (in Python syntax).",
 )
 @status(200, "Return the exported template data.")
 def get_template_export(id, export_type, qparams):
-    """Export the template specified by the given *id* using a specific *export_type*.
+    """Export the template specified by the given *id*.
 
-    Currently ``json`` and ``json-schema`` are supported as export types.
+    Currently, ``json`` and ``json-schema`` are supported as export types.
     """
     template = Template.query.get_active_or_404(id)
     export_types = const.EXPORT_TYPES["template"]
@@ -290,4 +290,6 @@ def get_template_export(id, export_type, qparams):
         export_filter["user"] = True
 
     data = get_export_data(template, export_type, export_filter=export_filter)
-    return download_bytes(data, f"{template.identifier}.json")
+    file_ext = export_types[export_type]["ext"]
+
+    return download_bytes(data, f"{template.identifier}.{file_ext}")

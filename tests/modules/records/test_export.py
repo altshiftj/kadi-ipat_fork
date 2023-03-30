@@ -18,20 +18,48 @@ from io import BytesIO
 
 import pytest
 from flask import json
+from rdflib import BNode
+from rdflib import Literal
+from rdflib import Namespace
 from rdflib import RDF
 from rdflib import RDFS
 from rdflib import SDO
+from rdflib import URIRef
 from rdflib import XSD
-from rdflib.collection import Collection
-from rdflib.graph import Graph
-from rdflib.term import BNode
-from rdflib.term import Literal
-from rdflib.term import URIRef
 
+from kadi.lib.export import RDFGraph
 from kadi.lib.web import url_for
 from kadi.modules.records.export import filter_extras
-from kadi.modules.records.export import get_export_data
+from kadi.modules.records.export import get_extras_export_data
+from kadi.modules.records.export import get_record_export_data
 from kadi.modules.records.links import create_record_link
+
+DUMMY_EXTRAS = [
+    {
+        "key": "list",
+        "type": "list",
+        "term": "https://example.com/list",
+        "value": [
+            {
+                "type": "dict",
+                "value": [
+                    {
+                        "key": "float",
+                        "type": "float",
+                        "value": 1.5,
+                        "unit": "mm",
+                    },
+                    {
+                        "key": "date",
+                        "type": "date",
+                        "value": "2023-03-22T10:21:29.261394+00:00",
+                        "term": "https://example.com/date",
+                    },
+                ],
+            },
+        ],
+    },
+]
 
 
 @pytest.mark.parametrize(
@@ -93,7 +121,7 @@ def test_filter_extras(extras, filter, result):
     assert filter_extras(extras, filter) == result
 
 
-def test_get_export_data_json(dummy_collection, dummy_record, dummy_user, new_record):
+def test_get_record_export_data_json(dummy_record, dummy_user, new_record):
     """Test if the record JSON export works correctly."""
     create_record_link(
         name="out", record_from=dummy_record, record_to=new_record(), creator=dummy_user
@@ -103,7 +131,7 @@ def test_get_export_data_json(dummy_collection, dummy_record, dummy_user, new_re
     )
 
     export_filter = {"user": True, "links": "in"}
-    json_data = get_export_data(
+    json_data = get_record_export_data(
         dummy_record, "json", export_filter=export_filter, user=dummy_user
     )
 
@@ -127,7 +155,7 @@ def test_get_export_data_json(dummy_collection, dummy_record, dummy_user, new_re
     assert "links" not in linked_record_data
 
 
-def test_get_export_data_pdf(dummy_file, dummy_record, dummy_user, new_record):
+def test_get_record_export_data_pdf(dummy_file, dummy_record, dummy_user, new_record):
     """Test if the record PDF export works correctly."""
     record = new_record()
     create_record_link(
@@ -136,30 +164,103 @@ def test_get_export_data_pdf(dummy_file, dummy_record, dummy_user, new_record):
 
     # Check handling of unicode characters and some extra metadata with a date.
     dummy_record.description = b"\xf0\x9f\x90\xb1".decode()
-    dummy_record.extras = [
-        {
-            "key": "test",
-            "type": "dict",
-            "value": [
-                {
-                    "key": "test",
-                    "type": "date",
-                    "value": "2020-01-01T12:34:56.789000+00:00",
-                }
-            ],
-        }
-    ]
+    dummy_record.extras = DUMMY_EXTRAS
 
-    assert get_export_data(dummy_record, "pdf", user=dummy_user).getvalue()
+    assert get_record_export_data(dummy_record, "pdf", user=dummy_user).getvalue()
 
 
-def test_get_export_data_qr(dummy_record, dummy_user):
+def test_get_record_export_data_qr(dummy_record, dummy_user):
     """Test if the record QR code export works correctly."""
-    assert get_export_data(dummy_record, "qr", user=dummy_user).getvalue()
+    assert get_record_export_data(dummy_record, "qr", user=dummy_user).getvalue()
+
+
+def test_get_record_export_rdf(
+    dummy_file, dummy_license, dummy_record, dummy_user, new_record
+):
+    """Test if the record RDF export works correctly."""
+    dummy_record.type = "test"
+    dummy_record.license = dummy_license
+    dummy_record.extras = DUMMY_EXTRAS
+
+    record = new_record()
+    record_link = create_record_link(
+        name="link",
+        record_from=dummy_record,
+        record_to=record,
+        creator=dummy_user,
+        term="http://example.org/link",
+    )
+
+    rdf_data = get_record_export_data(dummy_record, "rdf", user=dummy_user)
+
+    assert rdf_data is not None
+
+    graph = RDFGraph()
+    graph.parse(rdf_data, format="turtle")
+
+    record_ref = URIRef(url_for("records.view_record", id=dummy_record.id))
+    record_ns = Namespace(
+        url_for("records.view_record", id=dummy_record.id, _anchor="")
+    )
+
+    assert graph.value(record_ref, RDF.type) == SDO.Dataset
+    assert graph.value(record_ref, SDO.additionalType) == record_ns[dummy_record.type]
+    assert graph.value(record_ref, SDO.license) == URIRef(dummy_record.license.url)
+
+    link_ref = URIRef(
+        url_for(
+            "records.view_record_link",
+            record_id=dummy_record.id,
+            link_id=record_link.id,
+        )
+    )
+
+    assert graph.value(link_ref, RDF.type) == URIRef(record_link.term)
+    assert graph.value(link_ref, RDF.subject) == record_ref
+    assert graph.value(link_ref, RDF.object) == URIRef(
+        url_for("records.view_record", id=record.id)
+    )
+    assert graph.value(link_ref, SDO.name) == Literal(record_link.name)
+
+    file_ref = URIRef(
+        url_for("records.view_file", record_id=dummy_record.id, file_id=dummy_file.id)
+    )
+
+    assert graph.value(file_ref, RDF.type) == SDO.MediaObject
+    assert graph.value(file_ref, SDO.isPartOf) == record_ref
+
+    extras_node = graph.value(record_ref, RDFS.isDefinedBy)
+
+    assert isinstance(extras_node, BNode)
+
+    list_node = graph.value(extras_node, URIRef("https://example.com/list"))
+
+    assert isinstance(list_node, BNode)
+
+    list_entry_node = graph.value(list_node, RDF.first)
+
+    assert graph.value(list_node, RDF.rest) == RDF.nil
+
+    dict_node = graph.value(list_entry_node, RDF.object)
+
+    assert isinstance(dict_node, BNode)
+
+    float_node = graph.value(dict_node, record_ns["float"])
+
+    assert isinstance(float_node, BNode)
+    assert graph.value(float_node, RDF.type) == SDO.QuantitativeValue
+    assert graph.value(float_node, SDO.value) == Literal(1.5)
+    assert graph.value(float_node, SDO.unitText) == Literal("mm")
+
+    date_node = graph.value(dict_node, URIRef("https://example.com/date"))
+
+    assert date_node == Literal(
+        "2023-03-22T10:21:29.261394+00:00", datatype=XSD.dateTime
+    )
 
 
 @pytest.mark.parametrize("metadata_only", [True, False])
-def test_get_export_data_ro_crate(
+def test_get_record_export_data_ro_crate(
     metadata_only, dummy_file, dummy_record, dummy_user, new_record
 ):
     """Test if the record RO-Crate export works correctly."""
@@ -171,9 +272,11 @@ def test_get_export_data_ro_crate(
     )
 
     export_filter = {"metadata_only": metadata_only}
-    export_data = get_export_data(
+    export_data = get_record_export_data(
         dummy_record, "ro-crate", export_filter=export_filter, user=dummy_user
     )
+
+    assert export_data is not None
 
     if metadata_only:
         metadata = json.loads(export_data.read().decode())
@@ -225,169 +328,24 @@ def test_get_export_data_ro_crate(
                 assert filepath in ro_crate.namelist()
 
 
-@pytest.mark.parametrize(
-    "extras",
-    [
-        (
-            {
-                "key": "test",
-                "type": "str",
-                "value": "test string",
-            },
-        ),
-        (
-            {
-                "key": "test",
-                "type": "int",
-                "value": 2,
-                "unit": None,
-            },
-        ),
-        (
-            {
-                "key": "test",
-                "type": "float",
-                "value": 1.25,
-                "term": "http://example,org/test",
-                "unit": "mm",
-            },
-        ),
-        (
-            {
-                "key": "test",
-                "type": "date",
-                "value": "2023-03-22T10:21:29.261394+00:00",
-            },
-        ),
-        (
-            {
-                "key": "test",
-                "type": "dict",
-                "value": [
-                    {"key": "test", "type": "str", "value": "test"},
-                    {"key": "test", "type": "int", "value": 1, "unit": "mm"},
-                    {"key": "test", "type": "float", "value": None},
-                ],
-            },
-        ),
-        (
-            {
-                "key": "test",
-                "type": "list",
-                "value": [
-                    {
-                        "type": "str",
-                        "value": "test1",
-                        "term": "http://example.org/test",
-                    },
-                    {
-                        "type": "float",
-                        "value": 2.2345,
-                        "unit": None,
-                    },
-                ],
-            },
-        ),
-    ],
-)
-def test_get_export_data_rdf(extras, dummy_record, dummy_user, new_record, dummy_file):
-    """Test if the record RDF export works correctly."""
-    record = new_record()
+def test_get_extras_export_data_json(dummy_record):
+    """Test if the extras JSON export works correctly."""
+    dummy_record.extras = DUMMY_EXTRAS
 
-    record_link = create_record_link(
-        name="test",
-        record_from=dummy_record,
-        record_to=record,
-        creator=dummy_user,
-        term="http://example.org/test",
+    export_filter = {"format": "plain"}
+    json_data = get_extras_export_data(
+        dummy_record, "json", export_filter=export_filter
     )
 
-    dummy_record.extras = extras
-    rdf_data = get_export_data(dummy_record, "rdf", user=dummy_user)
+    assert json_data is not None
 
-    assert rdf_data is not None
+    extras_data = json.loads(json_data.read().decode())
 
-    graph = Graph(bind_namespaces="rdflib")
-    graph.parse(rdf_data, format="turtle")
-
-    record_url = URIRef(url_for("records.view_record", id=dummy_record.id))
-
-    assert graph.value(record_url, RDF.type) == SDO.Dataset
-
-    extra_metadata_node = graph.value(record_url, RDFS.isDefinedBy)
-
-    for predicate, object in graph.predicate_objects(extra_metadata_node):
-        for index, extra in enumerate(dummy_record.extras):
-            extra_key = extra.get("key")
-            predicate_iri = URIRef(f"{record_url}#{extra_key}")
-            if "term" in extra:
-                extra_key = extra.get("term")
-                predicate_iri = URIRef(extra_key)
-
-            if extra["value"] is not None:
-                if extra["type"] in ("bool", "str"):
-                    assert predicate == predicate_iri
-                    assert isinstance(object, Literal)
-                    assert object.datatype is None
-
-                elif extra["type"] in ("int", "float"):
-                    assert isinstance(object, BNode)
-                    assert predicate == predicate_iri
-
-                    assert graph.value(object, RDF.type) == SDO.QuantitativeValue
-                    if extra["unit"]:
-                        assert graph.value(object, SDO.unitText) == Literal(
-                            extra["unit"]
-                        )
-                    assert graph.value(object, SDO.value) == Literal(extra["value"])
-
-                elif extra["type"] == "date":
-                    assert isinstance(object, Literal)
-                    assert predicate == predicate_iri
-                    assert object.datatype == XSD.dateTime
-
-                elif extra["type"] == "dict":
-                    assert isinstance(object, BNode)
-                    assert len(list(graph.objects(object))) == 2
-
-                elif extra["type"] == "list":
-                    assert isinstance(object, BNode)
-                    assert predicate == predicate_iri
-
-                    list_collection = Collection(graph, object)
-
-                    for index, list_value in enumerate(extra["value"]):
-                        if "term" in list_value and list_value["term"]:
-                            assert graph.value(
-                                list_collection[index], RDF.predicate
-                            ) == URIRef(list_value["term"])
-                            if list_value["type"] in ("int", "float"):
-                                assert isinstance(
-                                    graph.value(list_collection[index], RDF.object),
-                                    BNode,
-                                )
-
-                            else:
-                                assert graph.value(
-                                    list_collection[index], RDF.object
-                                ) == Literal(list_value["value"])
-
-                    assert len(list_collection) == 2
-
-    link_url = url_for(
-        "records.view_record_link", record_id=dummy_record.id, link_id=record_link.id
-    )
-    if record_link.term is not None:
-        assert graph.value(URIRef(link_url), RDF.type) == URIRef(record_link.term)
-
-    assert graph.value(URIRef(link_url), RDF.subject) == record_url
-    assert graph.value(URIRef(link_url), RDF.object) == URIRef(
-        url_for("records.view_record", id=record.id)
-    )
-    assert graph.value(URIRef(link_url), SDO.name) == Literal(record_link.name)
-
-    file_url = url_for(
-        "records.view_file", record_id=dummy_record.id, file_id=dummy_file.id
-    )
-    assert graph.value(URIRef(file_url), RDF.type) == SDO.MediaObject
-    assert graph.value(URIRef(file_url), SDO.isPartOf) == record_url
+    assert extras_data == {
+        "list": [
+            {
+                "float": 1.5,
+                "date": "2023-03-22T10:21:29.261394+00:00",
+            },
+        ]
+    }

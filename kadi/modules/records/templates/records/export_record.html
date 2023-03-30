@@ -41,9 +41,9 @@
         <hr class="mt-1">
       {% endif %}
 
-      <resource-export resource-type="record"
+      <resource-export resource-type="{{ resource_type }}"
                        export-type="{{ export_type }}"
-                       endpoint="{{ url_for('api.get_record_export_internal', id=record.id, export_type=export_type) }}"
+                       endpoint="{{ export_endpoint }}"
                        :extras="{{ record.extras | tojson_escaped }}">
       </resource-export>
     </div>
