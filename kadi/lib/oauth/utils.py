@@ -83,6 +83,7 @@ def get_oauth2_client_token(name, user=None, refresh=False):
             token_data = client._get_oauth_client().refresh_token(
                 client.access_token_url,
                 refresh_token=oauth2_client_token.refresh_token,
+                timeout=5,
             )
         except Exception as e:
             current_app.logger.exception(e)
