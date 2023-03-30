@@ -15,20 +15,28 @@ from io import BytesIO
 
 import qrcode
 from flask_login import current_user
+from rdflib import Literal
+from rdflib import RDF
+from rdflib import SDO
+from rdflib import URIRef
 
 from .schemas import CollectionSchema
+from kadi.lib.export import RDFGraph
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.utils import formatted_json
 from kadi.lib.web import url_for
 from kadi.modules.records.export import get_dict_data as get_record_dict_data
+from kadi.modules.records.export import RecordRDFGraph
 from kadi.modules.records.export import RecordROCrate
 from kadi.modules.records.models import Record
 
 
-def get_json_data(collection, export_filter, user):
-    """Export a collection as a JSON file.
+def get_dict_data(collection, export_filter, user):
+    """Export a collection as a dictionary.
 
-    See :func:`get_export_data` for an explanation of the parameters and return value.
+    See :func:`get_export_data` for an explanation of the parameters.
+
+    :return: The exported collection as a dictionary.
     """
 
     # Unnecessary meta attributes to exclude, also depending on whether user information
@@ -54,7 +62,17 @@ def get_json_data(collection, export_filter, user):
             record_data = get_record_dict_data(record, export_filter, user)
             collection_data["records"].append(record_data)
 
+    return collection_data
+
+
+def get_json_data(collection, export_filter, user):
+    """Export a collection as a JSON file.
+
+    See :func:`get_export_data` for an explanation of the parameters and return value.
+    """
+    collection_data = get_dict_data(collection, export_filter, user)
     json_data = formatted_json(collection_data)
+
     return BytesIO(json_data.encode())
 
 
@@ -97,14 +115,56 @@ def get_ro_crate_data(collection, export_filter, user):
     return ro_crate
 
 
+def get_rdf_data(collection, export_filter, user):
+    """Export a collection as an RDF graph in Turtle format.
+
+    See :func:`get_export_data` for an explanation of the parameters and return value.
+    """
+    collection_data = get_dict_data(collection, export_filter=export_filter, user=user)
+
+    c_graph = RDFGraph()
+    c_ref = URIRef(url_for("collections.view_collection", id=collection.id))
+
+    c_graph.add((c_ref, RDF.type, SDO.Collection))
+    c_graph.add((c_ref, SDO.identifier, Literal(collection_data["identifier"])))
+    c_graph.add((c_ref, SDO.name, Literal(collection_data["title"])))
+    c_graph.add((c_ref, SDO.text, Literal(collection_data["description"])))
+    c_graph.add((c_ref, SDO.dateCreated, Literal(collection_data["created_at"])))
+    c_graph.add((c_ref, SDO.dateModified, Literal(collection_data["last_modified"])))
+
+    for tag in collection_data["tags"]:
+        c_graph.add((c_ref, SDO.keywords, Literal(tag)))
+
+    if "creator" in collection_data:
+        author_ref = c_graph.author_ref(collection_data["creator"])
+        c_graph.add((c_ref, SDO.author, author_ref))
+
+    if export_filter.get("records", False):
+        records = []
+    else:
+        records = get_linked_resources(Record, collection.records, user=user)
+
+    for record in records:
+        c_graph.add(
+            (c_ref, SDO.hasPart, URIRef(url_for("records.view_record", id=record.id)))
+        )
+
+    record_graph = RecordRDFGraph(records, export_filter=export_filter, user=user)
+    rdf_data = (c_graph + record_graph).serialize(format="turtle")
+
+    return BytesIO(rdf_data.encode())
+
+
 def get_export_data(collection, export_type, export_filter=None, user=None):
     """Export a collection in a given format.
 
     :param collection: The collection to export.
-    :param export_type: The export type, one of ``"json"``, ``"qr"`` or ``"ro-crate"``.
+    :param export_type: The export type, one of ``"json"``, ``"qr"``, ``"rdf"`` or
+        ``"ro-crate"``.
     :param export_filter: (optional) A dictionary specifying various filters to exclude
         certain information from the returned export data, depending on the export type.
-        Only usable in combination with the ``"json"`` and ``"ro-crate"`` export types.
+        Only usable in combination with the ``"json"``, ``"rdf"`` and ``"ro-crate"``
+        export types.
 
         **Example:**
 
@@ -141,6 +201,9 @@ def get_export_data(collection, export_type, export_filter=None, user=None):
 
     if export_type == "qr":
         return get_qr_data(collection)
+
+    if export_type == "rdf":
+        return get_rdf_data(collection, export_filter, user)
 
     if export_type == "ro-crate":
         return get_ro_crate_data(collection, export_filter, user)

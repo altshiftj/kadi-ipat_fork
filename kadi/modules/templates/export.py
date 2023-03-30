@@ -28,7 +28,9 @@ from kadi.modules.records.models import Record
 def get_dict_data(template, export_filter, user):
     """Export a template as a dictionary.
 
-    See :func:`get_export_data` for an explanation of the parameters and return value.
+    See :func:`get_export_data` for an explanation of the parameters.
+
+    :return: The exported template as a dictionary.
     """
 
     # Unnecessary meta attributes to exclude, also depending on whether user information

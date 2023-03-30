@@ -18,8 +18,13 @@ from io import BytesIO
 
 import pytest
 from flask import json
+from rdflib import Graph
+from rdflib import RDF
+from rdflib import SDO
+from rdflib.term import URIRef
 
 from kadi.lib.resources.utils import add_link
+from kadi.lib.web import url_for
 from kadi.modules.collections.export import get_export_data
 
 
@@ -156,3 +161,38 @@ def test_get_export_data_ro_crate(
 
                 for filepath in filepaths:
                     assert filepath in ro_crate.namelist()
+
+
+@pytest.mark.parametrize("exclude_records", [True, False])
+def test_get_export_data_rdf(
+    exclude_records, dummy_collection, dummy_record, dummy_user
+):
+    """Test if the collection RDF works correctly."""
+    add_link(dummy_collection.records, dummy_record, user=dummy_user)
+
+    export_filter = {"records": exclude_records}
+
+    rdf_data = get_export_data(
+        dummy_collection, "rdf", export_filter=export_filter, user=dummy_user
+    )
+
+    assert rdf_data is not None
+
+    graph = Graph(bind_namespaces="rdflib")
+    graph.parse(rdf_data, format="turtle")
+
+    collection_url = URIRef(
+        url_for("collections.view_collection", id=dummy_collection.id)
+    )
+
+    assert graph.value(collection_url, RDF.type) == SDO.Collection
+
+    if exclude_records:
+        assert len(list(graph.objects(collection_url, SDO.hasPart))) == 0
+
+    else:
+        assert len(list(graph.objects(collection_url, SDO.hasPart))) == 1
+
+        record_url = URIRef(url_for("records.view_record", id=dummy_record.id))
+
+        assert graph.value(record_url, RDF.type) == SDO.Dataset

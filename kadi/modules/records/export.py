@@ -20,6 +20,15 @@ import qrcode
 from flask import json
 from flask_babel import gettext as _
 from flask_login import current_user
+from rdflib import BNode
+from rdflib import Literal
+from rdflib import Namespace
+from rdflib import RDF
+from rdflib import RDFS
+from rdflib import SDO
+from rdflib import URIRef
+from rdflib import XSD
+from rdflib.collection import Collection as RDFCollection
 
 import kadi.lib.constants as const
 from .extras import is_nested_type
@@ -31,6 +40,7 @@ from .schemas import RecordLinkSchema
 from .schemas import RecordSchema
 from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.export import PDF
+from kadi.lib.export import RDFGraph
 from kadi.lib.export import ROCrate
 from kadi.lib.format import filesize
 from kadi.lib.format import pretty_type_name
@@ -464,6 +474,245 @@ class RecordPDF(PDF):
             self._print_placeholder(txt=_("No record links."))
 
 
+class RecordRDFGraph(RDFGraph):
+    """Record RDF graph export class."""
+
+    def __init__(self, record_or_records, export_filter=None, user=None):
+        super().__init__()
+
+        self.export_filter = export_filter if export_filter is not None else {}
+        self.user = user if user is not None else current_user
+
+        if not is_iterable(record_or_records):
+            record_or_records = [record_or_records]
+
+        for record in record_or_records:
+            self.add_record_metadata(record)
+
+    def _extras_node(self, extras, record_ns, nested_type=None):
+        extras_node = BNode()
+
+        # This collection is only defined and used when we are within a (nested) list.
+        list_collection = None
+
+        if nested_type == "list":
+            list_collection = RDFCollection(self, extras_node)
+
+        for index, extra in enumerate(extras):
+            extra_ref = None
+            list_value_node = None
+
+            if list_collection is None:
+                extra_key = quote(extra.get("key", str(index)))
+                extra_ref = record_ns[extra_key]
+
+                if "term" in extra:
+                    extra_ref = URIRef(extra["term"])
+            else:
+                # In order to include the potential terms of list values, we use a blank
+                # node with rdf:predicate and rdf:object for term and value (depending
+                # on the type), respectively.
+                list_value_node = BNode()
+
+                if "term" in extra:
+                    self.add((list_value_node, RDF.predicate, URIRef(extra["term"])))
+
+                list_collection.append(list_value_node)
+
+            if is_nested_type(extra["type"]):
+                nested_node = self._extras_node(
+                    extra["value"], record_ns, nested_type=extra["type"]
+                )
+
+                if list_collection is None:
+                    self.add((extras_node, extra_ref, nested_node))
+                else:
+                    self.add((list_value_node, RDF.object, nested_node))
+
+            # None values are currently ignored.
+            elif extra["value"] is not None:
+                # By default, we use the type mapping of RDFLib.
+                datatype = None
+
+                if extra["type"] == "date":
+                    datatype = XSD.dateTime
+
+                # Numeric values use a blank node to also include their unit, if
+                # applicable.
+                if extra["type"] in {"int", "float"}:
+                    extra_value = BNode()
+
+                    self.add((extra_value, RDF.type, SDO.QuantitativeValue))
+                    self.add(
+                        (
+                            extra_value,
+                            SDO.value,
+                            Literal(extra["value"], datatype=datatype),
+                        )
+                    )
+
+                    if extra["unit"] is not None:
+                        self.add((extra_value, SDO.unitText, Literal(extra["unit"])))
+                else:
+                    extra_value = Literal(extra["value"], datatype=datatype)
+
+                if list_collection is None:
+                    self.add((extras_node, extra_ref, extra_value))
+                else:
+                    self.add((list_value_node, RDF.object, extra_value))
+
+        return extras_node
+
+    def add_record_metadata(self, record):
+        """Add the metadata of a record to the RDF graph."""
+        record_data = get_dict_data(record, self.export_filter, self.user)
+
+        record_ns = Namespace(url_for("records.view_record", id=record.id, _anchor=""))
+        self.bind(f"k4m{record.id}", record_ns)
+
+        # Add the basic metadata of the record to the graph.
+        record_ref = URIRef(url_for("records.view_record", id=record.id))
+
+        self.add((record_ref, RDF.type, SDO.Dataset))
+        self.add((record_ref, SDO.identifier, Literal(record_data["identifier"])))
+        self.add((record_ref, SDO.name, Literal(record_data["title"])))
+        self.add((record_ref, SDO.text, Literal(record_data["description"])))
+        self.add(
+            (
+                record_ref,
+                SDO.dateCreated,
+                Literal(record_data["created_at"], datatype=XSD.dateTime),
+            )
+        )
+        self.add(
+            (
+                record_ref,
+                SDO.dateModified,
+                Literal(record_data["last_modified"], datatype=XSD.dateTime),
+            )
+        )
+
+        if record_data["type"] is not None:
+            record_type = quote(record_data["type"])
+            self.add((record_ref, SDO.additionalType, record_ns[record_type]))
+
+        for tag in record_data["tags"]:
+            self.add((record_ref, SDO.keywords, Literal(tag)))
+
+        if "creator" in record_data:
+            author_ref = self.author_ref(record_data["creator"])
+            self.add((record_ref, SDO.author, author_ref))
+
+        # Use the license data directly, as only the license name is serialized in the
+        # record data.
+        if record.license is not None:
+            license_id = record.license.url
+
+            # If a license provides no URL, we just use a custom IRI based on the
+            # current record.
+            if license_id is None:
+                license_id = url_for(
+                    "records.view_record", id=record.id, _anchor=record.license.name
+                )
+
+            self.add((record_ref, SDO.license, URIRef(license_id)))
+
+        # Add the extra metadata of the record to the graph.
+        extras_node = self._extras_node(record_data["extras"], record_ns)
+        self.add((record_ref, RDFS.isDefinedBy, extras_node))
+
+        # Add the metadata of the record's files to the graph.
+        for file_data in record_data["files"]:
+            file_ref = URIRef(
+                url_for(
+                    "records.view_file", record_id=record.id, file_id=file_data["id"]
+                )
+            )
+
+            self.add((file_ref, RDF.type, SDO.MediaObject))
+            self.add((file_ref, SDO.isPartOf, record_ref))
+            self.add((file_ref, SDO.identifier, Literal(file_data["id"])))
+            self.add((file_ref, SDO.name, Literal(file_data["name"])))
+            self.add((file_ref, SDO.text, Literal(file_data["description"])))
+            self.add((file_ref, SDO.encodingFormat, Literal(file_data["mimetype"])))
+            self.add((file_ref, SDO.contentSize, Literal(file_data["size"])))
+            self.add(
+                (
+                    file_ref,
+                    SDO.dateCreated,
+                    Literal(file_data["created_at"], datatype=XSD.dateTime),
+                )
+            )
+            self.add(
+                (
+                    file_ref,
+                    SDO.dateModified,
+                    Literal(file_data["last_modified"], datatype=XSD.dateTime),
+                )
+            )
+
+            if "creator" in file_data:
+                author_ref = self.author_ref(file_data["creator"])
+                self.add((file_ref, SDO.author, author_ref))
+
+        # Add the metadata of the record's links to the graph, if applicable.
+        for link_data in record_data.get("links", []):
+            record_link_ref = URIRef(
+                url_for(
+                    "records.view_record_link",
+                    record_id=record.id,
+                    link_id=link_data["id"],
+                )
+            )
+
+            self.add((record_link_ref, SDO.name, Literal(link_data["name"])))
+            self.add(
+                (
+                    record_link_ref,
+                    SDO.dateCreated,
+                    Literal(link_data["created_at"], datatype=XSD.dateTime),
+                )
+            )
+            self.add(
+                (
+                    record_link_ref,
+                    SDO.dateModified,
+                    Literal(link_data["last_modified"], datatype=XSD.dateTime),
+                )
+            )
+
+            if link_data["term"] is not None:
+                self.add((record_link_ref, RDF.type, URIRef(link_data["term"])))
+
+            # The outgoing record will always be represented as rdf:subject, the
+            # incoming one as rdf:object.
+            if "record_from" in link_data:
+                from_record_data = link_data["record_from"]
+                to_record_data = record_data
+            else:
+                from_record_data = record_data
+                to_record_data = link_data["record_to"]
+
+            self.add(
+                (
+                    record_link_ref,
+                    RDF.subject,
+                    URIRef(url_for("records.view_record", id=from_record_data["id"])),
+                )
+            )
+            self.add(
+                (
+                    record_link_ref,
+                    RDF.object,
+                    URIRef(url_for("records.view_record", id=to_record_data["id"])),
+                )
+            )
+
+            if "creator" in link_data:
+                author_ref = self.author_ref(link_data["creator"])
+                self.add((record_link_ref, SDO.author, author_ref))
+
+
 class RecordROCrate(ROCrate):
     """Record RO-Crate export class.
 
@@ -566,7 +815,8 @@ class RecordROCrate(ROCrate):
         if "creator" in record_data:
             record_metadata["author"] = self._author_entity(record_data["creator"])
 
-        # Use the license data directly, as only the license name is serialized.
+        # Use the license data directly, as only the license name is serialized in the
+        # record data.
         if record.license is not None:
             license_id = record.license.url
 
@@ -714,7 +964,9 @@ def filter_extras(extras, excluded_extras):
 def get_dict_data(record, export_filter, user):
     """Export a record as a dictionary.
 
-    See :func:`get_export_data` for an explanation of the parameters and return value.
+    See :func:`get_export_data` for an explanation of the parameters.
+
+    :return: The exported record as a dictionary.
     """
 
     # Unnecessary meta attributes to exclude in all resources, also depending on whether
@@ -826,6 +1078,17 @@ def get_qr_data(record):
     return image_data
 
 
+def get_rdf_data(record, export_filter, user):
+    """Export a record as an RDF graph in Turtle format.
+
+    See :func:`get_export_data` for an explanation of the parameters and return value.
+    """
+    rdf_graph = RecordRDFGraph(record, export_filter=export_filter, user=user)
+    rdf_data = rdf_graph.serialize(format="turtle")
+
+    return BytesIO(rdf_data.encode())
+
+
 def get_ro_crate_data(record, export_filter, user):
     """Export a record as a RO-Crate.
 
@@ -845,12 +1108,12 @@ def get_export_data(record, export_type, export_filter=None, user=None):
     """Export a record in a given format.
 
     :param record: The record to export.
-    :param export_type: The export type, one of ``"json"``, ``"pdf"``, ``"qr"`` or
-        ``"ro-crate"``.
+    :param export_type: The export type, one of ``"json"``, ``"pdf"``, ``"qr"``,
+        ``"rdf"`` or ``"ro-crate"``.
     :param export_filter: (optional) A dictionary specifying various filters to exclude
         certain information from the returned export data, depending on the export type.
-        Only usable in combination with the ``"json"``, ``"pdf"`` and ``"ro-crate"``
-        export types.
+        Only usable in combination with the ``"json"``, ``"pdf"``, ``"rdf"`` and
+        ``"ro-crate"`` export types.
 
         **Example:**
 
@@ -895,6 +1158,9 @@ def get_export_data(record, export_type, export_filter=None, user=None):
 
     if export_type == "qr":
         return get_qr_data(record)
+
+    if export_type == "rdf":
+        return get_rdf_data(record, export_filter, user)
 
     if export_type == "ro-crate":
         return get_ro_crate_data(record, export_filter, user)

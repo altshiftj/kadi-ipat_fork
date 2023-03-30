@@ -12,6 +12,8 @@
   property, which is only returned if the email address itself is returned.
 * Added a configuration option to all existing authentication providers to
   require manual activation of newly registered user accounts.
+* Added a first version of an RDF export for records and collections, which can
+  also be used via the API.
 
 **Changes**
 

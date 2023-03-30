@@ -18,7 +18,17 @@ from io import BytesIO
 
 import pytest
 from flask import json
+from rdflib import RDF
+from rdflib import RDFS
+from rdflib import SDO
+from rdflib import XSD
+from rdflib.collection import Collection
+from rdflib.graph import Graph
+from rdflib.term import BNode
+from rdflib.term import Literal
+from rdflib.term import URIRef
 
+from kadi.lib.web import url_for
 from kadi.modules.records.export import filter_extras
 from kadi.modules.records.export import get_export_data
 from kadi.modules.records.links import create_record_link
@@ -213,3 +223,171 @@ def test_get_export_data_ro_crate(
 
             for filepath in filepaths:
                 assert filepath in ro_crate.namelist()
+
+
+@pytest.mark.parametrize(
+    "extras",
+    [
+        (
+            {
+                "key": "test",
+                "type": "str",
+                "value": "test string",
+            },
+        ),
+        (
+            {
+                "key": "test",
+                "type": "int",
+                "value": 2,
+                "unit": None,
+            },
+        ),
+        (
+            {
+                "key": "test",
+                "type": "float",
+                "value": 1.25,
+                "term": "http://example,org/test",
+                "unit": "mm",
+            },
+        ),
+        (
+            {
+                "key": "test",
+                "type": "date",
+                "value": "2023-03-22T10:21:29.261394+00:00",
+            },
+        ),
+        (
+            {
+                "key": "test",
+                "type": "dict",
+                "value": [
+                    {"key": "test", "type": "str", "value": "test"},
+                    {"key": "test", "type": "int", "value": 1, "unit": "mm"},
+                    {"key": "test", "type": "float", "value": None},
+                ],
+            },
+        ),
+        (
+            {
+                "key": "test",
+                "type": "list",
+                "value": [
+                    {
+                        "type": "str",
+                        "value": "test1",
+                        "term": "http://example.org/test",
+                    },
+                    {
+                        "type": "float",
+                        "value": 2.2345,
+                        "unit": None,
+                    },
+                ],
+            },
+        ),
+    ],
+)
+def test_get_export_data_rdf(extras, dummy_record, dummy_user, new_record, dummy_file):
+    """Test if the record RDF export works correctly."""
+    record = new_record()
+
+    record_link = create_record_link(
+        name="test",
+        record_from=dummy_record,
+        record_to=record,
+        creator=dummy_user,
+        term="http://example.org/test",
+    )
+
+    dummy_record.extras = extras
+    rdf_data = get_export_data(dummy_record, "rdf", user=dummy_user)
+
+    assert rdf_data is not None
+
+    graph = Graph(bind_namespaces="rdflib")
+    graph.parse(rdf_data, format="turtle")
+
+    record_url = URIRef(url_for("records.view_record", id=dummy_record.id))
+
+    assert graph.value(record_url, RDF.type) == SDO.Dataset
+
+    extra_metadata_node = graph.value(record_url, RDFS.isDefinedBy)
+
+    for predicate, object in graph.predicate_objects(extra_metadata_node):
+        for index, extra in enumerate(dummy_record.extras):
+            extra_key = extra.get("key")
+            predicate_iri = URIRef(f"{record_url}#{extra_key}")
+            if "term" in extra:
+                extra_key = extra.get("term")
+                predicate_iri = URIRef(extra_key)
+
+            if extra["value"] is not None:
+                if extra["type"] in ("bool", "str"):
+                    assert predicate == predicate_iri
+                    assert isinstance(object, Literal)
+                    assert object.datatype is None
+
+                elif extra["type"] in ("int", "float"):
+                    assert isinstance(object, BNode)
+                    assert predicate == predicate_iri
+
+                    assert graph.value(object, RDF.type) == SDO.QuantitativeValue
+                    if extra["unit"]:
+                        assert graph.value(object, SDO.unitText) == Literal(
+                            extra["unit"]
+                        )
+                    assert graph.value(object, SDO.value) == Literal(extra["value"])
+
+                elif extra["type"] == "date":
+                    assert isinstance(object, Literal)
+                    assert predicate == predicate_iri
+                    assert object.datatype == XSD.dateTime
+
+                elif extra["type"] == "dict":
+                    assert isinstance(object, BNode)
+                    assert len(list(graph.objects(object))) == 2
+
+                elif extra["type"] == "list":
+                    assert isinstance(object, BNode)
+                    assert predicate == predicate_iri
+
+                    list_collection = Collection(graph, object)
+
+                    for index, list_value in enumerate(extra["value"]):
+                        if "term" in list_value and list_value["term"]:
+                            assert graph.value(
+                                list_collection[index], RDF.predicate
+                            ) == URIRef(list_value["term"])
+                            if list_value["type"] in ("int", "float"):
+                                assert isinstance(
+                                    graph.value(list_collection[index], RDF.object),
+                                    BNode,
+                                )
+
+                            else:
+                                assert graph.value(
+                                    list_collection[index], RDF.object
+                                ) == Literal(list_value["value"])
+
+                    assert len(list_collection) == 2
+
+    link_url = url_for(
+        "records.view_record_link", record_id=dummy_record.id, link_id=record_link.id
+    )
+    if record_link.term is not None:
+        assert graph.value(URIRef(link_url), RDF.type) == URIRef(record_link.term)
+
+    assert graph.value(URIRef(link_url), RDF.subject) == record_url
+    assert graph.value(URIRef(link_url), RDF.object) == URIRef(
+        url_for("records.view_record", id=record.id)
+    )
+    assert graph.value(URIRef(link_url), SDO.name) == Literal(record_link.name)
+
+    file_url = url_for(
+        "records.view_file", record_id=dummy_record.id, file_id=dummy_file.id
+    )
+    assert graph.value(URIRef(file_url), RDF.type) == SDO.MediaObject
+    assert graph.value(URIRef(file_url), SDO.isPartOf) == record_url
