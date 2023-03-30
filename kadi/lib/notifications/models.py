@@ -17,7 +17,14 @@ from kadi.ext.db import db
 from kadi.lib.db import composite_index
 from kadi.lib.db import UTCDateTime
 from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.utils import StringEnum
 from kadi.lib.utils import utcnow
+
+
+class NotificationNames(StringEnum):
+    """String enum containing all possible name values for notifications."""
+
+    __values__ = ["task_status"]
 
 
 class Notification(SimpleReprMixin, db.Model):
@@ -40,7 +47,7 @@ class Notification(SimpleReprMixin, db.Model):
     """The ID of the user the notification belongs to."""
 
     name = db.Column(db.Text, nullable=False)
-    """The name or type of the notification."""
+    """The name of the notification."""
 
     data = db.Column(JSONB, nullable=True)
     """The optional data of the notification, depending on its type."""
@@ -55,7 +62,7 @@ class Notification(SimpleReprMixin, db.Model):
         """Create a new notification and add it to the database session.
 
         :param user: The user the notification belongs to.
-        :param name: The name or type of the notification.
+        :param name: The name of the notification.
         :param data: (optional) The data of the notification.
         :return: The new :class:`Notification` object.
         """

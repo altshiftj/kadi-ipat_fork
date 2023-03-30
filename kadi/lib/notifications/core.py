@@ -15,6 +15,7 @@ from flask import render_template
 from flask_babel import gettext as _
 
 import kadi.lib.constants as const
+from .models import NotificationNames
 from kadi.ext.db import db
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
@@ -30,7 +31,7 @@ def create_notification_data(notification):
     title = body = notification.name
 
     # Task status notifications.
-    if notification.name == "task_status":
+    if notification.name == NotificationNames.TASK_STATUS:
         task = Task.query.filter(Task.id == notification.data["task_id"]).first()
 
         # Default task status notifications.
@@ -85,7 +86,7 @@ def dismiss_notification(notification):
 
     :param notification: The :class:`.Notification` to dismiss.
     """
-    if notification.name == "task_status":
+    if notification.name == NotificationNames.TASK_STATUS:
         task = Task.query.filter(Task.id == notification.data["task_id"]).first()
 
         if task is not None:

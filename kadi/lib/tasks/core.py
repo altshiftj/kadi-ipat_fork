@@ -23,6 +23,7 @@ from .models import TaskState
 from kadi.ext.celery import celery
 from kadi.ext.db import db
 from kadi.lib.notifications.models import Notification
+from kadi.lib.notifications.models import NotificationNames
 
 
 @task_prerun.connect
@@ -128,7 +129,7 @@ def launch_task(
         if notification_data:
             data["task_meta"] = notification_data
 
-        Notification.create(user=user, name="task_status", data=data)
+        Notification.create(user=user, name=NotificationNames.TASK_STATUS, data=data)
         db.session.commit()
 
     return task if keep else True
