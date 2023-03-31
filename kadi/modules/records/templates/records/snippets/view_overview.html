@@ -143,5 +143,7 @@
 {% if record.extras %}
   </extras-viewer>
 {% else %}
-  <em class="text-muted">{% trans %}No extra metadata.{% endtrans %}</em>
+  <div class="mt-2">
+    <em class="text-muted">{% trans %}No extra metadata.{% endtrans %}</em>
+  </div>
 {% endif %}
