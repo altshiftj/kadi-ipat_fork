@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask import current_app
 from flask import redirect
 from flask import render_template
@@ -92,11 +91,11 @@ def login():
 @limiter.limit("50/minute", key_func=lambda: "login_global")
 def login_with_provider(provider):
     """Page to log in with a specific authentication provider."""
-    if current_user.is_authenticated:
+    if (
+        current_user.is_authenticated
+        or provider not in current_app.config["AUTH_PROVIDERS"]
+    ):
         return redirect(url_for("main.index"))
-
-    if provider not in current_app.config["AUTH_PROVIDERS"]:
-        abort(404)
 
     form = get_login_form(provider)
     next_url = get_next_url()
@@ -237,10 +236,7 @@ def logout():
 @bp.route("/register", methods=["GET", "POST"])
 def register():
     """Page to register a new local user."""
-    if not LocalProvider.registration_allowed():
-        abort(404)
-
-    if current_user.is_authenticated:
+    if not LocalProvider.registration_allowed() or current_user.is_authenticated:
         return redirect(url_for("main.index"))
 
     form = RegistrationForm()
@@ -284,10 +280,7 @@ def register():
 @bp.route("/reset-password", methods=["GET", "POST"])
 def request_password_reset():
     """Page to request a reset for a local user's password."""
-    if not LocalProvider.is_registered():
-        abort(404)
-
-    if current_user.is_authenticated:
+    if not LocalProvider.is_registered() or current_user.is_authenticated:
         return redirect(url_for("main.index"))
 
     form = RequestPasswordResetForm()
@@ -315,10 +308,7 @@ def reset_password(token):
     The token to reset the password must be a JSON web token obtained from
     :func:`request_password_reset`.
     """
-    if not LocalProvider.is_registered():
-        abort(404)
-
-    if current_user.is_authenticated:
+    if not LocalProvider.is_registered() or current_user.is_authenticated:
         return redirect(url_for("main.index"))
 
     payload = LocalIdentity.decode_password_reset_token(token)
@@ -346,11 +336,9 @@ def reset_password(token):
 @login_required
 def request_email_confirmation():
     """Page to request confirmation for a local user's email address."""
-    if not LocalProvider.is_registered():
-        abort(404)
-
     if (
-        current_user.identity.type != const.AUTH_PROVIDER_TYPE_LOCAL
+        not LocalProvider.is_registered()
+        or current_user.identity.type != const.AUTH_PROVIDER_TYPE_LOCAL
         or not current_user.identity.needs_email_confirmation
     ):
         return redirect(url_for("main.index"))
@@ -379,10 +367,9 @@ def confirm_email(token):
     The token to confirm the email address must be a JSON web token obtained from
     :func:`request_email_confirmation`.
     """
-    if not LocalProvider.is_registered():
-        abort(404)
-
-    if current_user.is_authenticated and current_user.identity.email_confirmed:
+    if not LocalProvider.is_registered() or (
+        current_user.is_authenticated and current_user.identity.email_confirmed
+    ):
         return redirect(url_for("main.index"))
 
     payload = LocalIdentity.decode_email_confirmation_token(token)
