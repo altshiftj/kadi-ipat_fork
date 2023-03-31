@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-03-23 10:39+0100\n"
+"POT-Creation-Date: 2023-03-31 11:05+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1185,6 +1185,10 @@ msgstr ""
 "Mit Gruppen können mehrere Benutzer zusammengefasst werden, was vor allem"
 " die Verwaltung von Zugriffsrechten erleichtert."
 
+#, python-format
+msgid "Hello %(displayname)s"
+msgstr "Hallo %(displayname)s"
+
 msgid "Help"
 msgstr "Hilfe"
 
@@ -1212,6 +1216,11 @@ msgstr "Identifier"
 
 msgid "Identifier is already in use."
 msgstr "Identifier wird bereits verwendet."
+
+msgid "If you did not request a password reset, you can ignore this email."
+msgstr ""
+"Wenn Sie kein neues Passwort angefordert haben, können Sie diese E-Mail "
+"ignorieren."
 
 msgid ""
 "If you have not received a confirmation email yet, please click the "
@@ -1762,6 +1771,12 @@ msgstr ""
 
 msgid "Note that preview data may be truncated."
 msgstr "Beachten Sie, dass Vorschaudaten möglicherweise gekürzt sind."
+
+#, python-format
+msgid "Note that this link is only valid for a duration of %(duration)s."
+msgstr ""
+"Beachten Sie, dass dieser Link nur für eine Dauer von %(duration)s gültig"
+" ist."
 
 msgid ""
 "Note that to completely disconnect a previously connected service, access"
@@ -3035,6 +3050,28 @@ msgstr "Sekunde"
 
 msgid "seconds"
 msgstr "Sekunden"
+
+#, python-format
+msgid ""
+"this is a test email from Kadi4Mat (%(server_name)s) sent via the "
+"graphical sysadmin user interface."
+msgstr ""
+"dies ist eine Test-E-Mail von Kadi4Mat (%(server_name)s), die über die "
+"grafische Sysadmin-Benutzeroberfläche versendet wurde."
+
+msgid ""
+"to confirm your email address, please paste the following link into your "
+"browser's address bar:"
+msgstr ""
+"um Ihre E-Mail-Adresse zu bestätigen, fügen Sie bitte den folgenden Link "
+"in die Adressleiste Ihres Browsers ein:"
+
+msgid ""
+"to reset your password, please paste the following link into your "
+"browser's address bar:"
+msgstr ""
+"um Ihr Passwort zurückzusetzen, fügen Sie bitte den folgenden Link in die"
+" Adresszeile Ihres Browsers ein:"
 
 msgid "week"
 msgstr "Woche"

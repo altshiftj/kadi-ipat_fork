@@ -34,22 +34,18 @@ def send_email_confirmation_mail(identity, email=None):
     expires_in = const.ONE_HOUR
     token = identity.get_email_confirmation_token(email=email, expires_in=expires_in)
 
-    render_args = {
-        "displayname": identity.displayname,
-        "token": token,
-        "expires_in": expires_in,
-    }
-
-    text_message = render_template("mails/email_confirmation.txt", **render_args)
-    html_message = render_template("mails/email_confirmation.html", **render_args)
-
+    message = render_template(
+        "mails/email_confirmation.txt",
+        displayname=identity.displayname,
+        token=token,
+        expires_in=expires_in,
+    )
     subject_header = current_app.config["MAIL_SUBJECT_HEADER"]
 
     return start_send_mail_task(
         subject=f"[{subject_header}] Email confirmation",
         to_addresses=[email],
-        message=text_message,
-        html_message=html_message,
+        message=message,
     )
 
 
@@ -64,22 +60,18 @@ def send_password_reset_mail(identity):
     expires_in = const.ONE_HOUR
     token = identity.get_password_reset_token(expires_in=expires_in)
 
-    render_args = {
-        "displayname": identity.displayname,
-        "token": token,
-        "expires_in": expires_in,
-    }
-
-    text_message = render_template("mails/password_reset.txt", **render_args)
-    html_message = render_template("mails/password_reset.html", **render_args)
-
+    message = render_template(
+        "mails/password_reset.txt",
+        displayname=identity.displayname,
+        token=token,
+        expires_in=expires_in,
+    )
     subject_header = current_app.config["MAIL_SUBJECT_HEADER"]
 
     return start_send_mail_task(
         subject=f"[{subject_header}] Password reset request",
         to_addresses=[identity.email],
-        message=text_message,
-        html_message=html_message,
+        message=message,
     )
 
 
@@ -91,18 +83,13 @@ def send_test_mail(user):
     :param user: The user to send the test email to.
     :return: See :func:`kadi.lib.mails.tasks.start_send_mail_task`.
     """
-    text_message = render_template(
+    message = render_template(
         "mails/test_email.txt", displayname=user.identity.displayname
     )
-    html_message = render_template(
-        "mails/test_email.html", displayname=user.identity.displayname
-    )
-
     subject_header = current_app.config["MAIL_SUBJECT_HEADER"]
 
     return start_send_mail_task(
         subject=f"[{subject_header}] Test email",
         to_addresses=[user.identity.email],
-        message=text_message,
-        html_message=html_message,
+        message=message,
     )

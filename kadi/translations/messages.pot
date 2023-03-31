@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-03-23 10:39+0100\n"
+"POT-Creation-Date: 2023-03-31 11:05+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1023,6 +1023,10 @@ msgid ""
 "facilitates access management."
 msgstr ""
 
+#, python-format
+msgid "Hello %(displayname)s"
+msgstr ""
+
 msgid "Help"
 msgstr ""
 
@@ -1049,6 +1053,9 @@ msgid "Identifier"
 msgstr ""
 
 msgid "Identifier is already in use."
+msgstr ""
+
+msgid "If you did not request a password reset, you can ignore this email."
 msgstr ""
 
 msgid ""
@@ -1522,6 +1529,10 @@ msgid ""
 msgstr ""
 
 msgid "Note that preview data may be truncated."
+msgstr ""
+
+#, python-format
+msgid "Note that this link is only valid for a duration of %(duration)s."
 msgstr ""
 
 msgid ""
@@ -2547,6 +2558,22 @@ msgid "second"
 msgstr ""
 
 msgid "seconds"
+msgstr ""
+
+#, python-format
+msgid ""
+"this is a test email from Kadi4Mat (%(server_name)s) sent via the "
+"graphical sysadmin user interface."
+msgstr ""
+
+msgid ""
+"to confirm your email address, please paste the following link into your "
+"browser's address bar:"
+msgstr ""
+
+msgid ""
+"to reset your password, please paste the following link into your "
+"browser's address bar:"
 msgstr ""
 
 msgid "week"

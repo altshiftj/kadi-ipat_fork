@@ -33,6 +33,7 @@
 * Added the missing `revisions` link for templates retrieved via the API.
 * Fixed an incorrect content type potentially being returned when exporting
   resources.
+* Fixed email contents being only partially translated.
 
 ## 0.33.0 (2023-02-27)
 

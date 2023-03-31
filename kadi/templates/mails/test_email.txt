@@ -1,3 +1,5 @@
-Hello {{ displayname }},
+{% trans %}Hello {{ displayname }}{% endtrans %},
 
-this is a test email from Kadi4Mat ({{ config["SERVER_NAME"] }}) sent via the graphical sysadmin user interface.
+{% trans server_name=config["SERVER_NAME"] %}
+this is a test email from Kadi4Mat ({{ server_name }}) sent via the graphical sysadmin user interface.
+{% endtrans %}
