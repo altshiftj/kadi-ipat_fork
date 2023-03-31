@@ -131,7 +131,7 @@ def test_get_export_data_ro_crate(
         if exclude_records:
             assert len(graph) == 2
         else:
-            assert len(graph) == 7
+            assert len(graph) == 9
 
         assert graph[0]["@id"] == "ro-crate-metadata.json"
         assert graph[0]["@type"] == "CreativeWork"
@@ -148,27 +148,36 @@ def test_get_export_data_ro_crate(
             # The newly created record should be included first due to its timestamp.
             assert graph[2]["@id"] == f"./{record.identifier}/"
             assert graph[2]["@type"] == "Dataset"
-            assert len(graph[2]["hasPart"]) == 1
+            assert len(graph[2]["hasPart"]) == 2
 
             assert graph[3]["@id"] == f"./{record.identifier}/{record.identifier}.json"
             assert graph[3]["@type"] == "File"
 
-            # And the dummy record with it's file afterwards.
-            assert graph[4]["@id"] == f"./{dummy_record.identifier}/"
-            assert graph[4]["@type"] == "Dataset"
-            assert len(graph[4]["hasPart"]) == 2
+            assert graph[4]["@id"] == f"./{record.identifier}/{record.identifier}.ttl"
+            assert graph[4]["@type"] == "File"
 
-            assert (
-                graph[5]["@id"]
-                == f"./{dummy_record.identifier}/{dummy_record.identifier}.json"
-            )
-            assert graph[5]["@type"] == "File"
+            # And the dummy record with it's file afterwards.
+            assert graph[5]["@id"] == f"./{dummy_record.identifier}/"
+            assert graph[5]["@type"] == "Dataset"
+            assert len(graph[5]["hasPart"]) == 3
 
             assert (
                 graph[6]["@id"]
-                == f"./{dummy_record.identifier}/files/{dummy_file.name}"
+                == f"./{dummy_record.identifier}/{dummy_record.identifier}.json"
             )
             assert graph[6]["@type"] == "File"
+
+            assert (
+                graph[7]["@id"]
+                == f"./{dummy_record.identifier}/{dummy_record.identifier}.ttl"
+            )
+            assert graph[7]["@type"] == "File"
+
+            assert (
+                graph[8]["@id"]
+                == f"./{dummy_record.identifier}/files/{dummy_file.name}"
+            )
+            assert graph[8]["@type"] == "File"
 
     else:
         data = functools.reduce(lambda acc, val: acc + val, export_data)
@@ -179,7 +188,7 @@ def test_get_export_data_ro_crate(
             if exclude_records:
                 assert len(namelist) == 1
             else:
-                assert len(namelist) == 4
+                assert len(namelist) == 6
 
                 root_dir = dummy_collection.identifier
                 filepaths = [
@@ -188,9 +197,17 @@ def test_get_export_data_ro_crate(
                         root_dir, record.identifier, f"{record.identifier}.json"
                     ),
                     os.path.join(
+                        root_dir, record.identifier, f"{record.identifier}.ttl"
+                    ),
+                    os.path.join(
                         root_dir,
                         dummy_record.identifier,
                         f"{dummy_record.identifier}.json",
+                    ),
+                    os.path.join(
+                        root_dir,
+                        dummy_record.identifier,
+                        f"{dummy_record.identifier}.ttl",
                     ),
                     os.path.join(
                         root_dir, dummy_record.identifier, "files", dummy_file.name

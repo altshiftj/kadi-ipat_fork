@@ -741,9 +741,10 @@ class RecordROCrate(ROCrate):
         # Add all record metadata.
         for record in record_or_records:
             json_data = get_record_json_data(record, self.export_filter, self.user)
-            record_export_data[record.id] = json_data
+            rdf_data = get_record_rdf_data(record, self.export_filter, self.user)
+            record_export_data[record.id] = {"json": json_data, "rdf": rdf_data}
 
-            self.add_record_metadata(record, json_data)
+            self.add_record_metadata(record, record_export_data[record.id])
 
         # Add the actual files to the RO-Crate, if applicable.
         if not self.export_filter.get("metadata_only", False):
@@ -783,7 +784,7 @@ class RecordROCrate(ROCrate):
 
         return linked_record
 
-    def add_record_metadata(self, record, json_data):
+    def add_record_metadata(self, record, record_export_data):
         """Add the metadata of a record to the RO-Crate."""
 
         # To collect all data entities to be added to the root graph.
@@ -839,16 +840,31 @@ class RecordROCrate(ROCrate):
         json_export_metadata = {
             "@id": f"./{record_identifier}/{record_identifier}.json",
             "@type": "File",
-            "contentSize": str(json_data.getbuffer().nbytes),
+            "contentSize": str(record_export_data["json"].getbuffer().nbytes),
             "dateCreated": utcnow().isoformat(),
             "description": f"JSON export of {record_identifier}.",
             "encodingFormat": const.MIMETYPE_JSON,
             "name": f'{record_data["identifier"]}.json',
         }
 
+        # Collect the metadata of the record RDF export.
+        rdf_export_metadata = {
+            "@id": f"./{record_identifier}/{record_identifier}.ttl",
+            "@type": "File",
+            "contentSize": str(record_export_data["rdf"].getbuffer().nbytes),
+            "dateCreated": utcnow().isoformat(),
+            "description": f"RDF (Turtle) export of {record_identifier}.",
+            "encodingFormat": "text/turtle; charset=utf=8",
+            "name": f'{record_data["identifier"]}.ttl',
+        }
+
         data_entities.append(json_export_metadata)
+        data_entities.append(rdf_export_metadata)
         record_file_references.append(
             {"@id": f"./{record_identifier}/{record_identifier}.json"}
+        )
+        record_file_references.append(
+            {"@id": f"./{record_identifier}/{record_identifier}.ttl"}
         )
 
         # Collect the metadata of the record's files.
@@ -908,14 +924,20 @@ class RecordROCrate(ROCrate):
         self.root_dataset["hasPart"].append({"@id": f"./{record_identifier}/"})
         self.root_graph.extend(data_entities)
 
-    def add_record_data(self, record, json_data):
+    def add_record_data(self, record, record_export_data):
         """Add the data of a record to the RO-Crate."""
 
         # Add the record JSON export file.
         arcname = os.path.join(
             self.root_dir, record.identifier, f"{record.identifier}.json"
         )
-        self.add(json_data, arcname=arcname)
+        self.add(record_export_data["json"], arcname=arcname)
+
+        # Add the record RDF export file.
+        arcname = os.path.join(
+            self.root_dir, record.identifier, f"{record.identifier}.ttl"
+        )
+        self.add(record_export_data["rdf"], arcname=arcname)
 
         # Add the record's files.
         for file in record.active_files.order_by(File.last_modified.desc()):
