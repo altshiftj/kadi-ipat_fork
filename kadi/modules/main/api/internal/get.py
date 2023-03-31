@@ -84,7 +84,9 @@ def preview_index_image():
             filepath = None
 
     if filepath is not None:
-        return send_file(filepath, mimetype="image/jpeg", download_name="index.jpg")
+        return send_file(
+            filepath, mimetype=const.MIMETYPE_JPEG, download_name="index.jpg"
+        )
 
     return json_error_response(404)
 

@@ -228,7 +228,8 @@ def test_request_email_confirmation(monkeypatch, client, user_session):
         assert "A confirmation email has been sent." in get_flashed_messages()
 
 
-def test_confirm_email(monkeypatch, client, dummy_user):
+@pytest.mark.parametrize("email", ["test@example.com", None])
+def test_confirm_email(monkeypatch, email, client, dummy_user):
     """Test the "accounts.confirm_email" endpoint."""
     monkeypatch.setitem(
         current_app.config["AUTH_PROVIDERS"][const.AUTH_PROVIDER_TYPE_LOCAL],
@@ -236,15 +237,19 @@ def test_confirm_email(monkeypatch, client, dummy_user):
         True,
     )
 
-    email = "test@example.com"
     token = dummy_user.identity.get_email_confirmation_token(email=email)
 
     assert not dummy_user.identity.email_confirmed
 
+    prev_email = dummy_user.identity.email
     client.get(url_for("accounts.confirm_email", token=token))
 
     assert dummy_user.identity.email_confirmed
-    assert dummy_user.identity.email == email
+
+    if email is not None:
+        assert dummy_user.identity.email == email
+    else:
+        assert dummy_user.identity.email == prev_email
 
 
 @pytest.mark.parametrize("enforce_legals", [True, False])

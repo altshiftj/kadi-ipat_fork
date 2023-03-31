@@ -123,10 +123,6 @@ EXTRAS_MAX_INTEGER = 2**53 - 1
 EXTRAS_MIN_INTEGER = -EXTRAS_MAX_INTEGER
 
 
-# Supported MIME types for image uploads and direct image previews.
-IMAGE_MIMETYPES = ["image/jpeg", "image/png"]
-
-
 # All locales that are currently available with corresponding titles.
 LOCALES = OrderedDict(
     [
@@ -144,18 +140,36 @@ LOCALE_PARAM_NAME = "locale"
 
 # Default MIME type for unspecified binary files.
 MIMETYPE_BINARY = "application/octet-stream"
+
 # Preferred MIME type for CSV files.
 MIMETYPE_CSV = "text/csv"
+# Preferred MIME type for JSON files.
+MIMETYPE_JSON = "application/json"
+# Preferred MIME type for XML files.
+MIMETYPE_XML = "application/xml"
+
 # Custom MIME type for dashboard files.
 MIMETYPE_DASHBOARD = "application/x-dashboard+json"
 # Custom MIME type for flow files to define workflows.
 MIMETYPE_FLOW = "application/x-flow+json"
-# Preferred MIME type for JSON files.
-MIMETYPE_JSON = "application/json"
 # Custom MIME type for tool files to be used within workflows.
 MIMETYPE_TOOL = "application/x-tool+xml"
-# Preferred MIME type for XML files.
-MIMETYPE_XML = "application/xml"
+
+# Various other commonly used MIME types.
+MIMETYPE_FORMDATA = "multipart/form-data"
+MIMETYPE_HTML = "text/html"
+MIMETYPE_JPEG = "image/jpeg"
+MIMETYPE_JSONLD = "application/ld+json"
+MIMETYPE_MD = "text/markdown"
+MIMETYPE_PDF = "application/pdf"
+MIMETYPE_PNG = "image/png"
+MIMETYPE_TEXT = "text/plain"
+MIMETYPE_TTL = "text/turtle"
+MIMETYPE_ZIP = "application/zip"
+
+
+# Supported MIME types for image uploads and direct image previews.
+IMAGE_MIMETYPES = [MIMETYPE_JPEG, MIMETYPE_PNG]
 
 
 # Active state value for all stateful models.

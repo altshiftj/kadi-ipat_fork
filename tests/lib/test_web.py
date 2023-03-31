@@ -68,7 +68,7 @@ def test_download_bytes(request_context):
     assert response.status_code == 200
     assert response.data == data
     assert response.content_length == len(data)
-    assert response.mimetype == "text/plain"
+    assert response.mimetype == const.MIMETYPE_TEXT
     assert response.headers["Content-Disposition"] == f"attachment; filename={filename}"
 
 
@@ -83,7 +83,7 @@ def test_download_stream(request_context):
     assert response.status_code == 200
     assert response.data == data
     assert response.content_length == len(data)
-    assert response.mimetype == "text/plain"
+    assert response.mimetype == const.MIMETYPE_TEXT
     assert response.headers["Content-Disposition"] == f"attachment; filename={filename}"
 
 

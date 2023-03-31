@@ -42,7 +42,7 @@
         <hr>
       {% endif %}
 
-      <submission-form enctype="multipart/form-data">
+      <submission-form enctype="{{ const.MIMETYPE_FORMDATA }}">
         {{ render_csrf() }}
 
         <text-field :field="{{ form.displayname }}"></text-field>

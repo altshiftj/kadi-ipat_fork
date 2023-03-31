@@ -33,6 +33,7 @@ from kadi.lib.conversion import markdown_to_html
 from kadi.lib.licenses.utils import get_builtin_licenses
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.modules.records.export import get_record_export_data
+from kadi.plugins import const
 from kadi.plugins import db
 from kadi.plugins import get_plugin_config
 from kadi.plugins import hookimpl
@@ -161,7 +162,8 @@ def _make_error_template(message=None, response=None):
             # case, so we try to catch that.
             if (
                 response.status_code == 403
-                and response.headers["Content-Type"] == "text/html; charset=utf-8"
+                and response.headers["Content-Type"]
+                == f"{const.MIMETYPE_HTML}; charset=utf-8"
             ):
                 message = _("Please verify your email address first.")
             else:

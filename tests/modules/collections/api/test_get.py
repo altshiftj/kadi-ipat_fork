@@ -19,20 +19,17 @@ from tests.utils import check_api_response
 
 
 def _get_export_mimetype(export_type, download=True):
+    if export_type == "qr" and download:
+        return const.MIMETYPE_PNG
+
     if export_type == "rdf":
-        return "text/turtle; charset=utf-8"
+        return f"{const.MIMETYPE_TTL}; charset=utf-8"
 
     if export_type == "ro-crate":
         if download:
-            return "application/zip"
+            return const.MIMETYPE_ZIP
 
-        return "application/ld+json"
-
-    if download:
-        if export_type == "qr":
-            return "image/png"
-        if export_type == "rdf":
-            return "text/turtle; charset=utf-8"
+        return const.MIMETYPE_JSONLD
 
     return const.MIMETYPE_JSON
 

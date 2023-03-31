@@ -43,10 +43,10 @@ IGNORED_MIMETYPES = [
 ]
 
 ARCHIVE_MIMETYPES = [
+    const.MIMETYPE_ZIP,
     "application/gzip",
     "application/x-bzip2",
     "application/x-tar",
-    "application/zip",
 ]
 AUDIO_MIMETYPES = [
     "audio/flac",
@@ -62,7 +62,6 @@ IMAGE_MIMETYPES = [
     "image/x-bmp",
     "image/x-ms-bmp",
 ]
-MARKDOWN_MIMETYPE = "text/markdown"
 OBJ_MIMETYPE = "model/obj"
 STL_MIMETYPES = [
     "application/sla",
@@ -160,8 +159,8 @@ def get_builtin_preview_data(file):
             return "json", json_data
 
     # Markdown preview, which consists of lines of text and the corresponding encoding.
-    if file.magic_mimetype == MARKDOWN_MIMETYPE or (
-        is_text_based and file.mimetype == MARKDOWN_MIMETYPE
+    if file.magic_mimetype == const.MIMETYPE_MD or (
+        is_text_based and file.mimetype == const.MIMETYPE_MD
     ):
         text_data = _get_text_data(file)
 
@@ -177,7 +176,7 @@ def get_builtin_preview_data(file):
         return "obj", download_url
 
     # PDF preview, which just returns the direct preview link of the file.
-    if file.magic_mimetype == "application/pdf":
+    if file.magic_mimetype == const.MIMETYPE_PDF:
         return "pdf", url_for(
             "api.preview_file", record_id=file.record_id, file_id=file.id
         )
@@ -294,7 +293,7 @@ def _get_archive_preview(file):
     filepath = file.storage.create_filepath(str(file.id))
     infolist = []
 
-    if file.magic_mimetype == "application/zip":
+    if file.magic_mimetype == const.MIMETYPE_ZIP:
         try:
             with zipfile.ZipFile(filepath) as zip_file:
                 infolist = zip_file.infolist()[:MAX_ARCHIVE_ENTRIES]

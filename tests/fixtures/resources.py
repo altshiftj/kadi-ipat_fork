@@ -16,6 +16,7 @@ from io import BytesIO
 import pytest
 from PIL import Image
 
+import kadi.lib.constants as const
 from kadi.lib.api.models import PersonalToken
 from kadi.lib.licenses.models import License
 from kadi.lib.oauth.models import OAuth2ServerClient
@@ -166,8 +167,8 @@ def dummy_file(db, dummy_image, dummy_record, dummy_user):
         name="dummy.jpg",
         size=len(buffer),
         checksum=hash_value(buffer, alg="md5"),
-        mimetype="image/jpeg",
-        magic_mimetype="image/jpeg",
+        mimetype=const.MIMETYPE_JPEG,
+        magic_mimetype=const.MIMETYPE_JPEG,
         state=FileState.ACTIVE,
     )
     db.session.flush()

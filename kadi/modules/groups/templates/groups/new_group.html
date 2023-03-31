@@ -20,7 +20,7 @@
 {% endblock %}
 
 {% block content %}
-  <submission-form enctype="multipart/form-data">
+  <submission-form enctype="{{ const.MIMETYPE_FORMDATA }}">
     {{ render_csrf() }}
 
     <div class="card mb-4">

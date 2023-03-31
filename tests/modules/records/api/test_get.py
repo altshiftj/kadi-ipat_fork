@@ -23,21 +23,19 @@ from tests.utils import check_api_response
 
 def _get_export_mimetype(export_type, download=True):
     if export_type == "rdf":
-        return "text/turtle; charset=utf-8"
+        return f"{const.MIMETYPE_TTL}; charset=utf-8"
 
     if export_type == "ro-crate":
         if download:
-            return "application/zip"
+            return const.MIMETYPE_ZIP
 
-        return "application/ld+json"
+        return const.MIMETYPE_JSONLD
 
     if download:
         if export_type == "pdf":
-            return "application/pdf"
+            return const.MIMETYPE_PDF
         if export_type == "qr":
-            return "image/png"
-        if export_type == "rdf":
-            return "text/turtle; charset=utf-8"
+            return const.MIMETYPE_PNG
 
     return const.MIMETYPE_JSON
 
@@ -264,7 +262,7 @@ def test_download_files(api_client, dummy_personal_token, dummy_record):
     response = api_client(dummy_personal_token).get(
         url_for("api.download_files", id=dummy_record.id)
     )
-    check_api_response(response, content_type="application/zip")
+    check_api_response(response, content_type=const.MIMETYPE_ZIP)
     response.close()
 
 

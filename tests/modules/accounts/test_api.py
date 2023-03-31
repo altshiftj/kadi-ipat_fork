@@ -13,6 +13,7 @@
 # limitations under the License.
 import pytest
 
+import kadi.lib.constants as const
 from kadi.lib.favorites.models import Favorite
 from kadi.lib.permissions.models import Role
 from kadi.lib.web import url_for
@@ -27,7 +28,7 @@ def test_preview_user_image(client, dummy_image, dummy_user, user_session):
 
     with user_session():
         response = client.get(url_for("api.preview_user_image", id=dummy_user.id))
-        check_api_response(response, content_type="image/jpeg")
+        check_api_response(response, content_type=const.MIMETYPE_JPEG)
         response.close()
 
 

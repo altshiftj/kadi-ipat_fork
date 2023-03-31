@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<submission-form enctype="multipart/form-data">
+<submission-form enctype="{{ const.MIMETYPE_FORMDATA }}">
   {{ render_csrf() }}
 
   <markdown-field :field="{{ customization_form.broadcast_message }}" :rows="5"></markdown-field>

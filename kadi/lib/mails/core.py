@@ -13,6 +13,7 @@
 # limitations under the License.
 from flask import current_app
 
+import kadi.lib.constants as const
 from kadi.vendor.django_mail.backend import EmailBackend
 from kadi.vendor.django_mail.message import EmailMultiAlternatives
 
@@ -77,6 +78,6 @@ def send_mail(
         )
 
         if html_message is not None:
-            mail.attach_alternative(html_message, "text/html")
+            mail.attach_alternative(html_message, const.MIMETYPE_HTML)
 
         return mail.send()

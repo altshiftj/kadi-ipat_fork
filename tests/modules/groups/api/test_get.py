@@ -13,6 +13,7 @@
 # limitations under the License.
 import pytest
 
+import kadi.lib.constants as const
 from kadi.lib.web import url_for
 from kadi.modules.groups.utils import save_group_image
 from tests.utils import check_api_response
@@ -24,7 +25,7 @@ def test_preview_group_image(client, dummy_image, dummy_group, user_session):
 
     with user_session():
         response = client.get(url_for("api.preview_group_image", id=dummy_group.id))
-        check_api_response(response, content_type="image/jpeg")
+        check_api_response(response, content_type=const.MIMETYPE_JPEG)
         response.close()
 
 

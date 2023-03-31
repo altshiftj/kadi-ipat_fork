@@ -93,7 +93,7 @@ def reqschema(schema, description="", bind=True):
     return decorator
 
 
-def reqform(form_data, description="", enctype="multipart/form-data"):
+def reqform(form_data, description="", enctype=const.MIMETYPE_FORMDATA):
     """Decorator to add request body information to an API endpoint using form data.
 
     This information is currently only used when generating the API documentation.

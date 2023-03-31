@@ -315,7 +315,10 @@ class LocalStorage(BaseStorage):
 
         # Improve the detection of some common formats for reasonably small files that
         # "libmagic" may just detect as plain text.
-        if mimetype == "text/plain" and self.get_size(filepath) < 10 * const.ONE_MB:
+        if (
+            mimetype == const.MIMETYPE_TEXT
+            and self.get_size(filepath) < 10 * const.ONE_MB
+        ):
             try:
                 with open(filepath, mode="rb") as f:
                     json.load(f)

@@ -283,7 +283,7 @@ def test_direct_upload_form(
     default_form_data = {
         "storage_type": const.STORAGE_TYPE_LOCAL,
         "replace_file": False,
-        "mimetype": "text/plain",
+        "mimetype": const.MIMETYPE_TEXT,
         "checksum": "9dd4e461268c8034f5c8564e155c67a6",
         "description": "test",
         "name": "test.txt",
@@ -297,6 +297,6 @@ def test_direct_upload_form(
     response = client.post(
         url_for("api.upload_file", id=dummy_record.id),
         data=form_data,
-        content_type="multipart/form-data",
+        content_type=const.MIMETYPE_FORMDATA,
     )
     check_api_response(response, status_code=status_code)

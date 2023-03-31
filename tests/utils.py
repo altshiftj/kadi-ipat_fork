@@ -19,10 +19,13 @@ def _check_response(response, status_code, content_type):
     assert response.content_type == content_type
 
 
-def check_view_response(
-    response, status_code=200, content_type="text/html; charset=utf-8"
-):
+def check_view_response(response, status_code=200, content_type=None):
     """Check the status code and content type of a view response."""
+    content_type = (
+        content_type
+        if content_type is not None
+        else f"{const.MIMETYPE_HTML}; charset=utf-8"
+    )
     _check_response(response, status_code, content_type)
 
 

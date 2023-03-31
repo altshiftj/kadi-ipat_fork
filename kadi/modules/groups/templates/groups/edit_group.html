@@ -23,7 +23,7 @@
 {% block content %}
   {% snippet "back_to_group", _module="groups", group=group, tab="overview" %}
 
-  <submission-form enctype="multipart/form-data">
+  <submission-form enctype="{{ const.MIMETYPE_FORMDATA }}">
     {{ render_csrf() }}
 
     {% snippet "resources/submit_edit", resource=group, form=form, delete_text=_("Delete group"), small=True %}

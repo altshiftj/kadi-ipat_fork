@@ -112,7 +112,7 @@ def test_merge_chunks_success(dummy_record, new_upload):
     assert file.state == FileState.ACTIVE
     assert file.description == "test"
     assert file.mimetype == "test/test"
-    assert file.magic_mimetype == "text/plain"
+    assert file.magic_mimetype == const.MIMETYPE_TEXT
     assert file.revisions.count() == 1
     assert file.storage.exists(file.storage.create_filepath(str(file.id)))
 
@@ -136,7 +136,7 @@ def test_merge_chunks_success(dummy_record, new_upload):
     assert upload.state == UploadState.INACTIVE
     assert file.state == FileState.ACTIVE
     assert file.description == "test2"
-    assert file.mimetype == "text/plain"
+    assert file.mimetype == const.MIMETYPE_TEXT
     assert file.magic_mimetype == const.MIMETYPE_JSON
     assert file.revisions.count() == 2
     assert file.storage.exists(file.storage.create_filepath(str(file.id)))

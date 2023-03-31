@@ -104,7 +104,7 @@ def test_preview_index_image(monkeypatch, tmp_path, client, dummy_image, user_se
 
     with user_session():
         response = client.get(endpoint)
-        check_api_response(response, content_type="image/jpeg")
+        check_api_response(response, content_type=const.MIMETYPE_JPEG)
         response.close()
 
     # Test with an image provided via global config item.
@@ -112,7 +112,7 @@ def test_preview_index_image(monkeypatch, tmp_path, client, dummy_image, user_se
 
     with user_session():
         response = client.get(endpoint)
-        check_api_response(response, content_type="image/jpeg")
+        check_api_response(response, content_type=const.MIMETYPE_JPEG)
         response.close()
 
 

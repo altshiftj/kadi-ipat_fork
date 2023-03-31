@@ -435,7 +435,7 @@ def get_collection_export(id, export_type, qparams):
             return download_stream(
                 data,
                 download_name,
-                mimetype="application/zip",
+                mimetype=const.MIMETYPE_ZIP,
                 content_length=len(data),
             )
 

@@ -27,7 +27,7 @@ def test_get_preview_data(dummy_file, new_file):
         f.writestr("test.txt", "test")
 
     zip_file = new_file(
-        file_data=zip_data.getbuffer(), magic_mimetype="application/zip"
+        file_data=zip_data.getbuffer(), magic_mimetype=const.MIMETYPE_ZIP
     )
     assert get_preview_data(zip_file) == (
         "archive",
@@ -58,7 +58,7 @@ def test_get_preview_data(dummy_file, new_file):
     )
 
     markdown_file = new_file(
-        file_data=b"**foo**\n*bar*\r\nbaz", mimetype="text/markdown"
+        file_data=b"**foo**\n*bar*\r\nbaz", mimetype=const.MIMETYPE_MD
     )
     assert get_preview_data(markdown_file) == (
         "markdown",

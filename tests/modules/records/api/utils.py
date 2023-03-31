@@ -14,6 +14,7 @@
 from collections import OrderedDict
 from io import BytesIO
 
+import kadi.lib.constants as const
 from kadi.lib.security import hash_value
 
 
@@ -23,7 +24,7 @@ def initiate_upload(
     name="test.txt",
     description="",
     size=None,
-    mimetype="text/plain",
+    mimetype=const.MIMETYPE_TEXT,
     checksum=None,
     storage_type=None,
     file_data=b"",
@@ -65,7 +66,7 @@ def upload_chunk(client, endpoint, index=0, size=None, chunk_data=b"", checksum=
             "size": str(size),
             "blob": (BytesIO(chunk_data), f"chunk_{index}"),
         },
-        content_type="multipart/form-data",
+        content_type=const.MIMETYPE_FORMDATA,
     )
 
 
@@ -75,7 +76,7 @@ def upload_file(
     name="test.txt",
     description="",
     size=None,
-    mimetype="text/plain",
+    mimetype=const.MIMETYPE_TEXT,
     checksum=None,
     storage_type=None,
     file_data=b"",
@@ -102,4 +103,4 @@ def upload_file(
         ]
     )
 
-    return client.post(endpoint, data=form_data, content_type="multipart/form-data")
+    return client.post(endpoint, data=form_data, content_type=const.MIMETYPE_FORMDATA)

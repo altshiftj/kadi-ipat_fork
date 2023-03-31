@@ -50,7 +50,7 @@ def preview_group_image(id):
         if storage.exists(filepath):
             return send_file(
                 filepath,
-                mimetype="image/jpeg",
+                mimetype=const.MIMETYPE_JPEG,
                 download_name=f"{group.identifier}.jpg",
             )
 

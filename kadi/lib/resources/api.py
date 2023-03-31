@@ -494,7 +494,7 @@ def get_internal_resource_export(
         return download_stream(
             export_data,
             download_name,
-            mimetype="application/zip",
+            mimetype=const.MIMETYPE_ZIP,
             content_length=len(export_data),
         )
 

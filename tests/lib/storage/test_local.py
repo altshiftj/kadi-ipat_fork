@@ -16,6 +16,7 @@ from io import BytesIO
 
 import pytest
 
+import kadi.lib.constants as const
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
@@ -96,7 +97,7 @@ def test_local_storage(tmp_path):
     assert file.closed
 
     # Try determining the MIME type of the first file.
-    assert storage.get_mimetype(first_filepath) == "text/plain"
+    assert storage.get_mimetype(first_filepath) == const.MIMETYPE_TEXT
 
     # Try determining and validating the size of the first file.
     assert storage.get_size(first_filepath) == len(file_data)
