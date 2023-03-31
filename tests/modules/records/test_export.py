@@ -282,7 +282,7 @@ def test_get_record_export_data_ro_crate(
         metadata = json.loads(export_data.read().decode())
         graph = metadata["@graph"]
 
-        assert len(graph) == 5
+        assert len(graph) == 6
 
         assert graph[0]["@id"] == "ro-crate-metadata.json"
         assert graph[0]["@type"] == "CreativeWork"
@@ -293,7 +293,7 @@ def test_get_record_export_data_ro_crate(
 
         assert graph[2]["@id"] == f"./{dummy_record.identifier}/"
         assert graph[2]["@type"] == "Dataset"
-        assert len(graph[2]["hasPart"]) == 2
+        assert len(graph[2]["hasPart"]) == 3
         assert len(graph[2]["mentions"]) == 1
 
         assert (
@@ -302,8 +302,14 @@ def test_get_record_export_data_ro_crate(
         )
         assert graph[3]["@type"] == "File"
 
-        assert graph[4]["@id"] == f"./{dummy_record.identifier}/files/{dummy_file.name}"
+        assert (
+            graph[4]["@id"]
+            == f"./{dummy_record.identifier}/{dummy_record.identifier}.ttl"
+        )
         assert graph[4]["@type"] == "File"
+
+        assert graph[5]["@id"] == f"./{dummy_record.identifier}/files/{dummy_file.name}"
+        assert graph[5]["@type"] == "File"
 
     else:
         data = functools.reduce(lambda acc, val: acc + val, export_data)
@@ -311,13 +317,16 @@ def test_get_record_export_data_ro_crate(
         with zipfile.ZipFile(BytesIO(data)) as ro_crate:
             namelist = ro_crate.namelist()
 
-            assert len(namelist) == 3
+            assert len(namelist) == 4
 
             root_dir = dummy_record.identifier
             filepaths = [
                 os.path.join(root_dir, "ro-crate-metadata.json"),
                 os.path.join(
                     root_dir, dummy_record.identifier, f"{dummy_record.identifier}.json"
+                ),
+                os.path.join(
+                    root_dir, dummy_record.identifier, f"{dummy_record.identifier}.ttl"
                 ),
                 os.path.join(
                     root_dir, dummy_record.identifier, "files", dummy_file.name

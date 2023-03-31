@@ -17,6 +17,7 @@
 * Added a separate export functionality for the generic record metadata, which
   can be used via the GUI or API. Currently, it only supports the `json` export
   type in different formats.
+* Included RDF export of a record in the RO-Crate.
 
 **Changes**
 
