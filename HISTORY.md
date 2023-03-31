@@ -17,7 +17,6 @@
 * Added a separate export functionality for the generic record metadata, which
   can be used via the GUI or API. Currently, it only supports the `json` export
   type in different formats.
-* Included RDF export of a record in the RO-Crate.
 
 **Changes**
 
@@ -25,6 +24,7 @@
   of being logged out automatically.
 * Email addresses of users are now always visible to sysadmins via the GUI and
   API.
+* The RO-Crate export now also includes the RDF export of each record.
 
 **Fixes**
 

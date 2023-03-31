@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import mimetypes
 import os
 from copy import deepcopy
 from io import BytesIO
@@ -718,7 +719,7 @@ class RecordROCrate(ROCrate):
 
     :param record_or_records: A single record or iterable of records to include in the
         RO-Crate.
-    :param root_dir: The root directory of the RO-Crate.
+    :param root_dir: The name of the root directory of the RO-Crate.
     :param export_filter: (optional) See :func:`get_record_export_data`.
     :param user: (optional) The user to check for various access permissions when
         generating the RO-Crate. Defaults to the current user.
@@ -734,15 +735,17 @@ class RecordROCrate(ROCrate):
         if not is_iterable(record_or_records):
             record_or_records = [record_or_records]
 
-        # Collect all exported JSON data for potential reuse, since it is already
+        # Collect all the exported data for potential reuse, since they are already
         # required when adding the metadata.
         record_export_data = {}
 
         # Add all record metadata.
         for record in record_or_records:
-            json_data = get_record_json_data(record, self.export_filter, self.user)
-            rdf_data = get_record_rdf_data(record, self.export_filter, self.user)
-            record_export_data[record.id] = {"json": json_data, "rdf": rdf_data}
+            args = [record, self.export_filter, self.user]
+            record_export_data[record.id] = {
+                "json": get_record_json_data(*args),
+                "rdf": get_record_rdf_data(*args),
+            }
 
             self.add_record_metadata(record, record_export_data[record.id])
 
@@ -836,36 +839,23 @@ class RecordROCrate(ROCrate):
 
         data_entities.append(record_metadata)
 
-        # Collect the metadata of the record JSON export.
-        json_export_metadata = {
-            "@id": f"./{record_identifier}/{record_identifier}.json",
-            "@type": "File",
-            "contentSize": str(record_export_data["json"].getbuffer().nbytes),
-            "dateCreated": utcnow().isoformat(),
-            "description": f"JSON export of {record_identifier}.",
-            "encodingFormat": const.MIMETYPE_JSON,
-            "name": f'{record_data["identifier"]}.json',
-        }
+        # Collect the metadata of the record JSON and RDF export.
+        for export_type in ["json", "rdf"]:
+            export_meta = const.EXPORT_TYPES["record"][export_type]
+            file_id = f"./{record_identifier}/{record_identifier}.{export_meta['ext']}"
 
-        # Collect the metadata of the record RDF export.
-        rdf_export_metadata = {
-            "@id": f"./{record_identifier}/{record_identifier}.ttl",
-            "@type": "File",
-            "contentSize": str(record_export_data["rdf"].getbuffer().nbytes),
-            "dateCreated": utcnow().isoformat(),
-            "description": f"RDF (Turtle) export of {record_identifier}.",
-            "encodingFormat": "text/turtle; charset=utf=8",
-            "name": f'{record_data["identifier"]}.ttl',
-        }
+            export_metadata = {
+                "@id": file_id,
+                "@type": "File",
+                "contentSize": str(record_export_data[export_type].getbuffer().nbytes),
+                "dateCreated": utcnow().isoformat(),
+                "description": f"{export_meta['title']} export of {record_identifier}.",
+                "encodingFormat": mimetypes.guess_type(file_id)[0],
+                "name": f"{record_data['identifier']}.{export_meta['ext']}",
+            }
 
-        data_entities.append(json_export_metadata)
-        data_entities.append(rdf_export_metadata)
-        record_file_references.append(
-            {"@id": f"./{record_identifier}/{record_identifier}.json"}
-        )
-        record_file_references.append(
-            {"@id": f"./{record_identifier}/{record_identifier}.ttl"}
-        )
+            data_entities.append(export_metadata)
+            record_file_references.append({"@id": file_id})
 
         # Collect the metadata of the record's files.
         for file_data in record_data["files"]:
@@ -927,17 +917,15 @@ class RecordROCrate(ROCrate):
     def add_record_data(self, record, record_export_data):
         """Add the data of a record to the RO-Crate."""
 
-        # Add the record JSON export file.
-        arcname = os.path.join(
-            self.root_dir, record.identifier, f"{record.identifier}.json"
-        )
-        self.add(record_export_data["json"], arcname=arcname)
-
-        # Add the record RDF export file.
-        arcname = os.path.join(
-            self.root_dir, record.identifier, f"{record.identifier}.ttl"
-        )
-        self.add(record_export_data["rdf"], arcname=arcname)
+        # Add the record JSON and RDF export files.
+        for export_type in ["json", "rdf"]:
+            export_meta = const.EXPORT_TYPES["record"][export_type]
+            arcname = os.path.join(
+                self.root_dir,
+                record.identifier,
+                f"{record.identifier}.{export_meta['ext']}",
+            )
+            self.add(record_export_data[export_type], arcname=arcname)
 
         # Add the record's files.
         for file in record.active_files.order_by(File.last_modified.desc()):
