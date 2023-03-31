@@ -20,3 +20,6 @@ max_line_length = 120
 [*.md]
 indent_size = 2
 max_line_length = 79
+
+[*.txt]
+max_line_length = 120
