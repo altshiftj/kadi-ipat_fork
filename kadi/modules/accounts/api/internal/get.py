@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask import current_app
 from flask import redirect
 from flask import render_template
@@ -74,7 +73,7 @@ def preview_user_image(id):
 def get_favorite_resources(resource_type, page, per_page):
     """Get all favorited resources of a specific type of the current user."""
     if resource_type not in const.RESOURCE_TYPES:
-        abort(404)
+        return json_error_response(404)
 
     model = get_class_by_name(const.RESOURCE_TYPES[resource_type]["model"])
     schema = get_class_by_name(const.RESOURCE_TYPES[resource_type]["schema"])

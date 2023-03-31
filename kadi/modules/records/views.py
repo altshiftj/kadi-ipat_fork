@@ -60,6 +60,7 @@ from kadi.lib.validation import validate_uuid
 from kadi.lib.web import flash_danger
 from kadi.lib.web import flash_info
 from kadi.lib.web import flash_success
+from kadi.lib.web import html_error_response
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
@@ -258,7 +259,7 @@ def _export_data(record_id, export_type, resource_type, export_endpoint):
     export_types = const.EXPORT_TYPES[resource_type]
 
     if export_type not in export_types:
-        abort(404)
+        return html_error_response(404)
 
     return render_template(
         "records/export_record.html",
@@ -292,7 +293,7 @@ def publish_record(id, provider):
     publication_provider = get_publication_provider(provider, record)
 
     if publication_provider is None:
-        abort(404)
+        return html_error_response(404)
 
     if request.method == "POST":
         endpoint = url_for("records.publish_record", id=record.id, provider=provider)
@@ -591,7 +592,7 @@ def view_file_revision(record_id, revision_id):
     revision = File.revision_class.query.get_or_404(revision_id)
 
     if record.id != revision.file.record_id:
-        abort(404)
+        return html_error_response(404)
 
     return render_template(
         "records/view_revision.html",

@@ -24,30 +24,22 @@ from kadi.lib.web import get_error_description
 from kadi.lib.web import get_error_message
 
 
-def json_response(status_code, body=None, headers=None):
+def json_response(status_code, body=None):
     """Return a JSON response to a client.
 
     :param status_code: The HTTP status code of the response.
-    :param body: (optional) The response body, which must be JSON serializable.
-    :param headers: (optional) A dictionary of additional response headers.
+    :param body: (optional) The response body, which must be JSON serializable. Defaults
+        to an empty dictionary.
     :return: The JSON response.
     """
     body = body if body is not None else {}
-    headers = headers if headers is not None else {}
 
-    response = current_app.response_class(
+    return current_app.response_class(
         response=compact_json(body), status=status_code, mimetype=const.MIMETYPE_JSON
     )
 
-    for key, value in headers.items():
-        response.headers[key] = value
 
-    return response
-
-
-def json_error_response(
-    status_code, message=None, description=None, headers=None, **kwargs
-):
+def json_error_response(status_code, message=None, description=None, **kwargs):
     r"""Return a JSON error response to a client.
 
     Uses :func:`json_response` with the given headers and a body in the following form,
@@ -66,7 +58,6 @@ def json_error_response(
         :func:`kadi.lib.web.get_error_message` using the given status code.
     :param description: (optional) The error description. Defaults to the result of
         :func:`kadi.lib.web.get_error_description` using the given status code.
-    :param headers: (optional) See :func:`json_response`.
     :param \**kwargs: Additional error information that will be included in the response
         body. All values need to be JSON serializable.
     :return: The JSON response.
@@ -82,7 +73,7 @@ def json_error_response(
         "description": description,
         **kwargs,
     }
-    return json_response(status_code, body=body, headers=headers)
+    return json_response(status_code, body=body)
 
 
 def check_access_token_scopes(*scopes, operator="and"):

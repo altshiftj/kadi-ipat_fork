@@ -14,6 +14,8 @@
 from urllib.parse import urlparse
 
 from flask import current_app
+from werkzeug.exceptions import default_exceptions
+from werkzeug.http import HTTP_STATUS_CODES
 
 import kadi.lib.constants as const
 from kadi.lib.conversion import lower
@@ -22,11 +24,13 @@ from kadi.lib.web import download_bytes
 from kadi.lib.web import download_stream
 from kadi.lib.web import get_locale
 from kadi.lib.web import get_next_url
+from kadi.lib.web import html_error_response
 from kadi.lib.web import make_next_url
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import static_url
 from kadi.lib.web import url_for
+from tests.utils import check_view_response
 
 
 def test_get_locale(client):
@@ -202,3 +206,23 @@ def test_next_url(client):
         # Using an invalid URL.
         client.get(url_for("main.index", next=invalid_url))
         assert get_next_url() == fallback_url
+
+
+def test_html_error_response(request_context):
+    """Test if HTML error responses work correctly."""
+    response = html_error_response(404, message="message", description="description")
+    data = response.get_data(as_text=True)
+
+    check_view_response(response, status_code=404)
+    assert "404" in data
+    assert "message" in data
+    assert "description" in data
+
+    # Check the default content.
+    response = html_error_response(404)
+    data = response.get_data(as_text=True)
+
+    check_view_response(response, status_code=404)
+    assert "404" in data
+    assert HTTP_STATUS_CODES.get(404) in data
+    assert default_exceptions.get(404).description in data

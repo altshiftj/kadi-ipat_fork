@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask import current_app
 from flask import redirect
 from flask import render_template
@@ -43,6 +42,7 @@ from kadi.lib.oauth.utils import get_oauth2_providers
 from kadi.lib.oauth.utils import has_oauth2_providers
 from kadi.lib.web import flash_danger
 from kadi.lib.web import flash_success
+from kadi.lib.web import html_error_response
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.providers import LocalProvider
@@ -117,12 +117,12 @@ def edit_profile(qparams):
 @bp.route("/password", methods=["GET", "POST"])
 @login_required
 def change_password():
-    """Page for a local user to change their password."""
+    """Page for a user to change their password."""
     identity = current_user.identity
     provider = current_app.config["AUTH_PROVIDERS"][identity.type]["provider_class"]
 
     if not provider.allow_password_change():
-        abort(404)
+        return html_error_response(404)
 
     form = ChangePasswordForm()
 
@@ -323,7 +323,7 @@ def delete_application(id):
 def manage_services(qparams):
     """Page for a user to manage their connected OAuth2 services/providers."""
     if not has_oauth2_providers():
-        abort(404)
+        return html_error_response(404)
 
     if request.method == "POST":
         provider = qparams["disconnect"]
@@ -352,7 +352,7 @@ def oauth2_service_login(provider):
     oauth2_provider = get_oauth2_provider(provider)
 
     if oauth2_provider is None:
-        abort(404)
+        return html_error_response(404)
 
     if oauth2_provider["is_connected"]:
         return redirect(url_for("settings.manage_services"))
@@ -377,7 +377,7 @@ def oauth2_service_authorize(provider):
     oauth2_provider = get_oauth2_provider(provider)
 
     if oauth2_provider is None:
-        abort(404)
+        return html_error_response(404)
 
     if oauth2_provider["is_connected"]:
         return redirect(url_for("settings.manage_services"))

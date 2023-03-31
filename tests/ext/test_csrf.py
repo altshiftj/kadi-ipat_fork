@@ -26,19 +26,19 @@ def test_csrf_session(monkeypatch, client, user_session):
         # Set the session cookie containing the CSRF token.
         client.get("/")
 
-        error_message = b"The CSRF token is missing."
+        error_message = "The CSRF token is missing."
 
         response = client.post(url_for("records.new_record"))
 
         check_view_response(response, status_code=400)
-        assert error_message in response.data
+        assert error_message in response.get_data(as_text=True)
 
         response = client.post(
             url_for("records.new_record"), data={"csrf_token": generate_csrf()}
         )
 
         check_view_response(response)
-        assert error_message not in response.data
+        assert error_message not in response.get_data(as_text=True)
 
 
 def test_csrf_api_access_token(monkeypatch, api_client, dummy_personal_token):

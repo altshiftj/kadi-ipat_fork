@@ -13,7 +13,6 @@
 # limitations under the License.
 import os
 
-from flask import abort
 from flask import current_app
 from flask import send_file
 from flask_login import current_user
@@ -145,7 +144,7 @@ def quick_search(qparams):
 def check_identifier(resource_type, qparams):
     """Check whether an identifier of a specific resource type already exists."""
     if resource_type not in const.RESOURCE_TYPES:
-        abort(404)
+        return json_error_response(404)
 
     data = {"duplicate": False}
 

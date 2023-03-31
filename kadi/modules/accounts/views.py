@@ -47,6 +47,7 @@ from kadi.lib.utils import utcnow
 from kadi.lib.web import flash_danger
 from kadi.lib.web import flash_success
 from kadi.lib.web import get_next_url
+from kadi.lib.web import html_error_response
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
@@ -109,7 +110,7 @@ def login_with_provider(provider):
     if provider == const.AUTH_PROVIDER_TYPE_SHIB:
         return _login_shib(provider, form, next_url)
 
-    abort(404)
+    return html_error_response(404)
 
 
 def _login_local(provider, form, next_url):

@@ -57,6 +57,7 @@ def permission_required(action, object_name, object_id_identifier, status_code=4
         @wraps(func)
         def wrapper(*args, **kwargs):
             object_id = None
+
             if object_id_identifier is not None:
                 object_id = kwargs[object_id_identifier]
 

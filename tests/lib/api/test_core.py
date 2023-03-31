@@ -24,32 +24,26 @@ from tests.utils import check_api_response
 
 def test_json_response():
     """Test if JSON responses work correctly."""
-    response = json_response(200, {"test": "test"}, headers={"test": "test"})
+    response = json_response(200, {"test": "test"})
 
     check_api_response(response)
     assert "test" in response.get_json()
-    assert "test" in response.headers
 
 
 def test_json_error_response():
     """Test if JSON error responses work correctly."""
     response = json_error_response(
-        404,
-        message="message",
-        description="description",
-        test="test",
-        headers={"test": "test"},
+        404, message="message", description="description", test="test"
     )
     data = response.get_json()
 
     check_api_response(response, status_code=404)
-    assert response.headers["test"] == "test"
     assert data["code"] == 404
     assert data["message"] == "message"
     assert data["description"] == "description"
     assert data["test"] == "test"
 
-    # Check default information.
+    # Check the default content.
     response = json_error_response(404)
     data = response.get_json()
 

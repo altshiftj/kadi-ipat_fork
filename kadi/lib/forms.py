@@ -70,7 +70,7 @@ class CustomFieldMixin:
 
             # This is a workaround to handle corner cases where a file is expected but a
             # string is supplied and vice versa.
-            if (is_file and not is_file_field) or (not is_file and is_file_field):
+            if is_file != is_file_field:
                 raise ValueError("Incorrect value format.")
 
         super().process_formdata(valuelist)

@@ -13,7 +13,6 @@
 # limitations under the License.
 from flask import Blueprint
 from flask import current_app
-from flask import render_template
 from flask import request
 from flask_limiter.errors import RateLimitExceeded
 from flask_login import current_user
@@ -24,8 +23,8 @@ import kadi.lib.constants as const
 from kadi.ext.talisman import talisman
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import is_api_request
-from kadi.lib.web import get_error_message
 from kadi.lib.web import get_locale
+from kadi.lib.web import html_error_response
 
 
 bp = Blueprint("main", __name__, template_folder="templates")
@@ -58,14 +57,7 @@ def _app_errorhandler(e):
     if is_api_request():
         response = json_error_response(e.code, description=description)
     else:
-        template = render_template(
-            "main/error.html",
-            title=e.code,
-            status_code=e.code,
-            message=get_error_message(e.code),
-            description=description,
-        )
-        response = current_app.response_class(response=template, status=e.code)
+        response = html_error_response(e.code, description=description)
 
     talisman._set_response_headers(response)
     return response

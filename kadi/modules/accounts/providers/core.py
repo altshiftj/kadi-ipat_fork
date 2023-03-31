@@ -150,6 +150,9 @@ class BaseProvider(ABC):
     def allow_password_change(cls):
         """Check whether a provider supports changing passwords.
 
+        By default, this is assumed to not be the case for all concrete identity
+        providers.
+
         :return: Flag indicating whether the provider supports changing passwords.
         """
         return False

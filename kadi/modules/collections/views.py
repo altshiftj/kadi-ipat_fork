@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import abort
 from flask import redirect
 from flask import render_template
 from flask import request
@@ -48,6 +47,7 @@ from kadi.lib.resources.views import update_roles
 from kadi.lib.web import flash_danger
 from kadi.lib.web import flash_info
 from kadi.lib.web import flash_success
+from kadi.lib.web import html_error_response
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
@@ -204,7 +204,7 @@ def export_collection(id, export_type):
     export_types = const.EXPORT_TYPES["collection"]
 
     if export_type not in export_types:
-        abort(404)
+        return html_error_response(404)
 
     return render_template(
         "collections/export_collection.html",
@@ -222,7 +222,7 @@ def publish_collection(id, provider):
     publication_provider = get_publication_provider(provider, collection)
 
     if publication_provider is None:
-        abort(404)
+        return html_error_response(404)
 
     if request.method == "POST":
         endpoint = url_for(

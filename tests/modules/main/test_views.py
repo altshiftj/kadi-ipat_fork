@@ -64,9 +64,14 @@ def test_help(client):
 )
 def test_legals(endpoint, config_item, client):
     """Test the endpoints related to displaying legal notices."""
+    endpoint = url_for(f"main.{endpoint}")
+
+    response = client.get(endpoint)
+    check_view_response(response, status_code=302)
+
     set_sys_config(config_item, "Test")
 
-    response = client.get(url_for(f"main.{endpoint}"))
+    response = client.get(endpoint)
     check_view_response(response)
 
 
@@ -78,7 +83,7 @@ def test_oauth2_server_authorize_error(monkeypatch, client, user_session):
         response = client.get(url_for("main.oauth2_server_authorize"))
 
         check_view_response(response)
-        assert b"invalid authorization request" in response.data
+        assert "invalid authorization request" in response.get_data(as_text=True)
 
 
 @pytest.mark.parametrize("include_prefix", [True, False])
@@ -183,7 +188,10 @@ def test_oauth2_server_flow(
         response = client.get(authorize_endpoint)
 
         check_view_response(response)
-        assert b"An application is requesting access to your account" in response.data
+        assert (
+            "An application is requesting access to your account"
+            in response.get_data(as_text=True)
+        )
 
         # If the user does not grant consent, they should be redirected back with a
         # corresponding error.
