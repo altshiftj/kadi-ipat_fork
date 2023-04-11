@@ -5,8 +5,8 @@ jsonschema==4.17.3
 myst-parser==1.0.0
 # Version >=3 requires Python >=3.8.
 pre-commit==2.21.0
-pylint==2.17.1
-pytest==7.2.2
+pylint==2.17.2
+pytest==7.3.0
 pytest-cov==4.0.0
 # Version >=1 requires Python >=3.8.
 python-dotenv==0.21.1
@@ -19,5 +19,5 @@ sphinxcontrib-httpdomain==1.8.1
 # Version >=4 requires updates of limits and importlib-metadata first.
 tox==3.27.1
 twine==4.0.2
-# Version >=2.3 leads to excessive auto reloading of the Werkzeug dev server.
+# Version >=2.3 requires an update of Werkzeug first.
 watchdog==2.2.1
