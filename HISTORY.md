@@ -1,5 +1,14 @@
 # Release history
 
+## 0.35.0 (Unreleased)
+
+**Additions**
+
+* Added the built-in `UserInputSelect` and `VariableList` nodes to the
+  experimental workflow editor.
+* Added a value output to the `UserInputChoose` node of the experimental
+  workflow editor.
+
 ## 0.34.0 (2023-04-01)
 
 **Additions**

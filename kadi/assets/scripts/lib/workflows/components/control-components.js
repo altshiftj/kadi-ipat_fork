@@ -32,6 +32,19 @@ const variable = new BuiltinComponent(
   [commonOutputs.dep],
 );
 
+const variableList = new BuiltinComponent(
+  'VariableList',
+  type,
+  menu,
+  [
+    commonInputs.dep,
+    {key: 'names', title: 'Names', socket: sockets.str},
+    {key: 'values', title: 'Values', socket: sockets.str},
+    {key: 'delimiter', title: 'Delimiter [;]', socket: sockets.str},
+  ],
+  [commonOutputs.dep],
+);
+
 const ifBranch = new BuiltinComponent(
   'IfBranch',
   type,
@@ -131,4 +144,4 @@ class BranchComponent extends BuiltinComponent {
   }
 }
 
-export default [variable, ifBranch, loop, new BranchComponent()];
+export default [variable, variableList, ifBranch, loop, new BranchComponent()];

@@ -64,14 +64,17 @@ const userInputFile = new BuiltinComponent(
   [commonOutputs.dep, {...commonOutputValues, socket: sockets.str}],
 );
 
-// Deprecated in favor of 'UserInputSelectBoundingBox'.
-const userInputCropImages = new BuiltinComponent(
-  'UserInputCropImages',
+const userInputSelect = new BuiltinComponent(
+  'UserInputSelect',
   type,
-  null,
-  [...commonInputs, {key: 'imagePath', title: 'Image Path', socket: sockets.str}],
-  [commonOutputs.dep, {key: 'cropInfo', title: 'Crop Info', socket: sockets.str, multi: true}],
-  {validationState: 'warning', validationMessage: 'Deprecated in favor of "UserInputSelectBoundingBox".'},
+  menu,
+  [
+    ...commonInputs,
+    {key: 'values', title: 'Values', socket: sockets.str},
+    {...commonDefaultValues, socket: sockets.str},
+    {key: 'delimiter', title: 'Delimiter [,]', socket: sockets.str},
+  ],
+  [commonOutputs.dep, {...commonOutputValues, socket: sockets.str}],
 );
 
 const userInputSelectBoundingBox = new BuiltinComponent(
@@ -88,13 +91,22 @@ const userInputSelectBoundingBox = new BuiltinComponent(
   ],
 );
 
-
 const userInputPeriodicTable = new BuiltinComponent(
   'UserInputPeriodicTable',
   type,
   menu,
   [...commonInputs, {...commonDefaultValues, socket: sockets.str}],
   [commonOutputs.dep, {key: 'selectedElements', title: 'Selected elements', socket: sockets.str, multi: true}],
+);
+
+// Deprecated in favor of 'UserInputSelectBoundingBox'.
+const userInputCropImages = new BuiltinComponent(
+  'UserInputCropImages',
+  type,
+  null,
+  [...commonInputs, {key: 'imagePath', title: 'Image Path', socket: sockets.str}],
+  [commonOutputs.dep, {key: 'cropInfo', title: 'Crop Info', socket: sockets.str, multi: true}],
+  {validationState: 'warning', validationMessage: 'Deprecated in favor of "UserInputSelectBoundingBox".'},
 );
 
 /** Choose component that supports dynamic option inputs. */
@@ -105,7 +117,11 @@ class ChooseComponent extends BuiltinComponent {
       type,
       menu,
       [...commonInputs, {...commonDefaultValues, socket: sockets.int}],
-      [commonOutputs.dep, {key: 'selected', title: 'Selected', socket: sockets.int, multi: true}],
+      [
+        commonOutputs.dep,
+        {key: 'selected', title: 'Selected', socket: sockets.int, multi: true},
+        {key: 'value', title: 'Value', socket: sockets.str, multi: true},
+      ],
     );
   }
 
@@ -168,6 +184,7 @@ export default [
   userInputFloat,
   userInputBool,
   userInputFile,
+  userInputSelect,
   userInputCropImages,
   userInputSelectBoundingBox,
   userInputPeriodicTable,
