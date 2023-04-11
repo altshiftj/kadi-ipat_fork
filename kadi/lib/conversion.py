@@ -209,8 +209,8 @@ def parse_json_object(value):
 def markdown_to_html(value):
     """Render a markdown string as HTML.
 
-    Note that the resulting HTML is not safe for rendering it directly on a page as
-    HTML.
+    Note that manually entered HTML will be left intact, as it will be escaped
+    accordingly.
 
     :param value: The string to render.
     :return: The rendered string or ``None`` if the input was ``None`` as well.
@@ -229,20 +229,14 @@ def markdown_to_html(value):
 def strip_markdown(value):
     """Strip a string of its markdown directives.
 
-    May not strip all directives, since some may not be supported by the used markdown
-    renderer.
+    Note that not all directives may be stripped, since some may not be supported by the
+    markdown renderer used in :func:`markdown_to_html`.
 
     :param value: The string to strip.
     :return: The stripped string copy or ``None`` if the input was ``None`` as well.
     """
     if value is not None:
-        # First, escape the string to preserve manually entered HTML.
-        value = Markup.escape(value)
-        # Second, render markdown directives.
         value = markdown_to_html(value)
-        # Third, strip resulting HTML tags, newlines and normalize whitespace.
         value = Markup.striptags(value)
-        # Finally, undo the first step by unescaping.
-        value = Markup.unescape(value)
 
     return value

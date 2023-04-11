@@ -161,6 +161,7 @@ def test_parse_json_object(value, result):
 @pytest.mark.parametrize(
     "value,result",
     [
+        (None, None),
         ("# a", "a"),
         ("**a**", "a"),
         ("*a*", "a"),
@@ -171,8 +172,8 @@ def test_parse_json_object(value, result):
         ("* a", "a"),
         ("---", ""),
         ("|a|b|\n|-|-|\n|1|2|", "a b 1 2"),
-        ("[text](https://)", "text"),
-        ("![alt text](https://)", ""),
+        ('[text](https://example.com "title")', "text"),
+        ('![alt text](https://example.com "title")', ""),
         # Currently not supported by the markdown renderer.
         ("a^2^", "a^2^"),
         ("a~2~", "a~2~"),
