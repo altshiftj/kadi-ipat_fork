@@ -16,8 +16,7 @@
 @import 'styles/workflows/workflow-editor.scss';
 
 .item {
-  @extend .item;
-  width: 205px;
+  width: $context-menu-width;
 
   &.hasSubitems:after {
     content: '>';
@@ -28,13 +27,17 @@
   }
 
   .subitems {
+    border: 1px solid $context-menu-accent-color;
     left: 100%;
+    max-height: 155px;
+    overflow-x: hidden;
+    overflow-y: auto;
     position: absolute;
     top: 0;
-    width: 120px;
 
-    .subitem {
-      @extend .item;
+    .item {
+      border: 0;
+      border-radius: 0;
     }
   }
 }

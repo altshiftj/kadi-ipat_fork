@@ -14,22 +14,21 @@
 
 <template>
   <div class="search">
-    <input placeholder="Filter" v-model="value_" ref="input" @pointerdown.stop>
+    <input class="form-control form-control-sm" placeholder="Filter" v-model="value_" ref="input" @pointerdown.stop>
   </div>
 </template>
 
 <style lang="scss" scoped>
 @import 'styles/workflows/workflow-editor.scss';
 
-.search  {
-  input {
-    background: transparent;
-    border: 1px solid $context-menu-accent-color;
-    border-radius: 3px;
-    box-sizing: border-box;
-    font-size: 15px;
-    padding: 1px 8px;
-    width: 100%;
+.search {
+  @extend .item;
+  border-bottom: 1px solid $context-menu-accent-color;
+  padding: 7px;
+
+  &:hover {
+    background-color: $item-bg-color;
+    cursor: default;
   }
 }
 </style>

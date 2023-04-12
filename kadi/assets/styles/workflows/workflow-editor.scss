@@ -16,7 +16,9 @@ $connection-color: #adadad;
 
 $context-menu-accent-color: #c9c9c9;
 $context-menu-round: 3px;
-$context-menu-width: 175px;
+$context-menu-width: 215px;
+
+$item-bg-color: #f8f8f8;
 
 $socket-margin: 5px;
 $socket-size: 20px;
@@ -44,7 +46,7 @@ $socket-size: 20px;
 }
 
 .item {
-  background-color: #f8f8f8;
+  background-color: $item-bg-color;
   border-left: 1px solid $context-menu-accent-color;
   border-right: 1px solid $context-menu-accent-color;
   color: #2e2e2e;

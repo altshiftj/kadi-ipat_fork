@@ -38,13 +38,6 @@
   top: 0;
   width: $context-menu-width;
   z-index: 1000;
-
-  .search {
-    @extend .item;
-    border-bottom: 1px solid $context-menu-accent-color;
-    color: #7b8a8b;
-    padding: 7px;
-  }
 }
 </style>
 
