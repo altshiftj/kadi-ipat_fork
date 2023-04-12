@@ -45,6 +45,18 @@ const variableList = new BuiltinComponent(
   [commonOutputs.dep],
 );
 
+const variableJson = new BuiltinComponent(
+  'VariableJson',
+  type,
+  menu,
+  [
+    commonInputs.dep,
+    {key: 'jsonString', title: 'JSON String', socket: sockets.str},
+    {key: 'key', title: 'Key [data]', socket: sockets.str},
+  ],
+  [commonOutputs.dep],
+);
+
 const ifBranch = new BuiltinComponent(
   'IfBranch',
   type,
@@ -144,4 +156,4 @@ class BranchComponent extends BuiltinComponent {
   }
 }
 
-export default [variable, variableList, ifBranch, loop, new BranchComponent()];
+export default [variable, variableList, variableJson, ifBranch, loop, new BranchComponent()];

@@ -4,8 +4,8 @@
 
 **Additions**
 
-* Added the built-in `UserInputSelect` and `VariableList` nodes to the
-  experimental workflow editor.
+* Added the built-in `UserInputSelect`, `UserInputForm`, `VariableList` and
+  `VariableJson` nodes to the experimental workflow editor.
 * Added a value output to the `UserInputChoose` node of the experimental
   workflow editor.
 
