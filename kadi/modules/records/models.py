@@ -120,7 +120,7 @@ class Record(
             "identifier": {"length": {"max": 50}},
             "title": {"length": {"max": 150}},
             "type": {"length": {"max": 50}},
-            "description": {"length": {"max": 10_000}},
+            "description": {"length": {"max": 50_000}},
             "visibility": {"values": RecordVisibility.__values__},
             "state": {"values": RecordState.__values__},
         }
@@ -157,7 +157,7 @@ class Record(
     description = db.Column(db.Text, nullable=False)
     """The description of the record.
 
-    Restricted to a maximum length of 10_000 characters.
+    Restricted to a maximum length of 50_000 characters.
     """
 
     plain_description = db.Column(db.Text, nullable=False)
@@ -428,7 +428,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
 
         check_constraints = {
             "name": {"length": {"max": 256}},
-            "description": {"length": {"max": 10_000}},
+            "description": {"length": {"max": 50_000}},
             "size": {"range": {"min": 0}},
             "checksum": {"length": {"max": 256}},
             "mimetype": {"length": {"max": 256}},
@@ -466,7 +466,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     description = db.Column(db.Text, nullable=False)
     """The description of the file.
 
-    Restricted to a maximum length of 10_000 characters.
+    Restricted to a maximum length of 50_000 characters.
     """
 
     size = db.Column(db.BigInteger, nullable=False)
@@ -609,7 +609,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
 
         check_constraints = {
             "name": {"length": {"max": 256}},
-            "description": {"length": {"max": 10_000}},
+            "description": {"length": {"max": 50_000}},
             "chunk_count": {"range": {"min": 1}},
             "size": {"range": {"min": 0}},
             "checksum": {"length": {"max": 256}},
@@ -644,7 +644,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     description = db.Column(db.Text, nullable=False)
     """The description of the upload.
 
-    Restricted to a maximum length of 10_000 characters.
+    Restricted to a maximum length of 50_000 characters.
     """
 
     chunk_count = db.Column(db.Integer, nullable=False)

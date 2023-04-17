@@ -107,7 +107,7 @@ class Collection(
         check_constraints = {
             "identifier": {"length": {"max": 50}},
             "title": {"length": {"max": 150}},
-            "description": {"length": {"max": 10_000}},
+            "description": {"length": {"max": 50_000}},
             "visibility": {"values": CollectionVisibility.__values__},
             "state": {"values": CollectionState.__values__},
         }
@@ -141,7 +141,7 @@ class Collection(
     description = db.Column(db.Text, nullable=False)
     """The description of the collection.
 
-    Restricted to a maximum length of 10_000 characters.
+    Restricted to a maximum length of 50_000 characters.
     """
 
     plain_description = db.Column(db.Text, nullable=False)

@@ -9,6 +9,11 @@
 * Added a value output to the `UserInputChoose` node of the experimental
   workflow editor.
 
+**Changes**
+
+* Increased the maximum description length of all resources from 10.000 to
+  50.000 characters.
+
 ## 0.34.0 (2023-04-01)
 
 **Additions**
