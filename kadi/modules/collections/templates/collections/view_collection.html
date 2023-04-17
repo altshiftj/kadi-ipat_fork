@@ -20,6 +20,25 @@
 {% endblock %}
 
 {% block content %}
+  {% if parents %}
+    <div class="card bg-light mb-4">
+      <div class="card-body py-2">
+        <tooltip-item class="d-none d-sm-inline mr-2" title="{% trans %}Parent collections{% endtrans %}">
+          <i class="fa-solid fa-sitemap"></i>
+        </tooltip-item>
+        {% for parent in reversed(parents) %}
+          <div class="d-sm-inline">
+            <a href="{{ url_for('collections.view_collection', id=parent.id) }}" title="{{ parent.title }}">
+              {{ parent.title | truncate(50) }}
+            </a>
+            <i class="fa-solid fa-angle-right mx-2"></i>
+          </div>
+        {% endfor %}
+        <strong>{{ collection.title | truncate(50) }}</strong>
+      </div>
+    </div>
+  {% endif %}
+
   <div class="card">
     <nav-tabs :tabs="['overview', 'links', 'permissions', 'revisions']">
       <template #overview-head>

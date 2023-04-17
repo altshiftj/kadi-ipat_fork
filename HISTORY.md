@@ -13,6 +13,8 @@
 
 * Increased the maximum description length of all resources from 10.000 to
   50.000 characters.
+* Parent collections are now shown above the collection overview page rather
+  than in the "Links" tab.
 
 ## 0.34.0 (2023-04-01)
 
