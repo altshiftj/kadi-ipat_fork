@@ -18,20 +18,37 @@ branch_labels = None
 depends_on = None
 
 
-def _update_description_ck(length):
+TABLENAMES = ["record", "file", "upload", "collection", "template", "group"]
+
+
+def _update_description_ck(tablename, length):
     description_ck = "ck_description_length"
 
-    for tablename in ["record", "file", "upload", "collection", "template", "group"]:
-        with op.batch_alter_table(tablename, schema=None) as batch_op:
-            batch_op.drop_constraint(description_ck, type_="check")
-            batch_op.create_check_constraint(
-                description_ck, f"char_length(description) <= {length}"
-            )
+    with op.batch_alter_table(tablename, schema=None) as batch_op:
+        batch_op.drop_constraint(description_ck, type_="check")
+        batch_op.create_check_constraint(
+            description_ck, f"char_length(description) <= {length}"
+        )
 
 
 def upgrade():
-    _update_description_ck(50_000)
+    for tablename in TABLENAMES:
+        _update_description_ck(tablename, 50_000)
 
 
 def downgrade():
-    _update_description_ck(10_000)
+    length = 10_000
+
+    for tablename in TABLENAMES:
+        # We simply trim all descriptions that are too long.
+        op.execute(
+            """
+            UPDATE "{tablename}"
+            SET description=left(description, {length})
+            WHERE char_length(description) > {length}
+            """.format(
+                tablename=tablename, length=length
+            )
+        )
+
+        _update_description_ck(tablename, length)
