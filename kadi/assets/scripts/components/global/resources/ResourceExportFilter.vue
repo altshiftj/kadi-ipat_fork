@@ -74,7 +74,10 @@ export default {
   },
   props: {
     resourceType: String,
-    exportType: String,
+    exportType: {
+      type: String,
+      default: null,
+    },
     extras: {
       type: Array,
       default: () => [],

@@ -18,6 +18,7 @@
     <div class="card">
       <div class="card-body">
         <resource-export-filter :resource-type="resourceType"
+                                :export-type="exportType"
                                 :extras="extras"
                                 :allow-extras-propagation="allowExtrasPropagation"
                                 @filter="filter = $event">
@@ -39,6 +40,10 @@ export default {
   props: {
     field: Object,
     resourceType: String,
+    exportType: {
+      type: String,
+      default: null,
+    },
     extras: {
       type: Array,
       default: () => [],
