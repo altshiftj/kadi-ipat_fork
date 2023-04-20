@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-03-31 11:05+0200\n"
+"POT-Creation-Date: 2023-04-20 14:44+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -436,7 +436,7 @@ msgstr ""
 msgid "Collection created successfully."
 msgstr ""
 
-msgid "Collection deleted successfully."
+msgid "Collection successfully moved to the trash."
 msgstr ""
 
 msgid "Collections"
@@ -1009,10 +1009,10 @@ msgstr ""
 msgid "Group created successfully."
 msgstr ""
 
-msgid "Group deleted successfully."
+msgid "Group roles"
 msgstr ""
 
-msgid "Group roles"
+msgid "Group successfully moved to the trash."
 msgstr ""
 
 msgid "Groups"
@@ -1718,9 +1718,6 @@ msgstr ""
 msgid "Record created successfully."
 msgstr ""
 
-msgid "Record deleted successfully."
-msgstr ""
-
 msgid "Record link created successfully."
 msgstr ""
 
@@ -1731,6 +1728,9 @@ msgid "Record links"
 msgstr ""
 
 msgid "Record revisions"
+msgstr ""
+
+msgid "Record successfully moved to the trash."
 msgstr ""
 
 msgid "Records"
@@ -2086,7 +2086,7 @@ msgstr ""
 msgid "Template data"
 msgstr ""
 
-msgid "Template deleted successfully."
+msgid "Template successfully moved to the trash."
 msgstr ""
 
 msgid "Templates"

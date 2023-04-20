@@ -28,9 +28,9 @@ from kadi.modules.records.models import Record
 @bp.delete("/collections/<int:id>")
 @permission_required("delete", "collection", "id")
 @scopes_required("collection.delete")
-@status(204, "Collection deleted successfully.")
+@status(204, "Collection successfully marked as deleted.")
 def delete_collection(id):
-    """Delete the collection specified by the given *id*."""
+    """Mark the collection specified by the given *id* as deleted."""
     collection = Collection.query.get_active_or_404(id)
     _delete_collection(collection)
 

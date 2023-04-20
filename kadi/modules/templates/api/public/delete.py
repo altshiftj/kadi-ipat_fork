@@ -27,9 +27,9 @@ from kadi.modules.templates.models import Template
 @bp.delete("/templates/<int:id>")
 @permission_required("delete", "template", "id")
 @scopes_required("template.delete")
-@status(204, "Template deleted successfully.")
+@status(204, "Template successfully marked as deleted.")
 def delete_template(id):
-    """Delete the template specified by the given *id*."""
+    """Mark the template specified by the given *id* as deleted."""
     template = Template.query.get_active_or_404(id)
 
     _delete_template(template)

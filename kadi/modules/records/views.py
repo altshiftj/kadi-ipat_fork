@@ -605,14 +605,14 @@ def view_file_revision(record_id, revision_id):
 @bp.post("/<int:id>/delete")
 @permission_required("delete", "record", "id")
 def delete_record(id):
-    """Endpoint to delete an existing record.
+    """Endpoint to mark an existing record as deleted.
 
     Works the same as the corresponding API endpoint.
     """
     record = Record.query.get_active_or_404(id)
     _delete_record(record)
 
-    flash_success(_("Record deleted successfully."))
+    flash_success(_("Record successfully moved to the trash."))
     return redirect(url_for("records.records"))
 
 

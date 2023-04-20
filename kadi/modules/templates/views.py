@@ -261,7 +261,7 @@ def view_revision(template_id, revision_id):
 @bp.post("/<int:id>/delete")
 @permission_required("delete", "template", "id")
 def delete_template(id):
-    """Endpoint to delete an existing template.
+    """Endpoint to mark an existing template as deleted.
 
     Works the same as the corresponding API endpoint.
     """
@@ -270,5 +270,5 @@ def delete_template(id):
     _delete_template(template)
     db.session.commit()
 
-    flash_success(_("Template deleted successfully."))
+    flash_success(_("Template successfully moved to the trash."))
     return redirect(url_for("templates.templates"))

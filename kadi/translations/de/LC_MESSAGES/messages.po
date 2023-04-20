@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-03-31 11:05+0200\n"
+"POT-Creation-Date: 2023-04-20 14:44+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -539,8 +539,8 @@ msgstr "Collection"
 msgid "Collection created successfully."
 msgstr "Collection erfolgreich erstellt."
 
-msgid "Collection deleted successfully."
-msgstr "Collection erfolgreich gelöscht."
+msgid "Collection successfully moved to the trash."
+msgstr "Collection erfolgreich in den Papierkorb verschoben."
 
 msgid "Collections"
 msgstr "Collections"
@@ -1169,11 +1169,11 @@ msgstr "Gruppe"
 msgid "Group created successfully."
 msgstr "Gruppe erfolgreich erstellt."
 
-msgid "Group deleted successfully."
-msgstr "Gruppe erfolgreich gelöscht."
-
 msgid "Group roles"
 msgstr "Gruppenrollen"
+
+msgid "Group successfully moved to the trash."
+msgstr "Gruppe erfolgreich in den Papierkorb verschoben."
 
 msgid "Groups"
 msgstr "Gruppen"
@@ -1998,9 +1998,6 @@ msgstr "Record"
 msgid "Record created successfully."
 msgstr "Record erfolgreich erstellt."
 
-msgid "Record deleted successfully."
-msgstr "Record erfolgreich gelöscht."
-
 msgid "Record link created successfully."
 msgstr "Record-Link erfolgreich erstellt."
 
@@ -2012,6 +2009,9 @@ msgstr "Record-Links"
 
 msgid "Record revisions"
 msgstr "Recordrevisionen"
+
+msgid "Record successfully moved to the trash."
+msgstr "Record erfolgreich in den Papierkorb verschoben."
 
 msgid "Records"
 msgstr "Records"
@@ -2415,8 +2415,8 @@ msgstr "Template erfolgreich erstellt."
 msgid "Template data"
 msgstr "Template-Daten"
 
-msgid "Template deleted successfully."
-msgstr "Template erfolgreich gelöscht."
+msgid "Template successfully moved to the trash."
+msgstr "Template erfolgreich in den Papierkorb verschoben."
 
 msgid "Templates"
 msgstr "Templates"

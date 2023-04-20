@@ -357,12 +357,12 @@ def view_revision(collection_id, revision_id):
 @bp.post("/<int:id>/delete")
 @permission_required("delete", "collection", "id")
 def delete_collection(id):
-    """Endpoint to delete an existing collection.
+    """Endpoint to mark an existing collection as deleted.
 
     Works the same as the corresponding API endpoint.
     """
     collection = Collection.query.get_active_or_404(id)
     _delete_collection(collection)
 
-    flash_success(_("Collection deleted successfully."))
+    flash_success(_("Collection successfully moved to the trash."))
     return redirect(url_for("collections.collections"))

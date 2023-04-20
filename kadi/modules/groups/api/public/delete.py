@@ -25,9 +25,9 @@ from kadi.modules.groups.models import Group
 @bp.delete("/groups/<int:id>")
 @permission_required("delete", "group", "id")
 @scopes_required("group.delete")
-@status(204, "Group deleted successfully.")
+@status(204, "Group successfully marked as deleted.")
 def delete_group(id):
-    """Delete the group specified by the given *id*."""
+    """Mark the group specified by the given *id* as deleted."""
     group = Group.query.get_active_or_404(id)
     _delete_group(group)
 

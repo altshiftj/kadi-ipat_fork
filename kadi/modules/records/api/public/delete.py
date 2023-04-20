@@ -40,9 +40,9 @@ from kadi.modules.records.uploads import delete_upload as _delete_upload
 @bp.delete("/records/<int:id>")
 @permission_required("delete", "record", "id")
 @scopes_required("record.delete")
-@status(204, "Record deleted successfully.")
+@status(204, "Record successfully marked as deleted.")
 def delete_record(id):
-    """Delete the record specified by the given *id*."""
+    """Mark the record specified by the given *id* as deleted."""
     record = Record.query.get_active_or_404(id)
     _delete_record(record)
 

@@ -204,12 +204,12 @@ def view_revision(group_id, revision_id):
 @bp.post("/<int:id>/delete")
 @permission_required("delete", "group", "id")
 def delete_group(id):
-    """Endpoint to delete an existing group.
+    """Endpoint to mark an existing group as deleted.
 
     Works the same as the corresponding API endpoint.
     """
     group = Group.query.get_active_or_404(id)
     _delete_group(group)
 
-    flash_success(_("Group deleted successfully."))
+    flash_success(_("Group successfully moved to the trash."))
     return redirect(url_for("groups.groups"))
