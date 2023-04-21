@@ -16,6 +16,11 @@
 * Parent collections are now shown above the collection overview page rather
   than in the "Links" tab.
 
+**Fixes**
+
+* Fixed search toggles not initializing their value correctly based on existing
+  query parameters.
+
 ## 0.34.0 (2023-04-01)
 
 **Additions**

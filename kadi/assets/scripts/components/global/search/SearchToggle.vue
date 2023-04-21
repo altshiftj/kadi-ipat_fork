@@ -43,16 +43,35 @@ export default {
   watch: {
     value() {
       if (this.initialized) {
-        const url = kadi.utils.setSearchParam(this.param, this.value);
-        kadi.utils.replaceState(url);
+        this.setSearchParam();
         this.$emit('search');
       }
     },
   },
+  methods: {
+    setSearchParam() {
+      let url = null;
+
+      if (this.value) {
+        url = kadi.utils.setSearchParam(this.param, this.value);
+      } else {
+        url = kadi.utils.removeSearchParam(this.param);
+      }
+
+      kadi.utils.replaceState(url);
+    },
+  },
   mounted() {
     if (kadi.utils.hasSearchParam(this.param)) {
-      this.value = kadi.utils.getSearchParam(this.param);
+      const value = kadi.utils.getSearchParam(this.param);
+
+      if (value === 'true') {
+        this.value = true;
+      }
+
+      this.setSearchParam();
     }
+
     // Skip first potential change.
     this.$nextTick(() => this.initialized = true);
   },
