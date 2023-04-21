@@ -165,6 +165,19 @@ commit or when running the pre-commit hooks manually.
 Backend development
 -------------------
 
+Simulating sending emails
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+To simulate sending emails without using an actual SMTP server, the following command
+can be used to simply print the emails on the terminal instead:
+
+.. code-block:: bash
+
+    python -m smtpd -n -c DebuggingServer localhost:8025
+
+The development configuration of Kadi4Mat already includes the correct values in order
+to make use of this debugging server, so no further changes should be necessary.
+
 .. _development-general-backend-db-models:
 
 Adjusting or adding database models

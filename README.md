@@ -20,15 +20,19 @@ an issue first, as described below, if you are planning to make larger changes.
 Please refer to the [latest
 documentation](https://kadi4mat.readthedocs.io/en/latest) for instructions on
 how to set up a development environment of Kadi4Mat as well as other useful
-information.
+information, such as how to set up a separate fork of the [main
+repository](https://gitlab.com/iam-cms/kadi).
 
 In order to merge any contributions back into the main repository, please open
 a corresponding [merge
-request](https://gitlab.com/iam-cms/kadi/-/merge_requests). Depending on the
-changes, please make sure to add appropriate tests, documentation,
-translations, etc. and add a corresponding entry to the changelog in
-[`HISTORY.md`](https://gitlab.com/iam-cms/kadi/-/blob/master/HISTORY.md) if
-necessary. You may also add yourself as a contributor to
+request](https://gitlab.com/iam-cms/kadi/-/merge_requests). Typically, the
+source branch of the merge request would be a separate (feature) branch of your
+forked repository containing the changes to merge, while the target branch
+should correspond to the `master` branch of the main repository. Depending on
+the changes, please make sure to add appropriate tests, documentation,
+translations, etc. and also add a corresponding entry to the changelog in
+[`HISTORY.md`](https://gitlab.com/iam-cms/kadi/-/blob/master/HISTORY.md), if
+necessary. Furthermore, you can add yourself as a contributor to
 [`AUTHORS.md`](https://gitlab.com/iam-cms/kadi/-/blob/master/AUTHORS.md).
 
 ## Issues

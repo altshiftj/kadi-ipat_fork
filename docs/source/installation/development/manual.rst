@@ -219,31 +219,19 @@ Flask includes a lightweight development server, which can be run using the Kadi
 
     kadi run
 
-Afterwards, the application should run locally on port 5000:
-
-.. code-block:: bash
-
-    firefox http://localhost:5000
+Afterwards, the application should be reachable locally at `<http://localhost:5000>`__.
 
 To be able to run asynchronous background tasks with Celery (needed for example when
-processing chunked file uploads or sending emails), the following command can be run in
-a separate terminal:
+processing chunked file uploads, purging records or sending emails), the following
+command needs to be run in a separate terminal:
 
 .. code-block:: bash
 
     kadi celery worker -B --loglevel=INFO
 
-This will start the normal Celery worker as well as Celery Beat, which is used for
-periodic tasks (e.g. for removing expired, deleted resources) in a single process, which
-is convenient for development.
-
-To simulate sending emails without using an actual SMTP server, the following can be
-used to simply print the emails on the terminal instead (this debugging server is
-already configured as default when developing):
-
-.. code-block:: bash
-
-    python -m smtpd -n -c DebuggingServer localhost:8025
+This will start the normal Celery worker as well as Celery Beat in a single process for
+convenience when developing. The latter is used for periodic tasks (e.g. for removing
+expired, deleted resources).
 
 Updating the application
 ------------------------
