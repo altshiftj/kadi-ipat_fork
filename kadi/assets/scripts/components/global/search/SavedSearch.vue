@@ -127,7 +127,13 @@ export default {
   methods: {
     onReplaceState() {
       if (this.currentSearch) {
-        this.unsavedChanges = this.currentSearch.query_string !== this.getQueryString();
+        const savedParams = new URLSearchParams(this.currentSearch.query_string);
+        savedParams.sort();
+
+        const currentParams = new URLSearchParams(this.getQueryString());
+        currentParams.sort();
+
+        this.unsavedChanges = savedParams.toString() !== currentParams.toString();
       } else {
         this.unsavedChanges = false;
       }

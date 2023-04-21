@@ -46,33 +46,41 @@ export default {
   watch: {
     value() {
       if (this.initialized) {
-        const url = kadi.utils.setSearchParam(this.param, this.value);
-        kadi.utils.replaceState(url);
+        this.setSearchParam();
         this.$emit('search');
       }
+    },
+  },
+  methods: {
+    setSearchParam() {
+      let url = null;
+
+      if (this.value !== this.choices[0][0]) {
+        url = kadi.utils.setSearchParam(this.param, this.value);
+      } else {
+        url = kadi.utils.removeSearchParam(this.param);
+      }
+
+      kadi.utils.replaceState(url);
     },
   },
   mounted() {
     this.value = this.choices[0][0];
 
     if (kadi.utils.hasSearchParam(this.param)) {
-      const param = kadi.utils.getSearchParam(this.param);
+      const value = kadi.utils.getSearchParam(this.param);
 
       for (const choice of this.choices) {
-        if (choice[0] === param) {
-          this.value = param;
-
-          // Skip first potential change.
-          this.$nextTick(() => this.initialized = true);
-          return;
+        if (choice[0] === value) {
+          this.value = value;
+          break;
         }
       }
 
-      // If the parameter value exists but is invalid, replace it with the default.
-      const url = kadi.utils.setSearchParam(this.param, this.value);
-      kadi.utils.replaceState(url);
+      this.setSearchParam();
     }
 
+    // Skip first potential change.
     this.$nextTick(() => this.initialized = true);
   },
 };

@@ -24,7 +24,7 @@
 export default {
   data() {
     return {
-      value: 10,
+      value: null,
       min: 10,
       max: 100,
       param: 'per_page',
@@ -32,23 +32,30 @@ export default {
   },
   methods: {
     change() {
-      const url = kadi.utils.setSearchParam(this.param, this.value);
-      kadi.utils.replaceState(url);
+      this.setSearchParam();
       this.$emit('search');
+    },
+    setSearchParam() {
+      let url = null;
+
+      if (this.value !== this.min) {
+        url = kadi.utils.setSearchParam(this.param, this.value);
+      } else {
+        url = kadi.utils.removeSearchParam(this.param);
+      }
+
+      kadi.utils.replaceState(url);
     },
   },
   beforeMount() {
+    this.value = this.min;
+
     if (kadi.utils.hasSearchParam(this.param)) {
-      const value = kadi.utils.getSearchParam(this.param) || this.min;
-      this.value = Math.max(Number.parseInt(value, 10) || this.min, this.min);
+      let value = kadi.utils.getSearchParam(this.param);
+      value = Number.parseInt(value, 10) || this.min;
 
-      if (this.value > this.max) {
-        this.value = this.max;
-      }
-
-      // Set the validated value directly in the search parameters.
-      const url = kadi.utils.setSearchParam(this.param, this.value);
-      kadi.utils.replaceState(url);
+      this.value = kadi.utils.clamp(value, this.min, this.max);
+      this.setSearchParam();
     }
   },
 };

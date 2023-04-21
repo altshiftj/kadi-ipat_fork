@@ -103,8 +103,7 @@ export default {
   watch: {
     sort() {
       if (this.initialized) {
-        const url = kadi.utils.setSearchParam(this.sortParam, this.sort);
-        kadi.utils.replaceState(url);
+        this.setSearchParam(this.sort !== this.sortOptions[0][0], this.sortParam, this.sort);
         this.$emit('search');
       }
     },
@@ -117,6 +116,17 @@ export default {
         this.query = `"${this.query}"`;
       }
     },
+    setSearchParam(condition, param, value) {
+      let url = null;
+
+      if (condition) {
+        url = kadi.utils.setSearchParam(param, value);
+      } else {
+        url = kadi.utils.removeSearchParam(param);
+      }
+
+      kadi.utils.replaceState(url);
+    },
     search() {
       // Do not search if nothing changed.
       if (this.query === this.prevQuery
@@ -125,15 +135,8 @@ export default {
         return;
       }
 
-      let url = kadi.utils.setSearchParam(this.queryParam, this.query);
-      kadi.utils.replaceState(url);
-
-      if (this.extrasSearchActive) {
-        url = kadi.utils.setSearchParam(this.extrasParam, this.extras);
-      } else {
-        url = kadi.utils.removeSearchParam(this.extrasParam);
-      }
-      kadi.utils.replaceState(url);
+      this.setSearchParam(this.query, this.queryParam, this.query);
+      this.setSearchParam(this.extrasSearchActive, this.extrasParam, this.extras);
 
       this.$emit('search');
 
@@ -146,12 +149,16 @@ export default {
     if (kadi.utils.hasSearchParam(this.queryParam)) {
       this.query = kadi.utils.getSearchParam(this.queryParam);
       this.prevQuery = this.query;
+
+      this.setSearchParam(this.query, this.queryParam, this.query);
     }
 
     if (kadi.utils.hasSearchParam(this.extrasParam)) {
       this.extras = kadi.utils.getSearchParam(this.extrasParam);
       this.prevExtras = this.extras;
       this.prevExtrasSearchActive = this.extrasSearchActive = true;
+
+      this.setSearchParam(this.extrasSearchActive, this.extrasParam, this.extras);
     }
 
     if (kadi.utils.hasSearchParam(this.sortParam)) {
@@ -163,6 +170,8 @@ export default {
           break;
         }
       }
+
+      this.setSearchParam(this.sort !== this.sortOptions[0][0], this.sortParam, this.sort);
     }
 
     // Skip first potential change.

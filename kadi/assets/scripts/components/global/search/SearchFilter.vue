@@ -87,6 +87,7 @@ export default {
           return;
         }
       }
+
       this.items.push({id: item.id, text: item.text});
 
       if (search) {
@@ -100,6 +101,7 @@ export default {
       kadi.utils.replaceState(url);
 
       let index = 0;
+
       for (const _item of this.items) {
         if (_item.id === item.id) {
           this.items.splice(index, 1);
@@ -107,6 +109,7 @@ export default {
         }
         index++;
       }
+
       this.$emit('search');
     },
   },

@@ -20,6 +20,9 @@
 
 * Fixed search toggles not initializing their value correctly based on existing
   query parameters.
+* Fixed saved searches incorrecly reporting unsaved changes. Existing searches
+  might need to be saved again, as some of the query parameter handling related
+  to the search filter functionality has been adapted in this context.
 
 ## 0.34.0 (2023-04-01)
 
