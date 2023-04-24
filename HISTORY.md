@@ -23,6 +23,8 @@
 * Fixed saved searches incorrecly reporting unsaved changes. Existing searches
   might need to be saved again, as some of the query parameter handling related
   to the search filter functionality has been adapted in this context.
+* Fixed the list of authorized OAuth2 applications appearing on the respective
+  settings page not being limited to the current user.
 
 ## 0.34.0 (2023-04-01)
 

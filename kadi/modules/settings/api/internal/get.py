@@ -68,7 +68,7 @@ def get_registered_applications(page, per_page):
 def get_authorized_applications(page, per_page):
     """Get all authorized OAuth2 applications of the current user."""
     paginated_applications = (
-        OAuth2ServerToken.query.join(OAuth2ServerClient)
+        current_user.oauth2_server_tokens.join(OAuth2ServerClient)
         .with_entities(
             OAuth2ServerToken.id,
             OAuth2ServerToken.scope,
