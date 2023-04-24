@@ -6,6 +6,9 @@
 
 * Fixed the redirect URIs field not populating its values correctly in some
   cases when registering new OAuth2 applications.
+* Fixed the ordering of search results not using the search relevance score
+  when searching the extra metadata of records without an additional basic
+  search query.
 
 ## 0.35.0 (2023-04-24)
 

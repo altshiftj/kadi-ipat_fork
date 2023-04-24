@@ -143,11 +143,9 @@ def search_resources(
         sort = "_score"
 
     if sort == "_score":
-        if not search_query:
-            sort = "-last_modified"
-        else:
-            # Sort by score first and by last_modified second.
-            sort = ["_score", "-last_modified"]
+        # Sort by score first and by last_modified second. This also works for the case
+        # of no search query being used at all.
+        sort = ["_score", "-last_modified"]
 
     elif sort in ["title", "-title", "identifier", "-identifier"]:
         # We need to use the keyword field to sort by text property.
