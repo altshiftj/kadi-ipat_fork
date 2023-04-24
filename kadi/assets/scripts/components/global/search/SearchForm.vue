@@ -30,7 +30,7 @@
             <button type="button"
                     class="btn btn-light"
                     :disabled="!query"
-                    :title="$t('Toggle exact match')"
+                    :title="$t('Toggle whole word match')"
                     @click="toggleQuotation">
               <i class="fa-solid fa-quote-left"></i>
             </button>
