@@ -299,14 +299,17 @@ class RedirectURIsField(LFTextAreaField):
                     if netloc != "localhost" or result.scheme != "http":
                         raise ValueError(error_msg)
 
-                uris.append(uri)
+                if uri not in uris:
+                    uris.append(uri)
 
             self.data = uris
 
     def to_dict(self):
         data = super().to_dict()
 
-        data["data"] = "\n".join(self.data)
+        if isinstance(self.data, list):
+            data["data"] = "\n".join(self.data)
+
         return data
 
 

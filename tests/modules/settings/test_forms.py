@@ -92,6 +92,7 @@ def test_scopes_field(data, is_valid, result):
             True,
             ["http://localhost:5000", "https://example.com"],
         ),
+        ({"test": "http://127.0.0.1"}, False, None),
         ({"test": "http://example.com"}, False, None),
         ({"test": "file://test.txt"}, False, None),
         ({"test": "https://"}, False, None),

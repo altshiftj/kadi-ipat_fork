@@ -1,5 +1,12 @@
 # Release history
 
+## 0.36.0 (Unreleased)
+
+**Fixes**
+
+* Fixed the redirect URIs field not populating its values correctly in some
+  cases when registering new OAuth2 applications.
+
 ## 0.35.0 (2023-04-24)
 
 **Additions**
