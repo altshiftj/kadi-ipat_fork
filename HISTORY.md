@@ -2,6 +2,13 @@
 
 ## 0.36.0 (Unreleased)
 
+**Changes**
+
+* The generic record metadata search now also supports fuzzy matching for key
+  and string values in order to be more robust. Exact matches will still be
+  prioritized in the search order, even when not specifying exact matches
+  explicitely.
+
 **Fixes**
 
 * Fixed the redirect URIs field not populating its values correctly in some

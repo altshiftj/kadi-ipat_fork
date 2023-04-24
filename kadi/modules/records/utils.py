@@ -185,11 +185,11 @@ def search_records(
         # Multiple queries with different link types are effectively combined as:
         # (Q1 AND Q2) OR (Q3 AND Q4). Note that the first link type does not actually
         # matter.
-        for query_dict in extra_queries:
-            es_query = _dict_to_query(query_dict)
+        for extra_query in extra_queries:
+            es_query = _extras_dict_to_query(extra_query)
 
             if es_query:
-                if query_dict.get("link") == "or":
+                if extra_query.get("link") == "or":
                     if and_relations:
                         or_relations.append(Query("bool", must=and_relations))
 
@@ -211,47 +211,40 @@ def search_records(
     )
 
 
-def _make_extra_key_query(extra_type, extra_key):
+def _make_extra_key_query(extra_type, extra_key, nested=False):
     should_query = []
 
     if is_quoted(extra_key):
         extra_key = extra_key[1:-1]
     else:
-        should_query.append(Query("match", **{f"extras_{extra_type}.key": extra_key}))
+        match_query = Query(
+            "match",
+            **{f"extras_{extra_type}.key": {"query": extra_key, "fuzziness": "AUTO"}},
+        )
 
-    should_query.append(
-        Query("term", **{f"extras_{extra_type}.key.keyword": extra_key})
+        if not nested:
+            should_query.append(match_query)
+        else:
+            should_query.append(
+                Query("nested", path=f"extras_{extra_type}", query=match_query)
+            )
+
+    # Always run a term query as well that is weighted more heavily.
+    term_query = Query(
+        "term", **{f"extras_{extra_type}.key.keyword": {"value": extra_key, "boost": 5}}
     )
 
-    return Query("bool", should=should_query)
-
-
-def _make_nested_extra_key_query(extra_type, extra_key):
-    should_query = []
-
-    if is_quoted(extra_key):
-        extra_key = extra_key[1:-1]
+    if not nested:
+        should_query.append(term_query)
     else:
         should_query.append(
-            Query(
-                "nested",
-                path=f"extras_{extra_type}",
-                query=Query("match", **{f"extras_{extra_type}.key": extra_key}),
-            )
+            Query("nested", path=f"extras_{extra_type}", query=term_query)
         )
-
-    should_query.append(
-        Query(
-            "nested",
-            path=f"extras_{extra_type}",
-            query=Query("term", **{f"extras_{extra_type}.key.keyword": extra_key}),
-        )
-    )
 
     return Query("bool", should=should_query)
 
 
-def _dict_to_query(query_dict):
+def _extras_dict_to_query(query_dict):
     extra_type = str(query_dict.get("type", ""))
     extra_key = str(query_dict.get("key", ""))
 
@@ -266,9 +259,19 @@ def _dict_to_query(query_dict):
             if is_quoted(str_value):
                 str_value = str_value[1:-1]
             else:
-                should_query.append(Query("match", extras_str__value=str_value))
+                should_query.append(
+                    Query(
+                        "match",
+                        extras_str__value={"query": str_value, "fuzziness": "AUTO"},
+                    )
+                )
 
-            should_query.append(Query("term", extras_str__value__keyword=str_value))
+            # Always run a term query as well that is weighted more heavily.
+            should_query.append(
+                Query(
+                    "term", extras_str__value__keyword={"value": str_value, "boost": 5}
+                )
+            )
             str_query.append(Query("bool", should=should_query))
 
         if extra_key:
@@ -359,7 +362,7 @@ def _dict_to_query(query_dict):
         return Query(
             "bool",
             should=[
-                _make_nested_extra_key_query(extra_type, extra_key)
+                _make_extra_key_query(extra_type, extra_key, nested=True)
                 for extra_type in ["str", "int", "float", "bool", "date"]
             ],
         )
