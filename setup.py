@@ -38,7 +38,7 @@ setup(
     description="Karlsruhe Data Infrastructure for Materials Science",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://kadi.iam-cms.kit.edu",
+    url="https://kadi.iam.kit.edu",
     project_urls={
         "Source code": "https://gitlab.com/iam-cms/kadi",
         "Documentation": "https://kadi4mat.readthedocs.io/en/stable",

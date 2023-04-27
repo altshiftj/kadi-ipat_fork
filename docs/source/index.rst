@@ -26,8 +26,8 @@ general topics about developing or contributing to |kadi|, information about the
 API |kadi| provides as well as an overview and API reference of the source code itself.
 
 For more end-user oriented information about |kadi|, including a public demo instance,
-check out its `website <https://kadi.iam-cms.kit.edu>`__. The source code of the project
-can be found on `GitLab <https://gitlab.com/iam-cms/kadi>`__.
+check out its `website <https://kadi.iam.kit.edu>`__. The source code of the project can
+be found on `GitLab <https://gitlab.com/iam-cms/kadi>`__.
 
 ----
 

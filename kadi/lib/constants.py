@@ -316,6 +316,9 @@ URL_ELN_SPEC = (
     "https://github.com/TheELNConsortium/TheELNFileFormat/blob/master/SPECIFICATION.md"
 )
 
+# URL of the Kadi landing/index page.
+URL_INDEX = "https://kadi.iam.kit.edu"
+
 # URL from which the latest released Kadi version is retrieved.
 URL_PYPI = "https://pypi.org/pypi/kadi/json"
 

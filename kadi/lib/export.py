@@ -23,6 +23,7 @@ from rdflib import SDO
 from rdflib import URIRef
 from zipstream import ZipStream
 
+import kadi.lib.constants as const
 from kadi.lib.utils import formatted_json
 from kadi.lib.utils import utcnow
 from kadi.lib.web import url_for
@@ -163,8 +164,9 @@ class ROCrate(ZipStream):
     def __init__(self, *args, version=None, sized=True, **kwargs):
         super().__init__(*args, sized=sized, **kwargs)
 
+        ro_crate_spec = "https://w3id.org/ro/crate/1.1"
         self.metadata = {
-            "@context": "https://w3id.org/ro/crate/1.1/context",
+            "@context": f"{ro_crate_spec}/context",
             "@graph": [
                 {
                     "@type": "CreativeWork",
@@ -173,7 +175,7 @@ class ROCrate(ZipStream):
                         "@id": "./",
                     },
                     "conformsTo": {
-                        "@id": "https://w3id.org/ro/crate/1.1",
+                        "@id": ro_crate_spec,
                     },
                     "dateCreated": utcnow().isoformat(),
                     "sdPublisher": {
@@ -181,7 +183,7 @@ class ROCrate(ZipStream):
                         "description": "An open source software for managing research"
                         " data.",
                         "name": "Kadi4Mat",
-                        "url": "https://kadi.iam-cms.kit.edu",
+                        "url": const.URL_INDEX,
                     },
                 },
                 {
