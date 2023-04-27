@@ -30,7 +30,7 @@
     <div class="dropdown-menu p-0 mt-2 responsive-width" :class="{'d-block': dropdownActive}">
       <div v-if="initialized">
         <div class="px-2 my-1" v-if="items.length === 0">
-          <strong class="font-sm text-muted">{{ $t('No results.') }}</strong>
+          <strong class="font-identifier text-muted">{{ $t('No results.') }}</strong>
         </div>
         <div v-for="(item, index) in items" :key="item._links.view" v-else>
           <a class="dropdown-item text-default p-2" :href="item._links.view">
