@@ -64,8 +64,13 @@ export default {
   methods: {
     clearInput() {
       this.$emit('clear-input');
+
       if (this.focusOnClear && this.inputId !== null) {
-        document.getElementById(this.inputId).focus();
+        const elem = document.getElementById(this.inputId);
+
+        if (elem) {
+          elem.focus();
+        }
       }
     },
   },

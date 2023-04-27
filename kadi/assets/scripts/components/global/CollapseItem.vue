@@ -66,6 +66,12 @@ export default {
   },
   methods: {
     collapseItem(collapse = null) {
+      const elem = document.getElementById(this.id);
+
+      if (!elem) {
+        return;
+      }
+
       if (collapse === 'hide') {
         this.isCollapsed_ = true;
       } else if (collapse === 'show') {
@@ -74,17 +80,16 @@ export default {
         this.isCollapsed_ = !this.isCollapsed_;
       }
 
-      const collapseElem = document.getElementById(this.id);
-      const display = collapseElem.style.display;
+      const display = elem.style.display;
 
       if (display && display !== 'none') {
         this.prevDisplay = display;
       }
 
       if (this.isCollapsed_) {
-        collapseElem.style.display = 'none';
+        elem.style.display = 'none';
       } else {
-        collapseElem.style.display = this.prevDisplay;
+        elem.style.display = this.prevDisplay;
       }
 
       if (this.initialized) {
