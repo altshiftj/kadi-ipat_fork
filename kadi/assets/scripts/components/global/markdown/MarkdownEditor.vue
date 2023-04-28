@@ -16,11 +16,11 @@
   <div>
     <div class="card toolbar">
       <div class="card-body px-0 py-0">
-        <span v-for="tool in toolbar" :key="tool.title">
+        <span v-for="tool in toolbar" :key="tool.label">
           <span class="separator d-none d-md-inline" v-if="tool === '|'"></span>
           <button type="button"
                   :class="toolbarBtnClasses"
-                  :title="tool.title"
+                  :title="getToolTitle(tool)"
                   :disabled="previewActive"
                   @click="tool.handler"
                   v-else>
@@ -205,76 +205,84 @@ export default {
       toolbar: [
         {
           icon: 'fa-solid fa-heading',
-          title: `${$t('Heading')} (${$t('Ctrl')}+H)`,
+          label: $t('Heading'),
           handler: this.toggleHeading,
           shortcut: 'h',
         },
         {
           icon: 'fa-solid fa-bold',
-          title: `${$t('Bold')} (${$t('Ctrl')}+B)`,
+          label: $t('Bold'),
           handler: this.toggleBold,
           shortcut: 'b',
         },
         {
           icon: 'fa-solid fa-italic',
-          title: `${$t('Italic')} (${$t('Ctrl')}+I)`,
+          label: $t('Italic'),
           handler: this.toggleItalic,
           shortcut: 'i',
         },
         {
           icon: 'fa-solid fa-strikethrough',
-          title: `${$t('Strikethrough')} (${$t('Ctrl')}+S)`,
+          label: $t('Strikethrough'),
           handler: this.toggleStrikethrough,
           shortcut: 's',
         },
         {
           icon: 'fa-solid fa-superscript',
-          title: `${$t('Superscript')} (${$t('Ctrl')}+1)`,
+          label: $t('Superscript'),
           handler: this.toggleSuperscript,
           shortcut: '1',
         },
         {
           icon: 'fa-solid fa-subscript',
-          title: `${$t('Subscript')} (${$t('Ctrl')}+2)`,
+          label: $t('Subscript'),
           handler: this.toggleSubscript,
           shortcut: '2',
         },
         '|',
         {
           icon: 'fa-solid fa-code',
-          title: `${$t('Code')} (${$t('Ctrl')}+D)`,
+          label: $t('Code'),
           handler: this.toggleCode,
           shortcut: 'd',
         },
         {
           icon: 'fa-solid fa-square-root-variable',
-          title: `${$t('Math')} (${$t('Ctrl')}+M)`,
+          label: $t('Math'),
           handler: this.toggleMath,
           shortcut: 'm',
         },
         '|',
         {
           icon: 'fa-solid fa-list-ul',
-          title: `${$t('Unordered list')} (${$t('Ctrl')}+U)`,
+          label: $t('Unordered list'),
           handler: this.toggleUnorderedList,
           shortcut: 'u',
         },
         {
           icon: 'fa-solid fa-list-ol',
-          title: `${$t('Ordered list')} (${$t('Ctrl')}+O)`,
+          label: $t('Ordered list'),
           handler: this.toggleOrderedList,
           shortcut: 'o',
+        },
+        {
+          icon: 'fa-solid fa-quote-left',
+          label: $t('Block quotation'),
+          handler: this.toggleBlockQuotation,
+          shortcut: 'l',
         },
         '|',
         {
           icon: 'fa-solid fa-minus',
-          title: $t('Horizontal rule'),
+          label: $t('Horizontal rule'),
           handler: this.insertHorizontalRule,
+          shortcut: null,
         },
         {
           icon: 'fa-solid fa-table',
-          title: $t('Table'),
+          label: $t('Table'),
           handler: this.insertTable,
+          shortcut: null,
         },
       ],
     };
@@ -337,6 +345,16 @@ export default {
     },
   },
   methods: {
+    getToolTitle(tool) {
+      const title = tool.label;
+
+      if (tool.shortcut) {
+        return `${title} (${$t('Ctrl')}+${tool.shortcut.toUpperCase()})`;
+      }
+
+      return title;
+    },
+
     selectRange(selectionStart, selectionEnd = null) {
       this.$nextTick(() => {
         const editor = this.$refs.editor;
@@ -349,18 +367,17 @@ export default {
     },
 
     getSelectedRows() {
-      const selectionStart = this.$refs.editor.selectionStart;
-      const selectionEnd = this.$refs.editor.selectionEnd;
-
-      let firstRowStart = selectionStart;
+      let firstRowStart = this.$refs.editor.selectionStart;
       let prevChar = this.input[firstRowStart - 1];
+
       while (firstRowStart > 0 && prevChar !== '\n') {
         firstRowStart--;
         prevChar = this.input[firstRowStart - 1];
       }
 
-      let lastRowEnd = selectionEnd;
+      let lastRowEnd = this.$refs.editor.selectionEnd;
       let currentChar = this.input[lastRowEnd];
+
       while (lastRowEnd < this.input.length && currentChar !== '\n') {
         lastRowEnd++;
         currentChar = this.input[lastRowEnd];
@@ -377,9 +394,11 @@ export default {
 
       for (let i = 0; i < rows.length; i++) {
         let row = rows[i];
+
         if (i < (rows.length - 1)) {
           row += '\n';
         }
+
         selectedRows.rows.push(row);
       }
 
@@ -395,6 +414,7 @@ export default {
       const getAmountToRemove = (text) => {
         const match = text.match(/^( +)([\s\S]*)/);
         let toRemove = 0;
+
         if (match) {
           toRemove = Math.min(match[1].length, this.tabSize);
         }
@@ -403,13 +423,14 @@ export default {
       };
 
       if (selectedRows.rows.length === 1) {
-        // Insert a normal tab at the current selection.
         if (!e.shiftKey) {
+          // Insert a normal tab at the current selection.
           this.input = this.input.substring(0, selectionStart) + spaces + this.input.substring(selectionEnd);
           this.selectRange(selectionStart + spaces.length);
-        // Unindent the current line.
         } else {
+          // Unindent the current line.
           const toRemove = getAmountToRemove(selectedRows.rows[0]);
+
           this.input = this.input.substring(0, selectedRows.start)
                      + this.input.substring(selectedRows.start + toRemove);
           this.selectRange(Math.max(selectionStart - toRemove, selectedRows.start));
@@ -418,27 +439,28 @@ export default {
         const endText = this.input.substring(selectedRows.end);
         this.input = this.input.substring(0, selectedRows.start);
 
-        // Indent all selected lines.
         if (!e.shiftKey) {
+          // Indent all selected lines.
           for (const row of selectedRows.rows) {
             this.input += spaces + row;
           }
 
           this.input += endText;
           this.selectRange(selectionStart + spaces.length, selectionEnd + (selectedRows.rows.length * spaces.length));
-        // Unindent all selected lines.
         } else {
+          // Unindent all selected lines.
           let toRemoveFirst = 0;
           let toRemoveTotal = 0;
 
           for (let i = 0; i < selectedRows.rows.length; i++) {
             const toRemove = getAmountToRemove(selectedRows.rows[i]);
+
             if (i === 0) {
               toRemoveFirst = toRemove;
             }
 
-            this.input += selectedRows.rows[i].substring(toRemove);
             toRemoveTotal += toRemove;
+            this.input += selectedRows.rows[i].substring(toRemove);
           }
 
           this.input += endText;
@@ -450,20 +472,26 @@ export default {
     handleEnter() {
       const selectionStart = this.$refs.editor.selectionStart;
       const selectionEnd = this.$refs.editor.selectionEnd;
-      const selectedRows = this.getSelectedRows();
+      const firstRow = this.getSelectedRows().rows[0];
 
       let insertText = '\n';
-      // Handle unordered and ordered lists.
-      const match = selectedRows.rows[0].match(/^( *)(\* |[0-9]+\. )([\s\S]*)/);
+
+      // Handle unordered lists, ordered lists and block quotations.
+      const match = firstRow.match(/^( *)(\* |[0-9]+\. |>+ )([\s\S]*)/);
+
       if (match) {
         if (match[2].includes('*')) {
           insertText += `${match[1]}* `;
+        } else if (match[2].includes('>')) {
+          const prefix = '>'.repeat(match[2].length - 1);
+          insertText += `${match[1]}${prefix} `;
         } else {
           insertText += `${match[1]}${Number.parseInt(match[2], 10) + 1}. `;
         }
-      // Handle spaces at the beginning.
       } else {
-        const match = selectedRows.rows[0].match(/^( +)([\s\S]*)/);
+        // Handle spaces at the beginning.
+        const match = firstRow.match(/^( +)([\s\S]*)/);
+
         if (match) {
           insertText += match[1];
         }
@@ -476,6 +504,7 @@ export default {
     toggleBlock(startChars, endChars) {
       const selectionStart = this.$refs.editor.selectionStart;
       const selectionEnd = this.$refs.editor.selectionEnd;
+
       let removeBlock = false;
       let newSelectionStart = selectionStart + startChars.length;
       let newSelectionEnd = selectionEnd + endChars.length;
@@ -485,12 +514,14 @@ export default {
 
         let regexStart = '';
         let regexEnd = '';
+
         for (const char of startChars) {
           regexStart += `\\${char}`;
         }
         for (const char of endChars) {
           regexEnd += `\\${char}`;
         }
+
         const regex = new RegExp(`^${regexStart}[\\s\\S]*${regexEnd}$`);
 
         if (regex.test(textBlock)) {
@@ -514,15 +545,17 @@ export default {
       this.selectRange(newSelectionStart, newSelectionEnd);
     },
 
-    togglePrefix(toggleFunction) {
-      const selectionStart = this.$refs.editor.selectionStart;
-      const selectionEnd = this.$refs.editor.selectionEnd;
+    togglePrefix(toggleRowsFunc) {
       const selectedRows = this.getSelectedRows();
       const endText = this.input.substring(selectedRows.end);
 
       this.input = this.input.substring(0, selectedRows.start);
 
-      const newSelections = toggleFunction(selectedRows, selectionStart, selectionEnd);
+      const newSelections = toggleRowsFunc(
+        selectedRows,
+        this.$refs.editor.selectionStart,
+        this.$refs.editor.selectionEnd,
+      );
 
       this.input += endText;
 
@@ -543,18 +576,21 @@ export default {
         for (let i = 0; i < selectedRows.rows.length; i++) {
           if ((/^#{1,5} [\s\S]*/).test(selectedRows.rows[i])) {
             this.input += `#${selectedRows.rows[i]}`;
+
             end += 1;
             if (i === 0) {
               start += 1;
             }
           } else if ((/^#{6} [\s\S]*/).test(selectedRows.rows[i])) {
             this.input += selectedRows.rows[i].substring(7);
+
             end -= 7;
             if (i === 0) {
               start -= 7;
             }
           } else {
             this.input += `# ${selectedRows.rows[i]}`;
+
             end += 2;
             if (i === 0) {
               start += 2;
@@ -587,8 +623,7 @@ export default {
     },
 
     toggleCode() {
-      const selectedRows = this.getSelectedRows();
-      if (selectedRows.rows.length === 1) {
+      if (this.getSelectedRows().rows.length === 1) {
         this.toggleBlock('`', '`');
       } else {
         this.toggleBlock('```\n', '\n```');
@@ -596,8 +631,7 @@ export default {
     },
 
     toggleMath() {
-      const selectedRows = this.getSelectedRows();
-      if (selectedRows.rows.length === 1) {
+      if (this.getSelectedRows().rows.length === 1) {
         this.toggleBlock('$', '$');
       } else {
         this.toggleBlock('$$\n', '\n$$');
@@ -611,19 +645,18 @@ export default {
 
         for (let i = 0; i < selectedRows.rows.length; i++) {
           const match = selectedRows.rows[i].match(/^( *)(\* )([\s\S]*)/);
+
           if (match) {
             this.input += match[1] + match[3];
+
             end -= 2;
             if (i === 0) {
               start -= 2;
             }
           } else {
             const match = selectedRows.rows[i].match(/^( *)([\s\S]*)/);
-            if (match[2] === '') {
-              this.input += `* ${match[1]}`;
-            } else {
-              this.input += `${match[1]}* ${match[2]}`;
-            }
+            this.input += `${match[1]}* ${match[2]}`;
+
             end += 2;
             if (i === 0) {
               start += 2;
@@ -642,19 +675,53 @@ export default {
 
         for (let i = 0; i < selectedRows.rows.length; i++) {
           const match = selectedRows.rows[i].match(/^( *)([0-9]+\. )([\s\S]*)/);
+
           if (match) {
             this.input += match[1] + match[3];
+
             end -= match[2].length;
             if (i === 0) {
               start -= match[2].length;
             }
           } else {
             const match = selectedRows.rows[i].match(/^( *)([\s\S]*)/);
-            const index = `${i + 1}. `;
-            this.input += match[1] + index + match[2];
-            end += index.length;
+            const prefix = `${i + 1}. `;
+
+            this.input += match[1] + prefix + match[2];
+
+            end += prefix.length;
             if (i === 0) {
-              start += index.length;
+              start += prefix.length;
+            }
+          }
+        }
+
+        return {start, end};
+      });
+    },
+
+    toggleBlockQuotation() {
+      this.togglePrefix((selectedRows, selectionStart, selectionEnd) => {
+        let start = selectionStart;
+        let end = selectionEnd;
+
+        for (let i = 0; i < selectedRows.rows.length; i++) {
+          const match = selectedRows.rows[i].match(/^( *)(> )([\s\S]*)/);
+
+          if (match) {
+            this.input += match[1] + match[3];
+
+            end -= 2;
+            if (i === 0) {
+              start -= 2;
+            }
+          } else {
+            const match = selectedRows.rows[i].match(/^( *)([\s\S]*)/);
+            this.input += `${match[1]}> ${match[2]}`;
+
+            end += 2;
+            if (i === 0) {
+              start += 2;
             }
           }
         }
