@@ -5,11 +5,11 @@
   "private": true,
   "scripts": {
     "audit": "audit-ci --config audit-ci.json",
-    "build": "webpack --mode production",
-    "dev": "webpack --mode development",
+    "build": "webpack build --mode production",
+    "dev": "webpack build --mode development",
     "eslint": "eslint --ext .js,.vue,.html --fix",
     "i18n": "i18next-scanner",
-    "watch": "webpack --mode development --watch"
+    "watch": "webpack watch --mode development"
   },
   "postcss": {
     "plugins": {
