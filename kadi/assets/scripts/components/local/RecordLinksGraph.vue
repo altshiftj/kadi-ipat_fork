@@ -156,9 +156,6 @@ export default {
     },
   },
   methods: {
-    isFullscreen() {
-      return document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
-    },
     isNodeVisible(id) {
       return this.graphContainer.select(`#node-${id}-${this.suffix}`).style('visibility') === 'visible';
     },
@@ -234,11 +231,7 @@ export default {
       this.simulation.alpha(0.5).restart();
     },
     toggleFullscreen() {
-      if (this.isFullscreen()) {
-        document.exitFullscreen();
-      } else {
-        this.$refs.container.requestFullscreen();
-      }
+      kadi.utils.toggleFullscreen(this.$refs.container);
     },
     resizeView(resetView = true) {
       // In case the component is not marked as rendered from the outside we do not attempt to resize it.
@@ -250,7 +243,7 @@ export default {
       this.width = this.$refs.container.getBoundingClientRect().width - 2;
       this.height = Math.round(window.innerHeight / window.innerWidth * this.width);
 
-      if (this.isFullscreen()) {
+      if (kadi.utils.isFullscreen()) {
         this.$refs.svgContainer.style.height = '100vh';
         this.$refs.container.style.borderRadius = '0';
       } else {

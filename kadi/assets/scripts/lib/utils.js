@@ -118,6 +118,11 @@ export default {
     return Array.isArray(value);
   },
 
+  /** Check if the current page is on full screen. */
+  isFullscreen() {
+    return document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
+  },
+
   /** Check if the type of an extra metadata entry is nested. */
   isNestedType(type) {
     return ['dict', 'list'].includes(type);
@@ -247,6 +252,15 @@ export default {
   /** Sleep for the given amount of milliseconds. */
   sleep(ms) {
     return new Promise((resolve) => window.setTimeout(resolve, ms));
+  },
+
+  /** Toggle a full screen view of the current page for the given container. */
+  toggleFullscreen(container) {
+    if (kadi.utils.isFullscreen()) {
+      document.exitFullscreen();
+    } else {
+      container.requestFullscreen();
+    }
   },
 
   /** Truncate a string based on a given length. */

@@ -274,11 +274,7 @@ export default {
     },
 
     toggleFullscreen() {
-      if (this.isFullscreen()) {
-        document.exitFullscreen();
-      } else {
-        this.$refs.container.requestFullscreen();
-      }
+      kadi.utils.toggleFullscreen(this.$refs.container);
     },
 
     resetCanvas() {
@@ -308,10 +304,6 @@ export default {
 
     enabledToolClasses(tool) {
       return this.tool === tool ? ' border-active' : '';
-    },
-
-    isFullscreen() {
-      return document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
     },
 
     updateCoordinates(x, y) {
@@ -471,7 +463,7 @@ export default {
       this.canvas.width = this.$refs.canvasContainer.getBoundingClientRect().width - 2;
 
       const toolbar = this.$refs.toolbar;
-      if (this.isFullscreen()) {
+      if (kadi.utils.isFullscreen()) {
         this.canvas.height = this.$refs.container.getBoundingClientRect().height;
         toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0';
       } else {

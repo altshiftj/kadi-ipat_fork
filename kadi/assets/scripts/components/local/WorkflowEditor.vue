@@ -189,18 +189,11 @@ export default {
     },
   },
   methods: {
-    isFullscreen() {
-      return document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
-    },
     resetView() {
       this.area.zoomAt(this.editor);
     },
     toggleFullscreen() {
-      if (this.isFullscreen()) {
-        document.exitFullscreen();
-      } else {
-        this.$refs.container.requestFullscreen();
-      }
+      kadi.utils.toggleFullscreen(this.$refs.container);
     },
     resetEditor() {
       if (!window.confirm('Are you sure you want to reset the editor?')) {
@@ -217,7 +210,7 @@ export default {
       }
 
       const width = this.$refs.editorContainer.getBoundingClientRect().width;
-      if (this.isFullscreen()) {
+      if (kadi.utils.isFullscreen()) {
         this.$refs.editorContainer.style.height = '100vh';
         this.$refs.editorContainer.style.borderRadius = '0';
       } else {

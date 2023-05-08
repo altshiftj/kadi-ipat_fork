@@ -100,9 +100,6 @@ export default {
     maxFileSize: Number,
   },
   methods: {
-    isFullscreen() {
-      return document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
-    },
     resetView() {
       this.controls.reset();
       this.camera.position.set(0, 0, this.distance);
@@ -112,17 +109,13 @@ export default {
       this.material.wireframe = !this.material.wireframe;
     },
     toggleFullscreen() {
-      if (this.isFullscreen()) {
-        document.exitFullscreen();
-      } else {
-        this.$refs.container.requestFullscreen();
-      }
+      kadi.utils.toggleFullscreen(this.$refs.container);
     },
     resizeView() {
       const width = this.$refs.renderContainer.getBoundingClientRect().width;
       const height = Math.round(window.innerHeight / window.innerWidth * width);
 
-      if (this.isFullscreen()) {
+      if (kadi.utils.isFullscreen()) {
         this.$refs.renderContainer.style.height = '100vh';
         this.$refs.container.style.borderRadius = '0';
       } else {
