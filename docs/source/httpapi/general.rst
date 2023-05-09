@@ -46,8 +46,9 @@ the header should look like the following:
 
     Authorization: Bearer <token>
 
-Without this header, including the valid access token, all endpoints will return a
-``401`` status code. See the later section about other common error status codes.
+Note that the ``<token>`` placeholder has to be substituted with an actual access token.
+Without including this header, all endpoints will return a ``401`` status code. See the
+later section about other common error status codes.
 
 Personal Access Tokens
 ~~~~~~~~~~~~~~~~~~~~~~
