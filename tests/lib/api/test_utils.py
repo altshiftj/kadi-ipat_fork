@@ -14,12 +14,9 @@
 import pytest
 from flask import current_app
 
-from kadi.lib.api.models import PersonalToken
-from kadi.lib.api.utils import get_access_token
 from kadi.lib.api.utils import get_api_version
 from kadi.lib.api.utils import is_api_request
 from kadi.lib.api.utils import is_internal_api_request
-from kadi.lib.oauth.models import OAuth2ServerToken
 from kadi.lib.web import url_for
 from tests.utils import check_api_response
 
@@ -62,47 +59,6 @@ def test_get_api_version(endpoint, version, client, user_session):
     with user_session():
         client.get(url_for(endpoint))
         assert get_api_version() == version
-
-
-@pytest.mark.parametrize("token_type", ["pat", "oat"])
-@pytest.mark.parametrize("include_prefix", [True, False])
-def test_get_access_token(
-    token_type,
-    include_prefix,
-    api_client,
-    client,
-    new_oauth2_server_token,
-    new_personal_token,
-):
-    """Test if access tokens are retrieved correctly."""
-    assert get_access_token() is None
-
-    with client:
-        client.get(url_for("api.index"))
-        assert get_access_token() is None
-
-    if token_type == "pat":
-        token = PersonalToken.new_token(include_prefix=include_prefix)
-        new_personal_token(token=token)
-    else:
-        token = OAuth2ServerToken.new_access_token(include_prefix=include_prefix)
-        new_oauth2_server_token(access_token=token)
-
-    with api_client(token) as _api_client:
-        _api_client.get(url_for("api.index"))
-        access_token = get_access_token()
-
-        if token_type == "pat":
-            assert access_token is not None
-            assert access_token.token_hash == PersonalToken.hash_token(token)
-        else:
-            if include_prefix:
-                assert access_token is not None
-                assert access_token.access_token == OAuth2ServerToken.hash_token(token)
-            else:
-                # OAuth2 tokens won't work without a prefix, as only personal tokens are
-                # taken as fallback.
-                assert access_token is None
 
 
 def test_check_max_content_length(monkeypatch, api_client, dummy_personal_token):

@@ -22,8 +22,8 @@ from flask_login import LoginManager
 
 from kadi.ext.csrf import csrf
 from kadi.ext.db import db
+from kadi.lib.api.core import get_access_token
 from kadi.lib.api.core import json_error_response
-from kadi.lib.api.utils import get_access_token
 from kadi.lib.api.utils import is_api_request
 from kadi.lib.security import hash_value
 from kadi.lib.utils import utcnow

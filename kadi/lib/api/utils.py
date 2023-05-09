@@ -23,117 +23,11 @@ from flask import has_request_context
 from flask import request
 
 import kadi.lib.constants as const
-from .models import PersonalToken
 from kadi.ext.db import db
-from kadi.lib.cache import memoize_request
 from kadi.lib.db import get_class_by_tablename
-from kadi.lib.oauth.models import OAuth2ServerToken
 from kadi.lib.utils import rgetattr
 from kadi.lib.web import get_apidoc_meta
 from kadi.lib.web import url_for
-
-
-def status(status_code, description):
-    """Decorator to add response status information to an API endpoint.
-
-    This information is currently only used when generating the API documentation.
-
-    :param status_code: The status code of the response.
-    :param description: The description corresponding to the status code, describing
-        when the status code occurs or whether there is a response body. Supports reST
-        syntax.
-    """
-
-    def decorator(func):
-        apidoc_meta = get_apidoc_meta(func)
-
-        status_meta = apidoc_meta.get(const.APIDOC_STATUS_CODES_KEY, OrderedDict())
-        status_meta[status_code] = description
-        status_meta.move_to_end(status_code, last=False)
-
-        if const.APIDOC_STATUS_CODES_KEY not in apidoc_meta:
-            apidoc_meta[const.APIDOC_STATUS_CODES_KEY] = status_meta
-
-        return func
-
-    return decorator
-
-
-def reqschema(schema, description="", bind=True):
-    """Decorator to add request body information to an API endpoint using a schema.
-
-    This information is mainly used when generating the API documentation.
-
-    :param schema: The schema class or instance to use as base for the request body
-        information.
-    :param description: (optional) Additional description of the request body. Supports
-        reST syntax.
-    :param bind: (optional) Flag indicating whether the schema should also be injected
-        into the decorated function as keyword argument ``schema``.
-    """
-    if isinstance(schema, type):
-        schema = schema()
-
-    def decorator(func):
-        apidoc_meta = get_apidoc_meta(func)
-        apidoc_meta[const.APIDOC_REQ_SCHEMA_KEY] = {
-            "schema": schema,
-            "description": description,
-        }
-
-        @wraps(func)
-        def wrapper(*args, **kwargs):
-            if bind:
-                kwargs["schema"] = schema
-
-            return func(*args, **kwargs)
-
-        return wrapper
-
-    return decorator
-
-
-def reqform(form_data, description="", enctype=const.MIMETYPE_FORMDATA):
-    """Decorator to add request body information to an API endpoint using form data.
-
-    This information is currently only used when generating the API documentation.
-
-    :param form_data: The request body information as a list of tuples in the following
-        form:
-
-        .. code-block:: python3
-
-            [
-                (
-                    "<field>",
-                    {
-                        # Defaults to "String".
-                        "type": "Integer",
-                        # Defaults to False.
-                        "required": True,
-                        # The default value will be converted to a string.
-                        "default": 1,
-                    }
-
-                )
-            ]
-
-    :param description: (optional) Additional description of the request body. Supports
-        reST syntax.
-    :param enctype: (optional) The encoding type of the form data.
-    """
-
-    def decorator(func):
-        apidoc_meta = get_apidoc_meta(func)
-        apidoc_meta[const.APIDOC_REQ_FORM_KEY] = {
-            "form_data": form_data,
-            "description": description,
-            "enctype": enctype,
-        }
-
-        return func
-
-    return decorator
 
 
 def is_api_request():
@@ -176,41 +70,6 @@ def get_api_version():
 
             if api_version in const.API_VERSIONS:
                 return api_version
-
-    return None
-
-
-@memoize_request
-def get_access_token():
-    """Get an access token from the current request.
-
-    Currently, this will either be a personal token or an OAuth2 server token. The token
-    value has to be included as a "Bearer" token within an "Authorization" header.
-
-    :return: An access token object or ``None`` if no valid token can be found or no
-        request context currently exists.
-    """
-    if has_request_context():
-        auth_header = request.headers.get("Authorization")
-
-        if not auth_header:
-            return None
-
-        parts = auth_header.split(None, 1)
-
-        if len(parts) == 2 and parts[0].lower() == "bearer":
-            token = parts[1]
-
-            if token.startswith(const.ACCESS_TOKEN_PREFIX_PAT):
-                return PersonalToken.get_by_token(token)
-
-            if token.startswith(const.ACCESS_TOKEN_PREFIX_OAUTH):
-                return OAuth2ServerToken.get_by_access_token(token)
-
-            # Fall back to personal tokens. This also makes us stay backwards-compatible
-            # with personal tokens without a prefix. For OAuth2 tokens this also means
-            # that the prefix is required.
-            return PersonalToken.get_by_token(token)
 
     return None
 
@@ -326,3 +185,106 @@ def check_max_content_length():
             request.stream.exhaust()
 
         abort(json_error_response(413))
+
+
+def status(status_code, description):
+    """Decorator to add response status information to an API endpoint.
+
+    This information is currently only used when generating the API documentation.
+
+    :param status_code: The status code of the response.
+    :param description: The description corresponding to the status code, describing
+        when the status code occurs or whether there is a response body. Supports reST
+        syntax.
+    """
+
+    def decorator(func):
+        apidoc_meta = get_apidoc_meta(func)
+
+        status_meta = apidoc_meta.get(const.APIDOC_STATUS_CODES_KEY, OrderedDict())
+        status_meta[status_code] = description
+        status_meta.move_to_end(status_code, last=False)
+
+        if const.APIDOC_STATUS_CODES_KEY not in apidoc_meta:
+            apidoc_meta[const.APIDOC_STATUS_CODES_KEY] = status_meta
+
+        return func
+
+    return decorator
+
+
+def reqschema(schema, description="", bind=True):
+    """Decorator to add request body information to an API endpoint using a schema.
+
+    This information is mainly used when generating the API documentation.
+
+    :param schema: The schema class or instance to use as base for the request body
+        information.
+    :param description: (optional) Additional description of the request body. Supports
+        reST syntax.
+    :param bind: (optional) Flag indicating whether the schema should also be injected
+        into the decorated function as keyword argument ``schema``.
+    """
+    if isinstance(schema, type):
+        schema = schema()
+
+    def decorator(func):
+        apidoc_meta = get_apidoc_meta(func)
+        apidoc_meta[const.APIDOC_REQ_SCHEMA_KEY] = {
+            "schema": schema,
+            "description": description,
+        }
+
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            if bind:
+                kwargs["schema"] = schema
+
+            return func(*args, **kwargs)
+
+        return wrapper
+
+    return decorator
+
+
+def reqform(form_data, description="", enctype=const.MIMETYPE_FORMDATA):
+    """Decorator to add request body information to an API endpoint using form data.
+
+    This information is currently only used when generating the API documentation.
+
+    :param form_data: The request body information as a list of tuples in the following
+        form:
+
+        .. code-block:: python3
+
+            [
+                (
+                    "<field>",
+                    {
+                        # Defaults to "String".
+                        "type": "Integer",
+                        # Defaults to False.
+                        "required": True,
+                        # The default value will be converted to a string.
+                        "default": 1,
+                    }
+
+                )
+            ]
+
+    :param description: (optional) Additional description of the request body. Supports
+        reST syntax.
+    :param enctype: (optional) The encoding type of the form data.
+    """
+
+    def decorator(func):
+        apidoc_meta = get_apidoc_meta(func)
+        apidoc_meta[const.APIDOC_REQ_FORM_KEY] = {
+            "form_data": form_data,
+            "description": description,
+            "enctype": enctype,
+        }
+
+        return func
+
+    return decorator

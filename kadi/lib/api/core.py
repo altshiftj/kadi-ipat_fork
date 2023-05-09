@@ -15,9 +15,13 @@ from functools import wraps
 
 from flask import abort
 from flask import current_app
+from flask import has_request_context
+from flask import request
 
 import kadi.lib.constants as const
-from kadi.lib.api.utils import get_access_token
+from .models import PersonalToken
+from kadi.lib.cache import memoize_request
+from kadi.lib.oauth.models import OAuth2ServerToken
 from kadi.lib.utils import compact_json
 from kadi.lib.web import get_apidoc_meta
 from kadi.lib.web import get_error_description
@@ -74,6 +78,41 @@ def json_error_response(status_code, message=None, description=None, **kwargs):
         **kwargs,
     }
     return json_response(status_code, body=body)
+
+
+@memoize_request
+def get_access_token():
+    """Get an access token from the current request.
+
+    Currently, this will either be a personal token or an OAuth2 server token. The token
+    value has to be included as a "Bearer" token within an "Authorization" header.
+
+    :return: An access token object or ``None`` if no valid token can be found or no
+        request context currently exists.
+    """
+    if has_request_context():
+        auth_header = request.headers.get("Authorization")
+
+        if not auth_header:
+            return None
+
+        parts = auth_header.split()
+
+        if len(parts) == 2 and parts[0].lower() == "bearer":
+            token = parts[1]
+
+            if token.startswith(const.ACCESS_TOKEN_PREFIX_PAT):
+                return PersonalToken.get_by_token(token)
+
+            if token.startswith(const.ACCESS_TOKEN_PREFIX_OAUTH):
+                return OAuth2ServerToken.get_by_access_token(token)
+
+            # Fall back to personal tokens. This also makes us stay backwards-compatible
+            # with personal tokens without a prefix. For OAuth2 tokens this also means
+            # that the prefix is required.
+            return PersonalToken.get_by_token(token)
+
+    return None
 
 
 def check_access_token_scopes(*scopes, operator="and"):
