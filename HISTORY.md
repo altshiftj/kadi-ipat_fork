@@ -18,6 +18,8 @@
   Markdown descriptions, for example.
 * Removed the global `_actions` meta property when retrieving record files or
   uploads via the API.
+* Adjusted the uWSGI configuration template. Please see the relevant update
+  notes in the documentation.
 
 **Fixes**
 
