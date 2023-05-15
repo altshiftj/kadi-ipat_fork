@@ -14,6 +14,8 @@
   explicitely.
 * Improved the styling of block quotation elements, which can appear in
   Markdown descriptions, for example.
+* Removed the global `_actions` meta property when retrieving record files or
+  uploads via the API.
 
 **Fixes**
 

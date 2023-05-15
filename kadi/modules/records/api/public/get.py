@@ -630,10 +630,6 @@ def get_files(id, page, per_page, qparams):
 
     data = {
         "items": FileSchema(many=True).dump(paginated_files),
-        "_actions": {
-            "new_upload": url_for("api.new_upload", id=record.id),
-            "upload_file": url_for("api.upload_file", id=record.id),
-        },
         **create_pagination_data(
             paginated_files.total, page, per_page, id=record.id, **qparams
         ),
@@ -813,7 +809,6 @@ def get_uploads(id):
 
     data = {
         "items": UploadSchema(many=True).dump(uploads),
-        "_actions": {"new_upload": url_for("api.new_upload", id=record.id)},
         "_meta": {"chunk_size": current_app.config["UPLOAD_CHUNK_SIZE"]},
     }
 
