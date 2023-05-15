@@ -310,15 +310,40 @@ def get_record_link(record_id, link_id):
     Will return the direct (outgoing) record link specified by the given *link_id* from
     the record specified by the given *record_id*.
     """
-    record = Record.query.get_active_or_404(record_id)
-    record_link = record.links_to.filter(RecordLink.id == link_id).first_or_404()
+    record_from = Record.query.get_active_or_404(record_id)
+    record_link = record_from.links_to.filter(RecordLink.id == link_id).first_or_404()
+    record_to = record_link.record_to
 
-    if not has_permission(current_user, "read", "record", record_link.record_to_id):
+    if record_to.state != RecordState.ACTIVE:
+        return json_error_response(404)
+
+    if not has_permission(current_user, "read", "record", record_to.id):
         return json_error_response(403)
 
     return json_response(
         200, RecordLinkSchema(exclude=["record_from"]).dump(record_link)
     )
+
+
+@bp.get("/records/records/<int:id>")
+@login_required
+@scopes_required("record.read")
+@status(200, "Return the record link.")
+def get_record_link_by_id(id):
+    """Get a record link directly by its *id*."""
+    record_link = RecordLink.query.get_or_404(id)
+    record_to = record_link.record_to
+    record_from = record_link.record_from
+
+    if record_to.state != RecordState.ACTIVE or record_from.state != RecordState.ACTIVE:
+        return json_error_response(404)
+
+    if not has_permission(
+        current_user, "read", "record", record_to.id
+    ) or not has_permission(current_user, "read", "record", record_from.id):
+        return json_error_response(403)
+
+    return json_response(200, RecordLinkSchema().dump(record_link))
 
 
 @bp.get("/records/<int:id>/collections")
@@ -666,6 +691,24 @@ def get_file_by_name(record_id, filename):
     """
     record = Record.query.get_active_or_404(record_id)
     file = record.active_files.filter(File.name == filename).first_or_404()
+
+    return json_response(200, FileSchema().dump(file))
+
+
+@bp.get("/records/files/<uuid:id>")
+@login_required
+@scopes_required("record.read")
+@status(200, "Return the file.")
+def get_file_by_id(id):
+    """Get a file of a record directly by its *id*."""
+    file = File.query.get_active_or_404(id)
+    record = file.record
+
+    if record.state != RecordState.ACTIVE:
+        return json_error_response(404)
+
+    if not has_permission(current_user, "read", "record", record.id):
+        return json_error_response(403)
 
     return json_response(200, FileSchema().dump(file))
 

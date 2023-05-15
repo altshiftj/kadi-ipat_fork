@@ -5,6 +5,8 @@
 **Additions**
 
 * Added a toolbar button to the Markdown editor for toggling block quotations.
+* Added additional API endpoints to directly retrieve files or record links via
+  their ID.
 
 **Changes**
 
@@ -24,6 +26,8 @@
 * Fixed the ordering of search results not using the search relevance score
   when searching the extra metadata of records without an additional basic
   search query.
+* Fixed record links still being retrievable via the API if the linked record
+  is soft-deleted.
 
 ## 0.35.0 (2023-04-24)
 
@@ -375,7 +379,7 @@
 * Added a preferences menu to the settings page with functionality to change
   which kind of resources are shown on the home page.
 * Added new API endpoints to restore and purge deleted templates according to
-  the new soft deletion functionality of templates.
+  the new soft-deletion functionality of templates.
 * Added revision functionality to templates, including corresponding API
   endpoints to retrieve template revisions.
 * Added a new overview page for templates supporting improved filter

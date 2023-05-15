@@ -158,6 +158,23 @@ def test_get_record_link(
     check_api_response(response)
 
 
+def test_get_record_link_by_id(
+    api_client, dummy_personal_token, dummy_record, dummy_user, new_record
+):
+    """Test the "api.get_record_link_by_id" endpoint."""
+    record_link = create_record_link(
+        name="test",
+        record_from=dummy_record,
+        record_to=new_record(),
+        creator=dummy_user,
+    )
+
+    response = api_client(dummy_personal_token).get(
+        url_for("api.get_record_link_by_id", id=record_link.id)
+    )
+    check_api_response(response)
+
+
 def test_get_record_revision(api_client, dummy_personal_token, dummy_record):
     """Test the "api.get_record_revision" endpoint."""
     response = api_client(dummy_personal_token).get(
@@ -244,6 +261,14 @@ def test_get_file_by_name(api_client, dummy_file, dummy_personal_token, dummy_re
         url_for(
             "api.get_file_by_name", record_id=dummy_record.id, filename=dummy_file.name
         )
+    )
+    check_api_response(response)
+
+
+def test_get_file_by_id(api_client, dummy_file, dummy_personal_token):
+    """Test the "api.get_file_by_id" endpoint."""
+    response = api_client(dummy_personal_token).get(
+        url_for("api.get_file_by_id", id=dummy_file.id)
     )
     check_api_response(response)
 
