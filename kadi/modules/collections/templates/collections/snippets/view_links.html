@@ -14,17 +14,43 @@
 
 {% set can_link_collection = has_permission(current_user, "link", "collection", collection.id) %}
 
-<a href="{{ url_for('collections.manage_links', id=collection.id) }}"
-   class="btn btn-sm btn-primary my-1{% if not can_link_collection %} disabled{% endif %}">
-  <i class="fa-solid fa-link"></i> {% trans %}Manage links{% endtrans %}
-</a>
+<div class="d-flex justify-content-between">
+  <a href="{{ url_for('collections.manage_links', id=collection.id) }}"
+     class="btn btn-sm btn-primary my-1{% if not can_link_collection %} disabled{% endif %}">
+    <i class="fa-solid fa-link"></i> {% trans %}Manage links{% endtrans %}
+  </a>
+  <button type="button" class="btn btn-sm btn-light my-1" @click="visualizeLinks = !visualizeLinks">
+    <span v-if="!visualizeLinks">
+      <i class="fa-solid fa-eye"></i> {% trans %}Visualize collection links{% endtrans %}
+    </span>
+    <span v-else>
+      <i class="fa-solid fa-angle-left"></i> {% trans %}View all links{% endtrans %}
+    </span>
+  </button>
+</div>
 <hr>
-<resource-view title="{% trans %}Child collections{% endtrans %}"
-               placeholder="{% trans %}No collections.{% endtrans %}"
-               endpoint="{{ url_for('api.get_child_collections', id=collection.id) }}">
-</resource-view>
-<hr>
-<resource-view title="{% trans %}Records{% endtrans %}"
-               placeholder="{% trans %}No records.{% endtrans %}"
-               :endpoint="kadi.context.get_records_endpoint">
-</resource-view>
+<div v-show="!visualizeLinks">
+  <resource-view title="{% trans %}Child collections{% endtrans %}"
+                 placeholder="{% trans %}No collections.{% endtrans %}"
+                 endpoint="{{ url_for('api.get_child_collections', id=collection.id) }}">
+  </resource-view>
+  <hr>
+  <resource-view title="{% trans %}Records{% endtrans %}"
+                 placeholder="{% trans %}No records.{% endtrans %}"
+                 :endpoint="kadi.context.get_records_endpoint">
+  </resource-view>
+</div>
+<div v-show="visualizeLinks">
+  <div class="input-group input-group-sm mb-3">
+    <input id="link-filter"
+           class="form-control"
+           placeholder="{% trans %}Filter by identifier{% endtrans %}"
+           v-model="linkFilter">
+    <clear-button input-id="link-filter" :input="linkFilter" @clear-input="linkFilter = ''"></clear-button>
+  </div>
+  <collection-links-graph endpoint="{{ url_for('api.get_collection_links_graph', id=collection.id) }}"
+                          :filter="linkFilter"
+                          :is-rendered="currentTab === 'links' && visualizeLinks"
+                          v-if="renderLinksGraph">
+  </collection-links-graph>
+</div>

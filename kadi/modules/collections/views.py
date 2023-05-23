@@ -32,6 +32,7 @@ from .forms import NewCollectionForm
 from .forms import UpdateRecordsRolesForm
 from .models import Collection
 from .models import CollectionState
+from .schemas import CollectionSchema
 from .utils import get_child_collections
 from .utils import get_parent_collections
 from kadi.ext.db import db
@@ -170,6 +171,8 @@ def edit_collection(id):
 def view_collection(id):
     """Page to view a collection."""
     collection = Collection.query.get_active_or_404(id)
+    schema = CollectionSchema(only=["id", "title", "identifier"])
+
     record_template = collection.record_template
 
     if record_template is not None and (
@@ -186,6 +189,7 @@ def view_collection(id):
         has_children=len(get_child_collections(collection)) > 0,
         parents=get_parent_collections(collection),
         js_context={
+            "collection": schema.dump(collection),
             "get_records_endpoint": url_for(
                 "api.get_collection_records", id=collection.id
             ),

@@ -56,6 +56,15 @@ def test_get_collection_export_internal(
         response.close()
 
 
+def test_get_collection_links_graph(client, dummy_collection, user_session):
+    """Test the internal "api.get_collection_links_graph" endpoint."""
+    with user_session():
+        response = client.get(
+            url_for("api.get_collection_links_graph", id=dummy_collection.id)
+        )
+        check_api_response(response)
+
+
 def test_select_collections(client, user_session):
     """Test the internal "api.select_collections" endpoint."""
     with user_session():

@@ -15,11 +15,16 @@ from flask_login import current_user
 
 from .models import Collection
 from .models import CollectionState
+from kadi.lib.conversion import truncate
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.resources.utils import get_filtered_resources
+from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.tags.models import Tag
+from kadi.lib.web import url_for
+from kadi.modules.records.links import _calculate_link_meta
 from kadi.modules.records.models import Record
+from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import RecordState
 
 
@@ -89,7 +94,7 @@ def search_collections(
 
 
 def get_parent_collections(collection, user=None):
-    """Get all parents of a collection that a user can access.
+    """Recursively get all parents of a collection that a user can access.
 
     In this context having access to a collection means having read permission for it.
     Note that as soon as a parent collection is not accessible or inactive, no further
@@ -197,3 +202,121 @@ def get_child_collection_records(collection, actions=None, user=None):
         .filter(Collection.id.in_(collection_ids))
         .distinct()
     )
+
+
+def _get_collection_data(collection):
+    endpoint = "api.get_collection_links_graph"
+
+    return {
+        "id": collection.id,
+        "identifier": truncate(collection.identifier, 25),
+        "identifier_full": collection.identifier,
+        "url": url_for(
+            "collections.view_collection",
+            id=collection.id,
+            tab="links",
+            visualize="true",
+        ),
+        "records_endpoint": url_for(endpoint, id=collection.id, links="records"),
+        "children_endpoint": url_for(endpoint, id=collection.id, links="children"),
+        "records": None,
+        "record_links": None,
+        "children": None,
+    }
+
+
+def get_collection_links_graph(collection, records=False, children=False, user=None):
+    """Get the links of a collection for visualizing them in a graph.
+
+    Used in conjunction with "D3.js" to visualize the collection links in a graph.
+
+    :param collection: The collection to get the links of.
+    :param records: (optional) Whether to include the records (and their links) of the
+        given collection.
+    :param children: (optional) Whether to include the children of the given collection.
+    :param user: (optional) The user to check for access permissions regarding the
+        linked resources. Defaults to the current user.
+    :return: A dictionary containing the metadata of the given collection, optionally
+        including its records (``"records"``), record links (``"record_links"``) and its
+        children (``"children"``).
+    """
+    user = user if user is not None else current_user
+
+    data = _get_collection_data(collection)
+
+    if records:
+        # Limit the records of the collection to a maximum of 500.
+        records_query = (
+            get_linked_resources(Record, collection.records, user=user)
+            .order_by(Record.last_modified.desc())
+            .limit(500)
+        )
+
+        record_ids = []
+        data["records"] = []
+
+        for record in records_query:
+            record_ids.append(record.id)
+            data["records"].append(
+                {
+                    "id": f"{collection.id}-{record.id}",
+                    "identifier": truncate(record.identifier, 25),
+                    "identifier_full": record.identifier,
+                    "type": truncate(record.type, 25),
+                    "type_full": record.type,
+                    "url": url_for(
+                        "records.view_record",
+                        id=record.id,
+                        tab="links",
+                        visualize="true",
+                    ),
+                }
+            )
+
+        # Also limit the links between the records of the collection to a maximum of
+        # 500.
+        record_links_query = (
+            RecordLink.query.filter(
+                RecordLink.record_from_id.in_(record_ids),
+                RecordLink.record_to_id.in_(record_ids),
+            )
+            .order_by(RecordLink.last_modified.desc())
+            .limit(500)
+        )
+
+        data["record_links"] = []
+
+        for record_link in record_links_query:
+            data["record_links"].append(
+                {
+                    "id": f"{collection.id}-{record_link.id}",
+                    "source": f"{collection.id}-{record_link.record_from_id}",
+                    "target": f"{collection.id}-{record_link.record_to_id}",
+                    "name": truncate(record_link.name, 25),
+                    "name_full": record_link.name,
+                    # We simply take the outgoing record as base for the URL.
+                    "url": url_for(
+                        "records.view_record_link",
+                        record_id=record_link.record_from_id,
+                        link_id=record_link.id,
+                    ),
+                }
+            )
+
+        # Add the link indices and lengths to the data.
+        _calculate_link_meta(data["record_links"])
+
+    if children:
+        data["children"] = []
+
+        # Limit the children of the collection to a maximum of 100.
+        child_collections_query = (
+            get_linked_resources(Collection, collection.children, user=user)
+            .order_by(Collection.last_modified.desc())
+            .limit(100)
+        )
+
+        for child in child_collections_query:
+            data["children"].append(_get_collection_data(child))
+
+    return data

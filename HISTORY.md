@@ -7,6 +7,8 @@
 * Added a toolbar button to the Markdown editor for toggling block quotations.
 * Added additional API endpoints to directly retrieve files or record links via
   their ID.
+* Added an interactive graph visualization for collections and their linked
+  resources.
 
 **Changes**
 
@@ -28,8 +30,8 @@
 * Fixed the ordering of search results not using the search relevance score
   when searching the extra metadata of records without an additional basic
   search query.
-* Fixed record links still being retrievable via the API if the linked record
-  is soft-deleted.
+* Fixed record links still being retrievable via the API if a linked record is
+  soft-deleted.
 
 ## 0.35.0 (2023-04-24)
 

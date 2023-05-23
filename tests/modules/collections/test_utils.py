@@ -16,7 +16,9 @@ from kadi.lib.resources.utils import add_link
 from kadi.modules.collections.core import link_collections
 from kadi.modules.collections.utils import get_child_collection_records
 from kadi.modules.collections.utils import get_child_collections
+from kadi.modules.collections.utils import get_collection_links_graph
 from kadi.modules.collections.utils import get_parent_collections
+from kadi.modules.records.links import create_record_link
 
 
 def test_get_parent_collections(dummy_user, new_collection, new_user):
@@ -91,3 +93,43 @@ def test_get_child_collection_records(dummy_user, new_collection, new_record, ne
     add_role(user, "record", record_2.id, "member")
 
     assert get_child_collection_records(collection_1, user=user).one() == record_1
+
+
+def test_get_collection_links_graph(
+    dummy_collection, dummy_user, new_collection, new_record
+):
+    """Test if collection link graph data is generated correctly."""
+    record_1 = new_record()
+    record_2 = new_record()
+    collection = new_collection()
+
+    record_link = create_record_link(
+        name="test", record_from=record_1, record_to=record_2, creator=dummy_user
+    )
+
+    link_collections(dummy_collection, collection, user=dummy_user)
+    add_link(dummy_collection.records, record_1, user=dummy_user)
+    add_link(dummy_collection.records, record_2, user=dummy_user)
+
+    data = get_collection_links_graph(
+        dummy_collection, records=True, children=True, user=dummy_user
+    )
+
+    assert data["id"] == dummy_collection.id
+
+    children = data["children"]
+
+    # pylint: disable=unsubscriptable-object
+    assert len(children) == 1
+    assert children[0]["id"] == collection.id
+
+    records = data["records"]
+
+    assert len(records) == 2
+    assert records[0]["id"] == f"{dummy_collection.id}-{record_2.id}"
+    assert records[1]["id"] == f"{dummy_collection.id}-{record_1.id}"
+
+    record_links = data["record_links"]
+
+    assert len(record_links) == 1
+    assert record_links[0]["id"] == f"{dummy_collection.id}-{record_link.id}"

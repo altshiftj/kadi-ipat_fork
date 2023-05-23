@@ -14,9 +14,8 @@
 
 <template>
   <div class="input-group-append" v-if="input">
-    <button type="button" class="btn btn-sm clear-btn" :class="classes" @click="clearInput">
-      <i class="fa-solid fa-xmark fa-sm" v-if="small"></i>
-      <i class="fa-solid fa-xmark" v-else></i>
+    <button type="button" class="btn clear-btn" @click="clearInput">
+      <i class="fa-solid fa-xmark"></i>
     </button>
   </div>
 </template>
@@ -26,16 +25,8 @@
   background-color: white;
   border: 1px solid #ced4da;
   color: #aab7b8;
-}
-
-.clear-btn-normal {
   padding-left: 0.75rem;
   padding-right: 0.75rem;
-}
-
-.clear-btn-sm {
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
 }
 </style>
 
@@ -43,10 +34,6 @@
 export default {
   props: {
     input: String,
-    small: {
-      type: Boolean,
-      default: false,
-    },
     focusOnClear: {
       type: Boolean,
       default: true,
@@ -54,11 +41,6 @@ export default {
     inputId: {
       type: String,
       default: null,
-    },
-  },
-  computed: {
-    classes() {
-      return this.small ? 'clear-btn-sm' : 'clear-btn-normal';
     },
   },
   methods: {

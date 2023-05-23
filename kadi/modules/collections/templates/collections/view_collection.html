@@ -40,7 +40,7 @@
   {% endif %}
 
   <div class="card">
-    <nav-tabs :tabs="['overview', 'links', 'permissions', 'revisions']">
+    <nav-tabs :tabs="['overview', 'links', 'permissions', 'revisions']" @change-tab="changeTab">
       <template #overview-head>
         <strong>{% trans %}Overview{% endtrans %}</strong>
       </template>
@@ -70,29 +70,5 @@
 {% endblock %}
 
 {% block scripts %}
-  <script nonce="{{ csp_nonce() }}">
-    kadi.base.newVue({
-      data: {
-        includeChildCollections: false,
-      },
-      computed: {
-        getRecordsEndpoint() {
-          const baseEndpoint = kadi.context.get_records_endpoint;
-          return this.includeChildCollections ? `${baseEndpoint}?children=true` : baseEndpoint;
-        },
-        searchRecordsEndpoint() {
-          const baseEndpoint = kadi.context.search_records_endpoint;
-          return this.includeChildCollections ? `${baseEndpoint}&child_collections=true` : baseEndpoint;
-        },
-      },
-      mounted() {
-        kadi.base.visitItem(
-          'collection',
-          '{{ collection.title }}',
-          '{{ collection.identifier }}',
-          '/collections/{{ collection.id }}',
-        );
-      },
-    });
-  </script>
+  {{ render_js("app/collections/view-collection.js") }}
 {% endblock %}

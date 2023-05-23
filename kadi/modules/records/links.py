@@ -315,42 +315,82 @@ def get_record_changes(record_link):
     return changes
 
 
-def _append_node(nodes, record, depth):
-    nodes.append(
-        {
-            "id": record.id,
-            "identifier": truncate(record.identifier, 25),
-            "identifier_full": record.identifier,
-            "type": truncate(record.type, 25),
-            "type_full": record.type,
-            "url": url_for(
-                "records.view_record",
-                id=record.id,
-                tab="links",
-                visualize="true",
-                depth=depth,
-            ),
-        }
-    )
+def _get_record_data(record, depth=1):
+    return {
+        "id": record.id,
+        "identifier": truncate(record.identifier, 25),
+        "identifier_full": record.identifier,
+        "type": truncate(record.type, 25),
+        "type_full": record.type,
+        "url": url_for(
+            "records.view_record",
+            id=record.id,
+            tab="links",
+            visualize="true",
+            depth=depth,
+        ),
+    }
+
+
+def _calculate_link_meta(data):
+    link_indices = {}
+    link_lengths = {}
+
+    for link_data in data:
+        source_id = link_data["source"]
+        target_id = link_data["target"]
+
+        # The index of a link is increased for each link that has the same source and
+        # target, starting at 1.
+        link_index = 1
+        key = (source_id, target_id)
+
+        if key in link_indices:
+            link_index = link_indices[key] + 1
+
+        link_indices[key] = link_index
+        link_data["link_index"] = link_index
+
+        # The link length is determined by the maximum length of the (truncated) link
+        # names between two records, independent of link direction.
+        link_length = len(link_data["name"])
+        key = (
+            (source_id, target_id) if source_id < target_id else (target_id, source_id)
+        )
+
+        if key in link_lengths:
+            link_lengths[key] = max(link_length, link_lengths[key])
+        else:
+            link_lengths[key] = link_length
+
+    for link_data in data:
+        source_id = link_data["source"]
+        target_id = link_data["target"]
+
+        key = (
+            (source_id, target_id) if source_id < target_id else (target_id, source_id)
+        )
+
+        if key in link_lengths:
+            link_data["link_length"] = link_lengths[key]
 
 
 def _collect_link_data(
     record_id,
     link_direction,
     depth,
-    nodes,
-    links,
+    records,
+    record_links,
     processed_record_ids,
     added_record_ids,
     user,
 ):
     new_record_ids = set()
-    link_indices = {}
-    link_lengths = {}
 
+    # Limit the links per record to a maximum of 100.
     record_links_query = (
         get_permitted_record_links(record_id, direction=link_direction, user=user)
-        .order_by(RecordLink.created_at.desc())
+        .order_by(RecordLink.last_modified.desc())
         .limit(100)
     )
 
@@ -369,45 +409,17 @@ def _collect_link_data(
             new_record_ids.add(record.id)
 
             if record.id not in added_record_ids:
-                _append_node(nodes, record, depth)
+                records.append(_get_record_data(record, depth))
                 added_record_ids.add(record.id)
 
-        # The link indices are used to calculate the "curve" of a link when rendering
-        # it. The index of a link is increased for each link that has the same source
-        # and target, starting at 1.
-        link_index = 1
-        key = (source.id, target.id)
-
-        if key in link_indices:
-            link_indices[key] += 1
-            link_index = link_indices[key]
-        else:
-            link_indices[key] = link_index
-
-        # The link lengths are used to apply varying strengths of link forces to the
-        # corresponding nodes based on the length of the (truncated) link name. Only the
-        # largest length between each source and target record is taken, after all links
-        # have been processed.
-        link_name = truncate(record_link.name, 25)
-        link_length = len(link_name)
-        key = (
-            (source.id, target.id) if source.id < target.id else (target.id, source.id)
-        )
-
-        if key in link_lengths:
-            link_lengths[key] = max(link_length, link_lengths[key])
-        else:
-            link_lengths[key] = link_length
-
-        links.append(
+        record_links.append(
             {
+                "id": record_link.id,
                 "source": source.id,
                 "target": target.id,
-                "name": link_name,
+                "name": truncate(record_link.name, 25),
                 "name_full": record_link.name,
-                "link_index": link_index,
-                "link_length": link_length,
-                # Just take the outgoing record as a base for the link overview URL.
+                # We simply take the outgoing record as base for the URL.
                 "url": url_for(
                     "records.view_record_link",
                     record_id=record_link.record_from_id,
@@ -416,25 +428,17 @@ def _collect_link_data(
             }
         )
 
-    for link in links:
-        key = (
-            (link["source"], link["target"])
-            if link["source"] < link["target"]
-            else (link["target"], link["source"])
-        )
-
-        if key in link_lengths:
-            link["link_length"] = link_lengths[key]
+    # Add the link indices and lengths to the data.
+    _calculate_link_meta(record_links)
 
     processed_record_ids.add(record_id)
     return new_record_ids
 
 
 def get_record_links_graph(record, depth=1, direction=None, user=None):
-    """Get all links of a record for visualizing them in a graph.
+    """Get the links of a record for visualizing them in a graph.
 
-    Used in conjunction with "D3.js" to visualize all returned nodes and links in a
-    force directed graph.
+    Used in conjunction with "D3.js" to visualize the record links in a graph.
 
     :param record: The record to start with.
     :param depth: (optional) The link depth.
@@ -443,13 +447,13 @@ def get_record_links_graph(record, depth=1, direction=None, user=None):
         links to the start record.
     :param user: (optional) The user to check for access permissions regarding the
         linked records. Defaults to the current user.
-    :return: A dictionary containing the record links (``"links"``) as well as all
-        records involved in the links (``"nodes"``).
+    :return: A dictionary containing the record links (``"record_links"``) as well as
+        all records (``"records"``) involved in the links.
     """
     user = user if user is not None else current_user
 
-    nodes = []
-    links = []
+    records = []
+    record_links = []
 
     # Records to still check for their links.
     record_ids_to_process = {record.id}
@@ -459,17 +463,17 @@ def get_record_links_graph(record, depth=1, direction=None, user=None):
     added_record_ids = set()
 
     # Add the start record itself to the nodes.
-    _append_node(nodes, record, depth)
+    records.append(_get_record_data(record, depth))
     added_record_ids.add(record.id)
 
     for _ in range(0, depth):
-        # Newly added records in the last iteration that are not processed yet.
+        # Newly added records in the last iteration that have not been processed yet.
         new_record_ids = set()
 
         for record_id in record_ids_to_process:
             link_direction = None
 
-            # Only specify the direction for the start record.
+            # The direction is currently only applied for the start record.
             if record_id == record.id:
                 link_direction = direction
 
@@ -477,8 +481,8 @@ def get_record_links_graph(record, depth=1, direction=None, user=None):
                 record_id,
                 link_direction,
                 depth,
-                nodes,
-                links,
+                records,
+                record_links,
                 processed_record_ids,
                 added_record_ids,
                 user,
@@ -486,4 +490,4 @@ def get_record_links_graph(record, depth=1, direction=None, user=None):
 
         record_ids_to_process = new_record_ids
 
-    return {"nodes": nodes, "links": links}
+    return {"records": records, "record_links": record_links}

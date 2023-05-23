@@ -15,7 +15,6 @@ import pytest
 
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import add_role
-from kadi.lib.web import url_for
 from kadi.modules.records.core import update_record
 from kadi.modules.records.links import create_record_link
 from kadi.modules.records.links import get_permitted_record_links
@@ -223,19 +222,13 @@ def test_get_record_links_graph(dummy_record, dummy_user, new_record):
 
     data = get_record_links_graph(dummy_record, user=dummy_user)
 
-    assert len(data["nodes"]) == 2
-    assert data["links"] == [
-        {
-            "source": dummy_record.id,
-            "target": record.id,
-            "name": record_link.name,
-            "name_full": record_link.name,
-            "link_index": 1,
-            "link_length": len(record_link.name),
-            "url": url_for(
-                "records.view_record_link",
-                record_id=dummy_record.id,
-                link_id=record_link.id,
-            ),
-        }
-    ]
+    records = data["records"]
+
+    assert len(records) == 2
+    assert records[0]["id"] == dummy_record.id
+    assert records[1]["id"] == record.id
+
+    record_links = data["record_links"]
+
+    assert len(record_links) == 1
+    assert record_links[0]["id"] == record_link.id

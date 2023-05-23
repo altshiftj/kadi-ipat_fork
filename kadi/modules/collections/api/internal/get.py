@@ -16,6 +16,7 @@ from flask_login import login_required
 
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
+from kadi.lib.api.core import json_response
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import parse_json_object
@@ -27,6 +28,9 @@ from kadi.lib.web import qparam
 from kadi.modules.collections.export import get_export_data
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
+from kadi.modules.collections.utils import (
+    get_collection_links_graph as _get_collection_links_graph,
+)
 from kadi.modules.collections.utils import get_parent_collections
 from kadi.modules.records.models import Record
 
@@ -45,6 +49,22 @@ def get_collection_export_internal(id, export_type, qparams):
     return get_internal_resource_export(
         collection, export_type, get_export_data, **qparams
     )
+
+
+@bp.get("/collections/<int:id>/graph", v=None)
+@permission_required("read", "collection", "id")
+@internal
+@qparam("links", default="records")
+def get_collection_links_graph(id, qparams):
+    """Get all links of a collection for visualizing them in a graph."""
+    collection = Collection.query.get_active_or_404(id)
+
+    data = _get_collection_links_graph(
+        collection,
+        records=qparams["links"] == "records",
+        children=qparams["links"] == "children",
+    )
+    return json_response(200, data)
 
 
 @bp.get("/collections/select", v=None)

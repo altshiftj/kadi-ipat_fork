@@ -25,7 +25,7 @@
       <div class="col-sm-4" v-if="enableFilter && initialized && items.length > 1">
         <div class="input-group input-group-sm">
           <input :id="filterId" class="form-control" :placeholder="filterPlaceholder" v-model="filter">
-          <clear-button :input-id="filterId" :input="filter" :small="true" @clear-input="filter = ''"></clear-button>
+          <clear-button :input-id="filterId" :input="filter" @clear-input="filter = ''"></clear-button>
         </div>
       </div>
     </div>

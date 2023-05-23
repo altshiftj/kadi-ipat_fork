@@ -13,7 +13,7 @@
  * limitations under the License. */
 
 import DashboardViewer from 'scripts/components/local/dashboard/DashboardViewer.vue';
-import RecordLinksGraph from 'scripts/components/local/RecordLinksGraph.vue';
+import RecordLinksGraph from 'scripts/components/local/graphs/RecordLinksGraph.vue';
 
 kadi.base.newVue({
   components: {
@@ -83,10 +83,12 @@ kadi.base.newVue({
       axios.delete(file._actions.delete)
         .then(() => {
           this.$refs.filesPagination.update();
+
           // Update the file revisions as well if they were loaded already.
           if (this.$refs.fileRevisionsPagination) {
             this.$refs.fileRevisionsPagination.update();
           }
+
           kadi.base.flashSuccess($t('File deleted successfully.'), {scrollTo: false});
         })
         .catch((error) => {
@@ -100,11 +102,13 @@ kadi.base.newVue({
   },
   created() {
     const visualizeLinks = kadi.utils.getSearchParam(this.visualizeLinksParam);
+
     if (visualizeLinks === 'true') {
       this.visualizeLinks = true;
     }
 
     const linkDepth = kadi.utils.getSearchParam(this.linkDepthParam);
+
     if (linkDepth) {
       this.linkDepth = Number.parseInt(linkDepth, 10) || 1;
     }

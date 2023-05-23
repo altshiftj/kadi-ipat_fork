@@ -67,7 +67,7 @@ def get_record_export_internal(id, export_type, qparams):
     )
 
 
-@bp.get("/records/<int:id>/records/graph", v=None)
+@bp.get("/records/<int:id>/graph", v=None)
 @permission_required("read", "record", "id")
 @internal
 @qparam("depth", default=1, parse=[int, lambda x: clamp(x, 1, 3)])

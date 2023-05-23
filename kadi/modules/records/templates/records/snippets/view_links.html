@@ -19,48 +19,16 @@
      class="btn btn-sm btn-primary my-1{% if not can_link_record %} disabled{% endif %}">
     <i class="fa-solid fa-link"></i> {% trans %}Manage links{% endtrans %}
   </a>
-  <div v-if="!visualizeLinks">
-    <button type="button" class="btn btn-sm btn-light my-1" @click="visualizeLinks = true">
+  <button type="button" class="btn btn-sm btn-light my-1" @click="visualizeLinks = !visualizeLinks">
+    <span v-if="!visualizeLinks">
       <i class="fa-solid fa-eye"></i> {% trans %}Visualize record links{% endtrans %}
-    </button>
-  </div>
-  <div v-else>
-    <button type="button" class="btn btn-sm btn-light my-1" @click="visualizeLinks = false">
+    </span>
+    <span v-else>
       <i class="fa-solid fa-angle-left"></i> {% trans %}View all links{% endtrans %}
-    </button>
-  </div>
+    </span>
+  </button>
 </div>
 <hr>
-<div v-show="visualizeLinks">
-  <div class="row mb-3">
-    <div class="col-md-6 mb-2 mb-md-0">
-      <select class="custom-select custom-select-sm" v-model="linkDirection">
-        <option value="">{% trans %}All links{% endtrans %}</option>
-        <option value="out">{% trans %}Outgoing links{% endtrans %}</option>
-        <option value="in">{% trans %}Incoming links{% endtrans %}</option>
-      </select>
-    </div>
-    <div class="col-md-6">
-      <div class="input-group input-group-sm">
-        <input id="link-filter"
-               class="form-control"
-               placeholder="{% trans %}Filter by identifier{% endtrans %}"
-               v-model="linkFilter">
-        <clear-button input-id="link-filter" :input="linkFilter" :small="true" @clear-input="linkFilter = ''">
-        </clear-button>
-      </div>
-    </div>
-  </div>
-  <record-links-graph endpoint="{{ url_for('api.get_record_links_graph', id=record.id) }}"
-                      :start-record="{{ record.id }}"
-                      :initial-depth="linkDepth"
-                      :direction="linkDirection"
-                      :filter="linkFilter"
-                      :is-rendered="currentTab === 'links' && visualizeLinks"
-                      @update-depth="updateLinkDepth"
-                      v-if="renderLinksGraph">
-  </record-links-graph>
-</div>
 <div v-show="!visualizeLinks">
   <record-links-view endpoint="{{ url_for('api.get_record_links', id=record.id, direction='out') }}"
                      title="{% trans %}Outgoing record links{% endtrans %}"
@@ -76,4 +44,33 @@
                  title="{% trans %}Collections{% endtrans %}"
                  placeholder="{% trans %}No collections.{% endtrans %}">
   </resource-view>
+</div>
+<div v-show="visualizeLinks">
+  <div class="row mb-3">
+    <div class="col-md-6 mb-2 mb-md-0">
+      <select class="custom-select custom-select-sm" v-model="linkDirection">
+        <option value="">{% trans %}All links{% endtrans %}</option>
+        <option value="out">{% trans %}Outgoing links{% endtrans %}</option>
+        <option value="in">{% trans %}Incoming links{% endtrans %}</option>
+      </select>
+    </div>
+    <div class="col-md-6">
+      <div class="input-group input-group-sm">
+        <input id="link-filter"
+               class="form-control"
+               placeholder="{% trans %}Filter by identifier{% endtrans %}"
+               v-model="linkFilter">
+        <clear-button input-id="link-filter" :input="linkFilter" @clear-input="linkFilter = ''"></clear-button>
+      </div>
+    </div>
+  </div>
+  <record-links-graph endpoint="{{ url_for('api.get_record_links_graph', id=record.id) }}"
+                      :start-record="{{ record.id }}"
+                      :initial-depth="linkDepth"
+                      :direction="linkDirection"
+                      :filter="linkFilter"
+                      :is-rendered="currentTab === 'links' && visualizeLinks"
+                      @update-depth="updateLinkDepth"
+                      v-if="renderLinksGraph">
+  </record-links-graph>
 </div>
