@@ -32,8 +32,19 @@
                               placeholder="{% trans %}Enter or search for a name{% endtrans %}"
                               :field="{{ form.name }}"
                               :tags="true">
+          <template #append>
+            <div class="input-group-append">
+              <button type="button"
+                      class="input-group-text btn btn-light"
+                      title="{% trans %}Toggle term IRI{% endtrans %}"
+                      :class="{'toggle-active': showTerm}"
+                      @click="showTerm = !showTerm">
+                <i class="fa-solid fa-link"></i>
+              </button>
+            </div>
+          </template>
         </dynamic-select-field>
-        <text-field :field="{{ form.term }}"></text-field>
+        <text-field :field="termField" v-show="showTerm"></text-field>
         <div class="d-flex justify-content-between">
           <submit-field :field="{{ form.submit }}"></submit-field>
           <button type="button" class="btn btn-danger" @click="removeLink">
@@ -53,12 +64,21 @@
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
+      data: {
+        termField: kadi.context.term_field,
+        showTerm: false,
+      },
       methods: {
         removeLink() {
           if (window.confirm('{{ _("Are you sure you want to remove this record link?") }}')) {
             this.$refs.delete.submit();
           }
         },
+      },
+      mounted() {
+        if (this.termField.data) {
+          this.showTerm = true;
+        }
       },
     });
   </script>

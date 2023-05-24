@@ -45,9 +45,16 @@
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
       data: {
+        termField: kadi.context.term_field,
+        showTerm: false,
         currentRecord: '@{{ record.identifier }}',
         selectedRecord: null,
         linkDirection: 'out',
+      },
+      mounted() {
+        if (this.termField.data) {
+          this.showTerm = true;
+        }
       },
     });
   </script>

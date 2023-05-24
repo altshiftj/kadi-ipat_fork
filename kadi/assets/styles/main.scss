@@ -126,6 +126,10 @@ pre {
     color: black;
   }
 
+  &.toggle-active {
+    background-color: #d4dddf;
+  }
+
   &:hover:not(:disabled) {
     background-color: #dbdbdb;
     border-color: #cfd9db;

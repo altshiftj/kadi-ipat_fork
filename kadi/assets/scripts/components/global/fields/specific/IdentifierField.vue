@@ -25,7 +25,7 @@
                ref="input">
         <div class="input-group-append" v-if="input !== null">
           <button type="button"
-                  class="input-group-text btn"
+                  class="input-group-text btn btn-light"
                   :title="editIdentifier ? $t('Revert to default') : $t('Edit identifier')"
                   @click="toggleEdit">
             <i class="fa-solid fa-pencil" v-if="!editIdentifier"></i>

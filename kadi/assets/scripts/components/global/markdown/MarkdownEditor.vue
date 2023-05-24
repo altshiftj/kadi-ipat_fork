@@ -154,8 +154,7 @@
   border-top-left-radius: 0px;
   border-top-right-radius: 0px;
   margin-top: -1px;
-  padding-left: 10px;
-  padding-right: 10px;
+  padding: 2px 10px 2px 10px;
 }
 
 .preview {

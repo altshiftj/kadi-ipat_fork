@@ -22,6 +22,8 @@
   uploads via the API.
 * Adjusted the uWSGI configuration template. Please see the relevant update
   notes in the documentation.
+* The input field to specify term IRIs of record links is now collapsed by
+  default.
 
 **Fixes**
 

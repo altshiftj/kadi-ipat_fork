@@ -367,6 +367,7 @@ def manage_links(id, qparams):
         record_form=record_form,
         collections_form=collections_form,
         record=record,
+        js_context={"term_field": record_form.term.to_dict()},
     )
 
 
@@ -439,6 +440,7 @@ def edit_record_link(record_id, link_id):
         record=record,
         record_link=record_link,
         form=form,
+        js_context={"term_field": form.term.to_dict()},
     )
 
 

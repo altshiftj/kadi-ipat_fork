@@ -49,8 +49,19 @@
                         placeholder="{% trans %}Enter or search for a name{% endtrans %}"
                         :field="{{ record_form.name }}"
                         :tags="true">
+    <template #append>
+      <div class="input-group-append">
+        <button type="button"
+                class="input-group-text btn btn-light"
+                title="{% trans %}Toggle term IRI{% endtrans %}"
+                :class="{'toggle-active': showTerm}"
+                @click="showTerm = !showTerm">
+          <i class="fa-solid fa-link"></i>
+        </button>
+      </div>
+    </template>
   </dynamic-select-field>
-  <text-field :field="{{ record_form.term }}"></text-field>
+  <text-field :field="termField" v-show="showTerm"></text-field>
   <select-field :field="{{ record_form.link_direction }}" @select="linkDirection = $event"></select-field>
   <submit-field :field="{{ record_form.submit }}"></submit-field>
 </submission-form>

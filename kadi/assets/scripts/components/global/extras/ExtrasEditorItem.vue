@@ -51,7 +51,7 @@
                  ref="key">
           <div class="input-group-append">
             <button type="button"
-                    class="input-group-text btn"
+                    class="input-group-text btn btn-light"
                     tabindex="-1"
                     :class="{'toggle-active': extra.editTerm}"
                     :title="$t('Toggle term IRI')"
@@ -120,7 +120,7 @@
           <!-- Validation toggle. -->
           <div class="input-group-append" v-if="!isNestedType && showValidation">
             <button type="button"
-                    class="input-group-text btn"
+                    class="input-group-text btn btn-light"
                     tabindex="-1"
                     :class="{'toggle-active': extra.editValidation}"
                     :title="$t('Toggle validation')"
@@ -235,10 +235,6 @@
     &:hover {
       background-color: white;
     }
-  }
-
-  .toggle-active {
-    background-color: #d4dddf;
   }
 }
 
