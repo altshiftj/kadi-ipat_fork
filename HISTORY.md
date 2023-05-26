@@ -24,6 +24,9 @@
   notes in the documentation.
 * The input field to specify term IRIs of record links is now collapsed by
   default.
+* In the JSON-LD file of RO-Crate export, metadata of the record links are
+  removed. Metadata of Author and License are added as separate nodes and
+  references of author and license are added in the entities.
 
 **Fixes**
 

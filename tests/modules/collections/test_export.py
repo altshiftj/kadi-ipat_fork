@@ -131,7 +131,7 @@ def test_get_export_data_ro_crate(
         if exclude_records:
             assert len(graph) == 2
         else:
-            assert len(graph) == 9
+            assert len(graph) == 10
 
         assert graph[0]["@id"] == "ro-crate-metadata.json"
         assert graph[0]["@type"] == "CreativeWork"
@@ -145,39 +145,42 @@ def test_get_export_data_ro_crate(
             assert len(graph[1]["hasPart"]) == 2
 
         if not exclude_records:
+            assert graph[2]["@id"] == url_for("accounts.view_user", id=dummy_user.id)
+            assert graph[2]["@type"] == "Person"
+
             # The newly created record should be included first due to its timestamp.
-            assert graph[2]["@id"] == f"./{record.identifier}/"
-            assert graph[2]["@type"] == "Dataset"
-            assert len(graph[2]["hasPart"]) == 2
+            assert graph[3]["@id"] == f"./{record.identifier}/"
+            assert graph[3]["@type"] == "Dataset"
+            assert len(graph[3]["hasPart"]) == 2
 
-            assert graph[3]["@id"] == f"./{record.identifier}/{record.identifier}.json"
-            assert graph[3]["@type"] == "File"
-
-            assert graph[4]["@id"] == f"./{record.identifier}/{record.identifier}.ttl"
+            assert graph[4]["@id"] == f"./{record.identifier}/{record.identifier}.json"
             assert graph[4]["@type"] == "File"
 
-            # And the dummy record with it's file afterwards.
-            assert graph[5]["@id"] == f"./{dummy_record.identifier}/"
-            assert graph[5]["@type"] == "Dataset"
-            assert len(graph[5]["hasPart"]) == 3
+            assert graph[5]["@id"] == f"./{record.identifier}/{record.identifier}.ttl"
+            assert graph[5]["@type"] == "File"
 
-            assert (
-                graph[6]["@id"]
-                == f"./{dummy_record.identifier}/{dummy_record.identifier}.json"
-            )
-            assert graph[6]["@type"] == "File"
+            # And the dummy record with it's file afterwards.
+            assert graph[6]["@id"] == f"./{dummy_record.identifier}/"
+            assert graph[6]["@type"] == "Dataset"
+            assert len(graph[6]["hasPart"]) == 3
 
             assert (
                 graph[7]["@id"]
-                == f"./{dummy_record.identifier}/{dummy_record.identifier}.ttl"
+                == f"./{dummy_record.identifier}/{dummy_record.identifier}.json"
             )
             assert graph[7]["@type"] == "File"
 
             assert (
                 graph[8]["@id"]
-                == f"./{dummy_record.identifier}/files/{dummy_file.name}"
+                == f"./{dummy_record.identifier}/{dummy_record.identifier}.ttl"
             )
             assert graph[8]["@type"] == "File"
+
+            assert (
+                graph[9]["@id"]
+                == f"./{dummy_record.identifier}/files/{dummy_file.name}"
+            )
+            assert graph[9]["@type"] == "File"
 
     else:
         data = functools.reduce(lambda acc, val: acc + val, export_data)

@@ -261,15 +261,10 @@ def test_get_record_export_rdf(
 
 @pytest.mark.parametrize("metadata_only", [True, False])
 def test_get_record_export_data_ro_crate(
-    metadata_only, dummy_file, dummy_record, dummy_user, new_record
+    metadata_only, dummy_file, dummy_record, dummy_user, new_record, dummy_license
 ):
     """Test if the record RO-Crate export works correctly."""
-    create_record_link(
-        name="test",
-        record_from=dummy_record,
-        record_to=new_record(),
-        creator=dummy_user,
-    )
+    dummy_record.license = dummy_license
 
     export_filter = {"metadata_only": metadata_only}
     export_data = get_record_export_data(
@@ -282,7 +277,7 @@ def test_get_record_export_data_ro_crate(
         metadata = json.loads(export_data.read().decode())
         graph = metadata["@graph"]
 
-        assert len(graph) == 6
+        assert len(graph) == 8
 
         assert graph[0]["@id"] == "ro-crate-metadata.json"
         assert graph[0]["@type"] == "CreativeWork"
@@ -291,25 +286,30 @@ def test_get_record_export_data_ro_crate(
         assert graph[1]["@type"] == ["Dataset"]
         assert len(graph[1]["hasPart"]) == 1
 
-        assert graph[2]["@id"] == f"./{dummy_record.identifier}/"
-        assert graph[2]["@type"] == "Dataset"
-        assert len(graph[2]["hasPart"]) == 3
-        assert len(graph[2]["mentions"]) == 1
+        assert graph[2]["@id"] == url_for("accounts.view_user", id=dummy_user.id)
+        assert graph[2]["@type"] == "Person"
+
+        assert graph[3]["@id"] == dummy_record.license.url
+        assert graph[3]["@type"] == "CreativeWork"
+
+        assert graph[4]["@id"] == f"./{dummy_record.identifier}/"
+        assert graph[4]["@type"] == "Dataset"
+        assert len(graph[4]["hasPart"]) == 3
 
         assert (
-            graph[3]["@id"]
+            graph[5]["@id"]
             == f"./{dummy_record.identifier}/{dummy_record.identifier}.json"
         )
-        assert graph[3]["@type"] == "File"
+        assert graph[5]["@type"] == "File"
 
         assert (
-            graph[4]["@id"]
+            graph[6]["@id"]
             == f"./{dummy_record.identifier}/{dummy_record.identifier}.ttl"
         )
-        assert graph[4]["@type"] == "File"
+        assert graph[6]["@type"] == "File"
 
-        assert graph[5]["@id"] == f"./{dummy_record.identifier}/files/{dummy_file.name}"
-        assert graph[5]["@type"] == "File"
+        assert graph[7]["@id"] == f"./{dummy_record.identifier}/files/{dummy_file.name}"
+        assert graph[7]["@type"] == "File"
 
     else:
         data = functools.reduce(lambda acc, val: acc + val, export_data)

@@ -504,7 +504,7 @@ class RecordRDFGraph(RDFGraph):
             list_value_node = None
 
             if list_collection is None:
-                extra_key = quote(extra.get("key", str(index)))
+                extra_key = quote(extra.get("key", str(index)), safe="")
                 extra_ref = record_ns[extra_key]
 
                 if "term" in extra:
@@ -594,7 +594,7 @@ class RecordRDFGraph(RDFGraph):
         )
 
         if record_data["type"] is not None:
-            record_type = quote(record_data["type"])
+            record_type = quote(record_data["type"], safe="")
             self.add((record_ref, SDO.additionalType, record_ns[record_type]))
 
         for tag in record_data["tags"]:
@@ -636,7 +636,7 @@ class RecordRDFGraph(RDFGraph):
             self.add((file_ref, SDO.name, Literal(file_data["name"])))
             self.add((file_ref, SDO.text, Literal(file_data["description"])))
             self.add((file_ref, SDO.encodingFormat, Literal(file_data["mimetype"])))
-            self.add((file_ref, SDO.contentSize, Literal(file_data["size"])))
+            self.add((file_ref, SDO.contentSize, Literal(str(file_data["size"]))))
             self.add(
                 (
                     file_ref,
@@ -770,22 +770,10 @@ class RecordROCrate(ROCrate):
         if "email" in user_data["identity"]:
             author["email"] = user_data["identity"]["email"]
 
-        return author
+        if author not in self.root_graph:
+            self.root_graph.append(author)
 
-    def _linked_record_entity(self, record_data):
-        linked_record = {
-            "@id": url_for("records.view_record", id=record_data["id"]),
-            "@type": "Dataset",
-            "dateCreated": record_data["created_at"],
-            "dateModified": record_data["last_modified"],
-            "identifier": record_data["identifier"],
-            "name": record_data["title"],
-        }
-
-        if "creator" in record_data:
-            linked_record["author"] = self._author_entity(record_data["creator"])
-
-        return linked_record
+        return author["@id"]
 
     def add_record_metadata(self, record, record_export_data):
         """Add the metadata of a record to the RO-Crate."""
@@ -795,8 +783,6 @@ class RecordROCrate(ROCrate):
 
         # To collect all file references of a record.
         record_file_references = []
-        # To collect all link metadata of a record.
-        record_link_metadata = []
 
         # Get the serialized record metadata.
         record_data = get_record_dict_data(record, self.export_filter, self.user)
@@ -811,13 +797,14 @@ class RecordROCrate(ROCrate):
             "hasPart": record_file_references,
             "identifier": record_data["identifier"],
             "keywords": record_data["tags"],
-            "mentions": record_link_metadata,
             "name": record_data["title"],
             "text": record_data["description"],
         }
 
         if "creator" in record_data:
-            record_metadata["author"] = self._author_entity(record_data["creator"])
+            record_metadata["author"] = {
+                "@id": self._author_entity(record_data["creator"])
+            }
 
         # Use the license data directly, as only the license name is serialized in the
         # record data.
@@ -831,11 +818,16 @@ class RecordROCrate(ROCrate):
                     "records.view_record", id=record.id, _anchor=record.license.name
                 )
 
-            record_metadata["license"] = {
+            record_metadata["license"] = {"@id": license_id}
+
+            license_metadata = {
                 "@id": license_id,
+                "@type": "CreativeWork",
                 "identifier": record.license.name,
                 "name": record.license.title,
             }
+            if license_metadata not in self.root_graph:
+                data_entities.append(license_metadata)
 
         data_entities.append(record_metadata)
 
@@ -859,7 +851,7 @@ class RecordROCrate(ROCrate):
 
         # Collect the metadata of the record's files.
         for file_data in record_data["files"]:
-            filename = quote(file_data["name"])
+            filename = quote(file_data["name"], safe="")
             file_id = f"./{record_identifier}/files/{filename}"
 
             file_metadata = {
@@ -875,41 +867,12 @@ class RecordROCrate(ROCrate):
             }
 
             if "creator" in file_data:
-                file_metadata["author"] = self._author_entity(file_data["creator"])
+                file_metadata["author"] = {
+                    "@id": self._author_entity(file_data["creator"])
+                }
 
             data_entities.append(file_metadata)
             record_file_references.append({"@id": file_id})
-
-        # Collect the metadata of the record's links, if applicable.
-        for link_data in record_data.get("links", []):
-            # To collect the basic metadata of the linked records.
-            linked_record_metadata = []
-
-            link_metadata = {
-                "@id": url_for(
-                    "records.view_record_link",
-                    record_id=record.id,
-                    link_id=link_data["id"],
-                ),
-                "dateCreated": link_data["created_at"],
-                "dateModified": link_data["last_modified"],
-                "mentions": linked_record_metadata,
-                "name": link_data["name"],
-            }
-
-            # Check if the current record is being linked to, in which case it will
-            # be included second, or vice versa.
-            if "record_from" in link_data:
-                from_record_data = link_data["record_from"]
-                to_record_data = record_data
-            else:
-                from_record_data = record_data
-                to_record_data = link_data["record_to"]
-
-            linked_record_metadata.append(self._linked_record_entity(from_record_data))
-            linked_record_metadata.append(self._linked_record_entity(to_record_data))
-
-            record_link_metadata.append(link_metadata)
 
         self.root_dataset["hasPart"].append({"@id": f"./{record_identifier}/"})
         self.root_graph.extend(data_entities)
