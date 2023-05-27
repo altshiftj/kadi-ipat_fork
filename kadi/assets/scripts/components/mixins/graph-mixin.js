@@ -384,7 +384,7 @@ export default {
                   .line()
                   .curve(d3.curveBumpY);
 
-                return line([[d.source.x, d.source.y], [d.target.x, d.target.y - 20]]);
+                return line([[d.source.x, d.source.y], [d.target.x, d.target.y - 18]]);
               }
 
               return this.quadraticBezierCurve(d);
@@ -413,37 +413,37 @@ export default {
 
       const drag = d3
         .drag()
-        .on('start', (e) => {
+        .on('start', (e, d) => {
           if (!e.active) {
             this.simulation.alphaTarget(0.5).restart();
           }
 
           // Save the starting position so we can determine whether the node was moved.
-          e.subject.fx = e.subject._fx = e.subject.x;
-          e.subject.fy = e.subject._fy = e.subject.y;
+          d.fx = d._fx = d.x;
+          d.fy = d._fy = d.y;
         })
-        .on('drag', (e) => {
-          e.subject.fx = e.x;
-          e.subject.fy = e.y;
+        .on('drag', (e, d) => {
+          d.fx = e.x;
+          d.fy = e.y;
 
           // When dragging a collection node, we also need to reinitialize the coordinate forces.
-          if (e.subject._type === this.types.collection) {
+          if (d._type === this.types.collection) {
             this.simulation.force(this.forces.x).initialize(this.nodes);
             this.simulation.force(this.forces.y).initialize(this.nodes);
           }
         })
-        .on('end', (e) => {
+        .on('end', (e, d) => {
           if (!e.active) {
             this.simulation.alphaTarget(0);
           }
 
-          if (e.subject.fx !== e.subject._fx || e.subject.fy !== e.subject._fy) {
-            e.subject._moved = true;
+          if (d.fx !== d._fx || d.fy !== d._fy) {
+            d._moved = true;
           }
 
-          if (e.subject._type === this.types.record && (!startNode || e.subject.id !== startNode.id)) {
-            e.subject.fx = null;
-            e.subject.fy = null;
+          if (d._type === this.types.record && (!startNode || d.id !== startNode.id)) {
+            d.fx = null;
+            d.fy = null;
           }
         });
 
@@ -480,8 +480,8 @@ export default {
       collectionGroup
         .on('mouseover', (e, d) => hoverCollection(e, d, true))
         .on('mouseout', (e, d) => hoverCollection(e, d, false))
-        .append('circle')
-        .attr('r', 20)
+        .append('polygon')
+        .attr('points', '-10,17 -20,0 -10,-17 10,-17 20,0 10,17')
         .style('fill', (d) => this.getCollectionColor(collectionColors, d.id))
         .style('stroke', (d) => this.getCollectionColor(collectionColors, d.id, true))
         .style('stroke-width', (d) => (startNode && d.id === startNode.id ? 5 : 3))
@@ -623,7 +623,7 @@ export default {
         .text((d) => d.identifier_full);
 
       nodesGroup
-        .filter((d) => d._type !== null)
+        .filter((d) => d.type)
         .append('text')
         .text((d) => d.type)
         .attr('dy', 50)

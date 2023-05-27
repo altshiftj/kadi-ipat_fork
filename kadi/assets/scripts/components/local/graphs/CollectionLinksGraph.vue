@@ -72,7 +72,7 @@ export default {
   data() {
     return {
       data: null,
-      coordinateStrength: 0.1,
+      coordinateStrength: 0.15,
     };
   },
   methods: {
