@@ -1,6 +1,6 @@
 # Release history
 
-## 0.36.0 (Unreleased)
+## 0.36.0 (2023-05-30)
 
 **Additions**
 
