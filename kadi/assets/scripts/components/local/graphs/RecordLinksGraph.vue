@@ -15,7 +15,7 @@
 <template>
   <div class="card" ref="container">
     <div class="toolbar mt-1 mr-1">
-      <i class="fa-solid fa-circle-notch fa-spin text-muted mr-2" v-if="loading"></i>
+      <i class="fa-solid fa-circle-notch fa-spin mr-2" v-if="loading"></i>
       <button type="button"
               :title="$t('Decrease link depth')"
               :class="toolbarBtnClasses"

@@ -15,7 +15,7 @@
 <template>
   <div class="card" ref="container">
     <div class="toolbar mt-1 mr-1">
-      <i class="fa-solid fa-circle-notch fa-spin text-muted mr-2" v-if="loading"></i>
+      <i class="fa-solid fa-circle-notch fa-spin mr-2" v-if="loading"></i>
       <button type="button"
               :title="$t('Toggle forces')"
               :class="toolbarBtnClasses + (forceDisabled ? ' border-active' : '')"
@@ -72,7 +72,7 @@ export default {
   data() {
     return {
       data: null,
-      coordinateStrength: 0.15,
+      coordinateStrength: 0.1,
     };
   },
   methods: {
@@ -159,7 +159,20 @@ export default {
         // Only update the data if the records are still uninitialized.
         if (collection.records === null) {
           this.updateData(collection.records_endpoint);
+          return;
         }
+
+        for (const node of this.nodes) {
+          if (node._type === this.types.record && node.collection === collection.id) {
+            if (!this.excludedRecords.includes(node.id)) {
+              this.excludedRecords.push(node.id);
+            } else {
+              kadi.utils.removeFromArray(this.excludedRecords, node.id);
+            }
+          }
+        }
+
+        this.filterNodes();
       };
 
       const childrenCallback = (d) => {

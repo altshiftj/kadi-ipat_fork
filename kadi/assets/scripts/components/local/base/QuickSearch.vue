@@ -51,7 +51,7 @@
           <div class="dropdown-divider m-0" v-if="index < items.length - 1"></div>
         </div>
       </div>
-      <i class="fa-solid fa-circle-notch fa-spin text-muted p-2" v-if="!initialized"></i>
+      <i class="fa-solid fa-circle-notch fa-spin p-2" v-if="!initialized"></i>
     </div>
   </div>
 </template>

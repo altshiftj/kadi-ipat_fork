@@ -35,6 +35,7 @@ export default {
       nodes: [],
       links: [],
       excludedTypes: [],
+      excludedRecords: [],
       excludedCollections: [],
       fontFamily: 'Arial, Helvetica, sans-serif',
       types: {
@@ -276,7 +277,7 @@ export default {
               node.style('visibility', this.visibilities.hidden);
             }
           } else {
-            if (this.excludedTypes.includes(d.type_full)) {
+            if (this.excludedTypes.includes(d.type_full) || this.excludedRecords.includes(d.id)) {
               node.style('visibility', this.visibilities.hidden);
             } else if (d.collection && this.excludedCollections.includes(d.collection)) {
               node.style('visibility', this.visibilities.hidden);
@@ -503,9 +504,13 @@ export default {
             recordsCallback(d);
           }
 
-          d3.select(e.currentTarget)
-            .select('use')
-            .style('opacity', buttonDisabledOpacity);
+          const use = d3.select(e.currentTarget).select('use');
+
+          if (use.style('opacity') === String(buttonDisabledOpacity)) {
+            use.style('opacity', 1);
+          } else {
+            use.style('opacity', buttonDisabledOpacity);
+          }
         });
 
       recordsButton
