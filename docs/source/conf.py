@@ -47,7 +47,7 @@ extensions = [
     "sphinxcontrib.httpdomain",
 ]
 
-# Configuration of Sphinx extensions.
+# Configuration of the autodoc extension.
 autodoc_default_options = {
     "exclude-members": "cache_ok",
     "member-order": "bysource",

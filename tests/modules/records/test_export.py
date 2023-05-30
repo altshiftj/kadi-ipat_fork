@@ -27,6 +27,7 @@ from rdflib import SDO
 from rdflib import URIRef
 from rdflib import XSD
 
+import kadi.lib.constants as const
 from kadi.lib.export import RDFGraph
 from kadi.lib.web import url_for
 from kadi.modules.records.export import filter_extras
@@ -261,7 +262,7 @@ def test_get_record_export_rdf(
 
 @pytest.mark.parametrize("metadata_only", [True, False])
 def test_get_record_export_data_ro_crate(
-    metadata_only, dummy_file, dummy_record, dummy_user, new_record, dummy_license
+    metadata_only, dummy_file, dummy_license, dummy_record, dummy_user, new_record
 ):
     """Test if the record RO-Crate export works correctly."""
     dummy_record.license = dummy_license
@@ -277,7 +278,7 @@ def test_get_record_export_data_ro_crate(
         metadata = json.loads(export_data.read().decode())
         graph = metadata["@graph"]
 
-        assert len(graph) == 8
+        assert len(graph) == 9
 
         assert graph[0]["@id"] == "ro-crate-metadata.json"
         assert graph[0]["@type"] == "CreativeWork"
@@ -286,30 +287,33 @@ def test_get_record_export_data_ro_crate(
         assert graph[1]["@type"] == ["Dataset"]
         assert len(graph[1]["hasPart"]) == 1
 
-        assert graph[2]["@id"] == url_for("accounts.view_user", id=dummy_user.id)
-        assert graph[2]["@type"] == "Person"
+        assert graph[2]["@id"] == const.URL_INDEX
+        assert graph[2]["@type"] == "Organization"
 
-        assert graph[3]["@id"] == dummy_record.license.url
-        assert graph[3]["@type"] == "CreativeWork"
+        assert graph[3]["@id"] == url_for("accounts.view_user", id=dummy_user.id)
+        assert graph[3]["@type"] == "Person"
 
-        assert graph[4]["@id"] == f"./{dummy_record.identifier}/"
-        assert graph[4]["@type"] == "Dataset"
-        assert len(graph[4]["hasPart"]) == 3
+        assert graph[4]["@id"] == dummy_record.license.url
+        assert graph[4]["@type"] == "CreativeWork"
 
-        assert (
-            graph[5]["@id"]
-            == f"./{dummy_record.identifier}/{dummy_record.identifier}.json"
-        )
-        assert graph[5]["@type"] == "File"
+        assert graph[5]["@id"] == f"./{dummy_record.identifier}/"
+        assert graph[5]["@type"] == "Dataset"
+        assert len(graph[5]["hasPart"]) == 3
 
         assert (
             graph[6]["@id"]
-            == f"./{dummy_record.identifier}/{dummy_record.identifier}.ttl"
+            == f"./{dummy_record.identifier}/{dummy_record.identifier}.json"
         )
         assert graph[6]["@type"] == "File"
 
-        assert graph[7]["@id"] == f"./{dummy_record.identifier}/files/{dummy_file.name}"
+        assert (
+            graph[7]["@id"]
+            == f"./{dummy_record.identifier}/{dummy_record.identifier}.ttl"
+        )
         assert graph[7]["@type"] == "File"
+
+        assert graph[8]["@id"] == f"./{dummy_record.identifier}/files/{dummy_file.name}"
+        assert graph[8]["@type"] == "File"
 
     else:
         data = functools.reduce(lambda acc, val: acc + val, export_data)

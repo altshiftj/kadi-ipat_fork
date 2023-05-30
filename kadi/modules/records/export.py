@@ -759,27 +759,29 @@ class RecordROCrate(ROCrate):
             for record in record_or_records:
                 self.add_record_data(record, record_export_data[record.id])
 
-    def _author_entity(self, user_data):
-        author = {
-            "@id": url_for("accounts.view_user", id=user_data["id"]),
+    def _add_author_entity(self, user_data):
+        author_id = url_for("accounts.view_user", id=user_data["id"])
+        author_entity = self.get_entity(author_id)
+
+        if author_entity is not None:
+            return author_entity
+
+        author_entity = {
+            "@id": author_id,
             "@type": "Person",
             "identifier": user_data["identity"]["username"],
             "name": user_data["identity"]["displayname"],
         }
 
         if "email" in user_data["identity"]:
-            author["email"] = user_data["identity"]["email"]
+            author_entity["email"] = user_data["identity"]["email"]
 
-        if author not in self.root_graph:
-            self.root_graph.append(author)
+        self.root_graph.append(author_entity)
 
-        return author["@id"]
+        return author_entity
 
     def add_record_metadata(self, record, record_export_data):
         """Add the metadata of a record to the RO-Crate."""
-
-        # To collect all data entities to be added to the root graph.
-        data_entities = []
 
         # To collect all file references of a record.
         record_file_references = []
@@ -789,7 +791,7 @@ class RecordROCrate(ROCrate):
         record_identifier = record_data["identifier"]
 
         # Collect the record metadata.
-        record_metadata = {
+        record_entity = {
             "@id": f"./{record_identifier}/",
             "@type": "Dataset",
             "dateCreated": record_data["created_at"],
@@ -802,9 +804,8 @@ class RecordROCrate(ROCrate):
         }
 
         if "creator" in record_data:
-            record_metadata["author"] = {
-                "@id": self._author_entity(record_data["creator"])
-            }
+            author_entity = self._add_author_entity(record_data["creator"])
+            record_entity["author"] = {"@id": author_entity["@id"]}
 
         # Use the license data directly, as only the license name is serialized in the
         # record data.
@@ -818,25 +819,29 @@ class RecordROCrate(ROCrate):
                     "records.view_record", id=record.id, _anchor=record.license.name
                 )
 
-            record_metadata["license"] = {"@id": license_id}
+            record_entity["license"] = {"@id": license_id}
 
-            license_metadata = {
-                "@id": license_id,
-                "@type": "CreativeWork",
-                "identifier": record.license.name,
-                "name": record.license.title,
-            }
-            if license_metadata not in self.root_graph:
-                data_entities.append(license_metadata)
+            if self.get_entity(license_id) is None:
+                license_entity = {
+                    "@id": license_id,
+                    "@type": "CreativeWork",
+                    "identifier": record.license.name,
+                    "name": record.license.title,
+                }
 
-        data_entities.append(record_metadata)
+                if record.license.url:
+                    license_entity["url"] = record.license.url
+
+                self.root_graph.append(license_entity)
+
+        self.root_graph.append(record_entity)
 
         # Collect the metadata of the record JSON and RDF export.
         for export_type in ["json", "rdf"]:
             export_meta = const.EXPORT_TYPES["record"][export_type]
             file_id = f"./{record_identifier}/{record_identifier}.{export_meta['ext']}"
 
-            export_metadata = {
+            export_entity = {
                 "@id": file_id,
                 "@type": "File",
                 "contentSize": str(record_export_data[export_type].getbuffer().nbytes),
@@ -846,7 +851,7 @@ class RecordROCrate(ROCrate):
                 "name": f"{record_data['identifier']}.{export_meta['ext']}",
             }
 
-            data_entities.append(export_metadata)
+            self.root_graph.append(export_entity)
             record_file_references.append({"@id": file_id})
 
         # Collect the metadata of the record's files.
@@ -854,7 +859,7 @@ class RecordROCrate(ROCrate):
             filename = quote(file_data["name"], safe="")
             file_id = f"./{record_identifier}/files/{filename}"
 
-            file_metadata = {
+            file_entity = {
                 "@id": file_id,
                 "@type": "File",
                 "contentSize": str(file_data["size"]),
@@ -867,15 +872,13 @@ class RecordROCrate(ROCrate):
             }
 
             if "creator" in file_data:
-                file_metadata["author"] = {
-                    "@id": self._author_entity(file_data["creator"])
-                }
+                author_entity = self._add_author_entity(file_data["creator"])
+                file_entity["author"] = {"@id": author_entity["@id"]}
 
-            data_entities.append(file_metadata)
+            self.root_graph.append(file_entity)
             record_file_references.append({"@id": file_id})
 
         self.root_dataset["hasPart"].append({"@id": f"./{record_identifier}/"})
-        self.root_graph.extend(data_entities)
 
     def add_record_data(self, record, record_export_data):
         """Add the data of a record to the RO-Crate."""

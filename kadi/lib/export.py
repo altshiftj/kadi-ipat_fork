@@ -165,6 +165,7 @@ class ROCrate(ZipStream):
         super().__init__(*args, sized=sized, **kwargs)
 
         ro_crate_spec = "https://w3id.org/ro/crate/1.1"
+
         self.metadata = {
             "@context": f"{ro_crate_spec}/context",
             "@graph": [
@@ -179,11 +180,7 @@ class ROCrate(ZipStream):
                     },
                     "dateCreated": utcnow().isoformat(),
                     "sdPublisher": {
-                        "@type": "Organization",
-                        "description": "An open source software for managing research"
-                        " data.",
-                        "name": "Kadi4Mat",
-                        "url": const.URL_INDEX,
+                        "@id": const.URL_INDEX,
                     },
                 },
                 {
@@ -193,6 +190,16 @@ class ROCrate(ZipStream):
                 },
             ],
         }
+
+        self.root_graph.append(
+            {
+                "@id": const.URL_INDEX,
+                "@type": "Organization",
+                "name": "Kadi4Mat",
+                "description": "An open source software for managing research data.",
+                "url": const.URL_INDEX,
+            }
+        )
 
         if version is not None:
             self.root_graph[0]["version"] = version
@@ -206,6 +213,18 @@ class ROCrate(ZipStream):
     def root_dataset(self):
         """Get the root dataset of the RO-Crate metadata."""
         return self.root_graph[1]
+
+    def get_entity(self, entity_id):
+        """Get an entity of the root graph by its ID.
+
+        :param entity_id: The ID of the entity to retrieve.
+        :return: The entity or ``None`` if no suitable entity could be found.
+        """
+        for entity in self.root_graph:
+            if entity.get("@id") == entity_id:
+                return entity
+
+        return None
 
     def dump_metadata(self):
         """Dump the RO-Crate metadata as formatted JSON string.
