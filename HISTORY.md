@@ -1,5 +1,12 @@
 # Release history
 
+## 0.37.0 (Unreleased)
+
+**Changes**
+
+* Adjusted the uWSGI configuration template. Please see the relevant update
+  notes in the documentation.
+
 ## 0.36.0 (2023-05-30)
 
 **Additions**
@@ -269,8 +276,8 @@
 
 **Additions**
 
-* Added a first version of a RO-Crate export for records and collections, which
-  can also be used via the API.
+* Added a first version of an RO-Crate export for records and collections,
+  which can also be used via the API.
 * Added a new tab to the resource menu of the own user to get an overview of
   some basic statistics related to the created resources.
 * Added functionality to specify term IRIs for individual generic record

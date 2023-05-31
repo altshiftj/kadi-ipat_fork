@@ -91,7 +91,7 @@ def get_qr_data(collection):
 
 
 def get_ro_crate_data(collection, export_filter, user):
-    """Export a collection as a RO-Crate.
+    """Export a collection as an RO-Crate.
 
     See :func:`get_export_data` for an explanation of the parameters and return value.
     """

@@ -1069,7 +1069,7 @@ def get_record_rdf_data(record, export_filter, user):
 
 
 def get_record_ro_crate_data(record, export_filter, user):
-    """Export a record as a RO-Crate.
+    """Export a record as an RO-Crate.
 
     See :func:`get_record_export_data` for an explanation of the parameters and return
     value.
