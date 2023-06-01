@@ -438,7 +438,10 @@ export default {
             this.simulation.alphaTarget(0);
           }
 
-          if (d.fx !== d._fx || d.fy !== d._fy) {
+          // Only mark the node as moved if it has been moved a certain distance.
+          const distance = Math.sqrt(((d.fx - d._fx) ** 2) + ((d.fy - d._fy) ** 2));
+
+          if (distance > 3) {
             d._moved = true;
           }
 
