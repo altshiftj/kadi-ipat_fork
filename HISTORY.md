@@ -7,6 +7,11 @@
 * Adjusted the uWSGI configuration template. Please see the relevant update
   notes in the documentation.
 
+**Fixes**
+
+* Fixed slashes in file names potentially leading to invalid exported
+  RO-Crates.
+
 ## 0.36.0 (2023-05-30)
 
 **Additions**

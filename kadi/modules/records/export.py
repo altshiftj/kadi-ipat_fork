@@ -856,7 +856,10 @@ class RecordROCrate(ROCrate):
 
         # Collect the metadata of the record's files.
         for file_data in record_data["files"]:
-            filename = quote(file_data["name"], safe="")
+            # Ensure that the filename always produces valid URIs by quoting it. We also
+            # replace slashes beforehand, so we stay consistent with the actual archive
+            # names.
+            filename = quote(file_data["name"].replace("/", "_"), safe="")
             file_id = f"./{record_identifier}/files/{filename}"
 
             file_entity = {
@@ -891,12 +894,15 @@ class RecordROCrate(ROCrate):
                 record.identifier,
                 f"{record.identifier}.{export_meta['ext']}",
             )
+
             self.add(record_export_data[export_type], arcname=arcname)
 
         # Add the record's files.
         for file in record.active_files.order_by(File.last_modified.desc()):
             filepath = file.storage.create_filepath(str(file.id))
-            arcname = os.path.join(self.root_dir, record.identifier, "files", file.name)
+            filename = file.name.replace("/", "_")
+            arcname = os.path.join(self.root_dir, record.identifier, "files", filename)
+
             self.add_path(filepath, arcname=arcname)
 
 
