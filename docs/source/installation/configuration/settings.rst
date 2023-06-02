@@ -163,8 +163,8 @@ Files
 
 .. data:: STORAGE_PATH
 
-    The path that all local files and uploads of records are stored in, e.g.
-    ``"/opt/kadi/storage"``. Permissions for this directory should to be set
+    The absolute path that all local files and uploads of records are stored in, e.g.
+    ``"/opt/kadi/storage"``. Permissions for the corresponding directory should be set
     accordingly, depending on the user under which the application is running, e.g.:
 
     .. code-block:: bash
@@ -182,9 +182,10 @@ Files
 
 .. data:: MISC_UPLOADS_PATH
 
-    The path that all miscellaneous uploads are stored in, like profile or group
-    pictures, e.g. ``"/opt/kadi/uploads"``. Permissions for this directory should be set
-    accordingly, depending on the user under which the application is running, e.g.:
+    The absolute path that all miscellaneous uploads are stored in, like profile or
+    group pictures, e.g. ``"/opt/kadi/uploads"``. Permissions for the corresponding
+    directory should be set accordingly, depending on the user under which the
+    application is running, e.g.:
 
     .. code-block:: bash
 
