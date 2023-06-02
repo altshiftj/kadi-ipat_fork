@@ -23,25 +23,26 @@
           <div v-if="isNestedValue(item.value)">
             <collapse-item :id="item.id">
               <strong>
-                <pre class="d-inline">{{ index_or_key }}</pre>
+                <pre class="d-inline">{{ index_or_key }}:</pre>
               </strong>
             </collapse-item>
-            <json-viewer class="ml-4" :id="item.id" :json="item.value" :is-nested="true"></json-viewer>
+            <pre class="d-inline" v-if="kadi.utils.isArray(item.value) && item.value.length === 0">[]</pre>
+            <pre class="d-inline"
+                 v-else-if="kadi.utils.isObject(item.value) && Object.keys(item.value).length === 0">{}</pre>
+            <json-viewer class="ml-4" :id="item.id" :json="item.value" :is-nested="true" v-else></json-viewer>
           </div>
           <div v-else>
             <strong>
               <pre class="d-inline">{{ index_or_key }}:</pre>
             </strong>
-            <pre class="d-inline" v-if="typeof item.value === 'string'">"{{ item.value }}"</pre>
-            <pre class="d-inline text-muted" v-else-if="item.value === null">null</pre>
-            <pre class="d-inline" v-else>{{ item.value }}</pre>
+            <pre class="d-inline text-muted" v-if="item.value === null">null</pre>
+            <pre class="d-inline" v-else>{{ JSON.stringify(item.value) }}</pre>
           </div>
         </div>
       </div>
       <div v-if="!isNestedValue(data)">
-        <pre class="d-inline" v-if="typeof data === 'string'">"{{ data }}"</pre>
-        <pre class="d-inline text-muted" v-else-if="data === null">null</pre>
-        <pre class="d-inline" v-else>{{ data }}</pre>
+        <pre class="d-inline text-muted" v-if="data === null">null</pre>
+        <pre class="d-inline" v-else>{{ JSON.stringify(data) }}</pre>
       </div>
     </div>
   </div>
