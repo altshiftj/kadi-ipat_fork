@@ -237,6 +237,6 @@ def strip_markdown(value):
     """
     if value is not None:
         value = markdown_to_html(value)
-        value = Markup.striptags(value)
+        value = Markup(value).striptags()
 
     return value
