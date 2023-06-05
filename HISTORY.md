@@ -6,6 +6,8 @@
 
 * Adjusted the uWSGI configuration template. Please see the relevant update
   notes in the documentation.
+* Added customization option to select the type of export data to be included
+  in RO-Crate.
 
 **Fixes**
 

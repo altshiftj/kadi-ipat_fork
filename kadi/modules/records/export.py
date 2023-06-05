@@ -739,13 +739,27 @@ class RecordROCrate(ROCrate):
         # required when adding the metadata.
         record_export_data = {}
 
-        # Add all record metadata.
+        # By default record JSON and RDF export will be added.
+        supported_export_types = ["json", "rdf", "pdf"]
+        export_types = supported_export_types[:2]
+
+        export_types_filter = self.export_filter.get("export_data")
+
+        if isinstance(export_types_filter, list):
+            export_types = [
+                export_type
+                for export_type in export_types_filter
+                if export_type in supported_export_types
+            ]
+
         for record in record_or_records:
-            args = [record, self.export_filter, self.user]
-            record_export_data[record.id] = {
-                "json": get_record_json_data(*args),
-                "rdf": get_record_rdf_data(*args),
-            }
+            record_export_data[record.id] = {}
+
+            for export_type in export_types:
+                args = [record, export_type, self.export_filter, self.user]
+                record_export_data[record.id].update(
+                    {export_type: get_record_export_data(*args)}
+                )
 
             self.add_record_metadata(record, record_export_data[record.id])
 
@@ -836,8 +850,8 @@ class RecordROCrate(ROCrate):
 
         self.root_graph.append(record_entity)
 
-        # Collect the metadata of the record JSON and RDF export.
-        for export_type in ["json", "rdf"]:
+        # Collect the metadata of the record export.
+        for export_type in record_export_data:
             export_meta = const.EXPORT_TYPES["record"][export_type]
             file_id = f"./{record_identifier}/{record_identifier}.{export_meta['ext']}"
 
@@ -886,8 +900,8 @@ class RecordROCrate(ROCrate):
     def add_record_data(self, record, record_export_data):
         """Add the data of a record to the RO-Crate."""
 
-        # Add the record JSON and RDF export files.
-        for export_type in ["json", "rdf"]:
+        # Add the record export files.
+        for export_type in record_export_data:
             export_meta = const.EXPORT_TYPES["record"][export_type]
             arcname = os.path.join(
                 self.root_dir,
@@ -1124,6 +1138,9 @@ def get_record_export_data(record, export_type, export_filter=None, user=None):
                 # Whether to return only the metadata file of an exported RO-Crate when
                 # using the "ro-crate" export type.
                 "metadata_only": False,
+                # To specify which export data of a record to be included in RO-Crate.
+                # By default, record JSON and RDF export will be included.
+                "export_data": ["json", "rdf"]
             }
 
     :param user: (optional) The user to check for various access permissions when

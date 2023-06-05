@@ -14,6 +14,25 @@
 
 <template>
   <div>
+    <div class="mb-2" v-if="exportType === 'ro-crate'">
+      <div>{{ $t('Include export data') }}</div>
+      <div class="card bg-light">
+        <div class="card-body">
+          <div class="form-check"
+               v-for="export_type in [['json', 'JSON'], ['rdf', 'RDF (Turtle)'], ['pdf', 'PDF']]"
+               :key="export_type[0]">
+            <input type="checkbox"
+                   class="form-check-input"
+                   :id="`export-type-${export_type[0]}-${suffix}`"
+                   v-model="filter.roCrateExport[export_type[0]]">
+            <label class="form-check-label"
+                   :for="`export-type-${export_type[0]}-${suffix}`">
+              {{ export_type[1] }}
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="form-check mb-2" v-if="['record', 'collection', 'template'].includes(resourceType)">
       <input type="checkbox" class="form-check-input" :id="`user-${suffix}`" v-model="filter.user">
       <label class="form-check-label" :for="`user-${suffix}`">{{ $t('Exclude user information') }}</label>
@@ -33,7 +52,7 @@
     </div>
     <div class="mb-2" v-if="resourceType === 'extras' && exportType === 'json'">
       <label class="form-control-label" :for="`format-${suffix}`">{{ $t('Extra metadata format') }}</label>
-      <select class="custom-select custom-select-sm" :id="`format-${suffix}`" v-model="filter.extras_format">
+      <select class="custom-select custom-select-sm" :id="`format-${suffix}`" v-model="filter.extrasFormat">
         <option value="standard">{{ $t('Standard') }}</option>
         <option value="plain">{{ $t('Plain') }}</option>
       </select>
@@ -66,9 +85,14 @@ export default {
         user: false,
         records: false,
         links: '',
-        extras_format: 'standard',
+        extrasFormat: 'standard',
         extras: {},
         propagate: false,
+        roCrateExport: {
+          json: true,
+          rdf: true,
+          pdf: false,
+        },
       },
     };
   },
@@ -90,31 +114,53 @@ export default {
   watch: {
     filter: {
       handler() {
-        const filter = {};
-
-        if (this.filter.user !== false) {
-          filter.user = this.filter.user;
-        }
-        if (this.filter.records !== false) {
-          filter.records = this.filter.records;
-        }
-        if (this.filter.links !== '') {
-          filter.links = this.filter.links === 'both' ? true : this.filter.links;
-        }
-        if (this.filter.extras_format !== 'standard') {
-          filter.format = this.filter.extras_format;
-        }
-        if (Object.keys(this.filter.extras).length > 0) {
-          filter.extras = this.filter.extras;
-        }
-        if (this.filter.propagate) {
-          filter.propagate_extras = true;
-        }
-
-        this.$emit('filter', filter);
+        this.updateFilter();
       },
       deep: true,
     },
+  },
+  methods: {
+    updateFilter() {
+      const filter = {};
+
+      if (this.filter.user !== false) {
+        filter.user = this.filter.user;
+      }
+      if (this.filter.records !== false) {
+        filter.records = this.filter.records;
+      }
+      if (this.filter.links !== '') {
+        filter.links = this.filter.links === 'both' ? true : this.filter.links;
+      }
+      if (this.filter.extrasFormat !== 'standard') {
+        filter.format = this.filter.extrasFormat;
+      }
+      if (Object.keys(this.filter.extras).length > 0) {
+        filter.extras = this.filter.extras;
+      }
+      if (this.filter.propagate) {
+        filter.propagate_extras = true;
+      }
+
+      if (this.exportType === 'ro-crate') {
+        const exportDataInROCrate = [];
+
+        for (const [key, value] of Object.entries(this.filter.roCrateExport)) {
+          if (value) {
+            exportDataInROCrate.push(key);
+          }
+        }
+
+        if (exportDataInROCrate.length > 0) {
+          filter.export_data = exportDataInROCrate;
+        }
+      }
+
+      this.$emit('filter', filter);
+    },
+  },
+  mounted() {
+    this.updateFilter();
   },
 };
 </script>
