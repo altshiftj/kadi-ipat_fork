@@ -27,7 +27,7 @@
         </span>
       </div>
     </div>
-    <div class="dropdown-menu p-0 mt-2 responsive-width" :class="{'d-block': dropdownActive}">
+    <div class="dropdown-menu mt-2 menu responsive-width" :class="{'d-block': dropdownActive}">
       <div v-if="initialized">
         <div class="px-2 my-1" v-if="items.length === 0">
           <strong class="font-identifier text-muted">{{ $t('No results.') }}</strong>
@@ -102,6 +102,11 @@
   color: #aab7b8;
   padding-left: 0.75rem !important;
   padding-right: 0.75rem !important;
+}
+
+.menu {
+  padding-bottom: 2px;
+  padding-top: 2px;
 }
 
 .responsive-width {
