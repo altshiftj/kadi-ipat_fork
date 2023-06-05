@@ -551,7 +551,7 @@ def get_record_revision(record_id, revision_id, qparams):
 def get_record_export(id, export_type, qparams):
     """Export the record specified by the given *id*.
 
-    Currently, ``json``, ``pdf``, ``qr``, ``rdf`` and ``ro-crate`` are supported as
+    Currently, ``json``, ``rdf``, ``pdf``, ``qr`` and ``ro-crate`` are supported as
     export types.
     """
     record = Record.query.get_active_or_404(id)

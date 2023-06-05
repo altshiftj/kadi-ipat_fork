@@ -231,7 +231,8 @@ def get_export_data(template, export_type, export_filter=None, user=None):
     :param export_type: The export type, one of ``"json"`` or ``"json-schema"``.
     :param export_filter: (optional) A dictionary specifying various filters to adjust
         the returned export data, depending on the export and template type. Only usable
-        in combination with the ``"json"`` export type.
+        in combination with the ``"json"`` export type. Note that the values in the
+        example below represent the respective default values.
 
         **Example:**
 
@@ -242,12 +243,12 @@ def get_export_data(template, export_type, export_filter=None, user=None):
                 # excluded.
                 "user": False,
                 # A dictionary specifying a filter mask of extra metadata keys to
-                # exclude. The value of each key can either be an empty dictionary, to
-                # exclude the whole extra including all of its potentially nested
-                # values, or another dictionary with the same possibilities as in the
+                # exclude, e.g. {"sample_key": {}, "sample_list": {"0": {}}}. The value
+                # of each key can either be an empty dictionary, to exclude the whole
+                # extra, or another dictionary with the same possibilities as in the
                 # parent dictionary. For list entries, indices need to be specified as
                 # strings, starting at 0.
-                "extras": {"sample_key": {}, "sample_list": {"0": {}}},
+                "extras": {},
             }
 
 

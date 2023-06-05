@@ -409,7 +409,7 @@ def get_collection_revision(collection_id, revision_id, qparams):
 def get_collection_export(id, export_type, qparams):
     """Export the collection specified by the given *id*.
 
-    Currently, ``json``, ``qr``, ``rdf`` and ``ro-crate`` are supported as export types.
+    Currently, ``json``, ``rdf``, ``qr`` and ``ro-crate`` are supported as export types.
     """
     collection = Collection.query.get_active_or_404(id)
     export_types = const.EXPORT_TYPES["collection"]

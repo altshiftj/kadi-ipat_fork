@@ -739,7 +739,7 @@ class RecordROCrate(ROCrate):
         # required when adding the metadata.
         record_export_data = {}
 
-        # By default record JSON and RDF export will be added.
+        # By default, JSON and RDF export data will be added.
         supported_export_types = ["json", "rdf", "pdf"]
         export_types = supported_export_types[:2]
 
@@ -850,7 +850,7 @@ class RecordROCrate(ROCrate):
 
         self.root_graph.append(record_entity)
 
-        # Collect the metadata of the record export.
+        # Collect the metadata of the record export data.
         for export_type in record_export_data:
             export_meta = const.EXPORT_TYPES["record"][export_type]
             file_id = f"./{record_identifier}/{record_identifier}.{export_meta['ext']}"
@@ -900,7 +900,7 @@ class RecordROCrate(ROCrate):
     def add_record_data(self, record, record_export_data):
         """Add the data of a record to the RO-Crate."""
 
-        # Add the record export files.
+        # Add the record export data.
         for export_type in record_export_data:
             export_meta = const.EXPORT_TYPES["record"][export_type]
             arcname = os.path.join(
@@ -1108,12 +1108,13 @@ def get_record_export_data(record, export_type, export_filter=None, user=None):
     """Export a record in a given format.
 
     :param record: The record to export.
-    :param export_type: The export type, one of ``"json"``, ``"pdf"``, ``"qr"``,
-        ``"rdf"`` or ``"ro-crate"``.
+    :param export_type: The export type, one of ``"json"``, ``"rdf"``, ``"pdf"``,
+        ``"qr"`` or ``"ro-crate"``.
     :param export_filter: (optional) A dictionary specifying various filters to adjust
         the returned export data, depending on the export type. Currently only usable in
-        combination with the ``"json"``, ``"pdf"``, ``"qr"`` and ``"ro-crate"`` export
-        types.
+        combination with the ``"json"``, ``"rdf"``, ``"pdf"`` and ``"ro-crate"`` export
+        types. Note that the values in the example below represent the respective
+        default values.
 
         **Example:**
 
@@ -1127,20 +1128,21 @@ def get_record_export_data(record, export_type, export_filter=None, user=None):
                 # links of the record with other records.
                 "links": False,
                 # A dictionary specifying a filter mask of extra metadata keys to
-                # exclude. The value of each key can either be an empty dictionary, to
-                # exclude the whole extra including all of its potentially nested
-                # values, or another dictionary with the same possibilities as in the
+                # exclude, e.g. {"sample_key": {}, "sample_list": {"0": {}}}. The value
+                # of each key can either be an empty dictionary, to exclude the whole
+                # extra, or another dictionary with the same possibilities as in the
                 # parent dictionary. For list entries, indices need to be specified as
                 # strings, starting at 0.
-                "extras": {"sample_key": {}, "sample_list": {"0": {}}},
+                "extras": {},
                 # Whether to apply the extras filter mask to any linked records as well.
                 "propagate_extras": False,
+                # To specify which kind of export data of records should be included in
+                # an exported RO-Crate when using the "ro-crate" export type. All other
+                # filters also apply to this export data, as far as applicable.
+                "export_data": ["json", "rdf"],
                 # Whether to return only the metadata file of an exported RO-Crate when
                 # using the "ro-crate" export type.
                 "metadata_only": False,
-                # To specify which export data of a record to be included in RO-Crate.
-                # By default, record JSON and RDF export will be included.
-                "export_data": ["json", "rdf"]
             }
 
     :param user: (optional) The user to check for various access permissions when
@@ -1217,7 +1219,8 @@ def get_extras_export_data(record, export_type, export_filter=None):
     :param record: The record whose extras should be exported.
     :param export_type: The export type, currently only ``"json"``.
     :param export_filter: (optional) A dictionary specifying various filters to adjust
-        the returned export data.
+        the returned export data. Note that the values in the example below represent
+        the respective default values.
 
         **Example:**
 
@@ -1225,12 +1228,12 @@ def get_extras_export_data(record, export_type, export_filter=None):
 
             {
                 # A dictionary specifying a filter mask of extra metadata keys to
-                # exclude. The value of each key can either be an empty dictionary, to
-                # exclude the whole extra including all of its potentially nested
-                # values, or another dictionary with the same possibilities as in the
+                # exclude, e.g. {"sample_key": {}, "sample_list": {"0": {}}}. The value
+                # of each key can either be an empty dictionary, to exclude the whole
+                # extra, or another dictionary with the same possibilities as in the
                 # parent dictionary. For list entries, indices need to be specified as
                 # strings, starting at 0.
-                "extras": {"sample_key": {}, "sample_list": {"0": {}}},
+                "extras": {},
                 # The format of an exported JSON file when using the "json" export type.
                 # This can either be the regular format used by Kadi4Mat ("standard") or
                 # a simplified format, mapping keys directly to their respective values

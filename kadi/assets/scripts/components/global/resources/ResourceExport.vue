@@ -39,16 +39,12 @@
       </div>
     </div>
     <div class="mb-4" :id="`collapse-${suffix}`" v-if="isCustomizable">
-      <div class="card">
-        <div class="card-body">
-          <resource-export-filter :resource-type="resourceType"
-                                  :export-type="exportType"
-                                  :extras="extras"
-                                  :allow-extras-propagation="allowsExtrasPropagation"
-                                  @filter="filter = $event">
-          </resource-export-filter>
-        </div>
-      </div>
+      <resource-export-filter :resource-type="resourceType"
+                              :export-type="exportType"
+                              :extras="extras"
+                              :allow-extras-propagation="allowsExtrasPropagation"
+                              @filter="filter = $event">
+      </resource-export-filter>
     </div>
     <div v-if="!loading" ref="preview">
       <div v-if="hasTextPreview">

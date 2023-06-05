@@ -159,11 +159,12 @@ def get_export_data(collection, export_type, export_filter=None, user=None):
     """Export a collection in a given format.
 
     :param collection: The collection to export.
-    :param export_type: The export type, one of ``"json"``, ``"qr"``, ``"rdf"`` or
+    :param export_type: The export type, one of ``"json"``, ``"rdf"``, ``"qr"`` or
         ``"ro-crate"``.
     :param export_filter: (optional) A dictionary specifying various filters to adjust
         the returned export data, depending on the export type. Only usable in
-        combination with the ``"json"``, ``"rdf"`` and ``"ro-crate"`` export types.
+        combination with the ``"json"``, ``"rdf"`` and ``"ro-crate"`` export types. Note
+        that the values in the example below represent the respective default values.
 
         **Example:**
 
@@ -176,11 +177,17 @@ def get_export_data(collection, export_type, export_filter=None, user=None):
                 # Whether to exclude information about records that are part of the
                 # collection.
                 "records": False,
-                # When record information is not excluded, whether to exclude all
-                # (True), outgoing ("out") or incoming ("in") links of records with
-                # other records.
+                # Whether to exclude all (True), outgoing ("out") or incoming ("in")
+                # links of records with other records when record information is not
+                # excluded.
                 "links": False,
-                # Whether to return only the metadata file of an exported RO-Crate.
+                # To specify which kind of export data of records should be included in
+                # an exported RO-Crate when using the "ro-crate" export type and record
+                # information is not excluded. All other filters also apply to this
+                # export data, as far as applicable.
+                "export_data": ["json", "rdf"],
+                # Whether to return only the metadata file of an exported RO-Crate when
+                # using the "ro-crate" export type.
                 "metadata_only": False,
             }
 

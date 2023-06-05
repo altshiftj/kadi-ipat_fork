@@ -15,16 +15,12 @@
 <template>
   <div class="form-group">
     <label class="form-control-label">{{ field.label }}</label>
-    <div class="card">
-      <div class="card-body">
-        <resource-export-filter :resource-type="resourceType"
-                                :export-type="exportType"
-                                :extras="extras"
-                                :allow-extras-propagation="allowExtrasPropagation"
-                                @filter="filter = $event">
-        </resource-export-filter>
-      </div>
-    </div>
+    <resource-export-filter :resource-type="resourceType"
+                            :export-type="exportType"
+                            :extras="extras"
+                            :allow-extras-propagation="allowExtrasPropagation"
+                            @filter="filter = $event">
+    </resource-export-filter>
     <small class="form-text text-muted">{{ field.description }}</small>
     <input type="hidden" :name="field.name" :value="JSON.stringify(filter)">
   </div>
