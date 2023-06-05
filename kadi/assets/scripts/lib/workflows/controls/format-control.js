@@ -13,7 +13,7 @@
  * limitations under the License. */
 
 import {BaseControl} from 'core';
-import VueFormatControl from 'FormatControl.vue';
+import VueFormatControl from 'scripts/components/lib/workflows/controls/FormatControl.vue';
 
 /** Custom control for format string values using a regular text input and an optional default format. */
 export default class FormatControl extends BaseControl {

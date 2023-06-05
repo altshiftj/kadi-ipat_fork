@@ -12,10 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import CanvasPainter from 'scripts/components/local/CanvasPainter.vue';
-import TextEditor from 'scripts/components/local/TextEditor.vue';
-import UploadManager from 'scripts/components/local/UploadManager.vue';
-import WorkflowEditor from 'scripts/components/local/WorkflowEditor.vue';
+import CanvasPainter from 'scripts/components/lib/CanvasPainter.vue';
+import TextEditor from 'scripts/components/lib/TextEditor.vue';
+import UploadManager from 'scripts/components/lib/UploadManager.vue';
+import WorkflowEditor from 'scripts/components/lib/workflows/WorkflowEditor.vue';
 
 kadi.base.newVue({
   components: {

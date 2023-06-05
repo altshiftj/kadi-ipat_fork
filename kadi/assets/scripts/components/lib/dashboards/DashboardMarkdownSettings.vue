@@ -1,4 +1,4 @@
-<!-- Copyright 2020 Karlsruhe Institute of Technology
+<!-- Copyright 2022 Karlsruhe Institute of Technology
    -
    - Licensed under the Apache License, Version 2.0 (the "License");
    - you may not use this file except in compliance with the License.
@@ -13,16 +13,26 @@
    - limitations under the License. -->
 
 <template>
-  <input class="form-control d-inline" :title="value" v-model="value" @pointerdown.stop>
+  <markdown-editor :id="id"
+                   :name="id"
+                   :rows="16"
+                   :initial-value="settings.input"
+                   :link-endpoint="endpoints.link"
+                   :image-endpoint="endpoints.image"
+                   :selection-dropdown-parent="settingsDialogSelector"
+                   @input="onInput">
+  </markdown-editor>
 </template>
 
 <script>
-import {InputControlMixin} from 'core';
+import dashboardSettingsMixin from 'scripts/components/mixins/dashboard-settings-mixin';
 
 export default {
-  mixins: [InputControlMixin],
-  props: {
-    defaultValue: String,
+  mixins: [dashboardSettingsMixin],
+  methods: {
+    onInput(input) {
+      this.settings_ = {input};
+    },
   },
 };
 </script>

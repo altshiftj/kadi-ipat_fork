@@ -12,13 +12,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import BroadcastMessage from 'scripts/components/local/base/BroadcastMessage.vue';
-import FlashMessage from 'scripts/components/local/base/FlashMessage.vue';
-import FlashMessages from 'scripts/components/local/base/FlashMessages.vue';
-import LocaleChooser from 'scripts/components/local/base/LocaleChooser.vue';
-import NotificationManager from 'scripts/components/local/base/NotificationManager.vue';
-import QuickSearch from 'scripts/components/local/base/QuickSearch.vue';
-import RecentlyVisited from 'scripts/components/local/base/RecentlyVisited.vue';
+import BroadcastMessage from 'scripts/components/lib/base/BroadcastMessage.vue';
+import FlashMessage from 'scripts/components/lib/base/FlashMessage.vue';
+import FlashMessages from 'scripts/components/lib/base/FlashMessages.vue';
+import LocaleChooser from 'scripts/components/lib/base/LocaleChooser.vue';
+import NotificationManager from 'scripts/components/lib/base/NotificationManager.vue';
+import QuickSearch from 'scripts/components/lib/base/QuickSearch.vue';
+import RecentlyVisited from 'scripts/components/lib/base/RecentlyVisited.vue';
 
 // Stop the logo animation once the site is loaded and the current animation iteration is finished.
 document.querySelectorAll('.kadi-logo').forEach((el) => {

@@ -12,8 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import DashboardViewer from 'scripts/components/local/dashboard/DashboardViewer.vue';
-import RecordLinksGraph from 'scripts/components/local/graphs/RecordLinksGraph.vue';
+import DashboardViewer from 'scripts/components/lib/dashboards/DashboardViewer.vue';
+import RecordLinksGraph from 'scripts/components/lib/graphs/RecordLinksGraph.vue';
 
 kadi.base.newVue({
   components: {

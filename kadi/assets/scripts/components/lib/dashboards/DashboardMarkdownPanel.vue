@@ -13,25 +13,20 @@
    - limitations under the License. -->
 
 <template>
-  <markdown-editor :id="id"
-                   :name="id"
-                   :rows="16"
-                   :initial-value="settings.input"
-                   :link-endpoint="endpoints.link"
-                   :image-endpoint="endpoints.image"
-                   :selection-dropdown-parent="settingsDialogSelector"
-                   @input="onInput">
-  </markdown-editor>
+  <markdown-renderer :input="input"></markdown-renderer>
 </template>
 
 <script>
-import dashboardSettingsMixin from './dashboard-settings-mixin';
+import dashboardPanelMixin from 'scripts/components/mixins/dashboard-panel-mixin';
 
 export default {
-  mixins: [dashboardSettingsMixin],
-  methods: {
-    onInput(input) {
-      this.settings_ = {input};
+  mixins: [dashboardPanelMixin],
+  data() {
+    return {};
+  },
+  computed: {
+    input() {
+      return this.settings.input ? this.settings.input : '';
     },
   },
 };

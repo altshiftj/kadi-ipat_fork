@@ -26,7 +26,7 @@
 </template>
 
 <script>
-import NotificationToast from 'scripts/components/local/base/NotificationToast.vue';
+import NotificationToast from 'scripts/components/lib/base/NotificationToast.vue';
 
 export default {
   components: {

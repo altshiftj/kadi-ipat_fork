@@ -148,11 +148,12 @@ $row-height: 50px;
 </style>
 
 <script>
+import VueGridLayout from 'vue-grid-layout';
+
+import DashboardPanel from 'scripts/components/lib/dashboards/DashboardPanel.vue';
+import DashboardPanelSettings from 'scripts/components/lib/dashboards/DashboardPanelSettings.vue';
 import DirectUpload from 'scripts/lib/uploads/direct.js';
 import undoRedoMixin from 'scripts/components/mixins/undo-redo-mixin';
-import VueGridLayout from 'vue-grid-layout';
-import DashboardPanel from 'scripts/components/local/dashboard/DashboardPanel.vue';
-import DashboardPanelSettings from 'scripts/components/local/dashboard/DashboardPanelSettings.vue';
 
 export default {
   components: {

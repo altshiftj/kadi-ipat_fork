@@ -13,7 +13,7 @@
  * limitations under the License. */
 
 import {BaseControl} from 'core';
-import VueSelectControl from 'SelectControl.vue';
+import VueSelectControl from 'scripts/components/lib/workflows/controls/SelectControl.vue';
 
 function getControl(connection) {
   // Source nodes should have only one control.

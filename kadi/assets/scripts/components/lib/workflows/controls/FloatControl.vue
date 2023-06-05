@@ -1,4 +1,4 @@
-<!-- Copyright 2021 Karlsruhe Institute of Technology
+<!-- Copyright 2020 Karlsruhe Institute of Technology
    -
    - Licensed under the Apache License, Version 2.0 (the "License");
    - you may not use this file except in compliance with the License.
@@ -13,32 +13,26 @@
    - limitations under the License. -->
 
 <template>
-  <select class="custom-select" :disabled="choices.length === 0" v-model="value" @pointerdown.stop>
-    <option v-for="choice in choices" :key="choice">{{ choice }}</option>
-  </select>
+  <input class="form-control d-inline" :title="value" v-model.number="value" @pointerdown.stop>
 </template>
 
 <script>
-import {InputControlMixin} from 'core';
+import workflowControlMixn from 'scripts/components/mixins/workflow-control-mixin';
 
 export default {
-  data() {
-    return {
-      choices: () => [],
-    };
-  },
-  mixins: [InputControlMixin],
+  mixins: [workflowControlMixn],
   props: {
-    defaultValue: String,
+    defaultValue: Number,
   },
   methods: {
-    resetChoices() {
-      this.choices = [];
-      this.value = null;
-    },
-    setChoices(choices) {
-      this.choices = choices;
-      this.value = this.choices[0];
+    convertValue() {
+      const value = Number(this.value);
+
+      if (window.isNaN(value)) {
+        this.value = this.defaultValue;
+      } else {
+        this.value = value;
+      }
     },
   },
 };

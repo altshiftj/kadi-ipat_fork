@@ -22,7 +22,7 @@
 </template>
 
 <script>
-import FlashMessage from 'scripts/components/local/base/FlashMessage.vue';
+import FlashMessage from 'scripts/components/lib/base/FlashMessage.vue';
 
 export default {
   components: {

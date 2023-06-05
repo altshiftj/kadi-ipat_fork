@@ -89,7 +89,7 @@
 
 <script>
 import VueGridLayout from 'vue-grid-layout';
-import DashboardMarkdownPanel from './DashboardMarkdownPanel.vue';
+import DashboardMarkdownPanel from 'DashboardMarkdownPanel.vue';
 
 export default {
   components: {

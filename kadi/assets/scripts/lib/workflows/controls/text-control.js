@@ -13,7 +13,7 @@
  * limitations under the License. */
 
 import {BaseControl} from 'core';
-import VueTextControl from 'TextControl.vue';
+import VueTextControl from 'scripts/components/lib/workflows/controls/TextControl.vue';
 
 /** Custom control for text values using a regular text input. */
 export default class TextControl extends BaseControl {

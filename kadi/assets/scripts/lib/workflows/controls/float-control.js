@@ -13,7 +13,7 @@
  * limitations under the License. */
 
 import {BaseControl} from 'core';
-import VueFloatControl from 'FloatControl.vue';
+import VueFloatControl from 'scripts/components/lib/workflows/controls/FloatControl.vue';
 
 /** Custom control for float values using a formatted text input. */
 export default class FloatControl extends BaseControl {

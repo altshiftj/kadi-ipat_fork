@@ -1,4 +1,4 @@
-<!-- Copyright 2022 Karlsruhe Institute of Technology
+<!-- Copyright 2020 Karlsruhe Institute of Technology
    -
    - Licensed under the Apache License, Version 2.0 (the "License");
    - you may not use this file except in compliance with the License.
@@ -13,20 +13,26 @@
    - limitations under the License. -->
 
 <template>
-  <markdown-renderer :input="input"></markdown-renderer>
+  <input type="checkbox" class="align-middle" v-model="value" @pointerdown.stop>
 </template>
 
 <script>
-import dashboardPanelMixin from './dashboard-panel-mixin';
+import workflowControlMixn from 'scripts/components/mixins/workflow-control-mixin';
 
 export default {
-  mixins: [dashboardPanelMixin],
-  data() {
-    return {};
+  mixins: [workflowControlMixn],
+  props: {
+    defaultValue: Boolean,
   },
-  computed: {
-    input() {
-      return this.settings.input ? this.settings.input : '';
+  methods: {
+    convertValue() {
+      if (this.value === 'false') {
+        this.value = false;
+      } else if (this.value === 'true') {
+        this.value = true;
+      } else {
+        this.value = Boolean(this.value);
+      }
     },
   },
 };

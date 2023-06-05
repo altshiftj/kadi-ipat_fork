@@ -12,8 +12,28 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
+/** Mixin to add common functionality to dashboard settings Vue components. */
 export default {
+  data() {
+    return {
+      settings_: {},
+    };
+  },
   props: {
+    id: String,
     settings: Object,
+    endpoints: Object,
+    settingsDialogSelector: String,
+  },
+  watch: {
+    id() {
+      this.settings_ = kadi.utils.deepClone(this.settings);
+    },
+    settings_: {
+      handler() {
+        this.$emit('settings-updated', this.settings_);
+      },
+      deep: true,
+    },
   },
 };

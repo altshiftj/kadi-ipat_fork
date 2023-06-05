@@ -33,10 +33,10 @@
 </style>
 
 <script>
-import {InputControlMixin} from 'core';
+import workflowControlMixn from 'scripts/components/mixins/workflow-control-mixin';
 
 export default {
-  mixins: [InputControlMixin],
+  mixins: [workflowControlMixn],
   props: {
     defaultValue: Number,
   },

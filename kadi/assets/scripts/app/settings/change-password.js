@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import PasswordStrength from 'scripts/components/local/PasswordStrength.vue';
+import PasswordStrength from 'scripts/components/lib/PasswordStrength.vue';
 
 kadi.base.newVue({
   components: {

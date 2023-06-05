@@ -13,7 +13,7 @@
  * limitations under the License. */
 
 import {BaseControl} from 'core';
-import VueCheckboxControl from 'CheckboxControl.vue';
+import VueCheckboxControl from 'scripts/components/lib/workflows/controls/CheckboxControl.vue';
 
 /** Custom control for boolean values using a checkbox. */
 export default class CheckboxControl extends BaseControl {

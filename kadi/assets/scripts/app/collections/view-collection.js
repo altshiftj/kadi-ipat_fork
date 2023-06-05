@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import CollectionLinksGraph from 'scripts/components/local/graphs/CollectionLinksGraph.vue';
+import CollectionLinksGraph from 'scripts/components/lib/graphs/CollectionLinksGraph.vue';
 
 kadi.base.newVue({
   components: {

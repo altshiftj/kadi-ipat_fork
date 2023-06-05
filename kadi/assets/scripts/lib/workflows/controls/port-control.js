@@ -13,7 +13,7 @@
  * limitations under the License. */
 
 import {BaseControl} from 'core';
-import VuePortControl from 'PortControl.vue';
+import VuePortControl from 'scripts/components/lib/workflows/controls/PortControl.vue';
 
 /** Custom control for dynamically adding/removing inputs or outputs using a number input. */
 export default class PortControl extends BaseControl {

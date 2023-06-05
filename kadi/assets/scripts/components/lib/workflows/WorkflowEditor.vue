@@ -122,7 +122,7 @@ import VueRenderPlugin from 'rete-vue-render-plugin';
 
 import WorkflowEditor from 'scripts/lib/workflows/editor';
 import {ToolComponent} from 'scripts/lib/workflows/components/core';
-import VueMenu from 'scripts/lib/workflows/view/Menu.vue';
+import VueMenu from 'scripts/components/lib/workflows/view/Menu.vue';
 
 import annotationComponents from 'scripts/lib/workflows/components/annotation-components';
 import controlComponents from 'scripts/lib/workflows/components/control-components';

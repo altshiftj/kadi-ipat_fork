@@ -13,27 +13,16 @@
    - limitations under the License. -->
 
 <template>
-  <input type="checkbox" class="align-middle" v-model="value" @pointerdown.stop>
+  <input class="form-control d-inline" :title="value" v-model="value" @pointerdown.stop>
 </template>
 
 <script>
-import {InputControlMixin} from 'core';
+import workflowControlMixn from 'scripts/components/mixins/workflow-control-mixin';
 
 export default {
-  mixins: [InputControlMixin],
+  mixins: [workflowControlMixn],
   props: {
-    defaultValue: Boolean,
-  },
-  methods: {
-    convertValue() {
-      if (this.value === 'false') {
-        this.value = false;
-      } else if (this.value === 'true') {
-        this.value = true;
-      } else {
-        this.value = Boolean(this.value);
-      }
-    },
+    defaultValue: String,
   },
 };
 </script>

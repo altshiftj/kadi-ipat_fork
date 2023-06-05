@@ -17,10 +17,10 @@
 </template>
 
 <script>
-import {InputControlMixin} from 'core';
+import workflowControlMixn from 'scripts/components/mixins/workflow-control-mixin';
 
 export default {
-  mixins: [InputControlMixin],
+  mixins: [workflowControlMixn],
   props: {
     defaultValue: Number,
   },
@@ -31,7 +31,7 @@ export default {
       if (window.isNaN(value)) {
         this.value = this.defaultValue;
       } else {
-        this.value = value;
+        this.value = Math.floor(value);
       }
     },
   },

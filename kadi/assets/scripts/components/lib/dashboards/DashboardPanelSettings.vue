@@ -71,7 +71,7 @@
 </template>
 
 <script>
-import DashboardMarkdownSettings from './DashboardMarkdownSettings.vue';
+import DashboardMarkdownSettings from 'DashboardMarkdownSettings.vue';
 
 export default {
   components: {
