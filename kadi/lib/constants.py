@@ -87,9 +87,9 @@ EXPORT_TYPES = {
     "record": OrderedDict(
         [
             ("json", {"title": "JSON", "ext": "json"}),
+            ("rdf", {"title": "RDF (Turtle)", "ext": "ttl"}),
             ("pdf", {"title": "PDF", "ext": "pdf"}),
             ("qr", {"title": "QR Code", "ext": "png"}),
-            ("rdf", {"title": "RDF (Turtle)", "ext": "ttl"}),
             ("ro-crate", {"title": "RO-Crate", "ext": "eln"}),
         ]
     ),
@@ -101,8 +101,8 @@ EXPORT_TYPES = {
     "collection": OrderedDict(
         [
             ("json", {"title": "JSON", "ext": "json"}),
-            ("qr", {"title": "QR Code", "ext": "png"}),
             ("rdf", {"title": "RDF (Turtle)", "ext": "ttl"}),
+            ("qr", {"title": "QR Code", "ext": "png"}),
             ("ro-crate", {"title": "RO-Crate", "ext": "eln"}),
         ]
     ),
