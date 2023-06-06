@@ -26,7 +26,7 @@
               <strong>
                 <em class="wb-break-all">{{ props.item.name }}</em>
               </strong>
-              <hr class="my-2">
+              <hr class="mt-1 mb-2">
               <basic-resource-info :resource="getLinkedRecord(props.item)" :compact-layout="true"></basic-resource-info>
             </a>
           </div>
@@ -36,9 +36,14 @@
             </small>
           </div>
           <div class="card-footer elevated py-1">
-            <a :href="getLinkedRecord(props.item)._links.view">
-              <i class="fa-solid fa-eye"></i> {{ $t('View linked record') }}
-            </a>
+            <div class="d-flex justify-content-between">
+              <a class="btn btn-sm btn-link text-primary p-0" :href="getLinkedRecord(props.item)._links.view">
+                <i class="fa-solid fa-eye"></i> {{ $t('View record') }}
+              </a>
+              <a class="btn btn-sm btn-link text-primary p-0" :href="props.item._links.edit">
+                <i class="fa-solid fa-pencil"></i> {{ $t('Edit link') }}
+              </a>
+            </div>
           </div>
         </template>
       </card-deck>

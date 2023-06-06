@@ -2,6 +2,11 @@
 
 ## 0.37.0 (Unreleased)
 
+**Additions**
+
+* Added a shortcut to directly edit record links via the respective overview
+  page.
+
 **Changes**
 
 * Adjusted the uWSGI configuration template. Please see the relevant update
