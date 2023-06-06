@@ -211,7 +211,9 @@ def stream_files(record):
 
     for file in record.active_files:
         filepath = file.storage.create_filepath(str(file.id))
-        zip_stream.add_path(filepath, arcname=file.name)
+        filename = file.name.replace("/", "_")
+
+        zip_stream.add_path(filepath, arcname=filename)
 
     return download_stream(
         zip_stream, f"{record.identifier}.zip", content_length=len(zip_stream)

@@ -11,8 +11,8 @@
 
 **Fixes**
 
-* Fixed slashes in file names potentially leading to invalid exported
-  RO-Crates.
+* Fixed slashes in file names potentially leading to invalid file bundles or
+  exported RO-Crates.
 
 ## 0.36.0 (2023-05-30)
 
