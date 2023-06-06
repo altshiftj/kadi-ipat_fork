@@ -30,7 +30,7 @@ directory:
     pytest
 
 This will run all backend tests using the current local environment and configuration
-values defined in ``pytest.ini``. Pytest also includes tons of command line options,
+values defined in ``pytest.ini``. Pytest also includes various command line options,
 e.g. to only run specific tests or to print any debugging outputs defined in tests,
-which will be suppressed otherwise. Please refer to the official pytest documentation
-for details.
+which will be suppressed otherwise. Please refer to the official pytest `documentation
+<https://docs.pytest.org/en/stable>`__ for details.
