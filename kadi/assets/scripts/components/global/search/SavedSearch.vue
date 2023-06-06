@@ -17,7 +17,7 @@
     <div class="card-header py-2" v-if="currentSearch">
       <div class="form-row d-flex align-items-center" v-if="!editing">
         <div class="col-8">
-          <tooltip-item :title="$t('Unsaved changes')" v-if="unsavedChanges">
+          <tooltip-item class="mr-1" :title="$t('Unsaved changes')" v-if="unsavedChanges">
             <i class="fa-solid fa-triangle-exclamation"></i>
           </tooltip-item>
           {{ $t('Current search:') }}
@@ -139,7 +139,7 @@ export default {
       }
     },
     getQueryString() {
-      const searchParams = new URLSearchParams(new URL(window.location).search);
+      const searchParams = new URLSearchParams(window.location.search);
       const ignoredParams = [...this.ignoredParams, this.savedSearchParam];
 
       for (const param of ignoredParams) {

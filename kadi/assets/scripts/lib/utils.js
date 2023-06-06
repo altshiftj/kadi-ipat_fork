@@ -89,8 +89,7 @@ export default {
 
   /** Get one or multiple values of a search parameter of the current URL. */
   getSearchParam(param, getAll = false) {
-    const url = new URL(window.location);
-    const searchParams = new URLSearchParams(url.search);
+    const searchParams = new URLSearchParams(window.location.search);
 
     if (getAll) {
       return searchParams.getAll(param);
@@ -100,8 +99,7 @@ export default {
 
   /** Check if the current URL contains a certain search parameter. */
   hasSearchParam(param) {
-    const url = new URL(window.location);
-    const searchParams = new URLSearchParams(url.search);
+    const searchParams = new URLSearchParams(window.location.search);
     return searchParams.has(param);
   },
 

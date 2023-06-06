@@ -50,7 +50,7 @@ Object.assign(kadi.base, {
   flashWarning: fmComponent.flashWarning,
 });
 
-// Vue instance for handling recently visited resources.
+// Vue instance for handling recently visited resources. Instantiated here so non-active users' items can be cleared.
 const recentlyVisited = new Vue({el: '#base-recently-visited', components: {RecentlyVisited}});
 const rvComponent = recentlyVisited.$refs.component;
 

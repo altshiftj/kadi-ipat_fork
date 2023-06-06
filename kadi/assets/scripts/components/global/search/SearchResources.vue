@@ -153,7 +153,7 @@ export default {
 
       const _updateData = () => {
         const params = {};
-        const searchParams = new URLSearchParams(new URL(window.location).search);
+        const searchParams = new URLSearchParams(window.location.search);
 
         for (const key of searchParams.keys()) {
           params[key] = searchParams.getAll(key);

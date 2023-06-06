@@ -118,7 +118,7 @@
 {% endif %}
 
 {% if num_tags > 0 %}
-  <strong class="mr-3">Tags</strong>
+  <strong class="mr-3">{% trans %}Tags{% endtrans %}</strong>
   {% for tag in record.tags.order_by("name") %}
     <h5 class="d-inline">
       <a href="{{ url_for('records.records', tag=tag.name) }}"
