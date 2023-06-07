@@ -725,7 +725,7 @@ class RecordROCrate(ROCrate):
         generating the RO-Crate. Defaults to the current user.
     """
 
-    def __init__(self, record_or_records, root_dir, export_filter=None, user=False):
+    def __init__(self, record_or_records, root_dir, export_filter=None, user=None):
         super().__init__(version="1.0")
 
         self.root_dir = root_dir
