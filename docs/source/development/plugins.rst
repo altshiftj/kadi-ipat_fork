@@ -35,6 +35,14 @@ In this case, the plugin is called ``example``, while the hook implementations a
 loaded via the :mod:`kadi_plugin_example.plugin` module of some package called
 ``kadi_plugin_example``.
 
+.. note::
+    Whenever changing any content related to entry points, it is necessary to reinstall
+    the application in order to fully propagate these changes:
+
+    .. code-block:: bash
+
+        pip install -e .[dev]
+
 Plugin hooks
 ------------
 
