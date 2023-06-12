@@ -33,6 +33,7 @@ from kadi.ext.babel import babel
 from kadi.ext.celery import celery
 from kadi.ext.csrf import csrf
 from kadi.ext.db import db
+from kadi.ext.elasticsearch import es
 from kadi.ext.limiter import limiter
 from kadi.ext.login import login
 from kadi.ext.migrate import migrate
@@ -55,7 +56,6 @@ from kadi.lib.permissions.utils import get_object_roles
 from kadi.lib.resources.tasks import _publish_resource_task
 from kadi.lib.revisions.core import setup_revisions
 from kadi.lib.search.core import SearchableMixin
-from kadi.lib.search.elasticsearch import es
 from kadi.lib.security import hash_value
 from kadi.lib.utils import compact_json
 from kadi.lib.utils import flatten_list

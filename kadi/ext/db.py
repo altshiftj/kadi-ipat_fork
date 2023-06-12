@@ -12,15 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import abort
-from flask import current_app
 from flask_sqlalchemy import SQLAlchemy
 from flask_sqlalchemy.model import Model
 from flask_sqlalchemy.query import Query
 from sqlalchemy import MetaData
-from sqlalchemy_utils.types.encrypted.encrypted_type import AesEngine
 
 import kadi.lib.constants as const
-from kadi.lib.exceptions import KadiDecryptionKeyError
 
 
 NAMING_CONVENTION = {
@@ -99,50 +96,6 @@ class KadiQuery(Query):
             abort(404)
 
         return item
-
-
-class KadiAesEngine(AesEngine):
-    """Custom AES engine for decrypting database values."""
-
-    @staticmethod
-    def get_secret_key():
-        """Get the secret key to use for encrypted fields.
-
-        Note that this secret key is the same ``SECRET_KEY`` Flask uses as well, as
-        specified in the application's configuration. If it ever changes, all fields
-        encrypted with this key will become unreadable.
-
-        :return: The secret key.
-        """
-        return current_app.secret_key
-
-    @classmethod
-    def create(cls):
-        """Create a new AES engine with default configuration.
-
-        Convenience method to use the AES engine outside of an ORM context.
-
-        :return: The created AES engine.
-        """
-        engine = cls()
-
-        engine._update_key(cls.get_secret_key())
-        engine._set_padding_mechanism()
-
-        return engine
-
-    def decrypt(self, value):
-        """Try to decrypt the given value.
-
-        :param value: The value to decrypt.
-        :return: The decrypted value.
-        :raises KadiDecryptionKeyError: If the key used for decrypting the value is
-            invalid.
-        """
-        try:
-            return super().decrypt(value)
-        except ValueError as e:
-            raise KadiDecryptionKeyError from e
 
 
 metadata = MetaData(naming_convention=NAMING_CONVENTION)

@@ -21,8 +21,8 @@ from elasticsearch_dsl import tokenizer
 from flask import current_app
 
 import kadi.lib.constants as const
-from .elasticsearch import es
 from kadi.ext.db import db
+from kadi.ext.elasticsearch import es
 from kadi.lib.format import timestamp
 from kadi.lib.utils import as_list
 from kadi.lib.utils import get_class_by_name

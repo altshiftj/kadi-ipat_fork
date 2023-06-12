@@ -229,9 +229,6 @@ Search
 .. automodule:: kadi.lib.search.core
     :members:
 
-.. automodule:: kadi.lib.search.elasticsearch
-    :members:
-
 .. automodule:: kadi.lib.search.models
     :members:
     :exclude-members: query

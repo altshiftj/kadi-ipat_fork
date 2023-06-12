@@ -15,7 +15,6 @@ import pytest
 from flask import current_app
 from flask import json
 
-from kadi.ext.db import KadiAesEngine
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.config.core import get_user_config
 from kadi.lib.config.core import MISSING
@@ -24,6 +23,7 @@ from kadi.lib.config.core import remove_user_config
 from kadi.lib.config.core import set_sys_config
 from kadi.lib.config.core import set_user_config
 from kadi.lib.config.models import ConfigItem
+from kadi.lib.db import KadiAesEngine
 
 
 def test_config_item_update_or_create(dummy_user):

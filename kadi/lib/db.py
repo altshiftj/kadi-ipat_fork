@@ -23,11 +23,57 @@ from sqlalchemy.orm.properties import ColumnProperty
 from sqlalchemy.orm.properties import RelationshipProperty
 from sqlalchemy.schema import CheckConstraint
 from sqlalchemy.schema import Index
+from sqlalchemy_utils.types.encrypted.encrypted_type import AesEngine
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
+from kadi.lib.exceptions import KadiDecryptionKeyError
 from kadi.lib.utils import rgetattr
 from kadi.lib.utils import utcnow
+
+
+class KadiAesEngine(AesEngine):
+    """Custom AES engine for encrypting and decrypting database values."""
+
+    @staticmethod
+    def get_secret_key():
+        """Get the secret key to use for encryption.
+
+        Note that this secret key is the same ``SECRET_KEY`` Flask uses as well, as
+        specified in the application's configuration. If it ever changes, all values
+        encrypted with this key will become unreadable.
+
+        :return: The secret key.
+        """
+        return current_app.secret_key
+
+    @classmethod
+    def create(cls):
+        """Create a new AES engine with default configuration.
+
+        Convenience method to use the AES engine outside of an ORM context.
+
+        :return: The created AES engine.
+        """
+        engine = cls()
+
+        engine._update_key(cls.get_secret_key())
+        engine._set_padding_mechanism()
+
+        return engine
+
+    def decrypt(self, value):
+        """Try to decrypt the given value.
+
+        :param value: The value to decrypt.
+        :return: The decrypted value.
+        :raises KadiDecryptionKeyError: If the key used for decrypting the value is
+            invalid.
+        """
+        try:
+            return super().decrypt(value)
+        except ValueError as e:
+            raise KadiDecryptionKeyError from e
 
 
 class UTCDateTime(db.TypeDecorator):

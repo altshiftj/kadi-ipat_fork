@@ -26,8 +26,8 @@ from flask_migrate import upgrade
 import kadi.lib.constants as const
 from kadi.app import create_app
 from kadi.ext.db import db as database
+from kadi.ext.elasticsearch import Elasticsearch
 from kadi.lib.permissions.utils import initialize_system_role
-from kadi.lib.search.elasticsearch import Elasticsearch
 from kadi.lib.web import url_for
 
 

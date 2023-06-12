@@ -18,8 +18,8 @@ from flask_login import current_user
 from .models import ConfigItem
 from kadi.config import CONFIG_CLASSES
 from kadi.ext.db import db
-from kadi.ext.db import KadiAesEngine
 from kadi.lib.cache import memoize_request
+from kadi.lib.db import KadiAesEngine
 from kadi.lib.exceptions import KadiDecryptionKeyError
 from kadi.lib.utils import compact_json
 

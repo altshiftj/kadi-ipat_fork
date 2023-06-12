@@ -24,8 +24,8 @@ from sqlalchemy_utils.types.encrypted.encrypted_type import StringEncryptedType
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
-from kadi.ext.db import KadiAesEngine
 from kadi.lib.api.models import AccessTokenMixin
+from kadi.lib.db import KadiAesEngine
 from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import unique_constraint
 from kadi.lib.db import UTCDateTime

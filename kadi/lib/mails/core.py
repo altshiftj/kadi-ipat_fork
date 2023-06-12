@@ -38,7 +38,7 @@ def send_mail(
     configuration for the connection.
 
     :param subject: The subject of the email.
-    :param message: The plain text body of the email.
+    :param message: The plain text message of the email.
     :param to_addresses: A list of recipient addresses.
     :param from_address: (optional) The sender's email address. Defaults to the address
         set in ``MAIL_NO_REPLY`` in the current application's configuration.
@@ -52,7 +52,7 @@ def send_mail(
         guessed based on the given filename if omitted (i.e. set to ``None``).
     :param reply_to: (optional) A list of recipient addresses used in the "Reply-To"
         header when sending the email.
-    :param html_message: (optional) An HTML body of the email as alternative to the
+    :param html_message: (optional) An HTML message of the email as alternative to the
         plain text version.
     :param headers: (optional) A dictionary of additional headers to put on the message,
         mapping header names to their respective values.
@@ -65,8 +65,8 @@ def send_mail(
 
     with EmailBackend() as connection:
         mail = EmailMultiAlternatives(
-            subject,
-            message,
+            subject=subject,
+            body=message,
             to=to_addresses,
             from_email=from_address,
             cc=cc,
