@@ -25,14 +25,3 @@ boots, the following commands can be used:
 
     sudo systemctl enable elasticsearch.service
     sudo systemctl start elasticsearch.service
-
-.. note::
-    If the Elasticsearch service has trouble starting in time, try increasing the start
-    timeout from 90 seconds to 180 seconds:
-
-    .. code-block:: bash
-
-        sudo mkdir /etc/systemd/system/elasticsearch.service.d
-        echo -e "[Service]\nTimeoutStartSec=180" | sudo tee /etc/systemd/system/elasticsearch.service.d/startup-timeout.conf
-        sudo systemctl daemon-reload
-        sudo systemctl restart elasticsearch.service

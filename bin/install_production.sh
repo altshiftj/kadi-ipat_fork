@@ -115,18 +115,10 @@ ES_CONFIG_FILE="/etc/elasticsearch/elasticsearch.yml"
 
 if [[ ! $(grep "discovery.type: single-node" ${ES_CONFIG_FILE}) ]]; then
   echo -e "discovery.type: single-node\nxpack.security.enabled: false" | sudo tee -a ${ES_CONFIG_FILE}
-fi
-
-ES_SYSTEMD_DIR="/etc/systemd/system/elasticsearch.service.d"
-
-if [[ ! -f ${ES_SYSTEMD_DIR}/startup-timeout.conf ]]; then
-  mkdir ${ES_SYSTEMD_DIR}
-  echo -e "[Service]\nTimeoutStartSec=180" > ${ES_SYSTEMD_DIR}/startup-timeout.conf
 else
   echo "Elasticsearch is already configured."
 fi
 
-systemctl daemon-reload
 systemctl enable elasticsearch.service
 systemctl start elasticsearch.service
 
@@ -293,6 +285,7 @@ info "Restarting services..."
 
 systemctl restart apache2 kadi-uwsgi kadi-celery kadi-celerybeat
 echo "Restarted services."
+
 
 echo ""
 tput bold
