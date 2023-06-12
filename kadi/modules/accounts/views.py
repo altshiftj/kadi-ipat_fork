@@ -454,9 +454,22 @@ def view_resources(id):
             url_for("accounts.view_resources", id=user.new_user_id), code=301
         )
 
-    stats = None
+    usage_stats = None
 
     if user == current_user:
+        num_records = user.records.filter(
+            Record.state == RecordState.ACTIVE,
+        ).count()
+        num_collections = user.collections.filter(
+            Collection.state == CollectionState.ACTIVE,
+        ).count()
+        num_templates = user.templates.filter(
+            Template.state == TemplateState.ACTIVE,
+        ).count()
+        num_groups = user.groups.filter(
+            Group.state == GroupState.ACTIVE,
+        ).count()
+
         files_query = user.files.filter(File.state == FileState.ACTIVE)
         local_file_size = (
             files_query.filter(File.storage_type == const.STORAGE_TYPE_LOCAL)
@@ -472,26 +485,12 @@ def view_resources(id):
         if upload_user_quota is not None:
             local_file_size += f" / {filesize(upload_user_quota)}"
 
-        num_records = user.records.filter(
-            Record.state == RecordState.ACTIVE,
-        ).count()
-        num_collections = user.collections.filter(
-            Collection.state == CollectionState.ACTIVE,
-        ).count()
-        num_templates = user.templates.filter(
-            Template.state == TemplateState.ACTIVE,
-        ).count()
-        num_groups = user.groups.filter(
-            Group.state == GroupState.ACTIVE,
-        ).count()
-        num_files = files_query.count()
-
-        stats = {
+        usage_stats = {
             "num_records": format_number(num_records),
             "num_collections": format_number(num_collections),
             "num_templates": format_number(num_templates),
             "num_groups": format_number(num_groups),
-            "num_files": format_number(num_files),
+            "num_files": format_number(files_query.count()),
             "local_file_size": local_file_size,
         }
 
@@ -499,7 +498,7 @@ def view_resources(id):
         "accounts/view_resources.html",
         title=_("Resources"),
         user=user,
-        stats=stats,
+        usage_stats=usage_stats,
     )
 
 

@@ -6,6 +6,7 @@
 
 * Added a shortcut to directly edit record links via the respective overview
   page.
+* Added basic system information to the graphical sysadmin interface.
 
 **Changes**
 

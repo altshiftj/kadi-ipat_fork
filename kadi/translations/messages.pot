@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-05-24 09:59+0200\n"
+"POT-Creation-Date: 2023-06-12 10:20+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -398,6 +398,9 @@ msgstr ""
 
 #, python-format
 msgid "Cannot be used together with %(type)s."
+msgstr ""
+
+msgid "Celery status"
 msgstr ""
 
 msgid "Changes saved successfully."
@@ -794,6 +797,9 @@ msgid "Edit this record and its files."
 msgstr ""
 
 msgid "Edit this template."
+msgstr ""
+
+msgid "Elasticsearch status"
 msgstr ""
 
 msgid "Email"
@@ -1995,6 +2001,9 @@ msgid ""
 "listed in the following sections."
 msgstr ""
 
+msgid "Size of database"
+msgstr ""
+
 msgid "Size of locally stored files"
 msgstr ""
 
@@ -2039,6 +2048,9 @@ msgid "Sysadmin"
 msgstr ""
 
 msgid "Sysadmins only"
+msgstr ""
+
+msgid "System information"
 msgstr ""
 
 msgid "System role"
@@ -2416,6 +2428,9 @@ msgid "Unique identifier of this template."
 msgstr ""
 
 msgid "Unknown"
+msgstr ""
+
+msgid "Unreachable"
 msgstr ""
 
 msgid "Update available"

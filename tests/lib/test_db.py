@@ -24,6 +24,7 @@ from kadi.lib.db import escape_like
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.db import get_class_of_relationship
 from kadi.lib.db import get_column_type
+from kadi.lib.db import get_disk_space
 from kadi.lib.db import has_extension
 from kadi.lib.db import has_pending_revisions
 from kadi.lib.db import is_column
@@ -308,6 +309,11 @@ def test_escape_like(value, escape, expected):
 def test_has_extension(extension, result):
     """Test if checking for database extensions works correctly."""
     assert has_extension(extension) is result
+
+
+def test_get_disk_space():
+    """Test if retrieving the database size works correctly."""
+    assert get_disk_space() > 0
 
 
 def test_has_pending_revisions():

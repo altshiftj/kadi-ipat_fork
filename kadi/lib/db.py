@@ -517,23 +517,29 @@ def acquire_lock(obj):
 def has_extension(extension_name):
     """Check if a given database extension is installed.
 
-    Currently only supported for PostgreSQL databases.
-
     :param extension_name: The name of the extension.
-    :return: ``True`` if the extension is installed, ``False`` if the extension is not
-        installed or the database is not PostgreSQL.
+    :return: ``True`` if the extension is installed, ``False`` otherwise.
     """
-    if db.engine.name != "postgresql":
-        return False
+    return (
+        db.session.execute(
+            db.text("SELECT * FROM pg_extension WHERE extname=:extname"),
+            {"extname": extension_name},
+        ).first()
+        is not None
+    )
 
-    with db.engine.connect() as connection:
-        return (
-            connection.execute(
-                db.text("SELECT * FROM pg_extension WHERE extname=:extname"),
-                {"extname": extension_name},
-            ).first()
-            is not None
-        )
+
+def get_disk_space():
+    """Get the used disk space of the database.
+
+    :return: The disk space of the database in bytes.
+    """
+    return (
+        db.session.execute(
+            db.text(f"SELECT pg_database_size('{db.engine.url.database}')"),
+        ).scalar()
+        or 0
+    )
 
 
 def has_pending_revisions():

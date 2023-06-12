@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-05-24 09:59+0200\n"
+"POT-Creation-Date: 2023-06-12 10:20+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -492,6 +492,9 @@ msgstr "Kann jede Ressource verwalten."
 msgid "Cannot be used together with %(type)s."
 msgstr "Kann nicht zusammen mit diesem Typ verwendet werden."
 
+msgid "Celery status"
+msgstr "Celery-Status"
+
 msgid "Changes saved successfully."
 msgstr "Änderungen erfolgreich gespeichert."
 
@@ -951,6 +954,9 @@ msgstr "Diesen Record und seine Dateien bearbeiten."
 
 msgid "Edit this template."
 msgstr "Dieses Template bearbeiten."
+
+msgid "Elasticsearch status"
+msgstr "Elasticsearch-Status"
 
 msgid "Email"
 msgstr "E-Mail"
@@ -2319,6 +2325,9 @@ msgstr ""
 "Da die meisten Inhalte denen von Records ähnlich sind, werden in den "
 "folgenden Abschnitten nur die wichtigsten Unterschiede aufgeführt."
 
+msgid "Size of database"
+msgstr "Größe der Datenbank"
+
 msgid "Size of locally stored files"
 msgstr "Größe der lokal gespeicherten Dateien"
 
@@ -2369,6 +2378,9 @@ msgstr "Sysadmin"
 
 msgid "Sysadmins only"
 msgstr "Nur Sysadmins"
+
+msgid "System information"
+msgstr "Systeminformationen"
 
 msgid "System role"
 msgstr "Systemrolle"
@@ -2902,6 +2914,9 @@ msgstr "Eindeutiger Identifier dieses Templates."
 
 msgid "Unknown"
 msgstr "Unbekannt"
+
+msgid "Unreachable"
+msgstr "Nicht erreichbar"
 
 msgid "Update available"
 msgstr "Update verfügbar"
