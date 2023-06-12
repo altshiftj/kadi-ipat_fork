@@ -35,13 +35,8 @@ from kadi.plugins import hookimpl
 
 
 @hookimpl(tryfirst=True)
-def kadi_register_blueprints(app):
-    if app.config["WORKFLOW_FEATURES"]:
-        import kadi.modules.workflows.api  # pylint: disable=unused-import
-
-        app.register_blueprint(workflows_bp)
-
-    for blueprint in [
+def kadi_get_blueprints():
+    blueprints = [
         api_bp,
         accounts_bp,
         collections_bp,
@@ -51,8 +46,14 @@ def kadi_register_blueprints(app):
         settings_bp,
         sysadmin_bp,
         templates_bp,
-    ]:
-        app.register_blueprint(blueprint)
+    ]
+
+    if current_app.config["WORKFLOW_FEATURES"]:
+        import kadi.modules.workflows.api  # pylint: disable=unused-import
+
+        blueprints.append(workflows_bp)
+
+    return blueprints
 
 
 @hookimpl(tryfirst=True)

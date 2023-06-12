@@ -18,32 +18,36 @@ hookspec = HookspecMarker("kadi")
 
 
 @hookspec
-def kadi_register_blueprints(app):
-    """Hook for registering custom Flask blueprints.
+def kadi_get_blueprints():
+    """Hook for collecting custom Flask blueprints.
 
-    An example Flask blueprint may look like the following:
+    Each plugin can return a single blueprint or a list of blueprints, which will be
+    registered in the application. The definition of a custom blueprint may look like
+    the following:
 
     .. code-block:: python3
 
         from flask import Blueprint
 
         bp = Blueprint(
-            'my_plugin',
+            "my_plugin",
             __name__,
-            url_prefix='/my_plugin',
-            template_folder='templates',
-            static_folder='static',
+            url_prefix="/my_plugin",
+            template_folder="templates",
+            static_folder="static",
         )
 
-    The optional parameters of this example blueprint specify a custom URL prefix, a
-    folder for HTML templates and a folder for static files, respectively. The template
-    and static folders should be relative to the blueprint's root path. In this example,
-    static files will be accessible using the path ``/my_plugin/static/<filename>``.
+    Next to the unique name of the blueprint, which should preferably correspond to the
+    plugin name, the optional parameters of this blueprint specify a custom URL prefix,
+    a folder for HTML templates and a folder for static files, respectively. The
+    template and static folders should be relative to the blueprint's root path, while
+    static files will be accessible using the path ``/my_plugin/static/<filename>`` in
+    this example.
 
     Note that since API endpoints are handled a bit differently in the application, the
-    existing API blueprint (using ``api`` as name and ``/api`` as URL prefix) should be
-    used for custom API endpoints. An example on how to use it may look like the
-    following:
+    existing API blueprint, which uses ``api`` as name and ``/api`` as URL prefix,
+    should be preferred for custom API endpoints. An example on how to use it may look
+    like the following:
 
     .. code-block:: python3
 
@@ -53,30 +57,26 @@ def kadi_register_blueprints(app):
         @api_bp.get("/my_plugin/<my_endpoint>")
         def my_endpoint():
             return json_response(200)
-
-    :param app: The application object, which is used to register the blueprint via
-        its ``register_blueprint`` method.
     """
 
 
 @hookspec
 def kadi_get_scripts():
-    """Hook for collecting script URLs.
+    """Hook for collecting JavaScript sources.
 
-    Each plugin can return a string or a list of strings, each string representing the
-    full URL where the script can be loaded from. As only internal scripts can currently
-    be used, scripts should be loaded via a custom static route, which a plugin can
-    define by using :func:`kadi_register_blueprints`.
+    Each plugin can return a single string or a list of strings, each string
+    representing the full URL where the script can be loaded from. As only internal
+    scripts can currently be used, scripts should be loaded via a custom static route,
+    which a plugin can define by using :func:`kadi_get_blueprints`.
 
-    The scripts are inserted on every page by default, however, plugins may limit each
-    script to certain pages based on e.g. the current endpoint (``request.endpoint``) or
-    other requirements. In case no script should be inserted, the plugin has to return
-    ``None``.
+    Note that by default, the scripts are inserted on every page. Plugins may limit each
+    script to certain pages based on e.g. the current endpoint
+    (``flask.request.endpoint``) or other requirements. In cases where no script should
+    be inserted, the plugin has to return ``None``.
 
-    Note that the scripts are inserted into the HTML body right before the main template
-    content. An example of using this hook would be the registration of custom (global)
-    Vue.js components, which can be used in combination with a template such as the one
-    shown in :func:`kadi_get_preview_templates`:
+    An example of using this hook could be the registration of custom (global) Vue.js
+    components, which can be used in combination with a template such as the one shown
+    in :func:`kadi_get_preview_templates`:
 
     .. code-block:: js
 
@@ -87,7 +87,8 @@ def kadi_get_scripts():
                 data: String,
             },
             // Note the custom delimiters, which are used so they can coexist with
-            // Jinja's templating syntax when not using single file components.
+            // Jinja's templating syntax when not using single file components like in
+            // this case.
             template: `
                 <div>{$ data $}</div>
             `,
@@ -96,36 +97,26 @@ def kadi_get_scripts():
 
 
 @hookspec
-def kadi_register_capabilities():
-    """Hook for registering capabilities of a Kadi instance.
+def kadi_get_capabilities():
+    """Hook for collecting capabilities of the application.
 
-    A capability can be e.g. an installed external program or a database extension,
-    which may be a requirement for plugins or internal Kadi features to work.
+    A capability can for example be an installed external program or a database
+    extension, which may be a requirement for other plugins or functionality to work.
 
-    Either a single or a list of strings, uniquely representing the capabilities can be
-    returned. If the requirements for none of the capabilities are met, ``None`` can be
-    returned instead.
-    """
-
-
-@hookspec
-def kadi_get_storages():
-    """Experimental hook for collecting storage providers.
-
-    Either a single storage or a list of storages can be returned by each plugin. Each
-    storage must be a concrete instance of a class derived from :class:`.BaseStorage`
-    with a unique storage type.
+    Each plugin can return a single string or a list of strings, each string uniquely
+    representing the capabilities. If the requirements for none of the capabilities are
+    met, ``None`` can be returned instead.
     """
 
 
 @hookspec
 def kadi_get_translations_paths():
-    """Hook for collecting translation paths used for backend translations.
+    """Hook for collecting translations paths used for backend translations.
 
-    Each translation path must be absolute and needs to contain all configuration and
-    message catalog files required by the ``Babel``/``Flask-Babel`` Python libraries.
-    The Kadi CLI contains some utility commands to help with creating and managing these
-    files:
+    Each plugin has to return a single translations path which must be absolute and
+    needs to contain all configuration and message catalog files required by the
+    ``Babel``/``Flask-Babel`` Python libraries. The Kadi CLI contains some utility
+    commands to help with creating and managing these files:
 
     .. code-block:: bash
 
@@ -142,17 +133,17 @@ def kadi_get_translations_paths():
 def kadi_get_translations_bundles(locale):
     """Hook for collecting translations bundles used for frontend translations.
 
-    Each bundle should consist of a dictionary, mapping the texts to translate to their
-    corresponding translated values according to the given locale. This dictionary may
-    also be constructed by loading an external JSON file, containing the actual
-    translations.
+    Each plugin has to return a single translations bundle consisting of a dictionary
+    that maps the strings to translate to their corresponding translated values
+    according to the given locale. This dictionary may also be constructed by loading an
+    external JSON file, containing the actual translations.
 
     If a certain locale should be ignored, ``None`` can be returned instead. The same
     can be done to limit the translations to certain pages based on e.g. the current
     endpoint (``request.endpoint``) or other requirements.
 
-    The translations can then be used by calling the globally available ``$t`` function
-    with the corresponding text to translate:
+    The translations can then be used in the frontend by calling the globally available
+    ``$t`` function with the corresponding text to translate:
 
     .. code-block:: js
 
@@ -180,8 +171,8 @@ def kadi_get_licenses():
     """Hook for collecting custom licenses.
 
     All licenses have to be returned as a dictionary, mapping the unique name of a
-    license to another dictionary, containing its title and an optional url further
-    describing the license.
+    license to another dictionary, containing the title of the license and an optional
+    URL further describing it.
 
     An example dictionary may look like the following:
 
@@ -211,13 +202,13 @@ def kadi_get_preferences_config():
 
     Plugin preferences are shown in a separate tab on the user's preferences page. For
     adding a custom preferences tab, a plugin has to return a dictionary containing a
-    title, form and a callable returning a template.
+    title, form and a callable returning a template (so it can be rendered at runtime).
 
     The form needs to be an instance of a class derived from
-    :class:`.PluginConfigForm` containing the unique name of the plugin, while the
-    template returned by the callable should only contain the rendering of the form
-    fields, since the surrounding form element, including the CSRF input field and the
-    submit buttom, are added automatically.
+    :class:`.PluginConfigForm` containing the name of the plugin, while the template
+    returned by the callable should only contain the rendering of the form fields, since
+    the surrounding form element, including the CSRF input field and the submit button,
+    are added automatically.
 
     An example may look like the following:
 
@@ -249,7 +240,7 @@ def kadi_register_oauth2_providers(registry):
 
     Currently, only the authorization code grant type is supported. Each provider needs
     to register itself to the given registry provided by the ``Authlib`` Python library
-    using a unique name.
+    using a unique name, preferably by using the name of the plugin.
 
     Needs to be used together with :func:`kadi_get_oauth2_providers`.
 
@@ -271,8 +262,8 @@ def kadi_get_oauth2_providers():
     .. code-block:: python3
 
         {
-            "name": "my_provider",
-            "title": "My provider",
+            "name": "my_plugin",
+            "title": "My Provider",
             "website": "https://example.com",
             "description": "The (HTML) description of the OAuth2 provider.",
         }
@@ -296,7 +287,7 @@ def kadi_get_publication_providers(resource):
     .. code-block:: python3
 
         {
-            "name": "my_provider",
+            "name": "my_plugin",
             "description": "The (HTML) description of the publication provider.",
         }
 
@@ -314,7 +305,7 @@ def kadi_get_publication_form(provider, resource):
     Each plugin has to check the given provider and type of the given resource to decide
     whether it should return a form template or not, otherwise it has to return
     ``None``. The template should only contain the rendering of the form fields, since
-    the surrounding form element, including the CSRF input field and the submit buttom,
+    the surrounding form element, including the CSRF input field and the submit button,
     are added automatically.
 
     The request data obtained via the form will be passed into the
@@ -325,7 +316,8 @@ def kadi_get_publication_form(provider, resource):
     will stop after the first returned result that is not ``None``.
 
     :param provider: The unique name of the publication provider.
-    :param resource: The :class:`.Record` or :class:`.Collection` to eventually publish.
+    :param resource: The :class:`.Record` or :class:`.Collection` that will be
+        published.
     """
 
 
@@ -363,7 +355,7 @@ def kadi_get_custom_mimetype(file, base_mimetype):
 
     Each plugin has to check the given base MIME type and decide whether it should try
     determining a custom MIME type or not. Otherwise, it has to return ``None``. The
-    returned MIME type should only be based on the content a file actually contains.
+    returned MIME type should be based on the content a file actually contains.
 
     Can be used together with :func:`kadi_get_preview_data`. Note that the hook chain
     will stop after the first returned result that is not ``None``.
@@ -381,7 +373,7 @@ def kadi_get_preview_data(file):
     Each plugin has to check whether preview data should be returned for the given file,
     based on e.g. its storage type, size or MIME types, otherwise it has to return
     ``None``. The preview data must consist of a tuple containing the preview type and
-    the actual preview data used for rendering the preview later.
+    the actual preview data used for rendering the preview later on.
 
     Should be used together with :func:`kadi_get_preview_templates` and
     :func:`kadi_get_scripts`. Note that the hook chain will stop after the first
@@ -404,13 +396,13 @@ def kadi_get_preview_templates(file):
     .. code-block:: html
 
         <!-- Check the preview type first before rendering the component. -->
-        <div v-if="previewData.type === 'my_plugin_preview_type'">
+        <div v-if="previewData.type === 'my_preview_type'">
             <!-- Pass the preview data from the backend into the component. -->
-            <my-preview-component :data="previewData.data"></my-previewer-component>
+            <my-previewer-component :data="previewData.data"></my-previewer-component>
         </div>
 
     In order to actually register the custom component via JavaScript,
-    :func:`kadi_get_scripts` needs to be used. Should also be used together with
+    :func:`kadi_get_scripts` can to be used. Should also be used together with
     :func:`kadi_get_preview_data`.
 
     :param file: The :class:`.File` to get the preview of.
@@ -422,8 +414,8 @@ def kadi_post_resource_change(resource, user, created):
     """Hook to run operations after a resource was created or changed.
 
     Note that the hook is only executed after all changes have been persisted in the
-    database and the creation or change triggered the creation of a new revision of the
-    given resource. The type of the given resource can be used to react to specific
+    database and if the creation or change triggered the creation of a new revision of
+    the given resource. The type of the given resource can be used to react to specific
     changes, while the latest revision of the resource can be retrieved via
     ``resource.ordered_revisions.first()``.
 
@@ -480,4 +472,14 @@ def kadi_get_about_templates():
 
     The contents collected by this hook will be shown below the existing content on the
     about page.
+    """
+
+
+@hookspec
+def kadi_get_storages():
+    """Experimental hook for collecting storage providers.
+
+    Either a single storage or a list of storages can be returned by each plugin. Each
+    storage must be an instance of a class derived from :class:`.BaseStorage` with a
+    unique storage type.
     """

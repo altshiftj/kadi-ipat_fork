@@ -62,7 +62,7 @@ following:
     def kadi_example_plugin_hook():
         # Load the configuration of the "example" plugin, if necessary.
         config = get_plugin_config("example")
-        # Do something else.
+        # Validate the configuration or do something else with it.
 
 To see a list of all currently existing hook specifications, please refer to the
 :ref:`API reference <apiref-plugins-hooks>`.

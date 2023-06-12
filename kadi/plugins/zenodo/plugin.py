@@ -56,8 +56,8 @@ def _validate_plugin_config(plugin_config):
 
 
 @hookimpl
-def kadi_register_blueprints(app):
-    app.register_blueprint(bp)
+def kadi_get_blueprints():
+    return bp
 
 
 @hookimpl

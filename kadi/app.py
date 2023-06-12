@@ -347,13 +347,13 @@ def _init_celery(app):
 def _register_capabilities(app):
     capabilities = []
 
-    for capability in flatten_list(run_hook("kadi_register_capabilities")):
+    for capability in flatten_list(run_hook("kadi_get_capabilities")):
         if capability not in capabilities:
             capabilities.append(capability)
         else:
             warnings.warn(f"Capability '{capability}' is already registered.")
 
-    app.config["CAPABILITIES"].append(capabilities)
+    app.config["CAPABILITIES"] = capabilities
 
 
 def _register_storages(app):
@@ -397,8 +397,10 @@ def _init_app(app):
         _register_capabilities(app)
         _register_storages(app)
 
-        run_hook("kadi_register_blueprints", app=app)
         run_hook("kadi_register_oauth2_providers", registry=oauth_registry)
+
+        for bp in flatten_list(run_hook("kadi_get_blueprints")):
+            app.register_blueprint(bp)
 
     setup_revisions()
     init_auth_providers(app)

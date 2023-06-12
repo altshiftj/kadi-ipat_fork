@@ -66,10 +66,6 @@
         {% endfor %}
       </script>
 
-      {% for script in get_plugin_scripts() %}
-        <script src="{{ script }}"></script>
-      {% endfor %}
-
       <div class="container-fluid px-2 mb-4">
         <div class="form-row">
           <div class="col-xl-2 order-1 order-xl-1">
@@ -130,6 +126,10 @@
     </footer>
 
     {{ render_js("app/base.js") }}
+
+    {% for script in get_plugin_scripts() %}
+      <script src="{{ script }}"></script>
+    {% endfor %}
 
     {% block scripts %}
       {# As most pages use Vue, the script below is inserted into every page by default. #}

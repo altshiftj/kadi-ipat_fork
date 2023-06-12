@@ -14,6 +14,11 @@
   notes in the documentation.
 * Added a filter to select the types of export data to be included in the
   RO-Crate export.
+* Renamed the `kadi_register_blueprints` plugin hook to `kadi_get_blueprints`
+  and removed its parameter. Returned blueprints will now be registered
+  automatically by the application.
+* Renamed the `kadi_register_capabilities` plugin hook to
+  `kadi_get_capabilities`.
 
 **Fixes**
 

@@ -160,12 +160,12 @@ def influxdb_query(name, qparams):
 
 
 @hookimpl
-def kadi_register_blueprints(app):
-    app.register_blueprint(bp)
+def kadi_get_blueprints():
+    return bp
 
 
 @hookimpl
-def kadi_register_capabilities():
+def kadi_get_capabilities():
     return "influxdb"
 
 
