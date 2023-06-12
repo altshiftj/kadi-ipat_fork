@@ -19,7 +19,7 @@ installation instructions:
     source ${HOME}/venv/bin/activate # Activate the new virtual environment
     pip install wheel                # Install the wheel package
     pip install -U pip               # Make sure the newest version of pip is being used
-    pip install kadi[prod]           # Install Kadi again
+    pip install kadi                 # Install Kadi again
 
 When using server configuration files such as described in the installation instructions
 for Apache and/or uWSGI, some paths defined in these files referring to the installed

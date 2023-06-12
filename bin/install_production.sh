@@ -148,7 +148,7 @@ info "Installing Kadi..."
 
 kadi 'pip install wheel'
 kadi 'pip install -U pip'
-kadi 'pip install kadi[prod]'
+kadi 'pip install kadi'
 
 
 info "Setting up database user '${DB_USER}'..."

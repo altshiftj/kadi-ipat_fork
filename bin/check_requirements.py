@@ -10,7 +10,6 @@ import click
 REQUIREMENTS_FILES = [
     ("requirements.txt", "-"),
     ("requirements.dev.txt", "dev"),
-    ("requirements.prod.txt", "prod"),
 ]
 
 

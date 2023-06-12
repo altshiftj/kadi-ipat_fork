@@ -58,7 +58,6 @@ setup(
     install_requires=get_requirements("requirements.txt"),
     extras_require={
         "dev": get_requirements("requirements.dev.txt"),
-        "prod": get_requirements("requirements.prod.txt"),
     },
     entry_points={
         "console_scripts": [

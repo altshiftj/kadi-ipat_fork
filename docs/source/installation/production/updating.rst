@@ -53,7 +53,7 @@ Afterwards, the application can be updated:
 
     sudo su - kadi            # Switch to the kadi user
     pip install -U pip        # Make sure the newest version of pip is being used
-    pip install -U kadi[prod] # Update the application code
+    pip install -U kadi       # Update the application code
     kadi db upgrade           # Upgrade the database schema
 
 .. warning::
