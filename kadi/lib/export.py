@@ -138,7 +138,8 @@ class PDF(FPDF):
         for width, text, style in contents:
             self.set_font(style=style)
             num_lines = max(
-                num_lines, len(self.multi_cell(width, txt=text, split_only=True))
+                num_lines,
+                len(self.multi_cell(width, txt=text, dry_run=True, output="LINES")),
             )
 
         # Switch back to the original font style.

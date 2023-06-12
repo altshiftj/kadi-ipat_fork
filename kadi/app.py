@@ -196,7 +196,7 @@ def _init_config(app, config):
     # Map various renamed config keys to their new counterpart. These should probably be
     # marked as deprecated in the future, but for now we just allow both. Note that the
     # deprecated keys currently take precedence if specified.
-    for (new_key, old_key) in CONFIG_DEPRECATED:
+    for new_key, old_key in CONFIG_DEPRECATED:
         if old_key in app.config:
             app.config[new_key] = app.config[old_key]
 
