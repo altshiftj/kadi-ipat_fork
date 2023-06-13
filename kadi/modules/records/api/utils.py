@@ -31,19 +31,22 @@ def check_file_exists(record, filename):
 
     :param record: The record in which to search for the file name.
     :param filename: The name of the file to check.
-    :return: An error response, which includes the existing file as the ``file``
-        property, or ``None`` if the name does not exists.
+    :return: A tuple consisting of the error response and the file itself or (``None``,
+        ``None``) if the file does not exist already.
     """
     file = record.active_files.filter(File.name == filename).first()
 
     if file is not None:
-        return json_error_response(
-            409,
-            description=_("A file with that name already exists."),
-            file=FileSchema().dump(file),
+        return (
+            json_error_response(
+                409,
+                description=_("A file with that name already exists."),
+                file=FileSchema().dump(file),
+            ),
+            file,
         )
 
-    return None
+    return (None, None)
 
 
 def check_storage_compatibility(current_storage, new_storage):
@@ -53,7 +56,7 @@ def check_storage_compatibility(current_storage, new_storage):
     :param new_storage: The new storage a file should be stored in.
     :return: An error response or ``None`` if the two storages are compatible.
     """
-    if not current_storage.storage_type == new_storage.storage_type:
+    if current_storage.storage_type != new_storage.storage_type:
         return json_error_response(
             400,
             description=(

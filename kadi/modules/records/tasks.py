@@ -20,7 +20,7 @@ from .models import Record
 from .models import RecordState
 from .models import Upload
 from .models import UploadState
-from .uploads import merge_chunks
+from .uploads import merge_chunk_data
 from kadi.ext.celery import celery
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiChecksumMismatchError
@@ -44,7 +44,7 @@ def _merge_chunks_task(self, upload_id, **kwargs):
     file = None
 
     try:
-        file = merge_chunks(upload, task=task)
+        file = merge_chunk_data(upload, task=task)
 
         if file is not None:
             task.result = {"file": str(file.id)}
@@ -77,8 +77,8 @@ def _merge_chunks_task(self, upload_id, **kwargs):
 def start_merge_chunks_task(upload, user=None):
     """Merge the chunks of a local file upload in a background task.
 
-    Uses :func:`kadi.modules.records.files.merge_chunks`. The created task will be kept
-    in the database.
+    Uses :func:`kadi.modules.records.files.merge_chunk_data`. The created task will be
+    kept in the database.
 
     Note that this function issues one or more database commits.
 

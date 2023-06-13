@@ -23,7 +23,7 @@ from kadi.lib.utils import named_tuple
 from kadi.modules.accounts.providers.ldap import LDAPProvider
 from kadi.modules.accounts.providers.shib import ShibProvider
 from kadi.modules.records.core import purge_record
-from kadi.modules.records.uploads import merge_chunks
+from kadi.modules.records.uploads import merge_chunk_data
 
 
 @pytest.fixture(autouse=True)
@@ -153,7 +153,7 @@ def _merge_chunks_task(monkeypatch, db):
             state=TaskState.RUNNING,
         )
 
-        file = merge_chunks(upload, task=task)
+        file = merge_chunk_data(upload, task=task)
         task.result = {"file": str(file.id)}
 
         task.state = TaskState.SUCCESS

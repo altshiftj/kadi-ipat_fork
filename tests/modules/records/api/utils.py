@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from collections import OrderedDict
 from io import BytesIO
 
 import kadi.lib.constants as const
@@ -86,21 +85,17 @@ def upload_file(
     size = size if size is not None else len(file_data)
     checksum = checksum if checksum is not None else hash_value(file_data, alg="md5")
 
-    form_data = OrderedDict()
+    form_data = {
+        "replace_file": "true" if replace_file else "false",
+        "mimetype": mimetype,
+        "checksum": checksum,
+        "description": description,
+        "name": name,
+        "size": size,
+        "blob": (BytesIO(file_data), "file"),
+    }
 
     if storage_type is not None:
         form_data["storage_type"] = storage_type
-
-    form_data.update(
-        [
-            ("replace_file", str(replace_file)),
-            ("mimetype", mimetype),
-            ("checksum", checksum),
-            ("description", description),
-            ("name", name),
-            ("size", size),
-            ("blob", (BytesIO(file_data), "file")),
-        ]
-    )
 
     return client.post(endpoint, data=form_data, content_type=const.MIMETYPE_FORMDATA)

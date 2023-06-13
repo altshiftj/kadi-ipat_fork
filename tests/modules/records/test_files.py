@@ -34,7 +34,7 @@ from kadi.modules.records.models import FileState
 from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.models import Upload
 from kadi.modules.records.models import UploadState
-from kadi.modules.records.uploads import save_chunk
+from kadi.modules.records.uploads import save_chunk_data
 
 
 def test_update_file(dummy_file, dummy_record, dummy_user):
@@ -67,9 +67,7 @@ def test_remove_file(new_file, new_upload):
 
     file = new_file()
     upload = new_upload(file=file, size=len(file_data))
-    save_chunk(
-        upload=upload, file_object=BytesIO(file_data), index=0, size=len(file_data)
-    )
+    save_chunk_data(upload, 0, len(file_data), BytesIO(file_data))
     remove_file(file, delete_from_db=False)
 
     assert file.state == FileState.DELETED

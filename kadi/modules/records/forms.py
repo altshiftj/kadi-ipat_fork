@@ -20,6 +20,7 @@ from wtforms.validators import Length
 from wtforms.validators import NumberRange
 from wtforms.validators import ValidationError
 
+import kadi.lib.constants as const
 from .extras import ExtrasField
 from .models import Chunk
 from .models import File
@@ -27,6 +28,7 @@ from .models import FileState
 from .models import Record
 from .models import RecordLink
 from .models import RecordVisibility
+from .models import Upload
 from kadi.ext.db import db
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
@@ -34,6 +36,7 @@ from kadi.lib.conversion import none
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.format import filesize
+from kadi.lib.forms import BooleanField
 from kadi.lib.forms import check_duplicate_identifier
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
@@ -52,6 +55,7 @@ from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.resources.forms import RolesField
 from kadi.lib.resources.forms import TagsField
+from kadi.lib.storage.core import get_storage
 from kadi.lib.tags.models import Tag
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
@@ -428,6 +432,10 @@ class AddRolesForm(KadiForm):
         return False
 
 
+VALIDATION_MISSING_DATA = "Missing data for required field."
+VALIDATION_RANGE_GTE = "Must be greater than or equal to %(min)s."
+
+
 class ChunkForm(KadiForm):
     """A form for use in uploading file chunks.
 
@@ -443,32 +451,34 @@ class ChunkForm(KadiForm):
 
         csrf = False
 
-    checksum = StringField(
-        filters=[strip],
-        validators=[Length(max=File.Meta.check_constraints["name"]["length"]["max"])],
-    )
-
     index = IntegerField(
         validators=[
-            InputRequired(message="Missing data for required field."),
+            InputRequired(message=VALIDATION_MISSING_DATA),
             NumberRange(
                 min=Chunk.Meta.check_constraints["index"]["range"]["min"],
-                message="Must be greater than or equal to %(min)s.",
+                message=VALIDATION_RANGE_GTE,
             ),
         ]
     )
 
     size = IntegerField(
         validators=[
-            InputRequired(message="Missing data for required field."),
+            InputRequired(message=VALIDATION_MISSING_DATA),
             NumberRange(
                 min=Chunk.Meta.check_constraints["size"]["range"]["min"],
-                message="Must be greater than or equal to %(min)s.",
+                message=VALIDATION_RANGE_GTE,
             ),
         ],
     )
 
-    blob = FileField(validators=[DataRequired()])
+    blob = FileField(validators=[DataRequired(message=VALIDATION_MISSING_DATA)])
+
+    checksum = StringField(
+        filters=[strip],
+        validators=[
+            Length(max=Upload.Meta.check_constraints["checksum"]["length"]["max"])
+        ],
+    )
 
     def __init__(self, chunk_count, chunk_size, *args, **kwargs):
         self.chunk_count = chunk_count
@@ -487,6 +497,71 @@ class ChunkForm(KadiForm):
             raise ValidationError(
                 f"Maximum size exceeded ({filesize(self.chunk_size)})."
             )
+
+
+class DirectUploadForm(KadiForm):
+    """A form for use in directly uploading files.
+
+    Currently only used within the API.
+    """
+
+    class Meta:
+        """Container to store meta class attributes."""
+
+        csrf = False
+
+    name = StringField(
+        filters=[normalize],
+        validators=[
+            DataRequired(message=VALIDATION_MISSING_DATA),
+            Length(
+                max=Upload.Meta.check_constraints["name"]["length"]["max"],
+                message="Longer than maximum length %(max)s.",
+            ),
+        ],
+    )
+
+    size = IntegerField(
+        validators=[
+            InputRequired(message=VALIDATION_MISSING_DATA),
+            NumberRange(
+                min=Upload.Meta.check_constraints["size"]["range"]["min"],
+                message=VALIDATION_RANGE_GTE,
+            ),
+        ],
+    )
+
+    blob = FileField(validators=[DataRequired(message=VALIDATION_MISSING_DATA)])
+
+    description = StringField(
+        validators=[
+            Length(max=Upload.Meta.check_constraints["description"]["length"]["max"])
+        ]
+    )
+
+    mimetype = StringField(
+        filters=[lower, normalize],
+        validators=[
+            Length(max=Upload.Meta.check_constraints["mimetype"]["length"]["max"]),
+            validate_mimetype,
+        ],
+    )
+
+    checksum = StringField(
+        filters=[strip],
+        validators=[
+            Length(max=Upload.Meta.check_constraints["checksum"]["length"]["max"])
+        ],
+    )
+
+    storage_type = StringField(default=const.STORAGE_TYPE_LOCAL)
+
+    replace_file = BooleanField()
+
+    def validate_storage_type(self, storage_type):
+        # pylint: disable=missing-function-docstring
+        if not get_storage(storage_type.data):
+            raise ValidationError("Not a valid storage type.")
 
 
 class EditFileForm(KadiForm):

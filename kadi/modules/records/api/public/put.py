@@ -36,7 +36,7 @@ from kadi.modules.records.models import Upload
 from kadi.modules.records.models import UploadState
 from kadi.modules.records.models import UploadType
 from kadi.modules.records.schemas import UploadSchema
-from kadi.modules.records.uploads import save_chunk
+from kadi.modules.records.uploads import save_chunk_data
 
 
 @bp.put("/records/<int:record_id>/files/<uuid:file_id>")
@@ -68,6 +68,7 @@ def edit_file_data(record_id, file_id, schema):
     response = check_storage_compatibility(
         file.storage, get_storage(data["storage"]["storage_type"])
     )
+
     if response is not None:
         return response
 
@@ -108,13 +109,13 @@ def edit_file_data(record_id, file_id, schema):
 @scopes_required("record.update")
 @reqform(
     [
-        ("checksum", {"type": "String"}),
         ("index", {"type": "Integer", "required": True}),
         ("size", {"type": "Integer", "required": True}),
         ("blob", {"type": "File", "required": True}),
+        ("checksum", {"type": "String"}),
     ],
     description="The actual data and metadata of the chunk to upload. Indices start at"
-    " ``0`` for each file and need to be incremented in order of the file chunks.",
+    " ``0`` for each chunk.",
 )
 @status(200, "Return the updated upload.")
 @status(413, "An upload quota was exceeded.")
@@ -150,17 +151,18 @@ def upload_chunk(record_id, upload_id):
         return response
 
     try:
-        save_chunk(
-            upload=upload,
-            file_object=form.blob.data,
-            index=form.index.data,
-            size=form.size.data,
+        save_chunk_data(
+            upload,
+            form.index.data,
+            form.size.data,
+            form.blob.data,
             checksum=form.checksum.data,
         )
-        return json_response(200, UploadSchema().dump(upload))
     except (
         KadiFilesizeExceededError,
         KadiFilesizeMismatchError,
         KadiChecksumMismatchError,
     ) as e:
         return json_error_response(400, description=str(e))
+
+    return json_response(200, UploadSchema().dump(upload))

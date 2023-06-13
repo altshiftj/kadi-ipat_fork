@@ -129,9 +129,6 @@ Records
 .. automodule:: kadi.modules.records.schemas
     :members:
 
-.. automodule:: kadi.modules.records.streaming_uploads
-    :members:
-
 .. automodule:: kadi.modules.records.tasks
     :members:
 

@@ -12,11 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import current_app
-from flask import request
 from flask_login import current_user
 from flask_login import login_required
-from streaming_form_data import ParseFailedException
-from werkzeug.wsgi import make_line_iter
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
@@ -24,24 +21,29 @@ from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
-from kadi.lib.api.utils import check_max_content_length
 from kadi.lib.api.utils import reqform
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
+from kadi.lib.exceptions import KadiChecksumMismatchError
+from kadi.lib.exceptions import KadiFilesizeExceededError
+from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.schemas import GroupRoleSchema
 from kadi.lib.permissions.schemas import UserRoleSchema
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
+from kadi.lib.storage.core import get_storage
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
 from kadi.modules.records.api.utils import check_file_exists
+from kadi.modules.records.api.utils import check_storage_compatibility
 from kadi.modules.records.api.utils import check_upload_user_quota
 from kadi.modules.records.core import create_record
 from kadi.modules.records.core import restore_record as _restore_record
+from kadi.modules.records.forms import DirectUploadForm
 from kadi.modules.records.links import create_record_link
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordState
@@ -52,12 +54,9 @@ from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import RecordLinkSchema
 from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.records.schemas import UploadSchema
-from kadi.modules.records.streaming_uploads import check_required_fields_received
-from kadi.modules.records.streaming_uploads import create_streaming_parser
-from kadi.modules.records.streaming_uploads import StreamingContext
 from kadi.modules.records.tasks import start_merge_chunks_task
 from kadi.modules.records.tasks import start_purge_record_task
-from kadi.modules.records.uploads import delete_upload
+from kadi.modules.records.uploads import save_upload_data
 
 
 @bp.post("/records")
@@ -247,7 +246,7 @@ def new_upload(id, schema):
     record = Record.query.get_active_or_404(id)
     data = schema.load_or_400()
 
-    response = check_file_exists(record, data["name"])
+    response, _ = check_file_exists(record, data["name"])
 
     if response is not None:
         return response
@@ -342,60 +341,82 @@ def finish_upload(record_id, upload_id):
 )
 @reqform(
     [
-        ("storage_type", {"type": "String", "default": const.STORAGE_TYPE_LOCAL}),
-        ("replace_file", {"type": "Boolean", "default": "false"}),
-        ("mimetype", {"type": "String"}),
-        ("checksum", {"type": "String"}),
-        ("description", {"type": "String"}),
         ("name", {"type": "String", "required": True}),
         ("size", {"type": "Integer", "required": True}),
         ("blob", {"type": "File", "required": True}),
+        ("description", {"type": "String"}),
+        ("mimetype", {"type": "String"}),
+        ("checksum", {"type": "String"}),
+        ("storage_type", {"type": "String", "default": const.STORAGE_TYPE_LOCAL}),
+        ("replace_file", {"type": "Boolean", "default": "false"}),
     ],
-    description="The actual metadata and data of the file to upload. Since the data is"
-    " streamed, the order of the required fields must match the order in the"
-    " description. Optional fields should be at the beginning, but can be in any"
-    " order.",
+    description="The actual metadata and data of the file to upload.",
 )
 def upload_file(id):
     """Directly upload a file to the record specified by the given *id*.
 
     This endpoint can be used to directly upload files smaller than the configured
     ``UPLOAD_CHUNKED_BOUNDARY`` (which defaults to 50 MB), but it does not support
-    resumable uploads. Note that compared to chunked uploads, this endpoint can also be
-    used to directly update the data of existing files.
+    resumable uploads. Note that compared to chunked uploads, this endpoint can
+    currently also be used to directly update the data of existing files.
     """
-    check_max_content_length()
-
     record = Record.query.get_active_or_404(id)
-    streaming_context = StreamingContext(record)
+    form = DirectUploadForm()
 
-    try:
-        parser = create_streaming_parser(request.headers, streaming_context)
+    if not form.validate():
+        return json_error_response(400, errors=form.errors)
 
-        for chunk in make_line_iter(request.stream):
-            parser.data_received(chunk)
+    mimetype = form.mimetype.data
+    description = form.description.data
+    storage = get_storage(form.storage_type.data)
 
-    except Exception as e:
-        # Make sure to explicitely exhaust the stream when using the development server.
-        if current_app.environment == const.ENV_DEVELOPMENT:
-            request.stream.exhaust()
+    response, file = check_file_exists(record, form.name.data)
 
-        db.session.rollback()
+    if file is not None:
+        if not form.replace_file.data:
+            return response
 
-        if streaming_context.upload is not None:
-            delete_upload(streaming_context.upload)
-            db.session.commit()
+        response = check_storage_compatibility(file.storage, storage)
 
-        if isinstance(e, ParseFailedException):
-            return json_error_response(400)
+        if response is not None:
+            return response
 
-        raise
+        # If no MIME type or description were provided, take the ones from the previous
+        # file.
+        mimetype = file.mimetype if mimetype is None else mimetype
+        description = file.description if description is None else description
 
-    # Check again if all required fields are received, since the parser can not catch a
-    # missing field if the field is expected at the end.
-    response = check_required_fields_received(streaming_context)
+    # If the upload replaces a file, the quota check needs to take this into account.
+    filesize = file.size if file is not None else 0
+    response = check_upload_user_quota(additional_size=form.size.data - filesize)
 
     if response is not None:
         return response
 
-    return json_response(201, FileSchema().dump(streaming_context.file))
+    upload = Upload.create(
+        creator=current_user,
+        record=record,
+        file=file,
+        storage=storage,
+        upload_type=UploadType.DIRECT,
+        name=form.name.data,
+        size=form.size.data,
+        checksum=form.checksum.data,
+        description=description if description is not None else "",
+        mimetype=mimetype if mimetype is not None else const.MIMETYPE_BINARY,
+    )
+    db.session.commit()
+
+    try:
+        file = save_upload_data(upload, form.blob.data)
+    except (
+        KadiFilesizeExceededError,
+        KadiFilesizeMismatchError,
+        KadiChecksumMismatchError,
+    ) as e:
+        return json_error_response(400, description=str(e))
+
+    if file is None:
+        return json_response(400, "Error creating or updating file.")
+
+    return json_response(201, FileSchema().dump(file))
