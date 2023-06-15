@@ -62,16 +62,12 @@ if [[ ${EUID} > 0 ]]; then
 fi
 
 
-info "Updating list of available packages..."
-
-apt update
-
-
 info "Adding the Elasticsearch repository..."
 
 ES_SOURCE_LIST="/etc/apt/sources.list.d/elastic-7.x.list"
 
 if [[ ! -f ${ES_SOURCE_LIST} ]]; then
+  apt update
   apt install -y wget apt-transport-https gnupg
   wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo gpg --dearmor -o /usr/share/keyrings/elasticsearch-keyring.gpg
   echo "deb [signed-by=/usr/share/keyrings/elasticsearch-keyring.gpg] https://artifacts.elastic.co/packages/7.x/apt stable main" >> ${ES_SOURCE_LIST}
@@ -83,6 +79,7 @@ fi
 
 info "Installing dependencies..."
 
+apt update
 apt install -y libmagic1 build-essential python3-dev python3-venv libpq-dev libpcre3-dev openssl python3 postgresql \
                redis-server elasticsearch apache2 libapache2-mod-proxy-uwsgi libapache2-mod-xsendfile
 
