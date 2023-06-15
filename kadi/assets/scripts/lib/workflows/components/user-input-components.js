@@ -28,7 +28,12 @@ const userInputText = new BuiltinComponent(
   'UserInputText',
   type,
   menu,
-  [commonInputs.dep, promptInput, {...commonDefaultParams, socket: sockets.str}],
+  [
+    commonInputs.dep,
+    promptInput,
+    {...commonDefaultParams, socket: sockets.str},
+    {key: 'multiline', title: 'Multiline', socket: sockets.bool},
+  ],
   [commonOutputs.dep, {...commonValueParams, socket: sockets.str}],
 );
 
