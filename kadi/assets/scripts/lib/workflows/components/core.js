@@ -71,13 +71,15 @@ class BaseComponent extends Rete.Component {
   }
 
   static makeInput(inputData) {
-    const input = new Rete.Input(inputData.key, inputData.title, inputData.socket, inputData.multi || false);
+    const title = inputData.title || kadi.utils.capitalize(inputData.key);
+    const input = new Rete.Input(inputData.key, title, inputData.socket, inputData.multi || false);
     input.required = inputData.required || false;
     return input;
   }
 
   static makeOutput(outputData) {
-    return new Rete.Output(outputData.key, outputData.title, outputData.socket, outputData.multi || false);
+    const title = outputData.title || kadi.utils.capitalize(outputData.key);
+    return new Rete.Output(outputData.key, title, outputData.socket, outputData.multi || false);
   }
 
   /* eslint-disable class-methods-use-this */

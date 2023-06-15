@@ -24,11 +24,7 @@ const variable = new BuiltinComponent(
   'Variable',
   type,
   menu,
-  [
-    commonInputs.dep,
-    {key: 'name', title: 'Name', socket: sockets.str},
-    {key: 'value', title: 'Value', socket: sockets.str},
-  ],
+  [commonInputs.dep, {key: 'name', socket: sockets.str}, {key: 'value', socket: sockets.str}],
   [commonOutputs.dep],
 );
 
@@ -38,8 +34,8 @@ const variableList = new BuiltinComponent(
   menu,
   [
     commonInputs.dep,
-    {key: 'names', title: 'Names', socket: sockets.str},
-    {key: 'values', title: 'Values', socket: sockets.str},
+    {key: 'names', socket: sockets.str},
+    {key: 'values', socket: sockets.str},
     {key: 'delimiter', title: 'Delimiter [;]', socket: sockets.str},
   ],
   [commonOutputs.dep],
@@ -61,14 +57,11 @@ const ifBranch = new BuiltinComponent(
   'IfBranch',
   type,
   menu,
-  [
-    commonInputs.dep,
-    {key: 'condition', title: 'Condition', socket: sockets.bool},
-  ],
+  [commonInputs.dep, {key: 'condition', socket: sockets.bool}],
   [
     commonOutputs.dep,
-    {key: 'true', title: 'True', socket: sockets.dep, multi: true},
-    {key: 'false', title: 'False', socket: sockets.dep, multi: true},
+    {key: 'true', socket: sockets.dep, multi: true},
+    {key: 'false', socket: sockets.dep, multi: true},
   ],
 );
 
@@ -78,7 +71,7 @@ const loop = new BuiltinComponent(
   menu,
   [
     commonInputs.dep,
-    {key: 'condition', title: 'Condition', socket: sockets.bool},
+    {key: 'condition', socket: sockets.bool},
     {key: 'startIndex', title: 'Start Index [0]', socket: sockets.int},
     {key: 'endIndex', title: 'End Index', socket: sockets.int},
     {key: 'step', title: 'Step [1]', socket: sockets.int},
@@ -86,8 +79,8 @@ const loop = new BuiltinComponent(
   ],
   [
     commonOutputs.dep,
-    {key: 'loop', title: 'Loop', socket: sockets.dep, multi: true},
-    {key: 'index', title: 'Index', socket: sockets.int, multi: true},
+    {key: 'loop', socket: sockets.dep, multi: true},
+    {key: 'index', socket: sockets.int, multi: true},
   ],
 );
 
@@ -98,7 +91,7 @@ class BranchComponent extends BuiltinComponent {
       'BranchSelect',
       type,
       menu,
-      [commonInputs.dep, {key: 'selected', title: 'Selected', socket: sockets.int}],
+      [commonInputs.dep, {key: 'selected', socket: sockets.int}],
       [commonOutputs.dep],
     );
   }

@@ -31,7 +31,7 @@ const userOutputWebView = new BuiltinComponent(
   menu,
   [
     commonInputs.dep,
-    {key: 'description', title: 'Description', socket: sockets.str},
+    {key: 'description', socket: sockets.str},
     {key: 'url', title: 'URL', socket: sockets.str},
   ],
   [commonOutputs.dep],

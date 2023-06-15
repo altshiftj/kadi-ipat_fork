@@ -36,7 +36,7 @@ class FileOutputComponent extends BuiltinComponent {
       [
         commonInputs.dep,
         {key: 'path', title: 'File Path', socket: sockets.str},
-        {key: 'append', title: 'Append', socket: sockets.bool},
+        {key: 'append', socket: sockets.bool},
         commonInputs.pipe,
       ],
       [commonOutputs.dep],

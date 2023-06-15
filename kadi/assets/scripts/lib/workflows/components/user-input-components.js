@@ -20,9 +20,9 @@ import PortControl from 'scripts/lib/workflows/controls/port-control';
 const type = 'user-input';
 const menu = 'User Input';
 
-const promptInput = {key: 'prompt', title: 'Prompt', socket: sockets.str};
-const commonDefaultParams = {key: 'default', title: 'Default'};
-const commonValueParams = {key: 'value', title: 'Value', multi: true};
+const promptInput = {key: 'prompt', socket: sockets.str};
+const commonDefaultParams = {key: 'default'};
+const commonValueParams = {key: 'value', multi: true};
 
 const userInputText = new BuiltinComponent(
   'UserInputText',
@@ -32,7 +32,7 @@ const userInputText = new BuiltinComponent(
     commonInputs.dep,
     promptInput,
     {...commonDefaultParams, socket: sockets.str},
-    {key: 'multiline', title: 'Multiline', socket: sockets.bool},
+    {key: 'multiline', socket: sockets.bool},
   ],
   [commonOutputs.dep, {...commonValueParams, socket: sockets.str}],
 );
@@ -76,7 +76,7 @@ const userInputSelect = new BuiltinComponent(
   [
     commonInputs.dep,
     promptInput,
-    {key: 'values', title: 'Values', socket: sockets.str},
+    {key: 'values', socket: sockets.str},
     {...commonDefaultParams, socket: sockets.str},
     {key: 'delimiter', title: 'Delimiter [,]', socket: sockets.str},
   ],
@@ -90,10 +90,10 @@ const userInputSelectBoundingBox = new BuiltinComponent(
   [commonInputs.dep, promptInput, {key: 'imagePath', title: 'Image Path', socket: sockets.str}],
   [
     commonOutputs.dep,
-    {key: 'x', title: 'X', socket: sockets.int, multi: true},
-    {key: 'y', title: 'Y', socket: sockets.int, multi: true},
-    {key: 'width', title: 'Width', socket: sockets.int, multi: true},
-    {key: 'height', title: 'Height', socket: sockets.int, multi: true},
+    {key: 'x', socket: sockets.int, multi: true},
+    {key: 'y', socket: sockets.int, multi: true},
+    {key: 'width', socket: sockets.int, multi: true},
+    {key: 'height', socket: sockets.int, multi: true},
   ],
 );
 
@@ -133,8 +133,8 @@ class ChooseComponent extends BuiltinComponent {
       [commonInputs.dep, promptInput, {...commonDefaultParams, socket: sockets.int}],
       [
         commonOutputs.dep,
-        {key: 'selected', title: 'Selected', socket: sockets.int, multi: true},
-        {key: 'value', title: 'Value', socket: sockets.str, multi: true},
+        {key: 'selected', socket: sockets.int, multi: true},
+        {key: 'value', socket: sockets.str, multi: true},
       ],
     );
   }
