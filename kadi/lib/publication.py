@@ -166,7 +166,7 @@ def publish_resource(provider, resource, form_data=None, user=None, task=None):
         db.session.rollback()
         return False, _("The provider failed with an unexpected error.")
 
-    if result is None or not isinstance(result, tuple) or len(result) < 2:
+    if not isinstance(result, tuple) or len(result) < 2:
         return False, _("The provider is configured incorrectly.")
 
     if task is not None and result[0]:
