@@ -13,7 +13,6 @@
 # limitations under the License.
 # pylint: disable=missing-function-docstring
 import os
-from functools import reduce
 
 from authlib.common.urls import add_params_to_qs
 from flask import Blueprint
@@ -24,20 +23,15 @@ from werkzeug.datastructures import MultiDict
 
 from . import DEFAULT_URL
 from . import PLUGIN_NAME
-from .utils import CollectionZenodoForm
-from .utils import FileStreamGenerator
-from .utils import RecordZenodoForm
 from .utils import UploadCanceledException
-from .utils import ZipStreamGenerator
+from .utils import UploadStream
+from .utils import ZenodoForm
 from kadi.lib.conversion import markdown_to_html
-from kadi.lib.licenses.utils import get_builtin_licenses
 from kadi.lib.resources.utils import get_linked_resources
-from kadi.modules.records.export import get_record_export_data
 from kadi.plugins import const
-from kadi.plugins import db
+from kadi.plugins import get_builtin_licenses
 from kadi.plugins import get_plugin_config
 from kadi.plugins import hookimpl
-from kadi.plugins import open_file
 from kadi.plugins import Record
 
 
@@ -125,10 +119,7 @@ def kadi_get_oauth2_providers():
 def kadi_get_publication_providers(resource):
     return {
         "name": PLUGIN_NAME,
-        "description": render_template(
-            "zenodo/description_publication.html",
-            resource_type=resource.__class__.__tablename__,
-        ),
+        "description": render_template("zenodo/description_publication.html"),
     }
 
 
@@ -137,11 +128,7 @@ def kadi_get_publication_form(provider, resource):
     if provider != PLUGIN_NAME:
         return None
 
-    if isinstance(resource, Record):
-        form = RecordZenodoForm()
-    else:
-        form = CollectionZenodoForm()
-
+    form = ZenodoForm()
     return render_template("zenodo/publication_form.html", form=form, resource=resource)
 
 
@@ -174,11 +161,6 @@ def _make_error_template(message=None, response=None):
     return render_template("zenodo/upload_error.html", message=message, status=status)
 
 
-def _upload_error(response, deposit, client, token):
-    _delete_deposit(deposit, client, token)
-    return False, _make_error_template(response=response)
-
-
 @hookimpl
 def kadi_publish_resource(provider, resource, form_data, user, client, token, task):
     if provider != PLUGIN_NAME:
@@ -201,8 +183,6 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
     }
 
     if isinstance(resource, Record):
-        form = RecordZenodoForm(formdata=MultiDict(form_data))
-
         # If applicable, add the existing license of a record, as long as it is a
         # built-in license, as these are the only ones Zenodo supports.
         if resource.license:
@@ -210,21 +190,13 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
 
             if resource.license.name in builtin_licenses:
                 json_data["metadata"]["license"] = resource.license.name
-    else:
-        form = CollectionZenodoForm(formdata=MultiDict(form_data))
+
+    form = ZenodoForm(formdata=MultiDict(form_data))
 
     if not form.validate():
         return False, render_template("zenodo/validation_error.html", form=form)
 
     deposit = None
-    export_types = []
-
-    if form.export_type.data:
-        export_types = (
-            [form.export_type.data]
-            if form.export_type.data != "both"
-            else ["json", "pdf"]
-        )
 
     try:
         # Create a new deposit using the JSON metadata, which we can then use for
@@ -237,97 +209,21 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
         deposit = response.json()
         bucket_url = deposit["links"]["bucket"]
 
-        # Package the uploaded data. For records, a single ZIP archive is created
-        # containing all files and exported data. For collections, a single ZIP archive
-        # is created containing a folder for each record with the same data as for
-        # record uploads.
-        if form.package_data.data:
-            if isinstance(resource, Record):
-                records = resource
-            else:
-                records = get_linked_resources(Record, resource.records, user=user)
-
-            stream = ZipStreamGenerator(
-                records, export_types, form.export_filter.data, user, task
-            )
-            response = client.put(
-                f"{bucket_url}/{resource.identifier}.zip", token=token, data=stream
-            )
-
-            if response.status_code != 200:
-                return _upload_error(response, deposit, client, token)
-
-        # Do not package the uploaded data. For records, all files and exported data are
-        # uploaded individually. For collections, a ZIP archive is created for each
-        # record containing all files and exported data of the record.
+        if isinstance(resource, Record):
+            records = resource
         else:
-            if isinstance(resource, Record):
-                num_files = resource.active_files.count()
+            records = get_linked_resources(Record, resource.records, user=user)
 
-                for index, file in enumerate(resource.active_files):
-                    # Ignore empty files.
-                    if file.size == 0:
-                        continue
+        stream = UploadStream(
+            records, resource.identifier, form.export_filter.data, user, task=task
+        )
+        response = client.put(
+            f"{bucket_url}/{resource.identifier}.zip", token=token, data=stream
+        )
 
-                    with open_file(file) as f:
-                        stream = FileStreamGenerator(f, file.size, task)
-                        response = client.put(
-                            f"{bucket_url}/{file.name}", token=token, data=stream
-                        )
-
-                        if response.status_code != 200:
-                            return _upload_error(response, deposit, client, token)
-
-                        if task is not None:
-                            # This is not nearly as accurate as using the size of each
-                            # file (and does not include potential export data), but it
-                            # should suffice for rough progress indication.
-                            task.update_progress((index + 1) / num_files * 100)
-                            db.session.commit()
-
-                for export_type in export_types:
-                    export_data = get_record_export_data(
-                        resource,
-                        export_type,
-                        export_filter=form.export_filter.data,
-                        user=user,
-                    )
-                    response = client.put(
-                        f"{bucket_url}/{resource.identifier}.{export_type}",
-                        token=token,
-                        data=export_data,
-                    )
-
-                    if response.status_code != 200:
-                        return _upload_error(response, deposit, client, token)
-            else:
-                streams = []
-                records = get_linked_resources(Record, resource.records, user=user)
-
-                for record in records:
-                    stream = ZipStreamGenerator(
-                        record,
-                        export_types,
-                        form.export_filter.data,
-                        user,
-                        task,
-                        update_task=False,
-                    )
-                    streams.append((record.identifier, stream))
-
-                total_size = reduce(lambda a, b: a + len(b[1]), streams, 0)
-
-                for identifier, stream in streams:
-                    response = client.put(
-                        f"{bucket_url}/{identifier}.zip", token=token, data=stream
-                    )
-
-                    if response.status_code != 200:
-                        return _upload_error(response, deposit, client, token)
-
-                    if task is not None:
-                        task.update_progress(len(stream) / total_size * 100)
-                        db.session.commit()
+        if response.status_code != 200:
+            _delete_deposit(deposit, client, token)
+            return False, _make_error_template(response=response)
 
     except UploadCanceledException:
         _delete_deposit(deposit, client, token)

@@ -21,6 +21,8 @@
   automatically by the application.
 * Renamed the `kadi_register_capabilities` plugin hook to
   `kadi_get_capabilities`.
+* Changed the Zenodo publication functionality to use RO-Crates for both
+  records and collections in order to increase interoperability.
 
 **Fixes**
 
