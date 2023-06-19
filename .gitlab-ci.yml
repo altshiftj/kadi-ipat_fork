@@ -5,7 +5,7 @@ variables:
   POSTGRES_HOST_AUTH_METHOD: trust
 
 default:
-  image: python:3.10-bullseye
+  image: python:3.11-bullseye
   before_script:
     # Use the development environment when using the Kadi CLI.
     - export KADI_ENV=development
@@ -29,14 +29,14 @@ pre-commit:
   tags:
     - docker
   script:
-    - tox -e pre-commit
+    - tox run -e pre-commit
 
 pylint:
   stage: pre
   tags:
     - docker
   script:
-    - tox -e pylint
+    - tox run -e pylint
 
 check-db:
   stage: pre
@@ -45,7 +45,7 @@ check-db:
   services:
     - postgres:15
   script:
-    - tox -e check-db
+    - tox run -e check-db
 
 npm-audit:
   stage: pre
@@ -55,17 +55,6 @@ npm-audit:
   script:
     - npm run audit
 
-test-py37:
-  stage: test
-  tags:
-    - docker
-  image: python:3.7-bullseye
-  services:
-    - postgres:15
-  script:
-    - tox -e py37
-  coverage: '/TOTAL.*\s+(\d+%)/'
-
 test-py38:
   stage: test
   tags:
@@ -74,7 +63,7 @@ test-py38:
   services:
     - postgres:15
   script:
-    - tox -e py38
+    - tox run -e py38
   coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-py39:
@@ -85,17 +74,28 @@ test-py39:
   services:
     - postgres:15
   script:
-    - tox -e py39
+    - tox run -e py39
   coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-py310:
   stage: test
   tags:
     - docker
+  image: python:3.10-bullseye
   services:
     - postgres:15
   script:
-    - tox -e py310
+    - tox run -e py310
+  coverage: '/TOTAL.*\s+(\d+%)/'
+
+test-py311:
+  stage: test
+  tags:
+    - docker
+  services:
+    - postgres:15
+  script:
+    - tox run -e py311
   coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-i18n:
@@ -103,7 +103,7 @@ test-i18n:
   tags:
     - docker
   script:
-    - tox -e i18n
+    - tox run -e i18n
 
 test-assets:
   stage: test
@@ -118,7 +118,7 @@ test-docs:
   tags:
     - docker
   script:
-    - tox -e docs
+    - tox run -e docs
 
 release-pypi:
   stage: deploy

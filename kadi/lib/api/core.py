@@ -90,27 +90,21 @@ def get_access_token():
     :return: An access token object or ``None`` if no valid token can be found or no
         request context currently exists.
     """
-    if has_request_context():
-        auth_header = request.headers.get("Authorization")
+    if (
+        has_request_context()
+        and request.authorization is not None
+        and request.authorization.type == "bearer"
+    ):
+        token = request.authorization.token
 
-        if not auth_header:
-            return None
-
-        parts = auth_header.split()
-
-        if len(parts) == 2 and parts[0].lower() == "bearer":
-            token = parts[1]
-
-            if token.startswith(const.ACCESS_TOKEN_PREFIX_PAT):
-                return PersonalToken.get_by_token(token)
-
-            if token.startswith(const.ACCESS_TOKEN_PREFIX_OAUTH):
-                return OAuth2ServerToken.get_by_access_token(token)
-
-            # Fall back to personal tokens. This also makes us stay backwards-compatible
-            # with personal tokens without a prefix. For OAuth2 tokens this also means
-            # that the prefix is required.
+        if token.startswith(const.ACCESS_TOKEN_PREFIX_PAT):
             return PersonalToken.get_by_token(token)
+
+        if token.startswith(const.ACCESS_TOKEN_PREFIX_OAUTH):
+            return OAuth2ServerToken.get_by_access_token(token)
+
+        # Fall back to personal tokens, since these used to not include a prefix.
+        return PersonalToken.get_by_token(token)
 
     return None
 

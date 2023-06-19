@@ -25,7 +25,7 @@ def _app_limits():
     return current_app.config["RATELIMIT_ANONYMOUS_USER"]
 
 
-limiter = Limiter(application_limits=[_app_limits], key_func=get_remote_address)
+limiter = Limiter(get_remote_address, application_limits=[_app_limits])
 
 
 @limiter.request_filter

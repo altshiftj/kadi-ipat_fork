@@ -18,7 +18,6 @@ import kadi.lib.constants as const
 from kadi.lib.web import make_next_url
 from tests.utils import check_api_response
 from tests.utils import check_view_response
-from tests.utils import get_cookie
 
 
 @pytest.mark.parametrize(
@@ -81,25 +80,23 @@ def test_after_app_request_locale_cookie(client):
     locale_cookie_name = current_app.config["LOCALE_COOKIE_NAME"]
 
     for locale in const.LOCALES:
-        client.cookie_jar.clear()
-
         # Set the initial locale cookie.
         client.get("/")
-        cookie = get_cookie(client, locale_cookie_name)
+        cookie = client.get_cookie(locale_cookie_name)
 
         assert cookie
         assert cookie.value == const.LOCALE_DEFAULT
 
         # Set the locale cookie using the request argument.
         client.get(f"/?locale={locale}")
-        cookie = get_cookie(client, locale_cookie_name)
+        cookie = client.get_cookie(locale_cookie_name)
 
         assert cookie
         assert cookie.value == locale
 
         # Set the previous locale cookie.
         client.get("/")
-        cookie = get_cookie(client, locale_cookie_name)
+        cookie = client.get_cookie(locale_cookie_name)
 
         assert cookie
         assert cookie.value == locale

@@ -24,7 +24,6 @@ from .validation import validate_iri as _validate_iri
 from .validation import validate_uuid
 from .validation import validator
 from kadi.lib.api.core import json_error_response
-from kadi.lib.api.utils import check_max_content_length
 from kadi.lib.api.utils import is_internal_api_request
 from kadi.lib.validation import validate_mimetype as _validate_mimetype
 
@@ -50,20 +49,18 @@ class KadiSchema(Schema):
         """Try to deserialize the given input.
 
         Will try to deserialize/load the given input data using the schemas ``load``
-        method. If the validation fails, automatically abort the current request with
-        status code 400 and a corresponding error response as JSON.
+        method. If the validation fails or if the input is no valid JSON data in the
+        first place, automatically abort the current request with status code 400 and a
+        corresponding error response as JSON.
 
         :param data: (optional) The input to deserialize. Defaults to the JSON body of
             the current request.
         :return: The deserialized input.
         """
-        check_max_content_length()
-
         try:
             # Always try to parse the data, even if no correct "Content-Type" header is
             # set, which makes handling JSON data more consistent with other content
-            # types and also ensures that the input stream is always consumed (even if
-            # that should only matter when using the development server).
+            # types.
             data = data if data is not None else request.get_json(force=True)
         except BadRequest as e:
             abort(json_error_response(400, description=e.description))

@@ -45,6 +45,9 @@ class BaseConfig:
         },
     }
 
+    # Will default to "True" in a future release.
+    CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+
     # So we don't retry forever if the broker is not reachable.
     CELERY_BROKER_TRANSPORT_OPTIONS = {
         "max_retries": 3,
@@ -67,8 +70,6 @@ class BaseConfig:
     # By default, only static files in production environments are "strongly" cached,
     # via headers set by the web server.
     SEND_FILE_MAX_AGE_DEFAULT = 0
-
-    SESSION_COOKIE_DOMAIN = False
 
     SESSION_COOKIE_NAME = "kadi_session"
 

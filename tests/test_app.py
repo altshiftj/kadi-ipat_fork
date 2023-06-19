@@ -17,8 +17,6 @@ from flask import current_app
 from flask import json
 from itsdangerous import base64_decode
 
-from tests.utils import get_cookie
-
 
 def _decode_session_cookie(cookie):
     compressed = False
@@ -44,7 +42,7 @@ def test_session_cookie(client, user_session):
         # Set the session cookie.
         client.get("/")
 
-        session_cookie = get_cookie(client, session_cookie_name)
+        session_cookie = client.get_cookie(session_cookie_name)
         session_cookie_dict = _decode_session_cookie(session_cookie.value)
 
         assert len(session_cookie_dict) == 4
@@ -53,7 +51,7 @@ def test_session_cookie(client, user_session):
         for key in ["_id", "_fresh", "_user_id", "csrf_token"]:
             assert key in session_cookie_dict
 
-    session_cookie = get_cookie(client, session_cookie_name)
+    session_cookie = client.get_cookie(session_cookie_name)
     session_cookie_dict = _decode_session_cookie(session_cookie.value)
 
     assert len(session_cookie_dict) == 1

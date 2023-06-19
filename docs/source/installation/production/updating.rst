@@ -116,6 +116,9 @@ Version 0.37.0
 
   This value ensures a sufficiently high timeout between application server and web
   server.
+* **Before updating:** Support for Python version 3.7 has been removed. For existing
+  installations that use this version, please see the instructions on how to install and
+  use a :ref:`different Python version <installation-production-python>`.
 
 Version 0.36.0
 ~~~~~~~~~~~~~~
@@ -223,10 +226,9 @@ Version 0.19.0
   <installation-production-updating-performing>`, if no additional update steps need to
   be performed beforehand. In case something related to uWSGI does not work, all
   relevant errors should end up in the log files at ``/var/log/uwsgi``, as usual.
-* **Before updating:** Support for Python version 3.6 has been removed, as official
-  support for this version ended in December 2021. For existing installations that use
-  this version, please see the instructions on how to install and use a :ref:`different
-  Python version <installation-production-python>`.
+* **Before updating:** Support for Python version 3.6 has been removed. For existing
+  installations that use this version, please see the instructions on how to install and
+  use a :ref:`different Python version <installation-production-python>`.
 
 Version 0.16.0
 ~~~~~~~~~~~~~~

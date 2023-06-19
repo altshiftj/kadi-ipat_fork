@@ -504,7 +504,7 @@ class LocalIdentity(Identity):
 
         :param password: The password, which will be hashed securely before persisting.
         """
-        self.password_hash = generate_password_hash(password)
+        self.password_hash = generate_password_hash(password, method="scrypt")
 
     def check_password(self, password):
         """Check if an identity's password matches the given password.

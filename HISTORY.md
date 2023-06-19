@@ -23,6 +23,8 @@
   `kadi_get_capabilities`.
 * Changed the Zenodo publication functionality to use RO-Crates for both
   records and collections in order to increase interoperability.
+* Dropped support for Python 3.7 and added support for Python 3.11. Please see
+  the relevant update notes in the documentation.
 
 **Fixes**
 

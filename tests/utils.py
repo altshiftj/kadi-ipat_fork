@@ -32,12 +32,3 @@ def check_view_response(response, status_code=200, content_type=None):
 def check_api_response(response, status_code=200, content_type=const.MIMETYPE_JSON):
     """Check the status code and content type of an API response."""
     _check_response(response, status_code, content_type)
-
-
-def get_cookie(client, name):
-    """Get a specific cookie value from a test client."""
-    for cookie in client.cookie_jar:
-        if cookie.name == name:
-            return cookie
-
-    return None

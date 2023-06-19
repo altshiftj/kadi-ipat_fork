@@ -46,7 +46,7 @@ setup(
     },
     packages=find_namespace_packages(include=["kadi", "kadi.*"]),
     include_package_data=True,
-    python_requires=">=3.7,<3.11",
+    python_requires=">=3.8,<3.12",
     zip_safe=False,
     classifiers=[
         "Development Status :: 4 - Beta",

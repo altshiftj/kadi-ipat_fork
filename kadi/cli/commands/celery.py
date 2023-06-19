@@ -38,7 +38,7 @@ def celery(ctx):
     if len(ctx.args) > 0 and ctx.args[0] == "worker":
         # Temporary workaround to hopefully deal with Celery workers sometimes not
         # consuming tasks anymore after reconnecting with Redis
-        # (https://github.com/celery/kombu/pull/1477#issuecomment-1029634011).
+        # (https://github.com/celery/celery/discussions/7276).
         args += ["--without-heartbeat", "--without-gossip", "--without-mingle"]
 
     # pylint: disable=no-value-for-parameter
