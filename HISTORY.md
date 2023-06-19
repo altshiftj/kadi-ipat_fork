@@ -25,6 +25,7 @@
   records and collections in order to increase interoperability.
 * Dropped support for Python 3.7 and added support for Python 3.11. Please see
   the relevant update notes in the documentation.
+* Changed the record type value to a literal in the RDF export.
 
 **Fixes**
 

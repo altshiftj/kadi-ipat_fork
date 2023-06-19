@@ -594,8 +594,7 @@ class RecordRDFGraph(RDFGraph):
         )
 
         if record_data["type"] is not None:
-            record_type = quote(record_data["type"], safe="")
-            self.add((record_ref, SDO.additionalType, record_ns[record_type]))
+            self.add((record_ref, SDO.additionalType, Literal(record_data["type"])))
 
         for tag in record_data["tags"]:
             self.add((record_ref, SDO.keywords, Literal(tag)))

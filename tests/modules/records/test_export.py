@@ -204,8 +204,10 @@ def test_get_record_export_rdf(
         url_for("records.view_record", id=dummy_record.id, _anchor="")
     )
 
+    author_ref = URIRef(url_for("accounts.view_user", id=dummy_user.id))
+
     assert graph.value(record_ref, RDF.type) == SDO.Dataset
-    assert graph.value(record_ref, SDO.additionalType) == record_ns[dummy_record.type]
+    assert graph.value(record_ref, SDO.author) == author_ref
     assert graph.value(record_ref, SDO.license) == URIRef(dummy_record.license.url)
 
     link_ref = URIRef(
@@ -222,6 +224,7 @@ def test_get_record_export_rdf(
         url_for("records.view_record", id=record.id)
     )
     assert graph.value(link_ref, SDO.name) == Literal(record_link.name)
+    assert graph.value(link_ref, SDO.author) == author_ref
 
     file_ref = URIRef(
         url_for("records.view_file", record_id=dummy_record.id, file_id=dummy_file.id)
@@ -229,6 +232,7 @@ def test_get_record_export_rdf(
 
     assert graph.value(file_ref, RDF.type) == SDO.MediaObject
     assert graph.value(file_ref, SDO.isPartOf) == record_ref
+    assert graph.value(file_ref, SDO.author) == author_ref
 
     extras_node = graph.value(record_ref, RDFS.isDefinedBy)
 
