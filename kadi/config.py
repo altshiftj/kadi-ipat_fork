@@ -112,8 +112,9 @@ class BaseConfig:
     FLASK_TALISMAN_OPTIONS = {
         "content_security_policy": {
             "default-src": "'self'",
-            "object-src": "'none'",
+            "base-uri": "'none'",
             "img-src": ["'self'", "data:"],
+            "object-src": "'none'",
             "script-src": ["'self'", "'unsafe-eval'"],
             "style-src": ["'self'", "'unsafe-inline'", "data:"],
         },
