@@ -42,7 +42,7 @@ repos:
     hooks:
       - id: black
   - repo: https://github.com/pre-commit/mirrors-eslint
-    rev: v8.42.0
+    rev: v8.43.0
     hooks:
       - id: eslint
         types:
@@ -52,6 +52,6 @@ repos:
           - "--quiet"
           - "--fix"
         additional_dependencies:
-          - eslint@8.42.0
+          - eslint@8.43.0
           - eslint-plugin-html@7.1.0
-          - eslint-plugin-vue@9.14.1
+          - eslint-plugin-vue@9.15.0
