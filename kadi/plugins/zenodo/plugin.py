@@ -33,6 +33,7 @@ from kadi.plugins import get_builtin_licenses
 from kadi.plugins import get_plugin_config
 from kadi.plugins import hookimpl
 from kadi.plugins import Record
+from kadi.plugins import url_for
 
 
 # Currently only used for the custom template folder.
@@ -117,9 +118,18 @@ def kadi_get_oauth2_providers():
 
 @hookimpl
 def kadi_get_publication_providers(resource):
+    if isinstance(resource, Record):
+        export_endpoint = "records.export_record"
+    else:
+        export_endpoint = "collections.export_collection"
+
+    export_url = url_for(export_endpoint, id=resource.id, export_type="ro-crate")
+
     return {
         "name": PLUGIN_NAME,
-        "description": render_template("zenodo/description_publication.html"),
+        "description": render_template(
+            "zenodo/description_publication.html", export_url=export_url
+        ),
     }
 
 
@@ -194,7 +204,7 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
     form = ZenodoForm(formdata=MultiDict(form_data))
 
     if not form.validate():
-        return False, render_template("zenodo/validation_error.html", form=form)
+        return False, render_template("zenodo/validation_error.html")
 
     deposit = None
 

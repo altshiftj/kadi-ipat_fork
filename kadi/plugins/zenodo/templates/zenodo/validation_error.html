@@ -12,8 +12,4 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<strong>{% trans %}Invalid form data:{% endtrans %}</strong>
-<br>
-{% for field, errors in form.errors.items() %}
-  <div>{{ field }}: {{ "; ".join(errors) }}</div>
-{% endfor %}
+{% trans %}Invalid form data.{% endtrans %}

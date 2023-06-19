@@ -13,10 +13,11 @@
  # limitations under the License. #}
 
 <p>
-  {% trans %}
-    All data will be uploaded as a single ZIP archive corresponding to the exported RO-Crate data of this resource,
-    which can be customized below. Note that uploads to Zenodo will not be published directly, i.e. they can be reviewed
-    and adjusted via Zenodo before actually publishing them.
+  {% trans a_open='<a href="{}" target="_blank" rel="noopener noreferrer"><strong>'.format(export_url) | safe,
+           a_close="</strong></a>" | safe %}
+    All data will be uploaded as a single ZIP archive corresponding to the exported {{ a_open }}RO-Crate data{{ a_close
+    }} of this resource, which can be customized below. Note that uploads to Zenodo will not be published directly, i.e.
+    they can be reviewed and adjusted via Zenodo before actually publishing them.
   {% endtrans %}
 </p>
 <p>{% trans %}The following Zenodo metadata will be populated automatically:{% endtrans %}</p>
