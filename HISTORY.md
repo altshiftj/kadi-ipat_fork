@@ -31,6 +31,8 @@
 
 * Fixed slashes in file names potentially leading to invalid file bundles or
   exported RO-Crates.
+* Fixed the titles of recently visited items sometimes being encoded
+  incorrectly.
 
 ## 0.36.0 (2023-05-30)
 

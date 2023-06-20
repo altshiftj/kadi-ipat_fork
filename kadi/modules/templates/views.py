@@ -29,6 +29,7 @@ from .forms import EditRecordTemplateForm
 from .forms import NewExtrasTemplateForm
 from .forms import NewRecordTemplateForm
 from .models import Template
+from .schemas import TemplateSchema
 from kadi.ext.db import db
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
@@ -189,7 +190,13 @@ def edit_template(id, qparams):
 def view_template(id):
     """Page to view a template."""
     template = Template.query.get_active_or_404(id)
-    return render_template("templates/view_template.html", template=template)
+    schema = TemplateSchema(only=["id", "title", "identifier"])
+
+    return render_template(
+        "templates/view_template.html",
+        template=template,
+        js_context={"template": schema.dump(template)},
+    )
 
 
 @bp.get("/<int:id>/export/<export_type>")

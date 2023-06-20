@@ -48,12 +48,8 @@
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
       mounted() {
-        kadi.base.visitItem(
-          'template',
-          '{{ template.title }}',
-          '{{ template.identifier }}',
-          '/templates/{{ template.id }}',
-        );
+        const template = kadi.context.template;
+        kadi.base.visitItem('template', template.title, template.identifier, `/templates/${template.id}`);
       },
     });
   </script>

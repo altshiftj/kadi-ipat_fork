@@ -62,7 +62,7 @@
 
       <script nonce="{{ csp_nonce() }}">
         {% for locale, bundle in get_plugin_frontend_translations().items() %}
-          i18next.addResourceBundle('{{ locale }}', 'translation', {{ bundle | tojson }}, true, false);
+          i18next.addResourceBundle({{ locale | tojson }}, 'translation', {{ bundle | tojson }}, true, false);
         {% endfor %}
       </script>
 

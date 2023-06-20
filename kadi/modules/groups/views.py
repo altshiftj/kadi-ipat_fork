@@ -26,6 +26,7 @@ from .forms import AddRulesForm
 from .forms import EditGroupForm
 from .forms import NewGroupForm
 from .models import Group
+from .schemas import GroupSchema
 from .utils import delete_group_image
 from .utils import save_group_image
 from kadi.ext.db import db
@@ -139,7 +140,11 @@ def edit_group(id):
 def view_group(id):
     """Page to view a group."""
     group = Group.query.get_active_or_404(id)
-    return render_template("groups/view_group.html", group=group)
+    schema = GroupSchema(only=["id", "title", "identifier"])
+
+    return render_template(
+        "groups/view_group.html", group=group, js_context={"group": schema.dump(group)}
+    )
 
 
 @bp.route("/<int:id>/members", methods=["GET", "POST"])

@@ -60,7 +60,8 @@
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
       mounted() {
-        kadi.base.visitItem('group', '{{ group.title }}', '{{ group.identifier }}', '/groups/{{ group.id }}');
+        const group = kadi.context.group;
+        kadi.base.visitItem('group', group.title, group.identifier, `/groups/${group.id}`);
       },
     });
   </script>
