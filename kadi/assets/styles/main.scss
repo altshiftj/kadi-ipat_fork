@@ -97,6 +97,18 @@ pre {
   }
 }
 
+#placeholder-quick-search {
+  background-color: #1a252f;
+  border: none;
+  box-shadow: none;
+  width: 225px;
+  -webkit-appearance: none;
+
+  @media (min-width: 1200px) {
+    width: 350px;
+  }
+}
+
 .badge-mt-minus {
   margin-top: -0.2em;
   vertical-align: middle;
@@ -184,6 +196,10 @@ pre {
 .elevated {
   position: relative;
   z-index: 2;
+}
+
+.fa-lg {
+  font-size: 1.1em;
 }
 
 .flex-shrink-0 {
@@ -430,7 +446,7 @@ pre {
 
 /* Classes for commonly used max sizes for images */
 
-@each $size in 30, 75, 100, 150 {
+@each $size in 75, 100, 150 {
   .img-max-#{$size} { max-height: #{$size}px; max-width: #{$size}px; }
 }
 
@@ -596,4 +612,8 @@ pre {
 
 [v-cloak] {
   display: none;
+}
+
+:not([v-cloak]) + [data-placeholder] {
+  display: none !important;
 }

@@ -23,7 +23,7 @@
                           placement="bottom"
                           v-if="index === 0">
             <template #toggle>
-              <i class="fa-solid fa-circle-question"></i> {{ $t('Help') }}
+              <i class="fa-regular fa-circle-question"></i> {{ $t('Help') }}
             </template>
             <template #content>
               {{ $t(`This menu allows searching the generic extra metadata of records, including keys, types and \

@@ -36,11 +36,11 @@
   <ul class="navbar-nav ml-md-auto">
     {% if user_active %}
       {% if any([can_create_records, can_create_collections, can_create_templates, can_create_groups]) %}
-        <li class="nav-item dropdown align-self-center mr-3 mr-md-1 mr-xl-3">
+        <li class="nav-item dropdown align-self-center mr-2">
           <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
-            <i class="fa-solid fa-square-plus"></i>
+            <i class="fa-solid fa-lg fa-square-plus"></i>
           </a>
-          <div class="dropdown-menu dropdown-menu-left dropdown-menu-md-right dropdown-menu-xl-left">
+          <div class="dropdown-menu dropdown-menu-left dropdown-menu-md-right dropdown-menu-xl-left mt-3">
             <div class="dropdown-header">
               <strong>{% trans %}New resource{% endtrans %}</strong>
             </div>
@@ -74,39 +74,27 @@
         </li>
       {% endif %}
 
-      <li id="base-quick-search" class="nav-item align-self-center mr-4 d-flex d-md-none d-xl-flex" v-cloak>
-        <quick-search endpoint="{{ url_for('api.quick_search') }}"></quick-search>
+      <li id="base-quick-search" class="nav-item align-self-center d-flex d-md-none d-xl-flex ml-2 mr-4">
+        <quick-search endpoint="{{ url_for('api.quick_search') }}" v-cloak></quick-search>
+        <input id="placeholder-quick-search" class="form-control form-control-sm" data-placeholder>
       </li>
 
-      <li class="nav-item dropdown align-self-center mr-2">
-        <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
-          <i class="fa-solid fa-circle-question"></i>
+      <li id="base-help-item" class="nav-item dropdown align-self-center mr-2">
+        <help-item help-url="{{ url_for('main.help') }}"
+                   about-url="{{ url_for('main.about') }}"
+                   news-url="{{ const.URL_RTD_STABLE }}/HISTORY.html"
+                   v-cloak>
+        </help-item>
+        <a class="nav-link dropdown-toggle" data-placeholder>
+          <i class="fa-regular fa-lg fa-circle-question"></i>
         </a>
-        <div class="dropdown-menu dropdown-menu-right">
-          <a class="dropdown-item" href="{{ url_for('main.about') }}">
-            <i class="fa-solid fa-circle-info"></i> {% trans %}About{% endtrans %}
-          </a>
-          <a class="dropdown-item" href="{{ url_for('main.help') }}">
-            <i class="fa-solid fa-circle-question"></i> {% trans %}Help{% endtrans %}
-          </a>
-          <a class="dropdown-item"
-             href="{{ const.URL_RTD_STABLE }}/HISTORY.html"
-             target="_blank"
-             rel="noopener noreferrer">
-            <i class="fa-solid fa-rocket"></i> {% trans %}What's new{% endtrans %}
-          </a>
-        </div>
       </li>
 
       <li class="nav-item dropdown align-self-center">
         <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
-          {% if current_user.image_name %}
-            <img class="img-max-30 rounded" src="{{ url_for('api.preview_user_image', id=current_user.id) }}">
-          {% else %}
-            <i class="fa-solid fa-user"></i>
-          {% endif %}
+          <i class="fa-solid fa-lg fa-user"></i>
         </a>
-        <div class="dropdown-menu dropdown-menu-right">
+        <div class="dropdown-menu dropdown-menu-right mt-3">
           <a class="dropdown-item" href="{{ url_for('accounts.view_user', id=current_user.id) }}">
             <i class="fa-solid fa-user"></i> {% trans %}Profile{% endtrans %}
           </a>

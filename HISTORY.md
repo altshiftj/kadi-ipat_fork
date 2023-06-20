@@ -26,6 +26,8 @@
 * Dropped support for Python 3.7 and added support for Python 3.11. Please see
   the relevant update notes in the documentation.
 * Changed the record type value to a literal in the RDF export.
+* Replaced the "What's new" section with a small notification in the help
+  navigation item.
 
 **Fixes**
 

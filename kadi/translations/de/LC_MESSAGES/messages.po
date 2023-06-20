@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-06-19 17:06+0200\n"
+"POT-Creation-Date: 2023-06-20 14:12+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -2234,10 +2234,6 @@ msgstr "Nach Record-Templates suchen"
 msgid "Search for records"
 msgstr "Nach Records suchen"
 
-#, python-format
-msgid "See what's new in Kadi4Mat version %(version)s."
-msgstr "Sehen Sie, was neu ist in Kadi4Mat Version %(version)s."
-
 msgid "Select MIME types"
 msgstr "MIME-Typen auswählen"
 
@@ -3012,9 +3008,6 @@ msgstr "Website-URL"
 
 msgid "Welcome to Kadi4Mat."
 msgstr "Willkommen bei Kadi4Mat."
-
-msgid "What's new"
-msgstr "Neuigkeiten"
 
 msgid "When selecting an empty role, any existing role will be removed instead."
 msgstr ""

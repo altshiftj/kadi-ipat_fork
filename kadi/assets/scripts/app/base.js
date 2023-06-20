@@ -15,6 +15,7 @@
 import BroadcastMessage from 'scripts/components/lib/base/BroadcastMessage.vue';
 import FlashMessage from 'scripts/components/lib/base/FlashMessage.vue';
 import FlashMessages from 'scripts/components/lib/base/FlashMessages.vue';
+import HelpItem from 'scripts/components/lib/base/HelpItem.vue';
 import LocaleChooser from 'scripts/components/lib/base/LocaleChooser.vue';
 import NotificationManager from 'scripts/components/lib/base/NotificationManager.vue';
 import QuickSearch from 'scripts/components/lib/base/QuickSearch.vue';
@@ -86,6 +87,8 @@ if (kadi.globals.user_active) {
 
   // Vue instance for the quick search in the navigation bar.
   new Vue({el: '#base-quick-search', components: {QuickSearch}});
+  // Vue instance for the help item the navigation bar.
+  new Vue({el: '#base-help-item', components: {HelpItem}});
   // Vue instance for the global broadcast message.
   new Vue({el: '#base-broadcast-message', components: {BroadcastMessage}});
 
