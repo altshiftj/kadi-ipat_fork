@@ -19,17 +19,9 @@
   <div class="row">
     <div class="col-xl-4">
       {% if can_create_records %}
-        <div class="mb-4">
-          <a class="btn btn-primary btn-block mb-2" :href="newRecordEndpoint">
-            <i class="fa-solid fa-square-plus"></i> {% trans %}Create new record{% endtrans %}
-          </a>
-          <dynamic-selection placeholder="{% trans %}Select a record template{% endtrans %}"
-                             endpoint="{{ url_for('api.select_templates', type='record') }}"
-                             container-classes="select2-single-sm"
-                             @select="selectTemplate"
-                             @unselect="unselectTemplate">
-          </dynamic-selection>
-        </div>
+        <a class="btn btn-primary btn-block mb-4" href="{{ url_for('records.new_record') }}">
+          <i class="fa-solid fa-square-plus"></i> {% trans %}Create new record{% endtrans %}
+        </a>
       {% endif %}
 
       <saved-search class="mb-4"
@@ -116,16 +108,7 @@
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
-      data: {
-        newRecordEndpoint: kadi.context.new_record_endpoint,
-      },
       methods: {
-        selectTemplate(template) {
-          this.newRecordEndpoint = `${kadi.context.new_record_endpoint}?template=${template.id}`;
-        },
-        unselectTemplate() {
-          this.newRecordEndpoint = kadi.context.new_record_endpoint;
-        },
         search() {
           this.$refs.search.search();
         },

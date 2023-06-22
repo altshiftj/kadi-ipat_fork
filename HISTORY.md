@@ -28,6 +28,8 @@
 * Changed the record type value to a literal in the RDF export.
 * Replaced the "What's new" section with a small notification in the help
   navigation item.
+* Removed the record template selection in the record overview page, as
+  templates can already be selected on the new record page in a unified manner.
 
 **Fixes**
 

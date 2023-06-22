@@ -99,7 +99,6 @@ def records(qparams):
         "records/records.html",
         title=_("Records"),
         js_context={
-            "new_record_endpoint": url_for("records.new_record"),
             "users": [(u.id, f"@{u.identity.username}") for u in users],
             "collections": [(c.id, f"@{c.identifier}") for c in collections],
         },
