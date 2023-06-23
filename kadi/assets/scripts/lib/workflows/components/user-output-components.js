@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import {sockets, commonInputs, commonOutputs, BuiltinComponent} from 'core';
+import {commonInputs, commonOutputs, BuiltinComponent} from 'core';
 
 const type = 'user-output';
 const menu = 'User Output';
@@ -21,7 +21,7 @@ const userOutputText = new BuiltinComponent(
   'UserOutputText',
   type,
   menu,
-  [commonInputs.dep, {key: 'file', title: 'Text File', socket: sockets.str, required: true}],
+  [commonInputs.dep, {key: 'file', title: 'Text File', required: true}],
   [commonOutputs.dep],
 );
 
@@ -29,11 +29,7 @@ const userOutputWebView = new BuiltinComponent(
   'UserOutputWebView',
   type,
   menu,
-  [
-    commonInputs.dep,
-    {key: 'description', socket: sockets.str},
-    {key: 'url', title: 'URL', socket: sockets.str},
-  ],
+  [commonInputs.dep, {key: 'description'}, {key: 'url', title: 'URL'}],
   [commonOutputs.dep],
 );
 

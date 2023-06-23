@@ -20,74 +20,59 @@ import PortControl from 'scripts/lib/workflows/controls/port-control';
 const type = 'user-input';
 const menu = 'User Input';
 
-const promptInput = {key: 'prompt', socket: sockets.str};
-const commonDefaultParams = {key: 'default'};
-const commonValueParams = {key: 'value', multi: true};
-
 const userInputText = new BuiltinComponent(
   'UserInputText',
   type,
   menu,
-  [
-    commonInputs.dep,
-    promptInput,
-    {...commonDefaultParams, socket: sockets.str},
-    {key: 'multiline', socket: sockets.bool},
-  ],
-  [commonOutputs.dep, {...commonValueParams, socket: sockets.str}],
+  [commonInputs.dep, {key: 'prompt'}, {key: 'default'}, {key: 'multiline', socket: sockets.bool}],
+  [commonOutputs.dep, {key: 'value', multi: true}],
 );
 
 const userInputInteger = new BuiltinComponent(
   'UserInputInteger',
   type,
   menu,
-  [commonInputs.dep, promptInput, {...commonDefaultParams, socket: sockets.int}],
-  [commonOutputs.dep, {...commonValueParams, socket: sockets.int}],
+  [commonInputs.dep, {key: 'prompt'}, {key: 'default', socket: sockets.int}],
+  [commonOutputs.dep, {key: 'value', multi: true, socket: sockets.int}],
 );
 
 const userInputFloat = new BuiltinComponent(
   'UserInputFloat',
   type,
   menu,
-  [commonInputs.dep, promptInput, {...commonDefaultParams, socket: sockets.float}],
-  [commonOutputs.dep, {...commonValueParams, socket: sockets.float}],
+  [commonInputs.dep, {key: 'prompt'}, {key: 'default', socket: sockets.float}],
+  [commonOutputs.dep, {key: 'value', multi: true, socket: sockets.float}],
 );
 
 const userInputBool = new BuiltinComponent(
   'UserInputBool',
   type,
   menu,
-  [commonInputs.dep, promptInput, {...commonDefaultParams, socket: sockets.bool}],
-  [commonOutputs.dep, {...commonValueParams, socket: sockets.bool}],
+  [commonInputs.dep, {key: 'prompt'}, {key: 'default', socket: sockets.bool}],
+  [commonOutputs.dep, {key: 'value', multi: true, socket: sockets.bool}],
 );
 
 const userInputFile = new BuiltinComponent(
   'UserInputFile',
   type,
   menu,
-  [commonInputs.dep, promptInput, {...commonDefaultParams, socket: sockets.str}],
-  [commonOutputs.dep, {...commonValueParams, socket: sockets.str}],
+  [commonInputs.dep, {key: 'prompt'}, {key: 'default'}],
+  [commonOutputs.dep, {key: 'value', multi: true}],
 );
 
 const userInputSelect = new BuiltinComponent(
   'UserInputSelect',
   type,
   menu,
-  [
-    commonInputs.dep,
-    promptInput,
-    {key: 'values', socket: sockets.str},
-    {...commonDefaultParams, socket: sockets.str},
-    {key: 'delimiter', title: 'Delimiter [,]', socket: sockets.str},
-  ],
-  [commonOutputs.dep, {...commonValueParams, socket: sockets.str}],
+  [commonInputs.dep, {key: 'prompt'}, {key: 'values'}, {key: 'default'}, {key: 'delimiter', title: 'Delimiter [,]'}],
+  [commonOutputs.dep, {key: 'value', multi: true}],
 );
 
 const userInputSelectBoundingBox = new BuiltinComponent(
   'UserInputSelectBoundingBox',
   type,
   menu,
-  [commonInputs.dep, promptInput, {key: 'imagePath', title: 'Image Path', socket: sockets.str}],
+  [commonInputs.dep, {key: 'prompt'}, {key: 'imagePath', title: 'Image Path'}],
   [
     commonOutputs.dep,
     {key: 'x', socket: sockets.int, multi: true},
@@ -101,16 +86,16 @@ const userInputPeriodicTable = new BuiltinComponent(
   'UserInputPeriodicTable',
   type,
   menu,
-  [commonInputs.dep, promptInput, {...commonDefaultParams, socket: sockets.str}],
-  [commonOutputs.dep, {key: 'selectedElements', title: 'Selected Elements', socket: sockets.str, multi: true}],
+  [commonInputs.dep, {key: 'prompt'}, {key: 'default'}],
+  [commonOutputs.dep, {key: 'selectedElements', title: 'Selected Elements', multi: true}],
 );
 
 const userInputForm = new BuiltinComponent(
   'UserInputForm',
   type,
   menu,
-  [commonInputs.dep, {key: 'jsonFile', title: 'JSON File', socket: sockets.str}],
-  [commonOutputs.dep, {key: 'jsonString', title: 'JSON String', socket: sockets.str, multi: true}],
+  [commonInputs.dep, {key: 'jsonFile', title: 'JSON File'}],
+  [commonOutputs.dep, {key: 'jsonString', title: 'JSON String', multi: true}],
 );
 
 // Deprecated in favor of 'UserInputSelectBoundingBox'.
@@ -118,8 +103,8 @@ const userInputCropImages = new BuiltinComponent(
   'UserInputCropImages',
   type,
   null,
-  [commonInputs.dep, promptInput, {key: 'imagePath', title: 'Image Path', socket: sockets.str}],
-  [commonOutputs.dep, {key: 'cropInfo', title: 'Crop Info', socket: sockets.str, multi: true}],
+  [commonInputs.dep, {key: 'prompt'}, {key: 'imagePath', title: 'Image Path'}],
+  [commonOutputs.dep, {key: 'cropInfo', title: 'Crop Info', multi: true}],
   {validationState: 'warning', validationMessage: 'Deprecated in favor of "UserInputSelectBoundingBox".'},
 );
 
@@ -130,12 +115,8 @@ class ChooseComponent extends BuiltinComponent {
       'UserInputChoose',
       type,
       menu,
-      [commonInputs.dep, promptInput, {...commonDefaultParams, socket: sockets.int}],
-      [
-        commonOutputs.dep,
-        {key: 'selected', socket: sockets.int, multi: true},
-        {key: 'value', socket: sockets.str, multi: true},
-      ],
+      [commonInputs.dep, {key: 'prompt'}, {key: 'default', socket: sockets.int}],
+      [commonOutputs.dep, {key: 'selected', socket: sockets.int, multi: true}, {key: 'value', multi: true}],
     );
   }
 

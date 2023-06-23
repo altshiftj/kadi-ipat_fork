@@ -26,7 +26,7 @@ class FormatStringComponent extends BuiltinComponent {
       'misc',
       'Miscellaneous',
       [commonInputs.dep],
-      [commonOutputs.dep, {key: 'formattedString', title: 'Formatted String', socket: sockets.str, multi: true}],
+      [commonOutputs.dep, {key: 'formattedString', title: 'Formatted String', multi: true}],
     );
   }
 

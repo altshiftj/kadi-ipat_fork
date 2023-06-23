@@ -24,7 +24,7 @@ const variable = new BuiltinComponent(
   'Variable',
   type,
   menu,
-  [commonInputs.dep, {key: 'name', socket: sockets.str}, {key: 'value', socket: sockets.str}],
+  [commonInputs.dep, {key: 'name'}, {key: 'value'}],
   [commonOutputs.dep],
 );
 
@@ -32,12 +32,7 @@ const variableList = new BuiltinComponent(
   'VariableList',
   type,
   menu,
-  [
-    commonInputs.dep,
-    {key: 'names', socket: sockets.str},
-    {key: 'values', socket: sockets.str},
-    {key: 'delimiter', title: 'Delimiter [;]', socket: sockets.str},
-  ],
+  [commonInputs.dep, {key: 'names'}, {key: 'values'}, {key: 'delimiter', title: 'Delimiter [;]'}],
   [commonOutputs.dep],
 );
 
@@ -45,11 +40,7 @@ const variableJson = new BuiltinComponent(
   'VariableJson',
   type,
   menu,
-  [
-    commonInputs.dep,
-    {key: 'jsonString', title: 'JSON String', socket: sockets.str},
-    {key: 'key', title: 'Key [data]', socket: sockets.str},
-  ],
+  [commonInputs.dep, {key: 'jsonString', title: 'JSON String'}, {key: 'key', title: 'Key [data]'}],
   [commonOutputs.dep],
 );
 
@@ -75,7 +66,7 @@ const loop = new BuiltinComponent(
     {key: 'startIndex', title: 'Start Index [0]', socket: sockets.int},
     {key: 'endIndex', title: 'End Index', socket: sockets.int},
     {key: 'step', title: 'Step [1]', socket: sockets.int},
-    {key: 'indexVarName', title: 'Index Variable Name', socket: sockets.str},
+    {key: 'indexVarName', title: 'Index Variable Name'},
   ],
   [
     commonOutputs.dep,
