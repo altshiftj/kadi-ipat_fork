@@ -29,6 +29,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 import kadi.lib.constants as const
 from .config import CONFIG_CLASSES
+from kadi import __version__
 from kadi.ext.babel import babel
 from kadi.ext.celery import celery
 from kadi.ext.csrf import csrf
@@ -426,7 +427,7 @@ def _init_jinja(app):
     for builtin in [any, bool, len, list, reversed, sorted]:
         app.jinja_env.globals[builtin.__name__] = builtin
 
-    # Register all other globally used modules and functions.
+    # Register all other globally used variables, functions and modules.
     app.jinja_env.globals.update(
         {
             "const": const,
@@ -445,6 +446,7 @@ def _init_jinja(app):
             "template_hook": template_hook,
             "url_for": url_for,
             "UserState": UserState,
+            "version": __version__,
         }
     )
 

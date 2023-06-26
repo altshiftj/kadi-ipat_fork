@@ -54,6 +54,7 @@
             experimental_features: {{ config["EXPERIMENTAL_FEATURES"] | tojson }},
             locale: {{ get_locale() | tojson }},
             user_active: {{ user_active | tojson }},
+            version: {{ (version if user_active else None) | tojson }},
           },
         };
       </script>

@@ -24,7 +24,6 @@ from .forms import AuthorizeApplicationForm
 from .utils import get_favorite_resources
 from .utils import get_latest_resources
 from .utils import get_resource_searches
-from kadi import __version__
 from kadi.ext.csrf import csrf
 from kadi.ext.oauth import oauth_server
 from kadi.lib.config.core import get_sys_config
@@ -47,10 +46,8 @@ def index():
     return render_template(
         "main/home.html",
         title=_("Home"),
-        version=__version__,
         preferred_locale=preferred_locale,
         js_context={
-            "version": __version__,
             "favorite_resources": get_favorite_resources(),
             "saved_searches": get_resource_searches(),
             "latest_resources": get_latest_resources(),
@@ -61,7 +58,7 @@ def index():
 @bp.get("/about")
 def about():
     """The about page."""
-    return render_template("main/about.html", title=_("About"), version=__version__)
+    return render_template("main/about.html", title=_("About"))
 
 
 @bp.get("/help")

@@ -73,14 +73,14 @@ export default {
   methods: {
     dismissNotification() {
       // Store the current version in the local storage when dismissing the notification.
-      window.localStorage.setItem(this.storageKey, kadi.context.version);
+      window.localStorage.setItem(this.storageKey, kadi.globals.version);
       this.showNotification = false;
     },
   },
   mounted() {
     // Check if the version changed since the last time the notification was dismissed. If it did, show the notification
     // again and delete the old version from the local storage, if applicable.
-    if (window.localStorage.getItem(this.storageKey) !== kadi.context.version) {
+    if (window.localStorage.getItem(this.storageKey) !== kadi.globals.version) {
       window.localStorage.removeItem(this.storageKey);
       this.showNotification = true;
     }

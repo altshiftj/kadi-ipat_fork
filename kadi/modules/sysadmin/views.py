@@ -27,7 +27,6 @@ from .forms import MiscConfigForm
 from .utils import delete_index_image
 from .utils import save_index_image
 from .utils import sysadmin_required
-from kadi import __version__
 from kadi.ext.celery import celery
 from kadi.ext.db import db
 from kadi.ext.elasticsearch import es
@@ -110,7 +109,6 @@ def view_information():
     return render_template(
         "sysadmin/view_information.html",
         title=_("Information"),
-        version=__version__,
         system_stats=system_stats,
         usage_stats=usage_stats,
         js_context={"get_latest_version_endpoint": url_for("api.get_latest_version")},

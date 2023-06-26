@@ -1,5 +1,11 @@
 # Release history
 
+## 0.38.0 (Unreleased)
+
+**Fixes**
+
+* Fixed the new version notification only working correctly on the home page.
+
 ## 0.37.0 (2023-06-26)
 
 **Additions**
