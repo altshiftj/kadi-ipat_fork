@@ -54,4 +54,4 @@ repos:
         additional_dependencies:
           - eslint@8.43.0
           - eslint-plugin-html@7.1.0
-          - eslint-plugin-vue@9.15.0
+          - eslint-plugin-vue@9.15.1

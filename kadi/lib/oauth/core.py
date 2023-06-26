@@ -100,13 +100,13 @@ class RefreshTokenGrant(_RefreshTokenGrant):
 
         return oauth2_server_token
 
-    def revoke_old_credential(self, credential):
+    def revoke_old_credential(self, refresh_token):
         # There is no need to revoke anything here, as currently old server tokens will
         # be removed anyways by the authorization server whenever a new one is issued.
         pass
 
-    def authenticate_user(self, credential):
-        return credential.user
+    def authenticate_user(self, refresh_token):
+        return refresh_token.user
 
 
 class RevocationEndpoint(_RevocationEndpoint):

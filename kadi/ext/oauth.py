@@ -55,8 +55,7 @@ class AuthorizationServer(_AuthorizationServer):
         if request.grant_type == const.OAUTH_GRANT_AUTH_CODE:
             # Use the scope of the authorization code, which in turn uses the scope of
             # the client at creation time of the authorization code.
-            oauth2_auth_code = request.credential
-            scope = oauth2_auth_code.scope
+            scope = request.authorization_code.scope
         elif request.grant_type == const.OAUTH_GRANT_REFRESH_TOKEN:
             # Use the scope of the client. If the scope of the client changed, the
             # refresh token grant implementation ensures that the refresh token won't
