@@ -5,6 +5,8 @@
 **Fixes**
 
 * Fixed the new version notification only working correctly on the home page.
+* Fixed the default export data of RO-Crates still being included when
+  explicitely deselecting all export types in the web interface.
 
 ## 0.37.0 (2023-06-26)
 

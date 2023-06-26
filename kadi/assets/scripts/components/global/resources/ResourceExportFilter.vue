@@ -160,9 +160,7 @@ export default {
           }
         }
 
-        if (exportData.length > 0) {
-          filter.export_data = exportData;
-        }
+        filter.export_data = exportData;
       }
 
       this.$emit('filter', filter);
