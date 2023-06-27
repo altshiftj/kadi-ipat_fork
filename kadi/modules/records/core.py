@@ -166,8 +166,7 @@ def purge_record(record):
     purge_resource(record)
 
     # Since record links are also tracked as part of the record revisions, deleting the
-    # record should also trigger a new revision in all of its linked records, regardless
-    # of their state.
+    # record should also trigger a new revision in all of its linked records.
     for record_link in record_links:
         if record_link.record_from_id == record_id:
             linked_record_id = record_link.record_to_id
@@ -175,6 +174,10 @@ def purge_record(record):
             linked_record_id = record_link.record_from_id
 
         linked_record = Record.query.get(linked_record_id)
+
+        # Ignore records that are also in the process of being purged.
+        if linked_record.state == RecordState.PURGED:
+            continue
 
         # Note that the checks in this function already ensure that only a single
         # revision is created, even if a record is linked multiple times.
