@@ -54,9 +54,20 @@
     <div class="card-footer">
       <div class="row">
         <div class="col-lg-5 offset-lg-7">
-          <a href="{{ url_for('accounts.login') }}" class="btn btn-block btn-primary">
-            <i class="fa-solid fa-arrow-right-to-bracket"></i> {% trans %}Login{% endtrans %}
-          </a>
+          <div class="form-row">
+            <div class="{% if registration_allowed() %}col-lg-8 mb-2 mb-lg-0{% else %}col-lg-12{% endif %}">
+              <a href="{{ url_for('accounts.login') }}" class="btn btn-block btn-primary">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> {% trans %}Login{% endtrans %}
+              </a>
+            </div>
+            {% if registration_allowed() %}
+              <div class="col-lg-4">
+                <a class="btn btn-block btn-light" href="{{ url_for('accounts.register') }}">
+                  {% trans %}Register{% endtrans %}
+                </a>
+              </div>
+            {% endif %}
+          </div>
         </div>
       </div>
     </div>

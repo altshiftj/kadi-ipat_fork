@@ -1,5 +1,11 @@
 # Release history
 
+## 0.38.0 (Unreleased)
+
+**Additions**
+
+* Added a shortcut for local user registration to the index page, if enabled.
+
 ## 0.37.1 (2023-06-26)
 
 **Fixes**
