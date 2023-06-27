@@ -13,23 +13,44 @@
 # limitations under the License.
 import requests
 from flask import current_app
+from flask_babel import gettext as _
 
 import kadi.lib.constants as const
+from kadi.ext.celery import celery
+from kadi.ext.elasticsearch import es
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_response
+from kadi.modules.sysadmin.utils import sysadmin_required
 
 
-@bp.get("/sysadmin/latest-version", v=None)
+@bp.get("/sysadmin/info", v=None)
+@sysadmin_required
 @internal
-def get_latest_version():
-    """Get the latest released Kadi version via PyPI."""
+def get_system_information():
+    """Get various system information."""
     latest_version = None
 
     try:
+        # Try to retrieve the latest Kadi version via PyPI.
         response = requests.get(const.URL_PYPI, timeout=5)
         latest_version = response.json()["info"]["version"]
     except Exception as e:
         current_app.logger.exception(e)
 
-    return json_response(200, {"latest_version": latest_version})
+    celery_running = False
+    es_running = False
+
+    # If not testing, check whether Celery and Elasticsearch are running.
+    if not current_app.testing:
+        celery_running = celery.control.inspect().ping() is not None
+        es_running = es.ping()
+
+    return json_response(
+        200,
+        {
+            "latest_version": latest_version,
+            "celery_status": celery_running,
+            "es_status": es_running,
+        },
+    )

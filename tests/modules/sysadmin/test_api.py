@@ -15,8 +15,10 @@ from kadi.lib.web import url_for
 from tests.utils import check_api_response
 
 
-def test_get_latest_version(client, user_session):
-    """Test the internal "api.get_latest_version" endpoint."""
+def test_get_system_information(client, dummy_user, user_session):
+    """Test the internal "api.get_system_information" endpoint."""
+    dummy_user.is_sysadmin = True
+
     with user_session():
-        response = client.get(url_for("api.get_latest_version"))
+        response = client.get(url_for("api.get_system_information"))
         check_api_response(response)

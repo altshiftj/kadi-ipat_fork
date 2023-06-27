@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import current_app
 from flask import redirect
 from flask import render_template
 from flask import request
@@ -27,9 +26,7 @@ from .forms import MiscConfigForm
 from .utils import delete_index_image
 from .utils import save_index_image
 from .utils import sysadmin_required
-from kadi.ext.celery import celery
 from kadi.ext.db import db
-from kadi.ext.elasticsearch import es
 from kadi.lib.db import get_disk_space
 from kadi.lib.format import filesize
 from kadi.lib.mails.utils import send_test_mail
@@ -58,19 +55,6 @@ from kadi.modules.templates.models import TemplateState
 @sysadmin_required
 def view_information():
     """Page for sysadmins to view various information."""
-    celery_running = False
-    es_running = False
-
-    if not current_app.testing:
-        celery_running = celery.control.inspect().ping() is not None
-        es_running = es.ping()
-
-    system_stats = {
-        "celery_status": "OK" if celery_running else _("Unreachable"),
-        "es_status": "OK" if es_running else _("Unreachable"),
-        "db_size": filesize(get_disk_space()),
-    }
-
     num_users = User.query.filter(
         User.state == UserState.ACTIVE,
         User.new_user_id.is_(None),
@@ -96,7 +80,8 @@ def view_information():
         or 0
     )
 
-    usage_stats = {
+    stats = {
+        "db_size": filesize(get_disk_space()),
         "num_users": format_number(num_users),
         "num_records": format_number(num_records),
         "num_collections": format_number(num_collections),
@@ -109,9 +94,10 @@ def view_information():
     return render_template(
         "sysadmin/view_information.html",
         title=_("Information"),
-        system_stats=system_stats,
-        usage_stats=usage_stats,
-        js_context={"get_latest_version_endpoint": url_for("api.get_latest_version")},
+        stats=stats,
+        js_context={
+            "get_system_information_endpoint": url_for("api.get_system_information")
+        },
     )
 
 

@@ -454,7 +454,7 @@ def view_resources(id):
             url_for("accounts.view_resources", id=user.new_user_id), code=301
         )
 
-    usage_stats = None
+    stats = None
 
     if user == current_user:
         num_records = user.records.filter(
@@ -485,7 +485,7 @@ def view_resources(id):
         if upload_user_quota is not None:
             local_file_size += f" / {filesize(upload_user_quota)}"
 
-        usage_stats = {
+        stats = {
             "num_records": format_number(num_records),
             "num_collections": format_number(num_collections),
             "num_templates": format_number(num_templates),
@@ -495,10 +495,7 @@ def view_resources(id):
         }
 
     return render_template(
-        "accounts/view_resources.html",
-        title=_("Resources"),
-        user=user,
-        usage_stats=usage_stats,
+        "accounts/view_resources.html", title=_("Resources"), user=user, stats=stats
     )
 
 

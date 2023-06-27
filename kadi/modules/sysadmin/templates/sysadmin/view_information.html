@@ -22,18 +22,16 @@
       <div class="mb-2">
         <strong>{% trans %}Kadi4Mat version{% endtrans %}</strong>
       </div>
-      <div class="card mb-4">
-        <div class="card-body py-2">
+      <ul class="list-group mb-4">
+        <li class="list-group-item py-1">
           <div class="row">
             <div class="col-md-7">
-              <a href="{{ const.URL_RTD_STABLE }}/HISTORY.html"
-                 target="_blank"
-                 rel="noopener noreferrer">
+              <a href="{{ const.URL_RTD_STABLE }}/HISTORY.html" target="_blank" rel="noopener noreferrer">
                 <strong>v{{ version }}</strong>
               </a>
             </div>
             <div class="col-md-5 d-md-flex justify-content-end">
-              <div v-if="latestVersionInitialized">
+              <div v-if="initialized">
                 <div v-if="latestVersion !== null">
                   <div v-if="latestVersion === '{{ version }}'">
                     <i class="fa-solid fa-check"></i>
@@ -58,27 +56,47 @@
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        </li>
+      </ul>
       <div class="mb-2">
         <strong>{% trans %}System information{% endtrans %}</strong>
       </div>
       <ul class="list-group mb-4">
-        {% snippet "stat", title=_("Celery status"), value=system_stats["celery_status"] %}
-        {% snippet "stat", title=_("Elasticsearch status"), value=system_stats["es_status"] %}
-        {% snippet "stat", title=_("Size of database"), value=system_stats["db_size"] %}
+        {% for var, title in [("celeryStatus", _("Celery status")), ("esStatus", _("Elasticsearch status"))] %}
+          <li class="list-group-item py-1">
+            <div class="row">
+              <div class="col-md-7">{{ title }}</div>
+              <div class="col-md-5 d-md-flex justify-content-end">
+                <div v-if="initialized">
+                  <div v-if="{{ var }}">
+                    <i class="fa-solid fa-check"></i>
+                    <strong>OK</strong>
+                  </div>
+                  <div v-else>
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <strong>{% trans %}Unreachable{% endtrans %}</strong>
+                  </div>
+                </div>
+                <div v-if="!initialized">
+                  <i class="fa-solid fa-circle-notch fa-spin"></i>
+                </div>
+              </div>
+            </div>
+          </li>
+        {% endfor %}
+        {% snippet "stat", title=_("Size of database"), value=stats["db_size"] %}
       </ul>
       <div class="mb-2">
         <strong>{% trans %}Usage statistics{% endtrans %}</strong>
       </div>
       <ul class="list-group">
-        {% snippet "stat", title=_("Amount of active users"), value=usage_stats["num_users"] %}
-        {% snippet "stat", title=_("Amount of active records"), value=usage_stats["num_records"] %}
-        {% snippet "stat", title=_("Amount of active collections"), value=usage_stats["num_collections"] %}
-        {% snippet "stat", title=_("Amount of active templates"), value=usage_stats["num_templates"] %}
-        {% snippet "stat", title=_("Amount of active groups"), value=usage_stats["num_groups"] %}
-        {% snippet "stat", title=_("Amount of active files"), value=usage_stats["num_files"] %}
-        {% snippet "stat", title=_("Size of locally stored files"), value=usage_stats["local_file_size"] %}
+        {% snippet "stat", title=_("Amount of active users"), value=stats["num_users"] %}
+        {% snippet "stat", title=_("Amount of active records"), value=stats["num_records"] %}
+        {% snippet "stat", title=_("Amount of active collections"), value=stats["num_collections"] %}
+        {% snippet "stat", title=_("Amount of active templates"), value=stats["num_templates"] %}
+        {% snippet "stat", title=_("Amount of active groups"), value=stats["num_groups"] %}
+        {% snippet "stat", title=_("Amount of active files"), value=stats["num_files"] %}
+        {% snippet "stat", title=_("Size of locally stored files"), value=stats["local_file_size"] %}
       </ul>
     </div>
   </div>
@@ -89,12 +107,20 @@
     kadi.base.newVue({
       data: {
         latestVersion: null,
-        latestVersionInitialized: false,
+        celeryStatus: null,
+        esStatus: null,
+        initialized: false,
       },
       mounted() {
-        axios.get(kadi.context.get_latest_version_endpoint)
-          .then((response) => this.latestVersion = response.data.latest_version)
-          .finally(() => this.latestVersionInitialized = true);
+        axios.get(kadi.context.get_system_information_endpoint)
+          .then((response) => {
+            const data = response.data;
+
+            this.latestVersion = data.latest_version;
+            this.celeryStatus = data.celery_status;
+            this.esStatus = data.es_status;
+          })
+          .finally(() => this.initialized = true);
       },
     });
   </script>
