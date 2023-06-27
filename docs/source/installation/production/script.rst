@@ -34,5 +34,5 @@ The following commands can be used to easily run the script from the command lin
         sudo ./kadi_setup.sh python3.x
 
 The script should mostly run through autonomously, prompting for user input at some
-steps where necessary. Once it is complete, some further post-installation steps may be
-required, which the script will notify about.
+steps where necessary. Once it is complete, some further post-installation steps will
+most likely be required, which the script will notify about.

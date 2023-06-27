@@ -11,6 +11,11 @@ When updating Python in existing installations, the existing virtual environment
 Kadi is installed needs to be recreated, e.g. when using a structure as described in the
 installation instructions:
 
+.. note::
+    It is recommended to stop the application and some of its related services before
+    performing all following steps, similar to when performing an :ref:`update
+    <installation-production-updating>`.
+
 .. code-block:: bash
 
     sudo su - kadi                   # Switch to the kadi user

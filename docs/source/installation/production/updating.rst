@@ -40,8 +40,8 @@ specifications and APIs of |kadi| that a plugin might use are subject to change.
 Performing the update
 ---------------------
 
-When updating |kadi|, it is recommended to first stop the web and application server as
-well as the Celery services:
+When updating |kadi|, it is recommended to first stop the application and some of its
+related services:
 
 .. code-block:: bash
 
@@ -51,17 +51,17 @@ Afterwards, the application can be updated:
 
 .. code-block:: bash
 
-    sudo su - kadi            # Switch to the kadi user
-    pip install -U pip        # Make sure the newest version of pip is being used
-    pip install -U kadi       # Update the application code
-    kadi db upgrade           # Upgrade the database schema
+    sudo su - kadi      # Switch to the kadi user
+    pip install -U pip  # Make sure the newest version of pip is being used
+    pip install -U kadi # Update the application code
+    kadi db upgrade     # Upgrade the database schema
 
 .. warning::
     Make sure to actually run the database schema upgrade and that it runs through
     successfully before continuing, as otherwise the database may be end up in an
     inconsistent state.
 
-Finally, all services can be started again:
+Finally, the application and services can be started again:
 
 .. code-block:: bash
 
@@ -174,7 +174,7 @@ Version 0.19.0
   the installation instructions and script. This will usually install a newer version
   and will also make the use of Python versions different from the system installation
   easier. Therefore, existing installations should switch by performing the following
-  steps, which will include most of the usual update steps in this case as well:
+  steps:
 
   .. code-block:: bash
 
