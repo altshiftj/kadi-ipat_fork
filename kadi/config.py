@@ -63,6 +63,10 @@ class BaseConfig:
 
     CELERY_WORKER_REDIRECT_STDOUTS = False
 
+    # Use a maximum of 10 worker processes, as otherwise we might run into problems with
+    # too many database connections on systems with many cores.
+    CELERY_WORKER_CONCURRENCY = min(os.cpu_count() or 4, 10)
+
     #########
     # Flask #
     #########

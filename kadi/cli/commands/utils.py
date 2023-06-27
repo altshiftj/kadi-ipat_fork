@@ -125,7 +125,7 @@ def uwsgi(default, out):
     _generate_config(
         "kadi-uwsgi.ini",
         outfile=out,
-        num_processes=os.cpu_count() or 4,
+        num_processes=min(os.cpu_count() or 4, 50),
         root_path=current_app.root_path,
         venv_path=sys.prefix,
         uid=uid,
