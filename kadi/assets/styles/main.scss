@@ -98,14 +98,25 @@ pre {
 }
 
 #placeholder-quick-search {
-  background-color: #1a252f;
-  border: none;
-  box-shadow: none;
   width: 225px;
-  -webkit-appearance: none;
 
   @media (min-width: 1200px) {
     width: 350px;
+  }
+
+  input {
+    background-color: #1a252f;
+    border: none;
+    box-shadow: none;
+    -webkit-appearance: none;
+  }
+
+  span {
+    background-color: #1a252f !important;
+    border: none;
+    color: #aab7b8;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
   }
 }
 

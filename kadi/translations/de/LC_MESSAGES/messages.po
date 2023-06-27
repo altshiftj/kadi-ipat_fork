@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kadi4Mat VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-06-20 14:12+0200\n"
+"POT-Creation-Date: 2023-06-27 10:11+0200\n"
 "PO-Revision-Date: 2020-03-05 20:13+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1999,6 +1999,9 @@ msgstr "Ressource wird publiziert..."
 
 msgid "Publishing task started successfully."
 msgstr "Publizierungs-Task erfolgreich gestartet."
+
+msgid "Quick search"
+msgstr "Schnellsuche"
 
 msgid "Range"
 msgstr "Wertebereich"

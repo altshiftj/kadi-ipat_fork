@@ -17,17 +17,17 @@
     <div class="input-group input-group-sm responsive-width" @click="showDropdown">
       <input class="form-control custom-input" :placeholder="$t('Quick search')" v-model="query" ref="input">
       <div class="input-group-append" v-if="query">
-        <button type="button" class="btn btn-sm clear-btn input-group-append-content" @click.stop="clearQuery">
+        <button type="button" class="btn btn-sm input-btn" @click.stop="clearQuery">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <div class="input-group-append" v-else>
-        <span class="input-group-text search-btn input-group-append-content">
+        <span class="input-group-text input-btn">
           <i class="fa-solid fa-magnifying-glass fa-sm"></i>
         </span>
       </div>
     </div>
-    <div class="dropdown-menu mt-2 menu responsive-width" :class="{'d-block': dropdownActive}">
+    <div class="dropdown-menu menu responsive-width" :class="{'d-block': dropdownActive}">
       <div v-if="initialized">
         <div class="px-2 my-1" v-if="items.length === 0">
           <strong class="font-identifier text-muted">{{ $t('No results.') }}</strong>
@@ -36,7 +36,7 @@
           <a class="dropdown-item text-default p-2" :href="item._links.view">
             <div class="d-flex justify-content-between">
               <strong class="font-title">{{ item.title | truncate(50) }}</strong>
-              <div class="type">
+              <div class="resource-type">
                 <span class="badge badge-light border border-muted font-weight-normal ml-3">
                   {{ item.pretty_type }}
                 </span>
@@ -57,11 +57,6 @@
 </template>
 
 <style lang="scss" scoped>
-.clear-btn, .search-btn {
-  background-color: #1a252f !important;
-  transition: none;
-}
-
 .custom-input {
   background-color: #1a252f;
   border: none;
@@ -70,7 +65,7 @@
 }
 
 .dropdown.active {
-  .custom-input, .clear-btn, .search-btn {
+  .custom-input, .input-btn {
     background-color: white !important;
   }
 }
@@ -96,17 +91,29 @@
   font-size: 95%;
 }
 
-.input-group-append-content {
-  background-color: white;
+.input-btn {
+  background-color: #1a252f !important;
   border: none;
   color: #aab7b8;
   padding-left: 0.75rem !important;
   padding-right: 0.75rem !important;
+  transition: none;
+
+  &:focus {
+    box-shadow: none;
+  }
 }
 
 .menu {
+  margin-top: 1.25rem;
   padding-bottom: 2px;
   padding-top: 2px;
+}
+
+.resource-type {
+  @media (max-width: 1200px) {
+    display: none;
+  }
 }
 
 .responsive-width {
@@ -114,12 +121,6 @@
 
   @media (min-width: 1200px) {
     width: 350px;
-  }
-}
-
-.type {
-  @media (max-width: 1200px) {
-    display: none;
   }
 }
 </style>
