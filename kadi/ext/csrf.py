@@ -17,28 +17,17 @@ from flask_wtf.csrf import CSRFProtect
 
 
 class KadiCSRFProtect(CSRFProtect):
-    """Custom CSRF protection.
-
-    Reimplements the original "_get_csrf_token" method, but checks the headers for the
-    CSRF token before the form to prevent the full read of the data input stream when
-    the CSRF token can already be found in the HTTP headers.
-
-    :param app: (optional) The application object.
-    """
-
-    def __init__(self, app=None):
-        super().__init__(app=app)
+    """Custom CSRF protection extension."""
 
     def _get_csrf_token(self):
-        # Check the headers for the token.
+        # Check the headers before the form to prevent the full read of the data input
+        # stream when the CSRF token can already be found in the headers.
         for header_name in current_app.config["WTF_CSRF_HEADERS"]:
             csrf_token = request.headers.get(header_name)
 
             if csrf_token:
                 return csrf_token
 
-        # Check the form for the token. Note that accessing the form via "request.form"
-        # causes a full read of the data input stream.
         field_name = current_app.config["WTF_CSRF_FIELD_NAME"]
         base_token = request.form.get(field_name)
 

@@ -32,23 +32,28 @@ from kadi.lib.web import make_next_url
 from kadi.modules.accounts.models import User
 
 
-def _session_identifier_generator():
+def _create_session_identifier():
     # We use "remote_addr" directly instead of relying on "X-Forwarded-For" headers. If
     # any proxies sit in front of the application, the ProxyFix middleware provided by
     # Werkzeug should be used to handle that instead.
     return hash_value(f"{request.remote_addr}|{request.user_agent}")
 
 
-def _update_remember_cookie(response):
-    # Flask-Login still seems to set an empty "remember_me" cookie otherwise, which we
-    # currently do not use.
-    return response
+class KadiLoginManager(LoginManager):
+    """Custom login manager extension."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self._session_identifier_generator = _create_session_identifier
+
+    def _update_remember_cookie(self, response):
+        # Completely ignore handling of the "remember_me" cookie since we currently do
+        # not use it.
+        return response
 
 
-login = LoginManager()
-
-login._session_identifier_generator = _session_identifier_generator
-login._update_remember_cookie = _update_remember_cookie
+login = KadiLoginManager()
 
 
 @login.user_loader

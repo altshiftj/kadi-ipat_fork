@@ -63,7 +63,7 @@ class ShibProvider(BaseProvider):
         """
 
     @classmethod
-    def _get_current_environment(cls):
+    def _get_current_env(cls):
         try:
             return request.environ
         except:
@@ -72,7 +72,7 @@ class ShibProvider(BaseProvider):
     @classmethod
     def _get_env_value(cls, key, multivalued=False):
         config = cls.get_config()
-        environ = cls._get_current_environment()
+        environ = cls._get_current_env()
 
         env_encoding = config["env_encoding"]
         value = environ.get(key)
@@ -165,7 +165,7 @@ class ShibProvider(BaseProvider):
             return False
 
         config = cls.get_config()
-        environ = cls._get_current_environment()
+        environ = cls._get_current_env()
 
         entity_id = environ.get(config["idp_entity_id_attr"])
 
