@@ -20,10 +20,11 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card">
+  <div class="card" data-tour="record">
     <nav-tabs :tabs="['overview', 'files', 'links', 'permissions', 'revisions'
                       {% if config['EXPERIMENTAL_FEATURES'] %}, 'dashboard'{% endif %}]"
-              @change-tab="changeTab">
+              @change-tab="changeTab"
+              ref="navTabs">
       <template #overview-head>
         <strong>{% trans %}Overview{% endtrans %}</strong>
       </template>

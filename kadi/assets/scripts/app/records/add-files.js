@@ -163,5 +163,7 @@ kadi.base.newVue({
       // size correctly.
       this.$nextTick(() => this.$refs.navTabs.changeTab(fileType));
     }
+
+    kadi.base.tour.initialize('basic', 'files');
   },
 });

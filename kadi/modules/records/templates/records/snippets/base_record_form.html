@@ -12,36 +12,38 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<text-field :field="titleField" @input="title = $event"></text-field>
-<div class="row">
-  <div class="col-lg">
-    <identifier-field check-identifier-endpoint="{{ url_for('api.check_identifier', resource_type='record') }}"
-                      :field="{{ form.identifier }}"
-                      :input="title"
-                      {% if record %}:exclude="{{ record.id }}"{% endif %}>
-    </identifier-field>
+<div data-tour="metadata-basics">
+  <text-field :field="titleField" @input="title = $event"></text-field>
+  <div class="row">
+    <div class="col-lg">
+      <identifier-field check-identifier-endpoint="{{ url_for('api.check_identifier', resource_type='record') }}"
+                        :field="{{ form.identifier }}"
+                        :input="title"
+                        {% if record %}:exclude="{{ record.id }}"{% endif %}>
+      </identifier-field>
+    </div>
+    <div class="col-lg">
+      <dynamic-select-field endpoint="{{ url_for('api.select_record_types') }}"
+                            placeholder="{% trans %}Enter or search for a record type{% endtrans %}"
+                            container-classes="select2-single-sm"
+                            :field="{{ form.type }}"
+                            :tags="true">
+      </dynamic-select-field>
+    </div>
   </div>
-  <div class="col-lg">
-    <dynamic-select-field endpoint="{{ url_for('api.select_record_types') }}"
-                          placeholder="{% trans %}Enter or search for a record type{% endtrans %}"
-                          container-classes="select2-single-sm"
-                          :field="{{ form.type }}"
-                          :tags="true">
-    </dynamic-select-field>
-  </div>
+  {% if record %}
+    <markdown-field :field="{{ form.description }}"
+                    link-endpoint="{{ url_for('api.select_files', order_by_record=record.id) }}"
+                    image-endpoint="{{ url_for('api.select_files', order_by_record=record.id,
+                                               mimetype=const.IMAGE_MIMETYPES) }}">
+    </markdown-field>
+  {% else %}
+    <markdown-field :field="{{ form.description }}"
+                    link-endpoint="{{ url_for('api.select_files') }}"
+                    image-endpoint="{{ url_for('api.select_files', mimetype=const.IMAGE_MIMETYPES) }}">
+    </markdown-field>
+  {% endif %}
 </div>
-{% if record %}
-  <markdown-field :field="{{ form.description }}"
-                  link-endpoint="{{ url_for('api.select_files', order_by_record=record.id) }}"
-                  image-endpoint="{{ url_for('api.select_files', order_by_record=record.id,
-                                             mimetype=const.IMAGE_MIMETYPES) }}">
-  </markdown-field>
-{% else %}
-  <markdown-field :field="{{ form.description }}"
-                  link-endpoint="{{ url_for('api.select_files') }}"
-                  image-endpoint="{{ url_for('api.select_files', mimetype=const.IMAGE_MIMETYPES) }}">
-  </markdown-field>
-{% endif %}
 <dynamic-select-field endpoint="{{ url_for('api.select_licenses') }}"
                       placeholder="{% trans %}Search for a license{% endtrans %}"
                       :field="{{ form.license }}">
@@ -57,5 +59,6 @@
 <extras-field class="mb-0"
               template-endpoint="{{ url_for('api.select_templates', type='extras') }}"
               :field="{{ form.extras }}"
-              :edit-extra-keys="kadi.context.edit_extra_keys">
+              :edit-extra-keys="kadi.context.edit_extra_keys"
+              data-tour="metadata-extras">
 </extras-field>

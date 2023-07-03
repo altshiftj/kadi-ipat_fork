@@ -23,7 +23,7 @@
 {% block content %}
   {% snippet "back_to_record", _module="records", record=record, file=current_file, tab="files" %}
 
-  <div class="card">
+  <div class="card" data-tour="add-files">
     <nav-tabs :tabs="['files', 'drawing', 'text'{% if config['WORKFLOW_FEATURES'] %}, 'workflow'{% endif %}]"
               :preload="['files']"
               @change-tab="changeTab"

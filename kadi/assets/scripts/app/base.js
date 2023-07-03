@@ -20,8 +20,9 @@ import LocaleChooser from 'scripts/components/lib/base/LocaleChooser.vue';
 import NotificationManager from 'scripts/components/lib/base/NotificationManager.vue';
 import QuickSearch from 'scripts/components/lib/base/QuickSearch.vue';
 import RecentlyVisited from 'scripts/components/lib/base/RecentlyVisited.vue';
+import {continueTour, hasProgress, initializeTour, startTour} from 'scripts/lib/tour/core';
 
-// Stop the logo animation once the site is loaded and the current animation iteration is finished.
+// Stop the logo animation once this script is loaded and the current animation iteration is finished.
 document.querySelectorAll('.kadi-logo').forEach((el) => {
   el.addEventListener('animationiteration', () => el.style.animation = 'none');
   el.addEventListener('webkitAnimationIteration', () => el.style.animation = 'none');
@@ -84,6 +85,14 @@ if (kadi.globals.user_active) {
       }
     }
   });
+
+  // Namespace for global tour functionality.
+  kadi.base.tour = {
+    continue: continueTour,
+    hasProgress,
+    initialize: initializeTour,
+    start: startTour,
+  };
 
   // Vue instance for the quick search in the navigation bar.
   new Vue({el: '#base-quick-search', components: {QuickSearch}});

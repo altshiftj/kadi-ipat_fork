@@ -49,6 +49,7 @@
           context: {{ (js_context or {}) | tojson }},
           {# Namespace for global variables. #}
           globals: {
+            can_create_records: {{ (can_create_records or False) | tojson }},
             csrf_token: {{ csrf_token() | tojson }},
             environment: {{ environment | tojson }},
             experimental_features: {{ config["EXPERIMENTAL_FEATURES"] | tojson }},
@@ -122,7 +123,7 @@
       </div>
     </main>
 
-    <footer>
+    <footer data-tour="footer">
       {% include "snippets/base/footer.html" %}
     </footer>
 

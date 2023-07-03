@@ -19,9 +19,9 @@
     {% include "snippets/base/logo.html" %}
   </a>
 
-  <ul class="navbar-nav d-flex flex-wrap justify-content-center">
+  <ul class="navbar-nav d-flex flex-wrap justify-content-center" data-tour="navbar-left">
     {% if user_active %}
-      {% snippet "navbar_item", url=url_for("records.records"), title=_("Records"), key="R" %}
+      {% snippet "navbar_item", tour_id="navbar-records", url=url_for("records.records"), title=_("Records"), key="R" %}
       {% snippet "navbar_item", url=url_for("collections.collections"), title=_("Collections"), key="C" %}
       {% snippet "navbar_item", url=url_for("templates.templates"), title=_("Templates"), key="T" %}
       {% snippet "navbar_item", url=url_for("accounts.users"), title=_("Users"), key="U" %}
@@ -33,7 +33,7 @@
     {% endif %}
   </ul>
 
-  <ul class="navbar-nav ml-md-auto">
+  <ul class="navbar-nav ml-md-auto" data-tour="navbar-right">
     {% if user_active %}
       {% if any([can_create_records, can_create_collections, can_create_templates, can_create_groups]) %}
         <li class="nav-item dropdown align-self-center mr-2">

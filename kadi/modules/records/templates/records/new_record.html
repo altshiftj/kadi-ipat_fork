@@ -21,7 +21,7 @@
 
 {% block content %}
   {% if show_template_selection %}
-    <div class="card bg-light mb-4">
+    <div class="card bg-light mb-4" data-tour="template">
       <div class="card-body py-2">
         <div class="row d-flex align-items-center">
           <div class="col-md-6 order-2 order-md-1">
@@ -65,7 +65,7 @@
     {{ render_csrf() }}
 
     <div class="card mb-4">
-      <div class="card-header py-2">
+      <div class="card-header py-2" data-tour="metadata">
         <strong>{% trans %}Metadata{% endtrans %}</strong>
       </div>
       <div class="card-body">
@@ -73,12 +73,13 @@
       </div>
     </div>
     <div class="card mb-4">
-      <div class="card-header py-2">
+      <div class="card-header py-2" data-tour="settings">
         <strong>{% trans %}Additional settings{% endtrans %}</strong>
       </div>
       <div class="card-body">
         <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
                               placeholder="{% trans %}Search for collections{% endtrans %}"
+                              data-tour="settings-collections"
                               :field="{{ form.collections }}"
                               :request-params="{action: 'link'}"
                               :multiple="true">
@@ -86,6 +87,7 @@
         <roles-field class="mb-0"
                      users-endpoint="{{ url_for('api.select_users') }}"
                      groups-endpoint="{{ url_for('api.select_groups') }}"
+                     data-tour="settings-permissions"
                      :user-request-params="{exclude: {{ current_user.id }}}"
                      :field="{{ form.roles }}">
           <roles-popover :small-layout="true" :roles="{{ get_object_roles('record') | tojson_escaped }}">
@@ -93,7 +95,7 @@
         </roles-field>
       </div>
     </div>
-    <div class="card bg-light">
+    <div class="card bg-light" data-tour="submit" >
       <div class="card-body py-2">
         <submit-field class="my-1" :field="{{ form.submit }}"></submit-field>
       </div>
@@ -116,6 +118,7 @@
       },
       mounted() {
         this.title = this.titleField.data;
+        kadi.base.tour.initialize('basic', 'new-record');
       },
     });
   </script>

@@ -39,6 +39,7 @@ $web-font-path: false;
 
 @import '~katex/dist/katex';
 @import '~markdown-it-texmath/css/texmath';
+@import '~shepherd.js/dist/css/shepherd';
 
 a {
   background-color: transparent;
@@ -617,6 +618,46 @@ pre {
 
 .select2-hidden-accessible {
   margin-top: 70px !important;
+}
+
+
+/* Shepherd */
+
+.shepherd-button {
+  @extend .btn-sm;
+
+  background: $primary !important;
+  color: #fff !important;
+
+  &:hover {
+    background: darken($primary, 7.5%) !important;
+    color: #fff !important;
+  }
+}
+
+.shepherd-element {
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+  transition: none !important;
+}
+
+.shepherd-footer {
+  padding-top: 1em;
+}
+
+.shepherd-header {
+  padding: 0.5em 1em 0.5em 1em !important;
+}
+
+.shepherd-modal-overlay-container {
+  transition: none !important;
+}
+
+.shepherd-target-click-disabled.shepherd-enabled.shepherd-target .stretched-link {
+  position: relative;
+}
+
+.shepherd-title {
+  font-weight: bold;
 }
 
 /* Vue */

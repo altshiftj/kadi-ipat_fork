@@ -99,6 +99,16 @@ kadi.base.newVue({
     updateLinkDepth(depth) {
       this.linkDepth = depth;
     },
+    onTourProgress(e) {
+      const progress = e.detail;
+
+      if (progress.step === 'conclusion') {
+        this.$refs.navTabs.changeTab('overview');
+      } else {
+        // This works without any further checks as long as the step IDs fit the tab names.
+        this.$refs.navTabs.changeTab(progress.step);
+      }
+    },
   },
   created() {
     const visualizeLinks = kadi.utils.getSearchParam(this.visualizeLinksParam);
@@ -114,7 +124,14 @@ kadi.base.newVue({
     }
   },
   mounted() {
+    window.addEventListener('tourprogress', this.onTourProgress);
+
     const record = kadi.context.record;
     kadi.base.visitItem('record', record.title, record.identifier, `/records/${record.id}`);
+
+    kadi.base.tour.initialize('basic', 'record');
+  },
+  beforeDestroy() {
+    window.removeEventListener('tourprogress', this.onTourProgress);
   },
 });

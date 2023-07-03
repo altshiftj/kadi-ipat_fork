@@ -47,32 +47,35 @@
     <div class="card mb-4">
       <div class="card-body">
         <div class="row d-flex align-items-center">
-          <div class="col-xl-4 mb-4 mb-xl-0">
-            {% if can_create_records %}
-              <a class="btn btn-sm btn-primary btn-block" href="{{ url_for('records.new_record') }}">
-                <i class="fa-solid fa-square-plus"></i> {% trans %}Create new record{% endtrans %}
-              </a>
-            {% endif %}
-            <a class="btn btn-sm btn-light btn-block" href="{{ url_for('records.records') }}">
-              <i class="fa-solid fa-magnifying-glass"></i> {% trans %}Search existing records{% endtrans %}
+          <div class="col-lg-5 mb-2 mb-lg-0">
+            <div class="form-row mb-2">
+              <div :class="{'col-xl-6': tourActive, 'col-xl-12': !tourActive}">
+                <button class="btn btn-sm btn-block btn-primary" type="button" @click="startTour">
+                  <span v-if="!tourActive">
+                    <i class="fa-solid fa-lightbulb"></i> {% trans %}Start interactive tour{% endtrans %}
+                  </span>
+                  <span v-else>
+                    <i class="fa-solid fa-rotate"></i> {% trans %}Restart tour{% endtrans %}
+                  </span>
+                </button>
+              </div>
+              <div class="col-xl-6" v-if="tourActive">
+                <button class="btn btn-sm btn-block btn-light mt-2 mt-xl-0" type="button" @click="continueTour">
+                  <i class="fa-solid fa-play"></i> {% trans %}Continue tour{% endtrans %}
+                </button>
+              </div>
+            </div>
+            <a class="btn btn-sm btn-light btn-block" href="{{ url_for('main.help') }}">
+              <i class="fa-regular fa-circle-question"></i> {% trans %}Check out the help page{% endtrans %}
             </a>
           </div>
-          <div class="col-xl-8">
+          <div class="col-lg-7">
             {% trans %}
-              Records are the basic components of Kadi4Mat and can represent any kind of digital or digitalized object
-              via suitable metadata and/or corresponding data, e.g. arbitrary research data, samples, experimental
-              devices or even individual processing steps.
+              The interactive tour will introduce the most important features of Kadi4Mat and is recommended in order
+              to get started. More details and additional information can be found on the help page at any time.
             {% endtrans %}
           </div>
         </div>
-      </div>
-      <div class="card-footer py-1">
-        {% set help_url = '<a class="text-primary" href="{}"><strong>{}</strong></a>'
-                          .format(url_for("main.help", _anchor="navigation"), _("Help")) %}
-
-        {% trans help=help_url | safe %}
-          For more information about records and other types of resources, see the {{ help }} page.
-        {% endtrans %}
       </div>
     </div>
   {% endif %}
@@ -132,4 +135,26 @@
       <br v-if="index < kadi.context.latest_resources.length - 1">
     </div>
   </div>
+{% endblock %}
+
+{% block scripts %}
+  <script nonce="{{ csp_nonce() }}">
+    kadi.base.newVue({
+      data: {
+        tourActive: false,
+      },
+      methods: {
+        startTour() {
+          kadi.base.tour.start('basic');
+          this.tourActive = true;
+        },
+        continueTour() {
+          kadi.base.tour.continue();
+        },
+      },
+      mounted() {
+        this.tourActive = kadi.base.tour.hasProgress('basic');
+      },
+    });
+  </script>
 {% endblock %}

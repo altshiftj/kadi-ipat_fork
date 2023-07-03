@@ -5,6 +5,8 @@
 **Additions**
 
 * Added a shortcut for local user registration to the index page, if enabled.
+* Added an interactive tour to get started with the basic and most important
+  functionality.
 
 ## 0.37.1 (2023-06-26)
 
