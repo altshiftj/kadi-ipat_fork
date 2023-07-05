@@ -54,7 +54,7 @@
         <small class="text-muted">{% trans %}Persistent ID:{% endtrans %} {{ user.id }}</small>
       </p>
 
-      {% snippet "view_user_email", _module="accounts", user=user, identity=user.identity %}
+      {% snippet "accounts/snippets/view_user_email.html", user=user, identity=user.identity %}
 
       <div class="my-5">
         {% if user.about %}
@@ -89,7 +89,7 @@
                     <small>@{{ identity.username }}</small>
                   </div>
                   <div class="col-md-4 mb-2 mb-md-0">
-                    {% snippet "view_user_email", _module="accounts", user=user, identity=identity %}
+                    {% include "accounts/snippets/view_user_email.html" %}
                   </div>
                   <div class="col-md-4 d-md-flex justify-content-end">
                     <span class="text-muted">

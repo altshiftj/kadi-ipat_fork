@@ -16,21 +16,23 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("records.view_record", id=record.id, tab="revisions"), title=record.title %}
+  {% snippet "snippets/breadcrumb.html",
+             url=url_for("records.view_record", id=record.id, tab="revisions"),
+             title=record.title %}
 
   {% if revision.model_class.__tablename__ == "record" %}
-    {% snippet "breadcrumb",
+    {% snippet "snippets/breadcrumb.html",
                url=url_for("records.view_record_revision", record_id=record.id, revision_id=revision.id),
                title=title %}
   {% else %}
-    {% snippet "breadcrumb",
+    {% snippet "snippets/breadcrumb.html",
                url=url_for("records.view_file_revision", record_id=record.id, revision_id=revision.id),
                title=title %}
   {% endif %}
 {% endblock %}
 
 {% block content %}
-  {% snippet "back_to_record", _module="records", record=record, tab="revisions" %}
+  {% snippet "records/snippets/back_to_record.html", record=record, tab="revisions" %}
 
   <div class="card">
     <div class="card-body">

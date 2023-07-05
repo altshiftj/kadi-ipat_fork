@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("accounts.manage_trash"), title=title %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("accounts.manage_trash"), title=title %}
 {% endblock %}
 
 {% block content %}

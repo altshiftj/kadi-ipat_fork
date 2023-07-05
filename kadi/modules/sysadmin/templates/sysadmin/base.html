@@ -21,6 +21,6 @@
 {% endblock %}
 
 {% block breadcrumbs %}
-  {% snippet "breadcrumb_home" %}
-  {% snippet "breadcrumb", url=url_for("sysadmin.view_information"), title=_("Sysadmin") %}
+  {% include "snippets/breadcrumb_home.html" %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("sysadmin.view_information"), title=_("Sysadmin") %}
 {% endblock %}

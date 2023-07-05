@@ -14,16 +14,15 @@
 
 <div class="card-header">
   <ul class="nav nav-pills nav-fill card-header-pills">
-    {% snippet "nav_item",
+    {% snippet "snippets/nav_item.html",
                url=url_for("accounts.view_user", id=user.id),
                body="<i class='fa-solid fa-user'></i> {}".format(_("Profile")) %}
-
-    {% snippet "nav_item",
+    {% snippet "snippets/nav_item.html",
                url=url_for("accounts.view_resources", id=user.id),
                body='<i class="fa-solid fa-database"></i> {}'.format(_("Resources")) %}
 
     {% if user == current_user %}
-      {% snippet "nav_item",
+      {% snippet "snippets/nav_item.html",
                  url=url_for("accounts.manage_trash"),
                  body='<i class="fa-solid fa-trash"></i> {}'.format(_("Trash")) %}
     {% endif %}

@@ -41,7 +41,7 @@
        src="{{ url_for('api.preview_group_image', id=group.id) }}">
 {% endif %}
 
-{% snippet "resources/basic_content", resource=group %}
+{% snippet "snippets/resources/basic_content.html", resource=group %}
 
 <hr>
 <resource-roles-view title="{% trans %}Members{% endtrans %}"

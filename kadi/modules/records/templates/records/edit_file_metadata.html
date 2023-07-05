@@ -16,13 +16,13 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb",
-     url=url_for("records.edit_file_metadata", record_id=record.id, file_id=file.id),
-     title=title %}
+  {% snippet "snippets/breadcrumb.html",
+             url=url_for("records.edit_file_metadata", record_id=record.id, file_id=file.id),
+             title=title %}
 {% endblock %}
 
 {% block content %}
-  {% snippet "back_to_record", _module="records", record=record, file=file, tab="files" %}
+  {% snippet "records/snippets/back_to_record.html", record=record, file=file, tab="files" %}
 
   <div class="card">
     <div class="card-body">

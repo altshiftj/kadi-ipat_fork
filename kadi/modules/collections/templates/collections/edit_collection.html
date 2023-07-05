@@ -16,17 +16,19 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("collections.view_collection", id=collection.id), title=collection.title %}
-  {% snippet "breadcrumb", url=url_for("collections.edit_collection", id=collection.id), title=title %}
+  {% snippet "snippets/breadcrumb.html",
+             url=url_for("collections.view_collection", id=collection.id),
+             title=collection.title %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("collections.edit_collection", id=collection.id), title=title %}
 {% endblock %}
 
 {% block content %}
-  {% snippet "back_to_collection", _module="collections", collection=collection, tab="overview" %}
+  {% snippet "collections/snippets/back_to_collection.html", collection=collection, tab="overview" %}
 
   <submission-form>
     {{ render_csrf() }}
 
-    {% snippet "resources/submit_edit",
+    {% snippet "snippets/resources/submit_edit.html",
                resource=collection,
                form=form,
                delete_text=_("Delete collection"),
@@ -47,7 +49,10 @@
       </div>
     </div>
 
-    {% snippet "resources/submit_edit", resource=collection, form=form, delete_text=_("Delete collection") %}
+    {% snippet "snippets/resources/submit_edit.html",
+               resource=collection,
+               form=form,
+               delete_text=_("Delete collection") %}
   </submission-form>
   <form action="{{ url_for('collections.delete_collection', id=collection.id) }}" method="post" ref="delete">
     {{ render_csrf() }}

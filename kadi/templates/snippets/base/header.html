@@ -21,14 +21,18 @@
 
   <ul class="navbar-nav d-flex flex-wrap justify-content-center" data-tour="navbar-left">
     {% if user_active %}
-      {% snippet "navbar_item", tour_id="navbar-records", url=url_for("records.records"), title=_("Records"), key="R" %}
-      {% snippet "navbar_item", url=url_for("collections.collections"), title=_("Collections"), key="C" %}
-      {% snippet "navbar_item", url=url_for("templates.templates"), title=_("Templates"), key="T" %}
-      {% snippet "navbar_item", url=url_for("accounts.users"), title=_("Users"), key="U" %}
-      {% snippet "navbar_item", url=url_for("groups.groups"), title=_("Groups"), key="G" %}
+      {% snippet "snippets/navbar_item.html",
+                 tour_id="navbar-records",
+                 url=url_for("records.records"),
+                 title=_("Records"),
+                 key="R" %}
+      {% snippet "snippets/navbar_item.html", url=url_for("collections.collections"), title=_("Collections"), key="C" %}
+      {% snippet "snippets/navbar_item.html", url=url_for("templates.templates"), title=_("Templates"), key="T" %}
+      {% snippet "snippets/navbar_item.html", url=url_for("accounts.users"), title=_("Users"), key="U" %}
+      {% snippet "snippets/navbar_item.html", url=url_for("groups.groups"), title=_("Groups"), key="G" %}
 
       {% if config["WORKFLOW_FEATURES"] %}
-        {% snippet "navbar_item", url=url_for("workflows.workflows"), title=_("Workflows") %}
+        {% snippet "snippets/navbar_item.html", url=url_for("workflows.workflows"), title=_("Workflows") %}
       {% endif %}
     {% endif %}
   </ul>
@@ -130,9 +134,9 @@
     {% else %}
 
       {% if current_user.is_authenticated %}
-        {% snippet "navbar_item", url=url_for("accounts.logout"), title=_("Logout") %}
+        {% snippet "snippets/navbar_item.html", url=url_for("accounts.logout"), title=_("Logout") %}
       {% else %}
-        {% snippet "navbar_item", url=url_for("accounts.login"), title=_("Login") %}
+        {% snippet "snippets/navbar_item.html", url=url_for("accounts.login"), title=_("Login") %}
       {% endif %}
 
     {% endif %}

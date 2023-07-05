@@ -14,30 +14,28 @@
 
 <div class="card-header">
   <ul class="nav nav-pills nav-fill card-header-pills">
-    {% snippet "nav_item",
+    {% snippet "snippets/nav_item.html",
                url=url_for("settings.edit_profile"),
                body='<i class="fa-solid fa-user-gear"></i> {}'.format(_("Profile")) %}
 
     {% if config["AUTH_PROVIDERS"][current_user.identity.type]["provider_class"].allow_password_change() %}
-      {% snippet "nav_item",
+      {% snippet "snippets/nav_item.html",
                  url=url_for("settings.change_password"),
                  body='<i class="fa-solid fa-lock"></i> {}'.format(_("Password")) %}
     {% endif %}
 
-    {% snippet "nav_item",
+    {% snippet "snippets/nav_item.html",
                url=url_for("settings.manage_preferences"),
                body='<i class="fa-solid fa-sliders"></i> {}'.format(_("Preferences")) %}
-
-    {% snippet "nav_item",
+    {% snippet "snippets/nav_item.html",
                url=url_for("settings.manage_personal_tokens"),
                body='<i class="fa-solid fa-key"></i> {}'.format(_("Access tokens")) %}
-
-    {% snippet "nav_item",
+    {% snippet "snippets/nav_item.html",
                url=url_for("settings.manage_applications"),
                body='<i class="fa-solid fa-user-shield"></i> {}'.format(_("Applications")) %}
 
     {% if has_oauth2_providers() %}
-      {% snippet "nav_item",
+      {% snippet "snippets/nav_item.html",
                  url=url_for("settings.manage_services"),
                  body='<i class="fa-solid fa-link"></i> {}'.format(_("Connected services")) %}
     {% endif %}

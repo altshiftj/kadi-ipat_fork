@@ -23,5 +23,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("accounts.view_user", id=user.id), title=user.identity.displayname %}
+  {% snippet "snippets/breadcrumb.html",
+             url=url_for("accounts.view_user", id=user.id),
+             title=user.identity.displayname %}
 {% endblock %}

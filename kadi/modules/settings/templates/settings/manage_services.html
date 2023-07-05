@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("settings.manage_services"), title=title %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("settings.manage_services"), title=title %}
 {% endblock %}
 
 {% block content %}

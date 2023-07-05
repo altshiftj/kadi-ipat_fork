@@ -16,19 +16,21 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("records.view_record", id=record.id), title=record.title %}
-  {% snippet "breadcrumb", url=url_for("records.export_record", id=record.id, export_type=export_type), title=title %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("records.view_record", id=record.id), title=record.title %}
+  {% snippet "snippets/breadcrumb.html",
+             url=url_for("records.export_record", id=record.id, export_type=export_type),
+             title=title %}
 {% endblock %}
 
 {% block content %}
-  {% snippet "back_to_record", _module="records", record=record, tab="overview" %}
+  {% snippet "records/snippets/back_to_record.html", record=record, tab="overview" %}
 
   <div class="card">
     <div class="card-body">
       {% if export_type == "rdf" %}
-        {% snippet "resources/export_rdf" %}
+        {% include "snippets/resources/export_rdf.html" %}
       {% elif export_type == "ro-crate" %}
-        {% snippet "resources/export_ro_crate" %}
+        {% include "snippets/resources/export_ro_crate.html" %}
       {% endif %}
 
       <resource-export resource-type="{{ resource_type }}"

@@ -16,12 +16,14 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("records.view_record", id=record.id, tab="links"), title=record.title %}
-  {% snippet "breadcrumb", url=url_for("records.manage_links", id=record.id), title=title %}
+  {% snippet "snippets/breadcrumb.html",
+             url=url_for("records.view_record", id=record.id, tab="links"),
+             title=record.title %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("records.manage_links", id=record.id), title=title %}
 {% endblock %}
 
 {% block content %}
-  {% snippet "back_to_record", _module="records", record=record, tab="links" %}
+  {% snippet "records/snippets/back_to_record.html", record=record, tab="links" %}
 
   <div class="card">
     <nav-tabs :tabs="['records', 'collections']">

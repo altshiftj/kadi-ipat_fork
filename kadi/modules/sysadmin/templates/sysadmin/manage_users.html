@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("sysadmin.manage_users"), title=title %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("sysadmin.manage_users"), title=title %}
 {% endblock %}
 
 {% block content %}

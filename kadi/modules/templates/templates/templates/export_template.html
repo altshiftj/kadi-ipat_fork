@@ -16,16 +16,16 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb",
+  {% snippet "snippets/breadcrumb.html",
              url=url_for("templates.view_template", id=template.id),
              title=template.title %}
-  {% snippet "breadcrumb",
+  {% snippet "snippets/breadcrumb.html",
              url=url_for("templates.export_template", id=template.id, export_type=export_type),
              title=title %}
 {% endblock %}
 
 {% block content %}
-  {% snippet "back_to_template", _module="templates", template=template, tab="overview" %}
+  {% snippet "templates/snippets/back_to_template.html", template=template, tab="overview" %}
 
   <div class="card">
     <div class="card-body">

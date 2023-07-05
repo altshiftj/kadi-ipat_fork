@@ -16,24 +16,28 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("templates.view_template", id=template.id), title=template.title %}
-  {% snippet "breadcrumb", url=url_for("templates.edit_template", id=template.id), title=title %}
+  {% snippet "snippets/breadcrumb.html",
+             url=url_for("templates.view_template", id=template.id),
+             title=template.title %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("templates.edit_template", id=template.id), title=title %}
 {% endblock %}
 
 {% block content %}
-  {% set template_type = template.type %}
-
-  {% snippet "back_to_template", _module="templates", template=template, tab="overview" %}
+  {% snippet "templates/snippets/back_to_template.html", template=template, tab="overview" %}
 
   <submission-form>
     {{ render_csrf() }}
 
-    {% snippet "resources/submit_edit", resource=template, form=form, delete_text=_("Delete template"), small=True %}
+    {% snippet "snippets/resources/submit_edit.html",
+               resource=template,
+               form=form,
+               delete_text=_("Delete template"),
+               small=True %}
 
     {% include "templates/snippets/base_template_form.html" %}
-    {% include "templates/snippets/base_template_data_form.html" %}
 
-    {% snippet "resources/submit_edit", resource=template, form=form, delete_text=_("Delete template") %}
+    {% snippet "templates/snippets/base_template_data_form.html", template_type=template.type, form=form %}
+    {% snippet "snippets/resources/submit_edit.html", resource=template, form=form, delete_text=_("Delete template") %}
   </submission-form>
   <form action="{{ url_for('templates.delete_template', id=template.id) }}" method="post" ref="delete">
     {{ render_csrf() }}

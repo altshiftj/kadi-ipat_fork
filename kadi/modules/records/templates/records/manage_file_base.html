@@ -24,6 +24,10 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("records.view_record", id=record.id, tab="files"), title=record.title %}
-  {% snippet "breadcrumb", url=url_for("records.view_file", record_id=record.id, file_id=file.id), title=file.name %}
+  {% snippet "snippets/breadcrumb.html",
+             url=url_for("records.view_record", id=record.id, tab="files"),
+             title=record.title %}
+  {% snippet "snippets/breadcrumb.html",
+             url=url_for("records.view_file", record_id=record.id, file_id=file.id),
+             title=file.name %}
 {% endblock %}

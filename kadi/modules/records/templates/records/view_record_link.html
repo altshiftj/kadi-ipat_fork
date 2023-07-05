@@ -18,7 +18,7 @@
                          and has_permission(current_user, "link", "record", record_link.record_to_id) %}
 
 {% block content %}
-  {% snippet "back_to_record", _module="records", record=record, tab="links" %}
+  {% snippet "records/snippets/back_to_record.html", record=record, tab="links" %}
 
   <div class="card">
     <div class="card-body">
@@ -32,8 +32,7 @@
       </p>
       <div class="row">
         <div class="col-lg-5">
-          {% snippet "linked_record",
-                     _module="records",
+          {% snippet "records/snippets/linked_record.html",
                      record=record_link.record_from,
                      current_record=record,
                      changes=record_changes[record_link.record_from_id] %}
@@ -55,8 +54,7 @@
           {% endif %}
         </div>
         <div class="col-lg-5">
-          {% snippet "linked_record",
-                     _module="records",
+          {% snippet "records/snippets/linked_record.html",
                      record=record_link.record_to,
                      current_record=record,
                      changes=record_changes[record_link.record_to_id] %}
@@ -64,7 +62,7 @@
       </div>
       <hr>
 
-      {% snippet "resources/creation_info", resource=record_link %}
+      {% snippet "snippets/resources/creation_info.html", resource=record_link %}
     </div>
   </div>
 {% endblock %}

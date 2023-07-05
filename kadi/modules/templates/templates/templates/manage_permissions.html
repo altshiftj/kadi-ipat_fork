@@ -16,16 +16,14 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb",
+  {% snippet "snippets/breadcrumb.html",
              url=url_for("templates.view_template", id=template.id, tab="permissions"),
              title=template.title %}
-  {% snippet "breadcrumb",
-             url=url_for("templates.manage_permissions", id=template.id),
-             title=title %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("templates.manage_permissions", id=template.id), title=title %}
 {% endblock %}
 
 {% block content %}
-  {% snippet "back_to_template", _module="templates", template=template, tab="permissions" %}
+  {% snippet "templates/snippets/back_to_template.html", template=template, tab="permissions" %}
 
   <div class="card">
     <div class="card-body">

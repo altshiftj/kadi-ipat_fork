@@ -23,8 +23,8 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("settings.manage_applications"), title=_("Applications") %}
-  {% snippet "breadcrumb", url=url_for("settings.edit_application", id=application.id), title=title %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("settings.manage_applications"), title=_("Applications") %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("settings.edit_application", id=application.id), title=title %}
 {% endblock %}
 
 {% block content %}

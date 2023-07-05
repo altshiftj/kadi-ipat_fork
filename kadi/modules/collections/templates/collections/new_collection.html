@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("collections.new_collection"), title=title %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("collections.new_collection"), title=title %}
 {% endblock %}
 
 {% block content %}

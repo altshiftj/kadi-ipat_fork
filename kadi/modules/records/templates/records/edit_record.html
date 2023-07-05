@@ -16,17 +16,20 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("records.view_record", id=record.id), title=record.title %}
-  {% snippet "breadcrumb", url=url_for("records.edit_record", id=record.id), title=title %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("records.view_record", id=record.id), title=record.title %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("records.edit_record", id=record.id), title=title %}
 {% endblock %}
 
 {% block content %}
-  {% snippet "back_to_record", _module="records", record=record, tab="overview" %}
+  {% snippet "records/snippets/back_to_record.html", record=record, tab="overview" %}
 
   <submission-form>
     {{ render_csrf() }}
-
-    {% snippet "resources/submit_edit", resource=record, form=form, delete_text=_("Delete record"), small=True %}
+    {% snippet "snippets/resources/submit_edit.html",
+               resource=record,
+               form=form,
+               delete_text=_("Delete record"),
+               small=True %}
 
     <div class="card my-4">
       <div class="card-body">
@@ -34,7 +37,7 @@
       </div>
     </div>
 
-    {% snippet "resources/submit_edit", resource=record, form=form, delete_text=_("Delete record") %}
+    {% snippet "snippets/resources/submit_edit.html", resource=record, form=form, delete_text=_("Delete record") %}
   </submission-form>
   <form action="{{ url_for('records.delete_record', id=record.id) }}" method="post" ref="delete">
     {{ render_csrf() }}

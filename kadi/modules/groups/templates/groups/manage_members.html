@@ -16,12 +16,12 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("groups.view_group", id=group.id), title=group.title %}
-  {% snippet "breadcrumb", url=url_for("groups.manage_members", id=group.id), title=title %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("groups.view_group", id=group.id), title=group.title %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("groups.manage_members", id=group.id), title=title %}
 {% endblock %}
 
 {% block content %}
-  {% snippet "back_to_group", _module="groups", group=group, tab="overview" %}
+  {% snippet "groups/snippets/back_to_group.html", group=group, tab="overview" %}
 
   <div class="card">
     <nav-tabs :tabs="['members', 'rules']">

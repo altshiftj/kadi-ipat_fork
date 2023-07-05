@@ -16,7 +16,7 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("accounts.view_resources", id=user.id), title=title %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("accounts.view_resources", id=user.id), title=title %}
 {% endblock %}
 
 {% block content %}
@@ -45,7 +45,7 @@
         <resource-view title="{% trans %}Created records{% endtrans %}"
                        placeholder="{% trans %}No records.{% endtrans %}"
                        endpoint="{{ url_for('api.get_user_records', id=user.id) }}">
-          {% snippet "advanced_search", _module="accounts", endpoint="records.records", user=user %}
+          {% snippet "accounts/snippets/advanced_search.html", endpoint="records.records", user=user %}
         </resource-view>
       </template>
 
@@ -68,7 +68,7 @@
         <resource-view title="{% trans %}Created collections{% endtrans %}"
                        placeholder="{% trans %}No collections.{% endtrans %}"
                        endpoint="{{ url_for('api.get_user_collections', id=user.id) }}">
-          {% snippet "advanced_search", _module="accounts", endpoint="collections.collections", user=user %}
+          {% snippet "accounts/snippets/advanced_search.html", endpoint="collections.collections", user=user %}
         </resource-view>
       </template>
 
@@ -91,7 +91,7 @@
         <resource-view title="{% trans %}Created templates{% endtrans %}"
                        placeholder="{% trans %}No templates.{% endtrans %}"
                        endpoint="{{ url_for('api.get_user_templates', id=user.id) }}">
-          {% snippet "advanced_search", _module="accounts", endpoint="templates.templates", user=user %}
+          {% snippet "accounts/snippets/advanced_search.html", endpoint="templates.templates", user=user %}
         </resource-view>
       </template>
 
@@ -114,7 +114,7 @@
         <resource-view title="{% trans %}Created groups{% endtrans %}"
                        placeholder="{% trans %}No groups.{% endtrans %}"
                        endpoint="{{ url_for('api.get_user_groups', id=user.id) }}">
-          {% snippet "advanced_search", _module="accounts", endpoint="groups.groups", user=user %}
+          {% snippet "accounts/snippets/advanced_search.html", endpoint="groups.groups", user=user %}
         </resource-view>
       </template>
 
@@ -127,12 +127,12 @@
             <strong>{% trans %}My created resources{% endtrans %}</strong>
           </div>
           <ul class="list-group">
-            {% snippet "stat", title=_("Amount of active records"), value=stats["num_records"] %}
-            {% snippet "stat", title=_("Amount of active collections"), value=stats["num_collections"] %}
-            {% snippet "stat", title=_("Amount of active templates"), value=stats["num_templates"] %}
-            {% snippet "stat", title=_("Amount of active groups"), value=stats["num_groups"] %}
-            {% snippet "stat", title=_("Amount of active files"), value=stats["num_files"] %}
-            {% snippet "stat", title=_("Size of locally stored files"), value=stats["local_file_size"] %}
+            {% snippet "snippets/stat.html", title=_("Amount of active records"), value=stats["num_records"] %}
+            {% snippet "snippets/stat.html", title=_("Amount of active collections"), value=stats["num_collections"] %}
+            {% snippet "snippets/stat.html", title=_("Amount of active templates"), value=stats["num_templates"] %}
+            {% snippet "snippets/stat.html", title=_("Amount of active groups"), value=stats["num_groups"] %}
+            {% snippet "snippets/stat.html", title=_("Amount of active files"), value=stats["num_files"] %}
+            {% snippet "snippets/stat.html", title=_("Size of locally stored files"), value=stats["local_file_size"] %}
           </ul>
         </template>
       {% endif %}

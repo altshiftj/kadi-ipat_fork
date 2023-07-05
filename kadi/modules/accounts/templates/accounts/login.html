@@ -15,8 +15,8 @@
 {% extends "base.html" %}
 
 {% block breadcrumbs %}
-  {% snippet "breadcrumb_home" %}
-  {% snippet "breadcrumb", url=url_for("accounts.login"), title=title %}
+  {% include "snippets/breadcrumb_home.html" %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("accounts.login"), title=title %}
 {% endblock %}
 
 {% block content %}

@@ -16,16 +16,18 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "breadcrumb", url=url_for("records.view_record", id=record.id), title=record.title %}
-  {% snippet "breadcrumb", url=url_for("records.publish_record", id=record.id, provider=provider.name), title=title %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("records.view_record", id=record.id), title=record.title %}
+  {% snippet "snippets/breadcrumb.html",
+             url=url_for("records.publish_record", id=record.id, provider=provider.name),
+             title=title %}
 {% endblock %}
 
 {% block content %}
-  {% snippet "back_to_record", _module="records", record=record, tab="overview" %}
+  {% snippet "records/snippets/back_to_record.html", record=record, tab="overview" %}
 
   <div class="card">
     <div class="card-body">
-      {% snippet "resources/publish", provider=provider, resource=record, render_csrf=render_csrf %}
+      {% snippet "snippets/resources/publish.html", provider=provider, resource=record, render_csrf=render_csrf %}
     </div>
   </div>
 {% endblock %}
