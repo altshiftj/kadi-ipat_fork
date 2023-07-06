@@ -416,7 +416,7 @@ export default {
     onLayoutUploadError(error, upload) {
       if (error.request.status === 409) {
         const replaceMsg = `${$t(
-          'A file with the name \'{{filename}}\' already exists in the current record.',
+          'A file with the name "{{filename}}" already exists in the current record.',
           {filename: upload.name},
         )}\n${$t('Do you want to replace it?')}`;
 

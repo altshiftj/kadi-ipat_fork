@@ -276,7 +276,7 @@ export default {
 
     confirmReplace(upload) {
       let replaceMsg = $t(
-        'A file with the name \'{{filename}}\' already exists in the current record.',
+        'A file with the name "{{filename}}" already exists in the current record.',
         {filename: upload.name},
       );
       replaceMsg += `\n${$t('Do you want to replace it?')}`;

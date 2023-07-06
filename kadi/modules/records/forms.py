@@ -113,7 +113,7 @@ class BaseRecordForm(KadiForm):
             "Specifying an optional license can determine the conditions for the"
             " correct reuse of data and metadata when the record is published or simply"
             " shared with other users. A license can also be uploaded as a file, in"
-            " which case one of the 'Other' licenses can be chosen."
+            ' which case one of the "Other" licenses can be chosen.'
         ),
     )
 

@@ -46,16 +46,13 @@ def _pybabel_extract(translations_path):
         "extract",
         "-F",
         babel_cfg,
+        "-o",
+        pot_path,
         "-k",
         "lazy_gettext",
         "-k",
         "_l",
-        "-o",
-        pot_path,
-        "--copyright-holder",
-        "Karlsruhe Institute of Technology",
-        "--project",
-        "Kadi4Mat",
+        "--no-wrap",
         "--no-location",
         "--sort-output",
         ".",
@@ -125,7 +122,16 @@ def update(plugin):
 
     translations_path = _get_translations_path(plugin)
     pot_path = os.path.join(translations_path, "messages.pot")
-    cmd = ["pybabel", "update", "-N", "-i", pot_path, "-d", translations_path]
+    cmd = [
+        "pybabel",
+        "update",
+        "-i",
+        pot_path,
+        "-d",
+        translations_path,
+        "-N",
+        "--no-wrap",
+    ]
 
     _pybabel_extract(translations_path)
     run_command(cmd)
