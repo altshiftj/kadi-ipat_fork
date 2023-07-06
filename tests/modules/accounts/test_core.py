@@ -15,6 +15,7 @@ from kadi.lib.permissions.models import Role
 from kadi.modules.accounts.core import merge_users
 from kadi.modules.accounts.core import purge_user
 from kadi.modules.accounts.models import User
+from kadi.modules.records.core import update_record
 
 
 def test_purge_user(
@@ -28,10 +29,21 @@ def test_purge_user(
     dummy_temporary_file,
     dummy_upload,
     dummy_user,
+    new_record,
+    new_user,
 ):
     """Test if purging users works correctly."""
+    user = new_user()
+    record = new_record(creator=user)
+
+    # Make the dummy user update a record that was created by another user to verify
+    # that revisions are handled correctly as well.
+    update_record(record, description="test", user=dummy_user)
+
     purge_user(dummy_user)
-    assert not User.query.all()
+
+    assert User.query.one() == user
+    assert record.ordered_revisions.first().revision.user is None
 
 
 def test_merge_users(dummy_record, dummy_user, new_user):

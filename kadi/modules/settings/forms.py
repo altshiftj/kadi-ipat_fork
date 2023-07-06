@@ -197,7 +197,7 @@ class ScopesField(StringField):
     def process_formdata(self, valuelist):
         super().process_formdata(valuelist)
 
-        if self.data is not None:
+        if valuelist:
             scopes = []
 
             error_msg = _("One or more scopes are invalid.")
@@ -272,9 +272,9 @@ class RedirectURIsField(LFTextAreaField):
         super().__init__(*args, **kwargs)
 
     def process_formdata(self, valuelist):
-        if valuelist:
-            super().process_formdata(valuelist)
+        super().process_formdata(valuelist)
 
+        if valuelist:
             uris = []
             error_msg = _("One or more redirect URIs are invalid.")
 

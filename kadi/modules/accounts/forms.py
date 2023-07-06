@@ -130,9 +130,9 @@ class NewUserForm(KadiForm):
 
     submit = SubmitField(_l("Register"))
 
-    def validate_username(self, username):
+    def validate_username(self, field):
         # pylint: disable=missing-function-docstring
-        identity = LocalIdentity.query.filter_by(username=username.data).first()
+        identity = LocalIdentity.query.filter_by(username=field.data).first()
 
         if identity is not None:
             raise ValidationError(_("Username is already in use."))

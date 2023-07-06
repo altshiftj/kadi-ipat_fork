@@ -32,7 +32,7 @@ from kadi.modules.settings.forms import ScopesField
             const.USER_CONFIG_HOME_LAYOUT_DEFAULT,
         ),
         ({"test": "[]"}, True, []),
-        ({"test": "[{}]"}, False, "Invalid data structure."),
+        ({"test": "[{}]"}, False, const.USER_CONFIG_HOME_LAYOUT_DEFAULT),
     ],
 )
 def test_home_layout_field(data, is_valid, result):
@@ -44,12 +44,10 @@ def test_home_layout_field(data, is_valid, result):
     form = _TestForm(formdata=MultiDict(data))
 
     assert form.validate() is is_valid
+    assert form.test.data == result
 
-    if is_valid:
-        assert form.test.data == result
-    else:
-        assert form.test.data == const.USER_CONFIG_HOME_LAYOUT_DEFAULT
-        assert result in form.errors["test"]
+    if not is_valid:
+        assert "Invalid data structure." in form.errors["test"]
 
 
 @pytest.mark.parametrize(
@@ -57,7 +55,7 @@ def test_home_layout_field(data, is_valid, result):
     [
         (None, True, None),
         ({"test": ""}, True, None),
-        ({"test": "foo.bar"}, False, "One or more scopes are invalid."),
+        ({"test": "foo.bar"}, False, None),
         (
             {"test": "record.read collection.read record.read"},
             True,
@@ -78,7 +76,8 @@ def test_scopes_field(data, is_valid, result):
     if is_valid:
         assert form.test.data == result
     else:
-        assert result in form.errors["test"]
+        assert form.test.data == data["test"]
+        assert "One or more scopes are invalid." in form.errors["test"]
 
 
 @pytest.mark.parametrize(
@@ -113,4 +112,5 @@ def test_redirect_uris_field(data, is_valid, result):
     if is_valid:
         assert form.test.data == result
     else:
+        assert form.test.data == data["test"]
         assert "One or more redirect URIs are invalid." in form.errors["test"]

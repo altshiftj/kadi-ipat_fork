@@ -23,8 +23,8 @@ from kadi.modules.sysadmin.forms import NavFooterField
     [
         (None, True, []),
         ({"test": '[["foo", "bar"]]'}, True, [["foo", "bar"]]),
-        ({"test": '["foo", "bar"]'}, False, "Invalid data structure."),
-        ({"test": '{"foo": "bar"}'}, False, "Invalid data structure."),
+        ({"test": '["foo", "bar"]'}, False, []),
+        ({"test": '{"foo": "bar"}'}, False, []),
     ],
 )
 def test_nav_footer_field(data, is_valid, result):
@@ -36,9 +36,7 @@ def test_nav_footer_field(data, is_valid, result):
     form = _TestForm(formdata=MultiDict(data))
 
     assert form.validate() is is_valid
+    assert form.test.data == result
 
-    if is_valid:
-        assert form.test.data == result
-    else:
-        assert form.test.data == []
-        assert result in form.errors["test"]
+    if not is_valid:
+        assert "Invalid data structure." in form.errors["test"]

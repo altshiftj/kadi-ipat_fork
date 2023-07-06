@@ -279,8 +279,7 @@ class OAuth2ServerClient(
         for key, value in kwargs.items():
             if key not in self._client_metadata or self._client_metadata[key] != value:
                 self._client_metadata.update(kwargs)
-                # Make sure to alert SQLAlchemy of the change, as it won't be persisted
-                # otherwise, but only if something actually changed.
+                # Alert SQLAlchemy of the change, as it won't be persisted otherwise.
                 flag_modified(self, "_client_metadata")
                 return
 

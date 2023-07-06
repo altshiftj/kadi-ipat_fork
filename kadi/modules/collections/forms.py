@@ -215,9 +215,9 @@ class NewCollectionForm(BaseCollectionForm):
 
             self.roles.set_initial_data(resource=collection, user=user)
 
-    def validate_identifier(self, identifier):
+    def validate_identifier(self, field):
         # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(Collection, identifier.data)
+        check_duplicate_identifier(Collection, field.data)
 
 
 class EditCollectionForm(BaseCollectionForm):
@@ -246,9 +246,9 @@ class EditCollectionForm(BaseCollectionForm):
 
         super().__init__(*args, collection=collection, user=user, **kwargs)
 
-    def validate_identifier(self, identifier):
+    def validate_identifier(self, field):
         # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(Collection, identifier.data, exclude=self.collection)
+        check_duplicate_identifier(Collection, field.data, exclude=self.collection)
 
 
 class LinkRecordsForm(KadiForm):

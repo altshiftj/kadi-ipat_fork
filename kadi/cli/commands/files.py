@@ -88,6 +88,13 @@ def clean(i_am_sure):
     echo_success("Storage cleaned successfully.")
 
 
+FILENAME_REGEX = re.compile(
+    "^([0-9a-f]{{2}}{sep}[0-9a-f]{{2}}{sep}[0-9a-f]{{2}}{sep}[0-9a-f]{{2}}"
+    "-[0-9a-f]{{4}}-[0-9a-f]{{4}}-[0-9a-f]{{4}}-[0-9a-f]{{12}})"
+    "(-[0-9]+)?$".format(sep=os.sep)
+)
+
+
 @files.command()
 @click.option(
     "-c",
@@ -234,18 +241,12 @@ def check(validate_checksums, check_storage):
     # Check the configured local storage path, if applicable.
     if check_storage:
         storage_path = current_app.config["STORAGE_PATH"]
-        filename_re = re.compile(
-            "^([0-9a-f]{{2}}{sep}[0-9a-f]{{2}}{sep}[0-9a-f]{{2}}{sep}[0-9a-f]{{2}}"
-            "-[0-9a-f]{{4}}-[0-9a-f]{{4}}-[0-9a-f]{{4}}-[0-9a-f]{{12}})"
-            "(-[0-9]+)?$".format(sep=os.sep)
-        )
-
         echo(f"Checking file storage at '{storage_path}'...")
 
         for path in glob.iglob(os.path.join(storage_path, "**", "*"), recursive=True):
             if os.path.isfile(path):
                 filename = os.path.relpath(path, storage_path)
-                match = filename_re.match(filename)
+                match = FILENAME_REGEX.search(filename)
 
                 # This should normally not happen, but we check for it just in case.
                 if match is None:

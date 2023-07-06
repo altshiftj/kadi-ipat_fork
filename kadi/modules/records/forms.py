@@ -200,11 +200,11 @@ class BaseRecordForm(KadiForm):
                 (tag, tag) for tag in sorted(template.data.get("tags", []))
             ]
 
-    def validate_license(self, license):
+    def validate_license(self, field):
         # pylint: disable=missing-function-docstring
         if (
-            license.data is not None
-            and License.query.filter_by(name=license.data).first() is None
+            field.data is not None
+            and License.query.filter_by(name=field.data).first() is None
         ):
             raise ValidationError(_("Not a valid license."))
 
@@ -292,9 +292,9 @@ class NewRecordForm(BaseRecordForm):
             if collection is not None:
                 self._prefill_collections([collection])
 
-    def validate_identifier(self, identifier):
+    def validate_identifier(self, field):
         # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(Record, identifier.data)
+        check_duplicate_identifier(Record, field.data)
 
 
 class EditRecordForm(BaseRecordForm):
@@ -311,9 +311,9 @@ class EditRecordForm(BaseRecordForm):
         self.record = record
         super().__init__(*args, record=record, **kwargs)
 
-    def validate_identifier(self, identifier):
+    def validate_identifier(self, field):
         # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(Record, identifier.data, exclude=self.record)
+        check_duplicate_identifier(Record, field.data, exclude=self.record)
 
 
 class BaseRecordLinkForm(KadiForm):
@@ -486,14 +486,14 @@ class ChunkForm(KadiForm):
 
         super().__init__(*args, **kwargs)
 
-    def validate_index(self, index):
+    def validate_index(self, field):
         # pylint: disable=missing-function-docstring
-        if index.data is not None and index.data >= self.chunk_count:
+        if field.data is not None and field.data >= self.chunk_count:
             raise ValidationError(f"Must be less than {self.chunk_count}.")
 
-    def validate_size(self, size):
+    def validate_size(self, field):
         # pylint: disable=missing-function-docstring
-        if size.data is not None and size.data > self.chunk_size:
+        if field.data is not None and field.data > self.chunk_size:
             raise ValidationError(
                 f"Maximum size exceeded ({filesize(self.chunk_size)})."
             )
@@ -558,9 +558,9 @@ class DirectUploadForm(KadiForm):
 
     replace_file = BooleanField()
 
-    def validate_storage_type(self, storage_type):
+    def validate_storage_type(self, field):
         # pylint: disable=missing-function-docstring
-        if not get_storage(storage_type.data):
+        if not get_storage(field.data):
             raise ValidationError("Not a valid storage type.")
 
 
@@ -604,12 +604,12 @@ class EditFileForm(KadiForm):
         self.file = file
         super().__init__(*args, obj=file, **kwargs)
 
-    def validate_name(self, name):
+    def validate_name(self, field):
         # pylint: disable=missing-function-docstring
         file = File.query.filter(
             File.record_id == self.file.record_id,
             File.state == FileState.ACTIVE,
-            File.name == name.data,
+            File.name == field.data,
         ).first()
 
         if file is not None and self.file != file:

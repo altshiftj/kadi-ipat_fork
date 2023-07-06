@@ -45,30 +45,31 @@ class TagsField(DynamicMultiSelectField):
     def process_formdata(self, valuelist):
         super().process_formdata(valuelist)
 
-        data = []
+        if valuelist:
+            tags = []
 
-        for value in self.data:
-            for converter in [lower, normalize]:
-                value = converter(value)
+            for tag in self.data:
+                for converter in [lower, normalize]:
+                    tag = converter(tag)
 
-            if not value:
-                self.data = self.default
-                raise ValueError(_("Tags must not be empty."))
+                if not tag:
+                    self.data = self.default
+                    raise ValueError(_("Tags must not be empty."))
 
-            if self.max_len is not None and len(value) > self.max_len:
-                self.data = self.default
-                raise ValueError(
-                    ngettext(
-                        "Tags cannot be longer than %(num)d character.",
-                        "Tags cannot be longer than %(num)d characters.",
-                        num=self.max_len,
+                if self.max_len is not None and len(tag) > self.max_len:
+                    self.data = self.default
+                    raise ValueError(
+                        ngettext(
+                            "Tags cannot be longer than %(num)d character.",
+                            "Tags cannot be longer than %(num)d characters.",
+                            num=self.max_len,
+                        )
                     )
-                )
 
-            if value not in data:
-                data.append(value)
+                if tag not in tags:
+                    tags.append(tag)
 
-        self.data = sorted(data)
+            self.data = sorted(tags)
 
 
 class RolesField(JSONField):

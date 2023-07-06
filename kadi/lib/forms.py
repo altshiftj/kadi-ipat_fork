@@ -142,7 +142,7 @@ class LFTextAreaField(CustomFieldMixin, TextAreaField):
     def process_formdata(self, valuelist):
         super().process_formdata(valuelist)
 
-        if self.data is not None:
+        if valuelist:
             self.data = self.data.replace("\r\n", "\n")
 
 
@@ -159,7 +159,7 @@ class UTCDateTimeField(CustomFieldMixin, DateTimeField):
     def process_formdata(self, valuelist):
         super().process_formdata(valuelist)
 
-        if self.data is not None:
+        if valuelist:
             self.data = self.data.replace(tzinfo=timezone.utc)
 
     def to_dict(self):
@@ -240,7 +240,7 @@ class JSONField(CustomFieldMixin, Field):
 
         if valuelist:
             try:
-                self.data = json.loads(valuelist[0])
+                self.data = json.loads(self.data)
             except Exception as e:
                 self.data = self.default
                 raise ValueError(_("Invalid JSON data.")) from e

@@ -490,7 +490,7 @@ def test_extra_schema_error(data):
         (
             [{"type": "str", "key": "test", "validation": {"required": True}}],
             False,
-            "Invalid data structure.",
+            [],
             [
                 {
                     "type": {"value": "str", "errors": []},
@@ -518,10 +518,8 @@ def test_extras_field(data, is_valid, result, formdata):
     form = _TestForm(formdata=MultiDict(data))
 
     assert form.validate() is is_valid
+    assert form.test.data == result
     assert form.test._value() == formdata
 
-    if is_valid:
-        assert form.test.data == result
-    else:
-        assert form.test.data == []
-        assert result in form.errors["test"]
+    if not is_valid:
+        assert "Invalid data structure." in form.errors["test"]

@@ -425,11 +425,11 @@ class AutoflaskBase(_AutoflaskBase):
 
             # Filter out endpoints not belonging to the given API version.
             if self.version:
-                if not re.match(f"^.*_{self.version}$", endpoint):
+                if not re.search(f"^.*_{self.version}$", endpoint):
                     continue
             # Otherwise, skip all versioned endpoints.
             else:
-                if re.match("^.*_v[0-9]+$", endpoint):
+                if re.search("^.*_v[0-9]+$", endpoint):
                     continue
 
             view_doc = view.__doc__ or ""

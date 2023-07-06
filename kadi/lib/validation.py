@@ -68,7 +68,7 @@ def validate_identifier(value):
     :param value: The identifier string.
     :raises KadiValidationError: If the validation fails.
     """
-    if not re.match("^[a-z0-9-_]+$", value):
+    if not re.search("^[a-z0-9-_]+$", value):
         raise KadiValidationError(
             _(
                 "Not a valid identifier. Valid are lower case alphanumeric characters,"
@@ -87,7 +87,7 @@ def validate_mimetype(value):
     :param value: The MIME type string.
     :raises KadiValidationError: If the validation fails.
     """
-    if not re.match("^[a-z]+/[a-z0-9-+.]+$", value):
+    if not re.search("^[a-z]+/[a-z0-9-+.]+$", value):
         raise KadiValidationError(_("Not a valid MIME type."))
 
 
@@ -100,7 +100,7 @@ def validate_username(value):
     :param value: The username string.
     :raises KadiValidationError: If the validation fails.
     """
-    if not re.match("^[a-z0-9]([-_]?[a-z0-9]+)*$", value):
+    if not re.search("^[a-z0-9]([-_]?[a-z0-9]+)*$", value):
         raise KadiValidationError(
             _(
                 "Not a valid username, valid are alphanumeric characters with single"

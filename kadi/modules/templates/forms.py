@@ -319,16 +319,16 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
             self.record_roles.set_initial_data(resource=record, user=user)
 
-    def validate_record_identifier(self, record_identifier):
+    def validate_record_identifier(self, field):
         # pylint: disable=missing-function-docstring
-        if record_identifier.data:
-            validate_identifier(self, record_identifier)
+        if field.data:
+            validate_identifier(self, field)
 
-    def validate_record_license(self, record_license):
+    def validate_record_license(self, field):
         # pylint: disable=missing-function-docstring
         if (
-            record_license.data is not None
-            and License.query.filter_by(name=record_license.data).first() is None
+            field.data is not None
+            and License.query.filter_by(name=field.data).first() is None
         ):
             raise ValidationError(_("Not a valid license."))
 
@@ -406,9 +406,9 @@ class NewTemplateFormMixin:
         elif template is not None:
             self.roles.set_initial_data(resource=template, user=user)
 
-    def validate_identifier(self, identifier):
+    def validate_identifier(self, field):
         # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(Template, identifier.data)
+        check_duplicate_identifier(Template, field.data)
 
 
 class NewRecordTemplateForm(NewTemplateFormMixin, BaseRecordTemplateForm):
@@ -433,9 +433,9 @@ class EditTemplateFormMixin:
         self.template = template
         super().__init__(*args, template=template, **kwargs)
 
-    def validate_identifier(self, identifier):
+    def validate_identifier(self, field):
         # pylint: disable=missing-function-docstring
-        check_duplicate_identifier(Template, identifier.data, exclude=self.template)
+        check_duplicate_identifier(Template, field.data, exclude=self.template)
 
 
 class EditRecordTemplateForm(EditTemplateFormMixin, BaseRecordTemplateForm):

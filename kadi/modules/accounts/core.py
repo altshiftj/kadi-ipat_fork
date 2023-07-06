@@ -69,6 +69,9 @@ def merge_users(first_user, second_user):
     the second user to the first user. The first user is then also able to log in using
     both identities.
 
+    Currently still unused, but will likely be exposed later in some way for use by
+    either sysadmins or users directly.
+
     :param first_user: The user to merge the second user into.
     :param second_user: The user to merge into the first user.
     """

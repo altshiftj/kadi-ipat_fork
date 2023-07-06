@@ -44,55 +44,55 @@ class BaseStorage(ABC):
 
     @abstractmethod
     def exists(self, filepath):
-        pass
+        raise NotImplementedError
 
     @abstractmethod
     def open(self, filepath, mode="rb", encoding=None):
-        pass
+        raise NotImplementedError
 
     @abstractmethod
     def close(self, file):
-        pass
+        raise NotImplementedError
 
     @abstractmethod
     def save(self, dst, file_or_src, append=False):
-        pass
+        raise NotImplementedError
 
     @abstractmethod
     def move(self, src, dst):
-        pass
+        raise NotImplementedError
 
     @abstractmethod
     def delete(self, filepath):
-        pass
+        raise NotImplementedError
 
     @abstractmethod
     def ensure_filepath_exists(self, filepath):
-        pass
+        raise NotImplementedError
 
     @abstractmethod
     def get_mimetype(self, filepath):
-        pass
+        raise NotImplementedError
 
     @abstractmethod
     def get_size(self, filepath):
-        pass
+        raise NotImplementedError
 
     @abstractmethod
     def validate_size(self, filepath, size, op="=="):
-        pass
+        raise NotImplementedError
 
     @abstractmethod
     def get_checksum(self, filepath):
-        pass
+        raise NotImplementedError
 
     @abstractmethod
     def validate_checksum(self, filepath, expected, actual=None):
-        pass
+        raise NotImplementedError
 
     @abstractmethod
     def create_filepath(self, file_identifier):
-        pass
+        raise NotImplementedError
 
 
 def get_storages():

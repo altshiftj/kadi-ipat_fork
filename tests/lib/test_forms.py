@@ -116,7 +116,7 @@ def test_utc_date_time_field(data, is_valid):
     [
         (None, True, None),
         ({"test": "[]"}, True, []),
-        ({"test": "["}, False, "Invalid JSON data."),
+        ({"test": "["}, False, None),
     ],
 )
 def test_json_field(data, is_valid, result):
@@ -128,12 +128,10 @@ def test_json_field(data, is_valid, result):
     form = _TestForm(formdata=MultiDict(data))
 
     assert form.validate() is is_valid
+    assert form.test.data == result
 
-    if is_valid:
-        assert form.test.data == result
-    else:
-        assert form.test.data is None
-        assert result in form.errors["test"]
+    if not is_valid:
+        assert "Invalid JSON data." in form.errors["test"]
 
 
 @pytest.mark.parametrize("suffix", [None, "test"])

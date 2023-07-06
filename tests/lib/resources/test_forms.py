@@ -21,15 +21,15 @@ from kadi.lib.resources.forms import TagsField
 
 
 @pytest.mark.parametrize(
-    "data,is_valid,result",
+    "data,is_valid,result,error",
     [
-        (None, True, []),
-        ({"test": [" B ", "a", "c   d", "A"]}, True, ["a", "b", "c d"]),
-        ({"test": ["abcd"]}, False, "Tags cannot be longer than 3 characters."),
-        ({"test": [" "]}, False, "Tags must not be empty."),
+        (None, True, [], None),
+        ({"test": [" B ", "a", "c   d", "A"]}, True, ["a", "b", "c d"], None),
+        ({"test": ["abcd"]}, False, [], "Tags cannot be longer than 3 characters."),
+        ({"test": [" "]}, False, [], "Tags must not be empty."),
     ],
 )
-def test_tags_field(data, is_valid, result):
+def test_tags_field(data, is_valid, result, error):
     """Test if the custom "TagsField" works correctly."""
 
     class _TestForm(KadiForm):
@@ -38,12 +38,10 @@ def test_tags_field(data, is_valid, result):
     form = _TestForm(formdata=MultiDict(data))
 
     assert form.validate() is is_valid
+    assert form.test.data == result
 
-    if is_valid:
-        assert form.test.data == result
-    else:
-        assert form.test.data == []
-        assert result in form.errors["test"]
+    if not is_valid:
+        assert error in form.errors["test"]
 
 
 @pytest.mark.parametrize(
@@ -64,9 +62,9 @@ def test_tags_field(data, is_valid, result):
         (
             {"test": '[{"subject_type": "user", "subject_id": 1, "role": "test"}]'},
             False,
-            "Invalid data structure.",
+            [],
         ),
-        ({"test": '[{"foo": "bar"}]'}, False, "Invalid data structure."),
+        ({"test": '[{"foo": "bar"}]'}, False, []),
     ],
 )
 def test_roles_field_submit(data, is_valid, result):
@@ -78,15 +76,13 @@ def test_roles_field_submit(data, is_valid, result):
     form = _TestForm(formdata=MultiDict(data))
 
     assert form.validate() is is_valid
+    assert form.test.data == result
 
-    if is_valid:
-        assert form.test.data == result
-    else:
-        assert form.test.data == []
-        assert result in form.errors["test"]
+    if not is_valid:
+        assert "Invalid data structure." in form.errors["test"]
 
 
-def test_roles_field_initial_data(
+def test_roles_field_prefill(
     dummy_group, dummy_record, dummy_user, new_group, new_user
 ):
     """Test if prefilling the custom "RolesField" works correctly."""

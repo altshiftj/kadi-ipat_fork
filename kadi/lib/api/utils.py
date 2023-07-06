@@ -37,7 +37,8 @@ def is_api_request():
     :return: ``True`` if the request is an API request, ``False`` otherwise.
     """
     return (
-        has_request_context() and re.match(r"^\/api($|\/.*)$", request.path) is not None
+        has_request_context()
+        and re.search(r"^\/api($|\/.*)$", request.path) is not None
     )
 
 
