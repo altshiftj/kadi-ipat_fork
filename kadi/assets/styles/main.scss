@@ -330,9 +330,9 @@ pre {
   width: 350px;
 }
 
-// For limiting the reach of a stretched link.
+// Hacky way to limit the reach of a stretched link.
 .stretched-link-container {
-  transform: rotate(0);
+  filter: blur(0);
 }
 
 .text-default {

@@ -52,6 +52,17 @@
                     {% endif %}>
         </text-field>
         <checkbox-field :field="{{ form.show_email }}"></checkbox-field>
+        <text-field :field="{{ form.orcid }}">
+          <template #prepend>
+            <div class="input-group-prepend stretched-link-container">
+              <div class="input-group-text">
+                <a href="{{ const.URL_ORCID }}" target="_blank" rel="noopener noreferrer" class="stretched-link">
+                  {% include "snippets/orcid_logo.html" %}
+                </a>
+              </div>
+            </div>
+          </template>
+        </text-field>
         <markdown-field :field="{{ form.about }}"
                         link-endpoint="{{ url_for('api.select_files') }}"
                         image-endpoint="{{ url_for('api.select_files', mimetype=const.IMAGE_MIMETYPES) }}">

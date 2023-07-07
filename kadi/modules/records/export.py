@@ -773,7 +773,11 @@ class RecordROCrate(ROCrate):
                 self.add_record_data(record, record_export_data[record.id])
 
     def _add_author_entity(self, user_data):
-        author_id = url_for("accounts.view_user", id=user_data["id"])
+        if user_data["orcid"]:
+            author_id = f"{const.URL_ORCID}/{user_data['orcid']}"
+        else:
+            author_id = url_for("accounts.view_user", id=user_data["id"])
+
         author_entity = self.get_entity(author_id)
 
         if author_entity is not None:

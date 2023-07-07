@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-{% if current_user.is_sysadmin or user == current_user or not user.email_is_private %}
+{% if email_visible %}
   {% if user.email_is_private %}
     <tooltip-item title="{% trans %}Not publicly visible.{% endtrans %}">
       <i class="fa-solid fa-lock"></i>

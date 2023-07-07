@@ -3,12 +3,11 @@
 # This file is distributed under the same license as the PROJECT project.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2023.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-07-06 13:31+0200\n"
+"POT-Creation-Date: 2023-07-07 09:14+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -64,7 +63,7 @@ msgstr ""
 msgid "Upload canceled."
 msgstr ""
 
-msgid "Your current display name."
+msgid "Your current display name und ORCID iD, if available."
 msgstr ""
 
 msgid "Zenodo is a general-purpose open-access repository developed and operated by CERN. It allows researchers to deposit and publish data sets, research software, reports, and any other research related digital objects. Connecting your account to Zenodo makes it possible to directly upload resources to Zenodo."

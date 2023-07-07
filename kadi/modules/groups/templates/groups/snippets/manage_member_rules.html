@@ -38,7 +38,15 @@
       <select-field :field="{{ rules_form.identity_type }}"></select-field>
     </div>
     <div class="col-lg">
-      <text-field prepend="@" :field="{{ rules_form.username }}"></text-field>
+      <text-field :field="{{ rules_form.username }}">
+        <template #prepend>
+          <div class="input-group-prepend">
+            <span class="input-group-text">
+              <strong>@</strong>
+            </span>
+          </div>
+        </template>
+      </text-field>
     </div>
   </div>
   <checkbox-field :field="{{ rules_form.retroactive }}"></checkbox-field>

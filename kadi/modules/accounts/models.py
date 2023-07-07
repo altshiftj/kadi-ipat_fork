@@ -88,6 +88,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
         """See :class:`.BaseTimestampMixin`."""
 
         check_constraints = {
+            "orcid": {"length": {"max": 19}},
             "about": {"length": {"max": 10_000}},
             "state": {"values": UserState.__values__},
         }
@@ -105,8 +106,17 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     """The ID of the user, auto incremented."""
 
+    email_is_private = db.Column(db.Boolean, default=True, nullable=False)
+    """Flag indicating whether a user's email address is private for other users."""
+
+    orcid = db.Column(db.Text, nullable=True)
+    """The optional ORCID iD of the user.
+
+    Restricted to a maximum length of 19 characters.
+    """
+
     about = db.Column(db.Text, default="", nullable=False)
-    """Additional personal information.
+    """Additional user information.
 
     Restricted to a maximum length of 10_000 characters.
     """
@@ -117,9 +127,6 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     This identifier is used to build the local file path where the actual image is
     stored.
     """
-
-    email_is_private = db.Column(db.Boolean, default=True, nullable=False)
-    """Flag indicating whether a user's email address is private for other users."""
 
     new_user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
     """Points to a new user ID when the user was merged with another one."""

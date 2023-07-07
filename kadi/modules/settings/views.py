@@ -78,8 +78,9 @@ def edit_profile(qparams):
             # User attributes are always editable.
             update_object(
                 current_user,
-                about=form.about.data,
                 email_is_private=not form.show_email.data,
+                orcid=form.orcid.data,
+                about=form.about.data,
             )
 
             if form.remove_image.data:

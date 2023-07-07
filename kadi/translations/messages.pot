@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-07-06 13:31+0200\n"
+"POT-Creation-Date: 2023-07-07 09:18+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1323,6 +1323,9 @@ msgstr ""
 msgid "Not a valid MIME type."
 msgstr ""
 
+msgid "Not a valid ORCID iD."
+msgstr ""
+
 #, python-format
 msgid "Not a valid UUIDv%(version)s."
 msgstr ""
@@ -1872,6 +1875,9 @@ msgid "Terms of use"
 msgstr ""
 
 msgid "Test email"
+msgstr ""
+
+msgid "The ORCID iD is publicly displayed in your profile and may be used when exporting or publishing resources."
 msgstr ""
 
 msgid "The URL of the application (displayed to users)."

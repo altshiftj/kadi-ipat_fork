@@ -18,8 +18,40 @@ from werkzeug.datastructures import MultiDict
 import kadi.lib.constants as const
 from kadi.lib.forms import KadiForm
 from kadi.modules.settings.forms import HomeLayoutField
+from kadi.modules.settings.forms import OrcidField
 from kadi.modules.settings.forms import RedirectURIsField
 from kadi.modules.settings.forms import ScopesField
+
+
+@pytest.mark.parametrize(
+    "data,is_valid,result",
+    [
+        (None, True, None),
+        ({"test": "test"}, False, None),
+        ({"test": "1234-1234-1234-1234"}, False, None),
+        ({"test": "0000-0002-3860-1376"}, True, "0000-0002-3860-1376"),
+        (
+            {"test": f"{const.URL_ORCID}/0000-0002-3860-1376"},
+            True,
+            "0000-0002-3860-1376",
+        ),
+    ],
+)
+def test_orcid_field(data, is_valid, result):
+    """Test if the custom "OrcidField" works correctly."""
+
+    class _TestForm(KadiForm):
+        test = OrcidField("Test")
+
+    form = _TestForm(formdata=MultiDict(data))
+
+    assert form.validate() is is_valid
+
+    if is_valid:
+        assert form.test.data == result
+    else:
+        assert form.test.data == data["test"]
+        assert "Not a valid ORCID iD." in form.errors["test"]
 
 
 @pytest.mark.parametrize(

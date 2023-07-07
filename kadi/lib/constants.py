@@ -319,6 +319,9 @@ URL_ELN_SPEC = (
 # URL of the Kadi landing/index page.
 URL_INDEX = "https://kadi.iam.kit.edu"
 
+# URL of ORCID.
+URL_ORCID = "https://orcid.org"
+
 # URL from which the latest released Kadi version is retrieved.
 URL_PYPI = "https://pypi.org/pypi/kadi/json"
 

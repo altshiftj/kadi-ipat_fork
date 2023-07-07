@@ -229,9 +229,7 @@ def publish_collection(id, provider):
         return html_error_response(404)
 
     if request.method == "POST":
-        endpoint = url_for(
-            "collections.publish_collection", id=collection.id, provider=provider
-        )
+        endpoint = url_for("collections.view_collection", id=collection.id)
 
         if not publication_provider["is_connected"]:
             return redirect(endpoint)

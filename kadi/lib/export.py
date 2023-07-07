@@ -248,7 +248,11 @@ class RDFGraph(Graph):
             use as an author.
         :return: The created URI reference.
         """
-        author_ref = URIRef(url_for("accounts.view_user", id=user_data["id"]))
+        if user_data["orcid"]:
+            author_ref = URIRef(f"{const.URL_ORCID}/{user_data['orcid']}")
+        else:
+            author_ref = URIRef(url_for("accounts.view_user", id=user_data["id"]))
+
         identity_data = user_data["identity"]
 
         self.add((author_ref, RDF.type, SDO.Person))

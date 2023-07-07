@@ -295,7 +295,7 @@ def publish_record(id, provider):
         return html_error_response(404)
 
     if request.method == "POST":
-        endpoint = url_for("records.publish_record", id=record.id, provider=provider)
+        endpoint = url_for("records.view_record", id=record.id)
 
         if not publication_provider["is_connected"]:
             return redirect(endpoint)

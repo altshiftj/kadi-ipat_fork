@@ -15,10 +15,8 @@
 <template>
   <base-field :field="field" ref="base">
     <template #default="props">
-      <div :class="{'input-group': prepend}">
-        <div class="input-group-prepend" v-if="prepend">
-          <span class="input-group-text">{{ prepend }}</span>
-        </div>
+      <div class="input-group">
+        <slot name="prepend"></slot>
         <input :id="field.id"
                :name="field.name"
                :required="field.validation.required"
@@ -51,10 +49,6 @@ export default {
     classes: {
       type: String,
       default: 'form-control',
-    },
-    prepend: {
-      type: String,
-      default: null,
     },
   },
   watch: {

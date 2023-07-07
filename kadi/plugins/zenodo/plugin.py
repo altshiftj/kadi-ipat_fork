@@ -180,7 +180,6 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
     description = (
         resource.description if len(resource.description) >= 4 else "*No description.*"
     )
-    # The basic metadata to use independent of resource type.
     json_data = {
         "metadata": {
             "upload_type": "dataset",
@@ -192,9 +191,12 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
         }
     }
 
+    if user.orcid:
+        json_data["metadata"]["creators"][0]["orcid"] = user.orcid
+
     if isinstance(resource, Record):
         # If applicable, add the existing license of a record, as long as it is a
-        # built-in license, as these are the only ones Zenodo supports.
+        # built-in license, as these are the ones Zenodo also supports.
         if resource.license:
             builtin_licenses = get_builtin_licenses()
 

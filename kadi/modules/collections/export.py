@@ -149,8 +149,8 @@ def get_rdf_data(collection, export_filter, user):
             (c_ref, SDO.hasPart, URIRef(url_for("records.view_record", id=record.id)))
         )
 
-    record_graph = RecordRDFGraph(records, export_filter=export_filter, user=user)
-    rdf_data = (c_graph + record_graph).serialize(format="turtle")
+    r_graph = RecordRDFGraph(records, export_filter=export_filter, user=user)
+    rdf_data = (c_graph + r_graph).serialize(format="turtle")
 
     return BytesIO(rdf_data.encode())
 

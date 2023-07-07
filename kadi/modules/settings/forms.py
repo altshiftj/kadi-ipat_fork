@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import re
 from datetime import timedelta
 from urllib.parse import urlparse
 
@@ -51,6 +52,47 @@ from kadi.modules.accounts.models import LocalIdentity
 from kadi.modules.accounts.models import User
 
 
+class OrcidField(StringField):
+    """Custom field to process and validate ORCID iDs."""
+
+    ORCID_REGEX = re.compile("^\\d{4}-\\d{4}-\\d{4}-\\d{3}[0-9X]$")
+
+    def process_formdata(self, valuelist):
+        super().process_formdata(valuelist)
+
+        if valuelist:
+            url_prefix = f"{const.URL_ORCID}/"
+            error_msg = _("Not a valid ORCID iD.")
+
+            orcid = self.data
+
+            if orcid.startswith(url_prefix):
+                orcid = orcid[len(url_prefix) :]
+
+            if not self.ORCID_REGEX.search(orcid):
+                raise ValueError(error_msg)
+
+            # Calculate and verify the checksum of the ORCID iD according to ISO 7064
+            # MOD 11,2.
+            total = 0
+
+            for char in orcid[:-1]:
+                if char == "-":
+                    continue
+
+                total = (total + int(char)) * 2
+
+            remainder = total % 11
+            result = (12 - remainder) % 11
+
+            checksum = "X" if result == 10 else str(result)
+
+            if checksum != orcid[-1]:
+                raise ValueError(error_msg)
+
+            self.data = orcid
+
+
 class EditProfileForm(KadiForm):
     """A form for use in editing a user's profile information.
 
@@ -73,6 +115,15 @@ class EditProfileForm(KadiForm):
 
     show_email = BooleanField(_l("Show email address on profile"))
 
+    orcid = OrcidField(
+        "ORCID iD",
+        filters=[strip],
+        description=_l(
+            "The ORCID iD is publicly displayed in your profile and may be used when"
+            " exporting or publishing resources."
+        ),
+    )
+
     about = LFTextAreaField(
         _l("About"),
         filters=[empty_str],
@@ -90,6 +141,7 @@ class EditProfileForm(KadiForm):
             "displayname": user.identity.displayname,
             "email": user.identity.email,
             "show_email": not user.email_is_private,
+            "orcid": user.orcid,
             "about": user.about,
         }
 

@@ -18,6 +18,20 @@
   <div class="card">
     {% include "accounts/snippets/view_user_menu.html" %}
 
+    {% if user.state in [UserState.INACTIVE, UserState.DELETED] %}
+      <div class="card-header py-2">
+        <h5 class="mb-0">
+          <span class="badge badge-danger">
+            {% if user.state == UserState.INACTIVE %}
+              {% trans %}Inactive{% endtrans %}
+            {% else %}
+              {% trans %}Deleted{% endtrans %}
+            {% endif %}
+          </span>
+        </h5>
+      </div>
+    {% endif %}
+
     <div class="card-body">
       {% if user == current_user %}
         <a href="{{ url_for('settings.edit_profile') }}" class="btn btn-sm btn-primary">
@@ -27,36 +41,23 @@
       {% endif %}
 
       {% if user.image_name %}
-        <img class="img-max-150 img-thumbnail float-sm-right mb-4 ml-0 ml-sm-4"
+        <img class="img-max-150 img-thumbnail float-md-right mb-4 mb-md-0 ml-0 ml-md-4"
              src="{{ url_for('api.preview_user_image', id=user.id) }}">
       {% endif %}
 
-      {% if user.state in [UserState.INACTIVE, UserState.DELETED] %}
-        <h5>
-          <span class="badge badge-danger">
-            {% if user.state == UserState.INACTIVE %}
-              {% trans %}Inactive{% endtrans %}
-            {% else %}
-              {% trans %}Deleted{% endtrans %}
-            {% endif %}
-          </span>
-        </h5>
-        <br>
-      {% endif %}
-
-      <p class="h5 font-weight-bold wb-break-all">{{ user.identity.displayname }}</p>
-      <p class="mt-2">
-        @{{ user.identity.username }}
-        <span class="text-muted">
-          ({% trans %}Account type:{% endtrans %} {{ user.identity.Meta.identity_type["name"] }})
-        </span>
-        <br>
-        <small class="text-muted">{% trans %}Persistent ID:{% endtrans %} {{ user.id }}</small>
+      <p>
+        <span class="h5 font-weight-bold wb-break-all">{{ user.identity.displayname }}</span>
       </p>
-
-      {% snippet "accounts/snippets/view_user_email.html", user=user, identity=user.identity %}
-
-      <div class="my-5">
+      <p>
+        @{{ user.identity.username }}
+        <br>
+        <small class="text-muted">
+          {% trans %}Account type:{% endtrans %} {{ user.identity.Meta.identity_type["name"] }} &middot;
+          {% trans %}Persistent ID:{% endtrans %} {{ user.id }}
+        </small>
+      </p>
+      <br>
+      <div class="mb-3 mt-1">
         {% if user.about %}
           <markdown-renderer input="{{ user.about }}"></markdown-renderer>
         {% else %}
@@ -65,16 +66,43 @@
           </p>
         {% endif %}
       </div>
-      <small>
-        {% trans %}Member since{% endtrans %}
-        <local-timestamp timestamp="{{ user.created_at }}"></local-timestamp>
-        <span class="text-muted">
-          (<from-now timestamp="{{ user.created_at }}"></from-now>)
-        </span>
-      </small>
+      <hr>
 
-      {% if user.identities.count() > 1 %}
-        <hr>
+      {% set email_visible = current_user.is_sysadmin or user == current_user or not user.email_is_private %}
+
+      <div class="d-md-flex justify-content-between align-items-center">
+        {% if email_visible or user.orcid %}
+          <div class="mb-2 mb-md-0">
+            {% snippet "accounts/snippets/view_user_email.html",
+                       user=user,
+                       identity=user.identity,
+                       email_visible=email_visible %}
+
+            {% if user.orcid %}
+              <div class="{% if email_visible %}mt-2{% endif %}">
+                <a href="{{ const.URL_ORCID }}/{{ user.orcid }}" target="_blank" rel="noopener noreferrer">
+                  {% include "snippets/orcid_logo.html" %}
+                  <strong>{{ user.orcid }}</strong>
+                </a>
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <div>
+          <small>
+            {% trans %}Member since{% endtrans %}
+            <local-timestamp timestamp="{{ user.created_at }}"></local-timestamp>
+            <span class="text-muted">
+              (<from-now timestamp="{{ user.created_at }}"></from-now>)
+            </span>
+          </small>
+        </div>
+      </div>
+    </div>
+
+    {% if user.identities.count() > 1 %}
+      <div class="card-footer pb-3">
         <div class="mb-2">
           <strong>{% trans %}Also known as:{% endtrans %}</strong>
         </div>
@@ -101,7 +129,7 @@
             {% endif %}
           {% endfor %}
         </ul>
-      {% endif %}
-    </div>
+      </div>
+    {% endif %}
   </div>
 {% endblock %}

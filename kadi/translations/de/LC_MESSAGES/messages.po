@@ -3,12 +3,11 @@
 # This file is distributed under the same license as the PROJECT project.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2023.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-07-06 13:31+0200\n"
+"POT-Creation-Date: 2023-07-07 09:18+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1336,6 +1335,9 @@ msgstr "Kein gültiger IRI."
 msgid "Not a valid MIME type."
 msgstr "Kein gültiger MIME-Typ."
 
+msgid "Not a valid ORCID iD."
+msgstr "Keine gültige ORCID iD."
+
 #, python-format
 msgid "Not a valid UUIDv%(version)s."
 msgstr "Keine gültige UUIDv%(version)s."
@@ -1886,6 +1888,9 @@ msgstr "Nutzungsbedingungen"
 
 msgid "Test email"
 msgstr "Test-E-Mail"
+
+msgid "The ORCID iD is publicly displayed in your profile and may be used when exporting or publishing resources."
+msgstr "Die ORCID iD wird öffentlich in Ihrem Profil angezeigt und kann beim Exportieren oder Veröffentlichen von Ressourcen verwendet werden."
 
 msgid "The URL of the application (displayed to users)."
 msgstr "Die URL der Applikation (wird den Benutzern angezeigt)."
