@@ -42,8 +42,6 @@
     {% trans duration=config["DELETED_RESOURCES_MAX_AGE"] | duration %}
       This is where deleted resources can be found, namely deleted records, collections, templates or groups. Resources
       can either be restored or deleted permanently. The latter will also happen automatically after {{ duration }}.
-      Note that only the creator of a resource can restore or permanently delete it, which is why this menu is only
-      shown for the own user.
     {% endtrans %}
   </dd>
 </dl>

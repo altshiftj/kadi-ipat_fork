@@ -10,6 +10,12 @@
 * Added the possibility for users to specify an ORCID iD to be used when
   exporting or publishing resources.
 
+**Changes**
+
+* Deleted resources can now be purged or restored by all users that have
+  permissions to delete a specific resource in the first place rather than only
+  by its creator.
+
 ## 0.37.1 (2023-06-26)
 
 **Fixes**

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-07-07 09:18+0200\n"
+"POT-Creation-Date: 2023-07-10 16:13+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1952,7 +1952,7 @@ msgid "This checksum (MD5 hash) can be used to verify the integrity of this file
 msgstr ""
 
 #, python-format
-msgid "This is where deleted resources can be found, namely deleted records, collections, templates or groups. Resources can either be restored or deleted permanently. The latter will also happen automatically after %(duration)s. Note that only the creator of a resource can restore or permanently delete it, which is why this menu is only shown for the own user."
+msgid "This is where deleted resources can be found, namely deleted records, collections, templates or groups. Resources can either be restored or deleted permanently. The latter will also happen automatically after %(duration)s."
 msgstr ""
 
 #, python-format

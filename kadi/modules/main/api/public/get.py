@@ -25,6 +25,7 @@ from kadi.lib.api.utils import status
 from kadi.lib.conversion import normalize
 from kadi.lib.db import escape_like
 from kadi.lib.licenses.schemas import LicenseSchema
+from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.utils import get_object_roles
 from kadi.lib.resources.schemas import DeletedResourceSchema
 from kadi.lib.tags.schemas import TagSchema
@@ -143,34 +144,37 @@ def get_licenses(page, per_page, qparams):
     " descending order.",
 )
 def get_trash(page, per_page, qparams):
-    """Get all deleted resources the current user created.
+    """Get all deleted resources the current user can manage.
 
     Only the ``id`` and ``identifier`` of the resources are returned. Additionally, each
     resource contains its resource type (``type``), its deletion date (``deleted_at``)
     as well as endpoints to restore (``_actions.restore``) or purge (``_actions.purge``)
     the resource.
     """
-    queries = []
+    resource_queries = []
 
     for resource_type, resource_type_meta in const.RESOURCE_TYPES.items():
         model = get_class_by_name(resource_type_meta["model"])
 
-        resources_query = model.query.filter(
-            model.state == const.MODEL_STATE_DELETED,
-            model.user_id == current_user.id,
-            model.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
-        ).with_entities(
-            model.id,
-            model.identifier,
-            model.last_modified.label("last_modified"),
-            db.literal(resource_type).label("type"),
-            db.literal(str(resource_type_meta["title"])).label("pretty_type"),
+        resources_query = (
+            get_permitted_objects(current_user, "delete", resource_type)
+            .filter(
+                model.state == const.MODEL_STATE_DELETED,
+                model.identifier.ilike(f"%{escape_like(qparams['filter'])}%"),
+            )
+            .with_entities(
+                model.id,
+                model.identifier,
+                model.last_modified.label("last_modified"),
+                db.literal(resource_type).label("type"),
+                db.literal(str(resource_type_meta["title"])).label("pretty_type"),
+            )
         )
-        queries.append(resources_query)
+        resource_queries.append(resources_query)
 
     paginated_resources = (
-        queries[0]
-        .union(*queries[1:])
+        resource_queries[0]
+        .union(*resource_queries[1:])
         .order_by(db.desc("last_modified"))
         .paginate(page=page, per_page=per_page, error_out=False)
     )

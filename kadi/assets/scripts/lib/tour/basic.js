@@ -36,7 +36,7 @@ const tour = [
       {
         id: 'navbar-right',
         attach: true,
-        content: $t('This part of the navigation bar can be used to quickly create and find resources. It also provides access to various informational pages, including a detailed help page, as well as to your profile, your created resources and personal settings.'),
+        content: $t('This part of the navigation bar can be used to quickly create and find resources. It also provides access to various informational pages, including a detailed help page, as well as to your profile, your created/deleted resources and personal settings.'),
       },
       {
         id: 'content',

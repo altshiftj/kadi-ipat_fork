@@ -13,7 +13,6 @@
 # limitations under the License.
 from flask import current_app
 from flask_login import current_user
-from flask_login import login_required
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
@@ -164,17 +163,14 @@ def add_record_group_role(id, schema):
 
 
 @bp.post("/records/<int:id>/restore")
-@login_required
+@permission_required("delete", "record", "id")
 @scopes_required("misc.manage_trash")
 @status(200, "Return the restored record.")
 def restore_record(id):
-    """Restore the deleted record specified by the given *id*.
-
-    Only the creator of a record can restore it.
-    """
+    """Restore the deleted record specified by the given *id*."""
     record = Record.query.get_or_404(id)
 
-    if record.state != RecordState.DELETED or record.creator != current_user:
+    if record.state != RecordState.DELETED:
         return json_error_response(404)
 
     _restore_record(record)
@@ -183,7 +179,7 @@ def restore_record(id):
 
 
 @bp.post("/records/<int:id>/purge")
-@login_required
+@permission_required("delete", "record", "id")
 @scopes_required("misc.manage_trash")
 @status(202, "The purge record task was started successfully.")
 @status(
@@ -192,14 +188,14 @@ def restore_record(id):
     " case.",
 )
 def purge_record(id):
-    """Purge a deleted record specified by the given *id*.
+    """Purge the deleted record specified by the given *id*.
 
-    Will delete the record permanently, including all of its files. The actual deletion
-    process will happen in a background task. Only the creator of a record can purge it.
+    Will delete the record permanently, including all of its files. Note that the actual
+    deletion process will be performed in a background task.
     """
     record = Record.query.get_or_404(id)
 
-    if record.state != RecordState.DELETED or record.creator != current_user:
+    if record.state != RecordState.DELETED:
         return json_error_response(404)
 
     # In case it takes longer to actually purge the record, this way it will not show up
