@@ -61,36 +61,39 @@ class OrcidField(StringField):
         super().process_formdata(valuelist)
 
         if valuelist:
-            url_prefix = f"{const.URL_ORCID}/"
-            error_msg = _("Not a valid ORCID iD.")
+            if self.data:
+                orcid = self.data.strip()
 
-            orcid = self.data
+                url_prefix = f"{const.URL_ORCID}/"
+                error_msg = _("Not a valid ORCID iD.")
 
-            if orcid.startswith(url_prefix):
-                orcid = orcid[len(url_prefix) :]
+                if orcid.startswith(url_prefix):
+                    orcid = orcid[len(url_prefix) :]
 
-            if not self.ORCID_REGEX.search(orcid):
-                raise ValueError(error_msg)
+                if not self.ORCID_REGEX.search(orcid):
+                    raise ValueError(error_msg)
 
-            # Calculate and verify the checksum of the ORCID iD according to ISO 7064
-            # MOD 11,2.
-            total = 0
+                # Calculate and verify the checksum of the ORCID iD according to ISO
+                # 7064 MOD 11,2.
+                total = 0
 
-            for char in orcid[:-1]:
-                if char == "-":
-                    continue
+                for char in orcid[:-1]:
+                    if char == "-":
+                        continue
 
-                total = (total + int(char)) * 2
+                    total = (total + int(char)) * 2
 
-            remainder = total % 11
-            result = (12 - remainder) % 11
+                remainder = total % 11
+                result = (12 - remainder) % 11
 
-            checksum = "X" if result == 10 else str(result)
+                checksum = "X" if result == 10 else str(result)
 
-            if checksum != orcid[-1]:
-                raise ValueError(error_msg)
+                if checksum != orcid[-1]:
+                    raise ValueError(error_msg)
 
-            self.data = orcid
+                self.data = orcid
+            else:
+                self.data = None
 
 
 class EditProfileForm(KadiForm):
@@ -117,7 +120,6 @@ class EditProfileForm(KadiForm):
 
     orcid = OrcidField(
         "ORCID iD",
-        filters=[strip],
         description=_l(
             "The ORCID iD is publicly displayed in your profile and may be used when"
             " exporting or publishing resources."

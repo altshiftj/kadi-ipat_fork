@@ -27,11 +27,12 @@ from kadi.modules.settings.forms import ScopesField
     "data,is_valid,result",
     [
         (None, True, None),
+        ({"test": ""}, True, None),
         ({"test": "test"}, False, None),
         ({"test": "1234-1234-1234-1234"}, False, None),
-        ({"test": "0000-0002-3860-1376"}, True, "0000-0002-3860-1376"),
+        ({"test": " 0000-0002-3860-1376 "}, True, "0000-0002-3860-1376"),
         (
-            {"test": f"{const.URL_ORCID}/0000-0002-3860-1376"},
+            {"test": f" {const.URL_ORCID}/0000-0002-3860-1376 "},
             True,
             "0000-0002-3860-1376",
         ),
@@ -89,7 +90,7 @@ def test_home_layout_field(data, is_valid, result):
         ({"test": ""}, True, None),
         ({"test": "foo.bar"}, False, None),
         (
-            {"test": "record.read collection.read record.read"},
+            {"test": " record.read collection.read record.read "},
             True,
             "collection.read record.read",
         ),
@@ -117,7 +118,7 @@ def test_scopes_field(data, is_valid, result):
     [
         (None, True, []),
         ({"test": ""}, True, []),
-        ({"test": "https://localhost"}, True, ["https://localhost"]),
+        ({"test": " https://localhost "}, True, ["https://localhost"]),
         (
             {"test": "http://localhost:5000\r\nhttps://example.com"},
             True,
