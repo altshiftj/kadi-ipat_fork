@@ -93,7 +93,7 @@ def sysadmin(user_id):
         sys.exit(1)
 
     echo(f"Found user with ID {user_id} with the following identities:")
-    for identity in user.identities:
+    for identity in user.identities.order_by("created_at"):
         echo(f"  * {identity!r}")
 
     if user.is_sysadmin:

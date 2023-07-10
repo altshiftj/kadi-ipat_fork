@@ -166,6 +166,7 @@ def get_permitted_objects(
 
         if action in default_permissions:
             filters = []
+
             for attr, val in default_permissions[action].items():
                 filters.append(getattr(model, attr, None) == val)
 

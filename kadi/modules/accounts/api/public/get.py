@@ -35,7 +35,6 @@ from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
-from kadi.modules.accounts.models import Identity
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.models import UserState
 from kadi.modules.accounts.schemas import IdentitySchema
@@ -144,7 +143,7 @@ def get_user_by_identity(identity_type, username):
 @bp.get("/users/<int:id>/identities")
 @login_required
 @scopes_required("user.read")
-@status(200, "Return a list of identities, sorted by type.")
+@status(200, "Return a list of identities, sorted by creation date in ascending order.")
 def get_user_identities(id):
     """Get all identities of the user specified by the given *id*."""
     user = User.query.get_or_404(id)
@@ -154,7 +153,7 @@ def get_user_identities(id):
             url_for("api.get_user_identities", id=user.new_user_id), code=301
         )
 
-    identities = user.identities.order_by(Identity.type)
+    identities = user.identities.order_by("created_at")
     return json_response(200, IdentitySchema(many=True).dump(identities))
 
 

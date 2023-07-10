@@ -107,7 +107,7 @@
           <strong>{% trans %}Also known as:{% endtrans %}</strong>
         </div>
         <ul class="list-group">
-          {% for identity in user.identities %}
+          {% for identity in user.identities.order_by("created_at") %}
             {% if identity != user.identity %}
               <li class="list-group-item py-2">
                 <div class="row d-flex align-items-center">
