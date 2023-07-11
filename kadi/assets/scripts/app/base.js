@@ -29,7 +29,7 @@ document.querySelectorAll('.kadi-logo').forEach((el) => {
 });
 
 // Scroll required inputs to a more sensible location, also taking different page layouts into account.
-window.addEventListener('invalid', (e) => kadi.utils.scrollIntoView(e.target), true);
+document.addEventListener('invalid', (e) => kadi.utils.scrollIntoView(e.target), true);
 
 // Namespace for global base functionality and utility methods of base Vue components.
 kadi.base = {
@@ -70,7 +70,7 @@ if (kadi.globals.user_active) {
     'G': 'groups',
   };
 
-  window.addEventListener('keydown', (e) => {
+  document.addEventListener('keydown', (e) => {
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName) || e.target.contentEditable === 'true') {
       return;
     }

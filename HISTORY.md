@@ -9,6 +9,7 @@
   functionality.
 * Added the possibility for users to specify an ORCID iD to be used when
   exporting or publishing resources.
+* Added a fullscreen toggle to the Markdown editor.
 
 ## 0.37.1 (2023-06-26)
 

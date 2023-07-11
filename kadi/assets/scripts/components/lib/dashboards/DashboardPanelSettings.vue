@@ -48,7 +48,6 @@
                          :id="panel_.i"
                          :settings="panel_.settings"
                          :endpoints="endpoints"
-                         :settings-dialog-selector="settingsDialogSelector"
                          @settings-updated="onSettingsUpdated">
               </component>
             </div>
@@ -80,7 +79,6 @@ export default {
   data() {
     return {
       panel_: {},
-      settingsDialogSelector: '',
     };
   },
   props: {
@@ -99,9 +97,6 @@ export default {
     onSettingsUpdated(newSettings) {
       this.panel_.settings = newSettings;
     },
-  },
-  mounted() {
-    this.settingsDialogSelector = `#${this.$refs.modalDialog.id}`;
   },
 };
 </script>

@@ -13,11 +13,19 @@
    - limitations under the License. -->
 
 <template>
-  <div>
-    <div class="card toolbar">
+  <div :id="containerId" ref="container">
+    <div class="card toolbar" ref="toolbar">
       <div class="card-body px-0 py-0">
+        <button type="button"
+                class="btn btn-link text-primary my-1"
+                :class="(previewActive ? ' border-active' : '')"
+                :title="`${$t('Preview')} (${$t('Ctrl')}+P)`"
+                @click="previewActive = !previewActive">
+          <strong>{{ $t('Preview') }}</strong>
+        </button>
+        <span class="separator d-none d-lg-inline"></span>
         <span v-for="tool in toolbar" :key="tool.label">
-          <span class="separator d-none d-md-inline" v-if="tool === '|'"></span>
+          <span class="separator d-none d-lg-inline" v-if="tool === '|'"></span>
           <button type="button"
                   :class="toolbarBtnClasses"
                   :title="getToolTitle(tool)"
@@ -27,7 +35,7 @@
             <i :class="tool.icon"></i>
           </button>
         </span>
-        <span class="separator d-none d-md-inline"></span>
+        <span class="separator d-none d-lg-inline"></span>
         <button type="button"
                 :title="$t('Link')"
                 :class="toolbarBtnClasses + (linkSelectionActive ? ' border-active' : '')"
@@ -42,29 +50,27 @@
                 @click="insertImage">
           <i class="fa-solid fa-image"></i>
         </button>
-        <div class="float-lg-right">
-          <button type="button"
-                  :title="`${$t('Preview')} (${$t('Ctrl')}+P)`"
-                  :class="toolbarBtnClasses + (previewActive ? ' border-active' : '')"
-                  @click="previewActive = !previewActive">
-            <i class="fa-solid fa-eye"></i>
-          </button>
-          <span class="separator"></span>
-          <button type="button"
-                  :title="`${$t('Undo')} (${$t('Ctrl')}+Z)`"
-                  :class="toolbarBtnClasses"
-                  :disabled="!undoable"
-                  @click="undo">
-            <i class="fa-solid fa-rotate-left"></i>
-          </button>
-          <button type="button"
-                  :title="`${$t('Redo')} (${$t('Ctrl')}+Y)`"
-                  :class="toolbarBtnClasses"
-                  :disabled="!redoable"
-                  @click="redo">
-            <i class="fa-solid fa-rotate-right"></i>
-          </button>
-        </div>
+        <span class="separator d-none d-lg-inline"></span>
+        <button type="button"
+                :title="$t('Toggle fullscreen')"
+                :class="toolbarBtnClasses"
+                @click="toggleFullscreen">
+          <i class="fa-solid fa-expand"></i>
+        </button>
+        <button type="button"
+                :title="`${$t('Undo')} (${$t('Ctrl')}+Z)`"
+                :class="toolbarBtnClasses"
+                :disabled="!undoable"
+                @click="undo">
+          <i class="fa-solid fa-rotate-left"></i>
+        </button>
+        <button type="button"
+                :title="`${$t('Redo')} (${$t('Ctrl')}+Y)`"
+                :class="toolbarBtnClasses"
+                :disabled="!redoable"
+                @click="redo">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
         <div class="mb-2" v-if="linkSelectionActive && !previewActive" key="link">
           <hr class="mt-0 mb-2">
           <div class="form-row">
@@ -78,7 +84,7 @@
                                  :placeholder="$t('Select a record file to link')"
                                  :endpoint="linkEndpoint"
                                  :reset-on-select="true"
-                                 :dropdown-parent="selectionDropdownParent"
+                                 :dropdown-parent="`#${containerId}`"
                                  @select="selectLink">
               </dynamic-selection>
             </div>
@@ -90,7 +96,7 @@
                              :placeholder="$t('Select an uploaded JPEG or PNG image')"
                              :endpoint="imageEndpoint"
                              :reset-on-select="true"
-                             :dropdown-parent="selectionDropdownParent"
+                             :dropdown-parent="`#${containerId}`"
                              @select="selectImage">
           </dynamic-selection>
         </div>
@@ -103,7 +109,7 @@
                 :name="name"
                 :required="required"
                 :rows="rows"
-                :class="{'has-error': hasError}"
+                :class="{'has-error': hasError, 'non-resizable': !resizable}"
                 v-model="input"
                 @keydown.tab="handleTab"
                 @keydown.tab.prevent
@@ -161,6 +167,8 @@
   border-color: #ced4da;
   border-top-left-radius: 0px;
   border-top-right-radius: 0px;
+  max-height: 75vh;
+  overflow-y: auto;
 }
 
 .separator {
@@ -185,6 +193,10 @@
   margin-right: -5px;
   width: 45px;
 }
+
+.non-resizable {
+  resize: none;
+}
 </style>
 
 <script>
@@ -194,11 +206,14 @@ export default {
   mixins: [undoRedoMixin],
   data() {
     return {
+      containerId: kadi.utils.randomAlnum(),
       input: this.initialValue,
       tabSize: 4,
+      resizable: true,
       previewActive: false,
       linkSelectionActive: false,
       imageSelectionActive: false,
+      prevHeight: null,
       inputTimeoutHandle: null,
       undoStackDepth: 25,
       toolbar: [
@@ -323,10 +338,6 @@ export default {
       type: Boolean,
       default: false,
     },
-    selectionDropdownParent: {
-      type: String,
-      default: null,
-    },
   },
   computed: {
     toolbarBtnClasses() {
@@ -344,6 +355,33 @@ export default {
     },
   },
   methods: {
+    toggleFullscreen() {
+      if (!kadi.utils.isFullscreen()) {
+        this.prevHeight = this.$refs.editor.getBoundingClientRect().height;
+      }
+
+      kadi.utils.toggleFullscreen(this.$refs.container);
+    },
+
+    resizeView() {
+      if (kadi.utils.isFullscreen()) {
+        const toolbarHeight = this.$refs.toolbar.getBoundingClientRect().height;
+        this.$refs.toolbar.style.borderTopLeftRadius = this.$refs.toolbar.style.borderTopRightRadius = '0';
+        this.$refs.preview.style.borderBottomLeftRadius = this.$refs.preview.style.borderBottomLeftRadius = '0';
+        this.$refs.preview.style.maxHeight = 'none';
+        this.$refs.preview.style.height = `calc(100vh - ${toolbarHeight - 1}px)`;
+        this.$refs.editor.style.height = `calc(100vh - ${toolbarHeight}px)`;
+        this.resizable = false;
+      } else {
+        this.$refs.toolbar.style.borderTopLeftRadius = this.$refs.toolbar.style.borderTopRightRadius = '0.25rem';
+        this.$refs.preview.style.borderBottomLeftRadius = this.$refs.preview.style.borderBottomLeftRadius = '0.25rem';
+        this.$refs.preview.style.maxHeight = '75vh';
+        this.$refs.preview.style.height = 'auto';
+        this.$refs.editor.style.height = `${this.prevHeight}px`;
+        this.resizable = true;
+      }
+    },
+
     getToolTitle(tool) {
       const title = tool.label;
 
@@ -754,6 +792,9 @@ export default {
       if (toggleSelection && this.linkEndpoint) {
         this.imageSelectionActive = false;
         this.linkSelectionActive = !this.linkSelectionActive;
+
+        // Resize the view again once the height of the toolbar is updated.
+        this.$nextTick(this.resizeView);
       } else {
         const link = `[${$t('Link text')}](https://)`;
         this.insertText(link);
@@ -769,6 +810,9 @@ export default {
       if (this.imageEndpoint) {
         this.linkSelectionActive = false;
         this.imageSelectionActive = !this.imageSelectionActive;
+
+        // Resize the view again once the height of the toolbar is updated.
+        this.$nextTick(this.resizeView);
       } else {
         const image = `![${$t('Alternative text')}](https://)`;
         this.insertText(image);
@@ -858,10 +902,13 @@ export default {
     }
 
     this.saveCheckpoint();
+
     this.$el.addEventListener('keydown', this.keydownHandler);
+    document.addEventListener('fullscreenchange', this.resizeView);
   },
   beforeDestroy() {
     this.$el.removeEventListener('keydown', this.keydownHandler);
+    document.removeEventListener('fullscreenchange', this.resizeView);
   },
 };
 </script>

@@ -118,7 +118,7 @@ export default {
 
   /** Check if the current page is on full screen. */
   isFullscreen() {
-    return document.fullScreen || document.mozFullScreen || document.webkitIsFullScreen;
+    return document.fullscreenElement !== null;
   },
 
   /** Check if the type of an extra metadata entry is nested. */

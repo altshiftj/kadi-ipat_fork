@@ -23,7 +23,6 @@ export default {
     id: String,
     settings: Object,
     endpoints: Object,
-    settingsDialogSelector: String,
   },
   watch: {
     id() {

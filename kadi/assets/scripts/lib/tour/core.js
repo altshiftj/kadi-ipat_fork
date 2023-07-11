@@ -192,12 +192,12 @@ export function startTour(groupID, tourID = null, stepID = null) {
     }
   };
 
-  window.addEventListener('click', handler);
+  document.addEventListener('click', handler);
 
   // Clear the event listeners and potentially the progress when completing or canceling the tour.
   ['complete', 'cancel'].forEach((event) => {
     tour.on(event, () => {
-      window.removeEventListener('click', handler);
+      document.removeEventListener('click', handler);
 
       const progress = getProgress();
 

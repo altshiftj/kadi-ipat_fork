@@ -178,10 +178,10 @@ export default {
     },
   },
   mounted() {
-    window.addEventListener('click', this.outsideClickHandler);
+    document.addEventListener('click', this.outsideClickHandler);
   },
   beforeDestroy() {
-    window.removeEventListener('click', this.outsideClickHandler);
+    document.removeEventListener('click', this.outsideClickHandler);
   },
 };
 </script>
