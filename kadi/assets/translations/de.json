@@ -259,6 +259,7 @@
   "Resume upload": "Upload fortsetzen",
   "Retrying in {{timeout}} seconds.": "Wiederholung in {{timeout}} Sekunden.",
   "Revert to default": "Auf Standard zurücksetzen",
+  "Role": "Rolle",
   "Role changed successfully.": "Rolle erfolgreich geändert.",
   "Role removed successfully.": "Rolle erfolgreich entfernt.",
   "Roles": "Rollen",

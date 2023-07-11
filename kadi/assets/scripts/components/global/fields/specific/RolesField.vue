@@ -34,22 +34,32 @@
               </select>
             </div>
             <div class="col-md-4 mb-2 mb-md-0" :class="{'col-md-7': !groupRolesEnabled}">
-              <dynamic-selection container-classes="select2-single-sm"
-                                 :endpoint="getSelectionEndpoint(role)"
-                                 :request-params="getRequestParams(role)"
-                                 :initial-values="getInitialSubject(role)"
-                                 :key="role.subject_type"
-                                 @select="selectSubject(role, $event)"
-                                 @unselect="role.subject = null">
-              </dynamic-selection>
+              <div class="input-group input-group-sm">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">{{ getSubjectTitle(role.subject_type) }}</span>
+                </div>
+                <dynamic-selection container-classes="select2-single-sm"
+                                   :endpoint="getSelectionEndpoint(role)"
+                                   :request-params="getRequestParams(role)"
+                                   :initial-values="getInitialSubject(role)"
+                                   :key="role.subject_type"
+                                   @select="selectSubject(role, $event)"
+                                   @unselect="role.subject = null">
+                </dynamic-selection>
+              </div>
             </div>
             <div class="col-md-3 mb-2 mb-md-0">
-              <select class="custom-select custom-select-sm" v-model="role.role">
-                <option value="" v-if="showEmptyRole"></option>
-                <option v-for="role_name in field.roles" :key="role_name[0]" :value="role_name[0]">
-                  {{ role_name[1] }}
-                </option>
-              </select>
+              <div class="input-group input-group-sm">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">{{ $t('Role') }}</span>
+                </div>
+                <select class="custom-select" v-model="role.role">
+                  <option value="" v-if="showEmptyRole"></option>
+                  <option v-for="role_name in field.roles" :key="role_name[0]" :value="role_name[0]">
+                    {{ role_name[1] }}
+                  </option>
+                </select>
+              </div>
             </div>
             <div class="col-md-2 btn-group btn-group-sm">
               <button type="button" class="btn btn-light" :title="$t('Add role')" @click="addRole(null, index)">
@@ -123,6 +133,9 @@ export default {
     },
   },
   methods: {
+    getSubjectTitle(subjectType) {
+      return this.subjectTypes.find((subject) => subject[0] === subjectType)[1];
+    },
     getSelectionEndpoint(role) {
       return role.subject_type === 'user' ? this.usersEndpoint : this.groupsEndpoint;
     },
