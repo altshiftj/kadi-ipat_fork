@@ -49,9 +49,9 @@ export default {
         x: 'x',
         y: 'y',
       },
-      visibilities: {
-        visible: 'visible',
-        hidden: 'hidden',
+      displays: {
+        inline: 'inline',
+        none: 'none',
       },
       colors: {
         link: '#c9c9c9',
@@ -224,8 +224,7 @@ export default {
       this.graphContainer
         .selectAll(`.${this.prefixes.nodeLabel}-${this.suffix},.${this.prefixes.linkLabel}-${this.suffix}`)
         .each((d, i, nodes) => {
-          const node = d3.select(nodes[i]);
-          node.style('visibility', this.labelsHidden ? this.visibilities.hidden : this.visibilities.visible);
+          d3.select(nodes[i]).attr('display', this.labelsHidden ? this.displays.none : this.displays.inline);
         });
     },
 
@@ -271,10 +270,10 @@ export default {
       return `translate(${posX + marginX} ${posY - marginY}) rotate(${rotation})`;
     },
 
-    isNodeVisible(node) {
+    isNodeDisplayed(node) {
       return this.nodesContainer
         .select(`#${this.prefixes.node}-${node.id}-${this.suffix}`)
-        .style('visibility') === this.visibilities.visible;
+        .attr('display') === this.displays.inline;
     },
 
     filterNodes() {
@@ -283,21 +282,21 @@ export default {
         const node = d3.select(nodes[i]);
 
         if (d.identifier_full.includes(this.filter.trim())) {
-          node.style('visibility', this.visibilities.visible);
+          node.attr('display', this.displays.inline);
 
           if (d._type === this.types.collection) {
             if (this.excludedCollections.includes(d.id)) {
-              node.style('visibility', this.visibilities.hidden);
+              node.attr('display', this.displays.none);
             }
           } else {
             if (this.excludedTypes.includes(d.type_full) || this.excludedRecords.includes(d.id)) {
-              node.style('visibility', this.visibilities.hidden);
+              node.attr('display', this.displays.none);
             } else if (d.collection && this.excludedCollections.includes(d.collection)) {
-              node.style('visibility', this.visibilities.hidden);
+              node.attr('display', this.displays.none);
             }
           }
         } else {
-          node.style('visibility', this.visibilities.hidden);
+          node.attr('display', this.displays.none);
         }
       });
 
@@ -305,10 +304,10 @@ export default {
       this.linksContainer.selectAll(`.${this.prefixes.link}-${this.suffix}`).each((d, i, nodes) => {
         const link = d3.select(nodes[i]);
 
-        if (this.isNodeVisible(d.source) && this.isNodeVisible(d.target)) {
-          link.style('visibility', this.visibilities.visible);
+        if (this.isNodeDisplayed(d.source) && this.isNodeDisplayed(d.target)) {
+          link.attr('display', this.displays.inline);
         } else {
-          link.style('visibility', this.visibilities.hidden);
+          link.attr('display', this.displays.none);
         }
       });
     },
@@ -339,7 +338,7 @@ export default {
           .attr('markerHeight', 5)
           .append('path')
           .attr('d', 'M 0 0 L 10 5 L 0 10 z')
-          .style('fill', color);
+          .attr('fill', color);
       };
 
       _appendMarker(`${this.prefixes.arrowHead}-${this.suffix}`, this.colors.link);
@@ -349,7 +348,7 @@ export default {
         defs.append('path')
           .attr('id', id)
           .attr('d', path)
-          .style('fill', 'white');
+          .attr('fill', 'white');
       };
 
       _appendIcon(`${this.prefixes.iconGraph}-${this.suffix}`, this.icons.graph);
@@ -477,19 +476,18 @@ export default {
       const collectionGroup = nodesGroup.filter((d) => d._type === this.types.collection);
 
       const hoverCollection = (e, d, hover) => {
-        const visibility = hover ? this.visibilities.visible : this.visibilities.hidden;
+        const display = hover ? this.displays.inline : this.displays.none;
         const stroke = hover ? this.colors.linkFocus : this.colors.link;
 
         d3.select(e.currentTarget)
           .select(`.${this.prefixes.controls}-${this.suffix}`)
-          .style('visibility', visibility);
+          .attr('display', display);
 
         this.linksContainer
           .selectAll(`.${this.prefixes.linkPath}-${this.suffix}`)
           .each((dLink, i, nodes) => {
             if (dLink.source.id === d.id || dLink.target.id === d.id) {
-              const path = d3.select(nodes[i]);
-              path.style('stroke', stroke);
+              d3.select(nodes[i]).attr('stroke', stroke);
             }
           });
       };
@@ -499,22 +497,22 @@ export default {
         .on('mouseout', (e, d) => hoverCollection(e, d, false))
         .append('polygon')
         .attr('points', '-10,17 -20,0 -10,-17 10,-17 20,0 10,17')
-        .style('fill', (d) => this.getCollectionColor(collectionColors, d.id))
-        .style('stroke', (d) => this.getCollectionColor(collectionColors, d.id, true))
-        .style('stroke-width', (d) => (startNode && d.id === startNode.id ? 5 : 3))
-        .style('cursor', 'pointer');
+        .attr('fill', (d) => this.getCollectionColor(collectionColors, d.id))
+        .attr('stroke', (d) => this.getCollectionColor(collectionColors, d.id, true))
+        .attr('stroke-width', (d) => (startNode && d.id === startNode.id ? 5 : 3))
+        .attr('cursor', 'pointer');
 
       // Draw the controls of the collection nodes.
       const controlsGroup = collectionGroup
         .append('g')
         .attr('class', `${this.prefixes.controls}-${this.suffix}`)
-        .style('visibility', this.visibilities.hidden);
+        .attr('display', this.displays.none);
 
       const buttonDisabledOpacity = 0.4;
 
       const recordsButton = controlsGroup
         .append('g')
-        .style('cursor', 'pointer')
+        .attr('cursor', 'pointer')
         .on('click', (e, d) => {
           if (recordsCallback !== null) {
             recordsCallback(d);
@@ -522,10 +520,10 @@ export default {
 
           const use = d3.select(e.currentTarget).select('use');
 
-          if (use.style('opacity') === String(buttonDisabledOpacity)) {
-            use.style('opacity', 1);
+          if (use.attr('opacity') === String(buttonDisabledOpacity)) {
+            use.attr('opacity', 1);
           } else {
-            use.style('opacity', buttonDisabledOpacity);
+            use.attr('opacity', buttonDisabledOpacity);
           }
         });
 
@@ -533,21 +531,21 @@ export default {
         .append('circle')
         .attr('r', 11)
         .attr('cx', -23)
-        .style('fill', (d) => this.getCollectionColor(collectionColors, d.id, true));
+        .attr('fill', (d) => this.getCollectionColor(collectionColors, d.id, true));
 
       recordsButton
         .append('use')
         .attr('href', `#${this.prefixes.iconGraph}-${this.suffix}`)
         .attr('transform', 'translate(-30 -6)')
         .filter((d) => d.id === startNode.id)
-        .style('opacity', buttonDisabledOpacity);
+        .attr('opacity', buttonDisabledOpacity);
 
       const iconDownHref = `#${this.prefixes.iconDown}-${this.suffix}`;
       const iconDownTranslate = 'translate(16.5 -3)';
 
       const childrenButton = controlsGroup
         .append('g')
-        .style('cursor', 'pointer')
+        .attr('cursor', 'pointer')
         .on('click', (e, d) => {
           if (childrenCallback !== null) {
             childrenCallback(d);
@@ -566,7 +564,7 @@ export default {
         .append('circle')
         .attr('r', 11)
         .attr('cx', 23)
-        .style('fill', (d) => this.getCollectionColor(collectionColors, d.id, true));
+        .attr('fill', (d) => this.getCollectionColor(collectionColors, d.id, true));
 
       childrenButton
         .append('use')
@@ -584,10 +582,9 @@ export default {
           .selectAll(`.${this.prefixes.linkPath}-${this.suffix}`)
           .each((dLink, i, nodes) => {
             if (dLink.source._type === this.types.record && (dLink.source.id === d.id || dLink.target.id === d.id)) {
-              const path = d3.select(nodes[i]);
-
-              path.style('stroke', stroke);
-              path.style('marker-end', `url(#${marker}-${this.suffix})`);
+              d3.select(nodes[i])
+                .attr('stroke', stroke)
+                .attr('marker-end', `url(#${marker}-${this.suffix})`);
             }
           });
       };
@@ -597,15 +594,15 @@ export default {
         .on('mouseout', (e, d) => hoverRecord(e, d, false))
         .append('circle')
         .attr('r', 20)
-        .style('cursor', 'pointer')
-        .style('stroke-width', (d) => (startNode && d.id === startNode.id ? 5 : 3))
-        .style('fill', (d) => {
+        .attr('cursor', 'pointer')
+        .attr('stroke-width', (d) => (startNode && d.id === startNode.id ? 5 : 3))
+        .attr('fill', (d) => {
           if (highlightCollections) {
             return 'white';
           }
           return this.getTypeColor(typeColors, d.type_full);
         })
-        .style('stroke', (d) => {
+        .attr('stroke', (d) => {
           if (highlightCollections && d.collection) {
             return this.getCollectionColor(collectionColors, d.collection);
           }
@@ -616,15 +613,15 @@ export default {
         recordGroup
           .append('circle')
           .attr('r', 15)
-          .style('cursor', 'pointer')
-          .style('fill', (d) => this.getTypeColor(typeColors, d.type_full));
+          .attr('cursor', 'pointer')
+          .attr('fill', (d) => this.getTypeColor(typeColors, d.type_full));
       }
 
       // Draw the node labels.
       const nodeLabel = nodesGroup
         .append('g')
         .attr('class', `${this.prefixes.nodeLabel}-${this.suffix}`)
-        .style('visibility', this.labelsHidden ? this.visibilities.hidden : this.visibilities.visible);
+        .attr('display', this.labelsHidden ? this.displays.none : this.displays.inline);
 
       nodeLabel
         .append('a')
@@ -632,18 +629,18 @@ export default {
         .append('text')
         .text((d) => `@${d.identifier}`)
         .attr('dy', 38)
-        .style('font-family', this.fontFamily)
-        .style('font-weight', 'bold')
-        .style('text-anchor', 'middle')
+        .attr('font-family', this.fontFamily)
+        .attr('font-weight', 'bold')
+        .attr('text-anchor', 'middle')
         .on('mouseover', (e) => {
           d3.select(e.target)
-            .style('fill', this.colors.textFocus)
-            .style('font-size', '115%');
+            .attr('fill', this.colors.textFocus)
+            .attr('font-size', '115%');
         })
         .on('mouseout', (e) => {
           d3.select(e.target)
-            .style('fill', this.colors.text)
-            .style('font-size', '100%');
+            .attr('fill', this.colors.text)
+            .attr('font-size', '100%');
         })
         .append('title')
         .text((d) => d.identifier_full);
@@ -653,10 +650,10 @@ export default {
         .append('text')
         .text((d) => d.type)
         .attr('dy', 50)
-        .style('font-family', this.fontFamily)
-        .style('font-size', '70%')
-        .style('text-anchor', 'middle')
-        .style('cursor', 'default')
+        .attr('font-family', this.fontFamily)
+        .attr('font-size', '70%')
+        .attr('text-anchor', 'middle')
+        .attr('cursor', 'default')
         .append('title')
         .text((d) => d.type_full);
     },
@@ -667,10 +664,10 @@ export default {
         const marker = hover ? this.prefixes.arrowHeadFocus : this.prefixes.arrowHead;
         const path = d3.select(e.currentTarget).select('path');
 
-        path.style('stroke', stroke);
+        path.attr('stroke', stroke);
 
         if (d.source._type === this.types.record) {
-          path.style('marker-end', `url(#${marker}-${this.suffix})`);
+          path.attr('marker-end', `url(#${marker}-${this.suffix})`);
         }
       };
 
@@ -688,7 +685,7 @@ export default {
         .attr('class', `${this.prefixes.linkPath}-${this.suffix}`)
         .attr('stroke', this.colors.link)
         .attr('stroke-width', 3)
-        .style('fill', 'none')
+        .attr('fill', 'none')
         .filter((d) => d.source._type === this.types.record)
         .attr('marker-end', `url(#${this.prefixes.arrowHead}-${this.suffix})`);
 
@@ -698,22 +695,22 @@ export default {
         .filter((d) => d.source._type === this.types.record)
         .append('a')
         .attr('href', (d) => d.url)
-        .style('visibility', this.labelsHidden ? this.visibilities.hidden : this.visibilities.visible)
+        .attr('display', this.labelsHidden ? this.displays.none : this.displays.hidden)
         .append('text')
         .text((d) => d.name)
         .attr('class', `${this.prefixes.linkLabel}-${this.suffix}`)
-        .style('font-family', this.fontFamily)
-        .style('font-size', linkNameFontSize)
-        .style('text-anchor', 'middle')
+        .attr('font-family', this.fontFamily)
+        .attr('font-size', linkNameFontSize)
+        .attr('text-anchor', 'middle')
         .on('mouseover', (e) => {
           d3.select(e.target)
-            .style('fill', this.colors.textFocus)
-            .style('font-size', '100%');
+            .attr('fill', this.colors.textFocus)
+            .attr('font-size', '100%');
         })
         .on('mouseout', (e) => {
           d3.select(e.target)
-            .style('fill', this.colors.text)
-            .style('font-size', linkNameFontSize);
+            .attr('fill', this.colors.text)
+            .attr('font-size', linkNameFontSize);
         })
         .append('title')
         .text((d) => d.name_full);
@@ -756,10 +753,10 @@ export default {
         .attr('r', radius)
         .attr('cx', radius + padding)
         .attr('cy', (d, i) => ((i + 1) * radius) + (i * (radius + padding)) + padding)
-        .style('fill', (d) => this.getTypeColor(typeColors, d))
-        .style('stroke', (d) => this.getTypeColor(typeColors, d, true))
-        .style('stroke-width', 2)
-        .style('cursor', 'pointer')
+        .attr('fill', (d) => this.getTypeColor(typeColors, d))
+        .attr('stroke', (d) => this.getTypeColor(typeColors, d, true))
+        .attr('stroke-width', 2)
+        .attr('cursor', 'pointer')
         .on('click', (e, d) => {
           const node = d3.select(e.target);
           const type = d;
@@ -772,11 +769,11 @@ export default {
             opacity = typeExcludedOpacity;
           }
 
-          node.style('opacity', opacity);
+          node.attr('opacity', opacity);
           this.filterNodes();
         })
         .filter((d) => this.excludedTypes.includes(d))
-        .style('opacity', typeExcludedOpacity);
+        .attr('opacity', typeExcludedOpacity);
 
       legendGroup
         .append('text')
@@ -784,11 +781,11 @@ export default {
         .attr('x', (radius * 3) + padding)
         .attr('y', (d, i) => ((i + 1) * radius) + (i * (radius + padding)) + padding)
         .attr('dy', 5)
-        .style('font-family', this.fontFamily)
-        .style('font-size', '95%')
-        .style('font-style', (d) => (d === null ? 'italic' : 'normal'))
-        .style('fill', (d) => this.getTypeColor(typeColors, d, true))
-        .style('cursor', 'default');
+        .attr('font-family', this.fontFamily)
+        .attr('font-size', '95%')
+        .attr('font-style', (d) => (d === null ? 'italic' : 'normal'))
+        .attr('fill', (d) => this.getTypeColor(typeColors, d, true))
+        .attr('cursor', 'default');
     },
   },
 };
