@@ -24,6 +24,13 @@
         <i class="fa-solid fa-thumbtack"></i>
       </button>
       <button type="button"
+              :title="$t('Hide labels')"
+              :class="toolbarBtnClasses + (labelsHidden ? ' border-active' : '')"
+              :disabled="!initialized"
+              @click="toggleLabels">
+        <i class="fa-solid fa-font"></i>
+      </button>
+      <button type="button"
               :title="$t('Download graph')"
               :class="toolbarBtnClasses"
               :disabled="!initialized"

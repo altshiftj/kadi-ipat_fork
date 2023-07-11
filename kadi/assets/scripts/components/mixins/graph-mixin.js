@@ -30,6 +30,7 @@ export default {
       manyBodyStrength: -2_000,
       linkStrength: 0.25,
       forceDisabled: false,
+      labelsHidden: false,
       initialized: false,
       loading: true,
       nodes: [],
@@ -61,6 +62,7 @@ export default {
       prefixes: {
         graph: 'graph',
         node: 'node',
+        nodeLabel: 'node-label',
         controls: 'controls',
         link: 'link',
         linkLabel: 'link-label',
@@ -214,6 +216,17 @@ export default {
 
       this.zoom.translateTo(this.svg, x, y, [this.width * 0.5, this.height * 0.5]);
       this.zoom.scaleTo(this.svg, 1);
+    },
+
+    toggleLabels() {
+      this.labelsHidden = !this.labelsHidden;
+
+      this.graphContainer
+        .selectAll(`.${this.prefixes.nodeLabel}-${this.suffix},.${this.prefixes.linkLabel}-${this.suffix}`)
+        .each((d, i, nodes) => {
+          const node = d3.select(nodes[i]);
+          node.style('visibility', this.labelsHidden ? this.visibilities.hidden : this.visibilities.visible);
+        });
     },
 
     getBezierPoints(node) {
@@ -608,7 +621,12 @@ export default {
       }
 
       // Draw the node labels.
-      nodesGroup
+      const nodeLabel = nodesGroup
+        .append('g')
+        .attr('class', `${this.prefixes.nodeLabel}-${this.suffix}`)
+        .style('visibility', this.labelsHidden ? this.visibilities.hidden : this.visibilities.visible);
+
+      nodeLabel
         .append('a')
         .attr('href', (d) => d.url)
         .append('text')
@@ -630,7 +648,7 @@ export default {
         .append('title')
         .text((d) => d.identifier_full);
 
-      nodesGroup
+      nodeLabel
         .filter((d) => d.type)
         .append('text')
         .text((d) => d.type)
@@ -680,6 +698,7 @@ export default {
         .filter((d) => d.source._type === this.types.record)
         .append('a')
         .attr('href', (d) => d.url)
+        .style('visibility', this.labelsHidden ? this.visibilities.hidden : this.visibilities.visible)
         .append('text')
         .text((d) => d.name)
         .attr('class', `${this.prefixes.linkLabel}-${this.suffix}`)

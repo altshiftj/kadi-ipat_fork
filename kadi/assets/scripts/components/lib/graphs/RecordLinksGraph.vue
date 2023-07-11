@@ -39,23 +39,30 @@
         <i class="fa-solid fa-thumbtack"></i>
       </button>
       <button type="button"
-              :title="$t('Download graph')"
+              :title="$t('Hide labels')"
+              :class="toolbarBtnClasses + (labelsHidden ? ' border-active' : '')"
               :disabled="!initialized"
+              @click="toggleLabels">
+        <i class="fa-solid fa-font"></i>
+      </button>
+      <button type="button"
+              :title="$t('Download graph')"
               :class="toolbarBtnClasses"
+              :disabled="!initialized"
               @click="downloadGraph">
         <i class="fa-solid fa-download"></i>
       </button>
       <button type="button"
               :title="$t('Reset view')"
-              :disabled="!initialized"
               :class="toolbarBtnClasses"
+              :disabled="!initialized"
               @click="resetView">
         <i class="fa-solid fa-eye"></i>
       </button>
       <button type="button"
               :title="$t('Toggle fullscreen')"
-              :disabled="!initialized"
               :class="toolbarBtnClasses"
+              :disabled="!initialized"
               @click="toggleFullscreen">
         <i class="fa-solid fa-expand"></i>
       </button>
