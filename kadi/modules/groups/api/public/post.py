@@ -11,6 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_login import current_user
+from flask_login import login_required
+
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
@@ -65,14 +68,17 @@ def add_group_member(id, schema):
 
 
 @bp.post("/groups/<int:id>/restore")
-@permission_required("delete", "group", "id")
+@login_required
 @scopes_required("misc.manage_trash")
 @status(200, "Return the restored group.")
 def restore_group(id):
-    """Restore the deleted group specified by the given *id*."""
+    """Restore the deleted group specified by the given *id*.
+
+    Only the creator of a group can restore it.
+    """
     group = Group.query.get_or_404(id)
 
-    if group.state != GroupState.DELETED:
+    if group.state != GroupState.DELETED or group.creator != current_user:
         return json_error_response(404)
 
     _restore_group(group)
@@ -81,17 +87,17 @@ def restore_group(id):
 
 
 @bp.post("/groups/<int:id>/purge")
-@permission_required("delete", "group", "id")
+@login_required
 @scopes_required("misc.manage_trash")
 @status(204, "Group purged successfully.")
 def purge_group(id):
     """Purge the deleted group specified by the given *id*.
 
-    Will delete the group permanently.
+    Will delete the group permanently. Only the creator of a group can purge it.
     """
     group = Group.query.get_or_404(id)
 
-    if group.state != GroupState.DELETED:
+    if group.state != GroupState.DELETED or group.creator != current_user:
         return json_error_response(404)
 
     _purge_group(group)

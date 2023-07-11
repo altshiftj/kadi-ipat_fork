@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-07-10 16:13+0200\n"
+"POT-Creation-Date: 2023-07-11 10:10+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1952,10 +1952,6 @@ msgid "This checksum (MD5 hash) can be used to verify the integrity of this file
 msgstr ""
 
 #, python-format
-msgid "This is where deleted resources can be found, namely deleted records, collections, templates or groups. Resources can either be restored or deleted permanently. The latter will also happen automatically after %(duration)s."
-msgstr ""
-
-#, python-format
 msgid "This menu can be used to create and manage personal access tokens (PATs). Creating a PAT makes it possible to directly interact with the HTTP API that Kadi4Mat provides. Detailed information about the API and PATs can be found in Kadi4Mat's %(a_docs_open)sdocumentation%(a_close)s. Some parts of the API may also be tested out directly via the browser by navigating to %(a_api_open)s%(api_link)s%(a_close)s."
 msgstr ""
 
@@ -1964,6 +1960,10 @@ msgid "This menu can be used to register and manage registered or authorized app
 msgstr ""
 
 msgid "This method of authentication uses separate accounts local to a specific Kadi4Mat instance. The credentials of each user consist of the respective username and password. Depending on the configuration of an instance, registration of new accounts may or may not be enabled."
+msgstr ""
+
+#, python-format
+msgid "This page is only visible to the current user. Here, deleted resources can be found, namely deleted records, collections, templates or groups. Resources can either be restored or deleted permanently. The latter will also happen automatically after %(duration)s. Note that currently only the creator of a resource can restore or permanently delete it."
 msgstr ""
 
 msgid "This page shows all accessible resources that a specific user created. When looking at other users, resources that were (explicitly) shared with a user, either directly or via groups, are shown as well, including common groups."

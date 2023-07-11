@@ -11,6 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_login import current_user
+from flask_login import login_required
+
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
@@ -137,14 +140,20 @@ def add_collection_group_role(id, schema):
 
 
 @bp.post("/collections/<int:id>/restore")
-@permission_required("delete", "collection", "id")
+@login_required
 @scopes_required("misc.manage_trash")
 @status(200, "Return the restored collection.")
 def restore_collection(id):
-    """Restore the deleted collection specified by the given *id*."""
+    """Restore the deleted collection specified by the given *id*.
+
+    Only the creator of a collection can restore it.
+    """
     collection = Collection.query.get_or_404(id)
 
-    if collection.state != CollectionState.DELETED:
+    if (
+        collection.state != CollectionState.DELETED
+        or collection.creator != current_user
+    ):
         return json_error_response(404)
 
     _restore_collection(collection)
@@ -153,17 +162,21 @@ def restore_collection(id):
 
 
 @bp.post("/collections/<int:id>/purge")
-@permission_required("delete", "collection", "id")
+@login_required
 @scopes_required("misc.manage_trash")
 @status(204, "Collection purged successfully.")
 def purge_collection(id):
     """Purge the deleted collection specified by the given *id*.
 
-    Will delete the collection permanently.
+    Will delete the collection permanently. Only the creator of a collection can purge
+    it.
     """
     collection = Collection.query.get_or_404(id)
 
-    if collection.state != CollectionState.DELETED:
+    if (
+        collection.state != CollectionState.DELETED
+        or collection.creator != current_user
+    ):
         return json_error_response(404)
 
     _purge_collection(collection)

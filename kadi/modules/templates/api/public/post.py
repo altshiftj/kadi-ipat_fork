@@ -11,6 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_login import current_user
+from flask_login import login_required
+
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
@@ -87,14 +90,17 @@ def add_template_group_role(id, schema):
 
 
 @bp.post("/templates/<int:id>/restore")
-@permission_required("delete", "template", "id")
+@login_required
 @scopes_required("misc.manage_trash")
 @status(200, "Return the restored template.")
 def restore_template(id):
-    """Restore the deleted template specified by the given *id*."""
+    """Restore the deleted template specified by the given *id*.
+
+    Only the creator of a template can restore it.
+    """
     template = Template.query.get_or_404(id)
 
-    if template.state != TemplateState.DELETED:
+    if template.state != TemplateState.DELETED or template.creator != current_user:
         return json_error_response(404)
 
     _restore_template(template)
@@ -104,17 +110,17 @@ def restore_template(id):
 
 
 @bp.post("/templates/<int:id>/purge")
-@permission_required("delete", "template", "id")
+@login_required
 @scopes_required("misc.manage_trash")
 @status(204, "Template purged successfully.")
 def purge_template(id):
     """Purge the deleted template specified by the given *id*.
 
-    Will delete the template permanently.
+    Will delete the template permanently. Only the creator of a template can purge it.
     """
     template = Template.query.get_or_404(id)
 
-    if template.state != TemplateState.DELETED:
+    if template.state != TemplateState.DELETED or template.creator != current_user:
         return json_error_response(404)
 
     _purge_template(template)
