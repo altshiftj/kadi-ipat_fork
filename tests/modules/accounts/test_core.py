@@ -44,6 +44,8 @@ def test_purge_user(
 
     # Only the newly created user should remain.
     assert User.query.one() == user
+    # The revision the dummy user made should remain.
+    assert record.revisions.count() == 2
 
 
 def test_merge_users(dummy_record, dummy_user, new_user):

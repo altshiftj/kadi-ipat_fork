@@ -71,16 +71,20 @@
                 @click="redo">
           <i class="fa-solid fa-rotate-right"></i>
         </button>
-        <div class="mb-2" v-if="linkSelectionActive && !previewActive" key="link">
+        <div class="mb-2" v-if="linkSelectionActive" key="link">
           <hr class="mt-0 mb-2">
           <div class="form-row">
             <div class="col-md-4 mb-2 mb-md-0">
-              <button type="button" class="btn btn-sm btn-block btn-light" @click="insertLink(false)">
+              <button type="button"
+                      class="btn btn-sm btn-block btn-light"
+                      :disabled="previewActive"
+                      @click="insertLink(false)">
                 <i class="fa-solid fa-link"></i> {{ $t('Insert link placeholder') }}
               </button>
             </div>
             <div class="col-md-8">
               <dynamic-selection container-classes="select2-single-sm"
+                                 :disabled="previewActive"
                                  :placeholder="$t('Select a record file to link')"
                                  :endpoint="linkEndpoint"
                                  :reset-on-select="true"
@@ -90,9 +94,10 @@
             </div>
           </div>
         </div>
-        <div class="mb-2" v-if="imageSelectionActive && !previewActive" key="image">
+        <div class="mb-2" v-if="imageSelectionActive" key="image">
           <hr class="mt-0 mb-2">
           <dynamic-selection container-classes="select2-single-sm"
+                             :disabled="previewActive"
                              :placeholder="$t('Select an uploaded JPEG or PNG image')"
                              :endpoint="imageEndpoint"
                              :reset-on-select="true"
