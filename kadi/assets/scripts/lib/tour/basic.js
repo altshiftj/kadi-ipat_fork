@@ -156,7 +156,7 @@ if (kadi.globals.can_create_records) {
         id: 'back-to-record',
         attach: true,
         clickable: true,
-        content: $t('Once you are done, navigate back to the overview page of this record by clicking on the highlighted link.'),
+        content: $t('Once you are done, navigate back to the files overview page of this record by clicking on the highlighted link.'),
       },
     ],
   });

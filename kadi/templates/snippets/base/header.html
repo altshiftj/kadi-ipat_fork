@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<nav id="navbar" class="navbar navbar-expand navbar-dark bg-primary flex-column flex-md-row">
+<nav id="base-navbar" class="navbar navbar-expand navbar-dark bg-primary flex-column flex-md-row">
   <a class="navbar-brand mr-4"
      href="{{ url_for('main.index') }}"
      title="{% trans %}Home{% endtrans %}{% if user_active %} ({% trans %}Shift{% endtrans %}+H){% endif %}">
@@ -80,7 +80,7 @@
 
       <li id="base-quick-search" class="nav-item align-self-center d-flex d-md-none d-xl-flex ml-2 mr-4">
         <quick-search endpoint="{{ url_for('api.quick_search') }}" v-cloak></quick-search>
-        <div id="placeholder-quick-search" class="input-group input-group-sm" data-placeholder>
+        <div id="base-quick-search-placeholder" class="input-group input-group-sm" data-placeholder>
           <input class="form-control" placeholder="{% trans %}Quick search{% endtrans %}">
           <div class="input-group-append">
             <span class="input-group-text">

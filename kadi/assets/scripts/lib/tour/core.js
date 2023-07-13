@@ -24,6 +24,10 @@ const tourGroups = {
 const storageKey = 'tour_progress';
 const queryParam = 'tour';
 
+function getNavbarElem() {
+  return document.getElementById('base-navbar');
+}
+
 function clearProgress() {
   window.localStorage.removeItem(storageKey);
 }
@@ -86,6 +90,10 @@ function getProgress() {
 export function hasProgress(groupID = null) {
   const progress = getProgress();
   return progress !== null && (groupID === null || progress.group.id === groupID);
+}
+
+export function tourActive() {
+  return Boolean(Shepherd.activeTour);
 }
 
 export function startTour(groupID, tourID = null, stepID = null) {
@@ -171,8 +179,17 @@ export function startTour(groupID, tourID = null, stepID = null) {
         show() {
           setProgress(groupID, tourMeta.id, this.options.id);
 
-          // Add an indicator if the step allows clicking the target.
+          // Deactivate the navbar manually if it is not highlighted itself, since it may still allow pointer events
+          // otherwise due to its possibly fixed position.
+          const navbarElem = getNavbarElem();
+          navbarElem.style.pointerEvents = '';
+
+          if (elem !== null && !navbarElem.contains(document.querySelector(elem))) {
+            navbarElem.style.pointerEvents = 'none';
+          }
+
           if (this.options.canClickTarget) {
+            // Add an indicator if the step allows clicking the target.
             const footer = this.el.getElementsByClassName('shepherd-footer')[0];
             const icon = document.createElement('i');
 
@@ -194,14 +211,16 @@ export function startTour(groupID, tourID = null, stepID = null) {
 
   document.addEventListener('click', handler);
 
-  // Clear the event listeners and potentially the progress when completing or canceling the tour.
+  // Perform some cleanup when completing or canceling the tour.
   ['complete', 'cancel'].forEach((event) => {
     tour.on(event, () => {
       document.removeEventListener('click', handler);
 
-      const progress = getProgress();
+      // Activate the navbar again, if applicable.
+      getNavbarElem().style.pointerEvents = '';
 
       // Clear the progress if we are on the last tour and step.
+      const progress = getProgress();
       if (progress
           && progress.group.id === groupID
           && progress.tour.index >= progress.group.tours.length - 1

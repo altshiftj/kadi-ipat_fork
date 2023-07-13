@@ -20,7 +20,7 @@ import LocaleChooser from 'scripts/components/lib/base/LocaleChooser.vue';
 import NotificationManager from 'scripts/components/lib/base/NotificationManager.vue';
 import QuickSearch from 'scripts/components/lib/base/QuickSearch.vue';
 import RecentlyVisited from 'scripts/components/lib/base/RecentlyVisited.vue';
-import {continueTour, hasProgress, initializeTour, startTour} from 'scripts/lib/tour/core';
+import {continueTour, hasProgress, initializeTour, startTour, tourActive} from 'scripts/lib/tour/core';
 
 // Stop the logo animation once this script is loaded and the current animation iteration is finished.
 document.querySelectorAll('.kadi-logo').forEach((el) => {
@@ -70,8 +70,11 @@ if (kadi.globals.user_active) {
     'G': 'groups',
   };
 
+  // Do nothing if the user is either within an input field or if a tour is currently active.
   document.addEventListener('keydown', (e) => {
-    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName) || e.target.contentEditable === 'true') {
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)
+        || e.target.contentEditable === 'true'
+        || tourActive()) {
       return;
     }
 

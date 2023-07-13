@@ -86,7 +86,7 @@ pre {
   font-family: monospace, monospace;
 }
 
-#navbar {
+#base-navbar {
   z-index: 1060;
 
   @include media-breakpoint-up(md) {
@@ -98,7 +98,7 @@ pre {
   }
 }
 
-#placeholder-quick-search {
+#base-quick-search-placeholder {
   width: 225px;
 
   @media (min-width: 1200px) {
@@ -652,8 +652,8 @@ pre {
   transition: none !important;
 }
 
-.shepherd-target-click-disabled.shepherd-enabled.shepherd-target .stretched-link {
-  position: relative;
+.shepherd-target.shepherd-target-click-disabled.shepherd-enabled .stretched-link::after {
+  pointer-events: none;
 }
 
 .shepherd-title {
