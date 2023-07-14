@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import has_request_context
+from flask_login import current_user
 from marshmallow import fields
 from marshmallow import post_dump
 from marshmallow import post_load
@@ -31,6 +33,8 @@ from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.licenses.schemas import LicenseSchema
+from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.permissions.core import has_permission
 from kadi.lib.schemas import check_duplicate_identifier
 from kadi.lib.schemas import FilteredString
 from kadi.lib.schemas import KadiSchema
@@ -236,7 +240,26 @@ class RecordLinkSchema(KadiSchema):
 
     def __init__(self, current_record=None, **kwargs):
         super().__init__(**kwargs)
+
         self.current_record = current_record
+        self.linkable_record_ids = None
+
+        # Retrieve the link permissions of the current user in order to conditionally
+        # include the internal edit links.
+        if (
+            self._internal
+            and self.current_record is not None
+            and has_request_context()
+            and current_user.is_authenticated
+        ):
+            self.linkable_record_ids = {
+                r.id
+                for r in (
+                    get_permitted_objects(current_user, "link", "record").with_entities(
+                        Record.id
+                    )
+                )
+            }
 
     @post_dump
     def _post_dump(self, data, **kwargs):
@@ -258,11 +281,17 @@ class RecordLinkSchema(KadiSchema):
                 record_id=self.current_record.id,
                 link_id=obj.id,
             )
-            links["edit"] = url_for(
-                "records.edit_record_link",
-                record_id=self.current_record.id,
-                link_id=obj.id,
-            )
+
+            if (
+                self.linkable_record_ids is not None
+                and obj.record_from_id in self.linkable_record_ids
+                and obj.record_to_id in self.linkable_record_ids
+            ):
+                links["edit"] = url_for(
+                    "records.edit_record_link",
+                    record_id=self.current_record.id,
+                    link_id=obj.id,
+                )
 
         return links
 
@@ -403,17 +432,25 @@ class FileSchema(KadiSchema):
             links["view"] = url_for(
                 "records.view_file", record_id=obj.record_id, file_id=obj.id
             )
-            links["edit_metadata"] = url_for(
-                "records.edit_file_metadata", record_id=obj.record_id, file_id=obj.id
-            )
-            links["update_data"] = url_for(
-                "records.add_files", id=obj.record_id, file=obj.id
-            )
+
+            # Only include these links if the current user has suitable permissions.
+            if not has_request_context() or (
+                current_user.is_authenticated
+                and has_permission(current_user, "update", "record", obj.record_id)
+            ):
+                links["edit_metadata"] = url_for(
+                    "records.edit_file_metadata",
+                    record_id=obj.record_id,
+                    file_id=obj.id,
+                )
+                links["update_data"] = url_for(
+                    "records.add_files", id=obj.record_id, file=obj.id
+                )
 
         return links
 
     def _generate_actions(self, obj):
-        return {
+        actions = {
             "delete": url_for(
                 "api.delete_file", record_id=obj.record_id, file_id=obj.id
             ),
@@ -424,6 +461,18 @@ class FileSchema(KadiSchema):
                 "api.edit_file_data", record_id=obj.record_id, file_id=obj.id
             ),
         }
+
+        # If internally, remove this action if the current user does not have suitable
+        # permissions.
+        if (
+            self._internal
+            and has_request_context()
+            and current_user.is_authenticated
+            and not has_permission(current_user, "update", "record", obj.record_id)
+        ):
+            del actions["delete"]
+
+        return actions
 
 
 class ChunkSchema(KadiSchema):

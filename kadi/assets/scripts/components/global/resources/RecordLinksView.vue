@@ -40,7 +40,9 @@
               <a class="btn btn-sm btn-link text-primary p-0" :href="getLinkedRecord(props.item)._links.view">
                 <i class="fa-solid fa-eye"></i> {{ $t('View record') }}
               </a>
-              <a class="btn btn-sm btn-link text-primary p-0" :href="props.item._links.edit">
+              <a class="btn btn-sm btn-link text-primary p-0"
+                 :href="props.item._links.edit"
+                 v-if="props.item._links.edit">
                 <i class="fa-solid fa-pencil"></i> {{ $t('Edit link') }}
               </a>
             </div>

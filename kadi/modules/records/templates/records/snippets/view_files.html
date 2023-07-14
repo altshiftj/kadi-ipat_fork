@@ -79,29 +79,28 @@
               {% trans %}Last modified{% endtrans %} <from-now :timestamp="file.last_modified"></from-now>
             </small>
           </div>
-          {% if has_permission(current_user, "update", "record", record.id) %}
-            <div class="col-lg-6 d-lg-flex justify-content-between">
-              <a class="btn btn-sm btn-link text-primary p-0 mr-4 d-block d-lg-inline text-left"
-                 :href="file._links.edit_metadata">
-                <i class="fa-solid fa-pencil"></i> {% trans %}Edit file{% endtrans %}
-              </a>
-              <a class="btn btn-sm btn-link text-primary p-0 mr-4 d-block d-lg-inline text-left"
-                 :href="file._links.update_data">
-                <i class="fa-solid fa-upload"></i> {% trans %}Update data{% endtrans %}
-              </a>
-              <button type="button"
-                      class="btn btn-sm btn-link text-primary p-0 mr-4 d-block d-lg-inline"
-                      :disabled="file.disabled"
-                      @click="deleteFile(file)">
-                <i class="fa-solid fa-trash"></i> {% trans %}Delete{% endtrans %}
-              </button>
-          {% else %}
-            <div class="col-lg-6 d-lg-flex justify-content-end">
-          {% endif %}
-              <a class="btn btn-sm btn-link text-primary p-0" :href="file._links.download">
-                <i class="fa-solid fa-download"></i> {% trans %}Download{% endtrans %}
-              </a>
-            </div>
+          <div class="col-lg-6 d-lg-flex justify-content-end">
+            <a class="btn btn-sm btn-link text-primary p-0 mr-4 mr-xl-5 d-block d-lg-inline text-left"
+               :href="file._links.edit_metadata"
+               v-if="file._links.edit_metadata">
+              <i class="fa-solid fa-pencil"></i> {% trans %}Edit file{% endtrans %}
+            </a>
+            <a class="btn btn-sm btn-link text-primary p-0 mr-4 mr-xl-5 d-block d-lg-inline text-left"
+               :href="file._links.update_data"
+               v-if="file._links.update_data">
+              <i class="fa-solid fa-upload"></i> {% trans %}Update data{% endtrans %}
+            </a>
+            <button type="button"
+                    class="btn btn-sm btn-link text-primary p-0 mr-4 mr-xl-5 d-block d-lg-inline"
+                    :disabled="file.disabled"
+                    @click="deleteFile(file)"
+                    v-if="file._actions.delete">
+              <i class="fa-solid fa-trash"></i> {% trans %}Delete{% endtrans %}
+            </button>
+            <a class="btn btn-sm btn-link text-primary p-0" :href="file._links.download">
+              <i class="fa-solid fa-download"></i> {% trans %}Download{% endtrans %}
+            </a>
+          </div>
         </div>
       </div>
     </div>

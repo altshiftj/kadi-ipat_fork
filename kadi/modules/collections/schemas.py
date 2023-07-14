@@ -146,8 +146,7 @@ class CollectionSchema(KadiSchema):
             "revisions": url_for("api.get_collection_revisions", id=obj.id),
         }
 
-        # If within a request context, only include the parent link if the parent is
-        # readable by the current user.
+        # Only include the parent link if the parent is readable by the current user.
         if obj.parent_id and (
             not has_request_context()
             or (

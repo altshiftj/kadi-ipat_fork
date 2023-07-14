@@ -1,5 +1,12 @@
 # Release history
 
+## 0.39.0 (Unreleased)
+
+**Fixes**
+
+* Shortcuts to edit record links won't be shown to users anymore that have no
+  permissions to edit them in the first place.
+
 ## 0.38.0 (2023-07-12)
 
 **Additions**

@@ -57,13 +57,15 @@ class IdentitySchema(KadiSchema):
         return data
 
     def _has_visible_email(self, obj):
-        # If within a request context, only mark the email address as visible if the
-        # current user is a sysadmin, matches the user to be serialized or set their
-        # email to be publicly visible.
-        return not has_request_context() or (
-            current_user.is_sysadmin
-            or obj.user == current_user
-            or not obj.user.email_is_private
+        # Only set the email address as visible if the current user is a sysadmin or
+        # matches the user to be serialized.
+        return (
+            not obj.user.email_is_private
+            or not has_request_context()
+            or (
+                current_user.is_authenticated
+                and (current_user.is_sysadmin or obj.user == current_user)
+            )
         )
 
     def _get_identity_name(self, obj):
