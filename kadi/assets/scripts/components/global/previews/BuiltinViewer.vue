@@ -21,7 +21,9 @@
     </div>
     <div v-else>
       <div class="border border-muted bg-light text-center" v-if="previewType === 'image'">
-        <img class="img-fluid" :src="url">
+        <a :is="isDataUrl ? 'span' : 'a'" target="_blank" rel="noopener noreferrer" :href="isDataUrl ? '' : url">
+          <img class="img-fluid" :src="url">
+        </a>
       </div>
       <iframe class="w-100 vh-75 border border-muted rounded"
               frameborder="0"
@@ -45,6 +47,11 @@ export default {
     url: String,
     fileSize: Number,
     maxFileSize: Number,
+  },
+  computed: {
+    isDataUrl() {
+      return this.url.startsWith('data:');
+    },
   },
 };
 </script>
