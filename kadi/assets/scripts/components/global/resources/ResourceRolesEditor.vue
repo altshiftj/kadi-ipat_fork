@@ -41,14 +41,21 @@
               </a>
             </div>
             <div class="col-md-4 mb-2 mb-md-0">
-              <select class="custom-select custom-select-sm"
-                      v-model="subject.role.name"
-                      :disabled="subject.disabled"
-                      @change="changeRole(subject)">
-                <option v-for="role in roles" :key="role.name" :value="role.name">{{ role.name | capitalize }}</option>
-              </select>
+              <div class="input-group input-group-sm">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">{{ $t('Role') }}</span>
+                </div>
+                <select class="custom-select"
+                        v-model="subject.role.name"
+                        :disabled="subject.disabled"
+                        @change="changeRole(subject)">
+                  <option v-for="role in roles" :key="role.name" :value="role.name">
+                    {{ role.name | capitalize }}
+                  </option>
+                </select>
+              </div>
             </div>
-            <div class="col-md-1 d-md-flex justify-content-end">
+            <div class="col-md-1 mb-2 mb-lg-0 d-md-flex justify-content-end">
               <button type="button"
                       class="btn btn-sm btn-danger"
                       :title="$t('Remove role')"

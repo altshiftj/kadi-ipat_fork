@@ -31,7 +31,7 @@
                 <basic-resource-info :resource="resource" :compact-layout="true"></basic-resource-info>
               </a>
             </div>
-            <div class="col-md-2 d-md-flex justify-content-end">
+            <div class="col-md-2 mb-2 mb-lg-0 d-md-flex justify-content-end">
               <button type="button"
                       class="btn btn-sm btn-danger"
                       :title="$t('Remove link')"
