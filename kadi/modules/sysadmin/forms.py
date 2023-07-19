@@ -52,7 +52,12 @@ class CustomizationConfigForm(BaseConfigForm):
     broadcast_message = LFTextAreaField(
         _l("Broadcast message"),
         filters=[empty_str],
-        description=_l("Shown at the top of all pages to all logged-in users."),
+        description=_l("Shown at the top of all pages to all authenticated users."),
+    )
+
+    broadcast_message_public = BooleanField(
+        _l("Show broadcast message publicly"),
+        description=_l("Show the broadcast message to unauthenticated users as well."),
     )
 
     nav_footer_items = NavFooterField(

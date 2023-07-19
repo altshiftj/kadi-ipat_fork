@@ -13,9 +13,9 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card" v-if="showBroadcastMsg">
+  <div class="card bg-info text-white" v-if="showBroadcastMsg">
     <div class="card-body pb-1">
-      <button type="button" class="close text-primary ml-4" @click="dismissBroadcast">
+      <button type="button" class="close ml-4" @click="dismissBroadcast">
         <i class="fa-solid fa-xmark fa-xs"></i>
       </button>
       <markdown-renderer :input="message"></markdown-renderer>

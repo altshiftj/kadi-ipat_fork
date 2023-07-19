@@ -16,6 +16,7 @@
   {{ render_csrf() }}
 
   <markdown-field :field="{{ customization_form.broadcast_message }}" :rows="5"></markdown-field>
+  <checkbox-field :field="{{ customization_form.broadcast_message_public }}"></checkbox-field>
   <nav-footer-field :field="{{ customization_form.nav_footer_items }}"></nav-footer-field>
   <file-field :field="{{ customization_form.index_image }}"
               :mimetypes="{{ const.IMAGE_MIMETYPES | tojson_escaped }}"

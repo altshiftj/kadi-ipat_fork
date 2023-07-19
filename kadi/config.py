@@ -147,6 +147,8 @@ class BaseConfig:
 
     BROADCAST_MESSAGE = ""
 
+    BROADCAST_MESSAGE_PUBLIC = False
+
     CAPABILITIES = []
 
     # Maximum time in seconds after which deleted resources are cleaned up.

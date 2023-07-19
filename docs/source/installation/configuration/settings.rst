@@ -260,11 +260,19 @@ Customization
 
 .. data:: BROADCAST_MESSAGE
 
-    Markdown formatted text shown at the top of all pages to all logged-in users. Users
-    are able to dismiss a broadcast message, but it will reappear whenever its content
-    is changed.
+    Markdown formatted text shown at the top of all pages to all authenticated users.
+    Users are able to dismiss a broadcast message, however, it will reappear whenever
+    its content is changed.
 
     Defaults to ``""``.
+
+    |sysadmin-ui|
+
+.. data:: BROADCAST_MESSAGE_PUBLIC
+
+    Whether to show the broadcast message to unauthenticated users as well.
+
+    Defaults to ``False``.
 
     |sysadmin-ui|
 

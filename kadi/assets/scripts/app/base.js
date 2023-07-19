@@ -58,6 +58,11 @@ const rvComponent = recentlyVisited.$refs.component;
 
 kadi.base.visitItem = rvComponent.addItem;
 
+// Initialization that should only be performed when the global broadcast message is shown.
+if (kadi.globals.show_broadcast) {
+  new Vue({el: '#base-broadcast-message', components: {BroadcastMessage}});
+}
+
 // Initializations that should only be performed for active users.
 if (kadi.globals.user_active) {
   // Register global keyboard shortcuts.
@@ -101,8 +106,6 @@ if (kadi.globals.user_active) {
   new Vue({el: '#base-quick-search', components: {QuickSearch}});
   // Vue instance for the help item the navigation bar.
   new Vue({el: '#base-help-item', components: {HelpItem}});
-  // Vue instance for the global broadcast message.
-  new Vue({el: '#base-broadcast-message', components: {BroadcastMessage}});
 
   // Vue instance for handling notifications.
   const notificationManager = new Vue({el: '#base-notification-manager', components: {NotificationManager}});

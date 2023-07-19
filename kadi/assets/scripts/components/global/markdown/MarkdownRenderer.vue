@@ -67,11 +67,14 @@ export default {
       return this.renderToken(tokens[idx], [
         ['target', '_blank'],
         ['rel', 'noopener noreferrer'],
-        ['style', 'color: #1e8cbe'],
+        ['style', 'color: inherit; text-decoration: underline'],
       ]);
     };
     this.renderer.renderer.rules.table_open = (tokens, idx) => {
-      return this.renderToken(tokens[idx], [['class', 'table table-sm table-bordered table-hover']]);
+      return this.renderToken(tokens[idx], [
+        ['class', 'table table-sm table-bordered table-hover'],
+        ['style', 'color: inherit'],
+      ]);
     };
 
     this.render();

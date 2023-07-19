@@ -2,6 +2,16 @@
 
 ## 0.39.0 (Unreleased)
 
+**Additions**
+
+* Added a configuration item `BROADCAST_MESSAGE_PUBLIC` to make the broadcast
+  message visible to unauthenticated users as well, which is also configurable
+  via the graphical sysadmin interface.
+
+**Changes**
+
+* Adjusted the appearance of the broadcast message to make it more visible.
+
 **Fixes**
 
 * Shortcuts to edit record links won't be shown to users anymore that have no
