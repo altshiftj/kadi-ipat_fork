@@ -216,15 +216,16 @@ Files
 Emails
 ------
 
-.. data:: SMTP_HOST; SMTP_PORT; SMTP_USERNAME; SMTP_PASSWORD; SMTP_USE_TLS
+.. data:: SMTP_HOST; SMTP_PORT; SMTP_USERNAME; SMTP_PASSWORD; SMTP_USE_TLS; SMTP_TIMEOUT
 
     These values specify the SMTP connection needed to send emails via |kadi|, most
     importantly the SMTP host (``SMTP_HOST``) and port (``SMTP_PORT``). If the SMTP
     server requires authentication, the username and password can be specified using
     ``SMTP_USERNAME`` and ``SMTP_PASSWORD``. If ``SMTP_USE_TLS`` is enabled, STARTTLS
-    will be used for an encrypted SMTP connection.
+    will be used for an encrypted SMTP connection. Finally, ``SMTP_TIMEOUT`` specifies
+    the timeout in seconds when connecting to the SMTP server.
 
-    Defaults to ``"localhost"``, ``25``, ``""``, ``""`` and ``False``.
+    Defaults to ``"localhost"``, ``25``, ``""``, ``""``, ``False`` and ``60``.
 
 .. tip::
     :ref:`Sysadmins <installation-configuration-sysadmins>` can also test the sending of
