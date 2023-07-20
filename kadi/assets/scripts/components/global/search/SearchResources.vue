@@ -43,7 +43,7 @@
                     </span>
                     <p>@{{ resource.identifier }}</p>
                   </div>
-                  <div class="col-sm-5 d-sm-flex justify-content-end">
+                  <div class="col-sm-5 d-sm-flex justify-content-end mb-2 mb-sm-0">
                     <div class="text-sm-right">
                       <small class="text-muted">
                         {{ $t('Created') }} <from-now :timestamp="resource.created_at"></from-now>
@@ -56,7 +56,7 @@
                   </div>
                 </div>
                 <div class="text-muted pb-3">
-                  <span v-if="resource.plain_description">{{ resource.plain_description | truncate(300) }}</span>
+                  <span v-if="resource.plain_description">{{ resource.plain_description | truncate(250) }}</span>
                   <em v-else>{{ $t('No description.') }}</em>
                 </div>
                 <div class="row align-items-end">

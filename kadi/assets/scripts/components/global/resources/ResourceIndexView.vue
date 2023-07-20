@@ -37,7 +37,7 @@
             @{{ props.item.identifier }}
           </p>
           <span class="text-muted" v-if="props.item.plain_description">
-            {{ props.item.plain_description | truncate(200) }}
+            {{ props.item.plain_description | truncate(150) }}
           </span>
           <em class="text-muted" v-else>{{ $t('No description.') }}</em>
         </a>
