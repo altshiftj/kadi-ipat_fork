@@ -89,6 +89,10 @@
 
           <div class="col-xl-8 order-3 order-xl-2">
             <div class="container-fluid">
+              <noscript>
+                <div class="alert alert-info mb-4">Please enable JavaScript in order to use Kadi4Mat.</div>
+              </noscript>
+
               {% if show_broadcast %}
                 {% set broadcast_message = get_sys_config(const.SYS_CONFIG_BROADCAST_MESSAGE) %}
 
