@@ -234,6 +234,8 @@ def logout():
 
 
 @bp.route("/register", methods=["GET", "POST"])
+@limiter.limit("3/minute", methods=["POST"])
+@limiter.limit("30/minute", methods=["POST"], key_func=lambda: "register_global")
 def register():
     """Page to register a new local user."""
     if not LocalProvider.registration_allowed() or current_user.is_authenticated:
@@ -278,6 +280,8 @@ def register():
 
 
 @bp.route("/reset-password", methods=["GET", "POST"])
+@limiter.limit("2/minute", methods=["POST"])
+@limiter.limit("20/minute", methods=["POST"], key_func=lambda: "pw_reset_global")
 def request_password_reset():
     """Page to request a reset for a local user's password."""
     if not LocalProvider.is_registered() or current_user.is_authenticated:
