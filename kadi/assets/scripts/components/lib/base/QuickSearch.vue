@@ -15,28 +15,35 @@
 <template>
   <div class="dropdown" :id="`dropdown-${id}`" :class="{'active': dropdownActive}">
     <div class="input-group input-group-sm responsive-width" @click="showDropdown">
-      <input class="form-control custom-input" :placeholder="$t('Quick search')" v-model="query" ref="input">
+      <div class="input-group-prepend">
+        <button type="button" class="btn toggle-btn" :title="$t('Toggle search mode')" @click.stop="toggleSearchMode">
+          <i class="fa-solid fa-magnifying-glass fa-sm" v-if="searchByQuery"></i>
+          <i class="fa-solid fa-hashtag fa-sm" v-else></i>
+        </button>
+      </div>
+      <input class="form-control custom-input"
+             :placeholder="searchByQuery ? $t('Quick search') : $t('Find persistent ID')"
+             v-model.trim="query"
+             ref="input">
       <div class="input-group-append" v-if="query">
-        <button type="button" class="btn btn-sm input-btn" @click.stop="clearQuery">
+        <button type="button" class="btn btn-sm clear-btn" @click.stop="clearQuery">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <div class="input-group-append" v-else>
-        <span class="input-group-text input-btn">
-          <i class="fa-solid fa-magnifying-glass fa-sm"></i>
-        </span>
-      </div>
     </div>
-    <div class="dropdown-menu menu responsive-width" :class="{'d-block': dropdownActive}">
+    <div class="dropdown-menu responsive-width" :class="{'d-block': dropdownActive}">
       <div v-if="initialized">
         <div class="px-2 my-1" v-if="items.length === 0">
           <strong class="font-identifier text-muted">{{ $t('No results.') }}</strong>
         </div>
         <div v-for="(item, index) in items" :key="item._links.view" v-else>
           <a class="dropdown-item text-default p-2" :href="item._links.view">
+            <span class="badge badge-light border border-muted font-weight-normal mb-2 d-xl-none">
+              {{ item.pretty_type }}
+            </span>
             <div class="d-flex justify-content-between">
               <strong class="font-title">{{ item.title | truncate(50) }}</strong>
-              <div class="resource-type">
+              <div class="d-none d-xl-block">
                 <span class="badge badge-light border border-muted font-weight-normal ml-3">
                   {{ item.pretty_type }}
                 </span>
@@ -57,6 +64,18 @@
 </template>
 
 <style lang="scss" scoped>
+.clear-btn {
+  background-color: #1a252f;
+  border: none;
+  color: #aab7b8;
+  padding-right: 0.75rem !important;
+  transition: none;
+
+  &:focus {
+    box-shadow: none;
+  }
+}
+
 .custom-input {
   background-color: #1a252f;
   border: none;
@@ -65,7 +84,7 @@
 }
 
 .dropdown.active {
-  .custom-input, .input-btn {
+  .custom-input, .clear-btn {
     background-color: white !important;
   }
 }
@@ -77,6 +96,12 @@
   &:focus, &:hover {
     background-color: #ecf0f1;
   }
+}
+
+.dropdown-menu {
+  margin-top: 1.25rem;
+  padding-bottom: 2px;
+  padding-top: 2px;
 }
 
 .font-identifier {
@@ -91,36 +116,23 @@
   font-size: 95%;
 }
 
-.input-btn {
-  background-color: #1a252f !important;
-  border: none;
-  color: #aab7b8;
-  padding-left: 0.75rem !important;
-  padding-right: 0.75rem !important;
-  transition: none;
-
-  &:focus {
-    box-shadow: none;
-  }
-}
-
-.menu {
-  margin-top: 1.25rem;
-  padding-bottom: 2px;
-  padding-top: 2px;
-}
-
-.resource-type {
-  @media (max-width: 1200px) {
-    display: none;
-  }
-}
-
 .responsive-width {
   width: 225px;
 
   @media (min-width: 1200px) {
     width: 350px;
+  }
+}
+
+.toggle-btn {
+  background-color: #1a252f;
+  border-right: 1px solid #2c3e50;
+  color: #aab7b8;
+  transition: none;
+  width: 35px;
+
+  &:focus {
+    box-shadow: none;
   }
 }
 </style>
@@ -132,6 +144,7 @@ export default {
       id: kadi.utils.randomAlnum(),
       query: '',
       items: [],
+      searchByQuery: true,
       dropdownActive: false,
       initialized: false,
       searchTimeoutHandle: null,
@@ -150,7 +163,9 @@ export default {
       window.clearTimeout(this.searchTimeoutHandle);
 
       this.searchTimeoutHandle = window.setTimeout(() => {
-        axios.get(`${this.endpoint}?query=${this.query}`)
+        const queryParam = this.searchByQuery ? 'query' : 'id';
+
+        axios.get(`${this.endpoint}?${queryParam}=${this.query}`)
           .then((response) => {
             this.items = response.data;
             this.initialized = true;
@@ -165,6 +180,12 @@ export default {
           this.search();
         }
       }
+    },
+    toggleSearchMode() {
+      this.searchByQuery = !this.searchByQuery;
+      this.dropdownActive = true;
+      this.$refs.input.focus();
+      this.search();
     },
     clearQuery() {
       this.query = '';

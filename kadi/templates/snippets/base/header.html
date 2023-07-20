@@ -81,12 +81,12 @@
       <li id="base-quick-search" class="nav-item align-self-center d-flex d-md-none d-xl-flex ml-2 mr-4">
         <quick-search endpoint="{{ url_for('api.quick_search') }}" v-cloak></quick-search>
         <div id="base-quick-search-placeholder" class="input-group input-group-sm" data-placeholder>
-          <input class="form-control" placeholder="{% trans %}Quick search{% endtrans %}">
-          <div class="input-group-append">
-            <span class="input-group-text">
+          <div class="input-group-prepend">
+            <span class="btn">
               <i class="fa-solid fa-magnifying-glass fa-sm"></i>
             </span>
           </div>
+          <input class="form-control" placeholder="{% trans %}Quick search{% endtrans %}">
         </div>
       </li>
 

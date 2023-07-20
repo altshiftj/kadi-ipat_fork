@@ -11,6 +11,8 @@
 **Changes**
 
 * Adjusted the appearance of the broadcast message to make it more visible.
+* Added a toggle to the quick search to allow quickly retrieving resources via
+  their persistent IDs.
 
 **Fixes**
 
