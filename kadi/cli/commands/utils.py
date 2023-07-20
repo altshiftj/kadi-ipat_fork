@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import os
+import subprocess
 import sys
 
 import click
@@ -19,6 +20,7 @@ from flask import current_app
 from jinja2 import Template
 
 from kadi.cli.main import kadi
+from kadi.cli.utils import check_env
 from kadi.cli.utils import echo
 from kadi.cli.utils import echo_danger
 from kadi.cli.utils import echo_success
@@ -44,6 +46,29 @@ def config():
         echo(f"{key}: {value}")
 
 
+@utils.command()
+@click.option("-p", "--port", help="The port to bind to.", default=8_025)
+@check_env
+def smtpd(port):
+    """Run a simple SMTP server for debugging purposes."""
+    echo(f"Listening on localhost:{port}...")
+
+    try:
+        subprocess.run(
+            [
+                "python",
+                "-m",
+                "smtpd",
+                "-n",
+                "-c",
+                "DebuggingServer",
+                f"localhost:{port}",
+            ]
+        )
+    except KeyboardInterrupt:
+        pass
+
+
 def _generate_config(template_name, outfile=None, **kwargs):
     template_path = os.path.join(
         current_app.root_path, "cli", "templates", template_name
@@ -66,8 +91,12 @@ def _generate_config(template_name, outfile=None, **kwargs):
 
 
 @utils.command()
-@click.option("--default", is_flag=True, help="Use the default values for all prompts.")
-@click.option("--out", type=click.File(mode="w"), help="Output file (e.g. kadi.conf).")
+@click.option(
+    "-d", "--default", is_flag=True, help="Use the default values for all prompts."
+)
+@click.option(
+    "-o", "--out", type=click.File(mode="w"), help="Output file (e.g. kadi.conf)."
+)
 def apache(default, out):
     """Generate a basic Apache web server configuration."""
     DEFAULT_CHAIN_FILE = ""
@@ -107,8 +136,12 @@ def apache(default, out):
 
 
 @utils.command()
-@click.option("--default", is_flag=True, help="Use the default values for all prompts.")
-@click.option("--out", type=click.File(mode="w"), help="Output file (e.g. kadi.ini).")
+@click.option(
+    "-d", "--default", is_flag=True, help="Use the default values for all prompts."
+)
+@click.option(
+    "-o", "--out", type=click.File(mode="w"), help="Output file (e.g. kadi.ini)."
+)
 def uwsgi(default, out):
     """Generate a basic uWSGI application server configuration."""
     if default:
@@ -135,9 +168,14 @@ def uwsgi(default, out):
 
 
 @utils.command()
-@click.option("--default", is_flag=True, help="Use the default values for all prompts.")
 @click.option(
-    "--out", type=click.File(mode="w"), help="Output file (e.g. kadi-uwsgi.service)."
+    "-d", "--default", is_flag=True, help="Use the default values for all prompts."
+)
+@click.option(
+    "-o",
+    "--out",
+    type=click.File(mode="w"),
+    help="Output file (e.g. kadi-uwsgi.service).",
 )
 def uwsgi_service(default, out):
     """Generate a basic systemd unit file for uWSGI."""
@@ -161,9 +199,14 @@ def uwsgi_service(default, out):
 
 
 @utils.command()
-@click.option("--default", is_flag=True, help="Use the default values for all prompts.")
 @click.option(
-    "--out", type=click.File(mode="w"), help="Output file (e.g. kadi-celery.service)."
+    "-d", "--default", is_flag=True, help="Use the default values for all prompts."
+)
+@click.option(
+    "-o",
+    "--out",
+    type=click.File(mode="w"),
+    help="Output file (e.g. kadi-celery.service).",
 )
 def celery(default, out):
     """Generate a basic systemd unit file for Celery."""
@@ -189,8 +232,11 @@ def celery(default, out):
 
 
 @utils.command()
-@click.option("--default", is_flag=True, help="Use the default values for all prompts.")
 @click.option(
+    "-d", "--default", is_flag=True, help="Use the default values for all prompts."
+)
+@click.option(
+    "-o",
     "--out",
     type=click.File(mode="w"),
     help="Output file (e.g. kadi-celerybeat.service).",

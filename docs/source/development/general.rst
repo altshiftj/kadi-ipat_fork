@@ -165,15 +165,36 @@ commit or when running the pre-commit hooks manually.
 Backend development
 -------------------
 
+Prototyping Python code
+~~~~~~~~~~~~~~~~~~~~~~~
+
+For quick prototyping or testing certain functionality, the Kadi shell can prove useful:
+
+.. code-block:: bash
+
+    kadi shell
+
+.. code-block:: pycon
+
+    >>> app           # Imported automatically
+    <Kadi 'kadi.app'>
+    >>> dir()         # Get an overview of all automatically imported names
+
+This shell is almost exactly the same as a regular interactive Python shell (or as the
+Flask shell), except that it ensures that a Flask application context is pushed
+automatically. Additionally, all database model classes and various other names are
+imported automatically.
+
 Simulating sending emails
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 To simulate sending emails without using an actual SMTP server, the following command
-can be used to simply print the emails on the terminal instead:
+can be used to simply print the emails on the terminal instead using a debugging SMTP
+server:
 
 .. code-block:: bash
 
-    python -m smtpd -n -c DebuggingServer localhost:8025
+    kadi utils smtpd
 
 The development configuration of Kadi4Mat already includes the correct values in order
 to make use of this debugging server, so no further changes should be necessary.

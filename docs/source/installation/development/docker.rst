@@ -76,9 +76,9 @@ service, are especially useful for development:
 
 .. code-block:: bash
 
-    sudo docker compose exec kadi kadi db sample-data                                  # Setup some sample users and resources
-    sudo docker compose exec kadi kadi celery worker -B --loglevel=INFO                # Start Celery to run background tasks
-    sudo docker compose exec kadi python -m smtpd -n -c DebuggingServer localhost:8025 # Start a local debugging SMTP server
+    sudo docker compose exec kadi kadi db sample-data                   # Setup some sample users and resources
+    sudo docker compose exec kadi kadi celery worker -B --loglevel=INFO # Start Celery to run background tasks
+    sudo docker compose exec kadi utils smtpd                           # Start a local debugging SMTP server
 
 For more information about these commands, please refer to the :ref:`manual
 <installation-development-manual>` installation instructions.

@@ -83,7 +83,7 @@ def create():
 
 
 @users.command()
-@click.argument("user_id", type=click.INT)
+@click.argument("user_id", type=int)
 def sysadmin(user_id):
     """Toggle the sysadmin state of a user."""
     user = User.query.get(user_id)
