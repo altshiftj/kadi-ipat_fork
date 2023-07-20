@@ -11,37 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import mimetypes
-from email import charset as Charset
-from email import encoders as Encoders
-from email import generator
-from email import message_from_string
-from email.errors import HeaderParseError
-from email.header import Header
-from email.headerregistry import Address
-from email.headerregistry import parser
-from email.message import Message
-from email.mime.base import MIMEBase
-from email.mime.message import MIMEMessage
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
-from email.utils import formataddr
-from email.utils import formatdate
-from email.utils import getaddresses
-from email.utils import make_msgid
-from io import BytesIO
-from io import StringIO
-from pathlib import Path
-
-from .encoding import DEFAULT_CHARSET
-from .encoding import force_str
-from .encoding import punycode
-from .utils import DNS_NAME
-
-
+#
+#
 # The following code is a slightly modified version of Django's email message module,
-# which is licensed under the three-clause BSD license and available at the following
-# URL: https://github.com/django/django/tree/4.1.5/django/core/mail
+# which is licensed under the three-clause BSD license and available at:
+#
+# https://github.com/django/django/blob/4.2.3/django/core/mail/message.py
 #
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.
@@ -70,6 +45,32 @@ from .utils import DNS_NAME
 # ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+import mimetypes
+from email import charset as Charset
+from email import encoders as Encoders
+from email import generator
+from email import message_from_string
+from email.errors import HeaderParseError
+from email.header import Header
+from email.headerregistry import Address
+from email.headerregistry import parser
+from email.message import Message
+from email.mime.base import MIMEBase
+from email.mime.message import MIMEMessage
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from email.utils import formataddr
+from email.utils import formatdate
+from email.utils import getaddresses
+from email.utils import make_msgid
+from io import BytesIO
+from io import StringIO
+from pathlib import Path
+
+from .mail_utils import DNS_NAME
+from .utils_encoding import DEFAULT_CHARSET
+from .utils_encoding import force_str
+from .utils_encoding import punycode
 
 
 # pylint: disable=missing-class-docstring, missing-function-docstring
@@ -93,7 +94,7 @@ class BadHeaderError(ValueError):
     pass
 
 
-# Header names that contain structured address data (RFC #5322)
+# Header names that contain structured address data (RFC 5322).
 ADDRESS_HEADERS = {
     "from",
     "sender",
@@ -306,7 +307,7 @@ class EmailMessage:
         self.connection = connection
 
     def get_connection(self, fail_silently=False):
-        from .backend import EmailBackend
+        from .mail_backends import EmailBackend
 
         if not self.connection:
             self.connection = EmailBackend(fail_silently=fail_silently)
@@ -369,8 +370,8 @@ class EmailMessage:
         if isinstance(filename, MIMEBase):
             if content is not None or mimetype is not None:
                 raise ValueError(
-                    "content and mimetype must not be given when a MIMEBase "
-                    "instance is provided."
+                    "content and mimetype must not be given when a MIMEBase instance is"
+                    " provided."
                 )
             self.attachments.append(filename)
         elif content is None:
@@ -439,8 +440,8 @@ class EmailMessage:
             encoding = self.encoding or DEFAULT_CHARSET
             attachment = SafeMIMEText(content, subtype, encoding)
         elif basetype == "message" and subtype == "rfc822":
-            # Bug #18967: per RFC2046 s5.2.1, message/rfc822 attachments
-            # must not be base64 encoded.
+            # Bug #18967: Per RFC 2046 Section 5.2.1, message/rfc822
+            # attachments must not be base64 encoded.
             if isinstance(content, EmailMessage):
                 # convert content into an email.Message first
                 content = content.message()

@@ -11,14 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import datetime
-from decimal import Decimal
-
-
-# The following code is a slightly modified and very simplified version of Django's
-# encoding utilities, which are licensed under the three-clause BSD license and
-# available at the following URL:
-# https://github.com/django/django/blob/4.1.5/django/utils/encoding.py
+#
+#
+# The following code is a slightly modified version of Django's email utility module,
+# which is licensed under the three-clause BSD license and available at:
+#
+# https://github.com/django/django/blob/4.2.3/django/core/mail/utils.py
 #
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.
@@ -47,65 +45,24 @@ from decimal import Decimal
 # ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+import socket
+
+from .utils_encoding import punycode
 
 
-# pylint: disable=missing-class-docstring
+# pylint: disable=missing-class-docstring, missing-function-docstring
 
 
-DEFAULT_CHARSET = "utf-8"
-
-
-class DjangoUnicodeDecodeError(UnicodeDecodeError):
-    def __init__(self, obj, *args):
-        self.obj = obj
-        super().__init__(*args)
-
+# Cache the hostname, but do it lazily: socket.getfqdn() can take a couple of
+# seconds, which slows down the restart of the server.
+class CachedDnsName:
     def __str__(self):
-        return f"{super().__str__()}. You passed in {self.obj!r} ({type(self.obj)})"
+        return self.get_fqdn()
+
+    def get_fqdn(self):
+        if not hasattr(self, "_fqdn"):
+            self._fqdn = punycode(socket.getfqdn())
+        return self._fqdn
 
 
-_PROTECTED_TYPES = (
-    type(None),
-    int,
-    float,
-    Decimal,
-    datetime.datetime,
-    datetime.date,
-    datetime.time,
-)
-
-
-def is_protected_type(obj):
-    """Determine if the object instance is of a protected type.
-
-    Objects of protected types are preserved as-is when passed to
-    force_str(strings_only=True).
-    """
-    return isinstance(obj, _PROTECTED_TYPES)
-
-
-def force_str(s, encoding="utf-8", strings_only=False, errors="strict"):
-    """
-    Similar to smart_str(), except that lazy instances are resolved to
-    strings, rather than kept as lazy objects.
-
-    If strings_only is True, don't convert (some) non-string-like objects.
-    """
-    # Handle the common case first for performance reasons.
-    if issubclass(type(s), str):
-        return s
-    if strings_only and is_protected_type(s):
-        return s
-    try:
-        if isinstance(s, bytes):
-            s = str(s, encoding, errors)
-        else:
-            s = str(s)
-    except UnicodeDecodeError as e:
-        raise DjangoUnicodeDecodeError(s, *e.args) from e
-    return s
-
-
-def punycode(domain):
-    """Return the Punycode of the given domain if it's non-ASCII."""
-    return domain.encode("idna").decode("ascii")
+DNS_NAME = CachedDnsName()

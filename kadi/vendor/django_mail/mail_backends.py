@@ -11,21 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import smtplib
-import ssl
-import threading
-
-from flask import current_app
-
-from .encoding import DEFAULT_CHARSET
-from .message import sanitize_address
-from .utils import DNS_NAME
-
-
+#
+#
 # The following code is a slightly modified version and combination of Django's base and
 # SMTP email backends, which are licensed under the three-clause BSD license and
-# available at the following URL:
-# https://github.com/django/django/tree/4.1.5/django/core/mail/backends
+# available at:
+#
+# https://github.com/django/django/tree/4.2.3/django/core/mail/backends
 #
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.
@@ -54,6 +46,16 @@ from .utils import DNS_NAME
 # ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+import smtplib
+import ssl
+import threading
+
+from flask import current_app
+
+from .mail_message import sanitize_address
+from .mail_utils import DNS_NAME
+from .utils_encoding import DEFAULT_CHARSET
+from .utils_functional import cached_property
 
 
 # pylint: disable=missing-function-docstring
@@ -138,6 +140,7 @@ class EmailBackend(BaseEmailBackend):
         **kwargs,
     ):
         super().__init__(fail_silently=fail_silently)
+
         self.host = host or current_app.config["SMTP_HOST"]
         self.port = port or current_app.config["SMTP_PORT"]
         self.username = (
@@ -149,16 +152,18 @@ class EmailBackend(BaseEmailBackend):
         self.use_tls = (
             current_app.config["SMTP_USE_TLS"] if use_tls is None else use_tls
         )
-        self.use_ssl = use_ssl
         self.timeout = (
             current_app.config["SMTP_TIMEOUT"] if timeout is None else timeout
         )
+
+        self.use_ssl = use_ssl
         self.ssl_keyfile = ssl_keyfile
         self.ssl_certfile = ssl_certfile
+
         if self.use_ssl and self.use_tls:
             raise ValueError(
                 "use_tls/use_ssl are mutually exclusive, so only set one of those"
-                " settings to True."
+                " parameters to True."
             )
         self.connection = None
         self._lock = threading.RLock()
@@ -166,6 +171,14 @@ class EmailBackend(BaseEmailBackend):
     @property
     def connection_class(self):
         return smtplib.SMTP_SSL if self.use_ssl else smtplib.SMTP
+
+    @cached_property
+    def ssl_context(self):
+        if self.ssl_certfile or self.ssl_keyfile:
+            ssl_context = ssl.SSLContext(protocol=ssl.PROTOCOL_TLS_CLIENT)
+            ssl_context.load_cert_chain(self.ssl_certfile, self.ssl_keyfile)
+            return ssl_context
+        return ssl.create_default_context()
 
     def open(self):
         """
@@ -183,12 +196,7 @@ class EmailBackend(BaseEmailBackend):
         if self.timeout is not None:
             connection_params["timeout"] = self.timeout
         if self.use_ssl:
-            connection_params.update(
-                {
-                    "keyfile": self.ssl_keyfile,
-                    "certfile": self.ssl_certfile,
-                }
-            )
+            connection_params["context"] = self.ssl_context
         try:
             self.connection = self.connection_class(
                 self.host, self.port, **connection_params
@@ -197,9 +205,7 @@ class EmailBackend(BaseEmailBackend):
             # TLS/SSL are mutually exclusive, so only attempt TLS over
             # non-secure connections.
             if not self.use_ssl and self.use_tls:
-                self.connection.starttls(
-                    keyfile=self.ssl_keyfile, certfile=self.ssl_certfile
-                )
+                self.connection.starttls(context=self.ssl_context)
             if self.username and self.password:
                 self.connection.login(self.username, self.password)
             return True

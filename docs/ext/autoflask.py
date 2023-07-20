@@ -11,28 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import itertools
-import re
-from collections import OrderedDict
-
-from docutils.parsers.rst import directives
-from flask import json
-from marshmallow import fields
-from marshmallow import missing
-from sphinxcontrib.autohttp.common import import_object
-from sphinxcontrib.autohttp.flask import AutoflaskDirective
-from sphinxcontrib.autohttp.flask_base import AutoflaskBase as _AutoflaskBase
-from sphinxcontrib.autohttp.flask_base import get_routes
-from sphinxcontrib.autohttp.flask_base import prepare_docstring
-from werkzeug.http import HTTP_STATUS_CODES
-
-import kadi.lib.constants as const
-from kadi.lib.schemas import FilteredString
-
-
+#
+#
 # The following code is a slightly modified version of httpdomain's autoflask directive
 # and corresponding utility functions, which are licensed under the two-clause BSD
-# license and available at the following URL:
+# license and available at:
+#
 # https://github.com/sphinx-contrib/httpdomain/tree/1.8.1/sphinxcontrib/autohttp
 #
 # Copyright (c) 2010 by the contributors (see AUTHORS file).
@@ -60,6 +44,23 @@ from kadi.lib.schemas import FilteredString
 # THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+import itertools
+import re
+from collections import OrderedDict
+
+from docutils.parsers.rst import directives
+from flask import json
+from marshmallow import fields
+from marshmallow import missing
+from sphinxcontrib.autohttp.common import import_object
+from sphinxcontrib.autohttp.flask import AutoflaskDirective
+from sphinxcontrib.autohttp.flask_base import AutoflaskBase as _AutoflaskBase
+from sphinxcontrib.autohttp.flask_base import get_routes
+from sphinxcontrib.autohttp.flask_base import prepare_docstring
+from werkzeug.http import HTTP_STATUS_CODES
+
+import kadi.lib.constants as const
+from kadi.lib.schemas import FilteredString
 
 
 # pylint: disable=missing-class-docstring, missing-function-docstring

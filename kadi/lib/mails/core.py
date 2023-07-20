@@ -14,8 +14,8 @@
 from flask import current_app
 
 import kadi.lib.constants as const
-from kadi.vendor.django_mail.backend import EmailBackend
-from kadi.vendor.django_mail.message import EmailMultiAlternatives
+from kadi.vendor.django_mail.mail_backends import EmailBackend
+from kadi.vendor.django_mail.mail_message import EmailMultiAlternatives
 
 
 def send_mail(
