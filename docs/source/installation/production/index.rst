@@ -23,9 +23,9 @@ a general rule of thumb for RAM and CPU, a minimum of **16 GB RAM** and a decent
 with 8 cores** should be sufficient for this type of setup.
 
 .. warning::
-    Keep in mind that, for production deployments, there are other aspects to consider
-    as well, e.g. securing the server the application and services are running on by
-    keeping dependent packages up to date, using a firewall, etc.
+    Keep in mind that there are various :ref:`security considerations
+    <installation-production-security>` to take into account when deploying |kadi| in
+    production.
 
 There are currently two ways to perform the installation: installation via :ref:`setup
 script <installation-production-script>` and :ref:`manual
@@ -48,3 +48,4 @@ deploy a more intricate, multi-machine setup.
     updating
     backup
     python
+    security
