@@ -34,7 +34,7 @@ class SavedSearchSchema(KadiSchema):
 
     name = FilteredString(
         required=True,
-        filters=[normalize],
+        filter=normalize,
         validate=Length(
             max=SavedSearch.Meta.check_constraints["name"]["length"]["max"]
         ),
@@ -46,7 +46,7 @@ class SavedSearchSchema(KadiSchema):
     query_string = FilteredString(
         required=True,
         allow_ws_only=True,
-        filters=[strip],
+        filter=strip,
         validate=Length(
             max=SavedSearch.Meta.check_constraints["query_string"]["length"]["max"]
         ),

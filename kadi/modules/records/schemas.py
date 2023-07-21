@@ -67,7 +67,7 @@ class RecordSchema(KadiSchema):
 
     identifier = FilteredString(
         required=True,
-        filters=[lower, strip],
+        filter=[lower, strip],
         validate=[
             Length(max=Record.Meta.check_constraints["identifier"]["length"]["max"]),
             validate_identifier,
@@ -76,13 +76,13 @@ class RecordSchema(KadiSchema):
 
     title = FilteredString(
         required=True,
-        filters=[normalize],
+        filter=normalize,
         validate=Length(max=Record.Meta.check_constraints["title"]["length"]["max"]),
     )
 
     type = FilteredString(
         allow_none=True,
-        filters=[lower, normalize],
+        filter=[lower, normalize],
         validate=Length(max=Record.Meta.check_constraints["type"]["length"]["max"]),
     )
 
@@ -216,12 +216,12 @@ class RecordLinkSchema(KadiSchema):
 
     name = FilteredString(
         required=True,
-        filters=[normalize],
+        filter=normalize,
         validate=Length(max=RecordLink.Meta.check_constraints["name"]["length"]["max"]),
     )
 
     term = FilteredString(
-        filters=[strip],
+        filter=strip,
         validate=[
             Length(max=RecordLink.Meta.check_constraints["term"]["length"]["max"]),
             validate_iri,
@@ -358,7 +358,7 @@ class FileSchema(KadiSchema):
 
     name = FilteredString(
         required=True,
-        filters=[normalize],
+        filter=normalize,
         validate=Length(max=File.Meta.check_constraints["name"]["length"]["max"]),
     )
 
@@ -372,7 +372,7 @@ class FileSchema(KadiSchema):
     )
 
     mimetype = FilteredString(
-        filters=[lower, normalize],
+        filter=[lower, normalize],
         validate=[
             Length(max=File.Meta.check_constraints["mimetype"]["length"]["max"]),
             validate_mimetype,
@@ -380,7 +380,7 @@ class FileSchema(KadiSchema):
     )
 
     checksum = FilteredString(
-        filters=[strip],
+        filter=strip,
         validate=Length(max=File.Meta.check_constraints["checksum"]["length"]["max"]),
     )
 
@@ -502,7 +502,7 @@ class UploadSchema(KadiSchema):
 
     name = FilteredString(
         required=True,
-        filters=[normalize],
+        filter=normalize,
         validate=Length(max=Upload.Meta.check_constraints["name"]["length"]["max"]),
     )
 
@@ -518,7 +518,7 @@ class UploadSchema(KadiSchema):
     )
 
     mimetype = FilteredString(
-        filters=[lower, normalize],
+        filter=[lower, normalize],
         validate=[
             Length(max=Upload.Meta.check_constraints["mimetype"]["length"]["max"]),
             validate_mimetype,
@@ -526,7 +526,7 @@ class UploadSchema(KadiSchema):
     )
 
     checksum = FilteredString(
-        filters=[strip],
+        filter=strip,
         validate=Length(max=Upload.Meta.check_constraints["checksum"]["length"]["max"]),
     )
 

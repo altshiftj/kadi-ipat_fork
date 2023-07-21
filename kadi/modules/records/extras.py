@@ -257,15 +257,15 @@ class ExtraSchema(KadiSchema):
         template, in which case slightly different validation rules apply.
     """
 
-    type = FilteredString(required=True, filters=[strip])
+    type = FilteredString(required=True, filter=strip)
 
-    key = FilteredString(required=True, filters=[normalize])
+    key = FilteredString(required=True, filter=normalize)
 
     value = fields.Raw(load_default=None)
 
-    unit = FilteredString(load_default=None, filters=[normalize])
+    unit = FilteredString(load_default=None, filter=normalize)
 
-    term = FilteredString(filters=[strip], validate=validate_iri)
+    term = FilteredString(filter=strip, validate=validate_iri)
 
     validation = fields.Dict()
 

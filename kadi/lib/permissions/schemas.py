@@ -44,7 +44,7 @@ class RoleSchema(KadiSchema):
     See :class:`.Role`.
     """
 
-    name = FilteredString(required=True, filters=[lower, strip])
+    name = FilteredString(required=True, filter=[lower, strip])
 
     permissions = fields.Nested(PermissionSchema, many=True, dump_only=True)
 

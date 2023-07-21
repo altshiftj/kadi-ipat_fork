@@ -42,21 +42,21 @@ def test_kadi_schema(data, is_valid, request_context):
 
 
 @pytest.mark.parametrize(
-    "data,allow_ws_only,filters,result",
+    "data,allow_ws_only,filter,result",
     [
-        (None, False, [], None),
-        (" ", False, [], None),
-        ("test", False, [], "test"),
-        (" test ", False, [], " test "),
+        (None, False, None, None),
+        (" ", False, None, None),
+        (" test ", False, None, " test "),
+        (" test ", False, strip, "test"),
         (" Test ", False, [lower, strip], "test"),
-        ("", True, [], ""),
-        (" ", True, [], " "),
-        (" ", True, [strip], ""),
+        ("", True, None, ""),
+        (" ", True, None, " "),
+        (" ", True, strip, ""),
     ],
 )
-def test_filtered_string(data, allow_ws_only, filters, result):
+def test_filtered_string(data, allow_ws_only, filter, result):
     """Test if the custom "FilteredString" field works correctly."""
-    field = FilteredString(allow_ws_only=allow_ws_only, filters=filters)
+    field = FilteredString(allow_ws_only=allow_ws_only, filter=filter)
 
     if result is not None:
         assert field.deserialize(data) == result

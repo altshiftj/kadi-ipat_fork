@@ -57,7 +57,7 @@ class CollectionSchema(KadiSchema):
 
     identifier = FilteredString(
         required=True,
-        filters=[lower, strip],
+        filter=[lower, strip],
         validate=[
             Length(
                 max=Collection.Meta.check_constraints["identifier"]["length"]["max"]
@@ -68,7 +68,7 @@ class CollectionSchema(KadiSchema):
 
     title = FilteredString(
         required=True,
-        filters=[normalize],
+        filter=normalize,
         validate=Length(
             max=Collection.Meta.check_constraints["title"]["length"]["max"]
         ),

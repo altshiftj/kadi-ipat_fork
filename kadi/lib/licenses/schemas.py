@@ -27,7 +27,7 @@ class LicenseSchema(KadiSchema):
     See :class:`.License`.
     """
 
-    name = FilteredString(required=True, filters=[strip])
+    name = FilteredString(required=True, filter=strip)
 
     title = fields.String(dump_only=True)
 

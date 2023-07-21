@@ -28,6 +28,6 @@ class TagSchema(KadiSchema):
 
     name = FilteredString(
         required=True,
-        filters=[lower, normalize],
+        filter=[lower, normalize],
         validate=Length(max=Tag.Meta.check_constraints["name"]["length"]["max"]),
     )

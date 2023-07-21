@@ -25,6 +25,7 @@ from .validation import validate_uuid
 from .validation import validator
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import is_internal_api_request
+from kadi.lib.utils import as_list
 from kadi.lib.validation import validate_mimetype as _validate_mimetype
 
 
@@ -78,15 +79,15 @@ class FilteredString(fields.String):
 
     :param allow_ws_only: (optional) Flag indicating whether strings that are empty or
         only contain whitespace will be considered valid.
-    :param filters: (optional) A list of filter or conversion functions that will be
-        applied when deserializing the field data.
+    :param filter: (optional) A single or a list of filter and/or conversion functions
+        that will be applied when deserializing the field data.
     """
 
-    def __init__(self, *args, allow_ws_only=False, filters=None, **kwargs):
+    def __init__(self, *args, allow_ws_only=False, filter=None, **kwargs):
         super().__init__(*args, **kwargs)
 
         self.allow_ws_only = allow_ws_only
-        self.filters = filters if filters is not None else []
+        self.filter = as_list(filter if filter is not None else [])
 
     def _deserialize(self, value, attr, data, **kwargs):
         output = super()._deserialize(value, attr, data, **kwargs)
@@ -94,7 +95,7 @@ class FilteredString(fields.String):
         if not self.allow_ws_only and not output.strip():
             raise ValidationError(_("String must not be empty."))
 
-        for _filter in self.filters:
+        for _filter in self.filter:
             output = _filter(output)
 
         return output

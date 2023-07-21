@@ -60,7 +60,7 @@ class RecordTemplateSchema(RecordSchema):
 
     identifier = FilteredString(
         allow_ws_only=True,
-        filters=[lower, strip],
+        filter=[lower, strip],
         validate=Length(
             max=Record.Meta.check_constraints["identifier"]["length"]["max"]
         ),
@@ -68,7 +68,7 @@ class RecordTemplateSchema(RecordSchema):
 
     title = FilteredString(
         allow_ws_only=True,
-        filters=[normalize],
+        filter=normalize,
         validate=Length(max=Record.Meta.check_constraints["title"]["length"]["max"]),
     )
 
@@ -122,7 +122,7 @@ class TemplateSchema(KadiSchema):
 
     identifier = FilteredString(
         required=True,
-        filters=[lower, strip],
+        filter=[lower, strip],
         validate=[
             Length(max=Template.Meta.check_constraints["identifier"]["length"]["max"]),
             validate_identifier,
@@ -131,7 +131,7 @@ class TemplateSchema(KadiSchema):
 
     title = FilteredString(
         required=True,
-        filters=[normalize],
+        filter=normalize,
         validate=Length(max=Template.Meta.check_constraints["title"]["length"]["max"]),
     )
 
@@ -147,7 +147,7 @@ class TemplateSchema(KadiSchema):
 
     type = FilteredString(
         required=True,
-        filters=[lower, strip],
+        filter=[lower, strip],
         validate=OneOf(Template.Meta.check_constraints["type"]["values"]),
     )
 
