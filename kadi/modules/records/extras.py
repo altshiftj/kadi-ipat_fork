@@ -265,7 +265,7 @@ class ExtraSchema(KadiSchema):
 
     unit = FilteredString(load_default=None, filters=[normalize])
 
-    term = FilteredString(filters=[strip], validate=[validate_iri])
+    term = FilteredString(filters=[strip], validate=validate_iri)
 
     validation = fields.Dict()
 

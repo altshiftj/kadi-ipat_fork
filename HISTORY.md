@@ -18,6 +18,8 @@
 
 * Shortcuts to edit record links won't be shown to users anymore that have no
   permissions to edit them in the first place.
+* Fixed the IRI validation of record link terms not being applied when
+  specified via the API.
 
 ## 0.38.0 (2023-07-12)
 

@@ -40,6 +40,7 @@ from kadi.lib.schemas import FilteredString
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import SortedPluck
 from kadi.lib.schemas import validate_identifier
+from kadi.lib.schemas import validate_iri
 from kadi.lib.schemas import validate_mimetype
 from kadi.lib.schemas import ValidateUUID
 from kadi.lib.storage.schemas import StorageSchema
@@ -221,7 +222,10 @@ class RecordLinkSchema(KadiSchema):
 
     term = FilteredString(
         filters=[strip],
-        validate=Length(max=RecordLink.Meta.check_constraints["term"]["length"]["max"]),
+        validate=[
+            Length(max=RecordLink.Meta.check_constraints["term"]["length"]["max"]),
+            validate_iri,
+        ],
     )
 
     created_at = fields.DateTime(dump_only=True)
