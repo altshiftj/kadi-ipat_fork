@@ -13,11 +13,11 @@
  * limitations under the License. */
 
 module.exports = {
-  input: ['kadi/assets/scripts/**/*.{js,vue}'],
+  input: ['kadi/assets/scripts/**/*.{js,vue}', 'kadi/modules/**/*.html'],
   options: {
     func: {
       list: ['\\$t'],
-      extensions: ['.js', '.vue'],
+      extensions: ['.js', '.vue', '.html'],
     },
     keySeparator: false,
     lngs: ['en', 'de'],

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-07-19 10:23+0200\n"
+"POT-Creation-Date: 2023-07-21 14:50+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -219,9 +219,6 @@ msgid "Are you sure you want to delete this application?"
 msgstr ""
 
 msgid "Are you sure you want to delete this file?"
-msgstr ""
-
-msgid "Are you sure you want to delete this user and all their resources?"
 msgstr ""
 
 msgid "Are you sure you want to move this collection to the trash?"
@@ -1445,9 +1442,6 @@ msgstr ""
 
 #, python-format
 msgid "Please contact your home organization's help desk at %(a_open)s%(idp_support_contact)s%(a_close)s and request release for the missing attributes. To do this, click on the button below. This will open your mail program with the needed technical information to resolve this issue. You can add additional information and review the email before sending it. Alternatively, you can manually copy and paste the text from the following template:"
-msgstr ""
-
-msgid "Please enter the username to confirm:"
 msgstr ""
 
 msgid "Please enter your username below."

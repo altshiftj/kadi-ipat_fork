@@ -231,11 +231,18 @@
             .finally(() => user.disabled = false);
         },
         deleteUser(user) {
-          let promptMsg = '{{ _("Are you sure you want to delete this user and all their resources?") }}';
-          promptMsg += '\n{{ _("Please enter the username to confirm:") }}';
+          // We use i18next here so we can include the username in the translation, but we need to work around Jinja's
+          // interpolation and ESLint.
+          /* eslint-disable max-len *//* {% raw %} */
+          const promptMsg = $t(
+            'Are you sure you want to delete the user "{{username}}" and their created resources? Please enter the username to confirm:',
+            {username: user.identity.username},
+          );
+          /* eslint-enable max-len *//* {% endraw %} */
 
-          const person = prompt(promptMsg, '');
-          if (person !== user.identity.username) {
+          const input = prompt(promptMsg, '');
+
+          if (input !== user.identity.username) {
             return;
           }
 
