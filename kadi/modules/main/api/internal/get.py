@@ -146,7 +146,7 @@ def quick_search(qparams):
 @qparam("identifier")
 @qparam("exclude", default=None, parse=int)
 def check_identifier(resource_type, qparams):
-    """Check whether an identifier of a specific resource type already exists."""
+    """Check if an identifier of a specific resource type is valid."""
     if resource_type not in const.RESOURCE_TYPES:
         return json_error_response(404)
 

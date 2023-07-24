@@ -204,7 +204,7 @@ export default {
   /**
    * Replace the current URL while retaining the old navigation history.
    *
-   * Also dispatches a custom 'replacestate' event to the window.
+   * Also dispatches a custom 'replacestate' event from the window.
    */
   replaceState(url) {
     window.history.replaceState(null, '', url);

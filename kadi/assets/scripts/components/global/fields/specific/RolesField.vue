@@ -155,7 +155,7 @@ export default {
         this.addRole();
       }
 
-      // Dispatch a 'native' change event as well.
+      // Dispatch a custom 'change' event as well.
       this.$el.dispatchEvent(new Event('change', {bubbles: true}));
     },
     addRole(role = null, index = null) {

@@ -132,16 +132,25 @@ export default {
           }
         });
     },
+    onSubmitted() {
+      // Clear the timeout, as the resource might have been created already once the request is actually sent.
+      window.clearTimeout(this.checkIdentifierHandle);
+    },
   },
   mounted() {
+    window.addEventListener('submitted', this.onSubmitted);
+
     const hasIdentifier = this.identifier !== '';
 
     if (hasIdentifier || this.input === null) {
       this.editIdentifier = true;
     }
-    if (hasIdentifier) {
+    if (hasIdentifier && this.checkIdentifierEndpoint) {
       this.checkIdentifier();
     }
+  },
+  beforeDestroy() {
+    window.removeEventListener('submitted', this.onSubmitted);
   },
 };
 </script>

@@ -61,6 +61,9 @@ export default {
     submit() {
       this.isSubmitted = true;
       this.$emit('submit');
+
+      // Dispatch a custom 'submitted' event from the window as well.
+      window.dispatchEvent(new Event('submitted'));
     },
   },
   mounted() {
