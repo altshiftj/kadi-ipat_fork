@@ -12,12 +12,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask_login import current_user
+from sqlalchemy.orm.exc import StaleDataError
 
 from .models import Collection
 from .models import CollectionState
 from .models import CollectionVisibility
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import acquire_lock
+from kadi.lib.db import NestedTransaction
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.resources.core import create_resource
@@ -156,6 +158,12 @@ def purge_collection(collection):
 
     :param collection: The collection to purge.
     """
+
+    # Avoids possible race conditions when purging records and collections
+    # simultaneously.
+    with NestedTransaction(exc=StaleDataError):
+        collection.records = []
+
     purge_resource(collection)
 
 

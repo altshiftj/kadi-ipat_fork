@@ -106,9 +106,9 @@ def _purge_record_task(record_id, **kwargs):
         current_app.logger.exception(e)
         db.session.rollback()
 
-        # In case the state of the record was already changed, try to reset its state so
-        # another attempt can be made to purge it (including as part of the periodic
-        # cleanup task).
+        # In case the state of the record was already changed, we reset it so another
+        # attempt can be made to purge it (including as part of the periodic cleanup
+        # task).
         record.state = RecordState.DELETED
         db.session.commit()
 

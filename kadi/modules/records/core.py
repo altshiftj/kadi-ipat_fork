@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask_login import current_user
+from sqlalchemy.orm.exc import StaleDataError
 
 from .files import remove_file
 from .files import remove_temporary_file
@@ -22,6 +23,7 @@ from .models import RecordVisibility
 from .uploads import remove_upload
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
+from kadi.lib.db import NestedTransaction
 from kadi.lib.licenses.models import License
 from kadi.lib.resources.core import create_resource
 from kadi.lib.resources.core import delete_resource
@@ -142,6 +144,19 @@ def purge_record(record):
 
     :param record: The record to purge.
     """
+    for file in record.files:
+        remove_file(file)
+
+    for upload in record.uploads:
+        remove_upload(upload)
+
+    for temporary_file in record.temporary_files:
+        remove_temporary_file(temporary_file)
+
+    # Avoids possible race conditions when purging records and collections
+    # simultaneously.
+    with NestedTransaction(exc=StaleDataError):
+        record.collections = []
 
     # Save some references for later use before actually deleting the record, including
     # all record links the record is part of.
@@ -152,16 +167,6 @@ def purge_record(record):
         .union(record.linked_from.with_entities(*record_link_attrs))
         .all()
     )
-
-    # Perform the actual deletions.
-    for file in record.files:
-        remove_file(file)
-
-    for upload in record.uploads:
-        remove_upload(upload)
-
-    for temporary_file in record.temporary_files:
-        remove_temporary_file(temporary_file)
 
     purge_resource(record)
 
