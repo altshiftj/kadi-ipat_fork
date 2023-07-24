@@ -62,7 +62,7 @@ class Favorite(SimpleReprMixin, db.Model):
         """Create a new favorite and add it to the database session.
 
         :param user: The user the favorite belongs to.
-        :param object: The object the favorite refers to.
+        :param object: The type of object the favorite refers to.
         :param object_id: The ID of the object.
         :return: The new :class:`Favorite` object.
         """

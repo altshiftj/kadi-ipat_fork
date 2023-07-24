@@ -17,6 +17,7 @@ from sqlalchemy.exc import IntegrityError
 import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import update_object
+from kadi.lib.favorites.core import delete_favorites
 from kadi.lib.permissions.core import add_role
 from kadi.lib.permissions.core import delete_permissions
 from kadi.lib.permissions.core import setup_permissions
@@ -179,6 +180,7 @@ def purge_resource(resource):
     """
     delete_revisions(resource)
     delete_permissions(resource.__class__.__tablename__, resource.id)
+    delete_favorites(resource.__class__.__tablename__, resource.id)
 
     db.session.delete(resource)
     db.session.commit()

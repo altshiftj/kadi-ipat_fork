@@ -25,8 +25,8 @@ class FavoriteMixin:
 
         Wraps :func:`is_favorite` with the type and ID of the current object.
 
-        :param user: (optional) The user whose favorites should be checked. Defaults to
-            the current user.
+        :param user: (optional) The user the favorite belongs to. Defaults to the
+            current user.
         :return: See :func:`is_favorite`.
         """
         user = user if user is not None else current_user
@@ -38,9 +38,9 @@ def is_favorite(object_name, object_id, user=None):
     """Check if the given object is favorited by the given user.
 
     :param object_name: The type of object.
-    :param object_id: The ID of a specific object.
-    :param user: (optional) The user whose favorites should be checked. Defaults to the
-        current user.
+    :param object_id: The ID of the object.
+    :param user: (optional) The user the favorite belongs to. Defaults to the current
+        user.
     :return: ``True`` if the object is favorited, ``False`` otherwise.
     """
     user = user if user is not None else current_user
@@ -56,15 +56,15 @@ def is_favorite(object_name, object_id, user=None):
 
 
 def toggle_favorite(object_name, object_id, user=None):
-    """Toggle the favorite state of the given object.
+    """Toggle the favorite state of the given object for the given user.
 
     If a favorite already exists for the given object and user, it will be deleted from
     the database, otherwise it will be created.
 
     :param object_name: The type of object.
-    :param object_id: The ID of a specific object.
-    :param user: (optional) The user the favorite object belongs to. Defaults to the
-        current user.
+    :param object_id: The ID of the object.
+    :param user: (optional) The user the favorite belongs to. Defaults to the current
+        user.
     """
     user = user if user is not None else current_user
 
@@ -76,3 +76,17 @@ def toggle_favorite(object_name, object_id, user=None):
         db.session.delete(favorite)
     else:
         Favorite.create(user=user, object=object_name, object_id=object_id)
+
+
+def delete_favorites(object_name, object_id):
+    """Delete all favorites of the given object.
+
+    :param object_name: The type of object.
+    :param object_id: The ID of the object.
+    """
+    favorites = Favorite.query.filter(
+        Favorite.object == object_name, Favorite.object_id == object_id
+    )
+
+    for favorite in favorites:
+        db.session.delete(favorite)
