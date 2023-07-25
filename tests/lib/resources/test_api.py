@@ -124,8 +124,7 @@ def test_change_role(db, dummy_record, dummy_user, new_user):
 
     response = change_role(user, dummy_record, "member")
 
-    check_api_response(response, status_code=409)
-    assert "Error changing role." in response.get_json()["description"]
+    check_api_response(response, status_code=404)
     assert not user.roles.filter(Role.object == object_name).all()
 
     add_role_core(user, "record", dummy_record.id, "member")

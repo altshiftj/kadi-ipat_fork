@@ -145,11 +145,15 @@ def remove_role(subject, resource):
     if isinstance(subject, User) and subject == resource.creator:
         return json_error_response(409, description="Cannot remove the creator's role.")
 
-    if _remove_role(subject, resource.__tablename__, resource.id):
-        db.session.commit()
-        return json_response(204)
+    try:
+        if _remove_role(subject, resource.__tablename__, resource.id):
+            db.session.commit()
+            return json_response(204)
 
-    return json_error_response(404, description="Role does not exist.")
+        return json_error_response(404, description="Role does not exist.")
+
+    except ValueError as e:
+        return json_error_response(400, description=str(e))
 
 
 def change_role(subject, resource, role_name):
@@ -171,16 +175,20 @@ def change_role(subject, resource, role_name):
     if isinstance(subject, User) and subject == resource.creator:
         return json_error_response(409, description="Cannot change the creator's role.")
 
-    if _remove_role(subject, resource.__tablename__, resource.id):
-        try:
+    try:
+        if _remove_role(subject, resource.__tablename__, resource.id):
             if _add_role(subject, resource.__tablename__, resource.id, role_name):
                 db.session.commit()
                 return json_response(204)
 
-        except ValueError as e:
-            return json_error_response(400, description=str(e))
+            return json_error_response(
+                409, description="A role for that resource already exists."
+            )
 
-    return json_error_response(409, description="Error changing role.")
+        return json_error_response(404, description="Role does not exist.")
+
+    except ValueError as e:
+        return json_error_response(400, description=str(e))
 
 
 def toggle_favorite_resource(resource, user=None):

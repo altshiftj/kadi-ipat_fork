@@ -2,6 +2,11 @@
 
 ## 0.40.0 (Unreleased)
 
+**Changes**
+
+* Attempting to change roles via the API that do not yet exist now returns
+  status code `404` instead of `409`.
+
 **Fixes**
 
 * Fixed resource group roles not being displayed correctly in some cases.

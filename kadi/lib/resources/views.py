@@ -85,14 +85,14 @@ def update_roles(resource, roles, user=None):
             if subject == resource.creator:
                 continue
 
-            # Always remove any roles first. This also allows easily changing existing
-            # roles, if applicable.
-            remove_role(subject, resource.__tablename__, resource.id)
+            try:
+                # Always remove any roles first. This also allows easily changing
+                # existing roles, if applicable.
+                remove_role(subject, resource.__tablename__, resource.id)
 
-            if role_meta["role"] is not None:
-                try:
+                if role_meta["role"] is not None:
                     add_role(
                         subject, resource.__tablename__, resource.id, role_meta["role"]
                     )
-                except ValueError:
-                    pass
+            except ValueError:
+                pass
