@@ -24,7 +24,7 @@
 .clear-btn {
   background-color: white;
   border: 1px solid #ced4da;
-  color: #aab7b8;
+  color: #7b8a8b;
   padding-left: 0.75rem;
   padding-right: 0.75rem;
 }

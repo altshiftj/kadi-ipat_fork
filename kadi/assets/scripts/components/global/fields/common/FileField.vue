@@ -17,7 +17,7 @@
     <label class="form-control-label" :for="field.id">{{ field.label }}</label>
     <div class="input-group">
       <div class="input-group-prepend" v-if="fileSelected">
-        <button type="button" class="btn btn-sm clear-btn" @click="clearFiles">
+        <button type="button" class="btn clear-btn" @click="clearFiles">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -48,7 +48,7 @@
 .clear-btn {
   background-color: white;
   border: 1px solid #ced4da;
-  color: #aab7b8;
+  color: #7b8a8b;
   padding-left: 0.75rem;
   padding-right: 0.75rem;
 }

@@ -67,7 +67,7 @@
 .clear-btn {
   background-color: #1a252f;
   border: none;
-  color: #aab7b8;
+  color: #7b8a8b;
   padding-right: 0.75rem !important;
   transition: none;
 
@@ -127,7 +127,7 @@
 .toggle-btn {
   background-color: #1a252f;
   border-right: 1px solid #2c3e50;
-  color: #aab7b8;
+  color: white;
   transition: none;
   width: 35px;
 
