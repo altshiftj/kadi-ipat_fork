@@ -23,10 +23,10 @@
       </div>
       <input class="form-control custom-input"
              :placeholder="searchByQuery ? $t('Quick search') : $t('Find persistent ID')"
-             v-model.trim="query"
+             v-model.trim="input"
              ref="input">
-      <div class="input-group-append" v-if="query">
-        <button type="button" class="btn btn-sm clear-btn" @click.stop="clearQuery">
+      <div class="input-group-append" v-if="input">
+        <button type="button" class="btn btn-sm clear-btn" @click.stop="clearInput">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -142,7 +142,7 @@ export default {
   data() {
     return {
       id: kadi.utils.randomAlnum(),
-      query: '',
+      input: '',
       items: [],
       searchByQuery: true,
       dropdownActive: false,
@@ -154,23 +154,19 @@ export default {
     endpoint: String,
   },
   watch: {
-    query() {
+    input() {
+      if (!this.searchByQuery) {
+        this.convertInput();
+      }
+
       this.search();
     },
   },
   methods: {
-    search() {
-      window.clearTimeout(this.searchTimeoutHandle);
-
-      this.searchTimeoutHandle = window.setTimeout(() => {
-        const queryParam = this.searchByQuery ? 'query' : 'id';
-
-        axios.get(`${this.endpoint}?${queryParam}=${this.query}`)
-          .then((response) => {
-            this.items = response.data;
-            this.initialized = true;
-          });
-      }, 500);
+    outsideClickHandler(event) {
+      if (event.target.closest(`#dropdown-${this.id}`) === null) {
+        this.dropdownActive = false;
+      }
     },
     showDropdown() {
       if (!this.dropdownActive) {
@@ -185,17 +181,39 @@ export default {
       this.searchByQuery = !this.searchByQuery;
       this.dropdownActive = true;
       this.$refs.input.focus();
+
+      if (!this.searchByQuery) {
+        this.convertInput();
+      }
+
       this.search();
     },
-    clearQuery() {
-      this.query = '';
+    clearInput() {
+      this.input = '';
       this.dropdownActive = true;
       this.$refs.input.focus();
     },
-    outsideClickHandler(event) {
-      if (event.target.closest(`#dropdown-${this.id}`) === null) {
-        this.dropdownActive = false;
+    convertInput() {
+      let input = Number.parseInt(this.input, 10);
+
+      if (!input || input < 1) {
+        input = '';
       }
+
+      this.input = input;
+    },
+    search() {
+      window.clearTimeout(this.searchTimeoutHandle);
+
+      this.searchTimeoutHandle = window.setTimeout(() => {
+        const queryParam = this.searchByQuery ? 'query' : 'id';
+
+        axios.get(`${this.endpoint}?${queryParam}=${this.input}`)
+          .then((response) => {
+            this.items = response.data;
+            this.initialized = true;
+          });
+      }, 500);
     },
   },
   mounted() {
