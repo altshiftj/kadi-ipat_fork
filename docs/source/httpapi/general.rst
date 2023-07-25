@@ -227,37 +227,36 @@ most if not all endpoints.
 400 (*Bad Request*)
     This status code is relevant for any endpoint that requires data to be sent in the
     HTTP request body as JSON object or form data. It will be returned whenever the body
-    is either missing, has a syntax error or includes any invalid values or keys. For
+    is either missing, has a syntax error or includes any invalid keys or values. For
     the last case, additional information about the errors will be included in the error
     response object in the ``errors`` property.
 
 401 (*Unauthorized*)
-    This status code is relevant for every endpoint and will be returned if either no
-    valid access token is included in the request, it has expired or its scope is
-    insufficient for the requested endpoint. For the last case, all scopes the endpoint
-    requires will be included as an array in the error response object in the ``scopes``
-    property. The status code may also be returned if the user associated with an access
-    token is currently not authorized to use the API at all, e.g. if the corresponding
-    account is inactive.
+    This status code will be returned if either no valid access token is included in the
+    request, it has expired or its scope is insufficient for the requested endpoint. For
+    the last case, all scopes the endpoint requires will be included as an array in the
+    error response object in the ``scopes`` property. The status code may also be
+    returned if the user associated with an access token is currently not authorized to
+    use the API at all, e.g. if the corresponding account is inactive.
 
 403 (*Forbidden*)
     This status code is relevant for any endpoint that requires certain permissions to
     create, retrieve or update data. It will be returned if the permissions of the user
-    associated with an access token are insufficient.
+    associated with the provided access token are insufficient.
 
 404 (*Not Found*)
-    This status code is relevant for any endpoint with dynamic URL rules. It will be
-    returned if the requested resource, e.g. given by a certain ID, does not exist.
-    Furthermore, the same status code will be returned for non-API endpoints or, as
-    usual, endpoints that do not exist at all.
+    This status code will be returned if a specific resource, usually requested via a
+    corresponding dynamic endpoint, does not exist. Furthermore, the same status code
+    will be returned for non-API endpoints or, as usual, endpoints that do not exist at
+    all.
 
 405 (*Method Not Allowed*)
-    This status code is relevant for every endpoint and will be returned if the HTTP
-    method used for a request is not supported by the requested endpoint.
+    This status code will be returned if the HTTP method used for a request is not
+    supported by the requested endpoint.
 
 429 (*Too Many Requests*)
-    This status code is relevant for every endpoint and will be returned if the rate
-    limit configured in the application has been reached, i.e. too many requests have
-    been sent in too short a time. In addition to the usual error response, some
-    additional HTTP headers will be returned, the most useful being ``Retry-After``,
-    which specifies the amount of seconds to wait until another request may be sent.
+    This status code will be returned if the rate limit configured in the application
+    has been reached, i.e. too many requests have been sent in too short a time. In
+    addition to the usual error response, some additional HTTP headers will be returned,
+    the most useful being ``Retry-After``, which specifies the amount of seconds to wait
+    until another request may be sent.
