@@ -207,7 +207,17 @@ export default {
     loadTemplate(endpoint) {
       return axios.get(endpoint)
         .then((response) => {
-          return response.data.data;
+          const template = response.data;
+          let data = null;
+
+          // Allow both 'records' and 'extras' templates.
+          if (template.type === 'record') {
+            data = template.data.extras;
+          } else if (template.type === 'extras') {
+            data = template.data;
+          }
+
+          return data || [];
         })
         .catch((error) => {
           kadi.base.flashDanger($t('Error loading template.'), {request: error.request});

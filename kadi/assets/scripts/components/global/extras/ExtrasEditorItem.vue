@@ -111,7 +111,7 @@
           </select>
           <!-- Template input for nested types, if an endpoint is supplied. -->
           <dynamic-selection container-classes="select2-single-sm font-italic"
-                             :placeholder="$t('Select a metadata template')"
+                             :placeholder="$t('Select a template')"
                              :endpoint="templateEndpoint"
                              :reset-on-select="true"
                              @select="selectTemplate"

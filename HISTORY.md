@@ -6,6 +6,7 @@
 
 * Attempting to change roles via the API that do not yet exist now returns
   status code `404` instead of `409`.
+* Record templates may now also be selected in the generic metadata editor.
 
 **Fixes**
 

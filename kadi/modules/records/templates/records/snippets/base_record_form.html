@@ -57,7 +57,7 @@
                       :tags="true">
 </dynamic-select-field>
 <extras-field class="mb-0"
-              template-endpoint="{{ url_for('api.select_templates', type='extras') }}"
+              template-endpoint="{{ url_for('api.select_templates', type=['record', 'extras']) }}"
               :field="{{ form.extras }}"
               :edit-extra-keys="kadi.context.edit_extra_keys"
               data-tour="metadata-extras">

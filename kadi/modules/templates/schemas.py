@@ -92,7 +92,7 @@ class RecordTemplateSchema(RecordSchema):
         data = super()._post_load(data, **kwargs)
 
         # Fill in any missing default values of the data manually, so the resulting
-        # template data is always consistent in regards to the included keys.
+        # template data is as consistent as possible in regards to the included keys.
         for key, value in DEFAULT_RECORD_DATA.items():
             if key not in data:
                 data[key] = value

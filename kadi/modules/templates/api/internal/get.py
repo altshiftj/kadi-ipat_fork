@@ -26,7 +26,7 @@ from kadi.modules.templates.models import Template
 @internal
 @qparam("page", default=1, parse=int)
 @qparam("term", parse=normalize)
-@qparam("type", default=None)
+@qparam("type", multiple=True)
 def select_templates(qparams):
     """Search templates in dynamic selections.
 
@@ -34,8 +34,8 @@ def select_templates(qparams):
     """
     filters = []
 
-    if qparams["type"] is not None:
-        filters.append(Template.type == qparams["type"])
+    if qparams["type"]:
+        filters.append(Template.type.in_(qparams["type"]))
 
     return get_selected_resources(
         Template, page=qparams["page"], filter_term=qparams["term"], filters=filters
