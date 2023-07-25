@@ -1,5 +1,11 @@
 # Release history
 
+## 0.40.0 (Unreleased)
+
+**Fixes**
+
+* Fixed resource group roles not being displayed correctly in some cases.
+
 ## 0.39.0 (2023-07-25)
 
 **Additions**

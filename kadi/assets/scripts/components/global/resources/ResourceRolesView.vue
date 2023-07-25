@@ -31,7 +31,7 @@
               <div v-if="props.item.user">
                 <img class="img-max-75 img-thumbnail float-right ml-2"
                      :src="props.item.user._links.image"
-                     v-if="props.item.user._links.image">
+                     v-if="hasImage(props.item)">
                 <strong class="wb-break-all">{{ props.item.user.identity.displayname }}</strong>
                 <br>
                 <small>@{{ props.item.user.identity.username }}</small>
@@ -41,7 +41,7 @@
               <div v-if="props.item.group">
                 <img class="img-max-75 img-thumbnail float-right ml-2"
                      :src="props.item.group._links.image"
-                     v-if="props.item.group._links.image">
+                     v-if="hasImage(props.item)">
                 <basic-resource-info :resource="props.item.group"></basic-resource-info>
               </div>
             </a>
@@ -84,6 +84,12 @@ export default {
     },
     getLinkClass(item) {
       return (item.group && !item.group._links) ? 'text-muted' : 'text-default stretched-link';
+    },
+    hasImage(item) {
+      if (item.user) {
+        return Boolean(item.user._links.image);
+      }
+      return Boolean(item.group._links && item.group._links.image);
     },
   },
 };
