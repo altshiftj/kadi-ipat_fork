@@ -56,9 +56,9 @@ class IdentitySchema(KadiSchema):
 
         return data
 
-    def _has_visible_email(self, obj):
-        # Only set the email address as visible if the current user is a sysadmin or
-        # matches the user to be serialized.
+    def _include_email_fields(self, obj):
+        # Only include the email fields if the current user is a sysadmin or matches the
+        # user to be serialized.
         return (
             not obj.user.email_is_private
             or not has_request_context()
@@ -72,13 +72,13 @@ class IdentitySchema(KadiSchema):
         return str(obj.Meta.identity_type["name"])
 
     def _get_email(self, obj):
-        if self._has_visible_email(obj):
+        if self._include_email_fields(obj):
             return obj.email
 
         return None
 
     def _get_email_confirmed(self, obj):
-        if self._has_visible_email(obj):
+        if self._include_email_fields(obj):
             return obj.email_confirmed
 
         return None
@@ -117,12 +117,27 @@ class UserSchema(KadiSchema):
 
     @post_dump
     def _post_dump(self, data, **kwargs):
+        if "is_sysadmin" in data and not self._include_sysadmin_fields():
+            del data["is_sysadmin"]
+
+        if "system_role" in data and data["system_role"] is None:
+            del data["system_role"]
+
         if "_actions" in data and data["_actions"] is None:
             del data["_actions"]
 
         return data
 
+    def _include_sysadmin_fields(self):
+        # Only include certain information if the current user is a sysadmin.
+        return not has_request_context() or (
+            current_user.is_authenticated and current_user.is_sysadmin
+        )
+
     def _get_system_role(self, obj):
+        if not self._include_sysadmin_fields():
+            return None
+
         role = obj.roles.filter(Role.object.is_(None), Role.object_id.is_(None)).first()
         return role.name if role is not None else None
 

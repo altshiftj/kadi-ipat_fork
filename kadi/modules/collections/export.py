@@ -38,13 +38,19 @@ def get_dict_data(collection, export_filter, user):
 
     :return: The exported collection as a dictionary.
     """
+    exclude_attrs = ["_actions", "_links"]
 
-    # Unnecessary meta attributes to exclude, also depending on whether user information
-    # should be excluded.
+    # Unnecessary attributes to exclude in all resources, also depending on whether user
+    # information should be excluded.
     if export_filter.get("user", False):
-        exclude_attrs = ["_actions", "_links", "creator"]
+        exclude_attrs.append("creator")
     else:
-        exclude_attrs = ["_actions", "_links", "creator._actions", "creator._links"]
+        exclude_attrs += [
+            "creator.is_sysadmin",
+            "creator.system_role",
+            "creator._actions",
+            "creator._links",
+        ]
 
     # Collect the basic metadata of the collection.
     schema = CollectionSchema(exclude=exclude_attrs)

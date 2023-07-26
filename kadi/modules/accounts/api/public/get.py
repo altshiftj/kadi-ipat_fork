@@ -66,7 +66,7 @@ from kadi.modules.groups.utils import get_user_groups as _get_user_groups
     default=False,
     parse=parse_boolean_string,
     description="Flag indicating whether only users marked as sysadmin should be"
-    " returned.",
+    " returned. Only usable by sysadmins.",
 )
 @status(
     200,
@@ -83,7 +83,8 @@ def get_users(page, per_page, qparams):
         User.id.in_(get_filtered_user_ids(qparams["filter"])), User.state.in_(states)
     )
 
-    if qparams["sysadmins"]:
+    # Limit the use of this filter to sysadmins.
+    if current_user.is_sysadmin and qparams["sysadmins"]:
         users_query = users_query.filter(User.is_sysadmin == true())
 
     paginated_users = users_query.order_by(User.created_at.desc()).paginate(
