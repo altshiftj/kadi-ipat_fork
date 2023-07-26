@@ -259,7 +259,4 @@ class RDFGraph(Graph):
         self.add((author_ref, SDO.identifier, Literal(identity_data["username"])))
         self.add((author_ref, SDO.name, Literal(identity_data["displayname"])))
 
-        if "email" in identity_data:
-            self.add((author_ref, SDO.email, Literal(identity_data["email"])))
-
         return author_ref

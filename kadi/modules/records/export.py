@@ -789,10 +789,6 @@ class RecordROCrate(ROCrate):
             "identifier": user_data["identity"]["username"],
             "name": user_data["identity"]["displayname"],
         }
-
-        if "email" in user_data["identity"]:
-            author_entity["email"] = user_data["identity"]["email"]
-
         self.root_graph.append(author_entity)
 
         return author_entity
@@ -979,6 +975,8 @@ def get_record_dict_data(record, export_filter, user):
             "creator.system_role",
             "creator._actions",
             "creator._links",
+            "creator.identity.email",
+            "creator.identity.email_confirmed",
         ]
 
     # Collect the basic metadata of the record.

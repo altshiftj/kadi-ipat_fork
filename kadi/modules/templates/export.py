@@ -44,6 +44,8 @@ def get_dict_data(template, export_filter, user):
             "creator.system_role",
             "creator._actions",
             "creator._links",
+            "creator.identity.email",
+            "creator.identity.email_confirmed",
         ]
 
     # Collect the basic metadata of the template.

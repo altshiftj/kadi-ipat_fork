@@ -9,6 +9,8 @@
 * Record templates may now also be selected in the generic metadata editor.
 * Changed some only internally relevant user attributes sent via the API and
   included in the JSON exports to only be visible to sysadmins.
+* Information related to user's email addresses won't be included anymore in
+  all resource export formats.
 
 **Fixes**
 
