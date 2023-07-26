@@ -91,7 +91,7 @@ def test_purge_template(
 
     if template.type == TemplateType.RECORD:
         update_collection(
-            dummy_collection, record_template_id=template.id, user=dummy_user
+            dummy_collection, record_template=template.id, user=dummy_user
         )
 
     add_role(user, "template", template.id, "member")

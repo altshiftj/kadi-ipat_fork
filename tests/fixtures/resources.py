@@ -324,16 +324,17 @@ def new_template(db, dummy_user):
         count += 1
 
         creator = creator if creator is not None else dummy_user
+        template_type = type
 
         if data is None:
-            if type == TemplateType.RECORD:
+            if template_type == TemplateType.RECORD:
                 data = {}
-            if type == TemplateType.EXTRAS:
+            elif template_type == TemplateType.EXTRAS:
                 data = []
 
         return create_template(
             creator=creator,
-            type=type,
+            type=template_type,
             data=data,
             identifier=f"template_{count}",
             title=f"Template {count}",

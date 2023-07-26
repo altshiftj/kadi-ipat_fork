@@ -102,8 +102,10 @@ def new_template(type, qparams):
 
     if template_type == TemplateType.RECORD:
         form = NewRecordTemplateForm(template=copied_template, record=copied_record)
-    else:
+    elif template_type == TemplateType.EXTRAS:
         form = NewExtrasTemplateForm(template=copied_template, record=copied_record)
+    else:
+        return html_error_response(404)
 
     if request.method == "POST":
         if form.validate():
@@ -146,8 +148,10 @@ def edit_template(id, qparams):
 
     if template.type == TemplateType.RECORD:
         form = EditRecordTemplateForm(template)
-    else:
+    elif template.type == TemplateType.EXTRAS:
         form = EditExtrasTemplateForm(template)
+    else:
+        return html_error_response(404)
 
     if request.method == "POST":
         if form.validate():
@@ -213,8 +217,7 @@ def export_template(id, export_type):
 
     if template.type == TemplateType.RECORD:
         extras = template.data.get("extras", [])
-
-    if template.type == TemplateType.EXTRAS:
+    elif template.type == TemplateType.EXTRAS:
         extras = template.data
 
     return render_template(

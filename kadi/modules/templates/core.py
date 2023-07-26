@@ -30,9 +30,13 @@ from kadi.plugins.utils import signal_resource_change
 
 def _check_template_data(template_type, template_data):
     # Basic structure check of the template data.
-    return (
-        template_type == TemplateType.RECORD and isinstance(template_data, dict)
-    ) or (template_type == TemplateType.EXTRAS and isinstance(template_data, list))
+    if template_type == TemplateType.RECORD:
+        return isinstance(template_data, dict)
+
+    if template_type == TemplateType.EXTRAS:
+        return isinstance(template_data, list)
+
+    return False
 
 
 def create_template(
