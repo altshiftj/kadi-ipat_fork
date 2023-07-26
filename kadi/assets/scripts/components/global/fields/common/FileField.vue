@@ -44,13 +44,17 @@
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .clear-btn {
   background-color: white;
   border: 1px solid #ced4da;
   color: #7b8a8b;
   padding-left: 0.75rem;
   padding-right: 0.75rem;
+
+  &:hover {
+    color: black;
+  }
 }
 </style>
 

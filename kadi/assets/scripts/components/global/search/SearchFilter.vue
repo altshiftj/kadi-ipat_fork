@@ -22,15 +22,17 @@
     </div>
     <div class="card-body p-3">
       <div class="mb-3" v-if="items.length > 0">
-        <span class="item badge badge-primary font-weight-normal mb-1 mx-1"
-              :title="item.text"
-              v-for="item in items"
-              :key="item.id">
-          {{ item.text | truncate(25) }}
-          <button type="button" class="btn text-white p-0 ml-2" @click="removeItem(item)">
-            <i class="fa-solid fa-xmark fa-sm"></i>
-          </button>
-        </span>
+        <h5 class="d-inline">
+          <span class="filter-item badge badge-light border border-muted font-weight-normal m-1"
+                :title="item.text"
+                v-for="item in items"
+                :key="item.id">
+            {{ item.text | truncate(20) }}
+            <button type="button" class="btn btn-link text-muted p-0 ml-2" @click="removeItem(item)">
+              <i class="fa-solid fa-xmark fa-sm"></i>
+            </button>
+          </span>
+        </h5>
       </div>
       <dynamic-selection container-classes="select2-single-sm"
                          :endpoint="endpoint"
@@ -44,7 +46,7 @@
 </template>
 
 <style lang="scss" scoped>
-.item {
+.filter-item {
   cursor: default;
   white-space: normal;
   word-break: break-all;

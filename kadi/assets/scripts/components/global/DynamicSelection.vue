@@ -13,7 +13,10 @@
    - limitations under the License. -->
 
 <template>
-  <select :id="id" :multiple="multiple" :disabled="disabled" ref="select"></select>
+  <select :id="id" :multiple="multiple" :disabled="disabled" ref="select">
+    <!-- Including an empty option seems to help with avoiding some broken edge cases. -->
+    <option></option>
+  </select>
 </template>
 
 <script>
@@ -81,7 +84,7 @@ export default {
       },
       ajax: {
         url: this.endpoint,
-        delay: 100,
+        delay: 300,
         data: (params) => {
           return {
             page: params.page || 1,

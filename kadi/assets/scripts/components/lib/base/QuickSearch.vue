@@ -26,7 +26,10 @@
              v-model.trim="input"
              ref="input">
       <div class="input-group-append" v-if="input">
-        <button type="button" class="btn btn-sm clear-btn" @click.stop="clearInput">
+        <button type="button"
+                class="btn btn-sm clear-btn"
+                :class="{'dropdown-active': dropdownActive}"
+                @click.stop="clearInput">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -73,6 +76,16 @@
 
   &:focus {
     box-shadow: none;
+  }
+
+  &:hover {
+    color: white;
+  }
+
+  &.dropdown-active {
+    &:hover {
+      color: black;
+    }
   }
 }
 
@@ -133,6 +146,10 @@
 
   &:focus {
     box-shadow: none;
+  }
+
+  &:hover {
+    color: #7b8a8b;
   }
 }
 </style>
@@ -213,7 +230,7 @@ export default {
             this.items = response.data;
             this.initialized = true;
           });
-      }, 500);
+      }, 300);
     },
   },
   mounted() {

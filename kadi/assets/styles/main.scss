@@ -166,6 +166,10 @@ pre {
 
 .btn-link {
   text-decoration: none !important;
+
+  &:hover {
+    color: black !important;
+  }
 }
 
 .card-action .card-body {
@@ -546,15 +550,15 @@ pre {
     .select2-selection__clear {
       background-color: $custom-select-bg;
       border-radius: 0;
-      color: #9fadae;
+      color: #7b8a8b;
       font-size: 17pt;
       font-weight: bold;
-      margin-right: 0.2em;
+      margin-right: 0.4em;
       margin-top: auto;
       line-height: inherit;
 
       &:hover {
-        color: #343a40;
+        color: black;
       }
     }
 
@@ -578,7 +582,14 @@ pre {
       margin-left: -5px;
 
       .select2-selection__choice__remove {
-        margin-right: 3px;
+        color: #7b8a8b;
+        font-size: 17px;
+        line-height: 23px;
+        margin-right: 0.4em;
+
+        &:hover {
+          color: black;
+        }
       }
     }
   }
