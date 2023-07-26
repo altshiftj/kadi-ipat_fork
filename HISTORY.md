@@ -12,6 +12,7 @@
   only to sysadmins.
 * Information related to user's email addresses won't be included anymore when
   exporting resources.
+* User information is now excluded by default when publishing resources.
 
 **Fixes**
 

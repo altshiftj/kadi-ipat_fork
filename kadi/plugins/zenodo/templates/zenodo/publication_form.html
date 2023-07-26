@@ -15,5 +15,6 @@
 <export-filter-field resource-type="record"
                      export-type="ro-crate"
                      :field="{{ form.export_filter }}"
+                     :default-user-filter="true"
                      {% if resource.extras %}:extras="{{ resource.extras | tojson_escaped }}"{% endif %}>
 </export-filter-field>

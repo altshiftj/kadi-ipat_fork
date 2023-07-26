@@ -91,7 +91,7 @@ export default {
     return {
       suffix: kadi.utils.randomAlnum(), // To create unique IDs.
       filter: {
-        user: false,
+        user: this.defaultUserFilter,
         records: false,
         links: '',
         extrasFormat: 'standard',
@@ -118,6 +118,10 @@ export default {
     allowExtrasPropagation: {
       type: Boolean,
       default: true,
+    },
+    defaultUserFilter: {
+      type: Boolean,
+      default: false,
     },
   },
   watch: {

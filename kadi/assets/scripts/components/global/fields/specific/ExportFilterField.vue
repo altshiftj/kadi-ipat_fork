@@ -19,6 +19,7 @@
                             :export-type="exportType"
                             :extras="extras"
                             :allow-extras-propagation="allowExtrasPropagation"
+                            :default-user-filter="defaultUserFilter"
                             @filter="filter = $event">
     </resource-export-filter>
     <small class="form-text text-muted">{{ field.description }}</small>
@@ -47,6 +48,10 @@ export default {
     allowExtrasPropagation: {
       type: Boolean,
       default: true,
+    },
+    defaultUserFilter: {
+      type: Boolean,
+      default: false,
     },
   },
 };
