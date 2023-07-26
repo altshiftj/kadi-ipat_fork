@@ -7,10 +7,11 @@
 * Attempting to change roles via the API that do not yet exist now returns
   status code `404` instead of `409`.
 * Record templates may now also be selected in the generic metadata editor.
-* Changed some only internally relevant user attributes sent via the API and
-  included in the JSON exports to only be visible to sysadmins.
-* Information related to user's email addresses won't be included anymore in
-  all resource export formats.
+* Some only internally relevant user and identity attributes sent via the API
+  and also used in the JSON exports have either been removed or made visible
+  only to sysadmins.
+* Information related to user's email addresses won't be included anymore when
+  exporting resources.
 
 **Fixes**
 

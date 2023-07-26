@@ -42,8 +42,8 @@ def get_dict_data(template, export_filter, user):
         exclude_attrs += [
             "creator.is_sysadmin",
             "creator.system_role",
-            "creator._actions",
             "creator._links",
+            "creator._actions",
             "creator.identity.email",
             "creator.identity.email_confirmed",
         ]

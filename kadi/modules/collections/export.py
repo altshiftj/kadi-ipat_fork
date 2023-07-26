@@ -48,8 +48,8 @@ def get_dict_data(collection, export_filter, user):
         exclude_attrs += [
             "creator.is_sysadmin",
             "creator.system_role",
-            "creator._actions",
             "creator._links",
+            "creator._actions",
             "creator.identity.email",
             "creator.identity.email_confirmed",
         ]
@@ -162,6 +162,7 @@ def get_rdf_data(collection, export_filter, user):
     try:
         rdf_data = (c_graph + r_graph).serialize(format="turtle")
     except:
+        # Just in case, even if all IRIs should be valid.
         rdf_data = ""
 
     return BytesIO(rdf_data.encode())

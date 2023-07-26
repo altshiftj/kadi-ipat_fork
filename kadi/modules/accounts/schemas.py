@@ -36,10 +36,6 @@ class IdentitySchema(KadiSchema):
 
     username = fields.String(dump_only=True)
 
-    created_at = fields.DateTime(dump_only=True)
-
-    last_modified = fields.DateTime(dump_only=True)
-
     identity_name = fields.Method("_get_identity_name")
 
     email = fields.Method("_get_email")
@@ -57,8 +53,8 @@ class IdentitySchema(KadiSchema):
         return data
 
     def _include_email_fields(self, obj):
-        # Only include the email fields if the current user is a sysadmin or matches the
-        # user to be serialized.
+        # If the email is private, only include the email fields if the current user is
+        # a sysadmin or matches the user to be serialized.
         return (
             not obj.user.email_is_private
             or not has_request_context()
@@ -99,8 +95,6 @@ class UserSchema(KadiSchema):
     state = fields.String(dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
-
-    last_modified = fields.DateTime(dump_only=True)
 
     identity = fields.Nested(IdentitySchema, dump_only=True)
 
