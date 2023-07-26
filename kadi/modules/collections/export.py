@@ -156,7 +156,11 @@ def get_rdf_data(collection, export_filter, user):
         )
 
     r_graph = RecordRDFGraph(records, export_filter=export_filter, user=user)
-    rdf_data = (c_graph + r_graph).serialize(format="turtle")
+
+    try:
+        rdf_data = (c_graph + r_graph).serialize(format="turtle")
+    except:
+        rdf_data = ""
 
     return BytesIO(rdf_data.encode())
 

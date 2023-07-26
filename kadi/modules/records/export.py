@@ -1092,7 +1092,11 @@ def get_record_rdf_data(record, export_filter, user):
     See :func:`get_export_data` for an explanation of the parameters and return value.
     """
     rdf_graph = RecordRDFGraph(record, export_filter=export_filter, user=user)
-    rdf_data = rdf_graph.serialize(format="turtle")
+
+    try:
+        rdf_data = rdf_graph.serialize(format="turtle")
+    except:
+        rdf_data = ""
 
     return BytesIO(rdf_data.encode())
 
