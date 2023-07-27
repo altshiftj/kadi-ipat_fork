@@ -34,7 +34,12 @@ from kadi.modules.records.models import Record
 
 @pytest.mark.parametrize(
     "data,is_valid,result",
-    [(None, True, None), ({"test": "1"}, True, 1), ({"test": "test"}, False, None)],
+    [
+        (None, True, None),
+        ({"test": " "}, True, None),
+        ({"test": "1"}, True, 1),
+        ({"test": "test"}, False, None),
+    ],
 )
 def test_dynamic_select_field(data, is_valid, result):
     """Test if the custom "DynamicSelectField" works correctly."""

@@ -518,12 +518,20 @@ pre {
     pointer-events: none;
   }
 
-  &.select2-container--focus .select2-selection {
-    background-color: $custom-select-bg;
-    border-color: #597ea2;
-    box-shadow: 0 0 0 0.2rem rgba(44, 62, 80, 0.25);
-    color: #7b8a8b;
-    outline: 0;
+  &.select2-container--focus {
+    .select2-selection {
+      background-color: $custom-select-bg;
+      border-color: #597ea2;
+      box-shadow: 0 0 0 0.2rem rgba(44, 62, 80, 0.25);
+      color: #7b8a8b;
+      outline: 0;
+    }
+
+    &.select2-container--above .select2-selection {
+      border-bottom: 1px solid $input-focus-border-color;
+      border-bottom-left-radius: 0.25rem;
+      border-bottom-right-radius: 0.25rem;
+    }
   }
 
   .select2-selection {
@@ -574,7 +582,7 @@ pre {
   .select2-selection--multiple {
     .select2-selection__choice {
       margin-left: 5px;
-      margin-top: 0.5em;
+      margin-top: 7px;
     }
 
     .select2-selection__rendered {
@@ -604,6 +612,7 @@ pre {
       margin-top: 7px;
 
       &::placeholder {
+        color: #7b8a8b;
         opacity: 1;
       }
     }

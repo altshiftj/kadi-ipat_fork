@@ -92,7 +92,7 @@ class BaseRecordForm(KadiForm):
 
     type = DynamicSelectField(
         _l("Type"),
-        filters=[lower, normalize, none],
+        filters=[lower, normalize],
         validators=[Length(max=Record.Meta.check_constraints["type"]["length"]["max"])],
         description=_l(
             "Optional type of this record, e.g. dataset, experimental device, etc."

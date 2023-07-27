@@ -13,7 +13,10 @@
    - limitations under the License. -->
 
 <template>
-  <select :id="id" :multiple="multiple" :disabled="disabled" ref="select"></select>
+  <select :id="id" :multiple="multiple" :disabled="disabled" ref="select">
+    <!-- Including an empty option is required for single selections to behave properly. -->
+    <option v-if="!multiple"></option>
+  </select>
 </template>
 
 <script>

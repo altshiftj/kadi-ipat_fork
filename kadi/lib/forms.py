@@ -186,8 +186,10 @@ class SelectField(CustomFieldMixin, _SelectField):
 class DynamicSelectField(CustomFieldMixin, _SelectField):
     """Custom select field for dynamically generated selections.
 
-    The instance variable ``initial`` can be used to set an initial value to prefill the
-    selection with.
+    Note that this field automatically replaces empty strings in the form data with its
+    default value (``None``) instead of trying to coerce them. In addition, the instance
+    variable ``initial`` can be used to set an initial value to prefill the selection
+    with.
     """
 
     def __init__(self, *args, **kwargs):
@@ -198,6 +200,15 @@ class DynamicSelectField(CustomFieldMixin, _SelectField):
         kwargs["validate_choice"] = False
 
         super().__init__(*args, **kwargs)
+
+    def process_formdata(self, valuelist):
+        if valuelist:
+            value = valuelist[0].strip()
+
+            if not value:
+                self.data = self.default
+            else:
+                super().process_formdata(valuelist)
 
     def to_dict(self):
         data = super().to_dict()

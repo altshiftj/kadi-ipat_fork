@@ -27,7 +27,6 @@ from .schemas import RecordTemplateSchema
 from kadi.ext.db import db
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
-from kadi.lib.conversion import none
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.forms import check_duplicate_identifier
@@ -170,7 +169,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
     record_type = DynamicSelectField(
         _l("Type"),
-        filters=[lower, normalize, none],
+        filters=[lower, normalize],
         validators=[Length(max=Record.Meta.check_constraints["type"]["length"]["max"])],
         description=_l(
             "Optional type of a record, e.g. dataset, experimental device, etc."
