@@ -1,5 +1,12 @@
 # Release history
 
+## 0.40.0 (Unreleased)
+
+**Changes**
+
+* Added some additional weights to individual fields, such as titles and
+  identifiers, to further improve the resource search results.
+
 ## 0.39.2 (2023-07-27)
 
 **Fixes**

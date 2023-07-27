@@ -96,7 +96,7 @@ def search_resources(
     es_query = None
 
     if search_query:
-        text_fields = ["identifier.text", "title.text", "plain_description"]
+        text_fields = ["identifier.text^3", "title.text^3", "plain_description"]
 
         if is_quoted(search_query):
             # Run a "phrase" multi match query on all regularly indexed text fields. The
@@ -115,7 +115,7 @@ def search_resources(
             fuzzy_query = Query(
                 "multi_match",
                 query=search_query,
-                fields=["identifier", "title", *text_fields],
+                fields=["identifier^0.5", "title^0.5", *text_fields],
                 fuzziness="AUTO:2,6",
             )
 
