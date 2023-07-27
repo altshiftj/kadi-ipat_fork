@@ -13,10 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <select :id="id" :multiple="multiple" :disabled="disabled" ref="select">
-    <!-- Including an empty option seems to help with avoiding some broken edge cases. -->
-    <option></option>
-  </select>
+  <select :id="id" :multiple="multiple" :disabled="disabled" ref="select"></select>
 </template>
 
 <script>
