@@ -7,6 +7,11 @@
 * Added some additional weights to individual fields, such as titles and
   identifiers, to further improve the resource search results.
 
+**Fixes**
+
+* Relaxed the Content-Security-Policy again as it was causing issues with
+  Shibboleth authentication in Chrome and possibly other browsers.
+
 ## 0.39.2 (2023-07-27)
 
 **Fixes**

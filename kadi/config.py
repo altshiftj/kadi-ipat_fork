@@ -117,7 +117,6 @@ class BaseConfig:
         "content_security_policy": {
             "default-src": "'self'",
             "base-uri": "'none'",
-            "form-action": "'self'",
             "frame-ancestors": "'self'",
             "img-src": ["'self'", "data:"],
             "object-src": "'none'",
