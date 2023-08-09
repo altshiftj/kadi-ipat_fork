@@ -18,19 +18,25 @@
   <a class="text-white mr-4" href="{{ url_for('main.help') }}">{% trans %}Help{% endtrans %}</a>
 
   {% if get_sys_config(const.SYS_CONFIG_TERMS_OF_USE) %}
-    <a class="text-white mr-4" href="{{ url_for('main.terms_of_use') }}">{% trans %}Terms of use{% endtrans %}</a>
+    <a class="text-white ws-nowrap mr-4" href="{{ url_for('main.terms_of_use') }}">
+      {% trans %}Terms of use{% endtrans %}
+    </a>
   {% endif %}
 
   {% if get_sys_config(const.SYS_CONFIG_PRIVACY_POLICY) %}
-    <a class="text-white mr-4" href="{{ url_for('main.privacy_policy') }}">{% trans %}Privacy policy{% endtrans %}</a>
+    <a class="text-white ws-nowrap mr-4" href="{{ url_for('main.privacy_policy') }}">
+      {% trans %}Privacy policy{% endtrans %}
+    </a>
   {% endif %}
 
   {% if get_sys_config(const.SYS_CONFIG_LEGAL_NOTICE) %}
-    <a class="text-white mr-4" href="{{ url_for('main.legal_notice') }}">{% trans %}Legal notice{% endtrans %}</a>
+    <a class="text-white ws-nowrap mr-4" href="{{ url_for('main.legal_notice') }}">
+      {% trans %}Legal notice{% endtrans %}
+    </a>
   {% endif %}
 
   {% for title, url in get_sys_config(const.SYS_CONFIG_NAV_FOOTER_ITEMS) %}
-    <a class="text-white mr-4" href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ title }}</a>
+    <a class="text-white ws-nowrap mr-4" href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ title }}</a>
   {% endfor %}
 
   {{ template_hook("kadi_get_nav_footer_items") }}

@@ -33,7 +33,7 @@
                     ref="filesPagination">
   <template #default="props">
     <div class="row align-items-center mb-3">
-      <div class="col-md-7 mb-2 mb-md-0">
+      <div class="col-md-7 mb-2" :class="{'mb-md-0': props.totalUnfiltered === 0}">
         <strong>{% trans %}Files{% endtrans %}</strong>
         <span class="badge badge-pill badge-light text-muted border border-muted">{$ props.total $}</span>
       </div>
