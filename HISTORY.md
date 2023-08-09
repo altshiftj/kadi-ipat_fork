@@ -1,5 +1,11 @@
 # Release history
 
+## 0.40.0 (Unreleased)
+
+**Changes**
+
+* Excluded additional user/identity information when exporting resources.
+
 ## 0.39.3 (2023-07-28)
 
 **Changes**

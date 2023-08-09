@@ -256,7 +256,6 @@ class RDFGraph(Graph):
         identity_data = user_data["identity"]
 
         self.add((author_ref, RDF.type, SDO.Person))
-        self.add((author_ref, SDO.identifier, Literal(identity_data["username"])))
         self.add((author_ref, SDO.name, Literal(identity_data["displayname"])))
 
         return author_ref

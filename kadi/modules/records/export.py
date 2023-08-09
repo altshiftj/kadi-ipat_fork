@@ -786,7 +786,6 @@ class RecordROCrate(ROCrate):
         author_entity = {
             "@id": author_id,
             "@type": "Person",
-            "identifier": user_data["identity"]["username"],
             "name": user_data["identity"]["displayname"],
         }
         self.root_graph.append(author_entity)
@@ -970,14 +969,7 @@ def get_record_dict_data(record, export_filter, user):
     if export_filter.get("user", False):
         exclude_attrs.append("creator")
     else:
-        exclude_attrs += [
-            "creator.is_sysadmin",
-            "creator.system_role",
-            "creator._links",
-            "creator._actions",
-            "creator.identity.email",
-            "creator.identity.email_confirmed",
-        ]
+        exclude_attrs += const.EXPORT_EXCLUDE_USER_ATTRS
 
     # Collect the basic metadata of the record.
     schema = RecordSchema(exclude=exclude_attrs)

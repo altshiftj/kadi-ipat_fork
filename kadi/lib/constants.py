@@ -81,6 +81,20 @@ ENV_PRODUCTION = "production"
 ENV_TESTING = "testing"
 
 
+# Common user attributes that are excluded in all resource and export types where they
+# are relevant.
+EXPORT_EXCLUDE_USER_ATTRS = [
+    "creator.is_sysadmin",
+    "creator.identity.type",
+    "creator.identity.username",
+    "creator.identity.identity_name",
+    "creator.identity.email",
+    "creator.identity.email_confirmed",
+    "creator.system_role",
+    "creator._links",
+    "creator._actions",
+]
+
 # Currently supported export types with corresponding titles and file extensions for
 # different resource types.
 EXPORT_TYPES = {

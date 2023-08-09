@@ -20,6 +20,7 @@ from rdflib import RDF
 from rdflib import SDO
 from rdflib import URIRef
 
+import kadi.lib.constants as const
 from .schemas import CollectionSchema
 from kadi.lib.export import RDFGraph
 from kadi.lib.resources.utils import get_linked_resources
@@ -45,14 +46,7 @@ def get_dict_data(collection, export_filter, user):
     if export_filter.get("user", False):
         exclude_attrs.append("creator")
     else:
-        exclude_attrs += [
-            "creator.is_sysadmin",
-            "creator.system_role",
-            "creator._links",
-            "creator._actions",
-            "creator.identity.email",
-            "creator.identity.email_confirmed",
-        ]
+        exclude_attrs += const.EXPORT_EXCLUDE_USER_ATTRS
 
     # Collect the basic metadata of the collection.
     schema = CollectionSchema(exclude=exclude_attrs)

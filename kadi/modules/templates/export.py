@@ -16,6 +16,7 @@ from io import BytesIO
 
 from flask_login import current_user
 
+import kadi.lib.constants as const
 from .models import TemplateType
 from .schemas import TemplateSchema
 from kadi.lib.tags.models import Tag
@@ -39,14 +40,7 @@ def get_dict_data(template, export_filter, user):
     if export_filter.get("user", False):
         exclude_attrs.append("creator")
     else:
-        exclude_attrs += [
-            "creator.is_sysadmin",
-            "creator.system_role",
-            "creator._links",
-            "creator._actions",
-            "creator.identity.email",
-            "creator.identity.email_confirmed",
-        ]
+        exclude_attrs += const.EXPORT_EXCLUDE_USER_ATTRS
 
     # Collect the basic metadata of the template.
     schema = TemplateSchema(exclude=exclude_attrs)
