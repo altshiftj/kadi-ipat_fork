@@ -14,7 +14,6 @@
 import logging
 import os
 import warnings
-from collections import OrderedDict
 from functools import partial
 from logging.handlers import SMTPHandler
 
@@ -358,7 +357,7 @@ def _register_capabilities(app):
 
 
 def _register_storages(app):
-    storages = OrderedDict()
+    storages = {}
 
     for storage in flatten_list(run_hook("kadi_get_storages")):
         storage_type = storage.storage_type

@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from collections import OrderedDict
-
 from flask_babel import lazy_gettext as _l
 
 
@@ -98,34 +96,26 @@ EXPORT_EXCLUDE_USER_ATTRS = [
 # Currently supported export types with corresponding titles and file extensions for
 # different resource types.
 EXPORT_TYPES = {
-    "record": OrderedDict(
-        [
-            ("json", {"title": "JSON", "ext": "json"}),
-            ("rdf", {"title": "RDF (Turtle)", "ext": "ttl"}),
-            ("pdf", {"title": "PDF", "ext": "pdf"}),
-            ("qr", {"title": "QR Code", "ext": "png"}),
-            ("ro-crate", {"title": "RO-Crate", "ext": "eln"}),
-        ]
-    ),
-    "extras": OrderedDict(
-        [
-            ("json", {"title": "JSON", "ext": "json"}),
-        ]
-    ),
-    "collection": OrderedDict(
-        [
-            ("json", {"title": "JSON", "ext": "json"}),
-            ("rdf", {"title": "RDF (Turtle)", "ext": "ttl"}),
-            ("qr", {"title": "QR Code", "ext": "png"}),
-            ("ro-crate", {"title": "RO-Crate", "ext": "eln"}),
-        ]
-    ),
-    "template": OrderedDict(
-        [
-            ("json", {"title": "JSON", "ext": "json"}),
-            ("json-schema", {"title": "JSON Schema", "ext": "json"}),
-        ]
-    ),
+    "record": {
+        "json": {"title": "JSON", "ext": "json"},
+        "rdf": {"title": "RDF (Turtle)", "ext": "ttl"},
+        "pdf": {"title": "PDF", "ext": "pdf"},
+        "qr": {"title": "QR Code", "ext": "png"},
+        "ro-crate": {"title": "RO-Crate", "ext": "eln"},
+    },
+    "extras": {
+        "json": {"title": "JSON", "ext": "json"},
+    },
+    "collection": {
+        "json": {"title": "JSON", "ext": "json"},
+        "rdf": {"title": "RDF (Turtle)", "ext": "ttl"},
+        "qr": {"title": "QR Code", "ext": "png"},
+        "ro-crate": {"title": "RO-Crate", "ext": "eln"},
+    },
+    "template": {
+        "json": {"title": "JSON", "ext": "json"},
+        "json-schema": {"title": "JSON Schema", "ext": "json"},
+    },
 }
 
 
@@ -138,12 +128,11 @@ EXTRAS_MIN_INTEGER = -EXTRAS_MAX_INTEGER
 
 
 # All locales that are currently available with corresponding titles.
-LOCALES = OrderedDict(
-    [
-        ("en", "English"),
-        ("de", "Deutsch"),
-    ]
-)
+LOCALES = {
+    "en": "English",
+    "de": "Deutsch",
+}
+
 
 # The default locale.
 LOCALE_DEFAULT = "en"
@@ -234,50 +223,36 @@ ONE_WEEK = 7 * ONE_DAY
 
 # All currently available main resource types and their corresponding model class,
 # schema class and other attributes.
-RESOURCE_TYPES = OrderedDict(
-    [
-        (
-            "record",
-            {
-                "model": "kadi.modules.records.models.Record",
-                "schema": "kadi.modules.records.schemas.RecordSchema",
-                "title": _l("Record"),
-                "title_plural": _l("Records"),
-                "endpoint": "records.records",
-            },
-        ),
-        (
-            "collection",
-            {
-                "model": "kadi.modules.collections.models.Collection",
-                "schema": "kadi.modules.collections.schemas.CollectionSchema",
-                "title": _l("Collection"),
-                "title_plural": _l("Collections"),
-                "endpoint": "collections.collections",
-            },
-        ),
-        (
-            "template",
-            {
-                "model": "kadi.modules.templates.models.Template",
-                "schema": "kadi.modules.templates.schemas.TemplateSchema",
-                "title": _l("Template"),
-                "title_plural": _l("Templates"),
-                "endpoint": "templates.templates",
-            },
-        ),
-        (
-            "group",
-            {
-                "model": "kadi.modules.groups.models.Group",
-                "schema": "kadi.modules.groups.schemas.GroupSchema",
-                "title": _l("Group"),
-                "title_plural": _l("Groups"),
-                "endpoint": "groups.groups",
-            },
-        ),
-    ]
-)
+RESOURCE_TYPES = {
+    "record": {
+        "model": "kadi.modules.records.models.Record",
+        "schema": "kadi.modules.records.schemas.RecordSchema",
+        "title": _l("Record"),
+        "title_plural": _l("Records"),
+        "endpoint": "records.records",
+    },
+    "collection": {
+        "model": "kadi.modules.collections.models.Collection",
+        "schema": "kadi.modules.collections.schemas.CollectionSchema",
+        "title": _l("Collection"),
+        "title_plural": _l("Collections"),
+        "endpoint": "collections.collections",
+    },
+    "template": {
+        "model": "kadi.modules.templates.models.Template",
+        "schema": "kadi.modules.templates.schemas.TemplateSchema",
+        "title": _l("Template"),
+        "title_plural": _l("Templates"),
+        "endpoint": "templates.templates",
+    },
+    "group": {
+        "model": "kadi.modules.groups.models.Group",
+        "schema": "kadi.modules.groups.schemas.GroupSchema",
+        "title": _l("Group"),
+        "title_plural": _l("Groups"),
+        "endpoint": "groups.groups",
+    },
+}
 
 
 # Type values for all built-in storage providers.

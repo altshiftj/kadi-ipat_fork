@@ -99,7 +99,7 @@ def get_access_token_scopes():
 
             scopes[object_name] = actions
 
-    return OrderedDict(sorted(scopes.items()))
+    return dict(sorted(scopes.items()))
 
 
 def create_pagination_data(total, page, per_page, endpoint=None, **kwargs):

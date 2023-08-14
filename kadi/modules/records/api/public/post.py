@@ -341,14 +341,14 @@ def finish_upload(record_id, upload_id):
 )
 @reqform(
     [
+        ("blob", {"type": "File", "required": True}),
         ("name", {"type": "String", "required": True}),
         ("size", {"type": "Integer", "required": True}),
-        ("blob", {"type": "File", "required": True}),
+        ("checksum", {"type": "String"}),
         ("description", {"type": "String"}),
         ("mimetype", {"type": "String"}),
-        ("checksum", {"type": "String"}),
-        ("storage_type", {"type": "String", "default": const.STORAGE_TYPE_LOCAL}),
         ("replace_file", {"type": "Boolean", "default": "false"}),
+        ("storage_type", {"type": "String", "default": const.STORAGE_TYPE_LOCAL}),
     ],
     description="The actual metadata and data of the file to upload.",
 )

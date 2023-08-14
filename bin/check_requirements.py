@@ -2,7 +2,6 @@
 import os
 import subprocess
 import sys
-from collections import OrderedDict
 
 import click
 
@@ -28,7 +27,7 @@ def _get_max_len(header, requirements, key=None):
 @click.command()
 def check_requirements():
     """Check all Python dependencies for updates."""
-    requirements = OrderedDict()
+    requirements = {}
 
     # Parse the requirement files to collect all directly specified dependencies.
     for filename, extra in REQUIREMENTS_FILES:

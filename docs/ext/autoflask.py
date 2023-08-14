@@ -46,7 +46,6 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 import itertools
 import re
-from collections import OrderedDict
 
 from docutils.parsers.rst import directives
 from flask import json
@@ -116,7 +115,7 @@ def _get_reqschema_fields(schema):
     }
     type_fallback = "Object"
 
-    fields_meta = OrderedDict()
+    fields_meta = {}
 
     for name, field in schema.fields.items():
         if not field.dump_only:
@@ -146,11 +145,12 @@ def _get_reqschema_fields(schema):
 
             fields_meta[name] = field_meta
 
-    sorted_by_name = sorted(fields_meta.items(), key=lambda field: field[0])
-
-    return OrderedDict(
-        sorted(sorted_by_name, key=lambda field: field[1]["required"], reverse=True)
+    sorted_fields = sorted(fields_meta.items(), key=lambda field: field[0])
+    sorted_fields = sorted(
+        sorted_fields, key=lambda field: field[1]["required"], reverse=True
     )
+
+    return dict(sorted_fields)
 
 
 def http_directive(method, paths, docstring, apidoc_meta):

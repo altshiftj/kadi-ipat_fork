@@ -15,7 +15,6 @@ import csv
 import tarfile
 import zipfile
 from base64 import b64encode
-from collections import OrderedDict
 from io import BytesIO
 
 import charset_normalizer
@@ -315,7 +314,7 @@ def _get_archive_preview(file):
         except tarfile.TarError:
             return None
 
-    entries = OrderedDict()
+    entries = {}
 
     for item in infolist:
         if isinstance(item, zipfile.ZipInfo):
@@ -343,7 +342,7 @@ def _get_archive_preview(file):
             if parent not in current_dir:
                 # Depending on how the archive was created, not all directories might be
                 # listed separately.
-                current_dir[parent] = {"is_dir": True, "children": OrderedDict()}
+                current_dir[parent] = {"is_dir": True, "children": {}}
 
             current_dir = current_dir[parent]["children"]
 
@@ -357,7 +356,7 @@ def _get_archive_preview(file):
         if not is_dir:
             current_dir[name]["size"] = size
         else:
-            current_dir[name]["children"] = OrderedDict()
+            current_dir[name]["children"] = {}
 
     return _archive_entries_to_list(entries)
 

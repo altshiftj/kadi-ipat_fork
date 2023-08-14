@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import warnings
-from collections import OrderedDict
 
 from flask import current_app
 
@@ -26,12 +25,11 @@ def get_plugin_preferences_configs():
     Uses the :func:`kadi.plugins.spec.kadi_get_preferences_config` plugin hook to
     collect all potential configurations.
 
-    :return: An ordered (by title) dictionary of plugin preferences configurations,
-        mapping the name of each plugin (as specificed in the plugin forms) to a
-        dictionary in the form as expected by
-        :func:`kadi.plugins.spec.kadi_get_preferences_config`.
+    :return: A dictionary of plugin preferences configurations, mapping the name of each
+        plugin (as specificed in the plugin forms) to a dictionary in the form expected
+        by :func:`kadi.plugins.spec.kadi_get_preferences_config`.
     """
-    results = OrderedDict()
+    results = {}
 
     try:
         preferences_configs = run_hook("kadi_get_preferences_config")

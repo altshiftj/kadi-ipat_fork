@@ -14,7 +14,6 @@
 import warnings
 from abc import ABC
 from abc import abstractmethod
-from collections import OrderedDict
 
 from flask import current_app
 from sqlalchemy.exc import IntegrityError
@@ -187,9 +186,9 @@ class BaseProvider(ABC):
 def init_auth_providers(app):
     """Initialize all authentication providers for use in the application.
 
-    Makes use of the ``AUTH_PROVIDERS`` specified in the application's configuration.
-    During initialization, the ``AUTH_PROVIDERS`` configuration will be modified to use
-    an ordered dictionary instead and will also include the following additional keys:
+    Updates the ``AUTH_PROVIDERS`` specified in the application's configuration with the
+    default values for each provider, wherever applicable, and includes the following
+    additional convenience entries:
 
     * ``"provider_class"``: A reference to the provider class.
     * ``"identity_class"``: A reference to the identity class.
@@ -198,9 +197,7 @@ def init_auth_providers(app):
     :param app: The application object.
     """
     auth_providers = app.config["AUTH_PROVIDERS"]
-
-    # Rebuild the configuration using an ordered dict including additional metadata.
-    app.config["AUTH_PROVIDERS"] = OrderedDict()
+    app.config["AUTH_PROVIDERS"] = {}
 
     for config in auth_providers:
         provider_type = config.get("type")

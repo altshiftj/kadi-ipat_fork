@@ -109,9 +109,9 @@ def edit_file_data(record_id, file_id, schema):
 @scopes_required("record.update")
 @reqform(
     [
+        ("blob", {"type": "File", "required": True}),
         ("index", {"type": "Integer", "required": True}),
         ("size", {"type": "Integer", "required": True}),
-        ("blob", {"type": "File", "required": True}),
         ("checksum", {"type": "String"}),
     ],
     description="The actual data and metadata of the chunk to upload. Indices start at"
