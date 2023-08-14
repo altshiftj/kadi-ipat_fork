@@ -14,12 +14,8 @@
 from flask import current_app
 from flask_login import current_user
 from markupsafe import Markup
-from pluggy import HookimplMarker
 
 from kadi.lib.forms import BaseConfigForm
-
-
-hookimpl = HookimplMarker("kadi")
 
 
 class PluginConfigForm(BaseConfigForm):

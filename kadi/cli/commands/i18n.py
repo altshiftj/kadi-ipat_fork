@@ -23,7 +23,7 @@ from kadi.cli.utils import echo_danger
 from kadi.cli.utils import echo_success
 from kadi.cli.utils import echo_warning
 from kadi.cli.utils import run_command
-from kadi.plugins.core import run_hook
+from kadi.lib.plugins.core import run_hook
 
 
 @kadi.group()

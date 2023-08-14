@@ -200,11 +200,13 @@ def kadi_get_licenses():
 def kadi_get_preferences_config():
     """Hook for collecting configuration needed for plugin-specific preferences.
 
-    Plugin preferences are shown in a separate tab on the user's preferences page. For
-    adding a custom preferences tab, a plugin has to return a dictionary containing a
-    title, form and a callable returning a template (so it can be rendered at runtime).
+    Plugin preferences are shown in a separate tab on the user's preferences page and
+    will be handled by the main application automatically. A plugin can retrieve them
+    later on using :func:`kadi.lib.config.core.get_user_config`.
 
-    The form needs to be an instance of a class derived from
+    For adding a custom preferences tab, a plugin has to return a dictionary containing
+    a title, form and a callable returning a template (so it can be rendered at
+    runtime). The form needs to be an instance of a class derived from
     :class:`.PluginConfigForm` containing the name of the plugin, while the template
     returned by the callable should only contain the rendering of the form fields, since
     the surrounding form element, including the CSRF input field and the submit button,

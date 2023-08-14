@@ -171,6 +171,15 @@ Permissions
 .. automodule:: kadi.lib.permissions.utils
     :members:
 
+Plugins
+-------
+
+.. automodule:: kadi.lib.plugins.core
+    :members:
+
+.. automodule:: kadi.lib.plugins.utils
+    :members:
+
 Publication
 -----------
 

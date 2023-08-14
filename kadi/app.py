@@ -53,6 +53,10 @@ from kadi.lib.oauth.utils import has_oauth2_providers
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.tasks import _apply_role_rules_task
 from kadi.lib.permissions.utils import get_object_roles
+from kadi.lib.plugins.core import run_hook
+from kadi.lib.plugins.core import template_hook
+from kadi.lib.plugins.utils import get_plugin_frontend_translations
+from kadi.lib.plugins.utils import get_plugin_scripts
 from kadi.lib.resources.tasks import _publish_resource_task
 from kadi.lib.revisions.core import setup_revisions
 from kadi.lib.search.core import SearchableMixin
@@ -73,10 +77,6 @@ from kadi.modules.records.tasks import _purge_record_task
 from kadi.modules.workflows.models import Workflow  # pylint: disable=unused-import
 from kadi.plugins import impl
 from kadi.plugins import spec
-from kadi.plugins.core import run_hook
-from kadi.plugins.core import template_hook
-from kadi.plugins.utils import get_plugin_frontend_translations
-from kadi.plugins.utils import get_plugin_scripts
 
 
 class Kadi(Flask):

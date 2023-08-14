@@ -25,9 +25,9 @@ from .models import OAuth2ServerAuthCode
 from kadi.ext.db import db
 from kadi.ext.oauth import oauth_registry
 from kadi.lib.exceptions import KadiDecryptionKeyError
+from kadi.lib.plugins.core import run_hook
 from kadi.lib.security import random_bytes
 from kadi.lib.utils import find_dict_in_list
-from kadi.plugins.core import run_hook
 
 
 def get_oauth2_client_token(name, user=None, refresh=False):

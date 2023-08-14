@@ -28,9 +28,9 @@ from .utils import UploadCanceledException
 from .utils import UploadStream
 from .utils import ZenodoForm
 from kadi.lib.conversion import markdown_to_html
-from kadi.lib.resources.utils import get_linked_resources
 from kadi.plugins import const
 from kadi.plugins import get_builtin_licenses
+from kadi.plugins import get_linked_resources
 from kadi.plugins import get_plugin_config
 from kadi.plugins import hookimpl
 from kadi.plugins import Record

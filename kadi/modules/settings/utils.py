@@ -15,8 +15,8 @@ import warnings
 
 from flask import current_app
 
-from kadi.plugins import PluginConfigForm
-from kadi.plugins.core import run_hook
+from kadi.lib.plugins.core import PluginConfigForm
+from kadi.lib.plugins.core import run_hook
 
 
 def get_plugin_preferences_configs():

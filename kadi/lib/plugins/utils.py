@@ -14,9 +14,9 @@
 from flask import current_app
 
 import kadi.lib.constants as const
+from .core import run_hook
 from kadi.ext.db import db
 from kadi.lib.utils import flatten_list
-from kadi.plugins.core import run_hook
 
 
 def signal_resource_change(resource, user=None, created=False):

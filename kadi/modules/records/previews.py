@@ -27,8 +27,8 @@ from PIL import Image
 
 import kadi.lib.constants as const
 from .files import open_file
+from kadi.lib.plugins.core import run_hook
 from kadi.lib.web import url_for
-from kadi.plugins.core import run_hook
 
 
 # Prefix of the (OpenXML based) MS office MIME types.

@@ -25,13 +25,13 @@ from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import NestedTransaction
 from kadi.lib.licenses.models import License
+from kadi.lib.plugins.utils import signal_resource_change
 from kadi.lib.resources.core import create_resource
 from kadi.lib.resources.core import delete_resource
 from kadi.lib.resources.core import purge_resource
 from kadi.lib.resources.core import restore_resource
 from kadi.lib.resources.core import update_resource
 from kadi.lib.revisions.core import create_revision
-from kadi.plugins.utils import signal_resource_change
 
 
 def create_record(
