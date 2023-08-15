@@ -105,8 +105,8 @@ def test_manage_users(client, dummy_user, user_session):
         response = client.post(
             endpoint,
             data={
-                "username": new_username,
                 "displayname": new_username,
+                "username": new_username,
                 "email": "test@test.com",
             },
         )

@@ -103,7 +103,7 @@ def validate_username(value):
     if not re.search("^[a-z0-9]([-_]?[a-z0-9]+)*$", value):
         raise KadiValidationError(
             _(
-                "Not a valid username, valid are alphanumeric characters with single"
+                "Not a valid username. Valid are alphanumeric characters with single"
                 " hyphens or underscores in between."
             )
         )

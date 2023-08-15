@@ -30,8 +30,8 @@
       <submission-form>
         {{ render_csrf() }}
 
-        <text-field :field="{{ form.username }}"></text-field>
         <text-field :field="{{ form.displayname }}"></text-field>
+        <text-field :field="{{ form.username }}"></text-field>
         <text-field :field="{{ form.email }}"></text-field>
         <password-field :field="{{ form.password }}" @input="password = $event">
           <password-strength :input="password"></password-strength>

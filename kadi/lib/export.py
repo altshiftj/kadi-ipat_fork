@@ -253,9 +253,7 @@ class RDFGraph(Graph):
         else:
             author_ref = URIRef(url_for("accounts.view_user", id=user_data["id"]))
 
-        identity_data = user_data["identity"]
-
         self.add((author_ref, RDF.type, SDO.Person))
-        self.add((author_ref, SDO.name, Literal(identity_data["displayname"])))
+        self.add((author_ref, SDO.name, Literal(user_data["displayname"])))
 
         return author_ref

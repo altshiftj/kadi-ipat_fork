@@ -74,10 +74,8 @@ def test_delete_user_image(dummy_image, dummy_user):
 def test_get_filtered_user_ids(dummy_user):
     """Test if users are filtered correctly."""
     assert not get_filtered_user_ids("test").all()
+    assert get_filtered_user_ids(dummy_user.displayname).one().id == dummy_user.id
     assert get_filtered_user_ids(dummy_user.identity.username).one().id == dummy_user.id
-    assert (
-        get_filtered_user_ids(dummy_user.identity.displayname).one().id == dummy_user.id
-    )
 
 
 def test_clean_users(dummy_user):

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-07-21 14:50+0200\n"
+"POT-Creation-Date: 2023-08-15 16:31+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -154,9 +154,6 @@ msgstr "Alle"
 
 msgid "All links"
 msgstr "Alle Links"
-
-msgid "Allowed are alphanumeric characters with single hyphens or underscores in between."
-msgstr "Erlaubt sind alphanumerische Zeichen mit einzelnen Bindestrichen oder Unterstrichen dazwischen."
 
 msgid "Also known as:"
 msgstr "Auch bekannt als:"
@@ -1345,8 +1342,8 @@ msgstr "Kein gültiger Identifier. Gültig sind alphanumerische Kleinbuchstaben,
 msgid "Not a valid license."
 msgstr "Keine gültige Lizenz."
 
-msgid "Not a valid username, valid are alphanumeric characters with single hyphens or underscores in between."
-msgstr "Kein gültiger Benutzername, gültig sind alphanumerische Zeichen mit einzelnen Bindestrichen oder Unterstrichen dazwischen."
+msgid "Not a valid username. Valid are alphanumeric characters with single hyphens or underscores in between."
+msgstr "Kein gültiger Benutzername. Gültig sind alphanumerische Zeichen mit einzelnen Bindestrichen oder Unterstrichen dazwischen."
 
 msgid "Not publicly visible."
 msgstr "Nicht öffentlich sichtbar."
@@ -1906,6 +1903,9 @@ msgstr "Die Applikation %(client)s, die von %(user)s erstellt wurde, beantragt d
 msgid "The default expiration date is %(num)d weeks."
 msgstr "Das standardmäßige Ablaufdatum beträgt %(num)d Wochen."
 
+msgid "The display name may be changed later on."
+msgstr "Der Anzeigename kann zu einem späteren Zeitpunkt geändert werden."
+
 #, python-format
 msgid "The first two items at the top right of the navigation bar right also provide quick access to create new resources and search for existing ones. The two dropdown menus on the far right can be used to quickly navigate to various informational pages and to access the current user's profile page, including their created and deleted resources (see also %(users_a_open)sUsers%(a_close)s). Furthermore, the latter makes it possible to access the %(settings_a_open)sSettings%(a_close)s and to log out."
 msgstr "Die ersten beiden Elemente oben rechts in der Navigationsleiste bieten außerdem einen schnellen Zugriff auf die Erstellung neuer und die Suche nach vorhandenen Ressourcen. Die beiden Dropdown-Menüs ganz rechts dienen der schnellen Navigation zu verschiedenen Informationsseiten und dem Zugriff auf die Profilseite des aktuellen Benutzers, einschließlich seiner erstellten und gelöschten Ressourcen (siehe auch %(users_a_open)sBenutzer%(a_close)s). Letzteres ermöglicht außerdem den Zugriff auf die %(settings_a_open)sEinstellungen%(a_close)s und den Logout."
@@ -1950,6 +1950,9 @@ msgstr "In den Einstellungen kann alles verwaltet werden, was nicht direkt mit d
 #, python-format
 msgid "The structure of the exported RO-Crate follows the %(a_open)sELN file format specification%(a_close)s that is currently under development. Note that the preview is limited to the %(em_open)sro-crate-metadata.json%(em_close)s file of the RO-Crate."
 msgstr "Die Struktur des exportierten RO-Crates folgt der %(a_open)sELN-Datenformat-Spezifikation%(a_close)s, die sich derzeit in der Entwicklung befindet. Beachten Sie, dass die Vorschau auf die %(em_open)sro-crate-metadata.json%(em_close)s-Datei des RO-Crates beschränkt ist."
+
+msgid "The username needs to be unique and cannot be changed later on. Valid are alphanumeric characters with single hyphens or underscores in between."
+msgstr "Der Benutzername muss eindeutig sein und kann später nicht mehr geändert werden. Erlaubt sind alphanumerische Zeichen mit einzelnen Bindestrichen oder Unterstrichen dazwischen."
 
 msgid "There are various possible ways to log in to Kadi4Mat. Each Kadi4Mat instance may have one or more authentication providers registered, which are briefly described below."
 msgstr "Es gibt verschiedene Möglichkeiten, sich in Kadi4Mat anzumelden. Jede Kadi4Mat-Instanz kann einen oder mehrere Authentifizierungs-Provider registriert haben, die im Folgenden kurz beschrieben werden."

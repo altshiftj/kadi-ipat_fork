@@ -71,9 +71,9 @@ class LocalProvider(BaseProvider):
     def register(
         cls,
         *,
+        displayname,
         username,
         email,
-        displayname,
         password,
         system_role=None,
         apply_role_rules=True,
@@ -83,9 +83,9 @@ class LocalProvider(BaseProvider):
 
         Note that this function may issue a database commit or rollback.
 
+        :param displayname: The user's display name.
         :param username: The user's unique name.
         :param email: The user's email address.
-        :param displayname: The user's display name.
         :param password: The user's password.
         :param system_role: (optional) The user's system role. Defaults to ``"member"``.
         :param apply_role_rules: (optional) Flag indicating whether to apply all
@@ -107,12 +107,12 @@ class LocalProvider(BaseProvider):
 
         return cls.create_identity(
             identity_model=LocalIdentity,
+            displayname=displayname,
             system_role=system_role,
             activate_user=activate_user,
             apply_role_rules=apply_role_rules,
             username=username,
             email=email,
-            displayname=displayname,
             password=password,
         )
 

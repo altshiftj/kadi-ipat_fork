@@ -32,8 +32,6 @@ class IdentitySchema(KadiSchema):
 
     type = fields.String(dump_only=True, data_key="identity_type")
 
-    displayname = fields.String(dump_only=True)
-
     username = fields.String(dump_only=True)
 
     identity_name = fields.Method("_get_identity_name")
@@ -88,15 +86,17 @@ class UserSchema(KadiSchema):
 
     id = fields.Integer(required=True)
 
-    orcid = fields.String(dump_only=True)
+    displayname = fields.String(dump_only=True)
 
-    is_sysadmin = fields.Bool(dump_only=True)
+    orcid = fields.String(dump_only=True)
 
     state = fields.String(dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
 
     identity = fields.Nested(IdentitySchema, dump_only=True)
+
+    is_sysadmin = fields.Bool(dump_only=True)
 
     system_role = fields.Method("_get_system_role")
 

@@ -38,8 +38,8 @@ def create():
         echo_danger("The local provider is not registered in the application.")
         sys.exit(1)
 
-    username_field = "username"
     displayname_field = "displayname"
+    username_field = "username"
     email_field = "email"
 
     username = click.prompt(username_field.capitalize())
@@ -49,8 +49,8 @@ def create():
     form = NewUserForm(
         meta={"csrf": False},
         data={
-            username_field: username,
             displayname_field: displayname,
+            username_field: username,
             email_field: email,
         },
     )
@@ -62,15 +62,15 @@ def create():
 
         sys.exit(1)
 
-    echo(f"\n{username_field.capitalize():12s}{form.username.data}")
-    echo(f"{displayname_field.capitalize():12s}{form.displayname.data}")
+    echo(f"\n{displayname_field.capitalize():12s}{form.displayname.data}")
+    echo(f"{username_field.capitalize():12s}{form.username.data}")
     echo(f"{email_field.capitalize():12s}{form.email.data}")
 
     if click.confirm("Do you want to create this user?"):
         password = random_alnum()
         identity = LocalProvider.register(
-            username=form.username.data,
             displayname=form.displayname.data,
+            username=form.username.data,
             email=form.email.data,
             password=password,
         )

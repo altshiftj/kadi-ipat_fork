@@ -161,7 +161,7 @@ class RecordPDF(PDF):
             self.write(txt="{} ".format(_("Created by")))
             self.set_font(style="B")
             self.write(
-                txt=self.record.creator.identity.displayname,
+                txt=self.record.creator.displayname,
                 link=url_for("accounts.view_user", id=self.record.creator.id),
             )
             self.ln(h=self.font_size + 3)
@@ -786,7 +786,7 @@ class RecordROCrate(ROCrate):
         author_entity = {
             "@id": author_id,
             "@type": "Person",
-            "name": user_data["identity"]["displayname"],
+            "name": user_data["displayname"],
         }
         self.root_graph.append(author_entity)
 

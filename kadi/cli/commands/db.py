@@ -239,9 +239,9 @@ def _counting(func):
 
 def _create_user(username, system_role, is_sysadmin=False):
     user = LocalProvider.register(
+        displayname=username.capitalize(),
         username=username,
         email=f"{username}@example.com",
-        displayname=username.capitalize(),
         password=username,
         system_role=system_role,
         apply_role_rules=False,

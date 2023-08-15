@@ -22,6 +22,7 @@ from wtforms.validators import Optional
 from wtforms.validators import ValidationError
 
 from .models import LocalIdentity
+from .models import User
 from .providers.shib import ShibProvider
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
@@ -88,6 +89,16 @@ class ShibLoginForm(KadiForm):
 class NewUserForm(KadiForm):
     """A form for use in creating new local users."""
 
+    displayname = StringField(
+        _l("Display name"),
+        filters=[normalize],
+        validators=[
+            DataRequired(),
+            Length(max=User.Meta.check_constraints["displayname"]["length"]["max"]),
+        ],
+        description=_l("The display name may be changed later on."),
+    )
+
     username = StringField(
         _l("Username"),
         filters=[lower, strip],
@@ -99,23 +110,10 @@ class NewUserForm(KadiForm):
             ),
             _validate_username,
         ],
-        description=(
-            _l(
-                "Allowed are alphanumeric characters with single hyphens or underscores"
-                " in between."
-            )
+        description=_l(
+            "The username needs to be unique and cannot be changed later on. Valid are"
+            " alphanumeric characters with single hyphens or underscores in between."
         ),
-    )
-
-    displayname = StringField(
-        _l("Display name"),
-        filters=[normalize],
-        validators=[
-            DataRequired(),
-            Length(
-                max=LocalIdentity.Meta.check_constraints["displayname"]["length"]["max"]
-            ),
-        ],
     )
 
     email = StringField(

@@ -28,7 +28,7 @@
         {% trans %}You are currently logged in as{% endtrans %}
         <identity-popover :user="{{ json_user(current_user) }}">
           <template #default="props">
-            <strong class="text-white">{$ props.user.identity.displayname | truncate(50) $}</strong>
+            <strong class="text-white">{$ props.user.displayname | truncate(50) $}</strong>
           </template>
         </identity-popover>.
       </div>

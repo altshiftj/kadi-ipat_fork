@@ -4,7 +4,10 @@
 
 **Changes**
 
-* Excluded additional user/identity information when exporting resources.
+* Excluded additional user and identity information when exporting resources.
+* Moved the displayname attribute of users from their identity to the user
+  itself, which mainly affects the user information returned via the API as
+  well as the JSON exports.
 
 ## 0.39.3 (2023-07-28)
 

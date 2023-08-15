@@ -142,8 +142,8 @@ def test_register(monkeypatch, enforce_legals, accept_legals, client):
         response = client.post(
             endpoint,
             data={
-                "username": username,
                 "displayname": username,
+                "username": username,
                 "email": "test@example.com",
                 "password": "test1234",
                 "password2": "test1234",

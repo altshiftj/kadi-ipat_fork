@@ -88,6 +88,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
         """See :class:`.BaseTimestampMixin`."""
 
         check_constraints = {
+            "displayname": {"length": {"max": 150}},
             "orcid": {"length": {"max": 19}},
             "about": {"length": {"max": 10_000}},
             "state": {"values": UserState.__values__},
@@ -106,8 +107,11 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     """The ID of the user, auto incremented."""
 
-    email_is_private = db.Column(db.Boolean, default=True, nullable=False)
-    """Flag indicating whether a user's email address is private for other users."""
+    displayname = db.Column(db.Text, nullable=False)
+    """The display name of the user.
+
+    Restricted to a maximum length of 150 characters.
+    """
 
     orcid = db.Column(db.Text, nullable=True)
     """The optional ORCID iD of the user.
@@ -128,8 +132,8 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     stored.
     """
 
-    new_user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
-    """Points to a new user ID when the user was merged with another one."""
+    email_is_private = db.Column(db.Boolean, default=True, nullable=False)
+    """Flag indicating whether a user's email addresses are private for other users."""
 
     latest_identity_id = db.Column(db.Integer, nullable=True)
     """Points to the ID of the latest identity the user logged in with."""
@@ -139,6 +143,9 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
 
     legals_accepted = db.Column(UTCDateTime, nullable=True)
     """Flag indicating if and when a user accepted the legal notices, if configured."""
+
+    new_user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
+    """Points to a new user ID when the user was merged with another one."""
 
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the user.
@@ -294,13 +301,14 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
         return False
 
     @classmethod
-    def create(cls, state=UserState.ACTIVE):
+    def create(cls, *, displayname, state=UserState.ACTIVE):
         """Create a new user and add it to the database session.
 
+        :param displayname: The display name of the user.
         :param state: (optional) The state of the user.
         :return: The new :class:`User` object.
         """
-        user = cls(state=state)
+        user = cls(displayname=displayname, state=state)
         db.session.add(user)
 
         return user
@@ -340,8 +348,8 @@ class Identity(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """Model to represent base identities.
 
     This model uses its :attr:`type` column to specify different types of identities.
-    Each specific identity (i.e. each subclass of this model) needs at least a unique
-    ``username``, a ``displayname`` and an ``email`` column.
+    Each specific identity, i.e. each subclass of this model, needs at least a unique
+    ``username`` and an ``email`` column.
     """
 
     class Meta:
@@ -409,7 +417,6 @@ class LocalIdentity(Identity):
         check_constraints = {
             "username": {"length": {"min": 3, "max": 50}},
             "email": {"length": {"max": 256}},
-            "displayname": {"length": {"max": 150}},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
@@ -432,12 +439,6 @@ class LocalIdentity(Identity):
     """The email address of the identity.
 
     Restricted to a maximum length of 256 characters.
-    """
-
-    displayname = db.Column(db.Text, nullable=False)
-    """The display name of the identity.
-
-    Restricted to a maximum length of 150 characters.
     """
 
     password_hash = db.Column(db.Text, nullable=False)
@@ -486,20 +487,17 @@ class LocalIdentity(Identity):
         return cls._decode_token(token, "password_reset")
 
     @classmethod
-    def create(cls, *, user, username, email, displayname, password):
+    def create(cls, *, user, username, email, password):
         """Create a new local identity and add it to the database session.
 
         :param user: The user the identity should belong to.
         :param username: The identity's unique username.
         :param email: The identity's email.
-        :param displayname: The identity's display name.
         :param password: The identity's password, which will be hashed securely before
             persisting.
         :return: The new :class:`LocalIdentity` object.
         """
-        local_identity = cls(
-            user=user, username=username, email=email, displayname=displayname
-        )
+        local_identity = cls(user=user, username=username, email=email)
 
         local_identity.set_password(password)
         db.session.add(local_identity)
@@ -568,14 +566,7 @@ class LDAPIdentity(Identity):
         identity_type = {"type": const.AUTH_PROVIDER_TYPE_LDAP, "name": "LDAP"}
         """The type and full name of the identity."""
 
-        check_constraints = {
-            "displayname": {"length": {"max": 150}},
-        }
-        """See :func:`kadi.lib.db.generate_check_constraints`."""
-
     __tablename__ = "ldap_identity"
-
-    __table_args__ = generate_check_constraints(Meta.check_constraints)
 
     __mapper_args__ = {"polymorphic_identity": Meta.identity_type["type"]}
 
@@ -588,25 +579,16 @@ class LDAPIdentity(Identity):
     email = db.Column(db.Text, nullable=False)
     """The email address of the identity."""
 
-    displayname = db.Column(db.Text, nullable=False)
-    """The display name of the identity.
-
-    Restricted to a maximum length of 150 characters.
-    """
-
     @classmethod
-    def create(cls, *, user, username, email, displayname):
+    def create(cls, *, user, username, email):
         """Create a new LDAP identity and add it to the database session.
 
         :param user: The user the identity should belong to.
         :param username: The identity's unique username.
         :param email: The identity's email.
-        :param displayname: The identity's display name.
         :return: The new :class:`LDAPIdentity` object.
         """
-        ldap_identity = cls(
-            user=user, username=username, email=email, displayname=displayname
-        )
+        ldap_identity = cls(user=user, username=username, email=email)
         db.session.add(ldap_identity)
 
         return ldap_identity
@@ -624,14 +606,7 @@ class ShibIdentity(Identity):
         identity_type = {"type": const.AUTH_PROVIDER_TYPE_SHIB, "name": "Shibboleth"}
         """The type and full name of the identity."""
 
-        check_constraints = {
-            "displayname": {"length": {"max": 150}},
-        }
-        """See :func:`kadi.lib.db.generate_check_constraints`."""
-
     __tablename__ = "shib_identity"
-
-    __table_args__ = generate_check_constraints(Meta.check_constraints)
 
     __mapper_args__ = {"polymorphic_identity": Meta.identity_type["type"]}
 
@@ -644,25 +619,16 @@ class ShibIdentity(Identity):
     email = db.Column(db.Text, nullable=False)
     """The email address of the identity."""
 
-    displayname = db.Column(db.Text, nullable=False)
-    """The display name of the identity.
-
-    Restricted to a maximum length of 150 characters.
-    """
-
     @classmethod
-    def create(cls, *, user, username, email, displayname):
+    def create(cls, *, user, username, email):
         """Create a new Shibboleth identity and add it to the database session.
 
         :param user: The user the identity should belong to.
         :param username: The identity's unique username.
         :param email: The identity's email.
-        :param displayname: The identity's display name.
         :return: The new :class:`ShibIdentity` object.
         """
-        shib_identity = cls(
-            user=user, username=username, email=email, displayname=displayname
-        )
+        shib_identity = cls(user=user, username=username, email=email)
         db.session.add(shib_identity)
 
         return shib_identity

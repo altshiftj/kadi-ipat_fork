@@ -135,14 +135,14 @@ through |kadi|. Email addresses of LDAP accounts are confirmed by default.
         "bind_user": None,
         # The password of the "bind_user".
         "bind_pw": None,
-        # The LDAP attribute name to use for the (unique) username, e.g. "uid" or
-        # "sAMAccountName". Will also be used for the display name as fallback.
+        # The LDAP attribute name to use for the (unique) username of the user, e.g.
+        # "uid" or "sAMAccountName". Will also be used for the display name as fallback.
         "username_attr": "uid",
-        # The LDAP attribute name to use for the email.
+        # The LDAP attribute name to use for the email of the user.
         "email_attr": "mail",
-        # The LDAP attribute name to use for the display name. If "firstname_attr" and
-        # "lastname_attr" have been specified, these two attributes will take
-        # precedence.
+        # The LDAP attribute name to use for the display name of the user. If
+        # "firstname_attr" and "lastname_attr" have been specified, these two attributes
+        # will take precedence.
         "displayname_attr": "displayName",
         # The LDAP attribute name to use for the first name of the display name instead
         # of "displayname_attr", e.g. "givenName". Must be used together with
@@ -239,15 +239,16 @@ organizations, such as the `DFN-AAI <https://doku.tid.dfn.de>`__ or the `SWITCHa
         # The Shibboleth meta attribute name to extract the support email address of the
         # current IdP from.
         "idp_support_contact_attr": "Meta-supportContact",
-        # The Shibboleth attribute name to use for the (unique) username, which should
-        # correspond to the attribute used to extract the "eduPersonPrincipalName". This
-        # name specifies a (generally) human-friendly username, which is combined with a
-        # scope value in the form of "<username>@<scope>", making it unique. Will also
-        # be used for the display name as fallback.
+        # The Shibboleth attribute name to use for the (unique) username of the user,
+        # which should correspond to the attribute used to extract the
+        # "eduPersonPrincipalName". This name specifies a (generally) human-friendly
+        # username, which is combined with an IdP-specific scope value in the form of
+        # "<username>@<scope>", making it unique. Will also be used for the display name
+        # as fallback.
         "username_attr": "eppn",
-        # The Shibboleth attribute name to use for the email.
+        # The Shibboleth attribute name to use for the email of the user.
         "email_attr": "mail",
-        # The Shibboleth attribute name to use for the display name.
+        # The Shibboleth attribute name to use for the display name of the user.
         "displayname_attr": "displayName",
         # The Shibboleth attribute name to use for the first name. Only used if no
         # display name could be found, in combination with "lastname_attr".

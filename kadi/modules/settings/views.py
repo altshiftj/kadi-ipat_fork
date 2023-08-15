@@ -75,9 +75,9 @@ def edit_profile(qparams):
                 return redirect(url_for("settings.edit_profile"))
 
         elif form.validate():
-            # User attributes are always editable.
             update_object(
                 current_user,
+                displayname=form.displayname.data,
                 email_is_private=not form.show_email.data,
                 orcid=form.orcid.data,
                 about=form.about.data,
@@ -87,9 +87,6 @@ def edit_profile(qparams):
                 delete_user_image(current_user)
             elif form.image.data:
                 save_user_image(current_user, request.files[form.image.name])
-
-            # Currently, the display name is always editable.
-            identity.displayname = form.displayname.data
 
             # Currently, only emails of local accounts are editable and possibly need to
             # be (re-)confirmed after changing them.

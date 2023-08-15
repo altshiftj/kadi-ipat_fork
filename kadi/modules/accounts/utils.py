@@ -28,6 +28,7 @@ from kadi.lib.db import escape_like
 from kadi.lib.storage.misc import delete_thumbnail
 from kadi.lib.storage.misc import save_as_thumbnail
 from kadi.lib.utils import compact_json
+from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import url_for
 
 
@@ -114,29 +115,37 @@ def json_user(user):
 def get_filtered_user_ids(filter_term):
     """Get all IDs of users filtered by the given term.
 
-    Convenience function to filter users based on their identities. Note that users with
-    multiple identities are only returned once and merged users are always excluded, as
-    they do not have any identities anymore.
+    Convenience function to filter users based on their displayname and username of
+    their latest identity.
 
-    :param filter_term: A (case insensitive) term to filter the users by their username
-        or display name.
+    :param filter_term: A (case insensitive) term to filter the users by their display
+        name or username.
     :return: The filtered user IDs as query.
     """
     filter_term = escape_like(filter_term)
-    identity_queries = []
+    user_queries = []
 
-    for provider_config in current_app.config["AUTH_PROVIDERS"].values():
-        model = provider_config["identity_class"]
-        identities_query = model.query.filter(
-            db.or_(
-                model.displayname.ilike(f"%{filter_term}%"),
-                model.username.ilike(f"%{filter_term}%"),
-            ),
-        ).with_entities(model.user_id.label("id"))
+    # Always consider all authentication provider types, not just the currently active
+    # ones.
+    for provider_type in const.AUTH_PROVIDER_TYPES.values():
+        identity_class = get_class_by_name(provider_type["identity"])
 
-        identity_queries.append(identities_query)
+        user_query = (
+            User.query.join(
+                identity_class, identity_class.id == User.latest_identity_id
+            )
+            .filter(
+                db.or_(
+                    User.displayname.ilike(f"%{filter_term}%"),
+                    identity_class.username.ilike(f"%{filter_term}%"),
+                ),
+            )
+            .with_entities(User.id)
+        )
 
-    return identity_queries[0].union(*identity_queries[1:])
+        user_queries.append(user_query)
+
+    return user_queries[0].union(*user_queries[1:])
 
 
 def clean_users(inside_task=False):

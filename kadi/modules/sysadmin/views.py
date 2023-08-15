@@ -167,6 +167,7 @@ def manage_users():
     local_provider_registered = LocalProvider.is_registered()
 
     form = NewUserForm()
+    form.displayname.description = form.username.description = ""
 
     if request.method == "POST" and local_provider_registered:
         if form.validate():
@@ -174,9 +175,9 @@ def manage_users():
             new_password = random_alnum()
 
             if LocalProvider.register(
+                displayname=form.displayname.data,
                 username=new_username,
                 email=form.email.data,
-                displayname=form.displayname.data,
                 password=new_password,
             ):
                 flash_success(_("User created successfully."))

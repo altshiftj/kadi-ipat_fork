@@ -36,7 +36,7 @@ def send_email_confirmation_mail(identity, email=None):
 
     message = render_template(
         "mails/email_confirmation.txt",
-        displayname=identity.displayname,
+        displayname=identity.user.displayname,
         token=token,
         expires_in=expires_in,
     )
@@ -62,7 +62,7 @@ def send_password_reset_mail(identity):
 
     message = render_template(
         "mails/password_reset.txt",
-        displayname=identity.displayname,
+        displayname=identity.user.displayname,
         token=token,
         expires_in=expires_in,
     )
@@ -83,9 +83,7 @@ def send_test_mail(user):
     :param user: The user to send the test email to.
     :return: See :func:`kadi.lib.mails.tasks.start_send_mail_task`.
     """
-    message = render_template(
-        "mails/test_email.txt", displayname=user.identity.displayname
-    )
+    message = render_template("mails/test_email.txt", displayname=user.displayname)
     subject_header = current_app.config["MAIL_SUBJECT_HEADER"]
 
     return start_send_mail_task(

@@ -16,14 +16,12 @@
 
 {% block title %}
   {% if title %}{{ title }} &middot;{% endif %}
-  {{ user.identity.displayname | truncate(50) }} &middot;
+  {{ user.displayname | truncate(50) }} &middot;
   {% trans %}Users{% endtrans %} &middot;
   Kadi4Mat
 {% endblock %}
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "snippets/breadcrumb.html",
-             url=url_for("accounts.view_user", id=user.id),
-             title=user.identity.displayname %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("accounts.view_user", id=user.id), title=user.displayname %}
 {% endblock %}

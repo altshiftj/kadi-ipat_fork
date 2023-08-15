@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-07-21 14:50+0200\n"
+"POT-Creation-Date: 2023-08-15 16:31+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -152,9 +152,6 @@ msgid "All"
 msgstr ""
 
 msgid "All links"
-msgstr ""
-
-msgid "Allowed are alphanumeric characters with single hyphens or underscores in between."
 msgstr ""
 
 msgid "Also known as:"
@@ -1333,7 +1330,7 @@ msgstr ""
 msgid "Not a valid license."
 msgstr ""
 
-msgid "Not a valid username, valid are alphanumeric characters with single hyphens or underscores in between."
+msgid "Not a valid username. Valid are alphanumeric characters with single hyphens or underscores in between."
 msgstr ""
 
 msgid "Not publicly visible."
@@ -1894,6 +1891,9 @@ msgstr ""
 msgid "The default expiration date is %(num)d weeks."
 msgstr ""
 
+msgid "The display name may be changed later on."
+msgstr ""
+
 #, python-format
 msgid "The first two items at the top right of the navigation bar right also provide quick access to create new resources and search for existing ones. The two dropdown menus on the far right can be used to quickly navigate to various informational pages and to access the current user's profile page, including their created and deleted resources (see also %(users_a_open)sUsers%(a_close)s). Furthermore, the latter makes it possible to access the %(settings_a_open)sSettings%(a_close)s and to log out."
 msgstr ""
@@ -1937,6 +1937,9 @@ msgstr ""
 
 #, python-format
 msgid "The structure of the exported RO-Crate follows the %(a_open)sELN file format specification%(a_close)s that is currently under development. Note that the preview is limited to the %(em_open)sro-crate-metadata.json%(em_close)s file of the RO-Crate."
+msgstr ""
+
+msgid "The username needs to be unique and cannot be changed later on. Valid are alphanumeric characters with single hyphens or underscores in between."
 msgstr ""
 
 msgid "There are various possible ways to log in to Kadi4Mat. Each Kadi4Mat instance may have one or more authentication providers registered, which are briefly described below."

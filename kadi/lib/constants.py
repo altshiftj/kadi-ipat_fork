@@ -82,12 +82,10 @@ ENV_TESTING = "testing"
 # Common user attributes that are excluded in all resource and export types where they
 # are relevant.
 EXPORT_EXCLUDE_USER_ATTRS = [
+    "creator.state",
+    "creator.created_at",
+    "creator.identity",
     "creator.is_sysadmin",
-    "creator.identity.type",
-    "creator.identity.username",
-    "creator.identity.identity_name",
-    "creator.identity.email",
-    "creator.identity.email_confirmed",
     "creator.system_role",
     "creator._links",
     "creator._actions",

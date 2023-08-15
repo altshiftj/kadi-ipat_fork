@@ -188,170 +188,6 @@ def download_stream(
     return current_app.response_class(data, mimetype=mimetype, headers=headers)
 
 
-def get_apidoc_meta(func):
-    """Get the API documentation meta dictionary of a view function.
-
-    If not present yet, a corresponding dictionary will be created first as an attribute
-    of the given view function.
-
-    :param func: The view function.
-    :return: The newly created or existing meta dictionary.
-    """
-    if not hasattr(func, const.APIDOC_META_ATTR):
-        setattr(func, const.APIDOC_META_ATTR, {})
-
-    return getattr(func, const.APIDOC_META_ATTR)
-
-
-def paginated(page_max=None, per_page_max=100):
-    """Decorator to parse paginated query parameters.
-
-    Convenience decorator to get and parse the query parameters ``"page"`` and
-    ``"per_page"`` from the current request. The former defaults to 1 while the latter
-    defaults to 10 if no valid integer values were found. Both parameters will be
-    injected into the decorated function as keyword arguments ``page`` and ``per_page``.
-
-    The query parameters are also used when generating the API documentation.
-
-    :param page_max: (optional) The maximum possible value of the ``"page"`` parameter.
-    :param per_page_max: (optional) The maximum possible value of the ``"per_page"``
-        parameter.
-    """
-
-    def decorator(func):
-        apidoc_meta = get_apidoc_meta(func)
-        apidoc_meta[const.APIDOC_PAGINATION_KEY] = {
-            "page_max": page_max,
-            "per_page_max": per_page_max,
-        }
-
-        @wraps(func)
-        def wrapper(*args, **kwargs):
-            page = request.args.get("page", 1, type=int)
-            page = max(page, 1)
-
-            if page_max is not None:
-                page = min(page, page_max)
-
-            per_page = request.args.get("per_page", 10, type=int)
-            per_page = min(max(per_page, 1), per_page_max)
-
-            kwargs["page"] = page
-            kwargs["per_page"] = per_page
-
-            return func(*args, **kwargs)
-
-        return wrapper
-
-    # Decoration without parentheses.
-    if callable(page_max) and per_page_max == 100:
-        return paginated()(page_max)
-
-    return decorator
-
-
-def qparam(
-    name,
-    location=None,
-    multiple=False,
-    default="",
-    parse=None,
-    description="",
-):
-    """Decorator to parse a query parameter.
-
-    Convenience decorator to retrieve and parse a specified query parameter from the
-    current request. The decorator can be applied multiple times. Each parameter will be
-    injected into the decorated function as part a dictionary inside the keyword
-    argument ``qparams``. The dictionary maps each given parameter name to its
-    respective value.
-
-    The query parameter is also used when generating the API documentation.
-
-    :param name: The name of both the query parameter and the dictionary key that is
-        injected into the decorated function.
-    :param location: (optional) The name of the query parameter to use instead of
-        ``name``.
-    :param multiple: (optional) Flag indicating whether the query parameter can be
-        specified multiple times and should be retrieved as list value.
-    :param default: (optional) The default value or a callable returning a default value
-        to use in case the query parameter is missing and ``multiple`` is ``False``,
-        otherwise the default value will always be an empty list.
-    :param parse: (optional) A callable or list of callables to parse the parameter
-        value if it is not missing. Each callable must take and return a single
-        parameter value. If parsing fails with a ``ValueError``, the default value is
-        taken instead if ``multiple`` is ``False``, otherwise each invalid value is
-        removed from the resulting list.
-    :param description: (optional) A description of the query parameter, which is only
-        used when generating the API documentation. Supports reST syntax.
-    """
-    location = location if location is not None else name
-    parse = parse if parse is not None else []
-    parse = as_list(parse)
-
-    def decorator(func):
-        # If a callable was provided, it needs to be evaluated each time.
-        def _get_default_value(default):
-            return default if not callable(default) else default()
-
-        apidoc_meta = get_apidoc_meta(func)
-
-        qparam_meta = apidoc_meta.get(const.APIDOC_QPARAMS_KEY, OrderedDict())
-        qparam_meta[location] = {
-            "multiple": multiple,
-            "default": _get_default_value(default),
-            "description": description,
-        }
-        qparam_meta.move_to_end(location, last=False)
-
-        if const.APIDOC_QPARAMS_KEY not in apidoc_meta:
-            apidoc_meta[const.APIDOC_QPARAMS_KEY] = qparam_meta
-
-        @wraps(func)
-        def wrapper(*args, **kwargs):
-            parse_value = True
-
-            if multiple:
-                value = request.args.getlist(location)
-            else:
-                if location in request.args:
-                    value = request.args.get(location)
-                else:
-                    value = _get_default_value(default)
-                    # Skip parsing in case we fall back to the default value.
-                    parse_value = False
-
-            if parse_value:
-                for parse_func in parse:
-                    if multiple:
-                        values = []
-
-                        for _value in value:
-                            try:
-                                values.append(parse_func(_value))
-                            except ValueError:
-                                pass
-
-                        value = values
-                    else:
-                        try:
-                            value = parse_func(value)
-                        except ValueError:
-                            value = _get_default_value(default)
-                            break
-
-            if "qparams" in kwargs:
-                kwargs["qparams"][name] = value
-            else:
-                kwargs["qparams"] = {name: value}
-
-            return func(*args, **kwargs)
-
-        return wrapper
-
-    return decorator
-
-
 def url_for(endpoint, _ignore_version=False, **values):
     r"""Generate an URL based on a given endpoint.
 
@@ -481,3 +317,167 @@ def html_error_response(status_code, message=None, description=None):
         description=description,
     )
     return current_app.response_class(response=template, status=status_code)
+
+
+def get_apidoc_meta(func):
+    """Get the API documentation meta dictionary of a view function.
+
+    If not present yet, a corresponding dictionary will be created first as an attribute
+    of the given view function.
+
+    :param func: The view function.
+    :return: The newly created or existing meta dictionary.
+    """
+    if not hasattr(func, const.APIDOC_META_ATTR):
+        setattr(func, const.APIDOC_META_ATTR, {})
+
+    return getattr(func, const.APIDOC_META_ATTR)
+
+
+def qparam(
+    name,
+    location=None,
+    multiple=False,
+    default="",
+    parse=None,
+    description="",
+):
+    """Decorator to parse a query parameter.
+
+    Convenience decorator to retrieve and parse a specified query parameter from the
+    current request. The decorator can be applied multiple times. Each parameter will be
+    injected into the decorated function as part a dictionary inside the keyword
+    argument ``qparams``. The dictionary maps each given parameter name to its
+    respective value.
+
+    The query parameter is also used when generating the API documentation.
+
+    :param name: The name of both the query parameter and the dictionary key that is
+        injected into the decorated function.
+    :param location: (optional) The name of the query parameter to use instead of
+        ``name``.
+    :param multiple: (optional) Flag indicating whether the query parameter can be
+        specified multiple times and should be retrieved as list value.
+    :param default: (optional) The default value or a callable returning a default value
+        to use in case the query parameter is missing and ``multiple`` is ``False``,
+        otherwise the default value will always be an empty list.
+    :param parse: (optional) A callable or list of callables to parse the parameter
+        value if it is not missing. Each callable must take and return a single
+        parameter value. If parsing fails with a ``ValueError``, the default value is
+        taken instead if ``multiple`` is ``False``, otherwise each invalid value is
+        removed from the resulting list.
+    :param description: (optional) A description of the query parameter, which is only
+        used when generating the API documentation. Supports reST syntax.
+    """
+    location = location if location is not None else name
+    parse = parse if parse is not None else []
+    parse = as_list(parse)
+
+    def decorator(func):
+        # If a callable was provided, it needs to be evaluated each time.
+        def _get_default_value(default):
+            return default if not callable(default) else default()
+
+        apidoc_meta = get_apidoc_meta(func)
+
+        qparam_meta = apidoc_meta.get(const.APIDOC_QPARAMS_KEY, OrderedDict())
+        qparam_meta[location] = {
+            "multiple": multiple,
+            "default": _get_default_value(default),
+            "description": description,
+        }
+        qparam_meta.move_to_end(location, last=False)
+
+        if const.APIDOC_QPARAMS_KEY not in apidoc_meta:
+            apidoc_meta[const.APIDOC_QPARAMS_KEY] = qparam_meta
+
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            parse_value = True
+
+            if multiple:
+                value = request.args.getlist(location)
+            else:
+                if location in request.args:
+                    value = request.args.get(location)
+                else:
+                    value = _get_default_value(default)
+                    # Skip parsing in case we fall back to the default value.
+                    parse_value = False
+
+            if parse_value:
+                for parse_func in parse:
+                    if multiple:
+                        values = []
+
+                        for _value in value:
+                            try:
+                                values.append(parse_func(_value))
+                            except ValueError:
+                                pass
+
+                        value = values
+                    else:
+                        try:
+                            value = parse_func(value)
+                        except ValueError:
+                            value = _get_default_value(default)
+                            break
+
+            if "qparams" in kwargs:
+                kwargs["qparams"][name] = value
+            else:
+                kwargs["qparams"] = {name: value}
+
+            return func(*args, **kwargs)
+
+        return wrapper
+
+    return decorator
+
+
+def paginated(page_max=None, per_page_max=100):
+    """Decorator to parse paginated query parameters.
+
+    Convenience decorator to get and parse the query parameters ``"page"`` and
+    ``"per_page"`` from the current request. The former defaults to 1 while the latter
+    defaults to 10 if no valid integer values were found. Both parameters will be
+    injected into the decorated function as keyword arguments ``page`` and ``per_page``.
+
+    The query parameters are also used when generating the API documentation.
+
+    :param page_max: (optional) The maximum possible value of the ``"page"`` parameter.
+    :param per_page_max: (optional) The maximum possible value of the ``"per_page"``
+        parameter.
+    """
+
+    def decorator(func):
+        apidoc_meta = get_apidoc_meta(func)
+        apidoc_meta[const.APIDOC_PAGINATION_KEY] = {
+            "page_max": page_max,
+            "per_page_max": per_page_max,
+        }
+
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            page = request.args.get("page", 1, type=int)
+            page = max(page, 1)
+
+            if page_max is not None:
+                page = min(page, page_max)
+
+            per_page = request.args.get("per_page", 10, type=int)
+            per_page = min(max(per_page, 1), per_page_max)
+
+            kwargs["page"] = page
+            kwargs["per_page"] = per_page
+
+            return func(*args, **kwargs)
+
+        return wrapper
+
+    # Decoration without parentheses.
+    if callable(page_max) and per_page_max == 100:
+        return paginated()(page_max)
+
+    return decorator

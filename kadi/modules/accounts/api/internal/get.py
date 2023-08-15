@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import current_app
 from flask import redirect
 from flask import render_template
 from flask import send_file
@@ -19,14 +18,12 @@ from flask_login import current_user
 from flask_login import login_required
 
 import kadi.lib.constants as const
-from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.conversion import strip
-from kadi.lib.db import escape_like
 from kadi.lib.favorites.models import Favorite
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
@@ -38,6 +35,7 @@ from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.models import UserState
+from kadi.modules.accounts.utils import get_filtered_user_ids
 
 
 @bp.get("/users/<int:id>/image", v=None)
@@ -113,11 +111,8 @@ def get_favorite_resources(resource_type, page, per_page):
 def select_users(qparams):
     """Search users in dynamic selections.
 
-    Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Note that users
-    with multiple identities are only returned once, using their latest identity, and
-    merged users are always excluded, as they do not have any identities anymore.
+    Similar to :func:`kadi.lib.resources.api.get_selected_resources`.
     """
-    filter_term = escape_like(qparams["term"])
     excluded_ids = qparams["exclude"]
     resource_type = qparams["resource_type"]
     resource_id = qparams["resource_id"]
@@ -135,52 +130,30 @@ def select_users(qparams):
             ).with_entities(User.id)
             excluded_ids += [u.id for u in user_ids_query]
 
-    identity_queries = []
-
-    for provider_config in current_app.config["AUTH_PROVIDERS"].values():
-        model = provider_config["identity_class"]
-
-        identities_query = (
-            model.query.join(User, User.latest_identity_id == model.id)
-            .filter(
-                User.state == UserState.ACTIVE,
-                User.id.notin_(excluded_ids),
-                db.or_(
-                    model.displayname.ilike(f"%{filter_term}%"),
-                    model.username.ilike(f"%{filter_term}%"),
-                ),
-            )
-            .with_entities(
-                model.user_id,
-                model.username,
-                model.displayname.label("displayname"),
-                db.literal(str(model.Meta.identity_type["name"])).label("type"),
-            )
+    paginated_users = (
+        User.query.filter(
+            User.id.in_(get_filtered_user_ids(qparams["term"])),
+            User.id.notin_(excluded_ids),
+            User.state == UserState.ACTIVE,
         )
-
-        identity_queries.append(identities_query)
-
-    paginated_identities = (
-        identity_queries[0]
-        .union(*identity_queries[1:])
-        .order_by("displayname")
+        .order_by(User.displayname)
         .paginate(page=qparams["page"], per_page=10, error_out=False)
     )
 
     data = {
         "results": [],
-        "pagination": {"more": paginated_identities.has_next},
+        "pagination": {"more": paginated_users.has_next},
     }
-    for identity in paginated_identities:
+    for user in paginated_users:
         data["results"].append(
             {
-                "id": identity.user_id,
-                "text": f"@{identity.username}",
+                "id": user.id,
+                "text": f"@{user.identity.username}",
                 "body": render_template(
                     "accounts/snippets/select_user.html",
-                    displayname=identity.displayname,
-                    username=identity.username,
-                    type=identity.type,
+                    displayname=user.displayname,
+                    username=user.identity.username,
+                    type=user.identity.Meta.identity_type["name"],
                 ),
             }
         )

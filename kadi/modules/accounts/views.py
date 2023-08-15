@@ -145,9 +145,9 @@ def _login_ldap(provider, form, next_url):
         if user_info.is_authenticated:
             ldap_info = user_info.data
             identity = LDAPProvider.register(
+                displayname=ldap_info.displayname,
                 username=ldap_info.username,
                 email=ldap_info.email,
-                displayname=ldap_info.displayname,
             )
 
             if identity:
@@ -183,9 +183,9 @@ def _login_shib(provider, form, next_url):
             if user_info.is_authenticated:
                 shib_info = user_info.data
                 identity = ShibProvider.register(
+                    displayname=shib_info.displayname,
                     username=shib_info.username,
                     email=shib_info.email,
-                    displayname=shib_info.displayname,
                 )
 
                 if identity:
@@ -250,8 +250,8 @@ def register():
     if request.method == "POST":
         if form.validate():
             identity = LocalProvider.register(
-                username=form.username.data,
                 displayname=form.displayname.data,
+                username=form.username.data,
                 email=form.email.data,
                 password=form.password.data,
             )
@@ -292,7 +292,7 @@ def request_password_reset():
     if form.validate_on_submit():
         identity = LocalIdentity.query.filter_by(username=form.username.data).first()
 
-        if identity:
+        if identity and identity.user is not None:
             send_password_reset_mail(identity)
 
         # Always indicate success, so anonymous users cannot use this functionality to

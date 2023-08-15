@@ -76,6 +76,7 @@ class BaseProvider(ABC):
         cls,
         *,
         identity_model,
+        displayname,
         system_role,
         activate_user=True,
         apply_role_rules=True,
@@ -91,6 +92,7 @@ class BaseProvider(ABC):
 
         :param identity_model: The identity model to use for creating the user's
             identity.
+        :param displayname: The display name of the user.
         :param system_role: The system role of the user.
         :param activate_user: (optional) Flag indicating whether the newly registered
             user should be activated automatically.
@@ -105,7 +107,7 @@ class BaseProvider(ABC):
         else:
             user_state = UserState.INACTIVE
 
-        user = User.create(state=user_state)
+        user = User.create(displayname=displayname, state=user_state)
 
         if not set_system_role(user, system_role):
             db.session.rollback()

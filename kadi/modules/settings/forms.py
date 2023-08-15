@@ -15,7 +15,6 @@ import re
 from datetime import timedelta
 from urllib.parse import urlparse
 
-from flask import current_app
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from flask_login import current_user
@@ -103,7 +102,12 @@ class EditProfileForm(KadiForm):
     """
 
     displayname = StringField(
-        _l("Display name"), filters=[normalize], validators=[DataRequired()]
+        _l("Display name"),
+        filters=[normalize],
+        validators=[
+            DataRequired(),
+            Length(max=User.Meta.check_constraints["displayname"]["length"]["max"]),
+        ],
     )
 
     email = StringField(
@@ -140,7 +144,7 @@ class EditProfileForm(KadiForm):
 
     def __init__(self, user, *args, **kwargs):
         data = {
-            "displayname": user.identity.displayname,
+            "displayname": user.displayname,
             "email": user.identity.email,
             "show_email": not user.email_is_private,
             "orcid": user.orcid,
@@ -154,14 +158,6 @@ class EditProfileForm(KadiForm):
                 "Automatically set based on your %(type)s account.",
                 type=user.identity.Meta.identity_type["name"],
             )
-
-        self.displayname.validators.append(
-            Length(
-                max=current_app.config["AUTH_PROVIDERS"][user.identity.type][
-                    "identity_class"
-                ].Meta.check_constraints["displayname"]["length"]["max"]
-            )
-        )
 
 
 class ChangePasswordForm(KadiForm):

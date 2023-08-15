@@ -135,6 +135,7 @@ def get_class_by_name(name):
     :return: The class or ``None`` if it could not be found.
     """
     names = name.rsplit(".", 1)
+
     if len(names) <= 1:
         return None
 

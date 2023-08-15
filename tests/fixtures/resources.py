@@ -55,10 +55,10 @@ def new_user(db):
         displayname = displayname if displayname is not None else username
 
         identity = LocalProvider.register(
+            displayname=displayname,
             username=username,
             password=password,
             email=email,
-            displayname=displayname,
             system_role=system_role,
         )
         return identity.user
@@ -72,10 +72,10 @@ def dummy_user(db):
     username = password = "dummy-user"
 
     identity = LocalProvider.register(
+        displayname="Dummy user",
         username=username,
         password=password,
         email=f"{username}@example.com",
-        displayname="Dummy user",
     )
     return identity.user
 

@@ -179,11 +179,11 @@ class ShibProvider(BaseProvider):
     def get_metadata(cls):
         """Get the metadata of the Shibboleth session.
 
-        :return: An object containing the entity ID of the service provider, the entity
-            ID of the identity provider, its displayname and its support contact email
-            address as attributes ``sp_entity_id``, ``idp_entity_id``,
-            ``idp_displayname`` and ``idp_support_contact`` respectively.  This requires
-            those attributes to be available as an environment variables, so a valid
+        :return: An object containing the entity ID of the service provider
+            (``sp_entity_id``), the entity ID of the identity provider
+            (``idp_entity_id``), its display name (``idp_displayname``) and its support
+            contact email address (``idp_support_contact``) as attributes. This requires
+            those attributes to be available as environment variables, so a valid
             Shibboleth session is required. If this provider is not registered in the
             application, ``None`` will be returned.
         """
@@ -250,9 +250,9 @@ class ShibProvider(BaseProvider):
     def register(
         cls,
         *,
+        displayname,
         username,
         email,
-        displayname,
         system_role=None,
         apply_role_rules=True,
         **kwargs,
@@ -264,9 +264,9 @@ class ShibProvider(BaseProvider):
 
         Note that this function may issue a database commit or rollback.
 
+        :param displayname: The user's display name.
         :param username: The user's unique name.
         :param email: The user's email address.
-        :param displayname: The user's display name.
         :param system_role: (optional) The user's system role. Defaults to ``"member"``.
         :param apply_role_rules: (optional) Flag indicating whether to apply all
             existing role rules to the newly registered user.
@@ -293,12 +293,12 @@ class ShibProvider(BaseProvider):
 
         return cls.create_identity(
             identity_model=ShibIdentity,
+            displayname=displayname,
             system_role=system_role,
             activate_user=activate_user,
             apply_role_rules=apply_role_rules,
             username=username,
             email=email,
-            displayname=displayname,
         )
 
     @classmethod
@@ -310,9 +310,8 @@ class ShibProvider(BaseProvider):
 
         :return: An instance of :class:`.UserInfo` or ``None`` if this provider is not
             registered in the application. In case the authentication is successful, the
-            contained data is an object containing the username, email and display name
-            of the user as attributes ``username``, ``email`` and ``displayname``
-            respectively.
+            contained data is an object containing the username (``username``), email
+            (``email``) and display name (``displayname``) of the user as attributes.
         """
         # pylint: disable=arguments-differ
         if not cls.is_registered():
@@ -341,7 +340,6 @@ class ShibProvider(BaseProvider):
         shib_info = named_tuple(
             "ShibInfo", username=username, email=emails[0], displayname=displayname
         )
-
         return cls.UserInfo(True, shib_info)
 
     @classmethod
