@@ -138,7 +138,7 @@ def get_filtered_user_ids(filter_term):
                 db.or_(
                     User.displayname.ilike(f"%{filter_term}%"),
                     identity_class.username.ilike(f"%{filter_term}%"),
-                ),
+                )
             )
             .with_entities(User.id)
         )

@@ -962,17 +962,19 @@ def get_record_dict_data(record, export_filter, user):
 
     :return: The exported record as a dictionary.
     """
-    exclude_attrs = ["_actions", "_links"]
 
-    # Unnecessary attributes to exclude in all resources, also depending on whether user
-    # information should be excluded.
+    # Common attributes to exclude in all resources or records, also depending on
+    # whether user information should be excluded.
+    exclude_attrs = ["_actions", "_links"]
+    exclude_record_attrs = ["visibility", "plain_description", "state"]
+
     if export_filter.get("user", False):
         exclude_attrs.append("creator")
     else:
         exclude_attrs += const.EXPORT_EXCLUDE_USER_ATTRS
 
     # Collect the basic metadata of the record.
-    schema = RecordSchema(exclude=exclude_attrs)
+    schema = RecordSchema(exclude=[*exclude_attrs, *exclude_record_attrs])
     record_data = schema.dump(record)
 
     # Exclude any filtered extra metadata.
@@ -983,7 +985,7 @@ def get_record_dict_data(record, export_filter, user):
 
     # Include all record files as "files".
     files = record.active_files.order_by(File.last_modified.desc())
-    schema = FileSchema(many=True, exclude=exclude_attrs)
+    schema = FileSchema(many=True, exclude=["storage", "state", *exclude_attrs])
     record_data["files"] = schema.dump(files)
 
     # If not excluded completely, include all, only outgoing or only incoming record
@@ -1017,7 +1019,10 @@ def get_record_dict_data(record, export_filter, user):
                 exclude=[
                     exclude_record_field,
                     *exclude_attrs,
-                    *(f"{filter_record_field}.{attr}" for attr in exclude_attrs),
+                    *[
+                        f"{filter_record_field}.{attr}"
+                        for attr in [*exclude_attrs, *exclude_record_attrs]
+                    ],
                 ]
             )
             link_data = schema.dump(record_link)
