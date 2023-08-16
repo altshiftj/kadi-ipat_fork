@@ -193,19 +193,19 @@ def manage_preferences(qparams):
 @login_required
 def manage_personal_tokens():
     """Page for a user to manage their personal tokens."""
-    token = None
+    new_token = None
     form = NewPersonalTokenForm()
 
     if request.method == "POST":
         if form.validate():
-            token = PersonalToken.new_token()
+            new_token = PersonalToken.new_token()
 
             PersonalToken.create(
                 user=current_user,
                 name=form.name.data,
                 scope=form.scope.data,
                 expires_at=form.expires_at.data,
-                token=token,
+                token=new_token,
             )
             db.session.commit()
 
@@ -221,7 +221,7 @@ def manage_personal_tokens():
         "settings/manage_personal_tokens.html",
         title=_("Access tokens"),
         form=form,
-        token=token,
+        new_token=new_token,
         js_context={"scopes": get_access_token_scopes()},
     )
 
@@ -287,7 +287,7 @@ def edit_application(id):
             db.session.commit()
 
             flash_success(_("Changes saved successfully."))
-            return redirect(url_for("settings.manage_applications"))
+            return redirect(url_for("settings.manage_applications", tab="manage"))
 
         flash_danger(_("Error editing application."))
 
@@ -312,7 +312,7 @@ def delete_application(id):
     db.session.commit()
 
     flash_success(_("Application deleted successfully."))
-    return redirect(url_for("settings.manage_applications"))
+    return redirect(url_for("settings.manage_applications", tab="manage"))
 
 
 @bp.route("/services", methods=["GET", "POST"])

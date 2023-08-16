@@ -70,9 +70,9 @@ export default {
     const vm = this;
 
     $(vm.$refs.toggle).popover({
-      container: this.container,
-      placement: this.placement,
-      trigger: this.trigger,
+      container: vm.container,
+      placement: vm.placement,
+      trigger: vm.trigger,
       html: true,
       title: () => $(vm.$refs.popoverTitle).html(),
       content: () => $(vm.$refs.popoverContent).html(),
@@ -80,7 +80,7 @@ export default {
       $($(this).data('bs.popover').getTipElement()).css('width', vm.width);
     });
 
-    if (this.trigger === 'click') {
+    if (vm.trigger === 'click') {
       $(document).on('click', `#${vm.closePopoverId}`, () => $(vm.$refs.toggle).popover('hide'));
     }
   },

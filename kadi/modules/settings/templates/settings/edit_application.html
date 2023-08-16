@@ -23,14 +23,16 @@
 
 {% block breadcrumbs %}
   {{ super() }}
-  {% snippet "snippets/breadcrumb.html", url=url_for("settings.manage_applications"), title=_("Applications") %}
+  {% snippet "snippets/breadcrumb.html",
+             url=url_for("settings.manage_applications", tab="manage"),
+             title=_("Applications") %}
   {% snippet "snippets/breadcrumb.html", url=url_for("settings.edit_application", id=application.id), title=title %}
 {% endblock %}
 
 {% block content %}
   <div class="card bg-light mb-4">
     <div class="card-body py-2">
-      <a href="{{ url_for('settings.manage_applications') }}">
+      <a href="{{ url_for('settings.manage_applications', tab="manage") }}">
         <i class="fas fa-angle-left mr-2"></i>
         <strong>{% trans %}Back to applications{% endtrans %}</strong>
       </a>

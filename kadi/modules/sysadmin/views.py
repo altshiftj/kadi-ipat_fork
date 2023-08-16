@@ -167,7 +167,6 @@ def manage_users():
     local_provider_registered = LocalProvider.is_registered()
 
     form = NewUserForm()
-    form.displayname.description = form.username.description = ""
 
     if request.method == "POST" and local_provider_registered:
         if form.validate():
@@ -187,7 +186,7 @@ def manage_users():
                 form = NewUserForm(formdata=None)
             else:
                 flash_danger(_("Error registering user."))
-                return redirect(url_for("sysadmin.manage_users"))
+                return redirect(url_for("sysadmin.manage_users", tab="register"))
         else:
             flash_danger(_("Error registering user."))
 

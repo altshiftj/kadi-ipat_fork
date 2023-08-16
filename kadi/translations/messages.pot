@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-08-15 16:31+0200\n"
+"POT-Creation-Date: 2023-08-16 14:58+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1102,7 +1102,7 @@ msgid "Local"
 msgstr ""
 
 #, python-format
-msgid "Local user \"%(username)s\" was registered with an initial password. Please keep it somewhere safe as you will not be able to access it again."
+msgid "Local user \"%(username)s\" was registered with an initial password. Please keep it somewhere safe as you will not be able to access it again. Alternatively, the user may reset their password on their own."
 msgstr ""
 
 msgid "Login"
@@ -1127,6 +1127,9 @@ msgid "Logout"
 msgstr ""
 
 msgid "MIME type"
+msgstr ""
+
+msgid "Manage applications"
 msgstr ""
 
 msgid "Manage links"
@@ -1157,6 +1160,12 @@ msgid "Manage permissions of this template."
 msgstr ""
 
 msgid "Manage services"
+msgstr ""
+
+msgid "Manage tokens"
+msgstr ""
+
+msgid "Manage users"
 msgstr ""
 
 msgid "Managing existing collections"
@@ -1549,10 +1558,10 @@ msgstr ""
 msgid "Register"
 msgstr ""
 
-msgid "Register a new local user"
+msgid "Register application"
 msgstr ""
 
-msgid "Register application"
+msgid "Register local user"
 msgstr ""
 
 msgid "Registered applications"

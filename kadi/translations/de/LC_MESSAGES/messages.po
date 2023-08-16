@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-08-15 16:31+0200\n"
+"POT-Creation-Date: 2023-08-16 14:58+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1114,8 +1114,8 @@ msgid "Local"
 msgstr "Lokal"
 
 #, python-format
-msgid "Local user \"%(username)s\" was registered with an initial password. Please keep it somewhere safe as you will not be able to access it again."
-msgstr "Der lokale Benutzer \"%(username)s\" wurde mit einem Initialpasswort registriert. Bitte bewahren Sie es an einem sicheren Ort auf, da Sie später nicht mehr darauf zugreifen können."
+msgid "Local user \"%(username)s\" was registered with an initial password. Please keep it somewhere safe as you will not be able to access it again. Alternatively, the user may reset their password on their own."
+msgstr "Der lokale Benutzer \"%(username)s\" wurde mit einem Initialpasswort registriert. Bitte bewahren Sie es an einem sicheren Ort auf, da Sie später nicht mehr darauf zugreifen können. Alternativ kann der Benutzer sein Passwort selbst zurücksetzen."
 
 msgid "Login"
 msgstr "Anmelden"
@@ -1140,6 +1140,9 @@ msgstr "Ausloggen"
 
 msgid "MIME type"
 msgstr "MIME-Typ"
+
+msgid "Manage applications"
+msgstr "Applikationen verwalten"
 
 msgid "Manage links"
 msgstr "Links verwalten"
@@ -1170,6 +1173,12 @@ msgstr "Zugriffsrechte dieses Templates verwalten."
 
 msgid "Manage services"
 msgstr "Dienste verwalten"
+
+msgid "Manage tokens"
+msgstr "Tokens verwalten"
+
+msgid "Manage users"
+msgstr "Benutzer verwalten"
 
 msgid "Managing existing collections"
 msgstr "Verwalten bestehender Collections"
@@ -1561,11 +1570,11 @@ msgstr "Redirect-URIs"
 msgid "Register"
 msgstr "Registrieren"
 
-msgid "Register a new local user"
-msgstr "Einen neuen lokalen Benutzer registrieren"
-
 msgid "Register application"
 msgstr "Applikation registrieren"
+
+msgid "Register local user"
+msgstr "Lokalen Benutzer registrieren"
 
 msgid "Registered applications"
 msgstr "Registrierte Applikationen"
@@ -1601,7 +1610,7 @@ msgid "Report problem to your home organization's help desk"
 msgstr "Problem an den Helpdesk Ihrer Heimatorganisation melden"
 
 msgid "Require all users to accept the terms of use and/or privacy policy, if at least one of them is configured."
-msgstr "Verlangen Sie von allen Nutzern, dass sie die Nutzungsbedingungen und/oder die Datenschutzerklärung akzeptieren, wenn mindestens eine von diesen konfiguriert ist."
+msgstr "Verlangen Sie von allen Benutzern, dass sie die Nutzungsbedingungen und/oder die Datenschutzerklärung akzeptieren, wenn mindestens eine von diesen konfiguriert ist."
 
 msgid "Required"
 msgstr "Erforderlich"
