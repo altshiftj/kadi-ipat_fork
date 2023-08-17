@@ -23,9 +23,9 @@
       </identifier-field>
     </div>
     <div class="col-lg">
-      <dynamic-select-field endpoint="{{ url_for('api.select_record_types') }}"
+      <dynamic-select-field container-classes="select2-single-sm"
+                            endpoint="{{ url_for('api.select_record_types') }}"
                             placeholder="{% trans %}Enter or search for a record type{% endtrans %}"
-                            container-classes="select2-single-sm"
                             :field="{{ form.type }}"
                             :tags="true">
       </dynamic-select-field>

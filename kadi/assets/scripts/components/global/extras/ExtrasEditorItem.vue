@@ -110,7 +110,7 @@
             <option :value="option" v-for="option in extra.validation.value.options" :key="option">{{ option }}</option>
           </select>
           <!-- Template input for nested types, if an endpoint is supplied. -->
-          <dynamic-selection container-classes="select2-single-sm font-italic"
+          <dynamic-selection container-classes="select2-single-sm"
                              :placeholder="$t('Select a template')"
                              :endpoint="templateEndpoint"
                              :reset-on-select="true"

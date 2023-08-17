@@ -36,12 +36,13 @@
             <div class="col-md-4 mb-2 mb-md-0" :class="{'col-md-7': !groupRolesEnabled}">
               <div class="input-group input-group-sm">
                 <div class="input-group-prepend">
-                  <span class="input-group-text">{{ getSubjectTitle(role.subject_type) }}</span>
+                  <span class="input-group-text">{{ getSubjectTitle(role) }}</span>
                 </div>
                 <dynamic-selection container-classes="select2-single-sm"
                                    :endpoint="getSelectionEndpoint(role)"
                                    :request-params="getRequestParams(role)"
                                    :initial-values="getInitialSubject(role)"
+                                   :placeholder="getSubjectPlaceholder(role)"
                                    :key="role.subject_type"
                                    @select="selectSubject(role, $event)"
                                    @unselect="role.subject = null">
@@ -133,8 +134,11 @@ export default {
     },
   },
   methods: {
-    getSubjectTitle(subjectType) {
-      return this.subjectTypes.find((subject) => subject[0] === subjectType)[1];
+    getSubjectTitle(role) {
+      return this.subjectTypes.find((subject) => subject[0] === role.subject_type)[1];
+    },
+    getSubjectPlaceholder(role) {
+      return role.subject_type === 'user' ? $t('Search for users') : $t('Search for groups');
     },
     getSelectionEndpoint(role) {
       return role.subject_type === 'user' ? this.usersEndpoint : this.groupsEndpoint;

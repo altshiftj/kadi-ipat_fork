@@ -104,6 +104,7 @@ export default {
     // If no maximum input length is provided explicitly, we try to take it from the field's validation object directly
     // instead.
     this.maxInputLength_ = this.maxInputLength;
+
     if (!this.maxInputLength && this.field.validation.max) {
       this.maxInputLength_ = this.field.validation.max;
     }

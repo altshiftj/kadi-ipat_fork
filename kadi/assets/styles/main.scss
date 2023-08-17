@@ -77,6 +77,10 @@ html {
   height: 100%;
 }
 
+input::placeholder {
+  font-style: italic;
+}
+
 main {
   flex: 1;
   margin-top: 24px;
@@ -572,6 +576,7 @@ pre {
 
     .select2-selection__placeholder {
       color: $input-color;
+      font-style: italic;
     }
 
     .select2-selection__rendered {

@@ -38,8 +38,8 @@
     </div>
     <hr>
   </div>
-  <dynamic-select-field placeholder="{% trans %}Search for records{% endtrans %}"
-                        endpoint="{{ url_for('api.select_records') }}"
+  <dynamic-select-field endpoint="{{ url_for('api.select_records') }}"
+                        placeholder="{% trans %}Search for records{% endtrans %}"
                         :field="{{ record_form.record }}"
                         :request-params="{action: 'link', exclude: {{ record.id }}}"
                         @select="selectedRecord = $event.text"
