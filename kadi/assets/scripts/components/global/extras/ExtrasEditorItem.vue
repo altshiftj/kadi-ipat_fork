@@ -179,24 +179,23 @@
       </div>
     </div>
     <!-- Term IRI input. -->
-    <div v-show="extra.editTerm && !extra.isDragging">
-      <div class="card mt-1 mr-2" :class="{'has-error': extra.term.errors.length > 0}">
-        <div class="form-row align-items-center my-2 mx-1">
-          <div class="col-sm-2 text-muted mb-2 mb-sm-0">{{ $t('Term IRI') }}</div>
-          <div class="col-sm-10">
-            <input class="form-control form-control-sm"
-                   :value="extra.term.value"
-                   @change="changeString('term', $event.target.value)">
-            <small class="form-text text-muted">
-              {{ $t('An IRI specifying an existing term that the metadatum should represent.') }}
-            </small>
-          </div>
+    <div class="mt-1 mr-1" v-show="extra.editTerm && !extra.isDragging">
+      <div class="input-group input-group-sm">
+        <div class="input-group-prepend">
+          <span class="input-group-text">{{ $t('Term IRI') }}</span>
         </div>
+        <input class="form-control"
+               :value="extra.term.value"
+               :class="{'has-error': extra.term.errors.length > 0}"
+               @change="changeString('term', $event.target.value)">
       </div>
       <div class="invalid-feedback" v-for="error in extra.term.errors" :key="error">{{ error }}</div>
+      <small class="form-text text-muted" v-if="extra.term.errors.length === 0">
+        {{ $t('An IRI specifying an existing term that the metadatum should represent.') }}
+      </small>
     </div>
     <!-- Validation instructions for non-nested values. -->
-    <div v-show="extra.editValidation && !isNestedType && !extra.isDragging">
+    <div class="mt-1 mr-1" v-show="extra.editValidation && !isNestedType && !extra.isDragging">
       <extras-editor-item-validation :class="{'has-error': extra.validation.errors.length > 0}"
                                      :type="extra.type.value"
                                      :convert-value="convertValue"

@@ -13,57 +13,65 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card mt-1 mr-2">
-    <div class="form-row align-items-center my-2 mx-1">
-      <div class="col-md-2 text-muted mb-2 mb-md-0">{{ $t('Required') }}</div>
-      <div class="col-md-10">
-        <input type="checkbox" class="align-middle" v-model="required">
+  <div class="card">
+    <div class="m-2">
+      <div class="form-row align-items-center my-1">
+        <div class="col-md-2 text-muted">
+          <small>{{ $t('Required') }}</small>
+        </div>
+        <div class="col-md-10">
+          <input type="checkbox" class="align-middle" v-model="required">
+        </div>
       </div>
-    </div>
-    <div class="form-row align-items-center my-2 mx-1" v-if="['str', 'int', 'float'].includes(type)">
-      <div class="col-md-2 text-muted mb-2 mb-md-0">{{ $t('Options') }}</div>
-      <div class="col-md-10">
-        <vue-draggable handle=".sort-handle" :list="options" :force-fallback="true" @end="endDrag">
-          <div class="form-row my-1" :key="option.id" v-for="(option, index) in options">
-            <div class="col-md-10 mb-1 mb-md-0">
-              <input class="form-control form-control-sm"
-                     :value="option.value"
-                     @change="changeOption(option, $event.target.value)">
+      <div class="form-row align-items-center my-1" v-if="['str', 'int', 'float'].includes(type)">
+        <div class="col-md-2 text-muted">
+          <small>{{ $t('Options') }}</small>
+        </div>
+        <div class="col-md-10">
+          <vue-draggable handle=".sort-handle" :list="options" :force-fallback="true" @end="endDrag">
+            <div class="form-row my-1" :key="option.id" v-for="(option, index) in options">
+              <div class="col-md-10 mb-1 mb-md-0">
+                <input class="form-control form-control-sm"
+                       :value="option.value"
+                       @change="changeOption(option, $event.target.value)">
+              </div>
+              <div class="col-md-2 btn-group btn-group-sm">
+                <button type="button" class="btn btn-light" tabindex="-1" @click="addOption(null, index)">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+                <button type="button"
+                        class="btn btn-light"
+                        tabindex="-1"
+                        @click="removeOption(index)"
+                        v-if="options.length > 1">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+                <span class="btn btn-sm btn-light disabled sort-handle" tabindex="-1">
+                  <i class="fa-solid fa-bars"></i>
+                </span>
+              </div>
             </div>
-            <div class="col-md-2 btn-group btn-group-sm">
-              <button type="button" class="btn btn-light" tabindex="-1" @click="addOption(null, index)">
-                <i class="fa-solid fa-plus"></i>
-              </button>
-              <button type="button"
-                      class="btn btn-light"
-                      tabindex="-1"
-                      @click="removeOption(index)"
-                      v-if="options.length > 1">
-                <i class="fa-solid fa-xmark"></i>
-              </button>
-              <span class="btn btn-sm btn-light disabled sort-handle" tabindex="-1">
-                <i class="fa-solid fa-bars"></i>
-              </span>
-            </div>
-          </div>
-        </vue-draggable>
+          </vue-draggable>
+        </div>
       </div>
-    </div>
-    <div class="form-row align-items-center my-2 mx-1" v-if="['int', 'float'].includes(type)">
-      <div class="col-md-2 text-muted mb-2 mb-md-0">{{ $t('Range') }}</div>
-      <div class="col-md-10">
-        <div class="d-flex justify-content-between">
-          <div class="input-group input-group-sm mr-1">
-            <div class="input-group-prepend cursor-default">
-              <span class="input-group-text">&ge;</span>
+      <div class="form-row align-items-center my-1" v-if="['int', 'float'].includes(type)">
+        <div class="col-md-2 text-muted">
+          <small>{{ $t('Range') }}</small>
+        </div>
+        <div class="col-md-10">
+          <div class="d-flex justify-content-between">
+            <div class="input-group input-group-sm mr-1">
+              <div class="input-group-prepend cursor-default">
+                <span class="input-group-text">&ge;</span>
+              </div>
+              <input class="form-control" :value="range.min" @change="changeRange('min', $event.target.value)">
             </div>
-            <input class="form-control" :value="range.min" @change="changeRange('min', $event.target.value)">
-          </div>
-          <div class="input-group input-group-sm ml-1">
-            <div class="input-group-prepend cursor-default">
-              <span class="input-group-text">&le;</span>
+            <div class="input-group input-group-sm ml-1">
+              <div class="input-group-prepend cursor-default">
+                <span class="input-group-text">&le;</span>
+              </div>
+              <input class="form-control" :value="range.max" @change="changeRange('max', $event.target.value)">
             </div>
-            <input class="form-control" :value="range.max" @change="changeRange('max', $event.target.value)">
           </div>
         </div>
       </div>
