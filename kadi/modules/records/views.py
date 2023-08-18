@@ -171,9 +171,15 @@ def new_record(qparams):
                 db.session.commit()
 
                 flash_success(_("Record created successfully."))
-                return redirect(
-                    url_for("records.add_files", id=record.id, tab=qparams["redirect"])
-                )
+
+                if form.submit_files.data:
+                    return redirect(
+                        url_for(
+                            "records.add_files", id=record.id, tab=qparams["redirect"]
+                        )
+                    )
+
+                return redirect(url_for("records.view_record", id=record.id))
 
         flash_danger(_("Error creating record."))
 

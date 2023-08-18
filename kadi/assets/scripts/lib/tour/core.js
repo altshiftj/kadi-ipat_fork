@@ -203,19 +203,19 @@ export function startTour(groupID, tourID = null, stepID = null) {
     });
   }
 
-  // Cancel the tour when trying to submit a form.
-  const handler = (e) => {
+  const clickHandler = (e) => {
+    // Cancel the tour when trying to submit a form.
     if (e.target.tagName === 'INPUT' && e.target.type === 'submit') {
       tour.cancel();
     }
   };
 
-  document.addEventListener('click', handler);
+  document.addEventListener('click', clickHandler);
 
   // Perform some cleanup when completing or canceling the tour.
   ['complete', 'cancel'].forEach((event) => {
     tour.on(event, () => {
-      document.removeEventListener('click', handler);
+      document.removeEventListener('click', clickHandler);
 
       // Activate the navbar again, if applicable.
       getNavbarElem().style.pointerEvents = '';

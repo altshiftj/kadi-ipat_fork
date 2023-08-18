@@ -95,9 +95,10 @@
         </roles-field>
       </div>
     </div>
-    <div class="card bg-light" data-tour="submit" >
+    <div class="card bg-light">
       <div class="card-body py-2">
-        <submit-field class="my-1" :field="{{ form.submit }}"></submit-field>
+        <submit-field class="my-1 mr-1" data-tour="submit" :field="{{ form.submit_files }}"></submit-field>
+        <submit-field class="my-1 mr-1" :field="{{ form.submit }}"></submit-field>
       </div>
     </div>
   </submission-form>

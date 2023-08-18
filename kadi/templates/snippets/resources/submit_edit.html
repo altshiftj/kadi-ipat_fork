@@ -18,10 +18,9 @@
   <div class="card-body py-2">
     <div class="d-flex justify-content-between">
       <div {% if can_delete_resource %}class="d-md-inline d-flex flex-column"{% endif %}>
-        <submit-field class="ws-normal my-1 mr-1 mr-md-0{% if small %} btn-sm{% endif %}"
-                      :field="{{ form.submit_quit }}">
+        <submit-field class="ws-normal my-1 mr-1{% if small %} btn-sm{% endif %}" :field="{{ form.submit_quit }}">
         </submit-field>
-        <submit-field class="ws-normal my-1 mr-1 mr-md-0{% if small %} btn-sm{% endif %}" :field="{{ form.submit }}">
+        <submit-field class="ws-normal my-1 mr-1{% if small %} btn-sm{% endif %}" :field="{{ form.submit }}">
         </submit-field>
       </div>
       <div>

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-08-16 14:58+0200\n"
+"POT-Creation-Date: 2023-08-18 13:28+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -467,6 +467,9 @@ msgstr "Neues Template erstellen"
 
 msgid "Create record"
 msgstr "Record erstellen"
+
+msgid "Create record and add files"
+msgstr "Record erstellen und Dateien hinzufügen"
 
 msgid "Create template"
 msgstr "Template erstellen"

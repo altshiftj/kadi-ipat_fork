@@ -2,6 +2,11 @@
 
 ## 0.40.0 (Unreleased)
 
+**Additions**
+
+* Added a new submit field when creating records which allows to skip adding
+  files directly after record creation.
+
 **Changes**
 
 * Excluded additional information when exporting resources in different

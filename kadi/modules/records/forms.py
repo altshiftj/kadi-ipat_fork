@@ -234,6 +234,8 @@ class NewRecordForm(BaseRecordForm):
 
     submit = SubmitField(_l("Create record"))
 
+    submit_files = SubmitField(_l("Create record and add files"))
+
     def _prefill_collections(self, collections):
         self.collections.initial = [
             (collection.id, f"@{collection.identifier}") for collection in collections
