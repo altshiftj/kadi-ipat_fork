@@ -268,11 +268,7 @@ export default {
         }
       }
 
-      if (index !== null) {
-        this.queries.splice(index + 1, 0, newQuery);
-      } else {
-        this.queries.push(newQuery);
-      }
+      kadi.utils.addToArray(this.queries, newQuery, index);
     },
     removeQuery(index) {
       this.queries.splice(index, 1);

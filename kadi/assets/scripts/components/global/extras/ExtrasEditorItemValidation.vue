@@ -29,7 +29,7 @@
         </div>
         <div class="col-md-10">
           <vue-draggable handle=".sort-handle" :list="options" :force-fallback="true" @end="endDrag">
-            <div class="form-row my-1" :key="option.id" v-for="(option, index) in options">
+            <div class="form-row my-1" v-for="(option, index) in options" :key="option.id">
               <div class="col-md-10 mb-1 mb-md-0">
                 <input class="form-control form-control-sm"
                        :value="option.value"
@@ -167,11 +167,7 @@ export default {
         value: this.convertValue(option),
       };
 
-      if (index !== null) {
-        this.options.splice(index + 1, 0, newOption);
-      } else {
-        this.options.push(newOption);
-      }
+      kadi.utils.addToArray(this.options, newOption, index);
     },
     removeOption(index) {
       const option = this.options.splice(index, 1)[0];

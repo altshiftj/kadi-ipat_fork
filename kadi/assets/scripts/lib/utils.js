@@ -13,6 +13,15 @@
  * limitations under the License. */
 
 export default {
+  /** Add an item to an array at the specified position. */
+  addToArray(array, item, index = null) {
+    if (index !== null) {
+      array.splice(index + 1, 0, item);
+    } else {
+      array.push(item);
+    }
+  },
+
   /** Wrap a value inside an array if the given value is not an array already. */
   asArray(value) {
     if (!kadi.utils.isArray(value)) {

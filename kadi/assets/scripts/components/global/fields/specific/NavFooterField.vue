@@ -81,12 +81,7 @@ export default {
   methods: {
     addItem(index = null, item = null) {
       const newItem = item !== null ? item : ['', ''];
-
-      if (index !== null) {
-        this.items.splice(index + 1, 0, newItem);
-      } else {
-        this.items.push(newItem);
-      }
+      kadi.utils.addToArray(this.items, newItem, index);
     },
     removeItem(index) {
       this.items.splice(index, 1);

@@ -140,11 +140,7 @@ export default {
         newExtra = this.newExtra(extra);
       }
 
-      if (index !== null) {
-        this.extras.splice(index + 1, 0, newExtra);
-      } else {
-        this.extras.push(newExtra);
-      }
+      kadi.utils.addToArray(this.extras, newExtra, index);
 
       if (focus) {
         this.$nextTick(() => this.focusExtra(newExtra));

@@ -184,11 +184,7 @@ export default {
         }
       }
 
-      if (index !== null) {
-        this.roles.splice(index + 1, 0, newRole);
-      } else {
-        this.roles.push(newRole);
-      }
+      kadi.utils.addToArray(this.roles, newRole, index);
     },
     removeRole(index) {
       this.roles.splice(index, 1);
