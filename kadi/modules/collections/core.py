@@ -170,7 +170,7 @@ def purge_collection(collection):
 def link_collections(parent_collection, child_collection, user=None):
     """Link two collections together.
 
-    Note that this function acquires a lock on the given collections.
+    Note that this function may acquire a lock on the given collections.
 
     :param parent_collection: The parent collection.
     :param child_collection: The child collection.
@@ -190,8 +190,8 @@ def link_collections(parent_collection, child_collection, user=None):
     ) or not has_permission(user, "link", "collection", child_collection.id):
         raise KadiPermissionError("No permission to link collections.")
 
-    # Acquire a lock on the given collections to ensure that all cycle checks use up to
-    # date values.
+    # Acquire a lock on the given collections to ensure that all checks use up to date
+    # values.
     parent_collection = acquire_lock(parent_collection)
     child_collection = acquire_lock(child_collection)
 

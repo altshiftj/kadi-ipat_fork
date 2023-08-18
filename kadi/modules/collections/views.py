@@ -279,11 +279,13 @@ def manage_links(id, qparams):
 
         for child_collection in collections_query:
             try:
-                link_collections(collection, child_collection)
+                if link_collections(collection, child_collection):
+                    db.session.commit()
+                else:
+                    db.session.rollback()
             except KadiPermissionError:
                 pass
 
-        db.session.commit()
         flash_success(_("Changes saved successfully."))
 
     return render_template(

@@ -466,7 +466,7 @@ class FileSchema(KadiSchema):
             ),
         }
 
-        # If internally, remove this action if the current user does not have suitable
+        # If internal, remove this action if the current user does not have suitable
         # permissions.
         if (
             self._internal
