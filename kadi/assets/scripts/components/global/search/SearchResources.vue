@@ -23,9 +23,11 @@
     </div>
     <div class="card-body results">
       <div class="list-group list-group-flush">
-        <div class="list-group-item list-group-item-action text-body" v-for="resource in resources" :key="resource.id">
+        <div class="list-group-item list-group-item-action text-body p-0"
+             v-for="resource in resources"
+             :key="resource.id">
           <a class="text-default" :href="resource._links.view">
-            <div class="row">
+            <div class="row result">
               <div class="col-sm-2 d-flex align-items-center mb-2 mb-sm-0" v-if="resource._links.image">
                 <img class="img-max-100 img-thumbnail" :src="resource._links.image">
               </div>
@@ -76,7 +78,7 @@
               </div>
             </div>
           </a>
-          <div class="mt-2" :id="`extras-${resource.id}`" v-if="hasExtras(resource)">
+          <div class="mx-2 mb-2" :id="`extras-${resource.id}`" v-if="hasExtras(resource)">
             <extras-viewer :extras="resource.extras" :show-toolbar="false" v-if="renderedExtras[resource.id]">
             </extras-viewer>
           </div>
@@ -102,6 +104,10 @@
 <style scoped>
 .results {
   padding: 0 0 1px 0;
+}
+
+.result {
+  padding: 0.75rem 1.25rem;
 }
 </style>
 
