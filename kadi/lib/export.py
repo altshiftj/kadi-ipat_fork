@@ -14,6 +14,7 @@
 import os
 
 from flask import current_app
+from flask_babel import format_datetime
 from flask_babel import gettext as _
 from fpdf import FPDF
 from rdflib import Graph
@@ -67,21 +68,14 @@ class PDF(FPDF):
         self.add_page()
 
     @staticmethod
-    def format_date(date_time, include_micro=False):
+    def format_date(date_time):
         """Format a datetime object in a user-readable manner.
 
         :param date_time: The datetime object to format as specified in Python's
             ``datetime`` module.
-        :param include_micro: (optional) Flag indicating whether to include microseconds
-            in the formatted datetime.
         :return: The formatted datetime string.
         """
-        fmt = "%Y-%m-%d %H:%M:%S"
-
-        if include_micro:
-            fmt += ".%f"
-
-        return date_time.strftime(f"{fmt} %Z")
+        return format_datetime(date_time, format="long", rebase=False)
 
     def header(self):
         """Automatically prints a header on each page of the generated PDF."""

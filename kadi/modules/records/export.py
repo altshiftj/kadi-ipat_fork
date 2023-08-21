@@ -141,19 +141,24 @@ class RecordPDF(PDF):
             self.multi_cell(
                 cell_width, txt="{}: {}".format(_("Type"), self.record.type), align="L"
             )
-            self.ln(h=15)
+            self.ln(h=15 - self.font_size)
         else:
-            self.ln(h=10)
+            self.ln(h=15)
 
         # Description.
         if self.record.description:
             self.set_font(family="DejaVuSansMono")
             self.write(txt=self.record.description)
             self.set_font(family="DejaVuSans")
+            self.ln()
         else:
             self._print_placeholder(_("No description."))
 
-        self.ln(h=self.font_size + 15)
+        self.ln(h=5)
+        self.set_draw_color(r=150, g=150, b=150)
+        self.line(self.l_margin, self.y, self.w - self.r_margin, self.y)
+        self.set_draw_color(r=0, g=0, b=0)
+        self.ln(h=5)
 
         # Creator.
         if not self.export_filter.get("user", False):
@@ -269,7 +274,7 @@ class RecordPDF(PDF):
                     value_txt = extra["value"]
                 elif extra["type"] == "date":
                     date_time = parse_datetime_string(extra["value"])
-                    value_txt = self.format_date(date_time, include_micro=True)
+                    value_txt = self.format_date(date_time)
 
         max_height = self.calculate_max_height(
             [
@@ -326,7 +331,7 @@ class RecordPDF(PDF):
                 self.cell(w=unit_width, h=cell_height, border="TB", fill=True)
                 self.set_xy(cursor_x, cursor_y + 1)
                 self.set_text_color(r=150, g=150, b=150)
-                self.multi_cell(unit_width, txt=unit_txt, align="R")
+                self.multi_cell(unit_width, txt=unit_txt, align="L")
                 self.set_xy(self.x, cursor_y)
 
         if is_nested_type(extra["type"]):
