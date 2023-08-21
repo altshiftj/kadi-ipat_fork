@@ -21,7 +21,7 @@
   ],
   "dependencies": {
     "@codemirror/commands": "^6.2.4",
-    "@codemirror/language": "^6.8.0",
+    "@codemirror/language": "^6.9.0",
     "@codemirror/state": "^6.2.1",
     "@codemirror/view": "^6.16.0",
     "@floating-ui/dom": "^1.5.1",
