@@ -45,6 +45,37 @@ def _trigger_record_revisions(record_from, record_to, user):
         signal_resource_change(record_to, user=user)
 
 
+def _create_record_link(creator, record_from, record_to, name, term=None):
+    if not has_permission(
+        creator, "link", "record", record_from.id
+    ) or not has_permission(creator, "link", "record", record_to.id):
+        raise KadiPermissionError("No permission to link records.")
+
+    if record_from == record_to:
+        raise ValueError("Cannot link record with itself.")
+
+    previous_link = (
+        RecordLink.query.filter_by(
+            name=name, record_from_id=record_from.id, record_to_id=record_to.id
+        )
+        .with_entities(RecordLink.id)
+        .first()
+    )
+
+    # Disallow duplicate links. Note that this constraint is not enforced on the
+    # database level.
+    if previous_link is not None:
+        raise ValueError(_("Link already exists."))
+
+    return RecordLink.create(
+        creator=creator,
+        name=name,
+        record_from=record_from,
+        record_to=record_to,
+        term=term,
+    )
+
+
 def create_record_link(*, name, record_from, record_to, creator=None, term=None):
     """Create a new record link.
 
@@ -63,38 +94,63 @@ def create_record_link(*, name, record_from, record_to, creator=None, term=None)
     """
     creator = creator if creator is not None else current_user
 
-    if not has_permission(
-        creator, "link", "record", record_from.id
-    ) or not has_permission(creator, "link", "record", record_to.id):
-        raise KadiPermissionError("No permission to link records.")
-
-    if record_from == record_to:
-        raise ValueError("Cannot link record with itself.")
-
-    previous_link = (
-        RecordLink.query.filter_by(
-            name=name, record_from_id=record_from.id, record_to_id=record_to.id
-        )
-        .with_entities(RecordLink.id)
-        .first()
-    )
-
-    # Disallow duplicate links. Note that this constraint is not enforced on the
-    # database level, which is why it is checked here instead.
-    if previous_link is not None:
-        raise ValueError(_("Link already exists."))
-
-    record_link = RecordLink.create(
-        creator=creator,
-        name=name,
-        record_from=record_from,
-        record_to=record_to,
-        term=term,
-    )
-
+    record_link = _create_record_link(creator, record_from, record_to, name, term)
     _trigger_record_revisions(record_from, record_to, creator)
 
     return record_link
+
+
+def create_record_links(record, record_link_data, creator=None):
+    """Convenience function to create multiple new record links at once.
+
+    For ease of use in view functions, as errors are silently ignored. Furthermore, only
+    a single revision is created for each updated record, even if multiple links from/to
+    a single record are involved.
+
+    Note that this function may issue one or more database commits.
+
+    :param record: The record the new links should be linked with.
+    :param role_data: A list of dictionaries containing record link data corresponding
+        to the structure of :class:`.RecordLinkDataSchema`.
+    :param creator: (optional) The creator of the record links. Defaults to the current
+        user.
+    :return: The number of record links that were created successfully.
+    """
+    creator = creator if creator is not None else current_user
+
+    updated_records = {record}
+    num_links_created = 0
+
+    for link_meta in record_link_data:
+        linked_record = Record.query.get_active(link_meta["record"])
+
+        if linked_record is None:
+            continue
+
+        direction = link_meta["direction"]
+        record_from = record if direction == "out" else linked_record
+        record_to = linked_record if direction == "out" else record
+
+        try:
+            _create_record_link(
+                creator, record_from, record_to, link_meta["name"], link_meta["term"]
+            )
+            db.session.flush()
+
+            updated_records.add(linked_record)
+            num_links_created += 1
+
+        except (ValueError, KadiPermissionError):
+            continue
+
+    for updated_record in updated_records:
+        revision_created = create_revision(updated_record, user=creator)
+        db.session.commit()
+
+        if revision_created:
+            signal_resource_change(updated_record, user=creator)
+
+    return num_links_created
 
 
 def update_record_link(record_link, user=None, **kwargs):
@@ -130,7 +186,7 @@ def update_record_link(record_link, user=None, **kwargs):
         )
 
         # Disallow duplicate links. Note that this constraint is not enforced on the
-        # database level, which is why it is checked here instead.
+        # database level.
         if previous_link is not None and previous_link.id != record_link.id:
             raise ValueError(_("Link already exists."))
 
@@ -179,7 +235,8 @@ def get_permitted_record_links(record_or_id, direction=None, user=None):
     """Convenience function to get all links of a record that a user can access.
 
     In this context having access to a record link means having read permission for each
-    record the given record links to or is linked from.
+    record the given record links to or is linked from. Note that record links
+    containing inactive records will be filtered out.
 
     :param record_or_id: The record or ID of a record whose links should be obtained.
     :param direction: (optional) A direction to limit the returned record links to. One

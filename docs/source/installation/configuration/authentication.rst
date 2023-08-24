@@ -346,9 +346,9 @@ important XML elements that require changes:
 * ``<Logout>``: This element specifies the configured logout protocols for the SP. As
   |kadi| only supports "local" logout at the moment (i.e. logout will only be performed
   for the current SP), the content of the element should be set to ``Local``.
-* ``<MetadataProvider>``: This element specifies how metadata is exchanged between the
+* ``<MetadataProvider>``: This element specifies how metadata are exchanged between the
   SP and the IdPs and therefore heavily depends on the IdPs that should be used. As
-  usually metadata is distributed using XML files, a basic example of specifying a
+  usually metadata are distributed using XML files, a basic example of specifying a
   metadata provider (which may contain metadata for one or multiple IdPs) may look like
   the following:
 

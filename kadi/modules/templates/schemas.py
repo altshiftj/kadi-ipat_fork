@@ -26,7 +26,7 @@ from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
-from kadi.lib.resources.schemas import ResourceRolesSchema
+from kadi.lib.resources.schemas import ResourceRoleDataSchema
 from kadi.lib.schemas import check_duplicate_identifier
 from kadi.lib.schemas import FilteredString
 from kadi.lib.schemas import KadiSchema
@@ -75,7 +75,7 @@ class RecordTemplateSchema(RecordSchema):
     collections = fields.List(fields.Integer(validate=Range(min=1)))
 
     roles = fields.Nested(
-        ResourceRolesSchema(
+        ResourceRoleDataSchema(
             roles=[r for r, _ in Record.Meta.permissions["roles"]], many=True
         )
     )

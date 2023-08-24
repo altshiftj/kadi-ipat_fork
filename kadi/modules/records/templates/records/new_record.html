@@ -84,6 +84,11 @@
                               :request-params="{action: 'link'}"
                               :multiple="true">
         </dynamic-select-field>
+        <record-links-field records-endpoint="{{ url_for('api.select_records', action='link') }}"
+                            names-endpoint="{{ url_for('api.select_link_names') }}"
+                            data-tour="settings-records"
+                            :field="{{ form.record_links }}">
+        </record-links-field>
         <roles-field class="mb-0"
                      users-endpoint="{{ url_for('api.select_users') }}"
                      groups-endpoint="{{ url_for('api.select_groups') }}"

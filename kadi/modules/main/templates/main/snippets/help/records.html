@@ -72,16 +72,17 @@
   {% trans em_open="<em>" | safe, em_close="</em>" | safe %}
     Aside from the metadata, it is possible to set the visibility of a record to either {{ em_open }}private{{ em_close
     }} or {{ em_open }}public{{ em_close }}, the latter giving every logged-in user the ability to search for the record
-    and view its contents without requiring explicit read permissions to do so. Finally, a record can be linked to one
-    or more collections while creating it, which of course may also be done later.
+    and view its contents without requiring explicit read permissions to do so. Finally, a record may directly be linked
+    to other resources and its permissions may directly be specified, both of which aspects can also be managed after
+    creating the record.
   {% endtrans %}
 </p>
 <p>
   {% trans %}
     Once the metadata of a record has been created, the actual data of the record can be added in a separate view, which
-    the application will redirect to automatically. This is just one part of the various views to manage records, the
-    next section describes the purpose of the others, which can be selected after going back to the record overview
-    page.
+    by default the application will redirect to automatically. This is just one part of the various views to manage
+    records, the next section describes the purpose of the others, which can be selected after going back to the record
+    overview page.
   {% endtrans %}
 </p>
 <h5>{% trans %}Managing existing records{% endtrans %}</h5>

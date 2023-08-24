@@ -70,10 +70,11 @@ class DeletedResourceSchema(BasicResourceSchema):
         }
 
 
-class ResourceRolesSchema(KadiSchema):
-    """Schema to represent user and group roles of different resources.
+class ResourceRoleDataSchema(KadiSchema):
+    """Schema to represent the data of user or group resource roles.
 
-    Mainly useful in combination with :func:`kadi.lib.resources.views.update_roles`.
+    Mainly useful in combination with :func:`kadi.lib.resources.views.update_roles` and
+    within templates.
 
     :param roles: A list of valid role values.
     """

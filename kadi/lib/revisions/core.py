@@ -87,6 +87,9 @@ def create_revision(obj, user=None):
     :return: ``True`` if a new revision was created, ``False`` otherwise.
     """
 
+    # Ensure that all current changes are flushed to the database.
+    db.session.flush()
+
     # Acquire a lock on the given object to ensure that the parent revision is always
     # the latest one.
     obj = acquire_lock(obj)

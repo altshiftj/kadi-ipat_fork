@@ -16,7 +16,7 @@ from flask_babel import ngettext
 from flask_login import current_user
 from marshmallow import ValidationError
 
-from .schemas import ResourceRolesSchema
+from .schemas import ResourceRoleDataSchema
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.forms import DynamicMultiSelectField
@@ -62,7 +62,7 @@ class TagsField(DynamicMultiSelectField):
                         ngettext(
                             "Tags cannot be longer than %(num)d character.",
                             "Tags cannot be longer than %(num)d characters.",
-                            num=self.max_len,
+                            self.max_len,
                         )
                     )
 
@@ -75,8 +75,7 @@ class TagsField(DynamicMultiSelectField):
 class RolesField(JSONField):
     """Custom field to process and validate user and group roles of resources.
 
-    The instance variable ``initial`` can be used to set initial values to prefill the
-    field data with.
+    Uses :class:`.ResourceRoleDataSchema` for its validation.
 
     :param roles: A list of roles, each item consisting of another list containing the
         actual role value and title to be displayed, similar to the choices in select
@@ -99,7 +98,7 @@ class RolesField(JSONField):
         if valuelist:
             try:
                 roles = [r for r, _ in self.roles]
-                schema = ResourceRolesSchema(roles, many=True)
+                schema = ResourceRoleDataSchema(roles, many=True)
                 self.data = schema.load(self.data)
 
             except ValidationError as e:
@@ -108,6 +107,7 @@ class RolesField(JSONField):
 
     def to_dict(self):
         data = super().to_dict()
+
         data["roles"] = [(val, str(title)) for val, title in self.roles]
         return data
 
@@ -115,9 +115,6 @@ class RolesField(JSONField):
         self, data=None, resource=None, user=None, keep_user_roles=False
     ):
         """Set the initial data of this field.
-
-        Can be used to prefill the dynamic selections of this field's corresponding
-        widget in regards to users and groups.
 
         :param data: (optional) The form data to use for prefilling. Defaults to the
             submitted data of the current field instance.

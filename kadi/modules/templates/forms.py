@@ -454,11 +454,3 @@ class AddRolesForm(KadiForm):
     )
 
     submit = SubmitField(_l("Add permissions"))
-
-    def validate(self, extra_validators=None):
-        success = super().validate(extra_validators=extra_validators)
-
-        if success and self.roles.data:
-            return True
-
-        return False

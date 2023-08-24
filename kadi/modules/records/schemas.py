@@ -202,7 +202,26 @@ class RecordSchema(KadiSchema):
         return actions
 
 
-class RecordLinkSchema(KadiSchema):
+class BaseRecordLinkSchema(KadiSchema):
+    """Base schema class to represent record links."""
+
+    name = FilteredString(
+        required=True,
+        filter=normalize,
+        validate=Length(max=RecordLink.Meta.check_constraints["name"]["length"]["max"]),
+    )
+
+    term = FilteredString(
+        load_default=None,
+        filter=strip,
+        validate=[
+            Length(max=RecordLink.Meta.check_constraints["term"]["length"]["max"]),
+            validate_iri,
+        ],
+    )
+
+
+class RecordLinkSchema(BaseRecordLinkSchema):
     """Schema to represent record links.
 
     See :class:`.RecordLink`.
@@ -213,20 +232,6 @@ class RecordLinkSchema(KadiSchema):
     """
 
     id = fields.Integer(dump_only=True)
-
-    name = FilteredString(
-        required=True,
-        filter=normalize,
-        validate=Length(max=RecordLink.Meta.check_constraints["name"]["length"]["max"]),
-    )
-
-    term = FilteredString(
-        filter=strip,
-        validate=[
-            Length(max=RecordLink.Meta.check_constraints["term"]["length"]["max"]),
-            validate_iri,
-        ],
-    )
 
     created_at = fields.DateTime(dump_only=True)
 
@@ -286,7 +291,7 @@ class RecordLinkSchema(KadiSchema):
                 link_id=obj.id,
             )
 
-            if (
+            if not has_request_context() or (
                 self.linkable_record_ids is not None
                 and obj.record_from_id in self.linkable_record_ids
                 and obj.record_to_id in self.linkable_record_ids
@@ -308,6 +313,18 @@ class RecordLinkSchema(KadiSchema):
                 "api.remove_record_link", record_id=obj.record_from_id, link_id=obj.id
             ),
         }
+
+
+class RecordLinkDataSchema(BaseRecordLinkSchema):
+    """Schema to represent the data of a generic record link in a certain direction.
+
+    Mainly useful in combination with
+    :func:`kadi.modules.records.links.create_record_links` and within templates.
+    """
+
+    direction = FilteredString(required=True, validate=OneOf(["out", "in"]))
+
+    record = fields.Integer(required=True, validate=Range(min=1))
 
 
 class RecordLinkRevisionSchema(RecordLinkSchema):

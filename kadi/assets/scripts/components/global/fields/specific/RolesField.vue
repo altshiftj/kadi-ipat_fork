@@ -26,14 +26,19 @@
       <div class="card-body p-2">
         <div v-for="(role, index) in roles" :key="role.id">
           <div class="form-row" :class="{'mb-3': index < roles.length - 1}">
-            <div class="col-md-3 mb-2 mb-md-0" v-if="groupRolesEnabled">
-              <select class="custom-select custom-select-sm" v-model="role.subject_type" @change="role.subject = null">
-                <option v-for="subjectType in subjectTypes" :key="subjectType[0]" :value="subjectType[0]">
-                  {{ subjectType[1] }}
-                </option>
-              </select>
+            <div class="col-md-3 mb-1 mb-md-0" v-if="groupRolesEnabled">
+              <div class="input-group input-group-sm">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">{{ $t('Type') }}</span>
+                </div>
+                <select class="custom-select" v-model="role.subject_type" @change="role.subject = null">
+                  <option v-for="subjectType in subjectTypes" :key="subjectType[0]" :value="subjectType[0]">
+                    {{ subjectType[1] }}
+                  </option>
+                </select>
+              </div>
             </div>
-            <div class="col-md-4 mb-2 mb-md-0" :class="{'col-md-7': !groupRolesEnabled}">
+            <div class="col-md-4 mb-1 mb-md-0" :class="{'col-md-7': !groupRolesEnabled}">
               <div class="input-group input-group-sm">
                 <div class="input-group-prepend">
                   <span class="input-group-text">{{ getSubjectTitle(role) }}</span>
@@ -49,7 +54,7 @@
                 </dynamic-selection>
               </div>
             </div>
-            <div class="col-md-3 mb-2 mb-md-0">
+            <div class="col-md-3 mb-1 mb-md-0">
               <div class="input-group input-group-sm">
                 <div class="input-group-prepend">
                   <span class="input-group-text">{{ $t('Role') }}</span>
@@ -118,11 +123,11 @@ export default {
       return this.groupsEndpoint !== null;
     },
     serializedRoles() {
-      const newRoles = [];
+      const roles = [];
 
       for (const role of this.roles) {
         if (role.subject !== null) {
-          newRoles.push({
+          roles.push({
             subject_type: role.subject_type,
             subject_id: role.subject[0],
             role: role.role || null,
@@ -130,7 +135,7 @@ export default {
         }
       }
 
-      return JSON.stringify(newRoles);
+      return JSON.stringify(roles);
     },
   },
   methods: {
@@ -152,10 +157,8 @@ export default {
     selectSubject(role, subject) {
       role.subject = [subject.id, subject.text];
 
-      // Automatically add a new role input if the last one is empty, i.e. no subject is selected.
-      const numRoles = this.roles.length;
-
-      if (numRoles > 0 && this.roles[numRoles - 1].subject !== null) {
+      // Automatically add a new role input if the last one is not empty.
+      if (this.roles[this.roles.length - 1].subject !== null) {
         this.addRole();
       }
 

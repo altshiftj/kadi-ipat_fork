@@ -17,6 +17,7 @@ from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import add_role
 from kadi.modules.records.core import update_record
 from kadi.modules.records.links import create_record_link
+from kadi.modules.records.links import create_record_links
 from kadi.modules.records.links import get_permitted_record_links
 from kadi.modules.records.links import get_record_changes
 from kadi.modules.records.links import get_record_links_graph
@@ -73,6 +74,62 @@ def test_create_record_link(dummy_user, new_record, new_user):
 
     assert record_1.last_modified == prev_timestamp_1
     assert record_2.last_modified == prev_timestamp_2
+    assert record_1.revisions.count() == 2
+    assert record_2.revisions.count() == 2
+
+
+def test_create_record_links(dummy_user, new_record, new_user):
+    """Test if multiple record links are created correctly."""
+    record_1 = new_record()
+    record_2 = new_record()
+
+    name = term = "test"
+    prev_timestamp_1 = record_1.last_modified
+    prev_timestamp_2 = record_2.last_modified
+
+    # No permission.
+    assert (
+        create_record_links(
+            record_1,
+            [
+                {"direction": "out", "record": record_2.id, "name": name, "term": term},
+            ],
+            creator=new_user(),
+        )
+        == 0
+    )
+
+    assert record_1.last_modified == prev_timestamp_1
+    assert record_2.last_modified == prev_timestamp_2
+    assert record_1.revisions.count() == 1
+    assert record_2.revisions.count() == 1
+
+    # Two valid links and three invalid links.
+    assert (
+        create_record_links(
+            record_1,
+            [
+                {"direction": "out", "record": record_2.id, "name": name, "term": term},
+                {"direction": "in", "record": record_2.id, "name": name, "term": term},
+                # Duplicate link.
+                {"direction": "out", "record": record_2.id, "name": name, "term": term},
+                # Link with itself.
+                {"direction": "out", "record": record_1.id, "name": name, "term": term},
+                # Invalid record ID.
+                {
+                    "direction": "out",
+                    "record": record_2.id + 1,
+                    "name": name,
+                    "term": term,
+                },
+            ],
+            creator=dummy_user,
+        )
+        == 2
+    )
+
+    assert record_1.last_modified != prev_timestamp_1
+    assert record_2.last_modified != prev_timestamp_2
     assert record_1.revisions.count() == 2
     assert record_2.revisions.count() == 2
 

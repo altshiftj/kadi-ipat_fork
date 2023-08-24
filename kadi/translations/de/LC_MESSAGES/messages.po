@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-08-18 13:28+0200\n"
+"POT-Creation-Date: 2023-08-24 15:40+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -253,8 +253,8 @@ msgid "As template"
 msgstr "Als Template"
 
 #, python-format
-msgid "Aside from the metadata, it is possible to set the visibility of a record to either %(em_open)sprivate%(em_close)s or %(em_open)spublic%(em_close)s, the latter giving every logged-in user the ability to search for the record and view its contents without requiring explicit read permissions to do so. Finally, a record can be linked to one or more collections while creating it, which of course may also be done later."
-msgstr "Abgesehen von den Metadaten ist es möglich, die Sichtbarkeit eines Records entweder auf %(em_open)sprivat%(em_close)s oder %(em_open)söffentlich%(em_close)s zu setzen, wobei letzteres jedem angemeldeten Benutzer die Möglichkeit gibt, nach dem Record zu suchen und seinen Inhalt einzusehen, ohne dass er dafür explizite Leserechte benötigt. Schließlich kann ein Record bei seiner Erstellung mit einer oder mehreren Collections verlinkt werden, was natürlich auch später noch möglich ist."
+msgid "Aside from the metadata, it is possible to set the visibility of a record to either %(em_open)sprivate%(em_close)s or %(em_open)spublic%(em_close)s, the latter giving every logged-in user the ability to search for the record and view its contents without requiring explicit read permissions to do so. Finally, a record may directly be linked to other resources and its permissions may directly be specified, both of which aspects can also be managed after creating the record."
+msgstr "Abgesehen von den Metadaten ist es möglich, die Sichtbarkeit eines Records entweder auf %(em_open)sprivat%(em_close)s oder %(em_open)söffentlich%(em_close)s zu setzen, wobei letzteres jedem angemeldeten Benutzer die Möglichkeit gibt, nach dem Record zu suchen und seinen Inhalt einzusehen, ohne dass dafür explizite Leserechte benötigt werden. Schließlich kann ein Record direkt mit anderen Ressourcen verknüpft werden und die Zugriffsrechte des Records direkt angegeben werden, wobei beide Aspekte auch nach der Erstellung des Records verwaltet werden können."
 
 msgid "Attribute"
 msgstr "Attribut"
@@ -499,7 +499,7 @@ msgid "Created templates"
 msgstr "Erstellte Templates"
 
 #, python-format
-msgid "Creating a new collection is similar to creating new records, except that only some basic metadata is necessary. Additionally, it is possible to specify a %(a_open)sRecord Template%(a_close)s to use as default when adding new records to a collection. Note that a limited subset of information about such templates will always be shown as part of the collection revisions (the ID of the template) and when editing the collection (the ID and identifier of the template)."
+msgid "Creating a new collection is similar to creating new records, except that only some basic metadata are necessary. Additionally, it is possible to specify a %(a_open)sRecord Template%(a_close)s to use as default when adding new records to a collection. Note that a limited subset of information about such templates will always be shown as part of the collection revisions (the ID of the template) and when editing the collection (the ID and identifier of the template)."
 msgstr "Die Erstellung einer neuen Collection ähnelt dem Erstellen neuer Records, mit dem Unterschied, dass nur einige grundlegende Metadaten erforderlich sind. Zusätzlich ist es möglich, ein %(a_open)sRecord-Template%(a_close)s anzugeben, das beim Hinzufügen neuer Records zu einer Collection als Standard verwendet wird. Beachten Sie, dass eine begrenzte Menge von Informationen über solche Templates immer als Teil der Collectionrevisionen (die ID des Templates) und beim Bearbeiten der Collection (die ID und der Identifier des Templates) angezeigt wird."
 
 msgid "Creating a new group is again similar to creating other resources. Aside from basic metadata, a group picture can also be uploaded, which will be shown on the group overview as well as on search result pages."
@@ -634,6 +634,9 @@ msgstr "Diese Collection direkt mit einem oder mehreren Records verlinken."
 msgid "Directly link this record with one or more collections."
 msgstr "Diesen Record direkt mit einer oder mehreren Collections verlinken."
 
+msgid "Directly link this record with one or more other records."
+msgstr "Diesen Record direkt mit einem oder mehreren Records verlinken."
+
 msgid "Disconnect service"
 msgstr "Dienst trennen"
 
@@ -751,8 +754,8 @@ msgstr "Fehler beim Erstellen der Collection."
 msgid "Error creating group."
 msgstr "Fehler beim Erstellen der Gruppe."
 
-msgid "Error creating record link."
-msgstr "Fehler beim Erstellen des Record-Links."
+msgid "Error creating record links."
+msgstr "Fehler beim Erstellen der Record-Links."
 
 msgid "Error creating record."
 msgstr "Fehler beim Erstellen des Records."
@@ -852,6 +855,12 @@ msgstr "Favorisierte Templates"
 
 msgid "Favorites"
 msgstr "Favoriten"
+
+#, python-format
+msgid "Field cannot be longer than %(num)d character."
+msgid_plural "Field cannot be longer than %(num)d characters."
+msgstr[0] "Feld kann nicht länger als %(num)d Zeichen sein."
+msgstr[1] "Feld kann nicht länger als %(num)d Zeichen sein."
 
 msgid "File deleted successfully."
 msgstr "Datei erfolgreich gelöscht."
@@ -994,9 +1003,6 @@ msgstr "Inaktive Uploads werden nach %(duration)s automatisch gelöscht."
 msgid "Include child collections"
 msgstr "Kind-Collections einbeziehen"
 
-msgid "Incoming"
-msgstr "Eingehend"
-
 msgid "Incoming links"
 msgstr "Eingehende Links"
 
@@ -1082,12 +1088,6 @@ msgstr "Link existiert bereits."
 
 msgid "Link collections"
 msgstr "Collections verlinken"
-
-msgid "Link direction"
-msgstr "Linkrichtung"
-
-msgid "Link preview"
-msgstr "Linkvorschau"
 
 msgid "Link record"
 msgstr "Record verlinken"
@@ -1265,6 +1265,9 @@ msgstr "Neue Zugriffsrechte"
 msgid "New record"
 msgstr "Neuer Record"
 
+msgid "New record links"
+msgstr "Neue Record-Links"
+
 msgid "New resource"
 msgstr "Neue Ressource"
 
@@ -1398,8 +1401,11 @@ msgstr "Auf der Übersichtsseite von Records stehen verschiedene Ansichten zur V
 msgid "On this page it is possible to see the basic information of a user, such as username and account type. Users are able to control some of the information shown on this page via the %(a_open)sSettings%(a_close)s."
 msgstr "Auf dieser Seite werden die grundlegenden Informationen eines Benutzers angezeigt, z. B. der Benutzername und der Kontotyp. Benutzer können einige der auf dieser Seite angezeigten Informationen über die %(a_open)sEinstellungen%(a_close)s steuern."
 
-msgid "Once the metadata of a record has been created, the actual data of the record can be added in a separate view, which the application will redirect to automatically. This is just one part of the various views to manage records, the next section describes the purpose of the others, which can be selected after going back to the record overview page."
-msgstr "Sobald die Metadaten eines Records erstellt wurden, können die eigentlichen Daten des Records in einer separaten Ansicht hinzugefügt werden, zu der die Anwendung automatisch weiterleitet. Dies ist nur ein Teil der verschiedenen Ansichten zur Verwaltung von Records. Im nächsten Abschnitt wird der Zweck der anderen Ansichten beschrieben, die ausgewählt werden können, nachdem Sie zur Übersichtsseite von Records zurückgekehrt sind."
+msgid "Once the metadata of a record has been created, the actual data of the record can be added in a separate view, which by default the application will redirect to automatically. This is just one part of the various views to manage records, the next section describes the purpose of the others, which can be selected after going back to the record overview page."
+msgstr "Sobald die Metadaten eines Records erstellt wurden, können die eigentlichen Daten des Records in einer separaten Ansicht hinzugefügt werden, zu der die Anwendung standardmäßig automatisch weiterleitet. Dies ist nur ein Teil der verschiedenen Ansichten zur Verwaltung von Records. Im nächsten Abschnitt wird der Zweck der anderen Ansichten beschrieben, die ausgewählt werden können, nachdem Sie zur Übersichtsseite von Records zurückgekehrt sind."
+
+msgid "One or more record links already existed and were not created."
+msgstr "Ein oder mehrere Record-Links existierten bereits und wurden nicht erstellt."
 
 msgid "One or more redirect URIs are invalid."
 msgstr "Ein oder mehrere Redirect-URIs sind ungültig."
@@ -1421,9 +1427,6 @@ msgstr "Optionaler Typ dieses Records, z. B. Datensatz, Versuchsgerät, etc."
 
 msgid "Options"
 msgstr "Optionen"
-
-msgid "Outgoing"
-msgstr "Ausgehend"
 
 msgid "Outgoing links"
 msgstr "Ausgehende Links"
@@ -1537,14 +1540,14 @@ msgstr "Record"
 msgid "Record created successfully."
 msgstr "Record erfolgreich erstellt."
 
-msgid "Record link created successfully."
-msgstr "Record-Link erfolgreich erstellt."
-
 msgid "Record link removed successfully."
 msgstr "Record-Link erfolgreich entfernt."
 
 msgid "Record links"
 msgstr "Record-Links"
+
+msgid "Record links created successfully."
+msgstr "Record-Links erfolgreich erstellt."
 
 msgid "Record revisions"
 msgstr "Recordrevisionen"
@@ -2017,7 +2020,7 @@ msgid "This tab provides an overview of a collection, mainly related to its meta
 msgstr "Dieser Tab bietet einen Überblick über eine Collection, hauptsächlich in Bezug auf ihre Metadaten. Außerdem werden die Records, die Teil einer Collection sind, direkt in dieser Übersicht aufgeführt."
 
 msgid "This tab provides an overview of a group, mainly related to its metadata. Additionally, the members of a group are shown in this overview. Managing the members of a group is comparable to managing the access permissions of other resources, as group membership is linked to the access permissions of a group. Specifically, as long as a user has any role in a group, they are a member of this group as well, while of course also having the respective permissions their role provides within the group."
-msgstr "Dieser Tab bietet einen Überblick über eine Gruppe, hauptsächlich in Bezug auf ihre Metadaten. Außerdem werden die Mitglieder einer Gruppe in dieser Übersicht angezeigt. Die Verwaltung der Mitglieder einer Gruppe ist vergleichbar mit der Verwaltung der Zugriffsrechte anderer Ressourcen, da die Gruppenzugehörigkeit mit den Zugriffsrechten einer Gruppe verknüpft ist. Solange ein Benutzer eine beliebige Rolle in einer Gruppe innehat, ist er auch Mitglied dieser Gruppe, wobei er natürlich auch die entsprechenden Rechte hat, die seine Rolle innerhalb der Gruppe vorsieht."
+msgstr "Dieser Tab bietet einen Überblick über eine Gruppe, hauptsächlich in Bezug auf ihre Metadaten. Außerdem werden die Mitglieder einer Gruppe in dieser Übersicht angezeigt. Die Verwaltung der Mitglieder einer Gruppe ist vergleichbar mit der Verwaltung der Zugriffsrechte anderer Ressourcen, da die Gruppenzugehörigkeit mit den Zugriffsrechten einer Gruppe verknüpft ist. Solange ein Benutzer eine beliebige Rolle in einer Gruppe innehat, ist dieser auch Mitglied dieser Gruppe, wobei natürlich auch die entsprechenden Rechte gelten, die seine Rolle innerhalb der Gruppe vorsieht."
 
 #, python-format
 msgid "This tab provides an overview of a record, mainly related to its metadata. Here, it is possible to edit or copy a record, if the corresponding permissions are fulfilled, where editing a record also allows deleting it. Note that this will move the record to the trash first, see also %(a_open)sUsers%(a_close)s. Furthermore, records can be exported in various formats, published or favorited. Note that the publishing functionality is only available if at least one publication provider has been registered with the application."

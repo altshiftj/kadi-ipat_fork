@@ -49,7 +49,7 @@ def add_links(model, relationship, resource_ids, user=None):
             pass
 
 
-def update_roles(resource, roles, user=None):
+def update_roles(resource, role_data, user=None):
     """Convenience function to update roles of users and groups.
 
     For ease of use in view functions. Uses
@@ -58,15 +58,14 @@ def update_roles(resource, roles, user=None):
 
     :param resource: The resource the roles refer to, an instance of :class:`.Record`,
         :class:`.Collection`, :class:`.Template` or :class:`.Group`.
-    :param roles: A list of dictionaries containing the type, ID and role name of each
-        subject whose role should be updated, which needs to correspond to the structure
-        of :class:`.ResourceRolesSchema`.
+    :param role_data: A list of dictionaries containing role data corresponding to the
+        structure of :class:`.ResourceRoleDataSchema`.
     :param user: (optional) The user performing the operation. Defaults to the current
         user.
     """
     user = user if user is not None else current_user
 
-    for role_meta in roles:
+    for role_meta in role_data:
         subject = None
 
         if role_meta["subject_type"] == "user":

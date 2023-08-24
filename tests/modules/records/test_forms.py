@@ -11,11 +11,104 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
 from werkzeug.datastructures import MultiDict
 
+from kadi.lib.forms import KadiForm
+from kadi.lib.permissions.core import add_role
 from kadi.lib.resources.utils import add_link
 from kadi.modules.records.forms import EditFileForm
 from kadi.modules.records.forms import NewRecordForm
+from kadi.modules.records.forms import RecordLinksField
+from kadi.modules.records.links import create_record_link
+
+
+@pytest.mark.parametrize(
+    "data,is_valid,result",
+    [
+        (None, True, []),
+        ({"test": "[]"}, True, []),
+        ({"test": '[{"foo": "bar"}]'}, False, []),
+        (
+            {
+                "test": '[{"direction": "out", "record": 1, "name": "test",'
+                ' "term": "test"}]'
+            },
+            True,
+            [{"direction": "out", "record": 1, "name": "test", "term": "test"}],
+        ),
+        # Invalid term, but valid data structure overall.
+        (
+            {
+                "test": '[{"direction": "out", "record": 1, "name": "test",'
+                ' "term": ">"}]'
+            },
+            False,
+            [{"direction": "out", "record": 1, "name": "test", "term": ">"}],
+        ),
+        # Invalid data structure.
+        (
+            {"test": '[{"direction": "out", "record": "test", "name": "test"}]'},
+            False,
+            [],
+        ),
+    ],
+)
+def test_record_links_field_submit(data, is_valid, result):
+    """Test if submitting the custom "RecordLinksField" works correctly."""
+
+    class _TestForm(KadiForm):
+        test = RecordLinksField("Test")
+
+    form = _TestForm(formdata=MultiDict(data))
+
+    assert form.validate() is is_valid
+    assert form.test.data == result
+
+    if not is_valid:
+        assert "Invalid data structure." in form.errors["test"]
+
+
+def test_record_links_field_prefill(dummy_record, dummy_user, new_record, new_user):
+    """Test if prefilling the custom "RecordLinksField" works correctly."""
+
+    class _TestForm(KadiForm):
+        test = RecordLinksField("Test")
+
+    form = _TestForm(formdata=MultiDict())
+
+    user = new_user()
+    record_1 = new_record()
+    record_2 = new_record(creator=user)
+
+    add_role(user, "record", dummy_record.id, "collaborator")
+    create_record_link(
+        record_from=dummy_record, record_to=record_1, name="test1", creator=dummy_user
+    )
+    # Not readable by the dummy user.
+    create_record_link(
+        record_from=dummy_record, record_to=record_2, name="test2", creator=user
+    )
+
+    data = [
+        {"direction": "out", "record": record_1.id, "name": "test1", "term": None},
+        {"direction": "out", "record": record_2.id, "name": "test2", "term": None},
+    ]
+
+    initial_data = [
+        {
+            "direction": "out",
+            "record": [record_1.id, f"@{record_1.identifier}"],
+            "name": "test1",
+            "term": None,
+        },
+    ]
+
+    form.test.set_initial_data(data=data, user=dummy_user)
+    assert form.test.initial == initial_data
+
+    form.test.set_initial_data(record=dummy_record, user=dummy_user)
+    assert form.test.initial == initial_data
 
 
 def test_new_record_form_record(
@@ -29,7 +122,6 @@ def test_new_record_form_record(
     collection = new_collection(creator=user)
     add_link(record.collections, collection, user=user)
     add_link(record.collections, dummy_collection, user=dummy_user)
-
     form = NewRecordForm(record=record, user=dummy_user)
 
     tag = record.tags.first().name
@@ -41,6 +133,7 @@ def test_new_record_form_record(
     assert form.collections.initial == [
         (dummy_collection.id, f"@{dummy_collection.identifier}")
     ]
+    assert form.record_links.initial == []
     assert form.roles.initial == []
 
 

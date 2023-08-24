@@ -50,6 +50,7 @@ def test_tags_field(data, is_valid, result, error):
     [
         (None, True, []),
         ({"test": "[]"}, True, []),
+        ({"test": '[{"foo": "bar"}]'}, False, []),
         (
             {"test": '[{"subject_type": "user", "subject_id": 1, "role": "role"}]'},
             True,
@@ -65,7 +66,6 @@ def test_tags_field(data, is_valid, result, error):
             False,
             [],
         ),
-        ({"test": '[{"foo": "bar"}]'}, False, []),
     ],
 )
 def test_roles_field_submit(data, is_valid, result):

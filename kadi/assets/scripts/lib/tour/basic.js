@@ -124,20 +124,25 @@ if (kadi.globals.can_create_records) {
         content: $t('For example, it is possible to directly link the newly created record with one or more collections. Collections represent logical groupings (e.g. projects, simulation studies or experiments) of multiple records or even other collections and can be created similarly to records.'),
       },
       {
+        id: 'settings-records',
+        attach: true,
+        content: $t('Additionally, the newly created record can directly be linked with one or more existing records, specifying their relationship.'),
+      },
+      {
         id: 'settings-permissions',
         attach: true,
-        content: $t('Additionally, access permissions can directly be granted for the newly created record, either for individual users or groups of multiple users. The latter can also be created similarly to records.'),
+        content: $t('Finally, access permissions can directly be granted for the newly created record, either for individual users or groups of multiple users. The latter can be created similarly to records.'),
       },
       {
         id: 'template',
         attach: true,
-        content: $t('Finally, record templates can facilitate the easy creation of records via the web interface. Templates can again be created similarly to records and may also contain other contents besides record metadata, depending on their type.'),
+        content: $t('Note that it is also possible to select an existing template when creating a new record. Templates facilitate the creation of records and other resources via the web interface and can be created similarly to records.'),
       },
       {
         id: 'submit',
         attach: true,
         clickable: true,
-        content: $t('Once you are finished with entering the desired metadata of your record, try creating it by clicking on the highlighted button. If something goes wrong, fix any invalid metadata and simply try again.'),
+        content: $t('Once you are finished with entering the desired metadata of your record, try creating it by clicking on the highlighted button. If something goes wrong, fix any invalid metadata and try again.'),
       },
     ],
   });
@@ -187,7 +192,7 @@ tour.push({
       id: 'links',
       attach: true,
       elem: '[data-tour="record"]',
-      content: $t('This section focuses on the links of this record with other resources, namely collections as well as other records. Unless you already specified a linked collection while creating this record, no contents will be shown here yet.'),
+      content: $t('This section focuses on the links of this record with other resources, namely collections and other records. Unless you already specified linked resources while creating this record, no contents will be shown here yet.'),
     },
     {
       id: 'permissions',

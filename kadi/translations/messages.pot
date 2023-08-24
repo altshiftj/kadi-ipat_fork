@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-08-18 13:28+0200\n"
+"POT-Creation-Date: 2023-08-24 15:40+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -252,7 +252,7 @@ msgid "As template"
 msgstr ""
 
 #, python-format
-msgid "Aside from the metadata, it is possible to set the visibility of a record to either %(em_open)sprivate%(em_close)s or %(em_open)spublic%(em_close)s, the latter giving every logged-in user the ability to search for the record and view its contents without requiring explicit read permissions to do so. Finally, a record can be linked to one or more collections while creating it, which of course may also be done later."
+msgid "Aside from the metadata, it is possible to set the visibility of a record to either %(em_open)sprivate%(em_close)s or %(em_open)spublic%(em_close)s, the latter giving every logged-in user the ability to search for the record and view its contents without requiring explicit read permissions to do so. Finally, a record may directly be linked to other resources and its permissions may directly be specified, both of which aspects can also be managed after creating the record."
 msgstr ""
 
 msgid "Attribute"
@@ -492,7 +492,7 @@ msgid "Created templates"
 msgstr ""
 
 #, python-format
-msgid "Creating a new collection is similar to creating new records, except that only some basic metadata is necessary. Additionally, it is possible to specify a %(a_open)sRecord Template%(a_close)s to use as default when adding new records to a collection. Note that a limited subset of information about such templates will always be shown as part of the collection revisions (the ID of the template) and when editing the collection (the ID and identifier of the template)."
+msgid "Creating a new collection is similar to creating new records, except that only some basic metadata are necessary. Additionally, it is possible to specify a %(a_open)sRecord Template%(a_close)s to use as default when adding new records to a collection. Note that a limited subset of information about such templates will always be shown as part of the collection revisions (the ID of the template) and when editing the collection (the ID and identifier of the template)."
 msgstr ""
 
 msgid "Creating a new group is again similar to creating other resources. Aside from basic metadata, a group picture can also be uploaded, which will be shown on the group overview as well as on search result pages."
@@ -622,6 +622,9 @@ msgstr ""
 msgid "Directly link this record with one or more collections."
 msgstr ""
 
+msgid "Directly link this record with one or more other records."
+msgstr ""
+
 msgid "Disconnect service"
 msgstr ""
 
@@ -739,7 +742,7 @@ msgstr ""
 msgid "Error creating group."
 msgstr ""
 
-msgid "Error creating record link."
+msgid "Error creating record links."
 msgstr ""
 
 msgid "Error creating record."
@@ -840,6 +843,12 @@ msgstr ""
 
 msgid "Favorites"
 msgstr ""
+
+#, python-format
+msgid "Field cannot be longer than %(num)d character."
+msgid_plural "Field cannot be longer than %(num)d characters."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "File deleted successfully."
 msgstr ""
@@ -982,9 +991,6 @@ msgstr ""
 msgid "Include child collections"
 msgstr ""
 
-msgid "Incoming"
-msgstr ""
-
 msgid "Incoming links"
 msgstr ""
 
@@ -1069,12 +1075,6 @@ msgid "Link already exists."
 msgstr ""
 
 msgid "Link collections"
-msgstr ""
-
-msgid "Link direction"
-msgstr ""
-
-msgid "Link preview"
 msgstr ""
 
 msgid "Link record"
@@ -1253,6 +1253,9 @@ msgstr ""
 msgid "New record"
 msgstr ""
 
+msgid "New record links"
+msgstr ""
+
 msgid "New resource"
 msgstr ""
 
@@ -1386,7 +1389,10 @@ msgstr ""
 msgid "On this page it is possible to see the basic information of a user, such as username and account type. Users are able to control some of the information shown on this page via the %(a_open)sSettings%(a_close)s."
 msgstr ""
 
-msgid "Once the metadata of a record has been created, the actual data of the record can be added in a separate view, which the application will redirect to automatically. This is just one part of the various views to manage records, the next section describes the purpose of the others, which can be selected after going back to the record overview page."
+msgid "Once the metadata of a record has been created, the actual data of the record can be added in a separate view, which by default the application will redirect to automatically. This is just one part of the various views to manage records, the next section describes the purpose of the others, which can be selected after going back to the record overview page."
+msgstr ""
+
+msgid "One or more record links already existed and were not created."
 msgstr ""
 
 msgid "One or more redirect URIs are invalid."
@@ -1408,9 +1414,6 @@ msgid "Optional type of this record, e.g. dataset, experimental device, etc."
 msgstr ""
 
 msgid "Options"
-msgstr ""
-
-msgid "Outgoing"
 msgstr ""
 
 msgid "Outgoing links"
@@ -1525,13 +1528,13 @@ msgstr ""
 msgid "Record created successfully."
 msgstr ""
 
-msgid "Record link created successfully."
-msgstr ""
-
 msgid "Record link removed successfully."
 msgstr ""
 
 msgid "Record links"
+msgstr ""
+
+msgid "Record links created successfully."
 msgstr ""
 
 msgid "Record revisions"

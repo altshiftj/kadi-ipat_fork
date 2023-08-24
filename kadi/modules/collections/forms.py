@@ -271,30 +271,23 @@ class LinkCollectionsForm(KadiForm):
     submit = SubmitField(_l("Link collections"))
 
 
-class BaseRolesForm(KadiForm):
-    """Base form class for use in managing user or group roles of collections."""
+class AddCollectionRolesForm(KadiForm):
+    """A form for use in adding user or group roles to a collection."""
 
     roles = RolesField(
         _l("New permissions"),
         roles=[(r, r.capitalize()) for r, _ in Collection.Meta.permissions["roles"]],
     )
 
-    def validate(self, extra_validators=None):
-        success = super().validate(extra_validators=extra_validators)
-
-        if success and self.roles.data:
-            return True
-
-        return False
-
-
-class AddCollectionRolesForm(BaseRolesForm):
-    """A form for use in adding user or group roles to a collection."""
-
     submit = SubmitField(_l("Add permissions"))
 
 
-class UpdateRecordsRolesForm(BaseRolesForm):
+class UpdateRecordsRolesForm(KadiForm):
     """A form for use in updating user or group roles of linked records."""
+
+    roles = RolesField(
+        _l("New permissions"),
+        roles=[(r, r.capitalize()) for r, _ in Record.Meta.permissions["roles"]],
+    )
 
     submit = SubmitField(_l("Apply permissions"))

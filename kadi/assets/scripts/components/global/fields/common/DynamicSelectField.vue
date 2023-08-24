@@ -94,6 +94,7 @@ export default {
     this.initialValues = this.field.data;
 
     if (!this.multiple) {
+      // Wrap the initial (single) value in an array, if applicable.
       if (this.initialValues) {
         this.initialValues = [this.initialValues];
       } else {

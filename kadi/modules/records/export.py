@@ -994,8 +994,8 @@ def get_record_dict_data(record, export_filter, user):
     record_data["files"] = schema.dump(files)
 
     # If not excluded completely, include all, only outgoing or only incoming record
-    # links as "links". Only the basic metadata is included for each record, while the
-    # current record is always excluded completely, regardless of link direction.
+    # links as "links". The current record is always excluded completely, regardless of
+    # link direction.
     exclude_links = export_filter.get("links", False)
 
     if exclude_links is not True:

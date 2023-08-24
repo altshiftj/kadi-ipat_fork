@@ -6,6 +6,8 @@
 
 * Added a new submit field when creating records which allows to skip adding
   files directly after record creation.
+* Added a new editor for creating record links more easily, which can also be
+  used when creating new records.
 
 **Changes**
 

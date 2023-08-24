@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import pytest
+from flask import get_flashed_messages
 from flask import json
 
 import kadi.lib.constants as const
@@ -111,9 +112,7 @@ def test_publish_record(client, dummy_record, user_session):
         check_view_response(response, status_code=302)
 
 
-def test_manage_links_records(
-    client, dummy_collection, dummy_group, dummy_record, new_record, user_session
-):
+def test_manage_links_records(client, dummy_record, new_record, user_session):
     """Test the "records" tab of the "records.manage_links" endpoint."""
     endpoint = url_for("records.manage_links", id=dummy_record.id, tab="records")
 
@@ -124,15 +123,26 @@ def test_manage_links_records(
         record = new_record()
         response = client.post(
             endpoint,
-            data={"name": "test", "record": record.id, "link_direction": "out"},
+            data={
+                "record_links": json.dumps(
+                    [
+                        {"direction": "out", "record": record.id, "name": "test"},
+                        {"direction": "out", "record": record.id, "name": "test"},
+                    ],
+                )
+            },
         )
 
         check_view_response(response, status_code=302)
         assert dummy_record.links_to[0].record_to == record
+        assert (
+            "One or more record links already existed and were not created."
+            in get_flashed_messages()
+        )
 
 
 def test_manage_links_collections(
-    client, dummy_collection, dummy_group, dummy_record, new_record, user_session
+    client, dummy_collection, dummy_record, new_record, user_session
 ):
     """Test the "collections" tab of the "records.manage_links" endpoint."""
     endpoint = url_for("records.manage_links", id=dummy_record.id, tab="collections")

@@ -154,13 +154,13 @@ class Template(
       corresponding values. See also :class:`.Record`. Furthermore, some additional
       settings can be specified:
 
-      * ``"collections"``: An array of collection IDs that the record will directly be
+      * ``"collections"``: An array of collection IDs that a record may directly be
         linked with, assuming the required permissions are met.
-      * ``"roles"``: An array of objects to define predefined roles that will directly
-        be granted to users and/or groups (assuming the required permissions are met),
-        also referred to as *subjects*. Each object must contain the type of subject
+      * ``"roles"``: An array of objects to define predefined roles that may directly be
+        granted to users and/or groups (also referred to as *subjects*), assuming the
+        required permissions are met. Each object must contain the type of subject
         (``"subject_type"``), one of ``"user"`` or ``"group"``, the ID of the subject
-        (``"subject_id"``) and the corresponding role (``"role"``).
+        (``"subject_id"``) and the corresponding role name (``"role"``).
 
     * ``"extras"``: An array of objects containing the extra metadata of a record. See
       also :attr:`.Record.extras`.

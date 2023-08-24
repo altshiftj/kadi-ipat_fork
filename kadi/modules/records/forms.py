@@ -13,7 +13,9 @@
 # limitations under the License.
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
+from flask_babel import ngettext
 from flask_login import current_user
+from marshmallow import ValidationError as SchemaValidationError
 from wtforms.validators import DataRequired
 from wtforms.validators import InputRequired
 from wtforms.validators import Length
@@ -29,6 +31,7 @@ from .models import Record
 from .models import RecordLink
 from .models import RecordVisibility
 from .models import Upload
+from .schemas import RecordLinkDataSchema
 from kadi.ext.db import db
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
@@ -42,6 +45,7 @@ from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import FileField
 from kadi.lib.forms import IntegerField
+from kadi.lib.forms import JSONField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import SelectField
@@ -59,6 +63,7 @@ from kadi.lib.storage.core import get_storage
 from kadi.lib.tags.models import Tag
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
+from kadi.modules.records.links import get_permitted_record_links
 from kadi.modules.templates.models import TemplateType
 
 
@@ -209,6 +214,138 @@ class BaseRecordForm(KadiForm):
             raise ValidationError(_("Not a valid license."))
 
 
+class RecordLinksField(JSONField):
+    """Custom field to process and validate record links.
+
+    Uses :class:`.RecordLinkDataSchema` for its validation.
+    """
+
+    def __init__(self, *args, **kwargs):
+        kwargs["default"] = []
+        super().__init__(*args, **kwargs)
+
+        self.initial = []
+        self._validation_errors = {}
+
+    def _value(self):
+        return self.initial
+
+    def process_formdata(self, valuelist):
+        super().process_formdata(valuelist)
+
+        if valuelist:
+            try:
+                schema = RecordLinkDataSchema(many=True)
+                self.data = schema.load(self.data)
+
+            except SchemaValidationError as e:
+                self._validation_errors = e.messages
+
+                # Check if at least the basic structure of the data and the record ID
+                # are valid and discard the data otherwise.
+                if not isinstance(self.data, list):
+                    self.data = self.default
+                    self._validation_errors = {}
+                else:
+                    for item in self.data:
+                        # pylint: disable=unidiomatic-typecheck
+                        if (
+                            not isinstance(item, dict)
+                            or not type(item.get("record")) is int
+                        ):
+                            self.data = self.default
+                            self._validation_errors = {}
+                            break
+
+                raise ValueError("Invalid data structure.") from e
+
+    def to_dict(self):
+        data = super().to_dict()
+
+        constraints = RecordLink.Meta.check_constraints
+        max_term_len = constraints["term"]["length"]["max"]
+
+        data["validation"]["max"] = {
+            "name": constraints["name"]["length"]["max"],
+            "term": max_term_len,
+        }
+        data["errors"] = self._validation_errors
+
+        # Replace all validation messages that can realistically occur when using the
+        # field to match the usual form validation.
+        for error_data in data["errors"].values():
+            term_error_msgs = error_data.get("term", [])
+
+            for index, error_msg in enumerate(term_error_msgs):
+                if error_msg.startswith("Longer than maximum length"):
+                    translated_msg = ngettext(
+                        "Field cannot be longer than %(num)d character.",
+                        "Field cannot be longer than %(num)d characters.",
+                        max_term_len,
+                    )
+                    term_error_msgs[index] = translated_msg
+
+        return data
+
+    def set_initial_data(self, data=None, record=None, user=None):
+        """Set the initial data of this field.
+
+        :param data: (optional) The form data to use for prefilling. Defaults to the
+            submitted data of the current field instance.
+        :param record: (optional) An existing record, which can be used to set the
+            initial data instead of the given form data.
+        :param user: (optional) A user that will be used for checking various access
+            permissions when setting the data. Defaults to the current user.
+        """
+        data = data if data is not None else getattr(self, "data", [])
+        user = user if user is not None else current_user
+
+        initial_data = []
+
+        if record is not None:
+            record_links_query = get_permitted_record_links(record, user=user).order_by(
+                RecordLink.created_at
+            )
+
+            for record_link in record_links_query:
+                if record_link.record_from_id == record.id:
+                    direction = "out"
+                    linked_record = record_link.record_to
+                else:
+                    direction = "in"
+                    linked_record = record_link.record_from
+
+                initial_data.append(
+                    {
+                        "direction": direction,
+                        "record": [linked_record.id, f"@{linked_record.identifier}"],
+                        "name": record_link.name,
+                        "term": record_link.term,
+                    }
+                )
+
+        else:
+            for link_meta in data:
+                linked_record = Record.query.get_active(link_meta["record"])
+
+                if linked_record is not None and has_permission(
+                    user, "link", "record", linked_record.id
+                ):
+                    initial_data.append(
+                        {
+                            "direction": link_meta["direction"],
+                            "record": [
+                                linked_record.id,
+                                f"@{linked_record.identifier}",
+                            ],
+                            "name": link_meta["name"],
+                            "term": link_meta["term"],
+                        }
+                    )
+
+        self.initial = initial_data
+
+
 class NewRecordForm(BaseRecordForm):
     """A form for use in creating new records.
 
@@ -221,9 +358,14 @@ class NewRecordForm(BaseRecordForm):
     """
 
     collections = DynamicMultiSelectField(
-        _l("Linked collections"),
+        _l("Collections"),
         coerce=int,
         description=_l("Directly link this record with one or more collections."),
+    )
+
+    record_links = RecordLinksField(
+        _l("Record links"),
+        description=_l("Directly link this record with one or more other records."),
     )
 
     roles = RolesField(
@@ -264,6 +406,7 @@ class NewRecordForm(BaseRecordForm):
                 )
                 self._prefill_collections(collections)
 
+            self.record_links.set_initial_data(user=user)
             self.roles.set_initial_data(user=user)
 
         else:
@@ -273,6 +416,7 @@ class NewRecordForm(BaseRecordForm):
                 )
                 self._prefill_collections(collections)
 
+                self.record_links.set_initial_data(record=record, user=user)
                 self.roles.set_initial_data(resource=record, user=user)
 
             elif template is not None and template.type == TemplateType.RECORD:
@@ -318,10 +462,30 @@ class EditRecordForm(BaseRecordForm):
         check_duplicate_identifier(Record, field.data, exclude=self.record)
 
 
-class BaseRecordLinkForm(KadiForm):
-    """Base form class for use in creating or updating record links.
+class AddRecordLinksForm(KadiForm):
+    """A form for use in creating new record links.
 
-    :param record_link: (optional) A record link used for prefilling the form.
+    :param user: (optional) A user that will be used for checking various access
+        permissions when prefilling the form. Defaults to the current user.
+    """
+
+    record_links = RecordLinksField(_l("New record links"))
+
+    submit = SubmitField(_l("Link records"))
+
+    def __init__(self, *args, user=None, **kwargs):
+        user = user if user is not None else current_user
+
+        super().__init__(*args, **kwargs)
+
+        if self.is_submitted():
+            self.record_links.set_initial_data(user=user)
+
+
+class EditRecordLinkForm(KadiForm):
+    """A form for use in editing existing record links.
+
+    :param record_link: The record link to edit, used for prefilling the form.
     """
 
     name = DynamicSelectField(
@@ -346,7 +510,9 @@ class BaseRecordLinkForm(KadiForm):
         ),
     )
 
-    def __init__(self, *args, record_link=None, **kwargs):
+    submit = SubmitField(_l("Save changes"))
+
+    def __init__(self, record_link, *args, **kwargs):
         data = None
 
         # Prefill all simple fields using the "data" attribute.
@@ -364,45 +530,6 @@ class BaseRecordLinkForm(KadiForm):
         elif record_link is not None:
             if record_link.name is not None:
                 self.name.initial = (record_link.name, record_link.name)
-
-
-class NewRecordLinkForm(BaseRecordLinkForm):
-    """A form for use in creating new record links.
-
-    :param user: (optional) A user that will be used for checking various access
-        permissions when prefilling the form. Defaults to the current user.
-    """
-
-    record = DynamicSelectField(_l("Record"), validators=[DataRequired()], coerce=int)
-
-    link_direction = SelectField(
-        _l("Link direction"), choices=[("out", _l("Outgoing")), ("in", _l("Incoming"))]
-    )
-
-    submit = SubmitField(_l("Link record"))
-
-    def __init__(self, *args, user=None, **kwargs):
-        user = user if user is not None else current_user
-
-        super().__init__(*args, **kwargs)
-
-        if self.is_submitted() and self.record.data is not None:
-            record = Record.query.get_active(self.record.data)
-
-            if record is not None and has_permission(user, "read", "record", record.id):
-                self.record.initial = (record.id, f"@{record.identifier}")
-
-
-class EditRecordLinkForm(BaseRecordLinkForm):
-    """A form for use in editing existing record links.
-
-    :param record_link: The record link to edit, used for prefilling the form.
-    """
-
-    submit = SubmitField(_l("Save changes"))
-
-    def __init__(self, record_link, *args, **kwargs):
-        super().__init__(*args, record_link=record_link, **kwargs)
 
 
 class LinkCollectionsForm(KadiForm):
@@ -425,17 +552,11 @@ class AddRolesForm(KadiForm):
 
     submit = SubmitField(_l("Add permissions"))
 
-    def validate(self, extra_validators=None):
-        success = super().validate(extra_validators=extra_validators)
 
-        if success and self.roles.data:
-            return True
-
-        return False
-
-
-VALIDATION_MISSING_DATA = "Missing data for required field."
-VALIDATION_RANGE_GTE = "Must be greater than or equal to %(min)s."
+# Custom validation messages for form fields used in an API context to better match the
+# usual schema validation.
+FORM_MSG_MISSING_DATA = "Missing data for required field."
+FORM_MSG_RANGE_GTE = "Must be greater than or equal to %(min)s."
 
 
 class ChunkForm(KadiForm):
@@ -455,25 +576,25 @@ class ChunkForm(KadiForm):
 
     index = IntegerField(
         validators=[
-            InputRequired(message=VALIDATION_MISSING_DATA),
+            InputRequired(message=FORM_MSG_MISSING_DATA),
             NumberRange(
                 min=Chunk.Meta.check_constraints["index"]["range"]["min"],
-                message=VALIDATION_RANGE_GTE,
+                message=FORM_MSG_RANGE_GTE,
             ),
         ]
     )
 
     size = IntegerField(
         validators=[
-            InputRequired(message=VALIDATION_MISSING_DATA),
+            InputRequired(message=FORM_MSG_MISSING_DATA),
             NumberRange(
                 min=Chunk.Meta.check_constraints["size"]["range"]["min"],
-                message=VALIDATION_RANGE_GTE,
+                message=FORM_MSG_RANGE_GTE,
             ),
         ],
     )
 
-    blob = FileField(validators=[DataRequired(message=VALIDATION_MISSING_DATA)])
+    blob = FileField(validators=[DataRequired(message=FORM_MSG_MISSING_DATA)])
 
     checksum = StringField(
         filters=[strip],
@@ -515,7 +636,7 @@ class DirectUploadForm(KadiForm):
     name = StringField(
         filters=[normalize],
         validators=[
-            DataRequired(message=VALIDATION_MISSING_DATA),
+            DataRequired(message=FORM_MSG_MISSING_DATA),
             Length(
                 max=Upload.Meta.check_constraints["name"]["length"]["max"],
                 message="Longer than maximum length %(max)s.",
@@ -525,20 +646,20 @@ class DirectUploadForm(KadiForm):
 
     size = IntegerField(
         validators=[
-            InputRequired(message=VALIDATION_MISSING_DATA),
+            InputRequired(message=FORM_MSG_MISSING_DATA),
             NumberRange(
                 min=Upload.Meta.check_constraints["size"]["range"]["min"],
-                message=VALIDATION_RANGE_GTE,
+                message=FORM_MSG_RANGE_GTE,
             ),
         ],
     )
 
-    blob = FileField(validators=[DataRequired(message=VALIDATION_MISSING_DATA)])
+    blob = FileField(validators=[DataRequired(message=FORM_MSG_MISSING_DATA)])
 
     description = StringField(
         validators=[
             Length(max=Upload.Meta.check_constraints["description"]["length"]["max"])
-        ]
+        ],
     )
 
     mimetype = StringField(

@@ -38,22 +38,6 @@ from kadi.lib.schemas import validate_iri
 from kadi.lib.utils import is_special_float
 
 
-# Translations for all validation schema fields when using the schema in the extras form
-# field.
-SCHEMA_VALIDATION_TRANSLATIONS = {
-    "required": _l("Required"),
-    "options": _l("Options"),
-    "range": _l("Range"),
-}
-
-
-# Translations for all internal Marshmallow errors that can realistically occur when
-# using the extras form field.
-FORM_ERROR_TRANSLATIONS = {
-    "Field may not be null.": _l("Value is required."),
-}
-
-
 def is_nested_type(value_type):
     """Check if the type of an extra metadata entry is nested.
 
@@ -136,6 +120,15 @@ def _validate_extra_value(value, value_type):
     raise ValueError(_("Not a valid %(type)s.", type=pretty_type_name(value_type)))
 
 
+# Titles for all validation schema fields, translated in case the schema is used in the
+# context of the corresponding form field.
+VALIDATION_SCHEMA_FIELD_NAMES = {
+    "required": _l("Required"),
+    "options": _l("Options"),
+    "range": _l("Range"),
+}
+
+
 class _RangeSchema(KadiSchema):
     """Schema to represent number ranges in the validation instructions of extras."""
 
@@ -163,16 +156,18 @@ class _ValidationSchema(KadiSchema):
 
         flattened_messages = []
 
-        for field, error_data in errors.items():
-            field = SCHEMA_VALIDATION_TRANSLATIONS.get(field, field.capitalize())
+        for field_name, error_data in errors.items():
+            field_name = VALIDATION_SCHEMA_FIELD_NAMES.get(
+                field_name, field_name.capitalize()
+            )
 
             if isinstance(error_data, dict):
                 for messages in error_data.values():
                     for message in messages:
-                        flattened_messages.append(f"{field}: {message}")
+                        flattened_messages.append(f"{field_name}: {message}")
             else:
                 for message in error_data:
-                    flattened_messages.append(f"{field}: {message}")
+                    flattened_messages.append(f"{field_name}: {message}")
 
         return flattened_messages
 
@@ -434,10 +429,17 @@ class ExtraSchema(KadiSchema):
             raise ValidationError(errors)
 
 
+# Translated and adapted validation messages that can realistically occur when using the
+# extras schema as part of its corresponding form field.
+EXTRAS_FIELD_TRANSLATIONS = {
+    "Field may not be null.": _l("Value is required."),
+}
+
+
 class ExtrasField(JSONField):
     """Custom convenience field to process and validate extra record metadata.
 
-    Uses :class:`ExtraSchema` for the validation of the metadata.
+    Uses :class:`ExtraSchema` for its validation.
 
     :param is_template: (optional) See :class:`ExtraSchema`.
     """
@@ -477,7 +479,7 @@ class ExtrasField(JSONField):
                 # (except for top level "_schema" errors, which we can ignore).
                 if isinstance(value, list) and key in extra_formdata:
                     for error in value:
-                        error = FORM_ERROR_TRANSLATIONS.get(error, error)
+                        error = EXTRAS_FIELD_TRANSLATIONS.get(error, error)
                         extra_formdata[key]["errors"].append(error)
 
             if is_nested_type(extra.get("type")) and isinstance(

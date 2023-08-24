@@ -27,14 +27,14 @@ from .core import update_record
 from .files import delete_file as _delete_file
 from .files import get_direct_upload_type
 from .files import update_file
+from .forms import AddRecordLinksForm
 from .forms import AddRolesForm
 from .forms import EditFileForm
 from .forms import EditRecordForm
 from .forms import EditRecordLinkForm
 from .forms import LinkCollectionsForm
 from .forms import NewRecordForm
-from .forms import NewRecordLinkForm
-from .links import create_record_link
+from .links import create_record_links
 from .links import get_record_changes
 from .links import remove_record_link as _remove_record_link
 from .links import update_record_link
@@ -60,6 +60,7 @@ from kadi.lib.validation import validate_uuid
 from kadi.lib.web import flash_danger
 from kadi.lib.web import flash_info
 from kadi.lib.web import flash_success
+from kadi.lib.web import flash_warning
 from kadi.lib.web import html_error_response
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -167,6 +168,7 @@ def new_record(qparams):
 
             if record:
                 add_links(Collection, record.collections, form.collections.data)
+                create_record_links(record, form.record_links.data)
                 update_roles(record, form.roles.data)
                 db.session.commit()
 
@@ -332,33 +334,25 @@ def manage_links(id, qparams):
     """Page to link a record to other records or collections."""
     record = Record.query.get_active_or_404(id)
 
-    record_form = NewRecordLinkForm(suffix="record")
+    record_form = AddRecordLinksForm(suffix="record")
     collections_form = LinkCollectionsForm(suffix="collections")
 
     if qparams["tab"] == "records" and request.method == "POST":
         if record_form.validate():
-            linked_record = Record.query.get_active(record_form.record.data)
+            record_links_data = record_form.record_links.data
+            num_links_created = create_record_links(record, record_links_data)
 
-            if linked_record is not None:
-                link_direction = record_form.link_direction.data
-                record_from = record if link_direction == "out" else linked_record
-                record_to = linked_record if link_direction == "out" else record
+            if num_links_created != len(record_links_data):
+                # This is the only error that can realistically lead to some links not
+                # being created here.
+                flash_warning(
+                    _("One or more record links already existed and were not created.")
+                )
 
-                try:
-                    create_record_link(
-                        record_from=record_from,
-                        record_to=record_to,
-                        name=record_form.name.data,
-                        term=record_form.term.data,
-                    )
+            flash_success(_("Record links created successfully."))
+            return redirect(url_for("records.manage_links", id=record.id))
 
-                    flash_success(_("Record link created successfully."))
-                    return redirect(url_for("records.manage_links", id=record.id))
-
-                except (ValueError, KadiPermissionError) as e:
-                    flash_danger(str(e))
-        else:
-            flash_danger(_("Error creating record link."))
+        flash_danger(_("Error creating record links."))
 
     if qparams["tab"] == "collections" and collections_form.validate_on_submit():
         add_links(Collection, record.collections, collections_form.collections.data)
@@ -372,7 +366,6 @@ def manage_links(id, qparams):
         record_form=record_form,
         collections_form=collections_form,
         record=record,
-        js_context={"term_field": record_form.term.to_dict()},
     )
 
 
