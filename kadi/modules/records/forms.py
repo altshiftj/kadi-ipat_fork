@@ -303,9 +303,9 @@ class RecordLinksField(JSONField):
         initial_data = []
 
         if record is not None:
-            record_links_query = get_permitted_record_links(record, user=user).order_by(
-                RecordLink.created_at
-            )
+            record_links_query = get_permitted_record_links(
+                record, actions=["link"], user=user
+            ).order_by(RecordLink.created_at)
 
             for record_link in record_links_query:
                 if record_link.record_from_id == record.id:
@@ -429,6 +429,9 @@ class NewRecordForm(BaseRecordForm):
                     )
                     self._prefill_collections(collections)
 
+                self.record_links.set_initial_data(
+                    data=template.data.get("record_links", []), user=user
+                )
                 self.roles.set_initial_data(
                     data=template.data.get("roles", []), user=user
                 )

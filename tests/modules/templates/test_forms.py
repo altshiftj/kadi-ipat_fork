@@ -38,6 +38,7 @@ def test_new_record_template_form_template(
             "license": dummy_license.name,
             "tags": ["test"],
             "collections": [dummy_collection.id, collection.id],
+            "record_links": [],
             "roles": [],
         }
     )
@@ -54,6 +55,7 @@ def test_new_record_template_form_template(
     assert form.record_collections.initial == [
         (dummy_collection.id, f"@{dummy_collection.identifier}")
     ]
+    assert form.record_links.initial == []
     assert form.record_roles.initial == []
 
 
@@ -86,6 +88,7 @@ def test_new_record_template_form_record(
     assert form.record_collections.initial == [
         (dummy_collection.id, f"@{dummy_collection.identifier}")
     ]
+    assert form.record_links.initial == []
     assert form.record_roles.initial == []
 
 

@@ -176,8 +176,8 @@ def get_child_collection_records(collection, actions=None, user=None):
     collection.
 
     :param collection: The collection to get the children and records of.
-    :param actions: (optional) Further actions to check the access permissions of the
-        records for.
+    :param actions: (optional) A list of further actions to check as part of the access
+        permissions of records.
     :param user: (optional) The user to check for access permissions when retrieving the
         collections and records. Defaults to the current user.
     :return: The records as query. Note that duplicate records are already filtered out.

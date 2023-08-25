@@ -228,9 +228,10 @@ def get_selected_resources(
         their title or identifier.
     :param exclude: (optional) A list of resource IDs to exclude in the results.
         Defaults to an empty list.
-    :param actions: (optional) Further actions to check the access permissions for.
-    :param filters: (optional) Additional filter expressions to apply to the respective
-        resource query.
+    :param actions: (optional) A list of further actions to check as part of the access
+        permissions.
+    :param filters: (optional) A list of additional filter expressions to apply to the
+        respective resource query.
     :param user: (optional) The user performing the search. Defaults to the current
         user.
     :return: A JSON response containing the results in the following form, assuming the

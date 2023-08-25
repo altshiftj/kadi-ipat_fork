@@ -41,6 +41,9 @@ from kadi.modules.templates.schemas import TemplateSchema
                 "tags": ["test"],
                 "extras": [{"type": "str", "key": "test", "value": None}],
                 "collections": [123],
+                "record_links": [
+                    {"direction": "out", "record": 1, "name": "test", "term": None},
+                ],
                 "roles": [
                     {"subject_type": "user", "subject_id": 123, "role": "member"}
                 ],

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-08-24 15:40+0200\n"
+"POT-Creation-Date: 2023-08-25 13:16+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,7 +22,7 @@ msgid "%(em_open)sExtras%(em_close)s templates are focused on the generic extra 
 msgstr ""
 
 #, python-format
-msgid "%(em_open)sRecord%(em_close)s templates can contain all of the metadata that can be specified for a record, including its generic extra metadata, linked collections and permissions. Note that concerning collections and groups, only their IDs will be visible to users who can access the template. Record templates can be selected in most places where new records can be created."
+msgid "%(em_open)sRecord%(em_close)s templates can contain all of the metadata that can be specified for a record, including its generic extra metadata, linked collections, record links and permissions. Note that concerning linked resources or groups, their IDs will be visible to all users who can access the template. Record templates can be selected in most places where new records can be created as well as for the creation of generic extra metadata."
 msgstr ""
 
 #, python-format
@@ -614,6 +614,9 @@ msgid "Directly add user or group roles to this template."
 msgstr ""
 
 msgid "Directly link a record with one or more collections."
+msgstr ""
+
+msgid "Directly link a record with one or more other records."
 msgstr ""
 
 msgid "Directly link this collection with one or more records."

@@ -35,6 +35,7 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.records.extras import ExtraSchema
 from kadi.modules.records.models import Record
+from kadi.modules.records.schemas import RecordLinkDataSchema
 from kadi.modules.records.schemas import RecordSchema
 
 
@@ -48,6 +49,7 @@ DEFAULT_RECORD_DATA = {
     "tags": [],
     "extras": [],
     "collections": [],
+    "record_links": [],
     "roles": [],
 }
 
@@ -73,6 +75,8 @@ class RecordTemplateSchema(RecordSchema):
     )
 
     collections = fields.List(fields.Integer(validate=Range(min=1)))
+
+    record_links = fields.Nested(RecordLinkDataSchema(many=True))
 
     roles = fields.Nested(
         ResourceRoleDataSchema(

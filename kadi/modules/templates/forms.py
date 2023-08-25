@@ -47,6 +47,7 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
 from kadi.modules.records.extras import ExtrasField
 from kadi.modules.records.extras import is_nested_type
+from kadi.modules.records.forms import RecordLinksField
 from kadi.modules.records.models import Record
 
 
@@ -197,9 +198,14 @@ class BaseRecordTemplateForm(BaseTemplateForm):
     record_extras = ExtrasField(_l("Extra metadata"), is_template=True)
 
     record_collections = DynamicMultiSelectField(
-        _l("Linked collections"),
+        _l("Collections"),
         coerce=int,
         description=_l("Directly link a record with one or more collections."),
+    )
+
+    record_links = RecordLinksField(
+        _l("Record links"),
+        description=_l("Directly link a record with one or more other records."),
     )
 
     record_roles = RolesField(
@@ -271,6 +277,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
                 )
                 self._prefill_record_collections(collections)
 
+            self.record_links.set_initial_data(user=user)
             self.record_roles.set_initial_data(user=user, keep_user_roles=True)
 
         elif template is not None:
@@ -297,6 +304,9 @@ class BaseRecordTemplateForm(BaseTemplateForm):
                 )
                 self._prefill_record_collections(collections)
 
+            self.record_links.set_initial_data(
+                data=template.data.get("record_links", []), user=user
+            )
             self.record_roles.set_initial_data(
                 data=template.data.get("roles", []), user=user, keep_user_roles=True
             )
@@ -316,6 +326,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
             )
             self._prefill_record_collections(collections)
 
+            self.record_links.set_initial_data(record=record, user=user)
             self.record_roles.set_initial_data(resource=record, user=user)
 
     def validate_record_identifier(self, field):
@@ -342,6 +353,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
             "tags": self.record_tags.data,
             "extras": self.record_extras.data,
             "collections": self.record_collections.data,
+            "record_links": self.record_links.data,
             "roles": self.record_roles.data,
         }
 

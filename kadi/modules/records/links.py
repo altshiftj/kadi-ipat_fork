@@ -231,7 +231,7 @@ def remove_record_link(record_link, user=None):
     _trigger_record_revisions(record_from, record_to, user)
 
 
-def get_permitted_record_links(record_or_id, direction=None, user=None):
+def get_permitted_record_links(record_or_id, direction=None, actions=None, user=None):
     """Convenience function to get all links of a record that a user can access.
 
     In this context having access to a record link means having read permission for each
@@ -242,18 +242,26 @@ def get_permitted_record_links(record_or_id, direction=None, user=None):
     :param direction: (optional) A direction to limit the returned record links to. One
         of ``"out"`` for outgoing links from the given record, or ``"in"`` for incoming
         links to the given record.
+    :param actions: (optional) A list of further actions to check as part of the access
+        permissions of records.
     :param user: (optional) The user to check for access permissions. Defaults to the
         current user.
     :return: The permitted record link objects as query.
     """
-    user = user if user is not None else current_user
     record_id = record_or_id.id if isinstance(record_or_id, Record) else record_or_id
+    actions = actions if actions is not None else []
+    user = user if user is not None else current_user
 
-    record_ids_query = (
-        get_permitted_objects(user, "read", "record")
-        .filter(Record.state == RecordState.ACTIVE)
-        .with_entities(Record.id)
+    record_ids_query = get_permitted_objects(user, "read", "record").filter(
+        Record.state == RecordState.ACTIVE
     )
+
+    for action in set(actions):
+        record_ids_query = get_permitted_objects(user, action, "record").intersect(
+            record_ids_query
+        )
+
+    record_ids_query = record_ids_query.with_entities(Record.id)
 
     # Records linked to from the given record.
     filter_to = db.and_(

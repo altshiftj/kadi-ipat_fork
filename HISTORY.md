@@ -8,6 +8,7 @@
   files directly after record creation.
 * Added a new editor for creating record links more easily, which can also be
   used when creating new records.
+* Added the ability to specify record links in "Record" templates.
 
 **Changes**
 

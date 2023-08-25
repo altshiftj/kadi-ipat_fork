@@ -156,8 +156,13 @@ class Template(
 
       * ``"collections"``: An array of collection IDs that a record may directly be
         linked with, assuming the required permissions are met.
-      * ``"roles"``: An array of objects to define predefined roles that may directly be
-        granted to users and/or groups (also referred to as *subjects*), assuming the
+      * ``"record_links"``: An array of objects specifying predefined record links that
+        a record may directly be linked with, assuming the required permissions are met.
+        Each object must contain the link direction (``"direction"``), one of ``"out"``
+        or ``"in"``, the record ID to link with (``"record"``), the name of the link
+        (``"name"``) and optionally its term IRI (``"term"``).
+      * ``"roles"``: An array of objects specifying predefined roles that may directly
+        be granted to users and/or groups (also referred to as *subjects*), assuming the
         required permissions are met. Each object must contain the type of subject
         (``"subject_type"``), one of ``"user"`` or ``"group"``, the ID of the subject
         (``"subject_id"``) and the corresponding role name (``"role"``).
