@@ -86,7 +86,6 @@ class RecordTemplateSchema(RecordSchema):
 
     def __init__(self, **kwargs):
         kwargs["is_template"] = True
-        kwargs["partial"] = True
         kwargs["exclude"] = ["id", "visibility", *kwargs.pop("exclude", [])]
 
         super().__init__(**kwargs)
@@ -105,8 +104,8 @@ class RecordTemplateSchema(RecordSchema):
 
     @validates("identifier")
     def _validate_identifier(self, value):
-        # Skip the duplicate check and also skip the format validation if the identifier
-        # value is empty.
+        # Always skip the duplicate check and also skip the format validation if the
+        # identifier value is empty.
         if value:
             validate_identifier(value)
 

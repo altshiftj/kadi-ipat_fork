@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import pytest
+from marshmallow import ValidationError
 
 from kadi.modules.templates.models import TemplateType
 from kadi.modules.templates.schemas import DEFAULT_RECORD_DATA
@@ -19,17 +20,11 @@ from kadi.modules.templates.schemas import TemplateSchema
 
 
 @pytest.mark.parametrize(
-    "data,result",
+    "data,is_valid,result",
     [
-        ({}, None),
-        (
-            {"title": " ", "identifier": " "},
-            {"title": "", "identifier": ""},
-        ),
-        (
-            {"tags": [" B ", "a", "c   d", "A"]},
-            {"tags": ["a", "b", "c d"]},
-        ),
+        ({}, True, None),
+        ({"title": " ", "identifier": " "}, True, {"title": "", "identifier": ""}),
+        ({"tags": [" B ", "a", "c   d", "A"]}, True, {"tags": ["a", "b", "c d"]}),
         (
             {
                 "title": "test",
@@ -48,18 +43,26 @@ from kadi.modules.templates.schemas import TemplateSchema
                     {"subject_type": "user", "subject_id": 123, "role": "member"}
                 ],
             },
+            True,
             None,
         ),
+        ({"record_links": [{}]}, False, None),
+        ({"roles": [{}]}, False, None),
     ],
 )
-def test_template_schema_record_data(data, result, dummy_license):
+def test_template_schema_record_data(data, is_valid, result, dummy_license):
     """Test if loading record data in the "TemplateSchema" works correctly."""
     schema = TemplateSchema(only=["data"], template_type=TemplateType.RECORD)
 
     if result is None:
         result = data
 
-    assert schema.load({"data": data})["data"] == {**DEFAULT_RECORD_DATA, **result}
+    if is_valid:
+        data = schema.load({"data": data})
+        assert data["data"] == {**DEFAULT_RECORD_DATA, **result}
+    else:
+        with pytest.raises(ValidationError):
+            schema.load({"data": data})
 
 
 @pytest.mark.parametrize("data", [[], [{"type": "str", "key": "test", "value": None}]])

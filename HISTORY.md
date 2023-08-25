@@ -19,6 +19,11 @@
   itself, which mainly affects the user information returned via the API as
   well as the JSON exports.
 
+**Fixes**
+
+* Fixed an incorrect validation of template data, allowing for incomplete
+  permission data when creating or updating "Record" templates.
+
 ## 0.39.3 (2023-07-28)
 
 **Changes**
