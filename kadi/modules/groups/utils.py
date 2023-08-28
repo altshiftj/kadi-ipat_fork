@@ -30,8 +30,8 @@ def search_groups(
     per_page=10,
     sort="_score",
     visibility=None,
-    user_ids=None,
     member_only=False,
+    user_ids=None,
     user=None,
 ):
     """Search and filter for groups.
@@ -46,10 +46,10 @@ def search_groups(
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param visibility: (optional) See
         :func:`kadi.lib.resources.utils.get_filtered_resources`.
-    :param user_ids: (optional) See
-        :func:`kadi.lib.resources.utils.get_filtered_resources`.
     :param member_only: (optional) Flag indicating whether to exclude groups without
         membership.
+    :param user_ids: (optional) See
+        :func:`kadi.lib.resources.utils.get_filtered_resources`.
     :param user: (optional) The user to check for any permissions regarding the searched
         groups. Defaults to the current user.
     :return: The search results as returned by
@@ -58,12 +58,12 @@ def search_groups(
     user = user if user is not None else current_user
 
     groups_query = get_filtered_resources(
-        Group, visibility=visibility, user_ids=user_ids, user=user
+        Group,
+        visibility=visibility,
+        explicit_permissions=member_only,
+        user_ids=user_ids,
+        user=user,
     )
-
-    if member_only:
-        groups_query = groups_query.intersect(get_user_groups(user))
-
     group_ids = [g.id for g in groups_query.with_entities(Group.id)]
 
     return search_resources(
@@ -79,10 +79,9 @@ def search_groups(
 def get_user_groups(user=None):
     """Get all groups a user is a member of.
 
-    Group membership currently works through roles. As long as a user has any role
-    inside a group, they are a member of it. Therefore, it is currently safe to assume
-    that the given user has at least read permission for such groups. Note that inactive
-    groups will be filtered out.
+    Group membership currently works through roles, specifically, as long as a user has
+    any role inside a group, they are a member of it and should be able to at least read
+    it. Note that inactive groups will be filtered out.
 
     :param user: (optional) The user to get the groups for. Defaults to the current
         user.

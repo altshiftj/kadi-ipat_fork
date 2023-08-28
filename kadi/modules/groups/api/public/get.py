@@ -60,18 +60,18 @@ from kadi.modules.groups.utils import search_groups
     " ``public``.",
 )
 @qparam(
+    "member_only",
+    default=False,
+    parse=parse_boolean_string,
+    description="Flag indicating whether only groups with membership should be included"
+    " permissions should be included, independent of their visibility.",
+)
+@qparam(
     "user",
     multiple=True,
     parse=int,
     description="User IDs to filter the groups with in relation to their creator. All"
     " given users are filtered using an *OR* operation.",
-)
-@qparam(
-    "member_only",
-    default=False,
-    parse=parse_boolean_string,
-    description="Flag indicating whether groups without membership should be excluded"
-    " in the results.",
 )
 @status(200, "Return a paginated list of groups.")
 def get_groups(page, per_page, qparams):
@@ -232,21 +232,15 @@ def _get_group_resources(resource_type, group_id, page, per_page, qparams):
 
     model = get_class_by_name(const.RESOURCE_TYPES[resource_type]["model"])
     schema = get_class_by_name(const.RESOURCE_TYPES[resource_type]["schema"])
-
-    group_object_ids_query = get_permitted_objects(
-        group, "read", resource_type, check_defaults=False
-    ).with_entities(model.id)
-
-    user_object_ids_query = get_permitted_objects(
-        current_user, "read", resource_type
-    ).with_entities(model.id)
-
     filter_term = escape_like(qparams["filter"])
+
     paginated_resources = (
-        model.query.filter(
+        get_permitted_objects(current_user, "read", resource_type)
+        .intersect(
+            get_permitted_objects(group, "read", resource_type, check_defaults=False)
+        )
+        .filter(
             model.state == const.MODEL_STATE_ACTIVE,
-            model.id.in_(group_object_ids_query),
-            model.id.in_(user_object_ids_query),
             db.or_(
                 model.title.ilike(f"%{filter_term}%"),
                 model.identifier.ilike(f"%{filter_term}%"),

@@ -72,6 +72,13 @@ from kadi.modules.records.schemas import RecordSchema
     " or ``public``.",
 )
 @qparam(
+    "explicit_permissions",
+    default=False,
+    parse=parse_boolean_string,
+    description="Flag indicating whether only collections with explicit access"
+    " permissions should be included, independent of their visibility.",
+)
+@qparam(
     "user",
     multiple=True,
     parse=int,
@@ -100,6 +107,7 @@ def get_collections(page, per_page, qparams):
         per_page=per_page,
         sort=qparams["sort"],
         visibility=qparams["visibility"],
+        explicit_permissions=qparams["explicit_permissions"],
         user_ids=qparams["user"],
         tags=qparams["tag"],
         tag_operator=qparams["tag_operator"],

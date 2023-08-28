@@ -34,6 +34,7 @@ def search_collections(
     per_page=10,
     sort="_score",
     visibility=None,
+    explicit_permissions=False,
     user_ids=None,
     tags=None,
     tag_operator="or",
@@ -51,6 +52,8 @@ def search_collections(
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param visibility: (optional) See
         :func:`kadi.lib.resources.utils.get_filtered_resources`.
+    :param explicit_permissions: (optional) See
+        :func:`kadi.lib.resources.utils.get_filtered_resources`.
     :param user_ids: (optional) See
         :func:`kadi.lib.resources.utils.get_filtered_resources`.
     :param tags: (optional) A list of tag names to filter the collections with.
@@ -64,7 +67,11 @@ def search_collections(
     user = user if user is not None else current_user
 
     collections_query = get_filtered_resources(
-        Collection, visibility=visibility, user_ids=user_ids, user=user
+        Collection,
+        visibility=visibility,
+        explicit_permissions=explicit_permissions,
+        user_ids=user_ids,
+        user=user,
     )
 
     if tags:

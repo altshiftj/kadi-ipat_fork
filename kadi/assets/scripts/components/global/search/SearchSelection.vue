@@ -20,6 +20,7 @@
         <option v-for="choice in choices" :key="choice[0]" :value="choice[0]">{{ choice[1] }}</option>
       </select>
     </div>
+    <slot></slot>
   </div>
 </template>
 

@@ -164,6 +164,10 @@ def _get_user_resources(resource_type, user_id, page, per_page, qparams):
     if user.is_merged:
         return redirect(url_for(request.endpoint, id=user.new_user_id), code=301)
 
+    model = get_class_by_name(const.RESOURCE_TYPES[resource_type]["model"])
+    schema = get_class_by_name(const.RESOURCE_TYPES[resource_type]["schema"])
+    filter_term = escape_like(qparams["filter"])
+
     resource_creator = user
     resource_viewer = current_user
 
@@ -171,21 +175,13 @@ def _get_user_resources(resource_type, user_id, page, per_page, qparams):
         resource_creator = current_user
         resource_viewer = user
 
-    model = get_class_by_name(const.RESOURCE_TYPES[resource_type]["model"])
-    schema = get_class_by_name(const.RESOURCE_TYPES[resource_type]["schema"])
-
-    # Do not check the default permissions when retrieving the (explicitly) shared
-    # resources.
-    object_ids_query = get_permitted_objects(
-        resource_viewer, "read", resource_type, check_defaults=not qparams["shared"]
-    ).with_entities(model.id)
-
-    filter_term = escape_like(qparams["filter"])
     paginated_resources = (
-        model.query.filter(
+        get_permitted_objects(
+            resource_viewer, "read", resource_type, check_defaults=not qparams["shared"]
+        )
+        .filter(
             model.state == const.MODEL_STATE_ACTIVE,
             model.user_id == resource_creator.id,
-            model.id.in_(object_ids_query),
             db.or_(
                 model.title.ilike(f"%{filter_term}%"),
                 model.identifier.ilike(f"%{filter_term}%"),
@@ -332,20 +328,15 @@ def get_user_groups(id, page, per_page, qparams):
     if qparams["common"]:
         # No need to check the permissions separately in this case because of the
         # intersection.
-        user_groups = _get_user_groups(user).intersect(_get_user_groups(current_user))
+        groups_query = _get_user_groups(user).intersect(_get_user_groups(current_user))
     else:
-        user_groups = user.groups.filter(
-            Group.state == GroupState.ACTIVE,
-            Group.id.in_(
-                get_permitted_objects(current_user, "read", "group").with_entities(
-                    Group.id
-                )
-            ),
+        groups_query = get_permitted_objects(current_user, "read", "group").filter(
+            Group.state == GroupState.ACTIVE, Group.user_id == user.id
         )
 
     filter_term = escape_like(qparams["filter"])
     paginated_groups = (
-        user_groups.filter(
+        groups_query.filter(
             db.or_(
                 Group.title.ilike(f"%{filter_term}%"),
                 Group.identifier.ilike(f"%{filter_term}%"),

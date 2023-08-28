@@ -23,6 +23,7 @@ from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import normalize
+from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
 from kadi.lib.permissions.core import has_permission
@@ -60,6 +61,13 @@ from kadi.modules.templates.utils import search_templates
     " or ``public``.",
 )
 @qparam(
+    "explicit_permissions",
+    default=False,
+    parse=parse_boolean_string,
+    description="Flag indicating whether only templates with explicit access"
+    " permissions should be included, independent of their visibility.",
+)
+@qparam(
     "user",
     multiple=True,
     parse=int,
@@ -80,6 +88,7 @@ def get_templates(page, per_page, qparams):
         per_page=per_page,
         sort=qparams["sort"],
         visibility=qparams["visibility"],
+        explicit_permissions=qparams["explicit_permissions"],
         user_ids=qparams["user"],
         template_type=qparams["type"],
     )

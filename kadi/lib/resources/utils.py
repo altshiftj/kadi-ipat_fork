@@ -37,12 +37,17 @@ from kadi.modules.templates.core import purge_template
 from kadi.modules.templates.models import Template
 
 
-def get_filtered_resources(model, visibility=None, user_ids=None, user=None):
+def get_filtered_resources(
+    model, visibility=None, explicit_permissions=False, user_ids=None, user=None
+):
     """Convenience function to get filtered resources of a specific model.
 
     :param model: The model to filter. One of :class:`.Record`, :class:`.Collection`,
         :class:`.Template` or :class:`.Group`.
     :param visibility: (optional) A visibility value to filter the resources with.
+    :param explicit_permissions: (optional) Flag indicating whether only resources with
+        explicit access permissions for the given user should be included, independent
+        of the given visibility value.
     :param user_ids: (optional) A list of user IDs to filter the creators of the
         resources with.
     :param user: (optional) The user to check for any permissions regarding the filtered
@@ -51,9 +56,9 @@ def get_filtered_resources(model, visibility=None, user_ids=None, user=None):
     """
     user = user if user is not None else current_user
 
-    resources_query = get_permitted_objects(user, "read", model.__tablename__).filter(
-        model.state == const.MODEL_STATE_ACTIVE
-    )
+    resources_query = get_permitted_objects(
+        user, "read", model.__tablename__, check_defaults=not explicit_permissions
+    ).filter(model.state == const.MODEL_STATE_ACTIVE)
 
     if visibility in [const.MODEL_VISIBILITY_PRIVATE, const.MODEL_VISIBILITY_PUBLIC]:
         resources_query = resources_query.filter(model.visibility == visibility)

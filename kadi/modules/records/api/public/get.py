@@ -113,6 +113,13 @@ def _parse_extra_search_queries(extras_str):
     " ``public``.",
 )
 @qparam(
+    "explicit_permissions",
+    default=False,
+    parse=parse_boolean_string,
+    description="Flag indicating whether only records with explicit access permissions"
+    " should be included, independent of their visibility.",
+)
+@qparam(
     "user",
     multiple=True,
     parse=int,
@@ -169,6 +176,7 @@ def get_records(page, per_page, qparams):
         per_page=per_page,
         sort=qparams["sort"],
         visibility=qparams["visibility"],
+        explicit_permissions=qparams["explicit_permissions"],
         user_ids=qparams["user"],
         collection_ids=qparams["collection"],
         child_collections=qparams["child_collections"],

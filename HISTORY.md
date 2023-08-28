@@ -9,6 +9,10 @@
 * Added a new editor for creating record links more easily, which can also be
   used when creating new records.
 * Added the ability to specify record links in "Record" templates.
+* Added a new query parameter `explicit_permissions` to the search endpoints of
+  records, collections and templates, which can be used via both the GUI and
+  API to only return results that the current user has explicit access
+  permissions for.
 
 **Changes**
 

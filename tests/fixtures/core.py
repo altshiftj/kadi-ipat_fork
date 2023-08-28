@@ -79,6 +79,7 @@ def _patch_config_storage_paths(monkeypatch, tmp_path):
     monkeypatch.setitem(current_app.config, "STORAGE_PATH", storage_path)
     monkeypatch.setitem(current_app.config, "MISC_UPLOADS_PATH", misc_uploads_path)
 
+    # The storage has already been initialized at this point, so modify it directly.
     monkeypatch.setattr(
         current_app.config["STORAGES"][const.STORAGE_TYPE_LOCAL],
         "_root_directory",
@@ -174,30 +175,6 @@ def api_client(_app, clear_user):
             return super().__getattribute__(attr)
 
     return _APIClient
-
-
-@pytest.fixture(scope="session")
-def register_view(_app):
-    """Fixture to create a factory for registering test view functions.
-
-    The URL corresponding to the view function will be returned when registering it.
-    Note that each view function will be added to the regular URL map of the app, which
-    is valid for the entire test session.
-    """
-    count = 0
-
-    def _register_view(func, api_endpoint=False, **options):
-        nonlocal count
-        count += 1
-
-        endpoint = f"_test_{count}"
-        rule = f"/{endpoint}" if not api_endpoint else f"/api/{endpoint}"
-
-        _app.add_url_rule(rule, endpoint, func, **options)
-
-        return url_for(endpoint)
-
-    return _register_view
 
 
 @pytest.fixture(scope="session")

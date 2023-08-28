@@ -44,6 +44,7 @@ def search_records(
     per_page=10,
     sort="_score",
     visibility=None,
+    explicit_permissions=False,
     user_ids=None,
     collection_ids=None,
     child_collections=False,
@@ -65,6 +66,8 @@ def search_records(
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param visibility: (optional) See
+        :func:`kadi.lib.resources.utils.get_filtered_resources`.
+    :param explicit_permissions: (optional) See
         :func:`kadi.lib.resources.utils.get_filtered_resources`.
     :param user_ids: (optional) See
         :func:`kadi.lib.resources.utils.get_filtered_resources`.
@@ -128,7 +131,11 @@ def search_records(
     user = user if user is not None else current_user
 
     records_query = get_filtered_resources(
-        Record, visibility=visibility, user_ids=user_ids, user=user
+        Record,
+        visibility=visibility,
+        explicit_permissions=explicit_permissions,
+        user_ids=user_ids,
+        user=user,
     )
 
     if collection_ids:

@@ -25,6 +25,7 @@ def search_templates(
     per_page=10,
     sort="_score",
     visibility=None,
+    explicit_permissions=False,
     user_ids=None,
     template_type=None,
     user=None,
@@ -41,6 +42,8 @@ def search_templates(
     :param sort: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param visibility: (optional) See
         :func:`kadi.lib.resources.utils.get_filtered_resources`.
+    :param explicit_permissions: (optional) See
+        :func:`kadi.lib.resources.utils.get_filtered_resources`.
     :param user_ids: (optional) See
         :func:`kadi.lib.resources.utils.get_filtered_resources`.
     :param template_type: (optional) A type value to filter the templates with.
@@ -52,7 +55,11 @@ def search_templates(
     user = user if user is not None else current_user
 
     templates_query = get_filtered_resources(
-        Template, visibility=visibility, user_ids=user_ids, user=user
+        Template,
+        visibility=visibility,
+        explicit_permissions=explicit_permissions,
+        user_ids=user_ids,
+        user=user,
     )
 
     if template_type in TemplateType.__values__:

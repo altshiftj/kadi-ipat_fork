@@ -44,6 +44,13 @@
                                      ['private', '{% trans %}Private{% endtrans %}'],
                                      ['public', '{% trans %}Public{% endtrans %}']]"
                           @search="search">
+          <div class="card-footer py-2 px-3">
+            <search-toggle label="{% trans %}Show only groups with membership{% endtrans %}"
+                           param="member_only"
+                           :show-border="false"
+                           @search="search">
+            </search-toggle>
+          </div>
         </search-selection>
         <search-filter class="mb-4"
                        param="user"
@@ -53,11 +60,6 @@
                        :initial-values="kadi.context.users"
                        @search="search">
         </search-filter>
-        <search-toggle class="mb-4"
-                       label="{% trans %}Show only groups with membership{% endtrans %}"
-                       param="member_only"
-                       @search="search">
-        </search-toggle>
       </div>
     </div>
     <div class="col-xl-8">
