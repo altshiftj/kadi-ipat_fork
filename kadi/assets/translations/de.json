@@ -1,7 +1,7 @@
 {
   "...and {{count}} more": "...und {{count}} weiteres",
   "...and {{count}} more_plural": "...und {{count}} weitere",
-  "A file with the name \"{{filename}}\" already exists in the current record.": "Eine Datei mit dem Namen \"{{filename}}\" existiert bereits im aktuellen Record.",
+  "A file with the name \"{{filename}}\" already exists in the current record. Do you want to replace it?": "Eine Datei mit dem Namen \"{{filename}}\" existiert bereits im aktuellen Record. Möchten Sie diese ersetzen?",
   "AND": "UND",
   "About": "Über",
   "Account type:": "Kontotyp:",
@@ -75,7 +75,6 @@
   "Direction": "Richtung",
   "Do you still want to continue?": "Möchten Sie trotzdem fortfahren?",
   "Do you still want to overwrite it?": "Möchten Sie sie trotzdem überschreiben?",
-  "Do you want to replace it?": "Möchten Sie sie ersetzen?",
   "Download": "Download",
   "Download graph": "Graph herunterladen",
   "Drop files here or click to upload.": "Dateien hier ablegen oder klicken zum Hochladen.",

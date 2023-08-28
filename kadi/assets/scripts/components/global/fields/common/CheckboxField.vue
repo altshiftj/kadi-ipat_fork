@@ -14,7 +14,7 @@
 
 <template>
   <div class="form-group">
-    <div class="form-check form-check-inline">
+    <div class="form-check">
       <input type="checkbox" :id="field.id" :name="field.name" :disabled="disabled" :class="classes" v-model="input">
       <label class="form-check-label" :for="field.id">
         <slot>{{ field.label }}</slot>

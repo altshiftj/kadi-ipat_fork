@@ -1,7 +1,7 @@
 {
   "...and {{count}} more": "",
   "...and {{count}} more_plural": "",
-  "A file with the name \"{{filename}}\" already exists in the current record.": "",
+  "A file with the name \"{{filename}}\" already exists in the current record. Do you want to replace it?": "",
   "AND": "",
   "About": "",
   "Account type:": "",
@@ -75,7 +75,6 @@
   "Direction": "",
   "Do you still want to continue?": "",
   "Do you still want to overwrite it?": "",
-  "Do you want to replace it?": "",
   "Download": "",
   "Download graph": "",
   "Drop files here or click to upload.": "",

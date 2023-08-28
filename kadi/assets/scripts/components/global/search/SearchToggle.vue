@@ -15,7 +15,7 @@
 <template>
   <div :class="{'card bg-light': showBorder}">
     <div class="d-flex align-items-center" :class="{'card-body py-2': showBorder}">
-      <div class="form-check form-check-inline">
+      <div class="form-check">
         <input :id="id" type="checkbox" class="form-check-input" v-model="value">
         <label :for="id" class="form-check-label">{{ label }}</label>
       </div>

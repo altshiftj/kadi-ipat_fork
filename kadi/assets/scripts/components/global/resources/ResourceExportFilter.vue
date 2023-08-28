@@ -62,7 +62,7 @@
           <div class="col-md-6 mb-2 mb-md-0">{{ $t('Exclude extra metadata') }}</div>
           <div class="col-md-6 d-md-flex justify-content-end"
                v-if="resourceType === 'record' && allowExtrasPropagation && filter.links !== 'both'">
-            <div class="form-check form-check-inline">
+            <div class="form-check">
               <input type="checkbox" class="form-check-input" :id="`propagate-${suffix}`" v-model="filter.propagate">
               <label class="form-check-label" :for="`propagate-${suffix}`">{{ $t('Apply to linked records') }}</label>
             </div>

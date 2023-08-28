@@ -15,9 +15,9 @@
 <template>
   <div>
     <div v-for="(extra, index) in extras" :key="extra.id">
-      <div class="row mb-2 mb-md-0">
+      <div class="row my-2 my-md-0">
         <div class="col-md-10">
-          <div class="form-check form-check-inline">
+          <div class="form-check">
             <input type="checkbox"
                    class="form-check-input"
                    :id="`checkbox-${extra.id}`"
@@ -35,7 +35,7 @@
           </div>
         </div>
         <div class="col-md-2 d-md-flex justify-content-end">
-          <small class="text-muted ml-4 ml-md-0">{{ extra.type | prettyTypeName | capitalize }}</small>
+          <small class="text-muted">{{ extra.type | prettyTypeName | capitalize }}</small>
         </div>
       </div>
       <div :id="extra.id" v-if="kadi.utils.isNestedType(extra.type)">

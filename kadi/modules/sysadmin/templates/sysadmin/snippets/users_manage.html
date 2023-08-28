@@ -62,13 +62,13 @@
             <div class="col-xl-3">{% trans %}Email{% endtrans %}</div>
             <div class="col-xl-2">{% trans %}System role{% endtrans %}</div>
             <div class="col-xl-2 d-flex align-self-center">
-              <div class="form-check form-check-inline">
+              <div class="form-check">
                 <input type="checkbox" id="active" class="form-check-input" v-model="active">
                 <label class="form-check-label" for="active">{% trans %}Active only{% endtrans %}</label>
               </div>
             </div>
             <div class="col-xl-2 d-flex align-self-center">
-              <div class="form-check form-check-inline">
+              <div class="form-check">
                 <input type="checkbox" id="sysadmins" class="form-check-input" v-model="sysadmins">
                 <label class="form-check-label" for="sysadmins">{% trans %}Sysadmins only{% endtrans %}</label>
               </div>
@@ -102,7 +102,7 @@
               </select>
             </div>
             <div class="col-xl-2 mb-2 mb-xl-0">
-              <div class="form-check form-check-inline">
+              <div class="form-check">
                 <input type="checkbox"
                        class="form-check-input"
                        :id="`${user.id}_state`"
@@ -115,7 +115,7 @@
               </div>
             </div>
             <div class="col-xl-2 mb-2 mb-xl-0">
-              <div class="form-check form-check-inline">
+              <div class="form-check">
                 <input type="checkbox"
                        class="form-check-input"
                        :id="`${user.id}_sysadmin`"

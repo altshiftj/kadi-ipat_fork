@@ -19,7 +19,7 @@
         <div class="modal-content">
           <div class="modal-body" ref="replaceDialogText"></div>
           <div class="modal-footer d-flex justify-content-between">
-            <div class="form-check form-check-inline">
+            <div class="form-check">
               <input type="checkbox" class="form-check-input" :id="`apply-all-${suffix}`" v-model="replaceApplyAll">
               <label class="form-check-label" :for="`apply-all-${suffix}`">{{ $t('Apply to all') }}</label>
             </div>
@@ -275,11 +275,10 @@ export default {
     },
 
     confirmReplace(upload) {
-      let replaceMsg = $t(
-        'A file with the name "{{filename}}" already exists in the current record.',
+      const replaceMsg = $t(
+        'A file with the name "{{filename}}" already exists in the current record. Do you want to replace it?',
         {filename: upload.name},
       );
-      replaceMsg += `\n${$t('Do you want to replace it?')}`;
 
       return new Promise((resolve) => {
         $(this.$refs.replaceDialog).modal({backdrop: 'static', keyboard: false});
