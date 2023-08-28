@@ -14,7 +14,7 @@
 
 <template>
   <div>
-    <div class="input-group input-group-sm">
+    <div class="input-group input-group-sm mb-2">
       <input class="form-control" :id="filterId" :placeholder="$t('Filter rows')" v-model.trim="filter">
       <clear-button :input-id="filterId" :input="filter" @clear-input="filter = ''"></clear-button>
     </div>

@@ -18,6 +18,7 @@
 * Moved the displayname attribute of users from their identity to the user
   itself, which mainly affects the user information returned via the API as
   well as the JSON exports.
+* Improved the encoding detection when previewing text-based files.
 
 **Fixes**
 

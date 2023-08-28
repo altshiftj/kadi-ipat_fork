@@ -17,9 +17,10 @@ import zipfile
 from base64 import b64encode
 from io import BytesIO
 
-import charset_normalizer
 import h5py
 import numpy as np
+from charset_normalizer import from_bytes
+from charset_normalizer import from_fp
 from flask import current_app
 from flask import json
 from flask import send_file
@@ -365,13 +366,18 @@ def _get_file_encoding(file):
     encoding = None
 
     with open_file(file, mode="rb") as f:
-        # Limit the amount of bytes to use for the encoding detection, as it may be
-        # quite slow otherwise.
-        result = charset_normalizer.detect(f.read(16_384))
+        # Check if we should read the whole file or only parts of it, depending on its
+        # size. Note that partial reading of the file might product incorrect results
+        # for multibyte encodings.
+        if file.size <= 10 * const.ONE_MB:
+            results = from_fp(f)
+        else:
+            results = from_bytes(f.read(const.ONE_MB))
 
-        if result["encoding"] is not None:
-            # Fall back to UTF-8 if the confidence is not high enough.
-            encoding = result["encoding"] if result["confidence"] > 0.5 else "utf-8"
+    best_result = results.best()
+
+    if best_result:
+        encoding = best_result.encoding
 
     return encoding
 
