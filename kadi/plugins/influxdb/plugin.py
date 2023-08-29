@@ -53,6 +53,7 @@ TRANSLATIONS = {
         "Database disabled or no access rights.": "Datenbank deaktiviert oder keine"
         " Zugriffsrechte.",
         "Name": "Name",
+        "Query endpoint:": "Query-Endpunkt:",
         "Token": "Token",
     }
 }

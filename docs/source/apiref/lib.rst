@@ -1,7 +1,7 @@
 .. _apiref-lib:
 
-Lib
-===
+Library
+=======
 
 This section contains a complete API reference of the :mod:`kadi.lib` Python module.
 

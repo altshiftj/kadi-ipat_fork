@@ -33,6 +33,7 @@ def get_dict_data(template, export_filter, user):
 
     :return: The exported template as a dictionary.
     """
+
     # Common attributes to exclude in all templates, also depending on whether user
     # information should be excluded.
     exclude_attrs = ["visibility", "plain_description", "state", "_actions", "_links"]

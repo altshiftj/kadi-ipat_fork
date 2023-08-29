@@ -63,12 +63,15 @@ Vue.component('InfluxdbField', {
               </span>
             </div>
           </div>
-          <small class="text-danger" v-if="!influxdbs[preference.name]">
-            <i class="fa-solid fa-triangle-exclamation"></i> {$ $t('Database disabled or no access rights.') $}
-          </small>
-          <small v-else>
-            <i class="fa-solid fa-circle-info"></i> {$ influxdbs[preference.name].query_endpoint $}
-          </small>
+          <div class="mt-1">
+            <small class="text-danger" v-if="!influxdbs[preference.name]">
+              <i class="fa-solid fa-triangle-exclamation"></i> {$ $t('Database disabled or no access rights.') $}
+            </small>
+            <small class="text-muted" v-else>
+              <i class="fa-solid fa-circle-info"></i>
+              <strong>{$ $t('Query endpoint:') $}</strong> {$ influxdbs[preference.name].query_endpoint $}
+            </small>
+          </div>
         </li>
       </ul>
       <input type="hidden" :name="field.name" :value="serializedPreferences">

@@ -51,8 +51,8 @@ lib
 ---
 
 This directory is a Python package that contains code providing general or common
-functionality as well as miscellaneous helper functions. See :ref:`Lib <apiref-lib>` for
-a complete API reference.
+functionality as well as miscellaneous helper functions. See :ref:`Library <apiref-lib>`
+for a complete API reference.
 
 .. _development-overview-migrations:
 

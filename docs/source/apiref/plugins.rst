@@ -1,7 +1,7 @@
 .. _apiref-plugins:
 
-Plugins
-=======
+Plugin specs
+============
 
 This section contains an API reference of the :mod:`kadi.plugins.spec` Python module,
 which contains the hook specifications that currently exist for use in plugins. For
