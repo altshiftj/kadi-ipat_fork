@@ -14,8 +14,8 @@
 
 <template>
   <div class="card">
-    <div class="m-2">
-      <div class="form-row align-items-center my-1">
+    <div class="mx-2">
+      <div class="form-row align-items-center my-2">
         <div class="col-md-2 text-muted">
           <small>{{ $t('Required') }}</small>
         </div>
@@ -23,38 +23,43 @@
           <input type="checkbox" class="align-middle" v-model="required">
         </div>
       </div>
-      <div class="form-row align-items-center my-1" v-if="['str', 'int', 'float'].includes(type)">
+      <div class="form-row align-items-center my-2" v-if="['str', 'int', 'float'].includes(type)">
         <div class="col-md-2 text-muted">
           <small>{{ $t('Options') }}</small>
         </div>
         <div class="col-md-10">
           <vue-draggable handle=".sort-handle" :list="options" :force-fallback="true" @end="endDrag">
-            <div class="form-row my-1" v-for="(option, index) in options" :key="option.id">
+            <div class="form-row"
+                 :class="{'mb-md-1 mb-3': index < options.length - 1}"
+                 v-for="(option, index) in options"
+                 :key="option.id">
               <div class="col-md-10 mb-1 mb-md-0">
                 <input class="form-control form-control-sm"
                        :value="option.value"
                        @change="changeOption(option, $event.target.value)">
               </div>
-              <div class="col-md-2 btn-group btn-group-sm">
-                <button type="button" class="btn btn-light" tabindex="-1" @click="addOption(null, index)">
-                  <i class="fa-solid fa-plus"></i>
-                </button>
-                <button type="button"
-                        class="btn btn-light"
-                        tabindex="-1"
-                        @click="removeOption(index)"
-                        v-if="options.length > 1">
-                  <i class="fa-solid fa-xmark"></i>
-                </button>
-                <span class="btn btn-sm btn-light disabled sort-handle" tabindex="-1">
-                  <i class="fa-solid fa-bars"></i>
-                </span>
+              <div class="col-md-2">
+                <div class="btn-group btn-group-sm w-100">
+                  <button type="button" class="btn btn-light" tabindex="-1" @click="addOption(null, index)">
+                    <i class="fa-solid fa-plus"></i>
+                  </button>
+                  <button type="button"
+                          class="btn btn-light"
+                          tabindex="-1"
+                          @click="removeOption(index)"
+                          v-if="options.length > 1">
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                  <span class="btn btn-light disabled sort-handle" tabindex="-1">
+                    <i class="fa-solid fa-bars"></i>
+                  </span>
+                </div>
               </div>
             </div>
           </vue-draggable>
         </div>
       </div>
-      <div class="form-row align-items-center my-1" v-if="['int', 'float'].includes(type)">
+      <div class="form-row align-items-center my-2" v-if="['int', 'float'].includes(type)">
         <div class="col-md-2 text-muted">
           <small>{{ $t('Range') }}</small>
         </div>

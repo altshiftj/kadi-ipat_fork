@@ -67,17 +67,19 @@
                 </select>
               </div>
             </div>
-            <div class="col-md-2 btn-group btn-group-sm">
-              <button type="button" class="btn btn-light" :title="$t('Add role')" @click="addRole(null, index)">
-                <i class="fa-solid fa-plus"></i>
-              </button>
-              <button type="button"
-                      class="btn btn-light"
-                      :title="$t('Remove role')"
-                      @click="removeRole(index)"
-                      v-if="roles.length > 1">
-                <i class="fa-solid fa-xmark"></i>
-              </button>
+            <div class="col-md-2">
+              <div class="btn-group btn-group-sm w-100">
+                <button type="button" class="btn btn-light" :title="$t('Add role')" @click="addRole(null, index)">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+                <button type="button"
+                        class="btn btn-light"
+                        :title="$t('Remove role')"
+                        @click="removeRole(index)"
+                        v-if="roles.length > 1">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
             </div>
           </div>
         </div>

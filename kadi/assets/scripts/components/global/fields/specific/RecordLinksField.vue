@@ -107,17 +107,19 @@
                 </div>
               </div>
             </div>
-            <div class="col-md-2 btn-group btn-group-sm">
-              <button type="button" class="btn btn-light" :title="$t('Add link')" @click="addLink(null, index)">
-                <i class="fa-solid fa-plus"></i>
-              </button>
-              <button type="button"
-                      class="btn btn-light"
-                      :title="$t('Remove link')"
-                      @click="removeLink(index)"
-                      v-if="links.length > 1">
-                <i class="fa-solid fa-xmark"></i>
-              </button>
+            <div class="col-md-2">
+              <div class="btn-group btn-group-sm w-100">
+                <button type="button" class="btn btn-light" :title="$t('Add link')" @click="addLink(null, index)">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+                <button type="button"
+                        class="btn btn-light"
+                        :title="$t('Remove link')"
+                        @click="removeLink(index)"
+                        v-if="links.length > 1">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
             </div>
           </div>
           <div class="mt-1" :class="{'mb-3' : index < links.length - 1}" v-show="link.editTerm">

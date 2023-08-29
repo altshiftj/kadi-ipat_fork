@@ -17,7 +17,7 @@
     <label class="form-control-label">{{ field.label }}</label>
     <vue-draggable handle=".sort-handle" :list="items" :force-fallback="true">
       <div v-for="(item, index) in items" :key="index">
-        <div class="form-row" :class="{'mb-4 mb-md-2': index < items.length - 1}">
+        <div class="form-row" :class="{'mb-3': index < items.length - 1}">
           <div class="col-md-5 mb-1 mb-md-0">
             <div class="input-group input-group-sm">
               <div class="input-group-prepend">
@@ -34,23 +34,25 @@
               <input class="form-control" v-model.trim="item[1]">
             </div>
           </div>
-          <div class="col-md-2 mb-1 mb-md-0 btn-group btn-group-sm">
-            <button type="button"
-                    class="btn btn-light"
-                    :title="$t('Add item')"
-                    @click="addItem(index)">
-              <i class="fa-solid fa-plus"></i>
-            </button>
-            <button type="button"
-                    class="btn btn-light"
-                    :title="$t('Remove item')"
-                    @click="removeItem(index)"
-                    v-if="items.length > 1">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-            <span class="btn btn-sm btn-light disabled sort-handle" tabindex="-1">
-              <i class="fa-solid fa-bars"></i>
-            </span>
+          <div class="col-md-2 mb-1 mb-md-0">
+            <div class="btn-group btn-group-sm w-100">
+              <button type="button"
+                      class="btn btn-light"
+                      :title="$t('Add item')"
+                      @click="addItem(index)">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+              <button type="button"
+                      class="btn btn-light"
+                      :title="$t('Remove item')"
+                      @click="removeItem(index)"
+                      v-if="items.length > 1">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+              <span class="btn btn-light disabled sort-handle" tabindex="-1">
+                <i class="fa-solid fa-bars"></i>
+              </span>
+            </div>
           </div>
         </div>
       </div>

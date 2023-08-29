@@ -150,29 +150,29 @@
       </div>
       <!-- Buttons for adding, removing or duplicating extras and sort handle. -->
       <div class="col-xl-2" :class="{'mr-2 mr-xl-0': nestedType}">
-        <div class="btn-group w-100">
+        <div class="btn-group btn-group-sm w-100">
           <button type="button"
-                  class="btn btn-sm btn-light"
+                  class="btn btn-light"
                   tabindex="-1"
                   :title="`${$t('Add extra')} (${$t('Ctrl')}+I)`"
                   @click="$emit('add-extra')">
             <i class="fa-solid fa-plus"></i>
           </button>
           <button type="button"
-                  class="btn btn-sm btn-light"
+                  class="btn btn-light"
                   tabindex="-1"
                   :title="$t('Remove extra')"
                   @click="$emit('remove-extra')">
             <i class="fa-solid fa-xmark"></i>
           </button>
           <button type="button"
-                  class="btn btn-sm btn-light"
+                  class="btn btn-light"
                   tabindex="-1"
                   :title="$t('Duplicate extra')"
                   @click="$emit('duplicate-extra')">
             <i class="fa-solid fa-copy"></i>
           </button>
-          <span class="btn btn-sm btn-light disabled sort-handle" tabindex="-1">
+          <span class="btn btn-light disabled sort-handle" tabindex="-1">
             <i class="fa-solid fa-bars"></i>
           </span>
         </div>
