@@ -16,7 +16,7 @@ module.exports = {
   input: ['kadi/assets/scripts/**/*.{js,vue}', 'kadi/modules/**/*.html'],
   options: {
     func: {
-      list: ['\\$t'],
+      list: ['$t'],
       extensions: ['.js', '.vue', '.html'],
     },
     keySeparator: false,
