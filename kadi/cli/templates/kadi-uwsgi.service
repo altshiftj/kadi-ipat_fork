@@ -1,6 +1,7 @@
 [Unit]
 Description=Kadi uWSGI service
-After=network.target
+After=network.target postgresql.service redis-server.service elasticsearch.service kadi-celery.service
+Before=apache2.service
 
 [Service]
 ExecStart={{ uwsgi_bin }} --ini {{ kadi_ini }}

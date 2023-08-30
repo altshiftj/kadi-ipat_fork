@@ -1,9 +1,6 @@
 [Unit]
 Description=Kadi Celery service
-After=network.target
-After=postgresql.service
-After=elasticsearch.service
-After=redis-server.service
+After=network.target postgresql.service redis-server.service elasticsearch.service
 
 [Service]
 ExecStart={{ kadi_bin }} celery worker --loglevel=INFO --logfile=/var/log/celery/%n%I.log --pidfile=/run/celery/%n.pid
