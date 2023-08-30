@@ -17,6 +17,7 @@ from flask import json
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from flask_wtf import FlaskForm
+from flask_wtf.i18n import translations as wtf_translations
 from markupsafe import escape
 from werkzeug.datastructures import FileStorage
 from wtforms import BooleanField as _BooleanField
@@ -438,3 +439,39 @@ def check_duplicate_identifier(model, identifier, exclude=None):
 
     if obj_to_check is not None and (exclude is None or exclude != obj_to_check):
         raise StopValidation(_("Identifier is already in use."))
+
+
+SCHEMA_FORM_VALIDATIONS = {
+    "Field may not be null.": "This field is required.",
+}
+
+
+def convert_schema_validation_msg(msg, **interpolations):
+    r"""Convert a schema validation message to a corresponding form field message.
+
+    This is mainly useful when using a schema for validation in a field in order to
+    better match the usual form validation messages. Note that, if possible, the
+    messages will be translated using the translations provided by WTForms.
+
+    :param msg: The validation message to convert.
+    :param \**interpolations: Additional keyword arguments to provide interpolation
+        values for the converted validation message.
+    :return: The converted validation message or the original message if it could not be
+        converted.
+    """
+
+    # Avoids the strings from being extracted, as we don't want to translate them
+    # ourselves.
+    ngettext_func = wtf_translations.ngettext
+
+    if msg.startswith("Longer than maximum length"):
+        max_value = interpolations.get("max", -1)
+        msg = ngettext_func(
+            "Field cannot be longer than %(max)d character.",
+            "Field cannot be longer than %(max)d characters.",
+            max_value,
+        )
+        return msg % {"max": max_value}
+
+    msg = SCHEMA_FORM_VALIDATIONS.get(msg, msg)
+    return wtf_translations.gettext(msg)

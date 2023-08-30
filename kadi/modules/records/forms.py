@@ -13,7 +13,6 @@
 # limitations under the License.
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
-from flask_babel import ngettext
 from flask_login import current_user
 from marshmallow import ValidationError as SchemaValidationError
 from wtforms.validators import DataRequired
@@ -41,6 +40,7 @@ from kadi.lib.conversion import strip
 from kadi.lib.format import filesize
 from kadi.lib.forms import BooleanField
 from kadi.lib.forms import check_duplicate_identifier
+from kadi.lib.forms import convert_schema_validation_msg
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import FileField
@@ -241,18 +241,14 @@ class RecordLinksField(JSONField):
             except SchemaValidationError as e:
                 self._validation_errors = e.messages
 
-                # Check if at least the basic structure of the data and the record ID
-                # are valid and discard the data otherwise.
+                # Check if at least the basic structure of the data is valid and discard
+                # it otherwise.
                 if not isinstance(self.data, list):
                     self.data = self.default
                     self._validation_errors = {}
                 else:
                     for item in self.data:
-                        # pylint: disable=unidiomatic-typecheck
-                        if (
-                            not isinstance(item, dict)
-                            or not type(item.get("record")) is int
-                        ):
+                        if not isinstance(item, dict):
                             self.data = self.default
                             self._validation_errors = {}
                             break
@@ -271,19 +267,17 @@ class RecordLinksField(JSONField):
         }
         data["errors"] = self._validation_errors
 
-        # Replace all validation messages that can realistically occur when using the
-        # field to match the usual form validation.
         for error_data in data["errors"].values():
-            term_error_msgs = error_data.get("term", [])
+            for field_name, error_msgs in error_data.items():
+                for index, error_msg in enumerate(error_msgs):
+                    interpolations = {}
 
-            for index, error_msg in enumerate(term_error_msgs):
-                if error_msg.startswith("Longer than maximum length"):
-                    translated_msg = ngettext(
-                        "Field cannot be longer than %(num)d character.",
-                        "Field cannot be longer than %(num)d characters.",
-                        max_term_len,
+                    if field_name == "term":
+                        interpolations["max"] = max_term_len
+
+                    error_msgs[index] = convert_schema_validation_msg(
+                        error_msg, **interpolations
                     )
-                    term_error_msgs[index] = translated_msg
 
         return data
 
@@ -325,23 +319,32 @@ class RecordLinksField(JSONField):
                 )
 
         else:
+            # Make sure to not rely on the data contents, as invalid (submitted) form
+            # data is only discarded if the overall structure is invalid.
             for link_meta in data:
-                linked_record = Record.query.get_active(link_meta["record"])
+                linked_record_data = None
+                record_id = link_meta.get("record")
 
-                if linked_record is not None and has_permission(
-                    user, "link", "record", linked_record.id
-                ):
-                    initial_data.append(
-                        {
-                            "direction": link_meta["direction"],
-                            "record": [
-                                linked_record.id,
-                                f"@{linked_record.identifier}",
-                            ],
-                            "name": link_meta["name"],
-                            "term": link_meta["term"],
-                        }
-                    )
+                # pylint: disable=unidiomatic-typecheck
+                if type(record_id) is int:
+                    linked_record = Record.query.get_active(record_id)
+
+                    if linked_record is not None and has_permission(
+                        user, "link", "record", linked_record.id
+                    ):
+                        linked_record_data = [
+                            linked_record.id,
+                            f"@{linked_record.identifier}",
+                        ]
+
+                initial_data.append(
+                    {
+                        "direction": link_meta.get("direction", "out"),
+                        "record": linked_record_data,
+                        "name": link_meta.get("name"),
+                        "term": link_meta.get("term"),
+                    }
+                )
 
         self.initial = initial_data
 
@@ -558,8 +561,8 @@ class AddRolesForm(KadiForm):
 
 # Custom validation messages for form fields used in an API context to better match the
 # usual schema validation.
-FORM_MSG_MISSING_DATA = "Missing data for required field."
-FORM_MSG_RANGE_GTE = "Must be greater than or equal to %(min)s."
+FORM_VALIDATION_MISSING_DATA = "Missing data for required field."
+FORM_VALIDATION_RANGE_GTE = "Must be greater than or equal to %(min)s."
 
 
 class ChunkForm(KadiForm):
@@ -579,25 +582,25 @@ class ChunkForm(KadiForm):
 
     index = IntegerField(
         validators=[
-            InputRequired(message=FORM_MSG_MISSING_DATA),
+            InputRequired(message=FORM_VALIDATION_MISSING_DATA),
             NumberRange(
                 min=Chunk.Meta.check_constraints["index"]["range"]["min"],
-                message=FORM_MSG_RANGE_GTE,
+                message=FORM_VALIDATION_RANGE_GTE,
             ),
         ]
     )
 
     size = IntegerField(
         validators=[
-            InputRequired(message=FORM_MSG_MISSING_DATA),
+            InputRequired(message=FORM_VALIDATION_MISSING_DATA),
             NumberRange(
                 min=Chunk.Meta.check_constraints["size"]["range"]["min"],
-                message=FORM_MSG_RANGE_GTE,
+                message=FORM_VALIDATION_RANGE_GTE,
             ),
         ],
     )
 
-    blob = FileField(validators=[DataRequired(message=FORM_MSG_MISSING_DATA)])
+    blob = FileField(validators=[DataRequired(message=FORM_VALIDATION_MISSING_DATA)])
 
     checksum = StringField(
         filters=[strip],
@@ -639,7 +642,7 @@ class DirectUploadForm(KadiForm):
     name = StringField(
         filters=[normalize],
         validators=[
-            DataRequired(message=FORM_MSG_MISSING_DATA),
+            DataRequired(message=FORM_VALIDATION_MISSING_DATA),
             Length(
                 max=Upload.Meta.check_constraints["name"]["length"]["max"],
                 message="Longer than maximum length %(max)s.",
@@ -649,15 +652,15 @@ class DirectUploadForm(KadiForm):
 
     size = IntegerField(
         validators=[
-            InputRequired(message=FORM_MSG_MISSING_DATA),
+            InputRequired(message=FORM_VALIDATION_MISSING_DATA),
             NumberRange(
                 min=Upload.Meta.check_constraints["size"]["range"]["min"],
-                message=FORM_MSG_RANGE_GTE,
+                message=FORM_VALIDATION_RANGE_GTE,
             ),
         ],
     )
 
-    blob = FileField(validators=[DataRequired(message=FORM_MSG_MISSING_DATA)])
+    blob = FileField(validators=[DataRequired(message=FORM_VALIDATION_MISSING_DATA)])
 
     description = StringField(
         validators=[

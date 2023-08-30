@@ -431,7 +431,7 @@ class ExtraSchema(KadiSchema):
 
 # Translated and adapted validation messages that can realistically occur when using the
 # extras schema as part of its corresponding form field.
-EXTRAS_FIELD_TRANSLATIONS = {
+EXTRAS_FIELD_VALIDATIONS = {
     "Field may not be null.": _l("Value is required."),
 }
 
@@ -479,7 +479,7 @@ class ExtrasField(JSONField):
                 # (except for top level "_schema" errors, which we can ignore).
                 if isinstance(value, list) and key in extra_formdata:
                     for error in value:
-                        error = EXTRAS_FIELD_TRANSLATIONS.get(error, error)
+                        error = EXTRAS_FIELD_VALIDATIONS.get(error, error)
                         extra_formdata[key]["errors"].append(error)
 
             if is_nested_type(extra.get("type")) and isinstance(

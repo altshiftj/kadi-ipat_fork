@@ -28,30 +28,15 @@ from kadi.modules.records.links import create_record_link
     [
         (None, True, []),
         ({"test": "[]"}, True, []),
-        ({"test": '[{"foo": "bar"}]'}, False, []),
         (
-            {
-                "test": '[{"direction": "out", "record": 1, "name": "test",'
-                ' "term": "test"}]'
-            },
+            {"test": '[{"direction": "out", "record": 1, "name": "test"}]'},
             True,
-            [{"direction": "out", "record": 1, "name": "test", "term": "test"}],
+            [{"direction": "out", "record": 1, "name": "test", "term": None}],
         ),
-        # Invalid term, but valid data structure overall.
-        (
-            {
-                "test": '[{"direction": "out", "record": 1, "name": "test",'
-                ' "term": ">"}]'
-            },
-            False,
-            [{"direction": "out", "record": 1, "name": "test", "term": ">"}],
-        ),
+        # Invalid data, but valid data structure overall.
+        ({"test": '[{"foo": "bar"}]'}, False, [{"foo": "bar"}]),
         # Invalid data structure.
-        (
-            {"test": '[{"direction": "out", "record": "test", "name": "test"}]'},
-            False,
-            [],
-        ),
+        ({"test": '["test"]'}, False, []),
     ],
 )
 def test_record_links_field_submit(data, is_valid, result):
@@ -92,23 +77,32 @@ def test_record_links_field_prefill(dummy_record, dummy_user, new_record, new_us
 
     data = [
         {"direction": "out", "record": record_1.id, "name": "test1", "term": None},
-        {"direction": "out", "record": record_2.id, "name": "test2", "term": None},
+        {"direction": "in", "record": record_2.id, "name": "test2", "term": None},
+        {"record": "test", "foo": "bar"},
     ]
+    form.test.set_initial_data(data=data, user=dummy_user)
 
-    initial_data = [
+    assert form.test.initial == [
         {
             "direction": "out",
             "record": [record_1.id, f"@{record_1.identifier}"],
             "name": "test1",
             "term": None,
         },
+        {"direction": "in", "record": None, "name": "test2", "term": None},
+        {"direction": "out", "record": None, "name": None, "term": None},
     ]
 
-    form.test.set_initial_data(data=data, user=dummy_user)
-    assert form.test.initial == initial_data
-
     form.test.set_initial_data(record=dummy_record, user=dummy_user)
-    assert form.test.initial == initial_data
+
+    assert form.test.initial == [
+        {
+            "direction": "out",
+            "record": [record_1.id, f"@{record_1.identifier}"],
+            "name": "test1",
+            "term": None,
+        }
+    ]
 
 
 def test_new_record_form_record(

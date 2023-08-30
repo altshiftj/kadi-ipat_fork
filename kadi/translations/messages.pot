@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-08-28 16:50+0200\n"
+"POT-Creation-Date: 2023-08-30 12:37+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -846,12 +846,6 @@ msgstr ""
 
 msgid "Favorites"
 msgstr ""
-
-#, python-format
-msgid "Field cannot be longer than %(num)d character."
-msgid_plural "Field cannot be longer than %(num)d characters."
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "File deleted successfully."
 msgstr ""

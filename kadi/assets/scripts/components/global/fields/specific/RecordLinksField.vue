@@ -74,6 +74,7 @@
                   <span class="input-group-text">{{ $t('Record') }}</span>
                 </div>
                 <dynamic-selection container-classes="select2-single-sm"
+                                   :class="{'has-error': getErrors(index, 'record').length > 0}"
                                    :endpoint="recordsEndpoint"
                                    :initial-values="getInitialRecord(link)"
                                    :placeholder="$t('Search for records')"
@@ -81,6 +82,7 @@
                                    @unselect="link.record = null">
                 </dynamic-selection>
               </div>
+              <div class="invalid-feedback" v-for="error in getErrors(index, 'record')" :key="error">{{ error }}</div>
             </div>
             <div class="col-md-4 mb-1 mb-md-0">
               <div class="input-group input-group-sm">
@@ -88,6 +90,7 @@
                   <span class="input-group-text">{{ $t('Name') }}</span>
                 </div>
                 <dynamic-selection container-classes="select2-single-sm"
+                                   :class="{'has-error': getErrors(index, 'name').length > 0}"
                                    :endpoint="namesEndpoint"
                                    :initial-values="getInitialName(link)"
                                    :placeholder="$t('Enter or search for a name')"
@@ -106,6 +109,7 @@
                   </button>
                 </div>
               </div>
+              <div class="invalid-feedback" v-for="error in getErrors(index, 'name')" :key="error">{{ error }}</div>
             </div>
             <div class="col-md-2">
               <div class="btn-group btn-group-sm w-100">
@@ -167,9 +171,9 @@ export default {
       const links = [];
 
       for (const link of this.links) {
-        if (this.isComplete(link)) {
+        if (link.record !== null || link.name !== null) {
           links.push({
-            record: link.record[0],
+            record: link.record !== null ? link.record[0] : null,
             name: link.name,
             term: link.term || null,
             direction: link.direction,
@@ -181,9 +185,6 @@ export default {
     },
   },
   methods: {
-    isComplete(link) {
-      return link.record !== null && link.name !== null;
-    },
     getInitialRecord(link) {
       return link.record === null ? [] : [link.record];
     },
@@ -209,7 +210,9 @@ export default {
     },
     selectValue() {
       // Automatically add a new link input if the last one is not empty.
-      if (this.isComplete(this.links[this.links.length - 1])) {
+      const lastLink = this.links[this.links.length - 1];
+
+      if (lastLink.record !== null && lastLink.name !== null) {
         this.addLink();
       }
 
