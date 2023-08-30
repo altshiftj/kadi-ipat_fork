@@ -180,8 +180,9 @@ def purge_record(record):
 
         linked_record = Record.query.get(linked_record_id)
 
-        # Ignore records that are also in the process of being purged.
-        if linked_record.state == RecordState.PURGED:
+        # Ignore records that are also in the process of being purged or have been
+        # purged already.
+        if linked_record is None or linked_record.state == RecordState.PURGED:
             continue
 
         # Note that the checks in this function already ensure that only a single
