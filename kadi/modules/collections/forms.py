@@ -23,7 +23,6 @@ from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
-from kadi.lib.forms import check_duplicate_identifier
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import KadiForm
@@ -34,6 +33,7 @@ from kadi.lib.forms import SubmitField
 from kadi.lib.forms import validate_identifier
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
+from kadi.lib.resources.forms import check_duplicate_identifier
 from kadi.lib.resources.forms import RolesField
 from kadi.lib.resources.forms import TagsField
 from kadi.lib.tags.models import Tag

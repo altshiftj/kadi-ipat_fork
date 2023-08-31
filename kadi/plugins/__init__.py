@@ -41,9 +41,9 @@ from kadi.lib.permissions.utils import permission_required
 from kadi.lib.plugins.core import get_plugin_config
 from kadi.lib.plugins.core import PluginConfigForm
 from kadi.lib.resources.utils import get_linked_resources
-from kadi.lib.schemas import FilteredString
+from kadi.lib.schemas import CustomPluck
+from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import SortedPluck
 from kadi.lib.utils import has_capabilities
 from kadi.lib.web import html_error_response
 from kadi.lib.web import paginated

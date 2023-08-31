@@ -58,8 +58,7 @@ Afterwards, the application can be updated:
 
 .. warning::
     Make sure to actually run the database schema upgrade and that it runs through
-    successfully before continuing, as otherwise the database may be end up in an
-    inconsistent state.
+    successfully before continuing.
 
 Finally, the application and services can be started again:
 

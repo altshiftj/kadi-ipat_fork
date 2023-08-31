@@ -39,7 +39,6 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.format import filesize
 from kadi.lib.forms import BooleanField
-from kadi.lib.forms import check_duplicate_identifier
 from kadi.lib.forms import convert_schema_validation_msg
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
@@ -57,6 +56,7 @@ from kadi.lib.forms import validate_mimetype
 from kadi.lib.licenses.models import License
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
+from kadi.lib.resources.forms import check_duplicate_identifier
 from kadi.lib.resources.forms import RolesField
 from kadi.lib.resources.forms import TagsField
 from kadi.lib.storage.core import get_storage

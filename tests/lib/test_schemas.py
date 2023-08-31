@@ -12,26 +12,28 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import pytest
+from marshmallow import fields
 from marshmallow import ValidationError
 from werkzeug.exceptions import HTTPException
 
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import strip
-from kadi.lib.schemas import check_duplicate_identifier
-from kadi.lib.schemas import FilteredString
-from kadi.lib.schemas import SortedPluck
-from kadi.lib.tags.schemas import TagSchema
-from kadi.modules.records.models import Record
-from kadi.modules.records.schemas import RecordSchema
+from kadi.lib.schemas import CustomPluck
+from kadi.lib.schemas import CustomString
+from kadi.lib.schemas import KadiSchema
 
 
 @pytest.mark.parametrize(
-    "data,is_valid",
-    [(None, False), ({"title": "test"}, False), ({"identifier": "test"}, True)],
+    "data,is_valid", [(None, False), ({}, False), ({"test": "test"}, True)]
 )
 def test_kadi_schema(data, is_valid, request_context):
     """Test if the custom schema base class works correctly."""
-    schema = RecordSchema(only=["identifier"])
+
+    class _TestSchema(KadiSchema):
+        test = fields.String(required=True)
+
+    schema = _TestSchema()
+
     assert not schema._internal
 
     if is_valid:
@@ -54,37 +56,71 @@ def test_kadi_schema(data, is_valid, request_context):
         (" ", True, strip, ""),
     ],
 )
-def test_filtered_string(data, allow_ws_only, filter, result):
-    """Test if the custom "FilteredString" field works correctly."""
-    field = FilteredString(allow_ws_only=allow_ws_only, filter=filter)
+def test_custom_string(data, allow_ws_only, filter, result):
+    """Test if the "CustomString" field works correctly."""
+    field = CustomString(allow_ws_only=allow_ws_only, filter=filter)
 
     if result is not None:
         assert field.deserialize(data) == result
     else:
         with pytest.raises(ValidationError):
-            FilteredString().deserialize(data)
+            CustomString().deserialize(data)
 
 
 @pytest.mark.parametrize(
-    "data,many,result",
+    "value,many,sort,result",
     [
-        (None, False, None),
-        ({"name": "test"}, False, "test"),
-        ([{"name": "b"}, {"name": "a"}, {"name": "c"}], True, ["a", "b", "c"]),
+        (None, False, False, None),
+        ("a", False, False, "a"),
+        (["b", "a", "c"], True, False, ["b", "a", "c"]),
+        (["b", "a", "c"], True, True, ["a", "b", "c"]),
     ],
 )
-def test_sorted_pluck(data, many, result):
-    """Test if the custom "SortedPluck" field works correctly."""
-    assert (
-        SortedPluck(TagSchema, "name", many=many)._serialize(data, "name", None)
-        == result
+def test_custom_pluck_serialize(value, many, sort, result):
+    """Test if the "CustomPluck" field works correctly when serializing."""
+
+    class _TestSchema(KadiSchema):
+        test = fields.String()
+
+    field = CustomPluck(_TestSchema, "test", many=many, sort=sort)
+
+    if many:
+        data = [{"test": v} for v in value]
+    else:
+        data = {"test": value}
+
+    assert field.serialize("test", {"test": data}) == result
+
+
+@pytest.mark.parametrize(
+    "value,many,sort,flatten,unique,result",
+    [
+        ("a", False, False, False, False, {"test": "a"}),
+        ("a", False, False, True, False, "a"),
+        (
+            ["b", "a", "c", "a"],
+            True,
+            False,
+            False,
+            False,
+            [{"test": "b"}, {"test": "a"}, {"test": "c"}, {"test": "a"}],
+        ),
+        (["b", "a", "c", "a"], True, True, True, True, ["a", "b", "c"]),
+    ],
+)
+def test_custom_pluck_deserialize(value, many, sort, flatten, unique, result):
+    """Test if the "CustomPluck" field works correctly when deserializing."""
+
+    class _TestSchema(KadiSchema):
+        test = fields.String()
+
+    field = CustomPluck(
+        _TestSchema, "test", many=many, sort=sort, flatten=flatten, unique=unique
     )
 
+    if many:
+        data = [{"test": v} for v in value]
+    else:
+        data = {"test": value}
 
-def test_check_duplicate_identifier(dummy_record):
-    """Test if checking for a duplicate identifier works correctly."""
-    check_duplicate_identifier(Record, "test")
-    check_duplicate_identifier(Record, dummy_record.identifier, exclude=dummy_record)
-
-    with pytest.raises(ValidationError):
-        check_duplicate_identifier(Record, dummy_record.identifier)
+    assert field.deserialize(value, "test", data) == result

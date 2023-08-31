@@ -15,7 +15,6 @@ from flask import has_request_context
 from flask_login import current_user
 from marshmallow import fields
 from marshmallow import post_dump
-from marshmallow import post_load
 from marshmallow import validates
 from marshmallow.validate import Length
 from marshmallow.validate import OneOf
@@ -35,10 +34,10 @@ from kadi.lib.conversion import strip
 from kadi.lib.licenses.schemas import LicenseSchema
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
-from kadi.lib.schemas import check_duplicate_identifier
-from kadi.lib.schemas import FilteredString
+from kadi.lib.resources.schemas import check_duplicate_identifier
+from kadi.lib.schemas import CustomPluck
+from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import SortedPluck
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.schemas import validate_iri
 from kadi.lib.schemas import validate_mimetype
@@ -65,7 +64,7 @@ class RecordSchema(KadiSchema):
 
     id = fields.Integer(required=True)
 
-    identifier = FilteredString(
+    identifier = CustomString(
         required=True,
         filter=[lower, strip],
         validate=[
@@ -74,13 +73,13 @@ class RecordSchema(KadiSchema):
         ],
     )
 
-    title = FilteredString(
+    title = CustomString(
         required=True,
         filter=normalize,
         validate=Length(max=Record.Meta.check_constraints["title"]["length"]["max"]),
     )
 
-    type = FilteredString(
+    type = CustomString(
         allow_none=True,
         filter=[lower, normalize],
         validate=Length(max=Record.Meta.check_constraints["type"]["length"]["max"]),
@@ -92,7 +91,7 @@ class RecordSchema(KadiSchema):
         )
     )
 
-    license = fields.Pluck(LicenseSchema, "name", allow_none=True)
+    license = CustomPluck(LicenseSchema, "name", allow_none=True)
 
     visibility = fields.String(
         validate=OneOf(Record.Meta.check_constraints["visibility"]["values"])
@@ -100,7 +99,7 @@ class RecordSchema(KadiSchema):
 
     extras = fields.Method("_serialize_extras", deserialize="_deserialize_extras")
 
-    tags = SortedPluck(TagSchema, "name", many=True)
+    tags = CustomPluck(TagSchema, "name", many=True)
 
     plain_description = fields.String(dump_only=True)
 
@@ -142,16 +141,6 @@ class RecordSchema(KadiSchema):
     def _post_dump(self, data, **kwargs):
         if "creator" in data and not check_access_token_scopes("user.read"):
             del data["creator"]
-
-        return data
-
-    @post_load
-    def _post_load(self, data, **kwargs):
-        if data.get("license") is not None:
-            data["license"] = data["license"]["name"]
-
-        if "tags" in data:
-            data["tags"] = sorted(list({tag["name"] for tag in data["tags"]}))
 
         return data
 
@@ -205,13 +194,13 @@ class RecordSchema(KadiSchema):
 class BaseRecordLinkSchema(KadiSchema):
     """Base schema class to represent record links."""
 
-    name = FilteredString(
+    name = CustomString(
         required=True,
         filter=normalize,
         validate=Length(max=RecordLink.Meta.check_constraints["name"]["length"]["max"]),
     )
 
-    term = FilteredString(
+    term = CustomString(
         load_default=None,
         filter=strip,
         validate=[
@@ -322,7 +311,7 @@ class RecordLinkDataSchema(BaseRecordLinkSchema):
     :func:`kadi.modules.records.links.create_record_links` and within templates.
     """
 
-    direction = FilteredString(required=True, validate=OneOf(["out", "in"]))
+    direction = CustomString(required=True, validate=OneOf(["out", "in"]))
 
     record = fields.Integer(required=True, validate=Range(min=1))
 
@@ -373,7 +362,7 @@ class FileSchema(KadiSchema):
 
     id = fields.String(required=True, validate=ValidateUUID(version=4))
 
-    name = FilteredString(
+    name = CustomString(
         required=True,
         filter=normalize,
         validate=Length(max=File.Meta.check_constraints["name"]["length"]["max"]),
@@ -388,7 +377,7 @@ class FileSchema(KadiSchema):
         validate=Length(max=File.Meta.check_constraints["description"]["length"]["max"])
     )
 
-    mimetype = FilteredString(
+    mimetype = CustomString(
         filter=[lower, normalize],
         validate=[
             Length(max=File.Meta.check_constraints["mimetype"]["length"]["max"]),
@@ -396,7 +385,7 @@ class FileSchema(KadiSchema):
         ],
     )
 
-    checksum = FilteredString(
+    checksum = CustomString(
         filter=strip,
         validate=Length(max=File.Meta.check_constraints["checksum"]["length"]["max"]),
     )
@@ -517,7 +506,7 @@ class UploadSchema(KadiSchema):
 
     id = fields.String(dump_only=True)
 
-    name = FilteredString(
+    name = CustomString(
         required=True,
         filter=normalize,
         validate=Length(max=Upload.Meta.check_constraints["name"]["length"]["max"]),
@@ -534,7 +523,7 @@ class UploadSchema(KadiSchema):
         )
     )
 
-    mimetype = FilteredString(
+    mimetype = CustomString(
         filter=[lower, normalize],
         validate=[
             Length(max=Upload.Meta.check_constraints["mimetype"]["length"]["max"]),
@@ -542,7 +531,7 @@ class UploadSchema(KadiSchema):
         ],
     )
 
-    checksum = FilteredString(
+    checksum = CustomString(
         filter=strip,
         validate=Length(max=Upload.Meta.check_constraints["checksum"]["length"]["max"]),
     )

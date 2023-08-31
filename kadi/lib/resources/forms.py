@@ -15,6 +15,7 @@ from flask_babel import gettext as _
 from flask_babel import ngettext
 from flask_login import current_user
 from marshmallow import ValidationError
+from wtforms.validators import StopValidation
 
 from .schemas import ResourceRoleDataSchema
 from kadi.lib.conversion import lower
@@ -187,3 +188,18 @@ class RolesField(JSONField):
                     )
 
         self.initial = initial_data
+
+
+def check_duplicate_identifier(model, identifier, exclude=None):
+    """Check for a duplicate identifier in a form.
+
+    :param model: The model class to check the identifier of. One of :class:`.Record`,
+        :class:`.Collection`, :class:`.Template` or :class:`.Group`.
+    :param identifier: The identifier to check.
+    :param exclude: (optional) An instance of the model that should be excluded in the
+        check.
+    """
+    obj_to_check = model.query.filter_by(identifier=identifier).first()
+
+    if obj_to_check is not None and (exclude is None or exclude != obj_to_check):
+        raise StopValidation(_("Identifier is already in use."))

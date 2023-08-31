@@ -18,13 +18,15 @@
     <div class="card">
       <div class="card-body p-2">
         <vue-draggable handle=".sort-handle" :list="currentLayout" :force-fallback="true">
-          <div class="border rounded p-2"
+          <div class="border rounded bg-light p-2"
                :class="{'mb-2': index < currentLayout.length - 1}"
                v-for="(resourceConfig, index) in currentLayout"
                :key="resourceConfig.resource">
-            <div class="sort-handle pb-2">
-              <i class="fa-solid fa-bars"></i>
-              <strong>{{ resourceTypes[resourceConfig.resource] }}</strong>
+            <div class="pb-2">
+              <button class="btn btn-sm btn-light disabled sort-handle" type="button">
+                <i class="fa-solid fa-bars"></i>
+              </button>
+              <strong class="ml-1">{{ resourceTypes[resourceConfig.resource] }}</strong>
             </div>
             <div class="form-row">
               <div class="col-md-4 mb-2 mb-md-0">
@@ -44,7 +46,7 @@
                 </select>
               </div>
               <div class="col-md-4">
-                {{ $t('Maximum amount of items:') }} {{ resourceConfig.max_items }}
+                {{ $t('Maximum amount of resources:') }} {{ resourceConfig.max_items }}
                 <range-slider class="pt-1"
                               :max="10"
                               :step="2"
@@ -64,7 +66,7 @@
 
 <style scoped>
 .sort-handle {
-  cursor: pointer;
+  width: 50px;
 }
 </style>
 

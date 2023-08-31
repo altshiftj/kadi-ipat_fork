@@ -23,8 +23,8 @@ from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
-from kadi.lib.schemas import check_duplicate_identifier
-from kadi.lib.schemas import FilteredString
+from kadi.lib.resources.schemas import check_duplicate_identifier
+from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.web import url_for
@@ -42,7 +42,7 @@ class GroupSchema(KadiSchema):
 
     id = fields.Integer(required=True)
 
-    identifier = FilteredString(
+    identifier = CustomString(
         required=True,
         filter=[lower, strip],
         validate=[
@@ -51,7 +51,7 @@ class GroupSchema(KadiSchema):
         ],
     )
 
-    title = FilteredString(
+    title = CustomString(
         required=True,
         filter=normalize,
         validate=Length(max=Group.Meta.check_constraints["title"]["length"]["max"]),

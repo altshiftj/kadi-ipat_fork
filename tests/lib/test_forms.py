@@ -15,13 +15,11 @@ from datetime import timezone
 
 import pytest
 from werkzeug.datastructures import MultiDict
-from wtforms.validators import StopValidation
 
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.config.core import get_user_config
 from kadi.lib.config.models import ConfigItem
 from kadi.lib.forms import BaseConfigForm
-from kadi.lib.forms import check_duplicate_identifier
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import JSONField
@@ -29,7 +27,6 @@ from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import UTCDateTimeField
-from kadi.modules.records.models import Record
 
 
 @pytest.mark.parametrize(
@@ -203,12 +200,3 @@ def test_base_config_form(user_fixture, get_fixture):
     else:
         assert get_user_config("FOO", user=user, decrypt=True) == "baz"
         assert get_user_config("TESTING", user=user) == "false"
-
-
-def test_check_duplicate_identifier(dummy_record):
-    """Test if checking for a duplicate identifier works correctly."""
-    check_duplicate_identifier(Record, "test")
-    check_duplicate_identifier(Record, dummy_record.identifier, exclude=dummy_record)
-
-    with pytest.raises(StopValidation):
-        check_duplicate_identifier(Record, dummy_record.identifier)

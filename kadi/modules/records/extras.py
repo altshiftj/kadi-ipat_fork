@@ -32,7 +32,7 @@ from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.conversion import strip
 from kadi.lib.format import pretty_type_name
 from kadi.lib.forms import JSONField
-from kadi.lib.schemas import FilteredString
+from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import validate_iri
 from kadi.lib.utils import is_special_float
@@ -252,15 +252,15 @@ class ExtraSchema(KadiSchema):
         template, in which case slightly different validation rules apply.
     """
 
-    type = FilteredString(required=True, filter=strip)
+    type = CustomString(required=True, filter=strip)
 
-    key = FilteredString(required=True, filter=normalize)
+    key = CustomString(required=True, filter=normalize)
 
     value = fields.Raw(load_default=None)
 
-    unit = FilteredString(load_default=None, filter=normalize)
+    unit = CustomString(load_default=None, filter=normalize)
 
-    term = FilteredString(filter=strip, validate=validate_iri)
+    term = CustomString(filter=strip, validate=validate_iri)
 
     validation = fields.Dict()
 

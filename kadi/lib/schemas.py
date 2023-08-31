@@ -74,8 +74,8 @@ class KadiSchema(Schema):
         return data
 
 
-class FilteredString(fields.String):
-    """Custom string field that allows for additional filtering and validation.
+class CustomString(fields.String):
+    """Custom string field that implements additional filtering and validation.
 
     :param allow_ws_only: (optional) Flag indicating whether strings that are empty or
         only contain whitespace will be considered valid.
@@ -101,14 +101,57 @@ class FilteredString(fields.String):
         return output
 
 
-class SortedPluck(fields.Pluck):
-    """Pluck field that sorts its serialized output in case ``many`` is set."""
+class CustomPluck(fields.Pluck):
+    """Custom pluck field that implements additional (de)serialization options.
 
-    def _serialize(self, nested_obj, attr, obj, **kwargs):
-        output = super()._serialize(nested_obj, attr, obj, **kwargs)
+    :param sort: (optional) Flag indicating whether serialized and deserialized output
+        should be sorted if ``many`` is set.
+    :param flatten: (optional) Flag indicating whether deserialized output should be
+        flattened, i.e. extracted from its outer dictionary.
+    :param unique: (optional) Flag indicating whether deserialized items should be
+        unique if ``many`` is set.
+    """
+
+    def __init__(self, *args, sort=True, flatten=True, unique=True, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.sort = sort
+        self.flatten = flatten
+        self.unique = unique
+
+    def _serialize(self, *args, **kwargs):
+        output = super()._serialize(*args, **kwargs)
+
+        if self.many and self.sort:
+            return sorted(output)
+
+        return output
+
+    def _deserialize(self, *args, **kwargs):
+        output = super()._deserialize(*args, **kwargs)
 
         if self.many:
-            return sorted(output)
+            if self.unique:
+                unique_output = []
+                prev_values = set()
+
+                for item in output:
+                    value = item[self.field_name]
+
+                    if value not in prev_values:
+                        unique_output.append(item)
+                        prev_values.add(value)
+
+                output = unique_output
+
+            if self.sort:
+                output = sorted(output, key=lambda item: item[self.field_name])
+
+            if self.flatten:
+                return [item[self.field_name] for item in output]
+
+        elif self.flatten:
+            return output[self.field_name]
 
         return output
 
@@ -158,17 +201,3 @@ def validate_iri(value):
     :param value: The field value.
     """
     _validate_iri(value)
-
-
-def check_duplicate_identifier(model, identifier, exclude=None):
-    """Check for a duplicate identifier in a schema.
-
-    :param model: The model class to check the identifier of.
-    :param identifier: The identifier to check.
-    :param exclude: (optional) An instance of the model that should be excluded in the
-        check.
-    """
-    obj_to_check = model.query.filter_by(identifier=identifier).first()
-
-    if obj_to_check is not None and (exclude is None or exclude != obj_to_check):
-        raise ValidationError("Identifier is already in use.")

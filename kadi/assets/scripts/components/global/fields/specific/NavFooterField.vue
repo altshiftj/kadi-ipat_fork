@@ -62,16 +62,6 @@
   </div>
 </template>
 
-<style lang="scss" scoped>
-.sort-handle {
-  cursor: pointer;
-
-  &:hover {
-    background-color: white;
-  }
-}
-</style>
-
 <script>
 import VueDraggable from 'vuedraggable';
 

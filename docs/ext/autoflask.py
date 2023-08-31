@@ -59,7 +59,7 @@ from sphinxcontrib.autohttp.flask_base import prepare_docstring
 from werkzeug.http import HTTP_STATUS_CODES
 
 import kadi.lib.constants as const
-from kadi.lib.schemas import FilteredString
+from kadi.lib.schemas import CustomString
 
 
 # pylint: disable=missing-class-docstring, missing-function-docstring
@@ -105,7 +105,7 @@ def _reqschema(fields, indent=4):
 
 def _get_reqschema_fields(schema):
     type_mapping = {
-        FilteredString: "String",
+        CustomString: "String",
         fields.String: "String",
         fields.Integer: "Integer",
         fields.Float: "Float",

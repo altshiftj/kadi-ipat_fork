@@ -97,3 +97,18 @@ class ResourceRoleDataSchema(KadiSchema):
     def __init__(self, roles, **kwargs):
         super().__init__(**kwargs)
         self.roles = set(roles)
+
+
+def check_duplicate_identifier(model, identifier, exclude=None):
+    """Check for a duplicate identifier in a schema.
+
+    :param model: The model class to check the identifier of. One of :class:`.Record`,
+        :class:`.Collection`, :class:`.Template` or :class:`.Group`.
+    :param identifier: The identifier to check.
+    :param exclude: (optional) An instance of the model that should be excluded in the
+        check.
+    """
+    obj_to_check = model.query.filter_by(identifier=identifier).first()
+
+    if obj_to_check is not None and (exclude is None or exclude != obj_to_check):
+        raise ValidationError("Identifier is already in use.")

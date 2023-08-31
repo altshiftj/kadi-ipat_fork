@@ -17,7 +17,7 @@ from marshmallow import ValidationError
 
 from kadi.lib.conversion import strip
 from kadi.lib.licenses.models import License
-from kadi.lib.schemas import FilteredString
+from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
 
 
@@ -27,7 +27,7 @@ class LicenseSchema(KadiSchema):
     See :class:`.License`.
     """
 
-    name = FilteredString(required=True, filter=strip)
+    name = CustomString(required=True, filter=strip)
 
     title = fields.String(dump_only=True)
 

@@ -19,7 +19,7 @@ import kadi.lib.constants as const
 from .models import SavedSearch
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
-from kadi.lib.schemas import FilteredString
+from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
 
@@ -32,7 +32,7 @@ class SavedSearchSchema(KadiSchema):
 
     id = fields.Integer(dump_only=True)
 
-    name = FilteredString(
+    name = CustomString(
         required=True,
         filter=normalize,
         validate=Length(
@@ -40,10 +40,9 @@ class SavedSearchSchema(KadiSchema):
         ),
     )
 
-    # Only allow one of the searchable models as object type.
-    object = FilteredString(required=True, validate=OneOf(list(const.RESOURCE_TYPES)))
+    object = CustomString(required=True, validate=OneOf(list(const.RESOURCE_TYPES)))
 
-    query_string = FilteredString(
+    query_string = CustomString(
         required=True,
         allow_ws_only=True,
         filter=strip,

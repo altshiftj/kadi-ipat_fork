@@ -15,7 +15,6 @@ from flask import has_request_context
 from flask_login import current_user
 from marshmallow import fields
 from marshmallow import post_dump
-from marshmallow import post_load
 from marshmallow import validates
 from marshmallow.validate import Length
 from marshmallow.validate import OneOf
@@ -27,10 +26,10 @@ from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.permissions.core import has_permission
-from kadi.lib.schemas import check_duplicate_identifier
-from kadi.lib.schemas import FilteredString
+from kadi.lib.resources.schemas import check_duplicate_identifier
+from kadi.lib.schemas import CustomPluck
+from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import SortedPluck
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
@@ -55,7 +54,7 @@ class CollectionSchema(KadiSchema):
 
     id = fields.Integer(required=True)
 
-    identifier = FilteredString(
+    identifier = CustomString(
         required=True,
         filter=[lower, strip],
         validate=[
@@ -66,7 +65,7 @@ class CollectionSchema(KadiSchema):
         ],
     )
 
-    title = FilteredString(
+    title = CustomString(
         required=True,
         filter=normalize,
         validate=Length(
@@ -84,7 +83,7 @@ class CollectionSchema(KadiSchema):
         validate=OneOf(Collection.Meta.check_constraints["visibility"]["values"])
     )
 
-    tags = SortedPluck(TagSchema, "name", many=True)
+    tags = CustomPluck(TagSchema, "name", many=True)
 
     plain_description = fields.String(dump_only=True)
 
@@ -121,13 +120,6 @@ class CollectionSchema(KadiSchema):
     @validates("identifier")
     def _validate_identifier(self, value):
         check_duplicate_identifier(Collection, value, exclude=self.previous_collection)
-
-    @post_load
-    def _post_load(self, data, **kwargs):
-        if "tags" in data:
-            data["tags"] = sorted(list({tag["name"] for tag in data["tags"]}))
-
-        return data
 
     @post_dump
     def _post_dump(self, data, **kwargs):

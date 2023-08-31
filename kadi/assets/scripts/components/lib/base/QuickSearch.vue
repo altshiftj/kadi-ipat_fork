@@ -92,6 +92,7 @@
 .custom-input {
   background-color: #1a252f;
   border: none;
+  border-left: 1px solid #2c3e50;
   box-shadow: none;
   -webkit-appearance: none;
 }
@@ -139,7 +140,6 @@
 
 .toggle-btn {
   background-color: #1a252f;
-  border-right: 1px solid #2c3e50;
   color: white;
   transition: none;
   width: 35px;

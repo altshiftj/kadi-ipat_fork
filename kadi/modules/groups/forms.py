@@ -23,7 +23,6 @@ from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.forms import BooleanField
-from kadi.lib.forms import check_duplicate_identifier
 from kadi.lib.forms import FileField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
@@ -31,6 +30,7 @@ from kadi.lib.forms import SelectField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.forms import validate_identifier
+from kadi.lib.resources.forms import check_duplicate_identifier
 from kadi.lib.resources.forms import RolesField
 
 

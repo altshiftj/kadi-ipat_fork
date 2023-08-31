@@ -26,9 +26,9 @@ from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.resources.schemas import check_duplicate_identifier
 from kadi.lib.resources.schemas import ResourceRoleDataSchema
-from kadi.lib.schemas import check_duplicate_identifier
-from kadi.lib.schemas import FilteredString
+from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.web import url_for
@@ -60,7 +60,7 @@ class RecordTemplateSchema(RecordSchema):
     See :class:`.Template`.
     """
 
-    identifier = FilteredString(
+    identifier = CustomString(
         allow_ws_only=True,
         filter=[lower, strip],
         validate=Length(
@@ -68,7 +68,7 @@ class RecordTemplateSchema(RecordSchema):
         ),
     )
 
-    title = FilteredString(
+    title = CustomString(
         allow_ws_only=True,
         filter=normalize,
         validate=Length(max=Record.Meta.check_constraints["title"]["length"]["max"]),
@@ -92,8 +92,6 @@ class RecordTemplateSchema(RecordSchema):
 
     @post_load
     def _post_load(self, data, **kwargs):
-        data = super()._post_load(data, **kwargs)
-
         # Fill in any missing default values of the data manually, so the resulting
         # template data is as consistent as possible in regards to the included keys.
         for key, value in DEFAULT_RECORD_DATA.items():
@@ -123,7 +121,7 @@ class TemplateSchema(KadiSchema):
 
     id = fields.Integer(dump_only=True)
 
-    identifier = FilteredString(
+    identifier = CustomString(
         required=True,
         filter=[lower, strip],
         validate=[
@@ -132,7 +130,7 @@ class TemplateSchema(KadiSchema):
         ],
     )
 
-    title = FilteredString(
+    title = CustomString(
         required=True,
         filter=normalize,
         validate=Length(max=Template.Meta.check_constraints["title"]["length"]["max"]),
@@ -148,7 +146,7 @@ class TemplateSchema(KadiSchema):
         validate=OneOf(Template.Meta.check_constraints["visibility"]["values"])
     )
 
-    type = FilteredString(
+    type = CustomString(
         required=True,
         filter=[lower, strip],
         validate=OneOf(Template.Meta.check_constraints["type"]["values"]),

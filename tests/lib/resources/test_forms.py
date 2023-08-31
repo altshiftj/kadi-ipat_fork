@@ -13,11 +13,14 @@
 # limitations under the License.
 import pytest
 from werkzeug.datastructures import MultiDict
+from wtforms.validators import StopValidation
 
 from kadi.lib.forms import KadiForm
 from kadi.lib.permissions.core import add_role
+from kadi.lib.resources.forms import check_duplicate_identifier
 from kadi.lib.resources.forms import RolesField
 from kadi.lib.resources.forms import TagsField
+from kadi.modules.records.models import Record
 
 
 @pytest.mark.parametrize(
@@ -124,3 +127,12 @@ def test_roles_field_prefill(
 
     form.test.set_initial_data(resource=dummy_record, user=dummy_user)
     assert form.test.initial == initial_data
+
+
+def test_check_duplicate_identifier(dummy_record):
+    """Test if checking for a duplicate identifier works correctly."""
+    check_duplicate_identifier(Record, "test")
+    check_duplicate_identifier(Record, dummy_record.identifier, exclude=dummy_record)
+
+    with pytest.raises(StopValidation):
+        check_duplicate_identifier(Record, dummy_record.identifier)
