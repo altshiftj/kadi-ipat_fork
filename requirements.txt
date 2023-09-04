@@ -13,7 +13,7 @@ elasticsearch==7.17.9
 elasticsearch-dsl==7.4.1
 email-validator==2.0.0
 Flask==2.3.3
-Flask-Babel==3.0.0
+flask-babel==3.1.0
 Flask-Limiter==3.5.0
 Flask-Login==0.6.2
 Flask-Migrate==4.0.4

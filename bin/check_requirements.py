@@ -16,11 +16,7 @@ def _get_max_len(header, requirements, key=None):
     if len(requirements) == 0:
         return len(header)
 
-    if key is None:
-        max_value_len = max(len(package) for package in requirements)
-    else:
-        max_value_len = max(len(item[key]) for item in requirements.values())
-
+    max_value_len = max(len(item[key]) for item in requirements.values())
     return max(len(header), max_value_len)
 
 
@@ -41,11 +37,12 @@ def check_requirements():
 
                 parts = line.split("==")
 
-                package = parts[0]
-                # Remove the environment markers, if applicable.
+                name = parts[0]
+                # Remove any environment markers, if applicable.
                 version = parts[1].split(";")[0].strip()
 
-                requirements[package] = {
+                requirements[name.lower()] = {
+                    "name": name,
                     "extra": extra,
                     "current": version,
                     "latest": None,
@@ -66,7 +63,7 @@ def check_requirements():
             break
 
         parts = line.split()
-        package = parts[0]
+        package = parts[0].lower()
 
         if package in requirements:
             requirements[package]["latest"] = parts[2]
@@ -92,7 +89,7 @@ def check_requirements():
     current_ver_header = "Current"
     latest_ver_header = "Latest"
 
-    package_len = _get_max_len(package_header, requirements)
+    package_len = _get_max_len(package_header, requirements, "name")
     extra_len = _get_max_len(extra_header, requirements, "extra")
     current_ver_len = _get_max_len(current_ver_header, requirements, "current")
     latest_ver_len = _get_max_len(latest_ver_header, requirements, "latest")
@@ -110,9 +107,9 @@ def check_requirements():
         f"  {'=' * latest_ver_len}"
     )
 
-    for package, requirement_meta in requirements.items():
+    for requirement_meta in requirements.values():
         click.echo(
-            f"{package.ljust(package_len)}"
+            f"{requirement_meta['name'].ljust(package_len)}"
             f"  {requirement_meta['extra'].ljust(extra_len)}"
             f"  {requirement_meta['current'].ljust(current_ver_len)}"
             f"  {requirement_meta['latest'].ljust(latest_ver_len)}"
