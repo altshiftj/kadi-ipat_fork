@@ -8,11 +8,6 @@ which contains the hook specifications that currently exist for use in plugins. 
 implementing any of the plugin hooks, see also how to :ref:`develop plugins
 <development-plugins>`.
 
-.. _apiref-plugins-hooks:
-
-Hook specifications
--------------------
-
 .. automodule:: kadi.plugins.spec
     :members:
     :exclude-members: kadi_get_storages

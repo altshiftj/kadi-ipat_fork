@@ -12,7 +12,7 @@ REQUIREMENTS_FILES = [
 ]
 
 
-def _get_max_len(header, requirements, key=None):
+def _get_max_len(header, requirements, key):
     if len(requirements) == 0:
         return len(header)
 
