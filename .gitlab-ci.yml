@@ -5,7 +5,7 @@ variables:
   POSTGRES_HOST_AUTH_METHOD: trust
 
 default:
-  image: python:3.11-bullseye
+  image: python:3.11-bookworm
   before_script:
     # Use the development environment when using the Kadi CLI.
     - export KADI_ENV=development
@@ -51,7 +51,7 @@ npm-audit:
   stage: pre
   tags:
     - docker
-  image: node:18-bullseye
+  image: node:18-bookworm
   script:
     - npm run audit
 
@@ -59,7 +59,7 @@ test-py38:
   stage: test
   tags:
     - docker
-  image: python:3.8-bullseye
+  image: python:3.8-bookworm
   services:
     - postgres:15
   script:
@@ -70,7 +70,7 @@ test-py39:
   stage: test
   tags:
     - docker
-  image: python:3.9-bullseye
+  image: python:3.9-bookworm
   services:
     - postgres:15
   script:
@@ -81,7 +81,7 @@ test-py310:
   stage: test
   tags:
     - docker
-  image: python:3.10-bullseye
+  image: python:3.10-bookworm
   services:
     - postgres:15
   script:
@@ -109,7 +109,7 @@ test-assets:
   stage: test
   tags:
     - docker
-  image: node:18-bullseye
+  image: node:18-bookworm
   script:
     - npm run build
 
