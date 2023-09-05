@@ -90,14 +90,20 @@ def _parse_extra_search_queries(extras_str):
 @login_required
 @scopes_required("record.read")
 @paginated(page_max=100)
-@qparam("query", parse=strip, description="A query to search the records with.")
+@qparam(
+    "query",
+    parse=strip,
+    description="A query to search the records with. Supports exact matches when"
+    " surrounded by double quotes.",
+)
 @qparam(
     "extras",
     default=lambda: [],
     parse=_parse_extra_search_queries,
     description="An URL-encoded array of JSON objects to specify the search within the"
-    " extra metadata of a record. See :func:`kadi.modules.records.utils.search_records`"
-    " for a more detailed description (in Python syntax).",
+    " extra metadata of a record. See the ``extras`` parameter in"
+    " :func:`kadi.modules.records.utils.search_records` for a more detailed description"
+    " (in Python syntax).",
 )
 @qparam(
     "sort",
@@ -184,7 +190,7 @@ def get_records(page, per_page, qparams):
         tags=qparams["tag"],
         tag_operator=qparams["tag_operator"],
         mimetypes=qparams["mimetype"],
-        extra_queries=qparams["extras"],
+        extras=qparams["extras"],
     )
 
     data = {

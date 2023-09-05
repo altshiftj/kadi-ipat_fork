@@ -45,7 +45,12 @@ from kadi.modules.groups.utils import search_groups
 @login_required
 @scopes_required("group.read")
 @paginated(page_max=100)
-@qparam("query", parse=strip, description="A query to search the groups with.")
+@qparam(
+    "query",
+    parse=strip,
+    description="A query to search the groups with. Supports exact matches when"
+    " surrounded by double quotes.",
+)
 @qparam(
     "sort",
     default="_score",

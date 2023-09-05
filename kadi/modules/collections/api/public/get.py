@@ -57,7 +57,12 @@ from kadi.modules.records.schemas import RecordSchema
 @login_required
 @scopes_required("collection.read")
 @paginated(page_max=100)
-@qparam("query", parse=strip, description="A query to search the collections with.")
+@qparam(
+    "query",
+    parse=strip,
+    description="A query to search the collections with. Supports exact matches when"
+    " surrounded by double quotes.",
+)
 @qparam(
     "sort",
     default="_score",

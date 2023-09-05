@@ -52,7 +52,7 @@ def search_records(
     tags=None,
     tag_operator="or",
     mimetypes=None,
-    extra_queries=None,
+    extras=None,
     user=None,
 ):
     """Search for and filter records.
@@ -81,9 +81,9 @@ def search_records(
         ``"or"`` or ``"and"``.
     :param mimetypes: (optional) A list of MIME types to filter the records with based
         on their files
-    :param extra_queries: (optional) A list of dictionaries to specifiy search queries
-        within the extra metadata of records. Each query can contain a link type, a key,
-        a type and one or multiple values depending on the type. See also
+    :param extras: (optional) A list of dictionaries to specifiy search queries within
+        the extra metadata of records. Each query can contain a link type, a key, a type
+        and one or multiple value restrictions depending on the type. See also
         :attr:`.Record.extras`.
 
         **Example:**
@@ -185,14 +185,14 @@ def search_records(
     # Construct an Elasticsearch DSL query object for the extra queries, if applicable.
     extra_es_query = None
 
-    if extra_queries:
+    if extras:
         or_relations = []
         and_relations = []
 
         # Multiple queries with different link types are effectively combined as:
         # (Q1 AND Q2) OR (Q3 AND Q4). Note that the first link type does not actually
         # matter.
-        for extra_query in extra_queries:
+        for extra_query in extras:
             es_query = _extras_dict_to_query(extra_query)
 
             if es_query:

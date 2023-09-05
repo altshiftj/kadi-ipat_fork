@@ -46,7 +46,12 @@ from kadi.modules.templates.utils import search_templates
 @login_required
 @scopes_required("template.read")
 @paginated(page_max=100)
-@qparam("query", parse=strip, description="A query to search the templates with.")
+@qparam(
+    "query",
+    parse=strip,
+    description="A query to search the templates with. Supports exact matches when"
+    " surrounded by double quotes.",
+)
 @qparam(
     "sort",
     default="_score",
