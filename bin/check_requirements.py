@@ -4,19 +4,18 @@ import subprocess
 import sys
 
 import click
+from pyproject_parser import PyProject
 
 
-REQUIREMENTS_FILES = [
-    ("requirements.txt", "-"),
-    ("requirements.dev.txt", "dev"),
-]
-
-
-def _get_max_len(header, requirements, key):
+def _get_max_len(header, requirements, key=None):
     if len(requirements) == 0:
         return len(header)
 
-    max_value_len = max(len(item[key]) for item in requirements.values())
+    if key is None:
+        max_value_len = max(len(package) for package in requirements)
+    else:
+        max_value_len = max(len(item[key]) for item in requirements.values())
+
     return max(len(header), max_value_len)
 
 
@@ -25,31 +24,28 @@ def check_requirements():
     """Check all Python dependencies for updates."""
     requirements = {}
 
-    # Parse the requirement files to collect all directly specified dependencies.
-    for filename, extra in REQUIREMENTS_FILES:
-        filepath = os.path.join(os.path.dirname(__file__), "..", filename)
+    filepath = os.path.join(os.path.dirname(__file__), "..", "pyproject.toml")
+    project = PyProject.load(filepath).project
 
-        with open(filepath, encoding="utf-8") as f:
-            for line in f.readlines():
-                # Skip comments.
-                if line.startswith("# "):
-                    continue
+    for dependency in project["dependencies"]:
+        version = str(dependency.specifier).replace("==", "")
+        requirements[dependency.name] = {
+            "extra": "-",
+            "current": version,
+            "latest": None,
+        }
 
-                parts = line.split("==")
-
-                name = parts[0]
-                # Remove any environment markers, if applicable.
-                version = parts[1].split(";")[0].strip()
-
-                requirements[name.lower()] = {
-                    "name": name,
-                    "extra": extra,
-                    "current": version,
-                    "latest": None,
-                }
+    for extra, dependencies in project["optional-dependencies"].items():
+        for dependency in dependencies:
+            version = str(dependency.specifier).replace("==", "")
+            requirements[dependency.name] = {
+                "extra": extra,
+                "current": version,
+                "latest": None,
+            }
 
     # Get the latest versions of all outdated packages via pip. Suppress stderr in order
-    # to ignore possible output about new pip versions.
+    # to ignore non-relevant output.
     result = subprocess.run(
         ["pip", "list", "--outdated"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
     )
@@ -89,7 +85,7 @@ def check_requirements():
     current_ver_header = "Current"
     latest_ver_header = "Latest"
 
-    package_len = _get_max_len(package_header, requirements, "name")
+    package_len = _get_max_len(package_header, requirements)
     extra_len = _get_max_len(extra_header, requirements, "extra")
     current_ver_len = _get_max_len(current_ver_header, requirements, "current")
     latest_ver_len = _get_max_len(latest_ver_header, requirements, "latest")
@@ -107,9 +103,9 @@ def check_requirements():
         f"  {'=' * latest_ver_len}"
     )
 
-    for requirement_meta in requirements.values():
+    for package, requirement_meta in requirements.items():
         click.echo(
-            f"{requirement_meta['name'].ljust(package_len)}"
+            f"{package.ljust(package_len)}"
             f"  {requirement_meta['extra'].ljust(extra_len)}"
             f"  {requirement_meta['current'].ljust(current_ver_len)}"
             f"  {requirement_meta['latest'].ljust(latest_ver_len)}"

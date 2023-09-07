@@ -19,27 +19,43 @@ which a plugin can choose to implement. Each hook will be called in certain plac
 the application flow, which will invoke all corresponding implementations of that hook.
 
 In order for the main application to find a plugin, the plugin has to register itself
-using the ``kadi_plugins`` setuptools entry point, as also done for all first party
-plugins in ``setup.py``. Each plugin needs to specify a unique name and the module that
-contains all hook implementations:
+using the ``kadi_plugins`` entry point, as also done for all first party plugins in
+``pyproject.toml``. Each plugin needs to specify a unique name and the module that
+contains all hook implementations, according to the plugin's corresponding
+configuration:
 
-.. code-block:: python3
+.. tab:: pyproject.toml
 
-    entry_points={
-        "kadi_plugins": [
-            "example=kadi_plugin_example.plugin",
-        ],
-    },
+    .. code-block:: toml
 
-Or alternatively, when using a ``pyproject.toml`` configuration file:
+        [project.entry-points.kadi_plugins]
+        example = "kadi_plugin_example.plugin"
 
-.. code-block:: toml
+.. tab:: setup.cfg
 
-    [project.entry-points.kadi_plugins]
-    example = "kadi_plugin_example.plugin"
+    .. code-block:: ini
 
-In this case, the plugin is called ``example``, while the hook implementations are
-loaded via the :mod:`kadi_plugin_example.plugin` module of some package called
+        [options.entry_points]
+        kadi_plugins =
+            example = kadi_plugin_example.plugin
+
+.. tab:: setup.py
+
+    .. code-block:: python3
+
+        from setuptools import setup
+
+        setup(
+            # ...,
+            entry_points={
+                "kadi_plugins": [
+                    "example=kadi_plugin_example.plugin",
+                ],
+            },
+        )
+
+In this example, the plugin is called ``example``, while the hook implementations are
+loaded via the :mod:`kadi_plugin_example.plugin` module of a package called
 ``kadi_plugin_example``.
 
 .. note::

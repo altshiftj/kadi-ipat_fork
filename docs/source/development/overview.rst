@@ -33,9 +33,9 @@ cli
 
 This directory is a Python package that contains code relevant for the Kadi
 :ref:`command line interface <development-general-tools-kadi-cli>` (CLI). The main
-command of the CLI is specified by using the ``console_scripts`` entry point defined in
-``setup.py`` as provided by setuptools. For building the actual interface, the `Click
-<https://click.palletsprojects.com>`__ library is used.
+command of the CLI is specified by using the ``console_scripts`` entry point, as defined
+by the ``[project.scripts]`` section in the ``pyproject.toml`` file. For building the
+actual interface, the `Click <https://click.palletsprojects.com>`__ library is used.
 
 ext
 ---

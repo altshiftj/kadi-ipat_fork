@@ -43,6 +43,7 @@ extensions = [
     "sphinx.ext.autodoc",
     "sphinx.ext.viewcode",
     "myst_parser",
+    "sphinx_inline_tabs",
     "sphinx_substitution_extensions",
     "sphinxcontrib.httpdomain",
 ]

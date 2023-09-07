@@ -110,17 +110,17 @@ Pylint
 `Pylint <https://pylint.pycqa.org/en/latest/>`__ is a static code analysis tool for
 Python and should already be installed as well. It can be used on the command line to
 aid with detecting some common programming or style mistakes, even if not using an IDE
-that already does that. It can be used for the whole ``kadi`` package by running the
-following:
+that already does that. for example, linting the whole ``kadi`` package can be done by
+running the following command:
 
 .. code-block:: bash
 
     pylint kadi
 
-Pylint will automatically use the configuration specified in the ``.pylintrc`` file in
-the application's root directory. Sometimes, there is also code that should never be
-checked for certain things. Using specific comments, one can instruct Pylint to skip
-such code, e.g. the following line will not raise a message for an unused import
+Pylint will automatically use the configuration specified in the ``[tool.pylint.*]``
+sections inside ``pyproject.toml``. Sometimes, there might be certain code that should
+never be checked for various things. Using specific comments, one can instruct Pylint to
+skip such code, e.g. the following line will not raise a message for an unused import
 statement:
 
 .. code-block:: python3
@@ -249,9 +249,9 @@ revisions:
 Managing dependencies
 ~~~~~~~~~~~~~~~~~~~~~
 
-All Python dependencies are currently specified via the ``requirements*.txt`` files,
-which list all direct or major dependencies used in the project. All package versions
-are pinned in order to ensure installations that are (mostly) deterministic. In order to
+All Python dependencies are currently specified via the ``pyproject.toml`` file, which
+lists all direct or major dependencies used in the project. All package versions are
+pinned in order to ensure installations that are (mostly) deterministic. In order to
 check for new package versions, the following helper script that is included in the
 |kadi| source code can be used:
 
@@ -333,8 +333,7 @@ npm offers built-in functionality to check all installed packages and subpackage
 known vulnerabilities. As sometimes certain vulnerabilities may not be relevant for
 various reasons, e.g. false positives or the affected package is only used during
 development, it is possible to ignore certain vulnerabilities using `audit-ci
-<https://github.com/IBM/audit-ci>`__ via the ``audit-ci.json`` file found inside the
-application's root directory.
+<https://github.com/IBM/audit-ci>`__ via the ``audit-ci.json`` file.
 
 The modified security audit can then be run using the following command. Note that npm
 needs access to the ``package.json`` file, see also :ref:`Managing frontend dependencies
