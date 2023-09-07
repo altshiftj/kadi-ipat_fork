@@ -13,8 +13,6 @@
 # limitations under the License.
 import warnings
 
-from .version import __version__
-
 
 # This warning can happen when accessing the server the application runs on directly by
 # IP address, but it should be safe to ignore.

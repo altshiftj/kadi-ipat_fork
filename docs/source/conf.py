@@ -13,9 +13,9 @@
 # limitations under the License.
 import os
 import sys
+from importlib import metadata
 
 import kadi.lib.constants as const
-from kadi import __version__
 from kadi.lib.utils import utcnow
 
 
@@ -32,7 +32,7 @@ sys.path.append(os.path.abspath(".."))
 project = "Kadi4Mat"
 copyright = f"{utcnow().year}, Karlsruhe Institute of Technology"
 author = "Karlsruhe Institute of Technology"
-release = __version__
+release = metadata.version("kadi")
 
 # -- General configuration ---------------------------------------------------
 

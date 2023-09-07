@@ -15,6 +15,7 @@ import logging
 import os
 import warnings
 from functools import partial
+from importlib import metadata
 from logging.handlers import SMTPHandler
 
 import sentry_sdk
@@ -28,7 +29,6 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 import kadi.lib.constants as const
 from .config import CONFIG_CLASSES
-from kadi import __version__
 from kadi.ext.babel import babel
 from kadi.ext.celery import celery
 from kadi.ext.csrf import csrf
@@ -445,7 +445,7 @@ def _init_jinja(app):
             "template_hook": template_hook,
             "url_for": url_for,
             "UserState": UserState,
-            "version": __version__,
+            "version": metadata.version("kadi"),
         }
     )
 

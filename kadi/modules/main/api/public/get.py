@@ -11,11 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from importlib import metadata
+
 from flask_login import current_user
 from flask_login import login_required
 
 import kadi.lib.constants as const
-from kadi import __version__
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
@@ -61,7 +62,9 @@ def index():
 @status(200, "Return the information about the Kadi instance.")
 def get_info():
     """Get information about the Kadi instance."""
-    info = {"version": __version__}
+    info = {
+        "version": metadata.version("kadi"),
+    }
     return json_response(200, info)
 
 

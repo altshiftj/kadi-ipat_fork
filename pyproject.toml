@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kadi"
+version = "0.40.0"
 description = "Karlsruhe Data Infrastructure for Materials Science"
 authors = [{name = "Karlsruhe Institute of Technology"}]
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.8,<3.12"
-dynamic = ["version"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "License :: OSI Approved :: Apache Software License",
@@ -111,9 +111,6 @@ zenodo = "kadi.plugins.zenodo.plugin"
 
 [tool.setuptools]
 license-files = ["LICENSE"]
-
-[tool.setuptools.dynamic]
-version = {attr = "kadi.__version__"}
 
 [tool.setuptools.packages.find]
 include = ["kadi", "kadi.*"]

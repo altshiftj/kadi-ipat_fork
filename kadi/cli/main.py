@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import os
+from importlib import metadata
 
 import click
 from flask.cli import FlaskGroup
@@ -23,7 +24,6 @@ from flask_migrate.cli import db as migrations_command
 
 import kadi.lib.constants as const
 from .utils import echo
-from kadi import __version__
 from kadi.app import create_app
 
 
@@ -54,7 +54,7 @@ class KadiGroup(FlaskGroup):
             if not value or ctx.resilient_parsing:
                 return
 
-            echo(__version__)
+            echo(metadata.version("kadi"))
             ctx.exit()
 
         # Also removes the global parameters added by Flask.
