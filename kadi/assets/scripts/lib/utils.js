@@ -163,14 +163,26 @@ export default {
     }
   },
 
-  /** Generate a (not cryprographically secure) random alphanumeric string with a given length. */
+  /**
+   * Generate a (not cryprographically secure) random alphanumeric string with a given length.
+   *
+   * Note that the first character is guaranteed to be a letter, so the resulting string is always safe to use and query
+   * as an element ID.
+   */
   randomAlnum(length = 16) {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+    const chars = `${letters}0123456789`;
+
     let result = '';
 
     for (let i = 0; i < length; i++) {
-      result += chars[Math.floor(Math.random() * chars.length)];
+      if (i === 0) {
+        result += letters[Math.floor(Math.random() * letters.length)];
+      } else {
+        result += chars[Math.floor(Math.random() * chars.length)];
+      }
     }
+
     return result;
   },
 

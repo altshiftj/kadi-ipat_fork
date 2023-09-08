@@ -495,8 +495,5 @@ export default {
 
     this.$el.addEventListener('keydown', this.keydownHandler);
   },
-  beforeDestroy() {
-    this.$el.removeEventListener('keydown', this.keydownHandler);
-  },
 };
 </script>

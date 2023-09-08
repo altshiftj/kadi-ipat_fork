@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <select :id="id" :multiple="multiple" :disabled="disabled" ref="select">
+  <select :id="id" :multiple="multiple" :disabled="disabled">
     <!-- Including an empty option is required for single selections to behave properly. -->
     <option v-if="!multiple"></option>
   </select>
@@ -69,7 +69,7 @@ export default {
     },
   },
   mounted() {
-    const select = $(this.$refs.select).select2({
+    const select = $(this.$el).select2({
       containerCssClass: this.containerClasses,
       placeholder: this.placeholder,
       tags: this.tags,
@@ -128,17 +128,21 @@ export default {
 
     select.on('select2:unselect', (e) => {
       this.$emit('unselect', e.params.data);
-      this.$nextTick(() => $(this.$refs.select).select2('close'));
+      this.$nextTick(() => $(this.$el).select2('close'));
     });
 
-    // Workaround for the search input not receiving focus using the newest jQuery version.
+    const preventChangeHandler = (e) => e.stopPropagation();
+
+    // Workaround for the search input not receiving focus using newer jQuery versions and to prevent unnecessary change
+    // events propagating to the outside.
     select.on('select2:open', () => {
       const searchInput = document.querySelector(`[aria-controls=select2-${this.id}-results]`);
       searchInput.focus();
+      searchInput.addEventListener('change', preventChangeHandler);
     });
   },
   beforeDestroy() {
-    $(this.$refs.select).select2('destroy');
+    $(this.$el).select2('destroy');
   },
 };
 </script>

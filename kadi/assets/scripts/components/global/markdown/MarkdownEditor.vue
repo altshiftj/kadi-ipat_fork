@@ -912,7 +912,6 @@ export default {
     document.addEventListener('fullscreenchange', this.resizeView);
   },
   beforeDestroy() {
-    this.$el.removeEventListener('keydown', this.keydownHandler);
     document.removeEventListener('fullscreenchange', this.resizeView);
   },
 };
