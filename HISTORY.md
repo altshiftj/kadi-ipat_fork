@@ -1,5 +1,11 @@
 # Release history
 
+## 0.41.0 (Unreleased)
+
+**Changes**
+
+* Further improved the resource search when using very short queries.
+
 ## 0.40.0 (2023-08-29)
 
 **Additions**

@@ -101,30 +101,55 @@ def search_resources(
     es_query = None
 
     if search_query:
-        text_fields = ["identifier.text^3", "title.text^3", "plain_description"]
-
         if is_quoted(search_query):
-            # Run a "phrase" multi match query on all regularly indexed text fields. The
-            # quotes in the query are already ignored by Elasticsearch in this case.
+            # For quoted queries, run a multi match phrase query on all regularly
+            # indexed text fields. The quotes in the query are already ignored by
+            # Elasticsearch in this case.
             es_query = Query(
-                "multi_match", query=search_query, type="phrase", fields=text_fields
-            )
-        else:
-            # Run two default multi match queries which are combined using an OR
-            # operation. The first query uses only the regulary indexed text fields and
-            # is weighted more heavily, while the second one uses all fields as well as
-            # fuzzy matching.
-            exact_query = Query(
-                "multi_match", query=search_query, fields=text_fields, boost=5
-            )
-            fuzzy_query = Query(
                 "multi_match",
                 query=search_query,
-                fields=["identifier^0.5", "title^0.5", *text_fields],
-                fuzziness="AUTO:2,6",
+                type="phrase",
+                fields=["identifier.text^3", "title.text^3", "plain_description"],
             )
+        else:
+            if len(search_query) < 3:
+                # For very short queries (i.e. smaller than the indexed trigrams),
+                # perform a multi match phrase prefix query on the regularly indexed
+                # identifier and title field and combine it with a match phrase query on
+                # the description field.
+                prefix_query = Query(
+                    "multi_match",
+                    query=search_query,
+                    type="phrase_prefix",
+                    fields=["identifier.text", "title.text"],
+                )
+                phrase_query = Query("match_phrase", plain_description=search_query)
 
-            es_query = Query("bool", should=[exact_query, fuzzy_query])
+                es_query = Query("bool", should=[prefix_query, phrase_query])
+            else:
+                # In all other cases, perform a regular multi match query on all
+                # regularly indexed fields and combine it with a similar query using all
+                # fields as well as fuzzy matching, but weighted less heavily.
+                match_query = Query(
+                    "multi_match",
+                    query=search_query,
+                    fields=["identifier.text^3", "title.text^3", "plain_description"],
+                    boost=5,
+                )
+                fuzzy_query = Query(
+                    "multi_match",
+                    query=search_query,
+                    fields=[
+                        "identifier.text^3",
+                        "title.text^3",
+                        "plain_description",
+                        "identifier^0.5",
+                        "title^0.5",
+                    ],
+                    fuzziness="AUTO:2,6",
+                )
+
+                es_query = Query("bool", should=[match_query, fuzzy_query])
 
     # Combine the basic Elasticsearch DSL query object with the given one using an AND
     # operation, if applicable.
