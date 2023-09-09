@@ -258,9 +258,9 @@ class LocalStorage(BaseStorage):
         self.ensure_filepath_exists(dst)
 
         try:
-            # Try renaming the file first, which only works if both files are on the
-            # same file system.
-            os.rename(src, dst)
+            # Try replacing the file first, which at least on POSIX systems should be an
+            # atomic operation.
+            os.replace(src, dst)
         except OSError:
             self.save(dst, src)
             self.delete(src)
