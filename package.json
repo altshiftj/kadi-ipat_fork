@@ -23,8 +23,8 @@
     "@codemirror/commands": "^6.2.5",
     "@codemirror/language": "^6.9.0",
     "@codemirror/state": "^6.2.1",
-    "@codemirror/view": "^6.17.1",
-    "@floating-ui/dom": "^1.5.1",
+    "@codemirror/view": "^6.18.1",
+    "@floating-ui/dom": "^1.5.2",
     "@fortawesome/fontawesome-free": "^6.4.2",
     "@ttskch/select2-bootstrap4-theme": "^1.5.2",
     "audit-ci": "^6.6.1",
@@ -39,11 +39,11 @@
     "detect-indent": "^7.0.1",
     "detect-newline": "^4.0.0",
     "diff": "^5.1.0",
-    "eslint": "^8.48.0",
+    "eslint": "^8.49.0",
     "eslint-plugin-html": "^7.1.0",
     "eslint-plugin-vue": "^9.17.0",
     "flatpickr": "4.6.9",
-    "i18next": "^23.4.6",
+    "i18next": "^23.5.1",
     "i18next-scanner": "^4.4.0",
     "jquery": "^3.7.1",
     "katex": "^0.16.8",
@@ -67,7 +67,7 @@
     "sass-loader": "^13.3.2",
     "select2": "^4.0.13",
     "shepherd.js": "^11.2.0",
-    "three": "^0.156.0",
+    "three": "^0.156.1",
     "uuid": "^9.0.0",
     "vue": "^2.7.14",
     "vue-grid-layout": "^2.4.0",
@@ -123,9 +123,17 @@
       "block-scoped-var": "error",
       "block-spacing": "error",
       "brace-style": "error",
-      "camelcase": ["error", {"properties": "never"}],
+      "camelcase": [
+        "error",
+        {
+          "properties": "never"
+        }
+      ],
       "class-methods-use-this": "error",
-      "comma-dangle": ["error", "always-multiline"],
+      "comma-dangle": [
+        "error",
+        "always-multiline"
+      ],
       "comma-spacing": "error",
       "comma-style": "error",
       "computed-property-spacing": "error",
@@ -134,25 +142,45 @@
       "default-case": "error",
       "default-case-last": "error",
       "default-param-last": "error",
-      "dot-location": ["error", "property"],
+      "dot-location": [
+        "error",
+        "property"
+      ],
       "dot-notation": "error",
       "eol-last": "error",
       "eqeqeq": "error",
       "func-call-spacing": "error",
       "func-name-matching": "error",
-      "func-style": ["error", "declaration", {"allowArrowFunctions": true}],
-      "function-call-argument-newline": ["error", "consistent"],
+      "func-style": [
+        "error",
+        "declaration",
+        {
+          "allowArrowFunctions": true
+        }
+      ],
+      "function-call-argument-newline": [
+        "error",
+        "consistent"
+      ],
       "function-paren-newline": "error",
       "generator-star-spacing": "error",
       "grouped-accessor-pairs": "error",
       "implicit-arrow-linebreak": "error",
-      "indent": ["error", 2],
+      "indent": [
+        "error",
+        2
+      ],
       "init-declarations": "error",
       "key-spacing": "error",
       "keyword-spacing": "error",
       "linebreak-style": "error",
       "lines-between-class-members": "error",
-      "max-len": ["error", {"code": 120}],
+      "max-len": [
+        "error",
+        {
+          "code": 120
+        }
+      ],
       "new-cap": "error",
       "new-parens": "error",
       "no-array-constructor": "error",
@@ -160,8 +188,21 @@
       "no-bitwise": "error",
       "no-caller": "error",
       "no-confusing-arrow": "error",
-      "no-console": ["error", {"allow": ["warn", "error"]}],
-      "no-constant-condition": ["error", {"checkLoops": false}],
+      "no-console": [
+        "error",
+        {
+          "allow": [
+            "warn",
+            "error"
+          ]
+        }
+      ],
+      "no-constant-condition": [
+        "error",
+        {
+          "checkLoops": false
+        }
+      ],
       "no-constructor-return": "error",
       "no-div-regex": "error",
       "no-duplicate-imports": "error",
@@ -226,8 +267,14 @@
       "object-shorthand": "error",
       "one-var-declaration-per-line": "error",
       "operator-assignment": "error",
-      "operator-linebreak": ["error", "before"],
-      "padded-blocks": ["error", "never"],
+      "operator-linebreak": [
+        "error",
+        "before"
+      ],
+      "padded-blocks": [
+        "error",
+        "never"
+      ],
       "padding-line-between-statements": "error",
       "prefer-const": "error",
       "prefer-exponentiation-operator": "error",
@@ -238,17 +285,26 @@
       "prefer-rest-params": "error",
       "prefer-spread": "error",
       "prefer-template": "error",
-      "quotes": ["error", "single"],
+      "quotes": [
+        "error",
+        "single"
+      ],
       "radix": "error",
       "require-atomic-updates": "error",
       "require-await": "error",
-      "rest-spread-spacing": ["error", "never"],
+      "rest-spread-spacing": [
+        "error",
+        "never"
+      ],
       "semi": "error",
       "semi-spacing": "error",
       "semi-style": "error",
       "sort-vars": "error",
       "space-before-blocks": "error",
-      "space-before-function-paren": ["error", "never"],
+      "space-before-function-paren": [
+        "error",
+        "never"
+      ],
       "space-in-parens": "error",
       "space-infix-ops": "error",
       "space-unary-ops": "error",
@@ -265,7 +321,10 @@
       "yoda": "error",
       "vue/attribute-hyphenation": "error",
       "vue/component-definition-name-casing": "error",
-      "vue/component-name-in-template-casing": ["error", "kebab-case"],
+      "vue/component-name-in-template-casing": [
+        "error",
+        "kebab-case"
+      ],
       "vue/html-closing-bracket-spacing": "error",
       "vue/html-end-tags": "error",
       "vue/html-indent": "error",
