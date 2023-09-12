@@ -113,16 +113,19 @@ def kadi_get_capabilities():
 def kadi_get_translations_paths():
     """Hook for collecting translations paths used for backend translations.
 
-    Each plugin has to return a single translations path which must be absolute and
-    needs to contain all configuration and message catalog files required by the
-    ``Babel``/``Flask-Babel`` Python libraries. The Kadi CLI contains some utility
-    commands to help with creating and managing these files:
+    Each plugin has to return a single translations path, which must be absolute and
+    needs to contain a configuration file called ``babel.cfg``, as required by the
+    ``Babel``/``Flask-Babel`` Python libraries in order to find and extract strings to
+    translate. Afterwards, the Kadi CLI can be used to initialize or update all message
+    catalogs for the desired languages, for example:
 
     .. code-block:: bash
 
         kadi i18n --help
 
-    Note that translations of the main application always take precedence.
+    As this process is similar to how translations in the main application are handled,
+    please see the developer documentation for more information. Note that translations
+    of the main application currently always take precedence.
 
     For adding custom frontend translations, please see
     :func:`kadi_get_translations_bundles`.

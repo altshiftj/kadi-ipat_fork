@@ -31,17 +31,17 @@ def i18n():
     """Utility commands for managing translations."""
 
 
-def _pybabel_extract(translations_path):
+def _pybabel_extract(translations_path, workdir):
     cwd = os.getcwd()
-    # Change the current working directory to the application root path for the
-    # extraction process. All configured paths in "babel.cfg" need to be relative to
-    # this path.
-    os.chdir(current_app.root_path)
+
+    if workdir is None:
+        workdir = os.path.dirname(translations_path)
+
+    os.chdir(workdir)
 
     babel_cfg = os.path.join(translations_path, "babel.cfg")
     pot_path = os.path.join(translations_path, "messages.pot")
-
-    cmd = [
+    extract_cmd = [
         "pybabel",
         "extract",
         "-F",
@@ -57,7 +57,7 @@ def _pybabel_extract(translations_path):
         "--sort-output",
         ".",
     ]
-    run_command(cmd)
+    run_command(extract_cmd)
 
     os.chdir(cwd)
 
@@ -89,12 +89,26 @@ def _get_translations_path(plugin_name):
     return current_app.config["BACKEND_TRANSLATIONS_PATH"]
 
 
+plugin_option = click.option(
+    "-p", "--plugin", help="The name of a plugin to use instead."
+)
+
+workdir_option = click.option(
+    "-w",
+    "--workdir",
+    help="The working directory to run the message extraction process in, which is"
+    ' relevant for the extraction patterns and paths defined in "setup.cfg". Defaults'
+    " to the parent directory of the translations path.",
+)
+
+
 @i18n.command()
 @click.argument("lang")
-@click.option("-p", "--plugin", help="The name of a plugin to use instead.")
+@plugin_option
+@workdir_option
 @click.option("--i-am-sure", is_flag=True)
-def init(lang, plugin, i_am_sure):
-    """Add a new language to the backend translations."""
+def init(lang, plugin, workdir, i_am_sure):
+    """Add the given language to the backend translations."""
     if not i_am_sure:
         echo_warning(
             f"This might replace existing translations for language '{lang}'. If you"
@@ -105,24 +119,27 @@ def init(lang, plugin, i_am_sure):
     _load_plugins()
 
     translations_path = _get_translations_path(plugin)
-    pot_path = os.path.join(translations_path, "messages.pot")
-    cmd = ["pybabel", "init", "-i", pot_path, "-d", translations_path, "-l", lang]
+    _pybabel_extract(translations_path, workdir)
 
-    _pybabel_extract(translations_path)
-    run_command(cmd)
+    pot_path = os.path.join(translations_path, "messages.pot")
+    init_cmd = ["pybabel", "init", "-i", pot_path, "-d", translations_path, "-l", lang]
+    run_command(init_cmd)
 
     echo_success("Initialization completed successfully.")
 
 
 @i18n.command()
-@click.option("-p", "--plugin", help="The name of a plugin to use instead.")
-def update(plugin):
+@plugin_option
+@workdir_option
+def update(plugin, workdir):
     """Update the existing backend translations."""
     _load_plugins()
 
     translations_path = _get_translations_path(plugin)
+    _pybabel_extract(translations_path, workdir)
+
     pot_path = os.path.join(translations_path, "messages.pot")
-    cmd = [
+    update_cmd = [
         "pybabel",
         "update",
         "-i",
@@ -132,16 +149,14 @@ def update(plugin):
         "-N",
         "--no-wrap",
     ]
-
-    _pybabel_extract(translations_path)
-    run_command(cmd)
+    run_command(update_cmd)
 
     echo_success("Update completed successfully.")
 
 
 @i18n.command()
 def compile():
-    """Compile the existing backend translations, including plugins."""
+    """Compile all existing backend translations, including plugins."""
     _load_plugins()
 
     translations_paths = [current_app.config["BACKEND_TRANSLATIONS_PATH"]] + run_hook(
@@ -149,7 +164,7 @@ def compile():
     )
 
     for path in translations_paths:
-        cmd = ["pybabel", "compile", "-d", path]
-        run_command(cmd)
+        compile_cmd = ["pybabel", "compile", "-d", path]
+        run_command(compile_cmd)
 
     echo_success("Compilation completed successfully.")
