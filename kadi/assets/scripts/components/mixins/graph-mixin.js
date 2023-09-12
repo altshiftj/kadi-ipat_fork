@@ -319,10 +319,10 @@ export default {
         .call(this.zoom)
         .on('dblclick.zoom', null);
 
-      this.legendContainer = this.svg.append('g');
       this.graphContainer = this.svg.append('g').attr('id', `${this.prefixes.graph}-${this.suffix}`);
       this.linksContainer = this.graphContainer.append('g');
       this.nodesContainer = this.graphContainer.append('g');
+      this.legendContainer = this.svg.append('g');
 
       // Add common definitions.
       const defs = this.svg.append('defs');

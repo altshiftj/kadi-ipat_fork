@@ -145,7 +145,7 @@ export default {
 
       const treeLayout = d3
         .tree()
-        .nodeSize([1250, 1000])
+        .nodeSize([750, 500])
         .separation(() => 1);
 
       treeLayout(root);
