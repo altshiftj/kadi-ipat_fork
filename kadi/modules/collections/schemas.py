@@ -33,8 +33,6 @@ from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
-from kadi.modules.accounts.schemas import UserSchema
-from kadi.modules.records.schemas import RecordSchema
 
 
 class CollectionSchema(KadiSchema):
@@ -93,7 +91,7 @@ class CollectionSchema(KadiSchema):
 
     last_modified = fields.DateTime(dump_only=True)
 
-    creator = fields.Nested(UserSchema, dump_only=True)
+    creator = fields.Nested("UserSchema", dump_only=True)
 
     _links = fields.Method("_generate_links")
 
@@ -187,4 +185,4 @@ class CollectionRevisionSchema(CollectionSchema):
     limited subset of attributes.
     """
 
-    record_template = fields.Nested(RecordSchema, only=["id"], dump_only=True)
+    record_template = fields.Nested("RecordSchema", only=["id"], dump_only=True)

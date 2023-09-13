@@ -28,11 +28,11 @@ from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.exceptions import KadiPermissionError
-from kadi.lib.permissions.schemas import GroupRoleSchema
-from kadi.lib.permissions.schemas import UserRoleSchema
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
+from kadi.lib.resources.schemas import GroupResourceRoleSchema
+from kadi.lib.resources.schemas import UserResourceRoleSchema
 from kadi.lib.storage.core import get_storage
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
@@ -131,7 +131,7 @@ def add_record_collection(id, schema):
 @permission_required("permissions", "record", "id")
 @scopes_required("record.permissions")
 @reqschema(
-    UserRoleSchema(only=["user.id", "role.name"]),
+    UserResourceRoleSchema(only=["user.id", "role.name"]),
     description="The user and corresponding role to add.",
 )
 @status(201, "User role successfully added to record.")
@@ -149,7 +149,7 @@ def add_record_user_role(id, schema):
 @permission_required("permissions", "record", "id")
 @scopes_required("record.permissions")
 @reqschema(
-    GroupRoleSchema(only=["group.id", "role.name"]),
+    GroupResourceRoleSchema(only=["group.id", "role.name"]),
     description="The group and corresponding role to add.",
 )
 @status(201, "Group role successfully added to record.")

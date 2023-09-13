@@ -61,7 +61,7 @@ class OAuth2ServerTokenSchema(KadiSchema):
     scope = fields.String(dump_only=True)
 
     client = fields.Nested(
-        OAuth2ServerClientSchema, only=["client_name", "client_uri"], dump_only=True
+        "OAuth2ServerClientSchema", only=["client_name", "client_uri"], dump_only=True
     )
 
     _actions = fields.Method("_generate_actions")

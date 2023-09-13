@@ -53,7 +53,7 @@ def edit_collection(id):
 @bp.patch("/collections/<int:collection_id>/roles/users/<int:user_id>")
 @permission_required("permissions", "collection", "collection_id")
 @scopes_required("collection.permissions")
-@reqschema(RoleSchema(), description="The new user role.")
+@reqschema(RoleSchema, description="The new user role.")
 @status(204, "User role successfully changed.")
 @status(
     409,
@@ -75,7 +75,7 @@ def change_collection_user_role(collection_id, user_id, schema):
 @bp.patch("/collections/<int:collection_id>/roles/groups/<int:group_id>")
 @permission_required("permissions", "collection", "collection_id")
 @scopes_required("collection.permissions")
-@reqschema(RoleSchema(), description="The new group role.")
+@reqschema(RoleSchema, description="The new group role.")
 @status(204, "Group role successfully changed.")
 @status(409, "A conflict occured while trying to change the role.")
 def change_collection_group_role(collection_id, group_id, schema):

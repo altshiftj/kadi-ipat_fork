@@ -21,9 +21,9 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
-from kadi.lib.permissions.schemas import UserRoleSchema
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import add_role
+from kadi.lib.resources.schemas import UserResourceRoleSchema
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.core import create_group
 from kadi.modules.groups.core import purge_group as _purge_group
@@ -53,7 +53,7 @@ def new_group(schema):
 @permission_required("members", "group", "id")
 @scopes_required("group.members")
 @reqschema(
-    UserRoleSchema(only=["user.id", "role.name"]),
+    UserResourceRoleSchema(only=["user.id", "role.name"]),
     description="The member and corresponding role to add.",
 )
 @status(201, "Member successfully added to group.")

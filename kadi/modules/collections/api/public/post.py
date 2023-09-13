@@ -22,11 +22,11 @@ from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiPermissionError
-from kadi.lib.permissions.schemas import GroupRoleSchema
-from kadi.lib.permissions.schemas import UserRoleSchema
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
+from kadi.lib.resources.schemas import GroupResourceRoleSchema
+from kadi.lib.resources.schemas import UserResourceRoleSchema
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.core import create_collection
 from kadi.modules.collections.core import link_collections
@@ -107,7 +107,7 @@ def add_child_collection(id, schema):
 @permission_required("permissions", "collection", "id")
 @scopes_required("collection.permissions")
 @reqschema(
-    UserRoleSchema(only=["user.id", "role.name"]),
+    UserResourceRoleSchema(only=["user.id", "role.name"]),
     description="The user and corresponding role to add.",
 )
 @status(201, "User role successfully added to collection.")
@@ -125,7 +125,7 @@ def add_collection_user_role(id, schema):
 @permission_required("permissions", "collection", "id")
 @scopes_required("collection.permissions")
 @reqschema(
-    GroupRoleSchema(only=["group.id", "role.name"]),
+    GroupResourceRoleSchema(only=["group.id", "role.name"]),
     description="The group and corresponding role to add.",
 )
 @status(201, "Group role successfully added to collection.")

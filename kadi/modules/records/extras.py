@@ -144,7 +144,7 @@ class _ValidationSchema(KadiSchema):
 
     options = fields.List(fields.Raw)
 
-    range = fields.Nested(_RangeSchema)
+    range = fields.Nested("_RangeSchema")
 
     def __init__(self, value_type, **kwargs):
         super().__init__(**kwargs)

@@ -28,7 +28,6 @@ from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.web import url_for
-from kadi.modules.accounts.schemas import UserSchema
 
 
 class GroupSchema(KadiSchema):
@@ -75,7 +74,7 @@ class GroupSchema(KadiSchema):
 
     last_modified = fields.DateTime(dump_only=True)
 
-    creator = fields.Nested(UserSchema, dump_only=True)
+    creator = fields.Nested("UserSchema", dump_only=True)
 
     _links = fields.Method("_generate_links")
 

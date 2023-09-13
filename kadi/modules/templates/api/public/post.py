@@ -21,10 +21,10 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
-from kadi.lib.permissions.schemas import GroupRoleSchema
-from kadi.lib.permissions.schemas import UserRoleSchema
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import add_role
+from kadi.lib.resources.schemas import GroupResourceRoleSchema
+from kadi.lib.resources.schemas import UserResourceRoleSchema
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 from kadi.modules.templates.core import create_template
@@ -57,7 +57,7 @@ def new_template(schema):
 @permission_required("permissions", "template", "id")
 @scopes_required("template.permissions")
 @reqschema(
-    UserRoleSchema(only=["user.id", "role.name"]),
+    UserResourceRoleSchema(only=["user.id", "role.name"]),
     description="The user and corresponding role to add.",
 )
 @status(201, "User role successfully added to template.")
@@ -75,7 +75,7 @@ def add_template_user_role(id, schema):
 @permission_required("permissions", "template", "id")
 @scopes_required("template.permissions")
 @reqschema(
-    GroupRoleSchema(only=["group.id", "role.name"]),
+    GroupResourceRoleSchema(only=["group.id", "role.name"]),
     description="The group and corresponding role to add.",
 )
 @status(201, "Group role successfully added to template.")

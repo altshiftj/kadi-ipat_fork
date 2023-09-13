@@ -45,7 +45,6 @@ from kadi.lib.schemas import ValidateUUID
 from kadi.lib.storage.schemas import StorageSchema
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
-from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.records.extras import ExtraSchema
 
 
@@ -109,7 +108,7 @@ class RecordSchema(KadiSchema):
 
     last_modified = fields.DateTime(dump_only=True)
 
-    creator = fields.Nested(UserSchema, dump_only=True)
+    creator = fields.Nested("UserSchema", dump_only=True)
 
     _links = fields.Method("_generate_links")
 
@@ -226,11 +225,11 @@ class RecordLinkSchema(BaseRecordLinkSchema):
 
     last_modified = fields.DateTime(dump_only=True)
 
-    creator = fields.Nested(UserSchema, dump_only=True)
+    creator = fields.Nested("UserSchema", dump_only=True)
 
-    record_from = fields.Nested(RecordSchema, dump_only=True)
+    record_from = fields.Nested("RecordSchema", dump_only=True)
 
-    record_to = fields.Nested(RecordSchema, required=True)
+    record_to = fields.Nested("RecordSchema", required=True)
 
     _links = fields.Method("_generate_links")
 
@@ -335,14 +334,14 @@ class RecordRevisionSchema(RecordSchema):
     """
 
     links_to = fields.Nested(
-        RecordLinkRevisionSchema,
+        "RecordLinkRevisionSchema",
         only=["record_to_id", "name", "term"],
         many=True,
         dump_only=True,
     )
 
     linked_from = fields.Nested(
-        RecordLinkRevisionSchema,
+        "RecordLinkRevisionSchema",
         only=["record_from_id", "name", "term"],
         many=True,
         dump_only=True,
@@ -398,7 +397,7 @@ class FileSchema(KadiSchema):
 
     last_modified = fields.DateTime(dump_only=True)
 
-    creator = fields.Nested(UserSchema, dump_only=True)
+    creator = fields.Nested("UserSchema", dump_only=True)
 
     storage = fields.Nested(StorageSchema, dump_only=True)
 
@@ -550,11 +549,11 @@ class UploadSchema(KadiSchema):
 
     last_modified = fields.DateTime(dump_only=True)
 
-    creator = fields.Nested(UserSchema, dump_only=True)
+    creator = fields.Nested("UserSchema", dump_only=True)
 
-    file = fields.Nested(FileSchema, dump_only=True)
+    file = fields.Nested("FileSchema", dump_only=True)
 
-    chunks = fields.Nested(ChunkSchema, many=True, dump_only=True)
+    chunks = fields.Nested("ChunkSchema", many=True, dump_only=True)
 
     _links = fields.Method("_generate_links")
 

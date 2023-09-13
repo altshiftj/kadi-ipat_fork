@@ -28,11 +28,11 @@ from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.core import remove_role as _remove_role
 from kadi.lib.permissions.models import Role
-from kadi.lib.permissions.schemas import GroupRoleSchema
-from kadi.lib.permissions.schemas import UserRoleSchema
 from kadi.lib.permissions.utils import get_group_roles
 from kadi.lib.permissions.utils import get_object_roles
 from kadi.lib.permissions.utils import get_user_roles
+from kadi.lib.resources.schemas import GroupResourceRoleSchema
+from kadi.lib.resources.schemas import UserResourceRoleSchema
 from kadi.lib.utils import compact_json
 from kadi.lib.web import download_bytes
 from kadi.lib.web import download_stream
@@ -334,7 +334,9 @@ def get_resource_user_roles(
         )
         .paginate(page=page, per_page=per_page, error_out=False)
     )
-    items = UserRoleSchema(obj=resource).dump_from_iterable(paginated_user_roles)
+    items = UserResourceRoleSchema(obj=resource).dump_from_iterable(
+        paginated_user_roles
+    )
 
     return items, paginated_user_roles.total
 
@@ -392,7 +394,9 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
         db.case(*whens, value=Role.name).desc(), Group.id
     ).paginate(page=page, per_page=per_page, error_out=False)
 
-    items = GroupRoleSchema(obj=resource).dump_from_iterable(paginated_group_roles)
+    items = GroupResourceRoleSchema(obj=resource).dump_from_iterable(
+        paginated_group_roles
+    )
 
     if include_all_groups:
         group_ids = {g.id for g in group_ids_query}

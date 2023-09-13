@@ -19,6 +19,7 @@ from marshmallow.validate import Range
 
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
+from kadi.modules.groups.models import Group
 
 
 class BasicResourceSchema(KadiSchema):
@@ -68,6 +69,119 @@ class DeletedResourceSchema(BasicResourceSchema):
             "restore": url_for(f"api.restore_{obj.type}", id=obj.id),
             "purge": url_for(f"api.purge_{obj.type}", id=obj.id),
         }
+
+
+class BaseResourceRoleSchema(KadiSchema):
+    """Base schema class to represent different kinds of resource roles.
+
+    :param obj: (optional) An object that the current resource role refers to, which may
+        be used when generating corresponding actions.
+    """
+
+    role = fields.Nested("RoleSchema", exclude=["permissions"], required=True)
+
+    _actions = fields.Method("_generate_actions")
+
+    def __init__(self, obj=None, **kwargs):
+        super().__init__(**kwargs)
+        self.obj = obj
+
+    def _generate_actions(self, obj):
+        return {}
+
+
+class UserResourceRoleSchema(BaseResourceRoleSchema):
+    """Schema to represent user roles.
+
+    :param obj: (optional) An object that the current user role refers to. An instance
+        of :class:`.Record`, :class:`.Collection`, :class:`.Template` or
+        :class:`.Group`. See also :class:`BaseResourceRoleSchema`.
+    """
+
+    user = fields.Nested("UserSchema", required=True)
+
+    def _generate_actions(self, obj):
+        actions = {}
+
+        try:
+            user = getattr(obj, "user")
+        except:
+            user = obj.get("user")
+
+        if user is None or self.obj is None:
+            return actions
+
+        if isinstance(self.obj, Group):
+            kwargs = {"group_id": self.obj.id, "user_id": user.id}
+
+            actions["remove_member"] = url_for("api.remove_group_member", **kwargs)
+            actions["change_member"] = url_for("api.change_group_member", **kwargs)
+        else:
+            object_name = self.obj.__tablename__
+            kwargs = {f"{object_name}_id": self.obj.id, "user_id": user.id}
+
+            actions["remove_role"] = url_for(
+                f"api.remove_{object_name}_user_role", **kwargs
+            )
+            actions["change_role"] = url_for(
+                f"api.change_{object_name}_user_role", **kwargs
+            )
+
+        return actions
+
+    def dump_from_iterable(self, iterable):
+        """Serialize an iterable containing user roles.
+
+        :param iterable: An iterable yielding tuples each containing a user and a
+            corresponding role object.
+        :return: The serialized output.
+        """
+        user_roles = [{"user": user, "role": role} for user, role in iterable]
+        return self.dump(user_roles, many=True)
+
+
+class GroupResourceRoleSchema(BaseResourceRoleSchema):
+    """Schema to represent group roles.
+
+    :param obj: (optional) An object that the current group role refers to. An instance
+        of :class:`.Record`, :class:`.Collection` or :class:`.Template`. See also
+        :class:`BaseResourceRoleSchema`.
+    """
+
+    group = fields.Nested("GroupSchema", required=True)
+
+    def _generate_actions(self, obj):
+        actions = {}
+
+        try:
+            group = getattr(obj, "group")
+        except:
+            group = obj.get("group")
+
+        if group is None or self.obj is None:
+            return actions
+
+        object_name = self.obj.__tablename__
+        kwargs = {f"{object_name}_id": self.obj.id, "group_id": group.id}
+
+        actions["remove_role"] = url_for(
+            f"api.remove_{object_name}_group_role", **kwargs
+        )
+        actions["change_role"] = url_for(
+            f"api.change_{object_name}_group_role", **kwargs
+        )
+
+        return actions
+
+    def dump_from_iterable(self, iterable):
+        """Serialize an iterable containing group roles.
+
+        :param iterable: An iterable yielding tuples each containing a group and a
+            corresponding role object.
+        :return: The serialized output.
+        """
+        group_roles = [{"group": group, "role": role} for group, role in iterable]
+        return self.dump(group_roles, many=True)
 
 
 class ResourceRoleDataSchema(KadiSchema):
