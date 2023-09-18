@@ -91,6 +91,7 @@ def make_server(host, port=389, use_ssl=False, validate_cert="REQUIRED", ciphers
             ciphers=ciphers,
         )
         return ldap.Server(host, port=port, use_ssl=use_ssl, tls=tls)
+
     except Exception as e:
         current_app.logger.exception(e)
         return None

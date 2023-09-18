@@ -29,12 +29,14 @@
                               :index="index"
                               :show-validation="showValidation"
                               :template-endpoint="templateEndpoint"
+                              :enable-term-search="enableTermSearch"
                               :nested-type="nestedType"
                               :depth="depth"
                               @add-extra="addExtra(null, index, true)"
                               @remove-extra="removeExtra(extra)"
                               @duplicate-extra="duplicateExtra(extra)"
                               @init-nested-value="initNestedValue(extra, $event)"
+                              @show-term-search="$emit('show-term-search', $event)"
                               @save-checkpoint="$emit('save-checkpoint')">
           </extras-editor-item>
         </div>
@@ -68,6 +70,7 @@ export default {
     extras: Array,
     showValidation: Boolean,
     templateEndpoint: String,
+    enableTermSearch: Boolean,
     // Can also be used to detect whether we are in a nested context at all.
     nestedType: {
       type: String,

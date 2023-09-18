@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import json
+
 from flask import current_app
 
 import kadi.lib.constants as const
@@ -87,3 +89,52 @@ def get_plugin_frontend_translations():
             current_app.logger.exception(e)
 
     return translations
+
+
+def get_terms(query, page, per_page):
+    """Convenience function to collect terms provided by a plugin.
+
+    Uses the :func:`kadi_get_terms` plugin hook to collect the terms.
+
+    :param query: The search query.
+    :param page: The current result page used for pagination.
+    :param per_page: The number of results per page used for pagination.
+    :return: A tuple containing the total number of terms and a list of the terms
+        themselves.
+    """
+    default_result = (0, [])
+    error_msg = "Invalid terms format."
+
+    try:
+        result = run_hook("kadi_get_terms", query=query, page=page, per_page=per_page)
+    except Exception as e:
+        current_app.logger.exception(e)
+        return default_result
+
+    if not isinstance(result, tuple) or len(result) != 2:
+        current_app.logger.error(error_msg)
+        return default_result
+
+    total, items = result
+
+    # pylint: disable=unidiomatic-typecheck
+    if type(total) is not int or not isinstance(items, list):
+        current_app.logger.error(error_msg)
+        return default_result
+
+    for item in items:
+        if not isinstance(item, dict) or "term" not in item:
+            current_app.logger.error(error_msg)
+            return default_result
+
+        if "body" not in item:
+            item["body"] = item["term"]
+
+    try:
+        # Check whether the contents are JSON serializable.
+        json.dumps(items, sort_keys=False)
+    except Exception as e:
+        current_app.logger.exception(e)
+        return default_result
+
+    return total, items

@@ -17,9 +17,7 @@
     <slot :items="items" :total="total" :total-unfiltered="totalUnfiltered"></slot>
     <em class="text-muted" v-if="initialized && total === 0">{{ placeholder }}</em>
     <i class="fa-solid fa-circle-notch fa-spin" v-if="!initialized"></i>
-    <div class="row align-items-end"
-         :class="{'mt-4': total > perPage || enableFilter}"
-         v-show="initialized && totalUnfiltered > 0">
+    <div class="row" :class="{'mt-4': total > perPage || enableFilter}" v-show="initialized && totalUnfiltered > 0">
       <div :class="{'col-lg-8 mb-2 mb-lg-0': enableFilter, 'col-lg-12': !enableFilter}" v-show="total > perPage">
         <pagination-control :total="total" :per-page="perPage" @update-page="updatePage" ref="pagination">
           <i class="fa-solid fa-circle-notch fa-spin ml-4 align-self-center" v-if="loading"></i>

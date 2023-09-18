@@ -18,24 +18,24 @@
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-body" ref="replaceDialogText"></div>
-          <div class="modal-footer d-flex justify-content-between">
-            <div class="form-check">
-              <input type="checkbox" class="form-check-input" :id="`apply-all-${suffix}`" v-model="replaceApplyAll">
-              <label class="form-check-label" :for="`apply-all-${suffix}`">{{ $t('Apply to all') }}</label>
-            </div>
+          <div class="modal-footer justify-content-between">
             <div>
-              <button type="button"
-                      class="btn btn-sm btn-light btn-modal"
-                      data-dismiss="modal"
-                      ref="replaceDialogBtnNo">
-                {{ $t('No') }}
-              </button>
               <button type="button"
                       class="btn btn-sm btn-primary btn-modal"
                       data-dismiss="modal"
                       ref="replaceDialogBtnYes">
                 {{ $t('Yes') }}
               </button>
+              <button type="button"
+                      class="btn btn-sm btn-light btn-modal"
+                      data-dismiss="modal"
+                      ref="replaceDialogBtnNo">
+                {{ $t('No') }}
+              </button>
+            </div>
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" :id="`apply-all-${suffix}`" v-model="replaceApplyAll">
+              <label class="form-check-label" :for="`apply-all-${suffix}`">{{ $t('Apply to all') }}</label>
             </div>
           </div>
         </div>

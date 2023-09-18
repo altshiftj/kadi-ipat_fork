@@ -13,20 +13,13 @@
    - limitations under the License. -->
 
 <template>
-  <div ref="modalDialog"
-       class="modal fade"
-       id="dashboard-panel-settings-modal"
-       tabindex="-1">
-    <div class="modal-dialog modal-lg">
+  <div class="modal" tabindex="-1" ref="modalDialog">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">
-            {{ $t('Edit dashboard panel') }}
-          </h5>
+          <strong class="modal-title">{{ $t('Edit dashboard panel') }}</strong>
           <button type="button" class="close" data-dismiss="modal">
-            <span>
-              <i class="fa-solid fa-xmark fa-xs"></i>
-            </span>
+            <i class="fa-solid fa-xmark fa-xs"></i>
           </button>
         </div>
         <div class="modal-body">
@@ -53,15 +46,9 @@
             </div>
           </div>
         </div>
-        <div class="modal-footer">
-          <button type="button"
-                  class="btn btn-primary"
-                  data-dismiss="modal"
-                  @click="$emit('panel-updated', panel_)">
+        <div class="modal-footer d-block">
+          <button type="button" class="btn btn-primary" data-dismiss="modal" @click="$emit('panel-updated', panel_)">
             {{ $t('Apply') }}
-          </button>
-          <button type="button" class="btn btn-secondary" data-dismiss="modal">
-            {{ $t('Close') }}
           </button>
         </div>
       </div>
@@ -92,11 +79,14 @@ export default {
   },
   methods: {
     show() {
-      $(this.$refs.modalDialog).modal('show');
+      $(this.$refs.modalDialog).modal();
     },
     onSettingsUpdated(newSettings) {
       this.panel_.settings = newSettings;
     },
+  },
+  beforeDestroy() {
+    $(this.$refs.modalDialog).modal('dispose');
   },
 };
 </script>

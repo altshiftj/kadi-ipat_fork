@@ -76,6 +76,8 @@
         <extras-editor-items :extras="extras"
                              :show-validation="showValidation"
                              :template-endpoint="templateEndpoint"
+                             :enable-term-search="Boolean(termsEndpoint)"
+                             @show-term-search="showTermSearch($event)"
                              @save-checkpoint="saveCheckpoint"
                              ref="extras">
           <div class="form-row align-items-center" v-if="templateEndpoint">
@@ -97,6 +99,8 @@
       </div>
     </div>
     <input type="hidden" :name="name" :value="serializedExtras">
+    <term-search :endpoint="termsEndpoint" @select-term="selectTerm" ref="termSearch" v-if="termsEndpoint">
+    </term-search>
   </div>
 </template>
 
@@ -109,15 +113,20 @@
 
 <script>
 import undoRedoMixin from 'scripts/components/mixins/undo-redo-mixin';
+import TermSearch from 'scripts/components/lib/TermSearch.vue';
 
 export default {
   mixins: [undoRedoMixin],
+  components: {
+    TermSearch,
+  },
   data() {
     return {
       extras: [],
       showTree: false,
       showValidation: false,
       numInitialFields: 3,
+      currentExtra: null,
     };
   },
   props: {
@@ -142,6 +151,10 @@ export default {
       default: () => [],
     },
     templateEndpoint: {
+      type: String,
+      default: null,
+    },
+    termsEndpoint: {
       type: String,
       default: null,
     },
@@ -241,6 +254,14 @@ export default {
     focusExtra(extra) {
       this.showTree = false;
       this.$refs.extras.focusExtra(extra);
+    },
+    showTermSearch(extra) {
+      this.currentExtra = extra;
+      this.$refs.termSearch.showModal();
+    },
+    selectTerm(term) {
+      this.currentExtra.term.value = term;
+      this.saveCheckpoint();
     },
     keydownHandler(e) {
       if (e.ctrlKey) {

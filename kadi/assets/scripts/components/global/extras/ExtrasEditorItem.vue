@@ -188,6 +188,11 @@
                :value="extra.term.value"
                :class="{'has-error': extra.term.errors.length > 0}"
                @change="changeString('term', $event.target.value)">
+        <div class="input-group-append" v-if="enableTermSearch">
+          <button type="button" class="btn btn-light" @click="$emit('show-term-search', extra)">
+            <i class="fa-solid fa-search"></i> {{ $t('Find term') }}
+          </button>
+        </div>
       </div>
       <div class="invalid-feedback" v-for="error in extra.term.errors" :key="error">{{ error }}</div>
       <small class="form-text text-muted" v-if="extra.term.errors.length === 0">
@@ -212,8 +217,10 @@
       <extras-editor-items :extras="extra.value.value"
                            :show-validation="showValidation"
                            :template-endpoint="templateEndpoint"
+                           :enable-term-search="enableTermSearch"
                            :nested-type="extra.type.value"
                            :depth="depth + 1"
+                           @show-term-search="$emit('show-term-search', $event)"
                            @save-checkpoint="$emit('save-checkpoint')">
       </extras-editor-items>
     </div>
@@ -261,6 +268,7 @@ export default {
     index: Number,
     showValidation: Boolean,
     templateEndpoint: String,
+    enableTermSearch: Boolean,
     nestedType: String,
     depth: Number,
   },

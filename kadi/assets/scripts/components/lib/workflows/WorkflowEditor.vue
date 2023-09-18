@@ -15,10 +15,15 @@
 <template>
   <div ref="container">
     <div v-if="toolsEndpoint">
-      <div class="modal-backdrop show" v-if="toolDialogActive"></div>
       <div class="modal" tabindex="-1" ref="toolDialog">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
           <div class="modal-content">
+            <div class="modal-header">
+              <strong class="modal-title">Add tools</strong>
+              <button type="button" class="close" data-dismiss="modal">
+                <i class="fa-solid fa-xmark fa-xs"></i>
+              </button>
+            </div>
             <div class="modal-body">
               <dynamic-pagination placeholder="No tools."
                                   filter-placeholder="Filter by filename or record identifier"
@@ -26,29 +31,15 @@
                                   :per-page="5"
                                   :enable-filter="true">
                 <template #default="props">
-                  <div class="d-flex justify-content-between mb-4">
-                    <div>
-                      <strong>Tools</strong>
-                      <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
-                    </div>
-                    <button type="button" class="close" data-dismiss="modal">
-                      <i class="fa-solid fa-xmark fa-xs"></i>
-                    </button>
-                  </div>
                   <ul class="list-group" v-if="props.total > 0">
                     <li class="list-group-item bg-light py-2">
                       <div class="row">
-                        <div class="col-lg-5">File</div>
                         <div class="col-lg-5">Tool</div>
+                        <div class="col-lg-5">File</div>
                       </div>
                     </li>
                     <li class="list-group-item py-2" v-for="item in props.items" :key="item.id">
                       <div class="row align-items-center">
-                        <div class="col-lg-5 mb-2 mb-lg-0">
-                          <strong>{{ item.file }}</strong>
-                          <br>
-                          @{{ item.record }}
-                        </div>
                         <div class="col-lg-5 mb-2 mb-lg-0">
                           <div v-if="item.tool">
                             <strong>{{ item.tool.name }}</strong>
@@ -61,6 +52,11 @@
                           <div v-else>
                             <em class="text-muted">Invalid tool description.</em>
                           </div>
+                        </div>
+                        <div class="col-lg-5 mb-2 mb-lg-0">
+                          <strong>{{ item.file }}</strong>
+                          <br>
+                          @{{ item.record }}
                         </div>
                         <div class="col-lg-2 d-lg-flex justify-content-end">
                           <div>
@@ -141,7 +137,6 @@ export default {
       editor: null,
       area: null,
       unsavedChanges_: false,
-      toolDialogActive: false,
       menuItems: {},
       currX: 0,
       currY: 0,
@@ -330,13 +325,7 @@ export default {
 
     // Setup the context menu with the tool selection and all previously registered components.
     if (this.toolsEndpoint) {
-      this.menuItems['Select Tools...'] = () => {
-        this.toolDialogActive = true;
-        $(this.$refs.toolDialog).modal({backdrop: false});
-      };
-      $(this.$refs.toolDialog).on('hidden.bs.modal', () => {
-        this.toolDialogActive = false;
-      });
+      this.menuItems['Select tools...'] = () => $(this.$refs.toolDialog).modal();
     }
 
     for (const component of this.editor.components.values()) {

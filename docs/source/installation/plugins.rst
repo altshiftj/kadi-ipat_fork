@@ -79,6 +79,25 @@ instance to use, which defaults to ``"https://zenodo.org"``. For testing purpose
 `Zenodo sandbox <https://sandbox.zenodo.org>`__ can be used instead, as configured in
 the example above.
 
+TIB TS
+~~~~~~
+
+The ``tib_ts`` plugin provides a search for term IRIs using the `TIB Terminology Service
+<https://terminology.tib.eu/ts>`__ in all places where term IRIs can be specified. The
+plugin works without any prior configuration, but supports configuring a custom API
+endpoint:
+
+.. code-block:: python3
+
+    PLUGIN_CONFIG = {
+        "tib_ts": {
+            "endpoint": "https://service.tib.eu/ts4tib/api/search", # Optional
+        }
+    }
+
+The ``endpoint`` corresponds to the term search API endpoint provided by the service and
+defaults to the value shown in the example above.
+
 InfluxDB
 ~~~~~~~~
 

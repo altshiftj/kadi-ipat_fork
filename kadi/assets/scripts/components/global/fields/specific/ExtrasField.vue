@@ -20,6 +20,7 @@
                    :initial-values="field.data"
                    :edit-extra-keys="editExtraKeys"
                    :template-endpoint="templateEndpoint"
+                   :terms-endpoint="termsEndpoint"
                    :is-template="isTemplate">
     </extras-editor>
   </div>
@@ -34,6 +35,10 @@ export default {
       default: () => [],
     },
     templateEndpoint: {
+      type: String,
+      default: null,
+    },
+    termsEndpoint: {
       type: String,
       default: null,
     },

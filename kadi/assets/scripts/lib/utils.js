@@ -85,7 +85,7 @@ export default {
     return `${formattedSize} ${prefixes[index]}`;
   },
 
-  /** Get a nested property of an object given a string specifying the property separated by dots. */
+  /** Get a nested property of an object given a string specifying the properties separated by dots. */
   getProp(object, property) {
     const props = property.split('.');
     let result = object;

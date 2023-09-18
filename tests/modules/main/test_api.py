@@ -82,6 +82,13 @@ def test_remove_saved_search(client, db, dummy_user, user_session):
         assert not SavedSearch.query.all()
 
 
+def test_get_terms(client, user_session):
+    """Test the internal "api.get_terms" endpoint."""
+    with user_session():
+        response = client.get(url_for("api.get_terms"))
+        check_api_response(response, status_code=404)
+
+
 def test_get_saved_search(client, dummy_user, user_session):
     """Test the internal "api.get_saved_search" endpoint."""
     saved_search = SavedSearch.create(user=dummy_user, **SAVED_SEARCH_PARAMS)

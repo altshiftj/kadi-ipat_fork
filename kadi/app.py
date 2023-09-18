@@ -63,6 +63,7 @@ from kadi.lib.search.core import SearchableMixin
 from kadi.lib.security import hash_value
 from kadi.lib.utils import compact_json
 from kadi.lib.utils import flatten_list
+from kadi.lib.utils import has_capabilities
 from kadi.lib.web import get_locale
 from kadi.lib.web import IdentifierConverter
 from kadi.lib.web import static_url
@@ -434,6 +435,7 @@ def _init_jinja(app):
             "get_locale": get_locale,
             "get_object_roles": get_object_roles,
             "get_sys_config": get_sys_config,
+            "has_capabilities": has_capabilities,
             "has_oauth2_providers": has_oauth2_providers,
             "get_plugin_frontend_translations": get_plugin_frontend_translations,
             "get_plugin_scripts": get_plugin_scripts,
@@ -444,8 +446,8 @@ def _init_jinja(app):
             "static_url": static_url,
             "template_hook": template_hook,
             "url_for": url_for,
-            "UserState": UserState,
             "version": metadata.version("kadi"),
+            "UserState": UserState,
         }
     )
 

@@ -109,7 +109,7 @@ export default {
         this.$emit('update-page', this.page);
       }
     },
-    // Convenience method to set the page without triggering an update (unless the page is invalid).
+    // Convenience method to set the page from outside without triggering an update (unless the page is invalid).
     setPage(page) {
       this.page = this.prevPage = page;
     },

@@ -24,6 +24,7 @@ from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
+from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
@@ -31,11 +32,14 @@ from kadi.lib.db import escape_like
 from kadi.lib.notifications.models import Notification
 from kadi.lib.notifications.schemas import NotificationSchema
 from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.plugins.utils import get_terms as _get_terms
 from kadi.lib.resources.schemas import BasicResourceSchema
 from kadi.lib.search.models import SavedSearch
 from kadi.lib.search.schemas import SavedSearchSchema
 from kadi.lib.storage.misc import create_misc_storage
 from kadi.lib.utils import get_class_by_name
+from kadi.lib.utils import has_capabilities
+from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.modules.main.utils import get_licenses
 from kadi.modules.main.utils import get_tags
@@ -48,6 +52,22 @@ def get_notifications():
     """Get all notifications of the current user."""
     notifications = current_user.notifications.order_by(Notification.created_at.desc())
     return json_response(200, NotificationSchema(many=True).dump(notifications))
+
+
+@bp.get("/terms")
+@login_required
+@internal
+@paginated
+@qparam("filter", parse=strip)
+def get_terms(page, per_page, qparams):
+    """Search for term IRIs provided by a plugin."""
+    if not has_capabilities("term_search"):
+        return json_error_response(404)
+
+    total, items = _get_terms(qparams["filter"], page, per_page)
+    return json_response(
+        200, {"items": items, **create_pagination_data(total, page, per_page)}
+    )
 
 
 @bp.get("/saved-searches/<int:id>", v=None)

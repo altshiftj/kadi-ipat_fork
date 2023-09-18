@@ -237,6 +237,7 @@ def get_preview_data(file, use_fallback=True):
             return None
 
         try:
+            # Check whether the data is JSON serializable.
             json.dumps(preview_data, sort_keys=False)
         except Exception as e:
             current_app.logger.exception(e)

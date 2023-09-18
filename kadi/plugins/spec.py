@@ -38,11 +38,9 @@ def kadi_get_blueprints():
         )
 
     Next to the unique name of the blueprint, which should preferably correspond to the
-    plugin name, the optional parameters of this blueprint specify a custom URL prefix,
-    a folder for HTML templates and a folder for static files, respectively. The
-    template and static folders should be relative to the blueprint's root path, while
-    static files will be accessible using the path ``/my_plugin/static/<filename>`` in
-    this example.
+    plugin name, the optional parameters of this example blueprint specify a custom URL
+    prefix, which will also be used for the static URL, a folder for searching HTML
+    templates and a folder for static files, respectively.
 
     Note that since API endpoints are handled a bit differently in the application, the
     existing API blueprint, which uses ``api`` as name and ``/api`` as URL prefix,
@@ -411,6 +409,38 @@ def kadi_get_preview_templates(file):
     :func:`kadi_get_preview_data`.
 
     :param file: The :class:`.File` to get the preview of.
+    """
+
+
+@hookspec(firstresult=True)
+def kadi_get_terms(query, page, per_page):
+    """Hook for collecting term IRIs and related information from terminology services.
+
+    The terms have to be returned as a tuple, containing the total number of terms
+    corresponding to the given search query as well as the terms themselves. The latter
+    have to consist of a list of dictionaries, each dictionary containing at least the
+    term IRI and an optional HTML body.
+
+    An example dictionary may look like the following:
+
+    .. code-block:: python3
+
+        {
+            "term": "https://example.org#example_term",
+            # If no body is specified, the term will be used as default content.
+            "body": '<a href="https://example.org#example_term">Example Term</a>',
+        }
+
+    In order to inform the main application about a term search being provided by a
+    plugin, the ``"term_search"`` capability has to be returned using
+    :func:`kadi_get_capabilities`.
+
+    Note that the hook chain will stop after the first returned result that is not
+    ``None``.
+
+    :param query: The search query, which may be an empty string.
+    :param page: The current result page used for pagination, starting at 1.
+    :param per_page: The number of results per page used for pagination.
     """
 
 

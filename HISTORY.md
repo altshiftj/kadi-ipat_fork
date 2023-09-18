@@ -2,6 +2,13 @@
 
 ## 0.41.0 (Unreleased)
 
+**Additions**
+
+* Added a new plugin hook `kadi_get_terms` to implement a search for term IRIs
+  using an existing terminology service.
+* Added a new first-party plugin `tib_ts` which integrates the term IRI search
+  provided by the TIB terminology service.
+
 **Changes**
 
 * Further improved the resource search when using very short queries.

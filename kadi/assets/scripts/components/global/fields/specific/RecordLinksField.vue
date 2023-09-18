@@ -13,154 +13,173 @@
    - limitations under the License. -->
 
 <template>
-  <div class="form-group">
-    <div class="row d-flex align-items-end">
-      <div class="col-sm-6">
-        <label class="form-control-label">{{ field.label }}</label>
+  <div>
+    <div class="form-group">
+      <div class="row d-flex align-items-end">
+        <div class="col-sm-6">
+          <label class="form-control-label">{{ field.label }}</label>
+        </div>
+        <div class="col-sm-6 d-sm-flex justify-content-end mb-2">
+          <button type="button"
+                  class="btn btn-sm btn-light"
+                  :class="{'toggle-active': showPreview}"
+                  @click="showPreview = !showPreview">
+            <i class="fa-solid fa-eye"></i> {{ $t('Link preview') }}
+          </button>
+        </div>
       </div>
-      <div class="col-sm-6 d-sm-flex justify-content-end mb-2">
-        <button type="button"
-                class="btn btn-sm btn-light"
-                :class="{'toggle-active': showPreview}"
-                @click="showPreview = !showPreview">
-          <i class="fa-solid fa-eye"></i> {{ $t('Link preview') }}
-        </button>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-body p-2">
-        <div v-for="(link, index) in links" :key="link.id">
-          <div class="card bg-light mb-1" v-if="showPreview">
-            <div class="card-body py-1 px-2">
-              <div class="row d-flex align-items-center">
-                <div class="col-md-4">
-                  <small>
-                    <span v-if="currentRecordIdentifier">@{{ currentRecordIdentifier | truncate(25) }}</span>
-                    <em v-else>{{ $t('New record') }}</em>
-                  </small>
-                </div>
-                <div class="col-md-4 d-md-flex justify-content-center">
-                  <span>
-                    <i class="fa-solid fa-arrow-left-long fa-lg mr-2" v-if="link.direction === 'in'"></i>
-                    <small>{{ (link.name || '') | truncate(20) }}</small>
-                    <i class="fa-solid fa-arrow-right-long fa-lg ml-2" v-if="link.direction === 'out'"></i>
-                  </span>
-                </div>
-                <div class="col-md-4 d-md-flex justify-content-end">
-                  <small>
-                    <span v-if="link.record">{{ link.record[1] | truncate(25) }}</span>
-                    <em v-else>{{ $t('Linked record') }}</em>
-                  </small>
+      <div class="card">
+        <div class="card-body p-2">
+          <div v-for="(link, index) in links" :key="link.id">
+            <div class="card bg-light mb-1" v-if="showPreview">
+              <div class="card-body py-1 px-2">
+                <div class="row d-flex align-items-center">
+                  <div class="col-md-4">
+                    <small>
+                      <span v-if="currentRecordIdentifier">@{{ currentRecordIdentifier | truncate(25) }}</span>
+                      <em v-else>{{ $t('New record') }}</em>
+                    </small>
+                  </div>
+                  <div class="col-md-4 d-md-flex justify-content-center">
+                    <span>
+                      <i class="fa-solid fa-arrow-left-long fa-lg mr-2" v-if="link.direction === 'in'"></i>
+                      <small>{{ (link.name || '') | truncate(20) }}</small>
+                      <i class="fa-solid fa-arrow-right-long fa-lg ml-2" v-if="link.direction === 'out'"></i>
+                    </span>
+                  </div>
+                  <div class="col-md-4 d-md-flex justify-content-end">
+                    <small>
+                      <span v-if="link.record">{{ link.record[1] | truncate(25) }}</span>
+                      <em v-else>{{ $t('Linked record') }}</em>
+                    </small>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-          <div class="form-row" :class="{'mb-3' : index < links.length - 1 && !link.editTerm}">
-            <div class="col-md-3 mb-1 mb-md-0">
-              <div class="input-group input-group-sm">
-                <div class="input-group-prepend">
-                  <span class="input-group-text">{{ $t('Direction') }}</span>
+            <div class="form-row" :class="{'mb-3' : index < links.length - 1 && !link.editTerm}">
+              <div class="col-md-3 mb-1 mb-md-0">
+                <div class="input-group input-group-sm">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text">{{ $t('Direction') }}</span>
+                  </div>
+                  <select class="custom-select" v-model="link.direction">
+                    <option v-for="direction in directions" :key="direction[0]" :value="direction[0]">
+                      {{ direction[1] }}
+                    </option>
+                  </select>
                 </div>
-                <select class="custom-select" v-model="link.direction">
-                  <option v-for="direction in directions" :key="direction[0]" :value="direction[0]">
-                    {{ direction[1] }}
-                  </option>
-                </select>
               </div>
-            </div>
-            <div class="col-md-3 mb-1 mb-md-0">
-              <div class="input-group input-group-sm">
-                <div class="input-group-prepend">
-                  <span class="input-group-text">{{ $t('Record') }}</span>
+              <div class="col-md-3 mb-1 mb-md-0">
+                <div class="input-group input-group-sm">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text">{{ $t('Record') }}</span>
+                  </div>
+                  <dynamic-selection container-classes="select2-single-sm"
+                                     :class="{'has-error': getErrors(index, 'record').length > 0}"
+                                     :endpoint="recordsEndpoint"
+                                     :initial-values="getInitialRecord(link)"
+                                     :placeholder="$t('Search for records')"
+                                     @select="selectRecord(link, $event)"
+                                     @unselect="link.record = null">
+                  </dynamic-selection>
                 </div>
-                <dynamic-selection container-classes="select2-single-sm"
-                                   :class="{'has-error': getErrors(index, 'record').length > 0}"
-                                   :endpoint="recordsEndpoint"
-                                   :initial-values="getInitialRecord(link)"
-                                   :placeholder="$t('Search for records')"
-                                   @select="selectRecord(link, $event)"
-                                   @unselect="link.record = null">
-                </dynamic-selection>
+                <div class="invalid-feedback" v-for="error in getErrors(index, 'record')" :key="error">{{ error }}</div>
               </div>
-              <div class="invalid-feedback" v-for="error in getErrors(index, 'record')" :key="error">{{ error }}</div>
-            </div>
-            <div class="col-md-4 mb-1 mb-md-0">
-              <div class="input-group input-group-sm">
-                <div class="input-group-prepend">
-                  <span class="input-group-text">{{ $t('Name') }}</span>
+              <div class="col-md-4 mb-1 mb-md-0">
+                <div class="input-group input-group-sm">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text">{{ $t('Name') }}</span>
+                  </div>
+                  <dynamic-selection container-classes="select2-single-sm"
+                                     :class="{'has-error': getErrors(index, 'name').length > 0}"
+                                     :endpoint="namesEndpoint"
+                                     :initial-values="getInitialName(link)"
+                                     :placeholder="$t('Enter or search for a name')"
+                                     :max-input-length="field.validation.max.name"
+                                     :tags="true"
+                                     @select="selectName(link, $event)"
+                                     @unselect="link.name = null">
+                  </dynamic-selection>
+                  <div class="input-group-append">
+                    <button type="button"
+                            class="input-group-text btn btn-light"
+                            :class="{'toggle-active': link.editTerm}"
+                            :title="$t('Toggle term IRI')"
+                            @click="link.editTerm = !link.editTerm">
+                      <i class="fa-solid fa-link"></i>
+                    </button>
+                  </div>
                 </div>
-                <dynamic-selection container-classes="select2-single-sm"
-                                   :class="{'has-error': getErrors(index, 'name').length > 0}"
-                                   :endpoint="namesEndpoint"
-                                   :initial-values="getInitialName(link)"
-                                   :placeholder="$t('Enter or search for a name')"
-                                   :max-input-length="field.validation.max.name"
-                                   :tags="true"
-                                   @select="selectName(link, $event)"
-                                   @unselect="link.name = null">
-                </dynamic-selection>
-                <div class="input-group-append">
+                <div class="invalid-feedback" v-for="error in getErrors(index, 'name')" :key="error">{{ error }}</div>
+              </div>
+              <div class="col-md-2">
+                <div class="btn-group btn-group-sm w-100">
+                  <button type="button" class="btn btn-light" :title="$t('Add link')" @click="addLink(null, index)">
+                    <i class="fa-solid fa-plus"></i>
+                  </button>
                   <button type="button"
-                          class="input-group-text btn btn-light"
-                          :class="{'toggle-active': link.editTerm}"
-                          :title="$t('Toggle term IRI')"
-                          @click="link.editTerm = !link.editTerm">
-                    <i class="fa-solid fa-link"></i>
+                          class="btn btn-light"
+                          :title="$t('Remove link')"
+                          @click="removeLink(index)"
+                          v-if="links.length > 1">
+                    <i class="fa-solid fa-xmark"></i>
                   </button>
                 </div>
               </div>
-              <div class="invalid-feedback" v-for="error in getErrors(index, 'name')" :key="error">{{ error }}</div>
             </div>
-            <div class="col-md-2">
-              <div class="btn-group btn-group-sm w-100">
-                <button type="button" class="btn btn-light" :title="$t('Add link')" @click="addLink(null, index)">
-                  <i class="fa-solid fa-plus"></i>
-                </button>
-                <button type="button"
-                        class="btn btn-light"
-                        :title="$t('Remove link')"
-                        @click="removeLink(index)"
-                        v-if="links.length > 1">
-                  <i class="fa-solid fa-xmark"></i>
-                </button>
+            <div class="mt-1" :class="{'mb-3' : index < links.length - 1}" v-show="link.editTerm">
+              <div class="input-group input-group-sm">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">{{ $t('Term IRI') }}</span>
+                </div>
+                <input class="form-control"
+                       :class="{'has-error': getErrors(index, 'term').length > 0}"
+                       v-model.trim="link.term">
+                <div class="input-group-append" v-if="termsEndpoint">
+                  <button type="button" class="btn btn-light" @click="showTermSearch(link)">
+                    <i class="fa-solid fa-search"></i> {{ $t('Find term') }}
+                  </button>
+                </div>
               </div>
+              <div class="invalid-feedback" v-for="error in getErrors(index, 'term')" :key="error">{{ error }}</div>
+              <small class="form-text text-muted" v-if="getErrors(index, 'term').length === 0">
+                {{ $t('An IRI specifying an existing term that the link should represent.') }}
+              </small>
             </div>
-          </div>
-          <div class="mt-1" :class="{'mb-3' : index < links.length - 1}" v-show="link.editTerm">
-            <div class="input-group input-group-sm">
-              <div class="input-group-prepend">
-                <span class="input-group-text">{{ $t('Term IRI') }}</span>
-              </div>
-              <input class="form-control"
-                     :class="{'has-error': getErrors(index, 'term').length > 0}"
-                     v-model.trim="link.term">
-            </div>
-            <div class="invalid-feedback" v-for="error in getErrors(index, 'term')" :key="error">{{ error }}</div>
-            <small class="form-text text-muted" v-if="getErrors(index, 'term').length === 0">
-              {{ $t('An IRI specifying an existing term that the link should represent.') }}
-            </small>
           </div>
         </div>
       </div>
+      <small class="form-text text-muted">{{ field.description }}</small>
+      <input type="hidden" :name="field.name" :value="serializedLinks">
     </div>
-    <small class="form-text text-muted">{{ field.description }}</small>
-    <input type="hidden" :name="field.name" :value="serializedLinks">
+    <term-search :endpoint="termsEndpoint" @select-term="selectTerm" ref="termSearch" v-if="termsEndpoint">
+    </term-search>
   </div>
 </template>
 
 <script>
+import TermSearch from 'scripts/components/lib/TermSearch.vue';
+
 export default {
+  components: {
+    TermSearch,
+  },
   data() {
     return {
       directions: [['out', $t('Outgoing')], ['in', $t('Incoming')]],
       links: [],
       showPreview: false,
+      currentLink: null,
     };
   },
   props: {
     field: Object,
     recordsEndpoint: String,
     namesEndpoint: String,
+    termsEndpoint: {
+      type: String,
+      default: null,
+    },
     currentRecordIdentifier: {
       type: String,
       default: null,
@@ -216,7 +235,7 @@ export default {
         this.addLink();
       }
 
-      // Dispatch a 'native' change event as well.
+      // Dispatch a custom 'change' event as well.
       this.$el.dispatchEvent(new Event('change', {bubbles: true}));
     },
     addLink(link = null, index = null) {
@@ -246,6 +265,15 @@ export default {
     },
     removeLink(index) {
       this.links.splice(index, 1);
+    },
+    showTermSearch(link) {
+      this.currentLink = link;
+      this.$refs.termSearch.showModal();
+    },
+    selectTerm(term) {
+      this.currentLink.term = term;
+      // Dispatch a custom 'change' event as well.
+      this.$el.dispatchEvent(new Event('change', {bubbles: true}));
     },
   },
   mounted() {

@@ -86,6 +86,9 @@
         </dynamic-select-field>
         <record-links-field records-endpoint="{{ url_for('api.select_records', action='link') }}"
                             names-endpoint="{{ url_for('api.select_link_names') }}"
+                            {% if has_capabilities("term_search") %}
+                              terms-endpoint="{{ url_for('api.get_terms') }}"
+                            {% endif %}
                             data-tour="settings-records"
                             :field="{{ form.record_links }}">
         </record-links-field>
