@@ -15,7 +15,7 @@
 <template>
   <div class="form-group">
     <div class="form-check">
-      <input type="checkbox" :id="field.id" :name="field.name" :disabled="disabled" :class="classes" v-model="input">
+      <input type="checkbox" :id="field.id" :name="field.name" :disabled="disabled" :class="classes" v-model="data">
       <label class="form-check-label" :for="field.id">
         <slot>{{ field.label }}</slot>
       </label>
@@ -29,7 +29,7 @@
 export default {
   data() {
     return {
-      input: this.field.data,
+      data: this.field.data,
     };
   },
   props: {
@@ -44,8 +44,8 @@ export default {
     },
   },
   watch: {
-    input() {
-      this.$emit('change', this.input);
+    data() {
+      this.$emit('change', this.data);
     },
   },
 };

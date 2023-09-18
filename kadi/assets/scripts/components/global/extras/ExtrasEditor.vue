@@ -113,13 +113,9 @@
 
 <script>
 import undoRedoMixin from 'scripts/components/mixins/undo-redo-mixin';
-import TermSearch from 'scripts/components/lib/TermSearch.vue';
 
 export default {
   mixins: [undoRedoMixin],
-  components: {
-    TermSearch,
-  },
   data() {
     return {
       extras: [],

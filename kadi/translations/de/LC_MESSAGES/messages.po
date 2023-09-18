@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-08-30 12:37+0200\n"
+"POT-Creation-Date: 2023-09-18 15:53+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -894,6 +894,9 @@ msgstr "Nach Typ filtern"
 
 msgid "Filter by visibility"
 msgstr "Nach Sichtbarkeit filtern"
+
+msgid "Find term"
+msgstr "Term finden"
 
 msgid "Forgot your password?"
 msgstr "Haben Sie Ihr Passwort vergessen?"

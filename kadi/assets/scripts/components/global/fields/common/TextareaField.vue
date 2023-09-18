@@ -23,7 +23,7 @@
                 :placeholder="placeholder"
                 :rows="rows"
                 :class="[{'has-error': props.hasError}, classes]"
-                v-model="input">
+                v-model="data">
       </textarea>
     </template>
   </base-field>
@@ -33,7 +33,7 @@
 export default {
   data() {
     return {
-      input: this.field.data,
+      data: this.field.data,
     };
   },
   props: {
@@ -56,9 +56,9 @@ export default {
     },
   },
   watch: {
-    input() {
-      this.$emit('input', this.input);
-      this.$refs.base.validate(this.input);
+    data() {
+      this.$emit('input', this.data);
+      this.$refs.base.validate(this.data);
     },
   },
 };

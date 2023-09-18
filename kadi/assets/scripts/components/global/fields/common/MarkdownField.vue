@@ -23,7 +23,7 @@
                        :image-endpoint="imageEndpoint"
                        :rows="rows"
                        :has-error="props.hasError"
-                       @input="input = $event">
+                       @input="data = $event">
       </markdown-editor>
     </template>
   </base-field>
@@ -33,7 +33,7 @@
 export default {
   data() {
     return {
-      input: this.field.data,
+      data: this.field.data,
     };
   },
   props: {
@@ -52,9 +52,9 @@ export default {
     },
   },
   watch: {
-    input() {
-      this.$emit('input', this.input);
-      this.$refs.base.validate(this.input);
+    data() {
+      this.$emit('input', this.data);
+      this.$refs.base.validate(this.data);
     },
   },
 };

@@ -23,7 +23,8 @@
                :disabled="disabled"
                :placeholder="placeholder"
                :class="[{'has-error': props.hasError}, classes]"
-               v-model="input">
+               v-model="data">
+        <slot name="append"></slot>
       </div>
     </template>
   </base-field>
@@ -33,11 +34,15 @@
 export default {
   data() {
     return {
-      input: this.field.data,
+      data: this.field.data,
     };
   },
   props: {
     field: Object,
+    input: {
+      type: String,
+      default: null,
+    },
     disabled: {
       type: Boolean,
       default: false,
@@ -53,8 +58,13 @@ export default {
   },
   watch: {
     input() {
-      this.$emit('input', this.input);
-      this.$refs.base.validate(this.input);
+      this.data = this.input;
+      // Dispatch a custom 'change' event as well.
+      this.$el.dispatchEvent(new Event('change', {bubbles: true}));
+    },
+    data() {
+      this.$emit('input', this.data);
+      this.$refs.base.validate(this.data);
     },
   },
 };

@@ -158,12 +158,7 @@
 </template>
 
 <script>
-import TermSearch from 'scripts/components/lib/TermSearch.vue';
-
 export default {
-  components: {
-    TermSearch,
-  },
   data() {
     return {
       directions: [['out', $t('Outgoing')], ['in', $t('Incoming')]],

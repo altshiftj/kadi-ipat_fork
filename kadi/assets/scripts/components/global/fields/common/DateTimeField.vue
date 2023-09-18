@@ -15,12 +15,12 @@
 <template>
   <base-field :field="field">
     <template #default="props">
-      <input type="hidden" :name="field.name" :value="input">
+      <input type="hidden" :name="field.name" :value="data">
       <date-time-picker :id="field.id"
                         :required="field.validation.required"
                         :initial-value="field.data"
                         :class="(props.hasError ? 'has-error ' : '') + classes"
-                        @input="input = $event">
+                        @input="data = $event">
       </date-time-picker>
     </template>
   </base-field>
@@ -30,7 +30,7 @@
 export default {
   data() {
     return {
-      input: this.field.data,
+      data: this.field.data,
     };
   },
   props: {
@@ -41,8 +41,8 @@ export default {
     },
   },
   watch: {
-    input() {
-      this.$emit('input', this.input);
+    data() {
+      this.$emit('input', this.data);
     },
   },
 };
