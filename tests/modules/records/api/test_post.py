@@ -161,12 +161,22 @@ def test_finish_upload(
         (10, None, 400),
         # Checksum mismatch.
         (None, "test", 400),
+        # Size exceeds the direct upload limit.
+        (11, None, 413),
     ],
 )
 def test_upload_file(
-    size, checksum, status_code, api_client, dummy_personal_token, dummy_record
+    size,
+    checksum,
+    status_code,
+    monkeypatch,
+    api_client,
+    dummy_personal_token,
+    dummy_record,
 ):
     """Test the "api.upload_file" endpoint."""
+    monkeypatch.setitem(current_app.config, "UPLOAD_CHUNKED_BOUNDARY", 10)
+
     client = api_client(dummy_personal_token)
 
     response = upload_file(

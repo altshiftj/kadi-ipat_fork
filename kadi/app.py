@@ -17,10 +17,12 @@ import warnings
 from functools import partial
 from importlib import metadata
 from logging.handlers import SMTPHandler
+from tempfile import SpooledTemporaryFile
 
 import sentry_sdk
 from flask import Flask
 from flask import json
+from flask import Request
 from flask.logging import default_handler
 from pluggy import PluginManager
 from sentry_sdk.integrations.celery import CeleryIntegration
@@ -80,6 +82,18 @@ from kadi.plugins import impl
 from kadi.plugins import spec
 
 
+class KadiRequest(Request):
+    """Custom request wrapper class."""
+
+    def _get_file_stream(
+        self, total_content_length, content_type, filename=None, content_length=None
+    ):
+        # Increase the maximum size until which the temporary file switches from an
+        # in-memory buffer to an actual file. Default configurations should always use
+        # the former.
+        return SpooledTemporaryFile(max_size=100 * const.ONE_MB, mode="rb+")
+
+
 class Kadi(Flask):
     r"""The main application class.
 
@@ -87,6 +101,8 @@ class Kadi(Flask):
         Defaults to the value of the ``KADI_ENV`` environment variable or the production
         environment.
     """
+
+    request_class = KadiRequest
 
     def __init__(self, import_name, environment=None):
         if environment is None:

@@ -366,6 +366,11 @@ def upload_file(id):
     if not form.validate():
         return json_error_response(400, errors=form.errors)
 
+    # Check if the direct upload limit is exceeded based on the given size, since the
+    # configured content length limit does not match this size exactly.
+    if form.size.data > current_app.config["UPLOAD_CHUNKED_BOUNDARY"]:
+        return json_error_response(413)
+
     mimetype = form.mimetype.data
     description = form.description.data
     storage = get_storage(form.storage_type.data)
