@@ -30,9 +30,9 @@
 **Changes**
 
 * Excluded additional information when exporting resources in different
-  formats, including user and identity information as well as some only
-  internally relevant attributes.
-* Moved the displayname attribute of users from their identity to the user
+  formats, including various user- and identity-related information as well as
+  some only internally relevant attributes.
+* Moved the `displayname` attribute of users from their identity to the user
   itself, which mainly affects the user information returned via the API as
   well as the JSON exports.
 * Improved the encoding detection when previewing text-based files.

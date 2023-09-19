@@ -43,7 +43,7 @@ class Tag(SimpleReprMixin, db.Model):
     name = db.Column(db.Text, index=True, unique=True, nullable=False)
     """The unique name of the tag.
 
-    Restricted to a maximum length of 50 characters.
+    Restricted to a maximum length of ``50`` characters.
     """
 
     records = db.relationship(

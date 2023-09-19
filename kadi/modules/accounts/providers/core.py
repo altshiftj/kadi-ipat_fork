@@ -161,13 +161,13 @@ class BaseProvider(ABC):
     @classmethod
     @abstractmethod
     def register(cls, **kwargs):
-        # pylint: disable=missing-function-docstring
+        """Register a new user based on the given information."""
         raise NotImplementedError
 
     @classmethod
     @abstractmethod
     def authenticate(cls, **kwargs):
-        # pylint: disable=missing-function-docstring
+        """Authenticate a given user based on the given information."""
         raise NotImplementedError
 
     @classmethod

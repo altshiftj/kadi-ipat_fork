@@ -50,7 +50,7 @@ class SavedSearch(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     name = db.Column(db.Text, nullable=False)
     """The name of the saved search.
 
-    Restricted to a maximum length of 150 characters.
+    Restricted to a maximum length of ``150`` characters.
     """
 
     object = db.Column(db.Text, nullable=False)
@@ -65,7 +65,7 @@ class SavedSearch(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     This simply corresponds to the raw URL query parameter string used when searching
     the corresponding object. May be stored with or without a leading question mark.
 
-    Restricted to a maximum length of 4096 characters.
+    Restricted to a maximum length of ``4096`` characters.
     """
 
     user = db.relationship("User", back_populates="saved_searches")

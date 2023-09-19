@@ -503,7 +503,7 @@ def _collect_link_data(
 def get_record_links_graph(record, depth=1, direction=None, user=None):
     """Get the links of a record for visualizing them in a graph.
 
-    Used in conjunction with "D3.js" to visualize the record links in a graph.
+    Used in conjunction with *D3.js* to visualize the record links in a graph.
 
     :param record: The record to start with.
     :param depth: (optional) The link depth.

@@ -78,7 +78,7 @@ class LocalStorage(BaseStorage):
         :param dir_len: (optional) Length of each directory.
         :param num_dirs: (optional) Number of directories.
         :return: The file path or ``None`` if the length of the given filename is
-            smaller than or equals ``dir_len`` \* ``num_dirs``.
+            smaller than or equals ``dir_len * num_dirs``.
         """
         if dir_len < 1 or num_dirs < 1 or len(filename) <= dir_len * num_dirs:
             return None

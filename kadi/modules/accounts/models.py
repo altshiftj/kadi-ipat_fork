@@ -110,19 +110,19 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     displayname = db.Column(db.Text, nullable=False)
     """The display name of the user.
 
-    Restricted to a maximum length of 150 characters.
+    Restricted to a maximum length of ``150`` characters.
     """
 
     orcid = db.Column(db.Text, nullable=True)
     """The optional ORCID iD of the user.
 
-    Restricted to a maximum length of 19 characters.
+    Restricted to a maximum length of ``19`` characters.
     """
 
     about = db.Column(db.Text, default="", nullable=False)
     """Additional user information.
 
-    Restricted to a maximum length of 10_000 characters.
+    Restricted to a maximum length of ``10_000`` characters.
     """
 
     image_name = db.Column(UUID(as_uuid=True), nullable=True)
@@ -432,17 +432,17 @@ class LocalIdentity(Identity):
     username = db.Column(db.Text, index=True, unique=True, nullable=False)
     """The unique username of the identity.
 
-    Restricted to a minimum length of 3 and a maximum length of 50 characters.
+    Restricted to a minimum length of ``3`` and a maximum length of ``50`` characters.
     """
 
     email = db.Column(db.Text, nullable=False)
     """The email address of the identity.
 
-    Restricted to a maximum length of 256 characters.
+    Restricted to a maximum length of ``256`` characters.
     """
 
     password_hash = db.Column(db.Text, nullable=False)
-    """Hashed password using PBKDF2 with SHA256 and a salt value of 16 chars."""
+    """Hashed password using scrypt and a salt value of ``16`` chars."""
 
     email_confirmed = db.Column(db.Boolean, default=False, nullable=False)
     """Indicates whether the user's email has been confirmed or not."""

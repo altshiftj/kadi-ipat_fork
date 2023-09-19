@@ -30,9 +30,11 @@ class AuthorizationServer(_AuthorizationServer):
     """OAuth2 authorization server for use in a Flask application."""
 
     def query_client(self, client_id):
+        """Retrieve a registered OAuth2 client."""
         return OAuth2ServerClient.query.filter_by(client_id=client_id).first()
 
     def save_token(self, token, request):
+        """Save an OAuth2 server token in the database."""
         token_data = token
 
         # Ensure that all required attributes are contained in the token data.

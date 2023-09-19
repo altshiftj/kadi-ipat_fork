@@ -36,7 +36,7 @@ from kadi.lib.web import url_for
 MS_OFFICE_PREFIX = "application/vnd.openxmlformats-officedocument"
 
 # MIME types that currently should not be previewed at all, rather than showing an
-# "incorrect" preview (namely, the archive one).
+# "incorrect" preview.
 IGNORED_MIMETYPES = [
     f"{MS_OFFICE_PREFIX}.wordprocessingml.document",
     f"{MS_OFFICE_PREFIX}.presentationml.presentation",

@@ -77,7 +77,7 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     progress = db.Column(db.Integer, default=0, nullable=False)
     """The progress of the task.
 
-    Needs to be an integer value between 0 and 100.
+    Must be a value between ``0`` and ``100``.
     """
 
     result = db.Column(JSONB, nullable=True)
@@ -148,7 +148,7 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         """Update a tasks progress.
 
         :param percent: The progress in percent, which needs to be an integer or float
-            value between 0 and 100.
+            value between ``0`` and ``100``.
         """
         if 0 <= percent <= 100:
             self.progress = int(percent)

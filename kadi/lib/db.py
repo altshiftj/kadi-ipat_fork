@@ -132,8 +132,8 @@ class BaseTimestampMixin:
 
     Always uses the current UTC time as initial value. After calling
     :meth:`register_timestamp_listener` for an inheriting mixin class, this timestamp
-    can automatically get updated by implementing "_before_flush_timestamp" as a class
-    method.
+    can automatically get updated by implementing :meth:`_before_flush_timestamp` as a
+    class method.
     """
 
     @classmethod
@@ -146,6 +146,10 @@ class BaseTimestampMixin:
         db.event.listen(
             db.session, "before_flush", cls._before_flush_timestamp, propagate=True
         )
+
+    @classmethod
+    def _before_flush_timestamp(cls, session, flush_context, instances):
+        raise NotImplementedError
 
     def update_timestamp(self):
         """Manually trigger an update to the last modification timestamp."""

@@ -235,7 +235,7 @@ def _get_collection_data(collection):
 def get_collection_links_graph(collection, records=False, children=False, user=None):
     """Get the links of a collection for visualizing them in a graph.
 
-    Used in conjunction with "D3.js" to visualize the collection links in a graph.
+    Used in conjunction with *D3.js* to visualize the collection links in a graph.
 
     :param collection: The collection to get the links of.
     :param records: (optional) Whether to include the records (and their links) of the

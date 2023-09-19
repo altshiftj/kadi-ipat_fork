@@ -50,7 +50,7 @@ class Workflow(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     name = db.Column(db.Text, nullable=False)
     """The name of the workflow.
 
-    Restricted to a maximum length of 150 characters.
+    Restricted to a maximum length of ``150`` characters.
     """
 
     data = db.Column(JSONB, nullable=False)

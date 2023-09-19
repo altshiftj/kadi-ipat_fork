@@ -50,7 +50,7 @@ import re
 from docutils.parsers.rst import directives
 from flask import json
 from marshmallow import fields
-from marshmallow import missing
+from marshmallow import missing as MISSING
 from sphinxcontrib.autohttp.common import import_object
 from sphinxcontrib.autohttp.flask import AutoflaskDirective
 from sphinxcontrib.autohttp.flask_base import AutoflaskBase as _AutoflaskBase
@@ -92,7 +92,7 @@ def _reqschema(fields, indent=4):
         else:
             line += f" - {meta['type']}"
 
-        if meta.get("default", missing) != missing:
+        if meta.get("default", MISSING) != MISSING:
             line += f" (*Default:* ``{json.dumps(meta['default'])}``)"
 
         yield line
@@ -103,26 +103,43 @@ def _reqschema(fields, indent=4):
             yield ""
 
 
-def _get_reqschema_fields(schema):
-    type_mapping = {
-        CustomString: "String",
-        fields.String: "String",
-        fields.Integer: "Integer",
-        fields.Float: "Float",
-        fields.Boolean: "Boolean",
-        fields.DateTime: "Datetime",
-        fields.Raw: "Any",
-    }
-    type_fallback = "Object"
+FIELD_TYPE_MAPPING = {
+    CustomString: "String",
+    fields.String: "String",
+    fields.Integer: "Integer",
+    fields.Float: "Float",
+    fields.Boolean: "Boolean",
+    fields.DateTime: "Datetime",
+}
 
+FIELD_TYPE_FALLBACK = "Object"
+
+
+def _get_field_attr(field, attr, default=None):
+    # Try to retrieve the attribute from the custom field metadata first.
+    if attr in field.metadata:
+        return field.metadata[attr]
+
+    if hasattr(field, attr):
+        return getattr(field, attr)
+
+    return default
+
+
+def _get_reqschema_fields(schema):
     fields_meta = {}
 
     for name, field in schema.fields.items():
         if not field.dump_only:
             field_meta = {
-                "type": type_mapping.get(field.__class__, type_fallback),
-                "required": field.required,
-                "default": field.load_default,
+                "required": _get_field_attr(field, "required", False),
+                "default": _get_field_attr(field, "load_default"),
+                "many": _get_field_attr(field, "many", False),
+                "type": _get_field_attr(
+                    field,
+                    "type",
+                    FIELD_TYPE_MAPPING.get(field.__class__, FIELD_TYPE_FALLBACK),
+                ),
             }
 
             if schema.partial is True or (
@@ -131,17 +148,14 @@ def _get_reqschema_fields(schema):
                 field_meta["required"] = False
 
             if isinstance(field, fields.Pluck):
-                field_meta["many"] = field.many
-                field_meta["type"] = type_mapping.get(
-                    field.schema.fields[field.field_name].__class__, type_fallback
+                field_meta["type"] = FIELD_TYPE_MAPPING.get(
+                    field.schema.fields[field.field_name].__class__, FIELD_TYPE_FALLBACK
                 )
-
             elif isinstance(field, fields.Nested):
-                field_meta["many"] = field.many
-                field_meta["nested"] = _get_reqschema_fields(field.schema)
                 # For nested types, we only care about the default value in the
                 # innermost schema.
-                field_meta["default"] = missing
+                field_meta["default"] = MISSING
+                field_meta["nested"] = _get_reqschema_fields(field.schema)
 
             fields_meta[name] = field_meta
 

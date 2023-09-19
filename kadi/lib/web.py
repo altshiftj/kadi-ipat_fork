@@ -440,9 +440,10 @@ def paginated(page_max=None, per_page_max=100):
     """Decorator to parse paginated query parameters.
 
     Convenience decorator to get and parse the query parameters ``"page"`` and
-    ``"per_page"`` from the current request. The former defaults to 1 while the latter
-    defaults to 10 if no valid integer values were found. Both parameters will be
-    injected into the decorated function as keyword arguments ``page`` and ``per_page``.
+    ``"per_page"`` from the current request. The former defaults to ``1`` while the
+    latter defaults to ``10`` if no valid integer values were found. Both parameters
+    will be injected into the decorated function as keyword arguments ``page`` and
+    ``per_page``.
 
     The query parameters are also used when generating the API documentation.
 

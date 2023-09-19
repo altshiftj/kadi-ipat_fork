@@ -22,8 +22,8 @@ def create_misc_storage(max_size=None):
     """Create a local storage that can be used for miscellaneous uploads.
 
     Will use the local path set in ``MISC_UPLOADS_PATH`` in the application's
-    configuration as root directory for the storage and two directories of length 2 for
-    all generated file paths via :meth:`.LocalStorage.create_filepath`.
+    configuration as root directory for the storage and two directories of length ``2``
+    for all generated file paths via :meth:`.LocalStorage.create_filepath`.
 
     :param max_size: (optional) See :class:`.BaseStorage`.
     :return: The storage.

@@ -26,8 +26,8 @@ from kadi.modules.accounts.models import ShibIdentity
 class ShibProvider(BaseProvider):
     """Shibboleth authentication provider.
 
-    Currently tested with the official "Shibboleth Service Provider 3" in combination
-    with the Apache web server using "mod_shib".
+    Currently tested with the official *Shibboleth Service Provider 3* in combination
+    with the Apache web server using *mod_shib*.
     """
 
     class Meta:

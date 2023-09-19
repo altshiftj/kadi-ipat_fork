@@ -129,19 +129,19 @@ class Collection(
     identifier = db.Column(db.Text, index=True, unique=True, nullable=False)
     """The unique identifier of the collection.
 
-    Restricted to a maximum length of 50 characters.
+    Restricted to a maximum length of ``50`` characters.
     """
 
     title = db.Column(db.Text, nullable=False)
     """The title of the collection.
 
-    Restricted to a maximum length of 150 characters.
+    Restricted to a maximum length of ``150`` characters.
     """
 
     description = db.Column(db.Text, nullable=False)
     """The description of the collection.
 
-    Restricted to a maximum length of 50_000 characters.
+    Restricted to a maximum length of ``50_000`` characters.
     """
 
     plain_description = db.Column(db.Text, nullable=False)

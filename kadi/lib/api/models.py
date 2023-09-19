@@ -79,7 +79,7 @@ class PersonalToken(SimpleReprMixin, AccessTokenMixin, db.Model):
     name = db.Column(db.Text, nullable=False)
     """The name of the personal token.
 
-    Restricted to a maximum length of 150 characters.
+    Restricted to a maximum length of ``150`` characters.
     """
 
     token_hash = db.Column(db.Text, index=True, nullable=False)

@@ -1060,7 +1060,7 @@ def get_record_pdf_data(record, export_filter, user):
     """Export a record as a PDF file.
 
     See :func:`get_record_export_data` for an explanation of the parameters and return
-        value.
+    value.
     """
     pdf = RecordPDF(record, export_filter=export_filter, user=user)
 
@@ -1075,7 +1075,7 @@ def get_record_qr_data(record):
     """Export a record as a QR code in PNG format.
 
     See :func:`get_record_export_data` for an explanation of the parameters and return
-        value.
+    value.
     """
     image = qrcode.make(url_for("records.view_record", id=record.id))
 
@@ -1089,7 +1089,8 @@ def get_record_qr_data(record):
 def get_record_rdf_data(record, export_filter, user):
     """Export a record as an RDF graph in Turtle format.
 
-    See :func:`get_export_data` for an explanation of the parameters and return value.
+    See :func:`get_record_export_data` for an explanation of the parameters and return
+    value.
     """
     rdf_graph = RecordRDFGraph(record, export_filter=export_filter, user=user)
 

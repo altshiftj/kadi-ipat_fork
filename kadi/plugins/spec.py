@@ -439,7 +439,7 @@ def kadi_get_terms(query, page, per_page):
     ``None``.
 
     :param query: The search query, which may be an empty string.
-    :param page: The current result page used for pagination, starting at 1.
+    :param page: The current result page used for pagination, starting at ``1``.
     :param per_page: The number of results per page used for pagination.
     """
 

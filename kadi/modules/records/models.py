@@ -139,25 +139,25 @@ class Record(
     identifier = db.Column(db.Text, index=True, unique=True, nullable=False)
     """The unique identifier of the record.
 
-    Restricted to a maximum length of 50 characters.
+    Restricted to a maximum length of ``50`` characters.
     """
 
     title = db.Column(db.Text, nullable=False)
     """The title of the record.
 
-    Restricted to a maximum length of 150 characters.
+    Restricted to a maximum length of ``150`` characters.
     """
 
     type = db.Column(db.Text, nullable=True)
     """The optional type of the record.
 
-    Restricted to a maximum length of 50 characters.
+    Restricted to a maximum length of ``50`` characters.
     """
 
     description = db.Column(db.Text, nullable=False)
     """The description of the record.
 
-    Restricted to a maximum length of 50_000 characters.
+    Restricted to a maximum length of ``50_000`` characters.
     """
 
     plain_description = db.Column(db.Text, nullable=False)
@@ -348,13 +348,13 @@ class RecordLink(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     name = db.Column(db.Text, nullable=False)
     """The name of the link.
 
-    Restricted to a maximum length of 150 characters.
+    Restricted to a maximum length of ``150`` characters.
     """
 
     term = db.Column(db.Text, nullable=True)
     """An optional IRI of an existing term that the link should represent.
 
-    Restricted to a maximum length of 2_048 characters.
+    Restricted to a maximum length of ``2_048`` characters.
     """
 
     record_from_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
@@ -460,31 +460,31 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     name = db.Column(db.Text, nullable=False)
     """The name of the file.
 
-    Restricted to a maximum length of 256 characters.
+    Restricted to a maximum length of ``256`` characters.
     """
 
     description = db.Column(db.Text, nullable=False)
     """The description of the file.
 
-    Restricted to a maximum length of 50_000 characters.
+    Restricted to a maximum length of ``50_000`` characters.
     """
 
     size = db.Column(db.BigInteger, nullable=False)
     """The size of the file in bytes.
 
-    Must be a value >= 0.
+    Must be a value greater than or equal to ``0``.
     """
 
     checksum = db.Column(db.Text, nullable=True)
     """MD5 checksum to verify the integrity of the file's content.
 
-    Restricted to a maximum length of 256 characters.
+    Restricted to a maximum length of ``256`` characters.
     """
 
     mimetype = db.Column(db.Text, nullable=False)
     """Regular MIME type of the file, possibly user-provided.
 
-    Restricted to a maximum length of 256 characters.
+    Restricted to a maximum length of ``256`` characters.
     """
 
     magic_mimetype = db.Column(db.Text, nullable=True)
@@ -638,43 +638,43 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     name = db.Column(db.Text, nullable=False)
     """The name of the upload.
 
-    Restricted to a maximum length of 256 characters.
+    Restricted to a maximum length of ``256`` characters.
     """
 
     description = db.Column(db.Text, nullable=False)
     """The description of the upload.
 
-    Restricted to a maximum length of 50_000 characters.
+    Restricted to a maximum length of ``50_000`` characters.
     """
 
     chunk_count = db.Column(db.Integer, nullable=False)
     """Number of chunks an upload is split into, if applicable.
 
-    Must be a value >= 1.
+    Must be a value greater than or equal to ``1``.
     """
 
     size = db.Column(db.BigInteger, nullable=False)
     """The total size of the upload in bytes.
 
-    Must be a value >= 0.
+    Must be a value greater than or equal to ``0``.
     """
 
     checksum = db.Column(db.Text, nullable=True)
     """Optional MD5 checksum that can be provided to verify the integrity of the upload.
 
-    Restricted to a maximum length of 256 characters.
+    Restricted to a maximum length of ``256`` characters.
     """
 
     calculated_checksum = db.Column(db.Text, nullable=True)
     """Actual MD5 checksum that may be automatically calculated during the upload.
 
-    Restricted to a maximum length of 256 characters.
+    Restricted to a maximum length of ``256`` characters.
     """
 
     mimetype = db.Column(db.Text, nullable=False)
     """MIME type of the upload, possibly user-provided.
 
-    Restricted to a maximum length of 256 characters.
+    Restricted to a maximum length of ``256`` characters.
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
@@ -829,13 +829,13 @@ class Chunk(SimpleReprMixin, db.Model):
     index = db.Column(db.Integer, nullable=False)
     """The index of the chunk inside its upload.
 
-    Must be a value >= 0.
+    Must be a value greater than or equal to ``0``.
     """
 
     size = db.Column(db.Integer, nullable=False)
     """The size of the chunk in bytes.
 
-    Must be a value >= 0.
+    Must be a value greater than or equal to ``0``.
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
@@ -946,19 +946,19 @@ class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
     name = db.Column(db.Text, nullable=False)
     """The name of the temporary file.
 
-    Restricted to a maximum length of 256 characters.
+    Restricted to a maximum length of ``256`` characters.
     """
 
     size = db.Column(db.BigInteger, nullable=False)
     """The size of the temporary file in bytes.
 
-    Must be a value >= 0.
+    Must be a value greater than or equal to ``0``.
     """
 
     mimetype = db.Column(db.Text, nullable=False)
     """MIME type of the temporary file.
 
-    Restricted to a maximum length of 256 characters.
+    Restricted to a maximum length of ``256`` characters.
     """
 
     state = db.Column(db.Text, index=True, nullable=False)

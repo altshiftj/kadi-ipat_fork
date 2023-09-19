@@ -35,8 +35,10 @@ class AuthorizationCodeGrant(_AuthorizationCodeGrant):
     """OAuth2 authorization code grant."""
 
     TOKEN_ENDPOINT_AUTH_METHODS = [const.OAUTH_TOKEN_ENDPOINT_AUTH_METHOD]
+    """Allowed authentication methods for the token endpoint."""
 
     def save_authorization_code(self, code, request):
+        """Save an OAuth2 authorization code in the database."""
         oauth2_server_client = request.client
 
         # We currently always use the scope that was defined during client registration.
@@ -60,6 +62,7 @@ class AuthorizationCodeGrant(_AuthorizationCodeGrant):
         return oauth2_auth_code
 
     def query_authorization_code(self, code, client):
+        """Retrieve an existing OAuth2 authorization code."""
         oauth2_auth_code = client.oauth2_server_auth_codes.filter_by(code=code).first()
 
         if oauth2_auth_code is None or oauth2_auth_code.is_expired():
@@ -68,10 +71,12 @@ class AuthorizationCodeGrant(_AuthorizationCodeGrant):
         return oauth2_auth_code
 
     def delete_authorization_code(self, authorization_code):
+        """Delete an existing OAuth2 authorization code."""
         db.session.delete(authorization_code)
         db.session.commit()
 
     def authenticate_user(self, authorization_code):
+        """Authenticate a user related to an OAuth2 authorization code."""
         return authorization_code.user
 
 
@@ -79,16 +84,18 @@ class RefreshTokenGrant(_RefreshTokenGrant):
     """OAuth2 refresh token grant."""
 
     TOKEN_ENDPOINT_AUTH_METHODS = [const.OAUTH_TOKEN_ENDPOINT_AUTH_METHOD]
+    """Allowed authentication methods for the token endpoint."""
 
     # Always issue a new refresh token in the token response.
     INCLUDE_NEW_REFRESH_TOKEN = True
 
     def authenticate_refresh_token(self, refresh_token):
+        """Retrieve an existing OAuth2 server token based on a refresh token."""
         oauth2_server_token = OAuth2ServerToken.get_by_refresh_token(refresh_token)
 
         # If the scope of the retrieved server token does not match the scope of the
         # client anymore, we simply remove it, so the OAuth flow has to be restarted. In
-        # the future, we could consider allowing narrower scopes.
+        # the future, we could consider allowing narrower scope.
         if (
             oauth2_server_token is not None
             and oauth2_server_token.scope != oauth2_server_token.client.scope
@@ -101,11 +108,14 @@ class RefreshTokenGrant(_RefreshTokenGrant):
         return oauth2_server_token
 
     def revoke_old_credential(self, refresh_token):
-        # There is no need to revoke anything here, as currently old server tokens will
-        # be removed anyways by the authorization server whenever a new one is issued.
-        pass
+        """Revoke an old OAuth2 server token."""
+
+        # There is no need to do anything here, as currently old server tokens will be
+        # removed anyways by the authorization server implementation whenever a new one
+        # is issued.
 
     def authenticate_user(self, refresh_token):
+        """Authenticate a user related to an OAuth2 server token."""
         return refresh_token.user
 
 
@@ -113,8 +123,11 @@ class RevocationEndpoint(_RevocationEndpoint):
     """OAuth2 token revocation endpoint."""
 
     CLIENT_AUTH_METHODS = [const.OAUTH_TOKEN_ENDPOINT_AUTH_METHOD]
+    """Allowed authentication methods for the revocation endpoint."""
 
     def query_token(self, token_string, token_type_hint):
+        """Retrieve an existing OAuth2 server token."""
+
         # If a token hint was provided, directly return the result. Note that the
         # returned token will automatically be checked for the correct client ID after
         # returning, so there is no need to do it here.
@@ -137,6 +150,10 @@ class RevocationEndpoint(_RevocationEndpoint):
         return oauth2_server_token
 
     def revoke_token(self, token, request):
+        """Revoke an existing OAuth2 server token."""
+
+        # We simply delete the token here, since even if revoking it, it would be
+        # deleted anyways once another token is issued.
         db.session.delete(token)
         db.session.commit()
 

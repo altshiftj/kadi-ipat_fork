@@ -96,7 +96,9 @@ class RecordSchema(KadiSchema):
         validate=OneOf(Record.Meta.check_constraints["visibility"]["values"])
     )
 
-    extras = fields.Method("_serialize_extras", deserialize="_deserialize_extras")
+    extras = fields.Method(
+        "_serialize_extras", deserialize="_deserialize_extras", metadata={"many": True}
+    )
 
     tags = CustomPluck(TagSchema, "name", many=True)
 
