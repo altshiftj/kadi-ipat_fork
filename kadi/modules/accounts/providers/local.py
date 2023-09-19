@@ -15,6 +15,7 @@ from flask_babel import lazy_gettext as _l
 
 import kadi.lib.constants as const
 from .core import BaseProvider
+from kadi.ext.db import db
 from kadi.modules.accounts.models import LocalIdentity
 
 
@@ -120,6 +121,8 @@ class LocalProvider(BaseProvider):
     def authenticate(cls, *, username, password, **kwargs):
         """Authenticate a local user.
 
+        Note that this function may issue a database commit.
+
         :param username: The user's unique name to search in the local database.
         :param password: The user's password to call
             :meth:`.LocalIdentity.check_password` with.
@@ -134,6 +137,8 @@ class LocalProvider(BaseProvider):
         identity = LocalIdentity.query.filter_by(username=username).first()
 
         if identity and identity.check_password(password):
+            # Persist the potentially updated password hash.
+            db.session.commit()
             return cls.UserInfo(True, identity)
 
         return cls.UserInfo(False)

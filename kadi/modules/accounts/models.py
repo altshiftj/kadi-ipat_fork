@@ -515,11 +515,21 @@ class LocalIdentity(Identity):
         """Check if an identity's password matches the given password.
 
         The given password will be hashed and checked against the stored password hash.
+        Note that if the current password hash does not match the hash method used by
+        :meth:`set_password`, the password hash will be updated accordingly.
 
         :param password: The password to check.
         :return: True if the passwords match, False otherwise.
         """
-        return check_password_hash(self.password_hash, password)
+        if check_password_hash(self.password_hash, password):
+            method = self.password_hash.split("$", 1)[0]
+
+            if not method.startswith("scrypt:"):
+                self.set_password(password)
+
+            return True
+
+        return False
 
     def get_email_confirmation_token(self, email=None, expires_in=const.ONE_HOUR):
         """Create a new JSON web token of type ``"email_confirmation"``.
