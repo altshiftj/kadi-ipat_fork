@@ -188,9 +188,11 @@ class DynamicSelectField(CustomFieldMixin, _SelectField):
     """Custom select field for dynamically generated selections.
 
     Note that this field automatically replaces empty strings in the form data with its
-    default value (``None``) instead of trying to coerce them. In addition, the instance
-    variable ``initial`` can be used to set an initial value to prefill the selection
-    with.
+    default value (``None``) instead of trying to coerce them.
+
+    In addition, the instance variable ``initial`` can be used to specify an initial
+    value to prefill the selection with by setting it to a tuple containing the actual
+    value and a corresponding text to be displayed within the selection.
     """
 
     def __init__(self, *args, **kwargs):
@@ -221,8 +223,8 @@ class DynamicSelectField(CustomFieldMixin, _SelectField):
 class DynamicMultiSelectField(CustomFieldMixin, SelectMultipleField):
     """Custom multi select field for dynamically generated selections.
 
-    The instance variable ``initial`` can be used to set initial values to prefill the
-    selection with.
+    The instance variable ``initial`` can be used to set a list of initial values to
+    prefill the selection with. See also :class:`DynamicSelectField`.
     """
 
     def __init__(self, *args, **kwargs):

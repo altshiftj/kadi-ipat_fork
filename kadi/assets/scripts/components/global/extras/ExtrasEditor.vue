@@ -253,7 +253,7 @@ export default {
     },
     showTermSearch(extra) {
       this.currentExtra = extra;
-      this.$refs.termSearch.showModal();
+      this.$refs.termSearch.showDialog(extra.key.value || '');
     },
     selectTerm(term) {
       this.currentExtra.term.value = term;

@@ -23,11 +23,14 @@
           </button>
         </div>
         <div class="modal-body">
+          <div class="input-group input-group-sm mb-3">
+            <input id="query-input" class="form-control" :placeholder="$t('Search for terms')" v-model.trim="query">
+            <clear-button input-id="query-input" :input="query" @clear-input="query = ''"></clear-button>
+          </div>
           <dynamic-pagination :endpoint="endpoint"
                               :placeholder="$t('No terms.')"
-                              :filter-placeholder="$t('Filter terms')"
                               :per-page="5"
-                              :enable-filter="true"
+                              :args="{query}"
                               v-if="initialized">
             <template #default="props">
               <div v-if="props.total > 0">
@@ -65,6 +68,7 @@
 export default {
   data() {
     return {
+      query: '',
       initialized: false,
     };
   },
@@ -72,7 +76,8 @@ export default {
     endpoint: String,
   },
   methods: {
-    showModal() {
+    showDialog(initialQuery = '') {
+      this.query = initialQuery;
       this.initialized = true;
       $(this.$refs.modalDialog).modal();
     },

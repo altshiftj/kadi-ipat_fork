@@ -58,13 +58,13 @@ def get_notifications():
 @login_required
 @internal
 @paginated
-@qparam("filter", parse=strip)
+@qparam("query", parse=strip)
 def get_terms(page, per_page, qparams):
     """Search for term IRIs provided by a plugin."""
     if not has_capabilities("term_search"):
         return json_error_response(404)
 
-    total, items = _get_terms(qparams["filter"], page, per_page)
+    total, items = _get_terms(qparams["query"], page, per_page)
     return json_response(
         200, {"items": items, **create_pagination_data(total, page, per_page)}
     )

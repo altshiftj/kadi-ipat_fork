@@ -438,7 +438,10 @@ def edit_record_link(record_id, link_id):
         record=record,
         record_link=record_link,
         form=form,
-        js_context={"term_field": form.term.to_dict()},
+        js_context={
+            "name_field": form.name.to_dict(),
+            "term_field": form.term.to_dict(),
+        },
     )
 
 

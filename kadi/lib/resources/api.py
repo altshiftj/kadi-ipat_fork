@@ -217,8 +217,8 @@ def get_selected_resources(
 ):
     """Convenience function to search resources for use in dynamic selections.
 
-    For ease of use in API endpoints. Used in conjunction with "Select2" to search
-    resources via dyamic selection fields. Only the resources the given user has read
+    For ease of use in API endpoints. Used in conjunction with *Select2* to search
+    resources via dynamic select fields. Only the resources the given user has read
     permission for are returned.
 
     :param model: The resource model to search, one of :class:`.Record`,
