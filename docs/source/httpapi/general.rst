@@ -10,18 +10,19 @@ requests to the different endpoints the API provides.
 .. tip::
     In parallel to the API itself, a Python wrapper library called `kadi-apy
     <https://kadi-apy.readthedocs.io/en/stable>`__ is also under development, which can
-    be used as an alternative to using the API directly.
+    be used as a higher-level alternative to using the API directly.
 
 Using the API
 -------------
 
 All API endpoints start with the ``/api`` prefix, e.g.
 ``http://kadi4mat.example.edu/api``. This prefix can optionally be followed by a
-version, e.g. ``/api/v1`` (see the next section for possible version values). This way,
-an explicit API version to use can be specified, which may be useful to ensure that
-applications or scripts that make use of the API do not break in case backwards
-incompatible changes to the API are introduced. When omitting the explicit version, the
-latest (in development) version will always be used by default.
+version, e.g. ``/api/v1`` (see the :ref:`Endpoints <httpapi-endpoints>` section for
+possible version values). This way, an explicit API version to use can be specified,
+which may be useful to ensure that applications or scripts that make use of the API do
+not break in case backwards incompatible changes to the API are introduced. When
+omitting the explicit version, the latest (in development) version will always be used
+by default.
 
 Using the API requires a suitable client that can send HTTP requests. Some examples
 include simple command line tools such as `curl <https://curl.se>`__, graphical tools
@@ -91,9 +92,9 @@ following endpoints can be used to perform the OAuth2 authorization flow:
 
 .. http:get:: /oauth/authorize
 
-    Ask a user to grant access to your registered application, based on its scopes. The
-    user may need to log in to Kadi4Mat first. If granted, a new authorization code for
-    use in the authorization code grant type will be returned in the redirect using the
+    Ask a user to grant access to your registered application. The user may need to log
+    in to Kadi4Mat first. If granted, a new authorization code for use in the
+    ``authorization_code`` grant type will be returned in the redirect using the
     ``code`` query parameter. Optionally, the query parameters will also include the
     ``state`` value.
 
@@ -116,11 +117,13 @@ following endpoints can be used to perform the OAuth2 authorization flow:
 
     Exchange an authorization code for an access token (when using the
     ``authorization_code`` grant type) or request a new access token using a refresh
-    token (when using the ``refresh_token`` grant type). In both cases, the response
-    will always include a new refresh token, which must be used for the next refresh
-    request. Before that, refresh tokens do not currently expire. Note that scope
-    information is only included if at least one scope was selected when creating the
-    application.
+    token (when using the ``refresh_token`` grant type). The returned access token will
+    always be valid for **one hour**. Note that scope information is only returned if at
+    least one scope was selected when creating the application.
+
+    Independent of grant type, the response will also include a new refresh token, which
+    must be used for the next refresh request when using the ``refresh_token`` grant
+    type. Until performing such a request, refresh tokens currently won't expire.
 
     **Request form data** (*Encoding:* ``application/x-www-form-urlencoded``)
 
@@ -147,7 +150,7 @@ endpoint:
     **Request form data** (*Encoding:* ``application/x-www-form-urlencoded``)
 
     * **token** - The token that should be revoked. May either be an access token or
-      refresh token. Note that the entire access/refresh token pair will be removed,
+      refresh token. Note that the entire access/refresh token pair will be revoked,
       independent of the given token type.
     * **client_id** - The client ID that was generated when registering the application.
     * **client_secret** - The client secret that was generated when registering the
