@@ -89,8 +89,8 @@ export default {
       material: null,
       distance: 0,
       loading: true,
-      error: '',
       forceLoad: false,
+      error: '',
     };
   },
   props: {
@@ -100,13 +100,13 @@ export default {
     maxFileSize: Number,
   },
   methods: {
+    toggleWireframe() {
+      this.material.wireframe = !this.material.wireframe;
+    },
     resetView() {
       this.controls.reset();
       this.camera.position.set(0, 0, this.distance);
       this.camera.updateProjectionMatrix();
-    },
-    toggleWireframe() {
-      this.material.wireframe = !this.material.wireframe;
     },
     toggleFullscreen() {
       kadi.utils.toggleFullscreen(this.$refs.container);
@@ -146,7 +146,7 @@ export default {
       this.scene.add(this.camera);
 
       this.controls = new TrackballControls(this.camera, this.renderer.domElement);
-      this.controls.rotateSpeed = 2;
+      this.controls.staticMoving = true;
 
       let object = null;
 
@@ -195,7 +195,6 @@ export default {
       window.addEventListener('resize', this.resizeView);
     },
     onError(error) {
-      this.loading = false;
       this.error = $t('Error loading model.');
       console.error(error);
     },

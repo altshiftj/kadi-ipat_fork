@@ -8,6 +8,7 @@
   using an existing terminology service.
 * Added a new first-party plugin `tib_ts` which integrates the term IRI search
   provided by the TIB terminology service.
+* Added a preview for VTP files as used within VTK.
 
 **Changes**
 

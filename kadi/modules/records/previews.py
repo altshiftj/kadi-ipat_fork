@@ -69,6 +69,10 @@ STL_MIMETYPES = [
     "model/x.stl-ascii",
     "model/x.stl-binary",
 ]
+VTP_MIMETYPES = [
+    const.MIMETYPE_BINARY,
+    const.MIMETYPE_XML,
+]
 XYZ_MIMETYPE = "chemical/x-xyz"
 
 # Maximum amount of entries for archive-like previews.
@@ -191,6 +195,11 @@ def get_builtin_preview_data(file):
     # Video preview, which just returns the download link of the file.
     if file.magic_mimetype == "video/mp4":
         return "video", download_url
+
+    # VTP preview, which just returns the download link of the file. As there are no
+    # standardized MIME types, we have to partially rely on the file name.
+    if file.magic_mimetype in VTP_MIMETYPES and file.name.endswith(".vtp"):
+        return "vtp", download_url
 
     # Workflow preview, which just returns the download link of the file.
     if file.magic_mimetype == const.MIMETYPE_FLOW:

@@ -14,12 +14,14 @@
 
 import ExcelViewer from 'scripts/components/lib/previews/ExcelViewer.vue';
 import ModelViewer from 'scripts/components/lib/previews/ModelViewer.vue';
+import VtpViewer from 'scripts/components/lib/previews/VtpViewer.vue';
 import WorkflowEditor from 'scripts/components/lib/workflows/WorkflowEditor.vue';
 
 kadi.base.newVue({
   components: {
     ExcelViewer,
     ModelViewer,
+    VtpViewer,
     WorkflowEditor,
   },
   data: {

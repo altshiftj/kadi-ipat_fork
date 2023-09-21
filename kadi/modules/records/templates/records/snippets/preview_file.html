@@ -63,6 +63,10 @@
 <div v-if="previewData.type === 'video'">
   <video class="w-100" preload="metadata" controls :src="previewData.data"></video>
 </div>
+<div v-if="previewData.type === 'vtp'">
+  <vtp-viewer :url="previewData.data" :file-size="{{ file.size }}" :max-file-size="{{ config['PREVIEW_MAX_SIZE'] }}">
+  </vtp-viewer>
+</div>
 <div v-if="previewData.type === 'workflow'">
   <workflow-editor :workflow-url="previewData.data" :editable="false"></workflow-editor>
 </div>
