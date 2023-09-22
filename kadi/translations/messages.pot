@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-09-18 15:53+0200\n"
+"POT-Creation-Date: 2023-09-22 09:41+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1407,6 +1407,9 @@ msgstr ""
 msgid "Only consider explicit permissions"
 msgstr ""
 
+msgid "Only consider groups with membership"
+msgstr ""
+
 msgid "Optional license of a record."
 msgstr ""
 
@@ -1621,7 +1624,7 @@ msgstr ""
 msgid "Resource restored successfully."
 msgstr ""
 
-msgid "Resource types to be shown on the home page in the \"Latest Updates\" section with corresponding filters. Note that only groups with membership are shown."
+msgid "Resource types and corresponding filters to be shown on the home page in the \"Latest Updates\" section."
 msgstr ""
 
 msgid "Resources"
@@ -1746,9 +1749,6 @@ msgid "Show broadcast message publicly"
 msgstr ""
 
 msgid "Show email address on profile"
-msgstr ""
-
-msgid "Show only groups with membership"
 msgstr ""
 
 msgid "Show the broadcast message to unauthenticated users as well."

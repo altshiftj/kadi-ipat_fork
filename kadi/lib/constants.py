@@ -324,8 +324,20 @@ USER_CONFIG_HOME_LAYOUT = "HOME_LAYOUT"
 
 # Default values for user-specific config items.
 USER_CONFIG_HOME_LAYOUT_DEFAULT = [
-    {"resource": "record", "visibility": "all", "creator": "any", "max_items": 6},
-    {"resource": "collection", "visibility": "all", "creator": "any", "max_items": 4},
+    {
+        "resource": "record",
+        "max_items": 6,
+        "creator": "any",
+        "visibility": "all",
+        "explicit_permissions": False,
+    },
+    {
+        "resource": "collection",
+        "max_items": 4,
+        "creator": "any",
+        "visibility": "all",
+        "explicit_permissions": False,
+    },
 ]
 
 

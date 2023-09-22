@@ -25,7 +25,8 @@
       </div>
       <div v-else>
         <div class="toolbar ml-1" v-if="!loading">
-          <div class="input-group input-group-sm d-lg-inline-flex w-auto mr-2 mb-2 mb-lg-0 mt-1">
+          <div class="input-group input-group-sm d-lg-inline-flex w-auto mr-2 mb-2 mb-lg-0 mt-1"
+               v-if="colorByOptions.length > 1">
             <div class="input-group-prepend">
               <span class="input-group-text">{{ $t('Field data') }}</span>
             </div>

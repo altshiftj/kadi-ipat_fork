@@ -25,7 +25,6 @@ from kadi.lib.tags.models import Tag
 from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
-from kadi.modules.groups.utils import get_user_groups
 from kadi.modules.records.models import Record
 
 
@@ -195,35 +194,44 @@ def get_resource_searches(user=None):
 
 
 def _get_resource_data(resource_config, user):
-    resource_type = resource_config["resource"]
-    resource_type_meta = const.RESOURCE_TYPES[resource_type]
+    resource_type = resource_config.get("resource")
+    max_items = resource_config.get("max_items", 0)
 
+    if resource_type not in const.RESOURCE_TYPES or not max_items:
+        return None
+
+    resource_type_meta = const.RESOURCE_TYPES[resource_type]
     model = get_class_by_name(resource_type_meta["model"])
     schema = get_class_by_name(resource_type_meta["schema"])
 
     endpoint_args = {}
 
-    if resource_config["creator"] == "any":
-        # Only include groups with membership in this case.
+    explicit_permissions = resource_config.get("explicit_permissions", False)
+
+    if explicit_permissions:
         if resource_type == "group":
-            resources_query = get_user_groups(user)
-            endpoint_args["member_only"] = True
+            endpoint_args["member_only"] = "true"
         else:
-            resources_query = get_permitted_objects(user, "read", resource_type)
+            endpoint_args["explicit_permissions"] = "true"
+
+    if resource_config.get("creator", "any") == "any":
+        resources_query = get_permitted_objects(
+            user, "read", resource_type, check_defaults=not explicit_permissions
+        )
     else:
         resources_query = model.query.filter(model.user_id == user.id)
         endpoint_args["user"] = user.id
 
-    if resource_config["visibility"] != "all":
-        resources_query = resources_query.filter(
-            model.visibility == resource_config["visibility"]
-        )
-        endpoint_args["visibility"] = resource_config["visibility"]
+    visibility = resource_config.get("visibility", "all")
+
+    if visibility != "all":
+        resources_query = resources_query.filter(model.visibility == visibility)
+        endpoint_args["visibility"] = visibility
 
     resources = (
         resources_query.filter(model.state == const.MODEL_STATE_ACTIVE)
         .order_by(model.last_modified.desc())
-        .limit(resource_config["max_items"])
+        .limit(max_items)
         .all()
     )
 

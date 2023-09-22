@@ -22,37 +22,63 @@
                :class="{'mb-2': index < currentLayout.length - 1}"
                v-for="(resourceConfig, index) in currentLayout"
                :key="resourceConfig.resource">
-            <div class="pb-2">
-              <button class="btn btn-sm btn-light disabled sort-handle" type="button">
-                <i class="fa-solid fa-bars"></i>
-              </button>
-              <strong class="ml-1">{{ resourceTypes[resourceConfig.resource] }}</strong>
+            <div class="form-row">
+              <div class="col-sm-6 mb-2 mb-sm-0">
+                <button type="button" class="btn btn-sm btn-light disabled sort-handle">
+                  <i class="fa-solid fa-bars"></i>
+                </button>
+                <strong class="ml-1">{{ resourceTypes[resourceConfig.resource] }}</strong>
+              </div>
+              <div class="col-sm-6 d-sm-flex justify-content-end">
+                <small>
+                  {{ $t('Maximum amount of resources:') }} {{ resourceConfig.max_items }}
+                  <range-slider :max="10"
+                                :step="2"
+                                :initial-value="resourceConfig.max_items"
+                                @input="resourceConfig.max_items = $event">
+                  </range-slider>
+                </small>
+              </div>
             </div>
+            <hr class="mt-1 mb-2">
             <div class="form-row">
               <div class="col-md-4 mb-2 mb-md-0">
-                {{ $t('Visibility') }}
-                <select class="custom-select custom-select-sm" v-model="resourceConfig.visibility">
-                  <option v-for="visibility in visibilityTypes" :key="visibility.key" :value="visibility.key">
-                    {{ visibility.title }}
-                  </option>
-                </select>
+                <div class="input-group input-group-sm">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text">{{ $t('Creator') }}</span>
+                  </div>
+                  <select class="custom-select" v-model="resourceConfig.creator">
+                    <option v-for="creator in creatorTypes" :key="creator.key" :value="creator.key">
+                      {{ creator.title }}
+                    </option>
+                  </select>
+                </div>
               </div>
               <div class="col-md-4 mb-2 mb-md-0">
-                {{ $t('Creator') }}
-                <select class="custom-select custom-select-sm" v-model="resourceConfig.creator">
-                  <option v-for="creator in creatorTypes" :key="creator.key" :value="creator.key">
-                    {{ creator.title }}
-                  </option>
-                </select>
+                <div class="input-group input-group-sm">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text">{{ $t('Visibility') }}</span>
+                  </div>
+                  <select class="custom-select" v-model="resourceConfig.visibility">
+                    <option v-for="visibility in visibilityTypes" :key="visibility.key" :value="visibility.key">
+                      {{ visibility.title }}
+                    </option>
+                  </select>
+                </div>
               </div>
-              <div class="col-md-4">
-                {{ $t('Maximum amount of resources:') }} {{ resourceConfig.max_items }}
-                <range-slider class="pt-1"
-                              :max="10"
-                              :step="2"
-                              :initial-value="resourceConfig.max_items"
-                              @input="resourceConfig.max_items = $event">
-                </range-slider>
+              <div class="col-md-4 d-flex align-items-center">
+                <div class="form-check">
+                  <input type="checkbox"
+                         class="form-check-input"
+                         :id="`permissions-${index}-${suffix}`"
+                         v-model="resourceConfig.explicit_permissions">
+                  <label class="form-check-label" :for="`permissions-${index}-${suffix}`">
+                    <span v-if="resourceConfig.resource === 'group'">
+                      {{ $t('Only consider groups with membership') }}
+                    </span>
+                    <span v-else>{{ $t('Only consider explicit permissions') }}</span>
+                  </label>
+                </div>
               </div>
             </div>
           </div>
@@ -79,6 +105,8 @@ export default {
   },
   data() {
     return {
+      suffix: kadi.utils.randomAlnum(), // To create unique IDs.
+      currentLayout: [],
       resourceTypes: {
         record: $t('Records'),
         collection: $t('Collections'),
@@ -95,8 +123,7 @@ export default {
         {key: 'self', title: $t('Self')},
       ],
       defaultResourceOrder: ['record', 'collection', 'template', 'group'],
-      defaultResourceConfig: {creator: 'any', visibility: 'all', max_items: 0},
-      currentLayout: [],
+      defaultResourceConfig: {max_items: 0, creator: 'any', visibility: 'all', explicit_permissions: false},
     };
   },
   props: {
@@ -113,6 +140,13 @@ export default {
 
     for (const resourceConfig of this.field.data) {
       if (!currentResourceTypes.includes(resourceConfig.resource)) {
+        // Accomodate for properties that were added later on.
+        for (const [prop, defaultValue] of Object.entries(this.defaultResourceConfig)) {
+          if (!(prop in resourceConfig)) {
+            resourceConfig[prop] = defaultValue;
+          }
+        }
+
         this.currentLayout.push(resourceConfig);
         currentResourceTypes.push(resourceConfig.resource);
       }

@@ -183,6 +183,10 @@ class ChangePasswordForm(KadiForm):
 class _HomeLayoutSchema(KadiSchema):
     resource = fields.String(required=True, validate=OneOf(list(const.RESOURCE_TYPES)))
 
+    max_items = fields.Integer(required=True, validate=Range(min=0, max=10))
+
+    creator = fields.String(required=True, validate=OneOf(["any", "self"]))
+
     visibility = fields.String(
         required=True,
         validate=OneOf(
@@ -190,9 +194,7 @@ class _HomeLayoutSchema(KadiSchema):
         ),
     )
 
-    creator = fields.String(required=True, validate=OneOf(["any", "self"]))
-
-    max_items = fields.Integer(required=True, validate=Range(min=0, max=10))
+    explicit_permissions = fields.Boolean(required=True)
 
 
 class HomeLayoutField(JSONField):
@@ -230,9 +232,8 @@ class CustomizationPreferencesForm(BaseConfigForm):
     home_layout = HomeLayoutField(
         _l("Home page layout"),
         description=_l(
-            'Resource types to be shown on the home page in the "Latest Updates"'
-            " section with corresponding filters. Note that only groups with membership"
-            " are shown."
+            "Resource types and corresponding filters to be shown on the home page in"
+            ' the "Latest Updates" section.'
         ),
     )
 

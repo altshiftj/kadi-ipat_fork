@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-09-18 15:53+0200\n"
+"POT-Creation-Date: 2023-09-22 09:41+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1419,6 +1419,9 @@ msgstr "Ein oder mehrere Redirect-URIs (einer pro Zeile), die für den Autorisie
 msgid "Only consider explicit permissions"
 msgstr "Nur explizite Zugriffsrechte berücksichtigen"
 
+msgid "Only consider groups with membership"
+msgstr "Nur Gruppen mit Mitgliedschaft berücksichtigen"
+
 msgid "Optional license of a record."
 msgstr "Optionale Lizenz eines Records."
 
@@ -1633,8 +1636,8 @@ msgstr "Ressource erfolgreich gelöscht."
 msgid "Resource restored successfully."
 msgstr "Ressource erfolgreich wiederhergestellt."
 
-msgid "Resource types to be shown on the home page in the \"Latest Updates\" section with corresponding filters. Note that only groups with membership are shown."
-msgstr "Ressourcentypen, die auf der Startseite im Abschnitt \"Neueste Updates\" angezeigt werden sollen, mit entsprechenden Filtern. Beachten Sie, dass nur Gruppen mit Mitgliedschaft angezeigt werden."
+msgid "Resource types and corresponding filters to be shown on the home page in the \"Latest Updates\" section."
+msgstr "Ressourcentypen und entsprechende Filter, die auf der Startseite im Abschnitt \"Neueste Updates\" angezeigt werden sollen."
 
 msgid "Resources"
 msgstr "Ressourcen"
@@ -1759,9 +1762,6 @@ msgstr "Broadcast-Nachricht öffentlich anzeigen"
 
 msgid "Show email address on profile"
 msgstr "E-Mail-Adresse im Profil anzeigen"
-
-msgid "Show only groups with membership"
-msgstr "Nur Gruppen mit Mitgliedschaft anzeigen"
 
 msgid "Show the broadcast message to unauthenticated users as well."
 msgstr "Die Broadcast-Nachricht auch nicht authentifizierten Benutzern anzeigen."

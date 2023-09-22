@@ -13,8 +13,8 @@
    - limitations under the License. -->
 
 <template>
-  <div class="form-row">
-    <div class="col-2 d-flex justify-content-center">{{ min }}</div>
+  <div class="row">
+    <div class="col-2">{{ min }}</div>
     <div class="col-8">
       <input type="range"
              class="w-100"
@@ -24,7 +24,7 @@
              v-model.number="value"
              @change="$emit('change', value)">
     </div>
-    <div class="col-2 d-flex justify-content-center">{{ max }}</div>
+    <div class="col-2 d-flex justify-content-end">{{ max }}</div>
   </div>
 </template>
 
