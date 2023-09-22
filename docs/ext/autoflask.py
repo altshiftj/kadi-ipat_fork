@@ -88,7 +88,7 @@ def _reqschema(fields, indent=4):
             line += " (*Required*)"
 
         if meta.get("many", False):
-            line += f" - [{meta['type']}]"
+            line += f" - Array [{meta['type']}]"
         else:
             line += f" - {meta['type']}"
 

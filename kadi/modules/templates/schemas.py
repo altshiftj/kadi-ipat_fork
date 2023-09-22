@@ -150,7 +150,7 @@ class TemplateSchema(KadiSchema):
         validate=OneOf(Template.Meta.check_constraints["type"]["values"]),
     )
 
-    data = fields.Raw(required=True, metadata={"type": "Object | [Object]"})
+    data = fields.Raw(required=True, metadata={"type": "Object | Array [Object]"})
 
     plain_description = fields.String(dump_only=True)
 
