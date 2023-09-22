@@ -38,8 +38,8 @@ export default {
       title: null,
       lastNotificationDate: null,
       currentTimeout: null,
-      baseTimeout: 5_000,
-      maxTimeout: 10_000,
+      minTimeout: 5_000,
+      maxTimeout: 30_000,
       pollTimeoutHandle: null,
     };
   },
@@ -47,77 +47,85 @@ export default {
     endpoint: String,
   },
   methods: {
-    resetTimeout() {
-      this.currentTimeout = this.baseTimeout;
+    disablePolling() {
+      window.clearTimeout(this.pollTimeoutHandle);
+      this.pollTimeoutHandle = null;
+    },
+    pollNotifications() {
+      // Clear any previous timeout, just in case.
+      this.disablePolling();
+      this.pollTimeoutHandle = window.setTimeout(this.pollNotifications, this.currentTimeout);
+
+      // Make sure we don't retrieve notifications if the current timeout has not elapsed yet.
+      if (this.lastNotificationDate === null || new Date() - this.lastNotificationDate >= this.currentTimeout) {
+        this.getNotifications(false, false);
+      }
+
+      // Slowly increase the polling timeout up to the maximum.
+      if (this.currentTimeout < this.maxTimeout) {
+        this.currentTimeout += 1_000;
+      }
     },
     getNotifications(scrollTo = false, resetTimeout = true) {
-      this.lastNotificationDate = new Date();
-
       if (resetTimeout) {
-        this.resetTimeout();
+        this.currentTimeout = this.minTimeout;
       }
+
+      this.lastNotificationDate = new Date();
 
       axios.get(this.endpoint)
         .then((response) => {
           this.notifications = response.data;
 
           const numNotifications = this.notifications.length;
-          if (scrollTo && numNotifications > 0) {
-            this.$nextTick(() => kadi.utils.scrollIntoView(this.$el, 'bottom'));
-          }
 
           if (numNotifications > 0) {
             document.title = `(${numNotifications}) ${this.title}`;
+
+            if (scrollTo) {
+              this.$nextTick(() => kadi.utils.scrollIntoView(this.$el, 'bottom'));
+            }
+
+            // Start polling again if currently not the case.
+            if (!this.pollTimeoutHandle) {
+              this.pollNotifications();
+            }
           } else {
             document.title = this.title;
+            // If no notifications were retrieved, stop polling for the time being.
+            this.disablePolling();
           }
         });
     },
-    beforeUnload() {
-      window.clearTimeout(this.pollTimeoutHandle);
+    onBlur() {
+      // Stop polling if the window is not in focus.
+      this.disablePolling();
+    },
+    onFocus() {
+      this.currentTimeout = this.minTimeout;
+      // Start polling again if the window is back in focus.
+      this.pollNotifications();
+    },
+    onBeforeUnload() {
+      this.disablePolling();
     },
   },
   mounted() {
     this.title = document.title;
-    this.resetTimeout();
-
-    // Setup basic notification polling. If possible in the future, this should ideally be replaced using some kind of
-    // bidirectional communication.
-    const pollNotifications = () => {
-      this.pollTimeoutHandle = window.setTimeout(pollNotifications, this.currentTimeout);
-
-      // Slowly increase the polling timeout up to the maximum.
-      if (this.currentTimeout < this.maxTimeout) {
-        this.currentTimeout += 1_000;
-      }
-
-      // Only actually retrieve the notifications if at least the time of the base notification timeout has passed since
-      // the last retrieval.
-      if (this.lastNotificationDate === null || new Date() - this.lastNotificationDate >= this.baseTimeout) {
-        this.getNotifications(false, false);
-      }
-    };
-
-    // Do not poll the notifications at all when the window is not in focus.
-    window.addEventListener('blur', () => {
-      window.clearTimeout(this.pollTimeoutHandle);
-    });
-    // Reset the timeout and start polling for notifications again when the window is in focus.
-    window.addEventListener('focus', () => {
-      // Also clear any previous timeout again, just in case.
-      window.clearTimeout(this.pollTimeoutHandle);
-      this.resetTimeout();
-      pollNotifications();
-    });
+    this.currentTimeout = this.minTimeout;
 
     if (document.hasFocus()) {
-      pollNotifications();
+      this.pollNotifications();
     }
 
-    window.addEventListener('beforeunload', this.beforeUnload);
+    window.addEventListener('blur', this.onBlur);
+    window.addEventListener('focus', this.onFocus);
+    window.addEventListener('beforeunload', this.onBeforeUnload);
   },
   beforeDestroy() {
-    window.removeEventListener('beforeunload', this.beforeUnload);
+    window.removeEventListener('blur', this.onBlur);
+    window.removeEventListener('focus', this.onFocus);
+    window.removeEventListener('beforeunload', this.onBeforeUnload);
   },
 };
 </script>
