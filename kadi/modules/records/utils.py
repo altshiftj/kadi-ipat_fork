@@ -224,19 +224,31 @@ def _make_extra_key_query(extra_type, extra_key, nested=False):
     if is_quoted(extra_key):
         extra_key = extra_key[1:-1]
     else:
-        match_query = Query(
-            "match",
-            **{f"extras_{extra_type}.key": {"query": extra_key, "fuzziness": "AUTO"}},
-        )
-
-        if not nested:
-            should_query.append(match_query)
+        if len(extra_key) < 3:
+            # For very short queries (i.e. smaller than the indexed trigrams), perform a
+            # prefix query instead.
+            query = Query(
+                "prefix", **{f"extras_{extra_type}.key": {"value": extra_key}}
+            )
         else:
-            should_query.append(
-                Query("nested", path=f"extras_{extra_type}", query=match_query)
+            query = Query(
+                "match",
+                **{
+                    f"extras_{extra_type}.key": {
+                        "query": extra_key,
+                        "fuzziness": "AUTO",
+                    }
+                },
             )
 
-    # Always run a term query as well that is weighted more heavily.
+        if not nested:
+            should_query.append(query)
+        else:
+            should_query.append(
+                Query("nested", path=f"extras_{extra_type}", query=query)
+            )
+
+    # Always perform a term query with a higher weight.
     term_query = Query(
         "term", **{f"extras_{extra_type}.key.keyword": {"value": extra_key, "boost": 5}}
     )
@@ -266,14 +278,21 @@ def _extras_dict_to_query(query_dict):
             if is_quoted(str_value):
                 str_value = str_value[1:-1]
             else:
-                should_query.append(
-                    Query(
-                        "match",
-                        extras_str__value={"query": str_value, "fuzziness": "AUTO"},
+                if len(str_value) < 3:
+                    # For very short queries (i.e. smaller than the indexed trigrams),
+                    # perform a prefix query instead.
+                    should_query.append(
+                        Query("prefix", extras_str__value={"value": str_value})
                     )
-                )
+                else:
+                    should_query.append(
+                        Query(
+                            "match",
+                            extras_str__value={"query": str_value, "fuzziness": "AUTO"},
+                        )
+                    )
 
-            # Always run a term query as well that is weighted more heavily.
+            # Always perform a term query with a higher weight.
             should_query.append(
                 Query(
                     "term", extras_str__value__keyword={"value": str_value, "boost": 5}

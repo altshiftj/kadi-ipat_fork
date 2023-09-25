@@ -12,7 +12,8 @@
 
 **Changes**
 
-* Further improved the resource search when using very short queries.
+* Further improved the resource and generic record metadata searches when using
+  very short queries.
 * Extended the home page layout preferences with an additional setting to show
   only resources that the current user has explicit access permissions for.
 
