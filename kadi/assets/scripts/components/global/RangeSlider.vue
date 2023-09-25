@@ -14,7 +14,7 @@
 
 <template>
   <div class="row">
-    <div class="col-2">{{ min }}</div>
+    <div class="col-2 ws-nowrap">{{ min }}</div>
     <div class="col-8">
       <input type="range"
              class="w-100"
@@ -24,7 +24,7 @@
              v-model.number="value"
              @change="$emit('change', value)">
     </div>
-    <div class="col-2 d-flex justify-content-end">{{ max }}</div>
+    <div class="col-2 ws-nowrap d-flex justify-content-end">{{ max }}</div>
   </div>
 </template>
 
