@@ -83,7 +83,7 @@ Kadi4Mat.**
 .. code-block:: bash
 
     sudo -Hiu postgres createuser -P kadi
-    sudo -Hiu postgres createdb -O kadi kadi -E utf-8
+    sudo -Hiu postgres createdb -O kadi -E utf-8 -T template0 kadi
 
 .. _installation-production-manual-configuration-kadi4mat:
 

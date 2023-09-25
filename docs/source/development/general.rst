@@ -445,7 +445,7 @@ broken migration script chain:
 .. code-block:: bash
 
     sudo -Hiu postgres dropdb kadi
-    sudo -Hiu postgres createdb -O kadi kadi -E utf-8
+    sudo -Hiu postgres createdb -O kadi -E utf-8 -T template0 kadi
 
 Afterwards, the database can be initialized again using one of the following commands:
 

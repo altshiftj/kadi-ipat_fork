@@ -36,7 +36,8 @@ permissions to be used by the ``kadi`` user:
 The PostgreSQL password file and the actual backup command require some parameters that
 depend on the ``SQLALCHEMY_DATABASE_URI`` configuration value as specified in the Kadi
 configuration file. Please see :ref:`Configuration <installation-configuration>` for
-more details.
+more details. Note that specifying the port, which defaults to ``5432``, is mandatory in
+the password file.
 
 Based on the example above, the following command could be used to restore the backed up
 database contents, assuming the specified database has been created as usual and is
@@ -45,6 +46,9 @@ still empty:
 .. code-block:: bash
 
     pg_restore -h <host> -U <user> -d <database> /mnt/backups/kadi/db.dump
+
+Note that the command will prompt for the password of the database user unless a
+corresponding ``.pgpass`` file is present like in the backup command above.
 
 .. warning::
     When restoring from backup, either make sure that the Kadi version that was used

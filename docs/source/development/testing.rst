@@ -17,7 +17,7 @@ testing configuration of the application does not need to be changed.
 .. code-block:: bash
 
     sudo -Hiu postgres createuser -P kadi_test
-    sudo -Hiu postgres createdb -O kadi_test kadi_test -E utf-8
+    sudo -Hiu postgres createdb -O kadi_test -E utf-8 -T template0 kadi_test
 
 Running tests
 --------------

@@ -162,7 +162,7 @@ fi
 info "Setting up database '${DB_NAME}'..."
 
 if [[ ! $(sudo -Hiu postgres psql postgres -tAc "SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'") ]]; then
-  postgres "CREATE DATABASE ${DB_NAME} OWNER ${DB_USER} ENCODING 'UTF-8';"
+  postgres "CREATE DATABASE ${DB_NAME} WITH OWNER ${DB_USER} ENCODING 'UTF-8' TEMPLATE template0;"
   echo "Database created."
 else
   echo "Database already exists."
