@@ -64,13 +64,13 @@ fi
 
 info "Adding the Elasticsearch repository..."
 
-ES_SOURCE_LIST="/etc/apt/sources.list.d/elastic-7.x.list"
+ES_SOURCE_LIST="/etc/apt/sources.list.d/elastic-8.x.list"
 
 if [[ ! -f ${ES_SOURCE_LIST} ]]; then
   apt update
   apt install -y wget apt-transport-https gnupg
   wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo gpg --dearmor -o /usr/share/keyrings/elasticsearch-keyring.gpg
-  echo "deb [signed-by=/usr/share/keyrings/elasticsearch-keyring.gpg] https://artifacts.elastic.co/packages/7.x/apt stable main" >> ${ES_SOURCE_LIST}
+  echo "deb [signed-by=/usr/share/keyrings/elasticsearch-keyring.gpg] https://artifacts.elastic.co/packages/8.x/apt stable main" >> ${ES_SOURCE_LIST}
   echo "Repository added."
 else
   echo "Repository already exists."

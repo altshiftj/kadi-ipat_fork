@@ -80,11 +80,11 @@ def ls():
         echo(f"Indices for '{tablename}':", bold=True)
 
         try:
-            current_index = list(es.indices.get_alias(tablename).keys())[0]
+            current_index = list(es.indices.get_alias(index=tablename).keys())[0]
         except:
             current_index = None
 
-        for index in es.indices.get(f"{tablename}*").keys():
+        for index in es.indices.get(index=f"{tablename}*").keys():
             if index == current_index:
                 echo(f"* {index} (pointed to by alias '{tablename}')")
             else:
@@ -127,7 +127,7 @@ def reindex(tablename, i_am_sure):
             echo_danger(f"Error creating initial index for '{tablename}'.")
             sys.exit(1)
 
-        old_index = list(es.indices.get_alias(tablename).keys())[0]
+        old_index = list(es.indices.get_alias(index=tablename).keys())[0]
         new_index = create_index(model, force=True)
 
         if new_index is None:
@@ -149,15 +149,13 @@ def reindex(tablename, i_am_sure):
 
         # Switch the alias to only point to the new index.
         es.indices.update_aliases(
-            {
-                "actions": [
-                    {"remove": {"index": old_index, "alias": tablename}},
-                    {"add": {"index": new_index, "alias": tablename}},
-                ]
-            }
+            actions=[
+                {"remove": {"index": old_index, "alias": tablename}},
+                {"add": {"index": new_index, "alias": tablename}},
+            ]
         )
         # Now the old index can be safely deleted.
-        es.indices.delete(old_index)
+        es.indices.delete(index=old_index)
 
         echo(
             f"Moved alias '{tablename}' from old index '{old_index}' to new index"
@@ -187,7 +185,7 @@ def remove(index, i_am_sure):
         sys.exit(1)
 
     try:
-        indices = list(es.indices.get(index).keys())
+        indices = list(es.indices.get(index=index).keys())
 
         if not indices:
             echo_warning(f"No indices found for '{index}'.")
@@ -195,7 +193,7 @@ def remove(index, i_am_sure):
 
         for _index in indices:
             echo(f"Removing index '{_index}'...")
-            es.indices.delete(_index)
+            es.indices.delete(index=_index)
 
     except NotFoundError:
         echo_warning(f"No indices found for '{index}'.")

@@ -13,7 +13,7 @@
 # limitations under the License.
 from datetime import timedelta
 
-from elasticsearch.exceptions import ConnectionError as ElasticsearchConnectionError
+from elasticsearch.exceptions import ConnectionError as ESConnectionError
 from elasticsearch_dsl import Q as Query
 from flask import current_app
 from flask_login import current_user
@@ -192,7 +192,7 @@ def search_resources(
             start=start_index,
             end=end_index,
         )
-    except ElasticsearchConnectionError:
+    except ESConnectionError:
         if not current_app.config["ELASTICSEARCH_ENABLE_FALLBACK"]:
             return [], 0
 

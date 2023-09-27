@@ -11,10 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from elasticsearch.exceptions import ConnectionError as ElasticsearchConnectionError
-from elasticsearch.exceptions import ElasticsearchException
-from elasticsearch.exceptions import NotFoundError
-from elasticsearch.exceptions import RequestError
+from elasticsearch.exceptions import ConnectionError as ESConnectionError
+from elasticsearch.exceptions import NotFoundError as ESNotFoundError
+from elasticsearch.exceptions import RequestError as ESRequestError
 from elasticsearch_dsl import analyzer
 from elasticsearch_dsl import Search
 from elasticsearch_dsl import tokenizer
@@ -207,10 +206,10 @@ def create_index(model, force=False):
     alias = model.__tablename__
 
     try:
-        alias_exists = es.indices.exists(alias)
+        alias_exists = es.indices.exists(index=alias)
 
         if alias_exists and not force:
-            return list(es.indices.get_alias(alias).keys())[0]
+            return list(es.indices.get_alias(index=alias).keys())[0]
 
         index = f"{alias}_{timestamp(include_micro=True)}"
 
@@ -222,7 +221,7 @@ def create_index(model, force=False):
 
         return index
 
-    except ElasticsearchException as e:
+    except Exception as e:
         current_app.logger.exception(e)
 
     return None
@@ -241,17 +240,17 @@ def add_to_index(obj, index=None):
     try:
         # Check if the index actually exists, as it will be created dynamically
         # otherwise (even if dynamic mapping is turned off for newly added fields).
-        if not es.indices.exists(index):
+        if not es.indices.exists(index=index):
             return False
 
         document = obj.get_mapping_class().create_document(obj)
         document.save(using=es, index=index)
-    except ElasticsearchConnectionError as e:
+    except ESConnectionError as e:
         if not current_app.config["ELASTICSEARCH_ENABLE_FALLBACK"]:
             current_app.logger.exception(e)
 
         return False
-    except ElasticsearchException as e:
+    except Exception as e:
         current_app.logger.exception(e)
         return False
 
@@ -272,14 +271,14 @@ def remove_from_index(obj, index=None):
     try:
         document = mapping_class.get(using=es, index=index, id=obj.id)
         document.delete(using=es)
-    except NotFoundError:
+    except ESNotFoundError:
         pass
-    except ElasticsearchConnectionError as e:
+    except ESConnectionError as e:
         if not current_app.config["ELASTICSEARCH_ENABLE_FALLBACK"]:
             current_app.logger.exception(e)
 
         return False
-    except ElasticsearchException as e:
+    except Exception as e:
         current_app.logger.exception(e)
         return False
 
@@ -318,15 +317,15 @@ def search_index(index, query=None, sort="_score", filter_ids=None, start=0, end
 
     try:
         response = search.execute()
-    except RequestError:
+    except ESRequestError:
         # Ignore malformed requests.
         return None
-    except ElasticsearchConnectionError as e:
+    except ESConnectionError as e:
         if not current_app.config["ELASTICSEARCH_ENABLE_FALLBACK"]:
             current_app.logger.exception(e)
 
         raise
-    except ElasticsearchException as e:
+    except Exception as e:
         current_app.logger.exception(e)
         return None
 

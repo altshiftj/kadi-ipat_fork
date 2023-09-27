@@ -28,9 +28,8 @@ dependencies = [
   "click==8.1.7",
   "cryptography==41.0.4",
   "defusedxml==0.7.1",
-  # Version >=8 requires Elasticsearch >=8.
-  "elasticsearch==7.17.9",
-  "elasticsearch-dsl==7.4.1",
+  "elasticsearch==8.10.0",
+  "elasticsearch-dsl==8.9.0",
   "email-validator==2.0.0.post2",
   "Flask==2.3.3",
   "flask-babel==3.1.0",

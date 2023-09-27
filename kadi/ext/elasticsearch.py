@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from elasticsearch import Elasticsearch as _Elasticsearch
-from elasticsearch.exceptions import ImproperlyConfigured
 from flask import current_app
 from flask import g
 
@@ -54,12 +53,9 @@ class Elasticsearch:
             elif not hosts:
                 hosts = []
 
-            try:
-                g._elasticsearch = _Elasticsearch(
-                    hosts=hosts, **current_app.config["ELASTICSEARCH_CONFIG"]
-                )
-            except ImproperlyConfigured as e:
-                raise RuntimeError("Elasticsearch is configured incorrectly.") from e
+            g._elasticsearch = _Elasticsearch(
+                hosts=hosts, **current_app.config["ELASTICSEARCH_CONFIG"]
+            )
 
         return getattr(g._elasticsearch, attr)
 

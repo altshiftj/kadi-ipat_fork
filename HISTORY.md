@@ -1,5 +1,12 @@
 # Release history
 
+## 0.42.0 (Unreleased)
+
+**Changes**
+
+* Dropped support for Elasticsearch 7 and added support for Elasticsearch 8.
+  Please see the relevant update notes in the documentation.
+
 ## 0.41.0 (2023-09-25)
 
 **Additions**

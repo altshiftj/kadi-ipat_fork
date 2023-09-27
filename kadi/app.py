@@ -314,6 +314,7 @@ def _init_extensions(app):
     babel.init_app(app, locale_selector=lambda: get_locale().replace("-", "_"))
     csrf.init_app(app)
     db.init_app(app)
+    es.init_app(app)
     limiter.init_app(app)
     login.init_app(app)
     migrate.init_app(app, db, directory=app.config["MIGRATIONS_PATH"])
@@ -403,13 +404,7 @@ def _init_app(app):
     # Register custom URL converters.
     app.url_map.converters["identifier"] = IdentifierConverter
 
-    # Initialize Elasticsearch.
-    es.init_app(app)
-
-    if app.config["ELASTICSEARCH_HOSTS"]:
-        SearchableMixin.register_search_listeners()
-
-    # Perform all remaining initializations, starting with the capabilities.
+    # Perform all remaining initializations.
     with app.app_context():
         _register_capabilities(app)
         _register_storages(app)
@@ -421,6 +416,9 @@ def _init_app(app):
 
     setup_revisions()
     init_auth_providers(app)
+
+    if app.config["ELASTICSEARCH_HOSTS"]:
+        SearchableMixin.register_search_listeners()
 
     SimpleTimestampMixin.register_timestamp_listener()
     StateTimestampMixin.register_timestamp_listener()
