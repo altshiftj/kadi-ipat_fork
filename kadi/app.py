@@ -268,11 +268,11 @@ def _init_logging(app):
         mail_handler.setLevel(logging.ERROR)
         app.logger.addHandler(mail_handler)
 
-    # Disable non-error messages in the Elasticsearch logger, which otherwise seem to
-    # propagate to the Celery logger.
-    logging.getLogger("elasticsearch").setLevel(logging.ERROR)
+    # Disable non-error messages in the Elasticsearch transport utilities logger, which
+    # otherwise seem to propagate to the Celery logger.
+    logging.getLogger("elastic_transport").setLevel(logging.ERROR)
 
-    # Disable non-error messages in "fonttools", which is used by "fpdf2" but produces
+    # Disable non-error messages in "fonttools", which is used by "fpdf2" and produces
     # some unwanted log messages.
     logging.getLogger("fontTools.subset").setLevel(logging.ERROR)
 
