@@ -33,7 +33,7 @@
 <div v-if="previewData.type === 'hdf'">
   <hdf-viewer :entries="previewData.data"></hdf-viewer>
 </div>
-<div v-if="previewData.type === 'image'">
+<div v-if="['image', 'pdf'].includes(previewData.type)">
   <builtin-viewer :preview-type="previewData.type"
                   :url="previewData.data"
                   :file-size="{{ file.size }}"
@@ -52,13 +52,6 @@
                 :file-size="{{ file.size }}"
                 :max-file-size="{{ config['PREVIEW_MAX_SIZE'] }}">
   </model-viewer>
-</div>
-<div v-if="previewData.type === 'pdf'">
-  <builtin-viewer :preview-type="previewData.type"
-                  :url="previewData.data"
-                  :file-size="{{ file.size }}"
-                  :max-file-size="{{ config['PREVIEW_MAX_SIZE'] }}">
-  </builtin-viewer>
 </div>
 <div v-if="previewData.type === 'video'">
   <video class="w-100" preload="metadata" controls :src="previewData.data"></video>

@@ -14,7 +14,7 @@
 
 <template>
   <div>
-    <div v-if="fileSize > maxFileSize && !forceLoad">
+    <div v-if="fileSize > maxFileSize && !isDataUrl && !forceLoad">
       <button type="button" class="btn btn-sm btn-light mb-2" @click="forceLoad = true">
         <i class="fa-solid fa-eye"></i> {{ $t('Load preview') }}
       </button>

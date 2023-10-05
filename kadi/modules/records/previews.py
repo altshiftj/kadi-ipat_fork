@@ -76,9 +76,9 @@ VTP_MIMETYPES = [
 XYZ_MIMETYPE = "chemical/x-xyz"
 
 # Maximum amount of entries for archive-like previews.
-MAX_ARCHIVE_ENTRIES = 250
+MAX_ARCHIVE_ENTRIES = 500
 # Maximum amount of rows for CSV previews.
-MAX_CSV_ROWS = 250
+MAX_CSV_ROWS = 500
 # Maximum amount of chars to read for text-based previews.
 MAX_TEXT_CHARS = 100_000
 # Maximum width/height for image thumbnails.
