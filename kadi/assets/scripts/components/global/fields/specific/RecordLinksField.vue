@@ -69,7 +69,7 @@
                   </select>
                 </div>
               </div>
-              <div class="col-md-3 mb-1 mb-md-0">
+              <div class="col-md-4 mb-1 mb-md-0">
                 <div class="input-group input-group-sm">
                   <div class="input-group-prepend">
                     <span class="input-group-text">{{ $t('Record') }}</span>
@@ -85,7 +85,7 @@
                 </div>
                 <div class="invalid-feedback" v-for="error in getErrors(index, 'record')" :key="error">{{ error }}</div>
               </div>
-              <div class="col-md-4 mb-1 mb-md-0">
+              <div class="col-md-3 mb-1 mb-md-0">
                 <div class="input-group input-group-sm">
                   <div class="input-group-prepend">
                     <span class="input-group-text">{{ $t('Name') }}</span>
