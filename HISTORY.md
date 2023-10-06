@@ -2,6 +2,10 @@
 
 ## 0.42.0 (Unreleased)
 
+**Additions**
+
+* Added an opacity selection to the preview of VTP files.
+
 **Changes**
 
 * Dropped support for Elasticsearch 7 and added support for Elasticsearch 8.

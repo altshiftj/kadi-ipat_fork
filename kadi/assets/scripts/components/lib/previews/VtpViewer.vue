@@ -47,6 +47,7 @@
               </option>
             </select>
           </div>
+          <input type="range" class="align-middle mx-2" v-model.number="opacity">
           <button type="button"
                   class="btn btn-link text-primary"
                   :title="$t('Toggle wireframe')"
@@ -109,6 +110,7 @@ export default {
       selectedColor: null,
       componentOptions: [],
       selectedComponent: null,
+      opacity: 100,
       loading: true,
       forceLoad: false,
       error: '',
@@ -125,6 +127,10 @@ export default {
     },
     selectedComponent() {
       this.updateColorByComponent();
+    },
+    opacity() {
+      this.modelActor.getProperty().setOpacity(this.opacity / 100);
+      this.renderView();
     },
   },
   methods: {
@@ -205,7 +211,7 @@ export default {
         this.scalarBarActor.setAxisLabel(colorByArrayName);
         this.scalarBarActor.setVisibility(true);
 
-        const preset = vtkColorMaps.getPresetByName('erdc_rainbow_bright');
+        const preset = vtkColorMaps.getPresetByName('jet');
         const dataRange = this.activeArray.getRange();
 
         lookupTable.applyColorMap(preset);
@@ -290,9 +296,12 @@ export default {
       this.modelActor.getProperty().setColor([0.8, 0.8, 0.8]);
 
       this.scalarBarActor = vtkScalarBarActor.newInstance();
-      this.scalarBarActor.setVisibility(false);
       this.scalarBarActor.setScalarsToColors(lookupTable);
-      this.scalarBarActor.getProperty().setColor([0, 0, 0]);
+      this.scalarBarActor.setVisibility(false);
+
+      const fontStyle = {fontFamily: 'sans-serif', fontColor: 'black'};
+      this.scalarBarActor.setAxisTextStyle(fontStyle);
+      this.scalarBarActor.setTickTextStyle(fontStyle);
 
       const renderer = this.fullScreenRenderWindow.getRenderer();
       renderer.addActor(this.modelActor);
