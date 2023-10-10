@@ -17,9 +17,12 @@ from flask import abort
 from flask import current_app
 from flask import redirect
 from flask import request
+from flask import session
 from flask_babel import gettext as _
 from flask_login import LoginManager
+from flask_login import make_next_param
 
+import kadi.lib.constants as const
 from kadi.ext.csrf import csrf
 from kadi.ext.db import db
 from kadi.lib.api.core import get_access_token
@@ -28,7 +31,7 @@ from kadi.lib.api.utils import is_api_request
 from kadi.lib.security import hash_value
 from kadi.lib.utils import utcnow
 from kadi.lib.web import flash_info
-from kadi.lib.web import make_next_url
+from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 
 
@@ -99,5 +102,9 @@ def _unauthorized():
             401, description="No valid access token was supplied."
         )
 
+    # Store the redirect URL in the session.
+    login_url = url_for("accounts.login")
+    session[const.SESSION_KEY_NEXT_URL] = make_next_param(login_url, request.url)
+
     flash_info(_("You have to be logged in to access this page."))
-    return redirect(make_next_url(request.url))
+    return redirect(login_url)

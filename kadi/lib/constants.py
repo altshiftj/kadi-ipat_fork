@@ -253,6 +253,10 @@ RESOURCE_TYPES = {
 }
 
 
+# Keys for storing custom values in the Flask session cookie.
+SESSION_KEY_NEXT_URL = "next_url"
+
+
 # Type values for all built-in storage providers.
 STORAGE_TYPE_LOCAL = "local"
 

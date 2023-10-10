@@ -81,7 +81,6 @@ def login():
         "accounts/login.html",
         title=_("Login"),
         forms=forms,
-        next_url=get_next_url(),
         js_context={"providers": providers},
     )
 
@@ -130,7 +129,7 @@ def _login_local(provider, form, next_url):
             return redirect(next_url)
 
     flash_danger(_("Invalid credentials."))
-    return redirect(url_for("accounts.login", next=next_url, tab=provider))
+    return redirect(url_for("accounts.login", tab=provider))
 
 
 def _login_ldap(provider, form, next_url):
@@ -157,19 +156,17 @@ def _login_ldap(provider, form, next_url):
                 return redirect(next_url)
 
             flash_danger(_("Error registering user."))
-            return redirect(url_for("accounts.login", next=next_url, tab=provider))
+            return redirect(url_for("accounts.login", tab=provider))
 
     flash_danger(_("Invalid credentials."))
-    return redirect(url_for("accounts.login", next=next_url, tab=provider))
+    return redirect(url_for("accounts.login", tab=provider))
 
 
 def _login_shib(provider, form, next_url):
     if request.method == "POST":
         if form.validate():
             target = url_for(
-                "accounts.login_with_provider",
-                provider=const.AUTH_PROVIDER_TYPE_SHIB,
-                next=next_url,
+                "accounts.login_with_provider", provider=const.AUTH_PROVIDER_TYPE_SHIB
             )
             url = ShibProvider.get_session_initiator(form.idp.data, target)
             return redirect(url)
@@ -216,7 +213,7 @@ def _login_shib(provider, form, next_url):
             url = ShibProvider.get_logout_initiator(url_for("accounts.login"))
             return redirect(url)
 
-    return redirect(url_for("accounts.login", next=next_url, tab=provider))
+    return redirect(url_for("accounts.login", tab=provider))
 
 
 def _send_email_confirmation_mail(identity, email=None):

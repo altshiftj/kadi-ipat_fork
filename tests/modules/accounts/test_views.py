@@ -95,8 +95,7 @@ def test_login_with_provider_shib(client, request_context):
     check_view_response(response, status_code=302)
     assert idp in response.location
     assert (
-        url_for("accounts.login_with_provider", provider=provider, next=next_url)
-        in response.location
+        url_for("accounts.login_with_provider", provider=provider) in response.location
     )
 
     with client:

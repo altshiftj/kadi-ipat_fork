@@ -15,7 +15,7 @@ import pytest
 from flask import current_app
 
 import kadi.lib.constants as const
-from kadi.lib.web import make_next_url
+from kadi.lib.web import url_for
 from tests.utils import check_api_response
 from tests.utils import check_view_response
 
@@ -70,7 +70,7 @@ def test_app_errorhandler_views(endpoint, method, client):
     response = getattr(client, method)(endpoint)
 
     check_view_response(response, status_code=302)
-    assert response.location == make_next_url(endpoint)
+    assert response.location == url_for("accounts.login")
     # Check for any of the Flask-talisman headers.
     assert "Content-Security-Policy" in response.headers
 

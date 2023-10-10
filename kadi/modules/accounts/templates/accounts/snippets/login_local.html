@@ -12,8 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<submission-form action="{{ url_for('accounts.login_with_provider', provider=form._provider, next=next_url) }}"
-                 :check-dirty="false">
+<submission-form action="{{ url_for('accounts.login_with_provider', provider=form._provider) }}" :check-dirty="false">
   {{ render_csrf() }}
 
   <text-field :field="{{ form.username }}"></text-field>

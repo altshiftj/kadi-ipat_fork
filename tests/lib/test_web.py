@@ -14,6 +14,7 @@
 from urllib.parse import urlparse
 
 from flask import current_app
+from flask import session
 from werkzeug.exceptions import default_exceptions
 from werkzeug.http import HTTP_STATUS_CODES
 
@@ -25,7 +26,6 @@ from kadi.lib.web import download_stream
 from kadi.lib.web import get_locale
 from kadi.lib.web import get_next_url
 from kadi.lib.web import html_error_response
-from kadi.lib.web import make_next_url
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import static_url
@@ -180,32 +180,25 @@ def test_static_url(monkeypatch):
     assert static_url("foo") == f"{base_url}/static/bar"
 
 
-def test_next_url(client):
-    """Test if creating and validating the "next" URL works correctly."""
+def test_get_next_url(request_context):
+    """Test if validating the redirect URL works correctly."""
     fallback_url = url_for("main.index")
     valid_url = url_for("records.records")
     invalid_url = "http://example.com"
 
-    assert make_next_url(valid_url) == url_for(
-        "accounts.login", next=urlparse(valid_url).path
-    )
-    assert make_next_url(invalid_url) == url_for("accounts.login", next=invalid_url)
+    assert get_next_url() == fallback_url
 
-    with client:
-        # Outside a request context.
-        assert get_next_url() == fallback_url
+    # Using an absolute URL.
+    session[const.SESSION_KEY_NEXT_URL] = valid_url
+    assert get_next_url() == valid_url
 
-        # Using an absolute URL.
-        client.get(url_for("main.index", next=valid_url))
-        assert get_next_url() == valid_url
+    # Using a relative URL.
+    session[const.SESSION_KEY_NEXT_URL] = urlparse(valid_url).path
+    assert get_next_url() == urlparse(valid_url).path
 
-        # Using a relative URL.
-        client.get(url_for("main.index", next=urlparse(valid_url).path))
-        assert get_next_url() == urlparse(valid_url).path
-
-        # Using an invalid URL.
-        client.get(url_for("main.index", next=invalid_url))
-        assert get_next_url() == fallback_url
+    # Using an invalid URL.
+    session[const.SESSION_KEY_NEXT_URL] = invalid_url
+    assert get_next_url() == fallback_url
 
 
 def test_html_error_response(request_context):

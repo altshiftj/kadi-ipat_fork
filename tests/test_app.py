@@ -17,43 +17,50 @@ from flask import current_app
 from flask import json
 from itsdangerous import base64_decode
 
+import kadi.lib.constants as const
 
-def _decode_session_cookie(cookie):
+
+def _get_session_cookie(client):
+    cookie = client.get_cookie(current_app.config["SESSION_COOKIE_NAME"])
+    cookie_data = cookie.value
     compressed = False
 
-    if cookie.startswith("."):
+    if cookie_data.startswith("."):
+        cookie_data = cookie_data[1:]
         compressed = True
-        cookie = cookie[1:]
 
-    data = cookie.split(".")[0]
-    data = base64_decode(data)
+    cookie_data = base64_decode(cookie_data.split(".")[0])
 
     if compressed:
-        data = zlib.decompress(data)
+        cookie_data = zlib.decompress(cookie_data)
 
-    return json.loads(data.decode())
+    return json.loads(cookie_data.decode())
 
 
 def test_session_cookie(client, user_session):
     """Test if the session cookie is set correctly."""
-    session_cookie_name = current_app.config["SESSION_COOKIE_NAME"]
+    client.get("/records")
+    session_cookie = _get_session_cookie(client)
+
+    assert len(session_cookie) == 2
+
+    # Flash messages from Flask and the redirect URL.
+    for key in ["_flashes", const.SESSION_KEY_NEXT_URL]:
+        assert key in session_cookie
 
     with user_session():
-        # Set the session cookie.
         client.get("/")
+        session_cookie = _get_session_cookie(client)
 
-        session_cookie = client.get_cookie(session_cookie_name)
-        session_cookie_dict = _decode_session_cookie(session_cookie.value)
+        assert len(session_cookie) == 4
 
-        assert len(session_cookie_dict) == 4
-
-        # Flask-Login values and the CSRF token from Flask-WTF.
+        # Flask-Login values and the CSRF token from Flask-WTF (due to the user session
+        # fixture performing a POST request).
         for key in ["_id", "_fresh", "_user_id", "csrf_token"]:
-            assert key in session_cookie_dict
+            assert key in session_cookie
 
-    session_cookie = client.get_cookie(session_cookie_name)
-    session_cookie_dict = _decode_session_cookie(session_cookie.value)
+    session_cookie = _get_session_cookie(client)
 
-    assert len(session_cookie_dict) == 1
+    assert len(session_cookie) == 1
     # Only the CSRF token should remain.
-    assert "csrf_token" in session_cookie_dict
+    assert "csrf_token" in session_cookie

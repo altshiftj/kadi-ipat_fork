@@ -15,7 +15,6 @@ from flask import current_app
 
 from kadi.lib.api.models import PersonalToken
 from kadi.lib.utils import utcnow
-from kadi.lib.web import make_next_url
 from kadi.lib.web import url_for
 from tests.utils import check_api_response
 from tests.utils import check_view_response
@@ -99,4 +98,4 @@ def test_unauthorized(client, dummy_user, user_session):
     response = client.get(endpoint)
 
     check_view_response(response, status_code=302)
-    assert response.location == make_next_url(endpoint)
+    assert response.location == url_for("accounts.login")

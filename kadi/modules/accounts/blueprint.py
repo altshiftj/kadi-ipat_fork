@@ -15,9 +15,11 @@ from flask import Blueprint
 from flask import current_app
 from flask import redirect
 from flask import request
+from flask import session
 from flask_babel import gettext as _
 from flask_login import current_user
 
+import kadi.lib.constants as const
 from .utils import logout_user
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import is_api_request
@@ -31,6 +33,13 @@ bp = Blueprint("accounts", __name__, template_folder="templates")
 
 @bp.before_app_request
 def _before_app_request():
+    if request.endpoint not in [
+        "accounts.login",
+        "accounts.login_with_provider",
+        "static",
+    ]:
+        session.pop(const.SESSION_KEY_NEXT_URL, None)
+
     if current_user.is_authenticated:
         # If the current user was merged or does not have a valid latest identity, they
         # are logged out completely.

@@ -24,8 +24,8 @@ from flask import has_request_context
 from flask import render_template
 from flask import request
 from flask import send_file
+from flask import session
 from flask import url_for as _url_for
-from flask_login import make_next_param
 from werkzeug.exceptions import default_exceptions
 from werkzeug.http import HTTP_STATUS_CODES
 from werkzeug.routing import BaseConverter
@@ -238,29 +238,18 @@ def static_url(filename):
     return url_for("static", filename=manifest_mapping.get(filename, filename))
 
 
-def make_next_url(next_url):
-    """Create a URL to redirect a user to after login.
-
-    :param next_url: A URL to redirect to, which will be included as a ``next`` query
-        parameter in the generated URL.
-    :return: The generated URL.
-    """
-    next_param = make_next_param(url_for("accounts.login"), next_url)
-    return url_for("accounts.login", next=next_param)
-
-
 def get_next_url(fallback=None):
     """Get the validated target URL to redirect a user to after login.
 
-    The target URL has to be specified as a ``next`` query parameter in the current
-    request and needs to redirect to an internal page.
+    The target URL will be retrieved from the session via
+    :const:`kadi.lib.constants.SESSION_KEY_NEXT_URL`.
 
-    :param fallback: (optional) The fallback URL to use in case the target URL was
+    :param fallback: (optional) The fallback URL to use in case the target URL is
         invalid or could not be found. Defaults to the index page.
     :return: The validated target URL.
     """
-    if has_request_context() and "next" in request.args:
-        next_url = request.args.get("next")
+    if has_request_context() and const.SESSION_KEY_NEXT_URL in session:
+        next_url = session[const.SESSION_KEY_NEXT_URL]
 
         ref_url = urlparse(request.host_url)
         test_url = urlparse(urljoin(request.host_url, next_url))
