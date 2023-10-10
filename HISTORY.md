@@ -5,6 +5,7 @@
 **Additions**
 
 * Added an opacity selection to the preview of VTP files.
+* Added a CLI command to toggle the state of a user.
 
 **Changes**
 

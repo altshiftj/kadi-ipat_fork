@@ -44,7 +44,7 @@ def change_system_role(id):
 @sysadmin_required
 @internal
 def toggle_user_state(id):
-    """Toggle the active state of a user."""
+    """Toggle the state of a user."""
     user = User.query.get_or_404(id)
 
     if user.is_merged:
@@ -63,7 +63,7 @@ def toggle_user_state(id):
 @sysadmin_required
 @internal
 def toggle_user_sysadmin(id):
-    """Toggle the sysadmin state of a user."""
+    """Toggle the sysadmin status of a user."""
     user = User.query.get_or_404(id)
 
     if user.is_merged:

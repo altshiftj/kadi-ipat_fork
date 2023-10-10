@@ -26,7 +26,15 @@ This section explains all configuration related to user authentication.
 .. tip::
     :ref:`Sysadmins <installation-configuration-sysadmins>` can also manage various
     aspects regarding existing users via the graphical sysadmin interface, e.g.
-    activating or deactivating individual user accounts.
+    activating or deactivating individual user accounts. Certain aspects may also be
+    managed via the ``kadi users`` command of the Kadi CLI, which can be especially
+    helpful for the initial user setup after completing the configuration:
+
+    .. code-block:: bash
+
+        sudo su - kadi    # Switch to the kadi user (in production environments)
+        kadi users --help # Get a list of user management commands
+
 
 Provider configuration
 ----------------------

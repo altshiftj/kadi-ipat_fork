@@ -108,7 +108,7 @@
                        :id="`${user.id}_state`"
                        :disabled="user.disabled || user.id === {{ current_user.id }}"
                        v-model="user.state === 'active'"
-                       @change="toggleProperty(user, false)">
+                       @change="toggleUserProperty(user, false)">
                 <label class="form-check-label" :for="`${user.id}_state`">
                   {% trans %}Active{% endtrans %}
                 </label>
@@ -121,7 +121,7 @@
                        :id="`${user.id}_sysadmin`"
                        :disabled="user.disabled || user.id === {{ current_user.id }}"
                        v-model="user.is_sysadmin"
-                       @change="toggleProperty(user, true)">
+                       @change="toggleUserProperty(user, true)">
                 <label class="form-check-label" :for="`${user.id}_sysadmin`">
                   {% trans %}Sysadmin{% endtrans %}
                 </label>

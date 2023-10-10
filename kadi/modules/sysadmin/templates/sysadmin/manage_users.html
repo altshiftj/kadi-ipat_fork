@@ -59,15 +59,15 @@
             .catch((error) => kadi.base.flashDanger('{{ _("Error changing role.") }}', {request: error.request}))
             .finally(() => user.disabled = false);
         },
-        toggleProperty(user, sysadmin) {
+        toggleUserProperty(user, sysadmin) {
           this.$set(user, 'disabled', true);
 
           axios.patch(sysadmin ? user._actions.toggle_sysadmin : user._actions.toggle_state)
             .then(() => {
               this.$refs.pagination.update();
-              kadi.base.flashSuccess('{{ _("State changed successfully.") }}', {scrollTo: false});
+              kadi.base.flashSuccess('{{ _("User updated successfully.") }}', {scrollTo: false});
             })
-            .catch((error) => kadi.base.flashDanger('{{ _("Error changing state.") }}', {request: error.request}))
+            .catch((error) => kadi.base.flashDanger('{{ _("Error updating user.") }}', {request: error.request}))
             .finally(() => user.disabled = false);
         },
         deleteUser(user) {

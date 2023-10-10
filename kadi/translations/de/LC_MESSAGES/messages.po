@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-09-22 09:41+0200\n"
+"POT-Creation-Date: 2023-10-10 15:15+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -16,7 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.12.1\n"
+"Generated-By: Babel 2.13.0\n"
 
 #, python-format
 msgid "%(em_open)sExtras%(em_close)s templates are focused on the generic extra metadata of a record. These kind of templates can be selected and combined wherever such metadata can be specified, including when creating other templates."
@@ -742,9 +742,6 @@ msgstr "Fehler beim Ändern der Präferenzen."
 msgid "Error changing role."
 msgstr "Fehler beim Ändern der Rolle."
 
-msgid "Error changing state."
-msgstr "Fehler beim Ändern des Zustands."
-
 msgid "Error connecting service."
 msgstr "Fehler beim Verbinden des Dienstes."
 
@@ -816,6 +813,9 @@ msgstr "Fehler beim Starten des Publizierungs-Tasks."
 
 msgid "Error updating profile."
 msgstr "Fehler beim Aktualisieren des Profils."
+
+msgid "Error updating user."
+msgstr "Fehler beim Aktualisieren des Benutzers."
 
 msgid "Example authorization request"
 msgstr "Beispielhafte Autorisierungsanfrage"
@@ -1805,9 +1805,6 @@ msgstr "Stable (entspricht dem neuesten Release):"
 msgid "Start interactive tour"
 msgstr "Interaktive Tour starten"
 
-msgid "State changed successfully."
-msgstr "Zustand erfolgreich geändert."
-
 msgid "Statistics"
 msgstr "Statistiken"
 
@@ -2122,6 +2119,9 @@ msgstr "Benutzerverwaltung"
 
 msgid "User roles"
 msgstr "Benutzerrollen"
+
+msgid "User updated successfully."
+msgstr "Benutzer erfolgreich aktualisiert."
 
 msgid "Username"
 msgstr "Benutzername"

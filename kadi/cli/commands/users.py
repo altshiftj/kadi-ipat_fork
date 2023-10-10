@@ -23,6 +23,7 @@ from kadi.ext.db import db
 from kadi.lib.security import random_alnum
 from kadi.modules.accounts.forms import NewUserForm
 from kadi.modules.accounts.models import User
+from kadi.modules.accounts.models import UserState
 from kadi.modules.accounts.providers import LocalProvider
 
 
@@ -82,10 +83,7 @@ def create():
             echo_danger("Error creating user.")
 
 
-@users.command()
-@click.argument("user_id", type=int)
-def sysadmin(user_id):
-    """Toggle the sysadmin state of a user."""
+def _get_user_by_id(user_id):
     user = User.query.get(user_id)
 
     if user is None:
@@ -93,11 +91,41 @@ def sysadmin(user_id):
         sys.exit(1)
 
     echo(f"Found user with ID {user_id} with the following identities:")
+
     for identity in user.identities.order_by("created_at"):
         echo(f"  * {identity!r}")
 
+    return user
+
+
+@users.command()
+@click.argument("user_id", type=int)
+def state(user_id):
+    """Toggle the state of a user."""
+    user = _get_user_by_id(user_id)
+
+    if user.state == UserState.ACTIVE:
+        prompt = "\nDo you want to to deactivate this user?"
+        new_user_state = UserState.INACTIVE
+    else:
+        prompt = "\nDo you want to to activate this user?"
+        new_user_state = UserState.ACTIVE
+
+    if click.confirm(prompt):
+        user.state = new_user_state
+        db.session.commit()
+
+        echo_success("User updated successfully.")
+
+
+@users.command()
+@click.argument("user_id", type=int)
+def sysadmin(user_id):
+    """Toggle the sysadmin status of a user."""
+    user = _get_user_by_id(user_id)
+
     if user.is_sysadmin:
-        prompt = "\nDo you want to remove this user as a sysadmin?"
+        prompt = "\nDo you want to remove the sysadmin status of this user?"
     else:
         prompt = "\nDo you want to set this user as a sysadmin?"
 
