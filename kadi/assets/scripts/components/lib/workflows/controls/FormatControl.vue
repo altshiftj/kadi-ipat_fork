@@ -16,7 +16,7 @@
   <div class="input-group" @pointerdown.stop>
     <input class="form-control input" :title="value" v-model="value">
     <div class="input-group-append">
-      <button class="btn btn-light" title="Revert to default" @click="value = defaultFormat">
+      <button type="button" class="btn btn-light" title="Revert to default" @click="value = defaultFormat">
         <i class="fa-solid fa-rotate"></i>
       </button>
     </div>

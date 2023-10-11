@@ -19,7 +19,11 @@
     </a>
     <div class="dropdown-menu dropdown-menu-right mb-3">
       <strong class="dropdown-header">{{ $t('Select a language') }}</strong>
-      <button class="dropdown-item" v-for="(language, locale) in locales" :key="locale" @click="switchLocale(locale)">
+      <button type="button"
+              class="dropdown-item"
+              v-for="(language, locale) in locales"
+              :key="locale"
+              @click="switchLocale(locale)">
         {{ language }}
         <span class="float-right" v-if="locale === kadi.globals.locale">
           <i class="fa-solid fa-check fa-sm"></i>

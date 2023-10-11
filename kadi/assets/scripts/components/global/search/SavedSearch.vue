@@ -25,10 +25,10 @@
         </div>
         <div class="col-4 d-flex justify-content-end">
           <div class="btn-group btn-group-sm">
-            <button class="btn btn-light fixed-btn" :title="$t('Edit search')" @click="startEditing">
+            <button type="button" class="btn btn-light fixed-btn" :title="$t('Edit search')" @click="startEditing">
               <i class="fa-solid fa-pencil"></i>
             </button>
-            <button class="btn btn-danger fixed-btn" :title="$t('Remove search')" @click="removeSearch">
+            <button type="button" class="btn btn-danger fixed-btn" :title="$t('Remove search')" @click="removeSearch">
               <i class="fa-solid fa-trash"></i>
             </button>
           </div>
@@ -37,10 +37,14 @@
       <div class="input-group input-group-sm" v-else>
         <input class="form-control" v-model.trim="editSearchName">
         <div class="input-group-append">
-          <button class="btn btn-light fixed-btn" :title="$t('Cancel')" @click="finishEditing">
+          <button type="button" class="btn btn-light fixed-btn" :title="$t('Cancel')" @click="finishEditing">
             <i class="fa-solid fa-xmark"></i>
           </button>
-          <button class="btn btn-light fixed-btn" :title="$t('Save')" :disabled="!editSearchName" @click="editSearch">
+          <button type="button"
+                  class="btn btn-light fixed-btn"
+                  :title="$t('Save')"
+                  :disabled="!editSearchName"
+                  @click="editSearch">
             <i class="fa-solid fa-check"></i>
           </button>
         </div>
@@ -58,7 +62,7 @@
           </dynamic-selection>
         </div>
         <div class="col-3">
-          <button class="btn btn-sm btn-block btn-light" :title="$t('New search')" @click="saving = true">
+          <button type="button" class="btn btn-sm btn-block btn-light" :title="$t('New search')" @click="saving = true">
             <i class="fa-solid fa-plus"></i>
           </button>
         </div>
@@ -66,10 +70,14 @@
       <div class="input-group input-group-sm" v-else>
         <input class="form-control" :placeholder="$t('Name')" v-model.trim="newSearchName">
         <div class="input-group-append">
-          <button class="btn btn-light fixed-btn" :title="$t('Cancel')" @click="finishSaving">
+          <button type="button" class="btn btn-light fixed-btn" :title="$t('Cancel')" @click="finishSaving">
             <i class="fa-solid fa-xmark"></i>
           </button>
-          <button class="btn btn-light fixed-btn" :title="$t('Save')" :disabled="!newSearchName" @click="saveSearch">
+          <button type="button"
+                  class="btn btn-light fixed-btn"
+                  :title="$t('Save')"
+                  :disabled="!newSearchName"
+                  @click="saveSearch">
             <i class="fa-solid fa-check"></i>
           </button>
         </div>

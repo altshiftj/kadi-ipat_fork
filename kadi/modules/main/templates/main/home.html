@@ -50,7 +50,7 @@
           <div class="col-lg-5 mb-2 mb-lg-0">
             <div class="form-row mb-2">
               <div :class="{'col-xl-6': tourActive, 'col-xl-12': !tourActive}">
-                <button class="btn btn-sm btn-block btn-primary" type="button" @click="startTour">
+                <button type="button" class="btn btn-sm btn-block btn-primary" @click="startTour">
                   <span v-if="!tourActive">
                     <i class="fa-solid fa-lightbulb"></i> {% trans %}Start interactive tour{% endtrans %}
                   </span>
@@ -60,7 +60,7 @@
                 </button>
               </div>
               <div class="col-xl-6" v-if="tourActive">
-                <button class="btn btn-sm btn-block btn-light mt-2 mt-xl-0" type="button" @click="continueTour">
+                <button type="button" class="btn btn-sm btn-block btn-light mt-2 mt-xl-0" @click="continueTour">
                   <i class="fa-solid fa-play"></i> {% trans %}Continue tour{% endtrans %}
                 </button>
               </div>

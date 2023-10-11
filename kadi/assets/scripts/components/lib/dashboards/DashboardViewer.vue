@@ -22,18 +22,20 @@
 
     <div v-if="!inEditMode" class="row">
       <div class="col-md-8">
-        <button class="btn btn-sm btn-primary my-1" :disabled="!isEditable" @click="newDashboard">
+        <button type="button" class="btn btn-sm btn-primary my-1" :disabled="!isEditable" @click="newDashboard">
           <i class="fa-solid fa-plus"></i>
           {{ $t('New') }}
         </button>
-        <button class="btn btn-sm btn-primary my-1"
+        <button type="button"
+                class="btn btn-sm btn-primary my-1"
                 :disabled="!isEditable"
                 v-if="selectedDashboardFile"
                 @click="enterEditMode">
           <i class="fa-solid fa-pencil"></i>
           {{ $t('Edit') }}
         </button>
-        <button class="btn btn-sm btn-danger my-1"
+        <button type="button"
+                class="btn btn-sm btn-danger my-1"
                 :disabled="!isEditable"
                 v-if="selectedDashboardFile"
                 @click="deleteDashboard">
@@ -54,19 +56,19 @@
 
     <div class="row" v-if="inEditMode">
       <div class="col-md-6">
-        <button class="btn btn-sm btn-primary my-1" @click="saveDashboard" :disabled="!unsavedChanges_">
+        <button type="button" class="btn btn-sm btn-primary my-1" @click="saveDashboard" :disabled="!unsavedChanges_">
           <i class="fa-solid fa-floppy-disk"></i>
           {{ $t('Save') }}
         </button>
-        <button class="btn btn-sm btn-primary my-1" @click="undo" :disabled="!undoable">
+        <button type="button" class="btn btn-sm btn-primary my-1" @click="undo" :disabled="!undoable">
           <i class="fa-solid fa-rotate-left"></i>
           {{ $t('Undo') }}
         </button>
-        <button class="btn btn-sm btn-primary my-1" @click="redo" :disabled="!redoable">
+        <button type="button" class="btn btn-sm btn-primary my-1" @click="redo" :disabled="!redoable">
           <i class="fa-solid fa-rotate-right"></i>
           {{ $t('Redo') }}
         </button>
-        <button class="btn btn-sm btn-primary my-1" @click="cancelEditMode">
+        <button type="button" class="btn btn-sm btn-primary my-1" @click="cancelEditMode">
           <i class="fa-solid fa-ban"></i>
           {{ $t('Cancel') }}
         </button>
