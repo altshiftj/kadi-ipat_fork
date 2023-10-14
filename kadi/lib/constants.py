@@ -298,6 +298,7 @@ SYSTEM_ROLES = {
 TASK_APPLY_ROLE_RULES = "kadi.permissions.apply_role_rules"
 TASK_CLEAN_RESOURCES = "kadi.main.clean_resources"
 TASK_MERGE_CHUNKS = "kadi.records.merge_chunks"
+TASK_MERGE_USERS = "kadi.accounts.merge_users"
 TASK_PUBLISH_RESOURCE = "kadi.resources.publish_resource"
 TASK_PURGE_RECORD = "kadi.records.purge_record"
 TASK_SEND_MAIL = "kadi.notifications.send_mail"

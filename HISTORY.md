@@ -6,6 +6,8 @@
 
 * Added an opacity selection to the preview of VTP files.
 * Added a CLI command to toggle the state of a user.
+* Added functionality for sysadmins to merge user accounts via the graphical
+  sysadmin interface.
 
 **Changes**
 

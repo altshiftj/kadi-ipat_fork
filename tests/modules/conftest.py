@@ -20,6 +20,7 @@ from kadi.lib.permissions.models import RoleRule
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
 from kadi.lib.utils import named_tuple
+from kadi.modules.accounts.core import merge_users
 from kadi.modules.accounts.providers.ldap import LDAPProvider
 from kadi.modules.accounts.providers.shib import ShibProvider
 from kadi.modules.records.core import purge_record
@@ -164,4 +165,25 @@ def _merge_chunks_task(monkeypatch, db):
     monkeypatch.setattr(
         "kadi.modules.records.api.public.post.start_merge_chunks_task",
         _start_merge_chunks_task,
+    )
+
+
+@pytest.fixture(autouse=True)
+def _merge_users_tasks(monkeypatch, db):
+    """Fixture to patch the "merge_users" background task.
+
+    Simulates the result the actual task would produce. The function to launch the task
+    is patched in all relevant modules where it is used.
+
+    Executed automatically for each test.
+    """
+
+    def _start_merge_users_task(primary_user, secondary_user):
+        merge_users(primary_user, secondary_user)
+        db.session.commit()
+
+        return True
+
+    monkeypatch.setattr(
+        "kadi.modules.sysadmin.views.start_merge_users_task", _start_merge_users_task
     )

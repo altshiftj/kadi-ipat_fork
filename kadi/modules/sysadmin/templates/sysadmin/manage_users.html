@@ -23,12 +23,18 @@
   <div class="card">
     {% include "sysadmin/snippets/menu.html" %}
 
-    <nav-tabs :tabs="['manage' {% if local_provider_registered %}, 'register'{% endif %}]">
+    <nav-tabs :tabs="['manage', 'merge' {% if local_provider_registered %}, 'register'{% endif %}]">
       <template #manage-head>
         {% trans %}Manage users{% endtrans %}
       </template>
       <template #manage-body>
         {% include "sysadmin/snippets/users_manage.html" %}
+      </template>
+      <template #merge-head>
+        {% trans %}Merge users{% endtrans %}
+      </template>
+      <template #merge-body>
+        {% include "sysadmin/snippets/users_merge.html" %}
       </template>
 
       {% if local_provider_registered %}
@@ -49,6 +55,8 @@
       data: {
         active: false,
         sysadmins: false,
+        primaryUserInfo: null,
+        secondaryUserInfo: null,
       },
       methods: {
         changeRole(user) {
@@ -97,6 +105,11 @@
               kadi.base.flashDanger('{{ _("Error deleting user.") }}', {request: error.request});
               user.disabled = false;
             });
+        },
+        mergeUsers(e) {
+          if (!confirm($t('Are you sure you want to merge these users? Note that this operation cannot be undone.'))) {
+            e.preventDefault();
+          }
         },
       },
     });

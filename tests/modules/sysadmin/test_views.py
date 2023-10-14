@@ -92,10 +92,39 @@ def test_manage_config_misc(client, dummy_user, user_session):
         )
 
 
-def test_manage_users(client, dummy_user, user_session):
-    """Test the "sysadmin.manage_users" endpoint."""
+def test_manage_users_manage(client, dummy_user, user_session):
+    """Test the "manage" tab of the "sysadmin.manage_users" endpoint."""
     dummy_user.is_sysadmin = True
-    endpoint = url_for("sysadmin.manage_users")
+    endpoint = url_for("sysadmin.manage_users", tab="manage")
+
+    with user_session():
+        response = client.get(endpoint)
+        check_view_response(response)
+
+
+def test_manage_users_merge(client, dummy_user, new_user, user_session):
+    """Test the "merge" tab of the "sysadmin.manage_users" endpoint."""
+    dummy_user.is_sysadmin = True
+    secondary_user = new_user()
+    endpoint = url_for("sysadmin.manage_users", tab="merge")
+
+    with user_session():
+        response = client.get(endpoint)
+        check_view_response(response)
+
+        response = client.post(
+            endpoint,
+            data={"primary_user": dummy_user.id, "secondary_user": secondary_user.id},
+        )
+
+        check_view_response(response)
+        assert secondary_user.is_merged
+
+
+def test_manage_users_register(client, dummy_user, user_session):
+    """Test the "register" tab of the "sysadmin.manage_users" endpoint."""
+    dummy_user.is_sysadmin = True
+    endpoint = url_for("sysadmin.manage_users", tab="register")
     new_username = "test"
 
     with user_session():

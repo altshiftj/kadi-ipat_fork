@@ -16,8 +16,8 @@
   <form :action="action"
         :method="method"
         :enctype="enctype"
-        @change="unsavedChanges = true"
-        @submit="submit"
+        @change="onChange"
+        @submit="onSubmit"
         ref="form">
     <slot></slot>
   </form>
@@ -58,9 +58,14 @@ export default {
       }
       return null;
     },
-    submit() {
+    onChange() {
+      this.unsavedChanges = true;
+      // Reset this flag in case the form submission was prevented from the outside.
+      this.isSubmitted = false;
+    },
+    onSubmit(e) {
       this.isSubmitted = true;
-      this.$emit('submit');
+      this.$emit('submit', e);
 
       // Dispatch a custom 'submitted' event from the window as well.
       window.dispatchEvent(new Event('submitted'));

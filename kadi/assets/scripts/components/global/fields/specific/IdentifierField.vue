@@ -138,6 +138,7 @@ export default {
     },
   },
   mounted() {
+    // Listen to the custom event of the submission form component.
     window.addEventListener('submitted', this.onSubmitted);
 
     const hasIdentifier = this.identifier !== '';

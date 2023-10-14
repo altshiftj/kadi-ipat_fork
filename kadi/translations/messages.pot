@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-10-12 16:35+0200\n"
+"POT-Creation-Date: 2023-10-14 13:45+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -778,6 +778,9 @@ msgstr ""
 msgid "Error editing template."
 msgstr ""
 
+msgid "Error merging users."
+msgstr ""
+
 msgid "Error registering application."
 msgstr ""
 
@@ -1193,6 +1196,12 @@ msgstr ""
 msgid "Members"
 msgstr ""
 
+msgid "Merge users"
+msgstr ""
+
+msgid "Merging users allows permanently combining multiple accounts into one. The primary user determines the user ID as well as other user attributes that will be taken over, such as the displayname or profile information, while all resources, permissions and settings of the secondary user will be migrated to the primary user. This also includes the identities used for authentication, i.e. the merged user will be able to log in with the credentials of both users afterwards."
+msgstr ""
+
 msgid "Metadata"
 msgstr ""
 
@@ -1477,6 +1486,9 @@ msgstr ""
 msgid "Previous file"
 msgstr ""
 
+msgid "Primary user"
+msgstr ""
+
 msgid "Privacy policy"
 msgstr ""
 
@@ -1704,6 +1716,9 @@ msgid "Search for record templates"
 msgstr ""
 
 msgid "Search for records"
+msgstr ""
+
+msgid "Secondary user"
 msgstr ""
 
 msgid "Select MIME types"
@@ -2118,6 +2133,9 @@ msgid "Username is already in use."
 msgstr ""
 
 msgid "Users"
+msgstr ""
+
+msgid "Users merged successfully."
 msgstr ""
 
 msgid "Value is required."

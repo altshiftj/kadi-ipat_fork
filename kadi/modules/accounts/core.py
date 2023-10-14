@@ -16,7 +16,9 @@ from sqlalchemy.inspection import inspect
 from .models import User
 from .utils import delete_user_image
 from kadi.ext.db import db
+from kadi.lib.db import get_class_by_tablename
 from kadi.lib.db import is_many_relationship
+from kadi.lib.permissions.core import remove_role
 from kadi.lib.permissions.core import set_system_role
 from kadi.lib.permissions.models import Role
 from kadi.modules.collections.core import purge_collection
@@ -62,55 +64,79 @@ def purge_user(user):
     db.session.commit()
 
 
-def merge_users(first_user, second_user):
+def merge_users(primary_user, secondary_user):
     """Merge two users together.
 
     This will migrate the ownership of all identities, resources and permissions from
-    the second user to the first user. The first user is then also able to log in using
-    both identities.
+    the secondary user to the primary user. The primary user will then be able to log in
+    using both identities.
 
-    Currently still unused, but will likely be exposed later in some way for use by
-    either sysadmins or users directly.
-
-    :param first_user: The user to merge the second user into.
-    :param second_user: The user to merge into the first user.
+    :param primary_user: The primary user to merge the secondary user into.
+    :param secondary_user: The secondary user to merge into the primary user.
     """
-    delete_user_image(second_user)
+    if primary_user == secondary_user:
+        return
 
-    # All many-relationships are migrated, except for permissions and roles.
+    prev_system_role = primary_user.roles.filter(
+        Role.object.is_(None), Role.object_id.is_(None)
+    ).first()
+
+    # Migrate all many-relationships, except for permissions and roles.
     for relationship in inspect(User).relationships.keys():
         if is_many_relationship(User, relationship) and relationship not in [
             "permissions",
             "roles",
         ]:
-            getattr(second_user, relationship).update({"user_id": first_user.id})
+            # Note that this way of updating won't trigger the automatic timestamp
+            # updates.
+            getattr(secondary_user, relationship).update({"user_id": primary_user.id})
 
-    old_system_role = first_user.roles.filter(
-        Role.object.is_(None), Role.object_id.is_(None)
-    ).first()
+    # Migrate all permissions (even though these are currently still unused).
+    for permission in secondary_user.permissions:
+        if permission not in primary_user.permissions:
+            primary_user.permissions.append(permission)
 
-    # Migrate permissions and roles.
-    for permission in second_user.permissions:
-        if permission not in first_user.permissions:
-            first_user.permissions.append(permission)
+    secondary_user.permissions = []
 
-    second_user.permissions = []
+    # Migrate all roles. In case both users have different roles for the same resource,
+    # the primary user could now have multiple of such roles. Since roles are simply
+    # groupings of permissions and only the permissions themselves are checked, this
+    # does not really matter and would be resolved once a role is changed again. A
+    # special case is the creator's role, which cannot be changed, so we handle it
+    # separately.
+    for role in secondary_user.roles:
+        if role.object is not None:
+            model = get_class_by_tablename(role.object)
+            object_instance = model.query.get(role.object_id)
 
-    for role in second_user.roles:
-        if role not in first_user.roles:
-            first_user.roles.append(role)
+            if object_instance is None:
+                continue
 
-    second_user.roles = []
+            # Don't migrate the role of the secondary user in this case, as the primary
+            # user should already have an "admin" role.
+            if object_instance.creator == primary_user:
+                continue
 
-    # In case both users had different system roles and/or resource roles, the first
-    # user could have multiple of such roles. Since roles are simply groupings of
-    # permissions and only the permissions themselves are checked, this does not really
-    # matter. We still set at least the system role to the one of the first user. Other
-    # roles would be unified once they are removed or changed (except for the creator's
-    # role of a resource, which should always grant all permissions anyways).
-    set_system_role(first_user, old_system_role.name)
+            # Remove the role of the primary user in this case, so only the "admin" role
+            # of the secondary user will be left after the migration.
+            if object_instance.creator == secondary_user:
+                remove_role(
+                    primary_user, role.object, role.object_id, update_timestamp=False
+                )
 
-    # Remove the reference of the second user's latest identity and set the ID of the
-    # first user as the second user's new user ID, marking the second user as merged.
-    second_user.identity = None
-    second_user.new_user_id = first_user.id
+        if role not in primary_user.roles:
+            primary_user.roles.append(role)
+
+    secondary_user.roles = []
+
+    # Make sure the primary user only has the system role they already had before.
+    set_system_role(primary_user, prev_system_role.name)
+
+    # Delete the profile image of the secondary user.
+    delete_user_image(secondary_user)
+
+    # Finally, remove the reference of the secondary user's latest identity and set the
+    # ID of the primary user as the secondary user's new user ID, marking the secondary
+    # user as merged.
+    secondary_user.identity = None
+    secondary_user.new_user_id = primary_user.id

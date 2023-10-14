@@ -12,13 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask_babel import lazy_gettext as _l
+from wtforms.validators import DataRequired
 
 from kadi.lib.conversion import empty_str
 from kadi.lib.forms import BaseConfigForm
 from kadi.lib.forms import BooleanField
+from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import FileField
 from kadi.lib.forms import JSONField
+from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
+from kadi.lib.forms import SubmitField
 
 
 class NavFooterField(JSONField):
@@ -134,3 +138,17 @@ class MiscConfigForm(BaseConfigForm):
             "Exclude this website from being indexed by all major search engines."
         ),
     )
+
+
+class MergeUsersForm(KadiForm):
+    """A form for use in merging users."""
+
+    primary_user = DynamicSelectField(
+        _l("Primary user"), coerce=int, validators=[DataRequired()]
+    )
+
+    secondary_user = DynamicSelectField(
+        _l("Secondary user"), coerce=int, validators=[DataRequired()]
+    )
+
+    submit = SubmitField(_l("Merge users"))

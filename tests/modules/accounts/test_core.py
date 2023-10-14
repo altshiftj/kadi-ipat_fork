@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from kadi.lib.permissions.core import add_role
+from kadi.lib.permissions.core import set_system_role
 from kadi.lib.permissions.models import Role
 from kadi.modules.accounts.core import merge_users
 from kadi.modules.accounts.core import purge_user
@@ -48,23 +50,39 @@ def test_purge_user(
     assert record.revisions.count() == 2
 
 
-def test_merge_users(dummy_record, dummy_user, new_user):
-    """Test if merging multiple users works correctly."""
-    new_username = "test"
-    user = new_user(username=new_username)
-    merge_users(user, dummy_user)
+def test_merge_users(new_record, new_user):
+    """Test if merging two users works correctly."""
+    primary_user = new_user()
+    record_1 = new_record(creator=primary_user)
+    set_system_role(primary_user, "admin")
 
-    assert dummy_user.new_user_id == user.id
-    assert dummy_user.is_merged
-    assert not dummy_user.identity
-    assert not dummy_user.identities.all()
-    assert not dummy_user.records.all()
-    assert not dummy_user.roles.all()
+    secondary_user = new_user()
+    record_2 = new_record(creator=secondary_user)
 
-    assert not user.is_merged
-    assert user.identity.username == new_username
-    assert user.identities.count() == 2
-    assert user.records.one() == dummy_record
-    assert user.roles.filter(
-        Role.object == "record", Role.object_id == dummy_record.id
-    ).one()
+    add_role(primary_user, "record", record_2.id, "member")
+    add_role(secondary_user, "record", record_1.id, "member")
+
+    merge_users(primary_user, secondary_user)
+
+    assert not primary_user.is_merged
+    assert primary_user.identity
+    assert primary_user.identities.count() == 2
+    assert primary_user.records.count() == 2
+
+    # Only one system role should remain.
+    assert primary_user.roles.filter(Role.object.is_(None)).one().name == "admin"
+
+    # Only the admin roles from both users should remain.
+    record_roles = primary_user.roles.filter(Role.object == "record")
+
+    assert record_roles.count() == 2
+
+    for record_role in record_roles:
+        assert record_role.name == "admin"
+
+    assert secondary_user.is_merged
+    assert secondary_user.new_user_id == primary_user.id
+    assert not secondary_user.identity
+    assert not secondary_user.identities.all()
+    assert not secondary_user.records.all()
+    assert not secondary_user.roles.all()

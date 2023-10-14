@@ -33,6 +33,9 @@ Accounts
 .. automodule:: kadi.modules.accounts.schemas
     :members:
 
+.. automodule:: kadi.modules.accounts.tasks
+    :members:
+
 .. automodule:: kadi.modules.accounts.utils
     :members:
 

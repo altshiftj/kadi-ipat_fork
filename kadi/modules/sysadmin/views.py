@@ -39,6 +39,7 @@ from kadi.modules.accounts.forms import NewUserForm
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.models import UserState
 from kadi.modules.accounts.providers import LocalProvider
+from kadi.modules.accounts.tasks import start_merge_users_task
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
 from kadi.modules.groups.models import Group
@@ -47,6 +48,7 @@ from kadi.modules.records.models import File
 from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordState
+from kadi.modules.sysadmin.forms import MergeUsersForm
 from kadi.modules.templates.models import Template
 from kadi.modules.templates.models import TemplateState
 
@@ -159,31 +161,51 @@ def manage_config(qparams):
 
 
 @bp.route("/users", methods=["GET", "POST"])
+@qparam("tab", default="manage")
 @sysadmin_required
-def manage_users():
+def manage_users(qparams):
     """Page for sysadmins to manage users."""
     new_username = None
     new_password = None
     local_provider_registered = LocalProvider.is_registered()
 
-    form = NewUserForm()
+    merge_users_form = MergeUsersForm(suffix="merge")
+    new_user_form = NewUserForm(suffix="register")
 
-    if request.method == "POST" and local_provider_registered:
-        if form.validate():
-            new_username = form.username.data
+    if qparams["tab"] == "merge" and merge_users_form.validate_on_submit():
+        primary_user = User.query.get_active(merge_users_form.primary_user.data)
+        secondary_user = User.query.get_active(merge_users_form.secondary_user.data)
+
+        if (
+            primary_user is not None
+            and secondary_user is not None
+            and primary_user != secondary_user
+        ):
+            start_merge_users_task(primary_user, secondary_user)
+            flash_success(_("Users merged successfully."))
+        else:
+            flash_danger(_("Error merging users."))
+
+    elif (
+        qparams["tab"] == "register"
+        and local_provider_registered
+        and request.method == "POST"
+    ):
+        if new_user_form.validate():
+            new_username = new_user_form.username.data
             new_password = random_alnum()
 
             if LocalProvider.register(
-                displayname=form.displayname.data,
+                displayname=new_user_form.displayname.data,
+                email=new_user_form.email.data,
                 username=new_username,
-                email=form.email.data,
                 password=new_password,
             ):
                 flash_success(_("User created successfully."))
 
                 # Manually clear the form, as redirecting would also clear the generated
                 # password value.
-                form = NewUserForm(formdata=None)
+                new_user_form = NewUserForm(suffix="register", formdata=None)
             else:
                 flash_danger(_("Error registering user."))
                 return redirect(url_for("sysadmin.manage_users", tab="register"))
@@ -193,7 +215,8 @@ def manage_users():
     return render_template(
         "sysadmin/manage_users.html",
         title=_("User management"),
-        form=form,
+        merge_users_form=merge_users_form,
+        new_user_form=new_user_form,
         local_provider_registered=local_provider_registered,
         new_username=new_username,
         new_password=new_password,

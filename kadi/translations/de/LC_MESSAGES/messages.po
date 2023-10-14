@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-10-12 16:35+0200\n"
+"POT-Creation-Date: 2023-10-14 13:45+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -790,6 +790,9 @@ msgstr "Fehler beim Bearbeiten des Records."
 msgid "Error editing template."
 msgstr "Fehler beim Bearbeiten des Templates."
 
+msgid "Error merging users."
+msgstr "Fehler beim Zusammenführen der Benutzer."
+
 msgid "Error registering application."
 msgstr "Fehler beim Registrieren der Applikation."
 
@@ -1205,6 +1208,12 @@ msgstr "Mitglied seit"
 msgid "Members"
 msgstr "Mitglieder"
 
+msgid "Merge users"
+msgstr "Benutzer zusammenführen"
+
+msgid "Merging users allows permanently combining multiple accounts into one. The primary user determines the user ID as well as other user attributes that will be taken over, such as the displayname or profile information, while all resources, permissions and settings of the secondary user will be migrated to the primary user. This also includes the identities used for authentication, i.e. the merged user will be able to log in with the credentials of both users afterwards."
+msgstr "Das Zusammenführen von Benutzern ermöglicht es, mehrere Konten dauerhaft zu einem einzigen zusammenzufassen. Der primäre Benutzer bestimmt die Benutzer-ID sowie andere Benutzerattribute, die übernommen werden, wie z. B. den Anzeigenamen oder Profilinformationen, während alle Ressourcen, Berechtigungen und Einstellungen des sekundären Benutzers auf den primären Benutzer migriert werden. Dies gilt auch für die zur Authentifizierung verwendeten Identitäten, d. h. der zusammengeführte Benutzer kann sich anschließend mit den Anmeldeinformationen beider Benutzer anmelden."
+
 msgid "Metadata"
 msgstr "Metadaten"
 
@@ -1489,6 +1498,9 @@ msgstr "Drücken Sie x, um abzubrechen."
 msgid "Previous file"
 msgstr "Vorherige Datei"
 
+msgid "Primary user"
+msgstr "Primärer Benutzer"
+
 msgid "Privacy policy"
 msgstr "Datenschutzerklärung"
 
@@ -1717,6 +1729,9 @@ msgstr "Nach Record-Templates suchen"
 
 msgid "Search for records"
 msgstr "Nach Records suchen"
+
+msgid "Secondary user"
+msgstr "Sekundärer Benutzer"
 
 msgid "Select MIME types"
 msgstr "MIME-Typen auswählen"
@@ -2131,6 +2146,9 @@ msgstr "Benutzername wird bereits verwendet."
 
 msgid "Users"
 msgstr "Benutzer"
+
+msgid "Users merged successfully."
+msgstr "Benutzer erfolgreich zusammengeführt."
 
 msgid "Value is required."
 msgstr "Wert ist erforderlich."

@@ -263,8 +263,8 @@ def remove_role(subject, object_name, object_id, update_timestamp=True):
 
     with NestedTransaction(exc=StaleDataError) as t:
         # As in certain circumstances (e.g. merging two users or potential race
-        # conditions when adding roles) a subject may have different roles, all roles
-        # related to the given object will be removed.
+        # conditions when adding roles) a subject may have multiple different roles, all
+        # roles related to the given object will be removed.
         for role in roles:
             subject.roles.remove(role)
 

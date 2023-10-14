@@ -73,6 +73,7 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.models import UserState
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.providers.core import init_auth_providers
+from kadi.modules.accounts.tasks import _merge_users_task
 from kadi.modules.accounts.utils import json_user
 from kadi.modules.main.tasks import _clean_resources_task
 from kadi.modules.records.tasks import _merge_chunks_task
@@ -355,6 +356,7 @@ def _init_celery(app):
         _apply_role_rules_task,
         _clean_resources_task,
         _merge_chunks_task,
+        _merge_users_task,
         _publish_resource_task,
         _purge_record_task,
         _send_mail_task,
