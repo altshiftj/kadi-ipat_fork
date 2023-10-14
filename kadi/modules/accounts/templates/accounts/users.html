@@ -50,7 +50,7 @@
               </div>
             </a>
           </div>
-          <div class="card-footer py-1">
+          <div class="card-footer py-1" v-if="props.item.created_at">
             <small class="text-muted">
               {% trans %}Member since{% endtrans %} <from-now :timestamp="props.item.created_at"></from-now>
             </small>

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-10-14 13:45+0200\n"
+"POT-Creation-Date: 2023-10-14 14:50+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -135,6 +135,9 @@ msgstr "Zugriffsrechte hinzufügen"
 
 msgid "Add rule"
 msgstr "Regel hinzufügen"
+
+msgid "Additional information to be publicly displayed in your profile."
+msgstr "Zusätzliche Informationen, die öffentlich in Ihrem Profil angezeigt werden."
 
 msgid "Additional settings"
 msgstr "Weitere Einstellungen"
@@ -1430,6 +1433,9 @@ msgstr "Nur explizite Zugriffsrechte berücksichtigen"
 
 msgid "Only consider groups with membership"
 msgstr "Nur Gruppen mit Mitgliedschaft berücksichtigen"
+
+msgid "Only visible to you."
+msgstr "Nur für Sie sichtbar."
 
 msgid "Optional license of a record."
 msgstr "Optionale Lizenz eines Records."

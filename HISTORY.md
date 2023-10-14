@@ -13,6 +13,8 @@
 
 * Dropped support for Elasticsearch 7 and added support for Elasticsearch 8.
   Please see the relevant update notes in the documentation.
+* The creation date of user accounts if now only visible in the GUI or returned
+  via the API to the respective user themselves and to sysadmins.
 
 ## 0.41.0 (2023-09-25)
 

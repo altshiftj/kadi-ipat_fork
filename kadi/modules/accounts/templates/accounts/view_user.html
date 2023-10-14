@@ -57,7 +57,7 @@
         </small>
       </p>
       <br>
-      <div class="mb-3 mt-1">
+      <div class="mt-1">
         {% if user.about %}
           <markdown-renderer input="{{ user.about }}"></markdown-renderer>
         {% else %}
@@ -66,39 +66,49 @@
           </p>
         {% endif %}
       </div>
-      <hr>
 
       {% set email_visible = current_user.is_sysadmin or user == current_user or not user.email_is_private %}
+      {% set timestamp_visible = current_user.is_sysadmin or user == current_user %}
 
-      <div class="d-md-flex justify-content-between align-items-center">
-        {% if email_visible or user.orcid %}
-          <div class="mb-2 mb-md-0">
-            {% snippet "accounts/snippets/view_user_email.html",
-                       user=user,
-                       identity=user.identity,
-                       email_visible=email_visible %}
+      {% if email_visible or timestamp_visible or user.orcid %}
+        <hr>
+        <div class="d-md-flex justify-content-between align-items-center">
+          {% if email_visible or user.orcid %}
+            <div class="mb-2 mb-md-0">
+              {% snippet "accounts/snippets/view_user_email.html",
+                         user=user,
+                         identity=user.identity,
+                         email_visible=email_visible %}
 
-            {% if user.orcid %}
-              <div class="{% if email_visible %}mt-2{% endif %}">
-                <a href="{{ const.URL_ORCID }}/{{ user.orcid }}" target="_blank" rel="noopener noreferrer">
-                  {% include "snippets/orcid_logo.html" %}
-                  <strong>{{ user.orcid }}</strong>
-                </a>
-              </div>
-            {% endif %}
-          </div>
-        {% endif %}
+              {% if user.orcid %}
+                <div class="{% if email_visible %}mt-2{% endif %}">
+                  <a href="{{ const.URL_ORCID }}/{{ user.orcid }}" target="_blank" rel="noopener noreferrer">
+                    {% include "snippets/orcid_logo.html" %}
+                    <strong>{{ user.orcid }}</strong>
+                  </a>
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
 
-        <div>
-          <small>
-            {% trans %}Member since{% endtrans %}
-            <local-timestamp timestamp="{{ user.created_at }}"></local-timestamp>
-            <span class="text-muted">
-              (<from-now timestamp="{{ user.created_at }}"></from-now>)
-            </span>
-          </small>
+          {% if timestamp_visible %}
+            <div>
+              <small>
+                {% if user == current_user %}
+                  <tooltip-item title="{% trans %}Only visible to you.{% endtrans %}">
+                    <i class="fa-solid fa-circle-info"></i>
+                  </tooltip-item>
+                {% endif %}
+                {% trans %}Member since{% endtrans %}
+                <local-timestamp timestamp="{{ user.created_at }}"></local-timestamp>
+                <span class="text-muted">
+                  (<from-now timestamp="{{ user.created_at }}"></from-now>)
+                </span>
+              </small>
+            </div>
+          {% endif %}
         </div>
-      </div>
+      {% endif %}
     </div>
 
     {% if user.identities.count() > 1 %}

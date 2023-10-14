@@ -92,11 +92,11 @@ class UserSchema(KadiSchema):
 
     state = fields.String(dump_only=True)
 
-    created_at = fields.DateTime(dump_only=True)
-
     identity = fields.Nested("IdentitySchema", dump_only=True)
 
     is_sysadmin = fields.Bool(dump_only=True)
+
+    created_at = fields.Method("_get_created_at")
 
     system_role = fields.Method("_get_system_role")
 
@@ -114,26 +114,35 @@ class UserSchema(KadiSchema):
         if "is_sysadmin" in data and not self._include_sysadmin_fields():
             del data["is_sysadmin"]
 
-        if "system_role" in data and data["system_role"] is None:
-            del data["system_role"]
-
-        if "_actions" in data and data["_actions"] is None:
-            del data["_actions"]
+        for attr in ["created_at", "system_role", "_actions"]:
+            if attr in data and data[attr] is None:
+                del data[attr]
 
         return data
 
     def _include_sysadmin_fields(self):
-        # Only include certain information if the current user is a sysadmin.
         return not has_request_context() or (
             current_user.is_authenticated and current_user.is_sysadmin
         )
 
-    def _get_system_role(self, obj):
-        if not self._include_sysadmin_fields():
-            return None
+    def _get_created_at(self, obj):
+        if (
+            not has_request_context()
+            or self._include_sysadmin_fields()
+            or (current_user.is_authenticated and obj == current_user)
+        ):
+            return obj.created_at.isoformat()
 
-        role = obj.roles.filter(Role.object.is_(None), Role.object_id.is_(None)).first()
-        return role.name if role is not None else None
+        return None
+
+    def _get_system_role(self, obj):
+        if self._include_sysadmin_fields():
+            role = obj.roles.filter(
+                Role.object.is_(None), Role.object_id.is_(None)
+            ).first()
+            return role.name if role is not None else None
+
+        return None
 
     def _generate_links(self, obj):
         links = {

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-10-14 13:45+0200\n"
+"POT-Creation-Date: 2023-10-14 14:50+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -133,6 +133,9 @@ msgid "Add permissions"
 msgstr ""
 
 msgid "Add rule"
+msgstr ""
+
+msgid "Additional information to be publicly displayed in your profile."
 msgstr ""
 
 msgid "Additional settings"
@@ -1417,6 +1420,9 @@ msgid "Only consider explicit permissions"
 msgstr ""
 
 msgid "Only consider groups with membership"
+msgstr ""
+
+msgid "Only visible to you."
 msgstr ""
 
 msgid "Optional license of a record."

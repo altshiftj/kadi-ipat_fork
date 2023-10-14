@@ -127,7 +127,7 @@
 
 {{ template_hook("kadi_get_resource_overview_templates", resource=collection) }}
 
-{% snippet "snippets/resources/basic_content.html", resource=collection %}
+{% snippet "snippets/resources/basic_info.html", resource=collection %}
 
 {% if collection.tags.count() > 0 %}
   <hr>

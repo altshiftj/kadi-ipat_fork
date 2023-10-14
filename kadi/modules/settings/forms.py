@@ -134,6 +134,9 @@ class EditProfileForm(KadiForm):
         _l("About"),
         filters=[empty_str],
         validators=[Length(max=User.Meta.check_constraints["about"]["length"]["max"])],
+        description=_l(
+            "Additional information to be publicly displayed in your profile."
+        ),
     )
 
     image = FileField(_l("Profile picture"))

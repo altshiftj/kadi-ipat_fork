@@ -83,8 +83,8 @@ ENV_TESTING = "testing"
 # are relevant.
 EXPORT_EXCLUDE_USER_ATTRS = [
     "creator.state",
-    "creator.created_at",
     "creator.identity",
+    "creator.created_at",
     "creator.is_sysadmin",
     "creator.system_role",
     "creator._links",
