@@ -166,7 +166,7 @@ class SimpleTimestampMixin(BaseTimestampMixin):
                 excluded_attrs = rgetattr(obj.__class__, "Meta.timestamp_exclude", [])
 
                 for attr in db.inspect(obj).attrs:
-                    if attr.key in excluded_attrs:
+                    if attr.key in excluded_attrs or attr.key == "last_modified":
                         continue
 
                     if attr.load_history().has_changes():
@@ -201,20 +201,20 @@ class StateTimestampMixin(BaseTimestampMixin):
                 excluded_attrs = rgetattr(obj.__class__, "Meta.timestamp_exclude", [])
                 timestamp_updated = False
 
-                # Do not update the timestamp if only changes in relationship-based
-                # collections occured and none of the related objects' state, if
-                # present, is active.
                 for attr in db.inspect(obj).attrs:
                     if timestamp_updated:
                         break
 
-                    if attr.key in excluded_attrs:
+                    if attr.key in excluded_attrs or attr.key == "last_modified":
                         continue
 
                     history = attr.load_history()
                     items = list(history.added) + list(history.deleted)
 
                     for item in items:
+                        # Do not update the timestamp if only changes in
+                        # relationship-based collections occured and none of the related
+                        # objects' state, if present, is active.
                         if (
                             not isinstance(item, db.Model)
                             or getattr(item, "state", const.MODEL_STATE_ACTIVE)
