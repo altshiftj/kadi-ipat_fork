@@ -117,7 +117,8 @@ def test_manage_users_merge(client, dummy_user, new_user, user_session):
             data={"primary_user": dummy_user.id, "secondary_user": secondary_user.id},
         )
 
-        check_view_response(response)
+        check_view_response(response, status_code=302)
+        assert response.location == endpoint
         assert secondary_user.is_merged
 
 

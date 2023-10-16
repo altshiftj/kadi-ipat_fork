@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-10-14 14:50+0200\n"
+"POT-Creation-Date: 2023-10-16 14:28+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -2138,6 +2138,9 @@ msgstr "Benutzer erfolgreich gelöscht."
 msgid "User management"
 msgstr "Benutzerverwaltung"
 
+msgid "User merge triggered successfully."
+msgstr "Benutzerzusammenführung erfolgreich gestartet."
+
 msgid "User roles"
 msgstr "Benutzerrollen"
 
@@ -2152,9 +2155,6 @@ msgstr "Benutzername wird bereits verwendet."
 
 msgid "Users"
 msgstr "Benutzer"
-
-msgid "Users merged successfully."
-msgstr "Benutzer erfolgreich zusammengeführt."
 
 msgid "Value is required."
 msgstr "Wert ist erforderlich."

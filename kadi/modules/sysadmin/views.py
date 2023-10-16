@@ -180,11 +180,12 @@ def manage_users(qparams):
             primary_user is not None
             and secondary_user is not None
             and primary_user != secondary_user
+            and start_merge_users_task(primary_user, secondary_user)
         ):
-            start_merge_users_task(primary_user, secondary_user)
-            flash_success(_("Users merged successfully."))
-        else:
-            flash_danger(_("Error merging users."))
+            flash_success(_("User merge triggered successfully."))
+            return redirect(url_for("sysadmin.manage_users", tab="merge"))
+
+        flash_danger(_("Error merging users."))
 
     elif (
         qparams["tab"] == "register"

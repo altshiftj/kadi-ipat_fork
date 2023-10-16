@@ -70,10 +70,11 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
             "collections",
             "templates",
             "groups",
-            "favorites",
-            "saved_searches",
             "workflows",
             "revisions",
+            "config_items",
+            "favorites",
+            "saved_searches",
             "tasks",
             "notifications",
             "personal_tokens",
@@ -81,7 +82,6 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
             "oauth2_server_clients",
             "oauth2_server_tokens",
             "oauth2_server_auth_codes",
-            "config_items",
             "permissions",
             "roles",
         ]
@@ -185,6 +185,22 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
 
     groups = db.relationship("Group", lazy="dynamic", back_populates="creator")
 
+    workflows = db.relationship(
+        "Workflow",
+        lazy="dynamic",
+        back_populates="creator",
+        cascade="all, delete-orphan",
+    )
+
+    revisions = db.relationship("Revision", lazy="dynamic", back_populates="user")
+
+    config_items = db.relationship(
+        "ConfigItem",
+        lazy="dynamic",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
     favorites = db.relationship(
         "Favorite", lazy="dynamic", back_populates="user", cascade="all, delete-orphan"
     )
@@ -195,15 +211,6 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
         back_populates="user",
         cascade="all, delete-orphan",
     )
-
-    workflows = db.relationship(
-        "Workflow",
-        lazy="dynamic",
-        back_populates="creator",
-        cascade="all, delete-orphan",
-    )
-
-    revisions = db.relationship("Revision", lazy="dynamic", back_populates="user")
 
     tasks = db.relationship(
         "Task", lazy="dynamic", back_populates="creator", cascade="all, delete-orphan"
@@ -246,13 +253,6 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
 
     oauth2_server_auth_codes = db.relationship(
         "OAuth2ServerAuthCode",
-        lazy="dynamic",
-        back_populates="user",
-        cascade="all, delete-orphan",
-    )
-
-    config_items = db.relationship(
-        "ConfigItem",
         lazy="dynamic",
         back_populates="user",
         cascade="all, delete-orphan",

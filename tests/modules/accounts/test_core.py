@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from kadi.lib.config.core import set_user_config
+from kadi.lib.favorites.core import toggle_favorite
 from kadi.lib.permissions.core import add_role
 from kadi.lib.permissions.core import set_system_role
 from kadi.lib.permissions.models import Role
@@ -55,9 +57,15 @@ def test_merge_users(new_record, new_user):
     primary_user = new_user()
     record_1 = new_record(creator=primary_user)
     set_system_role(primary_user, "admin")
+    set_user_config("TEST1", "primary", user=primary_user)
+    toggle_favorite("record", record_1.id, user=primary_user)
 
     secondary_user = new_user()
     record_2 = new_record(creator=secondary_user)
+    set_user_config("TEST1", "secondary", user=secondary_user)
+    set_user_config("TEST2", "secondary", user=secondary_user)
+    toggle_favorite("record", record_1.id, user=secondary_user)
+    toggle_favorite("record", record_2.id, user=secondary_user)
 
     add_role(primary_user, "record", record_2.id, "member")
     add_role(secondary_user, "record", record_1.id, "member")
@@ -68,6 +76,9 @@ def test_merge_users(new_record, new_user):
     assert primary_user.identity
     assert primary_user.identities.count() == 2
     assert primary_user.records.count() == 2
+    assert primary_user.config_items.count() == 2
+    assert primary_user.config_items.filter_by(key="TEST1").first().value == "primary"
+    assert primary_user.favorites.count() == 2
 
     # Only one system role should remain.
     assert primary_user.roles.filter(Role.object.is_(None)).one().name == "admin"
@@ -85,4 +96,6 @@ def test_merge_users(new_record, new_user):
     assert not secondary_user.identity
     assert not secondary_user.identities.all()
     assert not secondary_user.records.all()
+    assert not secondary_user.config_items.all()
+    assert not secondary_user.favorites.all()
     assert not secondary_user.roles.all()

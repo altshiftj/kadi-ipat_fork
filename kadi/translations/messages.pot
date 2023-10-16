@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-10-14 14:50+0200\n"
+"POT-Creation-Date: 2023-10-16 14:28+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2126,6 +2126,9 @@ msgstr ""
 msgid "User management"
 msgstr ""
 
+msgid "User merge triggered successfully."
+msgstr ""
+
 msgid "User roles"
 msgstr ""
 
@@ -2139,9 +2142,6 @@ msgid "Username is already in use."
 msgstr ""
 
 msgid "Users"
-msgstr ""
-
-msgid "Users merged successfully."
 msgstr ""
 
 msgid "Value is required."

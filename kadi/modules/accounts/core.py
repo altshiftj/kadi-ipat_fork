@@ -18,6 +18,7 @@ from .utils import delete_user_image
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.db import is_many_relationship
+from kadi.lib.permissions.core import add_role
 from kadi.lib.permissions.core import remove_role
 from kadi.lib.permissions.core import set_system_role
 from kadi.lib.permissions.models import Role
@@ -59,6 +60,7 @@ def purge_user(user):
     # users should not be referenced anywhere anymore.
     for merged_user in User.query.filter(User.new_user_id == user.id):
         db.session.delete(merged_user)
+        db.session.commit()
 
     db.session.delete(user)
     db.session.commit()
@@ -77,19 +79,9 @@ def merge_users(primary_user, secondary_user):
     if primary_user == secondary_user:
         return
 
-    prev_system_role = primary_user.roles.filter(
+    primary_system_role = primary_user.roles.filter(
         Role.object.is_(None), Role.object_id.is_(None)
     ).first()
-
-    # Migrate all many-relationships, except for permissions and roles.
-    for relationship in inspect(User).relationships.keys():
-        if is_many_relationship(User, relationship) and relationship not in [
-            "permissions",
-            "roles",
-        ]:
-            # Note that this way of updating won't trigger the automatic timestamp
-            # updates.
-            getattr(secondary_user, relationship).update({"user_id": primary_user.id})
 
     # Migrate all permissions (even though these are currently still unused).
     for permission in secondary_user.permissions:
@@ -102,8 +94,8 @@ def merge_users(primary_user, secondary_user):
     # the primary user could now have multiple of such roles. Since roles are simply
     # groupings of permissions and only the permissions themselves are checked, this
     # does not really matter and would be resolved once a role is changed again. A
-    # special case is the creator's role, which cannot be changed, so we handle it
-    # separately.
+    # special case is the creator's role, which cannot be changed, so we handle this
+    # case separately.
     for role in secondary_user.roles:
         if role.object is not None:
             model = get_class_by_tablename(role.object)
@@ -112,17 +104,14 @@ def merge_users(primary_user, secondary_user):
             if object_instance is None:
                 continue
 
-            # Don't migrate the role of the secondary user in this case, as the primary
-            # user should already have an "admin" role.
-            if object_instance.creator == primary_user:
+            # If any of the two users is the creator of the resource corresponding to
+            # the current role, make sure that the primary user only has one single
+            # "admin" role.
+            if object_instance.creator in [primary_user, secondary_user]:
+                role_args = [primary_user, role.object, role.object_id]
+                remove_role(*role_args, update_timestamp=False)
+                add_role(*role_args, "admin", update_timestamp=False)
                 continue
-
-            # Remove the role of the primary user in this case, so only the "admin" role
-            # of the secondary user will be left after the migration.
-            if object_instance.creator == secondary_user:
-                remove_role(
-                    primary_user, role.object, role.object_id, update_timestamp=False
-                )
 
         if role not in primary_user.roles:
             primary_user.roles.append(role)
@@ -130,7 +119,64 @@ def merge_users(primary_user, secondary_user):
     secondary_user.roles = []
 
     # Make sure the primary user only has the system role they already had before.
-    set_system_role(primary_user, prev_system_role.name)
+    set_system_role(primary_user, primary_system_role.name)
+
+    # Migrate config items.
+    for config_item in secondary_user.config_items:
+        if primary_user.config_items.filter_by(key=config_item.key).first() is None:
+            config_item.user = primary_user
+
+    secondary_user.config_items = []
+
+    # Migrate favorited resources.
+    for favorite in secondary_user.favorites:
+        if (
+            primary_user.favorites.filter_by(
+                object=favorite.object, object_id=favorite.object_id
+            ).first()
+            is None
+        ):
+            favorite.user = primary_user
+
+    secondary_user.favorites = []
+
+    # Migrate OAuth2 client tokens.
+    for oauth2_client_token in secondary_user.oauth2_client_tokens:
+        if (
+            primary_user.oauth2_client_tokens.filter_by(
+                name=oauth2_client_token.name
+            ).first()
+            is not None
+        ):
+            oauth2_client_token.user = primary_user
+
+    secondary_user.oauth2_client_tokens = []
+
+    # Migrate OAuth2 server tokens.
+    for oauth2_server_token in secondary_user.oauth2_server_tokens:
+        if (
+            primary_user.oauth2_server_tokens.filter_by(
+                client_id=oauth2_server_token.client_id
+            ).first()
+            is not None
+        ):
+            oauth2_server_token.user = primary_user
+
+    secondary_user.oauth2_server_tokens = []
+
+    # Migrate all remaining many-relationships.
+    for relationship in inspect(User).relationships.keys():
+        if is_many_relationship(User, relationship) and relationship not in [
+            "permissions",
+            "roles",
+            "config_items",
+            "favorites",
+            "oauth2_client_tokens",
+            "oauth2_server_tokens",
+        ]:
+            # Note that this way of updating won't trigger the automatic timestamp
+            # updates.
+            getattr(secondary_user, relationship).update({"user_id": primary_user.id})
 
     # Delete the profile image of the secondary user.
     delete_user_image(secondary_user)
