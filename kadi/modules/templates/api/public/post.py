@@ -68,6 +68,9 @@ def add_template_user_role(id, schema):
     data = schema.load_or_400()
     user = User.query.get_active_or_404(data["user"]["id"])
 
+    if user.is_merged:
+        return json_error_response(404)
+
     return add_role(user, template, data["role"]["name"])
 
 

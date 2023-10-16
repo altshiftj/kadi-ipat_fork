@@ -13,6 +13,7 @@
 # limitations under the License.
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import status
@@ -50,7 +51,10 @@ def remove_template_user_role(template_id, user_id):
     specified by the given *template_id*.
     """
     template = Template.query.get_active_or_404(template_id)
-    user = User.query.get_or_404(user_id)
+    user = User.query.get_active_or_404(user_id)
+
+    if user.is_merged:
+        return json_error_response(404)
 
     return remove_role(user, template)
 

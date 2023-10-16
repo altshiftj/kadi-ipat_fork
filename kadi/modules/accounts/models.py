@@ -72,9 +72,9 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
             "groups",
             "workflows",
             "revisions",
-            "config_items",
             "favorites",
             "saved_searches",
+            "config_items",
             "tasks",
             "notifications",
             "personal_tokens",
@@ -194,19 +194,19 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
 
     revisions = db.relationship("Revision", lazy="dynamic", back_populates="user")
 
-    config_items = db.relationship(
-        "ConfigItem",
-        lazy="dynamic",
-        back_populates="user",
-        cascade="all, delete-orphan",
-    )
-
     favorites = db.relationship(
         "Favorite", lazy="dynamic", back_populates="user", cascade="all, delete-orphan"
     )
 
     saved_searches = db.relationship(
         "SavedSearch",
+        lazy="dynamic",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
+    config_items = db.relationship(
+        "ConfigItem",
         lazy="dynamic",
         back_populates="user",
         cascade="all, delete-orphan",

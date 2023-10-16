@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from kadi.lib.api.blueprint import bp
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import status
@@ -81,7 +82,10 @@ def remove_collection_user_role(collection_id, user_id):
     collection specified by the given *collection_id*.
     """
     collection = Collection.query.get_active_or_404(collection_id)
-    user = User.query.get_or_404(user_id)
+    user = User.query.get_active_or_404(user_id)
+
+    if user.is_merged:
+        return json_error_response(404)
 
     return remove_role(user, collection)
 

@@ -67,7 +67,10 @@ def change_collection_user_role(collection_id, user_id, schema):
     specified by the given *collection_id*.
     """
     collection = Collection.query.get_active_or_404(collection_id)
-    user = User.query.get_or_404(user_id)
+    user = User.query.get_active_or_404(user_id)
+
+    if user.is_merged:
+        return json_error_response(404)
 
     return change_role(user, collection, schema.load_or_400()["name"])
 

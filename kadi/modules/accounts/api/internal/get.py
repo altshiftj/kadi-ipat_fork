@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import redirect
 from flask import render_template
 from flask import send_file
 from flask_login import current_user
@@ -32,7 +31,6 @@ from kadi.lib.storage.misc import create_misc_storage
 from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
-from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.models import UserState
 from kadi.modules.accounts.utils import get_filtered_user_ids
@@ -46,9 +44,7 @@ def preview_user_image(id):
     user = User.query.get_or_404(id)
 
     if user.is_merged:
-        return redirect(
-            url_for("api.preview_user_image", id=user.new_user_id), code=301
-        )
+        return json_error_response(404)
 
     if user.image_name:
         storage = create_misc_storage()

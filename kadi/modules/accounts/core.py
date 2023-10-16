@@ -121,13 +121,6 @@ def merge_users(primary_user, secondary_user):
     # Make sure the primary user only has the system role they already had before.
     set_system_role(primary_user, primary_system_role.name)
 
-    # Migrate config items.
-    for config_item in secondary_user.config_items:
-        if primary_user.config_items.filter_by(key=config_item.key).first() is None:
-            config_item.user = primary_user
-
-    secondary_user.config_items = []
-
     # Migrate favorited resources.
     for favorite in secondary_user.favorites:
         if (
@@ -139,6 +132,13 @@ def merge_users(primary_user, secondary_user):
             favorite.user = primary_user
 
     secondary_user.favorites = []
+
+    # Migrate config items.
+    for config_item in secondary_user.config_items:
+        if primary_user.config_items.filter_by(key=config_item.key).first() is None:
+            config_item.user = primary_user
+
+    secondary_user.config_items = []
 
     # Migrate OAuth2 client tokens.
     for oauth2_client_token in secondary_user.oauth2_client_tokens:
@@ -169,8 +169,8 @@ def merge_users(primary_user, secondary_user):
         if is_many_relationship(User, relationship) and relationship not in [
             "permissions",
             "roles",
-            "config_items",
             "favorites",
+            "config_items",
             "oauth2_client_tokens",
             "oauth2_server_tokens",
         ]:

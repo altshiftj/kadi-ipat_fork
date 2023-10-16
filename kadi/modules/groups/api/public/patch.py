@@ -67,6 +67,9 @@ def change_group_member(group_id, user_id, schema):
     specified by the given *group_id*.
     """
     group = Group.query.get_active_or_404(group_id)
-    user = User.query.get_or_404(user_id)
+    user = User.query.get_active_or_404(user_id)
+
+    if user.is_merged:
+        return json_error_response(404)
 
     return change_role(user, group, schema.load_or_400()["name"])

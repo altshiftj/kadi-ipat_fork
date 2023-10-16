@@ -12,8 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import current_app
-from flask import redirect
-from flask import request
 from flask_login import current_user
 from flask_login import login_required
 from sqlalchemy import true
@@ -34,7 +32,6 @@ from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
-from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.models import UserState
 from kadi.modules.accounts.schemas import IdentitySchema
@@ -117,7 +114,7 @@ def get_user(id):
     user = User.query.get_or_404(id)
 
     if user.is_merged:
-        return redirect(url_for("api.get_user", id=user.new_user_id), code=301)
+        return json_error_response(404)
 
     return json_response(200, UserSchema().dump(user))
 
@@ -150,9 +147,7 @@ def get_user_identities(id):
     user = User.query.get_or_404(id)
 
     if user.is_merged:
-        return redirect(
-            url_for("api.get_user_identities", id=user.new_user_id), code=301
-        )
+        return json_error_response(404)
 
     identities = user.identities.order_by("created_at")
     return json_response(200, IdentitySchema(many=True).dump(identities))
@@ -162,7 +157,7 @@ def _get_user_resources(resource_type, user_id, page, per_page, qparams):
     user = User.query.get_or_404(user_id)
 
     if user.is_merged:
-        return redirect(url_for(request.endpoint, id=user.new_user_id), code=301)
+        return json_error_response(404)
 
     model = get_class_by_name(const.RESOURCE_TYPES[resource_type]["model"])
     schema = get_class_by_name(const.RESOURCE_TYPES[resource_type]["schema"])
@@ -323,7 +318,7 @@ def get_user_groups(id, page, per_page, qparams):
     user = User.query.get_or_404(id)
 
     if user.is_merged:
-        return redirect(url_for("api.get_user_groups", id=user.new_user_id), code=301)
+        return json_error_response(404)
 
     if qparams["common"]:
         # No need to check the permissions separately in this case because of the

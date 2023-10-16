@@ -106,7 +106,10 @@ def change_record_user_role(record_id, user_id, schema):
     specified by the given *record_id*.
     """
     record = Record.query.get_active_or_404(record_id)
-    user = User.query.get_or_404(user_id)
+    user = User.query.get_active_or_404(user_id)
+
+    if user.is_merged:
+        return json_error_response(404)
 
     return change_role(user, record, schema.load_or_400()["name"])
 

@@ -70,7 +70,10 @@ def change_template_user_role(template_id, user_id, schema):
     specified by the given *template_id*.
     """
     template = Template.query.get_active_or_404(template_id)
-    user = User.query.get_or_404(user_id)
+    user = User.query.get_active_or_404(user_id)
+
+    if user.is_merged:
+        return json_error_response(404)
 
     return change_role(user, template, schema.load_or_400()["name"])
 
