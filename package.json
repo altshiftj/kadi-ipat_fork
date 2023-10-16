@@ -22,11 +22,11 @@
   "dependencies": {
     "@codemirror/commands": "^6.3.0",
     "@codemirror/language": "^6.9.1",
-    "@codemirror/state": "^6.2.1",
+    "@codemirror/state": "^6.3.0",
     "@codemirror/view": "^6.21.3",
     "@floating-ui/dom": "^1.5.3",
     "@fortawesome/fontawesome-free": "^6.4.2",
-    "@kitware/vtk.js": "^28.12.4",
+    "@kitware/vtk.js": "^28.12.5",
     "@ttskch/select2-bootstrap4-theme": "^1.5.2",
     "audit-ci": "^6.6.1",
     "autoprefixer": "^10.4.16",
@@ -75,7 +75,7 @@
     "vue-loader": "^15.10.2",
     "vue-template-compiler": "^2.7.14",
     "vuedraggable": "^2.24.3",
-    "webpack": "^5.88.2",
+    "webpack": "^5.89.0",
     "webpack-cli": "^5.1.4",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.19.3/xlsx-0.19.3.tgz",
     "zxcvbn": "^4.4.2"

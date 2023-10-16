@@ -80,8 +80,8 @@ class PDF(FPDF):
     def header(self):
         """Automatically prints a header on each page of the generated PDF."""
         self.set_font(size=10)
-        self.truncated_cell(self.epw * 0.85, txt=self.title, align="L")
-        self.cell(w=self.epw * 0.15, txt="Kadi4Mat", align="R")
+        self.truncated_cell(self.epw * 0.85, text=self.title, align="L")
+        self.cell(w=self.epw * 0.15, text="Kadi4Mat", align="R")
         self.ln(self.font_size + 1)
         self.line(self.l_margin, self.y, self.w - self.r_margin, self.y)
         self.ln(h=5)
@@ -93,28 +93,28 @@ class PDF(FPDF):
         self.set_y(-10)
         self.cell(
             w=self.epw / 2,
-            txt="{} {}".format(_("Generated at"), self.format_date(self.generated_at)),
+            text="{} {}".format(_("Generated at"), self.format_date(self.generated_at)),
             align="L",
         )
-        self.cell(w=self.epw / 2, txt=str(self.page), align="R")
+        self.cell(w=self.epw / 2, text=str(self.page), align="R")
 
-    def truncated_cell(self, w, txt="", **kwargs):
+    def truncated_cell(self, w, text="", **kwargs):
         r"""Print a cell with potentially truncated text based on the cell's width.
 
         :param w: The width of the cell.
-        :param txt: (optional) The text content of the cell.
+        :param text: (optional) The text content of the cell.
         :param \**kwargs: Additional keyword arguments to pass to fpdf2's ``cell``
             function.
         """
-        truncated_txt = txt
+        truncated_text = text
 
-        while self.get_string_width(truncated_txt) > w:
-            truncated_txt = truncated_txt[:-1]
+        while self.get_string_width(truncated_text) > w:
+            truncated_text = truncated_text[:-1]
 
-        if truncated_txt != txt:
-            truncated_txt = f"{truncated_txt[:-3]}..."
+        if truncated_text != text:
+            truncated_text = f"{truncated_text[:-3]}..."
 
-        self.cell(w=w, txt=truncated_txt, **kwargs)
+        self.cell(w=w, text=truncated_text, **kwargs)
 
     def calculate_max_height(self, contents):
         """Calculate the maximum height that will be required by multiple multi-cells.
@@ -133,7 +133,7 @@ class PDF(FPDF):
             self.set_font(style=style)
             num_lines = max(
                 num_lines,
-                len(self.multi_cell(width, txt=text, dry_run=True, output="LINES")),
+                len(self.multi_cell(width, text=text, dry_run=True, output="LINES")),
             )
 
         # Switch back to the original font style.

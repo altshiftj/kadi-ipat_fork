@@ -77,23 +77,23 @@ class RecordPDF(PDF):
             self.ln(h=15)
             self.print_record_links()
 
-    def _print_heading(self, txt):
+    def _print_heading(self, text):
         # Basic heuristic to try avoiding widowed headings.
         if self.will_page_break(self.font_size + 10):
             self.add_page()
 
-        self.start_section(txt)
+        self.start_section(text)
         self.set_font(size=10, style="B")
-        self.write(txt=txt)
+        self.write(text=text)
         self.ln(h=self.font_size + 1)
         self.set_draw_color(r=150, g=150, b=150)
         self.line(self.l_margin, self.y, self.w - self.r_margin, self.y)
         self.set_draw_color(r=0, g=0, b=0)
 
-    def _print_placeholder(self, txt):
+    def _print_placeholder(self, text):
         self.set_font(size=10, style="I")
         self.set_text_color(r=150, g=150, b=150)
-        self.write(txt=txt)
+        self.write(text=text)
         self.set_text_color(r=0, g=0, b=0)
         self.ln()
 
@@ -121,7 +121,7 @@ class RecordPDF(PDF):
         self.set_xy(start_x, cursor_y + image_size + 2)
         self.set_font(size=8)
         self.set_text_color(r=150, g=150, b=150)
-        self.cell(w=image_size, txt=f"ID: {self.record.id}", align="C")
+        self.cell(w=image_size, text=f"ID: {self.record.id}", align="C")
         self.set_text_color(r=0, g=0, b=0)
         self.set_xy(cursor_x, cursor_y)
 
@@ -129,17 +129,17 @@ class RecordPDF(PDF):
         cell_width = self.epw * 0.85
 
         self.set_font(size=13, style="B")
-        self.multi_cell(cell_width, txt=self.record.title, align="L")
+        self.multi_cell(cell_width, text=self.record.title, align="L")
         self.ln(h=2)
 
         self.set_font(size=10)
-        self.multi_cell(cell_width, txt=f"@{self.record.identifier}", align="L")
+        self.multi_cell(cell_width, text=f"@{self.record.identifier}", align="L")
         self.ln(h=5)
 
         if self.record.type:
             self.set_font(style="B")
             self.multi_cell(
-                cell_width, txt="{}: {}".format(_("Type"), self.record.type), align="L"
+                cell_width, text="{}: {}".format(_("Type"), self.record.type), align="L"
             )
             self.ln(h=15 - self.font_size)
         else:
@@ -148,7 +148,7 @@ class RecordPDF(PDF):
         # Description.
         if self.record.description:
             self.set_font(family="DejaVuSansMono")
-            self.write(txt=self.record.description)
+            self.write(text=self.record.description)
             self.set_font(family="DejaVuSans")
             self.ln()
         else:
@@ -163,10 +163,10 @@ class RecordPDF(PDF):
         # Creator.
         if not self.export_filter.get("user", False):
             self.set_font(size=10)
-            self.write(txt="{} ".format(_("Created by")))
+            self.write(text="{} ".format(_("Created by")))
             self.set_font(style="B")
             self.write(
-                txt=self.record.creator.displayname,
+                text=self.record.creator.displayname,
                 link=url_for("accounts.view_user", id=self.record.creator.id),
             )
             self.ln(h=self.font_size + 3)
@@ -174,7 +174,7 @@ class RecordPDF(PDF):
         # Creation date.
         self.set_font()
         self.write(
-            txt="{} {}".format(
+            text="{} {}".format(
                 _("Created at"), self.format_date(self.record.created_at)
             )
         )
@@ -190,9 +190,9 @@ class RecordPDF(PDF):
 
             if self.record.license:
                 self.set_font(style="B")
-                self.write(txt="{}: ".format(_("License")))
+                self.write(text="{}: ".format(_("License")))
                 self.set_font()
-                self.write(txt=self.record.license.title, link=self.record.license.url)
+                self.write(text=self.record.license.title, link=self.record.license.url)
                 self.ln()
 
             if self.record.tags.count() > 0:
@@ -200,10 +200,12 @@ class RecordPDF(PDF):
                     self.ln(h=3)
 
                 self.set_font(style="B")
-                self.write(txt="{}: ".format(_("Tags")))
+                self.write(text="{}: ".format(_("Tags")))
                 self.set_font()
                 self.write(
-                    txt="; ".join(tag.name for tag in self.record.tags.order_by("name"))
+                    text="; ".join(
+                        tag.name for tag in self.record.tags.order_by("name")
+                    )
                 )
                 self.ln()
 
@@ -224,7 +226,7 @@ class RecordPDF(PDF):
             self._print_extras(extras)
             self.set_draw_color(r=0, g=0, b=0)
         else:
-            self._print_placeholder(txt=_("No extra metadata."))
+            self._print_placeholder(_("No extra metadata."))
 
     def _print_extras(self, extras, depth=0):
         for index, extra in enumerate(extras):
@@ -252,10 +254,10 @@ class RecordPDF(PDF):
         unit_width = 0
         type_width = column_width * 2
 
-        key_txt = extra.get("key", f"({index + 1})")
-        value_txt = ""
-        unit_txt = ""
-        type_txt = pretty_type_name(extra["type"]).capitalize()
+        key_text = extra.get("key", f"({index + 1})")
+        value_text = ""
+        unit_text = ""
+        type_text = pretty_type_name(extra["type"]).capitalize()
 
         if not is_nested_type(extra["type"]):
             key_width = column_width * 4
@@ -263,25 +265,25 @@ class RecordPDF(PDF):
             if extra.get("unit"):
                 value_width = column_width * 3
                 unit_width = column_width
-                unit_txt = extra["unit"]
+                unit_text = extra["unit"]
             else:
                 value_width = column_width * 4
 
-            value_txt = json.dumps(extra["value"])
+            value_text = json.dumps(extra["value"])
 
             if extra["value"] is not None:
                 if extra["type"] == "str":
-                    value_txt = extra["value"]
+                    value_text = extra["value"]
                 elif extra["type"] == "date":
                     date_time = parse_datetime_string(extra["value"])
-                    value_txt = self.format_date(date_time)
+                    value_text = self.format_date(date_time)
 
         max_height = self.calculate_max_height(
             [
-                (key_width, key_txt, "B" if is_nested_type(extra["type"]) else ""),
-                (value_width, value_txt, ""),
-                (unit_width, unit_txt, ""),
-                (type_width, type_txt, ""),
+                (key_width, key_text, "B" if is_nested_type(extra["type"]) else ""),
+                (value_width, value_text, ""),
+                (unit_width, unit_text, ""),
+                (type_width, type_text, ""),
             ]
         )
         cell_height = max_height + 2
@@ -311,7 +313,7 @@ class RecordPDF(PDF):
         cursor_x = self.x
         self.cell(w=key_width, h=cell_height, border=key_border, fill=True)
         self.set_xy(cursor_x, cursor_y + 1)
-        self.multi_cell(key_width, txt=key_txt, align="L")
+        self.multi_cell(key_width, text=key_text, align="L")
         self.set_xy(self.x, cursor_y)
         self.set_font()
 
@@ -322,7 +324,7 @@ class RecordPDF(PDF):
             cursor_x = self.x
             self.cell(w=value_width, h=cell_height, border="TB", fill=True)
             self.set_xy(cursor_x, cursor_y + 1)
-            self.multi_cell(value_width, txt=value_txt, align="L")
+            self.multi_cell(value_width, text=value_text, align="L")
             self.set_xy(self.x, cursor_y)
             self.set_font()
 
@@ -331,7 +333,7 @@ class RecordPDF(PDF):
                 self.cell(w=unit_width, h=cell_height, border="TB", fill=True)
                 self.set_xy(cursor_x, cursor_y + 1)
                 self.set_text_color(r=150, g=150, b=150)
-                self.multi_cell(unit_width, txt=unit_txt, align="L")
+                self.multi_cell(unit_width, text=unit_text, align="L")
                 self.set_xy(self.x, cursor_y)
 
         if is_nested_type(extra["type"]):
@@ -343,7 +345,7 @@ class RecordPDF(PDF):
         self.cell(w=type_width, h=cell_height, border=type_border, fill=True)
         self.set_xy(cursor_x, cursor_y + 1)
         self.set_text_color(r=150, g=150, b=150)
-        self.multi_cell(type_width, txt=type_txt, align="R")
+        self.multi_cell(type_width, text=type_text, align="R")
         self.set_text_color(r=0, g=0, b=0)
         self.set_y(cursor_y)
         self.ln(h=cell_height)
@@ -366,11 +368,11 @@ class RecordPDF(PDF):
                 name_width = self.epw * 0.85
                 size_width = self.epw * 0.15
 
-                name_txt = file.name
-                size_txt = filesize(file.size)
+                name_text = file.name
+                size_text = filesize(file.size)
 
                 max_height = self.calculate_max_height(
-                    [(name_width, name_txt, ""), (size_width, size_txt, "")]
+                    [(name_width, name_text, ""), (size_width, size_text, "")]
                 )
 
                 if self.will_page_break(max_height):
@@ -380,7 +382,7 @@ class RecordPDF(PDF):
 
                 self.multi_cell(
                     name_width,
-                    txt=name_txt,
+                    text=name_text,
                     link=url_for(
                         "records.view_file", record_id=self.record.id, file_id=file.id
                     ),
@@ -388,13 +390,13 @@ class RecordPDF(PDF):
                     new_y="TOP",
                 )
                 self.set_text_color(r=150, g=150, b=150)
-                self.multi_cell(size_width, txt=size_txt, align="R")
+                self.multi_cell(size_width, text=size_text, align="R")
                 self.set_text_color(r=0, g=0, b=0)
                 self.set_y(cursor_y)
                 self.ln(h=max_height)
         else:
             self.ln(h=5)
-            self._print_placeholder(txt=_("No files."))
+            self._print_placeholder(_("No files."))
 
     def print_record_links(self):
         """Print the links of the record with other records."""
@@ -421,15 +423,15 @@ class RecordPDF(PDF):
                 record_width = self.epw * 0.35
                 link_width = self.epw * 0.3
 
-                record_from_txt = f"@{record_link.record_from.identifier}"
-                record_link_txt = record_link.name
-                record_to_txt = f"@{record_link.record_to.identifier}"
+                record_from_text = f"@{record_link.record_from.identifier}"
+                record_link_text = record_link.name
+                record_to_text = f"@{record_link.record_to.identifier}"
 
                 max_height = self.calculate_max_height(
                     [
-                        (record_width, record_from_txt, ""),
-                        (link_width, record_link_txt, ""),
-                        (record_width, record_to_txt, ""),
+                        (record_width, record_from_text, ""),
+                        (link_width, record_link_text, ""),
+                        (record_width, record_to_text, ""),
                     ]
                 )
 
@@ -443,7 +445,7 @@ class RecordPDF(PDF):
 
                 self.multi_cell(
                     record_width,
-                    txt=f"@{record_link.record_from.identifier}",
+                    text=f"@{record_link.record_from.identifier}",
                     link=url_for("records.view_record", id=record_link.record_from.id),
                     align="L",
                     new_y="TOP",
@@ -453,7 +455,7 @@ class RecordPDF(PDF):
                 # Just take the outgoing record as a base for the link overview URL.
                 self.multi_cell(
                     link_width,
-                    txt=record_link.name,
+                    text=record_link.name,
                     link=url_for(
                         "records.view_record_link",
                         record_id=record_link.record_from_id,
@@ -469,7 +471,7 @@ class RecordPDF(PDF):
 
                 self.multi_cell(
                     record_width,
-                    txt=f"@{record_link.record_to.identifier}",
+                    text=f"@{record_link.record_to.identifier}",
                     link=url_for("records.view_record", id=record_link.record_to.id),
                     align="R",
                 )
@@ -477,7 +479,7 @@ class RecordPDF(PDF):
                 self.ln(h=max_height)
         else:
             self.ln(h=5)
-            self._print_placeholder(txt=_("No record links."))
+            self._print_placeholder(_("No record links."))
 
 
 class RecordRDFGraph(RDFGraph):
