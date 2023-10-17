@@ -28,6 +28,14 @@ from kadi.modules.records.core import purge_record
 from kadi.modules.templates.core import purge_template
 
 
+def _purge_merged_users(user):
+    for merged_user in User.query.filter(User.new_user_id == user.id):
+        _purge_merged_users(merged_user)
+
+        db.session.delete(merged_user)
+        db.session.commit()
+
+
 def purge_user(user):
     """Purge an existing user.
 
@@ -56,11 +64,9 @@ def purge_user(user):
     user.identity = None
     db.session.commit()
 
-    # Also delete all users that may have been merged into the user to delete. These
-    # users should not be referenced anywhere anymore.
-    for merged_user in User.query.filter(User.new_user_id == user.id):
-        db.session.delete(merged_user)
-        db.session.commit()
+    # Also delete all users that may have been merged into the user to delete
+    # recursively. These users should not be referenced anywhere anymore.
+    _purge_merged_users(user)
 
     db.session.delete(user)
     db.session.commit()

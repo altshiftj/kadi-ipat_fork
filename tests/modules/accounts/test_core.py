@@ -40,6 +40,16 @@ def test_purge_user(
     user = new_user()
     record = new_record(creator=user)
 
+    merged_user_1 = new_user()
+    merged_user_2 = new_user()
+    merged_user_3 = new_user()
+
+    # Merge several users into the dummy user to ensure they get deleted correctly as
+    # well.
+    merge_users(merged_user_1, merged_user_2)
+    merge_users(merged_user_1, merged_user_3)
+    merge_users(dummy_user, merged_user_1)
+
     # Make the dummy user update a record that was created by another user to verify
     # that the corresponding revision won't prevent the user from being deleted.
     update_record(record, description="test", user=dummy_user)
