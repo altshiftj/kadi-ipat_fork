@@ -177,16 +177,12 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
     if provider != PLUGIN_NAME:
         return None
 
-    # Zenodo requires at least 4 characters for the description.
-    description = (
-        resource.description if len(resource.description) >= 4 else "*No description.*"
-    )
     json_data = {
         "metadata": {
             "upload_type": "dataset",
             "title": resource.title,
             "creators": [{"name": user.displayname}],
-            "description": markdown_to_html(description),
+            "description": markdown_to_html(resource.description),
             "license": "CC-BY-4.0",
             "keywords": [tag.name for tag in resource.tags.order_by("name")],
         }
@@ -216,7 +212,7 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
         # uploading files.
         response = client.post("deposit/depositions", token=token, json=json_data)
 
-        if response.status_code != 201:
+        if not 200 <= response.status_code < 300:
             return False, _make_error_template(response=response)
 
         deposit = response.json()
@@ -234,7 +230,7 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
             f"{bucket_url}/{resource.identifier}.zip", token=token, data=stream
         )
 
-        if response.status_code != 200:
+        if not 200 <= response.status_code < 300:
             _delete_deposit(deposit, client, token)
             return False, _make_error_template(response=response)
 

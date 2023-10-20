@@ -16,6 +16,11 @@
 * The creation date of user accounts if now only visible in the GUI or returned
   via the API to the respective user themselves and to sysadmins.
 
+**Fixes**
+
+* Fixed the Zenodo plugin not working properly anymore after the latest Zenodo
+  update.
+
 ## 0.41.0 (2023-09-25)
 
 **Additions**
