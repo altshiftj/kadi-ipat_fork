@@ -72,7 +72,7 @@
                 <em>null</em>
               </span>
               <span v-else>
-                <span v-if="extra.type !== 'date'">{{ extra.value }}</span>
+                <span v-if="extra.type !== 'date'">{{ getExtraValue(extra) }}</span>
                 <local-timestamp :timestamp="extra.value" v-else></local-timestamp>
               </span>
               <span class="text-muted">{{ extra.unit }}</span>
@@ -127,7 +127,7 @@
               <hr class="my-1" v-if="extra.term">
               <div class="row my-2 my-sm-0" v-for="(value, key) in extra.validation" :key="key">
                 <small class="col-sm-4">{{ $t('Validation') }} ({{ validationKeys[key] || key }})</small>
-                <small class="col-sm-8">{{ value }}</small>
+                <small class="col-sm-8">{{ getValidationValue(extra, key, value) }}</small>
               </div>
             </div>
           </div>
@@ -250,6 +250,47 @@ export default {
     },
     collapseExtras(collapse) {
       this.visitExtras(this.extras_, (extra) => extra.isCollapsed = collapse);
+    },
+    getExtraValue(extra) {
+      if (['int', 'float'].includes(extra.type)) {
+        return kadi.utils.toExponentional(extra.value);
+      }
+
+      return extra.value;
+    },
+    getValidationValue(extra, key, value) {
+      if (key === 'required') {
+        return $t('Yes');
+      }
+
+      if (key === 'options') {
+        const options = [];
+
+        for (const option of value) {
+          if (extra.type === 'str') {
+            options.push(`"${option}"`);
+          } else {
+            options.push(kadi.utils.toExponentional(option));
+          }
+        }
+
+        return options.join(', ');
+      }
+
+      if (key === 'range') {
+        const ranges = [];
+
+        if (value.min !== null) {
+          ranges.push(`\u2265 ${kadi.utils.toExponentional(value.min)}`);
+        }
+        if (value.max !== null) {
+          ranges.push(`\u2264 ${kadi.utils.toExponentional(value.max)}`);
+        }
+
+        return ranges.join(', ');
+      }
+
+      return value;
     },
     getEditLink(extra, index) {
       const url = new URL(this.editEndpoint);

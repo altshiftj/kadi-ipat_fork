@@ -65,7 +65,8 @@
         </div>
       </div>
       <!-- Value input, depending on the type, and validation toggle for non-nested types. -->
-      <div class="mb-1 mb-xl-0" :class="{'col-xl-2': showUnit, 'col-xl-4': !showUnit, 'mr-2 mr-xl-0': nestedType}">
+      <div class="mb-1 mb-xl-0"
+           :class="{'col-xl-2': isNumericType, 'col-xl-4': !isNumericType, 'mr-2 mr-xl-0': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend">
             <span class="input-group-text cursor-default">
@@ -107,7 +108,9 @@
                   v-if="hasOptions"
                   @change="changeValue($event.target.value)">
             <option value=""></option>
-            <option :value="option" v-for="option in extra.validation.value.options" :key="option">{{ option }}</option>
+            <option :value="getOptionValue(option)" v-for="option in extra.validation.value.options" :key="option">
+              {{ getOptionValue(option) }}
+            </option>
           </select>
           <!-- Template input for nested types, if an endpoint is supplied. -->
           <dynamic-selection container-classes="select2-single-sm"
@@ -134,7 +137,7 @@
         </div>
       </div>
       <!-- Unit input for numeric values. -->
-      <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-2 mr-xl-0': nestedType}" v-show="showUnit">
+      <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-2 mr-xl-0': nestedType}" v-show="isNumericType">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend cursor-default">
             <span class="input-group-text">{{ $t('Unit') }}</span>
@@ -282,28 +285,34 @@ export default {
       },
     },
     valueModel() {
-      return this.isNestedType ? '' : this.extra.value.value;
+      if (this.isNestedType) {
+        return '';
+      }
+
+      if (this.isNumericType) {
+        return kadi.utils.toExponentional(this.extra.value.value);
+      }
+
+      return this.extra.value.value;
     },
     valueTooltip() {
-      let title = '';
-
       if (this.hasRange) {
+        const ranges = [];
         const range = this.extra.validation.value.range;
 
         if (range.min !== null) {
-          title += `\u2265 ${range.min}`;
+          ranges.push(`\u2265 ${kadi.utils.toExponentional(range.min)}`);
         }
         if (range.max !== null) {
-          if (range.min) {
-            title += ', ';
-          }
-          title += `\u2264 ${range.max}`;
+          ranges.push(`\u2264 ${kadi.utils.toExponentional(range.max)}`);
         }
+
+        return ranges.join(', ');
       }
 
-      return title;
+      return '';
     },
-    showUnit() {
+    isNumericType() {
       return ['int', 'float'].includes(this.extra.type.value);
     },
     isNestedType() {
@@ -360,23 +369,21 @@ export default {
         newValue = newValue.trim();
       }
 
-      const type = this.extra.type.value;
-
-      if (type === 'str') {
+      if (this.extra.type.value === 'str') {
         newValue = String(newValue);
-      } else if (['int', 'float'].includes(type)) {
+      } else if (this.isNumericType) {
         if (newValue) {
-          if (type === 'int') {
-            newValue = Number.parseInt(newValue, 10);
-          } else {
-            newValue = Number.parseFloat(newValue, 10);
+          newValue = Number.parseFloat(newValue, 10);
+
+          if (this.extra.type.value === 'int') {
+            newValue = Math.trunc(newValue);
           }
 
           if (window.isNaN(newValue)) {
             newValue = 0;
           }
 
-          if (type === 'int') {
+          if (this.extra.type.value === 'int') {
             if (newValue > Number.MAX_SAFE_INTEGER) {
               newValue = Number.MAX_SAFE_INTEGER;
             } else if (newValue < -Number.MAX_SAFE_INTEGER) {
@@ -390,7 +397,7 @@ export default {
             newValue = this.clampRangeValue(newValue);
           }
         }
-      } else if (type === 'bool') {
+      } else if (this.extra.type.value === 'bool') {
         if (newValue === 'true') {
           newValue = true;
         } else if (newValue === 'false') {
@@ -451,6 +458,13 @@ export default {
       if (oldValue !== newValue) {
         this.$emit('save-checkpoint');
       }
+    },
+    getOptionValue(value) {
+      if (this.isNumericType) {
+        return kadi.utils.toExponentional(value);
+      }
+
+      return value;
     },
     validate(validation) {
       this.extra.validation.value = validation;

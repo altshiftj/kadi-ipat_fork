@@ -35,7 +35,7 @@
                  :key="option.id">
               <div class="col-md-10 mb-1 mb-md-0">
                 <input class="form-control form-control-sm"
-                       :value="option.value"
+                       :value="getOptionValue(option)"
                        @change="changeOption(option, $event.target.value)">
               </div>
               <div class="col-md-2">
@@ -59,7 +59,7 @@
           </vue-draggable>
         </div>
       </div>
-      <div class="form-row align-items-center my-2" v-if="['int', 'float'].includes(type)">
+      <div class="form-row align-items-center my-2" v-if="isNumericType">
         <div class="col-md-2 text-muted">
           <small>{{ $t('Range') }}</small>
         </div>
@@ -69,13 +69,17 @@
               <div class="input-group-prepend cursor-default">
                 <span class="input-group-text">&ge;</span>
               </div>
-              <input class="form-control" :value="range.min" @change="changeRange('min', $event.target.value)">
+              <input class="form-control"
+                     :value="kadi.utils.toExponentional(range.min)"
+                     @change="changeRange('min', $event.target.value)">
             </div>
             <div class="input-group input-group-sm ml-1">
               <div class="input-group-prepend cursor-default">
                 <span class="input-group-text">&le;</span>
               </div>
-              <input class="form-control" :value="range.max" @change="changeRange('max', $event.target.value)">
+              <input class="form-control"
+                     :value="kadi.utils.toExponentional(range.max)"
+                     @change="changeRange('max', $event.target.value)">
             </div>
           </div>
         </div>
@@ -108,6 +112,11 @@ export default {
     initialValidation: {
       type: Object,
       default: () => ({}),
+    },
+  },
+  computed: {
+    isNumericType() {
+      return ['int', 'float'].includes(this.type);
     },
   },
   watch: {
@@ -150,11 +159,18 @@ export default {
         }
       }
 
-      if (['int', 'float'].includes(this.type)) {
+      if (this.isNumericType) {
         validation.range = {min: this.range.min, max: this.range.max};
       }
 
       this.$emit('validate', validation);
+    },
+    getOptionValue(option) {
+      if (this.isNumericType) {
+        return kadi.utils.toExponentional(option.value);
+      }
+
+      return option.value;
     },
     addOption(option = null, index = null) {
       const newOption = {

@@ -273,6 +273,15 @@ export default {
     return new Promise((resolve) => window.setTimeout(resolve, ms));
   },
 
+  /** Convert a value to scientific notation if it is a number above and below a certain value threshold. */
+  toExponentional(value) {
+    if (typeof value === 'number' && value !== 0 && (Math.abs(value) >= 10000 || Math.abs(value) <= 0.0001)) {
+      return value.toExponential();
+    }
+
+    return value;
+  },
+
   /** Toggle a full screen view of the current page for the given container. */
   toggleFullscreen(container) {
     if (kadi.utils.isFullscreen()) {

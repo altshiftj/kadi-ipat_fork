@@ -321,7 +321,7 @@ export default {
         // Try to use the key as an index instead for list values.
         if (previousType === 'list') {
           const index = Number.parseInt(key, 10);
-          if (isNaN(index) || index < 0 || index >= currentExtras.length) {
+          if (window.isNaN(index) || index < 0 || index >= currentExtras.length) {
             break;
           }
           extra = currentExtras[index];
