@@ -133,6 +133,7 @@ Version 0.42.0
     sudo systemctl stop elasticsearch
     echo "deb [signed-by=/usr/share/keyrings/elasticsearch-keyring.gpg] https://artifacts.elastic.co/packages/8.x/apt stable main" | sudo tee /etc/apt/sources.list.d/elastic-8.x.list
     sudo apt update && sudo apt upgrade
+    sudo systemctl daemon-reload
     sudo systemctl start elasticsearch
 
   .. note::
