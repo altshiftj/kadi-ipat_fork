@@ -32,7 +32,7 @@ from kadi.lib.db import escape_like
 from kadi.lib.notifications.models import Notification
 from kadi.lib.notifications.schemas import NotificationSchema
 from kadi.lib.permissions.core import get_permitted_objects
-from kadi.lib.plugins.utils import get_terms as _get_terms
+from kadi.lib.plugins.utils import get_plugin_terms
 from kadi.lib.resources.schemas import BasicResourceSchema
 from kadi.lib.search.models import SavedSearch
 from kadi.lib.search.schemas import SavedSearchSchema
@@ -64,7 +64,7 @@ def get_terms(page, per_page, qparams):
     if not has_capabilities("term_search"):
         return json_error_response(404)
 
-    total, items = _get_terms(qparams["query"], page, per_page)
+    total, items = get_plugin_terms(qparams["query"], page, per_page)
     return json_response(
         200, {"items": items, **create_pagination_data(total, page, per_page)}
     )

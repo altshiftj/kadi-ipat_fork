@@ -91,7 +91,7 @@ def get_plugin_frontend_translations():
     return translations
 
 
-def get_terms(query, page, per_page):
+def get_plugin_terms(query, page, per_page):
     """Convenience function to collect terms provided by a plugin.
 
     Uses the :func:`kadi_get_terms` plugin hook to collect the terms.
