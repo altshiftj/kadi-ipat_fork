@@ -24,13 +24,13 @@ dependencies = [
   "Babel==2.13.0",
   "blinker==1.6.3",
   "celery==5.3.4",
-  "charset-normalizer==3.3.0",
+  "charset-normalizer==3.3.1",
   "click==8.1.7",
   "cryptography==41.0.4",
   "defusedxml==0.7.1",
   "elasticsearch==8.10.1",
   "elasticsearch-dsl==8.9.0",
-  "email-validator==2.0.0.post2",
+  "email-validator==2.1.0.post1",
   # Version >=3 requires an update of Flask-Login first.
   "Flask==2.3.3",
   "flask-babel==4.0.0",
@@ -81,12 +81,12 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-  "black==23.9.1",
+  "black==23.10.1",
   "build==1.0.3",
   "jsonschema==4.19.1",
   "myst-parser==2.0.0",
   "pre-commit==3.5.0",
-  "pylint==3.0.1",
+  "pylint==3.0.2",
   "pyproject-parser==0.9.1",
   "pytest==7.4.2",
   "pytest-cov==4.1.0",

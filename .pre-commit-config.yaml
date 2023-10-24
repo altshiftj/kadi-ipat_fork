@@ -38,11 +38,11 @@ repos:
         args:
           - "--py38-plus"
   - repo: https://github.com/psf/black-pre-commit-mirror
-    rev: 23.9.1
+    rev: 23.10.1
     hooks:
       - id: black
   - repo: https://github.com/pre-commit/mirrors-eslint
-    rev: v8.51.0
+    rev: v8.52.0
     hooks:
       - id: eslint
         types:
@@ -52,6 +52,6 @@ repos:
           - "--quiet"
           - "--fix"
         additional_dependencies:
-          - eslint@8.51.0
+          - eslint@8.52.0
           - eslint-plugin-html@7.1.0
           - eslint-plugin-vue@9.17.0
