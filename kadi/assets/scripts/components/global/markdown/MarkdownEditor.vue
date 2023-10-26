@@ -909,10 +909,7 @@ export default {
     this.saveCheckpoint();
 
     this.$el.addEventListener('keydown', this.keydownHandler);
-    document.addEventListener('fullscreenchange', this.resizeView);
-  },
-  beforeDestroy() {
-    document.removeEventListener('fullscreenchange', this.resizeView);
+    this.$el.addEventListener('fullscreenchange', this.resizeView);
   },
 };
 </script>
