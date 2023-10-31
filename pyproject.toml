@@ -31,11 +31,10 @@ dependencies = [
   "elasticsearch==8.10.1",
   "elasticsearch-dsl==8.9.0",
   "email-validator==2.1.0.post1",
-  # Version >=3 requires an update of Flask-Login first.
-  "Flask==2.3.3",
+  "Flask==3.0.0",
   "flask-babel==4.0.0",
   "Flask-Limiter==3.5.0",
-  "Flask-Login==0.6.2",
+  "Flask-Login==0.6.3",
   "Flask-Migrate==4.0.5",
   # Version >=3.1 requires SQLAlchemy >=2.
   "Flask-SQLAlchemy==3.0.5",
@@ -73,8 +72,7 @@ dependencies = [
   # Version >=2 requires an update of elastic_transport first.
   "urllib3==1.26.17",
   "uWSGI==2.0.22",
-  # Version >=3 requires an update of Flask-Login first.
-  "Werkzeug==2.3.7",
+  "Werkzeug==3.0.1",
   "WTForms==3.1.0",
   "zipstream-ng==1.7.1",
 ]
@@ -139,6 +137,7 @@ norecursedirs = [
 filterwarnings = [
   "error",
   "ignore::sqlalchemy.exc.RemovedIn20Warning",
+  "ignore:.*'__version__'.*:DeprecationWarning:authlib",
 ]
 
 [tool.coverage.run]
