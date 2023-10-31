@@ -37,7 +37,7 @@
               <a :is="subject.group._links ? 'a' : 'div'"
                  :href="subject.group._links ? subject.group._links.view : ''"
                  :class="{'text-muted': !subject.group._links}">
-                <basic-resource-info :resource="subject.group" :compact-layout="true"></basic-resource-info>
+                <basic-resource-info :resource="subject.group" :show-description="false"></basic-resource-info>
               </a>
             </div>
             <div class="col-md-4 mb-2 mb-md-0">

@@ -27,7 +27,8 @@
                 <em class="wb-break-all">{{ props.item.name }}</em>
               </strong>
               <hr class="mt-1 mb-2">
-              <basic-resource-info :resource="getLinkedRecord(props.item)" :compact-layout="true"></basic-resource-info>
+              <basic-resource-info :resource="getLinkedRecord(props.item)" :show-description="false">
+              </basic-resource-info>
             </a>
           </div>
           <div class="card-footer py-1">

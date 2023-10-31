@@ -44,6 +44,6 @@
 <resource-view title="{% trans %}Linked records{% endtrans %}"
                placeholder="{% trans %}No records.{% endtrans %}"
                endpoint="{{ url_for('api.get_collection_records', id=collection.id, action=['permissions']) }}"
-               :compact-layout="true"
-               :per-page="9">
+               :per-page="9"
+               :show-description="false">
 </resource-view>

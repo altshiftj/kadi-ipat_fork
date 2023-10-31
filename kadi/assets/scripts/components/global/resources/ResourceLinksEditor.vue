@@ -28,7 +28,8 @@
           <div class="row align-items-center">
             <div class="col-md-10 mb-2 mb-md-0">
               <a :href="resource._links.view">
-                <basic-resource-info :resource="resource" :compact-layout="true"></basic-resource-info>
+                <basic-resource-info :resource="resource" :show-type="false" :show-description="false">
+                </basic-resource-info>
               </a>
             </div>
             <div class="col-md-2 mb-2 mb-lg-0 d-md-flex justify-content-end">

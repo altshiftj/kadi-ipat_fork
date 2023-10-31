@@ -15,7 +15,7 @@
 <template>
   <span>
     <span class="badge badge-primary badge-mt-plus font-weight-normal float-right ml-3"
-          v-if="!compactLayout && resource.type">
+          v-if="resource.type && showType">
       <!-- Check whether we are dealing with a template or a record. -->
       <span v-if="resource.data">{{ resource.type | capitalize }}</span>
       <span v-else>{{ resource.type | truncate(25) }}</span>
@@ -26,7 +26,7 @@
     <strong class="wb-break-all">{{ resource.title }}</strong>
     <br>
     <small>@{{ resource.identifier }}</small>
-    <span v-if="!compactLayout">
+    <span v-if="showDescription">
       <br>
       <small class="text-muted" v-if="resource.plain_description">
         {{ resource.plain_description | truncate(100) }}
@@ -42,9 +42,13 @@
 export default {
   props: {
     resource: Object,
-    compactLayout: {
+    showType: {
       type: Boolean,
-      default: false,
+      default: true,
+    },
+    showDescription: {
+      type: Boolean,
+      default: true,
     },
   },
 };

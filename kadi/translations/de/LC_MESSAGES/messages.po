@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-10-16 14:28+0200\n"
+"POT-Creation-Date: 2023-10-31 16:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -16,7 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.13.0\n"
+"Generated-By: Babel 2.13.1\n"
 
 #, python-format
 msgid "%(em_open)sExtras%(em_close)s templates are focused on the generic extra metadata of a record. These kind of templates can be selected and combined wherever such metadata can be specified, including when creating other templates."
@@ -1784,6 +1784,9 @@ msgstr "Broadcast-Nachricht öffentlich anzeigen"
 msgid "Show email address on profile"
 msgstr "E-Mail-Adresse im Profil anzeigen"
 
+msgid "Show link overview"
+msgstr "Link-Übersicht anzeigen"
+
 msgid "Show the broadcast message to unauthenticated users as well."
 msgstr "Die Broadcast-Nachricht auch nicht authentifizierten Benutzern anzeigen."
 
@@ -2162,9 +2165,6 @@ msgstr "Wert ist erforderlich."
 msgid "View all"
 msgstr "Alle anzeigen"
 
-msgid "View all links"
-msgstr "Alle Links anzeigen"
-
 msgid "View revisions"
 msgstr "Revisionen anzeigen"
 
@@ -2186,8 +2186,8 @@ msgstr "Sichtbarkeit"
 msgid "Visit website"
 msgstr "Website besuchen"
 
-msgid "Visualize collection links"
-msgstr "Collection-Links visualisieren"
+msgid "Visualize links"
+msgstr "Links visualisieren"
 
 msgid "Visualize record links"
 msgstr "Record-Links visualisieren"

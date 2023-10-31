@@ -31,7 +31,7 @@
               <img class="img-max-75 img-thumbnail float-right ml-2"
                    :src="props.item._links.image"
                    v-if="props.item._links.image">
-              <basic-resource-info :resource="props.item" :compact-layout="compactLayout"></basic-resource-info>
+              <basic-resource-info :resource="props.item" :show-description="showDescription"></basic-resource-info>
             </a>
           </div>
           <div class="card-footer py-1">
@@ -59,9 +59,9 @@ export default {
       type: Boolean,
       default: true,
     },
-    compactLayout: {
+    showDescription: {
       type: Boolean,
-      default: false,
+      default: true,
     },
   },
 };

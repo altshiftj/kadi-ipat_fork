@@ -21,23 +21,40 @@
   </a>
   <button type="button" class="btn btn-sm btn-light my-1" @click="visualizeLinks = !visualizeLinks">
     <span v-if="!visualizeLinks">
-      <i class="fa-solid fa-eye"></i> {% trans %}Visualize collection links{% endtrans %}
+      <i class="fa-solid fa-eye"></i> {% trans %}Visualize links{% endtrans %}
     </span>
     <span v-else>
-      <i class="fa-solid fa-angle-left"></i> {% trans %}View all links{% endtrans %}
+      <i class="fa-solid fa-angle-left"></i> {% trans %}Show link overview{% endtrans %}
     </span>
   </button>
 </div>
 <hr>
 <div v-show="!visualizeLinks">
-  <resource-view title="{% trans %}Child collections{% endtrans %}"
-                 placeholder="{% trans %}No collections.{% endtrans %}"
-                 endpoint="{{ url_for('api.get_child_collections', id=collection.id) }}">
-  </resource-view>
-  <hr>
   <resource-view title="{% trans %}Records{% endtrans %}"
                  placeholder="{% trans %}No records.{% endtrans %}"
-                 :endpoint="kadi.context.get_records_endpoint">
+                 :endpoint="getRecordsEndpoint"
+                 :per-page="9">
+    <template #default="props">
+      <div class="col-md-4 offset-md-4 mb-4 mb-md-0" v-if="props.total > 0">
+        <a class="btn btn-sm btn-block btn-light" :href="searchRecordsEndpoint">
+          <i class="fa-solid fa-magnifying-glass"></i> {% trans %}Advanced search{% endtrans %}
+        </a>
+      </div>
+    </template>
+  </resource-view>
+
+  {% if has_children %}
+    <div class="form-check mt-3">
+      <input type="checkbox" class="form-check-input" id="child-collections" v-model="includeChildCollections">
+      <label class="form-check-label" for="child-collections">{% trans %}Include child collections{% endtrans %}</label>
+    </div>
+  {% endif %}
+
+  <hr>
+  <resource-view title="{% trans %}Child collections{% endtrans %}"
+                 placeholder="{% trans %}No collections.{% endtrans %}"
+                 endpoint="{{ url_for('api.get_child_collections', id=collection.id) }}"
+                 :per-page="9">
   </resource-view>
 </div>
 <div v-show="visualizeLinks">

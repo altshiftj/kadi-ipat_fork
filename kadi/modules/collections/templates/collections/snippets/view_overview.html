@@ -33,10 +33,6 @@
         {% trans %}Link record{% endtrans %}
       </button>
       <div class="dropdown-menu">
-        <a href="{{ url_for('collections.manage_links', id=collection.id) }}" class="dropdown-item">
-          {% trans %}Existing record{% endtrans %}
-        </a>
-
         {% if record_template %}
           <div class="dropdown-header">
             <strong>{% trans %}New record{% endtrans %}</strong>
@@ -54,6 +50,14 @@
           {% else %}
             {% trans %}New record{% endtrans %}
           {% endif %}
+        </a>
+
+        {% if record_template %}
+          <div class="dropdown-divider"></div>
+        {% endif %}
+
+        <a href="{{ url_for('collections.manage_links', id=collection.id) }}" class="dropdown-item">
+          {% trans %}Existing record{% endtrans %}
         </a>
       </div>
     </div>
@@ -146,19 +150,14 @@
 <hr>
 <resource-view title="{% trans %}Records{% endtrans %}"
                placeholder="{% trans %}No records.{% endtrans %}"
-               :endpoint="getRecordsEndpoint"
-               :per-page="9">
-  <template #default="props">
-    <div class="col-md-4 offset-md-4 mb-4 mb-md-0" v-if="props.total > 0">
-      <a class="btn btn-sm btn-block btn-light" :href="searchRecordsEndpoint">
-        <i class="fa-solid fa-magnifying-glass"></i> {% trans %}Advanced search{% endtrans %}
-      </a>
-    </div>
-  </template>
+               :endpoint="kadi.context.get_records_endpoint"
+               :per-page="9"
+               :show-description="false">
 </resource-view>
-{% if has_children %}
-  <div class="form-check mt-3">
-    <input type="checkbox" class="form-check-input" id="child-collections" v-model="includeChildCollections">
-    <label class="form-check-label" for="child-collections">{% trans %}Include child collections{% endtrans %}</label>
-  </div>
-{% endif %}
+<hr>
+<resource-view title="{% trans %}Child collections{% endtrans %}"
+               placeholder="{% trans %}No collections.{% endtrans %}"
+               endpoint="{{ url_for('api.get_child_collections', id=collection.id) }}"
+               :per-page="9"
+               :show-description="false">
+</resource-view>

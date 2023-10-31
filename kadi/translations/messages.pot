@@ -8,14 +8,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-10-16 14:28+0200\n"
+"POT-Creation-Date: 2023-10-31 16:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.13.0\n"
+"Generated-By: Babel 2.13.1\n"
 
 #, python-format
 msgid "%(em_open)sExtras%(em_close)s templates are focused on the generic extra metadata of a record. These kind of templates can be selected and combined wherever such metadata can be specified, including when creating other templates."
@@ -1772,6 +1772,9 @@ msgstr ""
 msgid "Show email address on profile"
 msgstr ""
 
+msgid "Show link overview"
+msgstr ""
+
 msgid "Show the broadcast message to unauthenticated users as well."
 msgstr ""
 
@@ -2150,9 +2153,6 @@ msgstr ""
 msgid "View all"
 msgstr ""
 
-msgid "View all links"
-msgstr ""
-
 msgid "View revisions"
 msgstr ""
 
@@ -2174,7 +2174,7 @@ msgstr ""
 msgid "Visit website"
 msgstr ""
 
-msgid "Visualize collection links"
+msgid "Visualize links"
 msgstr ""
 
 msgid "Visualize record links"

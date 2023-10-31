@@ -1,5 +1,13 @@
 # Release history
 
+## 0.43.0 (Unreleased)
+
+**Changes**
+
+* The overview tab of collections now includes a compact view of all linked
+  resources for easier navigation. All additional information and filter
+  functionality has been moved to the existing "Links" tab instead.
+
 ## 0.42.0 (2023-10-24)
 
 **Additions**
