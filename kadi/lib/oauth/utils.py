@@ -30,6 +30,19 @@ from kadi.lib.security import random_bytes
 from kadi.lib.utils import find_dict_in_list
 
 
+def get_oauth2_client(name):
+    """Get an OAuth2 client by its name.
+
+    :param name: The name of the OAuth2 client.
+    :return: The OAuth2 client.
+    :raises AttributeError: If the specified OAuth2 client has not been registered.
+    """
+    if name not in oauth_registry._registry:
+        raise AttributeError(f"OAuth2 client '{name}' is not registered.")
+
+    return getattr(oauth_registry, name)
+
+
 def get_oauth2_client_token(name, user=None, refresh=False):
     """Get an OAuth2 client token of a user by its name.
 
@@ -75,7 +88,7 @@ def get_oauth2_client_token(name, user=None, refresh=False):
             return None
 
         try:
-            client = getattr(oauth_registry, name)
+            client = get_oauth2_client(name)
 
             # Since there is no documented way to manually update the access token by
             # using the Flask integration of Authlib, we use the underlying OAuth2
@@ -171,7 +184,7 @@ def get_oauth2_providers(user=None):
 
         provider_name = provider.get("name")
 
-        if provider_name is None or provider_name not in oauth_registry._clients:
+        if provider_name is None or provider_name not in oauth_registry._registry:
             current_app.logger.error(f"Invalid OAuth2 provider '{provider_name}'.")
             continue
 

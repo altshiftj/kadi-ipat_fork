@@ -19,7 +19,7 @@ from flask_login import current_user
 from markupsafe import Markup
 
 from kadi.ext.db import db
-from kadi.ext.oauth import oauth_registry
+from kadi.lib.oauth.utils import get_oauth2_client
 from kadi.lib.oauth.utils import get_oauth2_client_token
 from kadi.lib.oauth.utils import get_oauth2_providers
 from kadi.lib.plugins.core import run_hook
@@ -156,7 +156,7 @@ def publish_resource(provider, resource, form_data=None, user=None, task=None):
             resource=resource,
             form_data=form_data,
             user=user,
-            client=getattr(oauth_registry, provider),
+            client=get_oauth2_client(provider),
             token=oauth2_client_token.to_authlib_token(),
             task=task,
         )

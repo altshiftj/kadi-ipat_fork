@@ -29,13 +29,13 @@ from .forms import NewApplicationForm
 from .forms import NewPersonalTokenForm
 from .utils import get_plugin_preferences_configs
 from kadi.ext.db import db
-from kadi.ext.oauth import oauth_registry
 from kadi.lib.api.models import PersonalToken
 from kadi.lib.api.utils import get_access_token_scopes
 from kadi.lib.db import update_object
 from kadi.lib.mails.utils import send_email_confirmation_mail
 from kadi.lib.oauth.core import create_oauth2_client_token
 from kadi.lib.oauth.models import OAuth2ServerClient
+from kadi.lib.oauth.utils import get_oauth2_client
 from kadi.lib.oauth.utils import get_oauth2_client_token
 from kadi.lib.oauth.utils import get_oauth2_provider
 from kadi.lib.oauth.utils import get_oauth2_providers
@@ -358,7 +358,7 @@ def oauth2_service_login(provider):
     redirect_uri = url_for("settings.oauth2_service_authorize", provider=provider)
 
     try:
-        client = getattr(oauth_registry, provider)
+        client = get_oauth2_client(provider)
     except Exception as e:
         current_app.logger.exception(e)
 
@@ -381,7 +381,7 @@ def oauth2_service_authorize(provider):
         return redirect(url_for("settings.manage_services"))
 
     try:
-        token_data = getattr(oauth_registry, provider).authorize_access_token()
+        token_data = get_oauth2_client(provider).authorize_access_token()
     except Exception as e:
         current_app.logger.exception(e)
 
