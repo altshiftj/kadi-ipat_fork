@@ -362,8 +362,9 @@ systemd
 ~~~~~~~
 
 As the installation instructions make use of systemd for managing background services,
-it is recommended to setup systemd in WSL as well. Doing so should only require adding
-the following lines to ``/etc/wsl.conf`` within the WSL and restarting it afterwards:
+it is recommended to setup systemd in WSL as well, if not already the case. Doing so
+should only require adding the following lines to the file ``/etc/wsl.conf`` (which
+might have to be created first) within the WSL and restarting it afterwards:
 
 .. code-block:: ini
 
