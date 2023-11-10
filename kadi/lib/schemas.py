@@ -107,7 +107,8 @@ class CustomPluck(fields.Pluck):
     :param sort: (optional) Flag indicating whether serialized and deserialized output
         should be sorted if ``many`` is set.
     :param flatten: (optional) Flag indicating whether deserialized output should be
-        flattened, i.e. extracted from its outer dictionary.
+        flattened, i.e. extracted from its outer dictionary. The same logic will also be
+        applied to potential validation errors.
     :param unique: (optional) Flag indicating whether deserialized items should be
         unique if ``many`` is set.
     """
@@ -128,7 +129,13 @@ class CustomPluck(fields.Pluck):
         return output
 
     def _deserialize(self, *args, **kwargs):
-        output = super()._deserialize(*args, **kwargs)
+        try:
+            output = super()._deserialize(*args, **kwargs)
+        except ValidationError as e:
+            if not self.flatten:
+                raise
+
+            raise ValidationError(e.messages[self.field_name]) from e
 
         if self.many:
             if self.unique:
