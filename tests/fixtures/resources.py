@@ -122,16 +122,14 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
 
         creator = creator if creator is not None else dummy_user
         record = record if record is not None else dummy_record
-        file_data = BytesIO(file_data) if file_data is not None else dummy_image
-
-        buffer = file_data.getbuffer()
+        _file = BytesIO(file_data) if file_data is not None else dummy_image
 
         file = File.create(
             creator=creator,
             record=record,
             name=f"dummy_{count}.jpg",
-            size=len(buffer),
-            checksum=hash_value(buffer, alg="md5"),
+            size=len(_file.getvalue()),
+            checksum=hash_value(_file.getvalue(), alg="md5"),
             state=state,
             **kwargs,
         )
@@ -140,7 +138,7 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
         storage = file.storage
 
         filepath = storage.create_filepath(str(file.id))
-        storage.save(filepath, file_data)
+        storage.save(filepath, _file)
 
         if file.magic_mimetype is None:
             file.magic_mimetype = storage.get_mimetype(filepath)
@@ -159,14 +157,12 @@ def dummy_file(db, dummy_image, dummy_record, dummy_user):
 
     The content of the file consists of the content of the "dummy_image" fixture.
     """
-    buffer = dummy_image.getbuffer()
-
     file = File.create(
         creator=dummy_user,
         record=dummy_record,
         name="dummy.jpg",
-        size=len(buffer),
-        checksum=hash_value(buffer, alg="md5"),
+        size=len(dummy_image.getvalue()),
+        checksum=hash_value(dummy_image.getvalue(), alg="md5"),
         mimetype=const.MIMETYPE_JPEG,
         magic_mimetype=const.MIMETYPE_JPEG,
         state=FileState.ACTIVE,
@@ -237,17 +233,16 @@ def dummy_upload(db, dummy_record, dummy_user):
 @pytest.fixture
 def dummy_temporary_file(db, dummy_image, dummy_record, dummy_user):
     """Fixture to create a dummy temporary file."""
-    buffer = dummy_image.getbuffer()
-    storage = create_default_local_storage()
-
     temporary_file = TemporaryFile.create(
         creator=dummy_user,
         record=dummy_record,
         name="dummy.jpg",
-        size=len(buffer),
+        size=len(dummy_image.getvalue()),
         state=TemporaryFileState.ACTIVE,
     )
     db.session.flush()
+
+    storage = create_default_local_storage()
 
     filepath = storage.create_filepath(str(temporary_file.id))
     storage.save(filepath, dummy_image)

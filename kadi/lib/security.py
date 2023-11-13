@@ -50,7 +50,7 @@ def random_bytes(num_bytes=24, hexadecimal=True):
 def hash_value(value, alg="sha256", hexadecimal=True):
     """Create a secure hash of a value.
 
-    :param value: The value to hash, either a bytes-like object or a string.
+    :param value: The value to hash, either a bytes object or a string.
     :param alg: (optional) The hash algorithm to use, according to the algorithms
         available in Python's "hashlib" module.
     :param hexadecimal: (optional) Whether to return the hash in a hexadecimal string
@@ -58,9 +58,7 @@ def hash_value(value, alg="sha256", hexadecimal=True):
     :return: The calculated hash as a byte sequence or hexadecimal string or ``None`` if
         the given algorithm is not available.
     """
-    try:
-        memoryview(value)
-    except TypeError:
+    if not isinstance(value, bytes):
         value = value.encode()
 
     if alg not in hashlib.algorithms_available:

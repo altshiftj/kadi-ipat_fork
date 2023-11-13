@@ -107,7 +107,7 @@ def test_preview_index_image(monkeypatch, tmp_path, client, dummy_image, user_se
     monkeypatch.setitem(current_app.config, const.SYS_CONFIG_INDEX_IMAGE, filepath)
 
     with open(filepath, mode="wb") as f:
-        f.write(dummy_image.getbuffer())
+        f.write(dummy_image.getvalue())
 
     with user_session():
         response = client.get(endpoint)

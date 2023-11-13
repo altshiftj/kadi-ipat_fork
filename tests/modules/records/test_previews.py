@@ -21,21 +21,19 @@ from kadi.modules.records.previews import get_preview_data
 
 def test_get_preview_data(dummy_file, new_file):
     """Test some of the built-in preview types."""
-    zip_data = BytesIO()
+    zip_file = BytesIO()
 
-    with zipfile.ZipFile(zip_data, mode="w", compression=zipfile.ZIP_DEFLATED) as f:
+    with zipfile.ZipFile(zip_file, mode="w", compression=zipfile.ZIP_DEFLATED) as f:
         f.writestr("test.txt", "test")
 
-    zip_file = new_file(
-        file_data=zip_data.getbuffer(), magic_mimetype=const.MIMETYPE_ZIP
-    )
-    assert get_preview_data(zip_file) == (
+    file = new_file(file_data=zip_file.getvalue(), magic_mimetype=const.MIMETYPE_ZIP)
+    assert get_preview_data(file) == (
         "archive",
         [{"name": "test.txt", "size": 4, "is_dir": False}],
     )
 
-    csv_file = new_file(file_data=b"f;o;o\r\n1;2;3\n\n", mimetype=const.MIMETYPE_CSV)
-    assert get_preview_data(csv_file) == (
+    file = new_file(file_data=b"f;o;o\r\n1;2;3\n\n", mimetype=const.MIMETYPE_CSV)
+    assert get_preview_data(file) == (
         "csv",
         {
             "rows": [["f", "o", "o"], ["1", "2", "3"]],
@@ -51,16 +49,14 @@ def test_get_preview_data(dummy_file, new_file):
         ),
     )
 
-    json_file = new_file(file_data=b'{"foo": "bar"}')
-    assert get_preview_data(json_file) == (
+    file = new_file(file_data=b'{"foo": "bar"}')
+    assert get_preview_data(file) == (
         "json",
         {"json": {"foo": "bar"}, "encoding": "ascii"},
     )
 
-    markdown_file = new_file(
-        file_data=b"**foo**\n*bar*\r\nbaz", mimetype=const.MIMETYPE_MD
-    )
-    assert get_preview_data(markdown_file) == (
+    file = new_file(file_data=b"**foo**\n*bar*\r\nbaz", mimetype=const.MIMETYPE_MD)
+    assert get_preview_data(file) == (
         "markdown",
         {"lines": ["**foo**", "*bar*", "baz"], "encoding": "ascii"},
     )

@@ -113,5 +113,4 @@ def check_requirements():
 
 
 if __name__ == "__main__":
-    # pylint: disable=no-value-for-parameter
     check_requirements()

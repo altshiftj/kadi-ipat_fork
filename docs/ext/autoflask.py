@@ -62,9 +62,6 @@ import kadi.lib.constants as const
 from kadi.lib.schemas import CustomString
 
 
-# pylint: disable=missing-class-docstring, missing-function-docstring
-
-
 def _reqform(form_data):
     for name, meta in form_data:
         line = f"    * **{name}**"
@@ -317,8 +314,6 @@ def quickref_directive(method, path, docstring):
 
 
 class AutoflaskBase(_AutoflaskBase):
-    # pylint: disable=abstract-method
-
     @property
     def version(self):
         return self.options.get("version")

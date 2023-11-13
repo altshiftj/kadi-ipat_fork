@@ -14,7 +14,7 @@ otherwise it can be installed using:
     sudo apt install python3
 
 .. note::
-    Note that a Python version **>=3.8** and **<3.12** is required. The currently
+    Note that a Python version **>=3.8** and **<3.13** is required. The currently
     installed version can be checked using:
 
     .. code-block:: bash

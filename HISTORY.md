@@ -7,6 +7,7 @@
 * The overview tab of collections now includes a compact view of all linked
   resources for easier navigation. All additional information and filter
   functionality has been moved to the existing "Links" tab instead.
+* Added support for Python 3.12.
 
 ## 0.42.0 (2023-10-24)
 

@@ -5,7 +5,7 @@ variables:
   POSTGRES_HOST_AUTH_METHOD: trust
 
 default:
-  image: python:3.11-bookworm
+  image: python:3.12-bookworm
   before_script:
     # Use the development environment when using the Kadi CLI.
     - export KADI_ENV=development
@@ -92,10 +92,21 @@ test-py311:
   stage: test
   tags:
     - docker
+  image: python:3.11-bookworm
   services:
     - postgres:15
   script:
     - tox run -e py311
+  coverage: '/TOTAL.*\s+(\d+%)/'
+
+test-py312:
+  stage: test
+  tags:
+    - docker
+  services:
+    - postgres:15
+  script:
+    - tox run -e py312
   coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-i18n:

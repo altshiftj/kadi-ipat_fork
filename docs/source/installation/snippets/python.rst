@@ -24,7 +24,7 @@ download page <https://www.python.org/downloads/source>`__, e.g. by using wget:
 
 .. note::
     When compiling from source, it is usually recommended to use the latest Python
-    version supported by |kadi|, which currently corresponds to version **3.11**.
+    version supported by |kadi|, which currently corresponds to version **3.12**.
 
 Afterwards, the source package can be extracted and built using make. Using the ``-j``
 flag of make speeds up compilation by making use of ``<n>`` multiple jobs in parallel,
