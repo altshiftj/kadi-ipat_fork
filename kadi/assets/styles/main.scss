@@ -29,6 +29,7 @@ $web-font-path: false;
 @import '~@fortawesome/fontawesome-free/scss/fontawesome';
 @import '~@fortawesome/fontawesome-free/scss/regular';
 @import '~@fortawesome/fontawesome-free/scss/solid';
+@import '~@fortawesome/fontawesome-free/scss/brands';
 
 @import '~lato-font/scss/public-api';
 @include lato-include-font('normal');
@@ -186,6 +187,10 @@ pre {
     text-decoration: none;
     z-index: 1;
   }
+}
+
+.color-orcid {
+  color: #a6ce39;
 }
 
 .crossed {

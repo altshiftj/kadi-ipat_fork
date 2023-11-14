@@ -83,7 +83,7 @@
               {% if user.orcid %}
                 <div class="{% if email_visible %}mt-2{% endif %}">
                   <a href="{{ const.URL_ORCID }}/{{ user.orcid }}" target="_blank" rel="noopener noreferrer">
-                    {% include "snippets/orcid_logo.html" %}
+                    <i class="fa-brands fa-orcid fa-lg color-orcid"></i>
                     <strong>{{ user.orcid }}</strong>
                   </a>
                 </div>
