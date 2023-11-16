@@ -39,10 +39,10 @@ the ``example`` plugin:
         },
     }
 
-First party plugins
+First-party plugins
 -------------------
 
-Currently, all first party plugins are part of the main application package and are
+Currently, all first-party plugins are part of the main application package and are
 therefore available automatically after installing |kadi|.
 
 Zenodo

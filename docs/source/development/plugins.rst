@@ -5,7 +5,7 @@ Plugins
 
 This section describes how plugins can be developed as stand-alone packages in order to
 extend the functionality of |kadi| without having to touch the main application code. As
-currently all first party plugins are part of the main application package, all existing
+currently all first-party plugins are part of the main application package, all existing
 examples can be found in the :mod:`kadi.plugins` module. This also includes code not
 implemented as a separate plugin, but still using the plugin hooks.
 
@@ -19,7 +19,7 @@ which a plugin can choose to implement. Each hook will be called in certain plac
 the application flow, which will invoke all corresponding implementations of that hook.
 
 In order for the main application to find a plugin, the plugin has to register itself
-using the ``kadi_plugins`` entry point, as also done for all first party plugins in
+using the ``kadi_plugins`` entry point, as also done for all first-party plugins in
 ``pyproject.toml``. Each plugin needs to specify a unique name and the module that
 contains all hook implementations, according to the plugin's corresponding
 configuration:
@@ -97,7 +97,7 @@ As plugins might need to make use of some of |kadi|'s internal functionality in 
 properly implement any hooks, a subset of the most relevant functions, classes and
 modules that a plugin might want to use are available via the :mod:`kadi.plugins`
 module, as also shown in the example above and listed in ``kadi/plugins/__init__.py``.
-This module defines the public API that third party plugins may use without fear of
+This module defines the public API that third-party plugins may use without fear of
 unexpected breaking changes.
 
 .. warning::

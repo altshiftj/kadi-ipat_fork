@@ -80,7 +80,7 @@ plugins
 -------
 
 This directory is a Python package that contains code used for writing plugins, as well
-as all first party plugins and internal implementations using the plugin functionality.
+as all first-party plugins and internal implementations using the plugin functionality.
 See :ref:`Plugins <apiref-plugins>` for a complete API reference.
 
 .. _development-overview-static:

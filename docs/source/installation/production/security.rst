@@ -40,7 +40,7 @@ deployment method. These currently include:
 * Strict referrer policy to protect the privacy of users
 * No use of externally loaded scripts or resources
 * Use of established and well-tested libraries for critical functionality
-* Extensive test suite for most backend functionality
+* Extensive test suite for most of the backend functionality
 * Continuous Integration (CI) infrastructure for automated testing and to ensure a
   consistent code style and quality
 

@@ -31,7 +31,7 @@ that a |kadi| installation uses can be retrieved in various ways:
         sudo su - kadi # Switch to the kadi user
         kadi --version # Get the current Kadi version
 
-Please also check whether any third party :ref:`plugins <installation-plugins>` that may
+Please also check whether any third-party :ref:`plugins <installation-plugins>` that may
 be used are still compatible with the new |kadi| version to be installed, as plugin hook
 specifications and APIs of |kadi| that a plugin might use are subject to change.
 

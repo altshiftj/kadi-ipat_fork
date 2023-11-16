@@ -199,12 +199,6 @@ accounts. An IdP may either be a single organization or a federation of multiple
 organizations, such as the `DFN-AAI <https://doku.tid.dfn.de>`__ or the `SWITCHaai
 <https://www.switch.ch/aai>`__, to facilitate the integration of multiple IdPs.
 
-.. note::
-    As setting up Shibboleth requires additional dependencies and configuration, please
-    also refer to the :ref:`Shibboleth setup
-    <installation-configuration-authentication-shibboleth-setup>` in addition to the
-    |kadi| configuration explained below.
-
 .. code-block:: python3
 
     {
@@ -266,7 +260,10 @@ organizations, such as the `DFN-AAI <https://doku.tid.dfn.de>`__ or the `SWITCHa
         "lastname_attr": "sn",
     }
 
-.. _installation-configuration-authentication-shibboleth-setup:
+.. note::
+    As setting up Shibboleth requires additional dependencies and configuration in
+    addition to the |kadi| configuration explained above, please also refer to the setup
+    instructions explained in the next section.
 
 Setting up Shibboleth
 ---------------------

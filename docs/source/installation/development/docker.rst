@@ -45,7 +45,7 @@ services and then start them in the background:
 There are various ways to manage and interact with the services, i.e. the running Docker
 containers, after starting them. The most common commands using ``docker compose`` are
 explained below. For more detailed instructions it is recommended to check out the
-official documentations of `Docker <https://docs.docker.com>`. **Note that the**
+official documentations of `Docker <https://docs.docker.com>`__. **Note that the**
 ``docker compose`` **command needs access to the** ``docker-compose.yml`` **file in the
 project's root directory, so it is recommended to always run it directly inside that
 directory.**
