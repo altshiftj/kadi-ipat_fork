@@ -171,7 +171,7 @@ def _login_shib(provider, form, next_url):
             url = ShibProvider.get_session_initiator(form.idp.data, target)
             return redirect(url)
 
-        flash_danger(_("Invalid identity provider."))
+        flash_danger(_("Invalid Identity Provider."))
 
     elif request.method == "GET":
         if ShibProvider.contains_valid_idp():
@@ -209,7 +209,7 @@ def _login_shib(provider, form, next_url):
                 )
 
         else:
-            flash_danger(_("Invalid identity provider."))
+            flash_danger(_("Invalid Identity Provider."))
             url = ShibProvider.get_logout_initiator(url_for("accounts.login"))
             return redirect(url)
 

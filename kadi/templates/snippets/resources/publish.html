@@ -23,7 +23,7 @@
       connected services.
     {% endtrans %}
   </p>
-  <a href="{{ url_for('settings.oauth2_service_login', provider=provider.name) }}" class="btn btn-sm btn-primary">
+  <a href="{{ url_for('settings.oauth2_provider_login', provider=provider.name) }}" class="btn btn-sm btn-primary">
     {% trans %}Connect service{% endtrans %}
   </a>
   <a href="{{ url_for('settings.manage_services') }}" class="btn btn-sm btn-light">

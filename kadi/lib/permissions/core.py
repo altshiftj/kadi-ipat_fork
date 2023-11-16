@@ -451,9 +451,9 @@ def apply_role_rule(role_rule, user=None):
 
     if role_rule.type == RoleRuleType.USERNAME:
         identity_type = role_rule.condition.get("identity_type")
-        provider = current_app.config["AUTH_PROVIDERS"].get(identity_type)
+        provider_config = current_app.config["AUTH_PROVIDERS"].get(identity_type)
 
-        if provider is None:
+        if provider_config is None:
             return
 
         pattern = role_rule.condition.get("pattern", "")
@@ -461,7 +461,7 @@ def apply_role_rule(role_rule, user=None):
         # wildcards (*) with the ones used by the database (%).
         pattern = escape_like(pattern).replace("*", "%")
 
-        identity_class = provider["identity_class"]
+        identity_class = provider_config["identity_class"]
         identities_query = identity_class.query.filter(
             identity_class.username.like(pattern)
         )

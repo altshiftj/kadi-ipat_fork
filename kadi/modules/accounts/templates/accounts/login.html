@@ -24,7 +24,7 @@
     <div class="card-body">
       {% if len(forms) > 0 %}
         <div class="row">
-          <div class="col-xl-5 d-flex justify-content-between">
+          <div class="col-xl-6 d-flex justify-content-between">
             <div class="nav nav-pills nav-vertical flex-column w-75">
               {% for form in forms %}
                 <span class="nav-link"
@@ -44,7 +44,7 @@
               </a>
             </span>
           </div>
-          <div class="col-xl-7 border-top border-xl-top-0 border-xl-left mt-4 mt-xl-0">
+          <div class="col-xl-6 border-top border-xl-top-0 border-xl-left mt-4 mt-xl-0">
             <div class="tab-content mt-4 mt-xl-0">
               {% for form in forms %}
                 <div id="{{ form._provider }}-tab" class="tab-pane">
@@ -69,9 +69,9 @@
       data: {
         tabs: kadi.context.providers,
         tabParam: 'tab',
-        storageKey: 'shib_idp',
-        saveIdp: false,
-        selectedIdp: null,
+        shibStorageKey: 'shib_idp',
+        shibSaveIdp: false,
+        shibSelectedIdp: null,
       },
       methods: {
         changeTab(tab) {
@@ -81,10 +81,10 @@
           $(this.$refs[`${tab}-trigger`]).tab('show');
         },
         submitShib() {
-          if (this.saveIdp && this.selectedIdp) {
-            window.localStorage.setItem(this.storageKey, this.selectedIdp);
+          if (this.shibSaveIdp && this.shibSelectedIdp) {
+            window.localStorage.setItem(this.shibStorageKey, this.shibSelectedIdp);
           } else {
-            window.localStorage.removeItem(this.storageKey);
+            window.localStorage.removeItem(this.shibStorageKey);
           }
         },
       },
@@ -100,12 +100,12 @@
 
         $(this.$refs[`${currentTab}-trigger`]).tab('show');
 
-        // Restore the saved IDP, if applicable.
-        const idp = window.localStorage.getItem(this.storageKey);
+        // Restore the saved IdP, if applicable.
+        const idp = window.localStorage.getItem(this.shibStorageKey);
 
         if (idp && this.$refs.idpSelection) {
           this.$nextTick(() => this.$refs.idpSelection.selectValue(idp));
-          this.saveIdp = true;
+          this.shibSaveIdp = true;
         }
       },
     });

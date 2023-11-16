@@ -345,8 +345,8 @@ def manage_services(qparams):
 
 @bp.get("/services/login/<provider>")
 @login_required
-def oauth2_service_login(provider):
-    """Endpoint to initiate the OAuth2 flow to connect a service/provider."""
+def oauth2_provider_login(provider):
+    """Endpoint to initiate the OAuth2 flow to connect a provider."""
     oauth2_provider = get_oauth2_provider(provider)
 
     if oauth2_provider is None:
@@ -355,7 +355,7 @@ def oauth2_service_login(provider):
     if oauth2_provider["is_connected"]:
         return redirect(url_for("settings.manage_services"))
 
-    redirect_uri = url_for("settings.oauth2_service_authorize", provider=provider)
+    redirect_uri = url_for("settings.oauth2_provider_authorize", provider=provider)
 
     try:
         client = get_oauth2_client(provider)
@@ -370,7 +370,7 @@ def oauth2_service_login(provider):
 
 @bp.get("/services/authorize/<provider>")
 @login_required
-def oauth2_service_authorize(provider):
+def oauth2_provider_authorize(provider):
     """Redirect endpoint to handle the OAuth2 authorization code."""
     oauth2_provider = get_oauth2_provider(provider)
 

@@ -48,7 +48,8 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
     __tablename__ = "task"
 
-    __table_args__ = generate_check_constraints(Meta.check_constraints) + (
+    __table_args__ = (
+        *generate_check_constraints(Meta.check_constraints),
         composite_index(__tablename__, "user_id", "name", "state"),
     )
 

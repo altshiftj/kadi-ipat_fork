@@ -37,7 +37,8 @@ class SavedSearch(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
     __tablename__ = "saved_search"
 
-    __table_args__ = generate_check_constraints(Meta.check_constraints) + (
+    __table_args__ = (
+        *generate_check_constraints(Meta.check_constraints),
         composite_index(__tablename__, "user_id", "object"),
     )
 

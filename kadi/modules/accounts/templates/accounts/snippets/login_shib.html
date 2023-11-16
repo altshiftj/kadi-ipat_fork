@@ -20,13 +20,13 @@
   <select-field :field="{{ form.idp }}"
                 :enable-search="true"
                 search-placeholder="{% trans %}Please select your institution{% endtrans %}"
-                @select="selectedIdp = $event"
+                @select="shibSelectedIdp = $event"
                 ref="idpSelection">
   </select-field>
   <div class="d-flex justify-content-between">
     <submit-field :field="{{ form.submit }}"></submit-field>
     <div class="form-check">
-      <input id="save-selection" type="checkbox" class="form-check-input" v-model="saveIdp">
+      <input id="save-selection" type="checkbox" class="form-check-input" v-model="shibSaveIdp">
       <label for="save-selection" class="form-check-label">{% trans %}Save selection{% endtrans %}</label>
     </div>
   </div>

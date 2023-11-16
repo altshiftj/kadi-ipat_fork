@@ -26,24 +26,26 @@
   <dd class="col-xl-10">
     {% trans %}
       This method of authentication uses separate accounts local to a specific Kadi4Mat instance. The credentials of
-      each user consist of the respective username and password. Depending on the configuration of an instance,
-      registration of new accounts may or may not be enabled.
-    {% endtrans %}
-  </dd>
-  <dt class="col-xl-2">Shibboleth</dt>
-  <dd class="col-xl-10">
-    {% trans %}
-      Shibboleth allows logging in using an existing account of a user's home institution. Each institution needs to be
-      enabled separately in a Kadi4Mat instance. Note that some institution's identity providers may not release all
-      required user attributes to Kadi4Mat by default. In this case, the administrator of the Shibboleth identity
-      provider may need to be contacted.
+      each user consist of a unique username and a password. Depending on the configuration of an instance, registration
+      of new accounts may be possible by individual users or only by system administrators.
     {% endtrans %}
   </dd>
   <dt class="col-xl-2">LDAP</dt>
   <dd class="col-xl-10">
     {% trans %}
-      LDAP also allows logging in using existing user accounts residing in a specific LDAP installation, e.g. in an
-      Active Directory. This method of authentication is not necessarily tied to any specific institution.
+      This method of authentication allows logging in using existing accounts managed by a specific LDAP (Lightweight
+      Directory Access Protocol) installation. LDAP is a directory service commonly used for authenticating users and
+      maintaining different kinds of information. Such a service can be deployed on different levels, e.g. for
+      individual working groups or entire institutions.
+    {% endtrans %}
+  </dd>
+  <dt class="col-xl-2">Shibboleth</dt>
+  <dd class="col-xl-10">
+    {% trans %}
+      This method of authentication allows logging in using existing accounts of a user's home institution via the
+      Shibboleth authentication protocol. Each institution needs to be configured separately in Kadi4Mat by a system
+      administrator. Note that some institution's Identity Providers may not release all required user attributes to
+      Kadi4Mat by default. In this case, the administrator of the Shibboleth Identity Provider may need to be contacted.
     {% endtrans %}
   </dd>
 </dl>

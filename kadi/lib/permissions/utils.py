@@ -262,9 +262,7 @@ def create_username_role_rule(
     :param pattern: The pattern expression of the condition.
     :return: See :func:`kadi.lib.permissions.core.create_role_rule`.
     """
-    provider = current_app.config["AUTH_PROVIDERS"].get(identity_type)
-
-    if provider is None:
+    if identity_type not in current_app.config["AUTH_PROVIDERS"]:
         return None
 
     condition = {"identity_type": identity_type, "pattern": str(pattern)}

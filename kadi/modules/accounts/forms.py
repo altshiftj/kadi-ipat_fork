@@ -48,10 +48,10 @@ def get_login_form(provider):
     :return: The login form.
     """
     form = None
-    providers = current_app.config["AUTH_PROVIDERS"]
+    auth_providers = current_app.config["AUTH_PROVIDERS"]
 
-    if provider in providers:
-        form = providers[provider]["form_class"](suffix=provider)
+    if provider in auth_providers:
+        form = auth_providers[provider]["form_class"](suffix=provider)
         # Save the provider on the form so it can easily be referenced later on.
         form._provider = provider
 
@@ -78,9 +78,7 @@ class ShibLoginForm(KadiForm):
     """
 
     idp = SelectField(
-        _l("Institution"),
-        choices=ShibProvider.get_choices,
-        validators=[DataRequired()],
+        _l("Institution"), choices=ShibProvider.get_choices, validators=[DataRequired()]
     )
 
     submit = SubmitField(_l("Login"))

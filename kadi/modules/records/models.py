@@ -438,7 +438,8 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
 
     __tablename__ = "file"
 
-    __table_args__ = generate_check_constraints(Meta.check_constraints) + (
+    __table_args__ = (
+        *generate_check_constraints(Meta.check_constraints),
         Index(
             "uq_file_record_id_name",
             "record_id",
@@ -814,7 +815,8 @@ class Chunk(SimpleReprMixin, db.Model):
 
     __tablename__ = "chunk"
 
-    __table_args__ = generate_check_constraints(Meta.check_constraints) + (
+    __table_args__ = (
+        *generate_check_constraints(Meta.check_constraints),
         unique_constraint(__tablename__, "upload_id", "index"),
     )
 

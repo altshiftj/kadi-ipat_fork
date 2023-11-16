@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-10-31 16:39+0100\n"
+"POT-Creation-Date: 2023-11-16 16:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -544,9 +544,9 @@ msgstr "Dashboard"
 
 #, python-format
 msgid ""
-"Dear administrator of the identity provider &quot;%(idp_displayname)s&quot;,\n"
+"Dear administrator of the Identity Provider &quot;%(idp_displayname)s&quot;,\n"
 "\n"
-"I tried to log in to a service with the entityID &quot;%(sp_entity_id)s&quot;. Unfortunately, the login failed because the identity provider &quot;%(idp_displayname)s&quot; did not release the requested user attributes to this service. To be able to access this service, I kindly ask you to ensure that your identity provider releases my user attributes to &quot;%(sp_entity_id)s&quot;.\n"
+"I tried to log in to a service with the entityID &quot;%(sp_entity_id)s&quot;. Unfortunately, the login failed because the Identity Provider &quot;%(idp_displayname)s&quot; did not release the requested user attributes to this service. To be able to access this service, I kindly ask you to ensure that your Identity Provider releases my user attributes to &quot;%(sp_entity_id)s&quot;.\n"
 "\n"
 "The attributes that were not released to the service are:"
 msgstr ""
@@ -993,7 +993,7 @@ msgstr "In diesem Menü können Benutzer ihr Passwort ändern. Je nach Art des B
 msgid "In this menu, users can change their preferences regarding the behavior or appearance of Kadi4Mat."
 msgstr "In diesem Menü können Benutzer ihre Präferenzen bezüglich des Verhaltens oder des Aussehens von Kadi4Mat ändern."
 
-msgid "In this menu, users can manage their connections with different third party services. Each service has to be registered as a plugin in the application and can be used for different tasks, e.g. publishing resources. Note that if no services are available in the current Kadi4Mat instance, this menu item is hidden."
+msgid "In this menu, users can manage their connections with different third-party services. Each service has to be registered as a plugin in the application and can be used for different tasks, e.g. publishing resources. Note that if no services are available in the current Kadi4Mat instance, this menu item is hidden."
 msgstr "In diesem Menü können Benutzer ihre Verbindungen mit verschiedenen Diensten von Drittanbietern verwalten. Jeder Dienst muss als Plugin in der Anwendung registriert werden und kann für verschiedene Aufgaben verwendet werden, z. B. für die Publizierung von Ressourcen. Wenn in der aktuellen Kadi4Mat-Instanz keine Dienste verfügbar sind, wird dieser Menüpunkt ausgeblendet."
 
 msgid "In this view, all registered users of the current Kadi4Mat instance are shown. Clicking on a user leads to a separate page, which contains another navigation menu, providing access to different subpages. The respective contents of these pages are briefly described below."
@@ -1033,14 +1033,14 @@ msgstr "Institution"
 msgid "Instructions on how to reset your password will be sent to the email associated with this username."
 msgstr "Anweisungen zum Zurücksetzen Ihres Passworts werden an die mit diesem Benutzernamen verknüpfte E-Mail gesendet."
 
+msgid "Invalid Identity Provider."
+msgstr "Ungültiger Identity Provider."
+
 msgid "Invalid JSON data."
 msgstr "Ungültige JSON-Daten."
 
 msgid "Invalid credentials."
 msgstr "Ungültige Anmeldedaten."
-
-msgid "Invalid identity provider."
-msgstr "Ungültiger Identity Provider."
 
 msgid "Invalid value."
 msgstr "Ungültiger Wert."
@@ -1058,9 +1058,6 @@ msgstr "Kadi4Mat-Version"
 
 msgid "Karlsruhe Data Infrastructure"
 msgstr "Karlsruher Dateninfrastruktur"
-
-msgid "LDAP also allows logging in using existing user accounts residing in a specific LDAP installation, e.g. in an Active Directory. This method of authentication is not necessarily tied to any specific institution."
-msgstr "LDAP ermöglicht ebenfalls die Anmeldung über bestehende Benutzerkonten, die sich in einer bestimmten LDAP-Installation befinden, z. B. in einem Active Directory. Diese Authentifizierungsmethode ist nicht unbedingt an eine bestimmte Einrichtung gebunden."
 
 msgid "Last modified"
 msgstr "Zuletzt geändert"
@@ -1772,9 +1769,6 @@ msgstr "Dienst erfolgreich getrennt."
 msgid "Settings"
 msgstr "Einstellungen"
 
-msgid "Shibboleth allows logging in using an existing account of a user's home institution. Each institution needs to be enabled separately in a Kadi4Mat instance. Note that some institution's identity providers may not release all required user attributes to Kadi4Mat by default. In this case, the administrator of the Shibboleth identity provider may need to be contacted."
-msgstr "Shibboleth ermöglicht es, sich mit einem bestehenden Konto der Heimatinstitution eines Benutzers anzumelden. Jede Institution muss separat in einer Kadi4Mat-Instanz aktiviert werden. Es ist zu beachten, dass die Identity Provider einiger Institutionen nicht alle erforderlichen Benutzerattribute standardmäßig an Kadi4Mat weitergeben. In diesem Fall muss ggf. der Administrator des Shibboleth-Identity Providers kontaktiert werden."
-
 msgid "Shift"
 msgstr "Umschalt"
 
@@ -2013,8 +2007,14 @@ msgstr "Dieses Menü kann dazu verwendet werden, persönliche Access Tokens (PAT
 msgid "This menu can be used to register and manage registered or authorized applications. An application can be used to integrate another service with the HTTP API that Kadi4Mat provides. For authorization, OAuth2 tokens are used, which an application can request by implementing the corresponding OAuth2 authorization flow. Detailed information about the API and OAuth2 tokens can be found in Kadi4Mat's %(a_open)sdocumentation%(a_close)s."
 msgstr "Dieses Menü kann dazu verwendet werden, Applikationen zu registrieren und registrierte oder autorisierte Applikationen zu verwalten. Eine Applikation kann verwendet werden, um einen anderen Dienst mit der HTTP-API zu integrieren, die Kadi4Mat zur Verfügung stellt. Für die Autorisierung werden OAuth2-Tokens verwendet, die eine Applikation durch Implementierung des entsprechenden OAuth2-Autorisierungs-Flows anfordern kann. Detaillierte Informationen zur API und zu OAuth2-Tokens können in der %(a_open)sDokumentation%(a_close)s von Kadi4Mat gefunden werden."
 
-msgid "This method of authentication uses separate accounts local to a specific Kadi4Mat instance. The credentials of each user consist of the respective username and password. Depending on the configuration of an instance, registration of new accounts may or may not be enabled."
-msgstr "Bei dieser Methode der Authentifizierung werden separate Konten verwendet, die einer bestimmten Kadi4Mat-Instanz zugeordnet sind. Die Anmeldedaten eines jeden Benutzers bestehen aus dem jeweiligen Benutzernamen und dem Passwort. Abhängig von der Konfiguration einer Instanz kann die Registrierung neuer Konten aktiviert oder deaktiviert sein."
+msgid "This method of authentication allows logging in using existing accounts managed by a specific LDAP (Lightweight Directory Access Protocol) installation. LDAP is a directory service commonly used for authenticating users and maintaining different kinds of information. Such a service can be deployed on different levels, e.g. for individual working groups or entire institutions."
+msgstr "Diese Authentifizierungsmethode ermöglicht die Anmeldung mit bestehenden Konten, die von einer bestimmten LDAP-Installation (Lightweight Directory Access Protocol) verwaltet werden. LDAP ist ein Verzeichnisdienst, der häufig für die Authentifizierung von Benutzern und die Verwaltung verschiedener Arten von Informationen verwendet wird. Ein solcher Dienst kann auf unterschiedlichen Ebenen eingesetzt werden, z. B. für einzelne Arbeitsgruppen oder gesamte Institutionen."
+
+msgid "This method of authentication allows logging in using existing accounts of a user's home institution via the Shibboleth authentication protocol. Each institution needs to be configured separately in Kadi4Mat by a system administrator. Note that some institution's Identity Providers may not release all required user attributes to Kadi4Mat by default. In this case, the administrator of the Shibboleth Identity Provider may need to be contacted."
+msgstr "Diese Authentifizierungsmethode ermöglicht es, sich über das Shibboleth-Authentifizierungsprotokoll mit bestehenden Konten der Heimatinstitution eines Benutzers anzumelden. Jede Einrichtung muss separat in Kadi4Mat von einem Systemadministrator konfiguriert werden. Es ist zu beachten, dass die Identity Provider einiger Institutionen nicht alle erforderlichen Benutzerattribute standardmäßig an Kadi4Mat weitergeben. In diesem Fall muss der Administrator des Shibboleth Identity Providers kontaktiert werden."
+
+msgid "This method of authentication uses separate accounts local to a specific Kadi4Mat instance. The credentials of each user consist of a unique username and a password. Depending on the configuration of an instance, registration of new accounts may be possible by individual users or only by system administrators."
+msgstr "Diese Authentifizierungsmethode verwendet separate Konten, die einer bestimmten Kadi4Mat-Instanz lokal zugeordnet sind. Die Anmeldedaten eines jeden Benutzers bestehen aus einem eindeutigen Benutzernamen und einem Passwort. Abhängig von der Konfiguration einer Instanz kann die Registrierung neuer Konten durch einzelne Benutzer oder nur durch Systemadministratoren möglich sein."
 
 #, python-format
 msgid "This page is only visible to the current user. Here, deleted resources can be found, namely deleted records, collections, templates or groups. Resources can either be restored or deleted permanently. The latter will also happen automatically after %(duration)s. Note that currently only the creator of a resource can restore or permanently delete it."

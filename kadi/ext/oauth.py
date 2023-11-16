@@ -77,6 +77,7 @@ class AuthorizationServer(_AuthorizationServer):
         db.session.commit()
 
 
+# Extension instance for the OAuth2 server and corresponding grants.
 oauth_server = AuthorizationServer()
 
 oauth_server.register_grant(AuthorizationCodeGrant, extensions=[CodeChallenge()])
@@ -84,4 +85,5 @@ oauth_server.register_grant(RefreshTokenGrant)
 oauth_server.register_endpoint(RevocationEndpoint)
 
 
+# Extension instance for registering OAuth2 providers via plugins.
 oauth_registry = OAuth()

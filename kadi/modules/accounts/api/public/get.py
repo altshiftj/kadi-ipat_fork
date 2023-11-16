@@ -125,12 +125,12 @@ def get_user(id):
 @status(200, "Return the user.")
 def get_user_by_identity(identity_type, username):
     """Get the user specified by the given *identity_type* and *username*."""
-    provider = current_app.config["AUTH_PROVIDERS"].get(identity_type)
+    provider_config = current_app.config["AUTH_PROVIDERS"].get(identity_type)
 
-    if provider is None:
+    if provider_config is None:
         return json_error_response(404)
 
-    identity_class = provider["identity_class"]
+    identity_class = provider_config["identity_class"]
     identity = identity_class.query.filter_by(username=username).first_or_404()
 
     # No need to check whether the user was merged, as all identities are migrated to

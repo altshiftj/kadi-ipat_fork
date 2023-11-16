@@ -37,10 +37,10 @@ def get_oauth2_client(name):
     :return: The OAuth2 client.
     :raises AttributeError: If the specified OAuth2 client has not been registered.
     """
-    if name not in oauth_registry._registry:
+    if name not in oauth_registry._clients:
         raise AttributeError(f"OAuth2 client '{name}' is not registered.")
 
-    return getattr(oauth_registry, name)
+    return oauth_registry._clients[name]
 
 
 def get_oauth2_client_token(name, user=None, refresh=False):
@@ -185,7 +185,10 @@ def get_oauth2_providers(user=None):
         provider_name = provider.get("name")
 
         if provider_name is None or provider_name not in oauth_registry._registry:
-            current_app.logger.error(f"Invalid OAuth2 provider '{provider_name}'.")
+            current_app.logger.error(
+                f"OAuth2 provider '{provider_name}' is configured or registered"
+                " incorrectly."
+            )
             continue
 
         if provider_name in provider_names:

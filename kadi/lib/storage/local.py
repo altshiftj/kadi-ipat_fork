@@ -185,7 +185,7 @@ class LocalStorage(BaseStorage):
                     pass
 
             # This way of determining the size works for all kinds of binary streams and
-            # also avoids the need of file descriptors.
+            # also avoids the need for file descriptors.
             prev_pos = file.tell()
             file.seek(0, os.SEEK_END)
             src_filesize = file.tell()

@@ -97,7 +97,8 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
 
     __tablename__ = "user"
 
-    __table_args__ = generate_check_constraints(Meta.check_constraints) + (
+    __table_args__ = (
+        *generate_check_constraints(Meta.check_constraints),
         # Defined here so Alembic can resolve the cyclic user/identity reference.
         db.ForeignKeyConstraint(
             ["latest_identity_id"], ["identity.id"], use_alter=True
@@ -126,7 +127,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     """
 
     image_name = db.Column(UUID(as_uuid=True), nullable=True)
-    """The optional name/identifier of a user's profile image.
+    """The optional identifier of a user's profile image.
 
     This identifier is used to build the local file path where the actual image is
     stored.
@@ -445,7 +446,7 @@ class LocalIdentity(Identity):
     """Hashed password using scrypt and a salt value of ``16`` chars."""
 
     email_confirmed = db.Column(db.Boolean, default=False, nullable=False)
-    """Indicates whether the user's email has been confirmed or not."""
+    """Indicates whether the user's email has been confirmed."""
 
     @property
     def needs_email_confirmation(self):

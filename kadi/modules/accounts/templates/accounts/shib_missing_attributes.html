@@ -58,9 +58,9 @@
           template:
         {% endtrans %}
       </p>
-<textarea id="template" class="form-control" spellcheck="false" rows="8">{% trans notrimmed %}Dear administrator of the identity provider &quot;{{ idp_displayname }}&quot;,
+<textarea id="template" class="form-control" spellcheck="false" rows="8">{% trans notrimmed %}Dear administrator of the Identity Provider &quot;{{ idp_displayname }}&quot;,
 
-I tried to log in to a service with the entityID &quot;{{ sp_entity_id }}&quot;. Unfortunately, the login failed because the identity provider &quot;{{ idp_displayname }}&quot; did not release the requested user attributes to this service. To be able to access this service, I kindly ask you to ensure that your identity provider releases my user attributes to &quot;{{ sp_entity_id }}&quot;.
+I tried to log in to a service with the entityID &quot;{{ sp_entity_id }}&quot;. Unfortunately, the login failed because the Identity Provider &quot;{{ idp_displayname }}&quot; did not release the requested user attributes to this service. To be able to access this service, I kindly ask you to ensure that your Identity Provider releases my user attributes to &quot;{{ sp_entity_id }}&quot;.
 
 The attributes that were not released to the service are:{% endtrans %}
 {% for attr, val in required_attrs.items() %}{% if val is none %}* {{ attr + "\n" }}{% endif %}{% endfor %}

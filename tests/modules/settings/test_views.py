@@ -196,25 +196,25 @@ def test_manage_services(client, db, dummy_user, user_session):
         assert not OAuth2ClientToken.query.all()
 
 
-def test_oauth2_service_login(client, user_session):
-    """Test the "settings.oauth2_service_login" endpoint."""
+def test_oauth2_provider_login(client, user_session):
+    """Test the "settings.oauth2_provider_login" endpoint."""
     provider_name = "zenodo"
-    redirect_uri = url_for("settings.oauth2_service_authorize", provider=provider_name)
+    redirect_uri = url_for("settings.oauth2_provider_authorize", provider=provider_name)
 
     with user_session():
         response = client.get(
-            url_for("settings.oauth2_service_login", provider=provider_name)
+            url_for("settings.oauth2_provider_login", provider=provider_name)
         )
 
         check_view_response(response, status_code=302)
         assert f"redirect_uri={redirect_uri}" in unquote(response.location)
 
 
-def test_oauth2_service_authorize(client, user_session):
-    """Test the "settings.oauth2_service_authorize" endpoint."""
+def test_oauth2_provider_authorize(client, user_session):
+    """Test the "settings.oauth2_provider_authorize" endpoint."""
     with user_session():
         response = client.get(
-            url_for("settings.oauth2_service_authorize", provider="zenodo")
+            url_for("settings.oauth2_provider_authorize", provider="zenodo")
         )
 
         check_view_response(response, status_code=302)
