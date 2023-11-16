@@ -174,30 +174,31 @@ class LocalStorage(BaseStorage):
         """
         file.close()
 
-    def _copy_file_content(self, dst, file, mode):
+    def _copy_file_content(self, dst, file, append):
         if self.max_size is not None:
             dst_filesize = 0
 
-            if mode == "a":
+            if append:
                 try:
                     dst_filesize = self.get_size(dst)
                 except FileNotFoundError:
                     pass
 
-            try:
-                # Assume the file exists on the file system at first, otherwise fall
-                # back to checking the size of the binary stream.
-                src_filesize = os.fstat(file.fileno()).st_size
-            except:
-                src_filesize = file.getbuffer().nbytes
+            # This way of determining the size works for all kinds of binary streams and
+            # also avoids the need of file descriptors.
+            prev_pos = file.tell()
+            file.seek(0, os.SEEK_END)
+            src_filesize = file.tell()
+            file.seek(prev_pos)
 
             if (dst_filesize + src_filesize) > self.max_size:
                 raise KadiFilesizeExceededError(
                     f"Maximum file size exceeded ({filesize(self.max_size)})."
                 )
 
-        # pylint: disable=unspecified-encoding
-        with open(self._make_absolute(dst), mode=f"{mode}b") as f:
+        mode = "ab" if append else "wb"
+
+        with open(self._make_absolute(dst), mode=mode) as f:
             while True:
                 buf = file.read(self.buffer_size)
 
@@ -210,16 +211,14 @@ class LocalStorage(BaseStorage):
         """Save a file or file-like object in a specific location.
 
         :param dst: The local destination storage path of the new file.
-        :param file_or_src: A file-like object or binary stream to save or the name of
-            an existing file to copy instead.
+        :param file_or_src: A file-like object operating in binary mode to save or the
+            name of an existing file to copy instead.
         :param append: (optional) Flag to indicate if an existing file should be
             overwritten (default) or appended to.
         :raises KadiFilesizeExceededError: If the maximum file size the storage was
             configured with would be exceeded when saving the file.
         """
-        mode = "a" if append else "w"
         dst = self._make_absolute(dst)
-
         self.ensure_filepath_exists(dst)
 
         if isinstance(file_or_src, str):
@@ -233,9 +232,9 @@ class LocalStorage(BaseStorage):
             )
 
             with open(file_or_src, mode="rb") as f:
-                self._copy_file_content(dst, f, mode)
+                self._copy_file_content(dst, f, append)
         else:
-            self._copy_file_content(dst, file_or_src, mode)
+            self._copy_file_content(dst, file_or_src, append)
 
     def move(self, src, dst):
         """Move a file to a specific location.
