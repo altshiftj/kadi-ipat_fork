@@ -80,7 +80,7 @@ def upgrade():
             sa.text(
                 """
                 UPDATE "user"
-                SET displayname=:displayname
+                SET displayname=left(:displayname, 150)
                 WHERE id=:id
                 """
             ),

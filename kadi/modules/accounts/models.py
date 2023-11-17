@@ -53,9 +53,10 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
 
         representation = [
             "id",
-            "new_user_id",
+            "displayname",
             "latest_identity_id",
             "is_sysadmin",
+            "new_user_id",
             "state",
         ]
         """See :class:`.SimpleReprMixin`."""
