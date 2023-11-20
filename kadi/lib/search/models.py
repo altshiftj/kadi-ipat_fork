@@ -46,7 +46,7 @@ class SavedSearch(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """The ID of the saved search, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user the saved search belongs to."""
+    """The ID of the :class:`.User` the saved search belongs to."""
 
     name = db.Column(db.Text, nullable=False)
     """The name of the saved search.

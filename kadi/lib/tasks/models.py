@@ -57,7 +57,7 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """The ID of the task, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
-    """The optional ID of the user who started the task."""
+    """The optional ID of the :class:`.User` who started the task."""
 
     name = db.Column(db.Text, nullable=False)
     """The name of the task."""

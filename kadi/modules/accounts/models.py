@@ -138,7 +138,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     """Flag indicating whether a user's email addresses are private for other users."""
 
     latest_identity_id = db.Column(db.Integer, nullable=True)
-    """Points to the ID of the latest identity the user logged in with."""
+    """The ID of the latest :class:`.Identity` the user logged in with."""
 
     is_sysadmin = db.Column(db.Boolean, default=False, nullable=False)
     """Flag indicating whether a user is a sysadmin."""
@@ -147,7 +147,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     """Flag indicating if and when a user accepted the legal notices, if configured."""
 
     new_user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
-    """Points to a new user ID when the user was merged with another one."""
+    """The ID of a :class:`.User` the current user was merged with."""
 
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the user.
@@ -377,7 +377,7 @@ class Identity(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
     # Needs to be nullable because of the "post_update" in the "user" relationship.
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
-    """The ID of the user the identity belongs to."""
+    """The ID of the :class:`.User` the identity belongs to."""
 
     type = db.Column(db.Text, nullable=False)
     """The identity type.

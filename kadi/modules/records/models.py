@@ -134,7 +134,7 @@ class Record(
     """The ID of the record, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user who created the record."""
+    """The ID of the :class:`.User` who created the record."""
 
     identifier = db.Column(db.Text, index=True, unique=True, nullable=False)
     """The unique identifier of the record.
@@ -168,7 +168,7 @@ class Record(
     """
 
     license_id = db.Column(db.Integer, db.ForeignKey("license.id"), nullable=True)
-    """The optional ID of the license of the record."""
+    """The optional ID of the :class:`.License` of the record."""
 
     extras = db.Column(ExtrasJSONB, nullable=False)
     """The extra metadata of the record.
@@ -343,7 +343,7 @@ class RecordLink(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """The ID of the link, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user who created the record link."""
+    """The ID of the :class:`.User` who created the record link."""
 
     name = db.Column(db.Text, nullable=False)
     """The name of the link.
@@ -358,10 +358,10 @@ class RecordLink(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """
 
     record_from_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
-    """The ID of the record the link points from."""
+    """The ID of the :class:`.Record` the link points from."""
 
     record_to_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
-    """The ID of the record the link points to."""
+    """The ID of the :class:`.Record` the link points to."""
 
     creator = db.relationship("User", back_populates="record_links")
 
@@ -453,10 +453,10 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     """The UUID of the file."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user who created the file."""
+    """The ID of the :class:`.User` who created the file."""
 
     record_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
-    """The ID of the record the file belongs to."""
+    """The ID of the :class:`.Record` the file belongs to."""
 
     name = db.Column(db.Text, nullable=False)
     """The name of the file.
@@ -628,13 +628,13 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     """The UUID of the upload."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user who initiated the upload."""
+    """The ID of the :class:`.User` who initiated the upload."""
 
     record_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
-    """The ID of the record the upload belongs to."""
+    """The ID of the :class:`.Record` the upload belongs to."""
 
     file_id = db.Column(UUID(as_uuid=True), db.ForeignKey("file.id"), nullable=True)
-    """The optional ID of a file to be overwritten the upload belongs to."""
+    """The optional ID of a :class:`.File` to be overwritten by the upload."""
 
     name = db.Column(db.Text, nullable=False)
     """The name of the upload.
@@ -826,7 +826,7 @@ class Chunk(SimpleReprMixin, db.Model):
     upload_id = db.Column(
         UUID(as_uuid=True), db.ForeignKey("upload.id"), nullable=False
     )
-    """The ID of the upload the chunk belongs to."""
+    """The ID of the :class:`.Upload` the chunk belongs to."""
 
     index = db.Column(db.Integer, nullable=False)
     """The index of the chunk inside its upload.
@@ -933,10 +933,10 @@ class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
     """The UUID of the temporary file."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user who created the temporary file."""
+    """The ID of the :class:`.User` who created the temporary file."""
 
     record_id = db.Column(db.Integer, db.ForeignKey("record.id"), nullable=False)
-    """The ID of the record the temporary file belongs to."""
+    """The ID of the :class:`.Record` the temporary file belongs to."""
 
     type = db.Column(db.Text, nullable=True)
     """The optional type of the temporary file.

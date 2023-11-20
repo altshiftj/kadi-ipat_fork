@@ -121,10 +121,10 @@ class Collection(
     """The ID of the collection, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user who created the collection."""
+    """The ID of the :class:`.User` who created the collection."""
 
     parent_id = db.Column(db.Integer, db.ForeignKey("collection.id"), nullable=True)
-    """The optional ID of the parent collection."""
+    """The optional ID of the parent :class:`.Collection`."""
 
     identifier = db.Column(db.Text, index=True, unique=True, nullable=False)
     """The unique identifier of the collection.
@@ -160,7 +160,7 @@ class Collection(
     record_template_id = db.Column(
         db.Integer, db.ForeignKey("template.id"), nullable=True
     )
-    """The optional ID of a record template associated with the collection.
+    """The optional ID of a record :class:`.Template` associated with the collection.
 
     If specified, the template will be used as a default when adding new records to the
     collection.

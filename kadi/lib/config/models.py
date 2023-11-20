@@ -44,7 +44,7 @@ class ConfigItem(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """The value of the config item."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
-    """The optional ID of the user the config item belongs to.
+    """The optional ID of the :class:`.User` the config item belongs to.
 
     If not set, the config item is global.
     """

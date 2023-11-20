@@ -41,7 +41,7 @@ class Favorite(SimpleReprMixin, db.Model):
     """The ID of the favorite, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user the favorite belongs to."""
+    """The ID of the :class:`.User` the favorite belongs to."""
 
     object = db.Column(db.Text, nullable=False)
     """The type of object the favorite refers to.

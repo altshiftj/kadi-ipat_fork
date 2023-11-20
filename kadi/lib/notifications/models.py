@@ -44,7 +44,7 @@ class Notification(SimpleReprMixin, db.Model):
     """The ID of the notification, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user the notification belongs to."""
+    """The ID of the :class:`.User` the notification belongs to."""
 
     name = db.Column(db.Text, nullable=False)
     """The name of the notification."""

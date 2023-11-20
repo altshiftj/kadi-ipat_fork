@@ -45,7 +45,7 @@ class Workflow(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """The ID of the workflow, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user who created the workflow."""
+    """The ID of the :class:`.User` who created the workflow."""
 
     name = db.Column(db.Text, nullable=False)
     """The name of the workflow.

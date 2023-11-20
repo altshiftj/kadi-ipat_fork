@@ -56,7 +56,7 @@ class OAuth2ClientToken(SimpleReprMixin, db.Model):
     """The ID of the client token, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user the client token belongs to."""
+    """The ID of the :class:`.User` the client token belongs to."""
 
     name = db.Column(db.Text, nullable=False)
     """The name of the client token.
@@ -150,7 +150,7 @@ class OAuth2ServerClient(
     """The ID of the client, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user who created the client."""
+    """The ID of the :class:`.User` who created the client."""
 
     client_id = db.Column(db.Text, unique=True, nullable=False)
     """The OAuth2 client ID."""
@@ -311,7 +311,7 @@ class OAuth2ServerToken(SimpleReprMixin, AccessTokenMixin, OAuth2TokenMixin, db.
     client_id = db.Column(
         db.Text, db.ForeignKey("oauth2_server_client.client_id"), nullable=False
     )
-    """The client ID of the client the server token belongs to."""
+    """The client ID of the :class:`.OAuth2ServerClient` the server token belongs to."""
 
     access_token = db.Column(db.Text, index=True, nullable=False)
     """The actual access token value.
@@ -458,12 +458,12 @@ class OAuth2ServerAuthCode(SimpleReprMixin, OAuth2AuthorizationCodeMixin, db.Mod
     """The ID of the authorization code, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user the authorization code belongs to."""
+    """The ID of the :class:`.User` the authorization code belongs to."""
 
     client_id = db.Column(
         db.Text, db.ForeignKey("oauth2_server_client.client_id"), nullable=False
     )
-    """The client ID of the client the authorization code belongs to."""
+    """The client ID of the :class:`.OAuth2ServerClient` the auth. code belongs to."""
 
     scope = db.Column(db.Text, nullable=True)
     """The optional scope of the authorization code."""

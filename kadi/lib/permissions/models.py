@@ -219,7 +219,7 @@ class RoleRule(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     """The ID of the role rule, auto incremented."""
 
     role_id = db.Column(db.Integer, db.ForeignKey("role.id"), nullable=False)
-    """The ID of the role the role rule refers to."""
+    """The ID of the :class:`.Role` the role rule refers to."""
 
     type = db.Column(db.Text, nullable=False)
     """The type of the role rule.

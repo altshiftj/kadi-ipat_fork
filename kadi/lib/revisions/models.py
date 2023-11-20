@@ -36,7 +36,7 @@ class Revision(SimpleReprMixin, db.Model):
     """The ID of the revision, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
-    """The optional ID of the user who triggered the revision.
+    """The optional ID of the :class:`.User` who triggered the revision.
 
     May be omitted if there is no user that can clearly be associated with a certain
     revision, e.g. when automatically triggering a revision after deleting a resource

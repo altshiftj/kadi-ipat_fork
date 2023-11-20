@@ -106,7 +106,7 @@ class Template(
     """The ID of the template, auto incremented."""
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    """The ID of the user who created the template."""
+    """The ID of the :class:`.User` who created the template."""
 
     identifier = db.Column(db.Text, index=True, unique=True, nullable=False)
     """The unique identifier of the template.
