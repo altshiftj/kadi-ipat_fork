@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-11-16 16:17+0100\n"
+"POT-Creation-Date: 2023-11-18 13:09+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -736,6 +736,9 @@ msgstr "Record-Typ eingeben oder suchen"
 msgid "Enter or search for tags"
 msgstr "Tags eingeben oder suchen"
 
+msgid "Error authenticating user."
+msgstr "Fehler beim Authentifizieren des Benutzers."
+
 msgid "Error changing password."
 msgstr "Fehler beim Ändern des Passworts."
 
@@ -1134,6 +1137,9 @@ msgstr "Anmeldung aufgrund fehlender Benutzerattribute fehlgeschlagen"
 
 msgid "Login with LDAP"
 msgstr "Login mit LDAP"
+
+msgid "Login with OpenID Connect"
+msgstr "Login mit OpenID Connect"
 
 msgid "Login with Shibboleth"
 msgstr "Login mit Shibboleth"
@@ -2012,6 +2018,9 @@ msgstr "Diese Authentifizierungsmethode ermöglicht die Anmeldung mit bestehende
 
 msgid "This method of authentication allows logging in using existing accounts of a user's home institution via the Shibboleth authentication protocol. Each institution needs to be configured separately in Kadi4Mat by a system administrator. Note that some institution's Identity Providers may not release all required user attributes to Kadi4Mat by default. In this case, the administrator of the Shibboleth Identity Provider may need to be contacted."
 msgstr "Diese Authentifizierungsmethode ermöglicht es, sich über das Shibboleth-Authentifizierungsprotokoll mit bestehenden Konten der Heimatinstitution eines Benutzers anzumelden. Jede Einrichtung muss separat in Kadi4Mat von einem Systemadministrator konfiguriert werden. Es ist zu beachten, dass die Identity Provider einiger Institutionen nicht alle erforderlichen Benutzerattribute standardmäßig an Kadi4Mat weitergeben. In diesem Fall muss der Administrator des Shibboleth Identity Providers kontaktiert werden."
+
+msgid "This method of authentication allows logging in using existing accounts of one or more web-based, third-party services via the OpenID Connect authentication protocol. Each service has to be configured separately in Kadi4Mat by a system administrator. When authenticating with one of these services for the first time, users have to consent to Kadi4Mat accessing their user data."
+msgstr "Diese Authentifizierungsmethode ermöglicht es, sich mit bestehenden Konten von einem oder mehreren webbasierten Diensten von Drittanbietern über das OpenID Connect-Authentifizierungsprotokoll anzumelden. Jeder Dienst muss separat in Kadi4Mat von einem Systemadministrator konfiguriert werden. Bei der erstmaligen Authentifizierung mit einem dieser Dienste müssen die Benutzer dem Zugriff von Kadi4Mat auf ihre Benutzerdaten zustimmen."
 
 msgid "This method of authentication uses separate accounts local to a specific Kadi4Mat instance. The credentials of each user consist of a unique username and a password. Depending on the configuration of an instance, registration of new accounts may be possible by individual users or only by system administrators."
 msgstr "Diese Authentifizierungsmethode verwendet separate Konten, die einer bestimmten Kadi4Mat-Instanz lokal zugeordnet sind. Die Anmeldedaten eines jeden Benutzers bestehen aus einem eindeutigen Benutzernamen und einem Passwort. Abhängig von der Konfiguration einer Instanz kann die Registrierung neuer Konten durch einzelne Benutzer oder nur durch Systemadministratoren möglich sein."

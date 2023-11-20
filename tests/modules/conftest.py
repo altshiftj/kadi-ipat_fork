@@ -22,6 +22,7 @@ from kadi.lib.tasks.models import TaskState
 from kadi.lib.utils import named_tuple
 from kadi.modules.accounts.core import merge_users
 from kadi.modules.accounts.providers.ldap import LDAPProvider
+from kadi.modules.accounts.providers.oidc import OIDCProvider
 from kadi.modules.accounts.providers.shib import ShibProvider
 from kadi.modules.records.core import purge_record
 from kadi.modules.records.uploads import merge_chunk_data
@@ -38,9 +39,23 @@ def _auth_providers(monkeypatch):
 
     class _LDAPProvider(LDAPProvider):
         @classmethod
-        def authenticate(cls, *, username, password, **kwargs):
-            ldap_info = named_tuple("LDAPInfo", username="", email="", displayname="")
-            return cls.UserInfo(True, ldap_info)
+        def authenticate(cls, *, username, password):
+            ldap_data = named_tuple("LDAPData", username="", email="", displayname="")
+            return cls.UserInfo(True, ldap_data)
+
+    class _OIDCProvider(OIDCProvider):
+        @classmethod
+        def authenticate(cls, *, provider):
+            oidc_data = named_tuple(
+                "OIDCData",
+                issuer="",
+                subject="",
+                username="",
+                email="",
+                email_confirmed=False,
+                displayname="",
+            )
+            return cls.UserInfo(True, oidc_data)
 
     class _ShibProvider(ShibProvider):
         @classmethod
@@ -48,15 +63,12 @@ def _auth_providers(monkeypatch):
             return True
 
         @classmethod
-        def change_password(cls, username, old_password, new_password):
-            raise NotImplementedError
-
-        @classmethod
-        def authenticate(cls, **kwargs):
-            shib_info = named_tuple("ShibInfo", username="", email="", displayname="")
-            return cls.UserInfo(True, shib_info)
+        def authenticate(cls):
+            shib_data = named_tuple("ShibData", username="", email="", displayname="")
+            return cls.UserInfo(True, shib_data)
 
     monkeypatch.setattr("kadi.modules.accounts.views.LDAPProvider", _LDAPProvider)
+    monkeypatch.setattr("kadi.modules.accounts.views.OIDCProvider", _OIDCProvider)
     monkeypatch.setattr("kadi.modules.accounts.views.ShibProvider", _ShibProvider)
 
 

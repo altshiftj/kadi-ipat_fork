@@ -12,8 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import warnings
-from abc import ABC
-from abc import abstractmethod
 
 from flask import current_app
 from sqlalchemy.exc import IntegrityError
@@ -27,20 +25,11 @@ from kadi.modules.accounts.models import User
 from kadi.modules.accounts.models import UserState
 
 
-class BaseProvider(ABC):
+class BaseProvider:
     """Base class for authentication providers.
 
-    Each provider should override :meth:`register` and :meth:`authenticate` and specify
-    its meta attributes in :class:`Meta`. Those methods should return an identity object
-    subclassing :class:`.Identity` or a :class:`UserInfo` object respectively. If
-    passwords are allowed to be changed by users, :meth:`allow_password_change` and
-    :meth:`change_password` need to be overridden as well, returning a boolean value
-    indicating whether passwords can be changed and whether the change was successful
-    repectively.
-
-    The function :func:`init_auth_providers` needs to be called beforehand to initialize
-    the application's configuration for use with the registered authentication
-    providers.
+    Note that the function :func:`init_auth_providers` needs to be called beforehand to
+    initialize the application for use with the configured authentication providers.
     """
 
     class Meta:
@@ -57,14 +46,12 @@ class BaseProvider(ABC):
         """
 
     class UserInfo:
-        """Wrapper class to store user information.
-
-        Should be returned by :meth:`authenticate`.
+        """Wrapper class to store user authentication information.
 
         :param is_authenticated: Flag to indicate if the represented user is
             authenticated or not.
         :param data: (optional) The wrapped user data. This should generally be an
-            object-like type representing the user information or the actual user.
+            object-like type representing information about the authenticated user.
         """
 
         def __init__(self, is_authenticated, data=None):
@@ -74,8 +61,8 @@ class BaseProvider(ABC):
     @classmethod
     def create_identity(
         cls,
-        *,
         identity_model,
+        *,
         displayname,
         system_role,
         activate_user=True,
@@ -92,7 +79,8 @@ class BaseProvider(ABC):
 
         :param identity_model: The identity model to use for creating the user's
             identity.
-        :param displayname: The display name of the user.
+        :param displayname: The display name of the user. May be truncated if it exceeds
+            the maximum allowed length.
         :param system_role: The system role of the user.
         :param activate_user: (optional) Flag indicating whether the newly registered
             user should be activated automatically.
@@ -107,7 +95,10 @@ class BaseProvider(ABC):
         else:
             user_state = UserState.INACTIVE
 
-        user = User.create(displayname=displayname, state=user_state)
+        # Ensure the provided display name does not exceed the maximum length, as it may
+        # be provided by an external service as-is.
+        max_len = User.Meta.check_constraints["displayname"]["length"]["max"]
+        user = User.create(displayname=displayname[:max_len], state=user_state)
 
         if not set_system_role(user, system_role):
             db.session.rollback()
@@ -135,62 +126,68 @@ class BaseProvider(ABC):
 
         :return: ``True`` if the provider is registered, ``False`` otherwise.
         """
-        auth_providers = current_app.config["AUTH_PROVIDERS"]
-        return cls.Meta.provider_type in auth_providers
+        return cls.Meta.provider_type in current_app.config["AUTH_PROVIDERS"]
 
     @classmethod
     def get_config(cls):
         """Get a provider's config from the current application object.
 
-        :return: The provider's configuration dictionary.
+        :return: The provider's configuration as dictionary.
         """
-        auth_providers = current_app.config["AUTH_PROVIDERS"]
-        return auth_providers.get(cls.Meta.provider_type)
+        return current_app.config["AUTH_PROVIDERS"].get(cls.Meta.provider_type)
 
     @classmethod
-    def allow_password_change(cls):
-        """Check whether a provider supports changing passwords.
+    def email_confirmation_required(cls):
+        """Check if a provider requires email confirmation.
 
-        By default, this is assumed to not be the case for all concrete identity
-        providers.
+        By default, this is assumed to not be the case for all identity providers.
 
-        :return: Flag indicating whether the provider supports changing passwords.
+        :return: ``True`` if the provider requires email confirmation, ``False``
+            otherwise.
         """
         return False
 
     @classmethod
-    @abstractmethod
-    def register(cls, **kwargs):
-        """Register a new user based on the given information."""
-        raise NotImplementedError
+    def allow_email_change(cls):
+        """Check if a provider supports changing emails.
+
+        By default, this is assumed to not be the case for all identity providers.
+
+        :return: ``True`` if the provider supports changing passwords, ``False``
+            otherwise.
+        """
+        return False
 
     @classmethod
-    @abstractmethod
-    def authenticate(cls, **kwargs):
-        """Authenticate a given user based on the given information."""
-        raise NotImplementedError
+    def allow_password_change(cls):
+        """Check if a provider supports changing passwords.
+
+        By default, this is assumed to not be the case for all identity providers.
+
+        :return: ``True`` if the provider supports changing passwords, ``False``
+            otherwise.
+        """
+        return False
 
     @classmethod
-    @abstractmethod
-    def change_password(cls, username, old_password, new_password):
+    def change_password(cls, *, username, old_password, new_password):
         """Change a password of an existing user if supported by a provider.
 
         :param username: The unique username of the user.
         :param old_password: The current password of the user.
         :param new_password: The new password of the user.
-        :return: A boolean value indicating whether the password change was successful.
-        :raises NotImplementedError: If changing a user's password is not supported by
-            the provider.
+        :return: ``True`` if the password change was successful, ``False`` otherwise.
         """
-        raise NotImplementedError
+        return False
 
 
 def init_auth_providers(app):
     """Initialize all authentication providers for use in the application.
 
-    Updates the ``AUTH_PROVIDERS`` specified in the application's configuration with the
-    default values for each provider, wherever applicable, and includes the following
-    additional convenience entries:
+    Rebuilds the ``AUTH_PROVIDERS`` specified in the application's configuration to use
+    a dictionary, which will be updated with the default values for each provider,
+    wherever applicable, and also includes the following additional class references for
+    convenience:
 
     * ``"provider_class"``: A reference to the provider class.
     * ``"identity_class"``: A reference to the identity class.
@@ -201,37 +198,37 @@ def init_auth_providers(app):
     auth_providers = app.config["AUTH_PROVIDERS"]
     app.config["AUTH_PROVIDERS"] = {}
 
-    for config in auth_providers:
-        provider_type = config.get("type")
+    for provider_config in auth_providers:
+        provider_type = provider_config.get("type")
 
         if provider_type not in const.AUTH_PROVIDER_TYPES:
             warnings.warn(f"The provider type '{provider_type}' does not exist.")
             continue
 
-        # Add class references to the configuration.
-        auth_classes = const.AUTH_PROVIDER_TYPES.get(provider_type, {})
+        # Add the class references to the configuration.
+        auth_classes = const.AUTH_PROVIDER_TYPES[provider_type]
 
-        provider_class = get_class_by_name(auth_classes.get("provider", ""))
-        config["provider_class"] = provider_class
-
-        if provider_class is None:
-            continue
-
-        identity_class = get_class_by_name(auth_classes.get("identity", ""))
-        config["identity_class"] = identity_class
-
-        if identity_class is None:
-            continue
-
-        form_class = get_class_by_name(auth_classes.get("form", ""))
-        config["form_class"] = form_class
-
-        if form_class is None:
-            continue
+        for attr in ["provider", "identity", "form"]:
+            provider_config[f"{attr}_class"] = get_class_by_name(auth_classes[attr])
 
         # Set the default values for the provider.
-        for key, value in provider_class.Meta.defaults.items():
-            if key not in config:
-                config[key] = value
+        for key, value in provider_config["provider_class"].Meta.defaults.items():
+            if key not in provider_config:
+                provider_config[key] = value
 
-        app.config["AUTH_PROVIDERS"][provider_type] = config
+        app.config["AUTH_PROVIDERS"][provider_type] = provider_config
+
+
+def get_auth_provider(name):
+    """Get the provider class of an authentication provider by its name.
+
+    :param name: The name of the authentication provider.
+    :return: The authentication provider class or ``None`` if no provider with the given
+        name exists.
+    """
+    provider_config = current_app.config["AUTH_PROVIDERS"].get(name)
+
+    if provider_config is not None:
+        return provider_config["provider_class"]
+
+    return None

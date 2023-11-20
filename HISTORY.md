@@ -2,6 +2,10 @@
 
 ## 0.43.0 (Unreleased)
 
+**Additions**
+
+* Added a generic OpenID Connect authentication provider.
+
 **Changes**
 
 * The overview tab of collections now includes a compact view of all linked

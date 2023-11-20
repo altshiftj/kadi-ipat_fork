@@ -49,6 +49,7 @@ from kadi.lib.schemas import KadiSchema
 from kadi.lib.utils import utcnow
 from kadi.modules.accounts.models import LocalIdentity
 from kadi.modules.accounts.models import User
+from kadi.modules.accounts.providers.core import get_auth_provider
 
 
 class OrcidField(StringField):
@@ -156,7 +157,7 @@ class EditProfileForm(KadiForm):
 
         super().__init__(*args, data=data, **kwargs)
 
-        if user.identity.type != const.AUTH_PROVIDER_TYPE_LOCAL:
+        if not get_auth_provider(user.identity.type).allow_email_change():
             self.email.description = _(
                 "Automatically set based on your %(type)s account.",
                 type=user.identity.Meta.identity_type["name"],

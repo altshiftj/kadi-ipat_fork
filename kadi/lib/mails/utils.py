@@ -23,7 +23,7 @@ def send_email_confirmation_mail(identity, email=None):
 
     Uses :func:`kadi.lib.mails.tasks.start_send_mail_task` to send the mail.
 
-    :param identity: The local identity of the user whose email should be confirmed.
+    :param identity: The identity of the user whose email should be confirmed.
     :param email: (optional) The email address to use as the recipient address and to
         include in the email confirmation token. Defaults to the email address of the
         given identity.

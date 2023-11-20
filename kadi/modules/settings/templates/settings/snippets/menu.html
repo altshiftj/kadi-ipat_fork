@@ -18,7 +18,7 @@
                url=url_for("settings.edit_profile"),
                body='<i class="fa-solid fa-user-gear"></i> {}'.format(_("Profile")) %}
 
-    {% if config["AUTH_PROVIDERS"][current_user.identity.type]["provider_class"].allow_password_change() %}
+    {% if get_auth_provider(current_user.identity.type).allow_password_change() %}
       {% snippet "snippets/nav_item.html",
                  url=url_for("settings.change_password"),
                  body='<i class="fa-solid fa-lock"></i> {}'.format(_("Password")) %}

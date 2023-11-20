@@ -1,4 +1,4 @@
-{# Copyright 2020 Karlsruhe Institute of Technology
+{# Copyright 2023 Karlsruhe Institute of Technology
  #
  # Licensed under the Apache License, Version 2.0 (the "License");
  # you may not use this file except in compliance with the License.
@@ -19,9 +19,9 @@
 {% block breadcrumbs %}
   {% include "snippets/breadcrumb_home.html" %}
   {% snippet "snippets/breadcrumb.html",
-             url=url_for("accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL),
+             url=url_for("accounts.login", tab=const.AUTH_PROVIDER_TYPE_OIDC),
              title=_("Login") %}
-  {% snippet "snippets/breadcrumb.html", url=url_for("accounts.register"), title=title %}
+  {% snippet "snippets/breadcrumb.html", url=url_for("accounts.oidc_provider_register"), title=title %}
 {% endblock %}
 
 {% block content %}
@@ -33,10 +33,6 @@
         <text-field :field="{{ form.displayname }}"></text-field>
         <text-field :field="{{ form.username }}"></text-field>
         <text-field :field="{{ form.email }}"></text-field>
-        <password-field :field="{{ form.password }}" @input="password = $event">
-          <password-strength :input="password"></password-strength>
-        </password-field>
-        <password-field :field="{{ form.password2 }}"></password-field>
 
         {% if enforce_legals %}
           <checkbox-field :field="{{ form.accept_legals }}">
@@ -48,8 +44,4 @@
       </submission-form>
     </div>
   </div>
-{% endblock %}
-
-{% block scripts %}
-  {{ render_js("app/accounts/register.js") }}
 {% endblock %}

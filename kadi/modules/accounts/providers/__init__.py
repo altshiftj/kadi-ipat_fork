@@ -13,4 +13,5 @@
 # limitations under the License.
 from .ldap import LDAPProvider
 from .local import LocalProvider
+from .oidc import OIDCProvider
 from .shib import ShibProvider

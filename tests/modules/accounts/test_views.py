@@ -14,13 +14,16 @@
 import pytest
 from flask import current_app
 from flask import get_flashed_messages
+from flask import session
 from flask_login import current_user
 
 import kadi.lib.constants as const
 from kadi.lib.config.core import set_sys_config
+from kadi.lib.oauth.utils import get_oidc_client
 from kadi.lib.web import get_next_url
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import LocalIdentity
+from kadi.modules.accounts.models import OIDCIdentity
 from kadi.modules.accounts.models import UserState
 from tests.utils import check_view_response
 
@@ -34,9 +37,7 @@ def test_login(client):
 def test_login_with_provider_local(client, dummy_user, request_context):
     """Test the "accounts.login_with_provider" endpoint with the local provider."""
     provider = const.AUTH_PROVIDER_TYPE_LOCAL
-
     endpoint = url_for("accounts.login_with_provider", provider=provider)
-    next_url = get_next_url()
 
     response = client.get(endpoint)
 
@@ -44,8 +45,8 @@ def test_login_with_provider_local(client, dummy_user, request_context):
     assert response.location == url_for("accounts.login", tab=provider)
 
     with client:
-        # The current user is only available here because of the dummy request context.
-        # Otherwise, a request would need to be sent first.
+        # Note that the current user is only available here because of the dummy request
+        # context. Otherwise, a request would need to be sent first.
         assert not current_user.is_authenticated
 
         username = password = dummy_user.identity.username
@@ -54,16 +55,14 @@ def test_login_with_provider_local(client, dummy_user, request_context):
         )
 
         check_view_response(response, status_code=302)
-        assert response.location == next_url
+        assert response.location == get_next_url()
         assert current_user.is_authenticated
 
 
 def test_login_with_provider_ldap(client, request_context):
     """Test the "accounts.login_with_provider" endpoint with the LDAP provider."""
     provider = const.AUTH_PROVIDER_TYPE_LDAP
-
     endpoint = url_for("accounts.login_with_provider", provider=provider)
-    next_url = get_next_url()
 
     response = client.get(endpoint)
 
@@ -78,17 +77,38 @@ def test_login_with_provider_ldap(client, request_context):
         response = client.post(endpoint, data={"username": "test", "password": "test"})
 
         check_view_response(response, status_code=302)
-        assert response.location == next_url
+        assert response.location == get_next_url()
         assert current_user.is_authenticated
+
+
+def test_login_with_provider_oidc(client, request_context):
+    """Test the "accounts.login_with_provider" endpoint with the OIDC provider."""
+    provider = const.AUTH_PROVIDER_TYPE_OIDC
+    endpoint = url_for("accounts.login_with_provider", provider=provider)
+    oidc_provider = current_app.config["AUTH_PROVIDERS"][provider]["providers"][0][
+        "name"
+    ]
+
+    response = client.get(endpoint)
+
+    check_view_response(response, status_code=302)
+    assert response.location == url_for("accounts.login", tab=provider)
+
+    with client:
+        response = client.post(endpoint, data={"oidc_provider": oidc_provider})
+
+        check_view_response(response, status_code=302)
+        # We can't easily test a proper redirect here, so just test the fallback URL and
+        # whether the OIDC client has been at least registered.
+        assert response.location == url_for("accounts.login", tab=provider)
+        assert get_oidc_client(oidc_provider)
 
 
 def test_login_with_provider_shib(client, request_context):
     """Test the "accounts.login_with_provider" endpoint with the Shibboleth provider."""
     provider = const.AUTH_PROVIDER_TYPE_SHIB
-
-    idp = current_app.config["AUTH_PROVIDERS"][provider]["idps"][0]["entity_id"]
     endpoint = url_for("accounts.login_with_provider", provider=provider)
-    next_url = get_next_url()
+    idp = current_app.config["AUTH_PROVIDERS"][provider]["idps"][0]["entity_id"]
 
     response = client.post(endpoint, data={"idp": idp})
 
@@ -104,7 +124,7 @@ def test_login_with_provider_shib(client, request_context):
         response = client.get(endpoint)
 
         check_view_response(response, status_code=302)
-        assert response.location == next_url
+        assert response.location == get_next_url()
         assert current_user.is_authenticated
 
 
@@ -120,19 +140,22 @@ def test_logout(client, user_session):
 
 @pytest.mark.parametrize("enforce_legals", [True, False])
 @pytest.mark.parametrize("accept_legals", [True, False])
-def test_register(monkeypatch, enforce_legals, accept_legals, client):
-    """Test the "accounts.register" endpoint."""
+@pytest.mark.parametrize("email_required", [True, False])
+def test_local_provider_register(
+    monkeypatch, enforce_legals, accept_legals, email_required, client
+):
+    """Test the "accounts.local_provider_register" endpoint."""
     monkeypatch.setitem(
         current_app.config["AUTH_PROVIDERS"][const.AUTH_PROVIDER_TYPE_LOCAL],
         "email_confirmation_required",
-        True,
+        email_required,
     )
     set_sys_config(const.SYS_CONFIG_TERMS_OF_USE, "Test")
     set_sys_config(const.SYS_CONFIG_ENFORCE_LEGALS, enforce_legals)
 
     username = "test"
     flash_msg = "A confirmation email has been sent."
-    endpoint = url_for("accounts.register")
+    endpoint = url_for("accounts.local_provider_register")
 
     response = client.get(endpoint)
     check_view_response(response)
@@ -155,8 +178,12 @@ def test_register(monkeypatch, enforce_legals, accept_legals, client):
                 local_identity = LocalIdentity.query.filter_by(username=username).one()
 
                 check_view_response(response, status_code=302)
-                assert flash_msg in get_flashed_messages()
                 assert local_identity.user.legals_accepted
+
+                if email_required:
+                    assert flash_msg in get_flashed_messages()
+                else:
+                    assert flash_msg not in get_flashed_messages()
             else:
                 check_view_response(response)
                 assert not LocalIdentity.query.filter_by(username=username).first()
@@ -164,46 +191,105 @@ def test_register(monkeypatch, enforce_legals, accept_legals, client):
             local_identity = LocalIdentity.query.filter_by(username=username).one()
 
             check_view_response(response, status_code=302)
-            assert flash_msg in get_flashed_messages()
             assert not local_identity.user.legals_accepted
 
+            if email_required:
+                assert flash_msg in get_flashed_messages()
+            else:
+                assert flash_msg not in get_flashed_messages()
 
-def test_request_password_reset(client, dummy_user):
-    """Test the "accounts.request_password_reset" endpoint."""
-    endpoint = url_for("accounts.request_password_reset")
+
+def test_oidc_provider_authorize(client):
+    """Test the "accounts.oidc_provider_authorize" endpoint."""
+    with client:
+        response = client.get(
+            url_for("accounts.oidc_provider_authorize", provider="test")
+        )
+
+        check_view_response(response, status_code=302)
+        assert response.location == url_for("accounts.oidc_provider_register")
+        assert const.SESSION_KEY_OIDC_DATA in session
+
+
+@pytest.mark.parametrize("enforce_legals", [True, False])
+@pytest.mark.parametrize("accept_legals", [True, False])
+@pytest.mark.parametrize("email_confirmed", [True, False])
+@pytest.mark.parametrize("email_required", [True, False])
+def test_oidc_provider_register(
+    monkeypatch,
+    enforce_legals,
+    accept_legals,
+    email_confirmed,
+    email_required,
+    client,
+    request_context,
+):
+    """Test the "accounts.oidc_provider_register" endpoint."""
+    monkeypatch.setitem(
+        current_app.config["AUTH_PROVIDERS"][const.AUTH_PROVIDER_TYPE_OIDC],
+        "email_confirmation_required",
+        email_required,
+    )
+    set_sys_config(const.SYS_CONFIG_TERMS_OF_USE, "Test")
+    set_sys_config(const.SYS_CONFIG_ENFORCE_LEGALS, enforce_legals)
+
+    username = "test"
+    email = "test@example.com"
+    flash_msg = "A confirmation email has been sent."
+    endpoint = url_for("accounts.oidc_provider_register")
+
+    with client.session_transaction() as session:
+        session[const.SESSION_KEY_OIDC_DATA] = {
+            "issuer": "htps://example.com",
+            "subject": "test",
+            "email": email,
+            "email_confirmed": email_confirmed,
+        }
 
     response = client.get(endpoint)
     check_view_response(response)
 
     with client:
         response = client.post(
-            endpoint, data={"username": dummy_user.identity.username}
+            endpoint,
+            data={
+                "displayname": username,
+                "username": username,
+                "email": email,
+                "accept_legals": "true" if accept_legals else "false",
+            },
         )
 
-        check_view_response(response, status_code=302)
-        assert response.location == url_for(
-            "accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL
-        )
-        assert "A password reset email has been sent." in get_flashed_messages()
+        if enforce_legals:
+            if accept_legals:
+                oidc_identity = OIDCIdentity.query.filter_by(username=username).one()
 
+                check_view_response(response, status_code=302)
+                assert oidc_identity.user.legals_accepted
 
-def test_reset_password(client, dummy_user):
-    """Test the "accounts.reset_password" endpoint."""
-    token = dummy_user.identity.get_password_reset_token()
+                if email_confirmed:
+                    assert oidc_identity.email_confirmed
+                else:
+                    if email_required:
+                        assert flash_msg in get_flashed_messages()
+                    else:
+                        assert flash_msg not in get_flashed_messages()
+            else:
+                check_view_response(response)
+                assert not OIDCIdentity.query.filter_by(username=username).first()
+        else:
+            oidc_identity = OIDCIdentity.query.filter_by(username=username).one()
 
-    response = client.get(url_for("accounts.reset_password", token=token))
-    check_view_response(response)
+            check_view_response(response, status_code=302)
+            assert not oidc_identity.user.legals_accepted
 
-    response = client.post(
-        url_for("accounts.reset_password", token=token),
-        data={"password": "test1234", "password2": "test1234"},
-    )
-
-    check_view_response(response, status_code=302)
-    assert response.location == url_for(
-        "accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL
-    )
-    assert dummy_user.identity.check_password("test1234")
+            if email_confirmed:
+                assert oidc_identity.email_confirmed
+            else:
+                if email_required:
+                    assert flash_msg in get_flashed_messages()
+                else:
+                    assert flash_msg not in get_flashed_messages()
 
 
 def test_request_email_confirmation(monkeypatch, client, user_session):
@@ -228,7 +314,7 @@ def test_request_email_confirmation(monkeypatch, client, user_session):
 
 
 @pytest.mark.parametrize("email", ["test@example.com", None])
-def test_confirm_email(monkeypatch, email, client, dummy_user):
+def test_confirm_email(monkeypatch, email, client, dummy_user, user_session):
     """Test the "accounts.confirm_email" endpoint."""
     monkeypatch.setitem(
         current_app.config["AUTH_PROVIDERS"][const.AUTH_PROVIDER_TYPE_LOCAL],
@@ -236,19 +322,59 @@ def test_confirm_email(monkeypatch, email, client, dummy_user):
         True,
     )
 
+    prev_email = dummy_user.identity.email
     token = dummy_user.identity.get_email_confirmation_token(email=email)
 
     assert not dummy_user.identity.email_confirmed
 
-    prev_email = dummy_user.identity.email
-    client.get(url_for("accounts.confirm_email", token=token))
+    with user_session():
+        client.get(url_for("accounts.confirm_email", token=token))
 
-    assert dummy_user.identity.email_confirmed
+        assert dummy_user.identity.email_confirmed
 
-    if email is not None:
-        assert dummy_user.identity.email == email
-    else:
-        assert dummy_user.identity.email == prev_email
+        if email is not None:
+            assert dummy_user.identity.email == email
+        else:
+            assert dummy_user.identity.email == prev_email
+
+
+def test_request_password_reset(client, dummy_user):
+    """Test the "accounts.request_password_reset" endpoint."""
+    endpoint = url_for("accounts.request_password_reset")
+
+    response = client.get(endpoint)
+    check_view_response(response)
+
+    with client:
+        response = client.post(
+            endpoint, data={"username": dummy_user.identity.username}
+        )
+
+        check_view_response(response, status_code=302)
+        assert response.location == url_for(
+            "accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL
+        )
+        assert "A password reset email has been sent." in get_flashed_messages()
+
+
+def test_reset_password(client, dummy_user):
+    """Test the "accounts.reset_password" endpoint."""
+    token = dummy_user.identity.get_password_reset_token()
+    new_password = "test_1234"
+
+    response = client.get(url_for("accounts.reset_password", token=token))
+    check_view_response(response)
+
+    response = client.post(
+        url_for("accounts.reset_password", token=token),
+        data={"password": new_password, "password2": new_password},
+    )
+
+    check_view_response(response, status_code=302)
+    assert response.location == url_for(
+        "accounts.login", tab=const.AUTH_PROVIDER_TYPE_LOCAL
+    )
+    assert dummy_user.identity.check_password(new_password)
 
 
 @pytest.mark.parametrize("enforce_legals", [True, False])

@@ -326,6 +326,7 @@ pre {
     .nav-link {
       border: 1px solid #dee2e6;
       border-radius: 0;
+      border-top: none;
       cursor: pointer;
 
       &.active {
@@ -334,12 +335,11 @@ pre {
 
       &:first-child {
         @include border-top-radius($nav-tabs-border-radius);
-        border-bottom: none;
+        border-top: 1px solid #dee2e6;
       }
 
       &:last-child {
         @include border-bottom-radius($nav-tabs-border-radius);
-        border-top: none;
       }
     }
   }

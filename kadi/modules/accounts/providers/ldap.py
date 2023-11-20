@@ -15,6 +15,7 @@ from flask_babel import lazy_gettext as _l
 
 import kadi.lib.constants as const
 from .core import BaseProvider
+from kadi.ext.db import db
 from kadi.lib.ldap import bind
 from kadi.lib.ldap import make_connection
 from kadi.lib.ldap import make_server
@@ -59,7 +60,7 @@ class LDAPProvider(BaseProvider):
         """The default configuration values of the provider."""
 
     @classmethod
-    def _make_connection(cls, user_dn=None, username=None, password=None):
+    def _make_connection(cls, bind_user=None, username=None, password=None):
         config = cls.get_config()
         encryption = config["encryption"]
 
@@ -79,8 +80,8 @@ class LDAPProvider(BaseProvider):
 
         user = None
 
-        if user_dn is not None:
-            user = user_dn
+        if bind_user is not None:
+            user = bind_user
         elif username is not None:
             if config["active_directory"]:
                 user = make_upn(username, config["users_dn"])
@@ -94,6 +95,29 @@ class LDAPProvider(BaseProvider):
         )
 
     @classmethod
+    def _authenticate(cls, username, password):
+        # Try authenticating as the user.
+        connection = cls._make_connection(username=username, password=password)
+
+        if connection is None or not bind(connection):
+            return None
+
+        # Then check if another user was configured to use for the LDAP operations.
+        config = cls.get_config()
+        bind_user = config["bind_user"]
+
+        if bind_user is not None:
+            unbind(connection)
+            connection = cls._make_connection(
+                bind_user=bind_user, password=config["bind_pw"]
+            )
+
+            if connection is None or not bind(connection):
+                return None
+
+        return connection
+
+    @classmethod
     def allow_password_change(cls):
         if not cls.is_registered():
             return False
@@ -101,96 +125,53 @@ class LDAPProvider(BaseProvider):
         return cls.get_config()["allow_password_change"]
 
     @classmethod
-    def register(
-        cls,
-        *,
-        displayname,
-        username,
-        email,
-        system_role=None,
-        apply_role_rules=True,
-        **kwargs,
-    ):
-        """Register a new LDAP user.
-
-        If an identity with the given ``username`` already exists, that identity will be
-        updated with the given ``email``.
-
-        Note that this function may issue a database commit or rollback.
-
-        :param displayname: The user's display name.
-        :param username: The user's unique name.
-        :param email: The user's email address.
-        :param system_role: (optional) The user's system role. Defaults to ``"member"``.
-        :param apply_role_rules: (optional) Flag indicating whether to apply all
-            existing role rules to the newly registered user.
-        :return: A new :class:`.LDAPIdentity` object linked with a new user or an
-            existing, updated :class:`.LDAPIdentity`. Returns ``None`` if the identity
-            could not be created or if this provider is not registered in the
-            application.
-        """
-        # pylint: disable=arguments-differ
+    def change_password(cls, *, username, old_password, new_password):
         if not cls.is_registered():
-            return None
+            return False
 
         config = cls.get_config()
-        identity = LDAPIdentity.query.filter_by(username=username).first()
+        connection = cls._authenticate(username, old_password)
 
-        if identity:
-            identity.email = email
-            return identity
+        if connection is None:
+            return False
 
-        system_role = (
-            system_role if system_role is not None else config["default_system_role"]
+        kwargs = {}
+
+        if config["send_old_password"]:
+            kwargs["old_password"] = old_password
+
+        result = modify_password(
+            connection,
+            f"{config['username_attr']}={username},{config['users_dn']}",
+            new_password,
+            active_directory=config["active_directory"],
+            **kwargs,
         )
-        activate_user = config["activate_users"]
+        unbind(connection)
 
-        return cls.create_identity(
-            identity_model=LDAPIdentity,
-            displayname=displayname,
-            system_role=system_role,
-            activate_user=activate_user,
-            apply_role_rules=apply_role_rules,
-            username=username,
-            email=email,
-        )
+        return result
 
     @classmethod
-    def authenticate(cls, *, username, password, **kwargs):
+    def authenticate(cls, *, username, password):
         """Authenticate an LDAP user.
 
         :param username: The user's unique name to use for binding to the LDAP server
             and for searching their entry in the database.
         :param password: The user's password to use for binding to the LDAP server.
-        :return: An instance of :class:`.UserInfo` or ``None`` if this provider is not
-            registered in the application. In case the authentication is successful, the
-            contained data is an object containing the username, email and display name
-            of the user as attributes ``username``, ``email`` and ``displayname``
-            respectively.
+        :return: An instance of :class:`.UserInfo`. If the authentication was
+            successful, the contained data is a named tuple containing the username
+            (``username``), email (``email``) and display name (``displayname``) of the
+            user.
         """
-        # pylint: disable=arguments-differ
         if not cls.is_registered():
-            return None
-
-        config = cls.get_config()
-
-        # Try authenticating as the user.
-        connection = cls._make_connection(username=username, password=password)
-
-        if connection is None or not bind(connection):
             return cls.UserInfo(False)
 
-        # Then check if another user was configured to use for the LDAP operations.
-        bind_user = config["bind_user"]
+        connection = cls._authenticate(username, password)
 
-        if bind_user is not None:
-            unbind(connection)
-            connection = cls._make_connection(
-                user_dn=bind_user, password=config["bind_pw"]
-            )
+        if connection is None:
+            return cls.UserInfo(False)
 
-            if connection is None or not bind(connection):
-                return cls.UserInfo(False)
+        config = cls.get_config()
 
         search_filter = f"({config['username_attr']}={username})"
         attribute_map = {
@@ -230,48 +211,54 @@ class LDAPProvider(BaseProvider):
         if displayname is None:
             displayname = username
 
-        ldap_info = named_tuple(
-            "LDAPInfo", username=username, email=email, displayname=displayname
+        ldap_data = named_tuple(
+            "LDAPData", username=username, email=email, displayname=displayname
         )
-        return cls.UserInfo(True, ldap_info)
+        return cls.UserInfo(True, ldap_data)
 
     @classmethod
-    def change_password(cls, username, old_password, new_password):
+    def register(
+        cls, *, displayname, username, email, system_role=None, apply_role_rules=True
+    ):
+        """Register a new LDAP user.
+
+        If an identity with the given ``username`` already exists, that identity will be
+        updated with the given ``email``.
+
+        Note that this function may issue a database commit or rollback.
+
+        :param displayname: The user's display name.
+        :param username: The user's unique name.
+        :param email: The user's email address.
+        :param system_role: (optional) The user's system role. Defaults to the
+            configured default system role.
+        :param apply_role_rules: (optional) Flag indicating whether to apply all
+            existing role rules to the newly registered user.
+        :return: A new :class:`.LDAPIdentity` object linked with a new user or an
+            existing, updated :class:`.LDAPIdentity`. Returns ``None`` if the identity
+            could not be created.
+        """
         if not cls.is_registered():
-            return False
+            return None
+
+        identity = LDAPIdentity.query.filter_by(username=username).first()
+
+        if identity:
+            identity.email = email
+            db.session.commit()
+            return identity
 
         config = cls.get_config()
-
-        # Try authenticating as the user.
-        connection = cls._make_connection(username=username, password=old_password)
-
-        if connection is None or not bind(connection):
-            return False
-
-        # Then check if another user was configured to use for the LDAP operations.
-        bind_user = config["bind_user"]
-
-        if bind_user is not None:
-            unbind(connection)
-            connection = cls._make_connection(
-                user_dn=bind_user, password=config["bind_pw"]
-            )
-
-            if connection is None or not bind(connection):
-                return False
-
-        kwargs = {}
-
-        if config["send_old_password"]:
-            kwargs["old_password"] = old_password
-
-        result = modify_password(
-            connection,
-            f"{config['username_attr']}={username},{config['users_dn']}",
-            new_password,
-            active_directory=config["active_directory"],
-            **kwargs,
+        system_role = (
+            system_role if system_role is not None else config["default_system_role"]
         )
-        unbind(connection)
 
-        return result
+        return cls.create_identity(
+            LDAPIdentity,
+            displayname=displayname,
+            system_role=system_role,
+            activate_user=config["activate_users"],
+            apply_role_rules=apply_role_rules,
+            username=username,
+            email=email,
+        )

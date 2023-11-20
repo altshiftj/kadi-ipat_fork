@@ -87,3 +87,7 @@ oauth_server.register_endpoint(RevocationEndpoint)
 
 # Extension instance for registering OAuth2 providers via plugins.
 oauth_registry = OAuth()
+
+# Extension instance for registering OIDC providers for use within the corresponding
+# authentication provider.
+oidc_registry = OAuth()

@@ -24,8 +24,8 @@ from kadi.lib.config.core import MISSING
 from kadi.lib.config.core import set_user_config
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import SimpleTimestampMixin
+from kadi.lib.db import unique_constraint
 from kadi.lib.db import UTCDateTime
-from kadi.lib.security import decode_jwt
 from kadi.lib.security import encode_jwt
 from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum
@@ -360,6 +360,16 @@ class Identity(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         representation = ["id", "user_id", "type"]
         """See :class:`.SimpleReprMixin`."""
 
+        common_constraints = {
+            "username": {"length": {"min": 3, "max": 50}},
+            "email": {"length": {"max": 256}},
+        }
+        """Common check constraints for the minimum required identity attributes.
+
+        These are useful for identities where the underlying accounts are user-supplied
+        via a corresponding registration form.
+        """
+
     __tablename__ = "identity"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -403,6 +413,24 @@ class Identity(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         """
         return False
 
+    def get_email_confirmation_token(self, email=None, expires_in=const.ONE_HOUR):
+        """Create a new JSON web token used for email confirmation.
+
+        :param email: (optional) An email to include in the payload of the token, which
+            can be used to change an identity's email on confirmation. Defaults to the
+            identity's current email.
+        :param expires_in: (optional) The time in seconds the token will expire in.
+        :return: The encoded token.
+        """
+        return encode_jwt(
+            {
+                "type": const.JWT_TYPE_EMAIL_CONFIRMATION,
+                "email": email if email is not None else self.email,
+                "id": self.id,
+            },
+            expires_in=expires_in,
+        )
+
 
 class LocalIdentity(Identity):
     """Model to represent local identities."""
@@ -416,10 +444,7 @@ class LocalIdentity(Identity):
         identity_type = {"type": const.AUTH_PROVIDER_TYPE_LOCAL, "name": _l("Local")}
         """The type and full name of the identity."""
 
-        check_constraints = {
-            "username": {"length": {"min": 3, "max": 50}},
-            "email": {"length": {"max": 256}},
-        }
+        check_constraints = Identity.Meta.common_constraints
         """See :func:`kadi.lib.db.generate_check_constraints`."""
 
     __tablename__ = "local_identity"
@@ -454,39 +479,6 @@ class LocalIdentity(Identity):
         from .providers.local import LocalProvider
 
         return LocalProvider.email_confirmation_required() and not self.email_confirmed
-
-    @staticmethod
-    def _decode_token(token, token_type):
-        payload = decode_jwt(token)
-
-        if payload is None or payload.get("type") != token_type:
-            return None
-
-        return payload
-
-    @classmethod
-    def decode_email_confirmation_token(cls, token):
-        """Decode the given JSON web token of type ``"email_confirmation"``.
-
-        See also :meth:`get_email_confirmation_token`.
-
-        :param token: The token to decode.
-        :return: The tokens decoded payload or ``None`` if the token is invalid or
-            expired.
-        """
-        return cls._decode_token(token, "email_confirmation")
-
-    @classmethod
-    def decode_password_reset_token(cls, token):
-        """Decode the given JSON web token of type ``"password_reset"``.
-
-        See also :meth:`get_password_reset_token`.
-
-        :param token: The token to decode.
-        :return: The tokens decoded payload or ``None`` if the token is invalid or
-            expired.
-        """
-        return cls._decode_token(token, "password_reset")
 
     @classmethod
     def create(cls, *, user, username, email, password):
@@ -533,36 +525,18 @@ class LocalIdentity(Identity):
 
         return False
 
-    def get_email_confirmation_token(self, email=None, expires_in=const.ONE_HOUR):
-        """Create a new JSON web token of type ``"email_confirmation"``.
+    def get_password_reset_token(self, expires_in=const.ONE_HOUR):
+        """Create a new JSON web token used for password resets.
 
-        Besides its type, the token includes the ID and email address of this identity.
-
-        :param email: (optional) An email to include in the payload of the token, which
-            can be used to change an identity's email on confirmation. Defaults to the
-            identity's current email.
         :param expires_in: (optional) The time in seconds the token will expire in.
         :return: The encoded token.
         """
         return encode_jwt(
             {
-                "type": "email_confirmation",
+                "type": const.JWT_TYPE_PASSWORD_RESET,
                 "id": self.id,
-                "email": email if email is not None else self.email,
             },
             expires_in=expires_in,
-        )
-
-    def get_password_reset_token(self, expires_in=const.ONE_HOUR):
-        """Create a new JSON web token of type ``"password_reset"``.
-
-        Besides its type, the token includes the ID of this identity.
-
-        :param expires_in: (optional) The time in seconds the token will expire in.
-        :return: The encoded token.
-        """
-        return encode_jwt(
-            {"type": "password_reset", "id": self.id}, expires_in=expires_in
         )
 
 
@@ -604,6 +578,86 @@ class LDAPIdentity(Identity):
         db.session.add(ldap_identity)
 
         return ldap_identity
+
+
+class OIDCIdentity(Identity):
+    """Model to represent OpenID Connect (OIDC) identities."""
+
+    class Meta:
+        """Container to store meta class attributes."""
+
+        representation = ["id", "username", "email", "issuer"]
+        """See :class:`.SimpleReprMixin`."""
+
+        identity_type = {
+            "type": const.AUTH_PROVIDER_TYPE_OIDC,
+            "name": "OpenID Connect",
+        }
+        """The type and full name of the identity."""
+
+        check_constraints = Identity.Meta.common_constraints
+        """See :func:`kadi.lib.db.generate_check_constraints`."""
+
+    __tablename__ = "oidc_identity"
+
+    __table_args__ = (
+        *generate_check_constraints(Meta.check_constraints),
+        unique_constraint(__tablename__, "issuer", "subject"),
+    )
+
+    __mapper_args__ = {"polymorphic_identity": Meta.identity_type["type"]}
+
+    id = db.Column(db.Integer, db.ForeignKey("identity.id"), primary_key=True)
+    """The ID of the identity and of the associated base identity."""
+
+    username = db.Column(db.Text, index=True, unique=True, nullable=False)
+    """The unique username of the identity."""
+
+    email = db.Column(db.Text, nullable=False)
+    """The email address of the identity.
+
+    Restricted to a maximum length of ``256`` characters.
+    """
+
+    email_confirmed = db.Column(db.Boolean, default=False, nullable=False)
+    """Indicates whether the user's email has been confirmed."""
+
+    issuer = db.Column(db.Text, nullable=False)
+    """The OIDC issuer."""
+
+    subject = db.Column(db.Text, nullable=False)
+    """The OIDC subject."""
+
+    @property
+    def needs_email_confirmation(self):
+        from .providers.oidc import OIDCProvider
+
+        return OIDCProvider.email_confirmation_required() and not self.email_confirmed
+
+    @classmethod
+    def create(cls, *, user, username, email, email_confirmed, issuer, subject):
+        """Create a new OIDC identity and add it to the database session.
+
+        :param user: The user the identity should belong to.
+        :param username: The identity's unique username.
+        :param email: The identity's email.
+        :param email_confirmed: Flag indicating whether the user's email address should
+            be marked as confirmed.
+        :param issuer: The OIDC issuer.
+        :param subject: The OIDC subject.
+        :return: The new :class:`OIDCIdentity` object.
+        """
+        oidc_identity = cls(
+            user=user,
+            username=username,
+            email=email,
+            email_confirmed=email_confirmed,
+            issuer=issuer,
+            subject=subject,
+        )
+        db.session.add(oidc_identity)
+
+        return oidc_identity
 
 
 class ShibIdentity(Identity):

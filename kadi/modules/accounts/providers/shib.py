@@ -17,6 +17,7 @@ from flask_babel import lazy_gettext as _l
 
 import kadi.lib.constants as const
 from .core import BaseProvider
+from kadi.ext.db import db
 from kadi.lib.conversion import recode_string
 from kadi.lib.utils import find_dict_in_list
 from kadi.lib.utils import named_tuple
@@ -24,11 +25,7 @@ from kadi.modules.accounts.models import ShibIdentity
 
 
 class ShibProvider(BaseProvider):
-    """Shibboleth authentication provider.
-
-    Currently tested with the official *Shibboleth Service Provider 3* in combination
-    with the Apache web server using *mod_shib*.
-    """
+    """Shibboleth authentication provider."""
 
     class Meta:
         """Container to store meta class attributes."""
@@ -55,12 +52,7 @@ class ShibProvider(BaseProvider):
             "firstname_attr": "givenName",
             "lastname_attr": "sn",
         }
-        """The default configuration values of the provider.
-
-        The configured identity providers (``"idps"``) must be specified as a list of
-        dictionaries, each dictionary containing the entity ID (``"entity_id"``) and
-        display name (``"name"``) of the provider.
-        """
+        """The default configuration values of the provider."""
 
     @classmethod
     def _get_current_env(cls):
@@ -96,34 +88,31 @@ class ShibProvider(BaseProvider):
         :return: A list of tuples, each tuple containing the entity ID and display name
             of the identity provider, sorted by display name. The first entry in the
             list represents the empty default choice in a selection where both values
-            are set to an empty string. If this provider is not registered in the
-            application, the returned list will only contain the default choice.
+            are set to an empty string.
         """
+        choices = [("", "")]
+
         if not cls.is_registered():
-            return [("", "")]
+            return choices
 
         config = cls.get_config()
-        choices = []
 
         for idp in config["idps"]:
             choices.append((idp.get("entity_id", ""), idp.get("name", "")))
 
-        choices = sorted(choices, key=lambda x: x[1])
-        choices.insert(0, ("", ""))
-        return choices
+        return sorted(choices, key=lambda x: x[1])
 
     @classmethod
     def get_session_initiator(cls, entity_id, target):
         """Get the configured Shibboleth session initiator.
 
         The session initiator is simply an URL consisting of the configured login
-        endpoint of the service provider and containing the given arguments, the
-        ``entity_id`` and ``target`` URL, as query parameters.
+        endpoint of the service provider and containing the given ``entity_id`` and
+        ``target`` URL as query parameters.
 
         :param entity_id: The entity ID of the identity provider to use for login.
         :param target: The URL to redirect to after logging in successfully.
-        :return: The generated session initiator URL. If this provider is not registered
-            in the application, an empty string will be returned.
+        :return: The generated session initiator URL.
         """
         if not cls.is_registered():
             return ""
@@ -136,12 +125,11 @@ class ShibProvider(BaseProvider):
         """Get the configured Shibboleth local logout initiator.
 
         The local logout initiator is simply an URL consisting of the configured logout
-        endpoint of the service provider and containing the given argument, the
-        ``target`` URL, as query parameter.
+        endpoint of the service provider and containing the given ``target`` URL as
+        query parameter.
 
         :param target: The URL to redirect to after logging out successfully.
-        :return: The generated local logout initiator URL. If this provider is not
-            registered in the application, an empty string will be returned.
+        :return: The generated local logout initiator URL.
         """
         if not cls.is_registered():
             return ""
@@ -150,16 +138,12 @@ class ShibProvider(BaseProvider):
 
     @classmethod
     def contains_valid_idp(cls):
-        """Check if the Shibboleth session contains a valid identity provider.
+        """Check if the current Shibboleth session contains a valid identity provider.
 
         In this case, valid means that the entity ID of an identity provider is
-        contained in the configured list of identity providers. This requires the entity
-        ID to check to be available as an environment variable, so a valid Shibboleth
-        session is required.
+        contained in the configured list of identity providers.
 
-        :return: ``True`` if the identity provider is valid, ``False`` if it is not or
-            if there is no valid Shibboleth session or if this provider is not
-            registered in the application.
+        :return: ``True`` if the identity provider is valid, ``False`` otherwise.
         """
         if not cls.is_registered():
             return False
@@ -177,18 +161,22 @@ class ShibProvider(BaseProvider):
 
     @classmethod
     def get_metadata(cls):
-        """Get the metadata of the Shibboleth session.
+        """Get the metadata of the current Shibboleth session.
 
-        :return: An object containing the entity ID of the service provider
+        :return: An dictionary containing the entity ID of the service provider
             (``sp_entity_id``), the entity ID of the identity provider
             (``idp_entity_id``), its display name (``idp_displayname``) and its support
-            contact email address (``idp_support_contact``) as attributes. This requires
-            those attributes to be available as environment variables, so a valid
-            Shibboleth session is required. If this provider is not registered in the
-            application, ``None`` will be returned.
+            contact email address (``idp_support_contact``).
         """
+        metadata = {
+            "sp_entity_id": "",
+            "idp_entity_id": "",
+            "idp_displayname": "",
+            "idp_support_contact": "",
+        }
+
         if not cls.is_registered():
-            return None
+            return metadata
 
         config = cls.get_config()
 
@@ -200,8 +188,6 @@ class ShibProvider(BaseProvider):
 
             sp_entity_id = f"{url_scheme}://{server_name}/shibboleth"
 
-        idp_entity_id = cls._get_env_value(config["idp_entity_id_attr"])
-        idp_displayname = cls._get_env_value(config["idp_displayname_attr"])
         idp_support_contact = cls._get_env_value(config["idp_support_contact_attr"])
 
         if idp_support_contact is not None:
@@ -212,29 +198,23 @@ class ShibProvider(BaseProvider):
             if len(parts) > 1:
                 idp_support_contact = parts[1]
 
-        return named_tuple(
-            "ShibMeta",
-            sp_entity_id=sp_entity_id,
-            idp_entity_id=idp_entity_id,
-            idp_displayname=idp_displayname,
-            idp_support_contact=idp_support_contact,
-        )
+        metadata["sp_entity_id"] = sp_entity_id
+        metadata["idp_support_contact"] = idp_support_contact
+        metadata["idp_entity_id"] = cls._get_env_value(config["idp_entity_id_attr"])
+        metadata["idp_displayname"] = cls._get_env_value(config["idp_displayname_attr"])
+
+        return metadata
 
     @classmethod
     def get_required_attributes(cls):
-        """Get all attributes required for successful authentication.
-
-        Currently, the only required attributes are the user's unique username and email
-        address.
+        """Get all required authentication attributes of the current Shibboleth session.
 
         :return: A dictionary containing the required keys to get as environment
             variables and their respective values. If the identity provider did not
-            provide an attribute, the value will be ``None`` for the respective key or
-            for all of them if no valid Shibboleth session exists. If this provider is
-            not registered in the application, ``None`` will be returned.
+            provide an attribute, the value will be ``None`` for the respective key.
         """
         if not cls.is_registered():
-            return None
+            return {}
 
         config = cls.get_config()
 
@@ -247,75 +227,19 @@ class ShibProvider(BaseProvider):
         }
 
     @classmethod
-    def register(
-        cls,
-        *,
-        displayname,
-        username,
-        email,
-        system_role=None,
-        apply_role_rules=True,
-        **kwargs,
-    ):
-        """Register a new Shibboleth user.
-
-        If an identity with the given ``username`` already exists, that identity will be
-        updated with the given ``email``.
-
-        Note that this function may issue a database commit or rollback.
-
-        :param displayname: The user's display name.
-        :param username: The user's unique name.
-        :param email: The user's email address.
-        :param system_role: (optional) The user's system role. Defaults to ``"member"``.
-        :param apply_role_rules: (optional) Flag indicating whether to apply all
-            existing role rules to the newly registered user.
-        :return: A new :class:`.ShibIdentity` object linked with a new user or an
-            existing, updated :class:`.ShibIdentity`. Returns ``None`` if the identity
-            could not be created or if this provider is not registered in the
-            application.
-        """
-        # pylint: disable=arguments-differ
-        if not cls.is_registered():
-            return None
-
-        config = cls.get_config()
-        identity = ShibIdentity.query.filter_by(username=username).first()
-
-        if identity:
-            identity.email = email
-            return identity
-
-        system_role = (
-            system_role if system_role is not None else config["default_system_role"]
-        )
-        activate_user = config["activate_users"]
-
-        return cls.create_identity(
-            identity_model=ShibIdentity,
-            displayname=displayname,
-            system_role=system_role,
-            activate_user=activate_user,
-            apply_role_rules=apply_role_rules,
-            username=username,
-            email=email,
-        )
-
-    @classmethod
-    def authenticate(cls, **kwargs):
+    def authenticate(cls):
         """Authenticate a Shibboleth user.
 
-        No arguments need to be given, as the necessary user attributes need to be
-        available as environment variables if a valid Shibboleth session exists.
+        A successful authentication requires all necessary user attributes to be
+        available as environment variables via a valid Shibboleth session.
 
-        :return: An instance of :class:`.UserInfo` or ``None`` if this provider is not
-            registered in the application. In case the authentication is successful, the
-            contained data is an object containing the username (``username``), email
-            (``email``) and display name (``displayname``) of the user as attributes.
+        :return: An instance of :class:`.UserInfo`. If the authentication was
+            successful, the contained data is a named tuple containing the username
+            (``username``), email (``email``) and display name (``displayname``) of the
+            user.
         """
-        # pylint: disable=arguments-differ
         if not cls.is_registered():
-            return None
+            return cls.UserInfo(False)
 
         config = cls.get_config()
 
@@ -328,20 +252,63 @@ class ShibProvider(BaseProvider):
         displayname = cls._get_env_value(config["displayname_attr"])
 
         if displayname is None:
-            firstname = cls._get_env_value(config["firstname_attr"], multivalued=True)
-            lastname = cls._get_env_value(config["lastname_attr"], multivalued=True)
+            firstnames = cls._get_env_value(config["firstname_attr"], multivalued=True)
+            lastnames = cls._get_env_value(config["lastname_attr"], multivalued=True)
 
-            if firstname is not None and lastname is not None:
-                displayname = f"{' '.join(firstname)} {' '.join(lastname)}"
+            if firstnames is not None and lastnames is not None:
+                displayname = f"{' '.join(firstnames)} {' '.join(lastnames)}"
 
         if displayname is None:
             displayname = username
 
-        shib_info = named_tuple(
-            "ShibInfo", username=username, email=emails[0], displayname=displayname
+        shib_data = named_tuple(
+            "ShibData", username=username, email=emails[0], displayname=displayname
         )
-        return cls.UserInfo(True, shib_info)
+        return cls.UserInfo(True, shib_data)
 
     @classmethod
-    def change_password(cls, username, old_password, new_password):
-        raise NotImplementedError
+    def register(
+        cls, *, displayname, username, email, system_role=None, apply_role_rules=True
+    ):
+        """Register a new Shibboleth user.
+
+        If an identity with the given ``username`` already exists, that identity will be
+        updated with the given ``email``.
+
+        Note that this function may issue a database commit or rollback.
+
+        :param displayname: The user's display name.
+        :param username: The user's unique name.
+        :param email: The user's email address.
+        :param system_role: (optional) The user's system role. Defaults to the
+            configured default system role.
+        :param apply_role_rules: (optional) Flag indicating whether to apply all
+            existing role rules to the newly registered user.
+        :return: A new :class:`.ShibIdentity` object linked with a new user or an
+            existing, updated :class:`.ShibIdentity`. Returns ``None`` if the identity
+            could not be created.
+        """
+        if not cls.is_registered():
+            return None
+
+        identity = ShibIdentity.query.filter_by(username=username).first()
+
+        if identity:
+            identity.email = email
+            db.session.commit()
+            return identity
+
+        config = cls.get_config()
+        system_role = (
+            system_role if system_role is not None else config["default_system_role"]
+        )
+
+        return cls.create_identity(
+            ShibIdentity,
+            displayname=displayname,
+            system_role=system_role,
+            activate_user=config["activate_users"],
+            apply_role_rules=apply_role_rules,
+            username=username,
+            email=email,
+        )

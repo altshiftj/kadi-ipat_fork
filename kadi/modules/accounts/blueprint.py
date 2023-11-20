@@ -33,14 +33,11 @@ bp = Blueprint("accounts", __name__, template_folder="templates")
 
 @bp.before_app_request
 def _before_app_request():
-    if request.endpoint not in [
-        "accounts.login",
-        "accounts.login_with_provider",
-        "static",
-    ]:
-        session.pop(const.SESSION_KEY_NEXT_URL, None)
-
     if current_user.is_authenticated:
+        # Clean up the session.
+        session.pop(const.SESSION_KEY_NEXT_URL, None)
+        session.pop(const.SESSION_KEY_OIDC_DATA, None)
+
         # If the current user was merged or does not have a valid latest identity, they
         # are logged out completely.
         if (

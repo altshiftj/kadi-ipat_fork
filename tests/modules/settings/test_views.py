@@ -13,6 +13,8 @@
 # limitations under the License.
 from urllib.parse import unquote
 
+import pytest
+from flask import current_app
 from flask import get_flashed_messages
 from flask import json
 
@@ -26,8 +28,8 @@ from kadi.lib.web import url_for
 from tests.utils import check_view_response
 
 
-def test_edit_profile(client, dummy_user, user_session):
-    """Test the "settings.edit_profile" endpoint."""
+def test_edit_profile_confirm_email(client, user_session):
+    """Test the "confirm_email" action of the "settings.edit_profile" endpoint."""
     endpoint = url_for("settings.edit_profile")
 
     with user_session():
@@ -40,16 +42,36 @@ def test_edit_profile(client, dummy_user, user_session):
         assert response.location == endpoint
         assert "A confirmation email has been sent." in get_flashed_messages()
 
-        new_email = "test@example.com"
-        dummy_user.identity.email_confirmed = True
 
+@pytest.mark.parametrize("email_required", [True, False])
+def test_edit_profile_edit(
+    monkeypatch, email_required, client, dummy_user, user_session
+):
+    """Test the regular "settings.edit_profile" endpoint."""
+    monkeypatch.setitem(
+        current_app.config["AUTH_PROVIDERS"][const.AUTH_PROVIDER_TYPE_LOCAL],
+        "email_confirmation_required",
+        email_required,
+    )
+
+    new_email = "test@example.com"
+    flash_msg = "A confirmation email has been sent."
+    endpoint = url_for("settings.edit_profile")
+
+    dummy_user.identity.email_confirmed = True
+
+    with user_session():
         response = client.post(endpoint, data={"email": new_email})
 
         check_view_response(response, status_code=302)
         assert response.location == endpoint
-        assert "A confirmation email has been sent." in get_flashed_messages()
         assert dummy_user.identity.email == new_email
         assert not dummy_user.identity.email_confirmed
+
+        if email_required:
+            assert flash_msg in get_flashed_messages()
+        else:
+            assert flash_msg not in get_flashed_messages()
 
 
 def test_change_password(client, dummy_user, user_session):

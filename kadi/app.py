@@ -41,6 +41,7 @@ from kadi.ext.login import login
 from kadi.ext.migrate import migrate
 from kadi.ext.oauth import oauth_registry
 from kadi.ext.oauth import oauth_server
+from kadi.ext.oauth import oidc_registry
 from kadi.ext.talisman import talisman
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.conversion import truncate
@@ -72,6 +73,7 @@ from kadi.lib.web import static_url
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import UserState
 from kadi.modules.accounts.providers import LocalProvider
+from kadi.modules.accounts.providers.core import get_auth_provider
 from kadi.modules.accounts.providers.core import init_auth_providers
 from kadi.modules.accounts.tasks import _merge_users_task
 from kadi.modules.accounts.utils import json_user
@@ -321,6 +323,7 @@ def _init_extensions(app):
     migrate.init_app(app, db, directory=app.config["MIGRATIONS_PATH"])
     oauth_registry.init_app(app)
     oauth_server.init_app(app)
+    oidc_registry.init_app(app)
     talisman.init_app(app, **app.config["FLASK_TALISMAN_OPTIONS"])
 
     sentry_dsn = app.config["SENTRY_DSN"]
@@ -446,8 +449,10 @@ def _init_jinja(app):
     # Register all other globally used variables, functions and modules.
     app.jinja_env.globals.update(
         {
+            "allow_registration": LocalProvider.allow_registration,
             "const": const,
             "environment": app.environment,
+            "get_auth_provider": get_auth_provider,
             "get_locale": get_locale,
             "get_object_roles": get_object_roles,
             "get_plugin_frontend_translations": get_plugin_frontend_translations,
@@ -458,7 +463,6 @@ def _init_jinja(app):
             "has_permission": has_permission,
             "hash_value": hash_value,
             "json_user": json_user,
-            "registration_allowed": LocalProvider.registration_allowed,
             "static_url": static_url,
             "template_hook": template_hook,
             "url_for": url_for,

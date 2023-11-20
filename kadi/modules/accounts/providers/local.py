@@ -32,34 +32,33 @@ class LocalProvider(BaseProvider):
             "title": _l("Login with credentials"),
             "default_system_role": "member",
             "activate_users": True,
-            "allow_registration": False,
             "email_confirmation_required": False,
+            "allow_registration": False,
         }
         """The default configuration values of the provider."""
 
     @classmethod
-    def registration_allowed(cls):
-        """Check if this provider allows registration of new users.
+    def _authenticate(cls, username, password):
+        identity = LocalIdentity.query.filter_by(username=username).first()
 
-        :return: ``True`` if registration is allowed, ``False`` if not or if this
-            provider is not registered in the application.
-        """
-        if not cls.is_registered():
-            return False
+        if identity and identity.check_password(password):
+            return identity
 
-        return cls.get_config()["allow_registration"]
+        return None
 
     @classmethod
     def email_confirmation_required(cls):
-        """Check if this provider requires email confirmation.
-
-        :return: ``True`` if email confirmation is required, ``False`` if not or if this
-            provider is not registered in the application.
-        """
         if not cls.is_registered():
             return False
 
         return cls.get_config()["email_confirmation_required"]
+
+    @classmethod
+    def allow_email_change(cls):
+        if not cls.is_registered():
+            return False
+
+        return True
 
     @classmethod
     def allow_password_change(cls):
@@ -67,6 +66,62 @@ class LocalProvider(BaseProvider):
             return False
 
         return True
+
+    @classmethod
+    def change_password(cls, *, username, old_password, new_password):
+        """Change a password of an existing local user.
+
+        Note that this function may issue a database commit.
+
+        See also :meth:`.BaseProvider.change_password`.
+        """
+        if not cls.is_registered():
+            return False
+
+        identity = cls._authenticate(username, old_password)
+
+        if identity is not None:
+            identity.set_password(new_password)
+            db.session.commit()
+            return True
+
+        return False
+
+    @classmethod
+    def allow_registration(cls):
+        """Check if this provider allows registration of new users.
+
+        :return: ``True`` if registration is allowed, ``False`` otherwise.
+        """
+        if not cls.is_registered():
+            return False
+
+        return cls.get_config()["allow_registration"]
+
+    @classmethod
+    def authenticate(cls, *, username, password):
+        """Authenticate a local user.
+
+        Note that this function may issue a database commit.
+
+        :param username: The user's unique name to search in the local database.
+        :param password: The user's password to call
+            :meth:`.LocalIdentity.check_password` with.
+        :return: An instance of :class:`.UserInfo`. If the authentication was
+            successful, the contained data is the user's existing
+            :class:`.LocalIdentity`.
+        """
+        if not cls.is_registered():
+            return cls.UserInfo(False)
+
+        identity = cls._authenticate(username, password)
+
+        if identity is not None:
+            # Persist the potentially updated password hash.
+            db.session.commit()
+            return cls.UserInfo(True, identity)
+
+        return cls.UserInfo(False)
 
     @classmethod
     def register(
@@ -78,7 +133,6 @@ class LocalProvider(BaseProvider):
         password,
         system_role=None,
         apply_role_rules=True,
-        **kwargs,
     ):
         """Register a new local user.
 
@@ -88,70 +142,28 @@ class LocalProvider(BaseProvider):
         :param username: The user's unique name.
         :param email: The user's email address.
         :param password: The user's password.
-        :param system_role: (optional) The user's system role. Defaults to ``"member"``.
+        :param system_role: (optional) The user's system role. Defaults to the
+            configured default system role.
         :param apply_role_rules: (optional) Flag indicating whether to apply all
             existing role rules to the newly registered user.
         :return: A new :class:`.LocalIdentity` object linked with a new user or ``None``
-            if the identity could not be created or if this provider is not registered
-            in the application.
+            if the identity could not be created.
         """
-        # pylint: disable=arguments-differ
         if not cls.is_registered():
             return None
 
         config = cls.get_config()
-
         system_role = (
             system_role if system_role is not None else config["default_system_role"]
         )
-        activate_user = config["activate_users"]
 
         return cls.create_identity(
-            identity_model=LocalIdentity,
+            LocalIdentity,
             displayname=displayname,
             system_role=system_role,
-            activate_user=activate_user,
+            activate_user=config["activate_users"],
             apply_role_rules=apply_role_rules,
             username=username,
             email=email,
             password=password,
         )
-
-    @classmethod
-    def authenticate(cls, *, username, password, **kwargs):
-        """Authenticate a local user.
-
-        Note that this function may issue a database commit.
-
-        :param username: The user's unique name to search in the local database.
-        :param password: The user's password to call
-            :meth:`.LocalIdentity.check_password` with.
-        :return: An instance of :class:`.UserInfo` or ``None`` if this provider is not
-            registered in the application. In case the authentication is successful, the
-            contained data is the user's existing :class:`.LocalIdentity`.
-        """
-        # pylint: disable=arguments-differ
-        if not cls.is_registered():
-            return None
-
-        identity = LocalIdentity.query.filter_by(username=username).first()
-
-        if identity and identity.check_password(password):
-            # Persist the potentially updated password hash.
-            db.session.commit()
-            return cls.UserInfo(True, identity)
-
-        return cls.UserInfo(False)
-
-    @classmethod
-    def change_password(cls, username, old_password, new_password):
-        if not cls.is_registered():
-            return False
-
-        identity = LocalIdentity.query.filter_by(username=username).first()
-
-        if identity.check_password(old_password):
-            identity.set_password(new_password)
-            return True
-
-        return False

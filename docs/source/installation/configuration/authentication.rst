@@ -39,19 +39,26 @@ This section explains all configuration related to user authentication.
 Provider configuration
 ----------------------
 
-Each authentication provider may contain various, provider-specific configuration
-options that may need to be changed in order to make the provider work properly. The
-following sections describe each provider and its options in more detail. Note that all
-of the listed configuration values represent the default settings of the respective
-provider.
+Each authentication provider supports various configuration options that may need to be
+changed in order to make the provider work properly. The following sections describe
+these options as well as additional details about each provider, such as how the most
+important user attributes are handled.
 
 Local
 ~~~~~
 
-Accounts based on local authentication are managed by |kadi| itself. Therefore, this
-option requires separate accounts to use |kadi|, but is also the easiest option to set
-up and use. Local accounts can also change their own password and email address. Email
-addresses of local accounts are not confirmed by default.
+Accounts based on local authentication are managed by |kadi| itself, i.e. separate user
+accounts are required, but this option is also the easiest one to set up. The most
+important user attributes are handled the following:
+
+* **Username:** Set by the user (or sysadmin), but cannot be changed afterwards.
+* **Email:** Set by the user (or sysadmin). Can be changed by the user, but is not
+  confirmed automatically.
+* **Password:** Set by the user (or generated automatically). Can be changed by the
+  user.
+
+The following configuration options are supported by this provider (note that all of the
+listed configuration values represent the corresponding default setting):
 
 .. code-block:: python3
 
@@ -66,17 +73,17 @@ addresses of local accounts are not confirmed by default.
         # Whether newly registered users are automatically activated or require manual
         # activation by a sysadmin.
         "activate_users": True,
+        # Whether email confirmation through the website of Kadi4Mat is required for
+        # local accounts before any of its features can be used.
+        "email_confirmation_required": False,
         # Whether to allow users that can access the website of Kadi4Mat to register
         # their own local accounts by specifying their desired username, display name,
         # email address and password.
         "allow_registration": False,
-        # Whether email confirmation through the website of Kadi4Mat is required for
-        # local accounts before any of its features can be used.
-        "email_confirmation_required": False,
     }
 
-If not allowing users to register their own accounts, local accounts can also be created
-manually via the Kadi CLI after installing and configuring |kadi| successfully:
+If local authentication is enabled, local accounts can also be created manually via the
+Kadi CLI after installing and configuring |kadi| successfully:
 
 .. code-block:: bash
 
@@ -91,10 +98,20 @@ manually via the Kadi CLI after installing and configuring |kadi| successfully:
 LDAP
 ~~~~
 
-Accounts based on LDAP authentication are managed by a directory service implementing
-the LDAP protocol. Therefore, this option allows one to use existing user accounts. LDAP
-accounts cannot change their own email address, but may be able to change their password
-through |kadi|. Email addresses of LDAP accounts are confirmed by default.
+Accounts based on LDAP (Lightweight Directory Access Protocol) authentication are
+managed by a directory service implementing the LDAP protocol. The most important user
+attributes are handled the following:
+
+* **Username:** Retrieved via LDAP and cannot be changed.
+* **Email:** Retrieved via LDAP. Cannot be changed, but is confirmed automatically. If
+  the email stored in LDAP is updated, it will also be updated in |kadi| the next time
+  the user logs in.
+* **Password:** Checked against LDAP, but not stored in |kadi|. If configured, users may
+  be able to change their LDAP password via |kadi|. Otherwise, changing the password is
+  only possible via LDAP directly.
+
+The following configuration options are supported by this provider (note that all of the
+listed configuration values represent the corresponding default setting):
 
 .. code-block:: python3
 
@@ -161,7 +178,8 @@ through |kadi|. Email addresses of LDAP accounts are confirmed by default.
         "lastname_attr": None,
         # Whether to allow LDAP users to change their password via Kadi4Mat. This uses
         # the LDAP Password Modify Extended Operation to perform the password change, so
-        # keep in mind that any password hashing is done server-side only.
+        # keep in mind that any password hashing is done server-side only, i.e. the
+        # connection should be encrypted.
         "allow_password_change": False,
         # Whether to send the old password when changing it, which might be required for
         # some LDAP servers.
@@ -182,22 +200,112 @@ through |kadi|. Email addresses of LDAP accounts are confirmed by default.
     listed, including the corresponding SSL/TLS cipher that was used. This value may
     then be configured via the ``"ciphers"`` setting, as explained above.
 
+OpenID Connect
+~~~~~~~~~~~~~~
+
+Accounts based on OpenID Connect (OIDC) authentication are managed by one or more
+external web-based services, such as `ORCID <https://orcid.org>`__ or an installation of
+`Keycloak <https://www.keycloak.org>`__.  The most important user attributes are handled
+the following:
+
+* **Username:** Retrieved via the respective OIDC provider, if possible. Can be changed
+  by the user on initial account creation, but not afterwards.
+* **Email:** Retrieved via the respective OIDC provider, if possible. Can be changed by
+  the user on initial account creation and also afterwards. Usually not confirmed
+  automatically, unless an OIDC provider supplies the email, marks it as confirmed and
+  it is not changed by the user during initial account creation.
+* **Password:** Checked against the respective OIDC provider, but not stored in |kadi|.
+  Changing the password is only possible via the respective OIDC provider directly.
+
+The following configuration options are supported by this provider (note that all of the
+listed configuration values represent the corresponding default setting, except for the
+listed ``providers``):
+
+.. code-block:: python3
+
+    {
+        # The type of the authentication provider.
+        "type": "oidc",
+        # The title of the authentication provider that will be shown on the login page.
+        "title": "Login with OpenID Connect",
+        # The default system role of newly registered users. One of "admin", "member" or
+        # "guest".
+        "default_system_role": "member",
+        # Whether newly registered users are automatically activated or require manual
+        # activation by a sysadmin.
+        "activate_users": True,
+        # Whether email confirmation through the website of Kadi4Mat is required for
+        # OIDC accounts before any of its features can be used.
+        "email_confirmation_required": False,
+        # A list of supported OIDC providers with their specific configuration, e.g.:
+        "providers": [
+            {
+                # The name of the provider, which is only used internally and must be
+                # unique.
+                "name": "orcid",
+                # The OIDC client ID obtained from the provider.
+                "client_id": "...",
+                # The OIDC client secret obtained from the provider.
+                "client_secret": "...",
+                # The OIDC discovery URL of the provider to automatically configure the
+                # authentication flow.
+                "discovery_url": "https://orcid.org/.well-known/openid-configuration",
+                # (Optional) The title of the provider, which will be used for
+                # displaying a corresponding login button.
+                "title": "ORCID",
+                # (Optional) An icon of the provider, which will be displayed next to
+                # the title. Any free icon provided by the "Font Awesome" icon library
+                # is supported. Icons have to be specified using the corresponding CSS
+                # classes.
+                "icon": "fa-brands fa-orcid",
+            },
+        ],
+    }
+
+In order to retrieve the client ID and client secret to configure an OIDC provider, a
+|kadi| instance has to be registered as an OIDC application first. The specific name of
+such an integration as well as the configuration values that need to be provided depend
+on the respective provider. The most important settings usually include:
+
+* **Redirect URI:** Specifying an URI that a provider can redirect to after users
+  authenticate is a required part of the OIDC/OAuth2 flow. For |kadi|, this URI needs
+  to be of the form ``https://<base_url>/oidc/authorize/<provider_name>``. The
+  ``<base_url>`` is the base URL of the |kadi| instance, while the ``<provider_name>``
+  corresponds to the configured ``name`` of the respective provider.
+* **Client type:** Some providers distinguish between different types of clients,
+  depending on whether they can keep a client secret safe. As this is the case for
+  |kadi|, it should be added as a *confidential* application, if applicable, which
+  corresponds to the *Authorization Code* grant type in the context of OAuth2.
+* **Scopes:** Scopes can determine the amount of user information that |kadi| will
+  receive from the provider. Kadi automatically requests the standard OIDC scopes
+  ``openid``, ``profile`` and ``email``. Some providers require specifying these scopes
+  during registration, in which case the same three scopes should be selected.
+
 .. _installation-configuration-authentication-shibboleth:
 
 Shibboleth
 ~~~~~~~~~~
 
 Accounts based on Shibboleth authentication are managed by one or more external
-authentication providers, which may represent research institutions or other kinds of
-organizations. Therefore, this option allows one to use existing user accounts.
-Shibboleth accounts cannot change their own email address or password, and email
-addresses of Shibboleth accounts are confirmed by default.
+authentication providers. Conceptually, Shibboleth consists of a Service Provider (SP),
+in this case |kadi|, and one or multiple Identity Providers (IdPs), which maintain and
+authenticate the user accounts. An IdP may either be a single organization or a
+federation of multiple organizations, such as the `DFN-AAI <https://doku.tid.dfn.de>`__
+or the `SWITCHaai <https://www.switch.ch/aai>`__, to facilitate the integration of
+multiple IdPs.
 
-Conceptually, Shibboleth consists of a Service Provider (SP), in this case |kadi|, and
-one or multiple Identity Providers (IdPs), which maintain and authenticate the user
-accounts. An IdP may either be a single organization or a federation of multiple
-organizations, such as the `DFN-AAI <https://doku.tid.dfn.de>`__ or the `SWITCHaai
-<https://www.switch.ch/aai>`__, to facilitate the integration of multiple IdPs.
+The most important user attributes are handled the following:
+
+* **Username:** Retrieved via the respective IdP and cannot be changed.
+* **Email:** Retrieved via the respective IdP. Cannot be changed, but is confirmed
+  automatically. If the email supplied by the IdP is updated, it will also be updated in
+  |kadi| the next time the user logs in.
+* **Password:** Checked against the respective IdP, but not stored in |kadi|. Changing
+  the password is only possible via the respective organization directly.
+
+The following configuration options are supported by this provider (note that all of the
+listed configuration values represent the corresponding default setting, except for the
+listed ``idps``):
 
 .. code-block:: python3
 
@@ -212,13 +320,16 @@ organizations, such as the `DFN-AAI <https://doku.tid.dfn.de>`__ or the `SWITCHa
         # Whether newly registered users are automatically activated or require manual
         # activation by a sysadmin.
         "activate_users": True,
-        # A list of valid IdPs. Each IdP has to be specified as a dictionary containing
-        # the IdP's entity ID ("entity_id") and display name ("name"), e.g.:
-        # [
-        #    {"name": "Example Institute", "entity_id": "https://example.com/idp/shibboleth"},
-        #    {"name": "ACME Corp.", "entity_id": "https://idp.acme.corp/shibboleth"},
-        # ]
-        "idps": [],
+        # A list of supported IdPs with their specific configuration, e.g.:
+        "idps": [
+            {
+                # The name of the IdP, which will be used for displaying it in a
+                # corresponding selection.
+                "name": "Example Institute",
+                # The entity ID of the IdP.
+                "entity_id": "https://example.com/idp/shibboleth",
+            },
+        ],
         # The encoding of the environment variables set via the Apache Shibboleth module
         # containing the user and meta attributes.
         "env_encoding": "latin-1",

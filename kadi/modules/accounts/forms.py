@@ -21,8 +21,10 @@ from wtforms.validators import Length
 from wtforms.validators import Optional
 from wtforms.validators import ValidationError
 
+from .models import Identity
 from .models import LocalIdentity
 from .models import User
+from .providers.oidc import OIDCProvider
 from .providers.shib import ShibProvider
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
@@ -34,16 +36,17 @@ from kadi.lib.forms import SelectField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.forms import validate_username as _validate_username
+from kadi.modules.accounts.models import OIDCIdentity
 
 
 def get_login_form(provider):
     """Get a login form based on a given authentication provider.
 
-    All fields and labels will have the given provider's type appended to their IDs in
-    the form of ``"<field_id>_<provider>"``, so rendering multiple forms on a single
-    page does not lead to issues because of duplicate IDs.
+    All fields and labels will have the given provider appended to their IDs in the form
+    of ``"<field_id>_<provider>"``. Additionally, the provider will be saved in the form
+    as ``_provider``.
 
-    :param provider: An authentication provider as specificed in
+    :param provider: The name of an authentication provider as specificed in
         :const:`kadi.lib.constants.AUTH_PROVIDER_TYPES`.
     :return: The login form.
     """
@@ -70,6 +73,24 @@ class CredentialsLoginForm(KadiForm):
     submit = SubmitField(_l("Login"))
 
 
+class OIDCLoginForm(KadiForm):
+    """A login form for use in OpenID Connect (OIDC).
+
+    Note that the actual provider validation needs to happen outside this form, as the
+    form is simply a container to pass along a selected OIDC provider.
+    """
+
+    oidc_provider = StringField(validators=[DataRequired()])
+
+    @property
+    def oidc_providers(self):
+        """Get a list of all configured OIDC providers.
+
+        See also :meth:`.OIDCProvider.get_providers`.
+        """
+        return OIDCProvider.get_providers()
+
+
 class ShibLoginForm(KadiForm):
     """A login form for use in Shibboleth.
 
@@ -84,8 +105,8 @@ class ShibLoginForm(KadiForm):
     submit = SubmitField(_l("Login"))
 
 
-class NewUserForm(KadiForm):
-    """A form for use in creating new local users."""
+class BaseUserForm(KadiForm):
+    """Base form class for use in creating new users."""
 
     displayname = StringField(
         _l("Display name"),
@@ -103,8 +124,8 @@ class NewUserForm(KadiForm):
         validators=[
             DataRequired(),
             Length(
-                min=LocalIdentity.Meta.check_constraints["username"]["length"]["min"],
-                max=LocalIdentity.Meta.check_constraints["username"]["length"]["max"],
+                min=Identity.Meta.common_constraints["username"]["length"]["min"],
+                max=Identity.Meta.common_constraints["username"]["length"]["max"],
             ),
             _validate_username,
         ],
@@ -120,11 +141,15 @@ class NewUserForm(KadiForm):
         validators=[
             DataRequired(),
             Email(),
-            Length(max=LocalIdentity.Meta.check_constraints["email"]["length"]["max"]),
+            Length(max=Identity.Meta.common_constraints["email"]["length"]["max"]),
         ],
     )
 
     submit = SubmitField(_l("Register"))
+
+
+class CreateLocalUserForm(BaseUserForm):
+    """A form for use in creating new local users."""
 
     def validate_username(self, field):
         # pylint: disable=missing-function-docstring
@@ -134,7 +159,7 @@ class NewUserForm(KadiForm):
             raise ValidationError(_("Username is already in use."))
 
 
-class RegistrationForm(NewUserForm):
+class RegisterLocalUserForm(CreateLocalUserForm):
     """A form for use in registering new local users."""
 
     password = PasswordField(_l("Password"), validators=[DataRequired(), Length(min=8)])
@@ -147,6 +172,35 @@ class RegistrationForm(NewUserForm):
     accept_legals = BooleanField(validators=[DataRequired()])
 
 
+class RegisterOIDCUserForm(BaseUserForm):
+    """A form for use in registering new OIDC users."""
+
+    accept_legals = BooleanField(validators=[DataRequired()])
+
+    def validate_username(self, field):
+        # pylint: disable=missing-function-docstring
+        identity = OIDCIdentity.query.filter_by(username=field.data).first()
+
+        if identity is not None:
+            raise ValidationError(_("Username is already in use."))
+
+
+class EmailConfirmationForm(KadiForm):
+    """A form for use in mandatory email confirmation."""
+
+    email = StringField(
+        _l("Wrong email address? Enter your new email address here:"),
+        filters=[strip],
+        validators=[
+            Optional(),
+            Email(),
+            Length(max=Identity.Meta.common_constraints["email"]["length"]["max"]),
+        ],
+    )
+
+    submit = SubmitField(_l("Resend"))
+
+
 class RequestPasswordResetForm(KadiForm):
     """A form for use in requesting a password reset for local users."""
 
@@ -157,8 +211,8 @@ class RequestPasswordResetForm(KadiForm):
     submit = SubmitField(_l("Submit request"))
 
 
-class ResetPasswordForm(KadiForm):
-    """A form for use in changing a local user's password."""
+class PasswordResetForm(KadiForm):
+    """A form for use in changing the password of local users."""
 
     password = PasswordField(_l("Password"), validators=[DataRequired(), Length(min=8)])
 
@@ -168,25 +222,6 @@ class ResetPasswordForm(KadiForm):
     )
 
     submit = SubmitField(_l("Save new password"))
-
-
-class EmailConfirmationForm(KadiForm):
-    """A form for use in mandatory email confirmation for local users.
-
-    Offers an optional email field to let a user change their current email address.
-    """
-
-    email = StringField(
-        _l("Wrong email address? Enter your new email address here:"),
-        filters=[strip],
-        validators=[
-            Optional(),
-            Email(),
-            Length(max=LocalIdentity.Meta.check_constraints["email"]["length"]["max"]),
-        ],
-    )
-
-    submit = SubmitField(_l("Resend"))
 
 
 class LegalsAcceptanceForm(KadiForm):

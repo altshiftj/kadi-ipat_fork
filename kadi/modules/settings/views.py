@@ -19,7 +19,6 @@ from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
 
-import kadi.lib.constants as const
 from .blueprint import bp
 from .forms import ChangePasswordForm
 from .forms import CustomizationPreferencesForm
@@ -45,7 +44,7 @@ from kadi.lib.web import flash_success
 from kadi.lib.web import html_error_response
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
-from kadi.modules.accounts.providers import LocalProvider
+from kadi.modules.accounts.providers.core import get_auth_provider
 from kadi.modules.accounts.utils import delete_user_image
 from kadi.modules.accounts.utils import save_user_image
 
@@ -63,14 +62,12 @@ def _send_email_confirmation_mail(identity):
 def edit_profile(qparams):
     """Page for a user to edit their profile."""
     identity = current_user.identity
+    auth_provider = get_auth_provider(identity.type)
     form = EditProfileForm(current_user)
 
     if request.method == "POST":
         if qparams["action"] == "confirm_email":
-            if (
-                identity.type == const.AUTH_PROVIDER_TYPE_LOCAL
-                and not identity.email_confirmed
-            ):
+            if not identity.email_confirmed:
                 _send_email_confirmation_mail(identity)
                 return redirect(url_for("settings.edit_profile"))
 
@@ -88,15 +85,10 @@ def edit_profile(qparams):
             elif form.image.data:
                 save_user_image(current_user, request.files[form.image.name])
 
-            # Currently, only emails of local accounts are editable and possibly need to
-            # be (re-)confirmed after changing them.
-            if (
-                identity.type == const.AUTH_PROVIDER_TYPE_LOCAL
-                and identity.email != form.email.data
-            ):
+            if auth_provider.allow_email_change() and identity.email != form.email.data:
                 update_object(identity, email=form.email.data, email_confirmed=False)
 
-                if LocalProvider.email_confirmation_required():
+                if identity.needs_email_confirmation:
                     _send_email_confirmation_mail(identity)
 
             db.session.commit()
@@ -117,19 +109,19 @@ def edit_profile(qparams):
 def change_password():
     """Page for a user to change their password."""
     identity = current_user.identity
-    provider = current_app.config["AUTH_PROVIDERS"][identity.type]["provider_class"]
+    auth_provider = get_auth_provider(identity.type)
 
-    if not provider.allow_password_change():
+    if not auth_provider.allow_password_change():
         return html_error_response(404)
 
     form = ChangePasswordForm()
 
     if request.method == "POST":
-        if form.validate() and provider.change_password(
-            identity.username, form.password.data, form.new_password.data
+        if form.validate() and auth_provider.change_password(
+            username=identity.username,
+            old_password=form.password.data,
+            new_password=form.new_password.data,
         ):
-            db.session.commit()
-
             flash_success(_("Password changed successfully."))
             return redirect(url_for("settings.change_password"))
 
@@ -359,13 +351,12 @@ def oauth2_provider_login(provider):
 
     try:
         client = get_oauth2_client(provider)
+        return client.authorize_redirect(redirect_uri)
     except Exception as e:
         current_app.logger.exception(e)
-
         flash_danger(_("Error connecting service."))
-        return redirect(url_for("settings.manage_services"))
 
-    return client.authorize_redirect(redirect_uri)
+    return redirect(url_for("settings.manage_services"))
 
 
 @bp.get("/services/authorize/<provider>")

@@ -376,11 +376,20 @@ class TestingConfig(BaseConfig):
     ########
 
     AUTH_PROVIDERS = [
-        {"type": const.AUTH_PROVIDER_TYPE_LOCAL, "allow_registration": True},
-        {"type": const.AUTH_PROVIDER_TYPE_LDAP},
+        {
+            "type": const.AUTH_PROVIDER_TYPE_LOCAL,
+            "allow_registration": True,
+        },
+        {
+            "type": const.AUTH_PROVIDER_TYPE_LDAP,
+        },
+        {
+            "type": const.AUTH_PROVIDER_TYPE_OIDC,
+            "providers": [{"name": "test"}],
+        },
         {
             "type": const.AUTH_PROVIDER_TYPE_SHIB,
-            "idps": [{"name": "Test", "entity_id": "https://idp.example.com"}],
+            "idps": [{"entity_id": "https://idp.example.com"}],
         },
     ]
 

@@ -49,6 +49,7 @@ APIDOC_VERSIONS_KEY = "versions"
 # Type values for all built-in authentication providers and identities.
 AUTH_PROVIDER_TYPE_LDAP = "ldap"
 AUTH_PROVIDER_TYPE_LOCAL = "local"
+AUTH_PROVIDER_TYPE_OIDC = "oidc"
 AUTH_PROVIDER_TYPE_SHIB = "shib"
 
 
@@ -64,6 +65,11 @@ AUTH_PROVIDER_TYPES = {
         "provider": "kadi.modules.accounts.providers.LDAPProvider",
         "identity": "kadi.modules.accounts.models.LDAPIdentity",
         "form": "kadi.modules.accounts.forms.CredentialsLoginForm",
+    },
+    AUTH_PROVIDER_TYPE_OIDC: {
+        "provider": "kadi.modules.accounts.providers.OIDCProvider",
+        "identity": "kadi.modules.accounts.models.OIDCIdentity",
+        "form": "kadi.modules.accounts.forms.OIDCLoginForm",
     },
     AUTH_PROVIDER_TYPE_SHIB: {
         "provider": "kadi.modules.accounts.providers.ShibProvider",
@@ -123,6 +129,11 @@ EXPORT_TYPES = {
 # side effect, all integer values are indexable by Elasticsearch.
 EXTRAS_MAX_INTEGER = 2**53 - 1
 EXTRAS_MIN_INTEGER = -EXTRAS_MAX_INTEGER
+
+
+# Type values for different kinds of JWTs.
+JWT_TYPE_EMAIL_CONFIRMATION = "email_confirmation"
+JWT_TYPE_PASSWORD_RESET = "password_reset"
 
 
 # All locales that are currently available with corresponding titles.
@@ -255,6 +266,7 @@ RESOURCE_TYPES = {
 
 # Keys for storing custom values in the Flask session cookie.
 SESSION_KEY_NEXT_URL = "next_url"
+SESSION_KEY_OIDC_DATA = "oidc_data"
 
 
 # Type values for all built-in storage providers.

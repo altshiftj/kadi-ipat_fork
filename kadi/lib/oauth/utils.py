@@ -24,6 +24,7 @@ from .models import OAuth2ClientToken
 from .models import OAuth2ServerAuthCode
 from kadi.ext.db import db
 from kadi.ext.oauth import oauth_registry
+from kadi.ext.oauth import oidc_registry
 from kadi.lib.exceptions import KadiDecryptionKeyError
 from kadi.lib.plugins.core import run_hook
 from kadi.lib.security import random_bytes
@@ -41,6 +42,19 @@ def get_oauth2_client(name):
         raise AttributeError(f"OAuth2 client '{name}' is not registered.")
 
     return oauth_registry._clients[name]
+
+
+def get_oidc_client(name):
+    """Get an OIDC client by its name.
+
+    :param name: The name of the OIDC client.
+    :return: The OIDC client.
+    :raises AttributeError: If the specified OIDC client has not been registered.
+    """
+    if name not in oidc_registry._clients:
+        raise AttributeError(f"OIDC client '{name}' is not registered.")
+
+    return oidc_registry._clients[name]
 
 
 def get_oauth2_client_token(name, user=None, refresh=False):

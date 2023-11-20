@@ -15,6 +15,7 @@ from flask import current_app
 from flask import redirect
 from flask import render_template
 from flask import request
+from flask import session
 from flask_babel import format_number
 from flask_babel import gettext as _
 from flask_login import current_user
@@ -25,15 +26,19 @@ from .blueprint import bp
 from .forms import EmailConfirmationForm
 from .forms import get_login_form
 from .forms import LegalsAcceptanceForm
-from .forms import RegistrationForm
+from .forms import PasswordResetForm
+from .forms import RegisterLocalUserForm
+from .forms import RegisterOIDCUserForm
 from .forms import RequestPasswordResetForm
-from .forms import ResetPasswordForm
+from .models import Identity
 from .models import LocalIdentity
 from .models import User
 from .models import UserState
 from .providers import LDAPProvider
 from .providers import LocalProvider
 from .providers import ShibProvider
+from .utils import decode_email_confirmation_token
+from .utils import decode_password_reset_token
 from .utils import login_user
 from .utils import logout_user
 from kadi.ext.db import db
@@ -48,6 +53,7 @@ from kadi.lib.web import flash_success
 from kadi.lib.web import get_next_url
 from kadi.lib.web import html_error_response
 from kadi.lib.web import url_for
+from kadi.modules.accounts.providers.oidc import OIDCProvider
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
 from kadi.modules.groups.models import Group
@@ -70,24 +76,24 @@ def login():
     if current_user.is_authenticated:
         return redirect(url_for("main.index"))
 
-    providers = list(current_app.config["AUTH_PROVIDERS"])
+    auth_providers = list(current_app.config["AUTH_PROVIDERS"])
     forms = []
 
-    for provider in providers:
-        form = get_login_form(provider)
+    for auth_provider in auth_providers:
+        form = get_login_form(auth_provider)
         forms.append(form)
 
     return render_template(
         "accounts/login.html",
         title=_("Login"),
         forms=forms,
-        js_context={"providers": providers},
+        js_context={"auth_providers": auth_providers},
     )
 
 
 @bp.route("/login/<provider>", methods=["GET", "POST"])
 @limiter.limit("5/minute")
-@limiter.limit("50/minute", key_func=lambda: "login_global")
+@limiter.limit("50/minute", key_func=lambda: "login_with_provider")
 def login_with_provider(provider):
     """Page to log in with a specific authentication provider."""
     if (
@@ -97,23 +103,27 @@ def login_with_provider(provider):
         return redirect(url_for("main.index"))
 
     form = get_login_form(provider)
-    next_url = get_next_url()
 
     if provider == const.AUTH_PROVIDER_TYPE_LOCAL:
-        return _login_local(provider, form, next_url)
+        return _login_local(provider, form)
 
     if provider == const.AUTH_PROVIDER_TYPE_LDAP:
-        return _login_ldap(provider, form, next_url)
+        return _login_ldap(provider, form)
+
+    if provider == const.AUTH_PROVIDER_TYPE_OIDC:
+        return _login_oidc(provider, form)
 
     if provider == const.AUTH_PROVIDER_TYPE_SHIB:
-        return _login_shib(provider, form, next_url)
+        return _login_shib(provider, form)
 
     return html_error_response(404)
 
 
-def _login_local(provider, form, next_url):
+def _login_local(provider, form):
+    fallback_url = url_for("accounts.login", tab=provider)
+
     if request.method == "GET":
-        return redirect(url_for("accounts.login", tab=provider))
+        return redirect(fallback_url)
 
     if form.validate():
         user_info = LocalProvider.authenticate(
@@ -126,15 +136,17 @@ def _login_local(provider, form, next_url):
             login_user(identity)
             db.session.commit()
 
-            return redirect(next_url)
+            return redirect(get_next_url())
 
     flash_danger(_("Invalid credentials."))
-    return redirect(url_for("accounts.login", tab=provider))
+    return redirect(fallback_url)
 
 
-def _login_ldap(provider, form, next_url):
+def _login_ldap(provider, form):
+    fallback_url = url_for("accounts.login", tab=provider)
+
     if request.method == "GET":
-        return redirect(url_for("accounts.login", tab=provider))
+        return redirect(fallback_url)
 
     if form.validate():
         user_info = LDAPProvider.authenticate(
@@ -142,27 +154,39 @@ def _login_ldap(provider, form, next_url):
         )
 
         if user_info.is_authenticated:
-            ldap_info = user_info.data
+            ldap_data = user_info.data
             identity = LDAPProvider.register(
-                displayname=ldap_info.displayname,
-                username=ldap_info.username,
-                email=ldap_info.email,
+                displayname=ldap_data.displayname,
+                username=ldap_data.username,
+                email=ldap_data.email,
             )
 
             if identity:
                 login_user(identity)
                 db.session.commit()
 
-                return redirect(next_url)
+                return redirect(get_next_url())
 
             flash_danger(_("Error registering user."))
-            return redirect(url_for("accounts.login", tab=provider))
+            return redirect(fallback_url)
 
     flash_danger(_("Invalid credentials."))
-    return redirect(url_for("accounts.login", tab=provider))
+    return redirect(fallback_url)
 
 
-def _login_shib(provider, form, next_url):
+def _login_oidc(provider, form):
+    fallback_url = url_for("accounts.login", tab=provider)
+
+    if request.method == "GET":
+        return redirect(fallback_url)
+
+    if form.validate():
+        return OIDCProvider.initiate_login(form.oidc_provider.data)
+
+    return redirect(fallback_url)
+
+
+def _login_shib(provider, form):
     if request.method == "POST":
         if form.validate():
             target = url_for(
@@ -178,18 +202,18 @@ def _login_shib(provider, form, next_url):
             user_info = ShibProvider.authenticate()
 
             if user_info.is_authenticated:
-                shib_info = user_info.data
+                shib_data = user_info.data
                 identity = ShibProvider.register(
-                    displayname=shib_info.displayname,
-                    username=shib_info.username,
-                    email=shib_info.email,
+                    displayname=shib_data.displayname,
+                    username=shib_data.username,
+                    email=shib_data.email,
                 )
 
                 if identity:
                     login_user(identity)
                     db.session.commit()
 
-                    return redirect(next_url)
+                    return redirect(get_next_url())
 
                 flash_danger(_("Error registering user."))
 
@@ -200,10 +224,10 @@ def _login_shib(provider, form, next_url):
                 return render_template(
                     "accounts/shib_missing_attributes.html",
                     title=_("Login failed"),
-                    sp_entity_id=shib_meta.sp_entity_id,
-                    idp_entity_id=shib_meta.idp_entity_id,
-                    idp_displayname=shib_meta.idp_displayname,
-                    idp_support_contact=shib_meta.idp_support_contact,
+                    sp_entity_id=shib_meta["sp_entity_id"],
+                    idp_entity_id=shib_meta["idp_entity_id"],
+                    idp_displayname=shib_meta["idp_displayname"],
+                    idp_support_contact=shib_meta["idp_support_contact"],
                     required_attrs=required_attrs,
                     timestamp=utcnow().isoformat(),
                 )
@@ -216,6 +240,12 @@ def _login_shib(provider, form, next_url):
     return redirect(url_for("accounts.login", tab=provider))
 
 
+@bp.get("/logout")
+def logout():
+    """Endpoint to log a user out of the application."""
+    return redirect(logout_user())
+
+
 def _send_email_confirmation_mail(identity, email=None):
     if send_email_confirmation_mail(identity, email=email):
         flash_success(_("A confirmation email has been sent."))
@@ -223,22 +253,17 @@ def _send_email_confirmation_mail(identity, email=None):
         flash_danger(_("Could not send confirmation email."))
 
 
-@bp.get("/logout")
-def logout():
-    """Endpoint to log a user out of the application."""
-    redirect_url = logout_user()
-    return redirect(redirect_url)
-
-
 @bp.route("/register", methods=["GET", "POST"])
 @limiter.limit("3/minute", methods=["POST"])
-@limiter.limit("30/minute", methods=["POST"], key_func=lambda: "register_global")
-def register():
+@limiter.limit(
+    "30/minute", methods=["POST"], key_func=lambda: "local_provider_register"
+)
+def local_provider_register():
     """Page to register a new local user."""
-    if not LocalProvider.registration_allowed() or current_user.is_authenticated:
+    if not LocalProvider.allow_registration() or current_user.is_authenticated:
         return redirect(url_for("main.index"))
 
-    form = RegistrationForm()
+    form = RegisterLocalUserForm()
     enforce_legals = legals_acceptance_required()
 
     if not enforce_legals:
@@ -254,7 +279,7 @@ def register():
             )
 
             if identity:
-                if LocalProvider.email_confirmation_required():
+                if identity.needs_email_confirmation:
                     _send_email_confirmation_mail(identity)
 
                 if enforce_legals:
@@ -269,16 +294,154 @@ def register():
         flash_danger(_("Error registering user."))
 
     return render_template(
-        "accounts/register.html",
+        "accounts/register_local.html",
         title=_("Register"),
         form=form,
         enforce_legals=enforce_legals,
     )
 
 
+@bp.route("/oidc/authorize/<provider>")
+def oidc_provider_authorize(provider):
+    """Redirect endpoint to handle the OIDC authorization code."""
+    if current_user.is_authenticated:
+        return redirect(url_for("main.index"))
+
+    user_info = OIDCProvider.authenticate(provider=provider)
+
+    if user_info.is_authenticated:
+        oidc_data = user_info.data
+        identity = OIDCProvider.get_identity(
+            issuer=oidc_data.issuer, subject=oidc_data.subject
+        )
+
+        if identity:
+            login_user(identity)
+            db.session.commit()
+
+            return redirect(get_next_url())
+
+        # Store the user information in the session as a dictionary.
+        session[const.SESSION_KEY_OIDC_DATA] = oidc_data._asdict()
+        return redirect(url_for("accounts.oidc_provider_register"))
+
+    flash_danger(_("Error authenticating user."))
+    return redirect(url_for("accounts.login", tab=const.AUTH_PROVIDER_TYPE_OIDC))
+
+
+@bp.route("/oidc/register", methods=["GET", "POST"])
+def oidc_provider_register():
+    """Page to register a new OIDC user after authentication."""
+    if current_user.is_authenticated:
+        return redirect(url_for("main.index"))
+
+    oidc_data = session.get(const.SESSION_KEY_OIDC_DATA)
+
+    if oidc_data is None:
+        return redirect(url_for("accounts.login", tab=const.AUTH_PROVIDER_TYPE_OIDC))
+
+    form = RegisterOIDCUserForm(data=oidc_data)
+    enforce_legals = legals_acceptance_required()
+
+    if not enforce_legals:
+        del form.accept_legals
+
+    if request.method == "POST":
+        if form.validate():
+            email_confirmed = False
+
+            # Only confirm the email directly if it was provided (as confirmed) via OIDC
+            # and not changed by the user.
+            if oidc_data["email_confirmed"] and oidc_data["email"] == form.email.data:
+                email_confirmed = True
+
+            identity = OIDCProvider.register(
+                displayname=form.displayname.data,
+                username=form.username.data,
+                email=form.email.data,
+                email_confirmed=email_confirmed,
+                issuer=oidc_data["issuer"],
+                subject=oidc_data["subject"],
+            )
+
+            if identity:
+                if identity.needs_email_confirmation:
+                    _send_email_confirmation_mail(identity)
+
+                if enforce_legals:
+                    identity.user.accept_legals()
+
+                login_user(identity)
+                db.session.commit()
+
+                flash_success(_("Registration completed successfully."))
+                return redirect(get_next_url())
+
+        flash_danger(_("Error registering user."))
+
+    return render_template(
+        "accounts/register_oidc.html",
+        title=_("Register"),
+        form=form,
+        enforce_legals=enforce_legals,
+    )
+
+
+@bp.route("/confirm-email", methods=["GET", "POST"])
+@login_required
+def request_email_confirmation():
+    """Page to request confirmation for a user's email address."""
+    identity = current_user.identity
+
+    if not identity.needs_email_confirmation:
+        return redirect(url_for("main.index"))
+
+    email = identity.email
+    form = EmailConfirmationForm()
+
+    if form.validate_on_submit():
+        _send_email_confirmation_mail(identity, email=form.email.data or email)
+        return redirect(url_for("accounts.request_email_confirmation"))
+
+    return render_template(
+        "accounts/request_email_confirmation.html",
+        title=_("Email confirmation"),
+        form=form,
+        email=email,
+    )
+
+
+@bp.get("/confirm-email/<token>")
+@login_required
+def confirm_email(token):
+    """Page to confirm a user's email address.
+
+    The token to confirm the email address must be a JSON web token obtained via
+    :func:`request_email_confirmation`.
+    """
+    if current_user.identity.email_confirmed:
+        return redirect(url_for("main.index"))
+
+    payload = decode_email_confirmation_token(token)
+
+    if not payload:
+        flash_danger(_("Token invalid or expired."))
+        return redirect(url_for("main.index"))
+
+    identity = Identity.query.get(payload["id"])
+
+    if identity == current_user.identity and not identity.email_confirmed:
+        update_object(identity, email=payload["email"], email_confirmed=True)
+        db.session.commit()
+
+        flash_success(_("Email confirmed successfully."))
+
+    return redirect(url_for("main.index"))
+
+
 @bp.route("/reset-password", methods=["GET", "POST"])
 @limiter.limit("2/minute", methods=["POST"])
-@limiter.limit("20/minute", methods=["POST"], key_func=lambda: "pw_reset_global")
+@limiter.limit("20/minute", methods=["POST"], key_func=lambda: "request_password_reset")
 def request_password_reset():
     """Page to request a reset for a local user's password."""
     if not LocalProvider.is_registered() or current_user.is_authenticated:
@@ -312,13 +475,13 @@ def reset_password(token):
     if not LocalProvider.is_registered() or current_user.is_authenticated:
         return redirect(url_for("main.index"))
 
-    payload = LocalIdentity.decode_password_reset_token(token)
+    payload = decode_password_reset_token(token)
 
     if not payload:
         flash_danger(_("Token invalid or expired."))
         return redirect(url_for("main.index"))
 
-    form = ResetPasswordForm()
+    form = PasswordResetForm()
 
     if form.validate_on_submit():
         identity = LocalIdentity.query.get(payload["id"])
@@ -331,63 +494,6 @@ def reset_password(token):
     return render_template(
         "accounts/reset_password.html", title=_("Password reset"), form=form
     )
-
-
-@bp.route("/confirm-email", methods=["GET", "POST"])
-@login_required
-def request_email_confirmation():
-    """Page to request confirmation for a local user's email address."""
-    if (
-        not LocalProvider.is_registered()
-        or current_user.identity.type != const.AUTH_PROVIDER_TYPE_LOCAL
-        or not current_user.identity.needs_email_confirmation
-    ):
-        return redirect(url_for("main.index"))
-
-    identity = current_user.identity
-    email = identity.email
-
-    form = EmailConfirmationForm()
-
-    if form.validate_on_submit():
-        _send_email_confirmation_mail(identity, email=form.email.data or email)
-        return redirect(url_for("accounts.request_email_confirmation"))
-
-    return render_template(
-        "accounts/request_email_confirmation.html",
-        title=_("Email confirmation"),
-        form=form,
-        email=email,
-    )
-
-
-@bp.get("/confirm-email/<token>")
-def confirm_email(token):
-    """Page to confirm a local user's email address.
-
-    The token to confirm the email address must be a JSON web token obtained from
-    :func:`request_email_confirmation`.
-    """
-    if not LocalProvider.is_registered() or (
-        current_user.is_authenticated and current_user.identity.email_confirmed
-    ):
-        return redirect(url_for("main.index"))
-
-    payload = LocalIdentity.decode_email_confirmation_token(token)
-
-    if not payload:
-        flash_danger(_("Token invalid or expired."))
-        return redirect(url_for("main.index"))
-
-    identity = LocalIdentity.query.get(payload["id"])
-
-    if identity is not None and not identity.email_confirmed:
-        update_object(identity, email=payload["email"], email_confirmed=True)
-        db.session.commit()
-
-        flash_success(_("Email confirmed successfully."))
-
-    return redirect(url_for("main.index"))
 
 
 @bp.route("/accept-legals", methods=["GET", "POST"])

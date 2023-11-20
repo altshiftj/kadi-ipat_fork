@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-11-16 16:17+0100\n"
+"POT-Creation-Date: 2023-11-18 13:09+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -724,6 +724,9 @@ msgstr ""
 msgid "Enter or search for tags"
 msgstr ""
 
+msgid "Error authenticating user."
+msgstr ""
+
 msgid "Error changing password."
 msgstr ""
 
@@ -1121,6 +1124,9 @@ msgid "Login failed due to missing user attributes"
 msgstr ""
 
 msgid "Login with LDAP"
+msgstr ""
+
+msgid "Login with OpenID Connect"
 msgstr ""
 
 msgid "Login with Shibboleth"
@@ -1999,6 +2005,9 @@ msgid "This method of authentication allows logging in using existing accounts m
 msgstr ""
 
 msgid "This method of authentication allows logging in using existing accounts of a user's home institution via the Shibboleth authentication protocol. Each institution needs to be configured separately in Kadi4Mat by a system administrator. Note that some institution's Identity Providers may not release all required user attributes to Kadi4Mat by default. In this case, the administrator of the Shibboleth Identity Provider may need to be contacted."
+msgstr ""
+
+msgid "This method of authentication allows logging in using existing accounts of one or more web-based, third-party services via the OpenID Connect authentication protocol. Each service has to be configured separately in Kadi4Mat by a system administrator. When authenticating with one of these services for the first time, users have to consent to Kadi4Mat accessing their user data."
 msgstr ""
 
 msgid "This method of authentication uses separate accounts local to a specific Kadi4Mat instance. The credentials of each user consist of a unique username and a password. Depending on the configuration of an instance, registration of new accounts may be possible by individual users or only by system administrators."

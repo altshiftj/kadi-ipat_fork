@@ -19,12 +19,14 @@
   <password-field :field="{{ form.password }}"></password-field>
   <submit-field :field="{{ form.submit }}"></submit-field>
 
-  {% if registration_allowed() %}
-    <a class="btn btn-light" href="{{ url_for('accounts.register') }}">{% trans %}Register{% endtrans %}</a>
+  {% if allow_registration() %}
+    <a class="btn btn-light" href="{{ url_for('accounts.local_provider_register') }}">
+      {% trans %}Register{% endtrans %}
+    </a>
   {% endif %}
-  <hr>
-  {% trans %}Forgot your password?{% endtrans %}
-  <a href="{{ url_for('accounts.request_password_reset') }}">
-    <strong>{% trans %}Click here to reset it.{% endtrans %}</strong>
-  </a>
 </submission-form>
+<hr>
+{% trans %}Forgot your password?{% endtrans %}
+<a href="{{ url_for('accounts.request_password_reset') }}">
+  <strong>{% trans %}Click here to reset it.{% endtrans %}</strong>
+</a>

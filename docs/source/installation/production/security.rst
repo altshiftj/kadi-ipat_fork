@@ -24,7 +24,8 @@ While absolute security can never be guaranteed, |kadi| itself already offers va
 features to aid with ensuring a secure environment, independent of installation or
 deployment method. These currently include:
 
-* Support of various established authentication mechanisms
+* Support of established authentication mechanisms such as LDAP, OpenID Connect and
+  Shibboleth
 * Secure storage of passwords (scrypt) for local accounts
 * Fine-grained access permissions on a per-resource basis
 * Token-based API authorization using personal access tokens (PATs) or OAuth 2.0

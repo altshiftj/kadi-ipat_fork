@@ -37,8 +37,8 @@
 <submission-form>
   {{ render_csrf() }}
 
-  <text-field :field="{{ new_user_form.displayname }}"></text-field>
-  <text-field :field="{{ new_user_form.username }}"></text-field>
-  <text-field :field="{{ new_user_form.email }}"></text-field>
-  <submit-field :field="{{ new_user_form.submit }}"></submit-field>
+  <text-field :field="{{ register_user_form.displayname }}"></text-field>
+  <text-field :field="{{ register_user_form.username }}"></text-field>
+  <text-field :field="{{ register_user_form.email }}"></text-field>
+  <submit-field :field="{{ register_user_form.submit }}"></submit-field>
 </submission-form>

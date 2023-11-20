@@ -27,6 +27,9 @@ Accounts
 .. automodule:: kadi.modules.accounts.providers.local
     :members:
 
+.. automodule:: kadi.modules.accounts.providers.oidc
+    :members:
+
 .. automodule:: kadi.modules.accounts.providers.shib
     :members:
 

@@ -25,6 +25,7 @@ from .providers import ShibProvider
 from .schemas import UserSchema
 from kadi.ext.db import db
 from kadi.lib.db import escape_like
+from kadi.lib.security import decode_jwt
 from kadi.lib.storage.misc import delete_thumbnail
 from kadi.lib.storage.misc import save_as_thumbnail
 from kadi.lib.utils import compact_json
@@ -110,6 +111,33 @@ def json_user(user):
     """
     json_data = UserSchema(_internal=True).dump(user)
     return compact_json(json_data, ensure_ascii=True, sort_keys=False)
+
+
+def _decode_token(token, token_type):
+    payload = decode_jwt(token)
+
+    if payload is None or payload.get("type") != token_type:
+        return None
+
+    return payload
+
+
+def decode_email_confirmation_token(token):
+    """Decode the given JSON web token used for email confirmation.
+
+    :param token: The token to decode.
+    :return: The token's decoded payload or ``None`` if the token is invalid or expired.
+    """
+    return _decode_token(token, const.JWT_TYPE_EMAIL_CONFIRMATION)
+
+
+def decode_password_reset_token(token):
+    """Decode the given JSON web token used for password resets.
+
+    :param token: The token to decode.
+    :return: The token's decoded payload or ``None`` if the token is invalid or expired.
+    """
+    return _decode_token(token, const.JWT_TYPE_PASSWORD_RESET)
 
 
 def get_filtered_user_ids(filter_term):
