@@ -58,6 +58,7 @@
       {% if config['EXPERIMENTAL_FEATURES'] %}
         <template #dashboard-head>
           <i class="fa-solid fa-chart-line"></i> {% trans %}Dashboard{% endtrans %}
+          <span class="badge badge-primary badge-mt-minus ml-1">Beta</span>
         </template>
         <template #dashboard-body>
           {% include "records/snippets/view_dashboard.html" %}

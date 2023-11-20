@@ -5,6 +5,7 @@
 **Additions**
 
 * Added a generic OpenID Connect authentication provider.
+* Added a small visual indicator to the GUI for experimental features.
 
 **Changes**
 

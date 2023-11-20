@@ -32,7 +32,10 @@
       {% snippet "snippets/navbar_item.html", url=url_for("groups.groups"), title=_("Groups"), key="G" %}
 
       {% if config["WORKFLOW_FEATURES"] %}
-        {% snippet "snippets/navbar_item.html", url=url_for("workflows.workflows"), title=_("Workflows") %}
+        {% snippet "snippets/navbar_item.html",
+                   url=url_for("workflows.workflows"),
+                   title=_("Workflows"),
+                   is_beta=True %}
       {% endif %}
     {% endif %}
   </ul>

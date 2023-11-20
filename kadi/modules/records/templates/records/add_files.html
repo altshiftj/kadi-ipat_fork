@@ -52,6 +52,7 @@
       {% if config['WORKFLOW_FEATURES'] %}
         <template #workflow-head>
           Create workflow
+          <span class="badge badge-primary badge-mt-minus ml-1">Beta</span>
         </template>
         <template #workflow-body>
           {% include "records/snippets/upload_workflow.html" %}
