@@ -88,7 +88,7 @@ Kadi CLI after installing and configuring |kadi| successfully:
 .. code-block:: bash
 
     sudo su - kadi    # Switch to the kadi user (in production environments)
-    kadi users create # Interactively create a new user
+    kadi users create # Create a new local user (either interactively or by providing suitable parameters)
 
 .. tip::
     If local authentication is enabled, :ref:`sysadmins

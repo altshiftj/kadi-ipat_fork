@@ -12,6 +12,8 @@
   resources for easier navigation. All additional information and filter
   functionality has been moved to the existing "Links" tab instead.
 * Added support for Python 3.12.
+* Added additional parameters to the `kadi users create` command to facilitate
+  automatic user creation.
 
 ## 0.42.0 (2023-10-24)
 

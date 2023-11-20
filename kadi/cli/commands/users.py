@@ -33,19 +33,36 @@ def users():
 
 
 @users.command()
-def create():
+@click.option("-d", "--displayname", help="The display name of the user.")
+@click.option("-u", "--username", help="The unique username of the user.")
+@click.option("-e", "--email", help="The email address of the user.")
+@click.option(
+    "-y",
+    "--yes",
+    "force",
+    is_flag=True,
+    help="Automatically accept the confirmation prompt to create the user.",
+)
+def create(displayname, username, email, force):
     """Create a new local user."""
     if not LocalProvider.is_registered():
         echo_danger("The local provider is not registered in the application.")
         sys.exit(1)
 
+    is_interactive = displayname is None or username is None or email is None
+
     displayname_field = "displayname"
     username_field = "username"
     email_field = "email"
 
-    username = click.prompt(username_field.capitalize())
-    displayname = click.prompt(displayname_field.capitalize(), default=username)
-    email = click.prompt(email_field.capitalize())
+    if username is None:
+        username = click.prompt(username_field.capitalize())
+
+    if displayname is None:
+        displayname = click.prompt(displayname_field.capitalize(), default=username)
+
+    if email is None:
+        email = click.prompt(email_field.capitalize())
 
     form = CreateLocalUserForm(
         meta={"csrf": False},
@@ -63,11 +80,15 @@ def create():
 
         sys.exit(1)
 
-    echo(f"\n{displayname_field.capitalize():12s}{form.displayname.data}")
-    echo(f"{username_field.capitalize():12s}{form.username.data}")
-    echo(f"{email_field.capitalize():12s}{form.email.data}")
+    if not force:
+        if is_interactive:
+            echo()
 
-    if click.confirm("Do you want to create this user?"):
+        echo(f"{displayname_field.capitalize():12s}{form.displayname.data}")
+        echo(f"{username_field.capitalize():12s}{form.username.data}")
+        echo(f"{email_field.capitalize():12s}{form.email.data}")
+
+    if force or click.confirm("Do you want to create this user?"):
         password = random_alnum()
         identity = LocalProvider.register(
             displayname=form.displayname.data,
@@ -76,11 +97,15 @@ def create():
             password=password,
         )
 
+        if not force or is_interactive:
+            echo()
+
         if identity is not None:
-            echo_success(f"User with ID {identity.user.id} created successfully.\n")
+            echo_success(f"User with ID {identity.user.id} created successfully.")
             echo(f"Initial user password: {password}")
         else:
             echo_danger("Error creating user.")
+            sys.exit(1)
 
 
 def _get_user_by_id(user_id):
