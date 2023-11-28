@@ -1,5 +1,11 @@
 # Release history
 
+## 0.44.0 (Unreleased)
+
+**Fixes**
+
+* Fixed the OpenID Connect authentication not working in some cases.
+
 ## 0.43.0 (2023-11-27)
 
 **Additions**

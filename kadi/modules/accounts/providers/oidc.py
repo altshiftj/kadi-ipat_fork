@@ -124,8 +124,7 @@ class OIDCProvider(BaseProvider):
         try:
             client = get_oidc_client(provider)
         except AttributeError:
-            # Attempt to register the client if not done yet, as there is no central
-            # place where all clients are registered initially.
+            # Attempt to register the client if not done yet.
             client = cls._register_oidc_client(provider)
 
         if client is None:
@@ -158,14 +157,17 @@ class OIDCProvider(BaseProvider):
         if not cls.is_registered():
             return cls.UserInfo(False)
 
-        config = cls.get_config()
-        provider_config = find_dict_in_list(config["providers"], "name", provider)
+        try:
+            client = get_oidc_client(provider)
+        except AttributeError:
+            # Attempt to register the client if not done yet.
+            client = cls._register_oidc_client(provider)
 
-        if not provider_config:
+        if client is None:
             return cls.UserInfo(False)
 
         try:
-            token_data = get_oidc_client(provider).authorize_access_token()
+            token_data = client.authorize_access_token()
             id_token = token_data["userinfo"]
         except Exception as e:
             current_app.logger.exception(e)
