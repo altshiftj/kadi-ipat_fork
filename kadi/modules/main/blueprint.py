@@ -13,17 +13,14 @@
 # limitations under the License.
 from flask import Blueprint
 from flask import current_app
-from flask import request
 from flask_limiter.errors import RateLimitExceeded
 from flask_login import current_user
 from flask_wtf.csrf import CSRFError
 from werkzeug.exceptions import HTTPException
 
-import kadi.lib.constants as const
 from kadi.ext.talisman import talisman
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import is_api_request
-from kadi.lib.web import get_locale
 from kadi.lib.web import html_error_response
 
 
@@ -60,29 +57,6 @@ def _app_errorhandler(e):
         response = html_error_response(e.code, description=description)
 
     talisman._set_response_headers(response)
-    return response
-
-
-@bp.after_app_request
-def _after_app_request(response):
-    locale = get_locale()
-
-    locale_cookie_name = current_app.config["LOCALE_COOKIE_NAME"]
-    locale_cookie = request.cookies.get(locale_cookie_name)
-
-    if (
-        locale != locale_cookie
-        and not is_api_request()
-        and request.endpoint != "static"
-    ):
-        response.set_cookie(
-            locale_cookie_name,
-            value=locale,
-            max_age=365 * const.ONE_DAY,
-            samesite="Lax",
-            secure=current_app.config["LOCALE_COOKIE_SECURE"],
-        )
-
     return response
 
 

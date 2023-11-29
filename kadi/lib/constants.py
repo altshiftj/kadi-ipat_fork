@@ -146,9 +146,6 @@ LOCALES = {
 # The default locale.
 LOCALE_DEFAULT = "en"
 
-# The name of the query parameter for selecting the current locale.
-LOCALE_PARAM_NAME = "locale"
-
 
 # Default MIME type for unspecified binary files.
 MIMETYPE_BINARY = "application/octet-stream"

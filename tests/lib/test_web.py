@@ -37,24 +37,25 @@ def test_get_locale(client):
     """Test if determining the locale works correctly."""
     new_locale = "de"
     default_locale = const.LOCALE_DEFAULT
+    cookie_name = current_app.config["LOCALE_COOKIE_NAME"]
 
     with client:
-        # Outside a request context.
+        # Outside of a request context.
         assert get_locale() == default_locale
 
         client.get(url_for("main.index"))
         assert get_locale() == default_locale
 
-        # Using the request argument.
-        client.get(url_for("main.index", locale=new_locale))
-        assert get_locale() == new_locale
+        # Using a cookie with a valid locale.
+        client.set_cookie(cookie_name, new_locale)
 
-        # Using the cookie.
         client.get(url_for("main.index"))
         assert get_locale() == new_locale
 
-        # Using the default locale as fallback for an invalid value.
-        client.get(url_for("main.index", locale="invalid"))
+        # Using a cookie with an invalid locale.
+        client.set_cookie(cookie_name, "test")
+
+        client.get(url_for("main.index"))
         assert get_locale() == default_locale
 
 

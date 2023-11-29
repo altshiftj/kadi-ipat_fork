@@ -22,7 +22,7 @@
         </div>
         <div class="col-lg-3 mt-2 mt-lg-0 d-lg-flex justify-content-end">
           <div>
-            <button type="button" class="btn btn-sm btn-primary" @click="switchLanguage">Yes</button>
+            <button type="button" class="btn btn-sm btn-primary" @click="acceptPrompt">Yes</button>
             <button type="button" class="btn btn-sm btn-light" @click="dismissPrompt">No</button>
           </div>
         </div>
@@ -32,7 +32,11 @@
 </template>
 
 <script>
+import Cookies from 'js-cookie';
+import localeCookieMixin from 'scripts/components/mixins/locale-cookie-mixin';
+
 export default {
+  mixins: [localeCookieMixin],
   data() {
     return {
       storageKey: 'hide_lang_prompt',
@@ -43,17 +47,20 @@ export default {
     preferredLocale: String,
   },
   methods: {
-    switchLanguage() {
+    acceptPrompt() {
       this.dismissPrompt();
-      window.location.href = `?locale=${this.preferredLocale}`;
+      this.switchLocale(this.preferredLocale);
     },
     dismissPrompt() {
-      window.localStorage.setItem(this.storageKey, 'true');
       this.showLangPrompt = false;
+      window.localStorage.setItem(this.storageKey, 'true');
     },
   },
   mounted() {
-    if (this.preferredLocale !== kadi.globals.locale && window.localStorage.getItem(this.storageKey) === null) {
+    const hasLocaleCookie = Boolean(Cookies.get(this.cookieName));
+    const promptDismissed = Boolean(window.localStorage.getItem(this.storageKey));
+
+    if (!hasLocaleCookie && !promptDismissed && this.preferredLocale !== kadi.globals.locale) {
       this.showLangPrompt = true;
     }
   },

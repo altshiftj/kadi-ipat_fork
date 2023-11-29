@@ -15,7 +15,11 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <language-prompt class="mb-4" preferred-locale="{{ preferred_locale }}"></language-prompt>
+  <language-prompt class="mb-4"
+                   preferred-locale="{{ preferred_locale }}"
+                   cookie-name="{{ config['LOCALE_COOKIE_NAME'] }}"
+                   :cookie-secure="{{ config['LOCALE_COOKIE_SECURE'] | tojson_escaped }}">
+  </language-prompt>
   <div class="card bg-primary text-white">
     <div class="row align-items-center">
       <div class="col-lg-7 d-none d-lg-block">

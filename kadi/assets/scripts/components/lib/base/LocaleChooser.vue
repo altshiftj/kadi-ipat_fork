@@ -34,16 +34,12 @@
 </template>
 
 <script>
+import localeCookieMixin from 'scripts/components/mixins/locale-cookie-mixin';
+
 export default {
+  mixins: [localeCookieMixin],
   props: {
-    param: String,
     locales: Object,
-  },
-  methods: {
-    switchLocale(locale) {
-      const url = kadi.utils.setSearchParam(this.param, locale);
-      window.location.href = url;
-    },
   },
 };
 </script>

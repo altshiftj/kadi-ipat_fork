@@ -12,9 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import pytest
-from flask import current_app
 
-import kadi.lib.constants as const
 from kadi.lib.web import url_for
 from tests.utils import check_api_response
 from tests.utils import check_view_response
@@ -73,30 +71,3 @@ def test_app_errorhandler_views(endpoint, method, client):
     assert response.location == url_for("accounts.login")
     # Check for any of the Flask-talisman headers.
     assert "Content-Security-Policy" in response.headers
-
-
-def test_after_app_request_locale_cookie(client):
-    """Test if the locale cookie is set correctly."""
-    locale_cookie_name = current_app.config["LOCALE_COOKIE_NAME"]
-
-    for locale in const.LOCALES:
-        # Set the initial locale cookie.
-        client.get("/")
-        cookie = client.get_cookie(locale_cookie_name)
-
-        assert cookie
-        assert cookie.value == const.LOCALE_DEFAULT
-
-        # Set the locale cookie using the request argument.
-        client.get(f"/?locale={locale}")
-        cookie = client.get_cookie(locale_cookie_name)
-
-        assert cookie
-        assert cookie.value == locale
-
-        # Set the previous locale cookie.
-        client.get("/")
-        cookie = client.get_cookie(locale_cookie_name)
-
-        assert cookie
-        assert cookie.value == locale

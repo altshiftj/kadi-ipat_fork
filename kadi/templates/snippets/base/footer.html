@@ -43,7 +43,8 @@
 
   <hr class="d-block d-lg-none my-2">
   <locale-chooser id="base-locale-chooser"
-                  param="{{ const.LOCALE_PARAM_NAME }}"
+                  cookie-name="{{ config['LOCALE_COOKIE_NAME'] }}"
+                  :cookie-secure="{{ config['LOCALE_COOKIE_SECURE'] | tojson_escaped }}"
                   :locales="{{ const.LOCALES | tojson_escaped }}">
   </locale-chooser>
 </div>
