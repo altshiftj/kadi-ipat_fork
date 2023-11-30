@@ -268,10 +268,10 @@ such an integration as well as the configuration values that need to be provided
 on the respective provider. The most important settings usually include:
 
 * **Redirect URI:** Specifying an URI that a provider can redirect to after users
-  authenticate is a required part of the OIDC/OAuth2 flow. For |kadi|, this URI needs
-  to be of the form ``https://<base_url>/oidc/authorize/<provider_name>``. The
+  authenticate is a required part of the OIDC/OAuth2 flow. For |kadi|, this URI needs to
+  be of the form ``https://<base_url>/oidc/authorize/<provider_name>``. The
   ``<base_url>`` is the base URL of the |kadi| instance, while the ``<provider_name>``
-  corresponds to the configured ``name`` of the respective provider.
+  corresponds to the configured ``"name"`` of the respective provider.
 * **Client type:** Some providers distinguish between different types of clients,
   depending on whether they can keep a client secret safe. As this is the case for
   |kadi|, it should be added as a *confidential* application, if applicable, which

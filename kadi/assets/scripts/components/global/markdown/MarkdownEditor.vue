@@ -896,7 +896,7 @@ export default {
           e.preventDefault();
           this.redo();
           break;
-        default: // Do nothing.
+        default:
         }
       }
     },

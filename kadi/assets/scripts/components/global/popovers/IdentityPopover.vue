@@ -15,7 +15,7 @@
 <template>
   <!-- Prevent newlines from getting rendered as space. -->
   <span><!--
- --><popover-toggle trigger="hover" toggle-class="" placement="bottom"><!--
+ --><popover-toggle trigger="hover" toggle-class="" placement="top"><!--
    --><template #toggle><!--
      --><a :href="user._links.view"
            :target="openInNewTab ? '_blank' : false"

@@ -38,6 +38,7 @@ export default {
   },
   mounted() {
     $(this.$refs.tooltip).tooltip({
+      boundary: 'window',
       container: this.container,
       placement: this.placement,
       title: this.title,

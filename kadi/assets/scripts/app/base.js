@@ -104,7 +104,7 @@ if (kadi.globals.user_active) {
 
   // Vue instance for the quick search in the navigation bar.
   new Vue({el: '#base-quick-search', components: {QuickSearch}});
-  // Vue instance for the help item the navigation bar.
+  // Vue instance for the help item in the navigation bar.
   new Vue({el: '#base-help-item', components: {HelpItem}});
 
   // Vue instance for handling notifications.

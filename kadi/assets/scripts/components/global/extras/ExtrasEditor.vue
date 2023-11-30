@@ -280,7 +280,7 @@ export default {
           this.showTree = !this.showTree;
           this.$refs.editor.focus();
           break;
-        default: // Do nothing.
+        default:
         }
       }
     },

@@ -31,9 +31,13 @@
   </div>
 </template>
 
-<style>
+<style scoped>
 .notification-body {
   overflow-wrap: break-word;
+}
+
+.toast {
+  box-shadow: none;
 }
 </style>
 

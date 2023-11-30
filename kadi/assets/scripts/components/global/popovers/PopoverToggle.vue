@@ -23,12 +23,7 @@
  --></span><!--
  --><span class="d-none" ref="popoverTitle"><!--
    --><slot name="title"><!--
-     --><span class="d-flex justify-content-between align-items-center" v-if="title || trigger === 'click'"><!--
-       --><strong>{{ title }}</strong><!--
-       --><button type="button" :id="closePopoverId" class="btn btn-link text-muted p-0" v-if="trigger === 'click'"><!--
-         --><i class="fa-solid fa-xmark"></i><!--
-       --></button><!--
-     --></span><!--
+     --><strong v-if="title">{{ title }}</strong><!--
    --></slot><!--
  --></span><!--
 --></span>
@@ -51,15 +46,11 @@ export default {
     },
     placement: {
       type: String,
-      default: 'right',
+      default: 'auto',
     },
     trigger: {
       type: String,
       default: 'focus',
-    },
-    closePopoverId: {
-      type: String,
-      default: 'close-popover',
     },
     container: {
       type: String,
@@ -79,10 +70,6 @@ export default {
     }).on('inserted.bs.popover', function() {
       $($(this).data('bs.popover').getTipElement()).css('width', vm.width);
     });
-
-    if (vm.trigger === 'click') {
-      $(document).on('click', `#${vm.closePopoverId}`, () => $(vm.$refs.toggle).popover('hide'));
-    }
   },
   beforeDestroy() {
     $(this.$refs.toggle).popover('dispose');

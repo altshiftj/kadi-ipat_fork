@@ -36,9 +36,20 @@
         {% elif key == "record_links" %}
           {% for link in value %}
             <span class="badge badge-light border border-muted font-weight-normal">
-              {% if link["direction"] == "out" %}-{% else %}&lt;-{% endif %}
+              {% if link["direction"] == "out" %}
+                <i class="fa-solid fa-minus"></i>
+              {% else %}
+                <i class="fa-solid fa-arrow-left"></i>
+              {% endif %}
+
               {{ link["name"] | truncate(50) }}
-              {% if link["direction"] == "out" %}-&gt;{% else %}-{% endif %}
+
+              {% if link["direction"] == "out" %}
+                <i class="fa-solid fa-arrow-right mr-1"></i>
+              {% else %}
+                <i class="fa-solid fa-minus mr-1"></i>
+              {% endif %}
+
               Record ID: {{ link["record"] }}
             </span>
           {% endfor %}

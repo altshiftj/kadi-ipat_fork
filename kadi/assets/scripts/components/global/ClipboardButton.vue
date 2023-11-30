@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <button type="button" class="btn" @click="copy" ref="trigger">
+  <button type="button" class="btn btn-light" @click="copy" ref="trigger">
     <slot>
       <i class="fa-solid fa-copy"></i>
     </slot>

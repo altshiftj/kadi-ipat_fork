@@ -367,6 +367,12 @@ pre {
   color: #212529 !important;
 }
 
+.tooltip-inner {
+  max-width: 350px;
+  text-align: start;
+  white-space: pre-wrap;
+}
+
 .vh-75 {
   height: 75vh !important;
 }

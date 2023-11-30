@@ -20,7 +20,6 @@
           <popover-toggle class="w-100"
                           toggle-class="btn btn-sm btn-block btn-light text-muted"
                           width="400px"
-                          placement="bottom"
                           v-if="index === 0">
             <template #toggle>
               <i class="fa-regular fa-circle-question"></i> {{ $t('Help') }}
