@@ -14,7 +14,7 @@
 
 <template>
   <div class="form-group">
-    <div class="row d-flex align-items-end">
+    <div class="row align-items-end">
       <div class="col-sm-6">
         <label class="form-control-label">{{ field.label }}</label>
       </div>

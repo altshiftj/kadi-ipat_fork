@@ -63,7 +63,7 @@
       <!-- Controls-->
       <div class="column" v-if="node.controls.size > 0">
         <div class="control" v-for="control in controls()" :key="control.key">
-          <div class="form-row d-flex align-items-center" v-if="control.title">
+          <div class="form-row align-items-center" v-if="control.title">
             <div class="col-auto title" :title="control.title">
               <span class="ws-normal">{{ control.title }}</span>
             </div>

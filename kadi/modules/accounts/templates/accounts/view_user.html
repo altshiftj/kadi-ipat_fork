@@ -120,7 +120,7 @@
           {% for identity in user.identities.order_by("created_at") %}
             {% if identity != user.identity %}
               <li class="list-group-item py-2">
-                <div class="row d-flex align-items-center">
+                <div class="row align-items-center">
                   <div class="col-md-4 mb-2 mb-md-0">@{{ identity.username }}</div>
                   <div class="{% if email_visible %}
                                 col-md-4 mb-2 mb-md-0

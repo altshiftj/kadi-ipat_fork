@@ -15,7 +15,7 @@
 <template>
   <div>
     <div class="form-group">
-      <div class="row d-flex align-items-end">
+      <div class="row align-items-end">
         <div class="col-sm-6">
           <label class="form-control-label">{{ field.label }}</label>
         </div>
@@ -33,7 +33,7 @@
           <div v-for="(link, index) in links" :key="link.id">
             <div class="card bg-light mb-1" v-if="showPreview">
               <div class="card-body py-1 px-2">
-                <div class="row d-flex align-items-center">
+                <div class="row align-items-center">
                   <div class="col-md-4">
                     <small>
                       <span v-if="currentRecordIdentifier">@{{ currentRecordIdentifier | truncate(25) }}</span>

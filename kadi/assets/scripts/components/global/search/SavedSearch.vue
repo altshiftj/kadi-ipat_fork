@@ -15,7 +15,7 @@
 <template>
   <div class="card bg-light">
     <div class="card-header py-2" v-if="currentSearch">
-      <div class="form-row d-flex align-items-center" v-if="!editing">
+      <div class="form-row align-items-center" v-if="!editing">
         <div class="col-8">
           <tooltip-item class="mr-1" :title="$t('Unsaved changes')" v-if="unsavedChanges">
             <i class="fa-solid fa-triangle-exclamation"></i>

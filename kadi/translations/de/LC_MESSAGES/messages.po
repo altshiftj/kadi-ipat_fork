@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-11-18 13:09+0100\n"
+"POT-Creation-Date: 2023-11-30 11:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -120,9 +120,6 @@ msgstr "Kontotyp:"
 
 msgid "Active"
 msgstr "Aktiv"
-
-msgid "Active only"
-msgstr "Nur Aktive"
 
 msgid "Add files"
 msgstr "Dateien hinzufügen"
@@ -1778,6 +1775,9 @@ msgstr "Einstellungen"
 msgid "Shift"
 msgstr "Umschalt"
 
+msgid "Show active users only"
+msgstr "Nur aktive Benutzer anzeigen"
+
 msgid "Show broadcast message publicly"
 msgstr "Broadcast-Nachricht öffentlich anzeigen"
 
@@ -1786,6 +1786,9 @@ msgstr "E-Mail-Adresse im Profil anzeigen"
 
 msgid "Show link overview"
 msgstr "Link-Übersicht anzeigen"
+
+msgid "Show sysadmins only"
+msgstr "Nur Sysadmins anzeigen"
 
 msgid "Show the broadcast message to unauthenticated users as well."
 msgstr "Die Broadcast-Nachricht auch nicht authentifizierten Benutzern anzeigen."
@@ -1849,9 +1852,6 @@ msgstr "Unterstützt Wildcards (z. B. *@*.example.edu)."
 
 msgid "Sysadmin"
 msgstr "Sysadmin"
-
-msgid "Sysadmins only"
-msgstr "Nur Sysadmins"
 
 msgid "System information"
 msgstr "Systeminformationen"
@@ -2137,9 +2137,6 @@ msgstr "Dateien hochladen"
 
 msgid "Usage statistics"
 msgstr "Nutzungsstatistiken"
-
-msgid "User"
-msgstr "Benutzer"
 
 msgid "User created successfully."
 msgstr "Benutzer erfolgreich erstellt."
