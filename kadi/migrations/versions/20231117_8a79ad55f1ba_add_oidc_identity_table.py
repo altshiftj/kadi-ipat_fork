@@ -52,3 +52,11 @@ def downgrade():
         batch_op.drop_index(batch_op.f("ix_oidc_identity_username"))
 
     op.drop_table("oidc_identity")
+
+    # Delete all associated base identities as well.
+    op.execute(
+        """
+        DELETE FROM identity
+        WHERE type='oidc'
+        """
+    )

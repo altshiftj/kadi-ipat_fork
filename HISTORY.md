@@ -7,6 +7,11 @@
 * Updated the sysadmin user management page to include additional user
   information.
 
+**Fixes**
+
+* Fixed the latest migration script preventing a database downgrade or reset in
+  some cases.
+
 ## 0.43.1 (2023-11-28)
 
 **Fixes**
