@@ -2,6 +2,12 @@
 
 ## 0.44.0 (Unreleased)
 
+**Additions**
+
+* Added functionality to specify descriptions for individual generic record
+  metadata entries via the GUI and API.
+* Added a simple mode to the generic record metadata editor.
+
 **Changes**
 
 * Updated the sysadmin user management page to include additional user

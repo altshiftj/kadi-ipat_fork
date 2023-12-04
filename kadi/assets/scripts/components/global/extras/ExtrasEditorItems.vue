@@ -19,7 +19,7 @@
                      scroll-sensitivity="100"
                      scroll-speed="15"
                      :list="extras"
-                     :group="{name: 'extras'}"
+                     :group="editingMode ? 'extras' : draggableGroup"
                      :force-fallback="true"
                      :empty-insert-threshold="35"
                      @start="startDrag"
@@ -27,11 +27,12 @@
         <div v-for="(extra, index) in extras" :key="extra.id">
           <extras-editor-item :extra="extra"
                               :index="index"
-                              :show-validation="showValidation"
                               :template-endpoint="templateEndpoint"
                               :enable-term-search="enableTermSearch"
+                              :editing-mode="editingMode"
                               :nested-type="nestedType"
                               :depth="depth"
+                              :class="index < extras.length - 1 ? 'mb-3' : 'mb-2'"
                               @add-extra="addExtra(null, index, true)"
                               @remove-extra="removeExtra(extra)"
                               @duplicate-extra="duplicateExtra(extra)"
@@ -42,16 +43,17 @@
         </div>
       </vue-draggable>
     </div>
-    <div class="form-row align-items-center mr-0">
-      <div class="col-xl-3">
+    <div class="form-row align-items-center">
+      <div class="col-md-3">
         <button type="button"
-                class="btn btn-sm btn-link text-primary p-0"
+                class="btn btn-sm btn-link text-primary p-0 mt-2"
                 tabindex="-1"
-                @click="addExtra(null, null, true)">
+                @click="addExtra(null, null, true)"
+                v-if="editingMode || nestedType === 'list'">
           <i class="fa-solid fa-plus mr-1"></i> {{ $t('Add extra') }}
         </button>
       </div>
-      <div class="col-xl-9">
+      <div class="col-md-9">
         <slot></slot>
       </div>
     </div>
@@ -66,11 +68,19 @@ export default {
   components: {
     VueDraggable,
   },
+  data() {
+    return {
+      draggableGroup: kadi.utils.randomAlnum(),
+    };
+  },
   props: {
     extras: Array,
-    showValidation: Boolean,
     templateEndpoint: String,
     enableTermSearch: Boolean,
+    editingMode: {
+      type: Boolean,
+      default: true,
+    },
     // Can also be used to detect whether we are in a nested context at all.
     nestedType: {
       type: String,
@@ -87,26 +97,27 @@ export default {
         // To prevent issues when reordering extras, using undo/redo, etc.
         id: kadi.utils.randomAlnum(),
         isDragging: false,
-        editTerm: false,
+        editDetails: false,
         editValidation: false,
         type: {value: 'str', errors: []},
         key: {value: null, errors: []},
         value: {value: null, errors: []},
         unit: {value: null, errors: []},
+        description: {value: null, errors: []},
         term: {value: null, errors: []},
         validation: {value: null, errors: []},
       };
 
       // Always perform a deep copy if an extra is to be copied.
       if (extraToCopy) {
-        extra.editTerm = extraToCopy.editTerm || false;
+        extra.editDetails = extraToCopy.editDetails || false;
         extra.editValidation = extraToCopy.editValidation || false;
 
         // Assume the extra is formatted as formdata if the type (which should always exist) is an object.
         const isFormdata = kadi.utils.isObject(extraToCopy.type);
 
         // Copy all properties completely except for the value, since it might be nested.
-        for (const prop of ['type', 'key', 'value', 'unit', 'term', 'validation']) {
+        for (const prop of ['type', 'key', 'value', 'unit', 'description', 'term', 'validation']) {
           if (extraToCopy[prop]) {
             if (prop !== 'value') {
               const value = isFormdata ? extraToCopy[prop].value : extraToCopy[prop];
@@ -184,8 +195,17 @@ export default {
     },
     focusExtra(extra) {
       this.$nextTick(() => {
-        extra.input.focus();
-        kadi.utils.scrollIntoView(extra.input);
+        // Try to focus the key input first and fallback to the respective value input.
+        let input = document.getElementsByClassName(`key-input-${extra.id}`)[0];
+
+        if (!input || input.readOnly) {
+          input = document.getElementsByClassName(`value-input-${extra.id}`)[0];
+        }
+
+        if (input) {
+          input.focus();
+          kadi.utils.scrollIntoView(input);
+        }
       });
     },
     initNestedValue(extra, templateEndpoint = null) {
@@ -194,6 +214,7 @@ export default {
       } else {
         this.loadTemplate(templateEndpoint).then((extras) => {
           const newExtras = [];
+
           for (const _extra of extras) {
             newExtras.push(this.newExtra(_extra));
           }

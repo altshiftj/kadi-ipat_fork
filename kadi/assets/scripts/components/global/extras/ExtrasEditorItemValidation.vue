@@ -66,7 +66,7 @@
         <div class="col-md-10">
           <div class="d-flex justify-content-between">
             <div class="input-group input-group-sm mr-1">
-              <div class="input-group-prepend cursor-default">
+              <div class="input-group-prepend">
                 <span class="input-group-text">&ge;</span>
               </div>
               <input class="form-control"
@@ -74,7 +74,7 @@
                      @change="changeRange('min', $event.target.value)">
             </div>
             <div class="input-group input-group-sm ml-1">
-              <div class="input-group-prepend cursor-default">
+              <div class="input-group-prepend">
                 <span class="input-group-text">&le;</span>
               </div>
               <input class="form-control"

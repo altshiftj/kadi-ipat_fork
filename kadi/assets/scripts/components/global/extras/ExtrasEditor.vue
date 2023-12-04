@@ -14,74 +14,72 @@
 
 <template>
   <div tabindex="-1" ref="editor">
-    <div class="row">
-      <div class="col-xl-3 mb-2 mb-xl-0">
+    <div class="form-row align-items-center">
+      <div class="col-md-3 mb-2 mb-md-0">
         <collapse-item class="text-default" :id="id">{{ label }}</collapse-item>
       </div>
-      <div class="col-xl-9 d-xl-flex justify-content-end">
-        <div class="btn-group-sm">
+      <div class="col-md-9 d-md-flex justify-content-end">
+        <div class="btn-group btn-group-sm mr-1 mr-md-2">
           <button type="button"
-                  class="btn btn-link text-primary"
+                  class="btn btn-light"
                   tabindex="-1"
                   :title="`${$t('Undo')} (${$t('Ctrl')}+Z)`"
-                  :disabled="!undoable"
+                  :disabled="treeView || !undoable"
                   @click="undo">
-            <i class="fa-solid fa-rotate-left"></i> {{ $t('Undo') }}
+            <i class="fa-solid fa-rotate-left"></i>
           </button>
           <button type="button"
-                  class="btn btn-link text-primary"
+                  class="btn btn-light"
                   tabindex="-1"
                   :title="`${$t('Redo')} (${$t('Ctrl')}+Y)`"
-                  :disabled="!redoable"
+                  :disabled="treeView || !redoable"
                   @click="redo">
-            <i class="fa-solid fa-rotate-right"></i> {{ $t('Redo') }}
+            <i class="fa-solid fa-rotate-right"></i>
           </button>
           <button type="button"
-                  class="btn btn-link text-primary"
+                  class="btn btn-light"
                   tabindex="-1"
                   :title="$t('Reset editor')"
-                  @click="resetEditor">
-            <i class="fa-solid fa-rotate"></i> {{ $t('Reset') }}
+                  :disabled="treeView"
+                  @click="resetEditor"
+                  v-if="editingMode_">
+            <i class="fa-solid fa-rotate"></i>
           </button>
           <button type="button"
-                  class="btn btn-link text-primary"
+                  class="btn btn-light"
                   tabindex="-1"
-                  :title="`${$t('Toggle view')} (${$t('Ctrl')}+E)`"
-                  @click="showTree = !showTree">
-            <span v-if="showTree">
-              <i class="fa-solid fa-pencil"></i> {{ $t('Editor view') }}
-            </span>
-            <span v-else>
-              <i class="fa-solid fa-bars-staggered"></i> {{ $t('Tree view') }}
-            </span>
-          </button>
-          <button type="button"
-                  class="btn btn-link text-primary"
-                  tabindex="-1"
-                  :title="$t('Toggle validation')"
-                  @click="showValidation = !showValidation"
-                  v-if="!isTemplate">
-            <span v-if="!showValidation">
-              <i class="fa-solid fa-eye"></i> {{ $t('Show validation') }}
-            </span>
-            <span v-else>
-              <i class="fa-solid fa-eye-slash"></i> {{ $t('Hide validation') }}
-            </span>
+                  :title="`${$t('Toggle mode')} (${$t('Ctrl')}+M)`"
+                  :disabled="treeView"
+                  @click="editingMode_ = !editingMode_">
+            <span v-if="!editingMode_">{{ $t('Editing mode') }}</span>
+            <span v-else>{{ $t('Simple mode') }}</span>
           </button>
         </div>
+        <button type="button"
+                class="btn btn-sm btn-light"
+                tabindex="-1"
+                :title="`${$t('Toggle view')} (${$t('Ctrl')}+E)`"
+                @click="treeView = !treeView">
+          <span v-if="treeView">
+            <i class="fa-solid fa-pencil"></i> {{ $t('Editor view') }}
+          </span>
+          <span v-else>
+            <i class="fa-solid fa-bars-staggered"></i> {{ $t('Tree view') }}
+          </span>
+        </button>
       </div>
     </div>
     <div :id="id" class="mt-2">
-      <div class="content p-1" v-show="!showTree">
+      <div class="pt-1" v-show="!treeView">
         <extras-editor-items :extras="extras"
-                             :show-validation="showValidation"
                              :template-endpoint="templateEndpoint"
                              :enable-term-search="Boolean(termsEndpoint)"
+                             :editing-mode="editingMode_"
                              @show-term-search="showTermSearch($event)"
                              @save-checkpoint="saveCheckpoint"
                              ref="extras">
-          <div class="form-row align-items-center" v-if="templateEndpoint">
-            <div class="offset-xl-7 col-xl-5 mt-2 mt-xl-0">
+          <div class="form-row align-items-center mt-2" v-if="templateEndpoint">
+            <div class="offset-md-5 col-md-7 offset-xl-7 col-xl-5">
               <dynamic-selection container-classes="select2-single-sm"
                                  :placeholder="$t('Select a template')"
                                  :endpoint="templateEndpoint"
@@ -92,9 +90,11 @@
           </div>
         </extras-editor-items>
       </div>
-      <div class="card text-break overflow-auto" v-show="showTree">
-        <div class="card-body">
-          <extras-editor-tree-view :extras="extras" @focus-extra="focusExtra"></extras-editor-tree-view>
+      <div class="pt-1" v-show="treeView">
+        <div class="card text-break overflow-auto">
+          <div class="card-body py-1">
+            <extras-editor-tree-view :extras="extras" @focus-extra="focusExtra"></extras-editor-tree-view>
+          </div>
         </div>
       </div>
     </div>
@@ -104,13 +104,6 @@
   </div>
 </template>
 
-<style scoped>
-.content {
-  overflow-x: auto;
-  overflow-y: hidden;
-}
-</style>
-
 <script>
 import undoRedoMixin from 'scripts/components/mixins/undo-redo-mixin';
 
@@ -119,10 +112,10 @@ export default {
   data() {
     return {
       extras: [],
-      showTree: false,
-      showValidation: false,
       numInitialFields: 3,
       currentExtra: null,
+      treeView: false,
+      editingMode_: this.editingMode,
     };
   },
   props: {
@@ -154,9 +147,9 @@ export default {
       type: String,
       default: null,
     },
-    isTemplate: {
+    editingMode: {
       type: Boolean,
-      default: false,
+      default: true,
     },
   },
   computed: {
@@ -184,11 +177,11 @@ export default {
         if (['int', 'float'].includes(newExtra.type)) {
           newExtra.unit = extra.unit.value;
         }
-        if (extra.term.value) {
-          newExtra.term = extra.term.value;
-        }
-        if (extra.validation.value) {
-          newExtra.validation = extra.validation.value;
+
+        for (const prop of ['description', 'term', 'validation']) {
+          if (extra[prop].value) {
+            newExtra[prop] = extra[prop].value;
+          }
         }
 
         if (kadi.utils.isNestedType(newExtra.type)) {
@@ -201,15 +194,17 @@ export default {
       return newExtras;
     },
     extraIsEmpty(extra, nestedType = null) {
-      if (extra.key.value === null
-          && extra.value.value === null
-          && extra.unit.value === null
-          && extra.term.value === null
-          && extra.validation.value === null
-          && nestedType !== 'list') {
-        return true;
+      if (nestedType === 'list') {
+        return false;
       }
-      return false;
+
+      for (const prop of ['key', 'value', 'unit', 'description', 'term', 'validation']) {
+        if (extra[prop].value !== null) {
+          return false;
+        }
+      }
+
+      return true;
     },
     initializeFields() {
       for (let i = 0; i < this.numInitialFields; i++) {
@@ -248,7 +243,7 @@ export default {
       });
     },
     focusExtra(extra) {
-      this.showTree = false;
+      this.treeView = false;
       this.$refs.extras.focusExtra(extra);
     },
     showTermSearch(extra) {
@@ -275,9 +270,14 @@ export default {
           this.$refs.editor.focus();
           this.redo();
           break;
+        case 'm':
+          e.preventDefault();
+          this.editingMode_ = !this.editingMode_;
+          this.$refs.editor.focus();
+          break;
         case 'e':
           e.preventDefault();
-          this.showTree = !this.showTree;
+          this.treeView = !this.treeView;
           this.$refs.editor.focus();
           break;
         default:
@@ -306,11 +306,8 @@ export default {
     } else {
       this.initializeFields();
     }
-    this.saveCheckpoint(false);
 
-    if (this.isTemplate) {
-      this.showValidation = true;
-    }
+    this.saveCheckpoint(false);
 
     if (this.editExtraKeys.length > 0) {
       let extra = null;

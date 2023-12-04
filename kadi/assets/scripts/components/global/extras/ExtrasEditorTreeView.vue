@@ -15,17 +15,19 @@
 <template>
   <div>
     <div v-for="(extra, index) in extras" :key="extra.id">
-      <div class="row mb-2 mb-md-0 align-items-center cursor-pointer extra" @click="focusExtra(extra, $event)">
+      <div class="row my-1 my-md-0 align-items-center cursor-pointer extra" @click="focusExtra(extra, $event)">
         <div class="col-md-9">
           <div class="d-flex align-items-center">
             <collapse-item class="mr-2"
-                           show-icon-class="fa-solid fa-square-plus collapse-toggle"
-                           hide-icon-class="fa-solid fa-square-minus collapse-toggle"
+                           show-icon-class="fa-regular fa-square-plus collapse-toggle"
+                           hide-icon-class="fa-regular fa-square-minus collapse-toggle"
                            :id="extra.id"
                            v-if="kadi.utils.isNestedType(extra.type.value)">
               <span></span>
             </collapse-item>
-            <strong class="py-1">{{ extra.key.value || `(${index + 1})` }}</strong>
+            <span class="py-1" :class="{'font-weight-bold': kadi.utils.isNestedType(extra.type.value)}">
+              {{ extra.key.value || `(${index + 1})` }}
+            </span>
           </div>
         </div>
         <div class="col-md-3 d-md-flex justify-content-end">

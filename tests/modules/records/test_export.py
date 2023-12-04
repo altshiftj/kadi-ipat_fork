@@ -39,6 +39,7 @@ DUMMY_EXTRAS = [
     {
         "key": "list",
         "type": "list",
+        "description": "A list.",
         "term": "https://example.com/list",
         "value": [
             {

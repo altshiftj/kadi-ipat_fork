@@ -148,6 +148,18 @@ def test_extras_jsonb(dummy_record):
             None,
             False,
         ),
+        # Description value.
+        (
+            {"type": "str", "key": "test", "value": "test", "description": "test"},
+            None,
+            False,
+        ),
+        # Term value.
+        (
+            {"type": "str", "key": "test", "value": "test", "term": "test"},
+            None,
+            False,
+        ),
         # Empty validation instructions.
         (
             {"type": "str", "key": "test", "value": "test", "validation": {}},
@@ -332,12 +344,6 @@ def test_extras_jsonb(dummy_record):
             None,
             False,
         ),
-        # Term value.
-        (
-            {"type": "str", "key": "test", "value": "test", "term": "test"},
-            None,
-            False,
-        ),
     ],
 )
 def test_extra_schema_success(data, extra, is_template):
@@ -404,6 +410,14 @@ def test_extra_schema_success(data, extra, is_template):
         },
         # Key within a list value.
         {"type": "list", "key": "test", "value": [{"type": "str", "key": "test"}]},
+        # Invalid description.
+        {"type": "str", "key": "test", "description": None},
+        # Invalid term.
+        {"type": "str", "key": "test", "term": None},
+        # Invalid term.
+        {"type": "str", "key": "test", "term": " "},
+        # Invalid term.
+        {"type": "str", "key": "test", "term": "<"},
         # Invalid input type for validation.
         {"type": "str", "key": "test", "validation": None},
         # Validation for a nested type.
@@ -454,12 +468,6 @@ def test_extra_schema_success(data, extra, is_template):
         },
         # Range validation with a min value larger than the max one.
         {"type": "int", "key": "test", "validation": {"range": {"min": 2, "max": 1}}},
-        # Invalid term.
-        {"type": "str", "key": "test", "term": None},
-        # Invalid term.
-        {"type": "str", "key": "test", "term": " "},
-        # Invalid term.
-        {"type": "str", "key": "test", "term": "<"},
     ],
 )
 def test_extra_schema_error(data):
@@ -482,6 +490,7 @@ def test_extra_schema_error(data):
                     "key": {"value": "test", "errors": []},
                     "value": {"value": None, "errors": []},
                     "unit": {"value": None, "errors": []},
+                    "description": {"value": None, "errors": []},
                     "term": {"value": None, "errors": []},
                     "validation": {"value": None, "errors": []},
                 }
@@ -497,6 +506,7 @@ def test_extra_schema_error(data):
                     "key": {"value": "test", "errors": []},
                     "value": {"value": None, "errors": ["Value is required."]},
                     "unit": {"value": None, "errors": []},
+                    "description": {"value": None, "errors": []},
                     "term": {"value": None, "errors": []},
                     "validation": {"value": {"required": True}, "errors": []},
                 }

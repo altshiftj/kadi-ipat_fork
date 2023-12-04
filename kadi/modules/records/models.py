@@ -198,6 +198,7 @@ class Record(
       literal values and an empty array for nested types.
     * **unit**: A unit the value corresponds to as string. Only usable in combination
       with the ``"int"`` or ``"float"`` type. Defaults to ``null``.
+    * **description**: An optional description of the extra as string.
     * **term**: An optional IRI (Internationalized Resource Identifier) as string, which
       can be used to specify an existing term that the extra should represent.
     * **validation**: An optional object containing additional, also optional,

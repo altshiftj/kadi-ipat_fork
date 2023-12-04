@@ -14,49 +14,73 @@
 
 <!-- eslint-disable vue/no-mutating-props -->
 <template>
-  <div class="form-group d-inline-block d-md-block mb-3 extra">
+  <div class="form-group" tabindex="-1">
     <div class="form-row mr-0" :class="{'drag': extra.isDragging}">
-      <!-- Type selection, which is disabled if validation options have been specified. -->
-      <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-2 mr-xl-0': nestedType}">
-        <select class="custom-select custom-select-sm"
-                v-model="extra.type.value"
-                :class="{'has-error': extra.type.errors.length > 0 && !extra.isDragging}"
-                :disabled="hasOptions && !extra.editValidation"
-                @change="changeType">
-          <option value="str">String</option>
-          <option value="int">Integer</option>
-          <option value="float">Float</option>
-          <option value="bool">Boolean</option>
-          <option value="date">Date</option>
-          <option value="dict">Dictionary</option>
-          <option value="list">List</option>
-        </select>
+      <!-- Type selection. -->
+      <div class="custom-col-2 custom-mb" :class="{'custom-mr': nestedType}">
+        <div class="input-group input-group-sm">
+          <div class="input-group-prepend">
+            <span class="input-group-text">{{ $t('Type') }}</span>
+          </div>
+          <select class="custom-select"
+                  v-model="extra.type.value"
+                  :class="{'has-error': extra.type.errors.length > 0 && !extra.isDragging}"
+                  :disabled="!editingMode || (hasOptions && !extra.editValidation)"
+                  @change="changeType">
+            <option value="str">String</option>
+            <option value="int">Integer</option>
+            <option value="float">Float</option>
+            <option value="bool">Boolean</option>
+            <option value="date">Date</option>
+            <option value="dict">Dictionary</option>
+            <option value="list">List</option>
+          </select>
+        </div>
         <div v-show="!extra.isDragging">
           <div class="invalid-feedback" v-for="error in extra.type.errors" :key="error">{{ error }}</div>
         </div>
       </div>
-      <!-- Key input, which is readonly if the current item is within a list, and term IRI toggle. -->
-      <div class="col-xl-4 mb-1 mb-xl-0" :class="{'mr-2 mr-xl-0': nestedType}">
+      <!-- Key input and additional settings toggle. -->
+      <div class="custom-col-4 custom-mb" :class="{'custom-mr': nestedType}">
         <div class="input-group input-group-sm">
-          <div class="input-group-prepend cursor-default">
+          <tooltip-item class="input-group-prepend" :title="extra.description.value" v-if="extra.description.value">
+            <span class="input-group-text">
+              <i class="fa-solid fa-circle-info text-default"></i>
+            </span>
+          </tooltip-item>
+          <tooltip-item class="input-group-prepend stretched-link-container"
+                        :title="extra.term.value"
+                        v-if="extra.term.value">
+            <span class="input-group-text">
+              <a target="_blank"
+                 rel="noopener noreferrer"
+                 class="stretched-link"
+                 tabindex="-1"
+                 :href="extra.term.value">
+                <i class="fa-solid fa-link text-default"></i>
+              </a>
+            </span>
+          </tooltip-item>
+          <div class="input-group-prepend">
             <span class="input-group-text">{{ $t('Key') }}</span>
           </div>
           <input class="form-control"
                  :value="keyModel"
-                 :class="{'has-error': extra.key.errors.length > 0 && !extra.isDragging,
-                          'font-weight-bold': isNestedType}"
-                 :readonly="nestedType === 'list'"
-                 :tabindex="nestedType === 'list' ? -1 : 0"
-                 @change="changeString('key', $event.target.value)"
-                 ref="key">
-          <div class="input-group-append">
+                 :class="[keyInputClass, {'has-error': extra.key.errors.length > 0 && !extra.isDragging,
+                                          'font-weight-bold': isNestedType}]"
+                 :readonly="!editingMode || isInList"
+                 :tabindex="(!editingMode || isInList) ? -1 : 0"
+                 @change="changeString('key', $event.target.value)">
+          <!-- Additional settings toggle. -->
+          <div class="input-group-append" v-if="editingMode">
             <button type="button"
                     class="input-group-text btn btn-light"
                     tabindex="-1"
-                    :class="{'toggle-active': extra.editTerm}"
-                    :title="$t('Toggle term IRI')"
-                    @click="editTerm">
-              <i class="fa-solid fa-link"></i>
+                    :class="{'toggle-active': extra.editDetails}"
+                    :title="$t('Additional settings')"
+                    @click="editDetails">
+              <i class="fa-solid fa-angle-up" v-if="extra.editDetails"></i>
+              <i class="fa-solid fa-angle-down" v-else></i>
             </button>
           </div>
         </div>
@@ -64,22 +88,24 @@
           <div class="invalid-feedback" v-for="error in extra.key.errors" :key="error">{{ error }}</div>
         </div>
       </div>
-      <!-- Value input, depending on the type, and validation toggle for non-nested types. -->
-      <div class="mb-1 mb-xl-0"
-           :class="{'col-xl-2': isNumericType, 'col-xl-4': !isNumericType, 'mr-2 mr-xl-0': nestedType}">
+      <!-- Value inputs for all different types and validation toggle. -->
+      <div class="custom-mb" :class="valueContainerClasses">
         <div class="input-group input-group-sm">
+          <tooltip-item class="input-group-prepend" :title="valueTooltip" v-if="valueTooltip">
+            <span class="input-group-text">
+              <i class="fa-solid fa-circle-info text-default"></i>
+            </span>
+          </tooltip-item>
           <div class="input-group-prepend">
-            <span class="input-group-text cursor-default">
-              <tooltip-item :title="valueTooltip">
-                {{ $t('Value') }} <strong class="text-danger" v-if="isRequired">*</strong>
-              </tooltip-item>
+            <span class="input-group-text">
+              {{ $t('Value') }} <strong class="text-danger" v-if="isRequired">*</strong>
             </span>
           </div>
-          <!-- Regular input for strings and numeric values, if no validation options have been specified. Also shown
-               for nested types in readonly state if no template endpoint is supplied. -->
+          <!-- Regular input for strings and numeric values. Also shown for nested types in readonly state if no
+               template endpoint is supplied. -->
           <input class="form-control"
                  :value="valueModel"
-                 :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
+                 :class="[valueInputClass, {'has-error': extra.value.errors.length > 0 && !extra.isDragging}]"
                  :readonly="isNestedType"
                  :tabindex="isNestedType ? -1 : 0"
                  v-if="!hasOptions && !hasTemplateSelection && !['bool', 'date'].includes(extra.type.value)"
@@ -87,7 +113,7 @@
           <!-- Boolean input. -->
           <select class="custom-select"
                   :value="valueModel"
-                  :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
+                  :class="[valueInputClass, {'has-error': extra.value.errors.length > 0 && !extra.isDragging}]"
                   v-if="!hasOptions && extra.type.value === 'bool'"
                   @change="changeValue($event.target.value)">
             <option value=""></option>
@@ -96,7 +122,8 @@
           </select>
           <!-- Date input. -->
           <input type="hidden" :value="extra.value.value" v-if="extra.type.value === 'date'">
-          <date-time-picker :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
+          <date-time-picker :class="[valueInputClass,
+                                     {'has-error': extra.value.errors.length > 0 && !extra.isDragging}]"
                             :initial-value="extra.value.value"
                             @input="changeValue"
                             v-if="extra.type.value === 'date'">
@@ -104,7 +131,7 @@
           <!-- Selection to be used if validation options have been specified. -->
           <select class="custom-select"
                   :value="valueModel"
-                  :class="{'has-error': extra.value.errors.length > 0 && !extra.isDragging}"
+                  :class="[valueInputClass, {'has-error': extra.value.errors.length > 0 && !extra.isDragging}]"
                   v-if="hasOptions"
                   @change="changeValue($event.target.value)">
             <option value=""></option>
@@ -114,6 +141,7 @@
           </select>
           <!-- Template input for nested types, if an endpoint is supplied. -->
           <dynamic-selection container-classes="select2-single-sm"
+                             :class="valueInputClass"
                              :placeholder="$t('Select a template')"
                              :endpoint="templateEndpoint"
                              :reset-on-select="true"
@@ -121,14 +149,15 @@
                              v-if="hasTemplateSelection">
           </dynamic-selection>
           <!-- Validation toggle. -->
-          <div class="input-group-append" v-if="!isNestedType && showValidation">
+          <div class="input-group-append" v-if="editingMode && !isNestedType">
             <button type="button"
                     class="input-group-text btn btn-light"
                     tabindex="-1"
                     :class="{'toggle-active': extra.editValidation}"
-                    :title="$t('Toggle validation')"
+                    :title="$t('Validation')"
                     @click="editValidation">
-              <i class="fa-solid fa-check"></i>
+              <i class="fa-solid fa-angle-up" v-if="extra.editValidation"></i>
+              <i class="fa-solid fa-angle-down" v-else></i>
             </button>
           </div>
         </div>
@@ -137,9 +166,9 @@
         </div>
       </div>
       <!-- Unit input for numeric values. -->
-      <div class="col-xl-2 mb-1 mb-xl-0" :class="{'mr-2 mr-xl-0': nestedType}" v-show="isNumericType">
+      <div class="custom-col-2 custom-mb" :class="{'custom-mr': nestedType}" v-show="isNumericType">
         <div class="input-group input-group-sm">
-          <div class="input-group-prepend cursor-default">
+          <div class="input-group-prepend">
             <span class="input-group-text">{{ $t('Unit') }}</span>
           </div>
           <input class="form-control"
@@ -152,7 +181,7 @@
         </div>
       </div>
       <!-- Buttons for adding, removing or duplicating extras and sort handle. -->
-      <div class="col-xl-2" :class="{'mr-2 mr-xl-0': nestedType}">
+      <div class="custom-col-2" :class="{'custom-mr': nestedType}" v-if="editingMode || isInList">
         <div class="btn-group btn-group-sm w-100">
           <button type="button"
                   class="btn btn-light"
@@ -172,38 +201,62 @@
                   class="btn btn-light"
                   tabindex="-1"
                   :title="$t('Duplicate extra')"
-                  @click="$emit('duplicate-extra')">
+                  @click="$emit('duplicate-extra')"
+                  v-if="editingMode">
             <i class="fa-solid fa-copy"></i>
           </button>
-          <span class="btn btn-light disabled sort-handle" tabindex="-1">
+          <span class="btn btn-light disabled sort-handle" tabindex="-1" :title="$t('Move extra')">
             <i class="fa-solid fa-bars"></i>
           </span>
         </div>
       </div>
     </div>
-    <!-- Term IRI input. -->
-    <div class="mt-1 mr-1" v-show="extra.editTerm && !extra.isDragging">
-      <div class="input-group input-group-sm">
-        <div class="input-group-prepend">
-          <span class="input-group-text">{{ $t('Term IRI') }}</span>
-        </div>
-        <input class="form-control"
-               :value="extra.term.value"
-               :class="{'has-error': extra.term.errors.length > 0}"
-               @change="changeString('term', $event.target.value)">
-        <div class="input-group-append" v-if="enableTermSearch">
-          <button type="button" class="btn btn-light" @click="$emit('show-term-search', extra)">
-            <i class="fa-solid fa-search"></i> {{ $t('Find term') }}
-          </button>
+    <!-- Additional settings inputs. -->
+    <div class="mt-1 mr-1" v-show="editingMode && extra.editDetails && !extra.isDragging">
+      <div class="card">
+        <div class="mx-2">
+          <div class="form-row align-items-center my-2">
+            <div class="col-md-2 text-muted">
+              <small>{{ $t('Description') }}</small>
+            </div>
+            <div class="col-md-10">
+              <textarea class="form-control form-control-sm description"
+                        spellcheck="false"
+                        rows="3"
+                        :value="extra.description.value"
+                        :class="{'has-error': extra.description.errors.length > 0}"
+                        @change="changeString('description', $event.target.value)">
+              </textarea>
+              <div class="invalid-feedback" v-for="error in extra.description.errors" :key="error">{{ error }}</div>
+            </div>
+          </div>
+          <div class="form-row align-items-center my-2">
+            <div class="col-md-2 text-muted">
+              <small>{{ $t('Term IRI') }}</small>
+            </div>
+            <div class="col-md-10">
+              <div class="input-group input-group-sm">
+                <input class="form-control"
+                       :value="extra.term.value"
+                       :class="{'has-error': extra.term.errors.length > 0}"
+                       @change="changeString('term', $event.target.value)">
+                <div class="input-group-append" v-if="enableTermSearch">
+                  <button type="button" class="btn btn-light" @click="$emit('show-term-search', extra)">
+                    <i class="fa-solid fa-search"></i> {{ $t('Find term') }}
+                  </button>
+                </div>
+              </div>
+              <div class="invalid-feedback" v-for="error in extra.term.errors" :key="error">{{ error }}</div>
+              <small class="form-text text-muted" v-if="extra.term.errors.length === 0">
+                {{ $t('An IRI specifying an existing term that the metadatum should represent.') }}
+              </small>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="invalid-feedback" v-for="error in extra.term.errors" :key="error">{{ error }}</div>
-      <small class="form-text text-muted" v-if="extra.term.errors.length === 0">
-        {{ $t('An IRI specifying an existing term that the metadatum should represent.') }}
-      </small>
     </div>
     <!-- Validation instructions for non-nested values. -->
-    <div class="mt-1 mr-1" v-show="extra.editValidation && !isNestedType && !extra.isDragging">
+    <div class="mt-1 mr-1" v-show="editingMode && extra.editValidation && !isNestedType && !extra.isDragging">
       <extras-editor-item-validation :class="{'has-error': extra.validation.errors.length > 0}"
                                      :type="extra.type.value"
                                      :convert-value="convertValue"
@@ -218,9 +271,9 @@
          v-show="!extra.isDragging"
          v-if="isNestedType">
       <extras-editor-items :extras="extra.value.value"
-                           :show-validation="showValidation"
                            :template-endpoint="templateEndpoint"
                            :enable-term-search="enableTermSearch"
+                           :editing-mode="editingMode"
                            :nested-type="extra.type.value"
                            :depth="depth + 1"
                            @show-term-search="$emit('show-term-search', $event)"
@@ -231,21 +284,54 @@
 </template>
 
 <style lang="scss" scoped>
-.extra {
-  .drag {
-    background-color: #dee6ed;
-    border-radius: 0.5rem;
-    padding: 0.5rem 0 0.5rem 0.5rem;
+@mixin custom-breakpoint {
+  @media (min-width: 1500px) or ((min-width: 992px) and (max-width: 1200px)) {
+    @content;
   }
+}
+
+@each $col in (2, 4, 6) {
+  .custom-col-#{$col} {
+    position: relative;
+    width: 100%;
+
+    @include custom-breakpoint {
+      flex: 0 0 calc(100% / 12 * #{$col});
+      max-width: calc(100% / 12 * #{$col});
+    }
+  }
+}
+
+.custom-mb {
+  margin-bottom: 0.25rem;
+
+  @include custom-breakpoint {
+    margin-bottom: 0 !important;
+  }
+}
+
+.custom-mr {
+  margin-right: 0.75rem;
+
+  @include custom-breakpoint {
+    margin-right: 0 !important;
+  }
+}
+
+.description {
+  min-height: 50px;
+}
+
+.drag {
+  background-color: #dee6ed;
+  border-radius: 0.5rem;
+  padding: 10px 5px 10px 5px;
+  margin: 0 5px 0 0 !important;
 }
 
 .extras {
   border-color: #d4d4d4;
   margin-right: -1px;
-
-  @media (min-width: 1200px) {
-    min-width: 750px;
-  }
 
   &.even {
     background-color: #f2f2f2;
@@ -269,20 +355,23 @@ export default {
   props: {
     extra: Object,
     index: Number,
-    showValidation: Boolean,
     templateEndpoint: String,
     enableTermSearch: Boolean,
+    editingMode: Boolean,
     nestedType: String,
     depth: Number,
   },
   computed: {
     keyModel: {
       get() {
-        return this.nestedType === 'list' ? `(${this.index + 1})` : this.extra.key.value;
+        return this.isInList ? `(${this.index + 1})` : this.extra.key.value;
       },
       set(value) {
         this.extra.key.value = value;
       },
+    },
+    keyInputClass() {
+      return `key-input-${this.extra.id}`;
     },
     valueModel() {
       if (this.isNestedType) {
@@ -294,6 +383,9 @@ export default {
       }
 
       return this.extra.value.value;
+    },
+    valueInputClass() {
+      return `value-input-${this.extra.id}`;
     },
     valueTooltip() {
       if (this.hasRange) {
@@ -312,11 +404,29 @@ export default {
 
       return '';
     },
+    valueContainerClasses() {
+      let cols = this.isNumericType ? 2 : 4;
+
+      if (!this.editingMode && this.nestedType !== 'list') {
+        cols += 2;
+      }
+
+      let classes = `custom-col-${cols}`;
+
+      if (this.nestedType) {
+        classes += ' custom-mr';
+      }
+
+      return classes;
+    },
     isNumericType() {
       return ['int', 'float'].includes(this.extra.type.value);
     },
     isNestedType() {
       return kadi.utils.isNestedType(this.extra.type.value);
+    },
+    isInList() {
+      return this.nestedType === 'list';
     },
     isRequired() {
       const validation = this.extra.validation.value;
@@ -332,13 +442,6 @@ export default {
     },
     hasTemplateSelection() {
       return this.templateEndpoint && this.isNestedType;
-    },
-  },
-  watch: {
-    showValidation() {
-      if (!this.showValidation) {
-        this.extra.editValidation = false;
-      }
     },
   },
   methods: {
@@ -487,12 +590,12 @@ export default {
     selectTemplate(template) {
       this.$emit('init-nested-value', template.endpoint);
     },
-    editTerm() {
+    editDetails() {
       this.extra.editValidation = false;
-      this.extra.editTerm = !this.extra.editTerm;
+      this.extra.editDetails = !this.extra.editDetails;
     },
     editValidation() {
-      this.extra.editTerm = false;
+      this.extra.editDetails = false;
       this.extra.editValidation = !this.extra.editValidation;
     },
     keydownHandler(e) {
@@ -500,16 +603,17 @@ export default {
         e.preventDefault();
         e.stopPropagation();
 
-        this.$emit('add-extra');
+        if (this.editingMode || this.isInList) {
+          this.$emit('add-extra');
+        }
       }
     },
   },
   mounted() {
-    this.extra.input = this.$refs.key;
     this.prevType = this.extra.type.value;
 
-    if (this.extra.term.errors.length > 0) {
-      this.extra.editTerm = true;
+    if (this.extra.description.errors.length > 0 || this.extra.term.errors.length > 0) {
+      this.extra.editDetails = true;
     }
     if (this.extra.validation.errors.length > 0) {
       this.extra.editValidation = true;

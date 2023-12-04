@@ -260,6 +260,8 @@ class ExtraSchema(KadiSchema):
 
     unit = CustomString(load_default=None, filter=normalize)
 
+    description = CustomString(filter=strip)
+
     term = CustomString(filter=strip, validate=validate_iri)
 
     validation = fields.Dict()
@@ -465,6 +467,7 @@ class ExtrasField(JSONField):
                 "key": {"value": None, "errors": []},
                 "value": {"value": None, "errors": []},
                 "unit": {"value": None, "errors": []},
+                "description": {"value": None, "errors": []},
                 "term": {"value": None, "errors": []},
                 "validation": {"value": None, "errors": []},
             }

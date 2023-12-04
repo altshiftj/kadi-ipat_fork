@@ -21,13 +21,18 @@
                    :edit-extra-keys="editExtraKeys"
                    :template-endpoint="templateEndpoint"
                    :terms-endpoint="termsEndpoint"
-                   :is-template="isTemplate">
+                   :editing-mode="editingMode">
     </extras-editor>
   </div>
 </template>
 
 <script>
 export default {
+  data() {
+    return {
+      editingMode: null,
+    };
+  },
   props: {
     field: Object,
     editExtraKeys: {
@@ -46,6 +51,39 @@ export default {
       type: Boolean,
       default: false,
     },
+  },
+  methods: {
+    enableEditingMode(extras) {
+      for (const extra of extras) {
+        for (const [key, value] of Object.entries(extra)) {
+          // If there are any errors besides values and units, editing mode should have been active before.
+          if (value.errors.length > 0 && !['value', 'unit'].includes(key)) {
+            return true;
+          }
+        }
+
+        if (kadi.utils.isNestedType(extra.type)) {
+          if (this.enableEditingMode(extra.value)) {
+            return true;
+          }
+        }
+      }
+
+      return false;
+    },
+  },
+  created() {
+    if (this.isTemplate) {
+      // Always enable editing mode within templates.
+      this.editingMode = true;
+    } else {
+      // Otherwise, we decide based on the content of the formdata.
+      if (this.field.errors.length === 0) {
+        this.editingMode = this.field.data.length === 0;
+      } else {
+        this.editingMode = this.enableEditingMode(this.field.data);
+      }
+    }
   },
 };
 </script>

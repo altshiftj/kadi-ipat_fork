@@ -14,26 +14,28 @@
 
 <template>
   <div>
-    <div class="row mb-2" v-if="!nestedType">
+    <div class="row align-items-center" :class="{'mb-2': showToolbar}" v-if="!nestedType">
       <div class="col-lg-6 mb-2 mb-lg-0">
         <slot></slot>
       </div>
       <div class="col-lg-6 d-lg-flex justify-content-end" v-if="showToolbar">
-        <div class="btn-group-sm">
+        <div class="btn-group btn-group-sm">
           <button type="button"
-                  class="btn btn-link text-primary"
+                  class="btn btn-light"
+                  :title="$t('Collapse all')"
                   @click="collapseExtras(true)"
                   v-if="hasNestedType">
-            <i class="fa-solid fa-square-minus"></i> {{ $t('Collapse all') }}
+            <i class="fa-regular fa-lg fa-square-minus"></i>
           </button>
           <button type="button"
-                  class="btn btn-link text-primary"
+                  class="btn btn-light"
+                  :title="$t('Expand all')"
                   @click="collapseExtras(false)"
                   v-if="hasNestedType">
-            <i class="fa-solid fa-square-plus"></i> {{ $t('Expand all') }}
+            <i class="fa-regular fa-lg fa-square-plus"></i>
           </button>
           <button type="button"
-                  class="btn btn-link text-primary"
+                  class="btn btn-light"
                   @click="hideNullValues_ = !hideNullValues_"
                   v-if="hasNullValues">
             <span v-if="hideNullValues_">
@@ -95,16 +97,16 @@
             <button type="button"
                     class="float-md-right mr-3 mr-md-0"
                     :title="$t('Toggle additional information')"
-                    :class="btnClasses"
+                    :class="toggleClasses"
                     @click="extra.showDetails = !extra.showDetails"
-                    v-if="extra.term || extra.validation">
+                    v-if="extra.description || extra.term || extra.validation">
               <i class="fa-solid fa-angle-up" v-if="extra.showDetails"></i>
               <i class="fa-solid fa-angle-down" v-else></i>
               <span class="d-md-none">{{ $t('Toggle additional information') }}</span>
               <br>
             </button>
             <a :title="$t('Edit extra')"
-               :class="btnClasses"
+               :class="toggleClasses"
                :href="getEditLink(extra, index)"
                v-if="editEndpoint">
               <i class="fa-solid fa-pencil"></i>
@@ -113,20 +115,37 @@
           </div>
         </div>
         <div v-if="extra.showDetails">
-          <div class="card card-body bg-light py-1 px-2 my-1 mr-2">
-            <div class="row my-2 my-sm-0" v-if="extra.term">
-              <small class="col-sm-4">{{ $t('Term IRI') }}</small>
-              <small class="col-sm-8">
-                <a class="text-primary" target="_blank" rel="noopener noreferrer" :href="extra.term">
-                  <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>
-                  <strong>{{ extra.term }}</strong>
-                </a>
-              </small>
+          <div class="card card-body bg-light py-1 px-2 my-1 mr-3">
+            <div v-if="extra.description">
+              <div class="row my-2 my-sm-0">
+                <small class="col-sm-4">
+                  <em>{{ $t('Description') }}</em>
+                </small>
+                <small class="col-sm-8">
+                  <span class="ws-pre-wrap">{{ extra.description }}</span>
+                </small>
+              </div>
+            </div>
+            <div v-if="extra.term">
+              <hr class="my-1" v-if="extra.description">
+              <div class="row my-2 my-sm-0">
+                <small class="col-sm-4">
+                  <em>{{ $t('Term IRI') }}</em>
+                </small>
+                <small class="col-sm-8">
+                  <a class="text-primary" target="_blank" rel="noopener noreferrer" :href="extra.term">
+                    <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>
+                    <strong>{{ extra.term }}</strong>
+                  </a>
+                </small>
+              </div>
             </div>
             <div v-if="extra.validation">
-              <hr class="my-1" v-if="extra.term">
+              <hr class="my-1" v-if="extra.description || extra.term">
               <div class="row my-2 my-sm-0" v-for="(value, key) in extra.validation" :key="key">
-                <small class="col-sm-4">{{ $t('Validation') }} ({{ validationKeys[key] || key }})</small>
+                <small class="col-sm-4">
+                  <em>{{ $t('Validation') }} ({{ validationKeys[key] || key }})</em>
+                </small>
                 <small class="col-sm-8">{{ getValidationValue(extra, key, value) }}</small>
               </div>
             </div>
@@ -152,13 +171,13 @@
 .extra {
   margin-right: -1px;
 
-  &.odd {
-    background-color: #f2f2f2;
-  }
-
   &.nested {
     border-bottom-right-radius: 0;
     border-top-right-radius: 0;
+  }
+
+  &.odd {
+    background-color: #f2f2f2;
   }
 }
 </style>
@@ -210,8 +229,8 @@ export default {
     },
   },
   computed: {
-    btnClasses() {
-      return 'btn btn-sm text-muted py-0 px-0 px-md-2 mr-1';
+    toggleClasses() {
+      return 'btn btn-sm text-primary py-0 px-0 px-md-2 mx-1';
     },
     hasNestedType() {
       for (const extra of this.extras_) {
