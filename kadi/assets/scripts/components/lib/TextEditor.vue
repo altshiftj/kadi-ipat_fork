@@ -19,7 +19,7 @@
     </small>
     <div class="editor" ref="editor"></div>
     <div class="card bg-light footer">
-      <div class="d-flex justify-content-between text-muted">
+      <div class="d-flex justify-content-between text-primary">
         <small>
           <span class="cursor-pointer" @click="changeIndentation">
             <span v-if="indentation === 'space'">{{ $t('Spaces') }}</span>
