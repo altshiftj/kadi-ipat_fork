@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <span>
+  <span v-trim-ws>
     <span class="badge badge-primary badge-mt-plus font-weight-normal float-right ml-3"
           v-if="resource.type && showType">
       <!-- Check whether we are dealing with a template or a record. -->
@@ -23,7 +23,7 @@
     <small>
       <resource-visibility :visibility="resource.visibility"></resource-visibility>
     </small>
-    <strong class="wb-break-all">{{ resource.title }}</strong>
+    <strong class="wb-break-word ml-2">{{ resource.title }}</strong>
     <br>
     <small>@{{ resource.identifier }}</small>
     <span v-if="showDescription">

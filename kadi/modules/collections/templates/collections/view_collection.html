@@ -31,12 +31,12 @@
         {% for parent in reversed(parents) %}
           <div class="d-sm-inline">
             <a href="{{ url_for('collections.view_collection', id=parent.id) }}" title="{{ parent.title }}">
-              <strong>{{ parent.title | truncate(50) }}</strong>
+              {{ parent.title | truncate(50) }}
             </a>
             <i class="fa-solid fa-angle-right mx-2"></i>
           </div>
         {% endfor %}
-        <strong>{{ collection.title | truncate(50) }}</strong>
+        {{ collection.title | truncate(50) }}
       </div>
     </div>
   {% endif %}

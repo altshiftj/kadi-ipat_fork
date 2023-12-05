@@ -14,7 +14,7 @@
 
 <div class="card card-action {% if record == current_record %}bg-light{% endif %}">
   <div class="card-body">
-    <a class="text-default stretched-link" href="{{ url_for('records.view_record', id=record.id) }}">
+    <a class="text-default stretched-link" href="{{ url_for('records.view_record', id=record.id) }}" v-trim-ws>
       {% if record.type %}
         <span class="float-right ml-4">
           <span class="badge badge-primary font-weight-normal">{{ record.type }}</span>
@@ -24,7 +24,7 @@
       <small>
         <resource-visibility visibility="{{ record.visibility }}"></resource-visibility>
       </small>
-      <strong class="wb-break-all">{{ record.title }}</strong>
+      <strong class="wb-break-word ml-2">{{ record.title }}</strong>
       <br>
       <small>@{{ record.identifier }}</small>
     </a>

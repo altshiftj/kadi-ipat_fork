@@ -32,7 +32,7 @@
                 <img class="img-max-75 img-thumbnail float-right ml-2"
                      :src="props.item.user._links.image"
                      v-if="hasImage(props.item)">
-                <strong class="wb-break-all">{{ props.item.user.displayname }}</strong>
+                <strong class="wb-break-word">{{ props.item.user.displayname }}</strong>
                 <br>
                 <small>@{{ props.item.user.identity.username }}</small>
                 <br>

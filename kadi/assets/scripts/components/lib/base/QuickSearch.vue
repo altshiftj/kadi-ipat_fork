@@ -45,7 +45,7 @@
               {{ item.pretty_type }}
             </span>
             <div class="d-flex justify-content-between">
-              <strong class="font-title">{{ item.title | truncate(50) }}</strong>
+              <strong class="font-title wb-break-word">{{ item.title | truncate(50) }}</strong>
               <div class="d-none d-xl-block">
                 <span class="badge badge-light border border-muted font-weight-normal ml-3">
                   {{ item.pretty_type }}

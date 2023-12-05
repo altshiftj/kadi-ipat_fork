@@ -12,9 +12,9 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<p>
+<p v-trim-ws>
   <resource-visibility visibility="{{ resource.visibility }}"></resource-visibility>
-  <span class="h5 font-weight-bold wb-break-all">{{ resource.title }}</span>
+  <span class="h5 font-weight-bold wb-break-word ml-2">{{ resource.title }}</span>
 </p>
 <p>
   @{{ resource.identifier }}

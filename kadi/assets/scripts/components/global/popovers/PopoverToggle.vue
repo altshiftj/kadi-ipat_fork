@@ -13,20 +13,19 @@
    - limitations under the License. -->
 
 <template>
-  <!-- Prevent newlines from getting rendered as space. -->
-  <span><!--
- --><a tabindex="-1" data-toggle="popover" class="cursor-pointer" :class="toggleClass" ref="toggle"><!--
-   --><slot name="toggle"></slot><!--
- --></a><!--
- --><span class="d-none" ref="popoverContent"><!--
-   --><slot name="content"></slot><!--
- --></span><!--
- --><span class="d-none" ref="popoverTitle"><!--
-   --><slot name="title"><!--
-     --><strong v-if="title">{{ title }}</strong><!--
-   --></slot><!--
- --></span><!--
---></span>
+  <span v-trim-ws>
+    <a tabindex="-1" data-toggle="popover" class="cursor-pointer" :class="toggleClass" ref="toggle">
+      <slot name="toggle"></slot>
+    </a>
+    <span class="d-none" ref="popoverContent">
+      <slot name="content"></slot>
+    </span>
+    <span class="d-none" ref="popoverTitle">
+      <slot name="title">
+        <strong v-if="title">{{ title }}</strong>
+      </slot>
+    </span>
+  </span>
 </template>
 
 <script>

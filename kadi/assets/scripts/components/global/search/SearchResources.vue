@@ -33,11 +33,11 @@
               </div>
               <div :class="{'col-sm-10': resource._links.image, 'col-sm-12': !resource._links.image}">
                 <div class="row mb-2 mb-sm-0">
-                  <div class="col-sm-7">
+                  <div class="col-sm-7" v-trim-ws>
                     <small>
                       <resource-visibility :visibility="resource.visibility"></resource-visibility>
                     </small>
-                    <strong :class="{'mr-2': resource.type}">{{ resource.title }}</strong>
+                    <strong class="ml-2" :class="{'mr-2': resource.type}">{{ resource.title }}</strong>
                     <span class="badge badge-primary badge-mt-minus font-weight-normal" v-if="resource.type">
                       <!-- Check whether we are dealing with a template or a record. -->
                       <span v-if="resource.data">{{ resource.type | capitalize }}</span>

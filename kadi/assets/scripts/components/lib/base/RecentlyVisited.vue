@@ -25,7 +25,7 @@
     <div class="card-body items" :id="id">
       <div class="list-group list-group-flush">
         <div class="list-group-item list-group-item-action" v-for="item in items" :key="item.id">
-          <a class="text-default stretched-link wb-break-all" :href="item.endpoint">
+          <a class="text-default stretched-link wb-break-word" :href="item.endpoint">
             <div class="d-flex justify-content-between">
               <strong class="font-title">{{ item.title | truncate(50) }}</strong>
               <div class="type">

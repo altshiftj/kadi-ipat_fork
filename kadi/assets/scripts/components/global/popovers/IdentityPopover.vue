@@ -13,33 +13,32 @@
    - limitations under the License. -->
 
 <template>
-  <!-- Prevent newlines from getting rendered as space. -->
-  <span><!--
- --><popover-toggle trigger="hover" toggle-class="" placement="top"><!--
-   --><template #toggle><!--
-     --><a :href="user._links.view"
+  <span v-trim-ws>
+    <popover-toggle trigger="hover" toggle-class="" placement="top">
+      <template #toggle>
+        <a :href="user._links.view"
            :target="openInNewTab ? '_blank' : false"
-           :rel="openInNewTab ? 'noopener noreferrer' : false"><!--
-       --><slot :user="user"><!--
-         --><strong>{{ user.displayname }}</strong><!--
-       --></slot><!--
-     --></a><!--
-   --></template><!--
-   --><template #content><!--
-     --><span class="row"><!--
-       --><span class="col-4" v-if="user._links.image"><!--
-         --><img class="img-max-75 img-thumbnail" :src="user._links.image"><!--
-       --></span><!--
-       --><span :class="{'col-8': user._links.image, 'col-12': !user._links.image}"><!--
-         --><strong>{{ user.displayname }}</strong><!--
-         --><br><!--
-         --><p>@{{ user.identity.username }}</p><!--
-         --><span class="text-muted">{{ $t('Account type:') }} {{ user.identity.identity_name }}</span><!--
-       --></span><!--
-     --></span><!--
-   --></template><!--
- --></popover-toggle><!--
---></span>
+           :rel="openInNewTab ? 'noopener noreferrer' : false">
+          <slot :user="user">
+            <strong>{{ user.displayname }}</strong>
+          </slot>
+        </a>
+      </template>
+      <template #content>
+        <span class="row">
+          <span class="col-4" v-if="user._links.image">
+            <img class="img-max-75 img-thumbnail" :src="user._links.image">
+          </span>
+          <span :class="{'col-8': user._links.image, 'col-12': !user._links.image}">
+            <strong>{{ user.displayname }}</strong>
+            <br>
+            <p>@{{ user.identity.username }}</p>
+            <span class="text-muted">{{ $t('Account type:') }} {{ user.identity.identity_name }}</span>
+          </span>
+        </span>
+      </template>
+    </popover-toggle>
+  </span>
 </template>
 
 <script>

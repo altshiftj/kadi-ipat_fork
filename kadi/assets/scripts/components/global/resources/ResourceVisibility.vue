@@ -14,7 +14,7 @@
 
 <template>
   <tooltip-item class="elevated" :title="title">
-    <i class="fa-solid mr-1" :class="icon"></i>
+    <i class="fa-solid d-inline" :class="icon"></i>
   </tooltip-item>
 </template>
 

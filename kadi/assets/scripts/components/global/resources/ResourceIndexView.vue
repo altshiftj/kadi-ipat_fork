@@ -28,11 +28,11 @@
           <img class="img-max-75 img-thumbnail float-right ml-2"
                :src="props.item._links.image"
                v-if="props.item._links.image">
-          <p>
+          <p v-trim-ws>
             <small>
               <resource-visibility :visibility="props.item.visibility"></resource-visibility>
             </small>
-            <strong class="wb-break-all">{{ props.item.title }}</strong>
+            <strong class="wb-break-word ml-2">{{ props.item.title }}</strong>
             <br>
             @{{ props.item.identifier }}
           </p>

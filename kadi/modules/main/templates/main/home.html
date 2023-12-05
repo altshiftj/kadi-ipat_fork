@@ -54,18 +54,16 @@
           <div class="col-lg-5 mb-2 mb-lg-0">
             <div class="form-row mb-2">
               <div :class="{'col-xl-6': tourActive, 'col-xl-12': !tourActive}">
-                <button type="button" class="btn btn-sm btn-block btn-primary" @click="startTour">
-                  <span v-if="!tourActive">
-                    <i class="fa-solid fa-lightbulb"></i> {% trans %}Start interactive tour{% endtrans %}
-                  </span>
-                  <span v-else>
-                    <i class="fa-solid fa-rotate"></i> {% trans %}Restart tour{% endtrans %}
-                  </span>
+                <button type="button" class="btn btn-sm btn-block btn-primary" @click="startTour" v-if="!tourActive">
+                  <i class="fa-solid fa-lightbulb"></i> {% trans %}Start interactive tour{% endtrans %}
+                </button>
+                <button type="button" class="btn btn-sm btn-block btn-primary" @click="continueTour" v-if="tourActive">
+                  <i class="fa-solid fa-play"></i> {% trans %}Continue tour{% endtrans %}
                 </button>
               </div>
               <div class="col-xl-6" v-if="tourActive">
-                <button type="button" class="btn btn-sm btn-block btn-light mt-2 mt-xl-0" @click="continueTour">
-                  <i class="fa-solid fa-play"></i> {% trans %}Continue tour{% endtrans %}
+                <button type="button" class="btn btn-sm btn-block btn-light mt-2 mt-xl-0" @click="startTour">
+                  <i class="fa-solid fa-rotate"></i> {% trans %}Restart tour{% endtrans %}
                 </button>
               </div>
             </div>

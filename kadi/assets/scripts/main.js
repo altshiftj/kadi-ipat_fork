@@ -83,6 +83,20 @@ Vue.filter('filesize', kadi.utils.filesize);
 Vue.filter('prettyTypeName', kadi.utils.prettyTypeName);
 Vue.filter('truncate', kadi.utils.truncate);
 
+// Global Vue directives.
+function trimEmptyTextNodes (el) {
+  for (let node of el.childNodes) {
+    if (node.nodeType === window.Node.TEXT_NODE && node.data.trim() === '') {
+      node.remove();
+    }
+  }
+}
+
+Vue.directive('trim-ws', {
+  inserted: trimEmptyTextNodes,
+  componentUpdated: trimEmptyTextNodes,
+});
+
 // Global Vue components. All components inside 'components/global' are registered.
 const requireComponent = require.context('./components/global', true, /\.vue$/);
 
