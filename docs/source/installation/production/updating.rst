@@ -137,8 +137,8 @@ Version 0.42.0
     sudo systemctl start elasticsearch
 
   .. note::
-    If being prompted about conflicting changes in the Elasticsearch config file, make
-    sure to keep the existing file, so previous configuration changes are not lost.
+    If being prompted about conflicting changes in the Elasticsearch configuration file,
+    make sure to keep the existing file, so previous configuration changes are not lost.
 
   Afterwards, the existing search index should work as before, without the need to
   reindex any data. The old Elasticsearch 7 package repository in
@@ -328,7 +328,7 @@ Version 0.14.0
 * **Before the update:** The Elasticsearch configuration that is described in the
   installation instructions and also used in the installation script, which assume a
   simple, single-node setup, has been adjusted. For existing installations that use this
-  kind of setup, the necessary changes to the configuration file of Elasticsearch can be
+  kind of setup, the necessary changes in the configuration file of Elasticsearch can be
   applied by running the following command:
 
   .. code-block:: bash

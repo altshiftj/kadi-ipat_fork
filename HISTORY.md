@@ -17,6 +17,9 @@
 
 * Fixed the latest migration script preventing a database downgrade or reset in
   some cases.
+* Fixed the Elasticsearch configuration used in the installation instructions
+  and setup script not working together with the automatic security
+  configuration when Elasticsearch is first installed.
 
 ## 0.43.1 (2023-11-28)
 

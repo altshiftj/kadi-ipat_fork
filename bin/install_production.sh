@@ -108,13 +108,7 @@ fi
 
 info "Configuring and starting Elasticsearch..."
 
-ES_CONFIG_FILE="/etc/elasticsearch/elasticsearch.yml"
-
-if [[ ! $(grep "discovery.type: single-node" ${ES_CONFIG_FILE}) ]]; then
-  echo -e "discovery.type: single-node\nxpack.security.enabled: false" | sudo tee -a ${ES_CONFIG_FILE}
-else
-  echo "Elasticsearch is already configured."
-fi
+echo -e "path.data: /var/lib/elasticsearch\npath.logs: /var/log/elasticsearch\ndiscovery.type: single-node\nxpack.security.enabled: false\nxpack.security.transport.ssl.enabled: false\nxpack.security.http.ssl.enabled: false" | sudo tee /etc/elasticsearch/elasticsearch.yml
 
 systemctl enable elasticsearch.service
 systemctl start elasticsearch.service
