@@ -20,6 +20,8 @@
 * Fixed the Elasticsearch configuration used in the installation instructions
   and setup script not working together with the automatic security
   configuration when Elasticsearch is first installed.
+* Fixed a potential error when sending invalid values of certain attributes via
+  the API.
 
 ## 0.43.1 (2023-11-28)
 

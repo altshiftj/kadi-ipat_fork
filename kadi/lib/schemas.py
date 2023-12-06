@@ -132,10 +132,17 @@ class CustomPluck(fields.Pluck):
         try:
             output = super()._deserialize(*args, **kwargs)
         except ValidationError as e:
-            if not self.flatten:
+            if not self.flatten or not isinstance(e.messages, dict):
                 raise
 
-            raise ValidationError(e.messages[self.field_name]) from e
+            if self.many:
+                for index, error_data in e.messages.items():
+                    if isinstance(error_data, dict):
+                        e.messages[index] = error_data[self.field_name]
+            else:
+                e.messages = e.messages[self.field_name]
+
+            raise ValidationError(e.messages) from e
 
         if self.many:
             if self.unique:
