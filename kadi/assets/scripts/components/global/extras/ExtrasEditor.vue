@@ -39,6 +39,15 @@
           <button type="button"
                   class="btn btn-light"
                   tabindex="-1"
+                  :title="$t('Paste extras')"
+                  :disabled="treeView"
+                  @click="showPasteDialog"
+                  v-if="editingMode_">
+            <i class="fa-solid fa-paste"></i>
+          </button>
+          <button type="button"
+                  class="btn btn-light"
+                  tabindex="-1"
                   :title="$t('Reset editor')"
                   :disabled="treeView"
                   @click="resetEditor"
@@ -101,8 +110,48 @@
     <input type="hidden" :name="name" :value="serializedExtras">
     <term-search :endpoint="termsEndpoint" @select-term="selectTerm" ref="termSearch" v-if="termsEndpoint">
     </term-search>
+    <div class="modal" tabindex="-1" ref="pasteDialog" @change.stop>
+      <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <strong class="modal-title">{{ $t('Add extras as JSON') }}</strong>
+            <button type="button" class="close" data-dismiss="modal">
+              <i class="fa-solid fa-xmark fa-xs"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <textarea class="form-control form-control-sm paste-area"
+                      spellcheck="false"
+                      rows="20"
+                      :class="{'has-error': pastedExtrasError}"
+                      v-model.trim="pastedExtras">
+            </textarea>
+            <div class="invalid-feedback" v-if="pastedExtrasError">{{ pastedExtrasError }}</div>
+            <div class="row mt-2">
+              <div class="col-6">
+                <button type="button" class="btn btn-sm btn-primary" :disabled="!pastedExtras" @click="pasteExtras">
+                  {{ $t('Add extras') }}
+                </button>
+              </div>
+              <div class="col-6 d-flex justify-content-end">
+                <button type="button" class="btn btn-sm btn-light" :disabled="!pastedExtras" @click="formatExtras">
+                  {{ $t('Format JSON') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
+
+<style scoped>
+.paste-area {
+  font-family: monospace, monospace;
+  font-size: 10pt;
+}
+</style>
 
 <script>
 import undoRedoMixin from 'scripts/components/mixins/undo-redo-mixin';
@@ -114,6 +163,8 @@ export default {
       extras: [],
       numInitialFields: 3,
       currentExtra: null,
+      pastedExtras: '',
+      pastedExtrasError: '',
       treeView: false,
       editingMode_: this.editingMode,
     };
@@ -206,9 +257,56 @@ export default {
 
       return true;
     },
+    removeEmptyExtras() {
+      this.extras.slice().forEach((extra) => {
+        if (this.extraIsEmpty(extra)) {
+          this.$refs.extras.removeExtra(extra, false);
+        }
+      });
+    },
     initializeFields() {
       for (let i = 0; i < this.numInitialFields; i++) {
         this.$refs.extras.addExtra(null, null, false, false);
+      }
+    },
+    showPasteDialog() {
+      $(this.$refs.pasteDialog).modal();
+    },
+    pasteExtras() {
+      let extras = null;
+
+      try {
+        extras = JSON.parse(this.pastedExtras);
+      } catch {
+        this.pastedExtrasError = $t('Invalid JSON data.');
+        return;
+      }
+
+      try {
+        if (!kadi.utils.isArray(extras)) {
+          throw new Error();
+        }
+
+        this.$refs.extras.addExtras(extras, false);
+        this.removeEmptyExtras();
+      } catch {
+        this.pastedExtrasError = $t('Invalid extras format.');
+        return;
+      }
+
+      this.saveCheckpoint();
+
+      this.pastedExtras = '';
+      this.pastedExtrasError = '';
+      $(this.$refs.pasteDialog).modal('hide');
+    },
+    formatExtras() {
+      try {
+        const extras = JSON.parse(this.pastedExtras);
+        this.pastedExtras = JSON.stringify(extras, null, 2);
+        this.pastedExtrasError = '';
+      } catch {
+        this.pastedExtrasError = $t('Invalid JSON data.');
       }
     },
     resetEditor() {
@@ -232,13 +330,7 @@ export default {
     },
     selectTemplate(template) {
       this.$refs.extras.loadTemplate(template.endpoint).then((extras) => {
-        this.extras.slice().forEach((extra) => {
-          // Remove empty extras on the first level.
-          if (this.extraIsEmpty(extra)) {
-            this.$refs.extras.removeExtra(extra, false);
-          }
-        });
-
+        this.removeEmptyExtras();
         this.$refs.extras.addExtras(extras);
       });
     },
@@ -346,6 +438,9 @@ export default {
     }
 
     this.$el.addEventListener('keydown', this.keydownHandler);
+  },
+  beforeDestroy() {
+    $(this.$refs.pasteDialog).modal('dispose');
   },
 };
 </script>

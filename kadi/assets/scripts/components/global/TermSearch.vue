@@ -24,7 +24,7 @@
         </div>
         <div class="modal-body">
           <div class="input-group input-group-sm mb-3">
-            <input id="query-input" class="form-control" :placeholder="$t('Search for terms')" v-model.trim="query">
+            <input id="query-input" class="form-control" :placeholder="$t('Search for terms')" v-model="query">
             <clear-button input-id="query-input" :input="query" @clear-input="query = ''"></clear-button>
           </div>
           <dynamic-pagination :endpoint="endpoint"

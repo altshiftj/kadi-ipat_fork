@@ -9,6 +9,8 @@
 * Added a simple mode to the generic record metadata editor.
 * Added shortcuts to quickly copy individual revision values to the clipboard
   when viewing the current contents of a revision.
+* Added functionality to add pasted JSON metadata to the generic record
+  metadata editor.
 
 **Changes**
 
