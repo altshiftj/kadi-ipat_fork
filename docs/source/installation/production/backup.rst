@@ -41,7 +41,7 @@ the password file.
 
 Based on the example above, the following command could be used to restore the backed up
 database contents, assuming the specified database has been created as usual and is
-still empty:
+still empty (otherwise, the ``--clean`` argument has to be supplied in addition):
 
 .. code-block:: bash
 

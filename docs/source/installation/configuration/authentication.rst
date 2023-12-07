@@ -452,13 +452,13 @@ important XML elements that require changes:
 
 * ``<Sessions>``: This element configures how SSO sessions should be handled by the SP.
   While not required by |kadi|, it is highly recommended to change the value of the
-  ``redirectLimit`` attribute to ``exact``, as the default value leaves the SP
-  vulnerable to open redirect attacks.
+  ``redirectLimit`` attribute to ``exact``, if not already the case, as the SP might be
+  left vulnerable to open redirect attacks otherwise.
 * ``<SSO>``: This element specifies the configured single sign-on procotols within the
   SP and generally depends on the IdPs that should be used. However, as |kadi| already
   provides a selection ("discovery") of IdPs on its login page, configured via the
-  ``"idps"`` |kadi| setting, no attributes should be necessary here. The content of the
-  element should be set to ``SAML 2``.
+  ``"idps"`` |kadi| setting, no attributes should be necessary here (any default
+  attributes can be removed). The content of the element should be set to ``SAML 2``.
 * ``<Logout>``: This element specifies the configured logout protocols for the SP. As
   |kadi| only supports "local" logout at the moment (i.e. logout will only be performed
   for the current SP), the content of the element should be set to ``Local``.
@@ -474,6 +474,17 @@ important XML elements that require changes:
                       url="https://example.com/idp-medatata.xml"
                       backingFilePath="idp-medatata.xml"
                       reloadInterval="3600"/>
+
+* ``<AttributeExtractor>``: This element specifies how different kinds of attributes
+  will be extracted from different sources. In order to extract additional IdP metadata,
+  which |kadi| can use for displaying errors about missing attributes to users, the
+  following extractor should be defined, in addition to any default extractors:
+
+  .. code-block:: xml
+
+        <AttributeExtractor type="Metadata" DisplayName="displayName">
+            <ContactPerson id="supportContact" contactType="support" formatter="$EmailAddress"/>
+        </AttributeExtractor>
 
 * ``<CredentialResolver>``: This element specifies the certificate and key files to use
   for the SP. Here, the corresponding files obtained from the first step have to be
