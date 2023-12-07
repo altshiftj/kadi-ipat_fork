@@ -218,7 +218,7 @@ export default {
       previewActive: false,
       linkSelectionActive: false,
       imageSelectionActive: false,
-      prevHeight: null,
+      prevEditorHeight: null,
       inputTimeoutHandle: null,
       undoStackDepth: 25,
       toolbar: [
@@ -361,10 +361,6 @@ export default {
   },
   methods: {
     toggleFullscreen() {
-      if (!kadi.utils.isFullscreen()) {
-        this.prevHeight = this.$refs.editor.getBoundingClientRect().height;
-      }
-
       kadi.utils.toggleFullscreen(this.$refs.container);
     },
 
@@ -382,7 +378,7 @@ export default {
         this.$refs.preview.style.borderBottomLeftRadius = this.$refs.preview.style.borderBottomLeftRadius = '0.25rem';
         this.$refs.preview.style.maxHeight = '75vh';
         this.$refs.preview.style.height = 'auto';
-        this.$refs.editor.style.height = `${this.prevHeight}px`;
+        this.$refs.editor.style.height = `${this.prevEditorHeight}px`;
         this.resizable = true;
       }
     },
@@ -905,6 +901,12 @@ export default {
     if (this.autosize && this.$refs.editor.scrollHeight > this.$refs.editor.clientHeight) {
       this.$refs.editor.style.height = `${Math.min(window.innerHeight - 150, this.$refs.editor.scrollHeight + 5)}px`;
     }
+
+    new ResizeObserver((entries) => {
+      if (!this.previewActive && !kadi.utils.isFullscreen()) {
+        this.prevEditorHeight = entries[0].borderBoxSize[0].blockSize;
+      }
+    }).observe(this.$refs.editor);
 
     this.saveCheckpoint();
 
