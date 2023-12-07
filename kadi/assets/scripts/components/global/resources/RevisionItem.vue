@@ -95,7 +95,11 @@
                  --><span class="mb-0" v-else>{{ revisionValue(part.value) }}</span><!--
                --></div><!--
              --></pre>
-                <pre class="mb-0 py-2" :class="{'font-italic': value === null}" v-else>{{ revisionValue(value) }}</pre>
+                <div v-else>
+                  <clipboard-button class="btn-sm float-right py-0 ml-2" :content="revisionClipboardValue(value)">
+                  </clipboard-button>
+                  <pre class="mb-0 py-2" :class="{'font-italic': value === null}">{{ revisionValue(value) }}</pre>
+                </div>
               </div>
             </div>
           </div>
@@ -146,6 +150,13 @@ export default {
     },
     revisionValue(value) {
       return value === null ? 'null' : value;
+    },
+    revisionClipboardValue(value) {
+      if (typeof value === 'string') {
+        return value;
+      }
+
+      return JSON.stringify(value, null, 2);
     },
     hasDiff(prop = null) {
       if (prop === null) {

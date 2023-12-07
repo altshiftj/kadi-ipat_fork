@@ -7,6 +7,8 @@
 * Added functionality to specify descriptions for individual generic record
   metadata entries via the GUI and API.
 * Added a simple mode to the generic record metadata editor.
+* Added shortcuts to quickly copy individual revision values to the clipboard
+  when viewing the current contents of a revision.
 
 **Changes**
 
