@@ -119,6 +119,9 @@ def check(validate_checksums, check_storage):
     num_inconsistencies = 0
     inconsistent_items = []
 
+    # Set of file, upload and temporary file IDs.
+    object_ids = set()
+
     # Check files in the database.
     files_query = File.query.with_entities(
         File.id, File.size, File.checksum, File.storage_type, File.state
@@ -126,6 +129,8 @@ def check(validate_checksums, check_storage):
     echo(f"Checking {files_query.count()} files in database...")
 
     for file in files_query.order_by(File.last_modified.desc()):
+        object_ids.add(str(file.id))
+
         storage = get_storage(file.storage_type)
         filepath = storage.create_filepath(str(file.id))
 
@@ -177,6 +182,8 @@ def check(validate_checksums, check_storage):
     echo(f"Checking {uploads_query.count()} uploads in database...")
 
     for upload in uploads_query.order_by(Upload.last_modified.desc()):
+        object_ids.add(str(upload.id))
+
         # Active uploads will either be handled once they are finished or by the
         # periodic cleanup task eventually.
         if upload.state == UploadState.ACTIVE:
@@ -218,6 +225,8 @@ def check(validate_checksums, check_storage):
     for temporary_file in temporary_files_query.order_by(
         TemporaryFile.last_modified.desc()
     ):
+        object_ids.add(str(temporary_file.id))
+
         storage = create_default_local_storage()
         filepath = storage.create_filepath(str(temporary_file.id))
 
@@ -257,30 +266,7 @@ def check(validate_checksums, check_storage):
 
                 # Matched a potential file, upload or temporary file.
                 if match.group(2) is None:
-                    file_exists = (
-                        File.query.filter(File.id == object_id)
-                        .with_entities(File.id)
-                        .first()
-                        is not None
-                    )
-                    upload_exists = (
-                        Upload.query.filter(Upload.id == object_id)
-                        .with_entities(Upload.id)
-                        .first()
-                        is not None
-                    )
-                    temporary_file_exists = (
-                        TemporaryFile.query.filter(TemporaryFile.id == object_id)
-                        .with_entities(TemporaryFile.id)
-                        .first()
-                        is not None
-                    )
-
-                    if (
-                        not file_exists
-                        and not upload_exists
-                        and not temporary_file_exists
-                    ):
+                    if object_id not in object_ids:
                         num_inconsistencies += 1
                         inconsistent_items.append(path)
 
@@ -292,23 +278,14 @@ def check(validate_checksums, check_storage):
                 # Matched a potential chunk.
                 else:
                     chunk_index = match.group(2)[1:]
-                    chunk_exists = False
-
-                    upload = (
-                        Upload.query.filter(Upload.id == object_id)
-                        .with_entities(Upload.id)
-                        .first()
-                    )
-
-                    if upload is not None:
-                        chunk_exists = (
-                            Chunk.query.filter(
-                                Chunk.upload_id == upload.id, Chunk.index == chunk_index
-                            )
-                            .with_entities(Chunk.id)
-                            .first()
-                            is not None
+                    chunk_exists = (
+                        Chunk.query.filter(
+                            Chunk.upload_id == object_id, Chunk.index == chunk_index
                         )
+                        .with_entities(Chunk.id)
+                        .first()
+                        is not None
+                    )
 
                     if not chunk_exists:
                         num_inconsistencies += 1
