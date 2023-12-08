@@ -18,7 +18,7 @@
       <div class="card-header py-1" v-if="props.item.pretty_type">
         <strong>{{ props.item.pretty_type }}</strong>
       </div>
-      <div class="card-body">
+      <div class="card-body py-3">
         <a class="text-default stretched-link" :href="props.item._links.view">
           <span class="badge badge-primary badge-mt-plus font-weight-normal float-right ml-3" v-if="props.item.type">
             <!-- Check whether we are dealing with a template or a record. -->
@@ -28,18 +28,20 @@
           <img class="img-max-75 img-thumbnail float-right ml-2"
                :src="props.item._links.image"
                v-if="props.item._links.image">
-          <p v-trim-ws>
+          <div v-trim-ws>
             <small>
               <resource-visibility :visibility="props.item.visibility"></resource-visibility>
             </small>
             <strong class="wb-break-word ml-2">{{ props.item.title }}</strong>
             <br>
             @{{ props.item.identifier }}
-          </p>
-          <span class="text-muted" v-if="props.item.plain_description">
-            {{ props.item.plain_description | truncate(150) }}
-          </span>
-          <em class="text-muted" v-else>{{ $t('No description.') }}</em>
+          </div>
+          <div class="mt-2">
+            <span class="text-muted" v-if="props.item.plain_description">
+              {{ props.item.plain_description | truncate(150) }}
+            </span>
+            <em class="text-muted" v-else>{{ $t('No description.') }}</em>
+          </div>
         </a>
       </div>
       <div class="card-footer py-1">
