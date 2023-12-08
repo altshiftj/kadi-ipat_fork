@@ -143,9 +143,7 @@ def reindex(tablename, i_am_sure):
 
         for obj in model_query.order_by("created_at"):
             if not add_to_index(obj, index=new_index):
-                echo_danger(f"Error indexing {tablename} with ID '{obj.id}'.")
-                es.indices.delete(new_index)
-                sys.exit(1)
+                echo_warning(f"Error indexing {tablename} with ID '{obj.id}'.")
 
         # Switch the alias to only point to the new index.
         es.indices.update_aliases(

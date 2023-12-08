@@ -16,6 +16,8 @@
 
 * Updated the sysadmin user management page to include additional user
   information.
+* Changed the `kadi search reindex` command to continue indexing on errors
+  instead of exiting prematurely.
 
 **Fixes**
 
