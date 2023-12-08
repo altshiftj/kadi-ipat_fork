@@ -149,7 +149,15 @@ export default {
       // If no extra to copy is given and we are inside a list with at least one extra, copy the structure of the last
       // extra, without values.
       if (extra === null && this.nestedType === 'list' && this.extras.length > 0) {
-        newExtra = this.newExtra(this.extras[this.extras.length - 1], true, false);
+        let extraToCopy = null;
+
+        if (index === null) {
+          extraToCopy = this.extras[this.extras.length - 1];
+        } else {
+          extraToCopy = this.extras[index];
+        }
+
+        newExtra = this.newExtra(extraToCopy, true, false);
       } else {
         newExtra = this.newExtra(extra);
       }
