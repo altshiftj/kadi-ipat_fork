@@ -236,7 +236,10 @@ class Record(
     files = db.relationship("File", lazy="dynamic", back_populates="record")
 
     temporary_files = db.relationship(
-        "TemporaryFile", lazy="dynamic", back_populates="record"
+        "TemporaryFile",
+        lazy="dynamic",
+        back_populates="record",
+        cascade="all, delete-orphan",
     )
 
     uploads = db.relationship("Upload", lazy="dynamic", back_populates="record")
@@ -897,10 +900,7 @@ class TemporaryFileState(StringEnum):
 class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
     """Model to represent temporary files.
 
-    Currently not used anymore, as the only previous usage, packaging multiple record
-    files for downloading them, has been replaced with zipping the files on the fly and
-    streaming the resulting archive to the client. Will probably be removed or
-    repurposed in the future, including related functionality.
+    Currently not used anymore, but may still be repurposed in the future.
     """
 
     class Meta:

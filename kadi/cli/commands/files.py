@@ -31,16 +31,12 @@ from kadi.ext.db import db
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.storage.core import get_storage
-from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
 from kadi.modules.records.files import remove_file
-from kadi.modules.records.files import remove_temporary_file
 from kadi.modules.records.models import Chunk
 from kadi.modules.records.models import File
 from kadi.modules.records.models import FileState
-from kadi.modules.records.models import TemporaryFile
-from kadi.modules.records.models import TemporaryFileState
 from kadi.modules.records.models import Upload
 from kadi.modules.records.models import UploadState
 from kadi.modules.records.uploads import remove_upload
@@ -119,7 +115,7 @@ def check(validate_checksums, check_storage):
     num_inconsistencies = 0
     inconsistent_items = []
 
-    # Set of file, upload and temporary file IDs.
+    # Set of file and upload IDs.
     object_ids = set()
 
     # Check files in the database.
@@ -216,37 +212,6 @@ def check(validate_checksums, check_storage):
                     f" '{task.id}'."
                 )
 
-    # Check temporary files in the database.
-    temporary_files_query = TemporaryFile.query.with_entities(
-        TemporaryFile.id, TemporaryFile.state
-    )
-    echo(f"Checking {temporary_files_query.count()} temporary files in database...")
-
-    for temporary_file in temporary_files_query.order_by(
-        TemporaryFile.last_modified.desc()
-    ):
-        object_ids.add(str(temporary_file.id))
-
-        storage = create_default_local_storage()
-        filepath = storage.create_filepath(str(temporary_file.id))
-
-        # Check if an active temporary file at least exists in storage.
-        if temporary_file.state == TemporaryFileState.ACTIVE and not storage.exists(
-            filepath
-        ):
-            num_inconsistencies += 1
-            inconsistent_items.append(TemporaryFile.query.get(temporary_file.id))
-
-            echo_danger(
-                f"[{num_inconsistencies}] Found orphaned active temporary file object"
-                f" in database with ID '{temporary_file.id}'."
-            )
-
-        # Inactive temporary files will be handled by the periodic cleanup task
-        # eventually.
-        elif temporary_file.state == TemporaryFileState.INACTIVE:
-            pass
-
     # Check the configured local storage path, if applicable.
     if check_storage:
         storage_path = current_app.config["STORAGE_PATH"]
@@ -264,7 +229,7 @@ def check(validate_checksums, check_storage):
 
                 object_id = match.group(1).replace(os.sep, "")
 
-                # Matched a potential file, upload or temporary file.
+                # Matched a potential file or upload.
                 if match.group(2) is None:
                     if object_id not in object_ids:
                         num_inconsistencies += 1
@@ -314,9 +279,6 @@ def check(validate_checksums, check_storage):
 
                 elif isinstance(item, Upload):
                     remove_upload(item)
-
-                elif isinstance(item, TemporaryFile):
-                    remove_temporary_file(item)
 
                 elif isinstance(item, Task):
                     # Cancel all file upload related tasks that may be in an

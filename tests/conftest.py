@@ -34,7 +34,6 @@ from .fixtures.resources import dummy_oauth2_server_client
 from .fixtures.resources import dummy_personal_token
 from .fixtures.resources import dummy_record
 from .fixtures.resources import dummy_template
-from .fixtures.resources import dummy_temporary_file
 from .fixtures.resources import dummy_upload
 from .fixtures.resources import dummy_user
 from .fixtures.resources import new_collection

@@ -92,22 +92,6 @@ def test_preview_file(client, dummy_file, dummy_record, user_session):
         response.close()
 
 
-def test_download_temporary_file(
-    client, dummy_record, dummy_temporary_file, user_session
-):
-    """Test the internal "api.download_temporary_file" endpoint."""
-    with user_session():
-        response = client.get(
-            url_for(
-                "api.download_temporary_file",
-                record_id=dummy_record.id,
-                temporary_file_id=dummy_temporary_file.id,
-            )
-        )
-        check_api_response(response, content_type=dummy_temporary_file.mimetype)
-        response.close()
-
-
 @pytest.mark.parametrize(
     "endpoint",
     [

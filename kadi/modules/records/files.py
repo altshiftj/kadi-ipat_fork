@@ -24,7 +24,6 @@ from .models import File
 from .models import FileState
 from .models import Record
 from .models import RecordState
-from .models import TemporaryFileState
 from kadi.ext.db import db
 from kadi.lib.db import acquire_lock
 from kadi.lib.db import escape_like
@@ -35,7 +34,6 @@ from kadi.lib.plugins.core import run_hook
 from kadi.lib.plugins.utils import signal_resource_change
 from kadi.lib.revisions.core import create_revision as _create_revision
 from kadi.lib.revisions.core import delete_revisions
-from kadi.lib.storage.local import create_default_local_storage
 from kadi.lib.validation import validate_mimetype
 from kadi.lib.web import download_stream
 
@@ -327,40 +325,3 @@ def get_permitted_files(filter_term="", record_id=None, user=None):
     )
 
     return files_query
-
-
-def download_temporary_file(temporary_file):
-    """Send a temporary file to a client as attachment for download.
-
-    :param temporary_file: The :class:`.TemporaryFile` to download.
-    :return: The response object.
-    """
-    storage = create_default_local_storage()
-    filepath = storage.create_filepath(str(temporary_file.id))
-
-    return send_file(
-        filepath,
-        mimetype=temporary_file.mimetype,
-        download_name=temporary_file.name,
-        as_attachment=True,
-        etag=False,
-    )
-
-
-def remove_temporary_file(temporary_file):
-    """Remove a temporary file from storage and from the database.
-
-    Note that this function may issue one or more database commits.
-
-    :param temporary_file: The :class:`.TemporaryFile` to remove.
-    """
-    temporary_file.state = TemporaryFileState.INACTIVE
-    db.session.commit()
-
-    storage = create_default_local_storage()
-    filepath = storage.create_filepath(str(temporary_file.id))
-
-    storage.delete(filepath)
-
-    db.session.delete(temporary_file)
-    db.session.commit()

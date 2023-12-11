@@ -248,9 +248,6 @@ class BaseConfig:
 
     STORAGE_PATH = None
 
-    # Maximum time in seconds after which temporary files are cleaned up.
-    TEMPORARY_FILES_MAX_AGE = const.ONE_HOUR
-
     TERMS_OF_USE = ""
 
     UPLOAD_CHUNK_SIZE = 10 * const.ONE_MB

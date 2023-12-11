@@ -417,29 +417,12 @@ class LocalStorage(BaseStorage):
         return None
 
 
-def create_default_local_storage(root_directory=None, max_size=None):
-    """Create a default local storage.
-
-    Useful to create a general local storage with potentially different settings than
-    the registered local storage obtained via :func:`kadi.lib.storage.core.get_storage`,
-    as well as for cases where only local storages are currently relevant.
-
-    :param root_directory: (optional) Root directory of storage. If ``None``, the
-        ``STORAGE_PATH`` from the application's configuration is used.
-    :param max_size: (optional) See :class:`.BaseStorage`.
-    :return: The storage.
-    """
-    if root_directory is None:
-        root_directory = current_app.config["STORAGE_PATH"]
-
-    return LocalStorage(root_directory=root_directory, max_size=max_size)
-
-
 def create_chunk_storage():
     """Create a local storage for storing uploaded chunks.
 
     :return: The storage.
     """
-    return create_default_local_storage(
-        max_size=current_app.config["UPLOAD_CHUNK_SIZE"]
+    return LocalStorage(
+        root_directory=current_app.config["STORAGE_PATH"],
+        max_size=current_app.config["UPLOAD_CHUNK_SIZE"],
     )

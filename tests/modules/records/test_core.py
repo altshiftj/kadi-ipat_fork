@@ -87,7 +87,6 @@ def test_purge_record(
     dummy_collection,
     dummy_file,
     dummy_record,
-    dummy_temporary_file,
     dummy_upload,
     dummy_user,
     new_user,

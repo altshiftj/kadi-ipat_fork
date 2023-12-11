@@ -19,19 +19,16 @@ from io import BytesIO
 import pytest
 
 import kadi.lib.constants as const
-from kadi.lib.storage.local import create_default_local_storage
 from kadi.modules.records.files import delete_file
 from kadi.modules.records.files import get_custom_mimetype
 from kadi.modules.records.files import get_direct_upload_type
 from kadi.modules.records.files import get_permitted_files
 from kadi.modules.records.files import open_file
 from kadi.modules.records.files import remove_file
-from kadi.modules.records.files import remove_temporary_file
 from kadi.modules.records.files import stream_files
 from kadi.modules.records.files import update_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import FileState
-from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.models import Upload
 from kadi.modules.records.models import UploadState
 from kadi.modules.records.uploads import save_chunk_data
@@ -182,14 +179,3 @@ def test_get_permitted_files(dummy_file, dummy_record, dummy_user, new_user):
         == dummy_file
     )
     assert not get_permitted_files(user=user).all()
-
-
-def test_remove_temporary_file(dummy_temporary_file):
-    """Test if removing temporary files works correctly."""
-    remove_temporary_file(dummy_temporary_file)
-
-    assert not TemporaryFile.query.all()
-
-    storage = create_default_local_storage()
-
-    assert not os.listdir(storage.root_directory)

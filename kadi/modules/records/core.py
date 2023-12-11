@@ -15,7 +15,6 @@ from flask_login import current_user
 from sqlalchemy.orm.exc import StaleDataError
 
 from .files import remove_file
-from .files import remove_temporary_file
 from .models import Record
 from .models import RecordLink
 from .models import RecordState
@@ -138,7 +137,7 @@ def restore_record(record, user=None):
 def purge_record(record):
     """Purge an existing record.
 
-    This will also remove all files, uploads and temporary files of the record.
+    This will also remove all files and uploads of the record.
 
     Uses :func:`kadi.lib.resources.core.purge_resource`.
 
@@ -149,9 +148,6 @@ def purge_record(record):
 
     for upload in record.uploads:
         remove_upload(upload)
-
-    for temporary_file in record.temporary_files:
-        remove_temporary_file(temporary_file)
 
     # Avoids possible race conditions when purging records and collections
     # simultaneously.

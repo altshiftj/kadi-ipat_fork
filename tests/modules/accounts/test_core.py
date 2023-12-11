@@ -30,7 +30,6 @@ def test_purge_user(
     dummy_personal_token,
     dummy_record,
     dummy_template,
-    dummy_temporary_file,
     dummy_upload,
     dummy_user,
     new_record,

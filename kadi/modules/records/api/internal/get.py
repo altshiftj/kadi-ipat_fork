@@ -35,9 +35,6 @@ from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.records.export import get_record_export_data
-from kadi.modules.records.files import (
-    download_temporary_file as _download_temporary_file,
-)
 from kadi.modules.records.files import get_permitted_files
 from kadi.modules.records.links import get_record_links_graph as _get_record_links_graph
 from kadi.modules.records.models import File
@@ -45,8 +42,6 @@ from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import RecordState
-from kadi.modules.records.models import TemporaryFile
-from kadi.modules.records.models import TemporaryFileState
 from kadi.modules.records.previews import get_preview_data
 from kadi.modules.records.previews import preview_file as _preview_file
 
@@ -113,20 +108,6 @@ def preview_file(record_id, file_id):
         return _preview_file(file)
 
     return json_error_response(404)
-
-
-@bp.get("/records/<int:record_id>/temporary-files/<uuid:temporary_file_id>", v=None)
-@permission_required("read", "record", "record_id")
-@internal
-def download_temporary_file(record_id, temporary_file_id):
-    """Download a temporary file."""
-    record = Record.query.get_active_or_404(record_id)
-    temporary_file = record.temporary_files.filter(
-        TemporaryFile.id == temporary_file_id,
-        TemporaryFile.state == TemporaryFileState.ACTIVE,
-    ).first_or_404()
-
-    return _download_temporary_file(temporary_file)
 
 
 @bp.get("/records/select", v=None)

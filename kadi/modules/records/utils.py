@@ -18,11 +18,9 @@ from flask import current_app
 from flask_login import current_user
 
 from .files import remove_file
-from .files import remove_temporary_file
 from .models import File
 from .models import FileState
 from .models import Record
-from .models import TemporaryFile
 from .models import Upload
 from .models import UploadState
 from .uploads import remove_upload
@@ -397,7 +395,7 @@ def _extras_dict_to_query(query_dict):
 
 
 def clean_files(inside_task=False):
-    """Clean all expired and/or inactive files, uploads and temporary files.
+    """Clean all expired/inactive files and uploads.
 
     Note that this function may issue one or more database commits.
 
@@ -448,19 +446,3 @@ def clean_files(inside_task=False):
 
     for upload in uploads:
         remove_upload(upload)
-
-    # Remove expired temporary files.
-    expiration_date = utcnow() - timedelta(
-        seconds=current_app.config["TEMPORARY_FILES_MAX_AGE"]
-    )
-    temporary_files = TemporaryFile.query.filter(
-        TemporaryFile.last_modified < expiration_date
-    )
-
-    if inside_task and temporary_files.count() > 0:
-        current_app.logger.info(
-            f"Cleaning {temporary_files.count()} temporary file(s)."
-        )
-
-    for temporary_file in temporary_files:
-        remove_temporary_file(temporary_file)

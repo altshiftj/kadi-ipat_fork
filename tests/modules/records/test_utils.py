@@ -16,20 +16,13 @@ from flask import current_app
 from kadi.modules.records.files import delete_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import FileState
-from kadi.modules.records.models import TemporaryFile
 from kadi.modules.records.models import Upload
 from kadi.modules.records.uploads import delete_upload
 from kadi.modules.records.utils import clean_files
 
 
 def test_clean_files(
-    monkeypatch,
-    dummy_file,
-    dummy_record,
-    dummy_temporary_file,
-    dummy_upload,
-    dummy_user,
-    new_upload,
+    monkeypatch, dummy_file, dummy_record, dummy_upload, dummy_user, new_upload
 ):
     """Test if cleaning files works correctly."""
 
@@ -45,10 +38,8 @@ def test_clean_files(
     assert Upload.query.count() == 2
     assert File.query.one()
     assert dummy_file.state == FileState.INACTIVE
-    assert TemporaryFile.query.one()
 
     monkeypatch.setitem(current_app.config, "UPLOADS_MAX_AGE", 0)
-    monkeypatch.setitem(current_app.config, "TEMPORARY_FILES_MAX_AGE", 0)
     monkeypatch.setitem(current_app.config, "INACTIVE_FILES_MAX_AGE", 0)
 
     clean_files()
@@ -57,4 +48,3 @@ def test_clean_files(
     assert Upload.query.one() == dummy_upload
     assert File.query.one()
     assert dummy_file.state == FileState.DELETED
-    assert not TemporaryFile.query.all()

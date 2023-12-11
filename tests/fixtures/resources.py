@@ -23,15 +23,12 @@ from kadi.lib.oauth.models import OAuth2ServerClient
 from kadi.lib.oauth.models import OAuth2ServerToken
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.security import hash_value
-from kadi.lib.storage.local import create_default_local_storage
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
 from kadi.modules.groups.core import create_group
 from kadi.modules.records.core import create_record
 from kadi.modules.records.models import File
 from kadi.modules.records.models import FileState
-from kadi.modules.records.models import TemporaryFile
-from kadi.modules.records.models import TemporaryFileState
 from kadi.modules.records.models import Upload
 from kadi.modules.records.models import UploadType
 from kadi.modules.templates.core import create_template
@@ -228,27 +225,6 @@ def dummy_upload(db, dummy_record, dummy_user):
 
     db.session.commit()
     return upload
-
-
-@pytest.fixture
-def dummy_temporary_file(db, dummy_image, dummy_record, dummy_user):
-    """Fixture to create a dummy temporary file."""
-    temporary_file = TemporaryFile.create(
-        creator=dummy_user,
-        record=dummy_record,
-        name="dummy.jpg",
-        size=len(dummy_image.getvalue()),
-        state=TemporaryFileState.ACTIVE,
-    )
-    db.session.flush()
-
-    storage = create_default_local_storage()
-
-    filepath = storage.create_filepath(str(temporary_file.id))
-    storage.save(filepath, dummy_image)
-
-    db.session.commit()
-    return temporary_file
 
 
 @pytest.fixture

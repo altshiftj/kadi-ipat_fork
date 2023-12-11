@@ -174,7 +174,10 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     files = db.relationship("File", lazy="dynamic", back_populates="creator")
 
     temporary_files = db.relationship(
-        "TemporaryFile", lazy="dynamic", back_populates="creator"
+        "TemporaryFile",
+        lazy="dynamic",
+        back_populates="creator",
+        cascade="all, delete-orphan",
     )
 
     uploads = db.relationship("Upload", lazy="dynamic", back_populates="creator")
