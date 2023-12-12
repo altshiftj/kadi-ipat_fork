@@ -30,10 +30,10 @@ from kadi.lib.notifications.models import NotificationNames
 def _task_prerun(task_id, **kwargs):
     kwargs = kwargs["kwargs"]
 
-    if "_meta" in kwargs and kwargs["_meta"]["keep"]:
+    if "_meta" in kwargs and kwargs["_meta"].get("keep", False):
         task = Task.query.get(task_id)
 
-        if task.state == TaskState.PENDING:
+        if task is not None and task.state == TaskState.PENDING:
             task.state = TaskState.RUNNING
             db.session.commit()
 
@@ -42,10 +42,10 @@ def _task_prerun(task_id, **kwargs):
 def _task_postrun(task_id, state, **kwargs):
     kwargs = kwargs["kwargs"]
 
-    if "_meta" in kwargs and kwargs["_meta"]["keep"]:
+    if "_meta" in kwargs and kwargs["_meta"].get("keep", False):
         task = Task.query.get(task_id)
 
-        if task.state == TaskState.RUNNING:
+        if task is not None and task.state == TaskState.RUNNING:
             if state == states.REVOKED:
                 task.state = TaskState.REVOKED
             elif state == states.SUCCESS:
