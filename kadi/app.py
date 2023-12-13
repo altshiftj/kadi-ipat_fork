@@ -150,6 +150,11 @@ def create_app(environment=None, config=None):
     _init_app(app)
     _init_jinja(app)
 
+    with app.app_context():
+        # Close any potential database connections in case the application is forked
+        # after initialization, as each process should create its own connection.
+        db.engine.dispose()
+
     return app
 
 

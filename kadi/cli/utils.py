@@ -65,8 +65,7 @@ def check_database():
         )
         sys.exit(1)
 
-    # Make sure to dispose the engine again after checking for pending revisions, so
-    # no connections get copied to any child processes.
+    # See the main application factory function on why this call is necessary.
     db.engine.dispose()
 
 
