@@ -817,10 +817,12 @@ class RecordROCrate(ROCrate):
             "dateModified": record_data["last_modified"],
             "hasPart": record_file_references,
             "identifier": record_data["identifier"],
-            "keywords": record_data["tags"],
             "name": record_data["title"],
             "text": record_data["description"],
         }
+
+        if record_data["tags"]:
+            record_entity["keywords"] = ", ".join(record_data["tags"])
 
         if "creator" in record_data:
             author_entity = self._add_author_entity(record_data["creator"])

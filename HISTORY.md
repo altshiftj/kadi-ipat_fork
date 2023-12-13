@@ -1,5 +1,12 @@
 # Release history
 
+## 0.45.0 (Unreleased)
+
+**Changes**
+
+* The `keywords` property in exported RO-Crates now uses a comma-separated
+  string for record tags instead of an array.
+
 ## 0.44.0 (2023-12-11)
 
 **Additions**
