@@ -7,6 +7,11 @@
 * The `keywords` property in exported RO-Crates now uses a comma-separated
   string for record tags instead of an array.
 
+**Fixes**
+
+* Fixed an issue where database connections that were opened during app
+  initialization via uWSGI could cause various connection issues.
+
 ## 0.44.0 (2023-12-11)
 
 **Additions**
