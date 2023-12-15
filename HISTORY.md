@@ -1,5 +1,12 @@
 # Release history
 
+## 0.45.0 (Unreleased)
+
+**Additions**
+
+* Added a user preference setting to always enable the editing mode of the
+  generic record metadata editor by default.
+
 ## 0.44.1 (2023-12-15)
 
 **Changes**

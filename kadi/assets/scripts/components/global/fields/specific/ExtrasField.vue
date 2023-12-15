@@ -21,7 +21,7 @@
                    :edit-extra-keys="editExtraKeys"
                    :template-endpoint="templateEndpoint"
                    :terms-endpoint="termsEndpoint"
-                   :editing-mode="editingMode">
+                   :editing-mode="editingMode_">
     </extras-editor>
   </div>
 </template>
@@ -30,7 +30,7 @@
 export default {
   data() {
     return {
-      editingMode: null,
+      editingMode_: false,
     };
   },
   props: {
@@ -45,6 +45,10 @@ export default {
     },
     termsEndpoint: {
       type: String,
+      default: null,
+    },
+    editingMode: {
+      type: Boolean,
       default: null,
     },
     isTemplate: {
@@ -73,15 +77,19 @@ export default {
     },
   },
   created() {
-    if (this.isTemplate) {
-      // Always enable editing mode within templates.
-      this.editingMode = true;
+    if (this.editingMode !== null) {
+      this.editingMode_ = this.editingMode;
     } else {
-      // Otherwise, we decide based on the content of the formdata.
-      if (this.field.errors.length === 0) {
-        this.editingMode = this.field.data.length === 0;
+      if (this.isTemplate) {
+        // Always enable editing mode within templates.
+        this.editingMode_ = true;
       } else {
-        this.editingMode = this.enableEditingMode(this.field.data);
+        // Otherwise, we decide based on the content of the formdata.
+        if (this.field.errors.length === 0) {
+          this.editingMode_ = this.field.data.length === 0;
+        } else {
+          this.editingMode_ = this.enableEditingMode(this.field.data);
+        }
       }
     }
   },

@@ -333,6 +333,7 @@ URL_RTD_LATEST = "https://kadi4mat.readthedocs.io/en/latest"
 
 
 # Keys for user-specific config items.
+USER_CONFIG_EXTRAS_EDITING_MODE = "EXTRAS_EDITING_MODE"
 USER_CONFIG_HIDE_INTRODUCTION = "HIDE_INTRODUCTION"
 USER_CONFIG_HOME_LAYOUT = "HOME_LAYOUT"
 

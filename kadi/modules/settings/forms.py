@@ -228,6 +228,14 @@ class CustomizationPreferencesForm(BaseConfigForm):
         the current user.
     """
 
+    extras_editing_mode = BooleanField(
+        _l("Default to editing mode in extras editor"),
+        description=_l(
+            "Always enable the editing mode by default when using the generic record"
+            " metadata editor."
+        ),
+    )
+
     hide_introduction = BooleanField(
         _l("Hide introduction"),
         description=_l('Hide the "Get started" section on the home page.'),

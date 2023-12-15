@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-12-12 11:27+0100\n"
+"POT-Creation-Date: 2023-12-15 09:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -157,6 +157,9 @@ msgstr "Alle Links"
 
 msgid "Also known as:"
 msgstr "Auch bekannt als:"
+
+msgid "Always enable the editing mode by default when using the generic record metadata editor."
+msgstr "Den Bearbeitungsmodus bei Verwendung des generischen Record-Metadaten-Editors standardmäßig immer aktivieren."
 
 msgid "Amount of active collections"
 msgstr "Anzahl der aktiven Collections"
@@ -561,6 +564,9 @@ msgstr "Standard-Record-Template:"
 
 msgid "Default template"
 msgstr "Standard-Template"
+
+msgid "Default to editing mode in extras editor"
+msgstr "Bearbeitungsmodus des Extras-Editors standardmäßig aktivieren"
 
 msgid "Delete"
 msgstr "Löschen"
