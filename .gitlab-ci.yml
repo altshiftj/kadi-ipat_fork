@@ -51,7 +51,7 @@ npm-audit:
   stage: pre
   tags:
     - docker
-  image: node:18-bookworm
+  image: node:20-bookworm
   script:
     - npm run audit
 
@@ -120,7 +120,7 @@ test-assets:
   stage: test
   tags:
     - docker
-  image: node:18-bookworm
+  image: node:20-bookworm
   script:
     - npm run build
 
