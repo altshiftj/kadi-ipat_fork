@@ -192,13 +192,10 @@ def _init_config(app, config):
         if isinstance(value, str):
             app.config[key] = value.format(**interpolations)
 
-    # Allow for the maximum content length to be at least the configured upload chunk
-    # size, maximum size for direct uploads and maximum image size plus some additional
-    # padding of 1 MB.
+    # Allow for the maximum content length to be at least the upload chunk size, maximum
+    # size for direct uploads and maximum image size plus some additional padding.
     max_size = max(
-        app.config["UPLOAD_CHUNK_SIZE"],
-        app.config["UPLOAD_CHUNKED_BOUNDARY"],
-        app.config["IMAGES_MAX_SIZE"],
+        const.UPLOAD_CHUNK_SIZE, const.UPLOAD_CHUNKED_BOUNDARY, const.IMAGE_MAX_SIZE
     )
     app.config["MAX_CONTENT_LENGTH"] = max_size + const.ONE_MB
 
@@ -225,8 +222,8 @@ def _init_config(app, config):
         if old_key in app.config:
             app.config[new_key] = app.config[old_key]
 
-    # If not testing, verify that the most important, required config values have at
-    # least been set.
+    # If not testing, verify that the most important config values that don't have
+    # sensible defaults have at least been set.
     if not app.testing:
         for key in CONFIG_REQUIRED:
             if not app.config[key]:
@@ -291,9 +288,7 @@ def _init_plugins(app):
 
     # Load all configured plugins that registered themselves via the plugin entry point.
     for plugin in app.config["PLUGINS"]:
-        plugin_manager.load_setuptools_entrypoints(
-            app.config["PLUGIN_ENTRYPOINT"], name=plugin
-        )
+        plugin_manager.load_setuptools_entrypoints(const.PLUGIN_ENTRYPOINT, name=plugin)
 
     # Register all built-in hook implementations.
     plugin_manager.register(impl)

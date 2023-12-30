@@ -17,6 +17,7 @@ from elasticsearch_dsl import Q as Query
 from flask import current_app
 from flask_login import current_user
 
+import kadi.lib.constants as const
 from .files import remove_file
 from .models import File
 from .models import FileState
@@ -404,9 +405,7 @@ def clean_files(inside_task=False):
     """
 
     # Remove expired inactive files.
-    expiration_date = utcnow() - timedelta(
-        seconds=current_app.config["INACTIVE_FILES_MAX_AGE"]
-    )
+    expiration_date = utcnow() - timedelta(seconds=const.INACTIVE_FILES_MAX_AGE)
     files = File.query.filter(
         File.state == FileState.INACTIVE, File.last_modified < expiration_date
     )
@@ -418,9 +417,7 @@ def clean_files(inside_task=False):
         remove_file(file, delete_from_db=False)
 
     # Remove expired and inactive uploads.
-    active_expiration_date = utcnow() - timedelta(
-        seconds=current_app.config["UPLOADS_MAX_AGE"]
-    )
+    active_expiration_date = utcnow() - timedelta(seconds=const.UPLOADS_MAX_AGE)
     # Leave inactive uploads intact for at least a small amount of time, so their status
     # can always be queried in case the upload required a task for processing it and
     # something went wrong.

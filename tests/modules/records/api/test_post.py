@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import pytest
-from flask import current_app
 
 from .utils import initiate_upload
 from .utils import upload_chunk
@@ -136,7 +135,9 @@ def test_finish_upload(
 ):
     """Test the "api.finish_upload" endpoint."""
     chunk_size = 10
-    monkeypatch.setitem(current_app.config, "UPLOAD_CHUNK_SIZE", chunk_size)
+    monkeypatch.setattr(
+        "kadi.modules.records.api.public.post.const.UPLOAD_CHUNK_SIZE", chunk_size
+    )
 
     client = api_client(dummy_personal_token)
 
@@ -175,7 +176,9 @@ def test_upload_file(
     dummy_record,
 ):
     """Test the "api.upload_file" endpoint."""
-    monkeypatch.setitem(current_app.config, "UPLOAD_CHUNKED_BOUNDARY", 10)
+    monkeypatch.setattr(
+        "kadi.modules.records.api.public.post.const.UPLOAD_CHUNKED_BOUNDARY", 10
+    )
 
     client = api_client(dummy_personal_token)
 

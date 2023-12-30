@@ -27,7 +27,7 @@
 <div v-if="previewData.type === 'excel'">
   <excel-viewer :sheet-url="previewData.data"
                 :file-size="{{ file.size }}"
-                :max-file-size="{{ config['PREVIEW_MAX_SIZE'] }}">
+                :max-file-size="{{ const.PREVIEW_MAX_SIZE }}">
   </excel-viewer>
 </div>
 <div v-if="previewData.type === 'hdf'">
@@ -37,7 +37,7 @@
   <builtin-viewer :preview-type="previewData.type"
                   :url="previewData.data"
                   :file-size="{{ file.size }}"
-                  :max-file-size="{{ config['PREVIEW_MAX_SIZE'] }}">
+                  :max-file-size="{{ const.PREVIEW_MAX_SIZE }}">
   </builtin-viewer>
 </div>
 <div v-if="previewData.type === 'json'">
@@ -50,14 +50,14 @@
   <model-viewer :type="previewData.type"
                 :model-url="previewData.data"
                 :file-size="{{ file.size }}"
-                :max-file-size="{{ config['PREVIEW_MAX_SIZE'] }}">
+                :max-file-size="{{ const.PREVIEW_MAX_SIZE }}">
   </model-viewer>
 </div>
 <div v-if="previewData.type === 'video'">
   <video class="w-100" preload="metadata" controls :src="previewData.data"></video>
 </div>
 <div v-if="previewData.type === 'vtp'">
-  <vtp-viewer :url="previewData.data" :file-size="{{ file.size }}" :max-file-size="{{ config['PREVIEW_MAX_SIZE'] }}">
+  <vtp-viewer :url="previewData.data" :file-size="{{ file.size }}" :max-file-size="{{ const.PREVIEW_MAX_SIZE }}">
   </vtp-viewer>
 </div>
 <div v-if="previewData.type === 'workflow'">

@@ -13,7 +13,6 @@
 # limitations under the License.
 from io import BytesIO
 
-from flask import current_app
 from flask import json
 from flask_login import current_user
 from flask_login import login_required
@@ -866,7 +865,7 @@ def get_uploads(id):
 
     data = {
         "items": UploadSchema(many=True).dump(uploads),
-        "_meta": {"chunk_size": current_app.config["UPLOAD_CHUNK_SIZE"]},
+        "_meta": {"chunk_size": const.UPLOAD_CHUNK_SIZE},
     }
 
     return json_response(200, data)

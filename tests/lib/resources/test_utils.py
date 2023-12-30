@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import pytest
-from flask import current_app
 
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import add_role
@@ -134,7 +133,7 @@ def test_clean_resources(
     assert Record.query.one()
     assert Template.query.one()
 
-    monkeypatch.setitem(current_app.config, "DELETED_RESOURCES_MAX_AGE", 0)
+    monkeypatch.setattr("kadi.lib.resources.utils.const.DELETED_RESOURCES_MAX_AGE", 0)
     clean_resources()
 
     assert not Collection.query.all()

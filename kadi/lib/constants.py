@@ -14,12 +14,64 @@
 from flask_babel import lazy_gettext as _l
 
 
+# Amount of bytes (decimal interpretation).
+ONE_KB = 1_000
+ONE_MB = 1_000 * ONE_KB
+ONE_GB = 1_000 * ONE_MB
+ONE_TB = 1_000 * ONE_GB
+
+# Amount of bytes (binary interpretation).
+ONE_KIB = 1_024
+ONE_MIB = 1_024 * ONE_KIB
+ONE_GIB = 1_024 * ONE_MIB
+ONE_TIB = 1_024 * ONE_GIB
+
+# Amount of seconds.
+ONE_MINUTE = 60
+ONE_HOUR = 60 * ONE_MINUTE
+ONE_DAY = 24 * ONE_HOUR
+ONE_WEEK = 7 * ONE_DAY
+
+
+# Default MIME type for unspecified binary files.
+MIMETYPE_BINARY = "application/octet-stream"
+
+# Preferred MIME type for CSV files.
+MIMETYPE_CSV = "text/csv"
+# Preferred MIME type for JSON files.
+MIMETYPE_JSON = "application/json"
+# Preferred MIME type for XML files.
+MIMETYPE_XML = "application/xml"
+
+# Custom MIME type for dashboard files.
+MIMETYPE_DASHBOARD = "application/x-dashboard+json"
+# Custom MIME type for flow files to define workflows.
+MIMETYPE_FLOW = "application/x-flow+json"
+# Custom MIME type for tool files to be used within workflows.
+MIMETYPE_TOOL = "application/x-tool+xml"
+
+# Various other commonly used MIME types.
+MIMETYPE_FORMDATA = "multipart/form-data"
+MIMETYPE_HTML = "text/html"
+MIMETYPE_JPEG = "image/jpeg"
+MIMETYPE_JSONLD = "application/ld+json"
+MIMETYPE_MD = "text/markdown"
+MIMETYPE_PDF = "application/pdf"
+MIMETYPE_PNG = "image/png"
+MIMETYPE_TEXT = "text/plain"
+MIMETYPE_TTL = "text/turtle"
+MIMETYPE_ZIP = "application/zip"
+
+
+# Amount of seconds specifying the minimum interval to update the last usage date of
+# access tokens.
+ACCESS_TOKEN_LAST_USED_INTERVAL = 10
+
 # All additional access token scopes that are not tied to any resource permissions.
 ACCESS_TOKEN_SCOPES = {
     "user": ["read"],
     "misc": ["manage_trash"],
 }
-
 
 # All available prefixes to distinguish different types of access tokens.
 ACCESS_TOKEN_PREFIX_OAUTH = "oat_"
@@ -79,6 +131,10 @@ AUTH_PROVIDER_TYPES = {
 }
 
 
+# Maximum time in seconds after which deleted resources are cleaned up.
+DELETED_RESOURCES_MAX_AGE = ONE_WEEK
+
+
 # Values for the possible Kadi environments.
 ENV_DEVELOPMENT = "development"
 ENV_PRODUCTION = "production"
@@ -131,6 +187,21 @@ EXTRAS_MAX_INTEGER = 2**53 - 1
 EXTRAS_MIN_INTEGER = -EXTRAS_MAX_INTEGER
 
 
+# Maximum time in seconds after which finished tasks are cleaned up.
+FINISHED_TASKS_MAX_AGE = ONE_WEEK
+
+
+# Maximum size in bytes for image uploads used for generating image thumbnails.
+IMAGE_MAX_SIZE = 10 * ONE_MB
+
+# Supported MIME types for image uploads and direct image previews.
+IMAGE_MIMETYPES = [MIMETYPE_JPEG, MIMETYPE_PNG]
+
+
+# Maximum time in seconds after which inactive files are cleaned up.
+INACTIVE_FILES_MAX_AGE = ONE_DAY
+
+
 # Type values for different kinds of JWTs.
 JWT_TYPE_EMAIL_CONFIRMATION = "email_confirmation"
 JWT_TYPE_PASSWORD_RESET = "password_reset"
@@ -142,43 +213,11 @@ LOCALES = {
     "de": "Deutsch",
 }
 
+# Name of the locale cookie.
+LOCALE_COOKIE_NAME = "locale"
 
 # The default locale.
 LOCALE_DEFAULT = "en"
-
-
-# Default MIME type for unspecified binary files.
-MIMETYPE_BINARY = "application/octet-stream"
-
-# Preferred MIME type for CSV files.
-MIMETYPE_CSV = "text/csv"
-# Preferred MIME type for JSON files.
-MIMETYPE_JSON = "application/json"
-# Preferred MIME type for XML files.
-MIMETYPE_XML = "application/xml"
-
-# Custom MIME type for dashboard files.
-MIMETYPE_DASHBOARD = "application/x-dashboard+json"
-# Custom MIME type for flow files to define workflows.
-MIMETYPE_FLOW = "application/x-flow+json"
-# Custom MIME type for tool files to be used within workflows.
-MIMETYPE_TOOL = "application/x-tool+xml"
-
-# Various other commonly used MIME types.
-MIMETYPE_FORMDATA = "multipart/form-data"
-MIMETYPE_HTML = "text/html"
-MIMETYPE_JPEG = "image/jpeg"
-MIMETYPE_JSONLD = "application/ld+json"
-MIMETYPE_MD = "text/markdown"
-MIMETYPE_PDF = "application/pdf"
-MIMETYPE_PNG = "image/png"
-MIMETYPE_TEXT = "text/plain"
-MIMETYPE_TTL = "text/turtle"
-MIMETYPE_ZIP = "application/zip"
-
-
-# Supported MIME types for image uploads and direct image previews.
-IMAGE_MIMETYPES = [MIMETYPE_JPEG, MIMETYPE_PNG]
 
 
 # Active state value for all stateful models.
@@ -194,6 +233,9 @@ MODEL_VISIBILITY_PRIVATE = "private"
 MODEL_VISIBILITY_PUBLIC = "public"
 
 
+# Time in seconds after which OAuth2 authorization codes expire.
+OAUTH_AUTH_CODE_EXPIRES_IN = 5 * ONE_MINUTE
+
 # All currently registered OAuth2 grant types.
 OAUTH_GRANT_AUTH_CODE = "authorization_code"
 OAUTH_GRANT_REFRESH_TOKEN = "refresh_token"
@@ -208,23 +250,13 @@ OAUTH_TOKEN_ENDPOINT_AUTH_METHOD = "client_secret_post"
 OAUTH_TOKEN_TYPE = "Bearer"
 
 
-# Amount of bytes (decimal interpretation).
-ONE_KB = 1_000
-ONE_MB = 1_000 * ONE_KB
-ONE_GB = 1_000 * ONE_MB
-ONE_TB = 1_000 * ONE_GB
+# Name of the plugin entry point.
+PLUGIN_ENTRYPOINT = "kadi_plugins"
 
-# Amount of bytes (binary interpretation).
-ONE_KIB = 1_024
-ONE_MIB = 1_024 * ONE_KIB
-ONE_GIB = 1_024 * ONE_MIB
-ONE_TIB = 1_024 * ONE_GIB
 
-# Amount of seconds.
-ONE_MINUTE = 60
-ONE_HOUR = 60 * ONE_MINUTE
-ONE_DAY = 24 * ONE_HOUR
-ONE_WEEK = 7 * ONE_DAY
+# Maximum size for file previews which require the client or Kadi to load the entire
+# file. May be bypassed by the client on demand for some preview types.
+PREVIEW_MAX_SIZE = 25 * ONE_MB
 
 
 # All currently available main resource types and their corresponding model class,
@@ -311,6 +343,17 @@ TASK_MERGE_USERS = "kadi.accounts.merge_users"
 TASK_PUBLISH_RESOURCE = "kadi.resources.publish_resource"
 TASK_PURGE_RECORD = "kadi.records.purge_record"
 TASK_SEND_MAIL = "kadi.notifications.send_mail"
+
+
+# The size of each chunk for chunked uploads, only the final chunk may be smaller.
+UPLOAD_CHUNK_SIZE = 10 * ONE_MB
+
+# The maximum size for direct uploads.
+UPLOAD_CHUNKED_BOUNDARY = 50 * ONE_MB
+
+
+# Maximum time in seconds after which active uploads are cleaned up.
+UPLOADS_MAX_AGE = ONE_DAY
 
 
 # URL of the ELN file format specification.

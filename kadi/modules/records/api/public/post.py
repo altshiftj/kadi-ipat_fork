@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import current_app
 from flask_login import current_user
 from flask_login import login_required
 
@@ -242,9 +241,8 @@ def new_upload(id, schema):
     one or more *PUT* requests to the endpoint specified in the
     ``_actions.upload_chunk`` property of the upload.
 
-    This endpoint can be used to upload files larger than the configured
-    ``UPLOAD_CHUNKED_BOUNDARY`` (which defaults to 50 MB) or when resumable uploads are
-    required.
+    This endpoint can be used to upload files larger than 50 MB or when resumable
+    uploads are required.
     """
     record = Record.query.get_active_or_404(id)
     data = schema.load_or_400()
@@ -266,7 +264,7 @@ def new_upload(id, schema):
 
     data = {
         **UploadSchema().dump(upload),
-        "_meta": {"chunk_size": current_app.config["UPLOAD_CHUNK_SIZE"]},
+        "_meta": {"chunk_size": const.UPLOAD_CHUNK_SIZE},
     }
 
     return json_response(201, data)
@@ -358,10 +356,9 @@ def finish_upload(record_id, upload_id):
 def upload_file(id):
     """Directly upload a file to the record specified by the given *id*.
 
-    This endpoint can be used to directly upload files smaller than the configured
-    ``UPLOAD_CHUNKED_BOUNDARY`` (which defaults to 50 MB), but it does not support
-    resumable uploads. Note that compared to chunked uploads, this endpoint can
-    currently also be used to directly update the data of existing files.
+    This endpoint can be used to directly upload files smaller than 50 MB, but it does
+    not support resumable uploads. Note that compared to chunked uploads, this endpoint
+    can currently also be used to directly update the data of existing files.
     """
     record = Record.query.get_active_or_404(id)
     form = DirectUploadForm()
@@ -371,7 +368,7 @@ def upload_file(id):
 
     # Check if the direct upload limit is exceeded based on the given size, since the
     # configured content length limit does not match this size exactly.
-    if form.size.data > current_app.config["UPLOAD_CHUNKED_BOUNDARY"]:
+    if form.size.data > const.UPLOAD_CHUNKED_BOUNDARY:
         return json_error_response(413)
 
     mimetype = form.mimetype.data

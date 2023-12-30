@@ -572,7 +572,6 @@ class ChunkForm(KadiForm):
 
     :param chunk_count: The total amount of chunks that the upload this chunk is part of
         has. Will be used to validate the chunk's index.
-    :param chunk_size: The configured chunk size.
     """
 
     class Meta:
@@ -609,10 +608,8 @@ class ChunkForm(KadiForm):
         ],
     )
 
-    def __init__(self, chunk_count, chunk_size, *args, **kwargs):
+    def __init__(self, chunk_count, *args, **kwargs):
         self.chunk_count = chunk_count
-        self.chunk_size = chunk_size
-
         super().__init__(*args, **kwargs)
 
     def validate_index(self, field):
@@ -622,9 +619,9 @@ class ChunkForm(KadiForm):
 
     def validate_size(self, field):
         # pylint: disable=missing-function-docstring
-        if field.data is not None and field.data > self.chunk_size:
+        if field.data is not None and field.data > const.UPLOAD_CHUNK_SIZE:
             raise ValidationError(
-                f"Maximum size exceeded ({filesize(self.chunk_size)})."
+                f"Maximum size exceeded ({filesize(const.UPLOAD_CHUNK_SIZE)})."
             )
 
 

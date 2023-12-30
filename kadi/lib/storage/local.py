@@ -424,5 +424,5 @@ def create_chunk_storage():
     """
     return LocalStorage(
         root_directory=current_app.config["STORAGE_PATH"],
-        max_size=current_app.config["UPLOAD_CHUNK_SIZE"],
+        max_size=const.UPLOAD_CHUNK_SIZE,
     )

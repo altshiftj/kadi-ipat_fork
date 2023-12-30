@@ -17,7 +17,6 @@ from time import time
 from authlib.integrations.sqla_oauth2 import OAuth2AuthorizationCodeMixin
 from authlib.integrations.sqla_oauth2 import OAuth2ClientMixin
 from authlib.integrations.sqla_oauth2 import OAuth2TokenMixin
-from flask import current_app
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm.attributes import flag_modified
 from sqlalchemy_utils.types.encrypted.encrypted_type import StringEncryptedType
@@ -518,7 +517,5 @@ class OAuth2ServerAuthCode(SimpleReprMixin, OAuth2AuthorizationCodeMixin, db.Mod
 
         :return: ``True`` if the authorization code is expired, ``False`` otherwise.
         """
-        expiration_time = (
-            self.auth_time + current_app.config["OAUTH_AUTH_CODE_EXPIRES_IN"]
-        )
+        expiration_time = self.auth_time + const.OAUTH_AUTH_CODE_EXPIRES_IN
         return expiration_time < int(time())

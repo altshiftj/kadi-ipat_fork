@@ -15,7 +15,6 @@ import math
 from mimetypes import guess_type
 from uuid import uuid4
 
-from flask import current_app
 from flask_babel import lazy_gettext as _l
 from sqlalchemy import Column
 from sqlalchemy import Index
@@ -759,8 +758,8 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         :param file: (optional) A file the upload should replace.
         :param chunk_count: (optional) The number of chunks of the upload, if
             applicable. If not provided explicitly it will be calculated based on the
-            upload's size and the chunk size configured in the application's
-            configuration.
+            upload's size and the chunk size as defined in
+            :const:`kadi.lib.constants.UPLOAD_CHUNK_SIZE`.
         :param checksum: (optional) The checksum of the upload.
         :param calculated_checksum: (optional) The checksum calculated during the
             upload.
@@ -772,8 +771,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
             storage = {"storage_type": const.STORAGE_TYPE_LOCAL}
 
         if chunk_count is None:
-            chunksize = current_app.config["UPLOAD_CHUNK_SIZE"]
-            chunk_count = math.ceil(size / chunksize) if size > 0 else 1
+            chunk_count = math.ceil(size / const.UPLOAD_CHUNK_SIZE) if size > 0 else 1
 
         upload = cls(
             record=record,

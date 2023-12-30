@@ -15,6 +15,7 @@ from datetime import timedelta
 
 from flask import current_app
 
+import kadi.lib.constants as const
 from .models import Task
 from .models import TaskState
 from kadi.ext.db import db
@@ -29,9 +30,7 @@ def clean_tasks(inside_task=False):
     :param inside_task: (optional) A flag indicating whether the function is executed in
         a task. In that case, additional information will be logged.
     """
-    expiration_date = utcnow() - timedelta(
-        seconds=current_app.config["FINISHED_TASKS_MAX_AGE"]
-    )
+    expiration_date = utcnow() - timedelta(seconds=const.FINISHED_TASKS_MAX_AGE)
     tasks = Task.query.filter(
         Task.state.in_([TaskState.REVOKED, TaskState.SUCCESS, TaskState.FAILURE]),
         Task.last_modified < expiration_date,

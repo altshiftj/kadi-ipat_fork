@@ -11,9 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import current_app
 from flask_login import current_user
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
@@ -98,7 +98,7 @@ def edit_file_data(record_id, file_id, schema):
 
     data = {
         **UploadSchema().dump(upload),
-        "_meta": {"chunk_size": current_app.config["UPLOAD_CHUNK_SIZE"]},
+        "_meta": {"chunk_size": const.UPLOAD_CHUNK_SIZE},
     }
 
     return json_response(201, data)
@@ -136,8 +136,7 @@ def upload_chunk(record_id, upload_id):
         Upload.upload_type == UploadType.CHUNKED,
     ).first_or_404()
 
-    chunk_size = current_app.config["UPLOAD_CHUNK_SIZE"]
-    form = ChunkForm(upload.chunk_count, chunk_size)
+    form = ChunkForm(upload.chunk_count)
 
     if not form.validate():
         return json_error_response(400, errors=form.errors)

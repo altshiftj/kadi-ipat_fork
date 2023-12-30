@@ -15,14 +15,14 @@
 <upload-manager chunked-upload-endpoint="{{ url_for('api.new_upload', id=record.id) }}"
                 direct-upload-endpoint="{{ url_for('api.upload_file', id=record.id) }}"
                 get-uploads-endpoint="{{ url_for('api.get_uploads', id=record.id) }}"
-                :chunked-upload-boundary="{{ config['UPLOAD_CHUNKED_BOUNDARY'] }}"
+                :chunked-upload-boundary="{{ const.UPLOAD_CHUNKED_BOUNDARY }}"
                 :storage-types="kadi.context.storage_types"
                 @upload-completed="uploadCompleted"
                 @upload-canceled="uploadCanceled"
                 ref="uploadManager">
   <small class="text-muted">
     <i class="fa-solid fa-circle-info"></i>
-    {% trans duration=config["UPLOADS_MAX_AGE"] | duration %}
+    {% trans duration=const.UPLOADS_MAX_AGE | duration %}
       Inactive uploads will be deleted automatically after {{ duration }}.
     {% endtrans %}
   </small>

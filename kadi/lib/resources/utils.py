@@ -299,9 +299,7 @@ def get_linked_resources(model, relationship, actions=None, user=None):
 
 
 def _purge_resources(model, purge_func, inside_task):
-    expiration_date = utcnow() - timedelta(
-        seconds=current_app.config["DELETED_RESOURCES_MAX_AGE"]
-    )
+    expiration_date = utcnow() - timedelta(seconds=const.DELETED_RESOURCES_MAX_AGE)
     resources = model.query.filter(
         model.state == const.MODEL_STATE_DELETED, model.last_modified < expiration_date
     )

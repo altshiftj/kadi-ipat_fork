@@ -155,7 +155,7 @@ def get_builtin_preview_data(file):
     # instead to preview only a subset of the JSON data.
     if (
         file.magic_mimetype == const.MIMETYPE_JSON
-        and file.size <= current_app.config["PREVIEW_MAX_SIZE"]
+        and file.size <= const.PREVIEW_MAX_SIZE
     ):
         json_data = _get_json_preview(file)
 

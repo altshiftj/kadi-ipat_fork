@@ -67,9 +67,7 @@ def _load_plugins():
 
     # Always load all plugins, even if not configured, since they might specify a custom
     # translations path.
-    current_app.plugin_manager.load_setuptools_entrypoints(
-        current_app.config["PLUGIN_ENTRYPOINT"]
-    )
+    current_app.plugin_manager.load_setuptools_entrypoints(const.PLUGIN_ENTRYPOINT)
 
 
 def _get_translations_path(plugin_name):

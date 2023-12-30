@@ -67,7 +67,7 @@
         </markdown-field>
         <file-field :field="{{ form.image }}"
                     :mimetypes="{{ const.IMAGE_MIMETYPES | tojson_escaped }}"
-                    :max-size="{{ config['IMAGES_MAX_SIZE'] }}"
+                    :max-size="{{ const.IMAGE_MAX_SIZE }}"
                     :disabled="removeImage">
         </file-field>
 

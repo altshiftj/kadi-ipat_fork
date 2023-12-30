@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import current_app
-
 from kadi.modules.records.files import delete_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import FileState
@@ -39,8 +37,8 @@ def test_clean_files(
     assert File.query.one()
     assert dummy_file.state == FileState.INACTIVE
 
-    monkeypatch.setitem(current_app.config, "UPLOADS_MAX_AGE", 0)
-    monkeypatch.setitem(current_app.config, "INACTIVE_FILES_MAX_AGE", 0)
+    monkeypatch.setattr("kadi.modules.records.utils.const.UPLOADS_MAX_AGE", 0)
+    monkeypatch.setattr("kadi.modules.records.utils.const.INACTIVE_FILES_MAX_AGE", 0)
 
     clean_files()
 

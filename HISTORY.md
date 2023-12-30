@@ -6,6 +6,13 @@
 
 * Added a user preference setting to always enable the editing mode of the
   generic record metadata editor by default.
+* Added several new configuration items related to rate limiting to the
+  documentation.
+
+**Changes**
+
+* Removed the ``UPLOAD_CHUNKED_BOUNDARY`` configuration item, which now always
+  uses a fixed size instead.
 
 ## 0.44.1 (2023-12-15)
 

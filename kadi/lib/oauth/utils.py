@@ -276,9 +276,8 @@ def clean_auth_codes(inside_task=False):
     :param inside_task: (optional) A flag indicating whether the function is executed in
         a task. In that case, additional information will be logged.
     """
-    expires_in = current_app.config["OAUTH_AUTH_CODE_EXPIRES_IN"]
     oauth2_auth_codes = OAuth2ServerAuthCode.query.filter(
-        OAuth2ServerAuthCode.auth_time + expires_in < int(time())
+        OAuth2ServerAuthCode.auth_time + const.OAUTH_AUTH_CODE_EXPIRES_IN < int(time())
     )
 
     if inside_task and oauth2_auth_codes.count() > 0:

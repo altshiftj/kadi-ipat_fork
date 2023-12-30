@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import current_app
-
 from kadi.lib.api.models import PersonalToken
 from kadi.lib.utils import utcnow
 from kadi.lib.web import url_for
@@ -78,7 +76,7 @@ def test_personal_token_last_used(monkeypatch, api_client, new_personal_token):
 
     assert personal_token.last_used == last_used
 
-    monkeypatch.setitem(current_app.config, "ACCESS_TOKEN_LAST_USED_INTERVAL", 0)
+    monkeypatch.setattr("kadi.ext.login.const.ACCESS_TOKEN_LAST_USED_INTERVAL", 0)
     api_client(token).get(endpoint)
 
     assert personal_token.last_used > last_used

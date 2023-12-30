@@ -92,8 +92,8 @@ def flash_warning(message):
 def get_locale():
     """Get the current locale.
 
-    The locale will be retrieved from a cookie as configured via ``LOCALE_COOKIE_NAME``
-    in the application's configuration.
+    The locale will be retrieved from a cookie as defined in
+    :const:`kadi.lib.constants.LOCALE_COOKIE_NAME`.
 
     :return: The current locale. If no valid locale could be found, the default locale
         will be returned.
@@ -103,10 +103,8 @@ def get_locale():
     if not has_request_context():
         return default_locale
 
-    locale_cookie_name = current_app.config["LOCALE_COOKIE_NAME"]
-
-    if locale_cookie_name in request.cookies:
-        locale = request.cookies.get(locale_cookie_name)
+    if const.LOCALE_COOKIE_NAME in request.cookies:
+        locale = request.cookies.get(const.LOCALE_COOKIE_NAME)
     else:
         locale = default_locale
 

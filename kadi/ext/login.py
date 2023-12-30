@@ -81,11 +81,10 @@ def _load_user_from_request(request):
             abort(json_error_response(401, description="Access token has expired."))
 
         # Update the last usage date, if applicable.
-        last_used_interval = current_app.config["ACCESS_TOKEN_LAST_USED_INTERVAL"]
-
         if hasattr(access_token, "last_used") and (
             access_token.last_used is None
-            or access_token.last_used < utcnow() - timedelta(seconds=last_used_interval)
+            or access_token.last_used
+            < utcnow() - timedelta(seconds=const.ACCESS_TOKEN_LAST_USED_INTERVAL)
         ):
             access_token.last_used = utcnow()
             db.session.commit()

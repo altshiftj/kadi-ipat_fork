@@ -3,13 +3,12 @@
 Configuration
 =============
 
-This section explains all configuration items whose default values may need to be
-changed in order to make |kadi| work properly. The configuration is specified via a
-corresponding configuration file. The location of this file (e.g. usually
-``/opt/kadi/config/kadi.py`` for productive installations) and which of the
-configuration items must be specified depends on the installation method. It is
-therefore recommended to have a working (or work in progress) |kadi| :ref:`installation
-<installation>` before reading through this section.
+This section explains all configuration items that |kadi| supports. The configuration is
+specified via a corresponding configuration file. The location of this file (e.g.
+usually ``/opt/kadi/config/kadi.py`` for productive installations) and which of the
+configuration items may need to be changed in order to make |kadi| work properly depends
+on the installation method. It is therefore recommended to have a working (or work in
+progress) |kadi| :ref:`installation <installation>` before reading through this section.
 
 Note that the configuration file of |kadi| is a normal Python file. This means that it
 always has to be syntactically correct. A basic example of a configuration file changing

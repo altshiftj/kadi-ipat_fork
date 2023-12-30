@@ -39,19 +39,19 @@ def save_as_thumbnail(image_identifier, file_object, max_resolution=(512, 512)):
     """Save an image file as JPEG thumbnail.
 
     Uses the local storage as returned by :func:`create_misc_storage` to store the
-    thumbnails with a maximum size given by ``IMAGES_MAX_SIZE`` as defined in the
-    application's configuration.
+    thumbnails.
 
     :param image_identifier: An identifier of the image suitable for an actual file name
         using :meth:`.LocalStorage.create_filepath`.
     :param file_object: The binary image file object. The image must be of one of the
-        image types specified in :const:`kadi.lib.constants.IMAGE_MIMETYPES`.
+        image types defined in :const:`kadi.lib.constants.IMAGE_MIMETYPES` and must
+        have a maximum size as defined in :const:`kadi.lib.constants.IMAGE_MAX_SIZE`.
     :param max_resolution: (optional) The maximum resolution of the thumbnail in pixels.
     :return: ``True`` if the thumbnail was saved successfully, ``False`` otherwise. Note
         that the original image file may be saved regardless of whether the thumbnail
         could be generated from it or not.
     """
-    storage = create_misc_storage(max_size=current_app.config["IMAGES_MAX_SIZE"])
+    storage = create_misc_storage(max_size=const.IMAGE_MAX_SIZE)
     filepath = storage.create_filepath(image_identifier)
 
     if filepath is None:

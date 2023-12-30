@@ -17,7 +17,7 @@
 {% block content %}
   <language-prompt class="mb-4"
                    preferred-locale="{{ preferred_locale }}"
-                   cookie-name="{{ config['LOCALE_COOKIE_NAME'] }}"
+                   cookie-name="{{ const.LOCALE_COOKIE_NAME }}"
                    :cookie-secure="{{ config['LOCALE_COOKIE_SECURE'] | tojson_escaped }}">
   </language-prompt>
   <div class="card bg-primary text-white">

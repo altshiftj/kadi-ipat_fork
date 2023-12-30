@@ -138,10 +138,6 @@ class BaseConfig:
     # Kadi #
     ########
 
-    # Amount of seconds specifying the minimum interval to update the last usage date of
-    # access tokens.
-    ACCESS_TOKEN_LAST_USED_INTERVAL = 10
-
     AUTH_PROVIDERS = [{"type": const.AUTH_PROVIDER_TYPE_LOCAL}]
 
     BACKEND_TRANSLATIONS_PATH = os.path.join("{root_path}", "translations")
@@ -152,32 +148,18 @@ class BaseConfig:
 
     CAPABILITIES = []
 
-    # Maximum time in seconds after which deleted resources are cleaned up.
-    DELETED_RESOURCES_MAX_AGE = const.ONE_WEEK
-
     ENFORCE_LEGALS = False
 
     EXPERIMENTAL_FEATURES = False
 
-    # Maximum time in seconds after which finished tasks are cleaned up.
-    FINISHED_TASKS_MAX_AGE = const.ONE_WEEK
-
     # Path for fonts used outside the web browser context.
     FONTS_PATH = os.path.join("{root_path}", "assets", "fonts")
-
-    # Maximum size in bytes for user and group images.
-    IMAGES_MAX_SIZE = 10 * const.ONE_MB
-
-    # Maximum time in seconds after which inactive files are cleaned up.
-    INACTIVE_FILES_MAX_AGE = const.ONE_DAY
 
     INDEX_IMAGE = None
 
     INDEX_TEXT = ""
 
     LEGAL_NOTICE = ""
-
-    LOCALE_COOKIE_NAME = "locale"
 
     LOCALE_COOKIE_SECURE = False
 
@@ -195,17 +177,9 @@ class BaseConfig:
 
     NAV_FOOTER_ITEMS = []
 
-    # Time in seconds after which OAuth2 authorization codes expire.
-    OAUTH_AUTH_CODE_EXPIRES_IN = 5 * const.ONE_MINUTE
-
     PLUGIN_CONFIG = {}
 
-    PLUGIN_ENTRYPOINT = "kadi_plugins"
-
     PLUGINS = []
-
-    # Maximum size for file previews which are sent directly to the browser.
-    PREVIEW_MAX_SIZE = 25 * const.ONE_MB
 
     PRIVACY_POLICY = ""
 
@@ -219,10 +193,8 @@ class BaseConfig:
         "x_prefix": 0,
     }
 
-    # Global rate limit for anonymous users.
     RATELIMIT_ANONYMOUS_USER = "100/minute;5/second"
 
-    # Global rate limit for authenticated users.
     RATELIMIT_AUTHENTICATED_USER = "500/minute;25/second"
 
     RATELIMIT_IP_WHITELIST = ["127.0.0.1"]
@@ -250,14 +222,7 @@ class BaseConfig:
 
     TERMS_OF_USE = ""
 
-    UPLOAD_CHUNK_SIZE = 10 * const.ONE_MB
-
-    UPLOAD_CHUNKED_BOUNDARY = 50 * const.ONE_MB
-
     UPLOAD_USER_QUOTA = 10 * const.ONE_GB
-
-    # Maximum time in seconds after which uploads are cleaned up.
-    UPLOADS_MAX_AGE = const.ONE_DAY
 
     WORKFLOW_FEATURES = False
 

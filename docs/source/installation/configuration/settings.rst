@@ -141,20 +141,8 @@ Dependencies
     form of ``"redis://<user>:<password>@<host>:<port>/<db>"``.
 
     This value only needs to be changed when running Redis on a different machine/port
-    and using authentication or when using another Redis database. It should be no
-    problem to use the same Redis connection as for ``RATELIMIT_STORAGE_URI``.
-
-    Defaults to ``"redis://localhost:6379/0"``.
-
-.. data:: RATELIMIT_STORAGE_URI
-
-    The connection string to use for caching information used for rate limiting. Using
-    Redis is recommended, which can be specified in the form of
-    ``"redis://<user>:<password>@<host>:<port>/<db>"``.
-
-    This value only needs to be changed when running Redis on a different machine/port
-    and using authentication or when using another Redis database. It should be no
-    problem to use the same Redis connection as for ``CELERY_BROKER_URL``.
+    and using authentication or when using another Redis database. Note that it should
+    be no problem to use the same Redis connection as for ``RATELIMIT_STORAGE_URI``.
 
     Defaults to ``"redis://localhost:6379/0"``.
 
@@ -163,9 +151,10 @@ Files
 
 .. data:: STORAGE_PATH
 
-    The absolute path that all local files and uploads of records are stored in, e.g.
-    ``"/opt/kadi/storage"``. Permissions for the corresponding directory should be set
-    accordingly, depending on the user under which the application is running, e.g.:
+    An absolute local file path in which all local files and uploads of records are
+    stored in, e.g. ``"/opt/kadi/storage"``. Permissions for the corresponding directory
+    should be set accordingly, depending on the user under which the application is
+    running, e.g.:
 
     .. code-block:: bash
 
@@ -182,10 +171,10 @@ Files
 
 .. data:: MISC_UPLOADS_PATH
 
-    The absolute path that all miscellaneous uploads are stored in, like profile or
-    group pictures, e.g. ``"/opt/kadi/uploads"``. Permissions for the corresponding
-    directory should be set accordingly, depending on the user under which the
-    application is running, e.g.:
+    An absolute local file path in which all miscellaneous uploads are stored in, such
+    as profile or group images, e.g. ``"/opt/kadi/uploads"``. Permissions for the
+    corresponding directory should be set accordingly, depending on the user under which
+    the application is running, e.g.:
 
     .. code-block:: bash
 
@@ -202,16 +191,10 @@ Files
 
 .. data:: UPLOAD_USER_QUOTA
 
-    The maximum total size of locally stored files a single user can upload. Setting
-    this configuration value to ``None`` will remove the size limit altogether.
+    The maximum total size of files a single user can upload. Setting this configuration
+    value to ``None`` will remove the size limit altogether.
 
     Defaults to ``10_000_000_000`` (10 GB).
-
-.. data:: UPLOAD_CHUNKED_BOUNDARY
-
-    The maximum size of a single file that can be uploaded directly without chunking.
-
-    Defaults to ``50_000_000`` (50 MB).
 
 Emails
 ------
@@ -255,6 +238,43 @@ Emails
     error monitoring.
 
     Defaults to ``[]``.
+
+Rate limiting
+-------------
+
+.. data:: RATELIMIT_STORAGE_URI
+
+    The connection string to use for caching information used for rate limiting. Using
+    Redis is recommended, which can be specified in the form of
+    ``"redis://<user>:<password>@<host>:<port>/<db>"``.
+
+    This value only needs to be changed when running Redis on a different machine/port
+    and using authentication or when using another Redis database. Note that it should
+    be no problem to use the same Redis connection as for ``CELERY_BROKER_URL``.
+
+    Defaults to ``"redis://localhost:6379/0"``.
+
+.. data:: RATELIMIT_ANONYMOUS_USER
+
+    The global rate limit for anonymous users. Must be a limit string according to the
+    specification of the `Flask-Limiter
+    <https://flask-limiter.readthedocs.io/en/stable/index.html>`__ library.
+
+    Defaults to ``"100/minute;5/second"``.
+
+.. data:: RATELIMIT_AUTHENTICATED_USER
+
+    The global rate limit for authenticated users. Must be a limit string according to
+    the specification of the `Flask-Limiter
+    <https://flask-limiter.readthedocs.io/en/stable/index.html>`__ library.
+
+    Defaults to ``"500/minute;25/second"``.
+
+.. data:: RATELIMIT_IP_WHITELIST
+
+    A list of IP addresses that are exempt from rate limiting.
+
+    Defaults to ``["127.0.0.1"]``.
 
 Customization
 -------------

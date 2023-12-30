@@ -14,8 +14,8 @@
 from datetime import timedelta
 
 import pytest
-from flask import current_app
 
+import kadi.lib.constants as const
 from kadi.lib.oauth.models import OAuth2ClientToken
 from kadi.lib.oauth.models import OAuth2ServerAuthCode
 from kadi.lib.oauth.models import OAuth2ServerClient
@@ -132,7 +132,6 @@ def test_oauth2_server_auth_code_is_expired(db, dummy_oauth2_server_client, dumm
 
     assert not oauth2_server_auth_code.is_expired()
 
-    expires_in = current_app.config["OAUTH_AUTH_CODE_EXPIRES_IN"]
-    oauth2_server_auth_code.auth_time -= expires_in + 1
+    oauth2_server_auth_code.auth_time -= const.OAUTH_AUTH_CODE_EXPIRES_IN + 1
 
     assert oauth2_server_auth_code.is_expired()

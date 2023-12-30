@@ -36,27 +36,25 @@ from tests.utils import check_view_response
 def test_get_locale(client):
     """Test if determining the locale works correctly."""
     new_locale = "de"
-    default_locale = const.LOCALE_DEFAULT
-    cookie_name = current_app.config["LOCALE_COOKIE_NAME"]
 
     with client:
         # Outside of a request context.
-        assert get_locale() == default_locale
+        assert get_locale() == const.LOCALE_DEFAULT
 
         client.get(url_for("main.index"))
-        assert get_locale() == default_locale
+        assert get_locale() == const.LOCALE_DEFAULT
 
         # Using a cookie with a valid locale.
-        client.set_cookie(cookie_name, new_locale)
+        client.set_cookie(const.LOCALE_COOKIE_NAME, new_locale)
 
         client.get(url_for("main.index"))
         assert get_locale() == new_locale
 
         # Using a cookie with an invalid locale.
-        client.set_cookie(cookie_name, "test")
+        client.set_cookie(const.LOCALE_COOKIE_NAME, "test")
 
         client.get(url_for("main.index"))
-        assert get_locale() == default_locale
+        assert get_locale() == const.LOCALE_DEFAULT
 
 
 def test_download_bytes(request_context):

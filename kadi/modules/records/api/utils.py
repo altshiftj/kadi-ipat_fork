@@ -15,7 +15,6 @@ from flask import current_app
 from flask_babel import gettext as _
 from flask_login import current_user
 
-import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.api.core import json_error_response
 from kadi.lib.format import filesize
@@ -71,7 +70,7 @@ def check_storage_compatibility(current_storage, new_storage):
 
 
 def check_upload_user_quota(user=None, additional_size=0):
-    """Check the configured maximum quota of a user's locally stored file uploads.
+    """Check the configured maximum quota of a user's uploaded files.
 
     Uses the value ``UPLOAD_USER_QUOTA`` in the application's configuration.
 
@@ -87,20 +86,16 @@ def check_upload_user_quota(user=None, additional_size=0):
 
     if user_quota is not None:
         total_file_size = (
-            user.files.filter(
-                File.storage_type == const.STORAGE_TYPE_LOCAL,
-                File.state == FileState.ACTIVE,
-            )
+            user.files.filter(File.state == FileState.ACTIVE)
             .with_entities(db.func.sum(File.size))
             .scalar()
         )
 
-        # Local active and processing uploads are taken into account as well, even if
-        # there is the possibility that they might not actually get finished.
+        # Active and processing uploads are taken into account as well, even if there is
+        # the possibility that they might not actually get finished.
         total_upload_size = (
             user.uploads.filter(
-                Upload.storage_type == const.STORAGE_TYPE_LOCAL,
-                Upload.state in [UploadState.ACTIVE, UploadState.PROCESSING],
+                Upload.state in [UploadState.ACTIVE, UploadState.PROCESSING]
             )
             .with_entities(db.func.sum(Upload.size))
             .scalar()

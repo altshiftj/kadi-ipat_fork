@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import current_app
-
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
 from kadi.lib.tasks.utils import clean_tasks
@@ -27,7 +25,7 @@ def test_clean_tasks(monkeypatch, dummy_user):
 
     assert Task.query.count() == 2
 
-    monkeypatch.setitem(current_app.config, "FINISHED_TASKS_MAX_AGE", 0)
+    monkeypatch.setattr("kadi.lib.tasks.utils.const.FINISHED_TASKS_MAX_AGE", 0)
 
     clean_tasks()
 
