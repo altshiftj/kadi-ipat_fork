@@ -53,7 +53,20 @@ def downgrade():
 
     op.drop_table("oidc_identity")
 
-    # Delete all associated base identities as well.
+    # Delete all references to any associated base identities.
+    op.execute(
+        """
+        UPDATE "user"
+        SET latest_identity_id=NULL
+        WHERE latest_identity_id IN (
+            SELECT id
+            FROM identity
+            WHERE type='oidc'
+        )
+        """
+    )
+
+    # Finally, delete the associated base identities.
     op.execute(
         """
         DELETE FROM identity

@@ -14,6 +14,11 @@
 * Removed the ``UPLOAD_CHUNKED_BOUNDARY`` configuration item, which now always
   uses a fixed size instead.
 
+**Fixes**
+
+* Further fixes to the latest migration script preventing a database downgrade
+  or reset in some cases.
+
 ## 0.44.1 (2023-12-15)
 
 **Changes**
