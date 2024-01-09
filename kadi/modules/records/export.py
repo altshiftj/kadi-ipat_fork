@@ -818,8 +818,10 @@ class RecordROCrate(ROCrate):
             "hasPart": record_file_references,
             "identifier": record_data["identifier"],
             "name": record_data["title"],
-            "text": record_data["description"],
         }
+
+        if record_data["description"]:
+            record_entity["text"] = record_data["description"]
 
         if record_data["tags"]:
             record_entity["keywords"] = ", ".join(record_data["tags"])
@@ -892,8 +894,10 @@ class RecordROCrate(ROCrate):
                 "encodingFormat": file_data["mimetype"],
                 "identifier": file_data["id"],
                 "name": file_data["name"],
-                "text": file_data["description"],
             }
+
+            if file_data["description"]:
+                file_entity["text"] = file_data["description"]
 
             if "creator" in file_data:
                 author_entity = self._add_author_entity(file_data["creator"])
