@@ -22,19 +22,19 @@ from tests.utils import check_api_response
 
 
 def _get_export_mimetype(export_type, download=True):
-    if export_type == "rdf":
+    if export_type == const.EXPORT_TYPE_RDF:
         return f"{const.MIMETYPE_TTL}; charset=utf-8"
 
-    if export_type == "ro-crate":
+    if export_type == const.EXPORT_TYPE_RO_CRATE:
         if download:
             return const.MIMETYPE_ZIP
 
         return const.MIMETYPE_JSONLD
 
     if download:
-        if export_type == "pdf":
+        if export_type == const.EXPORT_TYPE_PDF:
             return const.MIMETYPE_PDF
-        if export_type == "qr":
+        if export_type == const.EXPORT_TYPE_QR:
             return const.MIMETYPE_PNG
 
     return const.MIMETYPE_JSON

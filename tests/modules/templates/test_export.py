@@ -16,6 +16,7 @@ from flask import json
 from jsonschema import Draft202012Validator
 from jsonschema import FormatChecker
 
+import kadi.lib.constants as const
 from kadi.modules.templates.export import get_export_data
 from kadi.modules.templates.models import TemplateType
 
@@ -39,7 +40,7 @@ def test_get_export_data_json(template_type, dummy_user, new_template):
 
     export_filter = {"user": True, "extras": {"test": {"test": {}}}}
     json_data = get_export_data(
-        template, "json", export_filter=export_filter, user=dummy_user
+        template, const.EXPORT_TYPE_JSON, export_filter=export_filter, user=dummy_user
     )
 
     assert json_data is not None
@@ -143,7 +144,9 @@ def test_get_export_data_json_schema(
     else:
         template.data = [extra]
 
-    json_data = get_export_data(template, "json-schema", user=dummy_user)
+    json_data = get_export_data(
+        template, const.EXPORT_TYPE_JSON_SCHEMA, user=dummy_user
+    )
 
     assert json_data is not None
 

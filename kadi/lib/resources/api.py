@@ -454,7 +454,7 @@ def get_internal_resource_export(
     file_ext = export_types[export_type]["ext"]
     filename = f"{resource.identifier}.{file_ext}"
 
-    if export_type in {"json", "rdf"}:
+    if export_type in {const.EXPORT_TYPE_JSON, const.EXPORT_TYPE_RDF}:
         return download_bytes(
             export_func(resource, export_type, export_filter=export_filter),
             filename=filename,
@@ -464,7 +464,7 @@ def get_internal_resource_export(
     # For these preview types, the preview flag is used to distinguish between returning
     # a URL, for preview within an HTML element, and returning the data for direct
     # preview in the browser.
-    if export_type in {"pdf", "qr"}:
+    if export_type in {const.EXPORT_TYPE_PDF, const.EXPORT_TYPE_QR}:
         if preview or download:
             return download_bytes(
                 export_func(resource, export_type, export_filter=export_filter),
@@ -483,7 +483,7 @@ def get_internal_resource_export(
             ),
         )
 
-    if export_type == "ro-crate":
+    if export_type == const.EXPORT_TYPE_RO_CRATE:
         # Check whether only the JSON-LD file should be generated for preview or the
         # complete crate.
         if not download:

@@ -27,9 +27,9 @@
 
   <div class="card">
     <div class="card-body">
-      {% if export_type == "rdf" %}
+      {% if export_type == const.EXPORT_TYPE_RDF %}
         {% include "snippets/resources/export_rdf.html" %}
-      {% elif export_type == "ro-crate" %}
+      {% elif export_type == const.EXPORT_TYPE_RO_CRATE %}
         {% include "snippets/resources/export_ro_crate.html" %}
       {% endif %}
 

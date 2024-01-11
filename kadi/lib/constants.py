@@ -157,28 +157,37 @@ EXPORT_EXCLUDE_USER_ATTRS = [
     "creator._actions",
 ]
 
-# Currently supported export types with corresponding titles and file extensions for
-# different resource types.
+
+# All currently available export types.
+EXPORT_TYPE_JSON = "json"
+EXPORT_TYPE_RDF = "rdf"
+EXPORT_TYPE_PDF = "pdf"
+EXPORT_TYPE_QR = "qr"
+EXPORT_TYPE_RO_CRATE = "ro-crate"
+EXPORT_TYPE_JSON_SCHEMA = "json-schema"
+
+# Mapping of different resource types to their supported export types and corresponding
+# metadata.
 EXPORT_TYPES = {
     "record": {
-        "json": {"title": "JSON", "ext": "json"},
-        "rdf": {"title": "RDF (Turtle)", "ext": "ttl"},
-        "pdf": {"title": "PDF", "ext": "pdf"},
-        "qr": {"title": "QR Code", "ext": "png"},
-        "ro-crate": {"title": "RO-Crate", "ext": "eln"},
+        EXPORT_TYPE_JSON: {"title": "JSON", "ext": "json"},
+        EXPORT_TYPE_RDF: {"title": "RDF (Turtle)", "ext": "ttl"},
+        EXPORT_TYPE_PDF: {"title": "PDF", "ext": "pdf"},
+        EXPORT_TYPE_QR: {"title": "QR Code", "ext": "png"},
+        EXPORT_TYPE_RO_CRATE: {"title": "RO-Crate", "ext": "eln"},
     },
     "extras": {
-        "json": {"title": "JSON", "ext": "json"},
+        EXPORT_TYPE_JSON: {"title": "JSON", "ext": "json"},
     },
     "collection": {
-        "json": {"title": "JSON", "ext": "json"},
-        "rdf": {"title": "RDF (Turtle)", "ext": "ttl"},
-        "qr": {"title": "QR Code", "ext": "png"},
-        "ro-crate": {"title": "RO-Crate", "ext": "eln"},
+        EXPORT_TYPE_JSON: {"title": "JSON", "ext": "json"},
+        EXPORT_TYPE_RDF: {"title": "RDF (Turtle)", "ext": "ttl"},
+        EXPORT_TYPE_QR: {"title": "QR Code", "ext": "png"},
+        EXPORT_TYPE_RO_CRATE: {"title": "RO-Crate", "ext": "eln"},
     },
     "template": {
-        "json": {"title": "JSON", "ext": "json"},
-        "json-schema": {"title": "JSON Schema", "ext": "json"},
+        EXPORT_TYPE_JSON: {"title": "JSON", "ext": "json"},
+        EXPORT_TYPE_JSON_SCHEMA: {"title": "JSON Schema", "ext": "json"},
     },
 }
 

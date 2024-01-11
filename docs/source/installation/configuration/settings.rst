@@ -208,7 +208,8 @@ Emails
     will be used for an encrypted SMTP connection. Finally, ``SMTP_TIMEOUT`` specifies
     the timeout in seconds when connecting to the SMTP server.
 
-    Defaults to ``"localhost"``, ``25``, ``""``, ``""``, ``False`` and ``60``.
+    Defaults to ``"localhost"`` (host), ``25`` (port), ``""`` (username), ``""``
+    (password), ``False`` (encryption) and ``60`` (timeout).
 
 .. tip::
     :ref:`Sysadmins <installation-configuration-sysadmins>` can also test the sending of

@@ -584,7 +584,7 @@ def get_record_export(id, export_type, qparams):
 
     kwargs = {"filename": filename}
 
-    if export_type == "ro-crate":
+    if export_type == const.EXPORT_TYPE_RO_CRATE:
         if export_filter.get("metadata_only", False):
             kwargs["filename"] = f"{record.identifier}.jsonld"
         else:

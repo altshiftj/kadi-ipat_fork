@@ -38,7 +38,10 @@ def test_get_export_data_json(
 
     export_filter = {"user": True, "records": exclude_records}
     json_data = get_export_data(
-        dummy_collection, "json", export_filter=export_filter, user=dummy_user
+        dummy_collection,
+        const.EXPORT_TYPE_JSON,
+        export_filter=export_filter,
+        user=dummy_user,
     )
 
     assert json_data is not None
@@ -62,7 +65,9 @@ def test_get_export_data_json(
 
 def test_get_export_data_qr(dummy_collection, dummy_user):
     """Test if the collection QR code export works correctly."""
-    assert get_export_data(dummy_collection, "qr", user=dummy_user).getvalue()
+    assert get_export_data(
+        dummy_collection, const.EXPORT_TYPE_QR, user=dummy_user
+    ).getvalue()
 
 
 @pytest.mark.parametrize("exclude_records", [True, False])
@@ -74,7 +79,10 @@ def test_get_export_data_rdf(
 
     export_filter = {"records": exclude_records}
     rdf_data = get_export_data(
-        dummy_collection, "rdf", export_filter=export_filter, user=dummy_user
+        dummy_collection,
+        const.EXPORT_TYPE_RDF,
+        export_filter=export_filter,
+        user=dummy_user,
     )
 
     assert rdf_data is not None
@@ -120,7 +128,10 @@ def test_get_export_data_ro_crate(
 
     export_filter = {"records": exclude_records, "metadata_only": metadata_only}
     export_data = get_export_data(
-        dummy_collection, "ro-crate", export_filter=export_filter, user=dummy_user
+        dummy_collection,
+        const.EXPORT_TYPE_RO_CRATE,
+        export_filter=export_filter,
+        user=dummy_user,
     )
 
     assert export_data is not None

@@ -263,10 +263,10 @@ def get_export_data(template, export_type, export_filter=None, user=None):
     export_filter = export_filter if export_filter is not None else {}
     user = user if user is not None else current_user
 
-    if export_type == "json":
+    if export_type == const.EXPORT_TYPE_JSON:
         return get_json_data(template, export_filter, user)
 
-    if export_type == "json-schema":
+    if export_type == const.EXPORT_TYPE_JSON_SCHEMA:
         return get_json_schema_data(template, user)
 
     return None

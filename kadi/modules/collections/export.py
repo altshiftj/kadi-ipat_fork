@@ -210,16 +210,16 @@ def get_export_data(collection, export_type, export_filter=None, user=None):
     export_filter = export_filter if export_filter is not None else {}
     user = user if user is not None else current_user
 
-    if export_type == "json":
+    if export_type == const.EXPORT_TYPE_JSON:
         return get_json_data(collection, export_filter, user)
 
-    if export_type == "qr":
+    if export_type == const.EXPORT_TYPE_QR:
         return get_qr_data(collection)
 
-    if export_type == "rdf":
+    if export_type == const.EXPORT_TYPE_RDF:
         return get_rdf_data(collection, export_filter, user)
 
-    if export_type == "ro-crate":
+    if export_type == const.EXPORT_TYPE_RO_CRATE:
         return get_ro_crate_data(collection, export_filter, user)
 
     return None

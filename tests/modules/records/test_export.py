@@ -134,7 +134,10 @@ def test_get_record_export_data_json(dummy_record, dummy_user, new_record):
 
     export_filter = {"user": True, "links": "in"}
     json_data = get_record_export_data(
-        dummy_record, "json", export_filter=export_filter, user=dummy_user
+        dummy_record,
+        const.EXPORT_TYPE_JSON,
+        export_filter=export_filter,
+        user=dummy_user,
     )
 
     assert json_data is not None
@@ -168,12 +171,16 @@ def test_get_record_export_data_pdf(dummy_file, dummy_record, dummy_user, new_re
     dummy_record.description = b"\xf0\x9f\x90\xb1".decode()
     dummy_record.extras = DUMMY_EXTRAS
 
-    assert get_record_export_data(dummy_record, "pdf", user=dummy_user).getvalue()
+    assert get_record_export_data(
+        dummy_record, const.EXPORT_TYPE_PDF, user=dummy_user
+    ).getvalue()
 
 
 def test_get_record_export_data_qr(dummy_record, dummy_user):
     """Test if the record QR code export works correctly."""
-    assert get_record_export_data(dummy_record, "qr", user=dummy_user).getvalue()
+    assert get_record_export_data(
+        dummy_record, const.EXPORT_TYPE_QR, user=dummy_user
+    ).getvalue()
 
 
 def test_get_record_export_rdf(
@@ -193,7 +200,9 @@ def test_get_record_export_rdf(
         term="http://example.org/link",
     )
 
-    rdf_data = get_record_export_data(dummy_record, "rdf", user=dummy_user)
+    rdf_data = get_record_export_data(
+        dummy_record, const.EXPORT_TYPE_RDF, user=dummy_user
+    )
 
     assert rdf_data is not None
 
@@ -274,7 +283,10 @@ def test_get_record_export_data_ro_crate(
 
     export_filter = {"metadata_only": metadata_only}
     export_data = get_record_export_data(
-        dummy_record, "ro-crate", export_filter=export_filter, user=dummy_user
+        dummy_record,
+        const.EXPORT_TYPE_RO_CRATE,
+        export_filter=export_filter,
+        user=dummy_user,
     )
 
     assert export_data is not None
@@ -352,7 +364,7 @@ def test_get_extras_export_data_json(dummy_record):
 
     export_filter = {"format": "plain"}
     json_data = get_extras_export_data(
-        dummy_record, "json", export_filter=export_filter
+        dummy_record, const.EXPORT_TYPE_JSON, export_filter=export_filter
     )
 
     assert json_data is not None

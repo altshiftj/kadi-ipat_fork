@@ -124,7 +124,9 @@ def kadi_get_publication_providers(resource):
     else:
         export_endpoint = "collections.export_collection"
 
-    export_url = url_for(export_endpoint, id=resource.id, export_type="ro-crate")
+    export_url = url_for(
+        export_endpoint, id=resource.id, export_type=const.EXPORT_TYPE_RO_CRATE
+    )
 
     return {
         "name": PLUGIN_NAME,

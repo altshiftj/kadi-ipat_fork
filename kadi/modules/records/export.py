@@ -746,7 +746,11 @@ class RecordROCrate(ROCrate):
         record_export_data = {}
 
         # By default, JSON and RDF export data will be added.
-        supported_export_types = ["json", "rdf", "pdf"]
+        supported_export_types = [
+            const.EXPORT_TYPE_JSON,
+            const.EXPORT_TYPE_RDF,
+            const.EXPORT_TYPE_PDF,
+        ]
         export_types = supported_export_types[:2]
 
         export_types_filter = self.export_filter.get("export_data")
@@ -1186,19 +1190,19 @@ def get_record_export_data(record, export_type, export_filter=None, user=None):
     export_filter = export_filter if export_filter is not None else {}
     user = user if user is not None else current_user
 
-    if export_type == "json":
+    if export_type == const.EXPORT_TYPE_JSON:
         return get_record_json_data(record, export_filter, user)
 
-    if export_type == "pdf":
+    if export_type == const.EXPORT_TYPE_PDF:
         return get_record_pdf_data(record, export_filter, user)
 
-    if export_type == "qr":
+    if export_type == const.EXPORT_TYPE_QR:
         return get_record_qr_data(record)
 
-    if export_type == "rdf":
+    if export_type == const.EXPORT_TYPE_RDF:
         return get_record_rdf_data(record, export_filter, user)
 
-    if export_type == "ro-crate":
+    if export_type == const.EXPORT_TYPE_RO_CRATE:
         return get_record_ro_crate_data(record, export_filter, user)
 
     return None
@@ -1276,7 +1280,7 @@ def get_extras_export_data(record, export_type, export_filter=None):
     """
     export_filter = export_filter if export_filter is not None else {}
 
-    if export_type == "json":
+    if export_type == const.EXPORT_TYPE_JSON:
         return get_extras_json_data(record, export_filter)
 
     return None
