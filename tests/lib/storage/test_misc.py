@@ -14,8 +14,10 @@
 import os
 from uuid import uuid4
 
+import kadi.lib.constants as const
 from kadi.lib.storage.misc import create_misc_storage
 from kadi.lib.storage.misc import delete_thumbnail
+from kadi.lib.storage.misc import preview_thumbnail
 from kadi.lib.storage.misc import save_as_thumbnail
 
 
@@ -25,7 +27,7 @@ def test_save_as_thumbnail(dummy_image):
     image_identifier = str(uuid4())
 
     assert save_as_thumbnail(image_identifier, dummy_image)
-    assert storage.exists(storage.create_filepath(image_identifier))
+    assert storage.exists(image_identifier)
 
 
 def test_delete_thumbnail(dummy_image):
@@ -34,6 +36,21 @@ def test_delete_thumbnail(dummy_image):
     image_identifier = str(uuid4())
 
     save_as_thumbnail(image_identifier, dummy_image)
+    delete_thumbnail(image_identifier)
 
-    assert delete_thumbnail(image_identifier)
     assert not os.listdir(storage.root_directory)
+
+
+def test_preview_thumbnail(dummy_image, request_context):
+    """Test if previewing a thumbnail works correctly."""
+    image_identifier = str(uuid4())
+    filename = "test"
+
+    save_as_thumbnail(image_identifier, dummy_image)
+    response = preview_thumbnail(image_identifier, filename=filename)
+
+    assert response.status_code == 200
+    assert response.content_type == const.MIMETYPE_JPEG
+    assert response.headers["Content-Disposition"] == f"inline; filename={filename}"
+
+    response.close()

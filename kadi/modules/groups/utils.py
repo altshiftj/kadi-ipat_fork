@@ -97,29 +97,29 @@ def get_user_groups(user=None):
     )
 
 
-def save_group_image(group, file_object):
-    """Set an image file as a group's profile image.
+def save_group_image(group, stream):
+    """Save image data as a group's profile image.
 
-    Uses :func:`kadi.lib.storage.local.save_as_thumbnail` to create and save a thumbnail
-    of the given image. Any previous image will be deleted beforehand using
-    :func:`delete_group_image`, which will also be called if the image cannot be saved.
+    Uses :func:`kadi.lib.storage.misc.save_as_thumbnail` to store the actual image data.
+    Note that any previous profile image will be deleted beforehand using
+    :func:`delete_group_image`, which will also be called if the image could not be
+    saved.
 
-    :param group: The group to set the new profile image for.
-    :param file_object: The image file object.
+    :param group: The group to set the profile image for.
+    :param stream: The image data as a readable binary stream.
     """
     delete_group_image(group)
 
     group.image_name = uuid4()
 
-    if not save_as_thumbnail(str(group.image_name), file_object):
+    if not save_as_thumbnail(str(group.image_name), stream):
         delete_group_image(group)
 
 
 def delete_group_image(group):
-    """Delete a group's profile image if one exists.
+    """Delete a group's profile image.
 
-    Uses :func:`kadi.lib.storage.local.delete_thumbnail` to delete the actual thumbnail
-    file.
+    This is the inverse operation of :func:`save_group_image`.
 
     :param group: The group of which the profile image should be deleted.
     """

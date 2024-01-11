@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from io import BytesIO
-
 from flask_login import current_user
 from flask_login import login_required
 
@@ -38,7 +36,6 @@ from kadi.lib.resources.api import get_resource_user_roles
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.web import download_bytes
-from kadi.lib.web import download_stream
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -438,20 +435,17 @@ def get_collection_export(id, export_type, qparams):
     if not check_access_token_scopes("record.read"):
         export_filter["records"] = True
 
-    data = get_export_data(collection, export_type, export_filter=export_filter)
+    export_data = get_export_data(collection, export_type, export_filter=export_filter)
 
     file_ext = export_types[export_type]["ext"]
-    download_name = f"{collection.identifier}.{file_ext}"
+    filename = f"{collection.identifier}.{file_ext}"
+
+    kwargs = {"filename": filename}
 
     if export_type == "ro-crate":
-        if not isinstance(data, BytesIO):
-            return download_stream(
-                data,
-                download_name,
-                mimetype=const.MIMETYPE_ZIP,
-                content_length=len(data),
-            )
+        if export_filter.get("metadata_only", False):
+            kwargs["filename"] = f"{collection.identifier}.jsonld"
+        else:
+            kwargs.update(mimetype=const.MIMETYPE_ZIP, content_length=len(export_data))
 
-        download_name = f"{collection.identifier}.jsonld"
-
-    return download_bytes(data, download_name)
+    return download_bytes(export_data, **kwargs)

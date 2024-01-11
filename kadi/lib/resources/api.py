@@ -35,7 +35,6 @@ from kadi.lib.resources.schemas import GroupResourceRoleSchema
 from kadi.lib.resources.schemas import UserResourceRoleSchema
 from kadi.lib.utils import compact_json
 from kadi.lib.web import download_bytes
-from kadi.lib.web import download_stream
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.utils import get_filtered_user_ids
@@ -453,12 +452,12 @@ def get_internal_resource_export(
         return json_error_response(404)
 
     file_ext = export_types[export_type]["ext"]
-    download_name = f"{resource.identifier}.{file_ext}"
+    filename = f"{resource.identifier}.{file_ext}"
 
-    if export_type == "json":
+    if export_type in {"json", "rdf"}:
         return download_bytes(
             export_func(resource, export_type, export_filter=export_filter),
-            download_name,
+            filename=filename,
             as_attachment=download,
         )
 
@@ -469,7 +468,7 @@ def get_internal_resource_export(
         if preview or download:
             return download_bytes(
                 export_func(resource, export_type, export_filter=export_filter),
-                download_name,
+                filename=filename,
                 as_attachment=download,
             )
 
@@ -484,13 +483,6 @@ def get_internal_resource_export(
             ),
         )
 
-    if export_type == "rdf":
-        return download_bytes(
-            export_func(resource, export_type, export_filter=export_filter),
-            download_name,
-            as_attachment=download,
-        )
-
     if export_type == "ro-crate":
         # Check whether only the JSON-LD file should be generated for preview or the
         # complete crate.
@@ -499,14 +491,14 @@ def get_internal_resource_export(
 
             return download_bytes(
                 export_func(resource, export_type, export_filter=export_filter),
-                f"{resource.identifier}.jsonld",
+                filename=f"{resource.identifier}.jsonld",
             )
 
         export_data = export_func(resource, export_type, export_filter=export_filter)
 
-        return download_stream(
+        return download_bytes(
             export_data,
-            download_name,
+            filename=filename,
             mimetype=const.MIMETYPE_ZIP,
             content_length=len(export_data),
         )

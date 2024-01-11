@@ -44,31 +44,29 @@ def sysadmin_required(func):
     return login_required(wrapper)
 
 
-def save_index_image(file_object):
-    """Set an image file used on the index page as a global config item.
+def save_index_image(stream):
+    """Save image data as the global index image config item.
 
-    Uses ``"INDEX_IMAGE"`` as the key for the config item and
-    :func:`kadi.lib.storage.local.save_as_thumbnail` to create and save a thumbnail of
-    the given image. Any previous image will be deleted beforehand using
-    :func:`delete_index_image`, which will also be called if the image cannot be saved.
+    Uses :func:`kadi.lib.storage.misc.save_as_thumbnail` to store the actual image data
+    and :const:`kadi.lib.constants.SYS_CONFIG_INDEX_IMAGE` as the key for the config
+    item. Note that any previous index image will be deleted beforehand using
+    :func:`delete_index_image`, which will also be called if the image could not be
+    saved.
 
-    :param file_object: The image file object.
+    :param stream: The image data as a readable binary stream.
     """
     delete_index_image()
 
     config_item = set_sys_config(const.SYS_CONFIG_INDEX_IMAGE, str(uuid4()))
 
-    if not save_as_thumbnail(
-        config_item.value, file_object, max_resolution=(1_024, 1_024)
-    ):
+    if not save_as_thumbnail(config_item.value, stream, max_resolution=(1_024, 1_024)):
         delete_index_image()
 
 
 def delete_index_image():
-    """Delete the image file used on the index page, including the global config item.
+    """Delete the global index image config item.
 
-    Uses ``"INDEX_IMAGE"`` as the key for the config item and
-    :func:`kadi.lib.storage.local.delete_thumbnail` to delete the actual thumbnail file.
+    This is the inverse operation of :func:`save_index_image`.
     """
     image_identifier = get_sys_config(const.SYS_CONFIG_INDEX_IMAGE, use_fallback=False)
 

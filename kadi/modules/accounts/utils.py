@@ -72,29 +72,29 @@ def logout_user():
     return redirect_url
 
 
-def save_user_image(user, file_object):
-    """Set an image file as a user's profile image.
+def save_user_image(user, stream):
+    """Save image data as a user's profile image.
 
-    Uses :func:`kadi.lib.storage.local.save_as_thumbnail` to create and save a thumbnail
-    of the given image. Any previous image will be deleted beforehand using
-    :func:`delete_user_image`, which will also be called if the image cannot be saved.
+    Uses :func:`kadi.lib.storage.misc.save_as_thumbnail` to store the actual image data.
+    Note that any previous profile image will be deleted beforehand using
+    :func:`delete_user_image`, which will also be called if the image could not be
+    saved.
 
-    :param user: The user to set the new profile image for.
-    :param file_object: The image file object.
+    :param user: The user to set the profile image for.
+    :param stream: The image data as a readable binary stream.
     """
     delete_user_image(user)
 
     user.image_name = uuid4()
 
-    if not save_as_thumbnail(str(user.image_name), file_object):
+    if not save_as_thumbnail(str(user.image_name), stream):
         delete_user_image(user)
 
 
 def delete_user_image(user):
-    """Delete a user's profile image if one exists.
+    """Delete a user's profile image.
 
-    Uses :func:`kadi.lib.storage.local.delete_thumbnail` to delete the actual thumbnail
-    file.
+    This is the inverse operation of :func:`save_user_image`.
 
     :param user: The user whose profile image should be deleted.
     """

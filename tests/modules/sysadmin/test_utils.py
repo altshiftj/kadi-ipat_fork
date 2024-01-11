@@ -54,7 +54,7 @@ def test_save_index_image(dummy_image):
     )
 
     assert first_image_identifier is not MISSING
-    assert storage.exists(storage.create_filepath(first_image_identifier))
+    assert storage.exists(first_image_identifier)
 
     dummy_image.seek(0)
     save_index_image(dummy_image)
@@ -63,8 +63,8 @@ def test_save_index_image(dummy_image):
     )
 
     assert second_image_identifier is not MISSING
-    assert not storage.exists(storage.create_filepath(first_image_identifier))
-    assert storage.exists(storage.create_filepath(second_image_identifier))
+    assert not storage.exists(first_image_identifier)
+    assert storage.exists(second_image_identifier)
 
 
 def test_delete_index_image(dummy_image):

@@ -78,6 +78,10 @@ ACCESS_TOKEN_PREFIX_OAUTH = "oat_"
 ACCESS_TOKEN_PREFIX_PAT = "pat_"
 
 
+# Maximum time in seconds after which active uploads are cleaned up.
+ACTIVE_UPLOADS_MAX_AGE = ONE_DAY
+
+
 # All API versions that are currently available.
 API_VERSIONS = ["v1"]
 
@@ -201,6 +205,9 @@ IMAGE_MIMETYPES = [MIMETYPE_JPEG, MIMETYPE_PNG]
 # Maximum time in seconds after which inactive files are cleaned up.
 INACTIVE_FILES_MAX_AGE = ONE_DAY
 
+# Maximum time in seconds after which inactive uploads are cleaned up.
+INACTIVE_UPLOADS_MAX_AGE = 5 * ONE_MINUTE
+
 
 # Type values for different kinds of JWTs.
 JWT_TYPE_EMAIL_CONFIRMATION = "email_confirmation"
@@ -254,8 +261,8 @@ OAUTH_TOKEN_TYPE = "Bearer"
 PLUGIN_ENTRYPOINT = "kadi_plugins"
 
 
-# Maximum size for file previews which require the client or Kadi to load the entire
-# file. May be bypassed by the client on demand for some preview types.
+# Maximum size for file previews which require either the client or Kadi to (down)load
+# the entire file. May be bypassed by the client on demand for some preview types.
 PREVIEW_MAX_SIZE = 25 * ONE_MB
 
 
@@ -350,10 +357,6 @@ UPLOAD_CHUNK_SIZE = 10 * ONE_MB
 
 # The maximum size for direct uploads.
 UPLOAD_CHUNKED_BOUNDARY = 50 * ONE_MB
-
-
-# Maximum time in seconds after which active uploads are cleaned up.
-UPLOADS_MAX_AGE = ONE_DAY
 
 
 # URL of the ELN file format specification.

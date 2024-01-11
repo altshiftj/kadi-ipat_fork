@@ -18,7 +18,6 @@ from flask_babel import format_number
 from flask_babel import gettext as _
 from flask_login import current_user
 
-import kadi.lib.constants as const
 from .blueprint import bp
 from .forms import CustomizationConfigForm
 from .forms import LegalsConfigForm
@@ -75,12 +74,7 @@ def view_information():
     ).count()
 
     files_query = File.query.filter(File.state == FileState.ACTIVE)
-    local_file_size = (
-        files_query.filter(File.storage_type == const.STORAGE_TYPE_LOCAL)
-        .with_entities(db.func.sum(File.size))
-        .scalar()
-        or 0
-    )
+    file_size = files_query.with_entities(db.func.sum(File.size)).scalar() or 0
 
     stats = {
         "db_size": filesize(get_disk_space()),
@@ -90,7 +84,7 @@ def view_information():
         "num_templates": format_number(num_templates),
         "num_groups": format_number(num_groups),
         "num_files": format_number(files_query.count()),
-        "local_file_size": filesize(local_file_size),
+        "file_size": filesize(file_size),
     }
 
     return render_template(

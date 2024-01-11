@@ -20,14 +20,11 @@ from io import BytesIO
 import h5py
 import numpy as np
 from charset_normalizer import from_bytes
-from charset_normalizer import from_fp
 from flask import current_app
 from flask import json
-from flask import send_file
 from PIL import Image
 
 import kadi.lib.constants as const
-from .files import open_file
 from kadi.lib.plugins.core import run_hook
 from kadi.lib.web import url_for
 
@@ -36,7 +33,7 @@ from kadi.lib.web import url_for
 MS_OFFICE_PREFIX = "application/vnd.openxmlformats-officedocument"
 
 # MIME types that currently should not be previewed at all, rather than showing an
-# "incorrect" preview.
+# unexpected preview.
 IGNORED_MIMETYPES = [
     f"{MS_OFFICE_PREFIX}.wordprocessingml.document",
     f"{MS_OFFICE_PREFIX}.presentationml.presentation",
@@ -135,14 +132,14 @@ def get_builtin_preview_data(file):
         if hdf_data is not None:
             return "hdf", hdf_data
 
-    # Image preview for images that can be previewed directly, in which case the direct
-    # preview link to the file is returned.
+    # Image preview for image types that can be previewed directly, in which case the
+    # direct preview link of the file is returned.
     if file.magic_mimetype in const.IMAGE_MIMETYPES:
         return "image", url_for(
             "api.preview_file", record_id=file.record_id, file_id=file.id
         )
 
-    # Image preview for images that cannot be previewed directly. These images are
+    # Image preview for image types that cannot be previewed directly. These images are
     # converted to a base64 encoded PNG thumbnail.
     if file.magic_mimetype in IMAGE_MIMETYPES:
         image_data = _get_image_preview(file)
@@ -150,13 +147,8 @@ def get_builtin_preview_data(file):
         if image_data is not None:
             return "image", image_data
 
-    # JSON preview, which directly returns the parsed JSON content of the file. If the
-    # file exceeds the configured preview max size, the textual fallback will be used
-    # instead to preview only a subset of the JSON data.
-    if (
-        file.magic_mimetype == const.MIMETYPE_JSON
-        and file.size <= const.PREVIEW_MAX_SIZE
-    ):
+    # JSON preview, which consists of the parsed JSON content of the file.
+    if file.magic_mimetype == const.MIMETYPE_JSON:
         json_data = _get_json_preview(file)
 
         if json_data is not None:
@@ -261,30 +253,6 @@ def get_preview_data(file, use_fallback=True):
     return preview_data
 
 
-def preview_file(file):
-    """Send a file to a client for previewing in a browser.
-
-    Note that this can potentially pose a security risk, so this should only be used for
-    files that are safe for displaying. Uses the content-based MIME type of the file to
-    set the content type of the response (see :attr:`.File.magic_mimetype`).
-
-    :param file: The :class:`.File` to send to the client.
-    :return: The response object.
-    """
-    storage = file.storage
-    filepath = storage.create_filepath(str(file.id))
-
-    # See ".files.download_file" for why we use a file path here and why the conditional
-    # flag is set as it is.
-    return send_file(
-        filepath,
-        mimetype=file.magic_mimetype,
-        download_name=file.name,
-        etag=False,
-        conditional=current_app.environment == const.ENV_DEVELOPMENT,
-    )
-
-
 def _archive_entries_to_list(entries):
     results = []
 
@@ -300,27 +268,33 @@ def _archive_entries_to_list(entries):
 
 
 def _get_archive_preview(file):
-    filepath = file.storage.create_filepath(str(file.id))
     infolist = []
 
     if file.magic_mimetype == const.MIMETYPE_ZIP:
         try:
-            with zipfile.ZipFile(filepath) as zip_file:
-                infolist = zip_file.infolist()[:MAX_ARCHIVE_ENTRIES]
+            with file.storage.open(file.identifier) as f:
+                with zipfile.ZipFile(f) as zip_file:
+                    infolist = zip_file.infolist()[:MAX_ARCHIVE_ENTRIES]
 
         except zipfile.BadZipFile:
             return None
     else:
+        # Tar files do not have a central file list, so we limit the preview to
+        # smaller files.
+        if file.size > const.PREVIEW_MAX_SIZE:
+            return None
+
         try:
-            with tarfile.open(filepath) as tar_file:
-                num_items = 0
+            with file.storage.open(file.identifier) as f:
+                with tarfile.open(fileobj=f) as tar_file:
+                    num_items = 0
 
-                for item in tar_file:
-                    infolist.append(item)
-                    num_items += 1
+                    for item in tar_file:
+                        infolist.append(item)
+                        num_items += 1
 
-                    if num_items >= MAX_ARCHIVE_ENTRIES:
-                        break
+                        if num_items >= MAX_ARCHIVE_ENTRIES:
+                            break
 
         except tarfile.TarError:
             return None
@@ -373,23 +347,17 @@ def _get_archive_preview(file):
 
 
 def _get_file_encoding(file):
-    encoding = None
-
-    with open_file(file, mode="rb") as f:
-        # Check if we should read the whole file or only parts of it, depending on its
-        # size. Note that partial reading of the file might product incorrect results
-        # for multibyte encodings.
-        if file.size <= 10 * const.ONE_MB:
-            results = from_fp(f)
-        else:
-            results = from_bytes(f.read(const.ONE_MB))
+    with file.storage.open(file.identifier) as f:
+        # Note that larger files might produce incorrect results for multibyte encodings
+        # when reading them only partially.
+        results = from_bytes(f.read(10 * const.ONE_MB))
 
     best_result = results.best()
 
     if best_result:
-        encoding = best_result.encoding
+        return best_result.encoding
 
-    return encoding
+    return None
 
 
 def _get_text_data(file):
@@ -399,8 +367,11 @@ def _get_text_data(file):
         return None
 
     try:
-        with open_file(file, mode="r", encoding=encoding) as f:
-            return {"data": f.read(MAX_TEXT_CHARS), "encoding": encoding}
+        with file.storage.open(file.identifier, mode="r", encoding=encoding) as f:
+            return {
+                "data": f.read(MAX_TEXT_CHARS),
+                "encoding": encoding,
+            }
     except:
         return None
 
@@ -423,7 +394,11 @@ def _get_csv_preview(data, encoding):
     except:
         return None
 
-    return {"rows": rows, "encoding": encoding, "has_header": has_header}
+    return {
+        "rows": rows,
+        "encoding": encoding,
+        "has_header": has_header,
+    }
 
 
 def _convert_hdf_attr(attr):
@@ -480,7 +455,7 @@ def _get_hdf_entries(h5_file, entry_count=0):
 
 
 def _get_hdf_preview(file):
-    with open_file(file) as f:
+    with file.storage.open(file.identifier) as f:
         try:
             h5_file = h5py.File(f)
             hdf_data = _get_hdf_entries(h5_file)[0]
@@ -490,9 +465,12 @@ def _get_hdf_preview(file):
 
 
 def _get_image_preview(file):
+    if file.size > const.PREVIEW_MAX_SIZE:
+        return None
+
     image_data = BytesIO()
 
-    with open_file(file) as f:
+    with file.storage.open(file.identifier) as f:
         try:
             with Image.open(f) as image:
                 # Special handling to support 16 bit TIFF images.
@@ -510,17 +488,26 @@ def _get_image_preview(file):
 
 
 def _get_json_preview(file):
+    if file.size > const.PREVIEW_MAX_SIZE:
+        return None
+
     encoding = _get_file_encoding(file)
 
     if encoding is None:
         return None
 
     try:
-        with open_file(file, mode="r", encoding=encoding) as f:
-            return {"json": json.load(f), "encoding": encoding}
+        with file.storage.open(file.identifier, mode="r", encoding=encoding) as f:
+            return {
+                "json": json.load(f),
+                "encoding": encoding,
+            }
     except:
         return None
 
 
 def _get_text_preview(data, encoding):
-    return {"lines": data.rstrip().splitlines(), "encoding": encoding}
+    return {
+        "lines": data.rstrip().splitlines(),
+        "encoding": encoding,
+    }

@@ -1,21 +1,21 @@
 # Translations template for PROJECT.
-# Copyright (C) 2023 ORGANIZATION
+# Copyright (C) 2024 ORGANIZATION
 # This file is distributed under the same license as the PROJECT project.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2023.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2024.
 #
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-12-15 09:52+0100\n"
+"POT-Creation-Date: 2024-01-11 09:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.13.1\n"
+"Generated-By: Babel 2.14.0\n"
 
 #, python-format
 msgid "%(em_open)sExtras%(em_close)s templates are focused on the generic extra metadata of a record. These kind of templates can be selected and combined wherever such metadata can be specified, including when creating other templates."
@@ -996,10 +996,6 @@ msgstr ""
 msgid "Inactive"
 msgstr ""
 
-#, python-format
-msgid "Inactive uploads will be deleted automatically after %(duration)s."
-msgstr ""
-
 msgid "Include child collections"
 msgstr ""
 
@@ -1805,10 +1801,10 @@ msgstr ""
 msgid "Similar to records, collections have their own navigation menu, offering different tabs for viewing and managing collections. As most of the contents are similar to those of records, only the main differences are listed in the following sections."
 msgstr ""
 
-msgid "Size of database"
+msgid "Size of active files"
 msgstr ""
 
-msgid "Size of locally stored files"
+msgid "Size of database"
 msgstr ""
 
 msgid "Sort by"
@@ -1996,7 +1992,10 @@ msgstr ""
 msgid "This account is currently inactive."
 msgstr ""
 
-msgid "This checksum (MD5 hash) can be used to verify the integrity of this file."
+msgid "This checksum can be used to verify the integrity of this file and is an MD5 hash of its content."
+msgstr ""
+
+msgid "This checksum can be used to verify the integrity of this file and is created in multiple steps. First, MD5 hashes are calculated of all individual chunk contents used for uploading this file. These hashes are concatenated (in order) and an MD5 hash is calculated based on the result. Finally, a dash and the amount of chunks are appended."
 msgstr ""
 
 #, python-format
@@ -2094,6 +2093,10 @@ msgid "Type"
 msgstr ""
 
 msgid "Unexpected error."
+msgstr ""
+
+#, python-format
+msgid "Unfinished uploads will be deleted automatically after %(duration)s."
 msgstr ""
 
 msgid "Unique identifier of a record."

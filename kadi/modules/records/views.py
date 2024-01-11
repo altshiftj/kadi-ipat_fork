@@ -513,7 +513,7 @@ def view_file(record_id, file_id):
 
     prev_file = (
         record.active_files.filter(File.last_modified > file.last_modified)
-        .order_by(File.last_modified.asc())
+        .order_by(File.last_modified)
         .first()
     )
     next_file = (

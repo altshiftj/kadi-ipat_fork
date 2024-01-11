@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from io import BytesIO
-
 from flask import json
 from flask_login import current_user
 from flask_login import login_required
@@ -45,7 +43,6 @@ from kadi.lib.tasks.models import TaskState
 from kadi.lib.utils import as_list
 from kadi.lib.utils import compact_json
 from kadi.lib.web import download_bytes
-from kadi.lib.web import download_stream
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
@@ -53,7 +50,6 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.records.export import get_extras_export_data
 from kadi.modules.records.export import get_record_export_data
-from kadi.modules.records.files import download_file as _download_file
 from kadi.modules.records.files import stream_files
 from kadi.modules.records.models import File
 from kadi.modules.records.models import FileState
@@ -579,23 +575,22 @@ def get_record_export(id, export_type, qparams):
     if not check_access_token_scopes("user.read"):
         export_filter["user"] = True
 
-    data = get_record_export_data(record, export_type, export_filter=export_filter)
+    export_data = get_record_export_data(
+        record, export_type, export_filter=export_filter
+    )
 
     file_ext = export_types[export_type]["ext"]
-    download_name = f"{record.identifier}.{file_ext}"
+    filename = f"{record.identifier}.{file_ext}"
+
+    kwargs = {"filename": filename}
 
     if export_type == "ro-crate":
-        if not isinstance(data, BytesIO):
-            return download_stream(
-                data,
-                download_name,
-                mimetype=const.MIMETYPE_ZIP,
-                content_length=len(data),
-            )
+        if export_filter.get("metadata_only", False):
+            kwargs["filename"] = f"{record.identifier}.jsonld"
+        else:
+            kwargs.update(mimetype=const.MIMETYPE_ZIP, content_length=len(export_data))
 
-        download_name = f"{record.identifier}.jsonld"
-
-    return download_bytes(data, download_name)
+    return download_bytes(export_data, **kwargs)
 
 
 @bp.get("/records/<int:id>/extras/export/<export_type>")
@@ -623,9 +618,11 @@ def get_extras_export(id, export_type, qparams):
         return json_error_response(404)
 
     data = get_extras_export_data(record, export_type, export_filter=qparams["filter"])
-    file_ext = export_types[export_type]["ext"]
 
-    return download_bytes(data, f"{record.identifier}-extras.{file_ext}")
+    file_ext = export_types[export_type]["ext"]
+    filename = f"{record.identifier}-extras.{file_ext}"
+
+    return download_bytes(data, filename=filename)
 
 
 @bp.get("/records/<int:id>/files")
@@ -739,7 +736,9 @@ def download_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = record.active_files.filter(File.id == file_id).first_or_404()
 
-    return _download_file(file)
+    return file.storage.download(
+        file.identifier, filename=file.name, mimetype=file.mimetype
+    )
 
 
 @bp.get("/records/<int:id>/files/download")
@@ -909,6 +908,8 @@ def get_upload_status(record_id, upload_id):
             return json_error_response(404)
 
         if task.state in [TaskState.PENDING, TaskState.RUNNING]:
+            # The progress of the task is currently not updated anymore until it
+            # finishes, but we keep this for now for backwards compatibility.
             data["_meta"] = {"progress": task.progress}
         elif task.state == TaskState.FAILURE:
             data["_meta"] = {"error": task.result["error"]}

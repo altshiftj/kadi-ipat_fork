@@ -34,15 +34,15 @@ def test_clean_files(
     clean_files()
 
     assert Upload.query.count() == 2
-    assert File.query.one()
+    assert File.query.one() == dummy_file
     assert dummy_file.state == FileState.INACTIVE
 
-    monkeypatch.setattr("kadi.modules.records.utils.const.UPLOADS_MAX_AGE", 0)
+    monkeypatch.setattr("kadi.modules.records.utils.const.ACTIVE_UPLOADS_MAX_AGE", 0)
+    monkeypatch.setattr("kadi.modules.records.utils.const.INACTIVE_UPLOADS_MAX_AGE", 0)
     monkeypatch.setattr("kadi.modules.records.utils.const.INACTIVE_FILES_MAX_AGE", 0)
 
     clean_files()
 
-    # The inactive upload should still remain.
-    assert Upload.query.one() == dummy_upload
-    assert File.query.one()
+    assert not Upload.query.all()
+    assert File.query.one() == dummy_file
     assert dummy_file.state == FileState.DELETED

@@ -78,14 +78,6 @@ def edit_file_data(record_id, file_id, schema):
     if response is not None:
         return response
 
-    # If no MIME type was provided, take the one from the previous file.
-    if "mimetype" not in data:
-        data["mimetype"] = file.mimetype
-
-    # If no description was provided, take the one from the previous file.
-    if "description" not in data:
-        data["description"] = file.description
-
     upload = Upload.create(
         creator=current_user,
         record=record,
@@ -152,9 +144,9 @@ def upload_chunk(record_id, upload_id):
     try:
         save_chunk_data(
             upload,
-            form.index.data,
-            form.size.data,
             form.blob.data,
+            index=form.index.data,
+            size=form.size.data,
             checksum=form.checksum.data,
         )
     except (

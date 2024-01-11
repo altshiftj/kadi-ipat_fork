@@ -128,11 +128,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     """
 
     image_name = db.Column(UUID(as_uuid=True), nullable=True)
-    """The optional identifier of a user's profile image.
-
-    This identifier is used to build the local file path where the actual image is
-    stored.
-    """
+    """The optional identifier of a user's profile image."""
 
     email_is_private = db.Column(db.Boolean, default=True, nullable=False)
     """Flag indicating whether a user's email addresses are private for other users."""

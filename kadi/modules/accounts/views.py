@@ -578,19 +578,15 @@ def view_resources(id):
         ).count()
 
         files_query = user.files.filter(File.state == FileState.ACTIVE)
-        local_file_size = (
-            files_query.filter(File.storage_type == const.STORAGE_TYPE_LOCAL)
-            .with_entities(db.func.sum(File.size))
-            .scalar()
-            or 0
+        file_size = filesize(
+            files_query.with_entities(db.func.sum(File.size)).scalar() or 0
         )
-        local_file_size = filesize(local_file_size)
 
         # Add the user quota information to the formatted file size, if applicable.
         upload_user_quota = current_app.config["UPLOAD_USER_QUOTA"]
 
         if upload_user_quota is not None:
-            local_file_size += f" / {filesize(upload_user_quota)}"
+            file_size += f" / {filesize(upload_user_quota)}"
 
         stats = {
             "num_records": format_number(num_records),
@@ -598,7 +594,7 @@ def view_resources(id):
             "num_templates": format_number(num_templates),
             "num_groups": format_number(num_groups),
             "num_files": format_number(files_query.count()),
-            "local_file_size": local_file_size,
+            "file_size": file_size,
         }
 
     return render_template(

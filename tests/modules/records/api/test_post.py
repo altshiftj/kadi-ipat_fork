@@ -121,7 +121,7 @@ def test_new_upload(api_client, dummy_personal_token, dummy_record):
     "file_data,status_code",
     [
         (10 * b"x", 202),
-        # Number of sent chunks won't match expected chunk count.
+        # Number of uploaded chunks won't match expected chunk count.
         (11 * b"x", 400),
     ],
 )

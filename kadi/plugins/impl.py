@@ -59,7 +59,7 @@ def kadi_get_blueprints():
 
 @hookimpl(tryfirst=True)
 def kadi_get_storages():
-    return LocalStorage(root_directory=current_app.config["STORAGE_PATH"])
+    return LocalStorage(current_app.config["STORAGE_PATH"])
 
 
 @hookimpl(tryfirst=True)

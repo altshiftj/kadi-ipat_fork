@@ -13,8 +13,6 @@
 # limitations under the License.
 from mimetypes import guess_type
 
-from sqlalchemy.exc import IntegrityError
-
 import kadi.lib.constants as const
 from .files import get_custom_mimetype
 from .models import Chunk
@@ -27,7 +25,7 @@ from kadi.lib.db import acquire_lock
 from kadi.lib.db import update_object
 from kadi.lib.plugins.utils import signal_resource_change
 from kadi.lib.revisions.core import create_revision
-from kadi.lib.storage.local import create_chunk_storage
+from kadi.lib.security import hash_value
 
 
 def delete_upload(upload):
@@ -48,61 +46,51 @@ def remove_upload(upload):
 
     :param upload: The upload to remove.
     """
-    chunk_storage = create_chunk_storage()
-    upload_storage = upload.storage
-
     delete_upload(upload)
     db.session.commit()
 
     # Remove any chunks related to the upload as well.
     for chunk in upload.chunks:
-        filepath = chunk_storage.create_filepath(f"{upload.id}-{chunk.index}")
-        chunk_storage.delete(filepath)
-
+        upload.storage.delete(chunk.identifier)
         db.session.delete(chunk)
 
-    filepath = upload_storage.create_filepath(str(upload.id))
-    upload_storage.delete(filepath)
-
+    upload.storage.delete(upload.identifier)
     db.session.delete(upload)
+
     db.session.commit()
 
 
-def save_chunk_data(upload, index, size, file_object, checksum=None):
-    """Save the chunk data of an upload.
-
-    Each chunk uses the UUID of the given upload (see :attr:`.Upload.id`) combined with
-    its index as base identifier in the form of ``"<uuid>-<index>"`` for file path
-    generation.
+def save_chunk_data(upload, stream, *, index, size, checksum=None):
+    """Save the uploaded chunk data of a chunked upload.
 
     Note that this function issues one or more database commits.
 
     :param upload: The upload.
+    :param stream: The chunk data as a readable binary stream.
     :param index: The index of the chunk.
     :param size: The size of the chunk in bytes.
-    :param file_object: A file-like object representing the actual uploaded file.
-    :param checksum: (optional) The MD5 checksum of the chunk. If given it will be used
-        to verify the checksum after saving the chunk.
-    :raises KadiFilesizeExceededError: If the chunk exceeds the maximum size of its
-        storage.
-    :raises KadiFilesizeMismatchError: If the actual size of the chunk does not match
-        the provided size.
-    :raises KadiChecksumMismatchError: If the actual checksum of the chunk does not
+    :param checksum: (optional) The checksum of the chunk. If provided, it will be used
+        to verify the calculated checksum after saving the chunk.
+    :return: The created or updated :class:`.Chunk` object.
+    :raises KadiFilesizeExceededError: If the chunk data exceeds the maximum chunk size.
+    :raises KadiFilesizeMismatchError: If the actual size of the chunk data does not
+        match the provided size.
+    :raises KadiChecksumMismatchError: If the actual checksum of the chunk data does not
         match the provided checksum.
     """
     chunk = Chunk.update_or_create(upload=upload, index=index, size=size)
     db.session.commit()
 
-    chunk_storage = create_chunk_storage()
-
     try:
-        filepath = chunk_storage.create_filepath(f"{upload.id}-{index}")
+        chunk.checksum = upload.storage.save(
+            chunk.identifier, stream, max_size=const.UPLOAD_CHUNK_SIZE
+        )
 
-        chunk_storage.save(filepath, file_object)
-        chunk_storage.validate_size(filepath, size)
+        calculated_size = upload.storage.get_size(chunk.identifier)
+        upload.storage.validate_size(calculated_size, chunk.size)
 
-        if checksum:
-            chunk_storage.validate_checksum(filepath, checksum)
+        if checksum is not None:
+            upload.storage.validate_checksum(chunk.checksum, checksum)
 
         chunk.state = ChunkState.ACTIVE
 
@@ -111,76 +99,86 @@ def save_chunk_data(upload, index, size, file_object, checksum=None):
         raise
 
     finally:
-        # Always update the upload's timestamp manually, since the timestamp is used for
-        # checking the upload's expiration.
+        # Always update the upload's timestamp, since it is relevant it's expiration.
         upload.update_timestamp()
         db.session.commit()
 
+    return chunk
 
-def merge_chunk_data(upload, task=None):
-    """Merge the chunk data of an upload.
 
-    Uses :func:`complete_file_upload` to complete the file upload process.
+def merge_chunk_data(upload):
+    """Merge the chunk data of a chunked upload.
+
+    Uses :func:`complete_file_upload` to complete the upload process.
 
     :param upload: The upload.
-    :param task: (optional) A :class:`.Task` object that can be provided if this
-        function is executed in a task. In that case, the progress of the given task
-        will be updated.
     :return: See :func:`complete_file_upload`.
+    :raises KadiFilesizeMismatchError: If the actual final size of the upload data does
+        not match the size provided when the upload was created.
     """
-    chunk_storage = create_chunk_storage()
-    upload_storage = upload.storage
+    chunk_identifiers = []
+    chunk_checksums = ""
+
+    for chunk in upload.active_chunks.order_by(Chunk.index):
+        chunk_identifiers.append(chunk.identifier)
+        chunk_checksums += chunk.checksum or ""
 
     try:
-        upload_path = upload_storage.create_filepath(str(upload.id))
-        upload_storage.ensure_filepath_exists(upload_path)
+        combined_checksum = hash_value(bytes.fromhex(chunk_checksums), alg="md5")
+        upload.checksum = f"{combined_checksum}-{upload.chunk_count}"
+    except ValueError:
+        pass
 
-        upload_file = upload_storage.open(upload_path, mode="wb")
+    try:
+        upload.storage.merge(upload.identifier, chunk_identifiers)
 
-        # Merge the uploaded chunks.
-        for chunk in upload.active_chunks.order_by(Chunk.index.asc()):
-            chunk_path = chunk_storage.create_filepath(f"{upload.id}-{chunk.index}")
-            chunk_file = chunk_storage.open(chunk_path)
-
-            upload_file.write(chunk_file.read())
-
-            chunk_storage.close(chunk_file)
-
-            if task is not None:
-                task.update_progress((chunk.index + 1) / upload.chunk_count * 100)
-                db.session.commit()
-
-        upload_storage.close(upload_file)
+        calculated_size = upload.storage.get_size(upload.identifier)
+        upload.storage.validate_size(calculated_size, upload.size)
 
     except:
-        db.session.rollback()
         delete_upload(upload)
-        db.session.commit()
-
         raise
+
+    finally:
+        db.session.commit()
 
     return complete_file_upload(upload)
 
 
-def save_upload_data(upload, file_object):
-    """Save the directly uploaded data of an upload.
+def save_upload_data(upload, stream, checksum=None):
+    """Save the uploaded data of a direct upload.
+
+    Uses :func:`complete_file_upload` to complete the upload process.
 
     :param upload: The upload.
-    :param file_object: A file-like object representing the actual uploaded file.
+    :param stream: The upload data as a readable binary stream.
+    :param checksum: (optional) The checksum of the upload. If provided, it will be used
+        to verify the calculated checksum after saving the upload.
     :return: See :func:`complete_file_upload`.
+    :raises KadiFilesizeExceededError: If the upload data exceeds the maximum direct
+        upload size.
+    :raises KadiFilesizeMismatchError: If the actual size of the upload data does not
+        match match the size provided when the upload was created.
+    :raises KadiChecksumMismatchError: If the actual checksum of the upload data does
+        not match the provided checksum.
     """
-    storage = upload.storage
-
     try:
-        filepath = storage.create_filepath(str(upload.id))
-        storage.save(filepath, file_object)
+        upload.checksum = upload.storage.save(
+            upload.identifier, stream, max_size=const.UPLOAD_CHUNKED_BOUNDARY
+        )
+
+        calculated_size = upload.storage.get_size(upload.identifier)
+        upload.storage.validate_size(calculated_size, upload.size)
+
+        if checksum is not None:
+            upload.storage.validate_checksum(upload.checksum, checksum)
 
     except:
-        db.session.rollback()
         delete_upload(upload)
-        db.session.commit()
-
         raise
+
+    finally:
+        db.session.commit()
 
     return complete_file_upload(upload)
 
@@ -188,97 +186,54 @@ def save_upload_data(upload, file_object):
 def complete_file_upload(upload):
     """Performs necessary steps to complete a file upload.
 
-    Validates the upload in regards to its stored data and creates or updates the
-    corresponding file.
-
     Note that this function issues one or more database commits or rollbacks.
 
     :param upload: The upload to complete.
-    :return: The newly created or updated file or ``None`` if it could not be created
-        due to a file name conflict or updated due to a replaced file already being
-        deleted.
-    :raises KadiFilesizeExceededError: If the upload exceeds the maximum size of its
-        storage.
-    :raises KadiFilesizeMismatchError: If the actual size of the upload does not match
-        the provided size.
-    :raises KadiChecksumMismatchError: If the actual checksum of the upload does not
-        match the provided checksum.
+    :return: The newly created or updated file or ``None`` if an error occured while
+        completing the upload.
     """
-    storage = upload.storage
+    if upload.file is None:
+        file = File.create(
+            creator=upload.creator,
+            record=upload.record,
+            storage=upload.storage,
+            name=upload.name,
+            size=upload.size,
+            checksum=upload.checksum,
+        )
+        db.session.commit()
+    else:
+        # Lock the file to make sure replacing the metadata and actual file data happens
+        # in a single transaction.
+        file = acquire_lock(upload.file)
+
+        # Check if the file still exists and is active at this point.
+        if file is None or file.state != FileState.ACTIVE:
+            delete_upload(upload)
+            # Releases the file lock as well.
+            db.session.commit()
+            return None
+
+        update_object(file, size=upload.size, checksum=upload.checksum)
+
+    if upload.description is not None:
+        file.description = upload.description
 
     try:
-        upload_path = storage.create_filepath(str(upload.id))
-        storage.validate_size(upload_path, upload.size)
-
-        calculated_checksum = upload.calculated_checksum
-
-        if calculated_checksum is None:
-            calculated_checksum = storage.get_checksum(upload_path)
-
-        if upload.checksum is not None:
-            storage.validate_checksum(
-                upload_path, upload.checksum, actual=calculated_checksum
-            )
-
-        new_file_created = False
-
-        # Check whether the upload replaces an existing file.
-        if upload.file is None:
-            try:
-                file = File.create(
-                    creator=upload.creator,
-                    record=upload.record,
-                    storage=upload.storage,
-                    name=upload.name,
-                    description=upload.description,
-                    size=upload.size,
-                    checksum=calculated_checksum,
-                )
-
-                # Commit here already, so the file can be referenced and deleted later
-                # if something went wrong.
-                db.session.commit()
-
-            except IntegrityError:
-                db.session.rollback()
-                return None
-
-            new_file_created = True
-        else:
-            # Lock the file to make sure replacing the metadata and actual file data
-            # happens in a single transaction.
-            file = acquire_lock(upload.file)
-
-            # Check if the file still exists and is active.
-            if file is None or file.state != FileState.ACTIVE:
-                # Release the file lock.
-                db.session.commit()
-                return None
-
-            update_object(
-                file,
-                description=upload.description,
-                size=upload.size,
-                checksum=calculated_checksum,
-            )
-
-        # Move the completed upload to the correct location.
-        filepath = storage.create_filepath(str(file.id))
-        storage.move(upload_path, filepath)
+        upload.storage.move(upload.identifier, file.identifier)
 
         # Determine the magic MIME type, and possibly a custom MIME type, based on the
         # file's content.
-        base_mimetype = storage.get_mimetype(filepath)
+        base_mimetype = file.storage.get_mimetype(file.identifier)
         custom_mimetype = get_custom_mimetype(file, base_mimetype=base_mimetype)
         magic_mimetype = base_mimetype if custom_mimetype is None else custom_mimetype
 
         # Determine the regular MIME type. If no MIME type was given explicitly for the
-        # upload, or it is equal to the default MIME type, the custom MIME type is
-        # taken, if applicable. Otherwise, try to guess the regular MIME type from the
-        # filename and fall back to the magic MIME type.
+        # upload, the custom MIME type is taken, if applicable. Otherwise, try to guess
+        # the regular MIME type from the filename and fall back to the magic MIME type.
         mimetype = upload.mimetype
 
-        if mimetype == const.MIMETYPE_BINARY:
+        if mimetype is None:
             if custom_mimetype is not None:
                 mimetype = custom_mimetype
             else:
@@ -295,33 +250,27 @@ def complete_file_upload(upload):
         if db.session.is_modified(file):
             file.record.update_timestamp()
 
-        # Note that the creator of the upload will be used for the revision. For
-        # existing files, the original creator of the file will stay the same.
         revision_created = create_revision(file, user=upload.creator)
 
         # Releases the file lock as well.
         db.session.commit()
 
-        if revision_created:
-            signal_resource_change(file, user=upload.creator, created=new_file_created)
-
-        return file
-
     except:
         db.session.rollback()
 
-        # If something went wrong when replacing a file, check whether the old file is
-        # still intact and delete it if not.
+        # If something went wrong at this point when replacing a file, the existing file
+        # data has most likely already been overwritten, so we delete the file.
         if upload.file is not None:
-            try:
-                filepath = storage.create_filepath(str(upload.file.id))
-                storage.validate_checksum(filepath, upload.file.checksum)
-            except:
-                from .files import delete_file
+            from .files import delete_file
 
-                delete_file(upload.file, user=upload.creator)
+            delete_file(upload.file, user=upload.creator)
 
         delete_upload(upload)
         db.session.commit()
 
         raise
+
+    if revision_created:
+        signal_resource_change(file, user=upload.creator, created=upload.file is None)
+
+    return file

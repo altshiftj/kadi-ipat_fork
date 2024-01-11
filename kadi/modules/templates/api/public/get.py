@@ -304,6 +304,8 @@ def get_template_export(id, export_type, qparams):
         export_filter["user"] = True
 
     data = get_export_data(template, export_type, export_filter=export_filter)
-    file_ext = export_types[export_type]["ext"]
 
-    return download_bytes(data, f"{template.identifier}.{file_ext}")
+    file_ext = export_types[export_type]["ext"]
+    filename = f"{template.identifier}.{file_ext}"
+
+    return download_bytes(data, filename=filename)

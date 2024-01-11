@@ -68,7 +68,7 @@ class Record(
         search_mapping = "kadi.modules.records.mappings.RecordMapping"
         """See :class:`.SearchableMixin`."""
 
-        timestamp_exclude = ["temporary_files", "uploads"]
+        timestamp_exclude = ["uploads", "temporary_files"]
         """See :class:`.BaseTimestampMixin`."""
 
         revision = [
@@ -234,14 +234,14 @@ class Record(
 
     files = db.relationship("File", lazy="dynamic", back_populates="record")
 
+    uploads = db.relationship("Upload", lazy="dynamic", back_populates="record")
+
     temporary_files = db.relationship(
         "TemporaryFile",
         lazy="dynamic",
         back_populates="record",
         cascade="all, delete-orphan",
     )
-
-    uploads = db.relationship("Upload", lazy="dynamic", back_populates="record")
 
     tags = db.relationship(
         "Tag", secondary="record_tag", lazy="dynamic", back_populates="records"
@@ -480,7 +480,13 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     """
 
     checksum = db.Column(db.Text, nullable=True)
-    """MD5 checksum to verify the integrity of the file's content.
+    """The checksum of the file.
+
+    The actual value depends on how a file was uploaded. For direct uploads, the value
+    is an MD5 hash of the file's content. For chunked uploads, the value is an MD5 hash
+    created by first concatenating the MD5 hashes of all uploaded chunks (in chunk index
+    order) and then calculating an MD5 hash of the result. The amount of chunks is then
+    appended to the resulting value in the form of ``"<hash>-<chunk_count>"``.
 
     Restricted to a maximum length of ``256`` characters.
     """
@@ -510,6 +516,23 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     uploads = db.relationship("Upload", lazy="dynamic", back_populates="file")
 
     @property
+    def identifier(self):
+        """The identifier of the file.
+
+        Mainly used in correspondence with the file's storage.
+        """
+        return str(self.id)
+
+    @property
+    def has_md5_checksum(self):
+        """Check if the checksum of this file is an MD5 hash of it's content."""
+        if self.checksum is None:
+            return False
+
+        # The dash means that the file was created via a chunked upload.
+        return "-" not in self.checksum
+
+    @property
     def storage(self):
         """Get the storage of this file.
 
@@ -536,10 +559,10 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         name,
         size,
         description="",
-        storage=None,
         checksum=None,
         mimetype=const.MIMETYPE_BINARY,
         magic_mimetype=None,
+        storage=None,
         state=FileState.INACTIVE,
     ):
         """Create a new file and add it to the database session.
@@ -549,12 +572,12 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         :param name: The name of the file.
         :param size: The size of the file in bytes.
         :param description: (optional) The description of the file.
-        :param storage (optional): The storage of the file, see :attr:`storage`. If not
-            given, defaults to the local storage.
         :param checksum: (optional) The checksum of the file.
         :param mimetype: (optional) The regular MIME type of the file.
         :param magic_mimetype: (optional) The MIME type of the file based on its
             content.
+        :param storage (optional): The storage of the file, see :attr:`storage`.
+            Defaults to the local storage.
         :param state: (optional) The state of the file.
         :return: The new :class:`File` object.
         """
@@ -567,10 +590,10 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
             name=name,
             size=size,
             description=description,
-            storage=storage,
             checksum=checksum,
             mimetype=mimetype,
             magic_mimetype=magic_mimetype,
+            storage=storage,
             state=state,
         )
         db.session.add(file)
@@ -602,9 +625,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
             "record_id",
             "file_id",
             "name",
-            "chunk_count",
             "size",
-            "mimetype",
             "storage_type",
             "upload_type",
             "state",
@@ -613,12 +634,12 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
 
         check_constraints = {
             "name": {"length": {"max": 256}},
-            "description": {"length": {"max": 50_000}},
-            "chunk_count": {"range": {"min": 1}},
             "size": {"range": {"min": 0}},
             "checksum": {"length": {"max": 256}},
-            "calculated_checksum": {"length": {"max": 256}},
+            "description": {"length": {"max": 50_000}},
             "mimetype": {"length": {"max": 256}},
+            "chunk_count": {"range": {"min": 1}},
+            "upload_type": {"values": UploadType.__values__},
             "state": {"values": UploadState.__values__},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
@@ -645,46 +666,39 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     Restricted to a maximum length of ``256`` characters.
     """
 
-    description = db.Column(db.Text, nullable=False)
-    """The description of the upload.
-
-    Restricted to a maximum length of ``50_000`` characters.
-    """
-
-    chunk_count = db.Column(db.Integer, nullable=False)
-    """Number of chunks an upload is split into, if applicable.
-
-    Must be a value greater than or equal to ``1``.
-    """
-
     size = db.Column(db.BigInteger, nullable=False)
-    """The total size of the upload in bytes.
+    """The size of the upload in bytes.
 
     Must be a value greater than or equal to ``0``.
     """
 
     checksum = db.Column(db.Text, nullable=True)
-    """Optional MD5 checksum that can be provided to verify the integrity of the upload.
+    """The checksum of the upload.
+
+    Calculated automatically during the upload process. The actual value depends on the
+    upload type and is copied to the resulting file, see :attr:`File.checksum`.
 
     Restricted to a maximum length of ``256`` characters.
     """
 
-    calculated_checksum = db.Column(db.Text, nullable=True)
-    """Actual MD5 checksum that may be automatically calculated during the upload.
+    description = db.Column(db.Text, nullable=True)
+    """The optional description of the upload.
+
+    Restricted to a maximum length of ``50_000`` characters.
+    """
+
+    mimetype = db.Column(db.Text, nullable=True)
+    """The optional MIME type of the upload.
 
     Restricted to a maximum length of ``256`` characters.
     """
 
-    mimetype = db.Column(db.Text, nullable=False)
-    """MIME type of the upload, possibly user-provided.
+    chunk_count = db.Column(db.Integer, nullable=False)
+    """Number of chunks an upload is split into.
 
-    Restricted to a maximum length of ``256`` characters.
-    """
+    Only relevant for chunked uploads.
 
-    state = db.Column(db.Text, index=True, nullable=False)
-    """The state of the upload.
-
-    One of ``"active"``, ``"inactive"`` or ``"processing"``.
+    Must be a value greater than or equal to ``1``.
     """
 
     storage_type = db.Column(db.Text, nullable=False)
@@ -696,6 +710,12 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     One of ``"direct"`` or ``"chunked"``.
     """
 
+    state = db.Column(db.Text, index=True, nullable=False)
+    """The state of the upload.
+
+    One of ``"active"``, ``"inactive"`` or ``"processing"``.
+    """
+
     creator = db.relationship("User", back_populates="uploads")
 
     record = db.relationship("Record", back_populates="uploads")
@@ -703,6 +723,14 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     file = db.relationship("File", back_populates="uploads")
 
     chunks = db.relationship("Chunk", lazy="dynamic", back_populates="upload")
+
+    @property
+    def identifier(self):
+        """The identifier of the upload.
+
+        Mainly used in correspondence with the upload's storage.
+        """
+        return str(self.id)
 
     @property
     def active_chunks(self):
@@ -735,14 +763,12 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         record,
         name,
         size,
-        upload_type,
-        description="",
-        storage=None,
-        file=None,
+        description=None,
+        mimetype=None,
         chunk_count=None,
-        checksum=None,
-        calculated_checksum=None,
-        mimetype=const.MIMETYPE_BINARY,
+        storage=None,
+        upload_type=None,
+        file=None,
         state=UploadState.ACTIVE,
     ):
         """Create a new upload and add it to the database session.
@@ -750,25 +776,26 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         :param creator: The user who is initiating the upload.
         :param record: The record the upload belongs to.
         :param name: The name of the upload.
-        :param size: The total size of the upload in bytes.
-        :param upload_type: The upload type.
+        :param size: The size of the upload in bytes.
         :param description: (optional) The description of the upload.
-        :param storage (optional): The storage of the upload, see :attr:`storage`. If
-            not given, defaults to the local storage.
-        :param file: (optional) A file the upload should replace.
-        :param chunk_count: (optional) The number of chunks of the upload, if
-            applicable. If not provided explicitly it will be calculated based on the
-            upload's size and the chunk size as defined in
-            :const:`kadi.lib.constants.UPLOAD_CHUNK_SIZE`.
-        :param checksum: (optional) The checksum of the upload.
-        :param calculated_checksum: (optional) The checksum calculated during the
-            upload.
         :param mimetype: (optional) The MIME type of the upload.
+        :param chunk_count: (optional) The chunk count of the upload.
+        :param storage (optional): The storage of the upload, see :attr:`storage`.
+            Defaults to the local storage.
+        :param upload_type: (optional) The upload type. Defaults to a type based on the
+            provided size and :const:`kadi.lib.constants.UPLOAD_CHUNKED_BOUNDARY`.
+        :param file: (optional) A file the upload should replace.
         :param state: The state of the upload.
         :return: The new :class:`Upload` object.
         """
         if storage is None:
             storage = {"storage_type": const.STORAGE_TYPE_LOCAL}
+
+        if upload_type is None:
+            if size > const.UPLOAD_CHUNKED_BOUNDARY:
+                upload_type = UploadType.CHUNKED
+            else:
+                upload_type = UploadType.DIRECT
 
         if chunk_count is None:
             chunk_count = math.ceil(size / const.UPLOAD_CHUNK_SIZE) if size > 0 else 1
@@ -778,14 +805,12 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
             creator=creator,
             name=name,
             size=size,
-            upload_type=upload_type,
-            description=description,
-            storage=storage,
-            file=file,
             chunk_count=chunk_count,
-            checksum=checksum,
-            calculated_checksum=calculated_checksum,
+            description=description,
             mimetype=mimetype,
+            storage=storage,
+            upload_type=upload_type,
+            file=file,
             state=state,
         )
         db.session.add(upload)
@@ -811,6 +836,7 @@ class Chunk(SimpleReprMixin, db.Model):
         check_constraints = {
             "index": {"range": {"min": 0}},
             "size": {"range": {"min": 0}},
+            "checksum": {"length": {"max": 256}},
             "state": {"values": ChunkState.__values__},
         }
         """See :func:`kadi.lib.db.generate_check_constraints`."""
@@ -842,6 +868,15 @@ class Chunk(SimpleReprMixin, db.Model):
     Must be a value greater than or equal to ``0``.
     """
 
+    checksum = db.Column(db.Text, nullable=True)
+    """The checksum of the chunk.
+
+    Always corresponds to an MD5 hash of the chunk's content, which is calculated
+    automatically during the chunk upload process.
+
+    Restricted to a maximum length of ``256`` characters.
+    """
+
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the chunk.
 
@@ -849,6 +884,14 @@ class Chunk(SimpleReprMixin, db.Model):
     """
 
     upload = db.relationship("Upload", back_populates="chunks")
+
+    @property
+    def identifier(self):
+        """The identifier of the chunk.
+
+        Mainly used in correspondence with the storage of the chunk's upload.
+        """
+        return f"{self.upload_id}-{self.index}"
 
     @classmethod
     def create(cls, *, upload, index, size, state=ChunkState.INACTIVE):

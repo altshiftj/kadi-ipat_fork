@@ -35,6 +35,7 @@ def _publish_resource_task(
 ):
     task = Task.query.get(self.request.id)
 
+    # Check if the task has not already been revoked at this point.
     if task.is_revoked:
         return None
 
@@ -61,8 +62,8 @@ def _publish_resource_task(
     # Catches time limit exceeded exceptions as well.
     except Exception as e:
         current_app.logger.exception(e)
-
         db.session.rollback()
+
         task.state = TaskState.FAILURE
 
     db.session.commit()

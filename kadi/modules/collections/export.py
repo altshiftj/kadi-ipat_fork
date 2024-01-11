@@ -201,11 +201,11 @@ def get_export_data(collection, export_type, export_filter=None, user=None):
 
     :param user: (optional) The user to check for various access permissions when
         generating the export data. Defaults to the current user.
-    :return: The exported collection data as an in-memory byte stream or ``None`` if an
-        unknown export type was given. Note that for the ``ro-crate`` export type, the
-        returned data is an iterable producing the actual data on the fly instead,
-        unless only the metadata file is exported by specifying the corresponding export
-        filter.
+    :return: The exported collection data as an in-memory byte stream using
+        :class:`io.BytesIO` or ``None`` if an unknown export type was given. Note that
+        for the ``ro-crate`` export type, the returned data is an iterable producing the
+        actual binary data on the fly instead, unless only the metadata file is exported
+        by specifying the corresponding export filter.
     """
     export_filter = export_filter if export_filter is not None else {}
     user = user if user is not None else current_user

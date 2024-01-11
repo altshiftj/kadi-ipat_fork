@@ -22,7 +22,7 @@
   <small class="text-muted">{% trans %}Persistent ID:{% endtrans %} {{ resource.id }}</small>
 </p>
 <br>
-<div class="mb-3 mt-1">
+<div class="mt-1">
   {% if resource.description %}
     <markdown-renderer input="{{ resource.description }}"></markdown-renderer>
   {% else %}

@@ -923,12 +923,19 @@ class RecordROCrate(ROCrate):
             self.add(record_export_data[export_type], arcname=arcname)
 
         # Add the record's files.
+        def _file_wrapper(storage, identifier):
+            with storage.open(identifier) as f:
+                yield from f
+
         for file in record.active_files.order_by(File.last_modified.desc()):
-            filepath = file.storage.create_filepath(str(file.id))
             filename = file.name.replace("/", "_")
             arcname = os.path.join(self.root_dir, record.identifier, "files", filename)
 
-            self.add_path(filepath, arcname=arcname)
+            self.add(
+                _file_wrapper(file.storage, file.identifier),
+                arcname=arcname,
+                size=file.size,
+            )
 
 
 def filter_extras(extras, excluded_extras):
@@ -1170,11 +1177,11 @@ def get_record_export_data(record, export_type, export_filter=None, user=None):
 
     :param user: (optional) The user to check for various access permissions when
         generating the export data. Defaults to the current user.
-    :return: The exported record data as an in-memory byte stream or ``None`` if an
-        unknown export type was given. Note that for the ``ro-crate`` export type, the
-        returned data is an iterable producing the actual data on the fly instead,
-        unless only the metadata file is exported by specifying the corresponding export
-        filter.
+    :return: The exported record data as an in-memory byte stream using
+        :class:`io.BytesIO` or ``None`` if an unknown export type was given. Note that
+        for the ``ro-crate`` export type, the returned data is an iterable producing the
+        actual binary data on the fly instead, unless only the metadata file is exported
+        by specifying the corresponding export filter.
     """
     export_filter = export_filter if export_filter is not None else {}
     user = user if user is not None else current_user
@@ -1264,8 +1271,8 @@ def get_extras_export_data(record, export_type, export_filter=None):
                 "format": "standard",
             }
 
-    :return: The exported record data as an in-memory byte stream or ``None`` if an
-        unknown export type was given.
+    :return: The exported extras data as an in-memory byte stream using
+        :class:`io.BytesIO` or ``None`` if an unknown export type was given.
     """
     export_filter = export_filter if export_filter is not None else {}
 

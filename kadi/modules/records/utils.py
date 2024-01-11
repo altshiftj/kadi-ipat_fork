@@ -417,11 +417,10 @@ def clean_files(inside_task=False):
         remove_file(file, delete_from_db=False)
 
     # Remove expired and inactive uploads.
-    active_expiration_date = utcnow() - timedelta(seconds=const.UPLOADS_MAX_AGE)
-    # Leave inactive uploads intact for at least a small amount of time, so their status
-    # can always be queried in case the upload required a task for processing it and
-    # something went wrong.
-    inactive_expiration_date = utcnow() - timedelta(minutes=5)
+    active_expiration_date = utcnow() - timedelta(seconds=const.ACTIVE_UPLOADS_MAX_AGE)
+    inactive_expiration_date = utcnow() - timedelta(
+        seconds=const.INACTIVE_UPLOADS_MAX_AGE
+    )
 
     uploads = Upload.query.filter(
         db.or_(

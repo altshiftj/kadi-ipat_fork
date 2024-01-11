@@ -11,8 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from io import BytesIO
 from urllib.parse import urlparse
 
+import pytest
 from flask import current_app
 from flask import session
 from werkzeug.exceptions import default_exceptions
@@ -22,7 +24,6 @@ import kadi.lib.constants as const
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.web import download_bytes
-from kadi.lib.web import download_stream
 from kadi.lib.web import get_locale
 from kadi.lib.web import get_next_url
 from kadi.lib.web import html_error_response
@@ -57,31 +58,17 @@ def test_get_locale(client):
         assert get_locale() == const.LOCALE_DEFAULT
 
 
-def test_download_bytes(request_context):
+@pytest.mark.parametrize(
+    "data,length", [(b"test", 4), ([b"foo", b"bar"], None), (BytesIO(b"test"), 4)]
+)
+def test_download_bytes(data, length, request_context):
     """Test if downloading binary data works correctly."""
-    data = b"test"
     filename = "test.txt"
-    response = download_bytes(data, filename)
+    response = download_bytes(data, filename=filename)
     response.direct_passthrough = False
 
     assert response.status_code == 200
-    assert response.data == data
-    assert response.content_length == len(data)
-    assert response.mimetype == const.MIMETYPE_TEXT
-    assert response.headers["Content-Disposition"] == f"attachment; filename={filename}"
-
-
-def test_download_stream(request_context):
-    """Test if downloading streamed data works correctly."""
-    stream = [b"foo", b" ", b"bar"]
-    data = b"".join(stream)
-    filename = "test.txt"
-    response = download_stream(stream, filename, content_length=len(data))
-    response.direct_passthrough = False
-
-    assert response.status_code == 200
-    assert response.data == data
-    assert response.content_length == len(data)
+    assert response.content_length == length
     assert response.mimetype == const.MIMETYPE_TEXT
     assert response.headers["Content-Disposition"] == f"attachment; filename={filename}"
 

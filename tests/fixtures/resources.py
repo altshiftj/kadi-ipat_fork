@@ -132,17 +132,14 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
         )
         db.session.flush()
 
-        storage = file.storage
-
-        filepath = storage.create_filepath(str(file.id))
-        storage.save(filepath, _file)
+        file.storage.save(file.identifier, _file)
 
         if file.magic_mimetype is None:
-            file.magic_mimetype = storage.get_mimetype(filepath)
+            file.magic_mimetype = file.storage.get_mimetype(file.identifier)
 
         create_revision(file, user=creator)
-
         db.session.commit()
+
         return file
 
     return _new_file
@@ -166,14 +163,11 @@ def dummy_file(db, dummy_image, dummy_record, dummy_user):
     )
     db.session.flush()
 
-    storage = file.storage
-
-    filepath = storage.create_filepath(str(file.id))
-    storage.save(filepath, dummy_image)
+    file.storage.save(file.identifier, dummy_image)
 
     create_revision(file, user=dummy_user)
-
     db.session.commit()
+
     return file
 
 
@@ -436,8 +430,8 @@ def dummy_license(db):
 
 @pytest.fixture
 def dummy_image():
-    """Fixture to create an in-memory JPEG image with a single white pixel."""
-    image = Image.new("RGB", size=(1, 1), color=(255, 255, 255))
+    """Fixture to create an in-memory JPEG image with 5x5 black pixels."""
+    image = Image.new("RGB", size=(5, 5))
 
     image_data = BytesIO()
     image.save(image_data, format="JPEG")

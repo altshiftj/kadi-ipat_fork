@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import send_file
 from flask_login import current_user
 from flask_login import login_required
 
@@ -29,7 +28,7 @@ from kadi.lib.permissions.utils import get_group_roles
 from kadi.lib.permissions.utils import get_role_rules
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import get_selected_resources
-from kadi.lib.storage.misc import create_misc_storage
+from kadi.lib.storage.misc import preview_thumbnail
 from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
@@ -40,19 +39,11 @@ from kadi.modules.groups.models import Group
 @permission_required("read", "group", "id")
 @internal
 def preview_group_image(id):
-    """Preview a group's image thumbnail directly in the browser."""
+    """Preview a group's profile image directly in the browser."""
     group = Group.query.get_active_or_404(id)
 
     if group.image_name:
-        storage = create_misc_storage()
-        filepath = storage.create_filepath(str(group.image_name))
-
-        if storage.exists(filepath):
-            return send_file(
-                filepath,
-                mimetype=const.MIMETYPE_JPEG,
-                download_name=f"{group.identifier}.jpg",
-            )
+        return preview_thumbnail(str(group.image_name), "group.jpg")
 
     return json_error_response(404)
 

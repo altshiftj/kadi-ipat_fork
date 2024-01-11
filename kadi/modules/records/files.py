@@ -11,10 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from contextlib import contextmanager
-
 from flask import current_app
-from flask import send_file
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 from zipstream import ZipStream
@@ -35,7 +32,7 @@ from kadi.lib.plugins.utils import signal_resource_change
 from kadi.lib.revisions.core import create_revision as _create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.validation import validate_mimetype
-from kadi.lib.web import download_stream
+from kadi.lib.web import download_bytes
 
 
 def update_file(file, user=None, **kwargs):
@@ -104,6 +101,7 @@ def delete_file(file, create_revision=True, user=None):
         file.record.update_timestamp()
 
     revision_created = False
+
     if create_revision:
         revision_created = _create_revision(file, user=user)
 
@@ -135,10 +133,7 @@ def remove_file(file, delete_from_db=True):
     for upload in file.uploads:
         remove_upload(upload)
 
-    storage = file.storage
-    filepath = storage.create_filepath(str(file.id))
-
-    storage.delete(filepath)
+    file.storage.delete(file.identifier)
 
     if delete_from_db:
         delete_revisions(file)
@@ -149,72 +144,28 @@ def remove_file(file, delete_from_db=True):
     db.session.commit()
 
 
-@contextmanager
-def open_file(file, mode="rb", encoding=None):
-    """Context manager that yields an open file.
-
-    **Example:**
-
-    .. code-block:: python3
-
-        with open_file(file) as file_object:
-            pass
-
-    :param file: The file to open.
-    :param mode: (optional) The mode to open the file with.
-    :param encoding: (optional) The encoding of the file if opening it in text mode.
-    """
-    storage = file.storage
-    filepath = storage.create_filepath(str(file.id))
-
-    f = storage.open(filepath, mode=mode, encoding=encoding)
-
-    try:
-        yield f
-    finally:
-        storage.close(f)
-
-
-def download_file(file):
-    """Send a file to a client for downloading.
-
-    :param file: The file to download.
-    :return: The response object.
-    """
-    storage = file.storage
-    filepath = storage.create_filepath(str(file.id))
-
-    # Passing a file path instead of an already opened file is required to use
-    # "X-Sendfile", which will probably require special handling for different storages
-    # in the future. Furthermore, the "conditional" flag seems to be only necessary when
-    # using the development server to support range responses, otherwise the web server
-    # handles that via "X-Sendfile".
-    return send_file(
-        filepath,
-        mimetype=file.mimetype,
-        download_name=file.name,
-        as_attachment=True,
-        etag=False,
-        conditional=current_app.environment == const.ENV_DEVELOPMENT,
-    )
-
-
 def stream_files(record):
-    """Stream all files of a record to a client as ZIP archive for downloading.
+    """Stream all files of a record to a client as ZIP archive.
 
     :param record: The record the files belong to.
     :return: The response object.
     """
     zip_stream = ZipStream(sized=True)
 
+    def _file_wrapper(storage, identifier):
+        with storage.open(identifier) as f:
+            yield from f
+
     for file in record.active_files:
-        filepath = file.storage.create_filepath(str(file.id))
-        filename = file.name.replace("/", "_")
+        arcname = file.name.replace("/", "_")
+        zip_stream.add(
+            _file_wrapper(file.storage, file.identifier),
+            arcname=arcname,
+            size=file.size,
+        )
 
-        zip_stream.add_path(filepath, arcname=filename)
-
-    return download_stream(
-        zip_stream, f"{record.identifier}.zip", content_length=len(zip_stream)
+    return download_bytes(
+        zip_stream, filename=f"{record.identifier}.zip", content_length=len(zip_stream)
     )
 
 
@@ -230,10 +181,7 @@ def get_custom_mimetype(file, base_mimetype=None):
     :return: The custom MIME type or ``None`` if no valid custom MIME type was found.
     """
     if base_mimetype is None:
-        storage = file.storage
-
-        filepath = storage.create_filepath(str(file.id))
-        base_mimetype = storage.get_mimetype(filepath)
+        base_mimetype = file.storage.get_mimetype(file.identifier)
 
     try:
         custom_mimetype = run_hook(
@@ -273,7 +221,9 @@ def get_direct_upload_type(file):
             try:
                 # As only UTF-8 encoded files are supported for direct editing, try to
                 # read a decent amount of data using this encoding first.
-                with open_file(file, mode="r", encoding="utf-8") as f:
+                with file.storage.open(
+                    file.identifier, mode="r", encoding="utf-8"
+                ) as f:
                     f.read(const.ONE_MB)
                     return "text"
             except:

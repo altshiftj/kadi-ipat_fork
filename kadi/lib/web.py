@@ -11,10 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import unicodedata
 from collections import OrderedDict
 from functools import wraps
 from io import BytesIO
 from mimetypes import guess_type
+from urllib.parse import quote
 from urllib.parse import urljoin
 from urllib.parse import urlparse
 
@@ -23,9 +25,9 @@ from flask import flash
 from flask import has_request_context
 from flask import render_template
 from flask import request
-from flask import send_file
 from flask import session
 from flask import url_for as _url_for
+from werkzeug.datastructures import Headers
 from werkzeug.exceptions import default_exceptions
 from werkzeug.http import HTTP_STATUS_CODES
 from werkzeug.routing import BaseConverter
@@ -125,62 +127,61 @@ def get_preferred_locale():
     )
 
 
-def download_bytes(data, download_name, mimetype=None, as_attachment=True):
-    """Send a file-like binary object to a client as a file.
+def download_bytes(
+    data, *, filename, mimetype=None, as_attachment=True, content_length=None
+):
+    """Send bytes or an iterable of bytes to a client as a file.
 
-    :param data: The data object to send.
-    :param download_name: The default name the browser should use when downloading the
-        file.
-    :param mimetype: (optional) The MIME type of the file. Defaults to a MIME type based
-        on the given ``download_name`` or the default MIME type as defined in
+    :param data: The binary data to send.
+    :param filename: The name of the file to send.
+    :param mimetype: (optional) The MIME type of the file to send. Defaults to a MIME
+        type based on the given ``filename`` or the default MIME type as defined in
         :const:`kadi.lib.constants.MIMETYPE_BINARY` if it cannot be guessed.
-    :param as_attachment: (optional) Flag indicating whether the file should be
-        displayed in the browser instead of being downloaded. Should only be disabled
-        for trusted data or data that is safe for displaying.
+    :param as_attachment: (optional) Whether to send the file as an attachment. Note
+        that setting this parameter to ``False`` may pose a security risk, depending on
+        the stream contents, client and context.
+    :param content_length: (optional) The content length of the data in bytes. If not
+        provided, it will be calculated automatically when using bytes or
+        :class:`io.BytesIO` and is otherwise omitted in the response.
     :return: The response object.
     """
-    if isinstance(data, bytes):
-        data = BytesIO(data)
+    headers = Headers()
 
-    if mimetype is None:
-        mimetype = guess_type(download_name)[0] or const.MIMETYPE_BINARY
+    # Taken from Werkzeug's "send_file" helper, as we can't use it directly here.
+    try:
+        filename.encode("ascii")
+    except UnicodeEncodeError:
+        simple_filename = unicodedata.normalize("NFKD", filename)
+        simple_filename = simple_filename.encode("ascii", "ignore").decode("ascii")
+        quoted_filename = quote(filename, safe="!#$&+-.^_`|~")
+        filenames = {
+            "filename": simple_filename,
+            "filename*": f"UTF-8''{quoted_filename}",
+        }
+    else:
+        filenames = {"filename": filename}
 
-    return send_file(
-        data,
-        download_name=download_name,
-        mimetype=mimetype,
-        as_attachment=as_attachment,
+    headers.set(
+        "Content-Disposition",
+        "attachment" if as_attachment else "inline",
+        **filenames,
     )
 
-
-def download_stream(
-    data, download_name, mimetype=None, as_attachment=True, content_length=None
-):
-    """Send an iterable object or generator producing binary data to a client as a file.
-
-    Useful for cases where :func:`download_bytes` cannot be used, as a raw response
-    object is used here instead. Note that the resulting response will never be cached.
-
-    :param data: See :func:`download_bytes`.
-    :param download_name: See :func:`download_bytes`.
-    :param mimetype: (optional) See :func:`download_bytes`.
-    :param as_attachment: (optional) See :func:`download_bytes`.
-    :param content_length: (optional) The content length of the data in bytes. Will be
-        omitted in the response if not provided.
-    :return: The response object.
-    """
-    if mimetype is None:
-        mimetype = guess_type(download_name)[0] or const.MIMETYPE_BINARY
-
-    headers = {"Cache-Control": "no-cache, max-age=0"}
-
-    if download_name is not None:
-        headers["Content-Disposition"] = f"attachment; filename={download_name}"
+    if content_length is None:
+        if isinstance(data, bytes):
+            content_length = len(data)
+        elif isinstance(data, BytesIO):
+            content_length = data.getbuffer().nbytes
 
     if content_length is not None:
         headers["Content-Length"] = content_length
 
-    return current_app.response_class(data, mimetype=mimetype, headers=headers)
+    if mimetype is None:
+        mimetype = guess_type(filename)[0] or const.MIMETYPE_BINARY
+
+    return current_app.response_class(
+        response=data, mimetype=mimetype, headers=headers, direct_passthrough=True
+    )
 
 
 def url_for(endpoint, _ignore_version=False, **values):
@@ -225,11 +226,7 @@ def static_url(filename):
     :param filename: The name of the file to include in the URL.
     :return: The generated URL string.
     """
-    manifest_mapping = current_app.config["MANIFEST_MAPPING"]
-
-    if manifest_mapping is None:
-        return url_for("static", filename=filename)
-
+    manifest_mapping = current_app.config["MANIFEST_MAPPING"] or {}
     return url_for("static", filename=manifest_mapping.get(filename, filename))
 
 

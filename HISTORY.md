@@ -13,6 +13,9 @@
 
 * Removed the ``UPLOAD_CHUNKED_BOUNDARY`` configuration item, which now always
   uses a fixed size instead.
+* Changed the way checksums are calculated for chunked uploads. As a result,
+  checksums for the whole upload data cannot be provided anymore when
+  initiating a chunked upload, but still for the individual chunks.
 
 **Fixes**
 

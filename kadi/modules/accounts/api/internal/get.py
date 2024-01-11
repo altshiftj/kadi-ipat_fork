@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask import render_template
-from flask import send_file
 from flask_login import current_user
 from flask_login import login_required
 
@@ -27,7 +26,7 @@ from kadi.lib.favorites.models import Favorite
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import get_user_roles
-from kadi.lib.storage.misc import create_misc_storage
+from kadi.lib.storage.misc import preview_thumbnail
 from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
@@ -40,22 +39,14 @@ from kadi.modules.accounts.utils import get_filtered_user_ids
 @login_required
 @internal
 def preview_user_image(id):
-    """Preview a user's image thumbnail directly in the browser."""
+    """Preview a user's profile image directly in the browser."""
     user = User.query.get_or_404(id)
 
     if user.is_merged:
         return json_error_response(404)
 
     if user.image_name:
-        storage = create_misc_storage()
-        filepath = storage.create_filepath(str(user.image_name))
-
-        if storage.exists(filepath):
-            return send_file(
-                filepath,
-                mimetype=const.MIMETYPE_JPEG,
-                download_name=f"{user.identity.username}.jpg",
-            )
+        return preview_thumbnail(str(user.image_name), "user.jpg")
 
     return json_error_response(404)
 

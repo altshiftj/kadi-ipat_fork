@@ -92,8 +92,7 @@ class KadiRequest(Request):
         self, total_content_length, content_type, filename=None, content_length=None
     ):
         # Increase the maximum size until which the temporary file switches from an
-        # in-memory buffer to an actual file. Default configurations should always use
-        # the former.
+        # in-memory buffer to an actual file.
         return SpooledTemporaryFile(max_size=100 * const.ONE_MB, mode="rb+")
 
 
@@ -194,10 +193,10 @@ def _init_config(app, config):
 
     # Allow for the maximum content length to be at least the upload chunk size, maximum
     # size for direct uploads and maximum image size plus some additional padding.
-    max_size = max(
+    max_content_length = max(
         const.UPLOAD_CHUNK_SIZE, const.UPLOAD_CHUNKED_BOUNDARY, const.IMAGE_MAX_SIZE
     )
-    app.config["MAX_CONTENT_LENGTH"] = max_size + const.ONE_MB
+    app.config["MAX_CONTENT_LENGTH"] = max_content_length + const.ONE_MB
 
     # Set up the manifest mapping, see also "kadi.cli.commands.assets".
     app.config["MANIFEST_MAPPING"] = None

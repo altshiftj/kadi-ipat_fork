@@ -127,11 +127,7 @@ class Group(
     """
 
     image_name = db.Column(UUID(as_uuid=True), nullable=True)
-    """The optional name/identifier of a group's profile image.
-
-    This identifier is used to build the local file path where the actual image is
-    stored.
-    """
+    """The optional identifier of a group's profile image."""
 
     visibility = db.Column(db.Text, index=True, nullable=False)
     """The default visibility of the group.

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-12-15 09:52+0100\n"
+"POT-Creation-Date: 2024-01-11 09:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -16,7 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.13.1\n"
+"Generated-By: Babel 2.14.0\n"
 
 #, python-format
 msgid "%(em_open)sExtras%(em_close)s templates are focused on the generic extra metadata of a record. These kind of templates can be selected and combined wherever such metadata can be specified, including when creating other templates."
@@ -1008,10 +1008,6 @@ msgstr "In dieser Ansicht werden alle registrierten Benutzer der aktuellen Kadi4
 msgid "Inactive"
 msgstr "Inaktiv"
 
-#, python-format
-msgid "Inactive uploads will be deleted automatically after %(duration)s."
-msgstr "Inaktive Uploads werden nach %(duration)s automatisch gelöscht."
-
 msgid "Include child collections"
 msgstr "Kind-Collections einbeziehen"
 
@@ -1817,11 +1813,11 @@ msgstr "Ähnlich wie bei anderen Ressourcen gibt es für Templates ein eigenes N
 msgid "Similar to records, collections have their own navigation menu, offering different tabs for viewing and managing collections. As most of the contents are similar to those of records, only the main differences are listed in the following sections."
 msgstr "Ähnlich wie bei Records haben Collections ihr eigenes Navigationsmenü, das verschiedene Tabs zur Anzeige und Verwaltung von Collections bietet. Da die meisten Inhalte denen von Records ähnlich sind, werden in den folgenden Abschnitten nur die wichtigsten Unterschiede aufgeführt."
 
+msgid "Size of active files"
+msgstr "Größe der aktiven Dateien"
+
 msgid "Size of database"
 msgstr "Größe der Datenbank"
-
-msgid "Size of locally stored files"
-msgstr "Größe der lokal gespeicherten Dateien"
 
 msgid "Sort by"
 msgstr "Sortieren nach"
@@ -2008,8 +2004,11 @@ msgstr "Sie können auch in Collections gruppiert oder mit anderen Records verli
 msgid "This account is currently inactive."
 msgstr "Dieses Konto ist derzeit inaktiv."
 
-msgid "This checksum (MD5 hash) can be used to verify the integrity of this file."
-msgstr "Diese Prüfsumme (MD5-Hash) kann verwendet werden, um die Integrität dieser Datei zu überprüfen."
+msgid "This checksum can be used to verify the integrity of this file and is an MD5 hash of its content."
+msgstr "Diese Prüfsumme kann verwendet werden, um die Integrität dieser Datei zu überprüfen, und ist ein MD5-Hash des Dateiinhalts."
+
+msgid "This checksum can be used to verify the integrity of this file and is created in multiple steps. First, MD5 hashes are calculated of all individual chunk contents used for uploading this file. These hashes are concatenated (in order) and an MD5 hash is calculated based on the result. Finally, a dash and the amount of chunks are appended."
+msgstr "Diese Prüfsumme kann verwendet werden, um die Integrität dieser Datei zu überprüfen und wird in mehreren Schritten erstellt. Zunächst werden MD5-Hashes von allen einzelnen Chunk-Inhalten berechnet, die zum Hochladen dieser Datei verwendet wurden. Diese Hashes werden (in Reihenfolge) miteinander verkettet, und aus dem Ergebnis wird ein MD5-Hash berechnet. Schließlich werden ein Bindestrich und die Anzahl der Chunks angehängt."
 
 #, python-format
 msgid "This menu can be used to create and manage personal access tokens (PATs). Creating a PAT makes it possible to directly interact with the HTTP API that Kadi4Mat provides. Detailed information about the API and PATs can be found in Kadi4Mat's %(a_docs_open)sdocumentation%(a_close)s. Some parts of the API may also be tested out directly via the browser by navigating to %(a_api_open)s%(api_link)s%(a_close)s."
@@ -2107,6 +2106,10 @@ msgstr "Typ"
 
 msgid "Unexpected error."
 msgstr "Unerwarteter Fehler."
+
+#, python-format
+msgid "Unfinished uploads will be deleted automatically after %(duration)s."
+msgstr "Unvollendete Uploads werden nach %(duration)s automatisch gelöscht."
 
 msgid "Unique identifier of a record."
 msgstr "Eindeutiger Identifier eines Records."

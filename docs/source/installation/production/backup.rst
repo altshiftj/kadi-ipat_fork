@@ -111,14 +111,14 @@ is used as the configured ``STORAGE_PATH``:
 The same process can be repeated for the configured ``MISC_UPLOADS_PATH``, which usually
 corresponds to ``/opt/kadi/uploads``.
 
-Additionally, in order to verify that there are no inconsistencies related to the files
-stored in ``STORAGE_PATH`` and the file information stored in the database, the
+Additionally, in order to verify that there are no inconsistencies between the file
+information stored in the database and the actual data stored in ``STORAGE_PATH``, the
 following command may be used:
 
 .. code-block:: bash
 
-    sudo su - kadi          # Switch to the kadi user
-    kadi files check --help # See how to check for any file inconsistencies
+    sudo su - kadi   # Switch to the kadi user
+    kadi files check # Check for any file inconsistencies
 
 Note that running it might take a while to complete, depending on the amount of stored
 data.

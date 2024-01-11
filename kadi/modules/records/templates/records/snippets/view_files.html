@@ -52,19 +52,14 @@
       <a :href="file._links.view">
         <div class="card-body py-3">
           <div class="form-row align-items-center">
-            <div class="col-lg-8 mb-2 mb-lg-0">
+            <div class="col-md-9">
               <strong class="mr-2">{$ file.name $}</strong>
               <span class="badge badge-light badge-mt-minus border border-muted font-weight-normal"
                     :title="file.mimetype">
                 {$ file.mimetype | truncate(50) $}
               </span>
             </div>
-            <div class="col-lg-2">
-              <span class="text-muted">
-                {% trans %}Storage type:{% endtrans %} <strong>{$ file.storage.storage_name $}</strong>
-              </span>
-            </div>
-            <div class="col-lg-2 d-lg-flex justify-content-end">
+            <div class="col-md-3 d-md-flex justify-content-end">
               <small class="text-muted">
                 <strong>{$ file.size | filesize $}</strong>
               </small>

@@ -40,15 +40,15 @@ def test_save_group_image(dummy_image, dummy_group):
     first_image_name = dummy_group.image_name
 
     assert first_image_name is not None
-    assert storage.exists(storage.create_filepath(str(first_image_name)))
+    assert storage.exists(str(first_image_name))
 
     dummy_image.seek(0)
     save_group_image(dummy_group, dummy_image)
     second_image_name = dummy_group.image_name
 
     assert second_image_name is not None
-    assert not storage.exists(storage.create_filepath(str(first_image_name)))
-    assert storage.exists(storage.create_filepath(str(second_image_name)))
+    assert not storage.exists(str(first_image_name))
+    assert storage.exists(str(second_image_name))
 
 
 def test_delete_group_image(dummy_image, dummy_group):

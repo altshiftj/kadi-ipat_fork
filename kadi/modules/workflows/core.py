@@ -16,7 +16,6 @@ from flask import current_app
 from flask import json
 
 import kadi.lib.constants as const
-from kadi.modules.records.files import open_file
 
 
 def get_custom_mimetype(file, base_mimetype):
@@ -33,7 +32,7 @@ def get_custom_mimetype(file, base_mimetype):
     ]:
         return None
 
-    with open_file(file) as f:
+    with file.storage.open(file.identifier) as f:
         if base_mimetype == const.MIMETYPE_JSON:
             try:
                 data = json.load(f)
@@ -80,7 +79,7 @@ def parse_tool_file(file):
     if file.magic_mimetype != const.MIMETYPE_TOOL:
         return None
 
-    with open_file(file) as f:
+    with file.storage.open(file.identifier) as f:
         try:
             tree = parse(f)
             root = tree.getroot()

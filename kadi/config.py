@@ -71,10 +71,6 @@ class BaseConfig:
     # Flask #
     #########
 
-    # By default, only static files in production environments are "strongly" cached,
-    # via headers set by the web server.
-    SEND_FILE_MAX_AGE_DEFAULT = 0
-
     SESSION_COOKIE_NAME = "kadi_session"
 
     ###############

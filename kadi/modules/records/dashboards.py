@@ -14,7 +14,6 @@
 from flask import json
 
 import kadi.lib.constants as const
-from kadi.modules.records.files import open_file
 
 
 def get_custom_mimetype(file, base_mimetype):
@@ -28,7 +27,7 @@ def get_custom_mimetype(file, base_mimetype):
     if file.size > 10 * const.ONE_MB or base_mimetype != const.MIMETYPE_JSON:
         return None
 
-    with open_file(file) as f:
+    with file.storage.open(file.identifier) as f:
         try:
             data = json.load(f)
         except:

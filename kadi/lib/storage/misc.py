@@ -18,64 +18,58 @@ import kadi.lib.constants as const
 from .local import LocalStorage
 
 
-def create_misc_storage(max_size=None):
+def create_misc_storage():
     """Create a local storage that can be used for miscellaneous uploads.
 
-    Will use the local path set in ``MISC_UPLOADS_PATH`` in the application's
-    configuration as root directory for the storage and two directories of length ``2``
-    for all generated file paths via :meth:`.LocalStorage.create_filepath`.
+    Will use the local path as specified in ``MISC_UPLOADS_PATH`` in the application's
+    configuration as root directory for the storage and only two directories for all
+    generated file paths.
 
-    :param max_size: (optional) See :class:`.BaseStorage`.
-    :return: The storage.
+    :return: The storage instance.
     """
     return LocalStorage(
-        root_directory=current_app.config["MISC_UPLOADS_PATH"],
-        max_size=max_size,
-        num_dirs=2,
+        root_directory=current_app.config["MISC_UPLOADS_PATH"], num_dirs=2
     )
 
 
-def save_as_thumbnail(image_identifier, file_object, max_resolution=(512, 512)):
-    """Save an image file as JPEG thumbnail.
+def save_as_thumbnail(identifier, stream, max_resolution=(512, 512)):
+    """Save image data as a JPEG thumbnail.
 
     Uses the local storage as returned by :func:`create_misc_storage` to store the
     thumbnails.
 
-    :param image_identifier: An identifier of the image suitable for an actual file name
-        using :meth:`.LocalStorage.create_filepath`.
-    :param file_object: The binary image file object. The image must be of one of the
-        image types defined in :const:`kadi.lib.constants.IMAGE_MIMETYPES` and must
-        have a maximum size as defined in :const:`kadi.lib.constants.IMAGE_MAX_SIZE`.
+    :param identifier: A file identifier that will be passed to the storage in order to
+        save the image data.
+    :param stream: The image data as a readable binary stream. The actual data must be
+        of one of the image types defined in :const:`kadi.lib.constants.IMAGE_MIMETYPES`
+        and must have a maximum size as defined in
+        :const:`kadi.lib.constants.IMAGE_MAX_SIZE`.
     :param max_resolution: (optional) The maximum resolution of the thumbnail in pixels.
     :return: ``True`` if the thumbnail was saved successfully, ``False`` otherwise. Note
-        that the original image file may be saved regardless of whether the thumbnail
-        could be generated from it or not.
+        that the original image file may be (partially) saved regardless of whether the
+        thumbnail could be generated from it.
     """
-    storage = create_misc_storage(max_size=const.IMAGE_MAX_SIZE)
-    filepath = storage.create_filepath(image_identifier)
-
-    if filepath is None:
-        return False
+    storage = create_misc_storage()
 
     try:
-        storage.save(filepath, file_object)
-        mimetype = storage.get_mimetype(filepath)
+        storage.save(identifier, stream, max_size=const.IMAGE_MAX_SIZE)
+        mimetype = storage.get_mimetype(identifier)
 
         if mimetype not in const.IMAGE_MIMETYPES:
             return False
 
-        with Image.open(filepath) as image:
-            image = image.convert("RGBA")
-            image.thumbnail(max_resolution)
+        with storage.open(identifier) as f:
+            with Image.open(f) as image:
+                # Convert the image into a uniform mode and create a thumbnail from it.
+                image = image.convert("RGBA")
+                image.thumbnail(max_resolution)
 
-            # Convert transparent background into white background.
-            bg = Image.new("RGB", image.size, color=(255, 255, 255))
-            bg.paste(image, mask=image.split()[-1])
-            image = bg
+                # Paste the image contents onto a white background.
+                new_image = Image.new("RGB", image.size, color=(255, 255, 255))
+                new_image.paste(image, mask=image.getchannel("A"))
 
-            f = storage.open(filepath, mode="wb")
-            image.save(f, format="JPEG", quality=95)
-            storage.close(f)
+        with storage.open(identifier, mode="wb") as f:
+            new_image.save(f, format="JPEG", quality=95)
 
         return True
 
@@ -85,19 +79,29 @@ def save_as_thumbnail(image_identifier, file_object, max_resolution=(512, 512)):
     return False
 
 
-def delete_thumbnail(image_identifier):
+def delete_thumbnail(identifier):
     """Delete a thumbnail.
 
     This is the inverse operation of :func:`save_as_thumbnail`.
 
-    :param image_identifier: See :func:`save_as_thumbnail`.
-    :return: ``True`` if the thumbnail was deleted successfully, ``False`` otherwise.
+    :param identifier: See :func:`save_as_thumbnail`.
     """
     storage = create_misc_storage()
-    filepath = storage.create_filepath(image_identifier)
+    storage.delete(identifier)
 
-    if filepath is None:
-        return False
 
-    storage.delete(filepath)
-    return True
+def preview_thumbnail(identifier, filename):
+    """Send a thumbnail to a client for previewing.
+
+    Uses the local storage as returned by :func:`create_misc_storage` to send the
+    thumbnails.
+
+    :param identifier: A file identifier that will be passed to the storage in order to
+        send the thumbnail.
+    :param filename: The name of the thumbnail to send.
+    :return: The response object.
+    """
+    storage = create_misc_storage()
+    return storage.download(
+        identifier, filename=filename, mimetype=const.MIMETYPE_JPEG, as_attachment=False
+    )

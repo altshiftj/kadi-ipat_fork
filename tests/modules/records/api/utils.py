@@ -24,20 +24,17 @@ def initiate_upload(
     description="",
     size=None,
     mimetype=const.MIMETYPE_TEXT,
-    checksum=None,
     storage_type=None,
     file_data=b"",
     replace_file=False,
 ):
     """Initiate a new chunked upload."""
     size = size if size is not None else len(file_data)
-    checksum = checksum if checksum is not None else hash_value(file_data, alg="md5")
 
     payload = {
         "description": description,
         "size": size,
         "mimetype": mimetype,
-        "checksum": checksum,
     }
 
     if storage_type is not None:

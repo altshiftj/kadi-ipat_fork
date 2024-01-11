@@ -17,114 +17,90 @@ from io import BytesIO
 import pytest
 
 import kadi.lib.constants as const
-from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
-from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.security import hash_value
 from kadi.lib.storage.local import LocalStorage
 
 
-def test_local_storage_filepath_from_name():
-    """Test if creating a filepath from a name works correctly in the local storage."""
-    assert LocalStorage.filepath_from_name("abcdef", dir_len=2, num_dirs=3) is None
-    assert LocalStorage.filepath_from_name(
-        "abcdefg", dir_len=2, num_dirs=3
-    ) == os.path.join("ab", "cd", "ef", "g")
+def test_local_storage(tmp_path, request_context):
+    """Test if the local storage works correctly."""
 
-
-def test_local_storage_make_absolute(tmp_path):
-    """Test if creating an absolute directory works correctly in the local storage."""
-    storage = LocalStorage(root_directory=tmp_path)
-
-    # Try creating an absolute path from a relative path.
-    assert storage._make_absolute("test.txt") == os.path.join(
-        storage.root_directory, "test.txt"
-    )
-
-    # Try creating an absolute path that is the root directory.
-    assert storage._make_absolute("") == storage.root_directory
-
-    # Try creating a path outside of the root directory with an absolute path.
+    # Try creating a storage with an invalid root directory.
     with pytest.raises(ValueError):
-        storage._make_absolute(os.path.join(storage.root_directory, "..", "test.txt"))
+        LocalStorage("test")
 
-    # Try creating a path outside of the root directory with a relative path.
+    storage = LocalStorage(tmp_path)
+
+    # Try using the storage with invalid identifiers.
     with pytest.raises(ValueError):
-        storage._make_absolute(os.path.join("..", "..", "test.txt"))
+        storage.exists(os.path.join("te", "st"))
 
-
-def test_local_storage(tmp_path):
-    """Test if the local storage itself works correctly."""
-
-    # Try creating a storage with non absolute root directory.
     with pytest.raises(ValueError):
-        LocalStorage(root_directory="test")
+        storage.exists("test")
 
-    file_data = 10 * b"x"
-    storage = LocalStorage(root_directory=tmp_path, max_size=len(file_data))
-
-    first_filepath = os.path.join(storage.root_directory, "test", "first.txt")
-    second_filepath = os.path.join(storage.root_directory, "test", "second.txt")
+    identifier = "abcdefg"
+    test_data = 10 * b"x"
 
     # Try saving too much data.
     with pytest.raises(KadiFilesizeExceededError):
-        storage.save(first_filepath, BytesIO(file_data + b"x"))
+        storage.save(identifier, BytesIO(test_data), max_size=9)
 
-    # Try saving, copying and appending some data to both files.
-    storage.save(first_filepath, BytesIO(file_data[: len(file_data) // 2]))
-    storage.save(second_filepath, first_filepath)
-    storage.save(second_filepath, first_filepath, append=True)
+    # Try saving a valid amount of data.
+    checksum = storage.save(identifier, BytesIO(test_data), max_size=10)
 
-    assert os.path.isfile(first_filepath)
-    assert os.path.isfile(second_filepath)
+    assert os.path.isfile(os.path.join(storage.root_directory, "ab", "cd", "ef", "g"))
+    assert checksum == hash_value(test_data, alg="md5")
 
-    # Try checking if both files exist according to the storage as well.
-    storage.exists(first_filepath)
-    storage.exists(second_filepath)
+    # Check if the saved file exists according to the storage.
+    assert storage.exists(identifier)
 
-    # Try moving the second file in the place of the first file.
-    storage.move(second_filepath, first_filepath)
+    # Try retrieving the size of the file.
+    assert storage.get_size(identifier) == len(test_data)
 
-    assert os.path.isfile(first_filepath)
-    assert not os.path.isfile(second_filepath)
+    # Try determining the MIME type of the file.
+    assert storage.get_mimetype(identifier) == const.MIMETYPE_TEXT
 
-    # Try opening and reading from the first file.
-    file = storage.open(first_filepath)
-    assert file.read() == file_data
+    # Try opening and reading from the saved file.
+    with storage.open(identifier) as f:
+        assert f.read() == test_data
 
-    # Try closing the first file after opening it.
-    storage.close(file)
-    assert file.closed
+    identifier2 = "gfedcba"
 
-    # Try determining the MIME type of the first file.
-    assert storage.get_mimetype(first_filepath) == const.MIMETYPE_TEXT
+    # Try moving the file to a different location.
+    storage.move(identifier, identifier2)
 
-    # Try determining and validating the size of the first file.
-    assert storage.get_size(first_filepath) == len(file_data)
+    assert storage.exists(identifier2)
+    assert not storage.exists(identifier)
+    assert os.listdir(storage.root_directory) == ["gf"]
 
-    storage.validate_size(first_filepath, len(file_data), "==")
-    with pytest.raises(KadiFilesizeMismatchError):
-        storage.validate_size(first_filepath, len(file_data), "!=")
+    identifier3 = f"{identifier2}2"
 
-    # Try determining and validating the checksum of the first file.
-    checksum = hash_value(file_data, alg="md5")
-    assert storage.get_checksum(first_filepath) == checksum
+    # Try merging two files into one.
+    storage.save(identifier3, BytesIO(test_data))
+    storage.merge(identifier, [identifier2, identifier3])
 
-    storage.validate_checksum(first_filepath, checksum)
-    with pytest.raises(KadiChecksumMismatchError):
-        storage.validate_checksum(first_filepath, "test")
+    assert storage.exists(identifier)
 
-    # Restore the second file, then try deleting the files one by one, checking if empty
-    # parent directories are deleted accordingly.
-    storage.move(first_filepath, second_filepath)
-    storage.delete(first_filepath)
+    with storage.open(identifier) as f:
+        assert f.read() == 2 * test_data
 
-    assert not os.path.isfile(first_filepath)
-    assert os.path.isfile(second_filepath)
-    assert os.listdir(storage.root_directory)
+    # Try deleting the two merged files.
+    storage.delete(identifier2)
+    storage.delete(identifier3)
 
-    storage.delete(second_filepath)
+    assert not storage.exists(identifier2)
+    assert not storage.exists(identifier3)
+    assert os.listdir(storage.root_directory) == ["ab"]
 
-    assert not os.path.isfile(second_filepath)
-    assert not os.listdir(storage.root_directory)
-    assert os.path.isdir(storage.root_directory)
+    # Try downloading the remaining file.
+    filename = "test"
+    response = storage.download(
+        identifier, filename=filename, mimetype=const.MIMETYPE_TEXT
+    )
+
+    assert response.status_code == 200
+    assert response.content_type == f"{const.MIMETYPE_TEXT}; charset=utf-8"
+    assert response.headers["Content-Disposition"] == f"attachment; filename={filename}"
+    assert response.response.file.read() == 2 * test_data
+
+    response.close()

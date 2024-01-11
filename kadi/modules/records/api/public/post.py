@@ -300,7 +300,9 @@ def finish_upload(record_id, upload_id):
     # Perform a basic check whether at least the amount of uploaded chunks is correct.
     if upload.active_chunks.count() != upload.chunk_count:
         return json_error_response(
-            400, description="Number of chunks does not match expected chunk count."
+            400,
+            description="Number of uploaded chunks does not match the expected chunk"
+            " count.",
         )
 
     # Check the quota again before actually finishing the upload. If the upload replaces
@@ -371,10 +373,7 @@ def upload_file(id):
     if form.size.data > const.UPLOAD_CHUNKED_BOUNDARY:
         return json_error_response(413)
 
-    mimetype = form.mimetype.data
-    description = form.description.data
     storage = get_storage(form.storage_type.data)
-
     response, file = check_file_exists(record, form.name.data)
 
     if file is not None:
@@ -386,14 +385,9 @@ def upload_file(id):
         if response is not None:
             return response
 
-        # If no MIME type or description were provided, take the ones from the previous
-        # file.
-        mimetype = file.mimetype if mimetype is None else mimetype
-        description = file.description if description is None else description
-
     # If the upload replaces a file, the quota check needs to take this into account.
-    filesize = file.size if file is not None else 0
-    response = check_upload_user_quota(additional_size=form.size.data - filesize)
+    file_size = file.size if file is not None else 0
+    response = check_upload_user_quota(additional_size=form.size.data - file_size)
 
     if response is not None:
         return response
@@ -406,14 +400,13 @@ def upload_file(id):
         upload_type=UploadType.DIRECT,
         name=form.name.data,
         size=form.size.data,
-        checksum=form.checksum.data,
-        description=description if description is not None else "",
-        mimetype=mimetype if mimetype is not None else const.MIMETYPE_BINARY,
+        description=form.description.data,
+        mimetype=form.mimetype.data,
     )
     db.session.commit()
 
     try:
-        file = save_upload_data(upload, form.blob.data)
+        file = save_upload_data(upload, form.blob.data, checksum=form.checksum.data)
     except (
         KadiFilesizeExceededError,
         KadiFilesizeMismatchError,

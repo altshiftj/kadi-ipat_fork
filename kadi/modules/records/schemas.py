@@ -369,11 +369,6 @@ class FileSchema(KadiSchema):
         validate=Length(max=File.Meta.check_constraints["name"]["length"]["max"]),
     )
 
-    size = fields.Integer(
-        required=True,
-        validate=Range(min=File.Meta.check_constraints["size"]["range"]["min"]),
-    )
-
     description = fields.String(
         validate=Length(max=File.Meta.check_constraints["description"]["length"]["max"])
     )
@@ -386,10 +381,9 @@ class FileSchema(KadiSchema):
         ],
     )
 
-    checksum = CustomString(
-        filter=strip,
-        validate=Length(max=File.Meta.check_constraints["checksum"]["length"]["max"]),
-    )
+    size = fields.Integer(dump_only=True)
+
+    checksum = fields.String(dump_only=True)
 
     magic_mimetype = fields.String(dump_only=True)
 
@@ -496,6 +490,8 @@ class ChunkSchema(KadiSchema):
 
     size = fields.Integer(dump_only=True)
 
+    checksum = fields.String(dump_only=True)
+
     state = fields.String(dump_only=True)
 
 
@@ -532,18 +528,15 @@ class UploadSchema(KadiSchema):
         ],
     )
 
-    checksum = CustomString(
-        filter=strip,
-        validate=Length(max=Upload.Meta.check_constraints["checksum"]["length"]["max"]),
-    )
-
     storage = fields.Nested(
         StorageSchema, load_default=lambda: {"storage_type": const.STORAGE_TYPE_LOCAL}
     )
 
-    upload_type = fields.String(dump_only=True)
+    checksum = fields.String(dump_only=True)
 
     chunk_count = fields.Integer(dump_only=True)
+
+    upload_type = fields.String(dump_only=True)
 
     state = fields.String(dump_only=True)
 
@@ -577,18 +570,18 @@ class UploadSchema(KadiSchema):
         }
 
     def _generate_actions(self, obj):
-        _actions = {
+        actions = {
             "delete": url_for(
                 "api.delete_upload", record_id=obj.record_id, upload_id=obj.id
             )
         }
 
         if obj.upload_type == UploadType.CHUNKED:
-            _actions["upload_chunk"] = url_for(
+            actions["upload_chunk"] = url_for(
                 "api.upload_chunk", record_id=obj.record_id, upload_id=obj.id
             )
-            _actions["finish_upload"] = url_for(
+            actions["finish_upload"] = url_for(
                 "api.finish_upload", record_id=obj.record_id, upload_id=obj.id
             )
 
-        return _actions
+        return actions

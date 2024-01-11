@@ -76,9 +76,8 @@ def _auth_providers(monkeypatch):
 def _send_mail_task(monkeypatch):
     """Fixture to patch the "send_mail" background task.
 
-    Simulates the result the actual task would produce if an email would have been sent
-    successfully. The function to launch the task is patched in all relevant modules
-    where it is used.
+    Simulates the task being started successfully. The function to launch the task is
+    patched in all relevant modules where it is used.
 
     Executed automatically for each test.
     """
@@ -159,17 +158,15 @@ def _merge_chunks_task(monkeypatch, db):
     def _start_merge_chunks_task(upload, user=None):
         user = user if user is not None else current_user
 
+        file = merge_chunk_data(upload)
+
         task = Task.create(
-            name=const.TASK_MERGE_CHUNKS,
             creator=user,
+            name=const.TASK_MERGE_CHUNKS,
             args=[str(upload.id)],
-            state=TaskState.RUNNING,
+            state=TaskState.SUCCESS,
         )
-
-        file = merge_chunk_data(upload, task=task)
         task.result = {"file": str(file.id)}
-
-        task.state = TaskState.SUCCESS
         db.session.commit()
 
         return task

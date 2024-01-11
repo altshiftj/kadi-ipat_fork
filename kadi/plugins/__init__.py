@@ -44,6 +44,7 @@ from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.schemas import CustomPluck
 from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
+from kadi.lib.storage.core import BaseStorage
 from kadi.lib.utils import has_capabilities
 from kadi.lib.web import html_error_response
 from kadi.lib.web import paginated
@@ -53,7 +54,6 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.utils import get_user_groups
 from kadi.modules.records.export import RecordROCrate
-from kadi.modules.records.files import open_file
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.templates.models import Template

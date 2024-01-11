@@ -43,7 +43,6 @@ from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import RecordState
 from kadi.modules.records.previews import get_preview_data
-from kadi.modules.records.previews import preview_file as _preview_file
 
 
 @bp.get("/records/<int:id>/export/internal/<export_type>", v=None)
@@ -105,7 +104,12 @@ def preview_file(record_id, file_id):
     file = record.active_files.filter(File.id == file_id).first_or_404()
 
     if file.magic_mimetype in [const.MIMETYPE_PDF, *const.IMAGE_MIMETYPES]:
-        return _preview_file(file)
+        return file.storage.download(
+            file.identifier,
+            filename=file.name,
+            mimetype=file.magic_mimetype,
+            as_attachment=False,
+        )
 
     return json_error_response(404)
 

@@ -16,6 +16,18 @@
 
 {% set can_update_record = has_permission(current_user, "update", "record", record.id) %}
 
+{% if file.has_md5_checksum %}
+  {% set checksum_tooltip = _(
+    "This checksum can be used to verify the integrity of this file and is an MD5 hash of its content."
+  ) %}
+{% else %}
+  {% set checksum_tooltip = _(
+    "This checksum can be used to verify the integrity of this file and is created in multiple steps. First, MD5 hashes"
+    " are calculated of all individual chunk contents used for uploading this file. These hashes are concatenated (in"
+    " order) and an MD5 hash is calculated based on the result. Finally, a dash and the amount of chunks are appended."
+  ) %}
+{% endif %}
+
 {% block content %}
   <div class="card bg-light mb-4">
     <div class="card-body py-2">
@@ -83,24 +95,23 @@
               {{ file.mimetype | truncate(50) }}
             </a>
           </h5>
-          <strong class="text-muted">{{ file.size | filesize }}</strong>
-          <br>
+          <p class="mb-2">
+            <strong class="text-muted">{{ file.size | filesize }}</strong>
+          </p>
           <small class="text-muted">{% trans %}Persistent ID:{% endtrans %} {{ file.id }}</small>
           <br>
         </div>
         <div class="col-lg-5 d-lg-flex justify-content-end">
           <div>
             <div class="text-lg-right mb-2">
-              {% trans %}Storage type:{% endtrans %} <strong>{{ file.storage.storage_name }}</strong>
+              <strong>{% trans %}Storage type:{% endtrans %}</strong> {{ file.storage.storage_name }}
             </div>
-            <tooltip-item class="mr-1"
-                          container="#base-content"
-                          title="{% trans %}
-                                 This checksum (MD5 hash) can be used to verify the integrity of this file.
-                                 {% endtrans %}">
-              <pre class="d-inline text-muted"><strong>md5:</strong>{{ file.checksum }}</pre>
-            </tooltip-item>
-            <clipboard-button content="{{ file.checksum }}" class="btn-sm py-0"></clipboard-button>
+            {% if file.checksum %}
+              <tooltip-item container="#base-content" title="{{ checksum_tooltip }}">
+                <i class="fa-solid fa-circle-info fa-sm"></i>
+              </tooltip-item>
+              <pre class="d-inline">{{ file.checksum }}</pre>
+            {% endif %}
           </div>
         </div>
       </div>

@@ -23,8 +23,6 @@ from .models import UploadState
 from .uploads import merge_chunk_data
 from kadi.ext.celery import celery
 from kadi.ext.db import db
-from kadi.lib.exceptions import KadiChecksumMismatchError
-from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
@@ -36,15 +34,14 @@ def _merge_chunks_task(self, upload_id, **kwargs):
     task = Task.query.get(self.request.id)
     upload = Upload.query.get(upload_id)
 
-    # Check if the upload was not deleted before the task actually started, which will
-    # also be the case if a file to be replaced by the upload was deleted.
-    if task.is_revoked or upload is None or upload.state != UploadState.PROCESSING:
+    # Check if the upload is still ready to be processed at this point.
+    if upload is None or upload.state != UploadState.PROCESSING:
         return None
 
     file = None
 
     try:
-        file = merge_chunk_data(upload, task=task)
+        file = merge_chunk_data(upload)
 
         if file is not None:
             task.result = {"file": str(file.id)}
@@ -57,14 +54,7 @@ def _merge_chunks_task(self, upload_id, **kwargs):
         db.session.rollback()
         task.state = TaskState.FAILURE
 
-        if isinstance(
-            e,
-            (
-                KadiFilesizeExceededError,
-                KadiFilesizeMismatchError,
-                KadiChecksumMismatchError,
-            ),
-        ):
+        if isinstance(e, KadiFilesizeMismatchError):
             task.result = {"error": str(e)}
         else:
             current_app.logger.exception(e)
@@ -77,7 +67,7 @@ def _merge_chunks_task(self, upload_id, **kwargs):
 def start_merge_chunks_task(upload, user=None):
     """Merge the chunks of a local file upload in a background task.
 
-    Uses :func:`kadi.modules.records.files.merge_chunk_data`. The created task will be
+    Uses :func:`kadi.modules.records.uploads.merge_chunk_data`. The created task will be
     kept in the database.
 
     Note that this function issues one or more database commits.
@@ -107,8 +97,7 @@ def _purge_record_task(record_id, **kwargs):
         db.session.rollback()
 
         # In case the state of the record was already changed, we reset it so another
-        # attempt can be made to purge it (including as part of the periodic cleanup
-        # task).
+        # attempt can be made to purge it (including the periodic cleanup task).
         record.state = RecordState.DELETED
         db.session.commit()
 

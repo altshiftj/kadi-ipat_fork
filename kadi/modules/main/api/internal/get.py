@@ -36,7 +36,7 @@ from kadi.lib.plugins.utils import get_plugin_terms
 from kadi.lib.resources.schemas import BasicResourceSchema
 from kadi.lib.search.models import SavedSearch
 from kadi.lib.search.schemas import SavedSearchSchema
-from kadi.lib.storage.misc import create_misc_storage
+from kadi.lib.storage.misc import preview_thumbnail
 from kadi.lib.utils import get_class_by_name
 from kadi.lib.utils import has_capabilities
 from kadi.lib.web import paginated
@@ -87,26 +87,20 @@ def get_saved_search(id):
 def preview_index_image():
     """Preview the configured index image directly in the browser."""
     image_identifier = get_sys_config(const.SYS_CONFIG_INDEX_IMAGE, use_fallback=False)
-    filepath = None
+    filename = "index.jpg"
 
-    # Check whether an image that was uploaded via the GUI should be used or try to use
-    # the path specified directly in the config file as fallback, if applicable.
     if image_identifier:
-        storage = create_misc_storage()
-        filepath = storage.create_filepath(image_identifier)
+        return preview_thumbnail(image_identifier, filename)
 
-        if not storage.exists(filepath):
-            filepath = None
-    else:
-        filepath = current_app.config[const.SYS_CONFIG_INDEX_IMAGE]
+    filepath = current_app.config[const.SYS_CONFIG_INDEX_IMAGE]
 
-        if filepath is not None and not os.path.isfile(filepath):
-            filepath = None
-
-    if filepath is not None:
-        return send_file(
-            filepath, mimetype=const.MIMETYPE_JPEG, download_name="index.jpg"
+    if filepath is not None and os.path.isfile(filepath):
+        response = send_file(
+            filepath, download_name=filename, mimetype=const.MIMETYPE_JPEG
         )
+        # There is no more direct way to disable X-Sendfile for this response.
+        response.headers.pop("X-Sendfile", None)
+        return response
 
     return json_error_response(404)
 

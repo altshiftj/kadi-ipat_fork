@@ -158,7 +158,9 @@ def influxdb_query(name, qparams):
     if response.status_code != 200:
         return json_response(response.status_code, response.json())
 
-    return current_app.response_class(response.content, mimetype=const.MIMETYPE_CSV)
+    return current_app.response_class(
+        response=response.content, mimetype=const.MIMETYPE_CSV
+    )
 
 
 @hookimpl

@@ -23,7 +23,6 @@ from kadi.modules.records.files import delete_file
 from kadi.modules.records.files import get_custom_mimetype
 from kadi.modules.records.files import get_direct_upload_type
 from kadi.modules.records.files import get_permitted_files
-from kadi.modules.records.files import open_file
 from kadi.modules.records.files import remove_file
 from kadi.modules.records.files import stream_files
 from kadi.modules.records.files import update_file
@@ -64,7 +63,7 @@ def test_remove_file(new_file, new_upload):
 
     file = new_file()
     upload = new_upload(file=file, size=len(file_data))
-    save_chunk_data(upload, 0, len(file_data), BytesIO(file_data))
+    save_chunk_data(upload, BytesIO(file_data), index=0, size=len(file_data))
     remove_file(file, delete_from_db=False)
 
     assert file.state == FileState.DELETED
@@ -77,25 +76,16 @@ def test_remove_file(new_file, new_upload):
     assert not File.query.all()
 
 
-def test_open_file(dummy_file, dummy_image):
-    """Test if opening files works correctly."""
-    with open_file(dummy_file) as f:
-        assert f.read() == dummy_image.getvalue()
-
-    assert f.closed
-
-
 def test_stream_files(dummy_file, dummy_record):
     """Test if streaming multiple files as a ZIP archive works correctly."""
-    response_stream = stream_files(dummy_record)
-    data = functools.reduce(lambda acc, val: acc + val, response_stream.response)
+    response = stream_files(dummy_record)
+    data = functools.reduce(lambda acc, val: acc + val, response.response)
 
-    # pylint: disable=consider-using-with
-    zip_file = zipfile.ZipFile(BytesIO(data))
-    zip_item = zip_file.infolist()[0]
+    with zipfile.ZipFile(BytesIO(data)) as zip_file:
+        zip_item = zip_file.infolist()[0]
 
-    assert zip_item.filename == dummy_file.name
-    assert zip_item.file_size == dummy_file.size
+        assert zip_item.filename == dummy_file.name
+        assert zip_item.file_size == dummy_file.size
 
 
 @pytest.mark.parametrize(
@@ -129,18 +119,18 @@ def test_stream_files(dummy_file, dummy_record):
         ),
         (
             b"""
-            <foo name="bar">
-                <baz></baz>
-            </foo>
+            {
+                "foo": [],
+                "bar": []
+            }
             """,
             None,
         ),
         (
             b"""
-            {
-                "foo": [],
-                "bar": []
-            }
+            <foo name="bar">
+                <baz></baz>
+            </foo>
             """,
             None,
         ),
