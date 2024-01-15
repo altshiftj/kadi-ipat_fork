@@ -97,12 +97,12 @@ System
     experimental anymore. Note that these features might still not be complete in
     various ways, but enabling and using them should not lead to any issues.
 
+    Defaults to ``False``. If ``EXPERIMENTAL_FEATURES`` is ``True``, this flag will
+    automatically be set to ``True`` as well.
+
     .. note::
         This is a temporary flag that will be removed again once all workflow-related
         functionality is fully usable via |kadi|'s web interface.
-
-    Defaults to ``False``. If ``EXPERIMENTAL_FEATURES`` is ``True``, this flag will
-    automatically be set to ``True`` as well.
 
 Dependencies
 ------------
@@ -152,9 +152,12 @@ Files
 .. data:: STORAGE_PATH
 
     An absolute local file path in which all local files and uploads of records are
-    stored in, e.g. ``"/opt/kadi/storage"``. Permissions for the corresponding directory
-    should be set accordingly, depending on the user under which the application is
-    running, e.g.:
+    stored in, e.g. ``"/opt/kadi/storage"``.
+
+    Note that the corresponding directory structure will be created automatically by the
+    application. If you want to create it beforehand, make sure the permissions of at
+    least the storage directory are set up according to the user and group under which
+    the application is running, e.g.:
 
     .. code-block:: bash
 
@@ -167,13 +170,17 @@ Files
         Note that changing this value **after** performing a production setup requires
         some changes to the generated Apache configuration file as well. Namely, the
         corresponding ``XSendFilePath`` directive needs to be adapted according to the
-        new path.
+        new path. Please also refer back to the :ref:`manual installation
+        <installation-production-manual-apache>` instructions.
 
 .. data:: MISC_UPLOADS_PATH
 
     An absolute local file path in which all miscellaneous uploads are stored in, such
-    as profile or group images, e.g. ``"/opt/kadi/uploads"``. Permissions for the
-    corresponding directory should be set accordingly, depending on the user under which
+    as profile or group images, e.g. ``"/opt/kadi/uploads"``.
+
+    Note that the corresponding directory structure will be created automatically by the
+    application. If you want to create it beforehand, make sure the permissions of at
+    least the uploads directory are set up according to the user and group under which
     the application is running, e.g.:
 
     .. code-block:: bash
@@ -187,7 +194,8 @@ Files
         Note that changing this value **after** performing a production setup requires
         some changes to the generated Apache configuration file as well. Namely, the
         corresponding ``XSendFilePath`` directive needs to be adapted according to the
-        new path.
+        new path. Please also refer back to the :ref:`manual installation
+        <installation-production-manual-apache>` instructions.
 
 .. data:: UPLOAD_USER_QUOTA
 
@@ -211,9 +219,9 @@ Emails
     Defaults to ``"localhost"`` (host), ``25`` (port), ``""`` (username), ``""``
     (password), ``False`` (encryption) and ``60`` (timeout).
 
-.. tip::
-    :ref:`Sysadmins <installation-configuration-sysadmins>` can also test the sending of
-    emails via the graphical sysadmin interface.
+    .. tip::
+        :ref:`Sysadmins <installation-configuration-sysadmins>` can also test the
+        sending of emails via the graphical sysadmin interface.
 
 .. data:: MAIL_NO_REPLY
 
