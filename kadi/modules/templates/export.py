@@ -74,7 +74,7 @@ def get_json_data(template, export_filter, user):
 
 JSON_SCHEMA_TYPE_MAPPING = {
     "str": {"type": ["string", "null"], "minLength": 1},
-    "int": {"type": ["number", "null"]},
+    "int": {"type": ["integer", "null"]},
     "float": {"type": ["number", "null"]},
     "bool": {"type": ["boolean", "null"]},
     "date": {"type": ["string", "null"], "format": "date-time"},
@@ -96,6 +96,8 @@ def _extras_to_json_schema(extras):
                     "properties": result,
                 }
             else:
+                # We handle the list as a tuple, so we can support different schemas for
+                # all entries that are present.
                 extras_schema[extra_key] = {
                     "type": "array",
                     "prefixItems": list(result.values()),
