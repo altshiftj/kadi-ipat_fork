@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-01-11 09:43+0100\n"
+"POT-Creation-Date: 2024-01-17 09:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -535,6 +535,9 @@ msgstr "Aktuelles Passwort"
 
 msgid "Current record template:"
 msgstr "Aktuelles Record-Template:"
+
+msgid "Current server time"
+msgstr "Aktuelle Serverzeit"
 
 msgid "Customization"
 msgstr "Personalisierung"

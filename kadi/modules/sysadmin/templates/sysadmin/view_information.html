@@ -62,6 +62,8 @@
         <strong>{% trans %}System information{% endtrans %}</strong>
       </div>
       <ul class="list-group mb-4">
+        {% snippet "snippets/stat.html", title=_("Current server time"), value=server_time %}
+
         {% for var, title in [("celeryStatus", _("Celery status")), ("esStatus", _("Elasticsearch status"))] %}
           <li class="list-group-item py-1">
             <div class="row">
