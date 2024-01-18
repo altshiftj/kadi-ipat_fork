@@ -50,36 +50,37 @@ def test_remove_upload(new_upload):
     assert not os.listdir(upload.storage.root_directory)
 
 
-def test_save_chunk_data_success(dummy_upload):
+def test_save_chunk_data_success(new_upload):
     """Test if saving valid chunk data works correctly."""
     chunk_data = 10 * b"x"
     checksum = hash_value(chunk_data, alg="md5")
+    upload = new_upload(size=len(chunk_data))
 
     chunk = save_chunk_data(
-        dummy_upload,
-        BytesIO(chunk_data),
-        index=0,
-        size=len(chunk_data),
-        checksum=checksum,
+        upload, BytesIO(chunk_data), index=0, size=len(chunk_data), checksum=checksum
     )
 
     assert chunk.state == ChunkState.ACTIVE
     assert chunk.checksum is not None
-    assert dummy_upload.storage.exists(chunk.identifier)
+    assert upload.storage.exists(chunk.identifier)
 
 
 @pytest.mark.parametrize(
-    "chunk_data,size,checksum,exception",
-    [
-        (b"xx", 1, None, KadiFilesizeMismatchError),
-        (b"x", 1, "test", KadiChecksumMismatchError),
-    ],
+    "chunk_size,checksum,exception",
+    [(2, None, KadiFilesizeMismatchError), (1, "test", KadiChecksumMismatchError)],
 )
-def test_save_chunk_data_error(chunk_data, size, checksum, exception, dummy_upload):
+def test_save_chunk_data_error(chunk_size, checksum, exception, new_upload):
     """Test if saving invalid chunk data works correctly."""
+    chunk_data = b"x"
+    upload = new_upload(size=len(chunk_data))
+
     with pytest.raises(exception):
         save_chunk_data(
-            dummy_upload, BytesIO(chunk_data), index=0, size=size, checksum=checksum
+            upload,
+            BytesIO(chunk_data),
+            index=0,
+            size=chunk_size,
+            checksum=checksum,
         )
 
 
@@ -210,16 +211,12 @@ def test_save_upload_data_success(dummy_record, new_upload):
 
 
 @pytest.mark.parametrize(
-    "file_data,size,checksum,exception",
-    [
-        (b"xx", 1, None, KadiFilesizeMismatchError),
-        (b"x", 1, "test", KadiChecksumMismatchError),
-    ],
+    "size,checksum,exception",
+    [(2, None, KadiFilesizeMismatchError), (1, "test", KadiChecksumMismatchError)],
 )
-def test_save_upload_data_error(
-    file_data, size, checksum, exception, dummy_file, new_upload
-):
+def test_save_upload_data_error(size, checksum, exception, dummy_file, new_upload):
     """Test if saving invalid upload data works correctly."""
+    file_data = b"x"
     upload = new_upload(size=size, file=dummy_file)
 
     with pytest.raises(exception):

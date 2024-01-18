@@ -83,7 +83,7 @@ def save_chunk_data(upload, stream, *, index, size, checksum=None):
 
     try:
         chunk.checksum = upload.storage.save(
-            chunk.identifier, stream, max_size=const.UPLOAD_CHUNK_SIZE
+            chunk.identifier, stream, max_size=min(upload.size, const.UPLOAD_CHUNK_SIZE)
         )
 
         calculated_size = upload.storage.get_size(chunk.identifier)
@@ -164,7 +164,9 @@ def save_upload_data(upload, stream, checksum=None):
     """
     try:
         upload.checksum = upload.storage.save(
-            upload.identifier, stream, max_size=const.UPLOAD_CHUNKED_BOUNDARY
+            upload.identifier,
+            stream,
+            max_size=min(upload.size, const.UPLOAD_CHUNKED_BOUNDARY),
         )
 
         calculated_size = upload.storage.get_size(upload.identifier)
