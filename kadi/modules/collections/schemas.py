@@ -134,6 +134,7 @@ class CollectionSchema(KadiSchema):
             "user_roles": url_for("api.get_collection_user_roles", id=obj.id),
             "group_roles": url_for("api.get_collection_group_roles", id=obj.id),
             "revisions": url_for("api.get_collection_revisions", id=obj.id),
+            "view": url_for("collections.view_collection", id=obj.id),
         }
 
         # Only include the parent link if the parent is readable by the current user.
@@ -145,9 +146,6 @@ class CollectionSchema(KadiSchema):
             )
         ):
             links["parent"] = url_for("api.get_collection", id=obj.parent_id)
-
-        if self._internal:
-            links["view"] = url_for("collections.view_collection", id=obj.id)
 
         return links
 

@@ -206,17 +206,13 @@ class TemplateSchema(KadiSchema):
         return data
 
     def _generate_links(self, obj):
-        links = {
+        return {
             "self": url_for("api.get_template", id=obj.id),
             "user_roles": url_for("api.get_template_user_roles", id=obj.id),
             "group_roles": url_for("api.get_template_group_roles", id=obj.id),
             "revisions": url_for("api.get_template_revisions", id=obj.id),
+            "view": url_for("templates.view_template", id=obj.id),
         }
-
-        if self._internal:
-            links["view"] = url_for("templates.view_template", id=obj.id)
-
-        return links
 
     def _generate_actions(self, obj):
         return {

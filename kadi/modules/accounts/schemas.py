@@ -152,13 +152,11 @@ class UserSchema(KadiSchema):
             "collections": url_for("api.get_user_collections", id=obj.id),
             "templates": url_for("api.get_user_templates", id=obj.id),
             "groups": url_for("api.get_user_groups", id=obj.id),
+            "view": url_for("accounts.view_user", id=obj.id),
         }
 
-        if self._internal:
-            if obj.image_name:
-                links["image"] = url_for("api.preview_user_image", id=obj.id)
-
-            links["view"] = url_for("accounts.view_user", id=obj.id)
+        if self._internal and obj.image_name:
+            links["image"] = url_for("api.preview_user_image", id=obj.id)
 
         return links
 

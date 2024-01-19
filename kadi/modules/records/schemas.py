@@ -152,7 +152,7 @@ class RecordSchema(KadiSchema):
         return ExtraSchema(is_template=self.is_template, many=True).load(value)
 
     def _generate_links(self, obj):
-        links = {
+        return {
             "self": url_for("api.get_record", id=obj.id),
             "files": url_for("api.get_files", id=obj.id),
             "uploads": url_for("api.get_uploads", id=obj.id),
@@ -163,12 +163,8 @@ class RecordSchema(KadiSchema):
             "group_roles": url_for("api.get_record_group_roles", id=obj.id),
             "revisions": url_for("api.get_record_revisions", id=obj.id),
             "file_revisions": url_for("api.get_file_revisions", id=obj.id),
+            "view": url_for("records.view_record", id=obj.id),
         }
-
-        if self._internal:
-            links["view"] = url_for("records.view_record", id=obj.id)
-
-        return links
 
     def _generate_actions(self, obj):
         actions = {
@@ -431,26 +427,25 @@ class FileSchema(KadiSchema):
             "download": url_for(
                 "api.download_file", record_id=obj.record_id, file_id=obj.id
             ),
+            "view": url_for(
+                "records.view_file", record_id=obj.record_id, file_id=obj.id
+            ),
         }
 
-        if self._internal:
-            links["view"] = url_for(
-                "records.view_file", record_id=obj.record_id, file_id=obj.id
-            )
-
-            # Only include these links if the current user has suitable permissions.
-            if not has_request_context() or (
+        # Only include these links if the current user has suitable permissions.
+        if self._internal and (
+            not has_request_context()
+            or (
                 current_user.is_authenticated
                 and has_permission(current_user, "update", "record", obj.record_id)
-            ):
-                links["edit_metadata"] = url_for(
-                    "records.edit_file_metadata",
-                    record_id=obj.record_id,
-                    file_id=obj.id,
-                )
-                links["update_data"] = url_for(
-                    "records.add_files", id=obj.record_id, file=obj.id
-                )
+            )
+        ):
+            links["edit_metadata"] = url_for(
+                "records.edit_file_metadata", record_id=obj.record_id, file_id=obj.id
+            )
+            links["update_data"] = url_for(
+                "records.add_files", id=obj.record_id, file=obj.id
+            )
 
         return links
 
