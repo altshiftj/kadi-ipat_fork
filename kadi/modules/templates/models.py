@@ -130,7 +130,7 @@ class Template(
     """The plain description of the template.
 
     Equal to the normal description with the difference that most markdown is stripped
-    out.
+    out and whitespaces are normalized.
     """
 
     visibility = db.Column(db.Text, index=True, nullable=False)

@@ -227,16 +227,16 @@ def markdown_to_html(value):
 
 
 def strip_markdown(value):
-    """Strip a string of its markdown directives.
+    """Strip a string of its markdown directives and normalize its whitespaces.
 
     Note that not all directives may be stripped, since some may not be supported by the
     markdown renderer used in :func:`markdown_to_html`.
 
     :param value: The string to strip.
-    :return: The stripped string copy or ``None`` if the input was ``None`` as well.
+    :return: The stripped string or ``None`` if the input was ``None`` as well.
     """
     if value is not None:
         value = markdown_to_html(value)
         value = Markup(value).striptags()
 
-    return value
+    return normalize(value)

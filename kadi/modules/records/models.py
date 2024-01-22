@@ -163,7 +163,7 @@ class Record(
     """The plain description of the record.
 
     Equal to the normal description with the difference that most markdown is stripped
-    out.
+    out and whitespaces are normalized.
     """
 
     license_id = db.Column(db.Integer, db.ForeignKey("license.id"), nullable=True)

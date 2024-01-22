@@ -123,7 +123,7 @@ class Group(
     """The plain description of the group.
 
     Equal to the normal description with the difference that most markdown is stripped
-    out.
+    out and whitespaces are normalized.
     """
 
     image_name = db.Column(UUID(as_uuid=True), nullable=True)
