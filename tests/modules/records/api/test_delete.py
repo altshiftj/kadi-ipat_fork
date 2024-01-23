@@ -11,14 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from .utils import initiate_upload
 from kadi.lib.resources.utils import add_link
 from kadi.lib.web import url_for
 from kadi.modules.records.links import create_record_link
 from kadi.modules.records.models import FileState
 from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import RecordState
-from kadi.modules.records.models import Upload
 from kadi.modules.records.models import UploadState
 from tests.modules.utils import check_api_delete_subject_resource_role
 from tests.utils import check_api_response
@@ -124,15 +122,13 @@ def test_delete_file(api_client, dummy_file, dummy_personal_token, dummy_record)
     assert dummy_file.state == FileState.INACTIVE
 
 
-def test_delete_upload(api_client, dummy_personal_token, dummy_record):
+def test_delete_upload(api_client, dummy_personal_token, dummy_record, dummy_upload):
     """Test the "api.delete_upload" endpoint."""
-    client = api_client(dummy_personal_token)
-    response = initiate_upload(client, url_for("api.new_upload", id=dummy_record.id))
-    upload_id = response.get_json()["id"]
-
-    response = client.delete(
-        url_for("api.delete_upload", record_id=dummy_record.id, upload_id=upload_id)
+    response = api_client(dummy_personal_token).delete(
+        url_for(
+            "api.delete_upload", record_id=dummy_record.id, upload_id=dummy_upload.id
+        )
     )
 
     check_api_response(response, status_code=204)
-    assert Upload.query.get(upload_id).state == UploadState.INACTIVE
+    assert dummy_upload.state == UploadState.INACTIVE

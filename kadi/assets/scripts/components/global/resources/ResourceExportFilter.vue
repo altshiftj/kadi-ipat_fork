@@ -89,7 +89,7 @@
 export default {
   data() {
     return {
-      suffix: kadi.utils.randomAlnum(), // To create unique IDs.
+      suffix: kadi.utils.randomAlnum(),
       filter: {
         user: this.defaultUserFilter,
         records: false,

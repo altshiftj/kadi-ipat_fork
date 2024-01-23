@@ -41,7 +41,6 @@ from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.schemas import validate_iri
 from kadi.lib.schemas import validate_mimetype
-from kadi.lib.schemas import ValidateUUID
 from kadi.lib.storage.schemas import StorageSchema
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
@@ -171,7 +170,8 @@ class RecordSchema(KadiSchema):
             "edit": url_for("api.edit_record", id=obj.id),
             "delete": url_for("api.delete_record", id=obj.id),
             "new_upload": url_for("api.new_upload", id=obj.id),
-            "upload_file": url_for("api.upload_file", id=obj.id),
+            # For backwards compatibility.
+            "upload_file": url_for("api.upload_file_legacy", id=obj.id),
             "link_record": url_for("api.new_record_link", id=obj.id),
             "link_collection": url_for("api.add_record_collection", id=obj.id),
             "add_user_role": url_for("api.add_record_user_role", id=obj.id),
@@ -357,7 +357,7 @@ class FileSchema(KadiSchema):
         duplicate filenames while deserializing.
     """
 
-    id = fields.String(required=True, validate=ValidateUUID(version=4))
+    id = fields.String(dump_only=True)
 
     name = CustomString(
         required=True,
@@ -423,10 +423,10 @@ class FileSchema(KadiSchema):
     def _generate_links(self, obj):
         links = {
             "self": url_for("api.get_file", record_id=obj.record_id, file_id=obj.id),
-            "record": url_for("api.get_record", id=obj.record_id),
             "download": url_for(
                 "api.download_file", record_id=obj.record_id, file_id=obj.id
             ),
+            "record": url_for("api.get_record", id=obj.record_id),
             "view": url_for(
                 "records.view_file", record_id=obj.record_id, file_id=obj.id
             ),
@@ -443,7 +443,7 @@ class FileSchema(KadiSchema):
             links["edit_metadata"] = url_for(
                 "records.edit_file_metadata", record_id=obj.record_id, file_id=obj.id
             )
-            links["update_data"] = url_for(
+            links["edit_data"] = url_for(
                 "records.add_files", id=obj.record_id, file=obj.id
             )
 
@@ -486,8 +486,6 @@ class ChunkSchema(KadiSchema):
     size = fields.Integer(dump_only=True)
 
     checksum = fields.String(dump_only=True)
-
-    state = fields.String(dump_only=True)
 
 
 class UploadSchema(KadiSchema):
@@ -543,40 +541,66 @@ class UploadSchema(KadiSchema):
 
     file = fields.Nested("FileSchema", dump_only=True)
 
-    chunks = fields.Nested("ChunkSchema", many=True, dump_only=True)
+    chunks = fields.Nested(
+        "ChunkSchema", attribute="active_chunks", many=True, dump_only=True
+    )
 
     _links = fields.Method("_generate_links")
 
     _actions = fields.Method("_generate_actions")
+
+    _meta = fields.Method("_generate_meta")
 
     @post_dump(pass_original=True)
     def _post_dump(self, data, obj, **kwargs):
         if "creator" in data and not check_access_token_scopes("user.read"):
             del data["creator"]
 
+        if "_meta" in data and not data["_meta"]:
+            del data["_meta"]
+
         return data
 
     def _generate_links(self, obj):
         return {
-            "status": url_for(
-                "api.get_upload_status", record_id=obj.record_id, upload_id=obj.id
+            "self": url_for(
+                "api.get_upload", record_id=obj.record_id, upload_id=obj.id
             ),
             "record": url_for("api.get_record", id=obj.record_id),
+            # For backwards compatibility.
+            "status": url_for(
+                "api.get_upload", record_id=obj.record_id, upload_id=obj.id
+            ),
         }
 
     def _generate_actions(self, obj):
         actions = {
             "delete": url_for(
                 "api.delete_upload", record_id=obj.record_id, upload_id=obj.id
-            )
+            ),
+            "upload_data": url_for(
+                "api.upload_data", record_id=obj.record_id, upload_id=obj.id
+            ),
         }
 
         if obj.upload_type == UploadType.CHUNKED:
+            actions["finish"] = url_for(
+                "api.finish_upload", record_id=obj.record_id, upload_id=obj.id
+            )
+            # For backwards compatibility.
             actions["upload_chunk"] = url_for(
-                "api.upload_chunk", record_id=obj.record_id, upload_id=obj.id
+                "api.upload_data", record_id=obj.record_id, upload_id=obj.id
             )
             actions["finish_upload"] = url_for(
                 "api.finish_upload", record_id=obj.record_id, upload_id=obj.id
             )
 
         return actions
+
+    def _generate_meta(self, obj):
+        meta = {}
+
+        if obj.upload_type == UploadType.CHUNKED:
+            meta["chunk_size"] = const.UPLOAD_CHUNK_SIZE
+
+        return meta

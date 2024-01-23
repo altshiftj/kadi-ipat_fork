@@ -93,7 +93,7 @@ class KadiRequest(Request):
     ):
         # Increase the maximum size until which the temporary file switches from an
         # in-memory buffer to an actual file.
-        return SpooledTemporaryFile(max_size=100 * const.ONE_MB, mode="rb+")
+        return SpooledTemporaryFile(max_size=50 * const.ONE_MB, mode="rb+")
 
 
 class Kadi(Flask):

@@ -131,7 +131,6 @@
           "properties": "never"
         }
       ],
-      "class-methods-use-this": "error",
       "comma-dangle": [
         "error",
         "always-multiline"
@@ -292,7 +291,6 @@
         "single"
       ],
       "radix": "error",
-      "require-atomic-updates": "error",
       "require-await": "error",
       "rest-spread-spacing": [
         "error",

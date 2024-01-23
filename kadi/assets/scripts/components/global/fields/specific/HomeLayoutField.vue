@@ -105,7 +105,7 @@ export default {
   },
   data() {
     return {
-      suffix: kadi.utils.randomAlnum(), // To create unique IDs.
+      suffix: kadi.utils.randomAlnum(),
       currentLayout: [],
       resourceTypes: {
         record: $t('Records'),

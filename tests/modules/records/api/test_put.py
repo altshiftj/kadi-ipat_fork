@@ -11,54 +11,87 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import pytest
+from io import BytesIO
 
-from .utils import initiate_upload
-from .utils import upload_chunk
+from flask import current_app
+
+from kadi.lib.security import hash_value
 from kadi.lib.web import url_for
+from kadi.modules.records.models import File
+from kadi.modules.records.models import Upload
+from kadi.modules.records.models import UploadState
+from kadi.modules.records.models import UploadType
 from tests.utils import check_api_response
 
 
-def test_edit_file_data(api_client, dummy_file, dummy_personal_token, dummy_record):
-    """Test the "api.edit_file_data" endpoint."""
-    response = initiate_upload(
-        api_client(dummy_personal_token),
-        url_for("api.edit_file_data", record_id=dummy_record.id, file_id=dummy_file.id),
-        file_data=10 * b"x",
-        replace_file=True,
-    )
-    check_api_response(response, status_code=201)
-
-
-@pytest.mark.parametrize(
-    "chunk_size,chunk_checksum,status_code",
-    [
-        (None, None, 200),
-        # Size mismatch.
-        (10, None, 400),
-        # Checksum mismatch.
-        (None, "test", 400),
-    ],
-)
-def test_upload_chunk(
-    chunk_size,
-    chunk_checksum,
-    status_code,
-    monkeypatch,
-    api_client,
-    dummy_personal_token,
-    dummy_record,
+def test_edit_file_data(
+    monkeypatch, api_client, dummy_file, dummy_personal_token, dummy_record
 ):
-    """Test the "api.upload_chunk" endpoint."""
+    """Test the "api.edit_file_data" endpoint."""
+    monkeypatch.setitem(current_app.config, "UPLOAD_USER_QUOTA", dummy_file.size)
+
+    endpoint = url_for(
+        "api.edit_file_data", record_id=dummy_record.id, file_id=dummy_file.id
+    )
+
+    response = api_client(dummy_personal_token).put(endpoint, json={"size": 0})
+
+    check_api_response(response, status_code=201)
+    assert Upload.query.filter_by(name=dummy_file.name).one()
+
+    response = api_client(dummy_personal_token).put(
+        endpoint, json={"size": dummy_file.size + 1}
+    )
+
+    check_api_response(response, status_code=413)
+    assert (
+        Upload.query.filter_by(name=dummy_file.name)
+        .order_by(Upload.created_at.desc())
+        .first()
+        .state
+        == UploadState.INACTIVE
+    )
+
+
+def test_upload_data_direct(api_client, dummy_personal_token, dummy_record, new_upload):
+    """Test the "api.upload_data" endpoint for direct uploads."""
+    data = b"x"
+    upload = new_upload(size=len(data), upload_type=UploadType.DIRECT)
+    checksum = hash_value(data, alg="md5")
     client = api_client(dummy_personal_token)
 
-    response = initiate_upload(client, url_for("api.new_upload", id=dummy_record.id))
-    data = response.get_json()
-
-    response = upload_chunk(
-        client,
-        data["_actions"]["upload_chunk"],
-        size=chunk_size,
-        checksum=chunk_checksum,
+    response = api_client(dummy_personal_token).put(
+        url_for("api.upload_data", record_id=dummy_record.id, upload_id=upload.id),
+        data=BytesIO(data),
+        headers={
+            "Authorization": f"Bearer {client.token}",
+            "Kadi-MD5-Checksum": checksum,
+        },
     )
-    check_api_response(response, status_code=status_code)
+
+    check_api_response(response, status_code=201)
+    assert File.query.get(response.get_json()["id"])
+
+
+def test_upload_data_chunked(
+    api_client, dummy_personal_token, dummy_record, new_upload
+):
+    """Test the "api.upload_data" endpoint for chunked uploads."""
+    data = b"x"
+    upload = new_upload(size=len(data))
+    checksum = hash_value(data, alg="md5")
+    client = api_client(dummy_personal_token)
+
+    response = api_client(dummy_personal_token).put(
+        url_for("api.upload_data", record_id=dummy_record.id, upload_id=upload.id),
+        data=BytesIO(data),
+        headers={
+            "Authorization": f"Bearer {client.token}",
+            "Kadi-MD5-Checksum": checksum,
+            "Kadi-Chunk-Index": "0",
+            "Kadi-Chunk-Size": str(len(data)),
+        },
+    )
+
+    check_api_response(response, status_code=200)
+    assert upload.active_chunks.one()

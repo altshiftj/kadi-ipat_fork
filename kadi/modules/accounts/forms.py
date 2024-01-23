@@ -19,7 +19,7 @@ from wtforms.validators import Email
 from wtforms.validators import EqualTo
 from wtforms.validators import Length
 from wtforms.validators import Optional
-from wtforms.validators import ValidationError
+from wtforms.validators import StopValidation
 
 from .models import Identity
 from .models import LocalIdentity
@@ -156,7 +156,7 @@ class CreateLocalUserForm(BaseUserForm):
         identity = LocalIdentity.query.filter_by(username=field.data).first()
 
         if identity is not None:
-            raise ValidationError(_("Username is already in use."))
+            raise StopValidation(_("Username is already in use."))
 
 
 class RegisterLocalUserForm(CreateLocalUserForm):
@@ -182,7 +182,7 @@ class RegisterOIDCUserForm(BaseUserForm):
         identity = OIDCIdentity.query.filter_by(username=field.data).first()
 
         if identity is not None:
-            raise ValidationError(_("Username is already in use."))
+            raise StopValidation(_("Username is already in use."))
 
 
 class EmailConfirmationForm(KadiForm):

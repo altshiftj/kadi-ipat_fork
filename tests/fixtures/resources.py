@@ -177,12 +177,7 @@ def new_upload(db, dummy_record, dummy_user):
     count = 0
 
     def _new_upload(
-        creator=None,
-        record=None,
-        size=0,
-        upload_type=UploadType.CHUNKED,
-        file=None,
-        **kwargs,
+        creator=None, record=None, size=0, upload_type=UploadType.CHUNKED, **kwargs
     ):
         nonlocal count
         count += 1
@@ -194,7 +189,6 @@ def new_upload(db, dummy_record, dummy_user):
             creator=creator,
             record=record,
             size=size,
-            file=file,
             upload_type=upload_type,
             name=f"dummy_{count}.txt",
             **kwargs,

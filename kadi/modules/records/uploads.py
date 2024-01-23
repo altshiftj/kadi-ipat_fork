@@ -72,7 +72,8 @@ def save_chunk_data(upload, stream, *, index, size, checksum=None):
     :param checksum: (optional) The checksum of the chunk. If provided, it will be used
         to verify the calculated checksum after saving the chunk.
     :return: The created or updated :class:`.Chunk` object.
-    :raises KadiFilesizeExceededError: If the chunk data exceeds the maximum chunk size.
+    :raises KadiFilesizeExceededError: If the chunk data exceeds the size of its upload
+        or the maximum chunk size.
     :raises KadiFilesizeMismatchError: If the actual size of the chunk data does not
         match the provided size.
     :raises KadiChecksumMismatchError: If the actual checksum of the chunk data does not
@@ -155,8 +156,8 @@ def save_upload_data(upload, stream, checksum=None):
     :param checksum: (optional) The checksum of the upload. If provided, it will be used
         to verify the calculated checksum after saving the upload.
     :return: See :func:`complete_file_upload`.
-    :raises KadiFilesizeExceededError: If the upload data exceeds the maximum direct
-        upload size.
+    :raises KadiFilesizeExceededError: If the upload data exceeds the size of its upload
+        or the maximum direct upload size.
     :raises KadiFilesizeMismatchError: If the actual size of the upload data does not
         match match the size provided when the upload was created.
     :raises KadiChecksumMismatchError: If the actual checksum of the upload data does

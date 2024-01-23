@@ -104,13 +104,13 @@ following endpoints can be used to perform the OAuth2 authorization flow:
     * **client_id** - The client ID that was generated when registering the application.
     * **redirect_uri** - One of the redirect URIs that was specified when registering
       the application.
-    * **state** - (optional) A randomly generated string that the server will return
+    * **state** (*Optional*) - A randomly generated string that the server will return
       unaltered after the user authorizes the application, which the application should
       verify. Mainly used to prevent CSRF attacks.
-    * **code_challenge** - (optional) The code challenge value when using PKCE. Must be
-      derived from a randomly generated *code verifier*. Mainly used to prevent
+    * **code_challenge** (*Optional*) - The code challenge value when using PKCE. Must
+      be derived from a randomly generated *code verifier*. Mainly used to prevent
       authorization code interception attacks.
-    * **code_challenge_method** - (optional) The method used for deriving the code
+    * **code_challenge_method** (*Optional*) - The method used for deriving the code
       challenge from the code verifier. One of ``S256`` or ``plain``.
 
 .. http:post:: /oauth/token
@@ -131,14 +131,14 @@ following endpoints can be used to perform the OAuth2 authorization flow:
     * **client_id** - The client ID that was generated when registering the application.
     * **client_secret** - The client secret that was generated when registering the
       application.
-    * **code** - (for grant type ``authorization_code``) The authorization code that was
-      received in the previous step.
-    * **redirect_uri** - (for grant type ``authorization_code``) The same redirect URI
-      that was sent in the previous step.
-    * **code_verifier** - (optional, for grant type ``authorization_code``) The derived
-      code verifier when using PKCE.
-    * **refresh_token** - (for grant type ``refresh_token``) The refresh token that was
-      received previously.
+    * **code** - The authorization code that was received in the previous step. (*For
+      grant type* ``authorization_code``.)
+    * **redirect_uri** - The same redirect URI that was sent in the previous step. (*For
+      grant type* ``authorization_code``.)
+    * **code_verifier** (*Optional*) - The derived code verifier when using PKCE. (*For
+      grant type* ``authorization_code``.)
+    * **refresh_token** - The refresh token that was received previously. (*For grant
+      type* ``refresh_token``.)
 
 It is also possible to revoke existing OAuth2 tokens using the corresponding revocation
 endpoint:
@@ -155,7 +155,7 @@ endpoint:
     * **client_id** - The client ID that was generated when registering the application.
     * **client_secret** - The client secret that was generated when registering the
       application.
-    * **token_type_hint** - (optional) A hint about the token type submitted for
+    * **token_type_hint** (*Optional*) - A hint about the token type submitted for
       revocation. One of ``access_token`` or ``refresh_token``.
 
 Common request formats

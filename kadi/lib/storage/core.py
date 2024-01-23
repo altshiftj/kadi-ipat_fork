@@ -77,12 +77,7 @@ class BaseStorage(ABC):
         total_size = 0
         checksum = hashlib.md5() if calculate_checksum else None
 
-        while True:
-            buf = stream.read(buffer_size)
-
-            if not buf:
-                break
-
+        while buf := stream.read(buffer_size):
             total_size += len(buf)
 
             if max_size is not None and total_size > max_size:

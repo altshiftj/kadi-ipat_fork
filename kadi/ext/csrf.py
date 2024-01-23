@@ -20,8 +20,8 @@ class KadiCSRFProtect(CSRFProtect):
     """Custom CSRF protection extension."""
 
     def _get_csrf_token(self):
-        # Check the headers before the form to prevent the full read of the data input
-        # stream when the CSRF token can already be found in the headers.
+        # Check the headers before the form to prevent the full read of the input stream
+        # when the CSRF token can already be found here.
         for header_name in current_app.config["WTF_CSRF_HEADERS"]:
             csrf_token = request.headers.get(header_name)
 

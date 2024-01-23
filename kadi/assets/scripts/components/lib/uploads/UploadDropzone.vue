@@ -74,6 +74,7 @@ export default {
       this.isDragging = false;
 
       const data = e.dataTransfer;
+
       if (data.files.length === 0) {
         return;
       }
@@ -82,6 +83,7 @@ export default {
       if (data.items.length > 0 && data.items[0].webkitGetAsEntry) {
         for (const item of data.items) {
           const entry = item.webkitGetAsEntry();
+
           if (entry.isFile) {
             this.$emit('add-file', item.getAsFile());
           } else if (entry.isDirectory) {

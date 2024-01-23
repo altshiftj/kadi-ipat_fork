@@ -17,6 +17,32 @@ from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Upload
 from kadi.modules.records.uploads import delete_upload
 from kadi.modules.records.utils import clean_files
+from kadi.modules.records.utils import get_user_quota
+
+
+def test_get_user_quota(dummy_user, new_file, new_upload):
+    """Test if calculating a user's quota works correctly."""
+    assert get_user_quota(dummy_user) == 0
+
+    # Add a file.
+    file = new_file(file_data=10 * b"x")
+
+    assert get_user_quota(dummy_user) == 10
+
+    # Add an upload.
+    new_upload(size=10)
+
+    assert get_user_quota(dummy_user) == 20
+
+    # Add an upload that replaces the previous file with a smaller size.
+    new_upload(size=5, file=file)
+
+    assert get_user_quota(dummy_user) == 20
+
+    # Add another upload that replaces the previous file with a larger size.
+    new_upload(size=15, file=file)
+
+    assert get_user_quota(dummy_user) == 25
 
 
 def test_clean_files(

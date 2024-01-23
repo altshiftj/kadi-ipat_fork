@@ -494,6 +494,7 @@ def add_files(id, qparams):
         record=record,
         current_file=current_file,
         js_context={
+            "upload_endpoint": url_for("api.new_upload", id=record.id),
             "file_type": file_upload_type,
             "current_file": current_file_data,
             "storage_types": [

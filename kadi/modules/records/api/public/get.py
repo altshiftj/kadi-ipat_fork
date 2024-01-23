@@ -844,26 +844,22 @@ def get_file_revision(record_id, revision_id, qparams):
 @bp.get("/records/<int:id>/uploads")
 @permission_required("update", "record", "id")
 @scopes_required("record.update")
-@status(
-    200,
-    "Return the uploads, sorted by creation date in ascending order. Additionally, the"
-    " required size for uploading file chunks is returned as the ``_meta.chunk_size``"
-    " property.",
-)
+@status(200, "Return the uploads, sorted by creation date in ascending order.")
 def get_uploads(id):
-    """Get all chunked uploads of the record specified by the given *id*.
+    """Get all active and processing uploads of the record specified by the given *id*.
 
-    Only uploads created by the current user will be returned.
+    Only uploads owned by the current user will be returned. For chunked uploads, the
+    required size for uploading chunks (except for the last chunk) is returned as the
+    ``_meta.chunk_size`` property of each upload.
     """
     record = Record.query.get_active_or_404(id)
     uploads = record.uploads.filter(
-        Upload.user_id == current_user.id,
-        Upload.state != UploadState.INACTIVE,
-        Upload.upload_type == UploadType.CHUNKED,
+        Upload.user_id == current_user.id, Upload.state != UploadState.INACTIVE
     ).order_by(Upload.created_at)
 
     data = {
         "items": UploadSchema(many=True).dump(uploads),
+        # For backwards compatibility.
         "_meta": {"chunk_size": const.UPLOAD_CHUNK_SIZE},
     }
 
@@ -873,48 +869,47 @@ def get_uploads(id):
 @bp.get("/records/<int:record_id>/uploads/<uuid:upload_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
-@status(
-    200,
-    "Return the upload and additional metadata in the ``_meta`` property. This property"
-    " will either contain the new ``file``, the ``progress`` of the upload processing"
-    " task or an ``error`` message, depending on the state of the upload.",
-)
-def get_upload_status(record_id, upload_id):
-    """Get the status of a chunked upload.
+@status(200, "Return the upload.")
+def get_upload(record_id, upload_id):
+    """Get an upload of a record.
 
-    Will return the status of the upload specified by the given *upload_id* of the
-    record specified by the given *record_id*. Only the status of uploads owned by the
-    current user can be queried.
+    Will return the upload specified by the given *upload_id* of the record specified by
+    the given *record_id*. Only uploads owned by the current user can be retrieved.
+
+    For chunked uploads, this endpoint can also be used to query the state of the upload
+    processing task after the upload has been finished. The task will be included as the
+    ``_meta.task`` property, and includes its ``state`` and, for uploads that have
+    finished processing, either the newly created ``file`` when the processing task
+    finished successfully or an ``error`` message.
     """
     record = Record.query.get_active_or_404(record_id)
     upload = record.uploads.filter(
-        Upload.id == upload_id,
-        Upload.user_id == current_user.id,
-        Upload.upload_type == UploadType.CHUNKED,
+        Upload.id == upload_id, Upload.user_id == current_user.id
     ).first_or_404()
 
     data = UploadSchema().dump(upload)
 
-    if upload.state != UploadState.ACTIVE:
+    if upload.upload_type == UploadType.CHUNKED and upload.state != UploadState.ACTIVE:
         task = Task.query.filter(
-            Task.state != TaskState.REVOKED,
             Task.name == const.TASK_MERGE_CHUNKS,
             Task.arguments["args"][0].astext == str(upload.id),
-        ).first()
+        ).first_or_404()
 
-        # If no task exists, it was either revoked, the upload never got finished or no
-        # task was required in the first place for processing the upload.
-        if task is None:
-            return json_error_response(404)
+        task_data = {"state": task.state}
 
-        if task.state in [TaskState.PENDING, TaskState.RUNNING]:
-            # The progress of the task is currently not updated anymore until it
-            # finishes, but we keep this for now for backwards compatibility.
-            data["_meta"] = {"progress": task.progress}
-        elif task.state == TaskState.FAILURE:
-            data["_meta"] = {"error": task.result["error"]}
-        elif task.state == TaskState.SUCCESS:
+        if task.state == TaskState.SUCCESS:
             file = File.query.get(task.result["file"])
-            data["_meta"] = {"file": FileSchema().dump(file)}
+            task_data["file"] = FileSchema().dump(file)
+            # For backwards compatibility.
+            data["_meta"]["file"] = FileSchema().dump(file)
+        elif task.state == TaskState.FAILURE:
+            task_data["error"] = task.result["error"]
+            # For backwards compatibility.
+            data["_meta"]["error"] = task.result["error"]
+        else:
+            # For backwards compatibility.
+            data["_meta"]["progress"] = task.progress
+
+        data["_meta"]["task"] = task_data
 
     return json_response(200, data)

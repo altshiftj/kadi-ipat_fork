@@ -12,14 +12,9 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<upload-manager chunked-upload-endpoint="{{ url_for('api.new_upload', id=record.id) }}"
-                direct-upload-endpoint="{{ url_for('api.upload_file', id=record.id) }}"
-                get-uploads-endpoint="{{ url_for('api.get_uploads', id=record.id) }}"
-                :chunked-upload-boundary="{{ const.UPLOAD_CHUNKED_BOUNDARY }}"
-                :storage-types="kadi.context.storage_types"
-                @upload-completed="uploadCompleted"
-                @upload-canceled="uploadCanceled"
-                ref="uploadManager">
+<upload-manager get-uploads-endpoint="{{ url_for('api.get_uploads', id=record.id) }}"
+                :new-upload-endpoint="kadi.context.upload_endpoint"
+                :storage-types="kadi.context.storage_types">
   <small class="text-muted">
     <i class="fa-solid fa-circle-info"></i>
     {% trans duration=const.ACTIVE_UPLOADS_MAX_AGE | duration %}

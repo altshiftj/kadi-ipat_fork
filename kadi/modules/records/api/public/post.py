@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import current_app
+from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
 
@@ -20,13 +22,11 @@ from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
-from kadi.lib.api.utils import reqform
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
-from kadi.lib.exceptions import KadiChecksumMismatchError
-from kadi.lib.exceptions import KadiFilesizeExceededError
-from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.lib.exceptions import KadiStorageError
+from kadi.lib.format import filesize
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
@@ -37,13 +37,11 @@ from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
-from kadi.modules.records.api.utils import check_file_exists
-from kadi.modules.records.api.utils import check_storage_compatibility
-from kadi.modules.records.api.utils import check_upload_user_quota
 from kadi.modules.records.core import create_record
 from kadi.modules.records.core import restore_record as _restore_record
-from kadi.modules.records.forms import DirectUploadForm
+from kadi.modules.records.forms import LegacyUploadDataForm
 from kadi.modules.records.links import create_record_link
+from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordState
 from kadi.modules.records.models import Upload
@@ -55,7 +53,9 @@ from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.records.schemas import UploadSchema
 from kadi.modules.records.tasks import start_merge_chunks_task
 from kadi.modules.records.tasks import start_purge_record_task
+from kadi.modules.records.uploads import delete_upload
 from kadi.modules.records.uploads import save_upload_data
+from kadi.modules.records.utils import get_user_quota
 
 
 @bp.post("/records")
@@ -223,58 +223,68 @@ def purge_record(id):
 @permission_required("update", "record", "id")
 @scopes_required("record.update")
 @reqschema(UploadSchema, description="The metadata of the new upload.")
-@status(
-    201,
-    "Return the new upload. Additionally, the required size for uploading file chunks"
-    " is returned as the ``_meta.chunk_size`` property.",
-)
+@status(201, "Return the new upload.")
 @status(
     409,
     "A file with the name of the upload already exists. The file will be returned as"
     " part of the error response as the ``file`` property.",
 )
-@status(413, "An upload quota was exceeded.")
+@status(413, "The user's upload quota was exceeded.")
 def new_upload(id, schema):
-    """Initiate a new chunked upload in the record specified by the given *id*.
+    """Upload a new file to the record specified by the given *id*.
 
-    Once the new upload is initiated, the actual file chunks can be uploaded by sending
-    one or more *PUT* requests to the endpoint specified in the
-    ``_actions.upload_chunk`` property of the upload.
+    This endpoint will initiate a new upload with the given metadata. The corresponding
+    file data has to be uploaded separately, either directly or via multiple file
+    chunks, depending on the size of the upload. Which method to choose will be
+    indicated by the ``upload_type`` property of the returned upload, being either one
+    of ``"direct"`` or ``"chunked"``.
 
-    This endpoint can be used to upload files larger than 50 MB or when resumable
-    uploads are required.
+    For both upload types, the following :http:put:`endpoint
+    </api/records/(int:record_id)/uploads/(uuid:upload_id)>` is used to upload the file
+    data, which is also returned as the ``_actions.upload_data`` property of the
+    returned upload. For chunked uploads, the required size for uploading chunks (except
+    for the last chunk) is returned as the ``_meta.chunk_size`` property.
     """
     record = Record.query.get_active_or_404(id)
     data = schema.load_or_400()
 
-    response, _ = check_file_exists(record, data["name"])
+    file = record.active_files.filter(File.name == data["name"]).first()
 
-    if response is not None:
-        return response
+    if file is not None:
+        return json_error_response(
+            409,
+            description=_("A file with that name already exists."),
+            file=FileSchema().dump(file),
+        )
 
-    response = check_upload_user_quota(additional_size=data["size"])
-
-    if response is not None:
-        return response
-
-    upload = Upload.create(
-        creator=current_user, record=record, upload_type=UploadType.CHUNKED, **data
-    )
+    upload = Upload.create(creator=current_user, record=record, **data)
     db.session.commit()
 
-    data = {
-        **UploadSchema().dump(upload),
-        "_meta": {"chunk_size": const.UPLOAD_CHUNK_SIZE},
-    }
+    max_quota = current_app.config["UPLOAD_USER_QUOTA"]
 
-    return json_response(201, data)
+    if max_quota is not None and get_user_quota() > max_quota:
+        delete_upload(upload)
+        db.session.commit()
+
+        return json_error_response(
+            413,
+            description=_(
+                "Maximum upload quota exceeded (%(filesize)s).",
+                filesize=filesize(max_quota),
+            ),
+        )
+
+    return json_response(201, schema.dump(upload))
 
 
 @bp.post("/records/<int:record_id>/uploads/<uuid:upload_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
-@status(202, "The upload processing task was started successfully.")
-@status(413, "An upload quota was exceeded.")
+@status(
+    202,
+    "The upload processing task was started successfully. Also return the updated"
+    " upload.",
+)
 @status(
     503,
     "The upload processing task could not be started. The upload will remain active in"
@@ -283,11 +293,14 @@ def new_upload(id, schema):
 def finish_upload(record_id, upload_id):
     """Finish a chunked upload.
 
-    Will finish the upload specified by the given *upload_id* in the record specified by
-    the given *record_id*. A background task will be started, which will process and
-    finalize the upload. The status of this task can be queried using the endpoint
-    specified in the ``_links.status`` property of the upload. Only uploads owned by the
-    current user can be finished.
+    Will finish the chunked upload specified by the given *upload_id* of the record
+    specified by the given *record_id*. Only uploads owned by the current user can be
+    finished.
+
+    The upload will be finished by starting an upload processing task to finalize it.
+    The status of this task can be queried using the following
+    :http:get:`endpoint </api/records/(int:record_id)/uploads/(uuid:upload_id)>`, which
+    is also returned as the ``_links.self`` property of the returned upload.
     """
     record = Record.query.get_active_or_404(record_id)
     upload = record.uploads.filter(
@@ -297,21 +310,14 @@ def finish_upload(record_id, upload_id):
         Upload.upload_type == UploadType.CHUNKED,
     ).first_or_404()
 
-    # Perform a basic check whether at least the amount of uploaded chunks is correct.
+    # Perform a basic check whether at least the amount of uploaded chunks matches what
+    # is expected.
     if upload.active_chunks.count() != upload.chunk_count:
         return json_error_response(
             400,
             description="Number of uploaded chunks does not match the expected chunk"
             " count.",
         )
-
-    # Check the quota again before actually finishing the upload. If the upload replaces
-    # a file, the quota check needs to take this into account.
-    response = check_upload_user_quota(
-        additional_size=-upload.file.size if upload.file else 0
-    )
-    if response is not None:
-        return response
 
     upload.state = UploadState.PROCESSING
     db.session.commit()
@@ -321,83 +327,50 @@ def finish_upload(record_id, upload_id):
         db.session.commit()
 
         return json_error_response(
-            503, description="Error starting file upload processing task."
+            503, description="Error starting upload processing task."
         )
 
-    return json_response(202)
+    return json_response(202, UploadSchema().dump(upload))
 
 
 @bp.post("/records/<int:id>/files")
 @permission_required("update", "record", "id")
 @scopes_required("record.update")
-@status(201, "Return the new file.")
-@status(
-    409,
-    "A file with the name of the upload already exists and ``replace_file`` is not"
-    " ``true``. The file will be returned as part of the error response as the ``file``"
-    " property.",
-)
-@status(
-    413,
-    "An upload quota was exceeded or the upload is too large to be uploaded via this"
-    " endpoint.",
-)
-@reqform(
-    [
-        ("blob", {"type": "File", "required": True}),
-        ("name", {"type": "String", "required": True}),
-        ("size", {"type": "Integer", "required": True}),
-        ("checksum", {"type": "String"}),
-        ("description", {"type": "String"}),
-        ("mimetype", {"type": "String"}),
-        ("replace_file", {"type": "Boolean", "default": "false"}),
-        ("storage_type", {"type": "String", "default": const.STORAGE_TYPE_LOCAL}),
-    ],
-    description="The actual metadata and data of the file to upload.",
-)
-def upload_file(id):
-    """Directly upload a file to the record specified by the given *id*.
-
-    This endpoint can be used to directly upload files smaller than 50 MB, but it does
-    not support resumable uploads. Note that compared to chunked uploads, this endpoint
-    can currently also be used to directly update the data of existing files.
-    """
+def upload_file_legacy(id):
+    """Legacy endpoint to directly upload a file to a record."""
     record = Record.query.get_active_or_404(id)
-    form = DirectUploadForm()
+    form = LegacyUploadDataForm()
 
     if not form.validate():
         return json_error_response(400, errors=form.errors)
 
-    # Check if the direct upload limit is exceeded based on the given size, since the
-    # configured content length limit does not match this size exactly.
     if form.size.data > const.UPLOAD_CHUNKED_BOUNDARY:
         return json_error_response(413)
 
+    file = record.active_files.filter(File.name == form.name.data).first()
     storage = get_storage(form.storage_type.data)
-    response, file = check_file_exists(record, form.name.data)
 
     if file is not None:
         if not form.replace_file.data:
-            return response
+            return json_error_response(
+                409,
+                description=_("A file with that name already exists."),
+                file=FileSchema().dump(file),
+            )
 
-        response = check_storage_compatibility(file.storage, storage)
-
-        if response is not None:
-            return response
-
-    # If the upload replaces a file, the quota check needs to take this into account.
-    file_size = file.size if file is not None else 0
-    response = check_upload_user_quota(additional_size=form.size.data - file_size)
-
-    if response is not None:
-        return response
+        if file.storage_type != storage.storage_type:
+            return json_error_response(
+                400,
+                description=_(
+                    "Replacing files of different storage types is not supported."
+                ),
+            )
 
     upload = Upload.create(
         creator=current_user,
         record=record,
         file=file,
         storage=storage,
-        upload_type=UploadType.DIRECT,
         name=form.name.data,
         size=form.size.data,
         description=form.description.data,
@@ -405,13 +378,23 @@ def upload_file(id):
     )
     db.session.commit()
 
+    max_quota = current_app.config["UPLOAD_USER_QUOTA"]
+
+    if max_quota is not None and get_user_quota() > max_quota:
+        delete_upload(upload)
+        db.session.commit()
+
+        return json_error_response(
+            413,
+            description=_(
+                "Maximum upload quota exceeded (%(filesize)s).",
+                filesize=filesize(max_quota),
+            ),
+        )
+
     try:
         file = save_upload_data(upload, form.blob.data, checksum=form.checksum.data)
-    except (
-        KadiFilesizeExceededError,
-        KadiFilesizeMismatchError,
-        KadiChecksumMismatchError,
-    ) as e:
+    except KadiStorageError as e:
         return json_error_response(400, description=str(e))
 
     if file is None:

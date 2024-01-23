@@ -44,6 +44,7 @@ export default {
       };
 
       if (settings.request !== null) {
+        // Do nothing if the error originates from a canceled request.
         if (settings.request.status === 0) {
           return;
         }

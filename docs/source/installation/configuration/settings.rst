@@ -199,7 +199,7 @@ Files
 
 .. data:: UPLOAD_USER_QUOTA
 
-    The maximum total size of files a single user can upload. Setting this configuration
+    The maximum total size of a user's files and uploads. Setting this configuration
     value to ``None`` will remove the size limit altogether.
 
     Defaults to ``10_000_000_000`` (10 GB).

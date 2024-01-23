@@ -11,13 +11,15 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from io import BytesIO
+
 import pytest
 
 import kadi.lib.constants as const
-from .utils import initiate_upload
-from .utils import upload_chunk
+from kadi.lib.tasks.models import TaskState
 from kadi.lib.web import url_for
 from kadi.modules.records.links import create_record_link
+from kadi.modules.records.uploads import save_chunk_data
 from tests.utils import check_api_response
 
 
@@ -303,28 +305,30 @@ def test_get_uploads(api_client, dummy_personal_token, dummy_record):
     check_api_response(response)
 
 
-def test_get_upload_status(api_client, dummy_personal_token, dummy_record):
-    """Test the "api.get_upload_status" endpoint."""
+def test_get_upload(api_client, dummy_personal_token, dummy_record, dummy_upload):
+    """Test the "api.get_upload" endpoint."""
     client = api_client(dummy_personal_token)
-    file_data = 10 * b"x"
-
-    response = initiate_upload(
-        client, url_for("api.new_upload", id=dummy_record.id), file_data=file_data
+    endpoint = url_for(
+        "api.get_upload", record_id=dummy_record.id, upload_id=dummy_upload.id
     )
-    data = response.get_json()
 
-    response = client.get(data["_links"]["status"])
-    data = response.get_json()
+    response = api_client(dummy_personal_token).get(endpoint)
 
     check_api_response(response)
-    assert "_meta" not in data
+    assert "task" not in response.get_json()["_meta"]
 
-    upload_chunk(
-        client, data["_actions"]["upload_chunk"], chunk_data=file_data, index=0
+    save_chunk_data(dummy_upload, BytesIO(b""), index=0, size=0)
+    client.post(
+        url_for(
+            "api.finish_upload", record_id=dummy_record.id, upload_id=dummy_upload.id
+        )
     )
-    client.post(data["_actions"]["finish_upload"])
-    response = client.get(data["_links"]["status"])
-    data = response.get_json()
+
+    response = api_client(dummy_personal_token).get(endpoint)
 
     check_api_response(response)
-    assert "_meta" in data and "file" in data["_meta"]
+
+    task_data = response.get_json()["_meta"]["task"]
+
+    assert task_data["state"] == TaskState.SUCCESS
+    assert task_data["file"]

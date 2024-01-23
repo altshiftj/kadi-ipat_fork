@@ -81,8 +81,8 @@
               <i class="fa-solid fa-pencil"></i> {% trans %}Edit file{% endtrans %}
             </a>
             <a class="btn btn-sm btn-link text-primary p-0 mr-4 mr-xl-5 d-block d-lg-inline text-left"
-               :href="file._links.update_data"
-               v-if="file._links.update_data">
+               :href="file._links.edit_data"
+               v-if="file._links.edit_data">
               <i class="fa-solid fa-upload"></i> {% trans %}Update data{% endtrans %}
             </a>
             <button type="button"

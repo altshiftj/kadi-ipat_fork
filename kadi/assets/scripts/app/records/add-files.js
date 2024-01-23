@@ -12,9 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
+import {Upload, UploadProvider} from 'scripts/lib/uploads.js';
 import CanvasPainter from 'scripts/components/lib/CanvasPainter.vue';
 import TextEditor from 'scripts/components/lib/TextEditor.vue';
-import UploadManager from 'scripts/components/lib/UploadManager.vue';
+import UploadManager from 'scripts/components/lib/uploads/UploadManager.vue';
+import UploadModal from 'scripts/components/lib/uploads/UploadModal.vue';
 import WorkflowEditor from 'scripts/components/lib/workflows/WorkflowEditor.vue';
 
 kadi.base.newVue({
@@ -22,9 +24,11 @@ kadi.base.newVue({
     CanvasPainter,
     TextEditor,
     UploadManager,
+    UploadModal,
     WorkflowEditor,
   },
   data: {
+    uploadProvider: null,
     currentTab: null,
     fileTypes: {
       drawing: {
@@ -58,52 +62,41 @@ kadi.base.newVue({
       const fileMeta = this.fileTypes[fileType];
       return !fileMeta.unsavedChanges || fileMeta.uploading || !fileMeta.filename || fileMeta.filename.length > 256;
     },
-    uploadCompleted(file, origin) {
-      if (origin in this.fileTypes) {
-        const fileMeta = this.fileTypes[origin];
-
-        fileMeta.currentFile = file;
-        fileMeta.uploading = false;
-        fileMeta.unsavedChanges = false;
-
-        kadi.base.flashSuccess($t('File uploaded successfully.'), {scrollTo: false});
-      }
+    async onUploadReplace(upload) {
+      const input = await this.$refs.modal.open(upload.name);
+      return input.status;
     },
-    uploadCanceled(upload, origin) {
-      if (origin in this.fileTypes) {
-        this.fileTypes[origin].uploading = false;
-      }
+    onUploadSuccess(upload, file) {
+      const fileMeta = this.fileTypes[upload.origin];
+
+      fileMeta.currentFile = file;
+      fileMeta.unsavedChanges = false;
+      fileMeta.uploading = false;
+
+      kadi.base.flashSuccess($t('File uploaded successfully.'), {scrollTo: false});
     },
-    _uploadFile(file, fileType) {
+    onUploadError(upload) {
+      this.fileTypes[upload.origin].uploading = false;
+    },
+    async uploadFile(file, fileType) {
+      const currentFile = this.fileTypes[fileType].currentFile;
+      const replaceFile = currentFile && currentFile.name === file.name;
+
+      if (replaceFile) {
+        const response = await axios.get(currentFile._links.self);
+        // eslint-disable-next-line max-len
+        const msg = $t('The content of the file you are currently editing changed since loading it. Do you still want to replace it?');
+
+        // Check if the content of the current file has changed since last (up)loading it by comparing the checksums.
+        if ((currentFile.checksum !== response.data.checksum) && !window.confirm(msg)) {
+          return;
+        }
+      }
+
       this.fileTypes[fileType].uploading = true;
 
-      // When trying to replace a file that is currently being edited (or that has just been created via direct upload),
-      // we skip the confirmation for replacing existing files.
-      const currentFile = this.fileTypes[fileType].currentFile;
-      this.$refs.uploadManager.addFile(file, currentFile && currentFile.name === file.name, fileType);
-    },
-    uploadFile(file, fileType) {
-      const currentFile = this.fileTypes[fileType].currentFile;
-
-      if (currentFile && currentFile.name === file.name) {
-        axios.get(currentFile._links.self)
-          .then((response) => {
-            // Check if the content of the current file has changed since loading or last uploading it by just comparing
-            // the checksums.
-            if (currentFile.checksum !== response.data.checksum) {
-              let warningMsg = $t('The content of the file you are currently editing changed since loading it.');
-              warningMsg += `\n${$t('Do you still want to overwrite it?')}`;
-
-              if (window.confirm(warningMsg)) {
-                this._uploadFile(file, fileType);
-              }
-            } else {
-              this._uploadFile(file, fileType);
-            }
-          });
-      } else {
-        this._uploadFile(file, fileType);
-      }
+      const upload = new Upload(file.name, file.size, 'local', file, replaceFile, fileType);
+      this.uploadProvider.upload(upload);
     },
     saveDrawing(canvas) {
       let filename = this.fileTypes.drawing.filename;
@@ -149,15 +142,22 @@ kadi.base.newVue({
     },
   },
   mounted() {
+    this.uploadProvider = new UploadProvider(
+      kadi.context.upload_endpoint,
+      this.onUploadReplace,
+      this.onUploadSuccess,
+      this.onUploadError,
+    );
+
     const fileType = kadi.context.file_type;
     const currentFile = kadi.context.current_file;
 
     if (fileType !== null && fileType in this.fileTypes) {
       const fileMeta = this.fileTypes[fileType];
 
+      fileMeta.filename = currentFile.name;
       fileMeta.currentFile = currentFile;
       fileMeta.fileUrl = currentFile._links.download;
-      fileMeta.filename = currentFile.name;
 
       // Wait until the content of the previous tab has loaded, as some components rely on the DOM to initialize their
       // size correctly.

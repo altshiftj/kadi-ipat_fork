@@ -11,7 +11,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import current_app
+from flask import request
+from flask_babel import gettext as _
 from flask_login import current_user
+from werkzeug.datastructures import MultiDict
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
@@ -19,24 +23,26 @@ from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
-from kadi.lib.api.utils import reqform
+from kadi.lib.api.utils import reqheaders
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
-from kadi.lib.exceptions import KadiChecksumMismatchError
-from kadi.lib.exceptions import KadiFilesizeExceededError
-from kadi.lib.exceptions import KadiFilesizeMismatchError
+from kadi.lib.exceptions import KadiStorageError
+from kadi.lib.format import filesize
 from kadi.lib.permissions.utils import permission_required
-from kadi.lib.storage.core import get_storage
-from kadi.modules.records.api.utils import check_storage_compatibility
-from kadi.modules.records.api.utils import check_upload_user_quota
-from kadi.modules.records.forms import ChunkForm
+from kadi.modules.records.forms import LegacyUploadChunkForm
+from kadi.modules.records.forms import UploadChunkForm
+from kadi.modules.records.forms import UploadDataForm
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import Upload
 from kadi.modules.records.models import UploadState
 from kadi.modules.records.models import UploadType
+from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import UploadSchema
+from kadi.modules.records.uploads import delete_upload
 from kadi.modules.records.uploads import save_chunk_data
+from kadi.modules.records.uploads import save_upload_data
+from kadi.modules.records.utils import get_user_quota
 
 
 @bp.put("/records/<int:record_id>/files/<uuid:file_id>")
@@ -45,115 +51,158 @@ from kadi.modules.records.uploads import save_chunk_data
 @reqschema(
     UploadSchema(exclude=["name"]), description="The metadata of the new upload."
 )
-@status(
-    201,
-    "Return the new upload. Additionally, the required size for uploading file chunks"
-    " is returned as the ``_meta.chunk_size`` property.",
-)
-@status(413, "An upload quota was exceeded.")
+@status(201, "Return the new upload.")
+@status(413, "The user's upload quota was exceeded.")
 def edit_file_data(record_id, file_id, schema):
-    """Change the data of a file of a record via a new chunked upload.
+    """Update the data of a file of a record with a new file upload.
 
-    Will initiate a new chunked upload in the record specified by the given *record_id*
-    replacing the data of the file specified by the given *file_id*. Once the new upload
-    is initiated, the actual file chunks can be uploaded by sending one or more *PUT*
-    requests to the endpoint specified in the ``_actions.upload_chunk`` property of the
-    upload.
+    This endpoint will initiate a new upload with the given metadata in the record
+    specified by the given *record_id*, replacing the data of the file specified by the
+    given *file_id* once the upload is finished. The corresponding file data has to be
+    uploaded separately in the same way as for new uploads, see the following
+    :http:post:`endpoint </api/records/(int:id)/uploads>`.
     """
     record = Record.query.get_active_or_404(record_id)
     file = record.active_files.filter(File.id == file_id).first_or_404()
 
     data = schema.load_or_400()
 
-    response = check_storage_compatibility(
-        file.storage, get_storage(data["storage"]["storage_type"])
-    )
-
-    if response is not None:
-        return response
-
-    # Since the upload replaces a file, the quota check needs to take this into account.
-    response = check_upload_user_quota(additional_size=data["size"] - file.size)
-
-    if response is not None:
-        return response
+    if file.storage_type != data["storage"]["storage_type"]:
+        return json_error_response(
+            400,
+            description=_(
+                "Replacing files of different storage types is not supported."
+            ),
+        )
 
     upload = Upload.create(
-        creator=current_user,
-        record=record,
-        file=file,
-        upload_type=UploadType.CHUNKED,
-        name=file.name,
-        **data,
+        creator=current_user, record=record, file=file, name=file.name, **data
     )
     db.session.commit()
 
-    data = {
-        **UploadSchema().dump(upload),
-        "_meta": {"chunk_size": const.UPLOAD_CHUNK_SIZE},
-    }
+    max_quota = current_app.config["UPLOAD_USER_QUOTA"]
 
-    return json_response(201, data)
+    if max_quota is not None and get_user_quota() > max_quota:
+        delete_upload(upload)
+        db.session.commit()
+
+        return json_error_response(
+            413,
+            description=_(
+                "Maximum upload quota exceeded (%(filesize)s).",
+                filesize=filesize(max_quota),
+            ),
+        )
+
+    return json_response(201, UploadSchema().dump(upload))
+
+
+CHECKSUM_HEADER = "Kadi-MD5-Checksum"
+CHUNK_INDEX_HEADER = "Kadi-Chunk-Index"
+CHUNK_SIZE_HEADER = "Kadi-Chunk-Size"
 
 
 @bp.put("/records/<int:record_id>/uploads/<uuid:upload_id>")
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
-@reqform(
-    [
-        ("blob", {"type": "File", "required": True}),
-        ("index", {"type": "Integer", "required": True}),
-        ("size", {"type": "Integer", "required": True}),
-        ("checksum", {"type": "String"}),
-    ],
-    description="The actual data and metadata of the chunk to upload. Indices start at"
-    " ``0`` for each chunk.",
+@reqheaders(
+    {
+        CHECKSUM_HEADER: {
+            "description": "An MD5 hash of the content of the uploaded data. If given,"
+            " it will be used to verify the integrity of the data once uploaded.",
+        },
+        CHUNK_INDEX_HEADER: {
+            "type": "Integer",
+            "required": True,
+            "description": "The index of an uploaded chunk starting at ``0``. Only"
+            " relevant for chunked uploads.",
+        },
+        CHUNK_SIZE_HEADER: {
+            "type": "Integer",
+            "required": True,
+            "description": "The size of an uploaded chunk in bytes. Only relevant for"
+            " chunked uploads.",
+        },
+    }
 )
-@status(200, "Return the updated upload.")
-@status(413, "An upload quota was exceeded.")
-def upload_chunk(record_id, upload_id):
-    """Upload a chunk of a chunked upload.
+@status(200, "Return the updated upload. Only relevant for chunked uploads")
+@status(201, "Return the new file. Only relevant for direct uploads.")
+def upload_data(record_id, upload_id):
+    """Upload the data of an upload.
 
-    Will upload a chunk of the upload specified by the given *upload_id* of the record
-    specified by the given *record_id*. Once all chunks have been uploaded, the upload
-    can be finished by sending a *POST* request to the endpoint specified in the
-    ``_actions.finish_upload`` property of the upload. Only uploads owned by the current
-    user can be updated.
+    This endpoint is used to upload file data to the upload specified by the given
+    *upload_id* of the record specified by the given *record_id*. Only uploads owned by
+    the current user can be uploaded to.
+
+    The actual data has to be uploaded as a binary stream of a file's content, ideally
+    using the generic ``application/octet-stream`` content type. Which contents to
+    actually upload depends on the upload type (see also the following
+    :http:post:`endpoint </api/records/(int:id)/uploads>`):
+
+    * For **direct** uploads, the whole file content is uploaded. Once the data is
+      uploaded successfully, the upload process is finished.
+    * For **chunked** uploads, the file content is uploaded in multiple chunks. Once all
+      chunks have been uploaded successfully, the upload has to be finished using the
+      following :http:post:`endpoint
+      </api/records/(int:record_id)/uploads/(uuid:upload_id)>`, which is also returned
+      as the ``_actions.finish`` property of the returned upload.
     """
     record = Record.query.get_active_or_404(record_id)
     upload = record.uploads.filter(
         Upload.id == upload_id,
         Upload.user_id == current_user.id,
         Upload.state == UploadState.ACTIVE,
-        Upload.upload_type == UploadType.CHUNKED,
     ).first_or_404()
 
-    form = ChunkForm(upload.chunk_count)
+    headers = request.headers
+
+    if upload.upload_type == UploadType.DIRECT:
+        form = UploadDataForm(
+            formdata=MultiDict({"checksum": headers.get(CHECKSUM_HEADER, "")})
+        )
+
+        if not form.validate():
+            return json_error_response(400, errors=form.errors)
+
+        try:
+            file = save_upload_data(upload, request.stream, checksum=form.checksum.data)
+        except KadiStorageError as e:
+            return json_error_response(400, description=str(e))
+
+        if file is None:
+            return json_response(400, "Error creating or updating file.")
+
+        return json_response(201, FileSchema().dump(file))
+
+    is_formdata = const.MIMETYPE_FORMDATA in headers.get("Content-Type", "")
+
+    if is_formdata:
+        # For backwards compatibility.
+        form = LegacyUploadChunkForm(upload.chunk_count)
+    else:
+        form = UploadChunkForm(
+            upload.chunk_count,
+            formdata=MultiDict(
+                {
+                    "index": headers.get(CHUNK_INDEX_HEADER, ""),
+                    "size": headers.get(CHUNK_SIZE_HEADER, ""),
+                    "checksum": headers.get(CHECKSUM_HEADER, ""),
+                }
+            ),
+        )
 
     if not form.validate():
         return json_error_response(400, errors=form.errors)
 
-    # Check the quota again when uploading chunks. If the upload replaces a file, the
-    # quota check needs to take this into account.
-    response = check_upload_user_quota(
-        additional_size=-upload.file.size if upload.file else 0
-    )
-    if response is not None:
-        return response
-
     try:
         save_chunk_data(
             upload,
-            form.blob.data,
+            form.blob.data if is_formdata else request.stream,
             index=form.index.data,
             size=form.size.data,
             checksum=form.checksum.data,
         )
-    except (
-        KadiFilesizeExceededError,
-        KadiFilesizeMismatchError,
-        KadiChecksumMismatchError,
-    ) as e:
+    except KadiStorageError as e:
         return json_error_response(400, description=str(e))
 
     return json_response(200, UploadSchema().dump(upload))

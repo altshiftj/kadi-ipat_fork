@@ -167,7 +167,7 @@ def check():
                 echo_danger(
                     f"[{num_inconsistencies}] Found processing (chunked) upload with"
                     f" storage type '{upload.storage_type}' and ID '{upload.id}' but"
-                    f" no pending merge task."
+                    f" no pending upload processing task."
                 )
 
     if num_inconsistencies == 0:

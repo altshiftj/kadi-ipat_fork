@@ -16,10 +16,10 @@ from copy import deepcopy
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from flask_login import current_user
-from marshmallow import ValidationError as SchemaValidationError
+from marshmallow import ValidationError
 from wtforms.validators import DataRequired
 from wtforms.validators import Length
-from wtforms.validators import ValidationError
+from wtforms.validators import StopValidation
 
 from .models import Template
 from .models import TemplateVisibility
@@ -340,7 +340,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
             field.data is not None
             and License.query.filter_by(name=field.data).first() is None
         ):
-            raise ValidationError(_("Not a valid license."))
+            raise StopValidation(_("Not a valid license."))
 
     @property
     def template_data(self):
@@ -361,7 +361,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
             # Validate the collected data with the corresponding schema again to ensure
             # it is consistent.
             data = RecordTemplateSchema().load(data)
-        except SchemaValidationError:
+        except ValidationError:
             return None
 
         return data

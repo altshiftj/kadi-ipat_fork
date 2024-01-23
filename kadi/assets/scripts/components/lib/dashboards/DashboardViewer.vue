@@ -14,6 +14,8 @@
 
 <template>
   <div>
+    <upload-modal :show-checkbox="false" ref="modal"></upload-modal>
+
     <dashboard-panel-settings ref="panelSettings"
                               :panel="editedPanel"
                               :endpoints="endpoints"
@@ -152,9 +154,10 @@ $row-height: 50px;
 <script>
 import VueGridLayout from 'vue-grid-layout';
 
+import {Upload, UploadProvider} from 'scripts/lib/uploads.js';
 import DashboardPanel from 'scripts/components/lib/dashboards/DashboardPanel.vue';
 import DashboardPanelSettings from 'scripts/components/lib/dashboards/DashboardPanelSettings.vue';
-import DirectUpload from 'scripts/lib/uploads/direct.js';
+import UploadModal from 'scripts/components/lib/uploads/UploadModal.vue';
 import undoRedoMixin from 'scripts/components/mixins/undo-redo-mixin';
 
 export default {
@@ -162,6 +165,7 @@ export default {
     GridLayout: VueGridLayout.GridLayout,
     DashboardPanel,
     DashboardPanelSettings,
+    UploadModal,
   },
   mixins: [undoRedoMixin],
   data() {
@@ -177,7 +181,7 @@ export default {
       editedPanel: null,
       state: 'empty',
       inEditMode: false,
-      directUpload: null,
+      uploadProvider: null,
       selectedDashboardFile: null,
       availablePanels: [
         {
@@ -191,7 +195,7 @@ export default {
   },
   props: {
     selectEndpoint: String,
-    directUploadEndpoint: String,
+    uploadEndpoint: String,
     linkEndpoint: String,
     imageEndpoint: String,
     unsavedChanges: {
@@ -200,8 +204,8 @@ export default {
     },
   },
   watch: {
-    directUploadEndpoint() {
-      this.initUpload();
+    uploadEndpoint() {
+      this.initUploadProvider();
     },
     unsavedChanges() {
       this.unsavedChanges_ = this.unsavedChanges;
@@ -218,7 +222,7 @@ export default {
   },
   computed: {
     isEditable() {
-      return this.directUpload !== null;
+      return this.uploadProvider !== null;
     },
     endpoints() {
       return {
@@ -228,16 +232,12 @@ export default {
     },
   },
   methods: {
-    initUpload() {
-      if (!this.directUploadEndpoint) {
+    initUploadProvider() {
+      if (!this.uploadEndpoint) {
         return;
       }
 
-      this.directUpload = new DirectUpload(
-        this.directUploadEndpoint,
-        this.onLayoutUploadSuccess,
-        this.onLayoutUploadError,
-      );
+      this.uploadProvider = new UploadProvider(this.uploadEndpoint, this.onUploadReplace, this.onUploadSuccess);
     },
     addPanel(selectedPanel) {
       // Always add panel manually at the end. The lib would place it at the first free spot which could destroy the
@@ -304,10 +304,6 @@ export default {
       this.enterEditMode();
     },
     initDashboard(dashboard) {
-      if (!dashboard) {
-        return;
-      }
-
       this.resetDashboard();
 
       this.activeDashboard = dashboard;
@@ -338,18 +334,14 @@ export default {
       }
 
       const file = new File([JSON.stringify(this.activeDashboard, null, 2)], `${this.activeDashboard.name}.json`);
-      const upload = this.directUpload.create(file, file.name, file.size, 'local');
+      const upload = new Upload(file.name, file.size, 'local', file);
 
-      this.directUpload.upload(upload);
+      this.uploadProvider.upload(upload);
     },
-    loadDashboard(downloadEndpoint) {
-      if (!downloadEndpoint) {
-        return;
-      }
-
+    loadDashboard(endpoint) {
       this.state = 'loading';
 
-      axios.get(downloadEndpoint)
+      axios.get(endpoint)
         .then((response) => {
           this.initDashboard(response.data);
         })
@@ -362,26 +354,30 @@ export default {
         return;
       }
 
-      if (!window.confirm($t('Are you sure you want to delete this file?'))) {
+      if (!window.confirm($t('Are you sure you want to delete this dashboard?'))) {
         return;
       }
 
-      axios.delete(this.selectedDashboardFile.delete_endpoint)
+      axios.delete(this.selectedDashboardFile.deleteEndpoint)
         .then(() => {
-          kadi.base.flashSuccess($t('File deleted successfully.'), {scrollTo: false});
+          kadi.base.flashSuccess($t('Dashboard deleted successfully.'), {scrollTo: false});
 
           this.resetDashboard();
           this.selectDashboard(null);
         })
         .catch((error) => {
-          kadi.base.flashDanger($t('Error deleting file.'), {request: error.request});
+          kadi.base.flashDanger($t('Error deleting dashboard.'), {request: error.request});
         });
     },
-    selectDashboard(dashboardFile) {
-      this.selectedDashboardFile = dashboardFile;
-
-      if (dashboardFile) {
-        this.loadDashboard(dashboardFile.download_endpoint);
+    selectDashboard(file) {
+      if (file) {
+        this.selectedDashboardFile = {
+          downloadEndpoint: file.download_endpoint,
+          deleteEndpoint: file.delete_endpoint,
+        };
+        this.loadDashboard(this.selectedDashboardFile.downloadEndpoint);
+      } else {
+        this.selectedDashboardFile = null;
       }
     },
     showPanelSettings(panel) {
@@ -395,38 +391,27 @@ export default {
       panel.subtitle = editedPanel.subtitle;
       panel.settings = editedPanel.settings;
     },
-    getCheckpointData() {
-      return kadi.utils.deepClone(this.activeDashboard);
+    async onUploadReplace(upload) {
+      const input = await this.$refs.modal.open(upload.name);
+      return input.status;
     },
-    restoreCheckpointData(data) {
-      this.activeDashboard = kadi.utils.deepClone(data);
-    },
-    onLayoutUploadSuccess(upload, data) {
-      if (!upload.replacedFile) {
-        this.selectedDashboardFile = {
-          download_endpoint: data._links.download,
-          delete_endpoint: data._actions.delete,
-        };
-      }
+    onUploadSuccess(upload, file) {
+      this.selectedDashboardFile = {
+        downloadEndpoint: file._links.download,
+        deleteEndpoint: file._actions.delete,
+      };
 
       this.unsavedChanges_ = false;
       this.saveCheckpoint();
       this.leaveEditMode();
 
-      kadi.base.flashSuccess($t('Dashboard saved successfully.'), {type: 'success', scrollTo: false});
+      kadi.base.flashSuccess($t('Dashboard saved successfully.'), {scrollTo: false});
     },
-    onLayoutUploadError(error, upload) {
-      if (error.request.status === 409) {
-        const replaceMsg = $t(
-          'A file with the name "{{filename}}" already exists in the current record. Do you want to replace it?',
-          {filename: upload.name},
-        );
-        return window.confirm(replaceMsg);
-      }
-
-      kadi.base.flashDanger($t('Error saving dashboard.'), {request: error.request});
-
-      return false;
+    getCheckpointData() {
+      return kadi.utils.deepClone(this.activeDashboard);
+    },
+    restoreCheckpointData(data) {
+      this.activeDashboard = kadi.utils.deepClone(data);
     },
     beforeUnload(e) {
       if (this.unsavedChanges_) {
@@ -451,7 +436,7 @@ export default {
     // Sort the list of available panels in ascending order for better UX.
     this.availablePanels.sort(sortByName);
 
-    this.initUpload();
+    this.initUploadProvider();
 
     window.addEventListener('beforeunload', this.beforeUnload);
   },

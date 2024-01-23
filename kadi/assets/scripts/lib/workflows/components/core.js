@@ -88,7 +88,6 @@ class BaseComponent extends Rete.Component {
     return new Rete.Output(outputData.key, title, socket, multi);
   }
 
-  /* eslint-disable class-methods-use-this */
   builder(node) {
     node.type = this.type;
 
@@ -141,7 +140,6 @@ class BaseComponent extends Rete.Component {
     };
     return flowNode;
   }
-  /* eslint-enable class-methods-use-this */
 }
 
 /** Class for all (static) built-in components. */
@@ -304,7 +302,6 @@ export class ToolComponent extends BaseComponent {
     }
   }
 
-  // eslint-disable-next-line class-methods-use-this
   fromFlow(flowNode) {
     const node = super.fromFlow(flowNode);
     node.name = ToolComponent.nameFromTool(flowNode.model.tool);

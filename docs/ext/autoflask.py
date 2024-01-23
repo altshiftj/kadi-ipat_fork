@@ -62,19 +62,16 @@ import kadi.lib.constants as const
 from kadi.lib.schemas import CustomString
 
 
-def _reqform(form_data):
-    for name, meta in form_data:
-        line = f"    * **{name}**"
+SCHEMA_TYPE_MAPPING = {
+    CustomString: "String",
+    fields.String: "String",
+    fields.Integer: "Integer",
+    fields.Float: "Float",
+    fields.Boolean: "Boolean",
+    fields.DateTime: "Datetime",
+}
 
-        if "required" in meta:
-            line += " (*Required*)"
-
-        line += f" - {meta.get('type', 'String')}"
-
-        if "default" in meta:
-            line += f" (*Default:* ``{meta['default']}``)"
-
-        yield line
+SCHEMA_TYPE_FALLBACK = "Object"
 
 
 def _reqschema(fields, indent=4):
@@ -100,18 +97,6 @@ def _reqschema(fields, indent=4):
             yield ""
 
 
-FIELD_TYPE_MAPPING = {
-    CustomString: "String",
-    fields.String: "String",
-    fields.Integer: "Integer",
-    fields.Float: "Float",
-    fields.Boolean: "Boolean",
-    fields.DateTime: "Datetime",
-}
-
-FIELD_TYPE_FALLBACK = "Object"
-
-
 def _get_field_attr(field, attr, default=None):
     # Try to retrieve the attribute from the custom field metadata first.
     if attr in field.metadata:
@@ -135,7 +120,7 @@ def _get_reqschema_fields(schema):
                 "type": _get_field_attr(
                     field,
                     "type",
-                    FIELD_TYPE_MAPPING.get(field.__class__, FIELD_TYPE_FALLBACK),
+                    SCHEMA_TYPE_MAPPING.get(field.__class__, SCHEMA_TYPE_FALLBACK),
                 ),
             }
 
@@ -145,8 +130,9 @@ def _get_reqschema_fields(schema):
                 field_meta["required"] = False
 
             if isinstance(field, fields.Pluck):
-                field_meta["type"] = FIELD_TYPE_MAPPING.get(
-                    field.schema.fields[field.field_name].__class__, FIELD_TYPE_FALLBACK
+                field_meta["type"] = SCHEMA_TYPE_MAPPING.get(
+                    field.schema.fields[field.field_name].__class__,
+                    SCHEMA_TYPE_FALLBACK,
                 )
             elif isinstance(field, fields.Nested):
                 # For nested types, we only care about the default value in the
@@ -162,6 +148,22 @@ def _get_reqschema_fields(schema):
     )
 
     return dict(sorted_fields)
+
+
+def _reqheaders(headers):
+    for name, meta in headers.items():
+        line = f"    * **{name}**"
+
+        if meta.get("required", False):
+            line += " (*Required*)"
+
+        line += f" - {meta.get('type', 'String')}"
+
+        yield line
+
+        if "description" in meta:
+            yield ""
+            yield f"      {meta['description']}"
 
 
 def http_directive(method, paths, docstring, apidoc_meta):
@@ -267,19 +269,14 @@ def http_directive(method, paths, docstring, apidoc_meta):
         fields = _get_reqschema_fields(reqschema_meta["schema"])
         yield from _reqschema(fields)
 
-    # Form request body.
-    if const.APIDOC_REQ_FORM_KEY in apidoc_meta:
-        reqform_meta = apidoc_meta[const.APIDOC_REQ_FORM_KEY]
+    # Custom request headers.
+    if const.APIDOC_REQ_HEADERS_KEY in apidoc_meta:
+        reqheaders_meta = apidoc_meta[const.APIDOC_REQ_HEADERS_KEY]
 
         yield ""
-        yield f"  **Request form data** (*Encoding:* ``{reqform_meta['enctype']}``)"
+        yield "  **Custom request headers**"
         yield ""
-
-        if reqform_meta["description"]:
-            yield f"    {reqform_meta['description']}"
-            yield ""
-
-        yield from _reqform(reqform_meta["form_data"])
+        yield from _reqheaders(reqheaders_meta)
 
     # Status codes.
     if const.APIDOC_STATUS_CODES_KEY in apidoc_meta:

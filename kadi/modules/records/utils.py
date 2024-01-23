@@ -395,6 +395,59 @@ def _extras_dict_to_query(query_dict):
     return None
 
 
+def get_user_quota(user=None):
+    """Get the total size (quota) of a user's files and uploads.
+
+    All active files as well as active and processing uploads are taken into account.
+    Uploads that replace files are only added to the total if their (maximum) size is
+    larger than the file they are replacing.
+
+    :param user: (optional) The user to calculate the quota for. Defaults to the current
+        user.
+    :return: The user's quota.
+    """
+    user = user if user is not None else current_user
+
+    # Calculate the total size of all active files of the user.
+    total_size = (
+        user.files.filter(File.state == FileState.ACTIVE)
+        .with_entities(db.func.sum(File.size))
+        .scalar()
+    ) or 0
+
+    uploads_query = user.uploads.filter(
+        Upload.state.in_([UploadState.ACTIVE, UploadState.PROCESSING]),
+    )
+
+    # Calculate and add the size of all new active and processing uploads of the user to
+    # the total.
+    total_size += (
+        uploads_query.filter(Upload.file_id.is_(None))
+        .with_entities(db.func.sum(Upload.size))
+        .scalar()
+    ) or 0
+
+    # For all active and processing uploads that replace a file, retrieve the maximum
+    # upload size per replaced file (taking into account the case of multiple uploads
+    # for a single file) and check if its larger than the size of the replaced file. If
+    # so, we add the difference to the total.
+    for upload in (
+        uploads_query.filter(Upload.file_id.is_not(None))
+        .with_entities(Upload.file_id, db.func.max(Upload.size).label("max_size"))
+        .group_by(Upload.file_id)
+    ):
+        file = (
+            File.query.filter(File.id == upload.file_id)
+            .with_entities(File.size)
+            .first()
+        )
+
+        if upload.max_size > file.size:
+            total_size += upload.max_size - file.size
+
+    return total_size
+
+
 def clean_files(inside_task=False):
     """Clean all expired/inactive files and uploads.
 

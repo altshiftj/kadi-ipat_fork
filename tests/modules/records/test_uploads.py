@@ -18,6 +18,7 @@ import pytest
 
 import kadi.lib.constants as const
 from kadi.lib.exceptions import KadiChecksumMismatchError
+from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.security import hash_value
 from kadi.modules.records.models import ChunkState
@@ -67,17 +68,20 @@ def test_save_chunk_data_success(new_upload):
 
 @pytest.mark.parametrize(
     "chunk_size,checksum,exception",
-    [(2, None, KadiFilesizeMismatchError), (1, "test", KadiChecksumMismatchError)],
+    [
+        (0, None, KadiFilesizeExceededError),
+        (2, None, KadiFilesizeMismatchError),
+        (1, "test", KadiChecksumMismatchError),
+    ],
 )
 def test_save_chunk_data_error(chunk_size, checksum, exception, new_upload):
     """Test if saving invalid chunk data works correctly."""
-    chunk_data = b"x"
-    upload = new_upload(size=len(chunk_data))
+    upload = new_upload(size=chunk_size)
 
     with pytest.raises(exception):
         save_chunk_data(
             upload,
-            BytesIO(chunk_data),
+            BytesIO(b"x"),
             index=0,
             size=chunk_size,
             checksum=checksum,
@@ -212,15 +216,18 @@ def test_save_upload_data_success(dummy_record, new_upload):
 
 @pytest.mark.parametrize(
     "size,checksum,exception",
-    [(2, None, KadiFilesizeMismatchError), (1, "test", KadiChecksumMismatchError)],
+    [
+        (0, None, KadiFilesizeExceededError),
+        (2, None, KadiFilesizeMismatchError),
+        (1, "test", KadiChecksumMismatchError),
+    ],
 )
 def test_save_upload_data_error(size, checksum, exception, dummy_file, new_upload):
     """Test if saving invalid upload data works correctly."""
-    file_data = b"x"
     upload = new_upload(size=size, file=dummy_file)
 
     with pytest.raises(exception):
-        save_upload_data(upload, BytesIO(file_data), checksum=checksum)
+        save_upload_data(upload, BytesIO(b"x"), checksum=checksum)
 
     assert upload.state == UploadState.INACTIVE
     assert dummy_file.state == FileState.ACTIVE

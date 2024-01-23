@@ -17,7 +17,7 @@ import * as d3 from 'd3';
 export default {
   data() {
     return {
-      suffix: kadi.utils.randomAlnum(), // To create unique IDs.
+      suffix: kadi.utils.randomAlnum(),
       svg: null,
       legendContainer: null,
       graphContainer: null,

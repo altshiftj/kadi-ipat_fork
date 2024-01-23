@@ -14,12 +14,12 @@
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from flask_login import current_user
-from marshmallow import ValidationError as SchemaValidationError
+from marshmallow import ValidationError
 from wtforms.validators import DataRequired
 from wtforms.validators import InputRequired
 from wtforms.validators import Length
 from wtforms.validators import NumberRange
-from wtforms.validators import ValidationError
+from wtforms.validators import StopValidation
 
 import kadi.lib.constants as const
 from .extras import ExtrasField
@@ -211,7 +211,7 @@ class BaseRecordForm(KadiForm):
             field.data is not None
             and License.query.filter_by(name=field.data).first() is None
         ):
-            raise ValidationError(_("Not a valid license."))
+            raise StopValidation(_("Not a valid license."))
 
 
 class RecordLinksField(JSONField):
@@ -238,7 +238,7 @@ class RecordLinksField(JSONField):
                 schema = RecordLinkDataSchema(many=True)
                 self.data = schema.load(self.data)
 
-            except SchemaValidationError as e:
+            except ValidationError as e:
                 self._validation_errors = e.messages
 
                 # Check if at least the basic structure of the data is valid and discard
@@ -559,16 +559,35 @@ class AddRolesForm(KadiForm):
     submit = SubmitField(_l("Add permissions"))
 
 
+class UploadDataForm(KadiForm):
+    """A form for use in uploading data for direct uploads.
+
+    Currently only used within the API with data sent via custom headers.
+    """
+
+    class Meta:
+        """Container to store meta class attributes."""
+
+        csrf = False
+
+    checksum = StringField(
+        filters=[strip, none],
+        validators=[
+            Length(max=Upload.Meta.check_constraints["checksum"]["length"]["max"])
+        ],
+    )
+
+
 # Custom validation messages for form fields used in an API context to better match the
 # usual schema validation.
 FORM_VALIDATION_MISSING_DATA = "Missing data for required field."
 FORM_VALIDATION_RANGE_GTE = "Must be greater than or equal to %(min)s."
 
 
-class ChunkForm(KadiForm):
-    """A form for use in uploading file chunks.
+class UploadChunkForm(KadiForm):
+    """A form for use in uploading data for chunked uploads.
 
-    Currently only used within the API.
+    Currently only used within the API with data sent via custom headers.
 
     :param chunk_count: The total amount of chunks that the upload this chunk is part of
         has. Will be used to validate the chunk's index and size.
@@ -599,12 +618,10 @@ class ChunkForm(KadiForm):
         ],
     )
 
-    blob = FileField(validators=[DataRequired(message=FORM_VALIDATION_MISSING_DATA)])
-
     checksum = StringField(
-        filters=[strip],
+        filters=[strip, none],
         validators=[
-            Length(max=Upload.Meta.check_constraints["checksum"]["length"]["max"])
+            Length(max=Chunk.Meta.check_constraints["checksum"]["length"]["max"])
         ],
     )
 
@@ -614,31 +631,97 @@ class ChunkForm(KadiForm):
 
     def validate_index(self, field):
         # pylint: disable=missing-function-docstring
-        if field.data >= self.chunk_count:
-            raise ValidationError(f"Must be less than {self.chunk_count}.")
+        if field.data is not None and field.data >= self.chunk_count:
+            raise StopValidation(f"Must be less than {self.chunk_count}.")
 
     def validate_size(self, field):
         # pylint: disable=missing-function-docstring
         chunk_size = field.data
 
-        if chunk_size > const.UPLOAD_CHUNK_SIZE:
-            raise ValidationError(
-                f"Chunk size ({filesize(const.UPLOAD_CHUNK_SIZE)}) exceeded."
-            )
+        if chunk_size is not None:
+            if chunk_size > const.UPLOAD_CHUNK_SIZE:
+                raise StopValidation(
+                    f"Chunk size ({filesize(const.UPLOAD_CHUNK_SIZE)}) exceeded."
+                )
 
-        chunk_index = self.index.data
+            chunk_index = self.index.data
 
-        if chunk_size < const.UPLOAD_CHUNK_SIZE and chunk_index < self.chunk_count - 1:
-            raise ValidationError(
-                "Only the last chunk may be smaller than the chunk size"
-                f" ({filesize(const.UPLOAD_CHUNK_SIZE)})."
-            )
+            if (
+                chunk_index is not None
+                and chunk_size < const.UPLOAD_CHUNK_SIZE
+                and chunk_index < self.chunk_count - 1
+            ):
+                raise StopValidation(
+                    "Only the last chunk may be smaller than the chunk size"
+                    f" ({filesize(const.UPLOAD_CHUNK_SIZE)})."
+                )
 
 
-class DirectUploadForm(KadiForm):
+class EditFileForm(KadiForm):
+    """A form for use in editing file metadata.
+
+    :param file: A file used for prefilling the form and checking for duplicate file
+        names.
+    """
+
+    name = StringField(
+        _l("Filename"),
+        filters=[normalize],
+        validators=[
+            DataRequired(),
+            Length(max=File.Meta.check_constraints["name"]["length"]["max"]),
+        ],
+    )
+
+    mimetype = StringField(
+        _l("MIME type"),
+        filters=[lower, normalize],
+        validators=[
+            DataRequired(),
+            Length(max=File.Meta.check_constraints["mimetype"]["length"]["max"]),
+            validate_mimetype,
+        ],
+    )
+
+    description = LFTextAreaField(
+        _l("Description"),
+        filters=[empty_str],
+        validators=[
+            Length(max=File.Meta.check_constraints["description"]["length"]["max"])
+        ],
+    )
+
+    submit = SubmitField(_l("Save changes"))
+
+    def __init__(self, file, *args, **kwargs):
+        self.file = file
+        super().__init__(*args, obj=file, **kwargs)
+
+    def validate_name(self, field):
+        # pylint: disable=missing-function-docstring
+        file = File.query.filter(
+            File.record_id == self.file.record_id,
+            File.state == FileState.ACTIVE,
+            File.name == field.data,
+        ).first()
+
+        if file is not None and self.file != file:
+            raise StopValidation(_("Name is already in use."))
+
+
+class LegacyUploadChunkForm(UploadChunkForm):
+    """A form for use in uploading chunks.
+
+    Currently only kept for backwards compatibility.
+    """
+
+    blob = FileField(validators=[DataRequired(message=FORM_VALIDATION_MISSING_DATA)])
+
+
+class LegacyUploadDataForm(KadiForm):
     """A form for use in directly uploading files.
 
-    Currently only used within the API.
+    Currently only kept for backwards compatibility.
     """
 
     class Meta:
@@ -697,56 +780,4 @@ class DirectUploadForm(KadiForm):
     def validate_storage_type(self, field):
         # pylint: disable=missing-function-docstring
         if not get_storage(field.data):
-            raise ValidationError("Not a valid storage type.")
-
-
-class EditFileForm(KadiForm):
-    """A form for use in editing file metadata.
-
-    :param file: A file used for prefilling the form and checking for duplicate file
-        names.
-    """
-
-    name = StringField(
-        _l("Filename"),
-        filters=[normalize],
-        validators=[
-            DataRequired(),
-            Length(max=File.Meta.check_constraints["name"]["length"]["max"]),
-        ],
-    )
-
-    mimetype = StringField(
-        _l("MIME type"),
-        filters=[lower, normalize],
-        validators=[
-            DataRequired(),
-            Length(max=File.Meta.check_constraints["mimetype"]["length"]["max"]),
-            validate_mimetype,
-        ],
-    )
-
-    description = LFTextAreaField(
-        _l("Description"),
-        filters=[empty_str],
-        validators=[
-            Length(max=File.Meta.check_constraints["description"]["length"]["max"])
-        ],
-    )
-
-    submit = SubmitField(_l("Save changes"))
-
-    def __init__(self, file, *args, **kwargs):
-        self.file = file
-        super().__init__(*args, obj=file, **kwargs)
-
-    def validate_name(self, field):
-        # pylint: disable=missing-function-docstring
-        file = File.query.filter(
-            File.record_id == self.file.record_id,
-            File.state == FileState.ACTIVE,
-            File.name == field.data,
-        ).first()
-
-        if file is not None and self.file != file:
-            raise ValidationError(_("Name is already in use."))
+            raise StopValidation("Not a valid storage type.")

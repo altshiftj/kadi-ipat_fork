@@ -15,7 +15,11 @@
   uses a fixed size instead.
 * Changed the way checksums are calculated for chunked uploads. As a result,
   checksums for the whole upload data cannot be provided anymore when
-  initiating a chunked upload, but still for the individual chunks.
+  initiating a chunked upload, but still when uploading the individual chunks.
+* Refactored the file upload API to make it more efficient and its endpoints
+  more consistent between direct and chunked uploads. The existing file upload
+  API is being deprecated from now on, but will remain mostly usable as-is for
+  backwards compatibility until its removal in a future release.
 
 **Fixes**
 

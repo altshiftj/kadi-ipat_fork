@@ -223,43 +223,31 @@ def reqschema(schema, description="", bind=True):
     return decorator
 
 
-def reqform(form_data, description="", enctype=const.MIMETYPE_FORMDATA):
-    """Decorator to add request body information to an API endpoint using form data.
+def reqheaders(headers):
+    """Decorator to add custom request header information to an API endpoint.
 
     This information is currently only used when generating the API documentation.
 
-    :param form_data: The request body information as a list of tuples in the following
-        form:
+    :param headers: The custom request header information as a dictionary in the
+        following form:
 
         .. code-block:: python3
 
-            [
-                (
-                    "<field>",
-                    {
-                        # Defaults to "String".
-                        "type": "Integer",
-                        # Defaults to False.
-                        "required": True,
-                        # The default value will be converted to a string.
-                        "default": 1,
-                    }
-
-                )
-            ]
-
-    :param description: (optional) Additional description of the request body. Supports
-        reST syntax.
-    :param enctype: (optional) The encoding type of the form data.
+            {
+                "<header>": {
+                    # Defaults to "String".
+                    "type": "String",
+                    # Defaults to False.
+                    "required": False,
+                    # Defaults to an empty string. Supports reST syntax.
+                    "description": "",
+                }
+            }
     """
 
     def decorator(func):
         apidoc_meta = get_apidoc_meta(func)
-        apidoc_meta[const.APIDOC_REQ_FORM_KEY] = {
-            "form_data": form_data,
-            "description": description,
-            "enctype": enctype,
-        }
+        apidoc_meta[const.APIDOC_REQ_HEADERS_KEY] = headers
 
         return func
 
