@@ -17,8 +17,8 @@
     <span class="badge badge-primary badge-mt-plus font-weight-normal float-right ml-3"
           v-if="resource.type && showType">
       <!-- Check whether we are dealing with a template or a record. -->
-      <span v-if="resource.data">{{ resource.type | capitalize }}</span>
-      <span v-else>{{ resource.type | truncate(25) }}</span>
+      <span v-if="resource.data">{{ kadi.utils.capitalize(resource.type) }}</span>
+      <span v-else>{{ kadi.utils.truncate(resource.type, 25) }}</span>
     </span>
     <small>
       <resource-visibility :visibility="resource.visibility"></resource-visibility>
@@ -29,7 +29,7 @@
     <span v-if="showDescription">
       <br>
       <small class="text-muted" v-if="resource.plain_description">
-        {{ resource.plain_description | truncate(100) }}
+        {{ kadi.utils.truncate(resource.plain_description, 100) }}
       </small>
       <small class="text-muted" v-else>
         <em>{{ $t('No description.') }}</em>

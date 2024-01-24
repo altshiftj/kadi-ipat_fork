@@ -90,7 +90,7 @@
           </div>
           <!-- Type. -->
           <div class="col-md-2 d-md-flex justify-content-end">
-            <small class="text-muted mr-3">{{ extra.type | prettyTypeName | capitalize }}</small>
+            <small class="text-muted mr-3">{{ kadi.utils.capitalize(kadi.utils.prettyTypeName(extra.type)) }}</small>
           </div>
           <!-- Edit link and additional information toggle. -->
           <div class="col-md-1 d-md-flex justify-content-end">

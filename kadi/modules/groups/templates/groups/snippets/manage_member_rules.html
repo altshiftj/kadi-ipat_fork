@@ -80,7 +80,7 @@
               <pre class="ws-pre-wrap mb-0">{$ `${rule.condition.identity_type}:${rule.condition.pattern}` $}</pre>
             </div>
           </div>
-          <div class="col-md-3 mb-2 mb-md-0">{$ rule.role.name | capitalize $}</div>
+          <div class="col-md-3 mb-2 mb-md-0">{$ kadi.utils.capitalize(rule.role.name) $}</div>
           <div class="col-md-3 mb-2 mb-md-0">
             <local-timestamp :timestamp="rule.created_at"></local-timestamp>
             <br>

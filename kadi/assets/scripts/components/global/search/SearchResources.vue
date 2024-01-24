@@ -40,8 +40,8 @@
                     <strong class="ml-2" :class="{'mr-2': resource.type}">{{ resource.title }}</strong>
                     <span class="badge badge-primary badge-mt-minus font-weight-normal" v-if="resource.type">
                       <!-- Check whether we are dealing with a template or a record. -->
-                      <span v-if="resource.data">{{ resource.type | capitalize }}</span>
-                      <span v-else>{{ resource.type | truncate(25) }}</span>
+                      <span v-if="resource.data">{{ kadi.utils.capitalize(resource.type) }}</span>
+                      <span v-else>{{ kadi.utils.truncate(resource.type, 25) }}</span>
                     </span>
                     <p>@{{ resource.identifier }}</p>
                   </div>
@@ -58,7 +58,9 @@
                   </div>
                 </div>
                 <div class="text-muted pb-3">
-                  <span v-if="resource.plain_description">{{ resource.plain_description | truncate(250) }}</span>
+                  <span v-if="resource.plain_description">
+                    {{ kadi.utils.truncate(resource.plain_description, 250) }}
+                  </span>
                   <em v-else>{{ $t('No description.') }}</em>
                 </div>
                 <div class="row align-items-end">

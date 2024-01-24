@@ -77,12 +77,6 @@ Vue.prototype.kadi = kadi;
 Vue.prototype.$t = i18next.t;
 Vue.prototype.$ = Vue.prototype.jQuery = jQuery;
 
-// Global Vue filters.
-Vue.filter('capitalize', kadi.utils.capitalize);
-Vue.filter('filesize', kadi.utils.filesize);
-Vue.filter('prettyTypeName', kadi.utils.prettyTypeName);
-Vue.filter('truncate', kadi.utils.truncate);
-
 // Global Vue directives.
 function trimEmptyTextNodes (el) {
   for (let node of el.childNodes) {

@@ -50,7 +50,7 @@
                         :disabled="subject.disabled"
                         @change="changeRole(subject)">
                   <option v-for="role in roles" :key="role.name" :value="role.name">
-                    {{ role.name | capitalize }}
+                    {{ kadi.utils.capitalize(role.name) }}
                   </option>
                 </select>
               </div>

@@ -47,7 +47,7 @@
             </a>
           </div>
           <div class="card-footer d-flex justify-content-between align-items-center py-1">
-            <strong class="text-primary">{{ props.item.role.name | capitalize }}</strong>
+            <strong class="text-primary">{{ kadi.utils.capitalize(props.item.role.name) }}</strong>
             <span class="badge badge-light border border-muted font-weight-normal"
                   v-if="props.item.user && creator === props.item.user.id">
               {{ $t('Creator') }}

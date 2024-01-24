@@ -22,8 +22,8 @@
         <a class="text-default stretched-link" :href="props.item._links.view">
           <span class="badge badge-primary badge-mt-plus font-weight-normal float-right ml-3" v-if="props.item.type">
             <!-- Check whether we are dealing with a template or a record. -->
-            <span v-if="props.item.data">{{ props.item.type | capitalize }}</span>
-            <span v-else>{{ props.item.type | truncate(25) }}</span>
+            <span v-if="props.item.data">{{ kadi.utils.capitalize(props.item.type) }}</span>
+            <span v-else>{{ kadi.utils.truncate(props.item.type, 25) }}</span>
           </span>
           <img class="img-max-75 img-thumbnail float-right ml-2"
                :src="props.item._links.image"
@@ -38,7 +38,7 @@
           </div>
           <div class="mt-2">
             <span class="text-muted" v-if="props.item.plain_description">
-              {{ props.item.plain_description | truncate(150) }}
+              {{ kadi.utils.truncate(props.item.plain_description, 150) }}
             </span>
             <em class="text-muted" v-else>{{ $t('No description.') }}</em>
           </div>

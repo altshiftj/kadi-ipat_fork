@@ -19,7 +19,7 @@
     </template>
     <template #content>
       <div v-for="(role, index) in roles" :key="role.name">
-        <strong>{{ role.name | capitalize }}</strong>
+        <strong>{{ kadi.utils.capitalize(role.name) }}</strong>
         <br>
         <div class="row" v-for="action in role.permissions" :key="action.action">
           <div class="col-lg-4">{{ action.action }}</div>

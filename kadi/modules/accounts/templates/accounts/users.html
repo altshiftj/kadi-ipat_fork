@@ -38,7 +38,7 @@
                 </div>
                 <div :class="{'col-8': props.item._links.image, 'col-12': !props.item._links.image}">
                   <span class="h5">
-                    <strong>{$ props.item.displayname | truncate(25) $}</strong>
+                    <strong>{$ kadi.utils.truncate(props.item.displayname, 25) $}</strong>
                   </span>
                   <br>
                   @{$ props.item.identity.username $}

@@ -37,7 +37,7 @@
             {{ $t('Uploads completed:') }} <strong>{{ completedUploadsCount }}/{{ uploads.length }}</strong>
           </div>
           <div class="col-lg-2 d-lg-flex justify-content-end">
-            <small class="text-muted">{{ totalUploadSize | filesize }}</small>
+            <small class="text-muted">{{ kadi.utils.filesize(totalUploadSize) }}</small>
           </div>
           <div class="col-lg-2 d-lg-flex justify-content-end">
             <div class="btn-group btn-group-sm">
@@ -81,7 +81,7 @@
             <span class="text-muted" v-else>{{ upload.name }}</span>
           </div>
           <div class="col-lg-2 d-lg-flex justify-content-end">
-            <small class="text-muted">{{ upload.size | filesize }}</small>
+            <small class="text-muted">{{ kadi.utils.filesize(upload.size) }}</small>
           </div>
           <div class="col-lg-2 d-lg-flex justify-content-end">
             <span class="badge badge-primary">{{ upload.prettyStateName }}</span>

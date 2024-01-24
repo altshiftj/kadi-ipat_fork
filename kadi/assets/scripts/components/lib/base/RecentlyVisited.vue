@@ -27,7 +27,7 @@
         <div class="list-group-item list-group-item-action" v-for="item in items" :key="item.id">
           <a class="text-default stretched-link wb-break-word" :href="item.endpoint">
             <div class="d-flex justify-content-between">
-              <strong class="font-title">{{ item.title | truncate(50) }}</strong>
+              <strong class="font-title">{{ kadi.utils.truncate(item.title, 50) }}</strong>
               <div class="type">
                 <span class="badge badge-light border border-muted font-weight-normal ml-3">
                   {{ itemTypes[item.type] || item.type }}

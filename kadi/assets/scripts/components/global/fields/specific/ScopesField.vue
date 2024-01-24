@@ -24,7 +24,7 @@
                    :checked="objectScopesChecked(object)"
                    @click="checkObjectScopes(object, $event)">
             <label :for="object">
-              <strong>{{ object | capitalize }}</strong>
+              <strong>{{ kadi.utils.capitalize(object) }}</strong>
             </label>
             <div v-for="action in actions" :key="getScopeValue(object, action)">
               <input type="checkbox" :id="getScopeValue(object, action)" v-model="scopesModel[object][action].checked">

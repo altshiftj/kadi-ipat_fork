@@ -36,20 +36,22 @@
                 <div class="row align-items-center">
                   <div class="col-md-4">
                     <small>
-                      <span v-if="currentRecordIdentifier">@{{ currentRecordIdentifier | truncate(25) }}</span>
+                      <span v-if="currentRecordIdentifier">
+                        @{{ kadi.utils.truncate(currentRecordIdentifier, 25) }}
+                      </span>
                       <em v-else>{{ $t('New record') }}</em>
                     </small>
                   </div>
                   <div class="col-md-4 d-md-flex justify-content-center">
                     <span>
                       <i class="fa-solid fa-arrow-left-long fa-lg mr-2" v-if="link.direction === 'in'"></i>
-                      <small>{{ (link.name || '') | truncate(20) }}</small>
+                      <small>{{ kadi.utils.truncate(link.name || '', 20) }}</small>
                       <i class="fa-solid fa-arrow-right-long fa-lg ml-2" v-if="link.direction === 'out'"></i>
                     </span>
                   </div>
                   <div class="col-md-4 d-md-flex justify-content-end">
                     <small>
-                      <span v-if="link.record">{{ link.record[1] | truncate(25) }}</span>
+                      <span v-if="link.record">{{ kadi.utils.truncate(link.record[1], 25) }}</span>
                       <em v-else>{{ $t('Linked record') }}</em>
                     </small>
                   </div>

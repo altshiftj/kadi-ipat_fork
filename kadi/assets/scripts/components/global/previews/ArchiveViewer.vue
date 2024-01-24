@@ -21,7 +21,7 @@
             <div class="wb-break-all">
               <i class="fa-solid fa-file"></i> {{ entry.name }}
             </div>
-            <small class="size text-right">{{ entry.size | filesize }}</small>
+            <small class="size text-right">{{ kadi.utils.filesize(entry.size) }}</small>
           </div>
           <div v-if="entry.is_dir">
             <collapse-item class="px-1"

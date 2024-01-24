@@ -27,7 +27,7 @@
                 :title="item.text"
                 v-for="item in items"
                 :key="item.id">
-            {{ item.text | truncate(20) }}
+            {{ kadi.utils.truncate(item.text, 20) }}
             <button type="button" class="btn btn-link text-muted p-0 ml-2" @click="removeItem(item)">
               <i class="fa-solid fa-xmark fa-sm"></i>
             </button>

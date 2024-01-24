@@ -35,7 +35,7 @@
           </div>
         </div>
         <div class="col-md-2 d-md-flex justify-content-end">
-          <small class="text-muted">{{ extra.type | prettyTypeName | capitalize }}</small>
+          <small class="text-muted">{{ kadi.utils.capitalize(kadi.utils.prettyTypeName(extra.type)) }}</small>
         </div>
       </div>
       <div :id="extra.id" v-if="kadi.utils.isNestedType(extra.type)">
