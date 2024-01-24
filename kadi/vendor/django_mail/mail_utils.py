@@ -16,7 +16,7 @@
 # The following code is a slightly modified version of Django's email utility module,
 # which is licensed under the three-clause BSD license and available at:
 #
-# https://github.com/django/django/blob/4.2.3/django/core/mail/utils.py
+# https://github.com/django/django/blob/5.0.1/django/core/mail/utils.py
 #
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.

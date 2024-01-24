@@ -17,7 +17,7 @@
 # encoding utilities, which are licensed under the three-clause BSD license and
 # available at:
 #
-# https://github.com/django/django/blob/4.2.3/django/utils/encoding.py
+# https://github.com/django/django/blob/5.0.1/django/utils/encoding.py
 #
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.

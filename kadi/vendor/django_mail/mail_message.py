@@ -16,7 +16,7 @@
 # The following code is a slightly modified version of Django's email message module,
 # which is licensed under the three-clause BSD license and available at:
 #
-# https://github.com/django/django/blob/4.2.3/django/core/mail/message.py
+# https://github.com/django/django/blob/5.0.1/django/core/mail/message.py
 #
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.
@@ -155,6 +155,8 @@ def sanitize_address(addr, encoding):
         domain = token.domain or ""
     else:
         nm, address = addr
+        if "@" not in address:
+            raise ValueError(f'Invalid address "{address}"')
         localpart, domain = address.rsplit("@", 1)
 
     address_parts = nm + localpart + domain
