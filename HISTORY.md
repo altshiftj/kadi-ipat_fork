@@ -1,6 +1,6 @@
 # Release history
 
-## 0.45.0 (Unreleased)
+## 0.45.0 (2024-01-24)
 
 **Additions**
 
