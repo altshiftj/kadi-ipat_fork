@@ -100,9 +100,12 @@ export default {
     generateIdentifier(value) {
       let identifier = value;
 
-      // Lowercase all characters, replace invalid ones and replace spaces with hyphens.
-      identifier = identifier.toLowerCase();
-      identifier = identifier.replace(/[^a-z0-9-_ ]+/g, '').replace(/[ ]+/g, '-');
+      // Lowercase and normalize all characters, remove invalid ones and replace spaces with hyphens.
+      identifier = identifier
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[^a-z0-9-_ ]+/g, '')
+        .replace(/[ ]+/g, '-');
 
       // When not editing, also collapse multiple hyphens/underscores and remove trailing hyphens/underscores.
       if (!this.editIdentifier) {

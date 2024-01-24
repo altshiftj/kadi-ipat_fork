@@ -40,8 +40,9 @@ from kadi.lib.utils import as_list
 class IdentifierConverter(BaseConverter):
     """Custom URL converter for identifiers.
 
-    Automatically uses the same conversions that are applied when creating or updating
-    an identifier. See also :func:`kadi.lib.validation.validate_identifier`.
+    Validates arguments according to :func:`kadi.lib.validation.validate_identifier`,
+    but also allows and converts/strips uppercase characters and surrounding
+    whitespaces.
     """
 
     regex = r"\s*[a-zA-Z0-9-_]+\s*"
