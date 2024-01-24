@@ -18,7 +18,9 @@ kadi.base.newVue({
   components: {
     PasswordStrength,
   },
-  data: {
-    password: '',
+  data() {
+    return {
+      password: '',
+    };
   },
 });

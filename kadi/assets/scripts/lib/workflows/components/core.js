@@ -116,9 +116,11 @@ class BaseComponent extends Rete.Component {
       name: flowNode.model.name,
       // Only some properties are passed to the created node and therefore the "builder" method, so we use the data
       // property to pass additional meta properties from a Flow node.
-      data: {_meta: {
-        executionProfile: flowNode.model.executionProfile,
-      }},
+      data: {
+        _meta: {
+          executionProfile: flowNode.model.executionProfile,
+        },
+      },
       inputs: new Map(),
       outputs: new Map(),
       position: [flowNode.position.x, flowNode.position.y],

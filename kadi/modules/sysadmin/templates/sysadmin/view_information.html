@@ -108,11 +108,13 @@
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
-      data: {
-        latestVersion: null,
-        celeryStatus: null,
-        esStatus: null,
-        initialized: false,
+      data() {
+        return {
+          latestVersion: null,
+          celeryStatus: null,
+          esStatus: null,
+          initialized: false,
+        };
       },
       mounted() {
         axios.get(kadi.context.get_system_information_endpoint)

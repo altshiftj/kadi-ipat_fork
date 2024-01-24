@@ -24,9 +24,11 @@ kadi.base.newVue({
     VtpViewer,
     WorkflowEditor,
   },
-  data: {
-    previewData: null,
-    initialized: false,
+  data() {
+    return {
+      previewData: null,
+      initialized: false,
+    };
   },
   mounted() {
     axios.get(kadi.context.get_file_preview_endpoint)

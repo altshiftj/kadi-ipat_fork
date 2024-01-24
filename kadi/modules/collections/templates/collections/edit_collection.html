@@ -62,9 +62,11 @@
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
-      data: {
-        title: '',
-        titleField: kadi.context.title_field,
+      data() {
+        return {
+          title: '',
+          titleField: kadi.context.title_field,
+        };
       },
       methods: {
         deleteResource() {

@@ -20,24 +20,26 @@ kadi.base.newVue({
     DashboardViewer,
     RecordLinksGraph,
   },
-  data: {
-    currentTab: null,
-    sortFiles: '-last_modified',
-    sortFileOptions: [
-      ['-last_modified', $t('Last modified (newest first)')],
-      ['last_modified', $t('Last modified (oldest first)')],
-      ['name', $t('Name (ascending)')],
-      ['-name', $t('Name (descending)')],
-      ['size', $t('Size (ascending)')],
-      ['-size', $t('Size (descending)')],
-    ],
-    renderLinksGraph: false,
-    visualizeLinks: false,
-    visualizeLinksParam: 'visualize',
-    linkDepth: 1,
-    linkDepthParam: 'depth',
-    linkDirection: '',
-    linkFilter: '',
+  data() {
+    return {
+      currentTab: null,
+      sortFiles: '-last_modified',
+      sortFileOptions: [
+        ['-last_modified', $t('Last modified (newest first)')],
+        ['last_modified', $t('Last modified (oldest first)')],
+        ['name', $t('Name (ascending)')],
+        ['-name', $t('Name (descending)')],
+        ['size', $t('Size (ascending)')],
+        ['-size', $t('Size (descending)')],
+      ],
+      renderLinksGraph: false,
+      visualizeLinks: false,
+      visualizeLinksParam: 'visualize',
+      linkDepth: 1,
+      linkDepthParam: 'depth',
+      linkDirection: '',
+      linkFilter: '',
+    };
   },
   watch: {
     visualizeLinks() {

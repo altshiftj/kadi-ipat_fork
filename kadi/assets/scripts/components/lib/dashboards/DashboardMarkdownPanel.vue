@@ -21,9 +21,6 @@ import dashboardPanelMixin from 'scripts/components/mixins/dashboard-panel-mixin
 
 export default {
   mixins: [dashboardPanelMixin],
-  data() {
-    return {};
-  },
   computed: {
     input() {
       return this.settings.input ? this.settings.input : '';

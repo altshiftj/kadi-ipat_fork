@@ -18,13 +18,15 @@ kadi.base.newVue({
   components: {
     CollectionLinksGraph,
   },
-  data: {
-    currentTab: null,
-    includeChildCollections: false,
-    renderLinksGraph: false,
-    visualizeLinks: false,
-    visualizeLinksParam: 'visualize',
-    linkFilter: '',
+  data() {
+    return {
+      currentTab: null,
+      includeChildCollections: false,
+      renderLinksGraph: false,
+      visualizeLinks: false,
+      visualizeLinksParam: 'visualize',
+      linkFilter: '',
+    };
   },
   computed: {
     getRecordsEndpoint() {

@@ -27,32 +27,34 @@ kadi.base.newVue({
     UploadModal,
     WorkflowEditor,
   },
-  data: {
-    uploadProvider: null,
-    currentTab: null,
-    fileTypes: {
-      drawing: {
-        filename: '',
-        currentFile: null,
-        fileUrl: null,
-        unsavedChanges: false,
-        uploading: false,
+  data() {
+    return {
+      uploadProvider: null,
+      currentTab: null,
+      fileTypes: {
+        drawing: {
+          filename: '',
+          currentFile: null,
+          fileUrl: null,
+          unsavedChanges: false,
+          uploading: false,
+        },
+        text: {
+          filename: '',
+          currentFile: null,
+          fileUrl: null,
+          unsavedChanges: false,
+          uploading: false,
+        },
+        workflow: {
+          filename: '',
+          currentFile: null,
+          fileUrl: null,
+          unsavedChanges: false,
+          uploading: false,
+        },
       },
-      text: {
-        filename: '',
-        currentFile: null,
-        fileUrl: null,
-        unsavedChanges: false,
-        uploading: false,
-      },
-      workflow: {
-        filename: '',
-        currentFile: null,
-        fileUrl: null,
-        unsavedChanges: false,
-        uploading: false,
-      },
-    },
+    };
   },
   methods: {
     changeTab(tab) {

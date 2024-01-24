@@ -52,11 +52,13 @@
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
-      data: {
-        active: false,
-        sysadmins: false,
-        primaryUserInfo: null,
-        secondaryUserInfo: null,
+      data() {
+        return {
+          active: false,
+          sysadmins: false,
+          primaryUserInfo: null,
+          secondaryUserInfo: null,
+        };
       },
       methods: {
         changeRole(user) {
