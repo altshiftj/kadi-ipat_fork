@@ -16,10 +16,12 @@
   <div>
     <em v-if="scope === null">{{ $t('Full access') }}</em>
     <div v-else @pointerover="showAllScopes = true" @pointerleave="showAllScopes = false">
-      <pre v-if="showAllScopes" class="ws-pre-wrap d-inline mb-0">{{ allScopes }}</pre>
+      <div v-if="showAllScopes">
+        <pre class="ws-pre-wrap mb-0">{{ allScopes }}</pre>
+      </div>
       <div v-else>
-        <pre class="ws-pre-wrap d-inline mb-0" :class="`d-${hoverTextBreakpoint}-block`">{{ firstShownScopes }}</pre>
-        <strong class="ml-2" :class="`ml-${hoverTextBreakpoint}-0`">{{ scopesHoverText }}</strong>
+        <pre class="ws-pre-wrap mb-0">{{ firstShownScopes }}</pre>
+        <em>{{ scopesHoverText }}</em>
       </div>
     </div>
   </div>
@@ -32,10 +34,6 @@ export default {
     numScopesShown: {
       type: Number,
       default: 2,
-    },
-    hoverTextBreakpoint: {
-      type: String,
-      default: 'md',
     },
   },
   data() {

@@ -118,9 +118,9 @@ def test_scopes_field(data, is_valid, result):
     [
         (None, True, []),
         ({"test": ""}, True, []),
-        ({"test": " https://localhost "}, True, ["https://localhost"]),
+        ({"test": " Https://Localhost "}, True, ["https://localhost"]),
         (
-            {"test": "http://localhost:5000\r\nhttps://example.com"},
+            {"test": "Http://Localhost:5000\r\nHttps://Example.com"},
             True,
             ["http://localhost:5000", "https://example.com"],
         ),

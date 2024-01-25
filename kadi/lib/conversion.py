@@ -12,8 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from datetime import timezone
+from urllib.parse import urlparse
 
-from flask import current_app
 from flask import json
 from markdown_it import MarkdownIt
 from markupsafe import Markup
@@ -23,81 +23,77 @@ from mdit_py_plugins.texmath import texmath_plugin
 
 
 def strip(value):
-    """Strip all surrounding whitespaces in one or multiple strings.
+    """Strip all surrounding whitespaces in a string.
 
-    :param value: A single string or a list of strings to strip.
-    :return: The stripped string(s) or ``None`` if the input was ``None`` as well.
+    :param value: The string to strip.
+    :return: The stripped string or the original input if it was not a string.
     """
-    if value is not None:
-        if isinstance(value, list):
-            value = [v.strip() for v in value]
-        else:
-            value = value.strip()
+    if isinstance(value, str):
+        return value.strip()
 
     return value
 
 
 def normalize(value):
-    """Normalize all and strip surrounding whitespaces in one or multiple strings.
+    """Normalize all and strip surrounding whitespaces in a string.
 
-    :param value: A single string or a list of strings to normalize.
-    :return: The normalized string(s) or ``None`` if the input was ``None`` as well.
+    :param value: The string to normalize.
+    :return: The normalized string or the original input if it was not a string.
     """
-    if value is not None:
-        if isinstance(value, list):
-            value = [" ".join(v.split()) for v in value]
-        else:
-            value = " ".join(value.split())
+    if isinstance(value, str):
+        return " ".join(value.split())
+
+    return value
+
+
+def normalize_uri(value):
+    """Normalize a URI by lowercasing its domain name portion.
+
+    :param value: The URI to normalize as string.
+    :return: The normalized URI or the original input if it was not a string.
+    """
+    if isinstance(value, str):
+        uri = urlparse(value)
+
+        if uri.scheme and uri.netloc:
+            return f"{uri.scheme.lower()}://{uri.netloc.lower()}{uri.path}"
 
     return value
 
 
 def lower(value):
-    """Lowercase all characters in one or multiple strings.
+    """Lowercase all characters in a string.
 
-    :param value: A single string or a list of strings to lowercase.
-    :return: The lowercased string(s) or ``None`` if the input was ``None`` as well.
+    :param value: The string to lowercase.
+    :return: The lowercased string or the original input if it was not a string.
     """
-    if value is not None:
-        if isinstance(value, list):
-            value = [v.lower() for v in value]
-        else:
-            value = value.lower()
-
-    return value
-
-
-def _truncate(value, length):
-    if len(value) > length:
-        return f"{value[:length]}..."
+    if isinstance(value, str):
+        return value.lower()
 
     return value
 
 
 def truncate(value, length):
-    """Truncate one or multiple strings based on a given length.
+    """Truncate a string based on a given length.
 
-    :param value: A single string or a list of strings to truncate.
+    :param value: The string to truncate.
     :param length: The maximum length of the string.
-    :return: The truncated string(s) or ``None`` if the input was ``None`` as well.
+    :return: The truncated string or the original input if it was not a string.
     """
-    if value is not None:
-        if isinstance(value, list):
-            value = [_truncate(v, length) for v in value]
-        else:
-            value = _truncate(value, length)
+    if isinstance(value, str) and len(value) > length:
+        return f"{value[:length]}..."
 
     return value
 
 
-def recode_string(value, from_encoding="utf-8", to_encoding="utf-8"):
+def recode(value, from_encoding="utf-8", to_encoding="utf-8"):
     """Change the encoding of a string.
 
     :param value: The string value.
     :param from_encoding: (optional) The original encoding of the string.
     :param to_encoding: (optional) The target encoding of the string.
-    :return: A copy of the newly encoded string or the original value if the given value
-        was not a string or the recoding failed.
+    :return: The newly encoded string or the original input if it was not a string or
+        the recoding failed.
     """
     try:
         if isinstance(value, str):
@@ -109,13 +105,16 @@ def recode_string(value, from_encoding="utf-8", to_encoding="utf-8"):
 
 
 def clamp(value, min_value, max_value):
-    """Return a value clamped to the inclusive range of the given min and max values.
+    """Clamp a numeric value to the inclusive range of the given min and max values.
 
     :param min_value: The minumum value.
     :param max_value: The maximum value.
-    :return: The clamped or unmodified value.
+    :return: The clamped value or the original input if it was not a numeric value.
     """
-    return min(max(value, min_value), max_value)
+    if isinstance(value, (int, float)):
+        return min(max(value, min_value), max_value)
+
+    return value
 
 
 def none(value):
@@ -142,18 +141,40 @@ def empty_str(value):
     return value
 
 
-def to_primitive_type(value):
-    """Convert any non-primitive value to a string.
+def markdown_to_html(value):
+    """Render a markdown string as HTML.
 
-    The primitive types considered here are ``str``, ``int``, ``float``, ``bool``. A
-    ``None`` value will also be returned as is.
+    Note that manually entered HTML will be left intact, as it will be escaped
+    accordingly.
 
-    :param value: The value to convert.
-    :return: The string representation of the value or the unmodified value if it is a
-        primitive type or ``None``.
+    :param value: The string to render.
+    :return: The rendered string or the original input if it was not a string or could
+        not be rendered.
     """
-    if value is not None and not isinstance(value, (str, int, float, bool)):
-        value = str(value)
+    if isinstance(value, str):
+        md = MarkdownIt("js-default").use(texmath_plugin)
+
+        try:
+            value = md.render(value)
+        except:
+            pass
+
+    return value
+
+
+def strip_markdown(value):
+    """Strip a string of its markdown directives and normalize its whitespaces.
+
+    Note that not all directives may be stripped, since some may not be supported by the
+    markdown renderer used in :func:`markdown_to_html`.
+
+    :param value: The string to strip.
+    :return: The stripped string or the original input if it was not a string.
+    """
+    if isinstance(value, str):
+        value = markdown_to_html(value)
+        value = Markup(value).striptags()
+        return normalize(value)
 
     return value
 
@@ -161,9 +182,10 @@ def to_primitive_type(value):
 def parse_datetime_string(value):
     """Parse a datetime string.
 
-    :param value: The datetime string to parse.
+    :param value: The datetime string to parse in ISO 8601 format.
     :return: A timezone aware datetime object in UTC as specified in Python's
-        ``datetime`` module or ``None`` if the given string is not valid.
+        ``datetime`` module or ``None`` if the given string was not a valid datetime
+        string.
     """
     try:
         # Marshmallow's parsing is pretty robust, so we just make use of it here.
@@ -195,8 +217,8 @@ def parse_json_object(value):
     """Parse a JSON object string as a dictionary.
 
     :param value: The JSON object string to parse.
-    :return: The parsed dictionary or an empty dictionary if the given string is not
-        valid.
+    :return: The parsed dictionary or an empty dictionary if the given string was not a
+        valid JSON object.
     """
     try:
         value = json.loads(value)
@@ -204,39 +226,3 @@ def parse_json_object(value):
         return {}
 
     return value if isinstance(value, dict) else {}
-
-
-def markdown_to_html(value):
-    """Render a markdown string as HTML.
-
-    Note that manually entered HTML will be left intact, as it will be escaped
-    accordingly.
-
-    :param value: The string to render.
-    :return: The rendered string or ``None`` if the input was ``None`` as well.
-    """
-    if value is not None:
-        md = MarkdownIt("js-default").use(texmath_plugin)
-
-        try:
-            value = md.render(value)
-        except Exception as e:
-            current_app.logger.exception(e)
-
-    return value
-
-
-def strip_markdown(value):
-    """Strip a string of its markdown directives and normalize its whitespaces.
-
-    Note that not all directives may be stripped, since some may not be supported by the
-    markdown renderer used in :func:`markdown_to_html`.
-
-    :param value: The string to strip.
-    :return: The stripped string or ``None`` if the input was ``None`` as well.
-    """
-    if value is not None:
-        value = markdown_to_html(value)
-        value = Markup(value).striptags()
-
-    return normalize(value)

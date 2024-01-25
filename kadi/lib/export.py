@@ -236,7 +236,7 @@ class RDFGraph(Graph):
         super().__init__(*args, bind_namespaces="rdflib", **kwargs)
 
     def author_ref(self, user_data):
-        """Create an URI reference of an author.
+        """Create a URI reference of an author.
 
         :param user_data: The serialized data of the user, via :class:`.UserSchema`, to
             use as an author.

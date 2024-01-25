@@ -106,6 +106,8 @@ class APIBlueprint(Blueprint):
 
 bp = APIBlueprint("api", __name__, url_prefix="/api")
 
+# The API blueprint is exempt from CSRF (except when using the API through the session,
+# see the user loader in "lib/ext/login.py").
 csrf.exempt(bp)
 
 

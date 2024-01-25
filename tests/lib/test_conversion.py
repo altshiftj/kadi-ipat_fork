@@ -18,10 +18,11 @@ import pytest
 from kadi.lib.conversion import clamp
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
+from kadi.lib.conversion import normalize_uri
 from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.conversion import parse_json_object
-from kadi.lib.conversion import recode_string
+from kadi.lib.conversion import recode
 from kadi.lib.conversion import strip
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.conversion import truncate
@@ -32,7 +33,7 @@ from kadi.lib.conversion import truncate
     [
         (None, None),
         (" test ", "test"),
-        ([" test ", " foo  bar "], ["test", "foo  bar"]),
+        (" foo  bar ", "foo  bar"),
     ],
 )
 def test_strip(value, result):
@@ -45,11 +46,11 @@ def test_strip(value, result):
     [
         (None, None),
         (" foo  bar ", "foo bar"),
-        ([" test ", " foo  bar "], ["test", "foo bar"]),
+        (" foo  bar ", "foo bar"),
     ],
 )
 def test_normalize(value, result):
-    """Test if whitespaces in string are normalized correctly."""
+    """Test if whitespaces in strings are normalized correctly."""
     assert normalize(value) == result
 
 
@@ -57,8 +58,22 @@ def test_normalize(value, result):
     "value,result",
     [
         (None, None),
+        ("Example.Com", "Example.Com"),
+        ("HTTP://Example.Com", "http://example.com"),
+        ("HTTP://Example.Com/Path", "http://example.com/Path"),
+    ],
+)
+def test_normalize_uri(value, result):
+    """Test if URIs are normalized correctly."""
+    assert normalize_uri(value) == result
+
+
+@pytest.mark.parametrize(
+    "value,result",
+    [
+        (None, None),
         ("TEST ", "test "),
-        (["TEST ", "FOO BAR"], ["test ", "foo bar"]),
+        ("Foo Bar", "foo bar"),
     ],
 )
 def test_lower(value, result):
@@ -72,9 +87,9 @@ def test_lower(value, result):
         (None, 1, None),
         ("test", 0, "..."),
         ("test", 1, "t..."),
+        ("test", 3, "tes..."),
         ("test", 4, "test"),
         ("test", 5, "test"),
-        (["test", "foo bar"], 4, ["test", "foo ..."]),
     ],
 )
 def test_truncate(value, length, result):
@@ -90,9 +105,9 @@ def test_truncate(value, length, result):
         (b"\xc3\x83\xc2\xb6".decode(), "latin-1", "utf-8", b"\xc3\xb6"),
     ],
 )
-def test_recode_string(value, from_enc, to_enc, result):
+def test_recode(value, from_enc, to_enc, result):
     """Test if strings are recoded correctly."""
-    recoded_string = recode_string(value, from_encoding=from_enc, to_encoding=to_enc)
+    recoded_string = recode(value, from_encoding=from_enc, to_encoding=to_enc)
 
     if result is not None:
         assert recoded_string.encode() == result
@@ -104,6 +119,34 @@ def test_recode_string(value, from_enc, to_enc, result):
 def test_clamp(value, result):
     """Test if values are clamped correctly."""
     assert clamp(value, 1, 10) == result
+
+
+@pytest.mark.parametrize(
+    "value,result",
+    [
+        (None, None),
+        ("# a", "a"),
+        ("**a**", "a"),
+        ("*a*", "a"),
+        ("~~a~~", "a"),
+        ("`a`", "a"),
+        ("$a$", "a"),
+        ("1. a", "a"),
+        ("* a", "a"),
+        ("---", ""),
+        ("|a|b|\n|-|-|\n|1|2|", "a b 1 2"),
+        ('[text](https://example.com "title")', "text"),
+        ('![alt text](https://example.com "title")', ""),
+        # Currently not supported by the markdown renderer.
+        ("a^2^", "a^2^"),
+        ("a~2~", "a~2~"),
+        # Existing HTML should be left intact.
+        ("*<b>a</b>*", "<b>a</b>"),
+    ],
+)
+def test_strip_markdown(value, result):
+    """Test if markdown is stripped correctly from strings."""
+    assert strip_markdown(value) == result
 
 
 @pytest.mark.parametrize(
@@ -156,31 +199,3 @@ def test_parse_boolean_string(value, result):
 def test_parse_json_object(value, result):
     """Test if JSON object strings are parsed correctly."""
     assert parse_json_object(value) == result
-
-
-@pytest.mark.parametrize(
-    "value,result",
-    [
-        (None, None),
-        ("# a", "a"),
-        ("**a**", "a"),
-        ("*a*", "a"),
-        ("~~a~~", "a"),
-        ("`a`", "a"),
-        ("$a$", "a"),
-        ("1. a", "a"),
-        ("* a", "a"),
-        ("---", ""),
-        ("|a|b|\n|-|-|\n|1|2|", "a b 1 2"),
-        ('[text](https://example.com "title")', "text"),
-        ('![alt text](https://example.com "title")', ""),
-        # Currently not supported by the markdown renderer.
-        ("a^2^", "a^2^"),
-        ("a~2~", "a~2~"),
-        # Existing HTML should be left intact.
-        ("*<b>a</b>*", "<b>a</b>"),
-    ],
-)
-def test_strip_markdown(value, result):
-    """Test if markdown is stripped correctly from strings."""
-    assert strip_markdown(value) == result

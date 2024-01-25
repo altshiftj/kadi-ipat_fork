@@ -333,7 +333,6 @@ export default {
     beforeUnload(e) {
       if (this.uploadQueue.length > 0) {
         e.preventDefault();
-        (e || window.event).returnValue = '';
         return '';
       }
       return null;

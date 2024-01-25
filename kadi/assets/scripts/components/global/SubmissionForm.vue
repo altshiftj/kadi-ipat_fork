@@ -53,7 +53,6 @@ export default {
     beforeUnload(e) {
       if (this.unsavedChanges && !this.isSubmitted) {
         e.preventDefault();
-        (e || window.event).returnValue = '';
         return '';
       }
       return null;

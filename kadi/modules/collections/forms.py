@@ -232,7 +232,8 @@ class EditCollectionForm(BaseCollectionForm):
     submit_quit = SubmitField(_l("Save changes and quit"))
 
     def _check_template_permission(self, template):
-        # See ".core.update_collection" on why this special check is done here.
+        # See "modules.collections.core.update_collection" on why this special check is
+        # done here.
         return (
             has_permission(self.user, "read", "template", template.id)
             or self.collection.record_template == template

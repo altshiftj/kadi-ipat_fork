@@ -17,7 +17,6 @@ from sqlalchemy.dialects.postgresql import JSONB
 from .models import Revision
 from .utils import get_revision_columns
 from kadi.ext.db import db
-from kadi.lib.conversion import to_primitive_type
 from kadi.lib.db import acquire_lock
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.db import get_column_type
@@ -39,7 +38,7 @@ def _get_relationship_values(obj, relationship, attrs):
             values_dict = {}
 
             for attr in attrs:
-                values_dict[attr] = to_primitive_type(getattr(relationship_obj, attr))
+                values_dict[attr] = getattr(relationship_obj, attr)
 
             values.append(values_dict)
 
@@ -50,7 +49,7 @@ def _get_relationship_values(obj, relationship, attrs):
             values = {}
 
             for attr in attrs:
-                values[attr] = to_primitive_type(getattr(relationship_obj, attr))
+                values[attr] = getattr(relationship_obj, attr)
         else:
             return None
 
@@ -113,6 +112,7 @@ def create_revision(obj, user=None):
 
     for relationship, attrs in relationships:
         values = _get_relationship_values(obj, relationship, attrs)
+
         # The normal None value will be represented as a JSON null value otherwise.
         if values is None:
             values = null()
@@ -221,10 +221,10 @@ def setup_revisions():
             class Meta:
                 revision = ["bar", "baz[foo, bar]"]
 
-    The columns can either be simple columns, like the first value in the list, or
-    relationships like the second value. For the latter, all columns of the relationship
-    that should be included in the revision need to be specified in square brackets,
-    separated by commas.
+    The columns can either be regular columns, like the first value in the list, or
+    relationships like the second value. For the latter, all regular columns of the
+    relationship that should be included in the revision need to be specified in square
+    brackets, separated by commas.
 
     For each model, a new model class for the revisions will be created automatically,
     linked to the original model class and to :class:`.Revision`. The class of the

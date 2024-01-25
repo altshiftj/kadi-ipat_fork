@@ -267,7 +267,7 @@ In order to retrieve the client ID and client secret to configure an OIDC provid
 such an integration as well as the configuration values that need to be provided depend
 on the respective provider. The most important settings usually include:
 
-* **Redirect URI:** Specifying an URI that a provider can redirect to after users
+* **Redirect URI:** Specifying a URI that a provider can redirect to after users
   authenticate is a required part of the OIDC/OAuth2 flow. For |kadi|, this URI needs to
   be of the form ``https://<base_url>/oidc/authorize/<provider_name>``. The
   ``<base_url>`` is the base URL of the |kadi| instance, while the ``<provider_name>``

@@ -262,7 +262,6 @@ export default {
     beforeUnload(e) {
       if (this.unsavedChanges_) {
         e.preventDefault();
-        (e || window.event).returnValue = '';
         return '';
       }
       return null;

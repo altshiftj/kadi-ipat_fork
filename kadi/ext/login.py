@@ -61,7 +61,8 @@ login = KadiLoginManager()
 
 @login.user_loader
 def _load_user_from_session(user_id):
-    # Also use CSRF protection (if enabled) when using the API through the session.
+    # Also use CSRF protection (if enabled) when using the API through the session, as
+    # the API blueprint is otherwise exempt from it.
     if is_api_request() and current_app.config["WTF_CSRF_ENABLED"]:
         csrf.protect()
 

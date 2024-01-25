@@ -34,6 +34,7 @@ from kadi.lib.api.models import PersonalToken
 from kadi.lib.api.utils import get_access_token_scopes
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import normalize
+from kadi.lib.conversion import normalize_uri
 from kadi.lib.conversion import strip
 from kadi.lib.forms import BaseConfigForm
 from kadi.lib.forms import BooleanField
@@ -342,7 +343,7 @@ class RedirectURIsField(LFTextAreaField):
             error_msg = _("One or more redirect URIs are invalid.")
 
             for uri in self.data.split("\n"):
-                uri = uri.strip()
+                uri = normalize_uri(uri.strip())
 
                 if not uri:
                     continue
@@ -388,7 +389,7 @@ class BaseApplicationForm(KadiForm):
 
     client_uri = StringField(
         _l("Website URL"),
-        filters=[strip],
+        filters=[strip, normalize_uri],
         validators=[DataRequired(), Length(max=2048), URL()],
         description=_l("The URL of the application (displayed to users)."),
     )
