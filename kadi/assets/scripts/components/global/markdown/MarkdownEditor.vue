@@ -803,8 +803,9 @@ export default {
     },
 
     selectLink(file) {
-      const link = `[${file.text}](${file.view_endpoint})`;
-      this.insertText(link);
+      // Only use the path to stay domain-independent.
+      const href = new URL(file.view_endpoint).pathname;
+      this.insertText(`[${file.text}](${href})`);
     },
 
     insertImage() {
@@ -821,8 +822,9 @@ export default {
     },
 
     selectImage(file) {
-      const imageText = `![${file.text}](${file.preview_endpoint})`;
-      this.insertText(imageText);
+      // Only use the path to stay domain-independent.
+      const href = new URL(file.preview_endpoint).pathname;
+      this.insertText(`![${file.text}](${href})`);
     },
 
     getCheckpointData() {

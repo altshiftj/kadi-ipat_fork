@@ -1,5 +1,14 @@
 # Release history
 
+## 0.46.0 (Unreleased)
+
+**Changes**
+
+* The generation of identifiers has been improved to better deal with various
+  special characters by attempting to remove diacritics.
+* Files and images linked via the Markdown editor now only use their path by
+  default to stay domain-independent.
+
 ## 0.45.0 (2024-01-24)
 
 **Additions**
