@@ -9,6 +9,11 @@
 * Files and images linked via the Markdown editor now only use their path by
   default to stay domain-independent.
 
+**Fixes**
+
+* Fixed the simple mode of the generic record metadata editor always being
+  enabled by default.
+
 ## 0.45.0 (2024-01-24)
 
 **Additions**

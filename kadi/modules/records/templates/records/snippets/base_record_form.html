@@ -63,7 +63,7 @@
               {% endif %}
               :field="{{ form.extras }}"
               :edit-extra-keys="kadi.context.edit_extra_keys"
-              :editing-mode="{{ bool(current_user.get_config(const.USER_CONFIG_EXTRAS_EDITING_MODE))
+              :editing-mode="{{ (current_user.get_config(const.USER_CONFIG_EXTRAS_EDITING_MODE) or None)
                                 | tojson_escaped }}"
               data-tour="metadata-extras">
 </extras-field>
