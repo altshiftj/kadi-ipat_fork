@@ -77,7 +77,7 @@ from kadi.modules.accounts.providers.core import get_auth_provider
 from kadi.modules.accounts.providers.core import init_auth_providers
 from kadi.modules.accounts.tasks import _merge_users_task
 from kadi.modules.accounts.utils import json_user
-from kadi.modules.main.tasks import _clean_resources_task
+from kadi.modules.main.tasks import _periodic_cleanup_task
 from kadi.modules.records.tasks import _merge_chunks_task
 from kadi.modules.records.tasks import _purge_record_task
 from kadi.modules.workflows.models import Workflow  # pylint: disable=unused-import
@@ -356,9 +356,9 @@ def _init_celery(app):
     # Manually register all tasks.
     for task in [
         _apply_role_rules_task,
-        _clean_resources_task,
         _merge_chunks_task,
         _merge_users_task,
+        _periodic_cleanup_task,
         _publish_resource_task,
         _purge_record_task,
         _send_mail_task,

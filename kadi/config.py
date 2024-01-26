@@ -39,8 +39,8 @@ class BaseConfig:
     ##########
 
     CELERY_BEAT_SCHEDULE = {
-        "clean-resources-periodically": {
-            "task": const.TASK_CLEAN_RESOURCES,
+        "periodic-cleanup": {
+            "task": const.TASK_PERIODIC_CLEANUP,
             "schedule": crontab(minute="*/60"),
         },
     }
