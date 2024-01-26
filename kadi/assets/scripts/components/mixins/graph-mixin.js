@@ -463,8 +463,8 @@ export default {
           }
         });
 
-      const nodesGroup = this.nodesContainer
-        .selectAll(`.${this.prefixes.node}-${this.suffix}`)
+      const nodesSelection = this.nodesContainer.selectAll(`.${this.prefixes.node}-${this.suffix}`);
+      const nodesGroup = nodesSelection
         .data(this.nodes, (d) => d.id)
         .enter()
         .append('g')
@@ -656,6 +656,11 @@ export default {
         .attr('cursor', 'default')
         .append('title')
         .text((d) => d.type_full);
+
+      // Order collection nodes above record nodes.
+      nodesSelection
+        .filter((d) => d._type === this.types.collection)
+        .raise();
     },
 
     drawLinks() {
@@ -671,8 +676,8 @@ export default {
         }
       };
 
-      const linksGroup = this.linksContainer
-        .selectAll(`.${this.prefixes.link}-${this.suffix}`)
+      const linksSelection = this.linksContainer.selectAll(`.${this.prefixes.link}-${this.suffix}`);
+      const linksGroup = linksSelection
         .data(this.links, (d) => d.id)
         .enter()
         .append('g')
@@ -714,6 +719,11 @@ export default {
         })
         .append('title')
         .text((d) => d.name_full);
+
+      // Order record links above collection links.
+      linksSelection
+        .filter((d) => d.source._type === this.types.record)
+        .raise();
     },
 
     drawLegend() {
