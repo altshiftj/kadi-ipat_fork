@@ -37,8 +37,9 @@ repos:
       - id: reorder-python-imports
         args:
           - "--py38-plus"
+        exclude: ^kadi/migrations/
   - repo: https://github.com/psf/black-pre-commit-mirror
-    rev: 23.12.1
+    rev: 24.1.1
     hooks:
       - id: black
   - repo: https://github.com/pre-commit/mirrors-eslint

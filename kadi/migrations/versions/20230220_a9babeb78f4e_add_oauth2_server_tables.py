@@ -3,8 +3,8 @@
 Revision ID: a9babeb78f4e
 Revises: 099c37f9e47c
 Create Date: 2023-02-20 10:49:10.132934
-
 """
+
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql

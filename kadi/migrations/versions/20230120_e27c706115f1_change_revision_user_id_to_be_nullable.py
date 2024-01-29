@@ -3,8 +3,8 @@
 Revision ID: e27c706115f1
 Revises: 0809e253ab7e
 Create Date: 2023-01-20 15:59:06.945001
-
 """
+
 import sqlalchemy as sa
 from alembic import op
 
