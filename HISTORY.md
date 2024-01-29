@@ -1,5 +1,13 @@
 # Release history
 
+## 0.46.0 (Unreleased)
+
+**Changes**
+
+* Images loaded via Kadi and rendered via Markdown input are now loaded
+  correctly irrespective of their domain. This is to ensure that existing image
+  sources using the full URL still work even after a domain change.
+
 ## 0.45.1 (2024-01-29)
 
 **Changes**
@@ -25,7 +33,7 @@
 
 **Changes**
 
-* Removed the ``UPLOAD_CHUNKED_BOUNDARY`` configuration item, which now always
+* Removed the `UPLOAD_CHUNKED_BOUNDARY` configuration item, which now always
   uses a fixed size instead.
 * Changed the way checksums are calculated for chunked uploads. As a result,
   checksums for the whole upload data cannot be provided anymore when

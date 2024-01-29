@@ -41,12 +41,6 @@ export default {
     render() {
       this.result = this.renderer.render(this.input);
     },
-    renderToken(token, attrs = [], closingTag = '>') {
-      let result = `<${token.tag}`;
-      const tokenAttrs = token.attrs === null ? [] : token.attrs;
-      [...tokenAttrs, ...attrs].forEach((attr) => result += ` ${attr[0]}="${attr[1]}"`);
-      return result + closingTag;
-    },
   },
   mounted() {
     this.renderer = markdownit()
@@ -55,26 +49,50 @@ export default {
       .use(markdownitTexmath, {outerSpace: true, katexOptions: {output: 'html', maxSize: 10, maxExpand: 100}});
 
     // Customize some of the rendering rules.
-    this.renderer.renderer.rules.heading_open = (tokens, idx) => {
+    this.renderer.renderer.rules.heading_open = (tokens, idx, options, env, self) => {
+      const token = tokens[idx];
       const sizes = [1.7, 1.5, 1.4, 1.3, 1.2, 1.1];
-      const level = tokens[idx].markup.length - 1;
-      return this.renderToken(tokens[idx], [['class', 'font-weight-bold'], ['style', `font-size: ${sizes[level]}rem`]]);
+      const level = token.markup.length - 1;
+
+      token.attrSet('class', 'font-weight-bold');
+      token.attrSet('style', `font-size: ${sizes[level]}rem`);
+
+      return self.renderToken(tokens, idx, options);
     };
-    this.renderer.renderer.rules.image = (tokens, idx) => {
-      return this.renderToken(tokens[idx], [['style', 'max-width: 33%']], '/>');
+
+    this.renderer.renderer.rules.link_open = (tokens, idx, options, env, self) => {
+      const token = tokens[idx];
+
+      token.attrSet('target', '_blank');
+      token.attrSet('rel', 'noopener noreferrer');
+      token.attrSet('style', 'color: inherit; text-decoration: underline');
+
+      return self.renderToken(tokens, idx, options);
     };
-    this.renderer.renderer.rules.link_open = (tokens, idx) => {
-      return this.renderToken(tokens[idx], [
-        ['target', '_blank'],
-        ['rel', 'noopener noreferrer'],
-        ['style', 'color: inherit; text-decoration: underline'],
-      ]);
+
+    this.renderer.renderer.rules.table_open = (tokens, idx, options, env, self) => {
+      const token = tokens[idx];
+
+      token.attrSet('class', 'table table-sm table-bordered table-hover');
+      token.attrSet('style', 'color: inherit');
+
+      return self.renderToken(tokens, idx, options);
     };
-    this.renderer.renderer.rules.table_open = (tokens, idx) => {
-      return this.renderToken(tokens[idx], [
-        ['class', 'table table-sm table-bordered table-hover'],
-        ['style', 'color: inherit'],
-      ]);
+
+    const imageRenderer = this.renderer.renderer.rules.image;
+
+    this.renderer.renderer.rules.image = (tokens, idx, options, env, self) => {
+      const token = tokens[idx];
+      const src = token.attrGet('src') || '';
+
+      // For images loaded via Kadi, we only use the path of the image source to stay domain-independent, which also
+      // ensures that even full URLs with an incorrect domain work correctly.
+      if (src.includes('/api/records')) {
+        token.attrSet('src', new URL(src).pathname);
+      }
+      token.attrSet('style', 'max-width: 33%');
+
+      return imageRenderer(tokens, idx, options, env, self);
     };
 
     this.render();
