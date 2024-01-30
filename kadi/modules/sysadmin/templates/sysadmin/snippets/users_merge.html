@@ -25,7 +25,7 @@
   </div>
 </div>
 <hr>
-<submission-form @submit="mergeUsers">
+<submission-form @submit="mergeUsers" ref="merge">
   {{ render_csrf() }}
 
   <dynamic-select-field endpoint="{{ url_for('api.select_users') }}"

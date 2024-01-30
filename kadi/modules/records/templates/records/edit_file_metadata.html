@@ -22,6 +22,8 @@
 {% endblock %}
 
 {% block content %}
+  <confirm-dialog ref="dialog"></confirm-dialog>
+
   {% snippet "records/snippets/back_to_record.html", record=record, file=file, tab="files" %}
 
   <div class="card">
@@ -54,8 +56,10 @@
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
       methods: {
-        deleteFile() {
-          if (window.confirm('{{ _("Are you sure you want to delete this file?") }}')) {
+        async deleteFile() {
+          const input = await this.$refs.dialog.open('{{ _("Are you sure you want to delete this file?") }}');
+
+          if (input.status) {
             this.$refs.delete.submit();
           }
         },

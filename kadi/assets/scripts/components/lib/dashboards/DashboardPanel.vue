@@ -13,46 +13,49 @@
    - limitations under the License. -->
 
 <template>
-  <grid-item class="d-flex flex-column"
-             :key="panel.i"
-             :x="panel.x"
-             :y="panel.y"
-             :w="panel.w"
-             :h="panel.h"
-             :i="panel.i"
-             :is-draggable="editable"
-             :is-resizable="editable"
-             @resize="() => isResizing = true"
-             @resized="() => isResizing = false">
+  <div>
+    <confirm-dialog ref="dialog"></confirm-dialog>
+    <grid-item class="d-flex flex-column"
+               :key="panel.i"
+               :x="panel.x"
+               :y="panel.y"
+               :w="panel.w"
+               :h="panel.h"
+               :i="panel.i"
+               :is-draggable="editable"
+               :is-resizable="editable"
+               @resize="() => isResizing = true"
+               @resized="() => isResizing = false">
 
-    <div class="d-flex justify-content-between">
-      <div class="flex-grow-1">
-        <div class="h5 mb-0 font-weight-bold">
-          {{ panel.title }}
+      <div class="d-flex justify-content-between">
+        <div class="flex-grow-1">
+          <div class="h5 mb-0 font-weight-bold">
+            {{ panel.title }}
+          </div>
+          <div class="text-muted" v-if="panel.subtitle">
+            {{ panel.subtitle }}
+          </div>
         </div>
-        <div class="text-muted" v-if="panel.subtitle">
-          {{ panel.subtitle }}
+        <div v-if="editable" class="flex-shrink-0">
+          <span class="dashboard-panel-action"
+                @click="$emit('show-panel-settings', panel)">
+            <i class="fa-solid fa-gear"></i>
+          </span>
+          <span class="dashboard-panel-action ml-2" @click="removePanel">
+            <i class="fa-solid fa-xmark"></i>
+          </span>
         </div>
       </div>
-      <div v-if="editable" class="flex-shrink-0">
-        <span class="dashboard-panel-action"
-              @click="$emit('show-panel-settings', panel)">
-          <i class="fa-solid fa-gear"></i>
-        </span>
-        <span class="dashboard-panel-action ml-2" @click="removePanel">
-          <i class="fa-solid fa-xmark"></i>
-        </span>
+
+      <div v-if="panel.viewComponent" class="w-100 h-100 overflow-hidden">
+        <component :is="panel.viewComponent" :settings="panel.settings"></component>
       </div>
-    </div>
 
-    <div v-if="panel.viewComponent" class="w-100 h-100 overflow-hidden">
-      <component :is="panel.viewComponent" :settings="panel.settings"></component>
-    </div>
-
-    <div class="info user-select-none" v-if="isResizing">
-      {{ panel.w }}x{{ panel.h }}
-    </div>
-  </grid-item>
+      <div class="info user-select-none" v-if="isResizing">
+        {{ panel.w }}x{{ panel.h }}
+      </div>
+    </grid-item>
+  </div>
 </template>
 
 <style lang="scss" scoped>
@@ -106,8 +109,10 @@ export default {
     panel: Object,
   },
   methods: {
-    removePanel() {
-      if (window.confirm($t('Are you sure you want to remove this panel?'))) {
+    async removePanel() {
+      const input = await this.$refs.dialog.open($t('Are you sure you want to remove this panel?'));
+
+      if (input.status) {
         this.$emit('remove-panel', this.panel);
       }
     },

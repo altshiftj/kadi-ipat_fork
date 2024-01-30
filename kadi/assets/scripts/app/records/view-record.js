@@ -75,8 +75,10 @@ kadi.base.newVue({
         kadi.utils.replaceState(url);
       }
     },
-    deleteFile(file) {
-      if (!window.confirm($t('Are you sure you want to delete this file?'))) {
+    async deleteFile(file) {
+      const input = await this.$refs.dialog.open($t('Are you sure you want to delete this file?'));
+
+      if (!input.status) {
         return;
       }
 

@@ -23,6 +23,8 @@
 {% endblock %}
 
 {% block content %}
+  <confirm-dialog ref="dialog"></confirm-dialog>
+
   {% snippet "collections/snippets/back_to_collection.html", collection=collection, tab="overview" %}
 
   <submission-form>
@@ -69,8 +71,11 @@
         };
       },
       methods: {
-        deleteResource() {
-          if (window.confirm('{{ _("Are you sure you want to move this collection to the trash?") }}')) {
+        async deleteResource() {
+          const msg = '{{ _("Are you sure you want to move this collection to the trash?") }}';
+          const input = await this.$refs.dialog.open(msg);
+
+          if (input.status) {
             this.$refs.delete.submit();
           }
         },

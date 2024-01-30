@@ -20,6 +20,7 @@
 {% endblock %}
 
 {% block content %}
+  <confirm-dialog ref="dialog"></confirm-dialog>
   <div class="card">
     {% include "sysadmin/snippets/menu.html" %}
 
@@ -80,19 +81,19 @@
             .catch((error) => kadi.base.flashDanger('{{ _("Error updating user.") }}', {request: error.request}))
             .finally(() => user.disabled = false);
         },
-        deleteUser(user) {
+        async deleteUser(user) {
           // We use i18next here so we can include the username in the translation, but we need to work around Jinja's
           // interpolation and ESLint.
           /* eslint-disable max-len *//* {% raw %} */
-          const promptMsg = $t(
+          const msg = $t(
             'Are you sure you want to delete the user "{{username}}" and their created resources? Please enter the username to confirm:',
             {username: user.identity.username},
           );
           /* eslint-enable max-len *//* {% endraw %} */
 
-          const input = prompt(promptMsg, '');
+          const input = await this.$refs.dialog.open(msg, true);
 
-          if (input !== user.identity.username) {
+          if (!input.status || input.prompt.trim() !== user.identity.username) {
             return;
           }
 
@@ -108,9 +109,14 @@
               user.disabled = false;
             });
         },
-        mergeUsers(e) {
-          if (!confirm($t('Are you sure you want to merge these users? Note that this operation cannot be undone.'))) {
-            e.preventDefault();
+        async mergeUsers(e) {
+          e.preventDefault();
+
+          const msg = $t('Are you sure you want to merge these users? Note that this operation cannot be undone.');
+          const input = await this.$refs.dialog.open(msg);
+
+          if (input.status) {
+            this.$refs.merge.submit();
           }
         },
       },

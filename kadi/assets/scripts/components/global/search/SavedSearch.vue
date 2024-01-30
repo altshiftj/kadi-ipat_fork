@@ -13,73 +13,79 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card bg-light">
-    <div class="card-header py-2" v-if="currentSearch">
-      <div class="form-row align-items-center" v-if="!editing">
-        <div class="col-8">
-          <tooltip-item class="mr-1" :title="$t('Unsaved changes')" v-if="unsavedChanges">
-            <i class="fa-solid fa-triangle-exclamation"></i>
-          </tooltip-item>
-          {{ $t('Current search:') }}
-          <strong>{{ currentSearch.name }}</strong>
+  <div>
+    <confirm-dialog ref="dialog"></confirm-dialog>
+    <div class="card bg-light">
+      <div class="card-header py-2" v-if="currentSearch">
+        <div class="form-row align-items-center" v-if="!editing">
+          <div class="col-8">
+            <tooltip-item class="mr-1" :title="$t('Unsaved changes')" v-if="unsavedChanges">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </tooltip-item>
+            {{ $t('Current search:') }}
+            <strong>{{ currentSearch.name }}</strong>
+          </div>
+          <div class="col-4 d-flex justify-content-end">
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn btn-light fixed-btn" :title="$t('Edit search')" @click="startEditing">
+                <i class="fa-solid fa-pencil"></i>
+              </button>
+              <button type="button" class="btn btn-danger fixed-btn" :title="$t('Remove search')" @click="removeSearch">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
         </div>
-        <div class="col-4 d-flex justify-content-end">
-          <div class="btn-group btn-group-sm">
-            <button type="button" class="btn btn-light fixed-btn" :title="$t('Edit search')" @click="startEditing">
-              <i class="fa-solid fa-pencil"></i>
+        <div class="input-group input-group-sm" v-else>
+          <input class="form-control" v-model.trim="editSearchName">
+          <div class="input-group-append">
+            <button type="button" class="btn btn-light fixed-btn" :title="$t('Cancel')" @click="finishEditing">
+              <i class="fa-solid fa-xmark"></i>
             </button>
-            <button type="button" class="btn btn-danger fixed-btn" :title="$t('Remove search')" @click="removeSearch">
-              <i class="fa-solid fa-trash"></i>
+            <button type="button"
+                    class="btn btn-light fixed-btn"
+                    :title="$t('Save')"
+                    :disabled="!editSearchName"
+                    @click="editSearch">
+              <i class="fa-solid fa-check"></i>
             </button>
           </div>
         </div>
       </div>
-      <div class="input-group input-group-sm" v-else>
-        <input class="form-control" v-model.trim="editSearchName">
-        <div class="input-group-append">
-          <button type="button" class="btn btn-light fixed-btn" :title="$t('Cancel')" @click="finishEditing">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-          <button type="button"
-                  class="btn btn-light fixed-btn"
-                  :title="$t('Save')"
-                  :disabled="!editSearchName"
-                  @click="editSearch">
-            <i class="fa-solid fa-check"></i>
-          </button>
+      <div class="card-body py-3">
+        <div class="form-row" v-if="!saving">
+          <div class="col-9">
+            <dynamic-selection container-classes="select2-single-sm"
+                               :endpoint="selectEndpoint"
+                               :request-params="{object: objectType}"
+                               :placeholder="$t('Select a saved search')"
+                               :reset-on-select="true"
+                               @select="loadSearch($event.id)">
+            </dynamic-selection>
+          </div>
+          <div class="col-3">
+            <button type="button"
+                    class="btn btn-sm btn-block btn-light"
+                    :title="$t('New search')"
+                    @click="saving = true">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
         </div>
-      </div>
-    </div>
-    <div class="card-body py-3">
-      <div class="form-row" v-if="!saving">
-        <div class="col-9">
-          <dynamic-selection container-classes="select2-single-sm"
-                             :endpoint="selectEndpoint"
-                             :request-params="{object: objectType}"
-                             :placeholder="$t('Select a saved search')"
-                             :reset-on-select="true"
-                             @select="loadSearch($event.id)">
-          </dynamic-selection>
-        </div>
-        <div class="col-3">
-          <button type="button" class="btn btn-sm btn-block btn-light" :title="$t('New search')" @click="saving = true">
-            <i class="fa-solid fa-plus"></i>
-          </button>
-        </div>
-      </div>
-      <div class="input-group input-group-sm" v-else>
-        <input class="form-control" :placeholder="$t('Name')" v-model.trim="newSearchName">
-        <div class="input-group-append">
-          <button type="button" class="btn btn-light fixed-btn" :title="$t('Cancel')" @click="finishSaving">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-          <button type="button"
-                  class="btn btn-light fixed-btn"
-                  :title="$t('Save')"
-                  :disabled="!newSearchName"
-                  @click="saveSearch">
-            <i class="fa-solid fa-check"></i>
-          </button>
+        <div class="input-group input-group-sm" v-else>
+          <input class="form-control" :placeholder="$t('Name')" v-model.trim="newSearchName">
+          <div class="input-group-append">
+            <button type="button" class="btn btn-light fixed-btn" :title="$t('Cancel')" @click="finishSaving">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+            <button type="button"
+                    class="btn btn-light fixed-btn"
+                    :title="$t('Save')"
+                    :disabled="!newSearchName"
+                    @click="saveSearch">
+              <i class="fa-solid fa-check"></i>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -205,8 +211,10 @@ export default {
         .catch((error) => kadi.base.flashDanger($t('Error updating search.'), {request: error.request}))
         .finally(() => this.finishEditing());
     },
-    removeSearch() {
-      if (!window.confirm($t('Are you sure you want to remove this search?'))) {
+    async removeSearch() {
+      const input = await this.$refs.dialog.open($t('Are you sure you want to remove this search?'));
+
+      if (!input.status) {
         return;
       }
 

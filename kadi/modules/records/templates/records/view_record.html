@@ -20,6 +20,7 @@
 {% endblock %}
 
 {% block content %}
+  <confirm-dialog ref="dialog"></confirm-dialog>
   <div class="card" data-tour="record">
     <nav-tabs :tabs="['overview', 'files', 'links', 'permissions', 'revisions'
                       {% if config['EXPERIMENTAL_FEATURES'] %}, 'dashboard'{% endif %}]"

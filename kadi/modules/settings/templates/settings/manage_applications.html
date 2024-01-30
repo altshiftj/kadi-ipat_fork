@@ -20,6 +20,7 @@
 {% endblock %}
 
 {% block content %}
+  <confirm-dialog ref="dialog"></confirm-dialog>
   <div class="card">
     {% include "settings/snippets/menu.html" %}
 
@@ -44,8 +45,11 @@
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
       methods: {
-        revokeAccess(application) {
-          if (!window.confirm('{{ _("Are you sure you want to revoke access of this application?") }}')) {
+        async revokeAccess(application) {
+          const msg = '{{ _("Are you sure you want to revoke access of this application?") }}';
+          const input = await this.$refs.dialog.open(msg);
+
+          if (!input.status) {
             return;
           }
 

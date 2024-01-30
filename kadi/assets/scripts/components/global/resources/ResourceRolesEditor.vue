@@ -13,62 +13,65 @@
    - limitations under the License. -->
 
 <template>
-  <dynamic-pagination :endpoint="endpoint"
-                      :placeholder="placeholder"
-                      :per-page="perPage"
-                      :enable-filter="enableFilter"
-                      ref="pagination">
-    <template #default="props">
-      <p>
-        <strong>{{ title }}</strong>
-        <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
-      </p>
-      <ul class="list-group">
-        <li class="list-group-item py-1"
-            v-for="subject in props.items"
-            :key="subject.user ? subject.user.id : subject.group.id">
-          <div class="row align-items-center">
-            <div class="col-md-7 mb-2 mb-md-0" v-if="subject.user">
-              <identity-popover :user="subject.user"></identity-popover>
-              <br>
-              <small>@{{ subject.user.identity.username }}</small>
-            </div>
-            <div class="col-md-7 mb-2 mb-md-0" v-if="subject.group">
-              <a :is="subject.group._links ? 'a' : 'div'"
-                 :href="subject.group._links ? subject.group._links.view : ''"
-                 :class="{'text-muted': !subject.group._links}">
-                <basic-resource-info :resource="subject.group" :show-description="false"></basic-resource-info>
-              </a>
-            </div>
-            <div class="col-md-4 mb-2 mb-md-0">
-              <div class="input-group input-group-sm">
-                <div class="input-group-prepend">
-                  <span class="input-group-text">{{ $t('Role') }}</span>
+  <div>
+    <confirm-dialog ref="dialog"></confirm-dialog>
+    <dynamic-pagination :endpoint="endpoint"
+                        :placeholder="placeholder"
+                        :per-page="perPage"
+                        :enable-filter="enableFilter"
+                        ref="pagination">
+      <template #default="props">
+        <p>
+          <strong>{{ title }}</strong>
+          <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
+        </p>
+        <ul class="list-group">
+          <li class="list-group-item py-1"
+              v-for="subject in props.items"
+              :key="subject.user ? subject.user.id : subject.group.id">
+            <div class="row align-items-center">
+              <div class="col-md-7 mb-2 mb-md-0" v-if="subject.user">
+                <identity-popover :user="subject.user"></identity-popover>
+                <br>
+                <small>@{{ subject.user.identity.username }}</small>
+              </div>
+              <div class="col-md-7 mb-2 mb-md-0" v-if="subject.group">
+                <a :is="subject.group._links ? 'a' : 'div'"
+                   :href="subject.group._links ? subject.group._links.view : ''"
+                   :class="{'text-muted': !subject.group._links}">
+                  <basic-resource-info :resource="subject.group" :show-description="false"></basic-resource-info>
+                </a>
+              </div>
+              <div class="col-md-4 mb-2 mb-md-0">
+                <div class="input-group input-group-sm">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text">{{ $t('Role') }}</span>
+                  </div>
+                  <select class="custom-select"
+                          v-model="subject.role.name"
+                          :disabled="subject.disabled"
+                          @change="changeRole(subject)">
+                    <option v-for="role in roles" :key="role.name" :value="role.name">
+                      {{ kadi.utils.capitalize(role.name) }}
+                    </option>
+                  </select>
                 </div>
-                <select class="custom-select"
-                        v-model="subject.role.name"
+              </div>
+              <div class="col-md-1 mb-2 mb-lg-0 d-md-flex justify-content-end">
+                <button type="button"
+                        class="btn btn-sm btn-danger"
+                        :title="$t('Remove role')"
                         :disabled="subject.disabled"
-                        @change="changeRole(subject)">
-                  <option v-for="role in roles" :key="role.name" :value="role.name">
-                    {{ kadi.utils.capitalize(role.name) }}
-                  </option>
-                </select>
+                        @click="removeRole(subject)">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
               </div>
             </div>
-            <div class="col-md-1 mb-2 mb-lg-0 d-md-flex justify-content-end">
-              <button type="button"
-                      class="btn btn-sm btn-danger"
-                      :title="$t('Remove role')"
-                      :disabled="subject.disabled"
-                      @click="removeRole(subject)">
-                <i class="fa-solid fa-trash"></i>
-              </button>
-            </div>
-          </div>
-        </li>
-      </ul>
-    </template>
-  </dynamic-pagination>
+          </li>
+        </ul>
+      </template>
+    </dynamic-pagination>
+  </div>
 </template>
 
 <script>
@@ -96,8 +99,10 @@ export default {
         .catch((error) => kadi.base.flashDanger($t('Error changing role.'), {request: error.request}))
         .finally(() => subject.disabled = false);
     },
-    removeRole(subject) {
-      if (!window.confirm($t('Are you sure you want to remove this role?'))) {
+    async removeRole(subject) {
+      const input = await this.$refs.dialog.open($t('Are you sure you want to remove this role?'));
+
+      if (!input.status) {
         return;
       }
 

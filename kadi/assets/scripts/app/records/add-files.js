@@ -16,7 +16,6 @@ import {Upload, UploadProvider} from 'scripts/lib/uploads.js';
 import CanvasPainter from 'scripts/components/lib/CanvasPainter.vue';
 import TextEditor from 'scripts/components/lib/TextEditor.vue';
 import UploadManager from 'scripts/components/lib/uploads/UploadManager.vue';
-import UploadModal from 'scripts/components/lib/uploads/UploadModal.vue';
 import WorkflowEditor from 'scripts/components/lib/workflows/WorkflowEditor.vue';
 
 kadi.base.newVue({
@@ -24,7 +23,6 @@ kadi.base.newVue({
     CanvasPainter,
     TextEditor,
     UploadManager,
-    UploadModal,
     WorkflowEditor,
   },
   data() {
@@ -65,7 +63,12 @@ kadi.base.newVue({
       return !fileMeta.unsavedChanges || fileMeta.uploading || !fileMeta.filename || fileMeta.filename.length > 256;
     },
     async onUploadReplace(upload) {
-      const input = await this.$refs.modal.open(upload.name);
+      const msg = $t(
+        'A file with the name "{{filename}}" already exists in the current record. Do you want to replace it?',
+        {filename: upload.name},
+      );
+
+      const input = await this.$refs.dialog.open(msg);
       return input.status;
     },
     onUploadSuccess(upload, file) {
@@ -86,12 +89,16 @@ kadi.base.newVue({
 
       if (replaceFile) {
         const response = await axios.get(currentFile._links.self);
-        // eslint-disable-next-line max-len
-        const msg = $t('The content of the file you are currently editing changed since loading it. Do you still want to replace it?');
 
         // Check if the content of the current file has changed since last (up)loading it by comparing the checksums.
-        if ((currentFile.checksum !== response.data.checksum) && !window.confirm(msg)) {
-          return;
+        if (currentFile.checksum !== response.data.checksum) {
+          // eslint-disable-next-line max-len
+          const msg = $t('The content of the file you are currently editing changed since loading it. Do you still want to replace it?');
+          const input = await this.$refs.dialog.open(msg);
+
+          if (!input.status) {
+            return;
+          }
         }
       }
 

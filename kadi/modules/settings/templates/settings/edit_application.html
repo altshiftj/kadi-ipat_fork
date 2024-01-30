@@ -30,6 +30,7 @@
 {% endblock %}
 
 {% block content %}
+  <confirm-dialog ref="dialog"></confirm-dialog>
   <div class="card bg-light mb-4">
     <div class="card-body py-2">
       <a href="{{ url_for('settings.manage_applications', tab="manage") }}">
@@ -76,8 +77,10 @@
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
       methods: {
-        deleteApplication() {
-          if (window.confirm('{{ _("Are you sure you want to delete this application?") }}')) {
+        async deleteApplication() {
+          const input = await this.$refs.dialog.open('{{ _("Are you sure you want to delete this application?") }}');
+
+          if (input.status) {
             this.$refs.delete.submit();
           }
         },

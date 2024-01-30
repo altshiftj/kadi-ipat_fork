@@ -14,7 +14,7 @@
 
 <template>
   <div>
-    <upload-modal :show-checkbox="false" ref="modal"></upload-modal>
+    <confirm-dialog ref="dialog"></confirm-dialog>
 
     <dashboard-panel-settings ref="panelSettings"
                               :panel="editedPanel"
@@ -23,30 +23,27 @@
     </dashboard-panel-settings>
 
     <div v-if="!inEditMode" class="row">
-      <div class="col-md-8">
-        <button type="button" class="btn btn-sm btn-primary my-1" :disabled="!isEditable" @click="newDashboard">
-          <i class="fa-solid fa-plus"></i>
-          {{ $t('New') }}
+      <div class="col-lg-8 mb-2 mb-lg-0">
+        <button type="button" class="btn btn-sm btn-primary" :disabled="!isEditable" @click="newDashboard">
+          <i class="fa-solid fa-plus"></i> {{ $t('New') }}
         </button>
         <button type="button"
-                class="btn btn-sm btn-primary my-1"
+                class="btn btn-sm btn-light"
                 :disabled="!isEditable"
                 v-if="selectedDashboardFile"
                 @click="enterEditMode">
-          <i class="fa-solid fa-pencil"></i>
-          {{ $t('Edit') }}
+          <i class="fa-solid fa-pencil"></i> {{ $t('Edit') }}
         </button>
         <button type="button"
-                class="btn btn-sm btn-danger my-1"
+                class="btn btn-sm btn-danger"
                 :disabled="!isEditable"
                 v-if="selectedDashboardFile"
                 @click="deleteDashboard">
-          <i class="fa-solid fa-trash"></i>
-          {{ $t('Delete') }}
+          <i class="fa-solid fa-trash"></i> {{ $t('Delete') }}
         </button>
       </div>
 
-      <div class="col-md-4 d-flex align-items-center">
+      <div class="col-lg-4 d-flex align-items-center">
         <dynamic-selection container-classes="select2-single-sm"
                            :placeholder="$t('Select a dashboard')"
                            :endpoint="selectEndpoint"
@@ -57,31 +54,22 @@
     </div>
 
     <div class="row" v-if="inEditMode">
-      <div class="col-md-6">
-        <button type="button" class="btn btn-sm btn-primary my-1" @click="saveDashboard" :disabled="!unsavedChanges_">
-          <i class="fa-solid fa-floppy-disk"></i>
-          {{ $t('Save') }}
+      <div class="col-md-10 mb-2 mb-md-0">
+        <button type="button" class="btn btn-sm btn-primary" @click="saveDashboard" :disabled="!unsavedChanges_">
+          <i class="fa-solid fa-floppy-disk"></i> {{ $t('Save') }}
         </button>
-        <button type="button" class="btn btn-sm btn-primary my-1" @click="undo" :disabled="!undoable">
-          <i class="fa-solid fa-rotate-left"></i>
-          {{ $t('Undo') }}
+        <button type="button" class="btn btn-sm btn-light" @click="cancelEditMode">
+          <i class="fa-solid fa-ban"></i> {{ $t('Cancel') }}
         </button>
-        <button type="button" class="btn btn-sm btn-primary my-1" @click="redo" :disabled="!redoable">
-          <i class="fa-solid fa-rotate-right"></i>
-          {{ $t('Redo') }}
-        </button>
-        <button type="button" class="btn btn-sm btn-primary my-1" @click="cancelEditMode">
-          <i class="fa-solid fa-ban"></i>
-          {{ $t('Cancel') }}
-        </button>
+        <div class="input-group input-group-sm d-sm-inline-flex w-auto mt-2 mt-sm-0">
+          <div class="input-group-prepend">
+            <span class="input-group-text">{{ $t('Name') }}</span>
+          </div>
+          <input class="form-control" v-model="activeDashboard.name">
+        </div>
       </div>
 
-      <div class="col-md-4 d-flex align-items-center">
-        <span class="text-muted mr-2">Name:</span>
-        <input class="form-control form-control-sm" v-model="activeDashboard.name">
-      </div>
-
-      <div class="col-md-2 d-md-flex align-items-center justify-content-end">
+      <div class="col-md-2 d-md-flex justify-content-end">
         <div class="dropdown">
           <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">
             {{ $t('Add panel') }}
@@ -157,17 +145,13 @@ import VueGridLayout from 'vue-grid-layout';
 import {Upload, UploadProvider} from 'scripts/lib/uploads.js';
 import DashboardPanel from 'scripts/components/lib/dashboards/DashboardPanel.vue';
 import DashboardPanelSettings from 'scripts/components/lib/dashboards/DashboardPanelSettings.vue';
-import UploadModal from 'scripts/components/lib/uploads/UploadModal.vue';
-import undoRedoMixin from 'scripts/components/mixins/undo-redo-mixin';
 
 export default {
   components: {
     GridLayout: VueGridLayout.GridLayout,
     DashboardPanel,
     DashboardPanelSettings,
-    UploadModal,
   },
-  mixins: [undoRedoMixin],
   data() {
     return {
       activeDashboard: {
@@ -243,7 +227,6 @@ export default {
       // Always add panel manually at the end. The lib would place it at the first free spot which could destroy the
       // existing layout.
       const maxY = Math.max(0, ...this.activeDashboard.panels.map((panel) => panel.y + panel.h));
-
       const item = {
         x: 0,
         y: maxY,
@@ -261,6 +244,7 @@ export default {
     },
     removePanel(selectedPanel) {
       const index = this.activeDashboard.panels.indexOf(selectedPanel);
+
       if (index > -1) {
         this.activeDashboard.panels.splice(index, 1);
       }
@@ -297,10 +281,9 @@ export default {
       this.selectedDashboardFile = null;
 
       this.initDashboard({
-        name: kadi.utils.randomAlnum(),
+        name: `dashboard_${kadi.utils.randomAlnum(10)}`,
         panels: [],
       });
-
       this.enterEditMode();
     },
     initDashboard(dashboard) {
@@ -308,23 +291,18 @@ export default {
 
       this.activeDashboard = dashboard;
       this.state = 'loaded';
-
-      this.saveCheckpoint();
     },
     resetDashboard() {
-      this.resetCheckpoints();
       this.leaveEditMode();
 
       this.activeDashboard = {
         name: 'dashboard',
         panels: [],
       };
-
       this.editModeDashboard = {
         name: 'dashboard',
         panels: [],
       };
-
       this.state = 'empty';
     },
     saveDashboard() {
@@ -349,12 +327,14 @@ export default {
           kadi.base.flashDanger($t('Error loading dashboard.'), {request: error.request});
         });
     },
-    deleteDashboard() {
+    async deleteDashboard() {
       if (!this.selectedDashboardFile) {
         return;
       }
 
-      if (!window.confirm($t('Are you sure you want to delete this dashboard?'))) {
+      const input = await this.$refs.dialog.open($t('Are you sure you want to delete this dashboard?'));
+
+      if (!input.status) {
         return;
       }
 
@@ -392,7 +372,12 @@ export default {
       panel.settings = editedPanel.settings;
     },
     async onUploadReplace(upload) {
-      const input = await this.$refs.modal.open(upload.name);
+      const msg = $t(
+        'A file with the name "{{filename}}" already exists in the current record. Do you want to replace it?',
+        {filename: upload.name},
+      );
+
+      const input = await this.$refs.dialog.open(msg);
       return input.status;
     },
     onUploadSuccess(upload, file) {
@@ -402,16 +387,9 @@ export default {
       };
 
       this.unsavedChanges_ = false;
-      this.saveCheckpoint();
       this.leaveEditMode();
 
       kadi.base.flashSuccess($t('Dashboard saved successfully.'), {scrollTo: false});
-    },
-    getCheckpointData() {
-      return kadi.utils.deepClone(this.activeDashboard);
-    },
-    restoreCheckpointData(data) {
-      this.activeDashboard = kadi.utils.deepClone(data);
     },
     beforeUnload(e) {
       if (this.unsavedChanges_) {
@@ -434,7 +412,6 @@ export default {
 
     // Sort the list of available panels in ascending order for better UX.
     this.availablePanels.sort(sortByName);
-
     this.initUploadProvider();
 
     window.addEventListener('beforeunload', this.beforeUnload);

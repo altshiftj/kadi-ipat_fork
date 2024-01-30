@@ -23,6 +23,8 @@
 {% endblock %}
 
 {% block content %}
+  <confirm-dialog ref="dialog"></confirm-dialog>
+
   {% snippet "templates/snippets/back_to_template.html", template=template, tab="overview" %}
 
   <submission-form>
@@ -54,8 +56,11 @@
         };
       },
       methods: {
-        deleteResource() {
-          if (window.confirm('{{ _("Are you sure you want to move this template to the trash?") }}')) {
+        async deleteResource() {
+          const msg = '{{ _("Are you sure you want to move this template to the trash?") }}';
+          const input = await this.$refs.dialog.open(msg);
+
+          if (input.status) {
             this.$refs.delete.submit();
           }
         },

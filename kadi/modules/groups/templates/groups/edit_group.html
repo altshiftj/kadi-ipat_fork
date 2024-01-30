@@ -21,6 +21,8 @@
 {% endblock %}
 
 {% block content %}
+  <confirm-dialog ref="dialog"></confirm-dialog>
+
   {% snippet "groups/snippets/back_to_group.html", group=group, tab="overview" %}
 
   <submission-form enctype="{{ const.MIMETYPE_FORMDATA }}">
@@ -67,8 +69,11 @@
         };
       },
       methods: {
-        deleteResource() {
-          if (window.confirm('{{ _("Are you sure you want to move this group to the trash?") }}')) {
+        async deleteResource() {
+          const msg = '{{ _("Are you sure you want to move this group to the trash?") }}';
+          const input = await this.$refs.dialog.open(msg);
+
+          if (input.status) {
             this.$refs.delete.submit();
           }
         },

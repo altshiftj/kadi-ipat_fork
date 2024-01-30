@@ -21,6 +21,8 @@
 {% endblock %}
 
 {% block content %}
+  <confirm-dialog ref="dialog"></confirm-dialog>
+
   {% snippet "groups/snippets/back_to_group.html", group=group, tab="overview" %}
 
   <div class="card">
@@ -45,8 +47,11 @@
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
       methods: {
-        removeRule(rule) {
-          if (!window.confirm('{{ _("Are you sure you want to remove this rule?") }}')) {
+        async removeRule(rule) {
+          const msg = '{{ _("Are you sure you want to remove this rule?") }}';
+          const input = await this.$refs.dialog.open(msg);
+
+          if (!input.status) {
             return;
           }
 

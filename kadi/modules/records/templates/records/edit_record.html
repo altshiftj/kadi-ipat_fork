@@ -21,6 +21,8 @@
 {% endblock %}
 
 {% block content %}
+  <confirm-dialog ref="dialog"></confirm-dialog>
+
   {% snippet "records/snippets/back_to_record.html", record=record, tab="overview" %}
 
   <submission-form>
@@ -54,8 +56,11 @@
         };
       },
       methods: {
-        deleteResource() {
-          if (window.confirm('{{ _("Are you sure you want to move this record to the trash?") }}')) {
+        async deleteResource() {
+          const msg = '{{ _("Are you sure you want to move this record to the trash?") }}';
+          const input = await this.$refs.dialog.open(msg);
+
+          if (input.status) {
             this.$refs.delete.submit();
           }
         },

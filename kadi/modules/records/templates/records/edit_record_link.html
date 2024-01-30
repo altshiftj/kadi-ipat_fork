@@ -22,6 +22,8 @@
 {% endblock %}
 
 {% block content %}
+  <confirm-dialog ref="dialog"></confirm-dialog>
+
   {% snippet "records/snippets/back_to_record.html", record=record, record_link=record_link, tab="links" %}
 
   <div class="card">
@@ -94,8 +96,10 @@
           this.term = '';
           this.$nextTick(() => this.term = term);
         },
-        removeLink() {
-          if (window.confirm('{{ _("Are you sure you want to remove this record link?") }}')) {
+        async removeLink() {
+          const input = await this.$refs.dialog.open('{{ _("Are you sure you want to remove this record link?") }}');
+
+          if (input.status) {
             this.$refs.delete.submit();
           }
         },

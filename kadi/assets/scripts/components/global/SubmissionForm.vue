@@ -69,6 +69,11 @@ export default {
       // Dispatch a custom 'submitted' event from the window as well.
       window.dispatchEvent(new Event('submitted'));
     },
+    // Convenience function for submitting the form from outside.
+    submit() {
+      // To avoid problems when the form also contains a field called 'submit'.
+      HTMLFormElement.prototype.submit.call(this.$refs.form);
+    },
   },
   mounted() {
     if (this.checkDirty) {

@@ -20,6 +20,7 @@
 {% endblock %}
 
 {% block content %}
+  <confirm-dialog ref="dialog"></confirm-dialog>
   <div class="card">
     {% include "accounts/snippets/view_user_menu.html" %}
 
@@ -98,8 +99,10 @@
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
       methods: {
-        restoreResource(resource) {
-          if (!window.confirm('{{ _("Are you sure you want to restore this resource?") }}')) {
+        async restoreResource(resource) {
+          const input = await this.$refs.dialog.open('{{ _("Are you sure you want to restore this resource?") }}');
+
+          if (!input.status) {
             return;
           }
 
@@ -115,8 +118,11 @@
               resource.disabled = false;
             });
         },
-        purgeResource(resource) {
-          if (!window.confirm('{{ _("Are you sure you want to permanently delete this resource?") }}')) {
+        async purgeResource(resource) {
+          const msg = '{{ _("Are you sure you want to permanently delete this resource?") }}';
+          const input = await this.$refs.dialog.open(msg);
+
+          if (!input.status) {
             return;
           }
 

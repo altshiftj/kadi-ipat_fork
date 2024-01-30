@@ -68,31 +68,34 @@
         </div>
       </a>
       <div class="card-footer py-1">
-        <div class="form-row align-items-end">
-          <div class="col-lg-6 mb-2 mb-lg-0">
+        <div class="form-row align-items-end align-items-center">
+          <div class="col-lg-5 mb-2 mb-lg-0">
             <small class="text-muted">
               {% trans %}Last modified{% endtrans %} <from-now :timestamp="file.last_modified"></from-now>
             </small>
           </div>
-          <div class="col-lg-6 d-lg-flex justify-content-end">
-            <a class="btn btn-sm btn-link text-primary p-0 mr-4 mr-xl-5 d-block d-lg-inline text-left"
+          <div class="col-lg-7 d-lg-flex justify-content-end">
+            <a class="btn btn-sm btn-link text-primary p-0 mr-0 mr-lg-5 my-1 my-lg-0"
                :href="file._links.edit_metadata"
                v-if="file._links.edit_metadata">
               <i class="fa-solid fa-pencil"></i> {% trans %}Edit file{% endtrans %}
             </a>
-            <a class="btn btn-sm btn-link text-primary p-0 mr-4 mr-xl-5 d-block d-lg-inline text-left"
+            <br>
+            <a class="btn btn-sm btn-link text-primary p-0 mr-0 mr-lg-5 my-1 my-lg-0"
                :href="file._links.edit_data"
                v-if="file._links.edit_data">
               <i class="fa-solid fa-upload"></i> {% trans %}Update data{% endtrans %}
             </a>
+            <br>
             <button type="button"
-                    class="btn btn-sm btn-link text-primary p-0 mr-4 mr-xl-5 d-block d-lg-inline"
+                    class="btn btn-sm btn-link text-primary p-0 mr-0 mr-lg-5 my-1 my-lg-0"
                     :disabled="file.disabled"
                     @click="deleteFile(file)"
                     v-if="file._actions.delete">
               <i class="fa-solid fa-trash"></i> {% trans %}Delete{% endtrans %}
             </button>
-            <a class="btn btn-sm btn-link text-primary p-0" :href="file._links.download">
+            <br>
+            <a class="btn btn-sm btn-link text-primary p-0 my-1 my-lg-0" :href="file._links.download">
               <i class="fa-solid fa-download"></i> {% trans %}Download{% endtrans %}
             </a>
           </div>

@@ -20,6 +20,7 @@
 {% endblock %}
 
 {% block content %}
+  <confirm-dialog ref="dialog"></confirm-dialog>
   <div class="card">
     {% include "settings/snippets/menu.html" %}
 
@@ -44,8 +45,10 @@
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
       methods: {
-        removeToken(token) {
-          if (!window.confirm('{{ _("Are you sure you want to remove this token?") }}')) {
+        async removeToken(token) {
+          const input = await this.$refs.dialog.open('{{ _("Are you sure you want to remove this token?") }}');
+
+          if (!input.status) {
             return;
           }
 

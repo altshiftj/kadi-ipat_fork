@@ -14,7 +14,7 @@
 
 <template>
   <div>
-    <upload-modal ref="modal"></upload-modal>
+    <confirm-dialog ref="dialog"></confirm-dialog>
     <div class="form-row align-items-center mb-2">
       <div class="col-lg-8 mb-2 mb-lg-0">
         <slot></slot>
@@ -160,12 +160,10 @@
 <script>
 import {Upload, UploadProvider, UploadState} from 'scripts/lib/uploads.js';
 import UploadDropzone from 'scripts/components/lib/uploads/UploadDropzone.vue';
-import UploadModal from 'scripts/components/lib/uploads/UploadModal.vue';
 
 export default {
   components: {
     UploadDropzone,
-    UploadModal,
   },
   data() {
     return {
@@ -245,9 +243,13 @@ export default {
     },
 
     async onUploadReplace(upload) {
-      const input = await this.$refs.modal.open(upload.name);
+      const msg = $t(
+        'A file with the name "{{filename}}" already exists in the current record. Do you want to replace it?',
+        {filename: upload.name},
+      );
+      const input = await this.$refs.dialog.open(msg, false, true);
 
-      if (input.applyAll) {
+      if (input.checkbox) {
         for (const _upload of this.uploads.slice()) {
           if (input.status) {
             _upload.forceReplace = true;
@@ -279,15 +281,17 @@ export default {
     },
 
     async cancelUploads(upload = null) {
-      let message = null;
+      let msg = null;
 
       if (upload === null) {
-        message = $t('Are you sure you want to cancel all uploads?');
+        msg = $t('Are you sure you want to cancel all uploads?');
       } else {
-        message = $t('Are you sure you want to cancel this upload?');
+        msg = $t('Are you sure you want to cancel this upload?');
       }
 
-      if (!window.confirm(message)) {
+      const input = await this.$refs.dialog.open(msg);
+
+      if (!input.status) {
         return;
       }
 

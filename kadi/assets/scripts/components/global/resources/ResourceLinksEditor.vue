@@ -13,39 +13,42 @@
    - limitations under the License. -->
 
 <template>
-  <dynamic-pagination :endpoint="endpoint"
-                      :placeholder="placeholder"
-                      :per-page="perPage"
-                      :enable-filter="enableFilter"
-                      ref="pagination">
-    <template #default="props">
-      <p>
-        <strong>{{ title }}</strong>
-        <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
-      </p>
-      <ul class="list-group">
-        <li class="list-group-item py-1" v-for="resource in props.items" :key="resource.id">
-          <div class="row align-items-center">
-            <div class="col-md-10 mb-2 mb-md-0">
-              <a :href="resource._links.view">
-                <basic-resource-info :resource="resource" :show-type="false" :show-description="false">
-                </basic-resource-info>
-              </a>
+  <div>
+    <confirm-dialog ref="dialog"></confirm-dialog>
+    <dynamic-pagination :endpoint="endpoint"
+                        :placeholder="placeholder"
+                        :per-page="perPage"
+                        :enable-filter="enableFilter"
+                        ref="pagination">
+      <template #default="props">
+        <p>
+          <strong>{{ title }}</strong>
+          <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
+        </p>
+        <ul class="list-group">
+          <li class="list-group-item py-1" v-for="resource in props.items" :key="resource.id">
+            <div class="row align-items-center">
+              <div class="col-md-10 mb-2 mb-md-0">
+                <a :href="resource._links.view">
+                  <basic-resource-info :resource="resource" :show-type="false" :show-description="false">
+                  </basic-resource-info>
+                </a>
+              </div>
+              <div class="col-md-2 mb-2 mb-lg-0 d-md-flex justify-content-end">
+                <button type="button"
+                        class="btn btn-sm btn-danger"
+                        :title="$t('Remove link')"
+                        :disabled="resource.disabled"
+                        @click="removeLink(resource)">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
             </div>
-            <div class="col-md-2 mb-2 mb-lg-0 d-md-flex justify-content-end">
-              <button type="button"
-                      class="btn btn-sm btn-danger"
-                      :title="$t('Remove link')"
-                      :disabled="resource.disabled"
-                      @click="removeLink(resource)">
-                <i class="fa-solid fa-trash"></i>
-              </button>
-            </div>
-          </div>
-        </li>
-      </ul>
-    </template>
-  </dynamic-pagination>
+          </li>
+        </ul>
+      </template>
+    </dynamic-pagination>
+  </div>
 </template>
 
 <script>
@@ -64,8 +67,10 @@ export default {
     },
   },
   methods: {
-    removeLink(resource) {
-      if (!window.confirm($t('Are you sure you want to remove this link?'))) {
+    async removeLink(resource) {
+      const input = await this.$refs.dialog.open($t('Are you sure you want to remove this link?'));
+
+      if (!input.status) {
         return;
       }
 

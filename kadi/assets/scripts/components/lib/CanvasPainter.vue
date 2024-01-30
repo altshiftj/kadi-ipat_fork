@@ -15,6 +15,7 @@
 <template>
   <div>
     <div ref="container">
+      <confirm-dialog ref="dialog"></confirm-dialog>
       <div class="card toolbar" ref="toolbar">
         <div class="card-body px-0 py-1">
           <button type="button"
@@ -277,10 +278,13 @@ export default {
       kadi.utils.toggleFullscreen(this.$refs.container);
     },
 
-    resetCanvas() {
-      if (!window.confirm($t('Are you sure you want to reset the canvas?'))) {
+    async resetCanvas() {
+      const input = await this.$refs.dialog.open($t('Are you sure you want to reset the canvas?'));
+
+      if (!input.status) {
         return;
       }
+
       this.clearCanvas(true);
       this.unsavedChanges_ = false;
     },
@@ -372,8 +376,10 @@ export default {
       this.resetView();
     },
 
-    resetCanvasSize() {
-      if (!window.confirm($t('Are you sure you want to reset the size of the canvas?'))) {
+    async resetCanvasSize() {
+      const input = await this.$refs.dialog.open($t('Are you sure you want to reset the size of the canvas?'));
+
+      if (!input.status) {
         return;
       }
 
@@ -463,8 +469,10 @@ export default {
       this.canvas.width = this.$refs.canvasContainer.getBoundingClientRect().width - 2;
 
       const toolbar = this.$refs.toolbar;
+
       if (kadi.utils.isFullscreen()) {
-        this.canvas.height = this.$refs.container.getBoundingClientRect().height;
+        const toolbarHeight = toolbar.getBoundingClientRect().height;
+        this.canvas.height = this.$refs.container.getBoundingClientRect().height - toolbarHeight - 1;
         toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0';
       } else {
         this.canvas.height = Math.round(window.innerHeight / window.innerWidth * this.canvas.width);

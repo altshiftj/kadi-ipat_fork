@@ -14,6 +14,7 @@
 
 <template>
   <div ref="container">
+    <confirm-dialog ref="dialog"></confirm-dialog>
     <div v-if="toolsEndpoint">
       <div class="modal" tabindex="-1" ref="toolDialog">
         <div class="modal-dialog modal-dialog-centered modal-xl">
@@ -190,8 +191,10 @@ export default {
     toggleFullscreen() {
       kadi.utils.toggleFullscreen(this.$refs.container);
     },
-    resetEditor() {
-      if (!window.confirm('Are you sure you want to reset the editor?')) {
+    async resetEditor() {
+      const input = await this.$refs.dialog.open('Are you sure you want to reset the editor?');
+
+      if (!input.status) {
         return;
       }
 
@@ -205,6 +208,7 @@ export default {
       }
 
       const width = this.$refs.editorContainer.getBoundingClientRect().width;
+
       if (kadi.utils.isFullscreen()) {
         this.$refs.editorContainer.style.height = '100vh';
         this.$refs.editorContainer.style.borderRadius = '0';
