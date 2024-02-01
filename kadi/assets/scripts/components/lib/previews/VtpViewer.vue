@@ -19,13 +19,36 @@
         <i class="fa-solid fa-eye"></i> {{ $t('Load preview') }}
       </button>
     </div>
-    <div class="card bg-light p-1" ref="container" v-else>
-      <div class="text-muted ml-1" v-if="error">
-        <i class="fa-solid fa-triangle-exclamation mr-1"></i> {{ error }}
-      </div>
-      <div v-else>
-        <div class="toolbar ml-1" v-if="!loading">
-          <div class="input-group input-group-sm d-lg-inline-flex w-auto mr-2 mb-2 mb-lg-0 mt-1"
+    <div ref="container" v-else>
+      <div class="card toolbar" ref="toolbar">
+        <div class="card-body px-1 py-0">
+          <button type="button"
+                  :class="toolbarBtnClasses"
+                  :disabled="loading"
+                  :title="$t('Toggle wireframe')"
+                  @click="toggleWireframe">
+            <i class="fa-solid fa-cube"></i>
+          </button>
+          <button type="button"
+                  :class="toolbarBtnClasses"
+                  :disabled="loading"
+                  :title="$t('Reset view')"
+                  @click="resetView">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+          <button type="button"
+                  :class="toolbarBtnClasses"
+                  :disabled="loading"
+                  :title="$t('Toggle fullscreen')"
+                  @click="toggleFullscreen">
+            <i class="fa-solid fa-expand"></i>
+          </button>
+          <input type="range"
+                 class="align-middle mx-3"
+                 :disabled="loading"
+                 :title="$t('Opacity')"
+                 v-model.number="opacity">
+          <div class="input-group input-group-sm d-md-inline-flex w-auto my-1 mr-0 mr-md-2"
                v-if="colorByOptions.length > 1">
             <div class="input-group-prepend">
               <span class="input-group-text">{{ $t('Field data') }}</span>
@@ -36,7 +59,7 @@
               </option>
             </select>
           </div>
-          <div class="input-group input-group-sm d-lg-inline-flex w-auto mr-2 mb-2 mb-lg-0"
+          <div class="input-group input-group-sm d-md-inline-flex w-auto my-1"
                v-if="componentOptions.length > 0">
             <div class="input-group-prepend">
               <span class="input-group-text">{{ $t('Components') }}</span>
@@ -47,39 +70,31 @@
               </option>
             </select>
           </div>
-          <input type="range" class="align-middle mx-2" v-model.number="opacity">
-          <button type="button"
-                  class="btn btn-link text-primary"
-                  :title="$t('Toggle wireframe')"
-                  @click="toggleWireframe">
-            <i class="fa-solid fa-cube"></i>
-          </button>
-          <button type="button"
-                  class="btn btn-link text-primary"
-                  :title="$t('Reset view')"
-                  @click="resetView">
-            <i class="fa-solid fa-eye"></i>
-          </button>
-          <button type="button"
-                  class="btn btn-link text-primary"
-                  :title="$t('Toggle fullscreen')"
-                  @click="toggleFullscreen">
-            <i class="fa-solid fa-expand"></i>
-          </button>
         </div>
-        <div class="text-muted ml-1" v-if="loading">
+      </div>
+      <div class="render-container bg-light" ref="renderContainer">
+        <div class="text-muted ml-3 my-2" v-if="error">
+          <i class="fa-solid fa-triangle-exclamation mr-1"></i> {{ error }}
+        </div>
+        <div class="text-muted ml-3 my-2" v-else-if="loading">
           <i class="fa-solid fa-circle-notch fa-spin mr-1"></i> {{ $t('Loading model...') }}
         </div>
-        <div ref="renderContainer"></div>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
+.render-container {
+  border: 1px solid #ced4da;
+  cursor: pointer;
+}
+
 .toolbar {
-  position: absolute;
-  z-index: 1;
+  border-bottom-left-radius: 0px;
+  border-bottom-right-radius: 0px;
+  border-color: #ced4da;
+  margin-bottom: -1px;
 }
 </style>
 
@@ -121,6 +136,11 @@ export default {
     fileSize: Number,
     maxFileSize: Number,
   },
+  computed: {
+    toolbarBtnClasses() {
+      return 'btn btn-link text-primary my-1';
+    },
+  },
   watch: {
     selectedColor() {
       this.updateColorBy();
@@ -156,15 +176,20 @@ export default {
       kadi.utils.toggleFullscreen(this.$refs.container);
     },
     resizeView() {
-      const width = this.$refs.renderContainer.getBoundingClientRect().width;
-      const height = Math.round(window.innerHeight / window.innerWidth * width);
+      const toolbar = this.$refs.toolbar;
+      const renderContainer = this.$refs.renderContainer;
 
       if (kadi.utils.isFullscreen()) {
-        this.$refs.renderContainer.style.height = '100vh';
-        this.$refs.container.style.borderRadius = '0';
+        const toolbarHeight = Math.round(toolbar.getBoundingClientRect().height);
+
+        renderContainer.style.height = `calc(100vh - ${toolbarHeight - 1}px)`;
+        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0';
       } else {
-        this.$refs.renderContainer.style.height = `${height}px`;
-        this.$refs.container.style.borderRadius = '0.25rem';
+        const containerWidth = Math.round(renderContainer.getBoundingClientRect().width);
+        const containerHeight = Math.round(window.innerHeight / window.innerWidth * containerWidth);
+
+        renderContainer.style.height = `${containerHeight}px`;
+        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0.25rem';
       }
 
       this.fullScreenRenderWindow.resize();

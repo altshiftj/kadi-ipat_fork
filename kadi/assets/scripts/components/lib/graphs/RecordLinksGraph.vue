@@ -13,61 +13,63 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card" ref="container">
-    <div class="toolbar mt-1 mr-1">
-      <i class="fa-solid fa-circle-notch fa-spin mr-2" v-if="loading"></i>
-      <button type="button"
-              :title="$t('Decrease link depth')"
-              :class="toolbarBtnClasses"
-              :disabled="!initialized || depth <= minDepth"
-              @click="depth--">
-        <i class="fa-solid fa-angle-left"></i>
-      </button>
-      <strong>{{ $t('Link depth:') }} {{ depth }}</strong>
-      <button type="button"
-              :title="$t('Increase link depth')"
-              :class="toolbarBtnClasses"
-              :disabled="!initialized || depth >= maxDepth"
-              @click="depth++">
-        <i class="fa-solid fa-angle-right"></i>
-      </button>
-      <button type="button"
-              :title="$t('Toggle forces')"
-              :class="toolbarBtnClasses + (forceDisabled ? ' border-active' : '')"
-              :disabled="!initialized"
-              @click="forceDisabled = !forceDisabled">
-        <i class="fa-solid fa-thumbtack"></i>
-      </button>
-      <button type="button"
-              :title="$t('Hide labels')"
-              :class="toolbarBtnClasses + (labelsHidden ? ' border-active' : '')"
-              :disabled="!initialized"
-              @click="toggleLabels">
-        <i class="fa-solid fa-font"></i>
-      </button>
-      <button type="button"
-              :title="$t('Download graph')"
-              :class="toolbarBtnClasses"
-              :disabled="!initialized"
-              @click="downloadGraph">
-        <i class="fa-solid fa-download"></i>
-      </button>
-      <button type="button"
-              :title="$t('Reset view')"
-              :class="toolbarBtnClasses"
-              :disabled="!initialized"
-              @click="resetView">
-        <i class="fa-solid fa-eye"></i>
-      </button>
-      <button type="button"
-              :title="$t('Toggle fullscreen')"
-              :class="toolbarBtnClasses"
-              :disabled="!initialized"
-              @click="toggleFullscreen">
-        <i class="fa-solid fa-expand"></i>
-      </button>
+  <div ref="container">
+    <div class="card toolbar" ref="toolbar">
+      <div class="card-body px-1 py-0">
+        <button type="button"
+                :title="$t('Decrease link depth')"
+                :class="toolbarBtnClasses"
+                :disabled="!initialized || depth <= minDepth"
+                @click="depth--">
+          <i class="fa-solid fa-angle-left"></i>
+        </button>
+        <strong>{{ $t('Link depth:') }} {{ depth }}</strong>
+        <button type="button"
+                :title="$t('Increase link depth')"
+                :class="toolbarBtnClasses"
+                :disabled="!initialized || depth >= maxDepth"
+                @click="depth++">
+          <i class="fa-solid fa-angle-right"></i>
+        </button>
+        <button type="button"
+                :title="$t('Toggle forces')"
+                :class="toolbarBtnClasses + (forceDisabled ? ' border-active' : '')"
+                :disabled="!initialized"
+                @click="forceDisabled = !forceDisabled">
+          <i class="fa-solid fa-thumbtack"></i>
+        </button>
+        <button type="button"
+                :title="$t('Hide labels')"
+                :class="toolbarBtnClasses + (labelsHidden ? ' border-active' : '')"
+                :disabled="!initialized"
+                @click="toggleLabels">
+          <i class="fa-solid fa-font"></i>
+        </button>
+        <button type="button"
+                :title="$t('Download graph')"
+                :class="toolbarBtnClasses"
+                :disabled="!initialized"
+                @click="downloadGraph">
+          <i class="fa-solid fa-download"></i>
+        </button>
+        <button type="button"
+                :title="$t('Reset view')"
+                :class="toolbarBtnClasses"
+                :disabled="!initialized"
+                @click="resetView">
+          <i class="fa-solid fa-eye"></i>
+        </button>
+        <button type="button"
+                :title="$t('Toggle fullscreen')"
+                :class="toolbarBtnClasses"
+                :disabled="!initialized"
+                @click="toggleFullscreen">
+          <i class="fa-solid fa-expand"></i>
+        </button>
+        <i class="fa-solid fa-circle-notch fa-spin text-muted ml-3" v-if="loading"></i>
+      </div>
     </div>
-    <div ref="svgContainer"></div>
+    <div class="card graph" ref="graphContainer"></div>
   </div>
 </template>
 
@@ -76,11 +78,16 @@
   border: 1px solid #ced4da;
 }
 
+.graph {
+  border: 1px solid #ced4da;
+  border-radius: 0px;
+}
+
 .toolbar {
-  max-width: 60%;
-  position: absolute;
-  right: 0;
-  z-index: 1;
+  border-bottom-left-radius: 0px;
+  border-bottom-right-radius: 0px;
+  border-color: #ced4da;
+  margin-bottom: -1px;
 }
 </style>
 
@@ -120,13 +127,19 @@ export default {
     direction() {
       this.updateData();
     },
+    isRendered() {
+      this.resizeView(this.$refs.container, this.$refs.toolbar);
+    },
   },
   methods: {
     getStartNode() {
       return this.nodes.find((node) => node.id === this.startRecord) || null;
     },
+    toggleFullscreen() {
+      kadi.utils.toggleFullscreen(this.$refs.container);
+    },
     resizeCallback() {
-      this.resizeView(this.$refs.container, this.$refs.svgContainer);
+      this.resizeView(this.$refs.container, this.$refs.toolbar);
       this.resetView();
     },
     updateGraph() {
@@ -182,7 +195,7 @@ export default {
     this.depth = kadi.utils.clamp(this.initialDepth, this.minDepth, this.maxDepth);
   },
   mounted() {
-    this.createContainers(this.$refs.svgContainer);
+    this.createContainers(this.$refs.graphContainer);
     this.createSimulation();
 
     this.resizeCallback();

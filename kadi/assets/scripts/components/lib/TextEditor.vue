@@ -14,24 +14,34 @@
 
 <template>
   <div>
-    <small class="text-muted">
-      <i class="fa-solid fa-circle-info"></i> {{ $t('Note that text files are always handled using UTF-8 encoding.') }}
-    </small>
-    <div class="editor" ref="editor"></div>
-    <div class="card bg-light footer">
-      <div class="d-flex justify-content-between text-primary">
-        <small>
-          <span class="cursor-pointer" @click="changeIndentation">
-            <span v-if="indentation === 'space'">{{ $t('Spaces') }}</span>
-            <span v-else>{{ $t('Tabs') }}</span>
-          </span>
-        </small>
-        <small>
-          <span class="cursor-pointer" @click="changeNewline">
-            <span v-if="newline === 'unix'">Unix/Mac (LF)</span>
-            <span v-else>Windows (CR LF)</span>
-          </span>
-        </small>
+    <div class="bg-white" ref="container">
+      <div class="card toolbar" ref="toolbar">
+        <div class="card-body px-1 py-0">
+          <button type="button"
+                  class="btn btn-link text-primary my-1"
+                  :title="$t('Toggle fullscreen')"
+                  @click="toggleFullscreen">
+            <i class="fa-solid fa-expand"></i>
+          </button>
+          <button type="button"
+                  class="btn btn-sm btn-link text-primary border m-1"
+                  :title="$t('Newlines')"
+                  @click="changeNewline">
+            <strong v-if="newline === 'unix'">Unix/Mac (LF)</strong>
+            <strong v-else>Windows (CR LF)</strong>
+          </button>
+          <button type="button"
+                  class="btn btn-sm btn-link text-primary border m-1"
+                  :title="$t('Indentation')"
+                  @click="changeIndentation">
+            <strong v-if="indentation === 'space'">{{ $t('Spaces') }}</strong>
+            <strong v-else>{{ $t('Tabs') }}</strong>
+          </button>
+        </div>
+      </div>
+      <div class="editor" ref="editor"></div>
+      <div class="card bg-light footer">
+        <small class="text-muted">{{ $t('Note that text files are always handled using UTF-8 encoding.') }}</small>
       </div>
     </div>
     <slot :document="editor ? editor.state.doc : null" :newline="newline"></slot>
@@ -52,10 +62,17 @@
   margin-top: -1px;
   padding: 2px 10px 2px 10px;
 }
+
+.toolbar {
+  border-bottom-left-radius: 0px;
+  border-bottom-right-radius: 0px;
+  border-color: #ced4da;
+  margin-bottom: -1px;
+}
 </style>
 
 <script>
-import {history, historyKeymap, indentLess, indentMore} from '@codemirror/commands';
+import {defaultKeymap, history, historyKeymap, indentLess, indentMore} from '@codemirror/commands';
 import {indentUnit} from '@codemirror/language';
 import {Compartment, EditorState} from '@codemirror/state';
 import {
@@ -89,6 +106,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    isRendered: {
+      type: Boolean,
+      default: true,
+    },
   },
   watch: {
     textUrl() {
@@ -100,8 +121,35 @@ export default {
     unsavedChanges_() {
       this.$emit('unsaved-changes', this.unsavedChanges_);
     },
+    isRendered() {
+      this.resizeView();
+    },
   },
   methods: {
+    toggleFullscreen() {
+      kadi.utils.toggleFullscreen(this.$refs.container);
+    },
+    resizeView() {
+      if (!this.isRendered) {
+        return;
+      }
+
+      const toolbar = this.$refs.toolbar;
+      const container = this.$refs.editor;
+
+      if (kadi.utils.isFullscreen()) {
+        const toolbarHeight = Math.round(toolbar.getBoundingClientRect().height);
+
+        this.$refs.editor.style.height = `calc(100vh - ${toolbarHeight - 1}px)`;
+        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0';
+      } else {
+        const containerWidth = Math.round(container.getBoundingClientRect().width);
+        const containerHeight = Math.round(window.innerHeight / window.innerWidth * containerWidth);
+
+        this.$refs.editor.style.height = `${containerHeight}px`;
+        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0.25rem';
+      }
+    },
     createEditorState(text = '') {
       const tabBinding = {
         key: 'Tab',
@@ -143,7 +191,7 @@ export default {
           highlightActiveLineGutter(),
           highlightWhitespace(),
           history(),
-          keymap.of([tabBinding, ...historyKeymap]),
+          keymap.of([tabBinding, ...defaultKeymap, ...historyKeymap]),
           lineNumbers(),
         ],
       });
@@ -203,15 +251,20 @@ export default {
       parent: this.$refs.editor,
     });
 
+    this.resizeView();
+
     if (this.textUrl) {
       this.loadTextFile(this.textUrl);
     }
 
+    window.addEventListener('resize', this.resizeView);
     window.addEventListener('beforeunload', this.beforeUnload);
   },
   beforeDestroy() {
-    this.editor.destroy();
+    window.removeEventListener('resize', this.resizeView);
     window.removeEventListener('beforeunload', this.beforeUnload);
+
+    this.editor.destroy();
   },
 };
 </script>

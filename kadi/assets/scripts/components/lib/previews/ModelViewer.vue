@@ -19,36 +19,40 @@
         <i class="fa-solid fa-eye"></i> {{ $t('Load preview') }}
       </button>
     </div>
-    <div class="card bg-light p-1" ref="container" v-else>
-      <div class="text-muted ml-1" v-if="error">
-        <i class="fa-solid fa-triangle-exclamation mr-1"></i> {{ error }}
-      </div>
-      <div v-else>
-        <div class="toolbar mr-1" v-if="!loading">
+    <div ref="container" v-else>
+      <div class="card toolbar" ref="toolbar">
+        <div class="card-body px-1 py-0">
           <button type="button"
-                  class="btn btn-link text-primary"
+                  :class="toolbarBtnClasses"
+                  :disabled="loading"
                   :title="$t('Toggle wireframe')"
                   @click="toggleWireframe"
                   v-if="material !== null">
             <i class="fa-solid fa-cube"></i>
           </button>
           <button type="button"
-                  class="btn btn-link text-primary"
+                  :class="toolbarBtnClasses"
+                  :disabled="loading"
                   :title="$t('Reset view')"
                   @click="resetView">
             <i class="fa-solid fa-eye"></i>
           </button>
           <button type="button"
-                  class="btn btn-link text-primary"
+                  :class="toolbarBtnClasses"
+                  :disabled="loading"
                   :title="$t('Toggle fullscreen')"
                   @click="toggleFullscreen">
             <i class="fa-solid fa-expand"></i>
           </button>
         </div>
-        <div class="text-muted ml-1" v-if="loading">
+      </div>
+      <div class="render-container bg-light" ref="renderContainer">
+        <div class="text-muted ml-3 my-2" v-if="error">
+          <i class="fa-solid fa-triangle-exclamation mr-1"></i> {{ error }}
+        </div>
+        <div class="text-muted ml-3 my-2" v-else-if="loading">
           <i class="fa-solid fa-circle-notch fa-spin mr-1"></i> {{ $t('Loading model...') }}
         </div>
-        <div class="render-container" ref="renderContainer"></div>
       </div>
     </div>
   </div>
@@ -56,13 +60,15 @@
 
 <style scoped>
 .render-container {
+  border: 1px solid #ced4da;
   cursor: pointer;
 }
 
 .toolbar {
-  position: absolute;
-  right: 0;
-  z-index: 1;
+  border-bottom-left-radius: 0px;
+  border-bottom-right-radius: 0px;
+  border-color: #ced4da;
+  margin-bottom: -1px;
 }
 </style>
 
@@ -99,6 +105,11 @@ export default {
     fileSize: Number,
     maxFileSize: Number,
   },
+  computed: {
+    toolbarBtnClasses() {
+      return 'btn btn-link text-primary my-1';
+    },
+  },
   methods: {
     toggleWireframe() {
       this.material.wireframe = !this.material.wireframe;
@@ -112,20 +123,26 @@ export default {
       kadi.utils.toggleFullscreen(this.$refs.container);
     },
     resizeView() {
-      const width = this.$refs.renderContainer.getBoundingClientRect().width;
-      const height = Math.round(window.innerHeight / window.innerWidth * width);
+      const toolbar = this.$refs.toolbar;
+      const container = this.$refs.container;
+
+      const canvasWidth = Math.round(container.getBoundingClientRect().width) - 2;
+      let canvasHeight = 1;
 
       if (kadi.utils.isFullscreen()) {
-        this.$refs.renderContainer.style.height = '100vh';
-        this.$refs.container.style.borderRadius = '0';
+        const containerHeight = Math.round(container.getBoundingClientRect().height);
+        const toolbarHeight = Math.round(toolbar.getBoundingClientRect().height);
+
+        canvasHeight = Math.max(containerHeight - toolbarHeight - 1, canvasHeight);
+        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0';
       } else {
-        this.$refs.renderContainer.style.height = `${height}px`;
-        this.$refs.container.style.borderRadius = '0.25rem';
+        canvasHeight = Math.round(window.innerHeight / window.innerWidth * canvasWidth);
+        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0.25rem';
       }
 
-      this.camera.aspect = width / height;
+      this.camera.aspect = canvasWidth / canvasHeight;
       this.camera.updateProjectionMatrix();
-      this.renderer.setSize(width, height);
+      this.renderer.setSize(canvasWidth, canvasHeight);
     },
     animate() {
       window.requestAnimationFrame(this.animate);
@@ -133,8 +150,6 @@ export default {
       this.controls.update();
     },
     onLoad(data) {
-      this.loading = false;
-
       this.renderer = new THREE.WebGLRenderer({antialias: true});
       this.renderer.setPixelRatio(window.devicePixelRatio);
       this.$refs.renderContainer.appendChild(this.renderer.domElement);
@@ -191,6 +206,8 @@ export default {
       this.resizeView();
       this.resetView();
       this.animate();
+
+      this.loading = false;
 
       window.addEventListener('resize', this.resizeView);
     },

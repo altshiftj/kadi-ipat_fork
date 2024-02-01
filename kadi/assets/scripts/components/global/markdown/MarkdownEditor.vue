@@ -15,7 +15,7 @@
 <template>
   <div :id="containerId" ref="container">
     <div class="card toolbar" ref="toolbar">
-      <div class="card-body px-0 py-0">
+      <div class="card-body px-1 py-0">
         <button type="button"
                 class="btn btn-link text-primary my-1"
                 :class="(previewActive ? ' border-active' : '')"
@@ -178,8 +178,8 @@
 
 .separator {
   border-right: 1px solid #dfdfdf;
-  margin-left: 7px;
-  margin-right: 11px;
+  margin-left: 5px;
+  margin-right: 5px;
   padding-bottom: 3px;
   padding-top: 3px;
 }
@@ -189,14 +189,6 @@
   border-bottom-right-radius: 0px;
   border-color: #ced4da;
   margin-bottom: -1px;
-  padding-left: 10px;
-  padding-right: 10px;
-}
-
-.toolbar-btn {
-  margin-left: -5px;
-  margin-right: -5px;
-  width: 45px;
 }
 
 .non-resizable {
@@ -346,7 +338,7 @@ export default {
   },
   computed: {
     toolbarBtnClasses() {
-      return 'btn btn-link text-primary toolbar-btn my-1';
+      return 'btn btn-link text-primary my-1';
     },
   },
   watch: {
@@ -365,20 +357,26 @@ export default {
     },
 
     resizeView() {
+      const toolbar = this.$refs.toolbar;
+      const editor = this.$refs.editor;
+      const preview = this.$refs.preview;
+
       if (kadi.utils.isFullscreen()) {
-        const toolbarHeight = this.$refs.toolbar.getBoundingClientRect().height;
-        this.$refs.toolbar.style.borderTopLeftRadius = this.$refs.toolbar.style.borderTopRightRadius = '0';
-        this.$refs.preview.style.borderBottomLeftRadius = this.$refs.preview.style.borderBottomLeftRadius = '0';
-        this.$refs.preview.style.maxHeight = 'none';
-        this.$refs.preview.style.height = `calc(100vh - ${toolbarHeight - 1}px)`;
-        this.$refs.editor.style.height = `calc(100vh - ${toolbarHeight}px)`;
+        const toolbarHeight = Math.round(toolbar.getBoundingClientRect().height);
+
+        editor.style.height = preview.style.height = `calc(100vh - ${toolbarHeight - 1}px)`;
+        preview.style.maxHeight = 'none';
+        preview.style.borderBottomLeftRadius = preview.style.borderBottomLeftRadius = '0';
+        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0';
+
         this.resizable = false;
       } else {
-        this.$refs.toolbar.style.borderTopLeftRadius = this.$refs.toolbar.style.borderTopRightRadius = '0.25rem';
-        this.$refs.preview.style.borderBottomLeftRadius = this.$refs.preview.style.borderBottomLeftRadius = '0.25rem';
-        this.$refs.preview.style.maxHeight = '75vh';
-        this.$refs.preview.style.height = 'auto';
-        this.$refs.editor.style.height = `${this.prevEditorHeight}px`;
+        editor.style.height = `${this.prevEditorHeight}px`;
+        preview.style.height = 'auto';
+        preview.style.maxHeight = '55vh';
+        preview.style.borderBottomLeftRadius = preview.style.borderBottomLeftRadius = '0.25rem';
+        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0.25rem';
+
         this.resizable = true;
       }
     },
@@ -901,7 +899,7 @@ export default {
   },
   mounted() {
     if (this.autosize && this.$refs.editor.scrollHeight > this.$refs.editor.clientHeight) {
-      this.$refs.editor.style.height = `${Math.min(window.innerHeight - 150, this.$refs.editor.scrollHeight + 5)}px`;
+      this.$refs.editor.style.height = `${Math.min(window.innerHeight - 200, this.$refs.editor.scrollHeight + 5)}px`;
     }
 
     new ResizeObserver((entries) => {

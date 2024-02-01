@@ -102,13 +102,10 @@ export default {
   },
   computed: {
     toolbarBtnClasses() {
-      return 'btn btn-link text-primary';
+      return 'btn btn-link text-primary my-1';
     },
   },
   watch: {
-    isRendered() {
-      this.resizeView(this.$refs.container, this.$refs.svgContainer);
-    },
     filter() {
       this.filterNodes();
     },
@@ -139,10 +136,6 @@ export default {
 
     enableForces() {
       // Can be implemented to enable additional forces when toggling them.
-    },
-
-    toggleFullscreen() {
-      kadi.utils.toggleFullscreen(this.$refs.container);
     },
 
     b64EncodeUnicode(str) {
@@ -178,32 +171,32 @@ export default {
       const startNode = this.getStartNode();
       const filename = `${startNode ? startNode.identifier_full : 'graph'}.svg`;
 
-      const hyperlinkElement = document.createElement('a');
+      const hyperlinkElem = document.createElement('a');
 
-      hyperlinkElement.href = svgData;
-      hyperlinkElement.download = filename;
+      hyperlinkElem.href = svgData;
+      hyperlinkElem.download = filename;
 
-      document.body.appendChild(hyperlinkElement);
-      hyperlinkElement.click();
-      document.body.removeChild(hyperlinkElement);
+      document.body.appendChild(hyperlinkElem);
+      hyperlinkElem.click();
+      document.body.removeChild(hyperlinkElem);
     },
 
-    resizeView(containerElement, svgContainerElement) {
-      // In case the component is not marked as rendered from the outside we do not attempt to resize it.
+    resizeView(containerElem, toolbarElem) {
       if (!this.isRendered) {
         return;
       }
 
-      // Take the border width into account as well.
-      this.width = containerElement.getBoundingClientRect().width - 2;
-      this.height = Math.round(window.innerHeight / window.innerWidth * this.width);
+      this.width = Math.round(containerElem.getBoundingClientRect().width) - 2;
 
       if (kadi.utils.isFullscreen()) {
-        svgContainerElement.style.height = '100vh';
-        containerElement.style.borderRadius = '0';
+        const containerHeight = Math.round(containerElem.getBoundingClientRect().height);
+        const toolbarHeight = Math.round(toolbarElem.getBoundingClientRect().height);
+
+        this.height = Math.max(containerHeight - toolbarHeight - 1, 1);
+        toolbarElem.style.borderTopLeftRadius = toolbarElem.style.borderTopRightRadius = '0';
       } else {
-        svgContainerElement.style.height = `${this.height}px`;
-        containerElement.style.borderRadius = '0.25rem';
+        this.height = Math.round(window.innerHeight / window.innerWidth * this.width);
+        toolbarElem.style.borderTopLeftRadius = toolbarElem.style.borderTopRightRadius = '0.25rem';
       }
 
       this.svg.attr('width', this.width).attr('height', this.height);
@@ -312,9 +305,9 @@ export default {
       });
     },
 
-    createContainers(svgContainerElement) {
+    createContainers(containerElem) {
       this.zoom = d3.zoom().on('zoom', (e) => this.graphContainer.attr('transform', e.transform));
-      this.svg = d3.select(svgContainerElement)
+      this.svg = d3.select(containerElem)
         .append('svg')
         .call(this.zoom)
         .on('dblclick.zoom', null);

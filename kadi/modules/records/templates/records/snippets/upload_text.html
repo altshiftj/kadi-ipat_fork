@@ -13,6 +13,7 @@
  # limitations under the License. #}
 
 <text-editor :text-url="fileTypes.text.fileUrl"
+             :is-rendered="currentTab === 'text'"
              :unsaved-changes="fileTypes.text.unsavedChanges"
              @unsaved-changes="fileTypes.text.unsavedChanges = $event">
   <template #default="props">

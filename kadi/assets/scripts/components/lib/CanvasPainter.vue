@@ -17,7 +17,7 @@
     <div ref="container">
       <confirm-dialog ref="dialog"></confirm-dialog>
       <div class="card toolbar" ref="toolbar">
-        <div class="card-body px-0 py-1">
+        <div class="card-body px-1 py-0">
           <button type="button"
                   :title="$t('Pen')"
                   :class="toolbarBtnClasses + enabledToolClasses('pen')"
@@ -63,8 +63,7 @@
                    :title="$t('Stroke width')"
                    v-model.number="strokeWidth">
             <span class="stroke-width-display-container">
-              <span class="stroke-width-display"
-                    :style="{'width': strokeWidth + 'px', 'height': strokeWidth + 'px'}">
+              <span class="stroke-width-display" :style="{'width': strokeWidth + 'px', 'height': strokeWidth + 'px'}">
               </span>
             </span>
           </span>
@@ -112,11 +111,7 @@
 </template>
 
 <style scoped>
-.border-active {
-  border: 1px solid #ced4da;
-}
-
-.canvas {
+.border-active, .canvas {
   border: 1px solid #ced4da;
 }
 
@@ -175,14 +170,6 @@
   border-bottom-right-radius: 0px;
   border-color: #ced4da;
   margin-bottom: -1px;
-  padding-left: 10px;
-  padding-right: 10px;
-}
-
-.toolbar-btn {
-  margin-left: 5px;
-  margin-right: 5px;
-  width: 45px;
 }
 </style>
 
@@ -227,7 +214,7 @@ export default {
   },
   computed: {
     toolbarBtnClasses() {
-      return 'btn btn-link text-primary toolbar-btn my-1';
+      return 'btn btn-link text-primary my-1';
     },
   },
   watch: {
@@ -460,19 +447,20 @@ export default {
     },
 
     resizeVisibleCanvas(resetView = true) {
-      // In case the component is not marked as rendered from the outside we do not attempt to resize it.
       if (!this.isRendered) {
         return;
       }
 
-      // Take the border width into account as well.
-      this.canvas.width = this.$refs.canvasContainer.getBoundingClientRect().width - 2;
-
       const toolbar = this.$refs.toolbar;
+      const container = this.$refs.container;
+
+      this.canvas.width = Math.round(container.getBoundingClientRect().width) - 2;
 
       if (kadi.utils.isFullscreen()) {
-        const toolbarHeight = toolbar.getBoundingClientRect().height;
-        this.canvas.height = this.$refs.container.getBoundingClientRect().height - toolbarHeight - 1;
+        const containerHeight = Math.round(container.getBoundingClientRect().height);
+        const toolbarHeight = Math.round(toolbar.getBoundingClientRect().height);
+
+        this.canvas.height = Math.max(containerHeight - toolbarHeight - 1, 1);
         toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0';
       } else {
         this.canvas.height = Math.round(window.innerHeight / window.innerWidth * this.canvas.width);

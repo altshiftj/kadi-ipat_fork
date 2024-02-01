@@ -79,8 +79,8 @@
         </div>
       </div>
     </div>
-    <div class="card editor-container" :class="{'bg-light': !editable}" ref="editorContainer">
-      <div class="editor-toolbar mt-1 mr-1" ref="editorToolbar">
+    <div class="card toolbar" ref="toolbar">
+      <div class="card-body px-1 py-0">
         <button type="button" title="Reset view" :class="toolbarBtnClasses" @click="resetView">
           <i class="fa-solid fa-eye"></i>
         </button>
@@ -91,6 +91,8 @@
           <i class="fa-solid fa-broom"></i>
         </button>
       </div>
+    </div>
+    <div class="card editor-container" :class="{'bg-light': !editable}" ref="editorContainer">
       <div ref="editor"></div>
     </div>
     <slot :editor="editor"></slot>
@@ -100,12 +102,14 @@
 <style scoped>
 .editor-container {
   border: 1px solid #ced4da;
+  border-radius: 0px;
 }
 
-.editor-toolbar {
-  position: absolute;
-  right: 0;
-  z-index: 1;
+.toolbar {
+  border-bottom-left-radius: 0px;
+  border-bottom-right-radius: 0px;
+  border-color: #ced4da;
+  margin-bottom: -1px;
 }
 </style>
 
@@ -167,7 +171,7 @@ export default {
   },
   computed: {
     toolbarBtnClasses() {
-      return 'btn btn-link text-primary';
+      return 'btn btn-link text-primary my-1';
     },
   },
   watch: {
@@ -202,20 +206,26 @@ export default {
       this.unsavedChanges_ = false;
     },
     resizeView(resetView = true) {
-      // In case the component is not marked as rendered from the outside we do not attempt to resize it.
       if (!this.isRendered) {
         return;
       }
 
-      const width = this.$refs.editorContainer.getBoundingClientRect().width;
+      const toolbar = this.$refs.toolbar;
+      const editorContainer = this.$refs.editorContainer;
 
       if (kadi.utils.isFullscreen()) {
-        this.$refs.editorContainer.style.height = '100vh';
-        this.$refs.editorContainer.style.borderRadius = '0';
+        const toolbarHeight = Math.round(toolbar.getBoundingClientRect().height);
+
+        editorContainer.style.height = `calc(100vh - ${toolbarHeight - 1}px)`;
+        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0';
       } else {
-        this.$refs.editorContainer.style.height = `${Math.round(window.innerHeight / window.innerWidth * width)}px`;
-        this.$refs.editorContainer.style.borderRadius = '0.25rem';
+        const containerWidth = Math.round(editorContainer.getBoundingClientRect().width);
+        const containerHeight = Math.round(window.innerHeight / window.innerWidth * containerWidth);
+
+        editorContainer.style.height = `${containerHeight}px`;
+        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0.25rem';
       }
+
       this.editor.view.resize();
 
       if (resetView) {
@@ -277,30 +287,26 @@ export default {
 
     // Disable some events if the editor is not editable.
     if (!this.editable) {
-      let handler = (e) => {
-        // Do not disable the toolbar.
-        if (!Array.from(this.$refs.editorToolbar.getElementsByTagName('*')).includes(e.target)) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
+      const clickHandler = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
       };
-      this.$refs.editorContainer.addEventListener('click', handler, {capture: true});
 
-      handler = (e) => {
+      for (const event of ['click', 'dblclick', 'contextmenu']) {
+        this.$refs.editorContainer.addEventListener(event, clickHandler, {capture: true});
+      }
+
+      const dragHandler = (e) => {
+        // Always allow moving the viewport.
         if (e.target !== this.$refs.editor) {
           e.preventDefault();
           e.stopPropagation();
         }
       };
-      this.$refs.editorContainer.addEventListener('pointerdown', handler, {capture: true});
-      this.$refs.editorContainer.addEventListener('pointerup', handler, {capture: true});
 
-      handler = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-      };
-      this.$refs.editorContainer.addEventListener('dblclick', handler, {capture: true});
-      this.$refs.editorContainer.addEventListener('contextmenu', handler, {capture: true});
+      for (const event of ['pointerdown', 'pointerup']) {
+        this.$refs.editorContainer.addEventListener(event, dragHandler, {capture: true});
+      }
     }
 
     // Register all plugins.
@@ -390,6 +396,7 @@ export default {
   beforeDestroy() {
     window.removeEventListener('resize', this.resizeView);
     window.removeEventListener('beforeunload', this.beforeUnload);
+
     $(this.$refs.toolDialog).modal('dispose');
   },
 };
