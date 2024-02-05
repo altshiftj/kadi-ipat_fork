@@ -328,11 +328,10 @@ export default {
         reset();
       }
     },
-    selectTemplate(template) {
-      this.$refs.extras.loadTemplate(template.endpoint).then((extras) => {
-        this.removeEmptyExtras();
-        this.$refs.extras.addExtras(extras);
-      });
+    async selectTemplate(template) {
+      const extras = await this.$refs.extras.loadTemplate(template.endpoint);
+      this.removeEmptyExtras();
+      this.$refs.extras.addExtras(extras);
     },
     focusExtra(extra) {
       this.treeView = false;

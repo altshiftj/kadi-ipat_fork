@@ -17,7 +17,7 @@
     <confirm-dialog ref="dialog"></confirm-dialog>
     <div class="card bg-light">
       <div class="card-header py-2" v-if="currentSearch">
-        <div class="form-row align-items-center" v-if="!editing">
+        <div class="form-row align-items-center" v-if="state !== 'edit'">
           <div class="col-8">
             <tooltip-item class="mr-1" :title="$t('Unsaved changes')" v-if="unsavedChanges">
               <i class="fa-solid fa-triangle-exclamation"></i>
@@ -27,10 +27,18 @@
           </div>
           <div class="col-4 d-flex justify-content-end">
             <div class="btn-group btn-group-sm">
-              <button type="button" class="btn btn-light fixed-btn" :title="$t('Edit search')" @click="startEditing">
+              <button type="button"
+                      class="btn btn-light fixed-btn"
+                      :title="$t('Edit search')"
+                      :disabled="deleting"
+                      @click="startEditing">
                 <i class="fa-solid fa-pencil"></i>
               </button>
-              <button type="button" class="btn btn-danger fixed-btn" :title="$t('Remove search')" @click="removeSearch">
+              <button type="button"
+                      class="btn btn-danger fixed-btn"
+                      :title="$t('Remove search')"
+                      :disabled="deleting"
+                      @click="removeSearch">
                 <i class="fa-solid fa-trash"></i>
               </button>
             </div>
@@ -47,13 +55,13 @@
                     :title="$t('Save')"
                     :disabled="!editSearchName"
                     @click="editSearch">
-              <i class="fa-solid fa-check"></i>
+              <i class="fa-solid fa-floppy-disk"></i>
             </button>
           </div>
         </div>
       </div>
       <div class="card-body py-3">
-        <div class="form-row" v-if="!saving">
+        <div class="form-row" v-if="state !== 'save'">
           <div class="col-9">
             <dynamic-selection container-classes="select2-single-sm"
                                :endpoint="selectEndpoint"
@@ -67,7 +75,8 @@
             <button type="button"
                     class="btn btn-sm btn-block btn-light"
                     :title="$t('New search')"
-                    @click="saving = true">
+                    :disabled="deleting"
+                    @click="state = 'save'">
               <i class="fa-solid fa-plus"></i>
             </button>
           </div>
@@ -83,7 +92,7 @@
                     :title="$t('Save')"
                     :disabled="!newSearchName"
                     @click="saveSearch">
-              <i class="fa-solid fa-check"></i>
+              <i class="fa-solid fa-floppy-disk"></i>
             </button>
           </div>
         </div>
@@ -106,8 +115,7 @@ export default {
       unsavedChanges: false,
       newSearchName: '',
       editSearchName: '',
-      saving: false,
-      editing: false,
+      state: null,
       deleting: false,
     };
   },
@@ -163,33 +171,36 @@ export default {
       return searchParams.toString();
     },
     finishSaving() {
-      this.saving = false;
+      this.state = null;
       this.newSearchName = '';
     },
     startEditing() {
-      this.editing = true;
+      this.state = 'edit';
       this.editSearchName = this.currentSearch.name;
     },
     finishEditing() {
-      this.editing = false;
+      this.state = null;
       this.editSearchName = '';
     },
-    saveSearch() {
+    async saveSearch() {
       const data = {
         name: this.newSearchName,
         object: this.objectType,
         query_string: this.getQueryString(),
       };
 
-      axios.post(this.createEndpoint, data)
-        .then((response) => {
-          this.currentSearch = response.data;
-          kadi.base.flashSuccess($t('Search saved successfully.'));
-        })
-        .catch((error) => kadi.base.flashDanger($t('Error saving search.'), {request: error.request}))
-        .finally(() => this.finishSaving());
+      try {
+        const response = await axios.post(this.createEndpoint, data);
+
+        this.currentSearch = response.data;
+        kadi.base.flashSuccess($t('Search saved successfully.'));
+      } catch (error) {
+        kadi.base.flashDanger($t('Error saving search.'), {request: error.request});
+      } finally {
+        this.finishSaving();
+      }
     },
-    editSearch() {
+    async editSearch() {
       const queryString = this.getQueryString();
 
       // Check if there is anything to actually save.
@@ -203,13 +214,16 @@ export default {
         query_string: queryString,
       };
 
-      axios.patch(this.currentSearch._actions.edit, data)
-        .then((response) => {
-          this.currentSearch = response.data;
-          kadi.base.flashSuccess($t('Search updated successfully.'));
-        })
-        .catch((error) => kadi.base.flashDanger($t('Error updating search.'), {request: error.request}))
-        .finally(() => this.finishEditing());
+      try {
+        const response = await axios.patch(this.currentSearch._actions.edit, data);
+
+        this.currentSearch = response.data;
+        kadi.base.flashSuccess($t('Search updated successfully.'));
+      } catch (error) {
+        kadi.base.flashDanger($t('Error updating search.'), {request: error.request});
+      } finally {
+        this.finishEditing();
+      }
     },
     async removeSearch() {
       const input = await this.$refs.dialog.open($t('Are you sure you want to remove this search?'));
@@ -218,34 +232,39 @@ export default {
         return;
       }
 
+      this.state = null;
       this.deleting = true;
 
-      axios.delete(this.currentSearch._actions.remove)
-        .then(() => {
-          this.currentSearch = null;
-          kadi.base.flashSuccess($t('Search deleted successfully.'));
-        })
-        .catch((error) => kadi.base.flashDanger($t('Error removing search.'), {request: error.request}))
-        .finally(() => this.deleting = false);
+      try {
+        await axios.delete(this.currentSearch._actions.remove);
+
+        this.currentSearch = null;
+        kadi.base.flashSuccess($t('Search deleted successfully.'));
+      } catch (error) {
+        kadi.base.flashDanger($t('Error removing search.'), {request: error.request});
+      } finally {
+        this.deleting = false;
+      }
     },
-    loadSearch(id, refreshPage = true) {
+    async loadSearch(id, refreshPage = true) {
       const errorMsg = $t('Error loading saved search.');
 
-      axios.get(`${this.loadBaseEndpoint}/${id}`)
-        .then((response) => {
-          const data = response.data;
+      try {
+        const response = await axios.get(`${this.loadBaseEndpoint}/${id}`);
+        const data = response.data;
 
-          if (data.object !== this.objectType) {
-            kadi.base.flashDanger(errorMsg);
+        if (data.object !== this.objectType) {
+          kadi.base.flashDanger(errorMsg);
+        } else {
+          if (refreshPage) {
+            window.location.href = data._links.view;
           } else {
-            if (refreshPage) {
-              window.location.href = data._links.view;
-            } else {
-              this.currentSearch = data;
-            }
+            this.currentSearch = data;
           }
-        })
-        .catch((error) => kadi.base.flashDanger(errorMsg, {request: error.request}));
+        }
+      } catch (error) {
+        kadi.base.flashDanger(errorMsg, {request: error.request});
+      }
     },
   },
   mounted() {

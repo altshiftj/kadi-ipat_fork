@@ -79,7 +79,7 @@
 </style>
 
 <script>
-import {read, utils} from 'xlsx';
+import xlsx from 'xlsx';
 
 export default {
   data() {
@@ -99,31 +99,34 @@ export default {
     maxFileSize: Number,
   },
   methods: {
-    loadWorkbook() {
+    async loadWorkbook() {
       this.forceLoad = true;
 
-      axios.get(this.sheetUrl, {responseType: 'arraybuffer'})
-        .then((response) => {
-          try {
-            this.workbook = read(response.data, {
-              cellDates: true,
-              cellFormula: false,
-              cellHTML: false,
-              cellText: false,
-            });
-            this.sheetNames = this.workbook.SheetNames;
-            this.loadSheet(this.sheetNames[0]);
-          } catch (error) {
-            console.error(error);
-            kadi.base.flashDanger($t('Error parsing workbook.'));
-          }
-        })
-        .catch((error) => kadi.base.flashDanger($t('Error loading workbook.'), {request: error.request}))
-        .finally(() => this.loading = false);
+      try {
+        const response = await axios.get(this.sheetUrl, {responseType: 'arraybuffer'});
+
+        try {
+          this.workbook = xlsx.read(response.data, {
+            cellDates: true,
+            cellFormula: false,
+            cellHTML: false,
+            cellText: false,
+          });
+          this.sheetNames = this.workbook.SheetNames;
+          this.loadSheet(this.sheetNames[0]);
+        } catch (error) {
+          console.error(error);
+          kadi.base.flashDanger($t('Error parsing workbook.'));
+        }
+      } catch (error) {
+        kadi.base.flashDanger($t('Error loading workbook.'), {request: error.request});
+      } finally {
+        this.loading = false;
+      }
     },
     loadSheet(name) {
       if (!this.sheets[name]) {
-        this.sheets[name] = utils.sheet_to_json(this.workbook.Sheets[name], {
+        this.sheets[name] = xlsx.utils.sheet_to_json(this.workbook.Sheets[name], {
           blankrows: true,
           dateNF: 'dd mmm yyyy hh:mm:ss',
           defval: '',

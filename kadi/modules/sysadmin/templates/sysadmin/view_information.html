@@ -111,21 +111,22 @@
       data() {
         return {
           latestVersion: null,
-          celeryStatus: null,
-          esStatus: null,
+          celeryStatus: false,
+          esStatus: false,
           initialized: false,
         };
       },
-      mounted() {
-        axios.get(kadi.context.get_system_information_endpoint)
-          .then((response) => {
-            const data = response.data;
+      async mounted() {
+        try {
+          const response = await axios.get(kadi.context.get_system_information_endpoint);
+          const data = response.data;
 
-            this.latestVersion = data.latest_version;
-            this.celeryStatus = data.celery_status;
-            this.esStatus = data.es_status;
-          })
-          .finally(() => this.initialized = true);
+          this.latestVersion = data.latest_version;
+          this.celeryStatus = data.celery_status;
+          this.esStatus = data.es_status;
+        } finally {
+          this.initialized = true;
+        }
       },
     });
   </script>

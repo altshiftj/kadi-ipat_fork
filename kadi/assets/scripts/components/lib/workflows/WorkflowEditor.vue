@@ -232,28 +232,23 @@ export default {
         this.resetView();
       }
     },
-    loadWorkflow(url) {
-      axios.get(url)
-        .then((response) => {
-          // Catch errors in the custom conversion function as well.
-          try {
-            this.editor.fromFlow(response.data)
-              .then((success) => {
-                if (!success) {
-                  kadi.base.flashWarning('Could not fully reconstruct workflow.');
-                }
-              })
-              .catch((error) => {
-                console.error(error);
-                kadi.base.flashDanger('Error parsing workflow data.');
-              })
-              .finally(() => this.resetView());
-          } catch (error) {
-            console.error(error);
-            kadi.base.flashDanger('Error parsing workflow data.');
+    async loadWorkflow(url) {
+      try {
+        const response = await axios.get(url);
+
+        try {
+          if (!await this.editor.fromFlow(response.data)) {
+            kadi.base.flashWarning('Could not fully reconstruct workflow.');
           }
-        })
-        .catch((error) => kadi.base.flashDanger('Error loading workflow.', {request: error.request}));
+        } catch (error) {
+          console.error(error);
+          kadi.base.flashDanger('Error parsing workflow data.');
+        } finally {
+          this.resetView();
+        }
+      } catch (error) {
+        kadi.base.flashDanger('Error loading workflow.', {request: error.request});
+      }
     },
     addTool(tool) {
       const componentName = ToolComponent.nameFromTool(tool);

@@ -54,15 +54,15 @@
 
           this.$set(token, 'disabled', true);
 
-          axios.delete(token._actions.remove)
-            .then(() => {
-              this.$refs.pagination.update();
-              kadi.base.flashSuccess('{{ _("Token removed successfully.") }}', {scrollTo: false});
-            })
-            .catch((error) => {
-              kadi.base.flashDanger('{{ _("Error removing token.") }}', {request: error.request});
-              token.disabled = false;
-            });
+          try {
+            await axios.delete(token._actions.remove);
+
+            this.$refs.pagination.update();
+            kadi.base.flashSuccess('{{ _("Token removed successfully.") }}', {scrollTo: false});
+          } catch (error) {
+            kadi.base.flashDanger('{{ _("Error removing token.") }}', {request: error.request});
+            token.disabled = false;
+          }
         },
       },
     });

@@ -55,15 +55,15 @@
 
           this.$set(application, 'disabled', true);
 
-          axios.delete(application._actions.remove)
-            .then(() => {
-              this.$refs.pagination.update();
-              kadi.base.flashSuccess('{{ _("Access revoked successfully.") }}', {scrollTo: false});
-            })
-            .catch((error) => {
-              kadi.base.flashDanger('{{ _("Error revoking access.") }}', {request: error.request});
-              application.disabled = false;
-            });
+          try {
+            await axios.delete(application._actions.remove);
+
+            this.$refs.pagination.update();
+            kadi.base.flashSuccess('{{ _("Access revoked successfully.") }}', {scrollTo: false});
+          } catch (error) {
+            kadi.base.flashDanger('{{ _("Error revoking access.") }}', {request: error.request});
+            application.disabled = false;
+          }
         },
       },
     });

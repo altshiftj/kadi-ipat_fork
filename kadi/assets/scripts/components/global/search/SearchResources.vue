@@ -159,7 +159,7 @@ export default {
         this.$refs.pagination.setPage(1);
       }
 
-      const _updateData = () => {
+      const _updateData = async() => {
         const params = {};
         const searchParams = new URLSearchParams(window.location.search);
 
@@ -167,27 +167,27 @@ export default {
           params[key] = searchParams.getAll(key);
         }
 
-        axios.get(this.endpoint, {params})
-          .then((response) => {
-            const data = response.data;
+        try {
+          const response = await axios.get(this.endpoint, {params});
+          const data = response.data;
 
-            this.resources = data.items;
-            this.total = data._pagination.total_items;
-            this.perPage = Number.parseInt(kadi.utils.getSearchParam('per_page'), 10) || 10;
+          this.resources = data.items;
+          this.total = data._pagination.total_items;
+          this.perPage = Number.parseInt(kadi.utils.getSearchParam('per_page'), 10) || 10;
 
-            if (!this.initialized) {
-              this.$refs.pagination.setPage(data._pagination.page);
-            }
-          })
-          .catch((error) => kadi.base.flashDanger($t('Error loading data.'), {request: error.request, scrollTo: false}))
-          .finally(() => {
-            this.initialized = true;
-            this.loading = false;
+          if (!this.initialized) {
+            this.$refs.pagination.setPage(data._pagination.page);
+          }
+        } catch (error) {
+          kadi.base.flashDanger($t('Error loading search results.'), {request: error.request, scrollTo: false});
+        } finally {
+          this.initialized = true;
+          this.loading = false;
 
-            if (scrollIntoView) {
-              kadi.utils.scrollIntoView(this.$refs.container, 'top');
-            }
-          });
+          if (scrollIntoView) {
+            kadi.utils.scrollIntoView(this.$refs.container, 'top');
+          }
+        }
       };
 
       window.clearTimeout(this.searchTimeoutHandle);

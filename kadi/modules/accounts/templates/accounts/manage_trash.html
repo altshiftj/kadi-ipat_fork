@@ -108,15 +108,15 @@
 
           this.$set(resource, 'disabled', true);
 
-          axios.post(resource._actions.restore)
-            .then(() => {
-              this.$refs.pagination.update();
-              kadi.base.flashSuccess('{{ _("Resource restored successfully.") }}', {scrollTo: false});
-            })
-            .catch((error) => {
-              kadi.base.flashDanger('{{ _("Error restoring resource.") }}', {request: error.request});
-              resource.disabled = false;
-            });
+          try {
+            await axios.post(resource._actions.restore);
+
+            this.$refs.pagination.update();
+            kadi.base.flashSuccess('{{ _("Resource restored successfully.") }}', {scrollTo: false});
+          } catch (error) {
+            kadi.base.flashDanger('{{ _("Error restoring resource.") }}', {request: error.request});
+            resource.disabled = false;
+          }
         },
         async purgeResource(resource) {
           const msg = '{{ _("Are you sure you want to permanently delete this resource?") }}';
@@ -128,15 +128,15 @@
 
           this.$set(resource, 'disabled', true);
 
-          axios.post(resource._actions.purge)
-            .then(() => {
-              this.$refs.pagination.update();
-              kadi.base.flashSuccess('{{ _("Resource deleted successfully.") }}', {scrollTo: false});
-            })
-            .catch((error) => {
-              kadi.base.flashDanger('{{ _("Error deleting resource.") }}', {request: error.request});
-              resource.disabled = false;
-            });
+          try {
+            await axios.post(resource._actions.purge);
+
+            this.$refs.pagination.update();
+            kadi.base.flashSuccess('{{ _("Resource deleted successfully.") }}', {scrollTo: false});
+          } catch (error) {
+            kadi.base.flashDanger('{{ _("Error deleting resource.") }}', {request: error.request});
+            resource.disabled = false;
+          }
         },
       },
     });

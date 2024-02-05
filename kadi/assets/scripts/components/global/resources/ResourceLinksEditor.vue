@@ -76,15 +76,15 @@ export default {
 
       this.$set(resource, 'disabled', true);
 
-      axios.delete(resource._actions.remove_link)
-        .then(() => {
-          this.$refs.pagination.update();
-          kadi.base.flashSuccess($t('Link removed successfully.'), {scrollTo: false});
-        })
-        .catch((error) => {
-          kadi.base.flashDanger($t('Error removing link.'), {request: error.request});
-          resource.disabled = false;
-        });
+      try {
+        await axios.delete(resource._actions.remove_link);
+
+        this.$refs.pagination.update();
+        kadi.base.flashSuccess($t('Link removed successfully.'), {scrollTo: false});
+      } catch (error) {
+        kadi.base.flashDanger($t('Error removing link.'), {request: error.request});
+        resource.disabled = false;
+      }
     },
   },
 };

@@ -90,28 +90,32 @@ export default {
     updateData(forceUpdate = false) {
       this.loading = true;
 
-      const _updateData = () => {
+      const _updateData = async() => {
         const args = {...this.args};
 
         if (this.enableFilter) {
           args.filter = this.filter;
         }
 
-        axios.get(this.endpoint, {params: {page: this.page, per_page: this.perPage, ...args}})
-          .then((response) => {
-            this.items = response.data.items;
-            this.total = response.data._pagination.total_items;
+        try {
+          const params = {page: this.page, per_page: this.perPage, ...args};
+          const response = await axios.get(this.endpoint, {params});
 
-            // Only update the unfiltered total amount if no filter is currently specified. This should at least be the
-            // case once after mounting.
-            if (!this.filter) {
-              this.totalUnfiltered = this.total;
-            }
+          this.items = response.data.items;
+          this.total = response.data._pagination.total_items;
 
-            this.initialized = true;
-          })
-          .catch((error) => kadi.base.flashDanger($t('Error loading data.'), {request: error.request, scrollTo: false}))
-          .finally(() => this.loading = false);
+          // Only update the unfiltered total amount if no filter is currently specified. This should at least be the
+          // case once after mounting.
+          if (!this.filter) {
+            this.totalUnfiltered = this.total;
+          }
+
+          this.initialized = true;
+        } catch (error) {
+          kadi.base.flashDanger($t('Error loading data.'), {request: error.request, scrollTo: false});
+        } finally {
+          this.loading = false;
+        }
       };
 
       if (forceUpdate) {

@@ -62,24 +62,32 @@
         };
       },
       methods: {
-        changeRole(user) {
+        async changeRole(user) {
           this.$set(user, 'disabled', true);
 
-          axios.patch(user._actions.change_role, {name: user.system_role})
-            .then(() => kadi.base.flashSuccess('{{ _("Role changed successfully.") }}', {scrollTo: false}))
-            .catch((error) => kadi.base.flashDanger('{{ _("Error changing role.") }}', {request: error.request}))
-            .finally(() => user.disabled = false);
+          try {
+            await axios.patch(user._actions.change_role, {name: user.system_role});
+            kadi.base.flashSuccess('{{ _("Role changed successfully.") }}', {scrollTo: false});
+          } catch (error) {
+            kadi.base.flashDanger('{{ _("Error changing role.") }}', {request: error.request});
+          } finally {
+            user.disabled = false;
+          }
         },
-        toggleUserProperty(user, sysadmin) {
+        async toggleUserProperty(user, sysadmin) {
           this.$set(user, 'disabled', true);
 
-          axios.patch(sysadmin ? user._actions.toggle_sysadmin : user._actions.toggle_state)
-            .then(() => {
-              this.$refs.pagination.update();
-              kadi.base.flashSuccess('{{ _("User updated successfully.") }}', {scrollTo: false});
-            })
-            .catch((error) => kadi.base.flashDanger('{{ _("Error updating user.") }}', {request: error.request}))
-            .finally(() => user.disabled = false);
+          try {
+            const endpoint = sysadmin ? user._actions.toggle_sysadmin : user._actions.toggle_state;
+            await axios.patch(endpoint);
+
+            this.$refs.pagination.update();
+            kadi.base.flashSuccess('{{ _("User updated successfully.") }}', {scrollTo: false});
+          } catch (error) {
+            kadi.base.flashDanger('{{ _("Error updating user.") }}', {request: error.request});
+          } finally {
+            user.disabled = false;
+          }
         },
         async deleteUser(user) {
           // We use i18next here so we can include the username in the translation, but we need to work around Jinja's
@@ -99,15 +107,15 @@
 
           this.$set(user, 'disabled', true);
 
-          axios.delete(user._actions.delete)
-            .then(() => {
-              this.$refs.pagination.update();
-              kadi.base.flashSuccess('{{ _("User deleted successfully.") }}', {scrollTo: false});
-            })
-            .catch((error) => {
-              kadi.base.flashDanger('{{ _("Error deleting user.") }}', {request: error.request});
-              user.disabled = false;
-            });
+          try {
+            await axios.delete(user._actions.delete);
+
+            this.$refs.pagination.update();
+            kadi.base.flashSuccess('{{ _("User deleted successfully.") }}', {scrollTo: false});
+          } catch (error) {
+            kadi.base.flashDanger('{{ _("Error deleting user.") }}', {request: error.request});
+            user.disabled = false;
+          }
         },
         async mergeUsers(e) {
           e.preventDefault();

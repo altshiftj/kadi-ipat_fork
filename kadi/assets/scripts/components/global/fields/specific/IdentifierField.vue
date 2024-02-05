@@ -122,18 +122,22 @@ export default {
 
       return identifier;
     },
-    checkIdentifier() {
-      // This requires the message set via server-side validation to be the same.
+    async checkIdentifier() {
+      // Note that this requires the message set via server-side validation to be the same.
       const errorMsg = $t('Identifier is already in use.');
 
-      axios.get(this.checkIdentifierEndpoint, {params: {identifier: this.identifier, exclude: this.exclude}})
-        .then((response) => {
-          if (response.data.duplicate) {
-            this.$refs.base.addError(errorMsg);
-          } else {
-            this.$refs.base.removeError(errorMsg);
-          }
-        });
+      try {
+        const params = {identifier: this.identifier, exclude: this.exclude};
+        const response = await axios.get(this.checkIdentifierEndpoint, {params});
+
+        if (response.data.duplicate) {
+          this.$refs.base.addError(errorMsg);
+        } else {
+          this.$refs.base.removeError(errorMsg);
+        }
+      } catch (error) {
+        kadi.base.flashDanger($t('Error checking identifier.'), {request: error.request});
+      }
     },
     onSubmitted() {
       // Clear the timeout, as the resource might have been created already once the request is actually sent.

@@ -222,15 +222,19 @@ export default {
     search() {
       window.clearTimeout(this.searchTimeoutHandle);
 
-      this.searchTimeoutHandle = window.setTimeout(() => {
-        const queryParam = this.searchByQuery ? 'query' : 'id';
+      const _search = async() => {
+        try {
+          const params = {[this.searchByQuery ? 'query' : 'id']: this.input};
+          const response = await axios.get(this.endpoint, {params});
 
-        axios.get(`${this.endpoint}?${queryParam}=${this.input}`)
-          .then((response) => {
-            this.items = response.data;
-            this.initialized = true;
-          });
-      }, 300);
+          this.items = response.data;
+          this.initialized = true;
+        } catch (error) {
+          kadi.base.flashDanger($t('Error loading search results.'), {request: error.request});
+        }
+      };
+
+      this.searchTimeoutHandle = window.setTimeout(_search, 300);
     },
   },
   mounted() {

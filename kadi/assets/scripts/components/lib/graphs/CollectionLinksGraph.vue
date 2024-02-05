@@ -248,49 +248,53 @@ export default {
 
       this.simulation.alpha(1).restart();
     },
-    updateData(endpoint) {
+    async updateData(endpoint) {
       this.loading = true;
 
-      axios.get(endpoint)
-        .then((response) => {
-          const data = response.data;
+      try {
+        const response = await axios.get(endpoint);
+        const data = response.data;
 
-          if (!this.initialized) {
-            this.data = data;
-            this.nodes.push({...data, _type: this.types.collection});
-            this.updateRecordNodes(data);
-          } else {
-            const collection = this.findCollection(data.id);
+        if (!this.initialized) {
+          this.data = data;
+          this.nodes.push({...data, _type: this.types.collection});
+          this.updateRecordNodes(data);
+        } else {
+          const collection = this.findCollection(data.id);
 
-            // Initialize the records of the collection, if applicable.
-            if (data.records !== null) {
-              collection.records = data.records;
-              collection.record_links = data.record_links;
+          // Initialize the records of the collection, if applicable.
+          if (data.records !== null) {
+            collection.records = data.records;
+            collection.record_links = data.record_links;
 
-              this.updateRecordNodes(collection);
-            }
-
-            // Initialize the children of the collection, if applicable.
-            if (data.children !== null) {
-              collection.children = data.children;
-
-              for (const child of collection.children) {
-                child.parent = collection;
-
-                this.nodes.push({...child, _type: this.types.collection});
-                this.links.push({id: `${collection.id}-${child.id}`, source: collection.id, target: child.id});
-              }
-            }
+            this.updateRecordNodes(collection);
           }
 
-          this.updateGraph();
-        })
-        .catch((error) => kadi.base.flashDanger($t('Error loading collection links.'), {request: error.request}))
-        .finally(() => {
-          this.initialized = true;
-          this.loading = false;
-          this.forceDisabled = false;
-        });
+          // Initialize the children of the collection, if applicable.
+          if (data.children !== null) {
+            collection.children = data.children;
+
+            for (const child of collection.children) {
+              child.parent = collection;
+
+              this.nodes.push({...child, _type: this.types.collection});
+              this.links.push({
+                id: `${collection.id}-${child.id}`,
+                source: collection.id,
+                target: child.id,
+              });
+            }
+          }
+        }
+
+        this.updateGraph();
+      } catch (error) {
+        kadi.base.flashDanger($t('Error loading collection links.'), {request: error.request});
+      } finally {
+        this.initialized = true;
+        this.loading = false;
+        this.forceDisabled = false;
+      }
     },
   },
   mounted() {

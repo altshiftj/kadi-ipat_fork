@@ -216,40 +216,39 @@ export default {
         }
       });
     },
-    initNestedValue(extra, templateEndpoint = null) {
+    async initNestedValue(extra, templateEndpoint = null) {
       if (templateEndpoint === null) {
         extra.value.value = [this.newExtra()];
       } else {
-        this.loadTemplate(templateEndpoint).then((extras) => {
-          const newExtras = [];
+        const extras = await this.loadTemplate(templateEndpoint);
+        const newExtras = [];
 
-          for (const _extra of extras) {
-            newExtras.push(this.newExtra(_extra));
-          }
-          extra.value.value = newExtras;
+        for (const _extra of extras) {
+          newExtras.push(this.newExtra(_extra));
+        }
+        extra.value.value = newExtras;
 
-          this.$emit('save-checkpoint');
-        });
+        this.$emit('save-checkpoint');
       }
     },
-    loadTemplate(endpoint) {
-      return axios.get(endpoint)
-        .then((response) => {
-          const template = response.data;
-          let data = null;
+    async loadTemplate(endpoint) {
+      let data = null;
 
-          // Allow both 'records' and 'extras' templates.
-          if (template.type === 'record') {
-            data = template.data.extras;
-          } else if (template.type === 'extras') {
-            data = template.data;
-          }
+      try {
+        const response = await axios.get(endpoint);
+        const template = response.data;
 
-          return data || [];
-        })
-        .catch((error) => {
-          kadi.base.flashDanger($t('Error loading template.'), {request: error.request});
-        });
+        // Allow both 'records' and 'extras' templates.
+        if (template.type === 'record') {
+          data = template.data.extras;
+        } else if (template.type === 'extras') {
+          data = template.data;
+        }
+      } catch (error) {
+        kadi.base.flashDanger($t('Error loading template.'), {request: error.request});
+      }
+
+      return data || [];
     },
     startDrag(e) {
       const extra = e.item._underlying_vm_;

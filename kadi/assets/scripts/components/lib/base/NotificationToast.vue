@@ -50,13 +50,15 @@ export default {
     dismissEndpoint: String,
   },
   methods: {
-    dismiss() {
-      axios.delete(this.dismissEndpoint)
-        .then(() => {
-          $(this.$refs.toast).toast('dispose');
-          kadi.base.getNotifications();
-        })
-        .catch((error) => kadi.base.flashDanger($t('Error dismissing notification.'), {request: error.request}));
+    async dismiss() {
+      try {
+        await axios.delete(this.dismissEndpoint);
+
+        $(this.$refs.toast).toast('dispose');
+        kadi.base.getNotifications();
+      } catch (error) {
+        kadi.base.flashDanger($t('Error dismissing notification.'), {request: error.request});
+      }
     },
   },
   mounted() {

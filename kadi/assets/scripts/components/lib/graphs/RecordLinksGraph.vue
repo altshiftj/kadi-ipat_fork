@@ -158,37 +158,39 @@ export default {
 
       this.simulation.alpha(1).restart();
     },
-    updateData() {
+    async updateData() {
       this.loading = true;
 
-      axios.get(this.endpoint, {params: {depth: this.depth, direction: this.direction}})
-        .then((response) => {
-          const data = response.data;
-          const prevStartNode = this.getStartNode();
+      try {
+        const params = {depth: this.depth, direction: this.direction};
+        const response = await axios.get(this.endpoint, {params});
 
-          this.nodes = data.records;
-          this.links = data.record_links;
+        const data = response.data;
+        const prevStartNode = this.getStartNode();
 
-          for (const node of this.nodes) {
-            node._type = this.types.record;
-          }
+        this.nodes = data.records;
+        this.links = data.record_links;
 
-          // Give the start node a fixed position based on its previous position or use the origin as fallback.
-          const startNode = this.getStartNode();
+        for (const node of this.nodes) {
+          node._type = this.types.record;
+        }
 
-          if (startNode) {
-            startNode.fx = prevStartNode ? prevStartNode.x : 0;
-            startNode.fy = prevStartNode ? prevStartNode.y : 0;
-          }
+        // Give the start node a fixed position based on its previous position or use the origin as fallback.
+        const startNode = this.getStartNode();
 
-          this.updateGraph();
-        })
-        .catch((error) => kadi.base.flashDanger($t('Error loading record links.'), {request: error.request}))
-        .finally(() => {
-          this.initialized = true;
-          this.loading = false;
-          this.forceDisabled = false;
-        });
+        if (startNode) {
+          startNode.fx = prevStartNode ? prevStartNode.x : 0;
+          startNode.fy = prevStartNode ? prevStartNode.y : 0;
+        }
+
+        this.updateGraph();
+      } catch (error) {
+        kadi.base.flashDanger($t('Error loading record links.'), {request: error.request});
+      } finally {
+        this.initialized = true;
+        this.loading = false;
+        this.forceDisabled = false;
+      }
     },
   },
   created() {

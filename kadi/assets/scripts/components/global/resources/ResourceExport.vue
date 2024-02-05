@@ -103,19 +103,22 @@ export default {
     },
   },
   methods: {
-    updateExportData(scrollIntoView = false) {
+    async updateExportData(scrollIntoView = false) {
       this.loading = true;
 
-      axios.get(this.endpoint, {params: {filter: JSON.stringify(this.filter)}})
-        .then((response) => {
-          this.exportData = response.data;
-          this.loading = false;
+      try {
+        const params = {filter: JSON.stringify(this.filter)};
+        const response = await axios.get(this.endpoint, {params});
 
-          if (scrollIntoView) {
-            this.$nextTick(() => kadi.utils.scrollIntoView(this.$refs.preview, 'top'));
-          }
-        })
-        .catch((error) => kadi.base.flashDanger($t('Error loading export data.'), {request: error.request}));
+        this.exportData = response.data;
+        this.loading = false;
+
+        if (scrollIntoView) {
+          this.$nextTick(() => kadi.utils.scrollIntoView(this.$refs.preview, 'top'));
+        }
+      } catch (error) {
+        kadi.base.flashDanger($t('Error loading export data.'), {request: error.request});
+      }
     },
     updatePreview() {
       this.updateExportData(true);

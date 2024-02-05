@@ -66,36 +66,38 @@ export default {
         this.currentTimeout += 1_000;
       }
     },
-    getNotifications(scrollTo = false, resetTimeout = true) {
+    async getNotifications(scrollTo = false, resetTimeout = true) {
       if (resetTimeout) {
         this.currentTimeout = this.minTimeout;
       }
 
       this.lastNotificationDate = new Date();
 
-      axios.get(this.endpoint)
-        .then((response) => {
-          this.notifications = response.data;
+      try {
+        const response = await axios.get(this.endpoint);
 
-          const numNotifications = this.notifications.length;
+        this.notifications = response.data;
+        const numNotifications = this.notifications.length;
 
-          if (numNotifications > 0) {
-            document.title = `(${numNotifications}) ${this.title}`;
+        if (numNotifications > 0) {
+          document.title = `(${numNotifications}) ${this.title}`;
 
-            if (scrollTo) {
-              this.$nextTick(() => kadi.utils.scrollIntoView(this.$el, 'bottom'));
-            }
-
-            // Start polling again if currently not the case.
-            if (!this.pollTimeoutHandle) {
-              this.pollNotifications();
-            }
-          } else {
-            document.title = this.title;
-            // If no notifications were retrieved, stop polling for the time being.
-            this.disablePolling();
+          if (scrollTo) {
+            this.$nextTick(() => kadi.utils.scrollIntoView(this.$el, 'bottom'));
           }
-        });
+          // Start polling again if currently not the case.
+          if (!this.pollTimeoutHandle) {
+            this.pollNotifications();
+          }
+        } else {
+          document.title = this.title;
+          // If no notifications were retrieved, stop polling for the time being.
+          this.disablePolling();
+        }
+      } catch (error) {
+        kadi.base.flashDanger($t('Error retrieving notifications.'), {request: error.request});
+        this.disablePolling();
+      }
     },
     onBlur() {
       // Stop polling if the window is not in focus.

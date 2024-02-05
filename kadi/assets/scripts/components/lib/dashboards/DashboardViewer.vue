@@ -316,16 +316,15 @@ export default {
 
       this.uploadProvider.upload(upload);
     },
-    loadDashboard(endpoint) {
+    async loadDashboard(endpoint) {
       this.state = 'loading';
 
-      axios.get(endpoint)
-        .then((response) => {
-          this.initDashboard(response.data);
-        })
-        .catch((error) => {
-          kadi.base.flashDanger($t('Error loading dashboard.'), {request: error.request});
-        });
+      try {
+        const response = await axios.get(endpoint);
+        this.initDashboard(response.data);
+      } catch (error) {
+        kadi.base.flashDanger($t('Error loading dashboard.'), {request: error.request});
+      }
     },
     async deleteDashboard() {
       if (!this.selectedDashboardFile) {
@@ -338,16 +337,16 @@ export default {
         return;
       }
 
-      axios.delete(this.selectedDashboardFile.deleteEndpoint)
-        .then(() => {
-          kadi.base.flashSuccess($t('Dashboard deleted successfully.'), {scrollTo: false});
+      try {
+        await axios.delete(this.selectedDashboardFile.deleteEndpoint);
 
-          this.resetDashboard();
-          this.selectDashboard(null);
-        })
-        .catch((error) => {
-          kadi.base.flashDanger($t('Error deleting dashboard.'), {request: error.request});
-        });
+        kadi.base.flashSuccess($t('Dashboard deleted successfully.'), {scrollTo: false});
+
+        this.resetDashboard();
+        this.selectDashboard(null);
+      } catch (error) {
+        kadi.base.flashDanger($t('Error deleting dashboard.'), {request: error.request});
+      }
     },
     selectDashboard(file) {
       if (file) {

@@ -57,15 +57,15 @@
 
           this.$set(rule, 'disabled', true);
 
-          axios.delete(rule._actions.remove)
-            .then(() => {
-              this.$refs.pagination.update();
-              kadi.base.flashSuccess('{{ _("Rule removed successfully.") }}', {scrollTo: false});
-            })
-            .catch((error) => {
-              kadi.base.flashDanger('{{ _("Error removing rule.") }}', {request: error.request});
-              rule.disabled = false;
-            });
+          try {
+            await axios.delete(rule._actions.remove);
+
+            this.$refs.pagination.update();
+            kadi.base.flashSuccess('{{ _("Rule removed successfully.") }}', {scrollTo: false});
+          } catch (error) {
+            kadi.base.flashDanger('{{ _("Error removing rule.") }}', {request: error.request});
+            rule.disabled = false;
+          }
         },
       },
     });

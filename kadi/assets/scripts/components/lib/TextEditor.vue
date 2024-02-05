@@ -206,7 +206,9 @@ export default {
         this.indentation = 'space';
       }
 
-      // Reconfigure the indentation as well.
+      this.unsavedChanges_ = true;
+
+      // Reconfigure the actual indentation the editor uses.
       this.editor.dispatch({
         effects: this.indentCompartment.reconfigure(indentUnit.of(this.getIndentation())),
       });
@@ -217,25 +219,30 @@ export default {
       } else {
         this.newline = 'unix';
       }
+
+      this.unsavedChanges_ = true;
     },
-    loadTextFile(url) {
-      axios.get(url, {responseType: 'text', transformResponse: [(data) => data]})
-        .then((response) => {
-          this.indentation = detectIndent(response.data).type || 'space';
+    async loadTextFile(url) {
+      try {
+        const config = {responseType: 'text', transformResponse: [(data) => data]};
+        const response = await axios.get(url, config);
 
-          if (detectNewlineGraceful(response.data) === '\n') {
-            this.newline = 'unix';
-          } else {
-            this.newline = 'windows';
-          }
+        this.indentation = detectIndent(response.data).type || 'space';
 
-          // Replace all Windows-style newlines, as we always use a single Unix-style newline internally.
-          const text = response.data.replaceAll('\r\n', '\n');
-          // Set a new editor state to reset the history.
-          this.editor.setState(this.createEditorState(text));
-          this.unsavedChanges_ = false;
-        })
-        .catch((error) => kadi.base.flashDanger($t('Error loading text file.'), {request: error.request}));
+        if (detectNewlineGraceful(response.data) === '\n') {
+          this.newline = 'unix';
+        } else {
+          this.newline = 'windows';
+        }
+
+        // Replace all Windows-style newlines, as we always use Unix-style newlines internally.
+        const text = response.data.replaceAll('\r\n', '\n');
+        // Set a new editor state to reset the history.
+        this.editor.setState(this.createEditorState(text));
+        this.unsavedChanges_ = false;
+      } catch (error) {
+        kadi.base.flashDanger($t('Error loading text file.'), {request: error.request});
+      }
     },
     beforeUnload(e) {
       if (this.unsavedChanges_) {

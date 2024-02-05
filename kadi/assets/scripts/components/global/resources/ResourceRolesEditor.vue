@@ -91,13 +91,19 @@ export default {
     },
   },
   methods: {
-    changeRole(subject) {
+    async changeRole(subject) {
       this.$set(subject, 'disabled', true);
 
-      axios.patch(subject._actions.change_role || subject._actions.change_member, {name: subject.role.name})
-        .then(() => kadi.base.flashSuccess($t('Role changed successfully.'), {scrollTo: false}))
-        .catch((error) => kadi.base.flashDanger($t('Error changing role.'), {request: error.request}))
-        .finally(() => subject.disabled = false);
+      try {
+        const endpoint = subject._actions.change_role || subject._actions.change_member;
+        await axios.patch(endpoint, {name: subject.role.name});
+
+        kadi.base.flashSuccess($t('Role changed successfully.'), {scrollTo: false});
+      } catch (error) {
+        kadi.base.flashDanger($t('Error changing role.'), {request: error.request});
+      } finally {
+        subject.disabled = false;
+      }
     },
     async removeRole(subject) {
       const input = await this.$refs.dialog.open($t('Are you sure you want to remove this role?'));
@@ -108,15 +114,16 @@ export default {
 
       this.$set(subject, 'disabled', true);
 
-      axios.delete(subject._actions.remove_role || subject._actions.remove_member)
-        .then(() => {
-          this.$refs.pagination.update();
-          kadi.base.flashSuccess($t('Role removed successfully.'), {scrollTo: false});
-        })
-        .catch((error) => {
-          kadi.base.flashDanger($t('Error removing role.'), {request: error.request});
-          subject.disabled = false;
-        });
+      try {
+        const endpoint = subject._actions.remove_role || subject._actions.remove_member;
+        await axios.delete(endpoint);
+
+        this.$refs.pagination.update();
+        kadi.base.flashSuccess($t('Role removed successfully.'), {scrollTo: false});
+      } catch (error) {
+        kadi.base.flashDanger($t('Error removing role.'), {request: error.request});
+        subject.disabled = false;
+      }
     },
   },
 };

@@ -41,13 +41,17 @@ export default {
     },
   },
   methods: {
-    toggleFavorite() {
+    async toggleFavorite() {
       this.disableFavorite = true;
 
-      axios.patch(this.favoriteEndpoint)
-        .then(() => this.isFavorite_ = !this.isFavorite_)
-        .catch((error) => kadi.base.flashDanger($t('Error favoriting resource.'), {request: error.request}))
-        .finally(() => this.disableFavorite = false);
+      try {
+        await axios.patch(this.favoriteEndpoint);
+        this.isFavorite_ = !this.isFavorite_;
+      } catch (error) {
+        kadi.base.flashDanger($t('Error favoriting resource.'), {request: error.request});
+      } finally {
+        this.disableFavorite = false;
+      }
     },
   },
 };

@@ -84,21 +84,21 @@ kadi.base.newVue({
 
       this.$set(file, 'disabled', true);
 
-      axios.delete(file._actions.delete)
-        .then(() => {
-          this.$refs.filesPagination.update();
+      try {
+        await axios.delete(file._actions.delete);
 
-          // Update the file revisions as well if they were loaded already.
-          if (this.$refs.fileRevisionsPagination) {
-            this.$refs.fileRevisionsPagination.update();
-          }
+        this.$refs.filesPagination.update();
 
-          kadi.base.flashSuccess($t('File deleted successfully.'), {scrollTo: false});
-        })
-        .catch((error) => {
-          kadi.base.flashDanger($t('Error deleting file.'), {request: error.request});
-          file.disabled = false;
-        });
+        // Update the file revisions as well if they were loaded already.
+        if (this.$refs.fileRevisionsPagination) {
+          this.$refs.fileRevisionsPagination.update();
+        }
+
+        kadi.base.flashSuccess($t('File deleted successfully.'), {scrollTo: false});
+      } catch (error) {
+        kadi.base.flashDanger($t('Error deleting file.'), {request: error.request});
+        file.disabled = false;
+      }
     },
     updateLinkDepth(depth) {
       this.linkDepth = depth;

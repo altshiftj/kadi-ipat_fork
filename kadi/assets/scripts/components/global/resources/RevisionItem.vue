@@ -184,20 +184,23 @@ export default {
 
       return [{value: this.revision.data[prop]}];
     },
-    loadRevision() {
+    async loadRevision() {
       this.loading = true;
 
       const config = {};
+
       if (this.compareLatest_ && this.latestRevision) {
         config.params = {revision: this.latestRevision};
       }
 
-      axios.get(this.endpoint, config)
-        .then((response) => {
-          this.revision = response.data;
-          this.loading = false;
-        })
-        .catch((error) => kadi.base.flashDanger($t('Error loading revision.'), {request: error.request}));
+      try {
+        const response = await axios.get(this.endpoint, config);
+
+        this.revision = response.data;
+        this.loading = false;
+      } catch (error) {
+        kadi.base.flashDanger($t('Error loading revision.'), {request: error.request});
+      }
     },
     toggleComparison() {
       this.compareLatest_ = !this.compareLatest_;
