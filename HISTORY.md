@@ -6,6 +6,11 @@
 
 * Added a fullscreen toggle to the text editor.
 
+**Fixes**
+
+* Fixed images used in Markdown input not working anymore when using URLs
+  without a domain.
+
 ## 0.45.2 (2024-01-29)
 
 **Changes**

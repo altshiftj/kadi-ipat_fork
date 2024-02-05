@@ -88,7 +88,16 @@ export default {
       // For images loaded via Kadi, we only use the path of the image source to stay domain-independent, which also
       // ensures that even full URLs with an incorrect domain work correctly.
       if (src.includes('/api/records')) {
-        token.attrSet('src', new URL(src).pathname);
+        let srcPath = '';
+
+        // The URL might already be specified without a domain.
+        try {
+          srcPath = new URL(src).pathname;
+        } catch {
+          srcPath = src;
+        }
+
+        token.attrSet('src', srcPath);
       }
       token.attrSet('style', 'max-width: 33%');
 
