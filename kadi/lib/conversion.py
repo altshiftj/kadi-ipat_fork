@@ -173,8 +173,7 @@ def strip_markdown(value):
     """
     if isinstance(value, str):
         value = markdown_to_html(value)
-        value = Markup(value).striptags()
-        return normalize(value)
+        return Markup(value).striptags()
 
     return value
 

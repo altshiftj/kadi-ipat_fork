@@ -125,6 +125,7 @@ def test_clamp(value, result):
     "value,result",
     [
         (None, None),
+        (" a ", "a"),
         ("# a", "a"),
         ("**a**", "a"),
         ("*a*", "a"),
