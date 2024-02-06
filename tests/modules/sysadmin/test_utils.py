@@ -14,8 +14,8 @@
 import os
 
 import kadi.lib.constants as const
-from kadi.lib.config.core import get_sys_config
 from kadi.lib.config.core import MISSING
+from kadi.lib.config.core import get_sys_config
 from kadi.lib.config.core import remove_sys_config
 from kadi.lib.config.core import set_sys_config
 from kadi.lib.config.models import ConfigItem

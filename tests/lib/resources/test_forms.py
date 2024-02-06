@@ -17,9 +17,9 @@ from wtforms.validators import StopValidation
 
 from kadi.lib.forms import KadiForm
 from kadi.lib.permissions.core import add_role
-from kadi.lib.resources.forms import check_duplicate_identifier
 from kadi.lib.resources.forms import RolesField
 from kadi.lib.resources.forms import TagsField
+from kadi.lib.resources.forms import check_duplicate_identifier
 from kadi.modules.records.models import Record
 
 

@@ -18,6 +18,7 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.types import Text
 
+from kadi.lib.db import NestedTransaction
 from kadi.lib.db import check_constraint
 from kadi.lib.db import composite_index
 from kadi.lib.db import escape_like
@@ -31,7 +32,6 @@ from kadi.lib.db import is_column
 from kadi.lib.db import is_many_relationship
 from kadi.lib.db import is_relationship
 from kadi.lib.db import length_constraint
-from kadi.lib.db import NestedTransaction
 from kadi.lib.db import range_constraint
 from kadi.lib.db import unique_constraint
 from kadi.lib.db import values_constraint

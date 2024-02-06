@@ -15,13 +15,14 @@ from uuid import uuid4
 
 from flask_login import current_user
 
-from .models import Group
-from .models import GroupState
 from kadi.lib.permissions.models import Role
 from kadi.lib.resources.utils import get_filtered_resources
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.storage.misc import delete_thumbnail
 from kadi.lib.storage.misc import save_as_thumbnail
+
+from .models import Group
+from .models import GroupState
 
 
 def search_groups(

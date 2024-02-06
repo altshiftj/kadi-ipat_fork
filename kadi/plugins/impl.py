@@ -16,7 +16,6 @@
 from flask import current_app
 from flask import render_template
 
-from . import hookimpl
 from kadi.lib.api.blueprint import bp as api_bp
 from kadi.lib.storage.local import LocalStorage
 from kadi.modules.accounts.blueprint import bp as accounts_bp
@@ -33,6 +32,8 @@ from kadi.modules.sysadmin.blueprint import bp as sysadmin_bp
 from kadi.modules.templates.blueprint import bp as templates_bp
 from kadi.modules.workflows.blueprint import bp as workflows_bp
 from kadi.modules.workflows.core import get_custom_mimetype as get_workflow_mimetype
+
+from . import hookimpl
 
 
 @hookimpl(tryfirst=True)

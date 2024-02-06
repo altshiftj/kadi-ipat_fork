@@ -19,13 +19,13 @@ from werkzeug.security import generate_password_hash
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
-from kadi.lib.config.core import get_user_config
 from kadi.lib.config.core import MISSING
+from kadi.lib.config.core import get_user_config
 from kadi.lib.config.core import set_user_config
-from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import SimpleTimestampMixin
-from kadi.lib.db import unique_constraint
 from kadi.lib.db import UTCDateTime
+from kadi.lib.db import generate_check_constraints
+from kadi.lib.db import unique_constraint
 from kadi.lib.security import encode_jwt
 from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum

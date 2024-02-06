@@ -15,8 +15,8 @@ from sqlalchemy.orm import declared_attr
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
-from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import UTCDateTime
+from kadi.lib.db import generate_check_constraints
 from kadi.lib.security import hash_value
 from kadi.lib.security import random_bytes
 from kadi.lib.utils import SimpleReprMixin

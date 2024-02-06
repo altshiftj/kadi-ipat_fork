@@ -14,8 +14,8 @@
 from elasticsearch.exceptions import ConnectionError as ESConnectionError
 from elasticsearch.exceptions import NotFoundError as ESNotFoundError
 from elasticsearch.exceptions import RequestError as ESRequestError
-from elasticsearch_dsl import analyzer
 from elasticsearch_dsl import Search
+from elasticsearch_dsl import analyzer
 from elasticsearch_dsl import tokenizer
 from flask import current_app
 

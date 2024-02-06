@@ -15,8 +15,8 @@ from flask_babel import lazy_gettext as _l
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
-from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import StateTimestampMixin
+from kadi.lib.db import generate_check_constraints
 from kadi.lib.favorites.core import FavoriteMixin
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.utils import SimpleReprMixin

@@ -14,15 +14,16 @@
 from sqlalchemy import null
 from sqlalchemy.dialects.postgresql import JSONB
 
-from .models import Revision
-from .utils import get_revision_columns
 from kadi.ext.db import db
 from kadi.lib.db import acquire_lock
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.db import get_column_type
 from kadi.lib.db import is_many_relationship
-from kadi.lib.utils import rgetattr
 from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.utils import rgetattr
+
+from .models import Revision
+from .utils import get_revision_columns
 
 
 def _get_relationship_values(obj, relationship, attrs):

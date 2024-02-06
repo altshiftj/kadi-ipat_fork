@@ -14,18 +14,19 @@
 from mimetypes import guess_type
 
 import kadi.lib.constants as const
-from .files import get_custom_mimetype
-from .models import Chunk
-from .models import ChunkState
-from .models import File
-from .models import FileState
-from .models import UploadState
 from kadi.ext.db import db
 from kadi.lib.db import acquire_lock
 from kadi.lib.db import update_object
 from kadi.lib.plugins.utils import signal_resource_change
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.security import hash_value
+
+from .files import get_custom_mimetype
+from .models import Chunk
+from .models import ChunkState
+from .models import File
+from .models import FileState
+from .models import UploadState
 
 
 def delete_upload(upload):

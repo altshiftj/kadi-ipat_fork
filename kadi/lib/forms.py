@@ -34,15 +34,16 @@ from wtforms import TextAreaField
 from wtforms.validators import Length
 from wtforms.validators import StopValidation
 
+from kadi.lib.config.core import MISSING
+from kadi.lib.config.core import get_sys_config
+from kadi.lib.config.core import set_sys_config
+from kadi.lib.utils import compact_json
+
 from .validation import validate_identifier as _validate_identifier
 from .validation import validate_iri as _validate_iri
 from .validation import validate_mimetype as _validate_mimetype
 from .validation import validate_username as _validate_username
 from .validation import validator
-from kadi.lib.config.core import get_sys_config
-from kadi.lib.config.core import MISSING
-from kadi.lib.config.core import set_sys_config
-from kadi.lib.utils import compact_json
 
 
 class CustomFieldMixin:

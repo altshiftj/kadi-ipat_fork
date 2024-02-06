@@ -15,6 +15,7 @@ from flask import current_app
 from flask import render_template
 
 import kadi.lib.constants as const
+
 from .tasks import start_send_mail_task
 
 

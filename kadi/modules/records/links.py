@@ -14,11 +14,6 @@
 from flask_babel import gettext as _
 from flask_login import current_user
 
-from .models import File
-from .models import Record
-from .models import RecordLink
-from .models import RecordState
-from .schemas import RecordRevisionSchema
 from kadi.ext.db import db
 from kadi.lib.conversion import truncate
 from kadi.lib.db import update_object
@@ -30,6 +25,12 @@ from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.web import url_for
+
+from .models import File
+from .models import Record
+from .models import RecordLink
+from .models import RecordState
+from .schemas import RecordRevisionSchema
 
 
 def _trigger_record_revisions(record_from, record_to, user):

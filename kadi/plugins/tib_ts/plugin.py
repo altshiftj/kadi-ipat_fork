@@ -17,11 +17,12 @@ import requests
 from flask import Blueprint
 from flask import render_template
 
-from . import DEFAULT_ENDPOINT
-from . import PLUGIN_NAME
 from kadi.lib.conversion import truncate
 from kadi.plugins import get_plugin_config
 from kadi.plugins import hookimpl
+
+from . import DEFAULT_ENDPOINT
+from . import PLUGIN_NAME
 
 
 # Currently only used for the custom template folder.

@@ -22,15 +22,6 @@ from wtforms.validators import NumberRange
 from wtforms.validators import StopValidation
 
 import kadi.lib.constants as const
-from .extras import ExtrasField
-from .models import Chunk
-from .models import File
-from .models import FileState
-from .models import Record
-from .models import RecordLink
-from .models import RecordVisibility
-from .models import Upload
-from .schemas import RecordLinkDataSchema
 from kadi.ext.db import db
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
@@ -39,7 +30,6 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.format import filesize
 from kadi.lib.forms import BooleanField
-from kadi.lib.forms import convert_schema_validation_msg
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import FileField
@@ -50,21 +40,32 @@ from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import SelectField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
+from kadi.lib.forms import convert_schema_validation_msg
 from kadi.lib.forms import validate_identifier
 from kadi.lib.forms import validate_iri
 from kadi.lib.forms import validate_mimetype
 from kadi.lib.licenses.models import License
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
-from kadi.lib.resources.forms import check_duplicate_identifier
 from kadi.lib.resources.forms import RolesField
 from kadi.lib.resources.forms import TagsField
+from kadi.lib.resources.forms import check_duplicate_identifier
 from kadi.lib.storage.core import get_storage
 from kadi.lib.tags.models import Tag
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
 from kadi.modules.records.links import get_permitted_record_links
 from kadi.modules.templates.models import TemplateType
+
+from .extras import ExtrasField
+from .models import Chunk
+from .models import File
+from .models import FileState
+from .models import Record
+from .models import RecordLink
+from .models import RecordVisibility
+from .models import Upload
+from .schemas import RecordLinkDataSchema
 
 
 class BaseRecordForm(KadiForm):

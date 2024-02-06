@@ -16,15 +16,16 @@ from importlib import metadata
 
 import click
 from flask.cli import FlaskGroup
-from flask.cli import routes_command
 from flask.cli import ScriptInfo
+from flask.cli import routes_command
 from flask.cli import shell_command
 from flask_limiter.commands import cli as limiter_command
 from flask_migrate.cli import db as migrations_command
 
 import kadi.lib.constants as const
-from .utils import echo
 from kadi.app import create_app
+
+from .utils import echo
 
 
 # Command groups that are only available in dev environments.

@@ -16,10 +16,11 @@ from datetime import timedelta
 from flask import current_app
 
 import kadi.lib.constants as const
-from .models import Task
-from .models import TaskState
 from kadi.ext.db import db
 from kadi.lib.utils import utcnow
+
+from .models import Task
+from .models import TaskState
 
 
 def clean_tasks(inside_task=False):

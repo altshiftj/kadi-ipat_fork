@@ -18,12 +18,13 @@ from celery.signals import task_postrun
 from celery.signals import task_prerun
 from flask import current_app
 
-from .models import Task
-from .models import TaskState
 from kadi.ext.celery import celery
 from kadi.ext.db import db
 from kadi.lib.notifications.models import Notification
 from kadi.lib.notifications.models import NotificationNames
+
+from .models import Task
+from .models import TaskState
 
 
 @task_prerun.connect

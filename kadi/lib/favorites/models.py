@@ -12,8 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from kadi.ext.db import db
-from kadi.lib.db import unique_constraint
 from kadi.lib.db import UTCDateTime
+from kadi.lib.db import unique_constraint
 from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import utcnow
 

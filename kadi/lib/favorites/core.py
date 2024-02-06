@@ -13,8 +13,9 @@
 # limitations under the License.
 from flask_login import current_user
 
-from .models import Favorite
 from kadi.ext.db import db
+
+from .models import Favorite
 
 
 class FavoriteMixin:

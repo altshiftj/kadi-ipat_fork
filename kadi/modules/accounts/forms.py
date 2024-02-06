@@ -21,11 +21,6 @@ from wtforms.validators import Length
 from wtforms.validators import Optional
 from wtforms.validators import StopValidation
 
-from .models import Identity
-from .models import LocalIdentity
-from .models import User
-from .providers.oidc import OIDCProvider
-from .providers.shib import ShibProvider
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
@@ -37,6 +32,12 @@ from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.forms import validate_username as _validate_username
 from kadi.modules.accounts.models import OIDCIdentity
+
+from .models import Identity
+from .models import LocalIdentity
+from .models import User
+from .providers.oidc import OIDCProvider
+from .providers.shib import ShibProvider
 
 
 def get_login_form(provider):

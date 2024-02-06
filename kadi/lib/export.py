@@ -17,10 +17,10 @@ from flask import current_app
 from flask_babel import format_datetime
 from flask_babel import gettext as _
 from fpdf import FPDF
-from rdflib import Graph
-from rdflib import Literal
 from rdflib import RDF
 from rdflib import SDO
+from rdflib import Graph
+from rdflib import Literal
 from rdflib import URIRef
 from zipstream import ZipStream
 

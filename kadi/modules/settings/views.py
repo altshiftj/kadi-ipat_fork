@@ -19,14 +19,6 @@ from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
 
-from .blueprint import bp
-from .forms import ChangePasswordForm
-from .forms import CustomizationPreferencesForm
-from .forms import EditApplicationForm
-from .forms import EditProfileForm
-from .forms import NewApplicationForm
-from .forms import NewPersonalTokenForm
-from .utils import get_plugin_preferences_configs
 from kadi.ext.db import db
 from kadi.lib.api.models import PersonalToken
 from kadi.lib.api.utils import get_access_token_scopes
@@ -47,6 +39,15 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.providers.core import get_auth_provider
 from kadi.modules.accounts.utils import delete_user_image
 from kadi.modules.accounts.utils import save_user_image
+
+from .blueprint import bp
+from .forms import ChangePasswordForm
+from .forms import CustomizationPreferencesForm
+from .forms import EditApplicationForm
+from .forms import EditProfileForm
+from .forms import NewApplicationForm
+from .forms import NewPersonalTokenForm
+from .utils import get_plugin_preferences_configs
 
 
 def _send_email_confirmation_mail(identity):

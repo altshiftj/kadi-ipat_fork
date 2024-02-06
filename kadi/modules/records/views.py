@@ -20,29 +20,6 @@ from flask_login import current_user
 from flask_login import login_required
 
 import kadi.lib.constants as const
-from .blueprint import bp
-from .core import create_record
-from .core import delete_record as _delete_record
-from .core import update_record
-from .files import delete_file as _delete_file
-from .files import get_direct_upload_type
-from .files import update_file
-from .forms import AddRecordLinksForm
-from .forms import AddRolesForm
-from .forms import EditFileForm
-from .forms import EditRecordForm
-from .forms import EditRecordLinkForm
-from .forms import LinkCollectionsForm
-from .forms import NewRecordForm
-from .links import create_record_links
-from .links import get_record_changes
-from .links import remove_record_link as _remove_record_link
-from .links import update_record_link
-from .models import File
-from .models import Record
-from .models import RecordLink
-from .schemas import FileSchema
-from .schemas import RecordSchema
 from kadi.ext.db import db
 from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.exceptions import KadiPermissionError
@@ -69,6 +46,30 @@ from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
 from kadi.modules.templates.models import Template
 from kadi.modules.templates.models import TemplateType
+
+from .blueprint import bp
+from .core import create_record
+from .core import delete_record as _delete_record
+from .core import update_record
+from .files import delete_file as _delete_file
+from .files import get_direct_upload_type
+from .files import update_file
+from .forms import AddRecordLinksForm
+from .forms import AddRolesForm
+from .forms import EditFileForm
+from .forms import EditRecordForm
+from .forms import EditRecordLinkForm
+from .forms import LinkCollectionsForm
+from .forms import NewRecordForm
+from .links import create_record_links
+from .links import get_record_changes
+from .links import remove_record_link as _remove_record_link
+from .links import update_record_link
+from .models import File
+from .models import Record
+from .models import RecordLink
+from .schemas import FileSchema
+from .schemas import RecordSchema
 
 
 @bp.get("")

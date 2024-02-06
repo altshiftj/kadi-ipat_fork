@@ -16,12 +16,13 @@ from flask import request
 from flask_babel import lazy_gettext as _l
 
 import kadi.lib.constants as const
-from .core import BaseProvider
 from kadi.ext.db import db
 from kadi.lib.conversion import recode
 from kadi.lib.utils import find_dict_in_list
 from kadi.lib.utils import named_tuple
 from kadi.modules.accounts.models import ShibIdentity
+
+from .core import BaseProvider
 
 
 class ShibProvider(BaseProvider):

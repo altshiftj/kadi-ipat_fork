@@ -12,12 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import kadi.lib.constants as const
-from .core import apply_role_rule
 from kadi.ext.celery import celery
 from kadi.ext.db import db
 from kadi.lib.permissions.models import RoleRule
 from kadi.lib.tasks.core import launch_task
 from kadi.modules.accounts.models import User
+
+from .core import apply_role_rule
 
 
 @celery.task(name=const.TASK_APPLY_ROLE_RULES)

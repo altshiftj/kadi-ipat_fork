@@ -24,8 +24,9 @@ from elasticsearch_dsl import MetaField
 from elasticsearch_dsl import Nested
 from elasticsearch_dsl import Text
 
-from .extras import is_nested_type
 from kadi.lib.search.core import MappingMixin
+
+from .extras import is_nested_type
 
 
 class BaseExtraMapping(InnerDoc):

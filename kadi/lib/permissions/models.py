@@ -15,9 +15,9 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import validates
 
 from kadi.ext.db import db
+from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import check_constraint
 from kadi.lib.db import composite_index
-from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import unique_constraint
 from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum

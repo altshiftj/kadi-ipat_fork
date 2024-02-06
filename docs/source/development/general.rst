@@ -104,13 +104,30 @@ Besides running black on the command line, there are also various `integrations
 different text editors and IDEs. black is also part of the pre-commit hooks. As such, it
 will run automatically on each commit or when running the pre-commit hooks manually.
 
+isort
+~~~~~
+
+`isort <https://pycqa.github.io/isort/index.html>`__ is another kind of code formatter
+with focus on sorting and grouping import statements throughout all Python code in the
+project. The tool itself should be installed already and can be applied on one or
+multiple files using:
+
+.. code-block:: bash
+
+    isort <path>
+
+isort will automatically use the configuration specified in the ``[tool.isort]`` section
+inside ``pyproject.toml``. Similar to black, various integrations are available for
+different text editors and IDEs. Furthermore, isort is part of the pre-commit hooks and
+will run automatically on each commit or when running the pre-commit hooks manually.
+
 Pylint
 ~~~~~~
 
 `Pylint <https://pylint.pycqa.org/en/latest/>`__ is a static code analysis tool for
 Python and should already be installed as well. It can be used on the command line to
 aid with detecting some common programming or style mistakes, even if not using an IDE
-that already does that. for example, linting the whole ``kadi`` package can be done by
+that already does that. For example, linting the whole ``kadi`` package can be done by
 running the following command:
 
 .. code-block:: bash

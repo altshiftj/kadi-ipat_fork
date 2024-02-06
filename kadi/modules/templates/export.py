@@ -17,13 +17,14 @@ from io import BytesIO
 from flask_login import current_user
 
 import kadi.lib.constants as const
-from .models import TemplateType
-from .schemas import TemplateSchema
 from kadi.lib.tags.models import Tag
 from kadi.lib.utils import formatted_json
 from kadi.modules.records.export import filter_extras
 from kadi.modules.records.extras import is_nested_type
 from kadi.modules.records.models import Record
+
+from .models import TemplateType
+from .schemas import TemplateSchema
 
 
 def get_dict_data(template, export_filter, user):

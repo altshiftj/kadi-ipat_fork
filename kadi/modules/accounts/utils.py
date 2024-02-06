@@ -19,10 +19,6 @@ from flask_login import login_user as _login_user
 from flask_login import logout_user as _logout_user
 
 import kadi.lib.constants as const
-from .models import User
-from .models import UserState
-from .providers import ShibProvider
-from .schemas import UserSchema
 from kadi.ext.db import db
 from kadi.lib.db import escape_like
 from kadi.lib.security import decode_jwt
@@ -31,6 +27,11 @@ from kadi.lib.storage.misc import save_as_thumbnail
 from kadi.lib.utils import compact_json
 from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import url_for
+
+from .models import User
+from .models import UserState
+from .providers import ShibProvider
+from .schemas import UserSchema
 
 
 def login_user(identity):

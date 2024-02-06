@@ -14,8 +14,9 @@
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 
-from .models import Tag
 from kadi.lib.db import NestedTransaction
+
+from .models import Tag
 
 
 class TaggingMixin:

@@ -26,8 +26,8 @@ from kadi.ext.db import db
 from kadi.lib.api.models import AccessTokenMixin
 from kadi.lib.db import KadiAesEngine
 from kadi.lib.db import SimpleTimestampMixin
-from kadi.lib.db import unique_constraint
 from kadi.lib.db import UTCDateTime
+from kadi.lib.db import unique_constraint
 from kadi.lib.security import hash_value
 from kadi.lib.security import random_bytes
 from kadi.lib.utils import SimpleReprMixin

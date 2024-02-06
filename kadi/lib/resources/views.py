@@ -14,13 +14,14 @@
 from flask_login import current_user
 
 import kadi.lib.constants as const
-from .utils import add_link
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import add_role
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.core import remove_role
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
+
+from .utils import add_link
 
 
 def add_links(model, relationship, resource_ids, user=None):

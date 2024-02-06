@@ -14,8 +14,8 @@
 from sqlalchemy.dialects.postgresql import JSONB
 
 from kadi.ext.db import db
-from kadi.lib.db import composite_index
 from kadi.lib.db import UTCDateTime
+from kadi.lib.db import composite_index
 from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum
 from kadi.lib.utils import utcnow

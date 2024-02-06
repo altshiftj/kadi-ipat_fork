@@ -14,12 +14,6 @@
 from flask_login import current_user
 from sqlalchemy.orm.exc import StaleDataError
 
-from .files import remove_file
-from .models import Record
-from .models import RecordLink
-from .models import RecordState
-from .models import RecordVisibility
-from .uploads import remove_upload
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.db import NestedTransaction
@@ -31,6 +25,13 @@ from kadi.lib.resources.core import purge_resource
 from kadi.lib.resources.core import restore_resource
 from kadi.lib.resources.core import update_resource
 from kadi.lib.revisions.core import create_revision
+
+from .files import remove_file
+from .models import Record
+from .models import RecordLink
+from .models import RecordState
+from .models import RecordVisibility
+from .uploads import remove_upload
 
 
 def create_record(

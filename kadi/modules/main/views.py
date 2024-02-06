@@ -19,17 +19,18 @@ from flask_login import current_user
 from flask_login import login_required
 
 import kadi.lib.constants as const
-from .blueprint import bp
-from .forms import AuthorizeApplicationForm
-from .utils import get_favorite_resources
-from .utils import get_latest_resources
-from .utils import get_resource_searches
 from kadi.ext.csrf import csrf
 from kadi.ext.oauth import oauth_server
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.oauth.core import RevocationEndpoint
 from kadi.lib.web import get_preferred_locale
 from kadi.lib.web import url_for
+
+from .blueprint import bp
+from .forms import AuthorizeApplicationForm
+from .utils import get_favorite_resources
+from .utils import get_latest_resources
+from .utils import get_resource_searches
 
 
 @bp.get("/")

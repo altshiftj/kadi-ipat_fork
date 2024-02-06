@@ -22,11 +22,6 @@ from marshmallow.validate import Range
 from marshmallow.validate import ValidationError
 
 import kadi.lib.constants as const
-from .models import File
-from .models import Record
-from .models import RecordLink
-from .models import Upload
-from .models import UploadType
 from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
@@ -45,6 +40,12 @@ from kadi.lib.storage.schemas import StorageSchema
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
 from kadi.modules.records.extras import ExtraSchema
+
+from .models import File
+from .models import Record
+from .models import RecordLink
+from .models import Upload
+from .models import UploadType
 
 
 class RecordSchema(KadiSchema):

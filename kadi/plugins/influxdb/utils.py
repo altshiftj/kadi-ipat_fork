@@ -11,13 +11,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from marshmallow import fields
 from marshmallow import ValidationError
+from marshmallow import fields
 
-from . import PLUGIN_NAME
 from kadi.plugins import JSONField
 from kadi.plugins import KadiSchema
 from kadi.plugins import PluginConfigForm
+
+from . import PLUGIN_NAME
 
 
 class _InfluxDBSchema(KadiSchema):

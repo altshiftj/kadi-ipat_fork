@@ -14,9 +14,10 @@
 from flask import current_app
 
 import kadi.lib.constants as const
-from .core import send_mail
 from kadi.ext.celery import celery
 from kadi.lib.tasks.core import launch_task
+
+from .core import send_mail
 
 
 @celery.task(name=const.TASK_SEND_MAIL, max_retries=5, bind=True)

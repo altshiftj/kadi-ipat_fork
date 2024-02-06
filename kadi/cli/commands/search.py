@@ -26,9 +26,9 @@ from kadi.cli.utils import echo_warning
 from kadi.ext.db import db
 from kadi.ext.elasticsearch import es
 from kadi.lib.db import get_class_by_tablename
+from kadi.lib.search.core import SearchableMixin
 from kadi.lib.search.core import add_to_index
 from kadi.lib.search.core import create_index
-from kadi.lib.search.core import SearchableMixin
 from kadi.lib.utils import as_list
 
 

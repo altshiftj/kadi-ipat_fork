@@ -22,25 +22,6 @@ from flask_login import current_user
 from flask_login import login_required
 
 import kadi.lib.constants as const
-from .blueprint import bp
-from .forms import EmailConfirmationForm
-from .forms import get_login_form
-from .forms import LegalsAcceptanceForm
-from .forms import PasswordResetForm
-from .forms import RegisterLocalUserForm
-from .forms import RegisterOIDCUserForm
-from .forms import RequestPasswordResetForm
-from .models import Identity
-from .models import LocalIdentity
-from .models import User
-from .models import UserState
-from .providers import LDAPProvider
-from .providers import LocalProvider
-from .providers import ShibProvider
-from .utils import decode_email_confirmation_token
-from .utils import decode_password_reset_token
-from .utils import login_user
-from .utils import logout_user
 from kadi.ext.db import db
 from kadi.ext.limiter import limiter
 from kadi.lib.db import update_object
@@ -65,6 +46,26 @@ from kadi.modules.records.models import RecordState
 from kadi.modules.sysadmin.utils import legals_acceptance_required
 from kadi.modules.templates.models import Template
 from kadi.modules.templates.models import TemplateState
+
+from .blueprint import bp
+from .forms import EmailConfirmationForm
+from .forms import LegalsAcceptanceForm
+from .forms import PasswordResetForm
+from .forms import RegisterLocalUserForm
+from .forms import RegisterOIDCUserForm
+from .forms import RequestPasswordResetForm
+from .forms import get_login_form
+from .models import Identity
+from .models import LocalIdentity
+from .models import User
+from .models import UserState
+from .providers import LDAPProvider
+from .providers import LocalProvider
+from .providers import ShibProvider
+from .utils import decode_email_confirmation_token
+from .utils import decode_password_reset_token
+from .utils import login_user
+from .utils import logout_user
 
 
 @bp.get("/login")

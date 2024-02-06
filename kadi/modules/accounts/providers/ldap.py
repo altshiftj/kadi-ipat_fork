@@ -14,7 +14,6 @@
 from flask_babel import lazy_gettext as _l
 
 import kadi.lib.constants as const
-from .core import BaseProvider
 from kadi.ext.db import db
 from kadi.lib.ldap import bind
 from kadi.lib.ldap import make_connection
@@ -25,6 +24,8 @@ from kadi.lib.ldap import search
 from kadi.lib.ldap import unbind
 from kadi.lib.utils import named_tuple
 from kadi.modules.accounts.models import LDAPIdentity
+
+from .core import BaseProvider
 
 
 class LDAPProvider(BaseProvider):

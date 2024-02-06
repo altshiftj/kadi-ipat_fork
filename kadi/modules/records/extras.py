@@ -19,10 +19,10 @@ from functools import partial
 from flask import json
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
+from marshmallow import ValidationError
 from marshmallow import fields
 from marshmallow import post_load
 from marshmallow import validates_schema
-from marshmallow import ValidationError
 from sqlalchemy.dialects.postgresql import JSONB
 
 import kadi.lib.constants as const

@@ -13,8 +13,6 @@
 # limitations under the License.
 from flask_login import current_user
 
-from .models import Collection
-from .models import CollectionState
 from kadi.lib.conversion import truncate
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.resources.utils import get_filtered_resources
@@ -26,6 +24,9 @@ from kadi.modules.records.links import _calculate_link_meta
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import RecordState
+
+from .models import Collection
+from .models import CollectionState
 
 
 def search_collections(

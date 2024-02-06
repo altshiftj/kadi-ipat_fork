@@ -15,6 +15,7 @@ from flask import current_app
 from PIL import Image
 
 import kadi.lib.constants as const
+
 from .local import LocalStorage
 
 

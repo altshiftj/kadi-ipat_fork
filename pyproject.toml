@@ -78,6 +78,7 @@ dependencies = [
 dev = [
   "black==24.1.1",
   "build==1.0.3",
+  "isort==5.13.2",
   "jsonschema==4.21.1",
   "myst-parser==2.0.0",
   # Version >=3.6 requires Python >=3.9.
@@ -149,6 +150,11 @@ omit = [
   "kadi/vendor/*",
   "kadi/wsgi.py",
 ]
+
+[tool.isort]
+profile = "black"
+force_single_line = true
+lines_after_imports = 2
 
 [tool.pylint."MESSAGES CONTROL"]
 disable = [

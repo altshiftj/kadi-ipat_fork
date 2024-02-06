@@ -17,10 +17,6 @@ from sqlalchemy.exc import IntegrityError
 from zipstream import ZipStream
 
 import kadi.lib.constants as const
-from .models import File
-from .models import FileState
-from .models import Record
-from .models import RecordState
 from kadi.ext.db import db
 from kadi.lib.db import acquire_lock
 from kadi.lib.db import escape_like
@@ -33,6 +29,11 @@ from kadi.lib.revisions.core import create_revision as _create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.validation import validate_mimetype
 from kadi.lib.web import download_bytes
+
+from .models import File
+from .models import FileState
+from .models import Record
+from .models import RecordState
 
 
 def update_file(file, user=None, **kwargs):

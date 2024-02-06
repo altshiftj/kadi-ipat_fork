@@ -18,16 +18,16 @@ from urllib.parse import urlparse
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from flask_login import current_user
-from marshmallow import fields
 from marshmallow import ValidationError
+from marshmallow import fields
 from marshmallow.validate import OneOf
 from marshmallow.validate import Range
+from wtforms.validators import URL
 from wtforms.validators import DataRequired
 from wtforms.validators import Email
 from wtforms.validators import EqualTo
 from wtforms.validators import Length
 from wtforms.validators import Optional
-from wtforms.validators import URL
 
 import kadi.lib.constants as const
 from kadi.lib.api.models import PersonalToken

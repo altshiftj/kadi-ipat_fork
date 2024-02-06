@@ -20,22 +20,23 @@ from flask import render_template
 from flask import request
 from flask_login import login_required
 
-from . import DEFAULT_CONTENT_TYPE
-from . import PLUGIN_NAME
-from . import USER_CONFIG_INFLUXDBS
-from .utils import InfluxDBConfigForm
 from kadi.lib.utils import as_list
+from kadi.plugins import Group
 from kadi.plugins import api_bp
 from kadi.plugins import const
 from kadi.plugins import get_plugin_config
 from kadi.plugins import get_user_config
 from kadi.plugins import get_user_groups
-from kadi.plugins import Group
 from kadi.plugins import hookimpl
 from kadi.plugins import json_error_response
 from kadi.plugins import json_response
 from kadi.plugins import qparam
 from kadi.plugins import url_for
+
+from . import DEFAULT_CONTENT_TYPE
+from . import PLUGIN_NAME
+from . import USER_CONFIG_INFLUXDBS
+from .utils import InfluxDBConfigForm
 
 
 bp = Blueprint(

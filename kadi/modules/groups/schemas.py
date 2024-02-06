@@ -18,7 +18,6 @@ from marshmallow.validate import Length
 from marshmallow.validate import OneOf
 from marshmallow.validate import ValidationError
 
-from .models import Group
 from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
@@ -28,6 +27,8 @@ from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.web import url_for
+
+from .models import Group
 
 
 class GroupSchema(KadiSchema):

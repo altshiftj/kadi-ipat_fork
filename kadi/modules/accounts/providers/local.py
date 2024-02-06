@@ -14,9 +14,10 @@
 from flask_babel import lazy_gettext as _l
 
 import kadi.lib.constants as const
-from .core import BaseProvider
 from kadi.ext.db import db
 from kadi.modules.accounts.models import LocalIdentity
+
+from .core import BaseProvider
 
 
 class LocalProvider(BaseProvider):

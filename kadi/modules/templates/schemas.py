@@ -11,23 +11,21 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from marshmallow import ValidationError
 from marshmallow import fields
 from marshmallow import post_dump
 from marshmallow import post_load
 from marshmallow import validates
-from marshmallow import ValidationError
 from marshmallow.validate import Length
 from marshmallow.validate import OneOf
 from marshmallow.validate import Range
 
-from .models import Template
-from .models import TemplateType
 from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
-from kadi.lib.resources.schemas import check_duplicate_identifier
 from kadi.lib.resources.schemas import ResourceRoleDataSchema
+from kadi.lib.resources.schemas import check_duplicate_identifier
 from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import validate_identifier
@@ -35,6 +33,9 @@ from kadi.lib.web import url_for
 from kadi.modules.records.extras import ExtraSchema
 from kadi.modules.records.models import Record
 from kadi.modules.records.schemas import RecordSchema
+
+from .models import Template
+from .models import TemplateType
 
 
 # Default values of record templates.

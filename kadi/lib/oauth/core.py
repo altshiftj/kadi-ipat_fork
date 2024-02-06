@@ -23,12 +23,13 @@ from authlib.oauth2.rfc7009 import RevocationEndpoint as _RevocationEndpoint
 from flask_login import current_user
 
 import kadi.lib.constants as const
-from .models import OAuth2ClientToken
-from .models import OAuth2ServerAuthCode
-from .models import OAuth2ServerToken
 from kadi.ext.db import db
 from kadi.lib.db import update_object
 from kadi.lib.utils import utcnow
+
+from .models import OAuth2ClientToken
+from .models import OAuth2ServerAuthCode
+from .models import OAuth2ServerToken
 
 
 class AuthorizationCodeGrant(_AuthorizationCodeGrant):

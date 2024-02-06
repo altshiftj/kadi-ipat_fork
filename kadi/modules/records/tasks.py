@@ -15,18 +15,19 @@ from flask import current_app
 from flask_login import current_user
 
 import kadi.lib.constants as const
-from .core import purge_record
-from .models import Record
-from .models import RecordState
-from .models import Upload
-from .models import UploadState
-from .uploads import merge_chunk_data
 from kadi.ext.celery import celery
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
+
+from .core import purge_record
+from .models import Record
+from .models import RecordState
+from .models import Upload
+from .models import UploadState
+from .uploads import merge_chunk_data
 
 
 @celery.task(name=const.TASK_MERGE_CHUNKS, soft_time_limit=const.ONE_HOUR, bind=True)

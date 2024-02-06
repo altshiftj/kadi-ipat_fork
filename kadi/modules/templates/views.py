@@ -19,17 +19,6 @@ from flask_login import current_user
 from flask_login import login_required
 
 import kadi.lib.constants as const
-from .blueprint import bp
-from .core import create_template
-from .core import delete_template as _delete_template
-from .core import update_template
-from .forms import AddRolesForm
-from .forms import EditExtrasTemplateForm
-from .forms import EditRecordTemplateForm
-from .forms import NewExtrasTemplateForm
-from .forms import NewRecordTemplateForm
-from .models import Template
-from .schemas import TemplateSchema
 from kadi.ext.db import db
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
@@ -42,6 +31,18 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.records.models import Record
 from kadi.modules.templates.models import TemplateType
+
+from .blueprint import bp
+from .core import create_template
+from .core import delete_template as _delete_template
+from .core import update_template
+from .forms import AddRolesForm
+from .forms import EditExtrasTemplateForm
+from .forms import EditRecordTemplateForm
+from .forms import NewExtrasTemplateForm
+from .forms import NewRecordTemplateForm
+from .models import Template
+from .schemas import TemplateSchema
 
 
 @bp.get("")

@@ -14,19 +14,20 @@
 from flask import abort
 from flask import request
 from flask_babel import gettext as _
-from marshmallow import fields
 from marshmallow import Schema
 from marshmallow import ValidationError
+from marshmallow import fields
 from werkzeug.exceptions import BadRequest
+
+from kadi.lib.api.core import json_error_response
+from kadi.lib.api.utils import is_internal_api_request
+from kadi.lib.utils import as_list
+from kadi.lib.validation import validate_mimetype as _validate_mimetype
 
 from .validation import validate_identifier as _validate_identifier
 from .validation import validate_iri as _validate_iri
 from .validation import validate_uuid
 from .validation import validator
-from kadi.lib.api.core import json_error_response
-from kadi.lib.api.utils import is_internal_api_request
-from kadi.lib.utils import as_list
-from kadi.lib.validation import validate_mimetype as _validate_mimetype
 
 
 class KadiSchema(Schema):

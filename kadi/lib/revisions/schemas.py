@@ -16,10 +16,11 @@ from uuid import UUID
 from marshmallow import fields
 from marshmallow import post_dump
 
-from .utils import get_revision_columns
 from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
+
+from .utils import get_revision_columns
 
 
 class RevisionSchema(KadiSchema):

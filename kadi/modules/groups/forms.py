@@ -16,8 +16,6 @@ from flask_babel import lazy_gettext as _l
 from wtforms.validators import DataRequired
 from wtforms.validators import Length
 
-from .models import Group
-from .models import GroupVisibility
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
@@ -30,8 +28,11 @@ from kadi.lib.forms import SelectField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.forms import validate_identifier
-from kadi.lib.resources.forms import check_duplicate_identifier
 from kadi.lib.resources.forms import RolesField
+from kadi.lib.resources.forms import check_duplicate_identifier
+
+from .models import Group
+from .models import GroupVisibility
 
 
 class BaseGroupForm(KadiForm):

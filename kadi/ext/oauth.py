@@ -18,12 +18,13 @@ from authlib.integrations.flask_oauth2 import (
 from authlib.oauth2.rfc7636 import CodeChallenge
 
 import kadi.lib.constants as const
-from .db import db
 from kadi.lib.oauth.core import AuthorizationCodeGrant
 from kadi.lib.oauth.core import RefreshTokenGrant
 from kadi.lib.oauth.core import RevocationEndpoint
 from kadi.lib.oauth.models import OAuth2ServerClient
 from kadi.lib.oauth.models import OAuth2ServerToken
+
+from .db import db
 
 
 class AuthorizationServer(_AuthorizationServer):

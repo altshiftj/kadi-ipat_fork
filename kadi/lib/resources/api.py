@@ -15,8 +15,6 @@ from flask import render_template
 from flask_login import current_user
 
 import kadi.lib.constants as const
-from .utils import add_link as _add_link
-from .utils import remove_link as _remove_link
 from kadi.ext.db import db
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
@@ -39,6 +37,9 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.utils import get_filtered_user_ids
 from kadi.modules.groups.models import Group
+
+from .utils import add_link as _add_link
+from .utils import remove_link as _remove_link
 
 
 def add_link(relationship, resource, user=None):

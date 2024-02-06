@@ -19,12 +19,6 @@ from flask_login import current_user
 from flask_login import login_required
 
 import kadi.lib.constants as const
-from .core import create_role_rule
-from .core import has_permission
-from .models import Permission
-from .models import Role
-from .models import RoleRule
-from .models import RoleRuleType
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.utils import rgetattr
@@ -32,6 +26,13 @@ from kadi.modules.accounts.models import User
 from kadi.modules.accounts.models import UserState
 from kadi.modules.groups.models import Group
 from kadi.modules.groups.models import GroupState
+
+from .core import create_role_rule
+from .core import has_permission
+from .models import Permission
+from .models import Role
+from .models import RoleRule
+from .models import RoleRuleType
 
 
 def permission_required(action, object_name, object_id_identifier, status_code=403):

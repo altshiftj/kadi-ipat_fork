@@ -17,9 +17,9 @@ from marshmallow import ValidationError
 from kadi.lib.permissions.core import add_role
 from kadi.lib.permissions.utils import get_group_roles
 from kadi.lib.permissions.utils import get_user_roles
-from kadi.lib.resources.schemas import check_duplicate_identifier
 from kadi.lib.resources.schemas import GroupResourceRoleSchema
 from kadi.lib.resources.schemas import UserResourceRoleSchema
+from kadi.lib.resources.schemas import check_duplicate_identifier
 from kadi.modules.records.models import Record
 
 

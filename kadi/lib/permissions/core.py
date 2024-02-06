@@ -15,19 +15,20 @@ from flask import current_app
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 
+from kadi.ext.db import db
+from kadi.lib.cache import memoize_request
+from kadi.lib.db import BaseTimestampMixin
+from kadi.lib.db import NestedTransaction
+from kadi.lib.db import escape_like
+from kadi.lib.db import get_class_by_tablename
+from kadi.lib.utils import rgetattr
+from kadi.modules.accounts.models import User
+from kadi.modules.groups.models import Group
+
 from .models import Permission
 from .models import Role
 from .models import RoleRule
 from .models import RoleRuleType
-from kadi.ext.db import db
-from kadi.lib.cache import memoize_request
-from kadi.lib.db import BaseTimestampMixin
-from kadi.lib.db import escape_like
-from kadi.lib.db import get_class_by_tablename
-from kadi.lib.db import NestedTransaction
-from kadi.lib.utils import rgetattr
-from kadi.modules.accounts.models import User
-from kadi.modules.groups.models import Group
 
 
 def _get_permissions(subject, action, object_name, check_groups=True):

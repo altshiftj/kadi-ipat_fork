@@ -19,22 +19,6 @@ from flask_login import current_user
 from flask_login import login_required
 
 import kadi.lib.constants as const
-from .blueprint import bp
-from .core import create_collection
-from .core import delete_collection as _delete_collection
-from .core import link_collections
-from .core import update_collection
-from .forms import AddCollectionRolesForm
-from .forms import EditCollectionForm
-from .forms import LinkCollectionsForm
-from .forms import LinkRecordsForm
-from .forms import NewCollectionForm
-from .forms import UpdateRecordsRolesForm
-from .models import Collection
-from .models import CollectionState
-from .schemas import CollectionSchema
-from .utils import get_child_collections
-from .utils import get_parent_collections
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import get_permitted_objects
@@ -55,6 +39,23 @@ from kadi.modules.accounts.models import User
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordState
 from kadi.modules.templates.models import TemplateState
+
+from .blueprint import bp
+from .core import create_collection
+from .core import delete_collection as _delete_collection
+from .core import link_collections
+from .core import update_collection
+from .forms import AddCollectionRolesForm
+from .forms import EditCollectionForm
+from .forms import LinkCollectionsForm
+from .forms import LinkRecordsForm
+from .forms import NewCollectionForm
+from .forms import UpdateRecordsRolesForm
+from .models import Collection
+from .models import CollectionState
+from .schemas import CollectionSchema
+from .utils import get_child_collections
+from .utils import get_parent_collections
 
 
 @bp.get("")

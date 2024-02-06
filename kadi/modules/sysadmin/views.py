@@ -19,13 +19,6 @@ from flask_babel import format_number
 from flask_babel import gettext as _
 from flask_login import current_user
 
-from .blueprint import bp
-from .forms import CustomizationConfigForm
-from .forms import LegalsConfigForm
-from .forms import MiscConfigForm
-from .utils import delete_index_image
-from .utils import save_index_image
-from .utils import sysadmin_required
 from kadi.ext.db import db
 from kadi.lib.db import get_disk_space
 from kadi.lib.format import filesize
@@ -52,6 +45,14 @@ from kadi.modules.records.models import RecordState
 from kadi.modules.sysadmin.forms import MergeUsersForm
 from kadi.modules.templates.models import Template
 from kadi.modules.templates.models import TemplateState
+
+from .blueprint import bp
+from .forms import CustomizationConfigForm
+from .forms import LegalsConfigForm
+from .forms import MiscConfigForm
+from .utils import delete_index_image
+from .utils import save_index_image
+from .utils import sysadmin_required
 
 
 @bp.get("")

@@ -18,14 +18,14 @@ from io import BytesIO
 
 import pytest
 from flask import json
-from rdflib import BNode
-from rdflib import Literal
-from rdflib import Namespace
 from rdflib import RDF
 from rdflib import RDFS
 from rdflib import SDO
-from rdflib import URIRef
 from rdflib import XSD
+from rdflib import BNode
+from rdflib import Literal
+from rdflib import Namespace
+from rdflib import URIRef
 
 import kadi.lib.constants as const
 from kadi.lib.export import RDFGraph
@@ -34,6 +34,7 @@ from kadi.modules.records.export import filter_extras
 from kadi.modules.records.export import get_extras_export_data
 from kadi.modules.records.export import get_record_export_data
 from kadi.modules.records.links import create_record_link
+
 
 DUMMY_EXTRAS = [
     {

@@ -18,9 +18,9 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID
 
 from kadi.ext.db import db
+from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import composite_index
 from kadi.lib.db import generate_check_constraints
-from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum
 

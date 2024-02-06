@@ -19,9 +19,6 @@ from flask_login import current_user
 from markupsafe import Markup
 
 import kadi.lib.constants as const
-from .core import update_oauth2_client_token
-from .models import OAuth2ClientToken
-from .models import OAuth2ServerAuthCode
 from kadi.ext.db import db
 from kadi.ext.oauth import oauth_registry
 from kadi.ext.oauth import oidc_registry
@@ -29,6 +26,10 @@ from kadi.lib.exceptions import KadiDecryptionKeyError
 from kadi.lib.plugins.core import run_hook
 from kadi.lib.security import random_bytes
 from kadi.lib.utils import find_dict_in_list
+
+from .core import update_oauth2_client_token
+from .models import OAuth2ClientToken
+from .models import OAuth2ServerAuthCode
 
 
 def get_oauth2_client(name):

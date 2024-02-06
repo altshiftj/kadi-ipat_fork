@@ -16,8 +16,6 @@ from flask_login import current_user
 from wtforms.validators import DataRequired
 from wtforms.validators import Length
 
-from .models import Collection
-from .models import CollectionVisibility
 from kadi.ext.db import db
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
@@ -33,15 +31,18 @@ from kadi.lib.forms import SubmitField
 from kadi.lib.forms import validate_identifier
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
-from kadi.lib.resources.forms import check_duplicate_identifier
 from kadi.lib.resources.forms import RolesField
 from kadi.lib.resources.forms import TagsField
+from kadi.lib.resources.forms import check_duplicate_identifier
 from kadi.lib.tags.models import Tag
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordState
 from kadi.modules.templates.models import Template
 from kadi.modules.templates.models import TemplateState
 from kadi.modules.templates.models import TemplateType
+
+from .models import Collection
+from .models import CollectionVisibility
 
 
 class BaseCollectionForm(KadiForm):

@@ -14,12 +14,9 @@
 from flask_login import current_user
 from sqlalchemy.orm.exc import StaleDataError
 
-from .models import Collection
-from .models import CollectionState
-from .models import CollectionVisibility
 from kadi.lib.conversion import strip_markdown
-from kadi.lib.db import acquire_lock
 from kadi.lib.db import NestedTransaction
+from kadi.lib.db import acquire_lock
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.resources.core import create_resource
@@ -29,6 +26,10 @@ from kadi.lib.resources.core import restore_resource
 from kadi.lib.resources.core import update_resource
 from kadi.modules.templates.models import Template
 from kadi.modules.templates.models import TemplateType
+
+from .models import Collection
+from .models import CollectionState
+from .models import CollectionVisibility
 
 
 def _get_record_template(template_id, user, collection=None):

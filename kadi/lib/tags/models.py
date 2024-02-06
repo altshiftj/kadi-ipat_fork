@@ -14,8 +14,8 @@
 from sqlalchemy.exc import IntegrityError
 
 from kadi.ext.db import db
-from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import NestedTransaction
+from kadi.lib.db import generate_check_constraints
 from kadi.lib.utils import SimpleReprMixin
 
 

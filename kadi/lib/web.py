@@ -198,7 +198,8 @@ def url_for(endpoint, _ignore_version=False, **values):
     :param \**values: The variable arguments of the URL rule.
     :return: The generated URL string.
     """
-    from kadi.lib.api.utils import get_api_version, is_api_request
+    from kadi.lib.api.utils import get_api_version
+    from kadi.lib.api.utils import is_api_request
 
     values["_external"] = True
 

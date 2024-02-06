@@ -14,9 +14,9 @@
 from urllib.parse import parse_qs
 
 from kadi.ext.db import db
+from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import composite_index
 from kadi.lib.db import generate_check_constraints
-from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.utils import SimpleReprMixin
 
 

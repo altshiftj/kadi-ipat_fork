@@ -19,13 +19,14 @@ from flask import has_request_context
 from flask import request
 
 import kadi.lib.constants as const
-from .models import PersonalToken
 from kadi.lib.cache import memoize_request
 from kadi.lib.oauth.models import OAuth2ServerToken
 from kadi.lib.utils import compact_json
 from kadi.lib.web import get_apidoc_meta
 from kadi.lib.web import get_error_description
 from kadi.lib.web import get_error_message
+
+from .models import PersonalToken
 
 
 def json_response(status_code, body=None):

@@ -15,21 +15,22 @@ from io import BytesIO
 
 import qrcode
 from flask_login import current_user
-from rdflib import Literal
 from rdflib import RDF
 from rdflib import SDO
+from rdflib import Literal
 from rdflib import URIRef
 
 import kadi.lib.constants as const
-from .schemas import CollectionSchema
 from kadi.lib.export import RDFGraph
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.utils import formatted_json
 from kadi.lib.web import url_for
-from kadi.modules.records.export import get_record_dict_data
 from kadi.modules.records.export import RecordRDFGraph
 from kadi.modules.records.export import RecordROCrate
+from kadi.modules.records.export import get_record_dict_data
 from kadi.modules.records.models import Record
+
+from .schemas import CollectionSchema
 
 
 def get_dict_data(collection, export_filter, user):

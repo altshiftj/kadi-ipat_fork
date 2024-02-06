@@ -17,7 +17,6 @@ from flask_login import current_user
 from marshmallow import ValidationError
 from wtforms.validators import StopValidation
 
-from .schemas import ResourceRoleDataSchema
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.forms import DynamicMultiSelectField
@@ -27,6 +26,8 @@ from kadi.lib.permissions.utils import get_group_roles
 from kadi.lib.permissions.utils import get_user_roles
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
+
+from .schemas import ResourceRoleDataSchema
 
 
 class TagsField(DynamicMultiSelectField):

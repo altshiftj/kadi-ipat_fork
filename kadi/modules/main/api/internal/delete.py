@@ -18,9 +18,7 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_response
-from kadi.lib.notifications.core import (
-    dismiss_notification as _dismiss_notification,
-)
+from kadi.lib.notifications.core import dismiss_notification as _dismiss_notification
 from kadi.lib.notifications.models import Notification
 from kadi.lib.search.models import SavedSearch
 

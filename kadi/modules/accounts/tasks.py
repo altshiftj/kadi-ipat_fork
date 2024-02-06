@@ -15,11 +15,12 @@ from celery.exceptions import SoftTimeLimitExceeded
 from flask import current_app
 
 import kadi.lib.constants as const
-from .core import merge_users
-from .models import User
 from kadi.ext.celery import celery
 from kadi.ext.db import db
 from kadi.lib.tasks.core import launch_task
+
+from .core import merge_users
+from .models import User
 
 
 @celery.task(name=const.TASK_MERGE_USERS, soft_time_limit=const.ONE_HOUR)

@@ -21,8 +21,8 @@ from tempfile import SpooledTemporaryFile
 
 import sentry_sdk
 from flask import Flask
-from flask import json
 from flask import Request
+from flask import json
 from flask.logging import default_handler
 from pluggy import PluginManager
 from sentry_sdk.integrations.celery import CeleryIntegration
@@ -30,7 +30,6 @@ from sentry_sdk.integrations.flask import FlaskIntegration
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import kadi.lib.constants as const
-from .config import CONFIG_CLASSES
 from kadi.ext.babel import babel
 from kadi.ext.celery import celery
 from kadi.ext.csrf import csrf
@@ -45,9 +44,9 @@ from kadi.ext.oauth import oidc_registry
 from kadi.ext.talisman import talisman
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.conversion import truncate
-from kadi.lib.db import has_pending_revisions
 from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import StateTimestampMixin
+from kadi.lib.db import has_pending_revisions
 from kadi.lib.exceptions import KadiConfigurationError
 from kadi.lib.format import duration
 from kadi.lib.format import filesize
@@ -67,8 +66,8 @@ from kadi.lib.security import hash_value
 from kadi.lib.utils import compact_json
 from kadi.lib.utils import flatten_list
 from kadi.lib.utils import has_capabilities
-from kadi.lib.web import get_locale
 from kadi.lib.web import IdentifierConverter
+from kadi.lib.web import get_locale
 from kadi.lib.web import static_url
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import UserState
@@ -83,6 +82,8 @@ from kadi.modules.records.tasks import _purge_record_task
 from kadi.modules.workflows.models import Workflow  # pylint: disable=unused-import
 from kadi.plugins import impl
 from kadi.plugins import spec
+
+from .config import CONFIG_CLASSES
 
 
 class KadiRequest(Request):

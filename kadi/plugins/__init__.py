@@ -18,8 +18,8 @@ from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp as api_bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
-from kadi.lib.config.core import get_user_config
 from kadi.lib.config.core import MISSING
+from kadi.lib.config.core import get_user_config
 from kadi.lib.db import has_extension
 from kadi.lib.forms import BooleanField
 from kadi.lib.forms import DynamicMultiSelectField
@@ -38,8 +38,8 @@ from kadi.lib.licenses.utils import get_builtin_licenses
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
-from kadi.lib.plugins.core import get_plugin_config
 from kadi.lib.plugins.core import PluginConfigForm
+from kadi.lib.plugins.core import get_plugin_config
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.schemas import CustomPluck
 from kadi.lib.schemas import CustomString

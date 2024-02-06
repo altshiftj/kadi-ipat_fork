@@ -16,12 +16,13 @@ from marshmallow.validate import Length
 from marshmallow.validate import OneOf
 
 import kadi.lib.constants as const
-from .models import SavedSearch
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
+
+from .models import SavedSearch
 
 
 class SavedSearchSchema(KadiSchema):

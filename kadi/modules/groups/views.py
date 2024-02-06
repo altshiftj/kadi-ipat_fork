@@ -17,6 +17,17 @@ from flask import request
 from flask_babel import gettext as _
 from flask_login import login_required
 
+from kadi.ext.db import db
+from kadi.lib.permissions.tasks import start_apply_role_rules_task
+from kadi.lib.permissions.utils import create_username_role_rule
+from kadi.lib.permissions.utils import permission_required
+from kadi.lib.resources.views import update_roles
+from kadi.lib.web import flash_danger
+from kadi.lib.web import flash_success
+from kadi.lib.web import qparam
+from kadi.lib.web import url_for
+from kadi.modules.accounts.models import User
+
 from .blueprint import bp
 from .core import create_group
 from .core import delete_group as _delete_group
@@ -29,16 +40,6 @@ from .models import Group
 from .schemas import GroupSchema
 from .utils import delete_group_image
 from .utils import save_group_image
-from kadi.ext.db import db
-from kadi.lib.permissions.tasks import start_apply_role_rules_task
-from kadi.lib.permissions.utils import create_username_role_rule
-from kadi.lib.permissions.utils import permission_required
-from kadi.lib.resources.views import update_roles
-from kadi.lib.web import flash_danger
-from kadi.lib.web import flash_success
-from kadi.lib.web import qparam
-from kadi.lib.web import url_for
-from kadi.modules.accounts.models import User
 
 
 @bp.get("")

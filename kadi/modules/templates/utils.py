@@ -13,10 +13,11 @@
 # limitations under the License.
 from flask_login import current_user
 
-from .models import Template
-from .models import TemplateType
 from kadi.lib.resources.utils import get_filtered_resources
 from kadi.lib.resources.utils import search_resources
+
+from .models import Template
+from .models import TemplateType
 
 
 def search_templates(

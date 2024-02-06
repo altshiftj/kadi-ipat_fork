@@ -13,15 +13,16 @@
 # limitations under the License.
 from flask_login import current_user
 
-from .models import Group
-from .models import GroupState
-from .models import GroupVisibility
 from kadi.lib.conversion import strip_markdown
 from kadi.lib.resources.core import create_resource
 from kadi.lib.resources.core import delete_resource
 from kadi.lib.resources.core import purge_resource
 from kadi.lib.resources.core import restore_resource
 from kadi.lib.resources.core import update_resource
+
+from .models import Group
+from .models import GroupState
+from .models import GroupVisibility
 
 
 def create_group(

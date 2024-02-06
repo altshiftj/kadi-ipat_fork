@@ -13,9 +13,10 @@
 # limitations under the License.
 from marshmallow import fields
 
-from .core import create_notification_data
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
+
+from .core import create_notification_data
 
 
 class NotificationSchema(KadiSchema):

@@ -15,10 +15,11 @@ from flask import render_template
 from flask_babel import gettext as _
 
 import kadi.lib.constants as const
-from .models import NotificationNames
 from kadi.ext.db import db
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
+
+from .models import NotificationNames
 
 
 def create_notification_data(notification):

@@ -20,12 +20,13 @@ from flask_babel import gettext as _
 from flask_login import current_user
 
 import kadi.lib.constants as const
-from .utils import logout_user
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import is_api_request
 from kadi.lib.web import flash_danger
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import UserState
+
+from .utils import logout_user
 
 
 bp = Blueprint("accounts", __name__, template_folder="templates")

@@ -18,13 +18,6 @@ from flask import current_app
 from flask_login import current_user
 
 import kadi.lib.constants as const
-from .files import remove_file
-from .models import File
-from .models import FileState
-from .models import Record
-from .models import Upload
-from .models import UploadState
-from .uploads import remove_upload
 from kadi.ext.db import db
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.resources.utils import get_filtered_resources
@@ -35,6 +28,14 @@ from kadi.lib.utils import utcnow
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
 from kadi.modules.collections.utils import get_child_collections
+
+from .files import remove_file
+from .models import File
+from .models import FileState
+from .models import Record
+from .models import Upload
+from .models import UploadState
+from .uploads import remove_upload
 
 
 def search_records(

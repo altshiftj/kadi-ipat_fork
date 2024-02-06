@@ -13,6 +13,8 @@
 # limitations under the License.
 import pytest
 
+from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.utils import StringEnum
 from kadi.lib.utils import as_list
 from kadi.lib.utils import find_dict_in_list
 from kadi.lib.utils import flatten_list
@@ -21,8 +23,6 @@ from kadi.lib.utils import is_iterable
 from kadi.lib.utils import is_quoted
 from kadi.lib.utils import named_tuple
 from kadi.lib.utils import rgetattr
-from kadi.lib.utils import SimpleReprMixin
-from kadi.lib.utils import StringEnum
 from kadi.modules.records.models import Record
 
 

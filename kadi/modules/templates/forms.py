@@ -21,9 +21,6 @@ from wtforms.validators import DataRequired
 from wtforms.validators import Length
 from wtforms.validators import StopValidation
 
-from .models import Template
-from .models import TemplateVisibility
-from .schemas import RecordTemplateSchema
 from kadi.ext.db import db
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
@@ -39,9 +36,9 @@ from kadi.lib.forms import SubmitField
 from kadi.lib.forms import validate_identifier
 from kadi.lib.licenses.models import License
 from kadi.lib.permissions.core import get_permitted_objects
-from kadi.lib.resources.forms import check_duplicate_identifier
 from kadi.lib.resources.forms import RolesField
 from kadi.lib.resources.forms import TagsField
+from kadi.lib.resources.forms import check_duplicate_identifier
 from kadi.lib.tags.models import Tag
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
@@ -49,6 +46,10 @@ from kadi.modules.records.extras import ExtrasField
 from kadi.modules.records.extras import is_nested_type
 from kadi.modules.records.forms import RecordLinksField
 from kadi.modules.records.models import Record
+
+from .models import Template
+from .models import TemplateVisibility
+from .schemas import RecordTemplateSchema
 
 
 class BaseTemplateForm(KadiForm):

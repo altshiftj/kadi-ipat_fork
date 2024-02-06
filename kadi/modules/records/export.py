@@ -21,24 +21,17 @@ import qrcode
 from flask import json
 from flask_babel import gettext as _
 from flask_login import current_user
-from rdflib import BNode
-from rdflib import Literal
-from rdflib import Namespace
 from rdflib import RDF
 from rdflib import RDFS
 from rdflib import SDO
-from rdflib import URIRef
 from rdflib import XSD
+from rdflib import BNode
+from rdflib import Literal
+from rdflib import Namespace
+from rdflib import URIRef
 from rdflib.collection import Collection as RDFCollection
 
 import kadi.lib.constants as const
-from .extras import is_nested_type
-from .links import get_permitted_record_links
-from .models import File
-from .models import RecordLink
-from .schemas import FileSchema
-from .schemas import RecordLinkSchema
-from .schemas import RecordSchema
 from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.export import PDF
 from kadi.lib.export import RDFGraph
@@ -49,6 +42,14 @@ from kadi.lib.utils import formatted_json
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import utcnow
 from kadi.lib.web import url_for
+
+from .extras import is_nested_type
+from .links import get_permitted_record_links
+from .models import File
+from .models import RecordLink
+from .schemas import FileSchema
+from .schemas import RecordLinkSchema
+from .schemas import RecordSchema
 
 
 class RecordPDF(PDF):
