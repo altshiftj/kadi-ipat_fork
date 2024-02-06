@@ -18,19 +18,14 @@ repos:
         args:
           - "--py38-plus"
   - repo: https://gitlab.com/iam-cms/pre-commit-hooks
-    rev: v0.4.0
+    rev: v0.5.0
     hooks:
       - id: apache-license
+        exclude: ^bin/|docker/|kadi/migrations/
         args:
           - "-m"
           - "html"
           - "jinja"
-          - "-x"
-          - "bin"
-          - "-x"
-          - "docker"
-          - "-x"
-          - "kadi/migrations"
   - repo: https://github.com/pycqa/isort
     rev: 5.13.2
     hooks:
