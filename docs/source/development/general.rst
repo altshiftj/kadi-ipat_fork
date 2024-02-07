@@ -121,6 +121,27 @@ inside ``pyproject.toml``. Similar to black, various integrations are available 
 different text editors and IDEs. Furthermore, isort is part of the pre-commit hooks and
 will run automatically on each commit or when running the pre-commit hooks manually.
 
+autoflake
+~~~~~~~~~
+
+`autoflake <https://github.com/PyCQA/autoflake>`__ is a tool mainly used to help with
+the common case of removing unused import statements. The tool itself should be
+installed already and can be applied on one or multiple files (via the ``-r`` flag)
+using:
+
+.. code-block:: bash
+
+    autoflake -i -r <path>
+
+autoflake will automatically use the configuration specified in the ``[tool.autoflake]``
+section inside ``pyproject.toml``. As it also is part of the pre-commit hooks, there is
+usually no need to run it manually. However, it may be necessary to exclude certain
+imports from being removed, which can be achieved like in the following example:
+
+.. code-block:: python3
+
+    import unused_import # noqa
+
 Pylint
 ~~~~~~
 

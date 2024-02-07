@@ -114,11 +114,11 @@ csrf.exempt(bp)
 # pylint: disable=unused-import
 
 
-import kadi.modules.accounts.api
-import kadi.modules.collections.api
-import kadi.modules.groups.api
-import kadi.modules.main.api
-import kadi.modules.records.api
-import kadi.modules.settings.api
-import kadi.modules.sysadmin.api
-import kadi.modules.templates.api
+import kadi.modules.accounts.api  # noqa
+import kadi.modules.collections.api  # noqa
+import kadi.modules.groups.api  # noqa
+import kadi.modules.main.api  # noqa
+import kadi.modules.records.api  # noqa
+import kadi.modules.settings.api  # noqa
+import kadi.modules.sysadmin.api  # noqa
+import kadi.modules.templates.api  # noqa
