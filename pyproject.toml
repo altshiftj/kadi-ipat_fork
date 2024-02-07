@@ -156,6 +156,9 @@ profile = "black"
 force_single_line = true
 lines_after_imports = 2
 
+[tool.pylint."MAIN"]
+max-line-length = 88
+
 [tool.pylint."MESSAGES CONTROL"]
 disable = [
   "attribute-defined-outside-init",
