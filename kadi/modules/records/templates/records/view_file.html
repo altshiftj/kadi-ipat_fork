@@ -96,7 +96,7 @@
             </a>
           </h5>
           <p class="mb-2">
-            <strong class="text-muted">{{ file.size | filesize }}</strong>
+            <strong class="text-muted" title="{{ file.size | number }} Bytes">{{ file.size | filesize }}</strong>
           </p>
           <small class="text-muted">{% trans %}Persistent ID:{% endtrans %} {{ file.id }}</small>
           <br>

@@ -24,6 +24,7 @@ from flask import Flask
 from flask import Request
 from flask import json
 from flask.logging import default_handler
+from flask_babel import format_number
 from pluggy import PluginManager
 from sentry_sdk.integrations.celery import CeleryIntegration
 from sentry_sdk.integrations.flask import FlaskIntegration
@@ -478,6 +479,7 @@ def _init_jinja(app):
         {
             "duration": duration,
             "filesize": filesize,
+            "number": format_number,
             "tojson_escaped": json_dumps_func,
             "truncate": truncate,
         }
