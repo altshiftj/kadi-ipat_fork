@@ -11,8 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-#
-#
+
+
 # The following code is a slightly modified version of some of Django's
 # encoding utilities, which are licensed under the three-clause BSD license and
 # available at:

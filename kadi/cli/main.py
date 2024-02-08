@@ -104,12 +104,12 @@ kadi.add_command(shell_command)
 # pylint: disable=unused-import
 
 
-from .commands.assets import assets
-from .commands.celery import celery
-from .commands.db import db
-from .commands.files import files
-from .commands.i18n import i18n
-from .commands.run import run
-from .commands.search import search
-from .commands.users import users
-from .commands.utils import utils
+from .commands.assets import assets  # noqa
+from .commands.celery import celery  # noqa
+from .commands.db import db  # noqa
+from .commands.files import files  # noqa
+from .commands.i18n import i18n  # noqa
+from .commands.run import run  # noqa
+from .commands.search import search  # noqa
+from .commands.users import users  # noqa
+from .commands.utils import utils  # noqa
