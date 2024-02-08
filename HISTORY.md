@@ -1,5 +1,12 @@
 # Release history
 
+## 0.46.0 (Unreleased)
+
+**Changes**
+
+* Surrounding whitespaces in resource descriptions set via the GUI or API will
+  now be removed.
+
 ## 0.45.3 (2024-02-06)
 
 **Additions**
