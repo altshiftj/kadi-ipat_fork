@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-01-23 15:33+0100\n"
+"POT-Creation-Date: 2024-02-08 17:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -2010,8 +2010,9 @@ msgstr "Dieses Konto ist derzeit inaktiv."
 msgid "This checksum can be used to verify the integrity of this file and is an MD5 hash of its content."
 msgstr "Diese Prüfsumme kann verwendet werden, um die Integrität dieser Datei zu überprüfen, und ist ein MD5-Hash des Dateiinhalts."
 
-msgid "This checksum can be used to verify the integrity of this file and is created in multiple steps. First, MD5 hashes are calculated of all individual chunk contents used for uploading this file. These hashes are concatenated (in order) and an MD5 hash is calculated based on the result. Finally, a dash and the amount of chunks are appended."
-msgstr "Diese Prüfsumme kann verwendet werden, um die Integrität dieser Datei zu überprüfen und wird in mehreren Schritten erstellt. Zunächst werden MD5-Hashes von allen einzelnen Chunk-Inhalten berechnet, die zum Hochladen dieser Datei verwendet wurden. Diese Hashes werden (in Reihenfolge) miteinander verkettet, und aus dem Ergebnis wird ein MD5-Hash berechnet. Schließlich werden ein Bindestrich und die Anzahl der Chunks angehängt."
+#, python-format
+msgid "This checksum can be used to verify the integrity of this file and is created in multiple steps. First, MD5 hashes are calculated of all individual chunk contents used when uploading this file (with a chunk size of %(size)s). These hashes are concatenated (in chunk index order) and an MD5 hash of the result is calculated. Finally, a dash and the amount of chunks are appended."
+msgstr "Diese Prüfsumme kann verwendet werden, um die Integrität dieser Datei zu überprüfen und wird in mehreren Schritten erstellt. Zuerst werden MD5-Hashes von allen einzelnen Chunk-Inhalten berechnet, die zum Hochladen dieser Datei verwendet wurden (mit einer Chunk-Größe von %(size)s). Diese Hashes werden (in Reihenfolge der Chunk-Indizes) verkettet und ein MD5-Hash des Ergebnisses berechnet. Abschließend werden ein Bindestrich und die Anzahl der Chunks angehängt."
 
 #, python-format
 msgid "This menu can be used to create and manage personal access tokens (PATs). Creating a PAT makes it possible to directly interact with the HTTP API that Kadi4Mat provides. Detailed information about the API and PATs can be found in Kadi4Mat's %(a_docs_open)sdocumentation%(a_close)s. Some parts of the API may also be tested out directly via the browser by navigating to %(a_api_open)s%(api_link)s%(a_close)s."

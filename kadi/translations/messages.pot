@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-01-23 15:33+0100\n"
+"POT-Creation-Date: 2024-02-08 17:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1998,7 +1998,8 @@ msgstr ""
 msgid "This checksum can be used to verify the integrity of this file and is an MD5 hash of its content."
 msgstr ""
 
-msgid "This checksum can be used to verify the integrity of this file and is created in multiple steps. First, MD5 hashes are calculated of all individual chunk contents used for uploading this file. These hashes are concatenated (in order) and an MD5 hash is calculated based on the result. Finally, a dash and the amount of chunks are appended."
+#, python-format
+msgid "This checksum can be used to verify the integrity of this file and is created in multiple steps. First, MD5 hashes are calculated of all individual chunk contents used when uploading this file (with a chunk size of %(size)s). These hashes are concatenated (in chunk index order) and an MD5 hash of the result is calculated. Finally, a dash and the amount of chunks are appended."
 msgstr ""
 
 #, python-format
