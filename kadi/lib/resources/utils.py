@@ -60,7 +60,10 @@ def get_filtered_resources(
         user, "read", model.__tablename__, check_defaults=not explicit_permissions
     ).filter(model.state == const.MODEL_STATE_ACTIVE)
 
-    if visibility in [const.MODEL_VISIBILITY_PRIVATE, const.MODEL_VISIBILITY_PUBLIC]:
+    if visibility in [
+        const.RESOURCE_VISIBILITY_PRIVATE,
+        const.RESOURCE_VISIBILITY_PUBLIC,
+    ]:
         resources_query = resources_query.filter(model.visibility == visibility)
 
     if user_ids:

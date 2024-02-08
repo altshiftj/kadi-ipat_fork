@@ -27,7 +27,7 @@ from kadi.lib.utils import StringEnum
 class CollectionVisibility(StringEnum):
     """String enum containing all possible visibility values for collections."""
 
-    __values__ = [const.MODEL_VISIBILITY_PRIVATE, const.MODEL_VISIBILITY_PUBLIC]
+    __values__ = [const.RESOURCE_VISIBILITY_PRIVATE, const.RESOURCE_VISIBILITY_PUBLIC]
 
 
 class CollectionState(StringEnum):
@@ -105,9 +105,9 @@ class Collection(
         """
 
         check_constraints = {
-            "identifier": {"length": {"max": 50}},
-            "title": {"length": {"max": 150}},
-            "description": {"length": {"max": 50_000}},
+            "identifier": {"length": {"max": const.RESOURCE_IDENTIFIER_MAX_LEN}},
+            "title": {"length": {"max": const.RESOURCE_TITLE_MAX_LEN}},
+            "description": {"length": {"max": const.RESOURCE_DESCRIPTION_MAX_LEN}},
             "visibility": {"values": CollectionVisibility.__values__},
             "state": {"values": CollectionState.__values__},
         }

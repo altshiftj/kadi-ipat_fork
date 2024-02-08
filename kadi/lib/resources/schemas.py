@@ -13,62 +13,73 @@
 # limitations under the License.
 from marshmallow import ValidationError
 from marshmallow import fields
+from marshmallow import post_dump
 from marshmallow import validates
+from marshmallow.validate import Length
 from marshmallow.validate import OneOf
 from marshmallow.validate import Range
 
+import kadi.lib.constants as const
+from kadi.lib.api.core import check_access_token_scopes
+from kadi.lib.conversion import lower
+from kadi.lib.conversion import normalize
+from kadi.lib.conversion import strip
+from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
+from kadi.lib.schemas import validate_identifier
 from kadi.lib.web import url_for
 from kadi.modules.groups.models import Group
 
 
-class BasicResourceSchema(KadiSchema):
-    """Schema to represent the basic attributes of resources.
+class BaseResourceSchema(KadiSchema):
+    """Base schema class to represent different kinds of resources.
 
-    Currently, these resources may refer to instances of :class:`.Record`,
-    :class:`.Collection`, :class:`.Template` or :class:`.Group`.
+    These resources may refer to instances of :class:`.Record`, :class:`.Collection`,
+    :class:`.Template` or :class:`.Group`.
     """
 
-    id = fields.Integer(dump_only=True)
+    id = fields.Integer(required=True)
 
-    title = fields.String(dump_only=True)
+    identifier = CustomString(
+        required=True,
+        filter=[lower, strip],
+        validate=[Length(max=const.RESOURCE_IDENTIFIER_MAX_LEN), validate_identifier],
+    )
 
-    identifier = fields.String(dump_only=True)
+    title = CustomString(
+        required=True,
+        filter=normalize,
+        validate=Length(max=const.RESOURCE_TITLE_MAX_LEN),
+    )
 
-    visibility = fields.String(dump_only=True)
+    description = CustomString(
+        allow_ws_only=True,
+        filter=strip,
+        validate=Length(max=const.RESOURCE_DESCRIPTION_MAX_LEN),
+    )
+
+    visibility = fields.String(
+        validate=OneOf(
+            const.RESOURCE_VISIBILITY_PRIVATE, const.RESOURCE_VISIBILITY_PUBLIC
+        )
+    )
+
+    plain_description = fields.String(dump_only=True)
+
+    state = fields.String(dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
 
     last_modified = fields.DateTime(dump_only=True)
 
-    # The type of the resource.
-    type = fields.String(dump_only=True)
+    creator = fields.Nested("UserSchema", dump_only=True)
 
-    # The human-readable type of the resource.
-    pretty_type = fields.String(dump_only=True)
+    @post_dump
+    def _post_dump(self, data, **kwargs):
+        if "creator" in data and not check_access_token_scopes("user.read"):
+            del data["creator"]
 
-    _links = fields.Method("_generate_links")
-
-    def _generate_links(self, obj):
-        return {
-            "view": url_for(f"{obj.type}s.view_{obj.type}", id=obj.id),
-        }
-
-
-class DeletedResourceSchema(BasicResourceSchema):
-    """Schema to represent the basic attributes of deleted resources."""
-
-    # We simply use the last modification date, as it should not change for deleted
-    # resources even when updating them.
-    last_modified = fields.DateTime(dump_only=True, data_key="deleted_at")
-
-    _actions = fields.Method("_generate_actions")
-
-    def _generate_actions(self, obj):
-        return {
-            "restore": url_for(f"api.restore_{obj.type}", id=obj.id),
-            "purge": url_for(f"api.purge_{obj.type}", id=obj.id),
-        }
+        return data
 
 
 class BaseResourceRoleSchema(KadiSchema):

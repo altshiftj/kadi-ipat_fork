@@ -242,12 +242,6 @@ MODEL_STATE_ACTIVE = "active"
 # to represent soft deletion, but may have different semantics in other cases.
 MODEL_STATE_DELETED = "deleted"
 
-# Private visibility value for all supporting models.
-MODEL_VISIBILITY_PRIVATE = "private"
-# Public visibility value for all supporting models, usually used to grant default read
-# permission.
-MODEL_VISIBILITY_PUBLIC = "public"
-
 
 # Time in seconds after which OAuth2 authorization codes expire.
 OAUTH_AUTH_CODE_EXPIRES_IN = 5 * ONE_MINUTE
@@ -273,6 +267,16 @@ PLUGIN_ENTRYPOINT = "kadi_plugins"
 # Maximum size for file previews which require either the client or Kadi to (down)load
 # the entire file. May be bypassed by the client on demand for some preview types.
 PREVIEW_MAX_SIZE = 25 * ONE_MB
+
+
+# Maximum length of all resource descriptions.
+RESOURCE_DESCRIPTION_MAX_LEN = 50_000
+
+# Maximum length of all resource identifiers.
+RESOURCE_IDENTIFIER_MAX_LEN = 50
+
+# Maximum length of all resource titles.
+RESOURCE_TITLE_MAX_LEN = 150
 
 
 # All currently available main resource types and their corresponding model class,
@@ -307,6 +311,12 @@ RESOURCE_TYPES = {
         "endpoint": "groups.groups",
     },
 }
+
+
+# Private visibility value for all resources.
+RESOURCE_VISIBILITY_PRIVATE = "private"
+# Public visibility value for all resources.
+RESOURCE_VISIBILITY_PUBLIC = "public"
 
 
 # Keys for storing custom values in the Flask session cookie.

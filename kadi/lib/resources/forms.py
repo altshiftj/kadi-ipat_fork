@@ -12,15 +12,26 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from flask_babel import gettext as _
+from flask_babel import lazy_gettext as _l
 from flask_babel import ngettext
 from flask_login import current_user
 from marshmallow import ValidationError
+from wtforms.validators import DataRequired
+from wtforms.validators import Length
 from wtforms.validators import StopValidation
 
+import kadi.lib.constants as const
+from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
+from kadi.lib.conversion import strip
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import JSONField
+from kadi.lib.forms import KadiForm
+from kadi.lib.forms import LFTextAreaField
+from kadi.lib.forms import SelectField
+from kadi.lib.forms import StringField
+from kadi.lib.forms import validate_identifier
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import get_group_roles
 from kadi.lib.permissions.utils import get_user_roles
@@ -28,6 +39,55 @@ from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 
 from .schemas import ResourceRoleDataSchema
+
+
+class BaseResourceForm(KadiForm):
+    """Base form class for use in creating or updating different kinds of resources.
+
+    These resources may refer to instances of :class:`.Record`, :class:`.Collection`,
+    :class:`.Template` or :class:`.Group`.
+    """
+
+    title = StringField(
+        _l("Title"),
+        filters=[normalize],
+        validators=[
+            DataRequired(),
+            Length(max=const.RESOURCE_TITLE_MAX_LEN),
+        ],
+    )
+
+    description = LFTextAreaField(
+        _l("Description"),
+        filters=[empty_str, strip],
+        validators=[Length(max=const.RESOURCE_DESCRIPTION_MAX_LEN)],
+    )
+
+    @staticmethod
+    def identifier_field(**kwargs):
+        """Factory method to create a basic resource identifier field."""
+        return StringField(
+            _l("Identifier"),
+            filters=[lower, strip],
+            validators=[
+                DataRequired(),
+                Length(max=const.RESOURCE_IDENTIFIER_MAX_LEN),
+                validate_identifier,
+            ],
+            **kwargs,
+        )
+
+    @staticmethod
+    def visibility_field(**kwargs):
+        """Factory method to create a basic resource visibility field."""
+        return SelectField(
+            _l("Visibility"),
+            choices=[
+                (const.RESOURCE_VISIBILITY_PRIVATE, _l("Private")),
+                (const.RESOURCE_VISIBILITY_PUBLIC, _l("Public")),
+            ],
+            **kwargs,
+        )
 
 
 class TagsField(DynamicMultiSelectField):

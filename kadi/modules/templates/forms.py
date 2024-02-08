@@ -17,10 +17,10 @@ from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from flask_login import current_user
 from marshmallow import ValidationError
-from wtforms.validators import DataRequired
 from wtforms.validators import Length
 from wtforms.validators import StopValidation
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
@@ -30,12 +30,12 @@ from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
-from kadi.lib.forms import SelectField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.forms import validate_identifier
 from kadi.lib.licenses.models import License
 from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.resources.forms import BaseResourceForm
 from kadi.lib.resources.forms import RolesField
 from kadi.lib.resources.forms import TagsField
 from kadi.lib.resources.forms import check_duplicate_identifier
@@ -48,55 +48,25 @@ from kadi.modules.records.forms import RecordLinksField
 from kadi.modules.records.models import Record
 
 from .models import Template
-from .models import TemplateVisibility
 from .schemas import RecordTemplateSchema
 
 
-class BaseTemplateForm(KadiForm):
+class BaseTemplateForm(BaseResourceForm):
     """Base form class for use in creating or updating templates.
 
     :param template: (optional) A template used for prefilling the form, which must be
         of the correct type corresponding to each form class.
     """
 
-    title = StringField(
-        _l("Title"),
-        filters=[normalize],
-        validators=[
-            DataRequired(),
-            Length(max=Template.Meta.check_constraints["title"]["length"]["max"]),
-        ],
+    identifier = BaseResourceForm.identifier_field(
+        description=_l("Unique identifier of this template.")
     )
 
-    identifier = StringField(
-        _l("Identifier"),
-        filters=[lower, strip],
-        validators=[
-            DataRequired(),
-            Length(max=Template.Meta.check_constraints["identifier"]["length"]["max"]),
-            validate_identifier,
-        ],
-        description=_l("Unique identifier of this template."),
-    )
-
-    description = LFTextAreaField(
-        _l("Description"),
-        filters=[empty_str],
-        validators=[
-            Length(max=Template.Meta.check_constraints["description"]["length"]["max"])
-        ],
-    )
-
-    visibility = SelectField(
-        _l("Visibility"),
-        choices=[
-            (TemplateVisibility.PRIVATE, _l("Private")),
-            (TemplateVisibility.PUBLIC, _l("Public")),
-        ],
+    visibility = BaseResourceForm.visibility_field(
         description=_l(
             "Public visibility automatically grants EVERY logged-in user read"
             " permissions for this template."
-        ),
+        )
     )
 
     def __init__(self, *args, template=None, data=None, **kwargs):
@@ -155,17 +125,13 @@ class BaseRecordTemplateForm(BaseTemplateForm):
     record_title = StringField(
         _l("Title"),
         filters=[normalize, empty_str],
-        validators=[
-            Length(max=Record.Meta.check_constraints["title"]["length"]["max"])
-        ],
+        validators=[Length(max=const.RESOURCE_TITLE_MAX_LEN)],
     )
 
     record_identifier = StringField(
         _l("Identifier"),
         filters=[lower, strip, empty_str],
-        validators=[
-            Length(max=Record.Meta.check_constraints["identifier"]["length"]["max"])
-        ],
+        validators=[Length(max=const.RESOURCE_IDENTIFIER_MAX_LEN)],
         description=_l("Unique identifier of a record."),
     )
 
@@ -180,10 +146,8 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
     record_description = LFTextAreaField(
         _l("Description"),
-        filters=[empty_str],
-        validators=[
-            Length(max=Record.Meta.check_constraints["description"]["length"]["max"])
-        ],
+        filters=[empty_str, strip],
+        validators=[Length(max=const.RESOURCE_DESCRIPTION_MAX_LEN)],
     )
 
     record_license = DynamicSelectField(

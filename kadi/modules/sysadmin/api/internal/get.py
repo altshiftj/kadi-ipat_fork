@@ -13,7 +13,6 @@
 # limitations under the License.
 import requests
 from flask import current_app
-from flask_babel import gettext as _
 
 import kadi.lib.constants as const
 from kadi.ext.celery import celery

@@ -14,68 +14,32 @@
 from flask import current_app
 from flask_babel import lazy_gettext as _l
 from wtforms.validators import DataRequired
-from wtforms.validators import Length
 
-from kadi.lib.conversion import empty_str
-from kadi.lib.conversion import lower
-from kadi.lib.conversion import normalize
-from kadi.lib.conversion import strip
 from kadi.lib.forms import BooleanField
 from kadi.lib.forms import FileField
 from kadi.lib.forms import KadiForm
-from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import SelectField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
-from kadi.lib.forms import validate_identifier
+from kadi.lib.resources.forms import BaseResourceForm
 from kadi.lib.resources.forms import RolesField
 from kadi.lib.resources.forms import check_duplicate_identifier
 
 from .models import Group
-from .models import GroupVisibility
 
 
-class BaseGroupForm(KadiForm):
+class BaseGroupForm(BaseResourceForm):
     """Base form class for use in creating or updating groups."""
 
-    title = StringField(
-        _l("Title"),
-        filters=[normalize],
-        validators=[
-            DataRequired(),
-            Length(max=Group.Meta.check_constraints["title"]["length"]["max"]),
-        ],
+    identifier = BaseResourceForm.identifier_field(
+        description=_l("Unique identifier of this group.")
     )
 
-    identifier = StringField(
-        _l("Identifier"),
-        filters=[lower, strip],
-        validators=[
-            DataRequired(),
-            Length(max=Group.Meta.check_constraints["identifier"]["length"]["max"]),
-            validate_identifier,
-        ],
-        description=_l("Unique identifier of this group."),
-    )
-
-    description = LFTextAreaField(
-        _l("Description"),
-        filters=[empty_str],
-        validators=[
-            Length(max=Group.Meta.check_constraints["description"]["length"]["max"])
-        ],
-    )
-
-    visibility = SelectField(
-        _l("Visibility"),
-        choices=[
-            (GroupVisibility.PRIVATE, _l("Private")),
-            (GroupVisibility.PUBLIC, _l("Public")),
-        ],
+    visibility = BaseResourceForm.visibility_field(
         description=_l(
             "Public visibility automatically grants EVERY logged-in user read"
             " permissions for this group."
-        ),
+        )
     )
 
     image = FileField(_l("Image"))

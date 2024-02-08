@@ -14,29 +14,20 @@
 from flask import has_request_context
 from flask_login import current_user
 from marshmallow import fields
-from marshmallow import post_dump
 from marshmallow import validates
-from marshmallow.validate import Length
-from marshmallow.validate import OneOf
 from marshmallow.validate import ValidationError
 
-from kadi.lib.api.core import check_access_token_scopes
-from kadi.lib.conversion import lower
-from kadi.lib.conversion import normalize
-from kadi.lib.conversion import strip
 from kadi.lib.permissions.core import has_permission
+from kadi.lib.resources.schemas import BaseResourceSchema
 from kadi.lib.resources.schemas import check_duplicate_identifier
 from kadi.lib.schemas import CustomPluck
-from kadi.lib.schemas import CustomString
-from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import validate_identifier
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
 
 from .models import Collection
 
 
-class CollectionSchema(KadiSchema):
+class CollectionSchema(BaseResourceSchema):
     """Schema to represent collections.
 
     See :class:`.Collection`.
@@ -51,48 +42,7 @@ class CollectionSchema(KadiSchema):
         corresponding actions.
     """
 
-    id = fields.Integer(required=True)
-
-    identifier = CustomString(
-        required=True,
-        filter=[lower, strip],
-        validate=[
-            Length(
-                max=Collection.Meta.check_constraints["identifier"]["length"]["max"]
-            ),
-            validate_identifier,
-        ],
-    )
-
-    title = CustomString(
-        required=True,
-        filter=normalize,
-        validate=Length(
-            max=Collection.Meta.check_constraints["title"]["length"]["max"]
-        ),
-    )
-
-    description = fields.String(
-        validate=Length(
-            max=Collection.Meta.check_constraints["description"]["length"]["max"]
-        )
-    )
-
-    visibility = fields.String(
-        validate=OneOf(Collection.Meta.check_constraints["visibility"]["values"])
-    )
-
     tags = CustomPluck(TagSchema, "name", many=True)
-
-    plain_description = fields.String(dump_only=True)
-
-    state = fields.String(dump_only=True)
-
-    created_at = fields.DateTime(dump_only=True)
-
-    last_modified = fields.DateTime(dump_only=True)
-
-    creator = fields.Nested("UserSchema", dump_only=True)
 
     _links = fields.Method("_generate_links")
 
@@ -119,13 +69,6 @@ class CollectionSchema(KadiSchema):
     @validates("identifier")
     def _validate_identifier(self, value):
         check_duplicate_identifier(Collection, value, exclude=self.previous_collection)
-
-    @post_dump
-    def _post_dump(self, data, **kwargs):
-        if "creator" in data and not check_access_token_scopes("user.read"):
-            del data["creator"]
-
-        return data
 
     def _generate_links(self, obj):
         links = {

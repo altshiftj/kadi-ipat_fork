@@ -14,23 +14,15 @@
 from flask_babel import lazy_gettext as _l
 from flask_login import current_user
 from wtforms.validators import DataRequired
-from wtforms.validators import Length
 
 from kadi.ext.db import db
-from kadi.lib.conversion import empty_str
-from kadi.lib.conversion import lower
-from kadi.lib.conversion import normalize
-from kadi.lib.conversion import strip
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import KadiForm
-from kadi.lib.forms import LFTextAreaField
-from kadi.lib.forms import SelectField
-from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
-from kadi.lib.forms import validate_identifier
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
+from kadi.lib.resources.forms import BaseResourceForm
 from kadi.lib.resources.forms import RolesField
 from kadi.lib.resources.forms import TagsField
 from kadi.lib.resources.forms import check_duplicate_identifier
@@ -42,10 +34,9 @@ from kadi.modules.templates.models import TemplateState
 from kadi.modules.templates.models import TemplateType
 
 from .models import Collection
-from .models import CollectionVisibility
 
 
-class BaseCollectionForm(KadiForm):
+class BaseCollectionForm(BaseResourceForm):
     """Base form class for use in creating or updating collections.
 
     :param collection: (optional) A collection used for prefilling the form.
@@ -53,48 +44,15 @@ class BaseCollectionForm(KadiForm):
         permissions when prefilling the form. Defaults to the current user.
     """
 
-    title = StringField(
-        _l("Title"),
-        filters=[normalize],
-        validators=[
-            DataRequired(),
-            Length(max=Collection.Meta.check_constraints["title"]["length"]["max"]),
-        ],
+    identifier = BaseResourceForm.identifier_field(
+        description=_l("Unique identifier of this collection.")
     )
 
-    identifier = StringField(
-        _l("Identifier"),
-        filters=[strip, lower],
-        validators=[
-            DataRequired(),
-            Length(
-                max=Collection.Meta.check_constraints["identifier"]["length"]["max"]
-            ),
-            validate_identifier,
-        ],
-        description=_l("Unique identifier of this collection."),
-    )
-
-    description = LFTextAreaField(
-        _l("Description"),
-        filters=[empty_str],
-        validators=[
-            Length(
-                max=Collection.Meta.check_constraints["description"]["length"]["max"]
-            )
-        ],
-    )
-
-    visibility = SelectField(
-        _l("Visibility"),
-        choices=[
-            (CollectionVisibility.PRIVATE, _l("Private")),
-            (CollectionVisibility.PUBLIC, _l("Public")),
-        ],
+    visibility = BaseResourceForm.visibility_field(
         description=_l(
             "Public visibility automatically grants EVERY logged-in user read"
             " permissions for this collection."
-        ),
+        )
     )
 
     tags = TagsField(

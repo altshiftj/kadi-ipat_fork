@@ -13,21 +13,20 @@
 # limitations under the License.
 from marshmallow import ValidationError
 from marshmallow import fields
-from marshmallow import post_dump
 from marshmallow import post_load
 from marshmallow import validates
 from marshmallow.validate import Length
 from marshmallow.validate import OneOf
 from marshmallow.validate import Range
 
-from kadi.lib.api.core import check_access_token_scopes
+import kadi.lib.constants as const
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.resources.schemas import BaseResourceSchema
 from kadi.lib.resources.schemas import ResourceRoleDataSchema
 from kadi.lib.resources.schemas import check_duplicate_identifier
 from kadi.lib.schemas import CustomString
-from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.web import url_for
 from kadi.modules.records.extras import ExtraSchema
@@ -62,15 +61,13 @@ class RecordTemplateSchema(RecordSchema):
     identifier = CustomString(
         allow_ws_only=True,
         filter=[lower, strip],
-        validate=Length(
-            max=Record.Meta.check_constraints["identifier"]["length"]["max"]
-        ),
+        validate=Length(max=const.RESOURCE_IDENTIFIER_MAX_LEN),
     )
 
     title = CustomString(
         allow_ws_only=True,
         filter=normalize,
-        validate=Length(max=Record.Meta.check_constraints["title"]["length"]["max"]),
+        validate=Length(max=const.RESOURCE_TITLE_MAX_LEN),
     )
 
     collections = fields.List(fields.Integer(validate=Range(min=1)))
@@ -107,7 +104,7 @@ class RecordTemplateSchema(RecordSchema):
             validate_identifier(value)
 
 
-class TemplateSchema(KadiSchema):
+class TemplateSchema(BaseResourceSchema):
     """Schema to represent generic templates.
 
     See :class:`.Template`.
@@ -118,33 +115,6 @@ class TemplateSchema(KadiSchema):
         the data and it contains no type value.
     """
 
-    id = fields.Integer(dump_only=True)
-
-    identifier = CustomString(
-        required=True,
-        filter=[lower, strip],
-        validate=[
-            Length(max=Template.Meta.check_constraints["identifier"]["length"]["max"]),
-            validate_identifier,
-        ],
-    )
-
-    title = CustomString(
-        required=True,
-        filter=normalize,
-        validate=Length(max=Template.Meta.check_constraints["title"]["length"]["max"]),
-    )
-
-    description = fields.String(
-        validate=Length(
-            max=Template.Meta.check_constraints["description"]["length"]["max"]
-        )
-    )
-
-    visibility = fields.String(
-        validate=OneOf(Template.Meta.check_constraints["visibility"]["values"])
-    )
-
     type = CustomString(
         required=True,
         filter=[lower, strip],
@@ -152,16 +122,6 @@ class TemplateSchema(KadiSchema):
     )
 
     data = fields.Raw(required=True, metadata={"type": "Object | Array [Object]"})
-
-    plain_description = fields.String(dump_only=True)
-
-    state = fields.String(dump_only=True)
-
-    created_at = fields.DateTime(dump_only=True)
-
-    last_modified = fields.DateTime(dump_only=True)
-
-    creator = fields.Nested("UserSchema", dump_only=True)
 
     _links = fields.Method("_generate_links")
 
@@ -196,13 +156,6 @@ class TemplateSchema(KadiSchema):
             data["data"] = schema.load(data["data"])
         except ValidationError as e:
             raise ValidationError(e.messages, "data") from e
-
-        return data
-
-    @post_dump
-    def _post_dump(self, data, **kwargs):
-        if "creator" in data and not check_access_token_scopes("user.read"):
-            del data["creator"]
 
         return data
 

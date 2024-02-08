@@ -12,26 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from marshmallow import fields
-from marshmallow import post_dump
 from marshmallow import validates
-from marshmallow.validate import Length
-from marshmallow.validate import OneOf
 from marshmallow.validate import ValidationError
 
-from kadi.lib.api.core import check_access_token_scopes
-from kadi.lib.conversion import lower
-from kadi.lib.conversion import normalize
-from kadi.lib.conversion import strip
+from kadi.lib.resources.schemas import BaseResourceSchema
 from kadi.lib.resources.schemas import check_duplicate_identifier
-from kadi.lib.schemas import CustomString
-from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import validate_identifier
 from kadi.lib.web import url_for
 
 from .models import Group
 
 
-class GroupSchema(KadiSchema):
+class GroupSchema(BaseResourceSchema):
     """Schema to represent groups.
 
     See :class:`.Group`.
@@ -39,43 +30,6 @@ class GroupSchema(KadiSchema):
     :param previous_group: (optional) A group whose identifier should be excluded when
         checking for duplicates while deserializing.
     """
-
-    id = fields.Integer(required=True)
-
-    identifier = CustomString(
-        required=True,
-        filter=[lower, strip],
-        validate=[
-            Length(max=Group.Meta.check_constraints["identifier"]["length"]["max"]),
-            validate_identifier,
-        ],
-    )
-
-    title = CustomString(
-        required=True,
-        filter=normalize,
-        validate=Length(max=Group.Meta.check_constraints["title"]["length"]["max"]),
-    )
-
-    description = fields.String(
-        validate=Length(
-            max=Group.Meta.check_constraints["description"]["length"]["max"]
-        )
-    )
-
-    visibility = fields.String(
-        validate=OneOf(Group.Meta.check_constraints["visibility"]["values"])
-    )
-
-    plain_description = fields.String(dump_only=True)
-
-    state = fields.String(dump_only=True)
-
-    created_at = fields.DateTime(dump_only=True)
-
-    last_modified = fields.DateTime(dump_only=True)
-
-    creator = fields.Nested("UserSchema", dump_only=True)
 
     _links = fields.Method("_generate_links")
 
@@ -93,13 +47,6 @@ class GroupSchema(KadiSchema):
     @validates("identifier")
     def _validate_identifier(self, value):
         check_duplicate_identifier(Group, value, exclude=self.previous_group)
-
-    @post_dump
-    def _post_dump(self, data, **kwargs):
-        if "creator" in data and not check_access_token_scopes("user.read"):
-            del data["creator"]
-
-        return data
 
     def _generate_links(self, obj):
         links = {

@@ -15,6 +15,7 @@ from flask_babel import lazy_gettext as _l
 from wtforms.validators import DataRequired
 
 from kadi.lib.conversion import empty_str
+from kadi.lib.conversion import strip
 from kadi.lib.forms import BaseConfigForm
 from kadi.lib.forms import BooleanField
 from kadi.lib.forms import DynamicSelectField
@@ -55,7 +56,7 @@ class CustomizationConfigForm(BaseConfigForm):
 
     broadcast_message = LFTextAreaField(
         _l("Broadcast message"),
-        filters=[empty_str],
+        filters=[empty_str, strip],
         description=_l("Shown at the top of all pages to all authenticated users."),
     )
 
@@ -80,7 +81,7 @@ class CustomizationConfigForm(BaseConfigForm):
 
     index_text = LFTextAreaField(
         _l("Index text"),
-        filters=[empty_str],
+        filters=[empty_str, strip],
         description=_l("Shown on the index page next to the index image."),
     )
 
@@ -95,7 +96,7 @@ class LegalsConfigForm(BaseConfigForm):
 
     terms_of_use = LFTextAreaField(
         _l("Terms of use"),
-        filters=[empty_str],
+        filters=[empty_str, strip],
         description=_l(
             "A corresponding shortcut in the navigation footer will be created"
             " automatically."
@@ -104,7 +105,7 @@ class LegalsConfigForm(BaseConfigForm):
 
     privacy_policy = LFTextAreaField(
         _l("Privacy policy"),
-        filters=[empty_str],
+        filters=[empty_str, strip],
         description=_l(
             "A corresponding shortcut in the navigation footer will be created"
             " automatically."
@@ -121,7 +122,7 @@ class LegalsConfigForm(BaseConfigForm):
 
     legal_notice = LFTextAreaField(
         _l("Legal notice"),
-        filters=[empty_str],
+        filters=[empty_str, strip],
         description=_l(
             "A corresponding shortcut in the navigation footer will be created"
             " automatically."

@@ -33,7 +33,6 @@ from kadi.lib.notifications.models import Notification
 from kadi.lib.notifications.schemas import NotificationSchema
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.plugins.utils import get_plugin_terms
-from kadi.lib.resources.schemas import BasicResourceSchema
 from kadi.lib.search.models import SavedSearch
 from kadi.lib.search.schemas import SavedSearchSchema
 from kadi.lib.storage.misc import preview_thumbnail
@@ -41,6 +40,7 @@ from kadi.lib.utils import get_class_by_name
 from kadi.lib.utils import has_capabilities
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
+from kadi.modules.main.schemas import BasicResourceSchema
 from kadi.modules.main.utils import get_licenses
 from kadi.modules.main.utils import get_tags
 

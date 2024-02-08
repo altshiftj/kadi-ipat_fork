@@ -31,7 +31,7 @@ from kadi.modules.templates.schemas import TemplateSchema
 @permission_required("update", "template", "id")
 @scopes_required("template.update")
 @reqschema(
-    TemplateSchema(exclude=["type"], partial=True),
+    TemplateSchema(exclude=["id", "type"], partial=True),
     description="The new metadata and data of the template, depending on its type.",
     bind=False,
 )
@@ -43,7 +43,7 @@ def edit_template(id):
     data = TemplateSchema(
         previous_template=template,
         template_type=template.type,
-        exclude=["type"],
+        exclude=["id", "type"],
         partial=True,
     ).load_or_400()
 

@@ -29,11 +29,11 @@ from kadi.lib.conversion import strip
 from kadi.lib.licenses.schemas import LicenseSchema
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
+from kadi.lib.resources.schemas import BaseResourceSchema
 from kadi.lib.resources.schemas import check_duplicate_identifier
 from kadi.lib.schemas import CustomPluck
 from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import validate_identifier
 from kadi.lib.schemas import validate_iri
 from kadi.lib.schemas import validate_mimetype
 from kadi.lib.storage.schemas import StorageSchema
@@ -48,7 +48,7 @@ from .models import Upload
 from .models import UploadType
 
 
-class RecordSchema(KadiSchema):
+class RecordSchema(BaseResourceSchema):
     """Schema to represent records.
 
     See :class:`.Record`.
@@ -61,56 +61,19 @@ class RecordSchema(KadiSchema):
         template. Currently, this is only relevant for the extra metadata.
     """
 
-    id = fields.Integer(required=True)
-
-    identifier = CustomString(
-        required=True,
-        filter=[lower, strip],
-        validate=[
-            Length(max=Record.Meta.check_constraints["identifier"]["length"]["max"]),
-            validate_identifier,
-        ],
-    )
-
-    title = CustomString(
-        required=True,
-        filter=normalize,
-        validate=Length(max=Record.Meta.check_constraints["title"]["length"]["max"]),
-    )
-
     type = CustomString(
         allow_none=True,
         filter=[lower, normalize],
         validate=Length(max=Record.Meta.check_constraints["type"]["length"]["max"]),
     )
 
-    description = fields.String(
-        validate=Length(
-            max=Record.Meta.check_constraints["description"]["length"]["max"]
-        )
-    )
-
     license = CustomPluck(LicenseSchema, "name", allow_none=True)
-
-    visibility = fields.String(
-        validate=OneOf(Record.Meta.check_constraints["visibility"]["values"])
-    )
 
     extras = fields.Method(
         "_serialize_extras", deserialize="_deserialize_extras", metadata={"many": True}
     )
 
     tags = CustomPluck(TagSchema, "name", many=True)
-
-    plain_description = fields.String(dump_only=True)
-
-    state = fields.String(dump_only=True)
-
-    created_at = fields.DateTime(dump_only=True)
-
-    last_modified = fields.DateTime(dump_only=True)
-
-    creator = fields.Nested("UserSchema", dump_only=True)
 
     _links = fields.Method("_generate_links")
 
@@ -137,13 +100,6 @@ class RecordSchema(KadiSchema):
     @validates("identifier")
     def _validate_identifier(self, value):
         check_duplicate_identifier(Record, value, exclude=self.previous_record)
-
-    @post_dump
-    def _post_dump(self, data, **kwargs):
-        if "creator" in data and not check_access_token_scopes("user.read"):
-            del data["creator"]
-
-        return data
 
     def _serialize_extras(self, obj):
         return obj.extras
@@ -366,8 +322,12 @@ class FileSchema(KadiSchema):
         validate=Length(max=File.Meta.check_constraints["name"]["length"]["max"]),
     )
 
-    description = fields.String(
-        validate=Length(max=File.Meta.check_constraints["description"]["length"]["max"])
+    description = CustomString(
+        allow_ws_only=True,
+        filter=strip,
+        validate=Length(
+            max=File.Meta.check_constraints["description"]["length"]["max"]
+        ),
     )
 
     mimetype = CustomString(
@@ -508,10 +468,12 @@ class UploadSchema(KadiSchema):
         validate=Range(min=Upload.Meta.check_constraints["size"]["range"]["min"]),
     )
 
-    description = fields.String(
+    description = CustomString(
+        allow_ws_only=True,
+        filter=strip,
         validate=Length(
             max=Upload.Meta.check_constraints["description"]["length"]["max"]
-        )
+        ),
     )
 
     mimetype = CustomString(

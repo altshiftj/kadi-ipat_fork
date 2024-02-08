@@ -37,16 +37,15 @@ from kadi.lib.forms import IntegerField
 from kadi.lib.forms import JSONField
 from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
-from kadi.lib.forms import SelectField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.forms import convert_schema_validation_msg
-from kadi.lib.forms import validate_identifier
 from kadi.lib.forms import validate_iri
 from kadi.lib.forms import validate_mimetype
 from kadi.lib.licenses.models import License
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
+from kadi.lib.resources.forms import BaseResourceForm
 from kadi.lib.resources.forms import RolesField
 from kadi.lib.resources.forms import TagsField
 from kadi.lib.resources.forms import check_duplicate_identifier
@@ -63,12 +62,11 @@ from .models import File
 from .models import FileState
 from .models import Record
 from .models import RecordLink
-from .models import RecordVisibility
 from .models import Upload
 from .schemas import RecordLinkDataSchema
 
 
-class BaseRecordForm(KadiForm):
+class BaseRecordForm(BaseResourceForm):
     """Base form class for use in creating or updating records.
 
     :param record: (optional) A record used for prefilling the form.
@@ -76,24 +74,8 @@ class BaseRecordForm(KadiForm):
         form.
     """
 
-    title = StringField(
-        _l("Title"),
-        filters=[normalize],
-        validators=[
-            DataRequired(),
-            Length(max=Record.Meta.check_constraints["title"]["length"]["max"]),
-        ],
-    )
-
-    identifier = StringField(
-        _l("Identifier"),
-        filters=[lower, strip],
-        validators=[
-            DataRequired(),
-            Length(max=Record.Meta.check_constraints["identifier"]["length"]["max"]),
-            validate_identifier,
-        ],
-        description=_l("Unique identifier of this record."),
+    identifier = BaseResourceForm.identifier_field(
+        description=_l("Unique identifier of this record.")
     )
 
     type = DynamicSelectField(
@@ -103,14 +85,6 @@ class BaseRecordForm(KadiForm):
         description=_l(
             "Optional type of this record, e.g. dataset, experimental device, etc."
         ),
-    )
-
-    description = LFTextAreaField(
-        _l("Description"),
-        filters=[empty_str],
-        validators=[
-            Length(max=Record.Meta.check_constraints["description"]["length"]["max"])
-        ],
     )
 
     license = DynamicSelectField(
@@ -123,16 +97,11 @@ class BaseRecordForm(KadiForm):
         ),
     )
 
-    visibility = SelectField(
-        _l("Visibility"),
-        choices=[
-            (RecordVisibility.PRIVATE, _l("Private")),
-            (RecordVisibility.PUBLIC, _l("Public")),
-        ],
+    visibility = BaseResourceForm.visibility_field(
         description=_l(
             "Public visibility automatically grants EVERY logged-in user read"
             " permissions for this record."
-        ),
+        )
     )
 
     tags = TagsField(
@@ -686,7 +655,7 @@ class EditFileForm(KadiForm):
 
     description = LFTextAreaField(
         _l("Description"),
-        filters=[empty_str],
+        filters=[empty_str, strip],
         validators=[
             Length(max=File.Meta.check_constraints["description"]["length"]["max"])
         ],

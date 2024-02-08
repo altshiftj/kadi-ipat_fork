@@ -27,7 +27,7 @@ from kadi.modules.records.extras import ExtrasJSONB
 class TemplateVisibility(StringEnum):
     """String enum containing all possible visibility values for templates."""
 
-    __values__ = [const.MODEL_VISIBILITY_PRIVATE, const.MODEL_VISIBILITY_PUBLIC]
+    __values__ = [const.RESOURCE_VISIBILITY_PRIVATE, const.RESOURCE_VISIBILITY_PUBLIC]
 
 
 class TemplateType(StringEnum):
@@ -89,9 +89,9 @@ class Template(
         """
 
         check_constraints = {
-            "identifier": {"length": {"max": 50}},
-            "title": {"length": {"max": 150}},
-            "description": {"length": {"max": 50_000}},
+            "identifier": {"length": {"max": const.RESOURCE_IDENTIFIER_MAX_LEN}},
+            "title": {"length": {"max": const.RESOURCE_TITLE_MAX_LEN}},
+            "description": {"length": {"max": const.RESOURCE_DESCRIPTION_MAX_LEN}},
             "visibility": {"values": TemplateVisibility.__values__},
             "type": {"values": TemplateType.__values__},
             "state": {"values": TemplateState.__values__},

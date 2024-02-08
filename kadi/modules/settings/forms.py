@@ -134,7 +134,7 @@ class EditProfileForm(KadiForm):
 
     about = LFTextAreaField(
         _l("About"),
-        filters=[empty_str],
+        filters=[empty_str, strip],
         validators=[Length(max=User.Meta.check_constraints["about"]["length"]["max"])],
         description=_l(
             "Additional information to be publicly displayed in your profile."
@@ -195,7 +195,7 @@ class _HomeLayoutSchema(KadiSchema):
     visibility = fields.String(
         required=True,
         validate=OneOf(
-            ["all", const.MODEL_VISIBILITY_PRIVATE, const.MODEL_VISIBILITY_PUBLIC]
+            ["all", const.RESOURCE_VISIBILITY_PRIVATE, const.RESOURCE_VISIBILITY_PUBLIC]
         ),
     )
 
