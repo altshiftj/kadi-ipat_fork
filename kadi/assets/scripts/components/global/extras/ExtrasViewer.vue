@@ -34,6 +34,8 @@
                   v-if="hasNestedType">
             <i class="fa-regular fa-lg fa-square-plus"></i>
           </button>
+          <clipboard-button class="btn btn-light" :content="JSON.stringify(extras, null, 2)" :show-tooltip="false">
+          </clipboard-button>
           <button type="button"
                   class="btn btn-light"
                   @click="hideNullValues_ = !hideNullValues_"
@@ -186,7 +188,7 @@
 export default {
   data() {
     return {
-      extras_: this.extras,
+      extras_: kadi.utils.deepClone(this.extras),
       hasNullValues: false,
       hideNullValues_: this.hideNullValues,
       validationKeys: {

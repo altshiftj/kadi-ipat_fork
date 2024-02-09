@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <button type="button" class="btn btn-light" @click="copy" ref="trigger">
+  <button type="button" class="btn btn-light" :title="msg" @click="copy" ref="trigger">
     <slot>
       <i class="fa-solid fa-copy"></i>
     </slot>
@@ -22,8 +22,17 @@
 
 <script>
 export default {
+  data() {
+    return {
+      msg: $t('Copy to clipboard'),
+    };
+  },
   props: {
     content: String,
+    showTooltip: {
+      type: Boolean,
+      default: true,
+    },
   },
   methods: {
     copy() {
@@ -31,10 +40,14 @@ export default {
     },
   },
   mounted() {
-    $(this.$refs.trigger).tooltip({title: $t('Copy to clipboard')});
+    if (this.showTooltip) {
+      $(this.$refs.trigger).tooltip({title: this.msg});
+    }
   },
   beforeDestroy() {
-    $(this.$refs.trigger).tooltip('dispose');
+    if (this.showTooltip) {
+      $(this.$refs.trigger).tooltip('dispose');
+    }
   },
 };
 </script>

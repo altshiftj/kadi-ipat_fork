@@ -2,6 +2,11 @@
 
 ## 0.46.0 (Unreleased)
 
+**Additions**
+
+* Added a shortcut to the generic record metadata viewer to copy the metadata
+  as JSON to the clipboard.
+
 **Changes**
 
 * Surrounding whitespaces in resource descriptions set via the GUI or API will
