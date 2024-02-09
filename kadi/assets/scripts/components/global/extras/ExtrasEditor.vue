@@ -120,12 +120,17 @@
             </button>
           </div>
           <div class="modal-body">
-            <textarea class="form-control form-control-sm paste-area"
+            <textarea class="form-control form-control-sm paste-area-body"
                       spellcheck="false"
                       rows="20"
                       :class="{'has-error': pastedExtrasError}"
                       v-model.trim="pastedExtras">
             </textarea>
+            <div class="card bg-light paste-area-footer">
+              <small class="text-muted">
+                {{ $t('Note that only the metadata format used by Kadi4Mat is currently supported.') }}
+              </small>
+            </div>
             <div class="invalid-feedback" v-if="pastedExtrasError">{{ pastedExtrasError }}</div>
             <div class="row mt-2">
               <div class="col-6">
@@ -147,9 +152,21 @@
 </template>
 
 <style scoped>
-.paste-area {
+.paste-area-body {
+  border-radius: 0px;
+  box-shadow: none;
   font-family: monospace, monospace;
   font-size: 10pt;
+  position: relative;
+  z-index: 1;
+}
+
+.paste-area-footer {
+  border-color: #ced4da;
+  border-top-left-radius: 0px;
+  border-top-right-radius: 0px;
+  margin-top: -1px;
+  padding: 2px 10px 2px 10px;
 }
 </style>
 
