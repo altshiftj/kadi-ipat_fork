@@ -57,7 +57,7 @@
       },
       methods: {
         async deleteResource() {
-          const msg = '{{ _("Are you sure you want to move this record to the trash?") }}';
+          const msg = $t('Are you sure you want to move this record to the trash?');
           const input = await this.$refs.dialog.open(msg);
 
           if (input.status) {

@@ -97,7 +97,7 @@
           this.$nextTick(() => this.term = term);
         },
         async removeLink() {
-          const input = await this.$refs.dialog.open('{{ _("Are you sure you want to remove this record link?") }}');
+          const input = await this.$refs.dialog.open($t('Are you sure you want to remove this record link?'));
 
           if (input.status) {
             this.$refs.delete.submit();

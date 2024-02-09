@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-02-08 17:13+0100\n"
+"POT-Creation-Date: 2024-02-09 10:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -95,9 +95,6 @@ msgstr "Über"
 
 msgid "Accept legal notices"
 msgstr "Rechtliche Hinweise akzeptieren"
-
-msgid "Access revoked successfully."
-msgstr "Zugriff erfolgreich widerrufen."
 
 msgid "Access token created successfully."
 msgstr "Access Token erfolgreich erstellt."
@@ -215,42 +212,6 @@ msgstr "Rückwirkend anwenden"
 
 msgid "Apply template"
 msgstr "Template anwenden"
-
-msgid "Are you sure you want to delete this application?"
-msgstr "Möchten Sie diese Applikation wirklich löschen?"
-
-msgid "Are you sure you want to delete this file?"
-msgstr "Möchten Sie diese Datei wirklich löschen?"
-
-msgid "Are you sure you want to move this collection to the trash?"
-msgstr "Möchten Sie diese Collection wirklich in den Papierkorb verschieben?"
-
-msgid "Are you sure you want to move this group to the trash?"
-msgstr "Möchten Sie diese Gruppe wirklich in den Papierkorb verschieben?"
-
-msgid "Are you sure you want to move this record to the trash?"
-msgstr "Möchten Sie diesen Record wirklich in den Papierkorb verschieben?"
-
-msgid "Are you sure you want to move this template to the trash?"
-msgstr "Möchten Sie dieses Template wirklich in den Papierkorb verschieben?"
-
-msgid "Are you sure you want to permanently delete this resource?"
-msgstr "Möchten Sie diese Ressource wirklich dauerhaft löschen?"
-
-msgid "Are you sure you want to remove this record link?"
-msgstr "Möchten Sie diesen Record-Link wirklich entfernen?"
-
-msgid "Are you sure you want to remove this rule?"
-msgstr "Möchten Sie diese Regel wirklich entfernen?"
-
-msgid "Are you sure you want to remove this token?"
-msgstr "Möchten Sie dieses Token wirklich entfernen?"
-
-msgid "Are you sure you want to restore this resource?"
-msgstr "Möchten Sie diese Ressource wirklich wiederherstellen?"
-
-msgid "Are you sure you want to revoke access of this application?"
-msgstr "Möchten Sie den Zugriff dieser Applikation wirklich widerrufen?"
 
 msgid "As template"
 msgstr "Als Template"
@@ -751,9 +712,6 @@ msgstr "Fehler beim Ändern des Passworts."
 msgid "Error changing preferences."
 msgstr "Fehler beim Ändern der Präferenzen."
 
-msgid "Error changing role."
-msgstr "Fehler beim Ändern der Rolle."
-
 msgid "Error connecting service."
 msgstr "Fehler beim Verbinden des Dienstes."
 
@@ -774,12 +732,6 @@ msgstr "Fehler beim Erstellen des Records."
 
 msgid "Error creating template."
 msgstr "Fehler beim Erstellen des Templates."
-
-msgid "Error deleting resource."
-msgstr "Fehler beim Löschen der Ressource."
-
-msgid "Error deleting user."
-msgstr "Fehler beim Löschen des Benutzers."
 
 msgid "Error editing application."
 msgstr "Fehler beim Bearbeiten der Applikation."
@@ -814,23 +766,11 @@ msgstr "Fehler bei der Registrierung des Benutzers."
 msgid "Error removing rule."
 msgstr "Fehler beim Entfernen der Regel."
 
-msgid "Error removing token."
-msgstr "Fehler beim Entfernen des Tokens."
-
-msgid "Error restoring resource."
-msgstr "Fehler beim Wiederherstellen der Ressource."
-
-msgid "Error revoking access."
-msgstr "Fehler beim Widerruf des Zugriffs."
-
 msgid "Error starting publishing task."
 msgstr "Fehler beim Starten des Publizierungs-Tasks."
 
 msgid "Error updating profile."
 msgstr "Fehler beim Aktualisieren des Profils."
-
-msgid "Error updating user."
-msgstr "Fehler beim Aktualisieren des Benutzers."
 
 msgid "Example authorization request"
 msgstr "Beispielhafte Autorisierungsanfrage"
@@ -1653,12 +1593,6 @@ msgstr "Erforderlich"
 msgid "Resend"
 msgstr "Erneut senden"
 
-msgid "Resource deleted successfully."
-msgstr "Ressource erfolgreich gelöscht."
-
-msgid "Resource restored successfully."
-msgstr "Ressource erfolgreich wiederhergestellt."
-
 msgid "Resource types and corresponding filters to be shown on the home page in the \"Latest Updates\" section."
 msgstr "Ressourcentypen und entsprechende Filter, die auf der Startseite im Abschnitt \"Neueste Updates\" angezeigt werden sollen."
 
@@ -1692,9 +1626,6 @@ msgstr "Widerrufen"
 
 msgid "Role"
 msgstr "Rolle"
-
-msgid "Role changed successfully."
-msgstr "Rolle erfolgreich geändert."
 
 msgid "Rule removed successfully."
 msgstr "Regel erfolgreich entfernt."
@@ -2099,9 +2030,6 @@ msgstr "Term-IRI ein-/ausblenden"
 msgid "Token invalid or expired."
 msgstr "Token ungültig oder abgelaufen."
 
-msgid "Token removed successfully."
-msgstr "Token erfolgreich entfernt."
-
 msgid "Trash"
 msgstr "Papierkorb"
 
@@ -2154,9 +2082,6 @@ msgstr "Nutzungsstatistiken"
 msgid "User created successfully."
 msgstr "Benutzer erfolgreich erstellt."
 
-msgid "User deleted successfully."
-msgstr "Benutzer erfolgreich gelöscht."
-
 msgid "User management"
 msgstr "Benutzerverwaltung"
 
@@ -2165,9 +2090,6 @@ msgstr "Benutzerzusammenführung erfolgreich gestartet."
 
 msgid "User roles"
 msgstr "Benutzerrollen"
-
-msgid "User updated successfully."
-msgstr "Benutzer erfolgreich aktualisiert."
 
 msgid "Username"
 msgstr "Benutzername"

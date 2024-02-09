@@ -48,7 +48,7 @@
     kadi.base.newVue({
       methods: {
         async removeRule(rule) {
-          const msg = '{{ _("Are you sure you want to remove this rule?") }}';
+          const msg = $t('Are you sure you want to remove this rule?');
           const input = await this.$refs.dialog.open(msg);
 
           if (!input.status) {
@@ -61,9 +61,9 @@
             await axios.delete(rule._actions.remove);
 
             this.$refs.pagination.update();
-            kadi.base.flashSuccess('{{ _("Rule removed successfully.") }}', {scrollTo: false});
+            kadi.base.flashSuccess($t('Rule removed successfully.'), {scrollTo: false});
           } catch (error) {
-            kadi.base.flashDanger('{{ _("Error removing rule.") }}', {request: error.request});
+            kadi.base.flashDanger($t('Error removing rule.'), {request: error.request});
             rule.disabled = false;
           }
         },

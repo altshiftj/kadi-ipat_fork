@@ -46,7 +46,7 @@
     kadi.base.newVue({
       methods: {
         async revokeAccess(application) {
-          const msg = '{{ _("Are you sure you want to revoke access of this application?") }}';
+          const msg = $t('Are you sure you want to revoke access of this application?');
           const input = await this.$refs.dialog.open(msg);
 
           if (!input.status) {
@@ -59,9 +59,9 @@
             await axios.delete(application._actions.remove);
 
             this.$refs.pagination.update();
-            kadi.base.flashSuccess('{{ _("Access revoked successfully.") }}', {scrollTo: false});
+            kadi.base.flashSuccess($t('Access revoked successfully.'), {scrollTo: false});
           } catch (error) {
-            kadi.base.flashDanger('{{ _("Error revoking access.") }}', {request: error.request});
+            kadi.base.flashDanger($t('Error revoking access.'), {request: error.request});
             application.disabled = false;
           }
         },

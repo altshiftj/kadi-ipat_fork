@@ -100,7 +100,7 @@
     kadi.base.newVue({
       methods: {
         async restoreResource(resource) {
-          const input = await this.$refs.dialog.open('{{ _("Are you sure you want to restore this resource?") }}');
+          const input = await this.$refs.dialog.open($t('Are you sure you want to restore this resource?'));
 
           if (!input.status) {
             return;
@@ -112,14 +112,14 @@
             await axios.post(resource._actions.restore);
 
             this.$refs.pagination.update();
-            kadi.base.flashSuccess('{{ _("Resource restored successfully.") }}', {scrollTo: false});
+            kadi.base.flashSuccess($t('Resource restored successfully.'), {scrollTo: false});
           } catch (error) {
-            kadi.base.flashDanger('{{ _("Error restoring resource.") }}', {request: error.request});
+            kadi.base.flashDanger($t('Error restoring resource.'), {request: error.request});
             resource.disabled = false;
           }
         },
         async purgeResource(resource) {
-          const msg = '{{ _("Are you sure you want to permanently delete this resource?") }}';
+          const msg = $t('Are you sure you want to permanently delete this resource?');
           const input = await this.$refs.dialog.open(msg);
 
           if (!input.status) {
@@ -132,9 +132,9 @@
             await axios.post(resource._actions.purge);
 
             this.$refs.pagination.update();
-            kadi.base.flashSuccess('{{ _("Resource deleted successfully.") }}', {scrollTo: false});
+            kadi.base.flashSuccess($t('Resource deleted successfully.'), {scrollTo: false});
           } catch (error) {
-            kadi.base.flashDanger('{{ _("Error deleting resource.") }}', {request: error.request});
+            kadi.base.flashDanger($t('Error deleting resource.'), {request: error.request});
             resource.disabled = false;
           }
         },
