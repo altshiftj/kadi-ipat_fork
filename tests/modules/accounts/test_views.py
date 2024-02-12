@@ -323,7 +323,9 @@ def test_confirm_email(monkeypatch, email, client, dummy_user, user_session):
     )
 
     prev_email = dummy_user.identity.email
-    token = dummy_user.identity.get_email_confirmation_token(email=email)
+    token = dummy_user.identity.get_email_confirmation_token(
+        const.ONE_MINUTE, email=email
+    )
 
     assert not dummy_user.identity.email_confirmed
 
@@ -359,7 +361,7 @@ def test_request_password_reset(client, dummy_user):
 
 def test_reset_password(client, dummy_user):
     """Test the "accounts.reset_password" endpoint."""
-    token = dummy_user.identity.get_password_reset_token()
+    token = dummy_user.identity.get_password_reset_token(const.ONE_MINUTE)
     new_password = "test_1234"
 
     response = client.get(url_for("accounts.reset_password", token=token))

@@ -412,13 +412,13 @@ class Identity(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         """
         return False
 
-    def get_email_confirmation_token(self, email=None, expires_in=const.ONE_HOUR):
+    def get_email_confirmation_token(self, expires_in, email=None):
         """Create a new JSON web token used for email confirmation.
 
+        :param expires_in: The time in seconds the token will expire in.
         :param email: (optional) An email to include in the payload of the token, which
             can be used to change an identity's email on confirmation. Defaults to the
             identity's current email.
-        :param expires_in: (optional) The time in seconds the token will expire in.
         :return: The encoded token.
         """
         return encode_jwt(
@@ -524,10 +524,10 @@ class LocalIdentity(Identity):
 
         return False
 
-    def get_password_reset_token(self, expires_in=const.ONE_HOUR):
+    def get_password_reset_token(self, expires_in):
         """Create a new JSON web token used for password resets.
 
-        :param expires_in: (optional) The time in seconds the token will expire in.
+        :param expires_in: The time in seconds the token will expire in.
         :return: The encoded token.
         """
         return encode_jwt(
