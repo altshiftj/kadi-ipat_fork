@@ -106,7 +106,7 @@
         <div class="col-lg-5 d-lg-flex justify-content-end">
           <div>
             <div class="text-lg-right mb-2">
-              {% trans %}Storage type{% endtrans %}: <strong>{{ file.storage.storage_name }}</strong>
+              <strong>{% trans %}Storage type{% endtrans %}</strong>: {{ file.storage.storage_name }}
             </div>
             {% if file.checksum %}
               <tooltip-item container="#base-content" title="{{ checksum_tooltip }}">

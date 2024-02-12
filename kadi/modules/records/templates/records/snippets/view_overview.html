@@ -109,17 +109,23 @@
 
 {% if record.license %}
   <p>
-    <strong class="mr-3">{% trans %}License{% endtrans %}</strong>
-    <a href="{{ record.license.url or '' }}" target="_blank" rel="noopener noreferrer">
-      <i class="fa-solid fa-arrow-up-right-from-square fa-sm mr-1"></i>
-      <strong>{{ record.license.title }}</strong>
-    </a>
+    <strong class="mr-2">{% trans %}License{% endtrans %}:</strong>
+
+    {% if record.license.url %}
+      <a href="{{ record.license.url }}" target="_blank" rel="noopener noreferrer">
+        <i class="fa-solid fa-arrow-up-right-from-square fa-sm mr-1"></i>
+    {% endif %}
+        <strong>{{ record.license.title }}</strong>
+    {% if record.license.url %}
+      </a>
+    {% endif %}
+
     <small class="text-muted">({{ record.license.name }})</small>
   </p>
 {% endif %}
 
 {% if num_tags > 0 %}
-  <strong class="mr-3">{% trans %}Tags{% endtrans %}</strong>
+  <strong class="mr-2">{% trans %}Tags{% endtrans %}:</strong>
   {% for tag in record.tags.order_by("name") %}
     <h5 class="d-inline">
       <a href="{{ url_for('records.records', tag=tag.name) }}"
