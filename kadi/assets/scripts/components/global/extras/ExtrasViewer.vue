@@ -135,10 +135,14 @@
                   <em>{{ $t('Term IRI') }}</em>
                 </small>
                 <small class="col-sm-8">
-                  <a class="text-primary" target="_blank" rel="noopener noreferrer" :href="extra.term">
-                    <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>
-                    <strong>{{ extra.term }}</strong>
+                  <a class="text-primary"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     :href="extra.term"
+                     v-if="kadi.utils.isHttpUrl(extra.term)">
+                    <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> {{ extra.term }}
                   </a>
+                  <span v-else>{{ extra.term }}</span>
                 </small>
               </div>
             </div>

@@ -130,6 +130,21 @@ export default {
     return document.fullscreenElement !== null;
   },
 
+  /** Check if a string represents a valid HTTP URL. */
+  isHttpUrl(value) {
+    try {
+      const url = new URL(value);
+
+      if (['http:', 'https:'].includes(url.protocol)) {
+        return true;
+      }
+    } catch {
+      return false;
+    }
+
+    return false;
+  },
+
   /** Check if the type of an extra metadata entry is nested. */
   isNestedType(type) {
     return ['dict', 'list'].includes(type);

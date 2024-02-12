@@ -56,9 +56,11 @@
                  rel="noopener noreferrer"
                  class="stretched-link"
                  tabindex="-1"
-                 :href="extra.term.value">
+                 :href="extra.term.value"
+                 v-if="kadi.utils.isHttpUrl(extra.term.value)">
                 <i class="fa-solid fa-link text-default"></i>
               </a>
+              <i class="fa-solid fa-link text-default" v-else></i>
             </span>
           </tooltip-item>
           <div class="input-group-prepend">
