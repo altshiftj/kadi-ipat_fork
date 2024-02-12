@@ -241,7 +241,7 @@ if [[ ! -f ${APACHE_CONFIG_FILE} ]]; then
 
   a2dissite 000-default
   a2ensite kadi
-  a2enmod proxy_uwsgi ssl xsendfile headers
+  a2enmod deflate headers proxy_uwsgi socache_shmcb ssl xsendfile
 else
   echo "Apache is already configured."
 fi

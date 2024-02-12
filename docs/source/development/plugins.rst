@@ -88,7 +88,7 @@ To see a list of all currently existing hook specifications, please refer to the
 
 .. warning::
     As long as |kadi| is still in beta, hook specifications are still subject to change
-    without prior deprecation notice.
+    without a guarantee of prior deprecation.
 
 Plugin API
 ----------
@@ -102,4 +102,4 @@ unexpected breaking changes.
 
 .. warning::
     As long as |kadi| is still in beta, the public plugin API is still subject to change
-    without prior deprecation notice.
+    without a guarantee of prior deprecation.

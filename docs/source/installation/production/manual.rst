@@ -244,11 +244,12 @@ necessary. Once the configuration is suitable, it can be enabled like this:
     sudo a2dissite 000-default
     sudo a2ensite kadi
 
-Finally, all additionally required Apache modules have to be activated as well:
+Finally, all required Apache modules have to be activated, which should already be the
+case for most of them:
 
 .. code-block:: bash
 
-    sudo a2enmod proxy_uwsgi ssl xsendfile headers
+    sudo a2enmod deflate headers proxy_uwsgi socache_shmcb ssl xsendfile
 
 Note that any potential errors regarding Apache can be found inside the log files at
 ``/var/log/apache2``.

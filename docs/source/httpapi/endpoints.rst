@@ -9,7 +9,7 @@ separated by the different resources that the API provides access to.
 
 .. warning::
     As long as |kadi| is still in beta, API endpoints and/or resource representations
-    are still subject to change without prior deprecation notice.
+    are still subject to change without a guarantee of prior deprecation.
 
 The documentation of each endpoint additionally includes its versions, as the
 functionality of an endpoint might not have changed between different API versions,
