@@ -15,7 +15,7 @@
 <template>
   <div>
     <div class="mb-2" v-if="encoding && !isNested">
-      <small class="text-muted">{{ $t('Detected encoding:') }} {{ encoding.toUpperCase() }}</small>
+      <small class="text-muted">{{ $t('Detected encoding') }}: {{ encoding.toUpperCase() }}</small>
     </div>
     <div :class="{'card bg-light max-vh-75 overflow-auto px-3 py-2': !isNested}">
       <div v-if="isNestedValue(data)">

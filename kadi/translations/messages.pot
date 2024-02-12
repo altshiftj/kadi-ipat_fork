@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-02-09 10:55+0100\n"
+"POT-Creation-Date: 2024-02-12 15:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -111,9 +111,6 @@ msgstr ""
 msgid "Account type"
 msgstr ""
 
-msgid "Account type:"
-msgstr ""
-
 msgid "Active"
 msgstr ""
 
@@ -151,7 +148,7 @@ msgstr ""
 msgid "All links"
 msgstr ""
 
-msgid "Also known as:"
+msgid "Also known as"
 msgstr ""
 
 msgid "Always enable the editing mode by default when using the generic record metadata editor."
@@ -487,10 +484,13 @@ msgstr ""
 msgid "Current password"
 msgstr ""
 
-msgid "Current record template:"
+msgid "Current record template"
 msgstr ""
 
 msgid "Current server time"
+msgstr ""
+
+msgid "Current state"
 msgstr ""
 
 msgid "Customization"
@@ -509,9 +509,6 @@ msgid ""
 msgstr ""
 
 msgid "Default record template"
-msgstr ""
-
-msgid "Default record template:"
 msgstr ""
 
 msgid "Default template"
@@ -607,7 +604,7 @@ msgstr ""
 msgid "Do not index website"
 msgstr ""
 
-msgid "Documentation:"
+msgid "Documentation"
 msgstr ""
 
 msgid "Download"
@@ -749,9 +746,6 @@ msgid "Error registering application."
 msgstr ""
 
 msgid "Error registering user."
-msgstr ""
-
-msgid "Error removing rule."
 msgstr ""
 
 msgid "Error starting publishing task."
@@ -998,10 +992,10 @@ msgstr ""
 msgid "Last modified at"
 msgstr ""
 
-msgid "Last used:"
+msgid "Last used"
 msgstr ""
 
-msgid "Latest (reflecting the current state):"
+msgid "Latest release"
 msgstr ""
 
 msgid "Latest updates"
@@ -1159,7 +1153,7 @@ msgstr ""
 msgid "Miscellaneous"
 msgstr ""
 
-msgid "More information:"
+msgid "More information"
 msgstr ""
 
 #, python-format
@@ -1412,7 +1406,7 @@ msgstr ""
 msgid "Permissions"
 msgstr ""
 
-msgid "Persistent ID:"
+msgid "Persistent ID"
 msgstr ""
 
 msgid "Personal access tokens"
@@ -1615,9 +1609,6 @@ msgstr ""
 msgid "Role"
 msgstr ""
 
-msgid "Rule removed successfully."
-msgstr ""
-
 msgid "Rules"
 msgstr ""
 
@@ -1744,13 +1735,10 @@ msgstr ""
 msgid "Sort by"
 msgstr ""
 
-msgid "Source code:"
+msgid "Source code"
 msgstr ""
 
 msgid "Specifying an optional license can determine the conditions for the correct reuse of data and metadata when the record is published or simply shared with other users. A license can also be uploaded as a file, in which case one of the \"Other\" licenses can be chosen."
-msgstr ""
-
-msgid "Stable (reflecting the latest release):"
 msgstr ""
 
 msgid "Start interactive tour"
@@ -1759,7 +1747,7 @@ msgstr ""
 msgid "Statistics"
 msgstr ""
 
-msgid "Storage type:"
+msgid "Storage type"
 msgstr ""
 
 msgid "String must not be empty."

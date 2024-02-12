@@ -26,7 +26,7 @@
         <div class="row align-items-center">
           <div class="col-md-6 order-2 order-md-1">
             {% if record_template is not none %}
-              {% trans %}Current record template:{% endtrans %}
+              {% trans %}Current record template{% endtrans %}:
               <a href="{{ url_for('templates.view_template', id=record_template.id) }}">
                 <strong>{{ record_template.title }}</strong>
               </a>

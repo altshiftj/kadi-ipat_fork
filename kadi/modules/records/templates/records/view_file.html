@@ -100,13 +100,13 @@
           <p class="mb-2">
             <strong class="text-muted" title="{{ file.size | number }} Bytes">{{ file.size | filesize }}</strong>
           </p>
-          <small class="text-muted">{% trans %}Persistent ID:{% endtrans %} {{ file.id }}</small>
+          <small class="text-muted">{% trans %}Persistent ID{% endtrans %}: {{ file.id }}</small>
           <br>
         </div>
         <div class="col-lg-5 d-lg-flex justify-content-end">
           <div>
             <div class="text-lg-right mb-2">
-              {% trans %}Storage type:{% endtrans %} <strong>{{ file.storage.storage_name }}</strong>
+              {% trans %}Storage type{% endtrans %}: <strong>{{ file.storage.storage_name }}</strong>
             </div>
             {% if file.checksum %}
               <tooltip-item container="#base-content" title="{{ checksum_tooltip }}">

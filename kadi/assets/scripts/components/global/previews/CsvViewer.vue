@@ -18,7 +18,7 @@
       <input class="form-control" :id="filterId" :placeholder="$t('Filter rows')" v-model.trim="filter">
       <clear-button :input-id="filterId" :input="filter" @clear-input="filter = ''"></clear-button>
     </div>
-    <small class="text-muted" v-if="encoding">{{ $t('Detected encoding:') }} {{ encoding.toUpperCase() }}</small>
+    <small class="text-muted" v-if="encoding">{{ $t('Detected encoding') }}: {{ encoding.toUpperCase() }}</small>
     <div class="table-responsive max-vh-75 mt-2">
       <table class="table table-sm table-bordered table-hover">
         <thead class="bg-light" v-if="hasHeader">

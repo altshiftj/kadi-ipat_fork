@@ -52,8 +52,8 @@
         @{{ user.identity.username }}
         <br>
         <small class="text-muted">
-          {% trans %}Account type:{% endtrans %} {{ user.identity.Meta.identity_type["name"] }} &middot;
-          {% trans %}Persistent ID:{% endtrans %} {{ user.id }}
+          {% trans %}Account type{% endtrans %}: {{ user.identity.Meta.identity_type["name"] }} &middot;
+          {% trans %}Persistent ID{% endtrans %}: {{ user.id }}
         </small>
       </p>
       <br>
@@ -114,7 +114,7 @@
     {% if user.identities.count() > 1 %}
       <div class="card-footer pb-3">
         <div class="mb-2">
-          <strong>{% trans %}Also known as:{% endtrans %}</strong>
+          <strong>{% trans %}Also known as{% endtrans %}:</strong>
         </div>
         <ul class="list-group">
           {% for identity in user.identities.order_by("created_at") %}
@@ -128,7 +128,7 @@
                                 col-md-8 d-md-flex justify-content-end
                               {% endif %}">
                     <span class="text-muted">
-                      {% trans %}Account type:{% endtrans %} {{ identity.Meta.identity_type["name"] }}
+                      {% trans %}Account type{% endtrans %}: {{ identity.Meta.identity_type["name"] }}
                     </span>
                   </div>
                   {% if email_visible %}

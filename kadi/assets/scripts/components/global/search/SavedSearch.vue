@@ -22,7 +22,7 @@
             <tooltip-item class="mr-1" :title="$t('Unsaved changes')" v-if="unsavedChanges">
               <i class="fa-solid fa-triangle-exclamation"></i>
             </tooltip-item>
-            {{ $t('Current search:') }}
+            {{ $t('Current search') }}:
             <strong>{{ currentSearch.name }}</strong>
           </div>
           <div class="col-4 d-flex justify-content-end">

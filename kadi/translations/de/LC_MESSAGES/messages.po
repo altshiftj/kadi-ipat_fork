@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-02-09 10:55+0100\n"
+"POT-Creation-Date: 2024-02-12 15:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -112,9 +112,6 @@ msgstr "Konto inaktiv"
 msgid "Account type"
 msgstr "Kontotyp"
 
-msgid "Account type:"
-msgstr "Kontotyp:"
-
 msgid "Active"
 msgstr "Aktiv"
 
@@ -152,8 +149,8 @@ msgstr "Alle"
 msgid "All links"
 msgstr "Alle Links"
 
-msgid "Also known as:"
-msgstr "Auch bekannt als:"
+msgid "Also known as"
+msgstr "Auch bekannt als"
 
 msgid "Always enable the editing mode by default when using the generic record metadata editor."
 msgstr "Den Bearbeitungsmodus bei Verwendung des generischen Record-Metadaten-Editors standardmäßig immer aktivieren."
@@ -494,11 +491,14 @@ msgstr "Anmeldedaten"
 msgid "Current password"
 msgstr "Aktuelles Passwort"
 
-msgid "Current record template:"
-msgstr "Aktuelles Record-Template:"
+msgid "Current record template"
+msgstr "Aktuelles Record-Template"
 
 msgid "Current server time"
 msgstr "Aktuelle Serverzeit"
+
+msgid "Current state"
+msgstr "Aktueller Stand"
 
 msgid "Customization"
 msgstr "Personalisierung"
@@ -522,9 +522,6 @@ msgstr ""
 
 msgid "Default record template"
 msgstr "Standard-Record-Template"
-
-msgid "Default record template:"
-msgstr "Standard-Record-Template:"
 
 msgid "Default template"
 msgstr "Standard-Template"
@@ -619,8 +616,8 @@ msgstr "Anzeigename"
 msgid "Do not index website"
 msgstr "Website nicht indizieren"
 
-msgid "Documentation:"
-msgstr "Dokumentation:"
+msgid "Documentation"
+msgstr "Dokumentation"
 
 msgid "Download"
 msgstr "Download"
@@ -762,9 +759,6 @@ msgstr "Fehler beim Registrieren der Applikation."
 
 msgid "Error registering user."
 msgstr "Fehler bei der Registrierung des Benutzers."
-
-msgid "Error removing rule."
-msgstr "Fehler beim Entfernen der Regel."
 
 msgid "Error starting publishing task."
 msgstr "Fehler beim Starten des Publizierungs-Tasks."
@@ -1010,11 +1004,11 @@ msgstr "Zuletzt geändert"
 msgid "Last modified at"
 msgstr "Zuletzt geändert am"
 
-msgid "Last used:"
-msgstr "Zuletzt verwendet:"
+msgid "Last used"
+msgstr "Zuletzt verwendet"
 
-msgid "Latest (reflecting the current state):"
-msgstr "Latest (entspricht dem aktuellen Stand):"
+msgid "Latest release"
+msgstr "Neuester Release"
 
 msgid "Latest updates"
 msgstr "Neueste Updates"
@@ -1171,8 +1165,8 @@ msgstr "Das Minimum kann nicht größer als das Maximum sein."
 msgid "Miscellaneous"
 msgstr "Sonstiges"
 
-msgid "More information:"
-msgstr "Mehr Informationen:"
+msgid "More information"
+msgstr "Mehr Informationen"
 
 #, python-format
 msgid "Must be equal to or greater than %(min)s."
@@ -1424,8 +1418,8 @@ msgstr "Ausstehend"
 msgid "Permissions"
 msgstr "Zugriffsrechte"
 
-msgid "Persistent ID:"
-msgstr "Persistente ID:"
+msgid "Persistent ID"
+msgstr "Persistente ID"
 
 msgid "Personal access tokens"
 msgstr "Persönliche Access Tokens"
@@ -1627,9 +1621,6 @@ msgstr "Widerrufen"
 msgid "Role"
 msgstr "Rolle"
 
-msgid "Rule removed successfully."
-msgstr "Regel erfolgreich entfernt."
-
 msgid "Rules"
 msgstr "Regeln"
 
@@ -1756,14 +1747,11 @@ msgstr "Größe der Datenbank"
 msgid "Sort by"
 msgstr "Sortieren nach"
 
-msgid "Source code:"
-msgstr "Quellcode:"
+msgid "Source code"
+msgstr "Quellcode"
 
 msgid "Specifying an optional license can determine the conditions for the correct reuse of data and metadata when the record is published or simply shared with other users. A license can also be uploaded as a file, in which case one of the \"Other\" licenses can be chosen."
 msgstr "Durch die Angabe einer optionalen Lizenz können die Bedingungen für die korrekte Wiederverwendung von Daten und Metadaten festgelegt werden, wenn der Record publiziert oder einfach nur mit anderen Benutzern geteilt wird. Eine Lizenz kann auch als Datei hochgeladen werden. In diesem Fall kann eine der \"Other\"-Lizenzen gewählt werden."
-
-msgid "Stable (reflecting the latest release):"
-msgstr "Stable (entspricht dem neuesten Release):"
 
 msgid "Start interactive tour"
 msgstr "Interaktive Tour starten"
@@ -1771,8 +1759,8 @@ msgstr "Interaktive Tour starten"
 msgid "Statistics"
 msgstr "Statistiken"
 
-msgid "Storage type:"
-msgstr "Speichertyp:"
+msgid "Storage type"
+msgstr "Speichertyp"
 
 msgid "String must not be empty."
 msgstr "String darf nicht leer sein."

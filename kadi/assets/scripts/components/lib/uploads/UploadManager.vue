@@ -20,7 +20,7 @@
         <slot></slot>
       </div>
       <div class="col-lg-4 d-flex align-items-center mb-2 mb-lg-0">
-        <span class="text-muted flex-shrink-0 mr-2">{{ $t('Storage type:') }}</span>
+        <span class="text-muted flex-shrink-0 mr-2">{{ $t('Storage type') }}:</span>
         <select class="custom-select custom-select-sm" v-model="selectedStorage">
           <option v-for="storageType in storageTypes" :value="storageType.id" :key="storageType.id">
             {{ storageType.title }}
@@ -34,7 +34,7 @@
       <div class="card-body py-2">
         <div class="form-row align-items-center">
           <div class="col-lg-8">
-            {{ $t('Uploads completed:') }} <strong>{{ completedUploadsCount }}/{{ uploads.length }}</strong>
+            {{ $t('Uploads completed') }}: <strong>{{ completedUploadsCount }}/{{ uploads.length }}</strong>
           </div>
           <div class="col-lg-2 d-lg-flex justify-content-end">
             <small class="text-muted">{{ kadi.utils.filesize(totalUploadSize) }}</small>

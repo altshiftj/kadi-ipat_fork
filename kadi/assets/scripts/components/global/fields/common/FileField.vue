@@ -79,10 +79,12 @@ export default {
   },
   computed: {
     description() {
-      let description = `${$t('Maximum permitted file size:')} ${kadi.utils.filesize(this.maxSize)}`;
+      let description = `${$t('Maximum permitted file size')}: ${kadi.utils.filesize(this.maxSize)}`;
+
       if (this.field.description) {
         description = `${this.field.description} ${description}`;
       }
+
       return description;
     },
   },

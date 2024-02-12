@@ -31,7 +31,7 @@
               </div>
               <div class="col-sm-6 d-sm-flex justify-content-end">
                 <small>
-                  {{ $t('Maximum amount of resources:') }} {{ resourceConfig.max_items }}
+                  {{ $t('Maximum amount of resources') }}: {{ resourceConfig.max_items }}
                   <range-slider :max="10"
                                 :step="2"
                                 :initial-value="resourceConfig.max_items"
