@@ -62,8 +62,16 @@ def kadi_get_blueprints():
 
 
 @hookimpl(tryfirst=True)
-def kadi_get_storages():
-    return LocalStorage(current_app.config["STORAGE_PATH"])
+def kadi_get_content_security_policies():
+    return {
+        "default-src": "'self'",
+        "base-uri": "'none'",
+        "frame-ancestors": "'self'",
+        "img-src": ["'self'", "data:"],
+        "object-src": "'none'",
+        "script-src": ["'self'", "'unsafe-eval'"],
+        "style-src": ["'self'", "'unsafe-inline'", "data:"],
+    }
 
 
 @hookimpl(tryfirst=True)
@@ -85,3 +93,8 @@ def kadi_get_preview_data(file):
 @hookimpl(tryfirst=True)
 def kadi_get_preview_templates(file):
     return render_template("records/snippets/preview_file.html", file=file)
+
+
+@hookimpl(tryfirst=True)
+def kadi_get_storages():
+    return LocalStorage(current_app.config["STORAGE_PATH"])

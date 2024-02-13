@@ -18,6 +18,15 @@ hookspec = HookspecMarker("kadi")
 
 
 @hookspec
+def kadi_get_about_templates():
+    """Hook for collecting templates shown on the about page.
+
+    The contents collected by this hook will be shown below the existing content on the
+    about page.
+    """
+
+
+@hookspec
 def kadi_get_blueprints():
     """Hook for collecting custom Flask blueprints.
 
@@ -59,111 +68,64 @@ def kadi_get_blueprints():
 
 
 @hookspec
-def kadi_get_scripts():
-    """Hook for collecting JavaScript sources.
-
-    Each plugin can return a single string or a list of strings, each string
-    representing the full URL where the script can be loaded from. As only internal
-    scripts can currently be used, scripts should be loaded via a custom static route,
-    which a plugin can define by using :func:`kadi_get_blueprints`.
-
-    Note that by default, the scripts are inserted on every page. Plugins may limit each
-    script to certain pages based on e.g. the current endpoint
-    (``flask.request.endpoint``) or other requirements. In cases where no script should
-    be inserted, the plugin has to return ``None``.
-
-    An example of using this hook could be the registration of custom (global) Vue.js
-    components, which can be used in combination with a template such as the one shown
-    in :func:`kadi_get_preview_templates`:
-
-    .. code-block:: js
-
-        Vue.component('my-previewer-component', {
-            // The data to preview. Its type depends on how the preview data is returned
-            // from the backend.
-            props: {
-                data: String,
-            },
-            // Note the custom delimiters, which are used so they can coexist with
-            // Jinja's templating syntax when not using single file components like in
-            // this case.
-            template: `
-                <div>{$ data $}</div>
-            `,
-        })
-    """
-
-
-@hookspec
 def kadi_get_capabilities():
     """Hook for collecting capabilities of the application.
 
     A capability can for example be an installed external program or a database
-    extension, which may be a requirement for other plugins or functionality to work.
+    extension, which may be a requirement for other internal functionality or plugins to
+    work.
 
     Each plugin can return a single string or a list of strings, each string uniquely
-    representing the capabilities. If the requirements for none of the capabilities are
+    representing the capability. If the requirements for none of the capabilities are
     met, ``None`` can be returned instead.
     """
 
 
 @hookspec
-def kadi_get_translations_paths():
-    """Hook for collecting translations paths used for backend translations.
+def kadi_get_content_security_policies():
+    """Hook for collecting custom Content Security Policy configurations.
 
-    Each plugin has to return a single translations path, which must be absolute and
-    needs to contain a configuration file called ``babel.cfg``, as required by the
-    ``Babel``/``Flask-Babel`` Python libraries in order to find and extract strings to
-    translate. Afterwards, the Kadi CLI can be used to initialize or update all message
-    catalogs for the desired languages, for example:
+    Each plugin has to return a single dictionary, mapping the resource type of each
+    policy to one or more corresponding CSP directives. If multiple plugins return the
+    same resource type, the directives will be merged.
 
-    .. code-block:: bash
+    An example dictionary may look like the following:
 
-        kadi i18n --help
+    .. code-block:: python3
 
-    As this process is similar to how translations in the main application are handled,
-    please see the developer documentation for more information. Note that translations
-    of the main application currently always take precedence.
+        {
+            "frame-src": "https://example.com",
+            "img-src": ["'self'", "https://example.com/images/"],
+        }
+    """
 
-    For adding custom frontend translations, please see
-    :func:`kadi_get_translations_bundles`.
+
+@hookspec(firstresult=True)
+def kadi_get_custom_mimetype(file, base_mimetype):
+    """Hook for determining a custom MIME type of a file.
+
+    Each plugin has to check the given base MIME type and decide whether it should try
+    determining a custom MIME type or not. Otherwise, it has to return ``None``. The
+    returned MIME type should be based on the content a file actually contains.
+
+    Can be used together with :func:`kadi_get_preview_data`. Note that the hook chain
+    will stop after the first returned result that is not ``None``.
+
+    :param file: The :class:`.File` to get the custom MIME type of.
+    :param base_mimetype: The base MIME type of the file, based on the actual file
+        content, which a plugin can base its decision to return a custom MIME type on.
     """
 
 
 @hookspec
-def kadi_get_translations_bundles(locale):
-    """Hook for collecting translations bundles used for frontend translations.
+def kadi_get_index_templates():
+    """Hook for collecting templates shown on the index page.
 
-    Each plugin has to return a single translations bundle consisting of a dictionary
-    that maps the strings to translate to their corresponding translated values
-    according to the given locale. This dictionary may also be constructed by loading an
-    external JSON file, containing the actual translations.
+    The contents collected by this hook will be shown below the existing content on the
+    index page.
 
-    If a certain locale should be ignored, ``None`` can be returned instead. The same
-    can be done to limit the translations to certain pages based on e.g. the current
-    endpoint (``request.endpoint``) or other requirements.
-
-    The translations can then be used in the frontend by calling the globally available
-    ``$t`` function with the corresponding text to translate:
-
-    .. code-block:: js
-
-        const translatedText = $t('My translated text');
-
-    This can be combined with custom scripts registered via
-    :func:`kadi_get_scripts`, including the use in custom Vue.js components.
-
-    Note that the texts to translate will themselves be used as a fallback if no
-    corresponding translation can be found. Therefore, it is recommended to keep these
-    texts in english, like in the example above, as english is used as the default
-    locale in the application and will therefore need no further handling. Also note
-    that translations of the main application always take precedence.
-
-    For adding custom backend translations, please see
-    :func:`kadi_get_translations_paths`.
-
-    :param locale: The locale for which translations are collected, currently one of
-        ``"en"`` or ``"de"``.
+    For simple content, consisting of an image and/or markdown text, the ``INDEX_IMAGE``
+    and ``INDEX_TEXT`` configuration values may also be used instead.
     """
 
 
@@ -198,12 +160,48 @@ def kadi_get_licenses():
 
 
 @hookspec
+def kadi_get_nav_footer_items():
+    """Hook for collecting templates for navigation items shown in the footer.
+
+    The contents collected by this hook will be shown on all pages in the footer next to
+    the existing navigation items.
+
+    For simple navigation items, without the need for custom styling or translations,
+    the ``NAV_FOOTER_ITEMS`` configuration value may also be used instead.
+    """
+
+
+@hookspec
+def kadi_get_oauth2_providers():
+    """Hook for collecting OAuth2 providers.
+
+    Each OAuth2 provider has to be returned as a dictionary containing all necessary
+    information about the provider. A provider must at least provide the unique name
+    that was also used to register it.
+
+    An example dictionary may look like the following:
+
+    .. code-block:: python3
+
+        {
+            "name": "my_plugin",
+            "title": "My Provider",
+            "website": "https://example.com",
+            "description": "The (HTML) description of the OAuth2 provider.",
+        }
+
+    Needs to be used together with :func:`kadi_register_oauth2_providers`.
+    """
+
+
+@hookspec
 def kadi_get_preferences_config():
     """Hook for collecting configuration needed for plugin-specific preferences.
 
     Plugin preferences are shown in a separate tab on the user's preferences page and
     will be handled by the main application automatically. A plugin can retrieve them
-    later on using :func:`kadi.lib.config.core.get_user_config`.
+    later on using :func:`kadi.plugins.get_user_config()
+    <kadi.lib.config.core.get_user_config>`.
 
     For adding a custom preferences tab, a plugin has to return a dictionary containing
     a title, form and a callable returning a template (so it can be rendered at
@@ -234,138 +232,6 @@ def kadi_get_preferences_config():
                     "my_plugin/preferences.html", form=form
                 ),
             }
-    """
-
-
-@hookspec
-def kadi_register_oauth2_providers(registry):
-    """Hook for registering OAuth2 providers.
-
-    Currently, only the authorization code grant type is supported. Each provider needs
-    to register itself to the given registry provided by the ``Authlib`` Python library
-    using a unique name, preferably by using the name of the plugin.
-
-    Needs to be used together with :func:`kadi_get_oauth2_providers`.
-
-    :param registry: The OAuth2 provider registry, which is used to register the
-        provider via its ``register`` method.
-    """
-
-
-@hookspec
-def kadi_get_oauth2_providers():
-    """Hook for collecting OAuth2 providers.
-
-    Each OAuth2 provider has to be returned as a dictionary containing all necessary
-    information about the provider. A provider must at least provide the unique name
-    that was also used to register it.
-
-    An example dictionary may look like the following:
-
-    .. code-block:: python3
-
-        {
-            "name": "my_plugin",
-            "title": "My Provider",
-            "website": "https://example.com",
-            "description": "The (HTML) description of the OAuth2 provider.",
-        }
-
-    Needs to be used together with :func:`kadi_register_oauth2_providers`.
-    """
-
-
-@hookspec
-def kadi_get_publication_providers(resource):
-    """Hook for collecting publication providers.
-
-    Each publication provider has to be returned as a dictionary containing all
-    necessary information about the provider. A provider must at least provide the
-    unique name that was also used to register the OAuth2 provider that this provider
-    should use. The given resource can be used to adjust the returned information based
-    on the resource type.
-
-    An example dictionary may look like the following:
-
-    .. code-block:: python3
-
-        {
-            "name": "my_plugin",
-            "description": "The (HTML) description of the publication provider.",
-        }
-
-    Needs to be used together with :func:`kadi_register_oauth2_providers` and
-    :func:`kadi_get_oauth2_providers`.
-
-    :param resource: The :class:`.Record` or :class:`.Collection` to eventually publish.
-    """
-
-
-@hookspec(firstresult=True)
-def kadi_get_publication_form(provider, resource):
-    """Hook for collecting a publication form template of a specific provider.
-
-    Each plugin has to check the given provider and type of the given resource to decide
-    whether it should return a form template or not, otherwise it has to return
-    ``None``. The template should only contain the rendering of the form fields, since
-    the surrounding form element, including the CSRF input field and the submit button,
-    are added automatically.
-
-    The request data obtained via the form will be passed into the
-    :func:`publish_resource` hook as ``form_data``, where it may be used to further
-    customize the publication process.
-
-    Needs to be used together with :func:`publish_resource`. Note that the hook chain
-    will stop after the first returned result that is not ``None``.
-
-    :param provider: The unique name of the publication provider.
-    :param resource: The :class:`.Record` or :class:`.Collection` that will be
-        published.
-    """
-
-
-@hookspec(firstresult=True)
-def kadi_publish_resource(provider, resource, form_data, user, client, token, task):
-    """Hook for publishing a resource using a specific provider.
-
-    Each plugin has to check the given provider and decide whether it should start the
-    publishing process, otherwise it has to return ``None``. After finishing the
-    publishing process, the plugin has to return a tuple consisting of a flag indicating
-    whether the operation succeeded and a (HTML) template further describing the result
-    in a user-readable manner, e.g. containing a link to view the published result if
-    the operation was successful.
-
-    Needs to be used together with :func:`kadi_get_publication_providers`. Note that the
-    hook chain will stop after the first returned result that is not ``None``.
-
-    :param provider: The unique name of the publication provider.
-    :param resource: The :class:`.Record` or :class:`.Collection` to publish.
-    :param form_data: Form data as dictionary to customize the publication process, see
-        :func:`kadi_get_publication_form`.
-    :param user: The :class:`.User` who started the publication process.
-    :param client: The OAuth2 client to use for authenticated requests together with the
-        token.
-    :param token: The OAuth2 client token in a format usable by the client.
-    :param task: A :class:`.Task` object that may be provided if this hook is executed
-        in a background task. Can be used to check whether the publishing operation was
-        canceled and to update the current progress of the operation via the task.
-    """
-
-
-@hookspec(firstresult=True)
-def kadi_get_custom_mimetype(file, base_mimetype):
-    """Hook for determining a custom MIME type of a file.
-
-    Each plugin has to check the given base MIME type and decide whether it should try
-    determining a custom MIME type or not. Otherwise, it has to return ``None``. The
-    returned MIME type should be based on the content a file actually contains.
-
-    Can be used together with :func:`kadi_get_preview_data`. Note that the hook chain
-    will stop after the first returned result that is not ``None``.
-
-    :param file: The :class:`.File` to get the custom MIME type of.
-    :param base_mimetype: The base MIME type of the file, based on the actual file
-        content, which a plugin can base its decision to return a custom MIME type on.
     """
 
 
@@ -413,6 +279,115 @@ def kadi_get_preview_templates(file):
 
 
 @hookspec(firstresult=True)
+def kadi_get_publication_form(provider, resource):
+    """Hook for collecting a publication form template of a specific provider.
+
+    Each plugin has to check the given provider and type of the given resource to decide
+    whether it should return a form template or not, otherwise it has to return
+    ``None``. The template should only contain the rendering of the form fields, since
+    the surrounding form element, including the CSRF input field and the submit button,
+    are added automatically.
+
+    The request data obtained via the form will be passed into the
+    :func:`kadi_publish_resource` hook as ``form_data``, where it may be used to further
+    customize the publication process.
+
+    Needs to be used together with :func:`kadi_publish_resource`. Note that the hook
+    chain will stop after the first returned result that is not ``None``.
+
+    :param provider: The unique name of the publication provider.
+    :param resource: The :class:`.Record` or :class:`.Collection` that will be
+        published.
+    """
+
+
+@hookspec
+def kadi_get_publication_providers(resource):
+    """Hook for collecting publication providers.
+
+    Each publication provider has to be returned as a dictionary containing all
+    necessary information about the provider. A provider must at least provide the
+    unique name that was also used to register the OAuth2 provider that this provider
+    should use. The given resource can be used to adjust the returned information based
+    on the resource type.
+
+    An example dictionary may look like the following:
+
+    .. code-block:: python3
+
+        {
+            "name": "my_plugin",
+            "description": "The (HTML) description of the publication provider.",
+        }
+
+    Needs to be used together with :func:`kadi_register_oauth2_providers` and
+    :func:`kadi_get_oauth2_providers`.
+
+    :param resource: The :class:`.Record` or :class:`.Collection` to eventually publish.
+    """
+
+
+@hookspec
+def kadi_get_resource_overview_templates(resource):
+    """Hook for collecting templates shown on the overview pages of resources.
+
+    The contents collected by this hook will be shown below the existing actions and
+    links on the respective resource overview page. For resource types where no
+    templates should be collected, ``None`` can be returned instead.
+
+    :param resource: The resource which the overview page belongs to, either a
+        :class:`.Record`, :class:`.File`, :class:`.Collection`, :class:`.Template` or
+        :class:`.Group`.
+    """
+
+
+@hookspec
+def kadi_get_scripts():
+    """Hook for collecting JavaScript sources.
+
+    Each plugin can return a single string or a list of strings, each string
+    representing the full URL where the script can be loaded from. As only internal
+    scripts can currently be used, scripts should be loaded via a custom static route,
+    which a plugin can define by using :func:`kadi_get_blueprints`.
+
+    Note that by default, the scripts are inserted on every page. Plugins may limit each
+    script to certain pages based on e.g. the current endpoint (retrieved via the
+    ``endpoint`` attribute of ``flask.request``) or other requirements. In cases where
+    no script should be inserted, the plugin has to return ``None``.
+
+    An example of using this hook could be the registration of custom (global) Vue.js
+    components, which can be used in combination with a template such as the one shown
+    in :func:`kadi_get_preview_templates`:
+
+    .. code-block:: js
+
+        Vue.component('my-previewer-component', {
+            // The data to preview. Its type depends on how the preview data is returned
+            // from the backend.
+            props: {
+                data: String,
+            },
+            // Note the custom delimiters, which are used so they can coexist with
+            // Jinja's templating syntax when not using single file components like in
+            // this case.
+            template: `
+                <div>{$ data $}</div>
+            `,
+        })
+    """
+
+
+@hookspec
+def kadi_get_storages():
+    """Experimental hook for collecting storage providers.
+
+    Either a single storage or a list of storages can be returned by each plugin. Each
+    storage must be an instance of a class derived from :class:`.BaseStorage` with a
+    unique storage type.
+    """
+
+
+@hookspec(firstresult=True)
 def kadi_get_terms(query, page, per_page):
     """Hook for collecting term IRIs and related information from terminology services.
 
@@ -445,6 +420,67 @@ def kadi_get_terms(query, page, per_page):
 
 
 @hookspec
+def kadi_get_translations_bundles(locale):
+    """Hook for collecting translation bundles used for frontend translations.
+
+    Each plugin has to return a single translation bundle consisting of a dictionary
+    that maps the strings to translate to their corresponding translated values
+    according to the given locale. This dictionary may also be constructed by loading an
+    external JSON file, containing the actual translations.
+
+    If a certain locale should be ignored, ``None`` can be returned instead. The same
+    can be done to limit the translations to certain pages based on e.g. the current
+    endpoint (retrieved via the ``endpoint`` attribute of ``flask.request``) or other
+    requirements.
+
+    The translations can then be used in the frontend by calling the globally available
+    ``$t`` function with the corresponding text to translate:
+
+    .. code-block:: js
+
+        const translatedText = $t('My translated text');
+
+    This can be combined with custom scripts registered via
+    :func:`kadi_get_scripts`, including the use in custom Vue.js components.
+
+    Note that the texts to translate will themselves be used as a fallback if no
+    corresponding translation can be found. Therefore, it is recommended to keep these
+    texts in english, like in the example above, as english is used as the default
+    locale in the application and will therefore need no further handling. Also note
+    that translations of the main application always take precedence.
+
+    For adding custom backend translations, please see
+    :func:`kadi_get_translations_paths`.
+
+    :param locale: The locale for which translations are collected, currently one of
+        ``"en"`` or ``"de"``.
+    """
+
+
+@hookspec
+def kadi_get_translations_paths():
+    """Hook for collecting translations paths used for backend translations.
+
+    Each plugin has to return a single translations path, which must be absolute and
+    needs to contain a configuration file called ``babel.cfg``, as required by the
+    `Flask-Babel <https://python-babel.github.io/flask-babel>`__ Python library in order
+    to find and extract strings to translate. Afterwards, the Kadi CLI can be used to
+    initialize or update all message catalogs for the desired languages, for example:
+
+    .. code-block:: bash
+
+        kadi i18n --help
+
+    As this process is similar to how translations in the main application are handled,
+    please see the developer documentation for more information. Note that translations
+    of the main application currently always take precedence.
+
+    For adding custom frontend translations, please see
+    :func:`kadi_get_translations_bundles`.
+    """
+
+
+@hookspec
 def kadi_post_resource_change(resource, user, created):
     """Hook to run operations after a resource was created or changed.
 
@@ -463,58 +499,45 @@ def kadi_post_resource_change(resource, user, created):
     """
 
 
-@hookspec
-def kadi_get_resource_overview_templates(resource):
-    """Hook for collecting templates shown on the overview pages of resources.
+@hookspec(firstresult=True)
+def kadi_publish_resource(provider, resource, form_data, user, client, token, task):
+    """Hook for publishing a resource using a specific provider.
 
-    The contents collected by this hook will be shown below the existing actions and
-    links on the respective resource overview page. For resource types where no
-    templates should be collected, ``None`` can be returned instead.
+    Each plugin has to check the given provider and decide whether it should start the
+    publishing process, otherwise it has to return ``None``. After finishing the
+    publishing process, the plugin has to return a tuple consisting of a flag indicating
+    whether the operation succeeded and a (HTML) template further describing the result
+    in a user-readable manner, e.g. containing a link to view the published result if
+    the operation was successful.
 
-    :param resource: The resource which the overview page belongs to, either a
-        :class:`.Record`, :class:`.File`, :class:`.Collection`, :class:`.Template` or
-        :class:`.Group`.
+    Needs to be used together with :func:`kadi_get_publication_providers`. Note that the
+    hook chain will stop after the first returned result that is not ``None``.
+
+    :param provider: The unique name of the publication provider.
+    :param resource: The :class:`.Record` or :class:`.Collection` to publish.
+    :param form_data: Form data as dictionary to customize the publication process, see
+        :func:`kadi_get_publication_form`.
+    :param user: The :class:`.User` who started the publication process.
+    :param client: The OAuth2 client to use for authenticated requests together with the
+        token.
+    :param token: The OAuth2 client token in a format usable by the client.
+    :param task: A :class:`.Task` object that may be provided if this hook is executed
+        in a background task. Can be used to check whether the publishing operation was
+        canceled and to update the current progress of the operation via the task.
     """
 
 
 @hookspec
-def kadi_get_nav_footer_items():
-    """Hook for collecting templates for navigation items shown in the footer.
+def kadi_register_oauth2_providers(registry):
+    """Hook for registering OAuth2 providers.
 
-    The contents collected by this hook will be shown on all pages in the footer next to
-    the existing navigation items.
+    Currently, only the authorization code grant type is supported. Each provider needs
+    to register itself to the given registry provided by the `Authlib
+    <https://docs.authlib.org>`__ Python library using a unique name, preferably by
+    using the name of the plugin.
 
-    For simple navigation items, without the need for custom styling or translations,
-    the ``NAV_FOOTER_ITEMS`` configuration value may also be used instead.
-    """
+    Needs to be used together with :func:`kadi_get_oauth2_providers`.
 
-
-@hookspec
-def kadi_get_index_templates():
-    """Hook for collecting templates shown on the index page.
-
-    The contents collected by this hook will be shown below the existing content on the
-    index page.
-
-    For simple content, consisting of an image and/or markdown text, the ``INDEX_IMAGE``
-    and ``INDEX_TEXT`` configuration values may also be used instead.
-    """
-
-
-@hookspec
-def kadi_get_about_templates():
-    """Hook for collecting templates shown on the about page.
-
-    The contents collected by this hook will be shown below the existing content on the
-    about page.
-    """
-
-
-@hookspec
-def kadi_get_storages():
-    """Experimental hook for collecting storage providers.
-
-    Either a single storage or a list of storages can be returned by each plugin. Each
-    storage must be an instance of a class derived from :class:`.BaseStorage` with a
-    unique storage type.
+    :param registry: The OAuth2 provider registry, which is used to register the
+        provider via its ``register`` method.
     """

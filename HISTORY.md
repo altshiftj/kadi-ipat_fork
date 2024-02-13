@@ -6,6 +6,8 @@
 
 * Added a shortcut to the generic record metadata viewer to copy the metadata
   as JSON to the clipboard.
+* Added a new plugin hook `kadi_get_content_security_policies` to specify
+  custom Content Security Policy configurations.
 
 **Changes**
 

@@ -64,6 +64,7 @@ from kadi.lib.resources.tasks import _publish_resource_task
 from kadi.lib.revisions.core import setup_revisions
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.security import hash_value
+from kadi.lib.utils import as_list
 from kadi.lib.utils import compact_json
 from kadi.lib.utils import flatten_list
 from kadi.lib.utils import has_capabilities
@@ -310,12 +311,53 @@ def _init_backend_translations(app):
     app.config["BABEL_TRANSLATION_DIRECTORIES"] = translations_path
 
 
+def _get_content_security_policy():
+    content_security_policy = {}
+
+    for plugin_csp_config in run_hook("kadi_get_content_security_policies"):
+        for key, value in plugin_csp_config.items():
+            values = as_list(value)
+
+            if key not in content_security_policy:
+                content_security_policy[key] = values
+            else:
+                for value in values:
+                    if value not in content_security_policy[key]:
+                        content_security_policy[key].append(value)
+
+    return content_security_policy
+
+
 def _init_extensions(app):
-    # Needs to be done before initializing Flask-Babel.
+    # Initialize Flask-Babel.
     with app.app_context():
         _init_backend_translations(app)
 
     babel.init_app(app, locale_selector=lambda: get_locale().replace("-", "_"))
+
+    # Initialize Flask-Talisman.
+    with app.app_context():
+        content_security_policy = _get_content_security_policy()
+
+    # HTTPS and the session cookie are handled separately already.
+    talisman.init_app(
+        app,
+        content_security_policy=content_security_policy,
+        content_security_policy_nonce_in="script-src",
+        force_https=False,
+        session_cookie_secure=False,
+    )
+
+    # Initialize Sentry.
+    sentry_dsn = app.config["SENTRY_DSN"]
+
+    if sentry_dsn:
+        # pylint: disable=abstract-class-instantiated
+        sentry_sdk.init(
+            dsn=sentry_dsn, integrations=[CeleryIntegration(), FlaskIntegration()]
+        )
+
+    # Initialize all other extensions.
     csrf.init_app(app)
     db.init_app(app)
     es.init_app(app)
@@ -325,15 +367,6 @@ def _init_extensions(app):
     oauth_registry.init_app(app)
     oauth_server.init_app(app)
     oidc_registry.init_app(app)
-    talisman.init_app(app, **app.config["FLASK_TALISMAN_OPTIONS"])
-
-    sentry_dsn = app.config["SENTRY_DSN"]
-
-    if sentry_dsn:
-        # pylint: disable=abstract-class-instantiated
-        sentry_sdk.init(
-            dsn=sentry_dsn, integrations=[CeleryIntegration(), FlaskIntegration()]
-        )
 
 
 def _init_celery(app):

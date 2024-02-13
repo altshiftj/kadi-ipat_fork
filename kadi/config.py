@@ -103,27 +103,6 @@ class BaseConfig:
     # To enable pessimistic disconnect handling.
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
-    ##################
-    # Flask-Talisman #
-    ##################
-
-    # The options "force_https" and "session_cookie_secure" are only turned off since
-    # they are handled separately already.
-    FLASK_TALISMAN_OPTIONS = {
-        "content_security_policy": {
-            "default-src": "'self'",
-            "base-uri": "'none'",
-            "frame-ancestors": "'self'",
-            "img-src": ["'self'", "data:"],
-            "object-src": "'none'",
-            "script-src": ["'self'", "'unsafe-eval'"],
-            "style-src": ["'self'", "'unsafe-inline'", "data:"],
-        },
-        "content_security_policy_nonce_in": "script-src",
-        "force_https": False,
-        "session_cookie_secure": False,
-    }
-
     #################
     # Flask-WTForms #
     #################
