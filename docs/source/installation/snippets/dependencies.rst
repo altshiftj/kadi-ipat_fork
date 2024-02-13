@@ -27,7 +27,7 @@ otherwise it can be installed using:
     <installation-development-python>` installations.
 
 To create an isolated environment for the application and its dependencies, `Virtualenv
-<https://virtualenv.pypa.io/en/stable>`__ is used, which can be installed like this:
+<https://virtualenv.pypa.io>`__ is used, which can be installed like this:
 
 .. code-block:: bash
 
@@ -59,8 +59,8 @@ Redis
 `Redis <https://redis.io>`__ is an in-memory data structure that can be used for
 different purposes. Currently it is used as cache for request rate limiting and as a
 message broker for running asynchronous tasks with `Celery
-<https://docs.celeryq.dev/en/stable/>`__, a distributed task queue. Any up to date
-version **>=6** should work, which can be installed like this:
+<https://docs.celeryq.dev>`__, a distributed task queue. Any up to date version **>=6**
+should work, which can be installed like this:
 
 .. code-block:: bash
 

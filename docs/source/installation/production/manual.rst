@@ -149,10 +149,9 @@ configuration file.
 uWSGI
 ~~~~~
 
-`uWSGI <https://uwsgi-docs.readthedocs.io/en/latest>`__ is the application server used
-to serve the actual Python application and should already be installed as part of the
-application package. To generate a basic configuration for uWSGI, the Kadi CLI can be
-used:
+`uWSGI <https://uwsgi-docs.readthedocs.io>`__ is the application server used to serve
+the actual Python application and should already be installed as part of the application
+package. To generate a basic configuration for uWSGI, the Kadi CLI can be used:
 
 .. code-block:: bash
 

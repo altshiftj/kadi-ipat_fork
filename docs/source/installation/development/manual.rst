@@ -90,8 +90,8 @@ to manage virtual environments, a tool like :ref:`virtualenvwrapper
 steps, the virtual environment is assumed to always be active** (by sourcing the
 ``activate`` script).
 
-Afterwards, the application can be installed via `pip
-<https://pip.pypa.io/en/stable/>`__ using the previously checked out source code:
+Afterwards, the application can be installed via `pip <https://pip.pypa.io>`__ using the
+previously checked out source code:
 
 .. code-block:: bash
 

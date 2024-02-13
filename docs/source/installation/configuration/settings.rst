@@ -126,7 +126,7 @@ Dependencies
     nodes to connect to. ``ELASTICSEARCH_CONFIG`` can be used to further customize the
     connection parameters in form of a dictionary. This dictionary will be passed as is
     to the client instance of `elasticsearch-py
-    <https://elasticsearch-py.readthedocs.io/en/stable/index.html>`__.
+    <https://elasticsearch-py.readthedocs.io>`__.
 
     These values only need to be changed when running Elasticsearch on a different
     machine/port and using SSL/TLS as well as some form of authentication, especially
@@ -266,16 +266,16 @@ Rate limiting
 .. data:: RATELIMIT_ANONYMOUS_USER
 
     The global rate limit for anonymous users. Must be a limit string according to the
-    specification of the `Flask-Limiter
-    <https://flask-limiter.readthedocs.io/en/stable/index.html>`__ library.
+    specification of the `Flask-Limiter <https://flask-limiter.readthedocs.io>`__
+    library.
 
     Defaults to ``"100/minute;5/second"``.
 
 .. data:: RATELIMIT_AUTHENTICATED_USER
 
     The global rate limit for authenticated users. Must be a limit string according to
-    the specification of the `Flask-Limiter
-    <https://flask-limiter.readthedocs.io/en/stable/index.html>`__ library.
+    the specification of the `Flask-Limiter <https://flask-limiter.readthedocs.io>`__
+    library.
 
     Defaults to ``"500/minute;25/second"``.
 

@@ -9,8 +9,8 @@ requests to the different endpoints the API provides.
 
 .. tip::
     In parallel to the API itself, a Python wrapper library called `kadi-apy
-    <https://kadi-apy.readthedocs.io/en/stable>`__ is also under development, which can
-    be used as a higher-level alternative to using the API directly.
+    <https://kadi-apy.readthedocs.io>`__ is also under development, which can be used as
+    a higher-level alternative to using the API directly.
 
 Using the API
 -------------
@@ -28,7 +28,7 @@ Using the API requires a suitable client that can send HTTP requests. Some examp
 include simple command line tools such as `curl <https://curl.se>`__, graphical tools
 such as `Postman <https://www.postman.com>`__ or any programming language that supports
 sending HTTP requests, either natively or through a third-party library, such as the
-popular `requests <https://requests.readthedocs.io/en/latest/>`__ library for Python.
+popular `requests <https://requests.readthedocs.io>`__ library for Python.
 
 .. tip::
     For some endpoints (namely, all endpoints supporting ``GET`` requests), the normal

@@ -33,10 +33,10 @@ their use in certain scenarios or environments easier. See also :ref:`cli
 virtualenvwrapper
 ~~~~~~~~~~~~~~~~~
 
-`virtualenvwrapper <https://virtualenvwrapper.readthedocs.io/en/stable>`__ is an
-extension to the Virtualenv tool and can be used to manage and switch between multiple
-virtual environments more easily. The tool can be installed globally via pip while not
-having any virtual environment currently active:
+`virtualenvwrapper <https://virtualenvwrapper.readthedocs.io>`__ is an extension to the
+Virtualenv tool and can be used to manage and switch between multiple virtual
+environments more easily. The tool can be installed globally via pip while not having
+any virtual environment currently active:
 
 .. code-block:: bash
 
@@ -91,9 +91,9 @@ The versions of all hooks can be updated automatically by running:
 black
 ~~~~~
 
-`black <https://black.readthedocs.io/en/stable>`__ is a code formatter which is used
-throughout all Python code in the project. The tool itself should be installed already
-and can be applied on one or multiple files using:
+`black <https://black.readthedocs.io>`__ is a code formatter which is used throughout
+all Python code in the project. The tool itself should be installed already and can be
+applied on one or multiple files using:
 
 .. code-block:: bash
 
@@ -145,10 +145,10 @@ imports from being removed, which can be achieved like in the following example:
 Pylint
 ~~~~~~
 
-`Pylint <https://pylint.pycqa.org/en/latest/>`__ is a static code analysis tool for
-Python and should already be installed as well. It can be used on the command line to
-aid with detecting some common programming or style mistakes, even if not using an IDE
-that already does that. For example, linting the whole ``kadi`` package can be done by
+`Pylint <https://pylint.pycqa.org>`__ is a static code analysis tool for Python and
+should already be installed as well. It can be used on the command line to aid with
+detecting some common programming or style mistakes, even if not using an IDE that
+already does that. For example, linting the whole ``kadi`` package can be done by
 running the following command:
 
 .. code-block:: bash
@@ -243,11 +243,11 @@ Adjusting or adding database models
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 For managing incremental changes to the database schema, potentially including existing
-data, `Alembic <https://alembic.sqlalchemy.org/en/latest>`__ is used via `Flask-Migrate
-<https://flask-migrate.readthedocs.io/en/latest/>`__. These tools enable migration
-scripts to be generated, each script corresponding to the necessary database revisions,
-allowing another developer or system administrator to run the script and get the same
-changes in their database.
+data, `Alembic <https://alembic.sqlalchemy.org>`__ is used via `Flask-Migrate
+<https://flask-migrate.readthedocs.io>`__. These tools enable migration scripts to be
+generated, each script corresponding to the necessary database revisions, allowing
+another developer or system administrator to run the script and get the same changes in
+their database.
 
 When adding a new model or adjusting an existing one, a new migration script has to be
 created to perform the necessary upgrades (see also :ref:`migrations

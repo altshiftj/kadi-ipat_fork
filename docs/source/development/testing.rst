@@ -3,7 +3,7 @@ Testing
 
 All existing tests are currently focused on the backend (i.e. Python) code and can be
 found in the ``tests`` directory. For writing and running tests, `pytest
-<https://docs.pytest.org/en/stable>`__ is used.
+<https://docs.pytest.org>`__ is used.
 
 Setting up the environment
 --------------------------
@@ -33,5 +33,4 @@ This will run all backend tests using the current local environment and configur
 values defined in the ``[tool.pytest.ini_options]`` section in ``pyproject.toml``.
 Pytest also includes various command line options, e.g. to only run specific tests or to
 print any debugging outputs defined in tests, which will be suppressed otherwise. Please
-refer to the official pytest `documentation <https://docs.pytest.org/en/stable>`__ for
-details.
+refer to the official pytest `documentation <https://docs.pytest.org>`__ for details.

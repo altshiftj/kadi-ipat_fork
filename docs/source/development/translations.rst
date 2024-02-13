@@ -8,10 +8,10 @@ Backend
 
 Translations in the backend refer to both the backend code itself as well as server-side
 rendered templates. For the backend code, the functions offered by `Babel
-<https://babel.pocoo.org/en/latest/>`__ can be used, namely ``gettext`` (usually
-imported as ``_``), ``lazy_gettext`` (usually imported as ``_l``) and ``ngettext`` (for
-dealing with plurals). Babel is integrated via the Flask extension `Flask-Babel
-<https://python-babel.github.io/flask-babel/>`__.
+<https://babel.pocoo.org>`__ can be used, namely ``gettext`` (usually imported as
+``_``), ``lazy_gettext`` (usually imported as ``_l``) and ``ngettext`` (for dealing with
+plurals). Babel is integrated via the Flask extension `Flask-Babel
+<https://python-babel.github.io/flask-babel>`__.
 
 .. code-block:: python3
 

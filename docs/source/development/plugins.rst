@@ -13,10 +13,10 @@ Plugin infrastructure
 ---------------------
 
 The plugin infrastructure in |kadi| builds upon `pluggy
-<https://pluggy.readthedocs.io/en/stable>`__, a simple and flexible plugin system. It
-allows implementing different plugin interface functions, called hook specifications,
-which a plugin can choose to implement. Each hook will be called in certain places in
-the application flow, which will invoke all corresponding implementations of that hook.
+<https://pluggy.readthedocs.io>`__, a simple and flexible plugin system. It allows
+implementing different plugin interface functions, called hook specifications, which a
+plugin can choose to implement. Each hook will be called in certain places in the
+application flow, which will invoke all corresponding implementations of that hook.
 
 In order for the main application to find a plugin, the plugin has to register itself
 using the ``kadi_plugins`` entry point, as also done for all first-party plugins in
