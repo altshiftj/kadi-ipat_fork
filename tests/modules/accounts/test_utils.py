@@ -15,7 +15,7 @@ import os
 
 from flask_login import current_user
 
-from kadi.lib.storage.misc import create_misc_storage
+from kadi.lib.storage.misc import MiscStorage
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.models import UserState
@@ -43,7 +43,7 @@ def test_login_logout_user(dummy_user, request_context):
 
 def test_save_user_image(dummy_image, dummy_user):
     """Test if saving a user profile image works correctly."""
-    storage = create_misc_storage()
+    storage = MiscStorage()
 
     save_user_image(dummy_user, dummy_image)
     first_image_name = dummy_user.image_name
@@ -62,13 +62,11 @@ def test_save_user_image(dummy_image, dummy_user):
 
 def test_delete_user_image(dummy_image, dummy_user):
     """Test if deleting a user profile image works correctly."""
-    storage = create_misc_storage()
-
     save_user_image(dummy_user, dummy_image)
     delete_user_image(dummy_user)
 
     assert dummy_user.image_name is None
-    assert not os.listdir(storage.root_directory)
+    assert not os.listdir(MiscStorage().root_directory)
 
 
 def test_get_filtered_user_ids(dummy_user):

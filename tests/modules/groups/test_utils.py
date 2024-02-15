@@ -14,7 +14,7 @@
 import os
 
 from kadi.lib.permissions.core import add_role
-from kadi.lib.storage.misc import create_misc_storage
+from kadi.lib.storage.misc import MiscStorage
 from kadi.modules.groups.utils import delete_group_image
 from kadi.modules.groups.utils import get_user_groups
 from kadi.modules.groups.utils import save_group_image
@@ -34,7 +34,7 @@ def test_get_user_groups(dummy_group, dummy_user, new_user):
 
 def test_save_group_image(dummy_image, dummy_group):
     """Test if saving a group image works correctly."""
-    storage = create_misc_storage()
+    storage = MiscStorage()
 
     save_group_image(dummy_group, dummy_image)
     first_image_name = dummy_group.image_name
@@ -53,10 +53,8 @@ def test_save_group_image(dummy_image, dummy_group):
 
 def test_delete_group_image(dummy_image, dummy_group):
     """Test if deleting a group image works correctly."""
-    storage = create_misc_storage()
-
     save_group_image(dummy_group, dummy_image)
     delete_group_image(dummy_group)
 
     assert dummy_group.image_name is None
-    assert not os.listdir(storage.root_directory)
+    assert not os.listdir(MiscStorage().root_directory)

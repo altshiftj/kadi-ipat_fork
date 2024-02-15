@@ -19,7 +19,7 @@ from kadi.lib.config.core import get_sys_config
 from kadi.lib.config.core import remove_sys_config
 from kadi.lib.config.core import set_sys_config
 from kadi.lib.config.models import ConfigItem
-from kadi.lib.storage.misc import create_misc_storage
+from kadi.lib.storage.misc import MiscStorage
 from kadi.lib.web import url_for
 from kadi.modules.sysadmin.utils import delete_index_image
 from kadi.modules.sysadmin.utils import get_legals_modification_date
@@ -46,7 +46,7 @@ def test_sysadmin_required(client, dummy_user, user_session):
 
 def test_save_index_image(dummy_image):
     """Test if saving the index image works correctly."""
-    storage = create_misc_storage()
+    storage = MiscStorage()
 
     save_index_image(dummy_image)
     first_image_identifier = get_sys_config(
@@ -69,13 +69,11 @@ def test_save_index_image(dummy_image):
 
 def test_delete_index_image(dummy_image):
     """Test if deleting the index image works correctly."""
-    storage = create_misc_storage()
-
     save_index_image(dummy_image)
     delete_index_image()
 
     assert not ConfigItem.query.all()
-    assert not os.listdir(storage.root_directory)
+    assert not os.listdir(MiscStorage().root_directory)
 
 
 def test_legals_acceptance_required():

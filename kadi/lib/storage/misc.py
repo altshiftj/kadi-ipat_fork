@@ -19,25 +19,23 @@ import kadi.lib.constants as const
 from .local import LocalStorage
 
 
-def create_misc_storage():
-    """Create a local storage that can be used for miscellaneous uploads.
+class MiscStorage(LocalStorage):
+    """Storage provider used for miscellaneous uploads.
 
-    Will use the local path as specified in ``MISC_UPLOADS_PATH`` in the application's
-    configuration as root directory for the storage and only two directories for all
-    generated file paths.
-
-    :return: The storage instance.
+    Uses :class:`.LocalStorage` with a fixed root directory as specified in
+    ``MISC_UPLOADS_PATH`` in the application's configuration and a number of only two
+    directories for all generated file paths. Note that this provider is not used for
+    general record file storage.
     """
-    return LocalStorage(
-        root_directory=current_app.config["MISC_UPLOADS_PATH"], num_dirs=2
-    )
+
+    def __init__(self):
+        super().__init__(current_app.config["MISC_UPLOADS_PATH"], num_dirs=2)
 
 
 def save_as_thumbnail(identifier, stream, max_resolution=(512, 512)):
     """Save image data as a JPEG thumbnail.
 
-    Uses the local storage as returned by :func:`create_misc_storage` to store the
-    thumbnails.
+    Uses the :class:`.MiscStorage` to store the thumbnails.
 
     :param identifier: A file identifier that will be passed to the storage in order to
         save the image data.
@@ -50,7 +48,7 @@ def save_as_thumbnail(identifier, stream, max_resolution=(512, 512)):
         that the original image file may be (partially) saved regardless of whether the
         thumbnail could be generated from it.
     """
-    storage = create_misc_storage()
+    storage = MiscStorage()
 
     try:
         storage.save(identifier, stream, max_size=const.IMAGE_MAX_SIZE)
@@ -87,22 +85,19 @@ def delete_thumbnail(identifier):
 
     :param identifier: See :func:`save_as_thumbnail`.
     """
-    storage = create_misc_storage()
-    storage.delete(identifier)
+    MiscStorage().delete(identifier)
 
 
 def preview_thumbnail(identifier, filename):
     """Send a thumbnail to a client for previewing.
 
-    Uses the local storage as returned by :func:`create_misc_storage` to send the
-    thumbnails.
+    Uses the :class:`.MiscStorage` to send the thumbnails.
 
     :param identifier: A file identifier that will be passed to the storage in order to
         send the thumbnail.
     :param filename: The name of the thumbnail to send.
     :return: The response object.
     """
-    storage = create_misc_storage()
-    return storage.download(
+    return MiscStorage().download(
         identifier, filename=filename, mimetype=const.MIMETYPE_JPEG, as_attachment=False
     )
