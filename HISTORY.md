@@ -13,6 +13,9 @@
 
 * Surrounding whitespaces in resource descriptions set via the GUI or API will
   now be removed.
+* All API endpoints that expect JSON data now silently ignore unknown or
+  unexpected attributes instead of raising an error. This is mainly to improve
+  the long-term flexibility of the API.
 
 ## 0.45.3 (2024-02-06)
 

@@ -408,8 +408,6 @@ def test_extra_schema_success(data, extra, is_template):
                 {"type": "str", "key": "test"},
             ],
         },
-        # Key within a list value.
-        {"type": "list", "key": "test", "value": [{"type": "str", "key": "test"}]},
         # Invalid description.
         {"type": "str", "key": "test", "description": None},
         # Invalid term.

@@ -14,6 +14,7 @@
 from flask import abort
 from flask import request
 from flask_babel import gettext as _
+from marshmallow import EXCLUDE
 from marshmallow import Schema
 from marshmallow import ValidationError
 from marshmallow import fields
@@ -33,12 +34,20 @@ from .validation import validator
 class KadiSchema(Schema):
     """Base class for all schemas.
 
+    Note that all schemas that inherit from this class will silently exclude unknown
+    fields by default.
+
     :param _internal: (optional) Flag indicating whether additional data that's only
         relevant for internal use should be included when serializing objects. If not
         set, the value returned by :func:`kadi.lib.api.utils.is_internal_api_request`
         will be taken instead. Note that this flag will generally not get passed
         automatically to any nested schemas.
     """
+
+    class Meta:
+        """Container to store meta class attributes."""
+
+        unknown = EXCLUDE
 
     def __init__(self, *args, _internal=None, **kwargs):
         super().__init__(*args, **kwargs)
