@@ -14,7 +14,6 @@
 from flask import redirect
 from flask import render_template
 from flask import request
-from flask_babel import format_datetime
 from flask_babel import format_number
 from flask_babel import gettext as _
 from flask_login import current_user
@@ -93,10 +92,10 @@ def view_information():
     return render_template(
         "sysadmin/view_information.html",
         title=_("Information"),
-        server_time=format_datetime(utcnow(), format="long", rebase=False),
         stats=stats,
         js_context={
-            "get_system_information_endpoint": url_for("api.get_system_information")
+            "get_system_information_endpoint": url_for("api.get_system_information"),
+            "server_time": utcnow().isoformat(),
         },
     )
 

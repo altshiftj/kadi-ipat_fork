@@ -62,7 +62,16 @@
         <strong>{% trans %}System information{% endtrans %}</strong>
       </div>
       <ul class="list-group mb-4">
-        {% snippet "snippets/stat.html", title=_("Current server time"), value=server_time %}
+        <li class="list-group-item py-1">
+          <div class="row">
+            <div class="col-md-7">{% trans %}Current server time{% endtrans %}</div>
+            <div class="col-md-5 d-md-flex justify-content-end">
+              <strong>
+                <local-timestamp :timestamp="kadi.context.system_time"></local-timestamp>
+              </strong>
+            </div>
+          </div>
+        </li>
 
         {% for var, title in [("celeryStatus", _("Celery status")), ("esStatus", _("Elasticsearch status"))] %}
           <li class="list-group-item py-1">
