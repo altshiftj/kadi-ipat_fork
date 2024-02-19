@@ -21,8 +21,8 @@ package. An overview over all commands can be obtained by simply running:
     kadi
 
 The Kadi CLI ensures that each subcommand runs inside the context of the application,
-which is why it always needs access to the correct Kadi environment and, if applicable,
-configuration file (see also the :ref:`manual development installation
+which is why it always needs access to the correct |kadi| environment and, if
+applicable, configuration file (see also the :ref:`manual development installation
 <installation-development-manual-configuration-kadi4mat>`). For this reason, some
 subcommands are simply wrappers over existing ones provided by other libraries, making
 their use in certain scenarios or environments easier. See also :ref:`cli

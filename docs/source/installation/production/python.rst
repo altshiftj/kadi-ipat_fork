@@ -8,8 +8,8 @@ Updating existing installation
 ------------------------------
 
 When updating Python in existing installations, the existing virtual environment where
-Kadi is installed needs to be recreated, e.g. when using a structure as described in the
-installation instructions:
+|kadi| is installed needs to be recreated, e.g. when using a structure as described in
+the installation instructions:
 
 .. note::
     It is recommended to stop the application and some of its related services before
@@ -24,11 +24,11 @@ installation instructions:
     source ${HOME}/venv/bin/activate # Activate the new virtual environment
     pip install wheel                # Install the wheel package
     pip install -U pip               # Make sure the newest version of pip is being used
-    pip install kadi                 # Install Kadi again
+    pip install kadi                 # Install the application again
 
 When using server configuration files such as described in the installation instructions
 for Apache and/or uWSGI, some paths defined in these files referring to the installed
-Kadi Python package may need to be updated accordingly. An easy way to do this is to
+``kadi`` Python package may need to be updated accordingly. An easy way to do this is to
 regenerate these files using the Kadi CLI:
 
 .. code-block:: bash

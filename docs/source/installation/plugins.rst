@@ -15,8 +15,7 @@ Installing plugins
 Plugins can either be part of the main application package or implemented as independent
 Python packages, which have to be installed separately in the same virtual environment
 that |kadi| itself was installed in. In both cases, plugins are configured via the
-``PLUGINS`` configuration value in the Kadi configuration file after they have been
-installed:
+:confval:`PLUGINS <PLUGINS; PLUGIN_CONFIG>` configuration value of |kadi|:
 
 .. code-block:: python3
 
@@ -27,9 +26,9 @@ application.
 
 Some plugins might require additional configuration to work correctly or to change how
 they behave. This configuration is plugin-specific and can be specified via the
-``PLUGIN_CONFIG`` configuration value in the same configuration file. Note that the
-configuration always needs to be a dictionary, e.g. like the following configuration for
-the ``example`` plugin:
+:confval:`PLUGIN_CONFIG <PLUGINS; PLUGIN_CONFIG>` configuration value of |kadi|. Note
+that the configuration always needs to be a dictionary, e.g. like in the following
+configuration for the ``example`` plugin:
 
 .. code-block:: python3
 

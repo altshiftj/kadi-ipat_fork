@@ -15,6 +15,9 @@ import os
 import sys
 from importlib import metadata
 
+from sphinx.domains.python import PyField
+from sphinx.util.docfields import Field
+
 import kadi.lib.constants as const
 from kadi.lib.utils import utcnow
 
@@ -90,3 +93,29 @@ html_logo = "_images/kadi_rtd.svg"
 
 # A custom favicon for the browser to use.
 html_favicon = "_images/favicon.ico"
+
+
+def setup(app):
+    # Custom directive for configuration values that look similar to :py:data. Taken
+    # from the RTD documentation config.
+    app.add_object_type(
+        "confval",
+        "confval",
+        objname="configuration value",
+        indextemplate="pair: %s; configuration value",
+        doc_field_types=[
+            PyField(
+                "type",
+                label="Type",
+                has_arg=False,
+                names=("type",),
+                bodyrolename="class",
+            ),
+            Field(
+                "default",
+                label="Default",
+                has_arg=False,
+                names=("default",),
+            ),
+        ],
+    )

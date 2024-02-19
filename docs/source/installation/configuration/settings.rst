@@ -12,7 +12,7 @@ system-relevant and miscellaneous configuration.
 System
 ------
 
-.. data:: SERVER_NAME
+.. confval:: SERVER_NAME
 
     The name or IP of the host that |kadi| runs on, e.g. ``"kadi4mat.example.edu"``.
 
@@ -29,7 +29,7 @@ System
         back to the :ref:`manual installation <installation-production-manual-apache>`
         instructions.
 
-.. data:: SECRET_KEY
+.. confval:: SECRET_KEY
 
     The secret key is used for most things that require encryption or signatures in
     |kadi|, so it should be an appropriately secure value and must always be kept
@@ -45,12 +45,12 @@ System
         Note that changing the secret key will invalidate all encrypted values
         previously stored in the database as well as all signed cookies.
 
-.. data:: PROXY_FIX_ENABLE
+.. confval:: PROXY_FIX_ENABLE
 
     This flag needs to be enabled if |kadi| runs behind one or more proxy servers to
     ensure that e.g. IP addresses reported to the application cannot be spoofed by users
-    via HTTP headers. When enabling this flag, ``PROXY_FIX_HEADERS`` may need to be
-    adjusted accordingly as well.
+    via HTTP headers. When enabling this flag, :confval:`PROXY_FIX_HEADERS` may need to
+    be adjusted accordingly as well.
 
     Note that when following along with the installation instructions in this
     documentation, this value must **not** be enabled, i.e. everything can be left as is
@@ -58,10 +58,11 @@ System
 
     Defaults to ``False``.
 
-.. data:: PROXY_FIX_HEADERS
+.. confval:: PROXY_FIX_HEADERS
 
     These values specify which HTTP headers are set by how many proxy servers if
-    ``PROXY_FIX_ENABLE`` is ``True``. The headers that are taken into account are:
+    :confval:`PROXY_FIX_ENABLE` is ``True``. The headers that are taken into account
+    are:
 
     * ``X-Forwarded-For``, as specified via ``"x_for"``
     * ``X-Forwarded-Proto``, as specified via ``"x_proto"``
@@ -84,21 +85,21 @@ System
             "x_prefix": 0,
         }
 
-.. data:: EXPERIMENTAL_FEATURES
+.. confval:: EXPERIMENTAL_FEATURES
 
     Enable experimental features, **which may not yet be stable, fully tested and/or
     feature complete.**
 
     Defaults to ``False``.
 
-.. data:: WORKFLOW_FEATURES
+.. confval:: WORKFLOW_FEATURES
 
     Enable all workflow features that are stable enough to not be classified as
     experimental anymore. Note that these features might still not be complete in
     various ways, but enabling and using them should not lead to any issues.
 
-    Defaults to ``False``. If ``EXPERIMENTAL_FEATURES`` is ``True``, this flag will
-    automatically be set to ``True`` as well.
+    Defaults to ``False``. If :confval:`EXPERIMENTAL_FEATURES` is ``True``, this flag
+    will automatically be set to ``True`` as well.
 
     .. note::
         This is a temporary flag that will be removed again once all workflow-related
@@ -107,26 +108,26 @@ System
 Dependencies
 ------------
 
-.. data:: SQLALCHEMY_DATABASE_URI
+.. confval:: SQLALCHEMY_DATABASE_URI
 
     The database connection string to use for PostgreSQL in the form of
-    ``"postgresql://<user>:<password>@<host>/<database>"``. The database user
-    (``<user>``) and database name (``<database>``) will generally be ``kadi``, while
-    the password (``<password>``) of the database user is chosen when creating the
-    database user. In single-machine setups, the host (``<host>``) is usually just
-    ``localhost``. If the used port differs from the default value (``5432``), it can be
-    specified after the host as ``<host>:<port>``.
+    ``postgresql://<user>:<password>@<host>/<database>``. The database user (``<user>``)
+    and database name (``<database>``) will generally be ``kadi``, while the password
+    (``<password>``) of the database user is chosen when creating the database user. In
+    single-machine setups, the host (``<host>``) is usually just ``localhost``. If the
+    used port differs from the default value (``5432``), it can be specified after the
+    host as ``<host>:<port>``.
 
     Defaults to ``None``.
 
-.. data:: ELASTICSEARCH_HOSTS; ELASTICSEARCH_CONFIG
+.. confval:: ELASTICSEARCH_HOSTS; ELASTICSEARCH_CONFIG
 
-    The connection configuration to use for Elasticsearch. ``ELASTICSEARCH_HOSTS`` can
-    either be a single value or a list of values specifying one or more Elasticsearch
-    nodes to connect to. ``ELASTICSEARCH_CONFIG`` can be used to further customize the
-    connection parameters in form of a dictionary. This dictionary will be passed as is
-    to the client instance of `elasticsearch-py
-    <https://elasticsearch-py.readthedocs.io>`__.
+    The connection configuration to use for Elasticsearch.
+    :confval:`ELASTICSEARCH_HOSTS` can either be a single value or a list of values
+    specifying one or more Elasticsearch nodes to connect to.
+    :confval:`ELASTICSEARCH_CONFIG` can be used to further customize the connection
+    parameters in form of a dictionary. This dictionary will be passed as is to the
+    client instance of `elasticsearch-py <https://elasticsearch-py.readthedocs.io>`__.
 
     These values only need to be changed when running Elasticsearch on a different
     machine/port and using SSL/TLS as well as some form of authentication, especially
@@ -134,22 +135,23 @@ Dependencies
 
     Defaults to ``"http://localhost:9200"`` and ``{}``.
 
-.. data:: CELERY_BROKER_URL
+.. confval:: CELERY_BROKER_URL
 
     The connection string to use for the Celery broker that communicates between |kadi|
     and the Celery workers. Using Redis is recommended, which can be specified in the
-    form of ``"redis://<user>:<password>@<host>:<port>/<db>"``.
+    form of ``redis://<user>:<password>@<host>:<port>/<db>``.
 
     This value only needs to be changed when running Redis on a different machine/port
     and using authentication or when using another Redis database. Note that it should
-    be no problem to use the same Redis connection as for ``RATELIMIT_STORAGE_URI``.
+    be no problem to use the same Redis connection as for
+    :confval:`RATELIMIT_STORAGE_URI`.
 
     Defaults to ``"redis://localhost:6379/0"``.
 
 Files
 -----
 
-.. data:: STORAGE_PATH
+.. confval:: STORAGE_PATH
 
     An absolute local file path in which all local files and uploads of records are
     stored in, e.g. ``"/opt/kadi/storage"``.
@@ -173,7 +175,7 @@ Files
         new path. Please also refer back to the :ref:`manual installation
         <installation-production-manual-apache>` instructions.
 
-.. data:: MISC_UPLOADS_PATH
+.. confval:: MISC_UPLOADS_PATH
 
     An absolute local file path in which all miscellaneous uploads are stored in, such
     as profile or group images, e.g. ``"/opt/kadi/uploads"``.
@@ -197,7 +199,7 @@ Files
         new path. Please also refer back to the :ref:`manual installation
         <installation-production-manual-apache>` instructions.
 
-.. data:: UPLOAD_USER_QUOTA
+.. confval:: UPLOAD_USER_QUOTA
 
     The maximum total size of a user's files and uploads. Setting this configuration
     value to ``None`` will remove the size limit altogether.
@@ -207,14 +209,15 @@ Files
 Emails
 ------
 
-.. data:: SMTP_HOST; SMTP_PORT; SMTP_USERNAME; SMTP_PASSWORD; SMTP_USE_TLS; SMTP_TIMEOUT
+.. confval:: SMTP_HOST; SMTP_PORT; SMTP_USERNAME; SMTP_PASSWORD; SMTP_USE_TLS; SMTP_TIMEOUT
 
     These values specify the SMTP connection needed to send emails via |kadi|, most
-    importantly the SMTP host (``SMTP_HOST``) and port (``SMTP_PORT``). If the SMTP
-    server requires authentication, the username and password can be specified using
-    ``SMTP_USERNAME`` and ``SMTP_PASSWORD``. If ``SMTP_USE_TLS`` is enabled, STARTTLS
-    will be used for an encrypted SMTP connection. Finally, ``SMTP_TIMEOUT`` specifies
-    the timeout in seconds when connecting to the SMTP server.
+    importantly the SMTP host (:confval:`SMTP_HOST`) and port (:confval:`SMTP_PORT`). If
+    the SMTP server requires authentication, the username and password can be specified
+    using :confval:`SMTP_USERNAME` and :confval:`SMTP_PASSWORD`. If
+    :confval:`SMTP_USE_TLS` is enabled, STARTTLS will be used for an encrypted SMTP
+    connection. Finally, :confval:`SMTP_TIMEOUT` specifies the timeout in seconds when
+    connecting to the SMTP server.
 
     Defaults to ``"localhost"`` (host), ``25`` (port), ``""`` (username), ``""``
     (password), ``False`` (encryption) and ``60`` (timeout).
@@ -223,7 +226,7 @@ Emails
         :ref:`Sysadmins <installation-configuration-sysadmins>` can also test the
         sending of emails via the graphical sysadmin interface.
 
-.. data:: MAIL_NO_REPLY
+.. confval:: MAIL_NO_REPLY
 
     The email address that will be used to send no-reply emails from, e.g. for
     confirming email addresses or password reset requests for local accounts.
@@ -231,7 +234,7 @@ Emails
     Defaults to ``"no-reply@<fqdn>"``, where ``<fqdn>`` is the fully qualified domain
     name of the server.
 
-.. data:: MAIL_SUBJECT_HEADER
+.. confval:: MAIL_SUBJECT_HEADER
 
     A header value to be included in the subject field of all emails sent by the
     application. The header and subject values are combined in the form of
@@ -239,31 +242,31 @@ Emails
 
     Defaults to ``"Kadi4Mat"``.
 
-.. data:: MAIL_ERROR_LOGS
+.. confval:: MAIL_ERROR_LOGS
 
     A list of email addresses that will receive logs of unexpected/uncaught errors and
     exceptions using Python's ``SMTPHandler``. As this will send an email for each
-    individual error, setting up Sentry via ``SENTRY_DSN`` may be the preferred way for
-    error monitoring.
+    individual error, setting up Sentry via :confval:`SENTRY_DSN` may be the preferred
+    way for error monitoring.
 
     Defaults to ``[]``.
 
 Rate limiting
 -------------
 
-.. data:: RATELIMIT_STORAGE_URI
+.. confval:: RATELIMIT_STORAGE_URI
 
     The connection string to use for caching information used for rate limiting. Using
     Redis is recommended, which can be specified in the form of
-    ``"redis://<user>:<password>@<host>:<port>/<db>"``.
+    ``redis://<user>:<password>@<host>:<port>/<db>``.
 
     This value only needs to be changed when running Redis on a different machine/port
     and using authentication or when using another Redis database. Note that it should
-    be no problem to use the same Redis connection as for ``CELERY_BROKER_URL``.
+    be no problem to use the same Redis connection as for :confval:`CELERY_BROKER_URL`.
 
     Defaults to ``"redis://localhost:6379/0"``.
 
-.. data:: RATELIMIT_ANONYMOUS_USER
+.. confval:: RATELIMIT_ANONYMOUS_USER
 
     The global rate limit for anonymous users. Must be a limit string according to the
     specification of the `Flask-Limiter <https://flask-limiter.readthedocs.io>`__
@@ -271,7 +274,7 @@ Rate limiting
 
     Defaults to ``"100/minute;5/second"``.
 
-.. data:: RATELIMIT_AUTHENTICATED_USER
+.. confval:: RATELIMIT_AUTHENTICATED_USER
 
     The global rate limit for authenticated users. Must be a limit string according to
     the specification of the `Flask-Limiter <https://flask-limiter.readthedocs.io>`__
@@ -279,7 +282,7 @@ Rate limiting
 
     Defaults to ``"500/minute;25/second"``.
 
-.. data:: RATELIMIT_IP_WHITELIST
+.. confval:: RATELIMIT_IP_WHITELIST
 
     A list of IP addresses that are exempt from rate limiting.
 
@@ -288,7 +291,7 @@ Rate limiting
 Customization
 -------------
 
-.. data:: BROADCAST_MESSAGE
+.. confval:: BROADCAST_MESSAGE
 
     Markdown formatted text shown at the top of all pages to all authenticated users.
     Users are able to dismiss a broadcast message, however, it will reappear whenever
@@ -298,7 +301,7 @@ Customization
 
     |sysadmin-ui|
 
-.. data:: BROADCAST_MESSAGE_PUBLIC
+.. confval:: BROADCAST_MESSAGE_PUBLIC
 
     Whether to show the broadcast message to unauthenticated users as well.
 
@@ -306,7 +309,7 @@ Customization
 
     |sysadmin-ui|
 
-.. data:: NAV_FOOTER_ITEMS
+.. confval:: NAV_FOOTER_ITEMS
 
     A list of additional navigation items, which are shown on all pages in the footer
     next to the existing items. Each item consists of a list containing its title and an
@@ -326,21 +329,21 @@ Customization
 
     |sysadmin-ui|
 
-.. data:: INDEX_IMAGE
+.. confval:: INDEX_IMAGE
 
     An absolute path to a JPEG or PNG image file, which will be shown on the index page
-    next to the ``INDEX_TEXT``. For more complex customization needs, see also how to
-    :ref:`develop <development-plugins>` plugins and the
+    next to the :confval:`INDEX_TEXT`. For more complex customization needs, see also
+    how to :ref:`develop <development-plugins>` plugins and the
     :func:`kadi.plugins.spec.kadi_get_index_templates` plugin hook.
 
     Defaults to ``None``.
 
     |sysadmin-ui|
 
-.. data:: INDEX_TEXT
+.. confval:: INDEX_TEXT
 
     Markdown formatted text, which will be shown on the index page next to the
-    ``INDEX_IMAGE``. For more complex customization needs, see also how to
+    :confval:`INDEX_IMAGE`. For more complex customization needs, see also how to
     :ref:`develop <development-plugins>` plugins and the
     :func:`kadi.plugins.spec.kadi_get_index_templates` plugin hook.
 
@@ -351,7 +354,7 @@ Customization
 Legals
 ------
 
-.. data:: TERMS_OF_USE
+.. confval:: TERMS_OF_USE
 
     Markdown formatted text to specify terms of use. Once set, the terms of use are
     available on a separate page (``/terms-of-use``). A corresponding shortcut to this
@@ -361,7 +364,7 @@ Legals
 
     |sysadmin-ui|
 
-.. data:: PRIVACY_POLICY
+.. confval:: PRIVACY_POLICY
 
     Markdown formatted text to specify a privacy policy. Once set, the privacy policy is
     available on a separate page (``/privacy-policy``). A corresponding shortcut to this
@@ -371,7 +374,7 @@ Legals
 
     |sysadmin-ui|
 
-.. data:: ENFORCE_LEGALS
+.. confval:: ENFORCE_LEGALS
 
     Require all users to accept the terms of use and/or privacy policy, if at least one
     of them is configured and whenever one of them is changed. If registration of new
@@ -390,7 +393,7 @@ Legals
         interface, i.e. only in this case existing users are required to accept them
         again.
 
-.. data:: LEGAL_NOTICE
+.. confval:: LEGAL_NOTICE
 
     Markdown formatted text to specify a legal notice. Once set, the legal notice is
     available on a separate page (``/legal-notice``). A corresponding shortcut to this
@@ -403,21 +406,21 @@ Legals
 Miscellaneous
 -------------
 
-.. data:: ROBOTS_NOINDEX
+.. confval:: ROBOTS_NOINDEX
 
     Exclude a public |kadi| instance from being indexed by search engines. This applies
     to the entire website, including all outgoing links. When set retroactively, it
     might take a while until existing results are deleted from the various search
     indices.
 
-    Note that some web crawlers might not recognise this option, but it should work for
+    Note that some web crawlers might not recognize this option, but it should work for
     all major search engines.
 
     Defaults to ``False``.
 
     |sysadmin-ui|
 
-.. data:: SENTRY_DSN
+.. confval:: SENTRY_DSN
 
     A Sentry DSN (Data Source Name) which can be used to integrate the `Sentry
     <https://sentry.io>`__ error monitoring tool with |kadi|.
@@ -427,7 +430,7 @@ Miscellaneous
 Plugins
 -------
 
-.. data:: PLUGINS; PLUGIN_CONFIG
+.. confval:: PLUGINS; PLUGIN_CONFIG
 
     These values are used to enable and configure plugins. See the :ref:`Plugins
     <installation-plugins>` section for more information.

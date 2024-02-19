@@ -34,10 +34,8 @@ permissions to be used by the ``kadi`` user:
     pg_dump -Fc -h <host> -U <user> -f /mnt/backups/kadi/db.dump <database> # Perform the actual backup
 
 The PostgreSQL password file and the actual backup command require some parameters that
-depend on the ``SQLALCHEMY_DATABASE_URI`` configuration value as specified in the Kadi
-configuration file. Please see :ref:`Configuration <installation-configuration>` for
-more details. Note that specifying the port, which defaults to ``5432``, is mandatory in
-the password file.
+depend on the :confval:`SQLALCHEMY_DATABASE_URI` configuration value of |kadi|. Note
+that specifying the port, which defaults to ``5432``, is mandatory in the password file.
 
 Based on the example above, the following command could be used to restore the backed up
 database contents, assuming the specified database has been created as usual and is
@@ -51,7 +49,7 @@ Note that the command will prompt for the password of the database user unless a
 corresponding ``.pgpass`` file is present like in the backup command above.
 
 .. warning::
-    When restoring from backup, either make sure that the Kadi version that was used
+    When restoring from backup, either make sure that the |kadi| version that was used
     when creating the backup matches the one that is used when restoring it, or upgrade
     the database schema **afterwards** using:
 
@@ -89,17 +87,16 @@ created, which can be deleted manually by using:
 File backups
 ------------
 
-In order to backup the actual files, namely all locally stored files as well as
-miscellaneous uploads (e.g. profile or group pictures), the contents stored in
-``STORAGE_PATH`` and ``MISC_UPLOADS_PATH`` are relevant. Both configuration values are
-again specified in the Kadi configuration file, please see :ref:`Configuration
-<installation-configuration>` for more details.
+In order to backup the actual files, namely all locally stored record files as well as
+miscellaneous uploads, such as profile or group images, the contents stored in the paths
+specified by the :confval:`STORAGE_PATH` and :confval:`MISC_UPLOADS_PATH` configuration
+values of |kadi| are relevant.
 
 After restoring from backup, to ensure that the application can handle the files
 correctly, the previous ownership and permissions of all files should be restored (if
 not already the case), depending on the user under which the application is running. For
 this, the following commands can be used, assuming the directory ``/opt/kadi/storage``
-is used as the configured ``STORAGE_PATH``:
+is used as the configured :confval:`STORAGE_PATH`:
 
 .. code-block:: bash
 
@@ -108,12 +105,12 @@ is used as the configured ``STORAGE_PATH``:
     sudo find /opt/kadi/storage -type d -exec chmod 750 {} \;
     sudo find /opt/kadi/storage -type f -exec chmod 640 {} \;
 
-The same process can be repeated for the configured ``MISC_UPLOADS_PATH``, which usually
-corresponds to ``/opt/kadi/uploads``.
+The same process can be repeated for the configured :confval:`MISC_UPLOADS_PATH`, which
+usually corresponds to ``/opt/kadi/uploads``.
 
 Additionally, in order to verify that there are no inconsistencies between the file
-information stored in the database and the actual data stored in ``STORAGE_PATH``, the
-following command may be used:
+information stored in the database and the actual data stored in
+:confval:`STORAGE_PATH`, the following command may be used:
 
 .. code-block:: bash
 

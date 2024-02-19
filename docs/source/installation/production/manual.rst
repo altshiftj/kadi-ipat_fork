@@ -213,7 +213,7 @@ The command will ask, among others, for a certificate and a key file, used to en
 the HTTP traffic using SSL/TLS (HTTPS). For internal use, a self-signed certificate may
 be used, which can be generated like this (note that the ``<server_name>`` placeholder
 has to be substituted with the actual name or IP of the host that was also configured
-via the Kadi configuration file as ``SERVER_NAME``):
+via :confval:`SERVER_NAME` in |kadi|):
 
 .. code-block:: bash
 
@@ -315,7 +315,7 @@ Accessing |kadi|
 
 |kadi| should now be reachable at ``https://<server_name>`` via any web client. Again,
 the ``<server_name>`` placeholder has to be substituted with the actual name or IP of
-the host that was also configured via the Kadi configuration file as ``SERVER_NAME``.
+the host that was also configured via :confval:`SERVER_NAME` in |kadi|.
 
 To be able to access |kadi| from a different machine, make sure that any firewall that
 may run on the server does not block access to ports 80 and 443, which are the default

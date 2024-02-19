@@ -73,12 +73,12 @@ Reference
 ---------
 
 The following sections contain the configuration reference related to
-:ref:`authentication <installation-configuration-authentication>` and other
+:ref:`authentication <installation-configuration-auth>` and other
 :ref:`settings <installation-configuration-settings>`. Note that all listed default
 values correspond to the ones used for production environments.
 
 .. toctree::
     :maxdepth: 1
 
-    authentication
+    auth
     settings
