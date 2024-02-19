@@ -136,11 +136,14 @@ using:
 autoflake will automatically use the configuration specified in the ``[tool.autoflake]``
 section inside ``pyproject.toml``. As it also is part of the pre-commit hooks, there is
 usually no need to run it manually. However, it may be necessary to exclude certain
-imports from being removed, which can be achieved like in the following example:
+files or imports, which can be achieved with one of the options shown in the following
+example:
 
 .. code-block:: python3
 
-    import unused_import # noqa
+    # autoflake: skip_file
+
+    import unused_import  # noqa
 
 Pylint
 ~~~~~~
@@ -163,7 +166,7 @@ statement:
 
 .. code-block:: python3
 
-    import something # pylint: disable=unused-import
+    import something  # pylint: disable=unused-import
 
 ESLint
 ~~~~~~

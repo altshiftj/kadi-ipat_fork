@@ -13,10 +13,11 @@
 # limitations under the License.
 
 
+# autoflake: skip_file
 # pylint: disable=unused-import
 
 
-from sqlalchemy_utils.types.encrypted.encrypted_type import StringEncryptedType  # noqa
+from sqlalchemy_utils.types.encrypted.encrypted_type import StringEncryptedType
 
-from kadi.lib.db import UTCDateTime  # noqa
-from kadi.modules.records.extras import ExtrasJSONB  # noqa
+from kadi.lib.db import UTCDateTime
+from kadi.modules.records.extras import ExtrasJSONB
