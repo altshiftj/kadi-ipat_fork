@@ -75,26 +75,28 @@
             </small>
           </div>
           <div class="col-lg-7 d-lg-flex justify-content-end">
-            <a class="btn btn-sm btn-link text-primary p-0 mr-0 mr-lg-5 my-1 my-lg-0"
-               :href="file._links.edit_metadata"
-               v-if="file._links.edit_metadata">
-              <i class="fa-solid fa-pencil"></i> {% trans %}Edit file{% endtrans %}
-            </a>
-            <br>
-            <a class="btn btn-sm btn-link text-primary p-0 mr-0 mr-lg-5 my-1 my-lg-0"
-               :href="file._links.edit_data"
-               v-if="file._links.edit_data">
-              <i class="fa-solid fa-upload"></i> {% trans %}Update data{% endtrans %}
-            </a>
-            <br>
-            <button type="button"
-                    class="btn btn-sm btn-link text-primary p-0 mr-0 mr-lg-5 my-1 my-lg-0"
-                    :disabled="file.disabled"
-                    @click="deleteFile(file)"
-                    v-if="file._actions.delete">
-              <i class="fa-solid fa-trash"></i> {% trans %}Delete{% endtrans %}
-            </button>
-            <br>
+            <span v-if="file._links.edit_metadata">
+              <a class="btn btn-sm btn-link text-primary p-0 mr-0 mr-lg-5 my-1 my-lg-0"
+                 :href="file._links.edit_metadata">
+                <i class="fa-solid fa-pencil"></i> {% trans %}Edit file{% endtrans %}
+              </a>
+              <br>
+            </span>
+            <span v-if="file._links.edit_data">
+              <a class="btn btn-sm btn-link text-primary p-0 mr-0 mr-lg-5 my-1 my-lg-0" :href="file._links.edit_data">
+                <i class="fa-solid fa-upload"></i> {% trans %}Update data{% endtrans %}
+              </a>
+              <br>
+            </span>
+            <span v-if="file._actions.delete">
+              <button type="button"
+                      class="btn btn-sm btn-link text-primary p-0 mr-0 mr-lg-5 my-1 my-lg-0"
+                      :disabled="file.disabled"
+                      @click="deleteFile(file)">
+                <i class="fa-solid fa-trash"></i> {% trans %}Delete{% endtrans %}
+              </button>
+              <br>
+            </span>
             <a class="btn btn-sm btn-link text-primary p-0 my-1 my-lg-0" :href="file._links.download">
               <i class="fa-solid fa-download"></i> {% trans %}Download{% endtrans %}
             </a>
