@@ -306,6 +306,9 @@ class UploadProvider {
     upload.controller = controller;
 
     const config = {
+      headers: {
+        'Content-Type': 'application/octet-stream',
+      },
       onUploadProgress: (e) => {
         upload.progress = (e.loaded / e.total) * 100;
       },
