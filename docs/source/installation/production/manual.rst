@@ -129,16 +129,16 @@ configuration file.
 
 .. code-block:: python3
 
+    AUTH_PROVIDERS = [{"type": "local"}]
+    SERVER_NAME = "kadi4mat.example.edu"
+    SECRET_KEY = "<secret_key>"
     SQLALCHEMY_DATABASE_URI = "postgresql://kadi:<password>@localhost/kadi"
     STORAGE_PATH = "/opt/kadi/storage"
     MISC_UPLOADS_PATH = "/opt/kadi/uploads"
-    SERVER_NAME = "kadi4mat.example.edu"
-    SECRET_KEY = "<secret_key>"
     SMTP_HOST = "localhost"
     SMTP_PORT = 25
     SMTP_USERNAME = ""
     SMTP_PASSWORD = ""
-    SMTP_USE_TLS = False
     MAIL_NO_REPLY = "no-reply@kadi4mat.example.edu"
 
 .. warning::

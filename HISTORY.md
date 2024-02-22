@@ -24,6 +24,8 @@
   the long-term flexibility of the API.
 * Finished and renamed the experimental plugin hook for registering custom
   storage providers from `kadi_get_storages` to `kadi_get_storage_providers`.
+* The configuration item `SMTP_USE_TLS` now defaults to `True` in production
+  environments.
 
 ## 0.45.3 (2024-02-06)
 

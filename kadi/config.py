@@ -223,6 +223,8 @@ class ProductionConfig(BaseConfig):
 
     LOCALE_COOKIE_SECURE = True
 
+    SMTP_USE_TLS = True
+
 
 class DevelopmentConfig(BaseConfig):
     """Development configuration."""

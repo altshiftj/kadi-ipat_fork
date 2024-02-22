@@ -259,6 +259,7 @@ def _init_logging(app):
 
         if app.config["SMTP_USERNAME"] and app.config["SMTP_PASSWORD"]:
             auth = (app.config["SMTP_USERNAME"], app.config["SMTP_PASSWORD"])
+
             if app.config["SMTP_USE_TLS"]:
                 secure = ()
 

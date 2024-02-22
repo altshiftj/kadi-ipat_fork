@@ -186,7 +186,7 @@ Emails
     connecting to the SMTP server.
 
     Defaults to ``"localhost"`` (host), ``25`` (port), ``""`` (username), ``""``
-    (password), ``False`` (encryption) and ``60`` (timeout).
+    (password), ``True`` (encryption) and ``60`` (timeout).
 
     .. tip::
         :ref:`Sysadmins <installation-configuration-sysadmins>` can also test the
