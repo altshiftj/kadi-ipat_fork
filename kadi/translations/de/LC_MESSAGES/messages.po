@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-02-12 15:37+0100\n"
+"POT-Creation-Date: 2024-02-21 11:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1571,9 +1571,6 @@ msgstr "Neues Passwort wiederholen"
 
 msgid "Repeat password"
 msgstr "Passwort wiederholen"
-
-msgid "Replacing files of different storage types is not supported."
-msgstr "Das Ersetzen von Dateien mit unterschiedlichen Speichertypen wird nicht unterstützt."
 
 msgid "Report problem to your home organization's help desk"
 msgstr "Problem an den Helpdesk Ihrer Heimatorganisation melden"

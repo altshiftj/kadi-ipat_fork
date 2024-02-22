@@ -21,17 +21,14 @@ the values of two configuration items (as further explained in the configuration
     AUTH_PROVIDERS = [
         {
             "type": "local",
-        },
-        {
-            "type": "ldap",
-            "host": "ldap.kadi4mat.example.edu",
+            "allow_registration": True,
         },
     ]
 
     # Configure the name of the Kadi4Mat server.
     SERVER_NAME = "kadi4mat.example.edu"
 
-    # Rest of the configuration file...
+    # Other configuration values...
 
 .. note::
     Whenever changing the configuration file in production environments once |kadi| is
@@ -73,12 +70,14 @@ Reference
 ---------
 
 The following sections contain the configuration reference related to
-:ref:`authentication <installation-configuration-auth>` and other
-:ref:`settings <installation-configuration-settings>`. Note that all listed default
-values correspond to the ones used for production environments.
+:ref:`authentication <installation-configuration-auth>`, :ref:`storage
+<installation-configuration-storage>` and other :ref:`settings
+<installation-configuration-settings>`. Note that all listed default values correspond
+to the ones used for production environments.
 
 .. toctree::
     :maxdepth: 1
 
     auth
+    storage
     settings

@@ -49,7 +49,6 @@ from kadi.lib.resources.forms import BaseResourceForm
 from kadi.lib.resources.forms import RolesField
 from kadi.lib.resources.forms import TagsField
 from kadi.lib.resources.forms import check_duplicate_identifier
-from kadi.lib.storage.core import get_storage
 from kadi.lib.tags.models import Tag
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
@@ -743,11 +742,6 @@ class LegacyUploadDataForm(KadiForm):
         ],
     )
 
-    storage_type = StringField(default=const.STORAGE_TYPE_LOCAL)
+    storage_type = StringField()
 
     replace_file = BooleanField()
-
-    def validate_storage_type(self, field):
-        # pylint: disable=missing-function-docstring
-        if not get_storage(field.data):
-            raise StopValidation("Not a valid storage type.")

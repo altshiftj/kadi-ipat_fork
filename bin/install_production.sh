@@ -170,14 +170,14 @@ if [[ ! -f ${KADI_CONFIG_FILE} ]]; then
     read -p "Enter the name or IP of the host: " SERVER_NAME
   done
 
-  read -p "Enter the path for storing data [${STORAGE_PATH_DEFAULT}]: " STORAGE_PATH
+  read -p "Enter the local path for storing file and upload data [${STORAGE_PATH_DEFAULT}]: " STORAGE_PATH
   [[ -z ${STORAGE_PATH} ]] && STORAGE_PATH=${STORAGE_PATH_DEFAULT}
 
   mkdir -p ${STORAGE_PATH}
   chown ${KADI_USER}:${KADI_GROUP} ${STORAGE_PATH}
   chmod 750 ${STORAGE_PATH}
 
-  read -p "Enter the path for storing miscellaneous uploads (e.g. profile or group pictures) [${MISC_UPLOADS_PATH_DEFAULT}]: " MISC_UPLOADS_PATH
+  read -p "Enter the local path for storing miscellaneous uploads (e.g. profile or group images) [${MISC_UPLOADS_PATH_DEFAULT}]: " MISC_UPLOADS_PATH
   [[ -z ${MISC_UPLOADS_PATH} ]] && MISC_UPLOADS_PATH=${MISC_UPLOADS_PATH_DEFAULT}
 
   mkdir -p ${MISC_UPLOADS_PATH}

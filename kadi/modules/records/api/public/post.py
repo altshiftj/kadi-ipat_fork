@@ -32,7 +32,6 @@ from kadi.lib.resources.api import add_link
 from kadi.lib.resources.api import add_role
 from kadi.lib.resources.schemas import GroupResourceRoleSchema
 from kadi.lib.resources.schemas import UserResourceRoleSchema
-from kadi.lib.storage.core import get_storage
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.schemas import CollectionSchema
@@ -348,29 +347,18 @@ def upload_file_legacy(id):
         return json_error_response(413)
 
     file = record.active_files.filter(File.name == form.name.data).first()
-    storage = get_storage(form.storage_type.data)
 
-    if file is not None:
-        if not form.replace_file.data:
-            return json_error_response(
-                409,
-                description=_("A file with that name already exists."),
-                file=FileSchema().dump(file),
-            )
-
-        if file.storage_type != storage.storage_type:
-            return json_error_response(
-                400,
-                description=_(
-                    "Replacing files of different storage types is not supported."
-                ),
-            )
+    if file is not None and not form.replace_file.data:
+        return json_error_response(
+            409,
+            description=_("A file with that name already exists."),
+            file=FileSchema().dump(file),
+        )
 
     upload = Upload.create(
         creator=current_user,
         record=record,
         file=file,
-        storage=storage,
         name=form.name.data,
         size=form.size.data,
         description=form.description.data,

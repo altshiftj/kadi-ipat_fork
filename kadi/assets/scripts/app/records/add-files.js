@@ -104,7 +104,7 @@ kadi.base.newVue({
 
       this.fileTypes[fileType].uploading = true;
 
-      const upload = new Upload(file.name, file.size, 'local', file, replaceFile, fileType);
+      const upload = new Upload(file.name, file.size, file, replaceFile, fileType);
       this.uploadProvider.upload(upload);
     },
     saveDrawing(canvas) {

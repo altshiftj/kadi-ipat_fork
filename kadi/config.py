@@ -195,6 +195,8 @@ class BaseConfig:
 
     STORAGE_PATH = None
 
+    STORAGE_PROVIDER = const.STORAGE_TYPE_LOCAL
+
     TERMS_OF_USE = ""
 
     UPLOAD_USER_QUOTA = 10 * const.ONE_GB

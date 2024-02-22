@@ -64,16 +64,7 @@ def edit_file_data(record_id, file_id, schema):
     """
     record = Record.query.get_active_or_404(record_id)
     file = record.active_files.filter(File.id == file_id).first_or_404()
-
     data = schema.load_or_400()
-
-    if file.storage_type != data["storage"]["storage_type"]:
-        return json_error_response(
-            400,
-            description=_(
-                "Replacing files of different storage types is not supported."
-            ),
-        )
 
     upload = Upload.create(
         creator=current_user, record=record, file=file, name=file.name, **data

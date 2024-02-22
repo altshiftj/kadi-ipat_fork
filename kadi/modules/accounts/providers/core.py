@@ -202,7 +202,9 @@ def init_auth_providers(app):
         provider_type = provider_config.get("type")
 
         if provider_type not in const.AUTH_PROVIDER_TYPES:
-            warnings.warn(f"The provider type '{provider_type}' does not exist.")
+            warnings.warn(
+                f"The authentication provider type '{provider_type}' does not exist."
+            )
             continue
 
         # Add the class references to the configuration.

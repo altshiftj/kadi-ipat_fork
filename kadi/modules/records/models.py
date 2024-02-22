@@ -15,6 +15,7 @@ import math
 from mimetypes import guess_type
 from uuid import uuid4
 
+from flask import current_app
 from flask_babel import lazy_gettext as _l
 from sqlalchemy import Column
 from sqlalchemy import Index
@@ -30,7 +31,7 @@ from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import unique_constraint
 from kadi.lib.favorites.core import FavoriteMixin
 from kadi.lib.search.core import SearchableMixin
-from kadi.lib.storage.core import get_storage
+from kadi.lib.storage.core import get_storage_provider
 from kadi.lib.tags.core import TaggingMixin
 from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum
@@ -424,7 +425,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         ]
         """See :class:`.SimpleReprMixin`."""
 
-        timestamp_exclude = ["uploads"]
+        timestamp_exclude = ["storage_type", "uploads"]
         """See :class:`.BaseTimestampMixin`."""
 
         revision = ["name", "description", "size", "mimetype", "checksum", "state"]
@@ -502,7 +503,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     """MIME type based on magic numbers in the file's content."""
 
     storage_type = db.Column(db.Text, nullable=False)
-    """The storage type of the file."""
+    """The storage provider type of the file."""
 
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the file.
@@ -520,9 +521,14 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     def identifier(self):
         """The identifier of the file.
 
-        Mainly used in correspondence with the file's storage.
+        Mainly used in correspondence with the file's storage provider.
         """
         return str(self.id)
+
+    @property
+    def storage(self):
+        """Get the storage provider of this file."""
+        return get_storage_provider(self.storage_type)
 
     @property
     def has_md5_checksum(self):
@@ -532,24 +538,6 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
 
         # The dash means that the file was created via a chunked upload.
         return "-" not in self.checksum
-
-    @property
-    def storage(self):
-        """Get the storage of this file.
-
-        :setter: Set the storage of this file by passing either an instance of
-            :class:`.BaseStorage` or a corresponding dictionary containing at least the
-            ``"storage_type"``.
-        """
-        return get_storage(self.storage_type)
-
-    @storage.setter
-    def storage(self, storage):
-        self.storage_type = (
-            storage["storage_type"]
-            if isinstance(storage, dict)
-            else storage.storage_type
-        )
 
     @classmethod
     def create(
@@ -563,7 +551,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         checksum=None,
         mimetype=const.MIMETYPE_BINARY,
         magic_mimetype=None,
-        storage=None,
+        storage_type=None,
         state=FileState.INACTIVE,
     ):
         """Create a new file and add it to the database session.
@@ -577,13 +565,13 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
         :param mimetype: (optional) The regular MIME type of the file.
         :param magic_mimetype: (optional) The MIME type of the file based on its
             content.
-        :param storage (optional): The storage of the file, see :attr:`storage`.
-            Defaults to the local storage.
+        :param storage_type: (optional) The storage provider type of the file. Defaults
+            to the ``STORAGE_PROVIDER`` specified in the application's configuration.
         :param state: (optional) The state of the file.
         :return: The new :class:`File` object.
         """
-        if storage is None:
-            storage = {"storage_type": const.STORAGE_TYPE_LOCAL}
+        if storage_type is None:
+            storage_type = current_app.config["STORAGE_PROVIDER"]
 
         file = cls(
             creator=creator,
@@ -594,7 +582,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
             checksum=checksum,
             mimetype=mimetype,
             magic_mimetype=magic_mimetype,
-            storage=storage,
+            storage_type=storage_type,
             state=state,
         )
         db.session.add(file)
@@ -632,6 +620,9 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
             "state",
         ]
         """See :class:`.SimpleReprMixin`."""
+
+        timestamp_exclude = ["storage_type"]
+        """See :class:`.BaseTimestampMixin`."""
 
         check_constraints = {
             "name": {"length": {"max": 256}},
@@ -703,7 +694,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     """
 
     storage_type = db.Column(db.Text, nullable=False)
-    """The storage type of the upload."""
+    """The storage provider type of the upload."""
 
     upload_type = db.Column(db.Text, nullable=False)
     """The type of the upload.
@@ -729,32 +720,19 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     def identifier(self):
         """The identifier of the upload.
 
-        Mainly used in correspondence with the upload's storage.
+        Mainly used in correspondence with the upload's storage provider.
         """
         return str(self.id)
+
+    @property
+    def storage(self):
+        """Get the storage provider of this upload."""
+        return get_storage_provider(self.storage_type)
 
     @property
     def active_chunks(self):
         """Get all active chunks of this upload as query."""
         return self.chunks.filter(Chunk.state == ChunkState.ACTIVE)
-
-    @property
-    def storage(self):
-        """Get the storage of this upload.
-
-        :setter: Set the storage of this upload by passing either an instance of
-            :class:`.BaseStorage` or a corresponding dictionary containing at least the
-            ``"storage_type"``.
-        """
-        return get_storage(self.storage_type)
-
-    @storage.setter
-    def storage(self, storage):
-        self.storage_type = (
-            storage["storage_type"]
-            if isinstance(storage, dict)
-            else storage.storage_type
-        )
 
     @classmethod
     def create(
@@ -767,7 +745,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         description=None,
         mimetype=None,
         chunk_count=None,
-        storage=None,
+        storage_type=None,
         upload_type=None,
         file=None,
         state=UploadState.ACTIVE,
@@ -781,16 +759,17 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         :param description: (optional) The description of the upload.
         :param mimetype: (optional) The MIME type of the upload.
         :param chunk_count: (optional) The chunk count of the upload.
-        :param storage (optional): The storage of the upload, see :attr:`storage`.
-            Defaults to the local storage.
+        :param storage_type: (optional) The storage provider type of the upload.
+            Defaults to the ``STORAGE_PROVIDER`` specified in the application's
+            configuration.
         :param upload_type: (optional) The upload type. Defaults to a type based on the
             provided size and :const:`kadi.lib.constants.UPLOAD_CHUNKED_BOUNDARY`.
         :param file: (optional) A file the upload should replace.
         :param state: The state of the upload.
         :return: The new :class:`Upload` object.
         """
-        if storage is None:
-            storage = {"storage_type": const.STORAGE_TYPE_LOCAL}
+        if storage_type is None:
+            storage_type = current_app.config["STORAGE_PROVIDER"]
 
         if upload_type is None:
             if size > const.UPLOAD_CHUNKED_BOUNDARY:
@@ -809,7 +788,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
             chunk_count=chunk_count,
             description=description,
             mimetype=mimetype,
-            storage=storage,
+            storage_type=storage_type,
             upload_type=upload_type,
             file=file,
             state=state,
@@ -890,7 +869,7 @@ class Chunk(SimpleReprMixin, db.Model):
     def identifier(self):
         """The identifier of the chunk.
 
-        Mainly used in correspondence with the storage of the chunk's upload.
+        Mainly used in correspondence with the storage provider of the chunk's upload.
         """
         return f"{self.upload_id}-{self.index}"
 

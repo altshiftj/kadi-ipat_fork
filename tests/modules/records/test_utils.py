@@ -34,13 +34,24 @@ def test_get_user_quota(dummy_user, new_file, new_upload):
 
     assert get_user_quota(dummy_user) == 20
 
-    # Add an upload that replaces the previous file with a smaller size.
-    new_upload(size=5, file=file)
+    # Add a temporary upload that replaces the previous file with a smaller size.
+    upload = new_upload(size=5, file=file)
 
     assert get_user_quota(dummy_user) == 20
 
-    # Add another upload that replaces the previous file with a larger size.
-    new_upload(size=15, file=file)
+    delete_upload(upload)
+
+    # Add a temporary upload that replaces the previous file with a larger size.
+    upload = new_upload(size=15, file=file)
+
+    assert get_user_quota(dummy_user) == 25
+
+    delete_upload(upload)
+
+    # Add several uploads that replace the previous file with a larger size in total.
+    new_upload(size=5, file=file)
+    new_upload(size=5, file=file)
+    new_upload(size=5, file=file)
 
     assert get_user_quota(dummy_user) == 25
 

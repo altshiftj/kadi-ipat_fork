@@ -8,6 +8,12 @@
   as JSON to the clipboard.
 * Added a new plugin hook `kadi_get_content_security_policies` to specify
   custom Content Security Policy configurations.
+* Added a new first-party plugin `s3` which allows configuring an S3-compatible
+  object store as an alternative storage provider.
+* Added a new configuration item `STORAGE_PROVIDER` to switch the built-in
+  local storage provider with another registered provider.
+* Added a new CLI command to migrate file and upload data between different
+  storage providers.
 
 **Changes**
 
@@ -16,6 +22,8 @@
 * All API endpoints that expect JSON data now silently ignore unknown or
   unexpected attributes instead of raising an error. This is mainly to improve
   the long-term flexibility of the API.
+* Finished and renamed the experimental plugin hook for registering custom
+  storage providers from `kadi_get_storages` to `kadi_get_storage_providers`.
 
 ## 0.45.3 (2024-02-06)
 

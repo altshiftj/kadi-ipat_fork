@@ -38,9 +38,7 @@
               </tbody>
             </table>
           </div>
-          <div class="mb-2">
-            <em class="text-muted" v-if="currentSheet.length === 0">{{ $t('No content.') }}</em>
-          </div>
+          <em class="text-muted ml-1" v-if="currentSheet.length === 0">{{ $t('No content.') }}</em>
         </div>
         <div class="overflow-auto ws-nowrap">
           <span class="sheet-nav btn btn-sm btn-light"

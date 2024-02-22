@@ -15,12 +15,14 @@ import os
 from io import BytesIO
 
 import pytest
+from flask import current_app
 
 import kadi.lib.constants as const
 from kadi.lib.exceptions import KadiChecksumMismatchError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.security import hash_value
+from kadi.lib.storage.local import LocalStorage
 from kadi.modules.records.models import ChunkState
 from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Upload
@@ -163,7 +165,7 @@ def test_merge_chunk_data_error(dummy_file, new_upload):
     assert dummy_file.storage.exists(dummy_file.identifier)
 
 
-def test_save_upload_data_success(dummy_record, new_upload):
+def test_save_upload_data_success(monkeypatch, tmp_path, dummy_record, new_upload):
     """Test if saving valid upload data works correctly."""
     file_data = 10 * b"x"
     prev_timestamp = dummy_record.last_modified
@@ -212,6 +214,33 @@ def test_save_upload_data_success(dummy_record, new_upload):
     assert file.revisions.count() == 2
     assert file.storage.exists(file.identifier)
     assert file.id == prev_file_id
+
+    # Replace the previous file using a different storage type.
+    dummy_storage_type = "dummy"
+    dummy_storage_path = os.path.join(tmp_path, dummy_storage_type)
+    os.makedirs(dummy_storage_path)
+
+    dummy_storage = LocalStorage(dummy_storage_path)
+    dummy_storage._storage_type = dummy_storage_type
+    local_storage = current_app.config["STORAGE_PROVIDERS"][const.STORAGE_TYPE_LOCAL]
+
+    storage_providers = {
+        const.STORAGE_TYPE_LOCAL: local_storage,
+        dummy_storage_type: dummy_storage,
+    }
+    monkeypatch.setitem(current_app.config, "STORAGE_PROVIDERS", storage_providers)
+
+    upload = new_upload(
+        file=file,
+        size=len(file_data),
+        upload_type=UploadType.DIRECT,
+        storage_type=dummy_storage_type,
+    )
+    file = save_upload_data(upload, BytesIO(file_data))
+
+    assert file.storage_type == dummy_storage_type
+    assert file.storage.exists(file.identifier)
+    assert not os.listdir(local_storage.root_directory)
 
 
 @pytest.mark.parametrize(

@@ -46,6 +46,7 @@ from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.storage.core import BaseStorage
 from kadi.lib.utils import has_capabilities
+from kadi.lib.web import encode_filename
 from kadi.lib.web import html_error_response
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam

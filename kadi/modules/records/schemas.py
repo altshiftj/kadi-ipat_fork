@@ -36,7 +36,6 @@ from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import validate_iri
 from kadi.lib.schemas import validate_mimetype
-from kadi.lib.storage.schemas import StorageSchema
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
 from kadi.modules.records.extras import ExtraSchema
@@ -344,6 +343,8 @@ class FileSchema(KadiSchema):
 
     magic_mimetype = fields.String(dump_only=True)
 
+    storage_type = fields.String(dump_only=True)
+
     state = fields.String(dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
@@ -351,8 +352,6 @@ class FileSchema(KadiSchema):
     last_modified = fields.DateTime(dump_only=True)
 
     creator = fields.Nested("UserSchema", dump_only=True)
-
-    storage = fields.Nested(StorageSchema, dump_only=True)
 
     _links = fields.Method("_generate_links")
 
@@ -484,13 +483,11 @@ class UploadSchema(KadiSchema):
         ],
     )
 
-    storage = fields.Nested(
-        StorageSchema, load_default=lambda: {"storage_type": const.STORAGE_TYPE_LOCAL}
-    )
-
     checksum = fields.String(dump_only=True)
 
     chunk_count = fields.Integer(dump_only=True)
+
+    storage_type = fields.String(dump_only=True)
 
     upload_type = fields.String(dump_only=True)
 

@@ -87,7 +87,8 @@ def kadi_get_content_security_policies():
 
     Each plugin has to return a single dictionary, mapping the resource type of each
     policy to one or more corresponding CSP directives. If multiple plugins return the
-    same resource type, the directives will be merged.
+    same resource type, the directives will be merged. In cases where no policies should
+    be collected, ``None`` can be returned instead.
 
     An example dictionary may look like the following:
 
@@ -378,12 +379,15 @@ def kadi_get_scripts():
 
 
 @hookspec
-def kadi_get_storages():
-    """Experimental hook for collecting storage providers.
+def kadi_get_storage_providers():
+    """Hook for collecting storage providers.
 
-    Either a single storage or a list of storages can be returned by each plugin. Each
-    storage must be an instance of a class derived from :class:`.BaseStorage` with a
-    unique storage type.
+    Either a single storage provider or a list of storage providers can be returned by
+    each plugin. Each storage provider must be an instance of a class derived from
+    :class:`.BaseStorage` with a unique storage type.
+
+    In cases where no storage provider should be collected, ``None`` can be returned
+    instead.
     """
 
 

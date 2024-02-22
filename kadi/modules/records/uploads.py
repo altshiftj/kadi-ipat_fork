@@ -111,10 +111,11 @@ def save_chunk_data(upload, stream, *, index, size, checksum=None):
 def merge_chunk_data(upload):
     """Merge the chunk data of a chunked upload.
 
-    Uses :func:`complete_file_upload` to complete the upload process.
+    Note that this function issues one or more database commits or rollbacks.
 
     :param upload: The upload.
-    :return: See :func:`complete_file_upload`.
+    :return: The newly created or updated file or ``None`` if an error occured while
+        completing the upload.
     :raises KadiFilesizeMismatchError: If the actual final size of the upload data does
         not match the size provided when the upload was created.
     """
@@ -144,19 +145,20 @@ def merge_chunk_data(upload):
     finally:
         db.session.commit()
 
-    return complete_file_upload(upload)
+    return _complete_file_upload(upload)
 
 
 def save_upload_data(upload, stream, checksum=None):
     """Save the uploaded data of a direct upload.
 
-    Uses :func:`complete_file_upload` to complete the upload process.
+    Note that this function issues one or more database commits or rollbacks.
 
     :param upload: The upload.
     :param stream: The upload data as a readable binary stream.
     :param checksum: (optional) The checksum of the upload. If provided, it will be used
         to verify the calculated checksum after saving the upload.
-    :return: See :func:`complete_file_upload`.
+    :return: The newly created or updated file or ``None`` if an error occured while
+        completing the upload.
     :raises KadiFilesizeExceededError: If the upload data exceeds the size of its upload
         or the maximum direct upload size.
     :raises KadiFilesizeMismatchError: If the actual size of the upload data does not
@@ -184,26 +186,18 @@ def save_upload_data(upload, stream, checksum=None):
     finally:
         db.session.commit()
 
-    return complete_file_upload(upload)
+    return _complete_file_upload(upload)
 
 
-def complete_file_upload(upload):
-    """Performs necessary steps to complete a file upload.
-
-    Note that this function issues one or more database commits or rollbacks.
-
-    :param upload: The upload to complete.
-    :return: The newly created or updated file or ``None`` if an error occured while
-        completing the upload.
-    """
+def _complete_file_upload(upload):
     if upload.file is None:
         file = File.create(
             creator=upload.creator,
             record=upload.record,
-            storage=upload.storage,
             name=upload.name,
             size=upload.size,
             checksum=upload.checksum,
+            storage_type=upload.storage_type,
         )
         db.session.commit()
     else:
@@ -224,6 +218,12 @@ def complete_file_upload(upload):
         file.description = upload.description
 
     try:
+        # When replacing a file with a different storage type we have to delete any
+        # previous data before updating the storage type.
+        if file.storage_type != upload.storage_type:
+            file.storage.delete(file.identifier)
+            file.storage_type = upload.storage_type
+
         upload.storage.move(upload.identifier, file.identifier)
 
         # Determine the magic MIME type, and possibly a custom MIME type, based on the
@@ -263,7 +263,8 @@ def complete_file_upload(upload):
         db.session.rollback()
 
         # If something went wrong at this point when replacing a file, the existing file
-        # data has most likely already been overwritten, so we delete the file.
+        # data has most likely already been deleted or overwritten, so we have to delete
+        # the file.
         if upload.file is not None:
             from .files import delete_file
 

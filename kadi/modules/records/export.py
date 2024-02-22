@@ -1010,7 +1010,7 @@ def get_record_dict_data(record, export_filter, user):
 
     # Include all record files as "files".
     files = record.active_files.order_by(File.last_modified.desc())
-    schema = FileSchema(many=True, exclude=["storage", "state", *exclude_attrs])
+    schema = FileSchema(many=True, exclude=["storage_type", "state", *exclude_attrs])
     record_data["files"] = schema.dump(files)
 
     # If not excluded completely, include all, only outgoing or only incoming record

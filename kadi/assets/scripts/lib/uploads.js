@@ -23,12 +23,11 @@ const UploadState = {
 
 /** Helper class to represent file uploads. */
 class Upload {
-  constructor(name, size, storageType, blob = null, forceReplace = false, origin = null) {
+  constructor(name, size, blob = null, forceReplace = false, origin = null) {
     this.id = kadi.utils.randomAlnum();
     this.state = UploadState.PENDING;
     this.name = name;
     this.size = size;
-    this.storageType = storageType;
     this.blob = blob;
     this.forceReplace = forceReplace; // To automatically force replacing an existing file.
     this.skipReplace = false; // To automatically skip replacing an existing file.
@@ -209,7 +208,7 @@ class UploadProvider {
       const response = await axios.get(endpoint);
 
       for (const uploadData of response.data.items) {
-        const upload = new Upload(uploadData.name, uploadData.size, uploadData.storage.storage_type);
+        const upload = new Upload(uploadData.name, uploadData.size);
         upload.initialize(uploadData);
 
         if (uploadData.state === 'active') {
@@ -251,7 +250,7 @@ class UploadProvider {
       return true;
     }
 
-    const data = {size: upload.size, storage: {storage_type: upload.storageType}};
+    const data = {size: upload.size};
     let requestFunc = axios.post;
     let endpoint = this.newUploadEndpoint;
 
@@ -441,6 +440,9 @@ class UploadProvider {
 
           const errorMsg = $t('Error uploading chunk. Retrying in {{timeout}} seconds.', {timeout: timeout / 1_000});
           kadi.base.flashWarning(`${errorMsg}`, {timeout});
+
+          // Make sure to reset the progress again.
+          upload.progress = upload.getChunkProgress();
 
           await kadi.utils.sleep(timeout);
           /* eslint-enable no-await-in-loop */

@@ -263,9 +263,6 @@ Storage
 .. automodule:: kadi.lib.storage.misc
     :members:
 
-.. automodule:: kadi.lib.storage.schemas
-    :members:
-
 Tags
 ----
 

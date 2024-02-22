@@ -54,7 +54,7 @@ class IdentifierConverter(BaseConverter):
 def flash_danger(message):
     """Flash a danger message to the next request.
 
-    Uses :func:`flash` with a fixed ``"danger"`` category.
+    Uses Flask's :func:`flash` function with a fixed ``"danger"`` category.
 
     :param message: The message to be flashed.
     """
@@ -64,7 +64,7 @@ def flash_danger(message):
 def flash_info(message):
     """Flash an info message to the next request.
 
-    Uses :func:`flash` with a fixed ``"info"`` category.
+    Uses Flask's :func:`flash` function with a fixed ``"info"`` category.
 
     :param message: The message to be flashed.
     """
@@ -74,7 +74,7 @@ def flash_info(message):
 def flash_success(message):
     """Flash a success message to the next request.
 
-    Uses :func:`flash` with a fixed ``"success"`` category.
+    Uses Flask's :func:`flash` function with a fixed ``"success"`` category.
 
     :param message: The message to be flashed.
     """
@@ -84,7 +84,7 @@ def flash_success(message):
 def flash_warning(message):
     """Flash a warning message to the next request.
 
-    Uses :func:`flash` with a fixed ``"warning"`` category.
+    Uses Flask's :func:`flash` function with a fixed ``"warning"`` category.
 
     :param message: The message to be flashed.
     """
@@ -128,6 +128,29 @@ def get_preferred_locale():
     )
 
 
+def encode_filename(filename):
+    """Encode a file name for use in a *Content-Disposition* header.
+
+    :param filename: The name of the file to encode.
+    :return: A dictionary containing an ASCII version of the file name as ``"filename"``
+        and optionally an UTF-8 version as ``"filename*"``.
+    """
+    try:
+        filename.encode("ascii")
+    except UnicodeEncodeError:
+        # Taken from Werkzeug's "send_file" helper.
+        simple_filename = unicodedata.normalize("NFKD", filename)
+        simple_filename = simple_filename.encode("ascii", "ignore").decode("ascii")
+        quoted_filename = quote(filename, safe="!#$&+-.^_`|~")
+
+        return {
+            "filename": simple_filename,
+            "filename*": f"UTF-8''{quoted_filename}",
+        }
+
+    return {"filename": filename}
+
+
 def download_bytes(
     data, *, filename, mimetype=None, as_attachment=True, content_length=None
 ):
@@ -147,25 +170,10 @@ def download_bytes(
     :return: The response object.
     """
     headers = Headers()
-
-    # Taken from Werkzeug's "send_file" helper, as we can't use it directly here.
-    try:
-        filename.encode("ascii")
-    except UnicodeEncodeError:
-        simple_filename = unicodedata.normalize("NFKD", filename)
-        simple_filename = simple_filename.encode("ascii", "ignore").decode("ascii")
-        quoted_filename = quote(filename, safe="!#$&+-.^_`|~")
-        filenames = {
-            "filename": simple_filename,
-            "filename*": f"UTF-8''{quoted_filename}",
-        }
-    else:
-        filenames = {"filename": filename}
-
     headers.set(
         "Content-Disposition",
         "attachment" if as_attachment else "inline",
-        **filenames,
+        **encode_filename(filename),
     )
 
     if content_length is None:
@@ -175,7 +183,7 @@ def download_bytes(
             content_length = data.getbuffer().nbytes
 
     if content_length is not None:
-        headers["Content-Length"] = content_length
+        headers.set("Content-Length", content_length)
 
     if mimetype is None:
         mimetype = guess_type(filename)[0] or const.MIMETYPE_BINARY

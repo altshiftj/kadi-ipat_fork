@@ -32,7 +32,6 @@ from kadi.lib.publication import get_publication_providers
 from kadi.lib.resources.tasks import start_publish_resource_task
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import update_roles
-from kadi.lib.storage.core import get_storages
 from kadi.lib.validation import validate_uuid
 from kadi.lib.web import flash_danger
 from kadi.lib.web import flash_info
@@ -498,10 +497,6 @@ def add_files(id, qparams):
             "upload_endpoint": url_for("api.new_upload", id=record.id),
             "file_type": file_upload_type,
             "current_file": current_file_data,
-            "storage_types": [
-                {"id": key, "title": storage.storage_name}
-                for key, storage in get_storages().items()
-            ],
         },
     )
 

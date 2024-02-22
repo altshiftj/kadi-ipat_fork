@@ -207,7 +207,9 @@ def get_oauth2_providers(user=None):
             continue
 
         if provider_name in provider_names:
-            warnings.warn(f"Provider '{provider_name}' is already registered.")
+            warnings.warn(
+                f"An OAuth2 provider '{provider_name}' is already registered."
+            )
             continue
 
         provider_names.add(provider_name)

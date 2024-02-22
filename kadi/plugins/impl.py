@@ -67,6 +67,7 @@ def kadi_get_content_security_policies():
         "default-src": "'self'",
         "base-uri": "'none'",
         "frame-ancestors": "'self'",
+        "frame-src": "'self'",
         "img-src": ["'self'", "data:"],
         "object-src": "'none'",
         "script-src": ["'self'", "'unsafe-eval'"],
@@ -96,5 +97,10 @@ def kadi_get_preview_templates(file):
 
 
 @hookimpl(tryfirst=True)
-def kadi_get_storages():
-    return LocalStorage(current_app.config["STORAGE_PATH"])
+def kadi_get_storage_providers():
+    storage_path = current_app.config["STORAGE_PATH"]
+
+    if storage_path is None:
+        return None
+
+    return LocalStorage(storage_path)

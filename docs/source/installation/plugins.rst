@@ -42,107 +42,243 @@ First-party plugins
 -------------------
 
 Currently, all first-party plugins are part of the main application package and are
-therefore available automatically after installing |kadi|.
+therefore available automatically after installing |kadi|. The following sections
+describe each plugin in more detail.
 
 Zenodo
 ~~~~~~
 
 The ``zenodo`` plugin allows users to connect their |kadi| account to a `Zenodo
-<https://zenodo.org>`__ account in order to upload records directly to the Zenodo
-repository. The following configuration values have to be specified when using this
-plugin:
+<https://zenodo.org>`__ account in order to upload records and collections directly to
+the Zenodo repository.
+
+A minimal plugin configuration may look like the following:
 
 .. code-block:: python3
 
     PLUGIN_CONFIG = {
         "zenodo": {
-            "client_id": "<zenodo_client_id>",         # Required
-            "client_secret": "<zenodo_client_secret>", # Required
-            "base_url": "https://sandbox.zenodo.org",  # Optional
+            "client_id": "<zenodo_client_id>",
+            "client_secret": "<zenodo_client_secret>",
         }
     }
 
-The ``client_id`` and ``client_secret`` can be obtained directly via Zenodo by
-navigating to *Applications > Developer Applications* in the account settings page.
-Besides setting some metadata that will be displayed to users of the particular instance
-of |kadi|, the following settings are necessary for the integration to work correctly:
+The following configuration values are supported by this plugin:
 
- * Redirect URIs: ``https://<base_url>/settings/services/authorize/zenodo``
- * Client type: ``Confidential``
+.. confval:: client_id
+    :noindex:
 
-The ``<base_url>`` in the redirect URI value is the base URL of the |kadi| instance to
-use, e.g. ``kadi4mat.example.edu``, not the URL of the configured Zenodo instance.
+    The client ID required to perform the OAuth2 authorization flow with Zenodo. It can
+    be obtained (together with the client secret) directly via Zenodo by navigating to
+    *Applications > Developer applications* in the account settings page and creating a
+    new application. Besides setting some general application metadata that will be
+    displayed to users of the particular instance of |kadi|, the following settings are
+    necessary for the integration to work correctly:
 
-The ``base_url`` in the plugin config on the other hand specifies the URL of the Zenodo
-instance to use, which defaults to ``"https://zenodo.org"``. For testing purposes, the
-`Zenodo sandbox <https://sandbox.zenodo.org>`__ can be used instead, as configured in
-the example above.
+     * **Redirect URIs**: ``https://<server_name>/settings/services/authorize/zenodo``
+     * **Client type**: ``Confidential``
+
+    The ``<server_name>`` of the redirect URL corresponds to the configured
+    :confval:`SERVER_NAME` of |kadi|.
+
+    Defaults to ``None``.
+
+.. confval:: client_secret
+    :noindex:
+
+    The client secret required to perform the OAuth2 authorization flow with Zenodo. See
+    the :confval:`client_id` configuration option on information on how to obtain it.
+
+    Defaults to ``None``.
+
+.. confval:: base_url
+    :noindex:
+
+    The URL of the Zenodo instance to use. For testing purposes, the `Zenodo sandbox
+    <https://sandbox.zenodo.org>`__ can be used instead by configuring
+    ``"https://sandbox.zenodo.org"``.
+
+    Defaults to ``"https://zenodo.org"``.
+
+.. _installation-plugins-s3:
+
+S3
+~~
+
+The ``s3`` plugin provides file storage using an S3-compatible object store such as
+`MinIO <https://min.io>`__ or `Amazon S3 <https://aws.amazon.com/s3>`__. For general
+information about using different storage providers in |kadi|, please also refer to the
+:ref:`storage configuration <installation-configuration-storage>`.
+
+A minimal plugin configuration may look like the following:
+
+.. code-block:: python3
+
+    PLUGIN_CONFIG = {
+        "s3": {
+            "endpoint_url": "https://s3.example.com",
+            "bucket_name": "kadi",
+            "access_key": "<s3_access_key>",
+            "secret_key": "<s3_secret_key>",
+        },
+    }
+
+The following configuration values are supported by this plugin:
+
+.. confval:: endpoint_url
+    :noindex:
+
+    The base URL of the object store.
+
+    Defaults to ``None``.
+
+.. confval:: bucket_name
+    :noindex:
+
+    The name of a bucket the storage provider operates in, e.g. ``"kadi"``.
+
+    Defaults to ``None``.
+
+.. confval:: access_key
+    :noindex:
+
+    The access key used for authentication. It is recommended to restrict access to the
+    bucket as configured via :confval:`bucket_name`. If not provided, the standard
+    configuration locations of the `Boto3
+    <https://boto3.amazonaws.com/v1/documentation/api/latest/index.html>`__ client
+    library will be checked for this value instead.
+
+    Defaults to ``None``.
+
+.. confval:: secret_key
+    :noindex:
+
+    The secret key used for authentication. If not provided, the standard configuration
+    locations of the `Boto3
+    <https://boto3.amazonaws.com/v1/documentation/api/latest/index.html>`__ client
+    library will be checked for this value instead.
+
+    Defaults to ``None``.
+
+.. confval:: region_name
+    :noindex:
+
+    The region name to use when accessing the object store. Only relevant for certain
+    object store implementations.
+
+    Defaults to ``None``.
+
+.. confval:: signature_version
+    :noindex:
+
+    The signature version to use for signing requests. Only relevant for certain object
+    store implementations.
+
+    Defaults to ``None``.
+
+.. confval:: use_presigned_urls
+    :noindex:
+
+    Whether to generate presigned URLs when downloading files. This allows direct file
+    downloads via the underlying object store, including support for range requests, but
+    requires the object store to be reachable externally.
+
+    Defaults to ``True``.
+
+.. confval:: presigned_url_expiration
+    :noindex:
+
+    The expiration time in seconds to use for all generated, presigned URLs if
+    :confval:`presigned_url_expiration` is ``True``.
+
+    Defaults to ``60``.
 
 TIB TS
 ~~~~~~
 
 The ``tib_ts`` plugin provides a search for term IRIs using the `TIB Terminology Service
-<https://terminology.tib.eu/ts>`__ in all places where term IRIs can be specified. The
-plugin works without any prior configuration, but supports configuring a custom API
-endpoint:
+<https://terminology.tib.eu/ts>`__ in all places where term IRIs can be specified.
 
-.. code-block:: python3
+The following configuration values are supported by this plugin:
 
-    PLUGIN_CONFIG = {
-        "tib_ts": {
-            "endpoint": "https://service.tib.eu/ts4tib/api/search", # Optional
-        }
-    }
+.. confval:: endpoint
+    :noindex:
 
-The ``endpoint`` corresponds to the term search API endpoint provided by the service and
-defaults to the value shown in the example above.
+    The term search API endpoint provided by the service.
+
+    Defaults to ``"https://service.tib.eu/ts4tib/api/search"``.
 
 InfluxDB
 ~~~~~~~~
 
-The ``influxdb`` plugin allows sysadmins to configure one or more `InfluxDB
-<https://www.influxdata.com/>`__ instances, which allows users to query them through the
-API of |kadi|. The following configuration values have to be specified when using this
-plugin:
+The ``influxdb`` plugin provides a proxy connection to one or more `InfluxDB
+<https://www.influxdata.com>`__ instances. Once set up, users will be able to configure
+their connection to a specific InfluxDB instance by providing a corresponding API token
+in their user preferences, which is stored encrypted in the database of |kadi|.
+Afterwards, the InfluxDB instance can be queried using the proxy endpoint
+``/api/influxdb/<name>/query?orgID=<orgID>`` of |kadi|, with the ``<name>`` replaced by
+the corresponding name of the configured InfluxDB instance and the ``<orgID>`` replaced
+by an organization ID within InfluxDB.
+
+A minimal plugin configuration may look like the following:
 
 .. code-block:: python3
 
     PLUGIN_CONFIG = {
         "influxdb": {
-            "<name>": {              # Required
-                "url": "<base_url>", # Required
-                "title": "<title>",  # Optional
-                "timeout": 10,       # Optional
-                "token": "<token>",  # Optional
-                "groups": [],        # Optional
+            "<name>": {
+                "url": "https://influxdb.example.com",
             }
         }
     }
 
-Each instance requires a unique ``name``, containing the instance-specific configuration
-as dictionary. The only required value within this dictionary is the ``url``, specifying
-the base URL (i.e. without ``/api/...``) of the InfluxDB instance to use.
+In contrast to other plugins, each InfluxDB instance has its own configuration and is
+itself specified via a unique :confval:`name`, mapping to the instance-specific
+configuration as dictionary.
 
-The ``title`` specifies how an InfluxDB instance to be configured by a user is displayed
-in the UI, which defaults to the configured ``name``.
+The following configuration values are supported by each instance:
 
-The ``timeout`` value specifies the maximum amount of seconds a proxied request to an
-InfluxDB instance can last before it is aborted. If not specified, a default timeout of
-``10`` seconds is used.
+.. confval:: url
+    :noindex:
 
-``token`` configures a global token for all users. If a user token already exists for a
-given instance, it is ignored and the global token is used instead.
+    The base URL (i.e. without ``/api/...``) of the InfluxDB instance to use.
 
-.. warning::
-    Be careful which scopes and buckets are accessible with the provided global token.
+    Defaults to ``None``.
 
-``groups`` allows specifying a single group ID or a list of group IDs within |kadi|,
-which restricts access to the InfluxDB instance to these groups. It is recommended to
-only specify groups that are manageable by the sysadmin.
+.. confval:: title
+    :noindex:
 
-Once set up, users will be able to configure their connection to an InfluxDB instance by
-providing a corresponding API token in their user preferences, which is stored encrypted
-in |kadi|. Afterwards, the InfluxDB instance can be queried using the proxy endpoint
-``/api/influxdb/<name>/query?orgID=<orgID>`` of |kadi|, with the ``<name>`` replaced
-by the corresponding identifier of the configured InfluxDB instance and the ``<orgID>``
-replaced by an organization ID within InfluxDB.
+    The title which will be displayed to users when configuring the InfluxDB instance
+    via the GUI of |kadi|.
+
+    Defaults to the :confval:`name` of the corresponding InfluxDB instance.
+
+.. confval:: timeout
+    :noindex:
+
+    The maximum amount of seconds a proxied request to the InfluxDB instance can last
+    before it is aborted.
+
+    Defaults to ``10``.
+
+.. confval:: token
+    :noindex:
+
+    A global token to use for all proxied requests to the InfluxDB instance. Takes
+    precendence over user tokens that have been configured previously.
+
+    Defaults to ``None``.
+
+    .. warning::
+        Be mindful about the scopes and buckets that are accessible with the provided
+        global token.
+
+.. confval:: groups
+    :noindex:
+
+    A single group ID or a list of group IDs within |kadi| to restrict proxied access to
+    the InfluxDB instance to. It is highly recommended to only specify trusted groups
+    which are manageable by the sysadmin. Can be useful in combination with a global
+    :confval:`token`.
+
+    Defaults to ``None``.

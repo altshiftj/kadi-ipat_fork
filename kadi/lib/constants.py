@@ -324,7 +324,7 @@ SESSION_KEY_NEXT_URL = "next_url"
 SESSION_KEY_OIDC_DATA = "oidc_data"
 
 
-# Type values for all built-in storage providers.
+# Storage type of the built-in local storage provider.
 STORAGE_TYPE_LOCAL = "local"
 
 

@@ -21,12 +21,17 @@ application flow, which will invoke all corresponding implementations of that ho
 In order for the main application to find a plugin, the plugin has to register itself
 using the ``kadi_plugins`` entry point, as also done for all first-party plugins in
 ``pyproject.toml``. Each plugin needs to specify a unique name and the module that
-contains all hook implementations, according to the plugin's corresponding
+contains all hook implementations, according to the plugin's corresponding build system
 configuration:
 
 .. tab:: pyproject.toml
 
     .. code-block:: toml
+
+        [project]
+        dependencies = [
+            "kadi>=X,<Y",
+        ]
 
         [project.entry-points.kadi_plugins]
         example = "kadi_plugin_example.plugin"
@@ -34,6 +39,10 @@ configuration:
 .. tab:: setup.cfg
 
     .. code-block:: ini
+
+        [options]
+        install_requires =
+            kadi>=X,<Y
 
         [options.entry_points]
         kadi_plugins =
@@ -46,7 +55,9 @@ configuration:
         from setuptools import setup
 
         setup(
-            # ...,
+            install_requires=[
+                "kadi>=X,<Y",
+            ],
             entry_points={
                 "kadi_plugins": [
                     "example=kadi_plugin_example.plugin",

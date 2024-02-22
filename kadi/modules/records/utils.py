@@ -400,8 +400,10 @@ def get_user_quota(user=None):
     """Get the total size (quota) of a user's files and uploads.
 
     All active files as well as active and processing uploads are taken into account.
-    Uploads that replace files are only added to the total if their (maximum) size is
-    larger than the file they are replacing.
+    Uploads that replace files are only considered if their size is larger than the file
+    they are replacing, in which case the size difference between the upload and the
+    replaced file is added to the total. Note that if multiple uploads replace the same
+    file, their combined size is taken instead.
 
     :param user: (optional) The user to calculate the quota for. Defaults to the current
         user.
@@ -428,13 +430,12 @@ def get_user_quota(user=None):
         .scalar()
     ) or 0
 
-    # For all active and processing uploads that replace a file, retrieve the maximum
-    # upload size per replaced file (taking into account the case of multiple uploads
-    # for a single file) and check if its larger than the size of the replaced file. If
-    # so, we add the difference to the total.
+    # For all active and processing uploads that replace a file, retrieve the combined
+    # upload size per replaced file and add the difference to the total if its larger
+    # than the size of the replaced file.
     for upload in (
         uploads_query.filter(Upload.file_id.is_not(None))
-        .with_entities(Upload.file_id, db.func.max(Upload.size).label("max_size"))
+        .with_entities(Upload.file_id, db.func.sum(Upload.size).label("total_size"))
         .group_by(Upload.file_id)
     ):
         file = (
@@ -442,9 +443,7 @@ def get_user_quota(user=None):
             .with_entities(File.size)
             .first()
         )
-
-        if upload.max_size > file.size:
-            total_size += upload.max_size - file.size
+        total_size += max(upload.total_size - file.size, 0)
 
     return total_size
 

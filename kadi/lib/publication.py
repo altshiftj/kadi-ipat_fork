@@ -82,7 +82,9 @@ def get_publication_providers(resource, user=None):
             continue
 
         if provider_name in provider_names:
-            warnings.warn(f"Provider '{provider_name}' is already registered.")
+            warnings.warn(
+                f"A publication provider '{provider_name}' is already registered."
+            )
             continue
 
         provider_names.add(provider_name)

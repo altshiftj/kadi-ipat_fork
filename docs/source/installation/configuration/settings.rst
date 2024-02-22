@@ -5,8 +5,8 @@
 Settings
 ========
 
-This section explains all configuration not related to authentication. This includes the
-configuration of all dependencies that |kadi| relies on, as well as other
+This section explains all configuration not related to authentication or storage. This
+includes the configuration of all dependencies that |kadi| relies on, as well as other
 system-relevant and miscellaneous configuration.
 
 System
@@ -44,6 +44,30 @@ System
     .. warning::
         Note that changing the secret key will invalidate all encrypted values
         previously stored in the database as well as all signed cookies.
+
+.. confval:: MISC_UPLOADS_PATH
+
+    An absolute local file path in which all miscellaneous uploads are stored in, such
+    as profile or group images, e.g. ``"/opt/kadi/uploads"``.
+
+    Note that the corresponding directory structure will be created automatically by the
+    application. If you want to create it beforehand, make sure the permissions of at
+    least the uploads directory are set up according to the user and group under which
+    the application is running, e.g.:
+
+    .. code-block:: bash
+
+        sudo chown kadi:www-data /opt/kadi/uploads
+        sudo chmod 750 /opt/kadi/uploads
+
+    Defaults to ``None``.
+
+    .. note::
+        Note that changing this value **after** performing a production setup requires
+        some changes to the generated Apache configuration file as well. Namely, the
+        corresponding ``XSendFilePath`` directive needs to be adapted according to the
+        new path. Please also refer back to the :ref:`manual installation
+        <installation-production-manual-apache>` instructions.
 
 .. confval:: PROXY_FIX_ENABLE
 
@@ -147,64 +171,6 @@ Dependencies
     :confval:`RATELIMIT_STORAGE_URI`.
 
     Defaults to ``"redis://localhost:6379/0"``.
-
-Files
------
-
-.. confval:: STORAGE_PATH
-
-    An absolute local file path in which all local files and uploads of records are
-    stored in, e.g. ``"/opt/kadi/storage"``.
-
-    Note that the corresponding directory structure will be created automatically by the
-    application. If you want to create it beforehand, make sure the permissions of at
-    least the storage directory are set up according to the user and group under which
-    the application is running, e.g.:
-
-    .. code-block:: bash
-
-        sudo chown kadi:www-data /opt/kadi/storage
-        sudo chmod 750 /opt/kadi/storage
-
-    Defaults to ``None``.
-
-    .. note::
-        Note that changing this value **after** performing a production setup requires
-        some changes to the generated Apache configuration file as well. Namely, the
-        corresponding ``XSendFilePath`` directive needs to be adapted according to the
-        new path. Please also refer back to the :ref:`manual installation
-        <installation-production-manual-apache>` instructions.
-
-.. confval:: MISC_UPLOADS_PATH
-
-    An absolute local file path in which all miscellaneous uploads are stored in, such
-    as profile or group images, e.g. ``"/opt/kadi/uploads"``.
-
-    Note that the corresponding directory structure will be created automatically by the
-    application. If you want to create it beforehand, make sure the permissions of at
-    least the uploads directory are set up according to the user and group under which
-    the application is running, e.g.:
-
-    .. code-block:: bash
-
-        sudo chown kadi:www-data /opt/kadi/uploads
-        sudo chmod 750 /opt/kadi/uploads
-
-    Defaults to ``None``.
-
-    .. note::
-        Note that changing this value **after** performing a production setup requires
-        some changes to the generated Apache configuration file as well. Namely, the
-        corresponding ``XSendFilePath`` directive needs to be adapted according to the
-        new path. Please also refer back to the :ref:`manual installation
-        <installation-production-manual-apache>` instructions.
-
-.. confval:: UPLOAD_USER_QUOTA
-
-    The maximum total size of a user's files and uploads. Setting this configuration
-    value to ``None`` will remove the size limit altogether.
-
-    Defaults to ``10_000_000_000`` (10 GB).
 
 Emails
 ------

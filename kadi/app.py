@@ -162,7 +162,6 @@ def create_app(environment=None, config=None):
 
 CONFIG_REQUIRED = [
     "SQLALCHEMY_DATABASE_URI",
-    "STORAGE_PATH",
     "MISC_UPLOADS_PATH",
     "SERVER_NAME",
     "SECRET_KEY",
@@ -225,7 +224,7 @@ def _init_config(app, config):
             app.config[new_key] = app.config[old_key]
 
     # If not testing, verify that the most important config values that don't have
-    # sensible defaults have at least been set.
+    # usable defaults and are not checked elsewhere already have at least been set.
     if not app.testing:
         for key in CONFIG_REQUIRED:
             if not app.config[key]:
@@ -408,23 +407,31 @@ def _register_capabilities(app):
         if capability not in capabilities:
             capabilities.append(capability)
         else:
-            warnings.warn(f"Capability '{capability}' is already registered.")
+            warnings.warn(f"A capability '{capability}' is already registered.")
 
     app.config["CAPABILITIES"] = capabilities
 
 
-def _register_storages(app):
-    storages = {}
+def _init_storage_providers(app):
+    storage_providers = {}
 
-    for storage in flatten_list(run_hook("kadi_get_storages")):
-        storage_type = storage.storage_type
+    for storage_provider in flatten_list(run_hook("kadi_get_storage_providers")):
+        storage_type = storage_provider.storage_type
 
-        if storage_type not in storages:
-            storages[storage_type] = storage
+        if storage_type not in storage_providers:
+            storage_providers[storage_type] = storage_provider
         else:
-            warnings.warn(f"Storage of type '{storage_type}' is already registered.")
+            warnings.warn(f"A storage of type '{storage_type}' is already registered.")
 
-    app.config["STORAGES"] = storages
+    app.config["STORAGE_PROVIDERS"] = storage_providers
+
+    # Check if the configured storage provider type is valid.
+    configured_provider = app.config["STORAGE_PROVIDER"]
+
+    if configured_provider not in storage_providers:
+        raise KadiConfigurationError(
+            f"No storage provider found for storage type '{configured_provider}'."
+        )
 
 
 def _check_database(app):
@@ -446,7 +453,7 @@ def _init_app(app):
     # Perform all remaining initializations.
     with app.app_context():
         _register_capabilities(app)
-        _register_storages(app)
+        _init_storage_providers(app)
 
         run_hook("kadi_register_oauth2_providers", registry=oauth_registry)
 

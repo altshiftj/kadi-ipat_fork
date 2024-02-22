@@ -4,8 +4,8 @@ Backing up the application
 ==========================
 
 Aside from backing up the installed application itself, or at least all of the important
-configuration files, it is important to regularly create backups of the database and
-locally stored files in production environments. The following sections highlight some
+configuration files, it is important to regularly create backups of the database and the
+persisted file data in production environments. The following sections highlight some
 useful tools and the relevant configuration values of |kadi| in order to get started.
 
 .. warning::
@@ -87,7 +87,13 @@ created, which can be deleted manually by using:
 File backups
 ------------
 
-In order to backup the actual files, namely all locally stored record files as well as
+.. note::
+    This section focuses on the built-in local storage provider configured via the
+    :confval:`STORAGE_PATH` configuration option (see also the complete :ref:`storage
+    configuration <installation-configuration-storage>`). However, note that different
+    storage providers most likely require different backup and restore strategies.
+
+In order to backup all locally stored file data, namely all record files as well as
 miscellaneous uploads, such as profile or group images, the contents stored in the paths
 specified by the :confval:`STORAGE_PATH` and :confval:`MISC_UPLOADS_PATH` configuration
 values of |kadi| are relevant.
@@ -109,16 +115,16 @@ The same process can be repeated for the configured :confval:`MISC_UPLOADS_PATH`
 usually corresponds to ``/opt/kadi/uploads``.
 
 Additionally, in order to verify that there are no inconsistencies between the file
-information stored in the database and the actual data stored in
-:confval:`STORAGE_PATH`, the following command may be used:
+information stored in the database and the actual data stored by the corresponding
+storage provider(s), the following command may be used:
 
 .. code-block:: bash
 
     sudo su - kadi   # Switch to the kadi user
     kadi files check # Check for any file inconsistencies
 
-Note that running it might take a while to complete, depending on the amount of stored
-data.
+Note that running this command might take a while to complete, depending on the amount
+of stored data.
 
 (Optional) Redis backups
 ------------------------

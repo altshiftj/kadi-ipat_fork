@@ -13,8 +13,6 @@
 # limitations under the License.
 import hashlib
 import json
-from abc import ABC
-from abc import abstractmethod
 
 import magic
 from defusedxml.ElementTree import parse
@@ -22,12 +20,13 @@ from flask import current_app
 
 import kadi.lib.constants as const
 from kadi.lib.exceptions import KadiChecksumMismatchError
+from kadi.lib.exceptions import KadiConfigurationError
 from kadi.lib.exceptions import KadiFilesizeExceededError
 from kadi.lib.exceptions import KadiFilesizeMismatchError
 from kadi.lib.format import filesize
 
 
-class BaseStorage(ABC):
+class BaseStorage:
     """Base class for all storage providers.
 
     Note that storage providers operate on file identifiers, which are used to uniquely
@@ -161,7 +160,6 @@ class BaseStorage(ABC):
                 f" {actual_checksum})."
             )
 
-    @abstractmethod
     def exists(self, identifier):
         """Check if a file exists.
 
@@ -170,7 +168,6 @@ class BaseStorage(ABC):
         """
         raise NotImplementedError
 
-    @abstractmethod
     def get_size(self, identifier):
         """Get the size of a file.
 
@@ -179,16 +176,14 @@ class BaseStorage(ABC):
         """
         raise NotImplementedError
 
-    @abstractmethod
     def get_mimetype(self, identifier):
-        """Get the MIME type of a file.
+        """Get the MIME type of a file based on its content.
 
         :param identifier: The identifier of the file.
-        :return: The MIME type of the file, based on its content.
+        :return: The MIME type of the file.
         """
         raise NotImplementedError
 
-    @abstractmethod
     def open(self, identifier, mode="rb", encoding=None):
         """Open a file for reading or writing.
 
@@ -203,7 +198,6 @@ class BaseStorage(ABC):
         """
         raise NotImplementedError
 
-    @abstractmethod
     def save(self, identifier, stream, max_size=None):
         """Save the contents of a binary stream in a file.
 
@@ -217,7 +211,6 @@ class BaseStorage(ABC):
         """
         raise NotImplementedError
 
-    @abstractmethod
     def move(self, src_identifier, dst_identifier):
         """Move a file to another location.
 
@@ -226,7 +219,6 @@ class BaseStorage(ABC):
         """
         raise NotImplementedError
 
-    @abstractmethod
     def delete(self, identifier):
         """Delete a file if it exists.
 
@@ -234,7 +226,6 @@ class BaseStorage(ABC):
         """
         raise NotImplementedError
 
-    @abstractmethod
     def merge(self, identifier, identifier_list):
         """Create a single file from a list of files.
 
@@ -244,7 +235,6 @@ class BaseStorage(ABC):
         """
         raise NotImplementedError
 
-    @abstractmethod
     def download(self, identifier, *, filename, mimetype, as_attachment=True):
         """Send a file to a client.
 
@@ -259,18 +249,45 @@ class BaseStorage(ABC):
         raise NotImplementedError
 
 
-def get_storages():
-    """Get all registered storages.
+class NullStorage(BaseStorage):
+    """Fallback storage provider used as placeholder for invalid storage types.
 
-    :return: The storages.
+    Raises a :class:`.KadiConfigurationError` for all storage provider methods.
     """
-    return current_app.config["STORAGES"]
+
+    # pylint: disable=abstract-method
+
+    def __init__(self, storage_type):
+        super().__init__(storage_type)
+
+    def __getattribute__(self, attr):
+        if attr not in {
+            "_storage_type",
+            "storage_type",
+            "_storage_name",
+            "storage_name",
+        }:
+            raise KadiConfigurationError(
+                "No storage provider has been configured for storage type"
+                f" '{self.storage_type}'."
+            )
+
+        return super().__getattribute__(attr)
 
 
-def get_storage(storage_type):
-    """Get a registered storage for a given storage type.
+def get_storage_provider(storage_type, use_fallback=True):
+    """Get a configured storage provider for a given storage type.
 
     :param storage_type: The storage type.
-    :return: The storage or ``None`` if no storage could be found.
+    :param use_fallback: (optional) Whether to return a fallback storage provider if no
+        suitable storage provider could be found.
+    :return: The storage provider or an instance of :class:`.NullStorage` if no suitable
+        storage provider could be found and ``use_fallback`` is ``True``, ``None``
+        otherwise.
     """
-    return current_app.config["STORAGES"].get(storage_type)
+    storage_provider = current_app.config["STORAGE_PROVIDERS"].get(storage_type)
+
+    if storage_provider is None and use_fallback:
+        return NullStorage(storage_type)
+
+    return storage_provider

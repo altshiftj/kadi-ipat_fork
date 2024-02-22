@@ -54,8 +54,9 @@ def get_sys_config(key, use_fallback=True):
     :param key: The key of the config item.
     :param use_fallback: (optional) Whether the application's configuration should be
         used as a fallback if no matching key could be found in the database.
-    :return: The value of the config item or :data:`kadi.lib.config.core.MISSING` if no
-        matching item could be found.
+    :return: The value of the config item or a fallback value if no matching item could
+        be found and ``use_fallback`` is ``True``, :data:`kadi.lib.config.core.MISSING`
+        otherwise.
     """
     config_item = ConfigItem.query.filter(
         ConfigItem.key == key, ConfigItem.user_id.is_(None)

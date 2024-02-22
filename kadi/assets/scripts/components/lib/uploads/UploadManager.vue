@@ -15,19 +15,7 @@
 <template>
   <div>
     <confirm-dialog ref="dialog"></confirm-dialog>
-    <div class="form-row align-items-center mb-2">
-      <div class="col-lg-8 mb-2 mb-lg-0">
-        <slot></slot>
-      </div>
-      <div class="col-lg-4 d-flex align-items-center mb-2 mb-lg-0">
-        <span class="text-muted flex-shrink-0 mr-2">{{ $t('Storage type') }}:</span>
-        <select class="custom-select custom-select-sm" v-model="selectedStorage">
-          <option v-for="storageType in storageTypes" :value="storageType.id" :key="storageType.id">
-            {{ storageType.title }}
-          </option>
-        </select>
-      </div>
-    </div>
+    <slot></slot>
     <upload-dropzone @add-file="addFile"></upload-dropzone>
     <input type="file" class="input" @change="resumeFileInputChange" ref="resumeFileInput">
     <div class="card bg-light mt-4 mb-3" v-if="uploads.length > 0">
@@ -167,7 +155,6 @@ export default {
   },
   data() {
     return {
-      selectedStorage: 'local',
       uploads: [],
       uploadQueue: [],
       uploadProvider: null,
@@ -180,7 +167,6 @@ export default {
   props: {
     newUploadEndpoint: String,
     getUploadsEndpoint: String,
-    storageTypes: Array,
     perPage: {
       type: Number,
       default: 5,
@@ -224,7 +210,7 @@ export default {
     },
 
     addFile(file) {
-      const upload = new Upload(file.name, file.size, this.selectedStorage, file);
+      const upload = new Upload(file.name, file.size, file);
 
       this.uploadQueue.push(upload);
       this.uploads.push(upload);

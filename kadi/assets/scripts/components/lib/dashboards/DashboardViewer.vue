@@ -312,7 +312,7 @@ export default {
       }
 
       const file = new File([JSON.stringify(this.activeDashboard, null, 2)], `${this.activeDashboard.name}.json`);
-      const upload = new Upload(file.name, file.size, 'local', file);
+      const upload = new Upload(file.name, file.size, file);
 
       this.uploadProvider.upload(upload);
     },

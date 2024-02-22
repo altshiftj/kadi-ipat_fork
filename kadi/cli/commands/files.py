@@ -25,8 +25,9 @@ from kadi.cli.utils import echo
 from kadi.cli.utils import echo_danger
 from kadi.cli.utils import echo_success
 from kadi.cli.utils import echo_warning
+from kadi.ext.db import db
 from kadi.lib.exceptions import KadiFilesizeMismatchError
-from kadi.lib.storage.core import get_storage
+from kadi.lib.storage.core import get_storage_provider
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
 from kadi.modules.records.files import remove_file
@@ -42,43 +43,6 @@ def files():
     """Utility commands for file management."""
 
 
-def _remove_path(path):
-    if os.path.isdir(path):
-        shutil.rmtree(path)
-    else:
-        os.remove(path)
-
-
-@files.command()
-@click.option("--i-am-sure", is_flag=True)
-@check_env
-def clean(i_am_sure):
-    """Remove all files in the configured local storage and upload paths.
-
-    This command will delete all data stored in the local paths specified via the
-    STORAGE_PATH and MISC_UPLOADS_PATH configuration values.
-
-    Should only be run while the application and Celery are not running.
-    """
-    storage_path = current_app.config["STORAGE_PATH"]
-    misc_uploads_path = current_app.config["MISC_UPLOADS_PATH"]
-
-    if not i_am_sure:
-        echo_warning(
-            f"This will remove all data in '{storage_path}' and '{misc_uploads_path}'."
-            " If you are sure you want to do this, use the flag --i-am-sure."
-        )
-        sys.exit(1)
-
-    for item in os.listdir(storage_path):
-        _remove_path(os.path.join(storage_path, item))
-
-    for item in os.listdir(misc_uploads_path):
-        _remove_path(os.path.join(misc_uploads_path, item))
-
-    echo_success("Storage cleaned successfully.")
-
-
 @files.command()
 def check():
     """Check all files stored in the database for inconsistencies.
@@ -92,10 +56,10 @@ def check():
     files_query = File.query.with_entities(
         File.id, File.size, File.storage_type, File.state
     )
-    echo(f"Checking {files_query.count()} files in database...")
+    echo(f"Checking {files_query.count()} files...")
 
     for file in files_query.order_by(File.last_modified.desc()):
-        storage = get_storage(file.storage_type)
+        storage = get_storage_provider(file.storage_type)
 
         # For active files, we check if they exist and if at least their size matches.
         if file.state == FileState.ACTIVE:
@@ -139,7 +103,7 @@ def check():
     uploads_query = Upload.query.with_entities(
         Upload.id, Upload.storage_type, Upload.state
     )
-    echo(f"Checking {uploads_query.count()} uploads in database...")
+    echo(f"Checking {uploads_query.count()} uploads...")
 
     for upload in uploads_query.order_by(Upload.last_modified.desc()):
         # Active uploads will either be handled once they are finished or by the
@@ -189,3 +153,119 @@ def check():
                     remove_upload(item)
 
             echo_success("Inconsistencies resolved successfully.")
+
+
+@files.command()
+@click.argument("storage_type")
+@click.option("--i-am-sure", is_flag=True)
+def migrate(storage_type, i_am_sure):
+    """Migrate all file and upload data to a storage provider of the specified type.
+
+    Must only be run while the application and Celery are not running.
+    """
+    dst_storage = get_storage_provider(storage_type, use_fallback=False)
+
+    if dst_storage is None:
+        echo_danger(
+            "No storage provider has been configured for storage type"
+            f" '{storage_type}'."
+        )
+        sys.exit(1)
+
+    if not i_am_sure:
+        echo_warning(
+            "This will migrate all data to the storage provider with storage type"
+            f" '{storage_type}'. If you are sure you want to do this, use the flag"
+            " --i-am-sure."
+        )
+        sys.exit(1)
+
+    def _migrate_data(storage_from, storage_to, identifier):
+        if storage_from.exists(identifier):
+            with storage_from.open(identifier) as f:
+                storage_to.save(identifier, f)
+
+    # Migrate all files.
+    echo(f"Migrating {File.query.count()} files...")
+
+    for file in File.query.order_by(File.last_modified):
+        if file.storage_type == storage_type:
+            continue
+
+        src_storage = file.storage
+        _migrate_data(src_storage, dst_storage, file.identifier)
+
+        file.storage_type = storage_type
+        db.session.commit()
+
+        # Only delete the data in the source storage once the migration of the file data
+        # has been completed.
+        src_storage.delete(file.identifier)
+
+    # Migrate all uploads.
+    echo(f"Migrating {Upload.query.count()} uploads...")
+
+    for upload in Upload.query.order_by(Upload.last_modified):
+        if upload.storage_type == storage_type:
+            continue
+
+        src_storage = upload.storage
+        _migrate_data(src_storage, dst_storage, upload.identifier)
+
+        for chunk in upload.chunks:
+            _migrate_data(src_storage, dst_storage, chunk.identifier)
+
+        upload.storage_type = storage_type
+        db.session.commit()
+
+        # Only delete the data in the source storage once the migration of the upload
+        # and chunk data has been completed.
+        src_storage.delete(upload.identifier)
+
+        for chunk in upload.chunks:
+            src_storage.delete(chunk.identifier)
+
+    echo_success("Data migrated successfully.")
+
+
+@files.command()
+@click.option("--i-am-sure", is_flag=True)
+@check_env
+def clean(i_am_sure):
+    """Remove all data in the configured local storage and upload paths.
+
+    This command will delete all data stored in the local paths specified via the
+    STORAGE_PATH (if configured) and MISC_UPLOADS_PATH configuration values.
+
+    Must only be run while the application and Celery are not running.
+    """
+    storage_path = current_app.config["STORAGE_PATH"]
+    misc_uploads_path = current_app.config["MISC_UPLOADS_PATH"]
+
+    if not i_am_sure:
+        msg = "This will remove all data in"
+
+        if storage_path:
+            msg += f" '{storage_path}' and '{misc_uploads_path}'."
+        else:
+            msg += f" '{misc_uploads_path}'."
+
+        msg += " If you are sure you want to do this, use the flag --i-am-sure."
+
+        echo_warning(msg)
+        sys.exit(1)
+
+    def _remove_path(path):
+        if os.path.isdir(path):
+            shutil.rmtree(path)
+        else:
+            os.remove(path)
+
+    if storage_path:
+        for item in os.listdir(storage_path):
+            _remove_path(os.path.join(storage_path, item))
+
+    for item in os.listdir(misc_uploads_path):
+        _remove_path(os.path.join(misc_uploads_path, item))
+
+    echo_success("Data cleaned successfully.")
