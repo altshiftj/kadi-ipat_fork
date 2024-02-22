@@ -22,7 +22,7 @@
                           width="400px"
                           v-if="index === 0">
             <template #toggle>
-              <i class="fa-regular fa-circle-question"></i> {{ $t('Help') }}
+              <i class="help-icon fa-regular fa-circle-question"></i> {{ $t('Help') }}
             </template>
             <template #content>
               <!-- eslint-disable-next-line max-len -->
@@ -149,6 +149,16 @@
     </div>
   </div>
 </template>
+
+<style scoped lang="scss">
+.help-icon {
+  display: inline;
+
+  @media (min-width: 1200px) and (max-width: 1400px) {
+    display: none;
+  }
+}
+</style>
 
 <script>
 export default {
