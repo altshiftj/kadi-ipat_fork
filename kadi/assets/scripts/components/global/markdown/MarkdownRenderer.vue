@@ -99,9 +99,11 @@ export default {
 
         token.attrSet('src', srcPath);
       }
+
       token.attrSet('style', 'max-width: 33%');
 
-      return imageRenderer(tokens, idx, options, env, self);
+      const result = imageRenderer(tokens, idx, options, env, self);
+      return `<a href="${src}" target="_blank" rel="noopener noreferrer">${result}</a>`;
     };
 
     this.render();
