@@ -34,8 +34,7 @@
                   v-if="hasNestedType">
             <i class="fa-regular fa-lg fa-square-plus"></i>
           </button>
-          <clipboard-button class="btn btn-light" :content="JSON.stringify(extras, null, 2)" :show-tooltip="false">
-          </clipboard-button>
+          <clipboard-button class="btn btn-light" :content="serializedExtras" :show-tooltip="false"></clipboard-button>
           <button type="button"
                   class="btn btn-light"
                   @click="hideNullValues_ = !hideNullValues_"
@@ -176,6 +175,7 @@
 <style lang="scss" scoped>
 .extra {
   margin-right: -1px;
+  min-width: 150px;
 
   &.nested {
     border-bottom-right-radius: 0;
@@ -192,7 +192,8 @@
 export default {
   data() {
     return {
-      extras_: kadi.utils.deepClone(this.extras),
+      extras_: this.extras,
+      serializedExtras: '',
       hasNullValues: false,
       hideNullValues_: this.hideNullValues,
       validationKeys: {
@@ -344,6 +345,9 @@ export default {
   },
   created() {
     if (!this.nestedType) {
+      // Only perform a deep copy on the top component level.
+      this.extras_ = kadi.utils.deepClone(this.extras);
+
       this.visitExtras(this.extras_, (extra) => {
         extra.id = kadi.utils.randomAlnum();
         extra.isNull = this.isNull(extra);
@@ -356,6 +360,8 @@ export default {
         this.$set(extra, 'isCollapsed', false);
       });
     }
+
+    this.serializedExtras = JSON.stringify(this.extras, null, 2);
   },
 };
 </script>

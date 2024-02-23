@@ -334,6 +334,7 @@
 .extras {
   border-color: #d4d4d4;
   margin-right: -1px;
+  min-width: 250px;
 
   &.even {
     background-color: #f2f2f2;
