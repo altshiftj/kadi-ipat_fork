@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kadi"
-version = "0.45.3"
+version = "0.46.0"
 description = "Karlsruhe Data Infrastructure for Materials Science"
 authors = [{name = "Karlsruhe Institute of Technology"}]
 readme = "README.md"
