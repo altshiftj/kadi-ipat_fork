@@ -15,7 +15,8 @@
 <template>
   <div>
     <div ref="container">
-      <confirm-dialog ref="dialog"></confirm-dialog>
+      <confirm-dialog ref="confirmDialog"></confirm-dialog>
+      <confirm-dialog :accept-text="$t('Insert')" :cancel-text="$t('Cancel')" ref="textDialog"></confirm-dialog>
       <div class="card toolbar" ref="toolbar">
         <div class="card-body px-1 py-0">
           <button type="button"
@@ -37,6 +38,12 @@
             <i class="fa-solid fa-eye-dropper"></i>
           </button>
           <button type="button"
+                  :title="$t('Text')"
+                  :class="toolbarBtnClasses + enabledToolClasses('text')"
+                  @click="tool = 'text'">
+            <i class="fa-solid fa-font"></i>
+          </button>
+          <button type="button"
                   :title="$t('Move canvas')"
                   :class="toolbarBtnClasses + enabledToolClasses('move')"
                   @click="tool = 'move'">
@@ -54,15 +61,13 @@
           <span class="color-picker" :title="$t('Color')" :style="{backgroundColor: color}" @click="pickColor">
           </span>
           <input class="color-input" type="color" v-model="color" ref="colorInput">
-          <span class="d-inline-block mr-2">
-            <input type="range"
-                   class="stroke-width-input"
-                   min="1"
-                   max="31"
-                   step="2"
-                   :title="$t('Stroke width')"
-                   v-model.number="strokeWidth">
-            <span class="stroke-width-display-container">
+          <span class="d-inline-block mr-2" :title="$t('Text size')" v-if="tool === 'text'">
+            <input type="range" class="range-input" min="16" max="50" step="2" v-model.number="textSize">
+            <strong class="range-input-display-container">{{ textSize }}px</strong>
+          </span>
+          <span class="d-inline-block mr-2" :title="$t('Stroke width')" v-else>
+            <input type="range" class="range-input" min="1" max="31" step="2" v-model.number="strokeWidth">
+            <span class="range-input-display-container">
               <span class="stroke-width-display" :style="{'width': strokeWidth + 'px', 'height': strokeWidth + 'px'}">
               </span>
             </span>
@@ -96,7 +101,7 @@
                 ref="canvas">
         </canvas>
       </div>
-      <svg class="d-none" :height="strokeWidth + 2" :width="strokeWidth + 2" ref="cursor">
+      <svg class="d-none" :height="strokeWidth + 2" :width="strokeWidth + 2" ref="colorCursor">
         <circle stroke="black"
                 stroke-width="1px"
                 :cx="(strokeWidth / 2) + 1"
@@ -104,6 +109,11 @@
                 :r="strokeWidth / 2"
                 :fill="tool === 'pen' ? color : 'white'">
         </circle>
+      </svg>
+      <svg class="d-none" :height="fontSize" width="7" ref="textCursor">
+        <line stroke="black" stroke-width="1px" x1="3" y1="0" x2="3" :y2="fontSize"></line>
+        <line stroke="black" stroke-width="3px" x1="0" y1="0" x2="6" y2="0"></line>
+        <line stroke="black" stroke-width="3px" x1="0" :y1="fontSize" x2="6" :y2="fontSize"></line>
       </svg>
     </div>
     <slot :canvas="memCanvas"></slot>
@@ -135,6 +145,22 @@
   width: 25px;
 }
 
+.range-input {
+  vertical-align: middle;
+  width: 150px;
+}
+
+.range-input-display-container {
+  align-items: center;
+  display: inline-flex;
+  height: 30px;
+  justify-content: center;
+  margin-left: 10px;
+  margin-right: 15px;
+  vertical-align: middle;
+  width: 30px;
+}
+
 .size-input {
   display: inline;
   margin-left: 5px;
@@ -147,22 +173,6 @@
   border-radius: 50%;
   display: inline-block;
   vertical-align: middle;
-}
-
-.stroke-width-display-container {
-  align-items: center;
-  display: inline-flex;
-  height: 30px;
-  justify-content: center;
-  margin-left: 10px;
-  margin-right: 15px;
-  vertical-align: middle;
-  width: 30px;
-}
-
-.stroke-width-input {
-  vertical-align: middle;
-  width: 150px;
 }
 
 .toolbar {
@@ -193,6 +203,8 @@ export default {
       tool: 'pen',
       color: '#000000',
       strokeWidth: 3,
+      textSize: 20,
+      fontSize: 20,
       points: [],
       drawing: false,
       unsavedChanges_: false,
@@ -239,6 +251,10 @@ export default {
     strokeWidth() {
       this.updateCursor();
     },
+    textSize() {
+      this.updateTextSize();
+      this.updateCursor();
+    },
     width() {
       if (this.width < 1 || window.isNaN(this.width)) {
         this.width = 1;
@@ -255,72 +271,8 @@ export default {
     },
   },
   methods: {
-    resetView() {
-      this.originX = -Math.round(Math.max(this.canvas.width - this.memCanvas.width, 0) / 2);
-      this.originY = -Math.round(Math.max(this.canvas.height - this.memCanvas.height, 0) / 2);
-      this.redrawVisibleCanvas();
-    },
-
-    toggleFullscreen() {
-      kadi.utils.toggleFullscreen(this.$refs.container);
-    },
-
-    async resetCanvas() {
-      const input = await this.$refs.dialog.open($t('Are you sure you want to reset the canvas?'));
-
-      if (!input.status) {
-        return;
-      }
-
-      this.clearCanvas(true);
-      this.unsavedChanges_ = false;
-    },
-
-    pickColor() {
-      this.$refs.colorInput.click();
-    },
-
-    updateCanvasSize() {
-      const imageData = this.memCtx.getImageData(0, 0, this.memCanvas.width, this.memCanvas.height);
-      this.memCanvas.width = this.width;
-      this.memCanvas.height = this.height;
-
-      this.memCtx.fillStyle = 'white';
-      this.memCtx.fillRect(0, 0, this.width, this.height);
-      this.memCtx.putImageData(imageData, 0, 0);
-
-      this.redrawVisibleCanvas();
-      this.unsavedChanges_ = true;
-    },
-
     enabledToolClasses(tool) {
       return this.tool === tool ? ' border-active' : '';
-    },
-
-    updateCoordinates(x, y) {
-      this.prevX = this.currX;
-      this.prevY = this.currY;
-      this.currX = x - this.canvas.getBoundingClientRect().left;
-      this.currY = y - this.canvas.getBoundingClientRect().top;
-    },
-
-    updateCursor() {
-      this.$nextTick(() => {
-        let cursor = 'default';
-        if (this.tool === 'pen' || this.tool === 'eraser') {
-          const data = window.btoa(new XMLSerializer().serializeToString(this.$refs.cursor));
-          cursor = `url("data:image/svg+xml;base64,${data}") ${this.strokeWidth / 2} ${this.strokeWidth / 2}, auto`;
-        } else if (this.tool === 'move') {
-          cursor = 'move';
-        }
-        this.$refs.canvasContainer.style.cursor = cursor;
-      });
-    },
-
-    getCurrentPixelColor() {
-      const data = this.ctx.getImageData(this.currX, this.currY, 1, 1).data;
-      // eslint-disable-next-line no-bitwise
-      return `#${(`000000${((data[0] << 16) | (data[1] << 8) | data[2]).toString(16)}`).slice(-6)}`;
     },
 
     loadImage(url) {
@@ -351,20 +303,33 @@ export default {
       image.src = url;
     },
 
-    clearCanvas(resize = false) {
-      if (resize) {
-        this.resizeVisibleCanvas();
-        this.width = this.memCanvas.width = this.canvas.width;
-        this.height = this.memCanvas.height = this.canvas.height;
+    resetView() {
+      this.originX = -Math.round(Math.max(this.canvas.width - this.memCanvas.width, 0) / 2);
+      this.originY = -Math.round(Math.max(this.canvas.height - this.memCanvas.height, 0) / 2);
+      this.redrawVisibleCanvas();
+    },
+
+    toggleFullscreen() {
+      kadi.utils.toggleFullscreen(this.$refs.container);
+    },
+
+    async resetCanvas() {
+      const input = await this.$refs.confirmDialog.open($t('Are you sure you want to reset the canvas?'));
+
+      if (!input.status) {
+        return;
       }
 
-      this.memCtx.fillStyle = 'white';
-      this.memCtx.fillRect(0, 0, this.memCanvas.width, this.memCanvas.height);
-      this.resetView();
+      this.clearCanvas(true);
+      this.unsavedChanges_ = false;
+    },
+
+    pickColor() {
+      this.$refs.colorInput.click();
     },
 
     async resetCanvasSize() {
-      const input = await this.$refs.dialog.open($t('Are you sure you want to reset the size of the canvas?'));
+      const input = await this.$refs.confirmDialog.open($t('Are you sure you want to reset the size of the canvas?'));
 
       if (!input.status) {
         return;
@@ -372,42 +337,73 @@ export default {
 
       this.width = this.canvas.width;
       this.height = this.canvas.height;
+
       this.updateCanvasSize();
       this.resetView();
+    },
+
+    updateCanvasSize() {
+      const imageData = this.memCtx.getImageData(0, 0, this.memCanvas.width, this.memCanvas.height);
+      this.memCanvas.width = this.width;
+      this.memCanvas.height = this.height;
+
+      this.memCtx.fillStyle = 'white';
+      this.memCtx.fillRect(0, 0, this.width, this.height);
+      this.memCtx.putImageData(imageData, 0, 0);
+
+      this.redrawVisibleCanvas();
+      this.unsavedChanges_ = true;
+    },
+
+    updateTextSize() {
+      this.ctx.font = `${this.textSize}px Arial, Helvetica, sans-serif`;
+
+      const metrics = this.ctx.measureText('A');
+      this.fontSize = Math.round(metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent);
+    },
+
+    updateCoordinates(x, y) {
+      this.prevX = this.currX;
+      this.prevY = this.currY;
+      this.currX = x - this.canvas.getBoundingClientRect().left;
+      this.currY = y - this.canvas.getBoundingClientRect().top;
+    },
+
+    async updateCursor() {
+      await this.$nextTick();
+
+      let cursor = 'default';
+      const svgPrefix = 'url("data:image/svg+xml;base64,';
+
+      if (['pen', 'eraser'].includes(this.tool)) {
+        const data = window.btoa(new XMLSerializer().serializeToString(this.$refs.colorCursor));
+        cursor = `${svgPrefix}${data}") ${this.strokeWidth / 2} ${this.strokeWidth / 2}, auto`;
+      } else if (this.tool === 'move') {
+        cursor = 'move';
+      } else if (this.tool === 'text') {
+        const data = window.btoa(new XMLSerializer().serializeToString(this.$refs.textCursor));
+        cursor = `${svgPrefix}${data}") 0 ${this.fontSize}, auto`;
+      }
+
+      this.$refs.canvasContainer.style.cursor = cursor;
+    },
+
+    getCurrentPixelColor() {
+      const data = this.ctx.getImageData(this.currX, this.currY, 1, 1).data;
+      // eslint-disable-next-line no-bitwise
+      return `#${(`000000${((data[0] << 16) | (data[1] << 8) | data[2]).toString(16)}`).slice(-6)}`;
     },
 
     draw() {
       // Reset the visible canvas to its previous state before drawing the points again.
       this.redrawVisibleCanvas();
+
       this.points.push({x: this.currX, y: this.currY});
+
       this.drawPoints();
       this.drawLimits();
-    },
 
-    redrawVisibleCanvas() {
-      this.ctx.drawImage(
-        this.memCanvas,
-        this.originX,
-        this.originY,
-        this.canvas.width,
-        this.canvas.height,
-        0,
-        0,
-        this.canvas.width,
-        this.canvas.height,
-      );
-      this.drawLimits();
-    },
-
-    drawLimits() {
-      const bottomEdge = this.memCanvas.height - this.originY;
-      const rightEdge = this.memCanvas.width - this.originX;
-
-      this.ctx.fillStyle = '#ced4da';
-      this.ctx.fillRect(0, 0, -this.originX, this.canvas.height);
-      this.ctx.fillRect(0, 0, this.canvas.width, -this.originY);
-      this.ctx.fillRect(0, bottomEdge, this.canvas.width, this.canvas.height - bottomEdge);
-      this.ctx.fillRect(rightEdge, 0, this.canvas.width - rightEdge, this.canvas.height);
+      this.unsavedChanges_ = true;
     },
 
     drawPoints() {
@@ -432,18 +428,88 @@ export default {
         return;
       }
 
+      // Taken from https://stackoverflow.com/a/7058606
+      let i = 0;
       this.ctx.moveTo(this.points[0].x, this.points[0].y);
 
-      let i = 0;
-      // Draw one or more quadratic curves, using the average of two points as the control point.
-      // Courtesy of https://stackoverflow.com/a/10568043
       for (i = 1; i < this.points.length - 2; i++) {
         const avgX = (this.points[i].x + this.points[i + 1].x) / 2;
         const avgY = (this.points[i].y + this.points[i + 1].y) / 2;
         this.ctx.quadraticCurveTo(this.points[i].x, this.points[i].y, avgX, avgY);
       }
+
       this.ctx.quadraticCurveTo(this.points[i].x, this.points[i].y, this.points[i + 1].x, this.points[i + 1].y);
       this.ctx.stroke();
+    },
+
+    drawLimits() {
+      const bottomEdge = this.memCanvas.height - this.originY;
+      const rightEdge = this.memCanvas.width - this.originX;
+
+      this.ctx.fillStyle = '#ced4da';
+      this.ctx.fillRect(0, 0, -this.originX, this.canvas.height);
+      this.ctx.fillRect(0, 0, this.canvas.width, -this.originY);
+      this.ctx.fillRect(0, bottomEdge, this.canvas.width, this.canvas.height - bottomEdge);
+      this.ctx.fillRect(rightEdge, 0, this.canvas.width - rightEdge, this.canvas.height);
+    },
+
+    async drawText() {
+      const input = await this.$refs.textDialog.open($t('Enter the text to insert:'), true);
+      const text = input.prompt.trim();
+
+      if (!input.status || !text) {
+        return;
+      }
+
+      this.ctx.fillStyle = this.color;
+      this.ctx.fillText(text, this.currX, this.currY);
+
+      this.persistCanvas();
+      this.drawLimits();
+
+      this.unsavedChanges_ = true;
+    },
+
+    persistCanvas() {
+      this.memCtx.clearRect(this.originX, this.originY, this.canvas.width, this.canvas.height);
+      this.memCtx.drawImage(
+        this.canvas,
+        0,
+        0,
+        this.canvas.width,
+        this.canvas.height,
+        this.originX,
+        this.originY,
+        this.canvas.width,
+        this.canvas.height,
+      );
+    },
+
+    clearCanvas(resize = false) {
+      if (resize) {
+        this.resizeVisibleCanvas();
+        this.width = this.memCanvas.width = this.canvas.width;
+        this.height = this.memCanvas.height = this.canvas.height;
+      }
+
+      this.memCtx.fillStyle = 'white';
+      this.memCtx.fillRect(0, 0, this.memCanvas.width, this.memCanvas.height);
+      this.resetView();
+    },
+
+    redrawVisibleCanvas() {
+      this.ctx.drawImage(
+        this.memCanvas,
+        this.originX,
+        this.originY,
+        this.canvas.width,
+        this.canvas.height,
+        0,
+        0,
+        this.canvas.width,
+        this.canvas.height,
+      );
+      this.drawLimits();
     },
 
     resizeVisibleCanvas(resetView = true) {
@@ -477,11 +543,12 @@ export default {
     pointerDown() {
       this.drawing = true;
 
-      if (this.tool === 'pen' || this.tool === 'eraser') {
+      if (['pen', 'eraser'].includes(this.tool)) {
         this.draw();
-        this.unsavedChanges_ = true;
       } else if (this.tool === 'colorpicker') {
         this.color = this.getCurrentPixelColor();
+      } else if (this.tool === 'text') {
+        this.drawText();
       }
     },
 
@@ -497,7 +564,7 @@ export default {
     },
 
     pointerMove() {
-      if (this.tool === 'pen' || this.tool === 'eraser') {
+      if (['pen', 'eraser'].includes(this.tool)) {
         this.draw();
       } else if (this.tool === 'colorpicker') {
         this.color = this.getCurrentPixelColor();
@@ -523,25 +590,14 @@ export default {
       }
 
       const touch = event.touches[0];
+
       this.updateCoordinates(touch.clientX, touch.clientY);
       this.pointerMove();
     },
 
     pointerUp() {
-      if (this.drawing && (this.tool === 'pen' || this.tool === 'eraser')) {
-        // Finally, persist the drawn points in the actual canvas.
-        this.memCtx.clearRect(this.originX, this.originY, this.canvas.width, this.canvas.height);
-        this.memCtx.drawImage(
-          this.canvas,
-          0,
-          0,
-          this.canvas.width,
-          this.canvas.height,
-          this.originX,
-          this.originY,
-          this.canvas.width,
-          this.canvas.height,
-        );
+      if (this.drawing && ['pen', 'eraser'].includes(this.tool)) {
+        this.persistCanvas();
       }
 
       this.drawing = false;
@@ -558,7 +614,8 @@ export default {
   },
   mounted() {
     this.canvas = this.$refs.canvas;
-    this.ctx = this.canvas.getContext('2d');
+    // Enabling 'willReadFrequently' seems to get rid of blank pixels sometimes appearing when drawing.
+    this.ctx = this.canvas.getContext('2d', {willReadFrequently: true});
     this.memCanvas = document.createElement('canvas');
     this.memCtx = this.memCanvas.getContext('2d');
 
@@ -568,6 +625,7 @@ export default {
     this.height = this.memCanvas.height = this.canvas.height;
 
     this.clearCanvas();
+    this.updateTextSize();
     this.updateCursor();
 
     if (this.imageUrl) {

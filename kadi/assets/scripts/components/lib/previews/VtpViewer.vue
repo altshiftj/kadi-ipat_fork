@@ -324,7 +324,7 @@ export default {
       this.scalarBarActor.setScalarsToColors(lookupTable);
       this.scalarBarActor.setVisibility(false);
 
-      const fontStyle = {fontFamily: 'sans-serif', fontColor: 'black'};
+      const fontStyle = {fontFamily: 'Arial, Helvetica, sans-serif', fontColor: 'black'};
       this.scalarBarActor.setAxisTextStyle(fontStyle);
       this.scalarBarActor.setTickTextStyle(fontStyle);
 

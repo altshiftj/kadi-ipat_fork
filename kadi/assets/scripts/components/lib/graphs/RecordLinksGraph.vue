@@ -17,21 +17,6 @@
     <div class="card toolbar" ref="toolbar">
       <div class="card-body px-1 py-0">
         <button type="button"
-                :title="$t('Decrease link depth')"
-                :class="toolbarBtnClasses"
-                :disabled="!initialized || depth <= minDepth"
-                @click="depth--">
-          <i class="fa-solid fa-angle-left"></i>
-        </button>
-        <strong>{{ $t('Link depth') }}: {{ depth }}</strong>
-        <button type="button"
-                :title="$t('Increase link depth')"
-                :class="toolbarBtnClasses"
-                :disabled="!initialized || depth >= maxDepth"
-                @click="depth++">
-          <i class="fa-solid fa-angle-right"></i>
-        </button>
-        <button type="button"
                 :title="$t('Toggle forces')"
                 :class="toolbarBtnClasses + (forceDisabled ? ' border-active' : '')"
                 :disabled="!initialized"
@@ -65,6 +50,21 @@
                 :disabled="!initialized"
                 @click="toggleFullscreen">
           <i class="fa-solid fa-expand"></i>
+        </button>
+        <button type="button"
+                :title="$t('Decrease link depth')"
+                :class="toolbarBtnClasses"
+                :disabled="!initialized || depth <= minDepth"
+                @click="depth--">
+          <i class="fa-solid fa-angle-left"></i>
+        </button>
+        <strong :class="{'text-muted': !initialized}">{{ $t('Link depth') }}: {{ depth }}</strong>
+        <button type="button"
+                :title="$t('Increase link depth')"
+                :class="toolbarBtnClasses"
+                :disabled="!initialized || depth >= maxDepth"
+                @click="depth++">
+          <i class="fa-solid fa-angle-right"></i>
         </button>
         <i class="fa-solid fa-circle-notch fa-spin text-muted ml-3" v-if="loading"></i>
       </div>

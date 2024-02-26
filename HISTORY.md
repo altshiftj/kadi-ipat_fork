@@ -14,6 +14,7 @@
   local storage provider with another registered provider.
 * Added a new CLI command to migrate file and upload data between different
   storage providers.
+* Added functionality to insert text in the drawing tool.
 
 **Changes**
 

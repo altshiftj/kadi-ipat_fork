@@ -17,7 +17,7 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-body">
-          <span ref="message"></span>
+          {{ message }}
           <input class="form-control form-control-sm mt-2" v-model="promptValue" v-if="showPrompt" ref="prompt">
         </div>
         <div class="modal-footer justify-content-between">
@@ -50,6 +50,7 @@ export default {
   data() {
     return {
       suffix: kadi.utils.randomAlnum(),
+      message: '',
       showPrompt: false,
       promptValue: '',
       showCheckbox: false,
@@ -75,29 +76,28 @@ export default {
       this.$refs.btnAccept.click();
     },
     async open(msg, showPrompt = false, showCheckbox = false) {
+      this.message = msg;
       this.showPrompt = showPrompt;
       this.showCheckbox = showCheckbox;
 
       await this.$nextTick();
 
+      $(this.$refs.dialog).on('shown.bs.modal', () => {
+        // Move the backdrop directly behind the modal dialog once it is shown to ensure that it is always visible.
+        const backdrop = document.getElementsByClassName('modal-backdrop')[0];
+        this.$el.parentNode.insertBefore(backdrop, this.$el.nextSibling);
+
+        if (this.showPrompt) {
+          // Without the timeout the focus does not seem to work consistently.
+          setTimeout(() => this.$refs.prompt.focus(), 1);
+        }
+      });
+
+      let acceptHandler = null;
+      let cancelHandler = null;
+
       return new Promise((resolve) => {
-        $(this.$refs.dialog).on('shown.bs.modal', () => {
-          // Move the backdrop directly behind the modal dialog once it is shown to ensure that it is always visible.
-          const backdrop = document.getElementsByClassName('modal-backdrop')[0];
-          this.$el.parentNode.insertBefore(backdrop, this.$el.nextSibling);
-
-          if (this.showPrompt) {
-            this.$refs.prompt.focus();
-          }
-        });
-
-        $(this.$refs.dialog).modal({backdrop: 'static', keyboard: false});
-        this.$refs.message.innerText = msg;
-
-        let acceptHandler = null;
-        let cancelHandler = null;
-
-        // Make sure that the event listeners are removed again and all inputs are reset after resolving the promise by
+        // Make sure that all event listeners are removed again and all inputs are reset after resolving the promise by
         // closing the modal via one of the buttons.
         const resolveDialog = (status) => {
           resolve({status, prompt: this.promptValue, checkbox: this.checkboxValue});
@@ -107,6 +107,8 @@ export default {
 
           this.$refs.btnAccept.removeEventListener('click', acceptHandler);
           this.$refs.btnCancel.removeEventListener('click', cancelHandler);
+
+          $(this.$refs.dialog).off('shown.bs.modal');
         };
 
         acceptHandler = () => resolveDialog(true);
@@ -114,6 +116,8 @@ export default {
 
         this.$refs.btnAccept.addEventListener('click', acceptHandler);
         this.$refs.btnCancel.addEventListener('click', cancelHandler);
+
+        $(this.$refs.dialog).modal({backdrop: 'static', keyboard: false});
       });
     },
   },
