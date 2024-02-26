@@ -118,6 +118,11 @@ CHUNK_SIZE_HEADER = "Kadi-Chunk-Size"
 )
 @status(200, "Return the updated upload. Only relevant for chunked uploads")
 @status(201, "Return the new file. Only relevant for direct uploads.")
+@status(
+    409,
+    "A conflict occured while trying to create a new file. Only relevant for direct"
+    " uploads.",
+)
 def upload_data(record_id, upload_id):
     """Upload the data of an upload.
 
@@ -161,7 +166,7 @@ def upload_data(record_id, upload_id):
             return json_error_response(400, description=str(e))
 
         if file is None:
-            return json_response(400, "Error creating or updating file.")
+            return json_response(409, "Error creating or updating file.")
 
         return json_response(201, FileSchema().dump(file))
 

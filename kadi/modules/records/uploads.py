@@ -13,6 +13,8 @@
 # limitations under the License.
 from mimetypes import guess_type
 
+from sqlalchemy.exc import IntegrityError
+
 import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import acquire_lock
@@ -259,7 +261,7 @@ def _complete_file_upload(upload):
         # Releases the file lock as well.
         db.session.commit()
 
-    except:
+    except Exception as e:
         db.session.rollback()
 
         # If something went wrong at this point when replacing a file, the existing file
@@ -272,6 +274,9 @@ def _complete_file_upload(upload):
 
         delete_upload(upload)
         db.session.commit()
+
+        if isinstance(e, IntegrityError):
+            return None
 
         raise
 
