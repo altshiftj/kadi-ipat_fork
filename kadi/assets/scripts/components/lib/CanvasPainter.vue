@@ -62,7 +62,7 @@
           </span>
           <input class="color-input" type="color" v-model="color" ref="colorInput">
           <span class="d-inline-block mr-2" :title="$t('Text size')" v-if="tool === 'text'">
-            <input type="range" class="range-input" min="16" max="50" step="2" v-model.number="textSize">
+            <input type="range" class="range-input" min="10" max="50" step="2" v-model.number="textSize">
             <strong class="range-input-display-container">{{ textSize }}px</strong>
           </span>
           <span class="d-inline-block mr-2" :title="$t('Stroke width')" v-else>
@@ -204,7 +204,7 @@ export default {
       color: '#000000',
       strokeWidth: 3,
       textSize: 20,
-      fontSize: 20,
+      fontSize: 0,
       points: [],
       drawing: false,
       unsavedChanges_: false,
@@ -355,11 +355,13 @@ export default {
       this.unsavedChanges_ = true;
     },
 
-    updateTextSize() {
+    updateTextSize(calculateFontSize = true) {
       this.ctx.font = `${this.textSize}px Arial, Helvetica, sans-serif`;
 
-      const metrics = this.ctx.measureText('A');
-      this.fontSize = Math.round(metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent);
+      if (calculateFontSize) {
+        const metrics = this.ctx.measureText('A');
+        this.fontSize = Math.round(metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent);
+      }
     },
 
     updateCoordinates(x, y) {
@@ -461,6 +463,7 @@ export default {
         return;
       }
 
+      this.updateTextSize(false);
       this.ctx.fillStyle = this.color;
       this.ctx.fillText(text, this.currX, this.currY);
 

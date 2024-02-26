@@ -89,7 +89,7 @@ export default {
 
         if (this.showPrompt) {
           // Without the timeout the focus does not seem to work consistently.
-          setTimeout(() => this.$refs.prompt.focus(), 1);
+          setTimeout(() => this.$refs.prompt.focus(), 0);
         }
       });
 
