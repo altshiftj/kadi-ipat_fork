@@ -116,7 +116,7 @@ def merge_chunk_data(upload):
     Note that this function issues one or more database commits or rollbacks.
 
     :param upload: The upload.
-    :return: The newly created or updated file or ``None`` if an error occured while
+    :return: The newly created or updated file or ``None`` if a conflict occured while
         completing the upload.
     :raises KadiFilesizeMismatchError: If the actual final size of the upload data does
         not match the size provided when the upload was created.
@@ -159,7 +159,7 @@ def save_upload_data(upload, stream, checksum=None):
     :param stream: The upload data as a readable binary stream.
     :param checksum: (optional) The checksum of the upload. If provided, it will be used
         to verify the calculated checksum after saving the upload.
-    :return: The newly created or updated file or ``None`` if an error occured while
+    :return: The newly created or updated file or ``None`` if a conflict occured while
         completing the upload.
     :raises KadiFilesizeExceededError: If the upload data exceeds the size of its upload
         or the maximum direct upload size.

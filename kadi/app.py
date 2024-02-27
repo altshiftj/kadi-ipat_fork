@@ -22,12 +22,17 @@ from tempfile import SpooledTemporaryFile
 import sentry_sdk
 from flask import Flask
 from flask import Request
+from flask import current_app
 from flask import json
 from flask.logging import default_handler
 from flask_babel import format_number
+from flask_limiter.errors import RateLimitExceeded
+from flask_login import current_user
+from flask_wtf.csrf import CSRFError
 from pluggy import PluginManager
 from sentry_sdk.integrations.celery import CeleryIntegration
 from sentry_sdk.integrations.flask import FlaskIntegration
+from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import kadi.lib.constants as const
@@ -43,6 +48,8 @@ from kadi.ext.oauth import oauth_registry
 from kadi.ext.oauth import oauth_server
 from kadi.ext.oauth import oidc_registry
 from kadi.ext.talisman import talisman
+from kadi.lib.api.core import json_error_response
+from kadi.lib.api.utils import is_api_request
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.conversion import truncate
 from kadi.lib.db import SimpleTimestampMixin
@@ -70,6 +77,7 @@ from kadi.lib.utils import flatten_list
 from kadi.lib.utils import has_capabilities
 from kadi.lib.web import IdentifierConverter
 from kadi.lib.web import get_locale
+from kadi.lib.web import html_error_response
 from kadi.lib.web import static_url
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import UserState
@@ -245,7 +253,7 @@ def _init_logging(app):
         "%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]"
     )
 
-    # Flasks default handler is a StreamHandler writing to the stream specified by the
+    # Flasks default handler is a "StreamHandler" writing to the stream specified by the
     # WSGI server or to stderr outside of a request.
     default_handler.setFormatter(formatter)
     app.logger.setLevel(logging.INFO)
@@ -401,6 +409,34 @@ def _init_celery(app):
         celery.tasks.register(task)
 
 
+def _app_error_handler(e):
+    # Do not show error information to unauthenticated users, except for errors related
+    # to CSRF, rate limits and internal errors.
+    if (
+        not isinstance(e, (CSRFError, RateLimitExceeded))
+        and not e.code >= 500
+        and not current_user.is_authenticated
+    ):
+        return current_app.login_manager.unauthorized()
+
+    # Ensure that all relevant Flask-Talisman request handlers are always called, even
+    # if another pre-request handler raises an exception.
+    talisman._make_nonce()
+
+    if isinstance(e, RateLimitExceeded):
+        description = f"Rate limit exceeded ({e.description}). Please try again later."
+    else:
+        description = e.description
+
+    if is_api_request():
+        response = json_error_response(e.code, description=description)
+    else:
+        response = html_error_response(e.code, description=description)
+
+    talisman._set_response_headers(response)
+    return response
+
+
 def _register_capabilities(app):
     capabilities = []
 
@@ -448,6 +484,9 @@ def _check_database(app):
 
 
 def _init_app(app):
+    # Register a global error handler for all exceptions.
+    app.register_error_handler(HTTPException, _app_error_handler)
+
     # Register custom URL converters.
     app.url_map.converters["identifier"] = IdentifierConverter
 

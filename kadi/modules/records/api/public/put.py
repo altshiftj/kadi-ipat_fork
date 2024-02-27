@@ -120,8 +120,7 @@ CHUNK_SIZE_HEADER = "Kadi-Chunk-Size"
 @status(201, "Return the new file. Only relevant for direct uploads.")
 @status(
     409,
-    "A conflict occured while trying to create a new file. Only relevant for direct"
-    " uploads.",
+    "A conflict occured while completing the upload. Only relevant for direct uploads.",
 )
 def upload_data(record_id, upload_id):
     """Upload the data of an upload.
