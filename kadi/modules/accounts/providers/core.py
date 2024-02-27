@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import warnings
-
 from flask import current_app
 from sqlalchemy.exc import IntegrityError
 
@@ -202,7 +200,7 @@ def init_auth_providers(app):
         provider_type = provider_config.get("type")
 
         if provider_type not in const.AUTH_PROVIDER_TYPES:
-            warnings.warn(
+            app.logger.warn(
                 f"The authentication provider type '{provider_type}' does not exist."
             )
             continue

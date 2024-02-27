@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import warnings
-
 from flask import current_app
 from flask_babel import gettext as _
 from flask_login import current_user
@@ -82,7 +80,7 @@ def get_publication_providers(resource, user=None):
             continue
 
         if provider_name in provider_names:
-            warnings.warn(
+            current_app.logger.warn(
                 f"A publication provider '{provider_name}' is already registered."
             )
             continue

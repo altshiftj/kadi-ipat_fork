@@ -13,7 +13,6 @@
 # limitations under the License.
 import logging
 import os
-import warnings
 from functools import partial
 from importlib import metadata
 from logging.handlers import SMTPHandler
@@ -444,7 +443,7 @@ def _register_capabilities(app):
         if capability not in capabilities:
             capabilities.append(capability)
         else:
-            warnings.warn(f"A capability '{capability}' is already registered.")
+            app.logger.warn(f"A capability '{capability}' is already registered.")
 
     app.config["CAPABILITIES"] = capabilities
 
@@ -458,7 +457,9 @@ def _init_storage_providers(app):
         if storage_type not in storage_providers:
             storage_providers[storage_type] = storage_provider
         else:
-            warnings.warn(f"A storage of type '{storage_type}' is already registered.")
+            app.logger.warn(
+                f"A storage of type '{storage_type}' is already registered."
+            )
 
     app.config["STORAGE_PROVIDERS"] = storage_providers
 

@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import warnings
-
 from flask import current_app
 
 from kadi.lib.plugins.core import PluginConfigForm
@@ -53,7 +51,9 @@ def get_plugin_preferences_configs():
         plugin_name = form.plugin_name
 
         if plugin_name in results:
-            warnings.warn(f"Duplicate preferences configuration for '{plugin_name}'.")
+            current_app.logger.warn(
+                f"Duplicate preferences configuration for '{plugin_name}'."
+            )
             continue
 
         results[plugin_name] = {

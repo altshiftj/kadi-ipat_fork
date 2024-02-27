@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import warnings
 from time import time
 
 from flask import current_app
@@ -207,7 +206,7 @@ def get_oauth2_providers(user=None):
             continue
 
         if provider_name in provider_names:
-            warnings.warn(
+            current_app.logger.warn(
                 f"An OAuth2 provider '{provider_name}' is already registered."
             )
             continue
