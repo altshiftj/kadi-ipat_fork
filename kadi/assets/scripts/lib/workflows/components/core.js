@@ -228,28 +228,32 @@ export class ToolComponent extends BaseComponent {
     let socket = null;
 
     switch (param.type) {
-    case 'string':
-      title = `String: ${paramName}`;
-      socket = sockets.str;
-      break;
-    case 'int':
-    case 'long':
-      title = `Integer: ${paramName}`;
-      socket = sockets.int;
-      break;
-    case 'float':
-    case 'real':
-      title = `Float: ${paramName}`;
-      socket = sockets.float;
-      break;
-    case 'bool':
-    case 'flag':
-      title = `Boolean: ${paramName}`;
-      socket = sockets.bool;
-      break;
-    default:
-      title = `${kadi.utils.capitalize(param.type)}: ${paramName}`;
-      socket = sockets.str;
+      case 'string':
+        title = `String: ${paramName}`;
+        socket = sockets.str;
+
+        break;
+      case 'int':
+      case 'long':
+        title = `Integer: ${paramName}`;
+        socket = sockets.int;
+
+        break;
+      case 'float':
+      case 'real':
+        title = `Float: ${paramName}`;
+        socket = sockets.float;
+
+        break;
+      case 'bool':
+      case 'flag':
+        title = `Boolean: ${paramName}`;
+        socket = sockets.bool;
+
+        break;
+      default:
+        title = `${kadi.utils.capitalize(param.type)}: ${paramName}`;
+        socket = sockets.str;
     }
 
     const input = BaseComponent.makeInput({key: `in${index}`, title, socket, required: param.required});

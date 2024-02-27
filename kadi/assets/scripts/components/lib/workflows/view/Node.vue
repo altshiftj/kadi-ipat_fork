@@ -255,7 +255,7 @@ export default {
       }
     },
   },
-  mounted() {
+  async mounted() {
     // Register all control events, including custom ones.
     for (const control of this.controls()) {
       control.vueContext.$on('change-value', () => this.editor.trigger('controlchanged', control));
@@ -266,9 +266,8 @@ export default {
     }
 
     // Wait until the node has been rendered.
-    this.$nextTick(() => {
-      this.nodeWidth = this.$refs.node.getBoundingClientRect().width;
-    });
+    await this.$nextTick();
+    this.nodeWidth = this.$refs.node.getBoundingClientRect().width;
   },
 };
 </script>

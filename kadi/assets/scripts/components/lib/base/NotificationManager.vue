@@ -85,6 +85,7 @@ export default {
           if (scrollTo) {
             this.$nextTick(() => kadi.utils.scrollIntoView(this.$el, 'bottom'));
           }
+
           // Start polling again if currently not the case.
           if (!this.pollTimeoutHandle) {
             this.pollNotifications();

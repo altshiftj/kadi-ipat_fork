@@ -226,7 +226,7 @@ export default {
       }
     },
   },
-  mounted() {
+  async mounted() {
     this.addOption();
 
     // This initialization is enough, since the whole component is re-rendered anyways when e.g. using the undo/redo
@@ -254,7 +254,8 @@ export default {
     }
 
     // Skip first potential change.
-    this.$nextTick(() => this.initialized = true);
+    await this.$nextTick();
+    this.initialized = true;
   },
 };
 </script>

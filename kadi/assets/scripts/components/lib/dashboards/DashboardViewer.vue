@@ -252,14 +252,16 @@ export default {
     findPanel(i) {
       return this.activeDashboard.panels.find((item) => item.i === i);
     },
-    enterEditMode() {
+    async enterEditMode() {
       this.inEditMode = true;
       this.editModeDashboard = kadi.utils.deepClone(this.activeDashboard);
 
       // Switch references so that we see the copy of the original dashboard.
       [this.activeDashboard, this.editModeDashboard] = [this.editModeDashboard, this.activeDashboard];
 
-      this.$nextTick(() => this.unsavedChanges_ = false);
+      await this.$nextTick();
+
+      this.unsavedChanges_ = false;
     },
     cancelEditMode() {
       // Switch back to the original (unchanged) dashboard.

@@ -65,7 +65,7 @@ export default {
       kadi.utils.replaceState(url);
     },
   },
-  mounted() {
+  async mounted() {
     this.value = this.choices[0][0];
 
     if (kadi.utils.hasSearchParam(this.param)) {
@@ -82,7 +82,8 @@ export default {
     }
 
     // Skip first potential change.
-    this.$nextTick(() => this.initialized = true);
+    await this.$nextTick();
+    this.initialized = true;
   },
 };
 </script>

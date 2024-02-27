@@ -365,30 +365,34 @@ export default {
     keydownHandler(e) {
       if (e.ctrlKey) {
         switch (e.key) {
-        case 'z':
-          e.preventDefault();
-          // Aside from keeping focus, this also forces a change event in case the shortcut is pressed while an input
-          // field is still being edited. This in turn triggers the checkpoint creation before the undo function is
-          // actually called.
-          this.$refs.editor.focus();
-          this.undo();
-          break;
-        case 'y':
-          e.preventDefault();
-          this.$refs.editor.focus();
-          this.redo();
-          break;
-        case 'm':
-          e.preventDefault();
-          this.editingMode_ = !this.editingMode_;
-          this.$refs.editor.focus();
-          break;
-        case 'e':
-          e.preventDefault();
-          this.treeView = !this.treeView;
-          this.$refs.editor.focus();
-          break;
-        default:
+          case 'z':
+            e.preventDefault();
+            // Aside from keeping focus, this also forces a change event in case the shortcut is pressed while an input
+            // field is still being edited. This in turn triggers the checkpoint creation before the undo function is
+            // actually called.
+            this.$refs.editor.focus();
+            this.undo();
+
+            break;
+          case 'y':
+            e.preventDefault();
+            this.$refs.editor.focus();
+            this.redo();
+
+            break;
+          case 'm':
+            e.preventDefault();
+            this.editingMode_ = !this.editingMode_;
+            this.$refs.editor.focus();
+
+            break;
+          case 'e':
+            e.preventDefault();
+            this.treeView = !this.treeView;
+            this.$refs.editor.focus();
+
+            break;
+          default:
         }
       }
     },

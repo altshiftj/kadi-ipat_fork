@@ -62,13 +62,13 @@ class Upload {
 
   get prettyStateName() {
     switch (this.state) {
-    case UploadState.PENDING: return $t('Pending');
-    case UploadState.UPLOADING: return $t('Uploading');
-    case UploadState.PROCESSING: return $t('Processing');
-    case UploadState.COMPLETED: return $t('Completed');
-    case UploadState.PAUSED: return $t('Paused');
-    case UploadState.CANCELED: return $t('Canceled');
-    default: return this.state;
+      case UploadState.PENDING: return $t('Pending');
+      case UploadState.UPLOADING: return $t('Uploading');
+      case UploadState.PROCESSING: return $t('Processing');
+      case UploadState.COMPLETED: return $t('Completed');
+      case UploadState.PAUSED: return $t('Paused');
+      case UploadState.CANCELED: return $t('Canceled');
+      default: return this.state;
     }
   }
 

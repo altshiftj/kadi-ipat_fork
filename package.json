@@ -169,7 +169,10 @@
       "implicit-arrow-linebreak": "error",
       "indent": [
         "error",
-        2
+        2,
+        {
+          "SwitchCase": 1
+        }
       ],
       "init-declarations": "error",
       "key-spacing": "error",

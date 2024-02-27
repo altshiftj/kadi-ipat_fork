@@ -394,15 +394,15 @@ export default {
       return title;
     },
 
-    selectRange(selectionStart, selectionEnd = null) {
-      this.$nextTick(() => {
-        const editor = this.$refs.editor;
-        // Set a single caret first, then focus the editor to scroll to it, then apply the actual selection range, if
-        // applicable. This produces somewhat consistent results across browsers.
-        editor.selectionStart = editor.selectionEnd = selectionEnd || selectionStart;
-        editor.focus();
-        editor.selectionStart = Math.max(selectionStart, 0);
-      });
+    async selectRange(selectionStart, selectionEnd = null) {
+      await this.$nextTick();
+
+      const editor = this.$refs.editor;
+      // Set a single caret first, then focus the editor to scroll to it, then apply the actual selection range, if
+      // applicable. This produces somewhat consistent results across browsers.
+      editor.selectionStart = editor.selectionEnd = selectionEnd || selectionStart;
+      editor.focus();
+      editor.selectionStart = Math.max(selectionStart, 0);
     },
 
     getSelectedRows() {
@@ -861,7 +861,7 @@ export default {
       }
     },
 
-    keydownHandler(e) {
+    async keydownHandler(e) {
       if (e.ctrlKey) {
         for (const button of this.toolbar) {
           if (button.shortcut === e.key) {
@@ -875,27 +875,30 @@ export default {
         }
 
         switch (e.key) {
-        case 'p':
-          e.preventDefault();
-          this.previewActive = !this.previewActive;
+          case 'p':
+            e.preventDefault();
+            this.previewActive = !this.previewActive;
 
-          this.$nextTick(() => {
+            await this.$nextTick();
+
             if (!this.previewActive) {
               this.$refs.editor.focus();
             } else {
               this.$refs.preview.focus();
             }
-          });
-          break;
-        case 'z':
-          e.preventDefault();
-          this.undo();
-          break;
-        case 'y':
-          e.preventDefault();
-          this.redo();
-          break;
-        default:
+
+            break;
+          case 'z':
+            e.preventDefault();
+            this.undo();
+
+            break;
+          case 'y':
+            e.preventDefault();
+            this.redo();
+
+            break;
+          default:
         }
       }
     },

@@ -344,6 +344,7 @@ export default {
     },
     async loadFile() {
       this.forceLoad = true;
+
       await this.$nextTick();
 
       try {

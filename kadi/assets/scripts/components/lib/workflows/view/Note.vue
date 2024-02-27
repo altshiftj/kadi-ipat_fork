@@ -63,17 +63,17 @@ export default {
     };
   },
   watch: {
-    text() {
+    async text() {
       this.node.data.text = this.text;
       this.editor.trigger('unsavedchanges');
 
       // Wait until the new text is actually rendered.
-      this.$nextTick(() => {
-        const textarea = this.$refs.textarea;
-        // Set the height to 0 first to determine the ideal height based on the scroll height.
-        textarea.style.height = '0';
-        textarea.style.height = `${textarea.scrollHeight}px`;
-      });
+      await this.$nextTick();
+
+      const textarea = this.$refs.textarea;
+      // Set the height to 0 first to determine the ideal height based on the scroll height.
+      textarea.style.height = '0';
+      textarea.style.height = `${textarea.scrollHeight}px`;
     },
   },
 };

@@ -145,7 +145,7 @@ export default {
       this.prevExtrasSearchActive = this.extrasSearchActive;
     },
   },
-  beforeMount() {
+  async beforeMount() {
     if (kadi.utils.hasSearchParam(this.queryParam)) {
       this.query = kadi.utils.getSearchParam(this.queryParam);
       this.prevQuery = this.query;
@@ -175,7 +175,8 @@ export default {
     }
 
     // Skip first potential change.
-    this.$nextTick(() => this.initialized = true);
+    await this.$nextTick();
+    this.initialized = true;
   },
 };
 </script>

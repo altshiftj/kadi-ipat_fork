@@ -166,26 +166,29 @@ export default {
       let object = null;
 
       switch (this.type) {
-      case 'obj':
-        this.material = new THREE.MeshNormalMaterial();
-        object = data;
+        case 'obj':
+          this.material = new THREE.MeshNormalMaterial();
+          object = data;
 
-        object.traverse((child) => {
-          if (child instanceof THREE.Mesh) {
-            child.material = this.material;
-          }
-        });
-        break;
-      case 'stl':
-        this.material = new THREE.MeshNormalMaterial();
-        object = new THREE.Mesh(data, this.material);
-        object.geometry.center();
-        break;
-      case 'xyz':
-        object = new THREE.Points(data, new THREE.PointsMaterial({size: 0.1, color: 0}));
-        break;
-      default:
-        return;
+          object.traverse((child) => {
+            if (child instanceof THREE.Mesh) {
+              child.material = this.material;
+            }
+          });
+
+          break;
+        case 'stl':
+          this.material = new THREE.MeshNormalMaterial();
+          object = new THREE.Mesh(data, this.material);
+          object.geometry.center();
+          break;
+
+        case 'xyz':
+          object = new THREE.Points(data, new THREE.PointsMaterial({size: 0.1, color: 0}));
+
+          break;
+        default:
+          return;
       }
 
       this.scene.add(object);
@@ -217,6 +220,7 @@ export default {
     },
     async loadFile() {
       this.forceLoad = true;
+
       await this.$nextTick();
 
       const loader = new this.loaders[this.type]();

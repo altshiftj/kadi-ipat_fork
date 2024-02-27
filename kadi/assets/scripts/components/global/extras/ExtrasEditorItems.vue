@@ -201,20 +201,20 @@ export default {
       this.extras.splice(index + 1, 0, copy);
       this.$emit('save-checkpoint');
     },
-    focusExtra(extra) {
-      this.$nextTick(() => {
-        // Try to focus the key input first and fallback to the respective value input.
-        let input = document.getElementsByClassName(`key-input-${extra.id}`)[0];
+    async focusExtra(extra) {
+      await this.$nextTick();
 
-        if (!input || input.readOnly) {
-          input = document.getElementsByClassName(`value-input-${extra.id}`)[0];
-        }
+      // Try to focus the key input first and fallback to the respective value input.
+      let input = document.getElementsByClassName(`key-input-${extra.id}`)[0];
 
-        if (input) {
-          input.focus();
-          kadi.utils.scrollIntoView(input);
-        }
-      });
+      if (!input || input.readOnly) {
+        input = document.getElementsByClassName(`value-input-${extra.id}`)[0];
+      }
+
+      if (input) {
+        input.focus();
+        kadi.utils.scrollIntoView(input);
+      }
     },
     async initNestedValue(extra, templateEndpoint = null) {
       if (templateEndpoint === null) {

@@ -91,10 +91,11 @@
         showTermSearch() {
           this.$refs.termSearch.showDialog(this.name);
         },
-        selectTerm(term) {
+        async selectTerm(term) {
           // Necessary to correctly handle the case of selecting the same term twice.
           this.term = '';
-          this.$nextTick(() => this.term = term);
+          await this.$nextTick();
+          this.term = term;
         },
         async removeLink() {
           const input = await this.$refs.dialog.open($t('Are you sure you want to remove this record link?'));

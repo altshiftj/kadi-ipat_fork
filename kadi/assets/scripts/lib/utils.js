@@ -170,11 +170,11 @@ export default {
   /** Return a pretty type name based on a Python-like type string. */
   prettyTypeName(type) {
     switch (type) {
-    case 'str': return 'string';
-    case 'int': return 'integer';
-    case 'bool': return 'boolean';
-    case 'dict': return 'dictionary';
-    default: return type;
+      case 'str': return 'string';
+      case 'int': return 'integer';
+      case 'bool': return 'boolean';
+      case 'dict': return 'dictionary';
+      default: return type;
     }
   },
 

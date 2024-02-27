@@ -83,9 +83,10 @@
 
           $(this.$refs[`${tab}-trigger`]).tab('show');
         },
-        submitOIDC(e) {
+        async submitOIDC(e) {
           this.oidcProvider = e.currentTarget.dataset.provider;
-          this.$nextTick(() => this.$refs.oidcForm.submit());
+          await this.$nextTick();
+          this.$refs.oidcForm.submit();
         },
         submitShib() {
           if (this.shibSaveIdp && this.shibSelectedIdp) {

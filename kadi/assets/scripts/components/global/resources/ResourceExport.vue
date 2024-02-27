@@ -114,7 +114,8 @@ export default {
         this.loading = false;
 
         if (scrollIntoView) {
-          this.$nextTick(() => kadi.utils.scrollIntoView(this.$refs.preview, 'top'));
+          await this.$nextTick();
+          kadi.utils.scrollIntoView(this.$refs.preview, 'top');
         }
       } catch (error) {
         kadi.base.flashDanger($t('Error loading export data.'), {request: error.request});
