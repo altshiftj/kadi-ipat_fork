@@ -1,5 +1,15 @@
 # Release history
 
+## 0.47.0 (Unreleased)
+
+**Additions**
+
+* Added functionality to deselect saved searches.
+
+**Fixes**
+
+* Fixed the size of inserted text sometimes being wrong in the drawing tool.
+
 ## 0.46.0 (2024-02-26)
 
 **Additions**

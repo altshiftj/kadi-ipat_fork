@@ -23,7 +23,7 @@
               <i class="fa-solid fa-triangle-exclamation"></i>
             </tooltip-item>
             {{ $t('Current search') }}:
-            <strong>{{ currentSearch.name }}</strong>
+            <strong class="mr-3">{{ currentSearch.name }}</strong>
           </div>
           <div class="col-4 d-flex justify-content-end">
             <div class="btn-group btn-group-sm">
@@ -35,11 +35,11 @@
                 <i class="fa-solid fa-pencil"></i>
               </button>
               <button type="button"
-                      class="btn btn-danger fixed-btn"
-                      :title="$t('Remove search')"
+                      class="btn btn-light fixed-btn"
+                      :title="$t('Deselect search')"
                       :disabled="deleting"
-                      @click="removeSearch">
-                <i class="fa-solid fa-trash"></i>
+                      @click="unselectSearch">
+                <i class="fa-solid fa-xmark"></i>
               </button>
             </div>
           </div>
@@ -47,8 +47,8 @@
         <div class="input-group input-group-sm" v-else>
           <input class="form-control" v-model.trim="editSearchName">
           <div class="input-group-append">
-            <button type="button" class="btn btn-light fixed-btn" :title="$t('Cancel')" @click="finishEditing">
-              <i class="fa-solid fa-xmark"></i>
+            <button type="button" class="btn btn-light fixed-btn" :title="$t('Back')" @click="finishEditing">
+              <i class="fa-solid fa-angle-left"></i>
             </button>
             <button type="button"
                     class="btn btn-light fixed-btn"
@@ -56,6 +56,12 @@
                     :disabled="!editSearchName"
                     @click="editSearch">
               <i class="fa-solid fa-floppy-disk"></i>
+            </button>
+            <button type="button"
+                    class="btn btn-danger fixed-btn"
+                    :title="$t('Remove search')"
+                    @click="removeSearch">
+              <i class="fa-solid fa-trash"></i>
             </button>
           </div>
         </div>
@@ -68,6 +74,7 @@
                                :request-params="{object: objectType}"
                                :placeholder="$t('Select a saved search')"
                                :reset-on-select="true"
+                               :disabled="deleting"
                                @select="loadSearch($event.id)">
             </dynamic-selection>
           </div>
@@ -84,8 +91,8 @@
         <div class="input-group input-group-sm" v-else>
           <input class="form-control" :placeholder="$t('Name')" v-model.trim="newSearchName">
           <div class="input-group-append">
-            <button type="button" class="btn btn-light fixed-btn" :title="$t('Cancel')" @click="finishSaving">
-              <i class="fa-solid fa-xmark"></i>
+            <button type="button" class="btn btn-light fixed-btn" :title="$t('Back')" @click="finishSaving">
+              <i class="fa-solid fa-angle-left"></i>
             </button>
             <button type="button"
                     class="btn btn-light fixed-btn"
@@ -103,7 +110,7 @@
 
 <style scoped>
 .fixed-btn {
-  width: 35px;
+  width: 40px;
 }
 </style>
 
@@ -170,9 +177,10 @@ export default {
 
       return searchParams.toString();
     },
-    finishSaving() {
-      this.state = null;
-      this.newSearchName = '';
+    unselectSearch() {
+      const url = new URL(window.location);
+      url.search = '';
+      window.location.href = url;
     },
     startEditing() {
       this.state = 'edit';
@@ -181,6 +189,10 @@ export default {
     finishEditing() {
       this.state = null;
       this.editSearchName = '';
+    },
+    finishSaving() {
+      this.state = null;
+      this.newSearchName = '';
     },
     async saveSearch() {
       const data = {
