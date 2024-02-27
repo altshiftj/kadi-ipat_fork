@@ -13,8 +13,14 @@
    - limitations under the License. -->
 
 <template>
-  <span v-html="result"></span>
+  <span class="markdown" v-html="result"></span>
 </template>
+
+<style scoped>
+.markdown :last-child {
+  margin-bottom: 0;
+}
+</style>
 
 <script>
 import markdownit from 'markdown-it';

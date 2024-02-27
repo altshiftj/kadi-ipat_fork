@@ -14,7 +14,7 @@
 
 <template>
   <div class="card bg-info text-white" v-if="showBroadcastMsg">
-    <div class="card-body pb-1">
+    <div class="card-body">
       <button type="button" class="close ml-4" @click="dismissBroadcast">
         <i class="fa-solid fa-xmark fa-xs"></i>
       </button>

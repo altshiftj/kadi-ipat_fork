@@ -118,13 +118,11 @@
         </div>
       </div>
       <br>
-      <div class="my-3">
+      <div class="mt-3">
         {% if file.description %}
           <markdown-renderer input="{{ file.description }}"></markdown-renderer>
         {% else %}
-          <p>
-            <em class="text-muted">{% trans %}No description.{% endtrans %}</em>
-          </p>
+          <em class="text-muted">{% trans %}No description.{% endtrans %}</em>
         {% endif %}
       </div>
       <hr>

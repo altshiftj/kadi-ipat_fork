@@ -137,8 +137,8 @@
       </div>
     </div>
     <div v-show="previewActive">
-      <div class="card preview" tabindex="-1" ref="preview">
-        <div class="card-body pb-0">
+      <div class="card preview-container" tabindex="-1" ref="preview">
+        <div class="card-body preview-content">
           <markdown-renderer :input="input"></markdown-renderer>
         </div>
       </div>
@@ -168,11 +168,14 @@
   padding: 2px 10px 2px 10px;
 }
 
-.preview {
+.preview-container {
   border-color: #ced4da;
   border-top-left-radius: 0px;
   border-top-right-radius: 0px;
   max-height: 75vh;
+}
+
+.preview-content {
   overflow-y: auto;
 }
 

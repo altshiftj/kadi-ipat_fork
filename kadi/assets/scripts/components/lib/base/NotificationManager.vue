@@ -95,7 +95,6 @@ export default {
           this.disablePolling();
         }
       } catch (error) {
-        kadi.base.flashDanger($t('Error retrieving notifications.'), {request: error.request});
         this.disablePolling();
       }
     },
