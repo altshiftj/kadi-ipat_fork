@@ -6,6 +6,11 @@
 
 * Added functionality to deselect saved searches.
 
+**Changes**
+
+* Made the existing workflow API endpoints internal, as they are still
+  experimental.
+
 **Fixes**
 
 * Fixed the size of inserted text sometimes being wrong in the drawing tool.
