@@ -33,7 +33,8 @@
         {% if is_current %}
           <resource-view title="{% trans %}Favorite records{% endtrans %}"
                          placeholder="{% trans %}No records.{% endtrans %}"
-                         endpoint="{{ url_for('api.get_favorite_resources', resource_type='record') }}">
+                         endpoint="{{ url_for('api.get_favorite_resources', resource_type='record') }}"
+                         :enable-sort="false">
           </resource-view>
         {% else %}
           <resource-view title="{% trans %}Records shared with this user{% endtrans %}"
@@ -45,8 +46,9 @@
         <resource-view title="{% trans %}Created records{% endtrans %}"
                        placeholder="{% trans %}No records.{% endtrans %}"
                        endpoint="{{ url_for('api.get_user_records', id=user.id) }}">
-          {% snippet "accounts/snippets/advanced_search.html", endpoint="records.records", user=user %}
         </resource-view>
+
+        {% snippet "accounts/snippets/advanced_search.html", endpoint="records.records", user=user %}
       </template>
 
       <template #collections-head>
@@ -56,7 +58,8 @@
         {% if is_current %}
           <resource-view title="{% trans %}Favorite collections{% endtrans %}"
                          placeholder="{% trans %}No collections.{% endtrans %}"
-                         endpoint="{{ url_for('api.get_favorite_resources', resource_type='collection') }}">
+                         endpoint="{{ url_for('api.get_favorite_resources', resource_type='collection') }}"
+                         :enable-sort="false">
           </resource-view>
         {% else %}
           <resource-view title="{% trans %}Collections shared with this user{% endtrans %}"
@@ -68,8 +71,9 @@
         <resource-view title="{% trans %}Created collections{% endtrans %}"
                        placeholder="{% trans %}No collections.{% endtrans %}"
                        endpoint="{{ url_for('api.get_user_collections', id=user.id) }}">
-          {% snippet "accounts/snippets/advanced_search.html", endpoint="collections.collections", user=user %}
         </resource-view>
+
+        {% snippet "accounts/snippets/advanced_search.html", endpoint="collections.collections", user=user %}
       </template>
 
       <template #templates-head>
@@ -79,7 +83,8 @@
         {% if is_current %}
           <resource-view title="{% trans %}Favorite templates{% endtrans %}"
                          placeholder="{% trans %}No templates.{% endtrans %}"
-                         endpoint="{{ url_for('api.get_favorite_resources', resource_type='template') }}">
+                         endpoint="{{ url_for('api.get_favorite_resources', resource_type='template') }}"
+                         :enable-sort="false">
           </resource-view>
         {% else %}
           <resource-view title="{% trans %}Templates shared with this user{% endtrans %}"
@@ -91,8 +96,9 @@
         <resource-view title="{% trans %}Created templates{% endtrans %}"
                        placeholder="{% trans %}No templates.{% endtrans %}"
                        endpoint="{{ url_for('api.get_user_templates', id=user.id) }}">
-          {% snippet "accounts/snippets/advanced_search.html", endpoint="templates.templates", user=user %}
         </resource-view>
+
+        {% snippet "accounts/snippets/advanced_search.html", endpoint="templates.templates", user=user %}
       </template>
 
       <template #groups-head>
@@ -102,7 +108,8 @@
         {% if is_current %}
           <resource-view title="{% trans %}Favorite groups{% endtrans %}"
                          placeholder="{% trans %}No groups.{% endtrans %}"
-                         endpoint="{{ url_for('api.get_favorite_resources', resource_type='group') }}">
+                         endpoint="{{ url_for('api.get_favorite_resources', resource_type='group') }}"
+                         :enable-sort="false">
           </resource-view>
         {% else %}
           <resource-view title="{% trans %}Common groups{% endtrans %}"
@@ -114,8 +121,9 @@
         <resource-view title="{% trans %}Created groups{% endtrans %}"
                        placeholder="{% trans %}No groups.{% endtrans %}"
                        endpoint="{{ url_for('api.get_user_groups', id=user.id) }}">
-          {% snippet "accounts/snippets/advanced_search.html", endpoint="groups.groups", user=user %}
         </resource-view>
+
+        {% snippet "accounts/snippets/advanced_search.html", endpoint="groups.groups", user=user %}
       </template>
 
       {% if is_current %}

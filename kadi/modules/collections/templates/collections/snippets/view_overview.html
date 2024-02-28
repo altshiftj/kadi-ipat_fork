@@ -139,7 +139,7 @@
   {% for tag in collection.tags.order_by("name") %}
     <h5 class="d-inline">
       <a href="{{ url_for('collections.collections', tag=tag.name) }}"
-         class="badge badge-light border border-muted font-weight-normal m-1"
+         class="badge badge-light border font-weight-normal m-1"
          title="{{ tag.name }}">
         {{ tag.name | truncate(25) }}
       </a>

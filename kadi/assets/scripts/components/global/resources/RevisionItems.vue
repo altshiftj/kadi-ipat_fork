@@ -17,7 +17,7 @@
     <template #default="props">
       <p v-if="title">
         <strong>{{ title }}</strong>
-        <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
+        <span class="badge-total">{{ props.total }}</span>
       </p>
       <div v-for="(revision, index) in props.items"
            :key="revision.id"

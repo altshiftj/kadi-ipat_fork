@@ -34,22 +34,22 @@
                  placeholder="{% trans %}No records.{% endtrans %}"
                  :endpoint="getRecordsEndpoint"
                  :per-page="9">
-    <template #default="props">
-      <div class="col-md-4 offset-md-4 mb-4 mb-md-0" v-if="props.total > 0">
-        <a class="btn btn-sm btn-block btn-light" :href="searchRecordsEndpoint">
-          <i class="fa-solid fa-magnifying-glass"></i> {% trans %}Advanced search{% endtrans %}
-        </a>
-      </div>
-    </template>
   </resource-view>
-
-  {% if has_children %}
-    <div class="form-check mt-3">
-      <input type="checkbox" class="form-check-input" id="child-collections" v-model="includeChildCollections">
-      <label class="form-check-label" for="child-collections">{% trans %}Include child collections{% endtrans %}</label>
+  <div class="row align-items-center mt-3">
+    <div class="col-md-6 col-xl-8 mb-2 mb-md-0">
+      <div class="form-check">
+        <input type="checkbox" class="form-check-input" id="child-collections" v-model="includeChildCollections">
+        <label class="form-check-label" for="child-collections">
+          {% trans %}Include child collections{% endtrans %}
+        </label>
+      </div>
     </div>
-  {% endif %}
-
+    <div class="col-md-6 col-xl-4">
+      <a class="btn btn-sm btn-block btn-light" :href="searchRecordsEndpoint">
+        <i class="fa-solid fa-magnifying-glass"></i> {% trans %}Advanced search{% endtrans %}
+      </a>
+    </div>
+  </div>
   <hr>
   <resource-view title="{% trans %}Child collections{% endtrans %}"
                  placeholder="{% trans %}No collections.{% endtrans %}"

@@ -53,7 +53,7 @@ def preview_group_image(id):
 @internal
 @paginated
 def get_group_role_rules(id, page, per_page):
-    """Get all role rules of a group."""
+    """Get role rules of a group."""
     group = Group.query.get_active_or_404(id)
     role_rules = (
         get_role_rules("group", group.id)

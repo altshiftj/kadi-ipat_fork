@@ -31,9 +31,12 @@ from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
+from kadi.lib.resources.api import filter_qparam
 from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
+from kadi.lib.resources.api import sort_qparam
 from kadi.lib.resources.utils import get_linked_resources
+from kadi.lib.resources.utils import get_order_column
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.web import download_bytes
 from kadi.lib.web import paginated
@@ -63,6 +66,7 @@ from kadi.modules.records.schemas import RecordSchema
 @qparam(
     "sort",
     default="_score",
+    parse=strip,
     description="The order of the search results. One of ``_score``, ``last_modified``,"
     " ``-last_modified``, ``created_at``, ``-created_at``, ``title``, ``-title``,"
     " ``identifier`` or ``-identifier``. Falls back to ``-last_modified`` if no search"
@@ -70,6 +74,7 @@ from kadi.modules.records.schemas import RecordSchema
 )
 @qparam(
     "visibility",
+    parse=strip,
     description="A visibility value to filter the collections with. One of ``private``"
     " or ``public``.",
 )
@@ -100,7 +105,7 @@ from kadi.modules.records.schemas import RecordSchema
     parse=[lower, strip],
     description="The operator to filter the tags with. One of ``or`` or ``and``.",
 )
-@status(200, "Return a paginated list of collections.")
+@status(200, "Return a paginated array of collections.")
 def get_collections(page, per_page, qparams):
     """Search and filter for collections."""
     collections, total_collections = search_collections(
@@ -154,14 +159,12 @@ def get_collection_by_identifier(identifier):
 @permission_required("read", "collection", "id")
 @scopes_required("collection.read", "record.read")
 @paginated
-@qparam(
-    "filter",
-    parse=normalize,
-    description="A query to filter the records by their title or identifier.",
-)
+@filter_qparam("records")
+@sort_qparam("records")
 @qparam(
     "action",
     multiple=True,
+    parse=strip,
     description="Further actions the current user needs permission to perform in the"
     " linked records.",
 )
@@ -172,14 +175,13 @@ def get_collection_by_identifier(identifier):
     description="Flag indicating whether records of child collections should be"
     " included in the results.",
 )
-@status(
-    200,
-    "Return a paginated list of records, sorted by last modification date in descending"
-    " order.",
-)
+@status(200, "Return a paginated array of records.")
 def get_collection_records(id, page, per_page, qparams):
-    """Get the records the collection specified by the given *id* contains."""
+    """Get records the collection specified by the given *id* contains."""
     collection = Collection.query.get_active_or_404(id)
+
+    filter_term = escape_like(qparams["filter"])
+    order_column = get_order_column(Record, qparams["sort"])
 
     if qparams["children"]:
         records_query = get_child_collection_records(
@@ -190,7 +192,6 @@ def get_collection_records(id, page, per_page, qparams):
             Record, collection.records, actions=qparams["action"]
         )
 
-    filter_term = escape_like(qparams["filter"])
     paginated_records = (
         records_query.filter(
             db.or_(
@@ -198,7 +199,7 @@ def get_collection_records(id, page, per_page, qparams):
                 Record.identifier.ilike(f"%{filter_term}%"),
             ),
         )
-        .order_by(Record.last_modified.desc())
+        .order_by(order_column)
         .paginate(page=page, per_page=per_page, error_out=False)
     )
 
@@ -218,27 +219,23 @@ def get_collection_records(id, page, per_page, qparams):
 @permission_required("read", "collection", "id")
 @scopes_required("collection.read")
 @paginated
-@qparam(
-    "filter",
-    parse=normalize,
-    description="A query to filter the collections by their title or identifier.",
-)
+@filter_qparam("collections")
+@sort_qparam("collections")
 @qparam(
     "action",
     multiple=True,
+    parse=strip,
     description="Further actions the current user needs permission to perform in the"
     " child collections.",
 )
-@status(
-    200,
-    "Return a paginated list of collections, sorted by last modification date in"
-    " descending order.",
-)
+@status(200, "Return a paginated array of collections.")
 def get_child_collections(id, page, per_page, qparams):
-    """Get the child collections of the collection specified by the given *id*."""
+    """Get child collections of the collection specified by the given *id*."""
     collection = Collection.query.get_active_or_404(id)
 
     filter_term = escape_like(qparams["filter"])
+    order_column = get_order_column(Collection, qparams["sort"])
+
     paginated_collections = (
         get_linked_resources(Collection, collection.children, actions=qparams["action"])
         .filter(
@@ -247,7 +244,7 @@ def get_child_collections(id, page, per_page, qparams):
                 Collection.identifier.ilike(f"%{filter_term}%"),
             ),
         )
-        .order_by(Collection.last_modified.desc())
+        .order_by(order_column)
         .paginate(page=page, per_page=per_page, error_out=False)
     )
 
@@ -275,11 +272,11 @@ def get_child_collections(id, page, per_page, qparams):
 @qparam("exclude", multiple=True, parse=int, description="User IDs to exclude.")
 @status(
     200,
-    "Return a paginated list of user roles, sorted by role name and then by user ID in"
+    "Return a paginated array of user roles, sorted by role name and then by user ID in"
     " ascending order. The creator will always be listed first.",
 )
 def get_collection_user_roles(id, page, per_page, qparams):
-    """Get the user roles of the collection specified by the given *id*."""
+    """Get user roles of the collection specified by the given *id*."""
     collection = Collection.query.get_active_or_404(id)
 
     items, total = get_resource_user_roles(
@@ -308,11 +305,11 @@ def get_collection_user_roles(id, page, per_page, qparams):
 )
 @status(
     200,
-    "Return a paginated list of group roles, sorted by role name and then by group ID"
+    "Return a paginated array of group roles, sorted by role name and then by group ID"
     " in ascending order.",
 )
 def get_collection_group_roles(id, page, per_page, qparams):
-    """Get the group roles of the collection specified by the given *id*.
+    """Get group roles of the collection specified by the given *id*.
 
     If a user can manage permissions of this collection, all group roles are returned.
     However, groups that a user can normally not read include only a limited subset of
@@ -337,11 +334,11 @@ def get_collection_group_roles(id, page, per_page, qparams):
 @paginated
 @status(
     200,
-    "Return a paginated list of revisions, sorted by revision timestamp in descending"
+    "Return a paginated array of revisions, sorted by revision timestamp in descending"
     " order.",
 )
 def get_collection_revisions(id, page, per_page):
-    """Get the revisions of the collection specified by the given *id*."""
+    """Get revisions of the collection specified by the given *id*."""
     collection = Collection.query.get_active_or_404(id)
     paginated_revisions = collection.ordered_revisions.paginate(
         page=page, per_page=per_page, error_out=False

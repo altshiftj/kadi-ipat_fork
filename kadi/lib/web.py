@@ -333,7 +333,7 @@ def qparam(
     parse=None,
     description="",
 ):
-    """Decorator to parse a query parameter.
+    """Decorator to parse a query parameter in a view function.
 
     Convenience decorator to retrieve and parse a specified query parameter from the
     current request. The decorator can be applied multiple times. Each parameter will be

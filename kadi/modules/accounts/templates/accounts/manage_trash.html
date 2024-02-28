@@ -34,7 +34,7 @@
           <div class="row mb-3">
             <div class="col-lg-4">
               <strong>{% trans %}Deleted resources{% endtrans %}</strong>
-              <span class="badge badge-pill badge-light text-muted border border-muted">{$ props.total $}</span>
+              <span class="badge-total">{$ props.total $}</span>
             </div>
             <div class="col-lg-8 d-lg-flex justify-content-end">
               <small class="text-muted">
@@ -57,9 +57,7 @@
               <div class="row align-items-center">
                 <span class="col-xl-3 mb-2 mb-xl-0">@{$ resource.identifier $}</span>
                 <div class="col-xl-2 mb-2 mb-xl-0">
-                  <span class="badge badge-light border border-muted font-weight-normal">
-                    {$ resource.pretty_type $}
-                  </span>
+                  <span class="badge badge-light border font-weight-normal">{$ resource.pretty_type $}</span>
                 </div>
                 <div class="col-xl-4 mb-2 mb-xl-0">
                   <local-timestamp :timestamp="resource.deleted_at"></local-timestamp>

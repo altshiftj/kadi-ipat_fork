@@ -208,6 +208,36 @@ def search_resources(
         return paginated_resources.items, paginated_resources.total
 
 
+def get_order_column(model, sort):
+    """Convenience function to retrieve a column of a resource's model for ordering.
+
+    :param model: The model to retrieve the column of. One of :class:`.Record`,
+        :class:`.Collection`, :class:`.Template` or :class:`.Group`.
+    :param sort: A string representing the order column and direction. One of
+        "``last_modified``", "``-last_modified``", "``created_at``", "``-created_at``",
+        "``title``", "``-title``", "``identifier``" or "``-identifier``".
+    :return: The order column.
+    """
+    if sort == "last_modified":
+        return model.last_modified
+    if sort == "-last_modified":
+        return model.last_modified.desc()
+    if sort == "created_at":
+        return model.created_at
+    if sort == "-created_at":
+        return model.created_at.desc()
+    if sort == "title":
+        return model.title
+    if sort == "-title":
+        return model.title.desc()
+    if sort == "identifier":
+        return model.identifier
+    if sort == "-identifier":
+        return model.identifier.desc()
+
+    return model.last_modified.desc()
+
+
 def add_link(relationship, resource, user=None):
     """Convenience function to link two resources together.
 

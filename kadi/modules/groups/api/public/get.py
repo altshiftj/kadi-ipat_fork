@@ -22,14 +22,16 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
-from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
+from kadi.lib.resources.api import filter_qparam
 from kadi.lib.resources.api import get_resource_user_roles
+from kadi.lib.resources.api import sort_qparam
+from kadi.lib.resources.utils import get_order_column
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import paginated
@@ -54,6 +56,7 @@ from kadi.modules.groups.utils import search_groups
 @qparam(
     "sort",
     default="_score",
+    parse=strip,
     description="The order of the search results. One of ``_score``, ``last_modified``,"
     " ``-last_modified``, ``created_at``, ``-created_at``, ``title``, ``-title``,"
     " ``identifier`` or ``-identifier``. Falls back to ``-last_modified`` if no search"
@@ -61,6 +64,7 @@ from kadi.modules.groups.utils import search_groups
 )
 @qparam(
     "visibility",
+    parse=strip,
     description="A visibility value to filter the groups with. One of ``private`` or"
     " ``public``.",
 )
@@ -78,7 +82,7 @@ from kadi.modules.groups.utils import search_groups
     description="User IDs to filter the groups with in relation to their creator. All"
     " given users are filtered using an *OR* operation.",
 )
-@status(200, "Return a paginated list of groups.")
+@status(200, "Return a paginated array of groups.")
 def get_groups(page, per_page, qparams):
     """Search and filter for groups."""
     groups, total_groups = search_groups(
@@ -138,11 +142,11 @@ def get_group_by_identifier(identifier):
 @qparam("exclude", multiple=True, parse=int, description="User IDs to exclude.")
 @status(
     200,
-    "Return a paginated list of members, sorted by role name and then by user ID in"
+    "Return a paginated array of members, sorted by role name and then by user ID in"
     " ascending order. The creator will always be listed first.",
 )
 def get_group_members(id, page, per_page, qparams):
-    """Get the members of the group specified by the given *id*."""
+    """Get members of the group specified by the given *id*."""
     group = Group.query.get_active_or_404(id)
 
     items, total = get_resource_user_roles(
@@ -166,11 +170,11 @@ def get_group_members(id, page, per_page, qparams):
 @paginated
 @status(
     200,
-    "Return a paginated list of revisions, sorted by revision timestamp in descending"
+    "Return a paginated array of revisions, sorted by revision timestamp in descending"
     " order.",
 )
 def get_group_revisions(id, page, per_page):
-    """Get the revisions of the group specified by the given *id*."""
+    """Get revisions of the group specified by the given *id*."""
     group = Group.query.get_active_or_404(id)
     paginated_revisions = group.ordered_revisions.paginate(
         page=page, per_page=per_page, error_out=False
@@ -237,7 +241,9 @@ def _get_group_resources(resource_type, group_id, page, per_page, qparams):
 
     model = get_class_by_name(const.RESOURCE_TYPES[resource_type]["model"])
     schema = get_class_by_name(const.RESOURCE_TYPES[resource_type]["schema"])
+
     filter_term = escape_like(qparams["filter"])
+    order_column = get_order_column(model, qparams["sort"])
 
     paginated_resources = (
         get_permitted_objects(current_user, "read", resource_type)
@@ -251,7 +257,7 @@ def _get_group_resources(resource_type, group_id, page, per_page, qparams):
                 model.identifier.ilike(f"%{filter_term}%"),
             ),
         )
-        .order_by(model.last_modified.desc())
+        .order_by(order_column)
         .paginate(page=page, per_page=per_page, error_out=False)
     )
 
@@ -269,13 +275,11 @@ def _get_group_resources(resource_type, group_id, page, per_page, qparams):
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "record.read")
 @paginated
-@qparam(
-    "filter",
-    parse=normalize,
-    description="A query to filter the records by their title or identifier.",
-)
+@filter_qparam("records")
+@sort_qparam("records")
+@status(200, "Return a paginated array of records.")
 def get_group_records(id, page, per_page, qparams):
-    """Get all records shared with the group with the given *id*.
+    """Get records shared with the group with the given *id*.
 
     Shared means that the group needs to have at least explicit read permission for a
     record.
@@ -287,13 +291,11 @@ def get_group_records(id, page, per_page, qparams):
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "collection.read")
 @paginated
-@qparam(
-    "filter",
-    parse=normalize,
-    description="A query to filter the collections by their title or identifier.",
-)
+@filter_qparam("collections")
+@sort_qparam("collections")
+@status(200, "Return a paginated array of collections.")
 def get_group_collections(id, page, per_page, qparams):
-    """Get all collections shared with the group with the given *id*.
+    """Get collections shared with the group with the given *id*.
 
     Shared means that the group needs to have at least explicit read permission for a
     collection.
@@ -305,13 +307,11 @@ def get_group_collections(id, page, per_page, qparams):
 @permission_required("read", "group", "id")
 @scopes_required("group.read", "template.read")
 @paginated
-@qparam(
-    "filter",
-    parse=normalize,
-    description="A query to filter the templates by their title or identifier.",
-)
+@filter_qparam("templates")
+@sort_qparam("templates")
+@status(200, "Return a paginated array of templates.")
 def get_group_templates(id, page, per_page, qparams):
-    """Get all records shared with the group with the given *id*.
+    """Get templates shared with the group with the given *id*.
 
     Shared means that the group needs to have at least read permission for a template.
     """

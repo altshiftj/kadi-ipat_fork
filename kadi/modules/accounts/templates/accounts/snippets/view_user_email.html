@@ -24,8 +24,6 @@
   </a>
 
   {% if identity.email_confirmed %}
-    <span class="badge badge-light border border-muted font-weight-normal">
-      {% trans %}Confirmed{% endtrans %}
-    </span>
+    <span class="badge badge-light border font-weight-normal">{% trans %}Confirmed{% endtrans %}</span>
   {% endif %}
 {% endif %}

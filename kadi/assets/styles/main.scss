@@ -129,6 +129,15 @@ pre {
   }
 }
 
+.badge-total {
+  @extend .badge;
+  @extend .badge-pill;
+  @extend .badge-light;
+  @extend .badge-mt-minus;
+  @extend .border;
+  @extend .text-muted;
+}
+
 .badge-mt-minus {
   margin-top: -0.2em;
   vertical-align: middle;

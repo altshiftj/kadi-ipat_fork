@@ -56,7 +56,7 @@ def preview_user_image(id):
 @internal
 @paginated
 def get_favorite_resources(resource_type, page, per_page):
-    """Get all favorited resources of a specific type of the current user."""
+    """Get favorited resources of a specific type of the current user."""
     if resource_type not in const.RESOURCE_TYPES:
         return json_error_response(404)
 

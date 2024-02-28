@@ -18,6 +18,8 @@ import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
+from kadi.lib.conversion import normalize
+from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.favorites.core import toggle_favorite
@@ -33,6 +35,7 @@ from kadi.lib.resources.schemas import GroupResourceRoleSchema
 from kadi.lib.resources.schemas import UserResourceRoleSchema
 from kadi.lib.utils import compact_json
 from kadi.lib.web import download_bytes
+from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.utils import get_filtered_user_ids
@@ -505,3 +508,33 @@ def get_internal_resource_export(
         )
 
     return json_response(404)
+
+
+def filter_qparam(resource_type):
+    """Decorator to add a common filter query parameter to a resource API endpoint.
+
+    :param resource_type: The resource type as plural. Only used to generate a suitable
+        parameter description.
+    """
+    return qparam(
+        "filter",
+        parse=normalize,
+        description=f"A query to filter the {resource_type} by their title or"
+        " identifier.",
+    )
+
+
+def sort_qparam(resource_type):
+    """Decorator to add a common sort query parameter to a resource API endpoint.
+
+    :param resource_type: The resource type as plural. Only used to generate a suitable
+        parameter description.
+    """
+    return qparam(
+        "sort",
+        default="-last_modified",
+        parse=strip,
+        description=f"The order of the returned {resource_type}. One of"
+        " ``last_modified``, ``-last_modified``, ``created_at``, ``-created_at``,"
+        " ``title``, ``-title``, ``identifier`` or ``-identifier``.",
+    )

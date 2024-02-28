@@ -54,7 +54,6 @@ from .forms import UpdateRecordsRolesForm
 from .models import Collection
 from .models import CollectionState
 from .schemas import CollectionSchema
-from .utils import get_child_collections
 from .utils import get_parent_collections
 
 
@@ -187,7 +186,6 @@ def view_collection(id):
         collection=collection,
         record_template=record_template,
         publication_providers=get_publication_providers(collection),
-        has_children=len(get_child_collections(collection)) > 0,
         parents=get_parent_collections(collection),
         js_context={
             "collection": schema.dump(collection),

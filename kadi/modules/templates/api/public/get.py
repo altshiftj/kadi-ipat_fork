@@ -55,6 +55,7 @@ from kadi.modules.templates.utils import search_templates
 @qparam(
     "sort",
     default="_score",
+    parse=strip,
     description="The order of the search results. One of ``_score``, ``last_modified``,"
     " ``-last_modified``, ``created_at``, ``-created_at``, ``title``, ``-title``,"
     " ``identifier`` or ``-identifier``. Falls back to ``-last_modified`` if no search"
@@ -62,6 +63,7 @@ from kadi.modules.templates.utils import search_templates
 )
 @qparam(
     "visibility",
+    parse=strip,
     description="A visibility value to filter the templates with. One of ``private``"
     " or ``public``.",
 )
@@ -81,10 +83,11 @@ from kadi.modules.templates.utils import search_templates
 )
 @qparam(
     "type",
+    parse=strip,
     description="A type value to filter the templates with. One of ``record`` or"
     " ``extras``.",
 )
-@status(200, "Return a paginated list of templates.")
+@status(200, "Return a paginated array of templates.")
 def get_templates(page, per_page, qparams):
     """Search and filter for templates."""
     templates, total_templates = search_templates(
@@ -145,11 +148,11 @@ def get_template_by_identifier(identifier):
 @qparam("exclude", multiple=True, parse=int, description="User IDs to exclude.")
 @status(
     200,
-    "Return a paginated list of user roles, sorted by role name and then by user ID in"
+    "Return a paginated array of user roles, sorted by role name and then by user ID in"
     " ascending order. The creator will always be listed first.",
 )
 def get_template_user_roles(id, page, per_page, qparams):
-    """Get the user roles of the template specified by the given *id*."""
+    """Get user roles of the template specified by the given *id*."""
     template = Template.query.get_active_or_404(id)
 
     items, total = get_resource_user_roles(
@@ -178,11 +181,11 @@ def get_template_user_roles(id, page, per_page, qparams):
 )
 @status(
     200,
-    "Return a paginated list of group roles, sorted by role name and then by group ID"
+    "Return a paginated array of group roles, sorted by role name and then by group ID"
     " in ascending order.",
 )
 def get_template_group_roles(id, page, per_page, qparams):
-    """Get the group roles of the template specified by the given *id*.
+    """Get group roles of the template specified by the given *id*.
 
     If a user can manage permissions of this template, all group roles are returned.
     However, groups that a user can normally not read include only a limited subset of
@@ -207,11 +210,11 @@ def get_template_group_roles(id, page, per_page, qparams):
 @paginated
 @status(
     200,
-    "Return a paginated list of revisions, sorted by revision timestamp in descending"
+    "Return a paginated array of revisions, sorted by revision timestamp in descending"
     " order.",
 )
 def get_template_revisions(id, page, per_page):
-    """Get the revisions of the template specified by the given *id*."""
+    """Get revisions of the template specified by the given *id*."""
     template = Template.query.get_active_or_404(id)
     paginated_revisions = template.ordered_revisions.paginate(
         page=page, per_page=per_page, error_out=False

@@ -23,7 +23,7 @@
       <template #default="props">
         <p>
           <strong>{{ title }}</strong>
-          <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
+          <span class="badge-total">{{ props.total }}</span>
         </p>
         <ul class="list-group" v-if="props.total > 0">
           <li class="list-group-item py-1" v-for="link in props.items" :key="link.id">

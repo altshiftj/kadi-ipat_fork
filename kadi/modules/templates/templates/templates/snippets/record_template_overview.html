@@ -23,9 +23,7 @@
           -
         {% elif key == "collections" %}
           {% for collection in value %}
-            <span class="badge badge-light border border-muted font-weight-normal">
-              Collection ID: {{ collection }}
-            </span>
+            <span class="badge badge-light border font-weight-normal">Collection ID: {{ collection }}</span>
           {% endfor %}
         {% elif key == "description" %}
           <div class="card">
@@ -35,7 +33,7 @@
           </div>
         {% elif key == "record_links" %}
           {% for link in value %}
-            <span class="badge badge-light border border-muted font-weight-normal">
+            <span class="badge badge-light border font-weight-normal">
               {% if link["direction"] == "out" %}
                 <i class="fa-solid fa-minus"></i>
               {% else %}
@@ -55,14 +53,14 @@
           {% endfor %}
         {% elif key == "roles" %}
           {% for role in value %}
-            <span class="badge badge-light border border-muted font-weight-normal">
+            <span class="badge badge-light border font-weight-normal">
               {% if role["subject_type"] == "user" %}User ID:{% else %}Group ID:{% endif %}
               {{ role["subject_id"] }} ({{ role["role"] | capitalize }})
             </span>
           {% endfor %}
         {% elif key == "tags" %}
           {% for tag in sorted(value) %}
-            <span class="badge badge-light border border-muted font-weight-normal">{{ tag }}</span>
+            <span class="badge badge-light border font-weight-normal">{{ tag }}</span>
           {% endfor %}
         {% elif key == "type" %}
           <span class="badge badge-primary font-weight-normal">{{ value }}</span>

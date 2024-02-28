@@ -20,12 +20,12 @@
       </button>
     </div>
     <div v-else>
-      <div class="border border-muted bg-light text-center" v-if="previewType === 'image'">
+      <div class="border bg-light text-center" v-if="previewType === 'image'">
         <a :is="isDataUrl ? 'span' : 'a'" target="_blank" rel="noopener noreferrer" :href="isDataUrl ? '' : url">
           <img class="img-fluid" :src="url">
         </a>
       </div>
-      <iframe class="w-100 vh-75 border border-muted rounded"
+      <iframe class="w-100 vh-75 border rounded"
               frameborder="0"
               allowfullscreen
               :src="url"

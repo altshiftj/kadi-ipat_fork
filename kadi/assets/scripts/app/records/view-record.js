@@ -27,6 +27,8 @@ kadi.base.newVue({
       sortFileOptions: [
         ['-last_modified', $t('Last modified (newest first)')],
         ['last_modified', $t('Last modified (oldest first)')],
+        ['-created_at', $t('Created at (newest first)')],
+        ['created_at', $t('Created at (oldest first)')],
         ['name', $t('Name (ascending)')],
         ['-name', $t('Name (descending)')],
         ['size', $t('Size (ascending)')],

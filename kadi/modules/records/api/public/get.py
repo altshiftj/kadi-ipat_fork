@@ -33,9 +33,12 @@ from kadi.lib.db import escape_like
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
+from kadi.lib.resources.api import filter_qparam
 from kadi.lib.resources.api import get_resource_group_roles
 from kadi.lib.resources.api import get_resource_user_roles
+from kadi.lib.resources.api import sort_qparam
 from kadi.lib.resources.utils import get_linked_resources
+from kadi.lib.resources.utils import get_order_column
 from kadi.lib.revisions.models import Revision
 from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.tasks.models import Task
@@ -103,6 +106,7 @@ def _parse_extra_search_queries(extras_str):
 @qparam(
     "sort",
     default="_score",
+    parse=strip,
     description="The order of the search results. One of ``_score``, ``last_modified``,"
     " ``-last_modified``, ``created_at``, ``-created_at``, ``title``, ``-title``,"
     " ``identifier`` or ``-identifier``. Falls back to ``-last_modified`` if no search"
@@ -110,6 +114,7 @@ def _parse_extra_search_queries(extras_str):
 )
 @qparam(
     "visibility",
+    parse=strip,
     description="A visibility value to filter the records with. One of ``private`` or"
     " ``public``.",
 )
@@ -168,7 +173,7 @@ def _parse_extra_search_queries(extras_str):
     description="MIME types to filter the records with based on their files. All given"
     " MIME types are filtered using an *OR* operation.",
 )
-@status(200, "Return a paginated list of records.")
+@status(200, "Return a paginated array of records.")
 def get_records(page, per_page, qparams):
     """Search and filter for records."""
     records, total_records = search_records(
@@ -235,6 +240,7 @@ def get_record_by_identifier(identifier):
 @qparam(
     "direction",
     default="out",
+    parse=strip,
     description="The direction of the record links. ``out`` will return outgoing"
     " links from the current record, while ``in`` will return incoming links to the"
     " current record.",
@@ -246,19 +252,39 @@ def get_record_by_identifier(identifier):
     " records by their title or identifier.",
 )
 @qparam(
+    "sort",
+    parse=strip,
+    default="-last_modified",
+    description="The order of the returned record links. One of ``last_modified``,"
+    " ``-last_modified``, ``created_at``, ``-created_at``, ``name`` or ``-name``.",
+)
+@qparam(
     "action",
     multiple=True,
+    parse=strip,
     description="Further actions the current user needs permission to perform in the"
     " linked records.",
 )
-@status(
-    200,
-    "Return a paginated list of record links, sorted by creation date in descending"
-    " order.",
-)
+@status(200, "Return a paginated array of record links.")
 def get_record_links(id, page, per_page, qparams):
-    """Get the direct record links of the record specified by the given *id*."""
+    """Get direct record links of the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
+
+    sort = qparams["sort"]
+    order_columm = RecordLink.last_modified.desc()
+
+    if sort == "last_modified":
+        order_columm = RecordLink.last_modified
+    elif sort == "-last_modified":
+        order_columm = RecordLink.last_modified.desc()
+    elif sort == "created_at":
+        order_columm = RecordLink.created_at
+    elif sort == "-created_at":
+        order_columm = RecordLink.created_at.desc()
+    elif sort == "name":
+        order_columm = RecordLink.name
+    elif sort == "-name":
+        order_columm = RecordLink.name.desc()
 
     record_ids_query = (
         get_permitted_objects(current_user, "read", "record")
@@ -295,7 +321,7 @@ def get_record_links(id, page, per_page, qparams):
                 Record.identifier.ilike(f"%{filter_term}%"),
             ),
         )
-        .order_by(RecordLink.created_at.desc())
+        .order_by(order_columm)
         .paginate(page=page, per_page=per_page, error_out=False)
     )
 
@@ -359,27 +385,23 @@ def get_record_link_by_id(id):
 @permission_required("read", "record", "id")
 @scopes_required("record.read", "collection.read")
 @paginated
-@qparam(
-    "filter",
-    parse=normalize,
-    description="A query to filter the collections by their title or identifier.",
-)
+@filter_qparam("collections")
+@sort_qparam("collections")
 @qparam(
     "action",
     multiple=True,
+    parse=strip,
     description="Further actions the current user needs permission to perform in the"
     " linked collections.",
 )
-@status(
-    200,
-    "Return a paginated list of collections, sorted by last modification date in"
-    " descending order.",
-)
+@status(200, "Return a paginated array of collections.")
 def get_record_collections(id, page, per_page, qparams):
-    """Get the collections the record specified by the given *id* is part of."""
+    """Get collections the record specified by the given *id* is part of."""
     record = Record.query.get_active_or_404(id)
 
     filter_term = escape_like(qparams["filter"])
+    order_columm = get_order_column(Collection, qparams["sort"])
+
     paginated_collections = (
         get_linked_resources(Collection, record.collections, actions=qparams["action"])
         .filter(
@@ -388,7 +410,7 @@ def get_record_collections(id, page, per_page, qparams):
                 Collection.identifier.ilike(f"%{filter_term}%"),
             ),
         )
-        .order_by(Collection.last_modified.desc())
+        .order_by(order_columm)
         .paginate(page=page, per_page=per_page, error_out=False)
     )
 
@@ -416,11 +438,11 @@ def get_record_collections(id, page, per_page, qparams):
 @qparam("exclude", multiple=True, parse=int, description="User IDs to exclude.")
 @status(
     200,
-    "Return a paginated list of user roles, sorted by role name and then by user ID in"
+    "Return a paginated array of user roles, sorted by role name and then by user ID in"
     " ascending order. The creator will always be listed first.",
 )
 def get_record_user_roles(id, page, per_page, qparams):
-    """Get the user roles of the record specified by the given *id*."""
+    """Get user roles of the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
 
     items, total = get_resource_user_roles(
@@ -449,11 +471,11 @@ def get_record_user_roles(id, page, per_page, qparams):
 )
 @status(
     200,
-    "Return a paginated list of group roles, sorted by role name and then by group ID"
+    "Return a paginated array of group roles, sorted by role name and then by group ID"
     " in ascending order.",
 )
 def get_record_group_roles(id, page, per_page, qparams):
-    """Get the group roles of the record specified by the given *id*.
+    """Get group roles of the record specified by the given *id*.
 
     If a user can manage permissions of this record, all group roles are returned.
     However, groups that a user can normally not read include only a limited subset of
@@ -478,11 +500,11 @@ def get_record_group_roles(id, page, per_page, qparams):
 @paginated
 @status(
     200,
-    "Return a paginated list of record revisions, sorted by revision timestamp in"
+    "Return a paginated array of record revisions, sorted by revision timestamp in"
     " descending order.",
 )
 def get_record_revisions(id, page, per_page):
-    """Get the record revisions of the record specified by the given *id*."""
+    """Get record revisions of the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
     paginated_revisions = record.ordered_revisions.paginate(
         page=page, per_page=per_page, error_out=False
@@ -632,21 +654,29 @@ def get_extras_export(id, export_type, qparams):
 @qparam("filter", parse=normalize, description="A query to filter the files by name.")
 @qparam(
     "sort",
+    parse=strip,
     default="-last_modified",
     description="The order of the returned files. One of ``last_modified``,"
-    " ``-last_modified``, ``name``, ``-name``, ``size`` or ``-size``.",
+    " ``-last_modified``, ``created_at``, ``-created_at``, ``name``, ``-name``,"
+    " ``size`` or ``-size``.",
 )
-@status(200, "Return a paginated list of files.")
+@status(200, "Return a paginated array of files.")
 def get_files(id, page, per_page, qparams):
-    """Get the files of the record specified by the given *id*."""
+    """Get files of the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
 
-    files_query = record.active_files.filter(
-        File.name.ilike(f"%{escape_like(qparams['filter'])}%")
-    )
     sort = qparams["sort"]
+    order_columm = File.last_modified.desc()
 
-    if sort == "name":
+    if sort == "last_modified":
+        order_columm = File.last_modified
+    elif sort == "-last_modified":
+        order_columm = File.last_modified.desc()
+    elif sort == "created_at":
+        order_columm = File.created_at
+    elif sort == "-created_at":
+        order_columm = File.created_at.desc()
+    elif sort == "name":
         order_columm = File.name
     elif sort == "-name":
         order_columm = File.name.desc()
@@ -654,13 +684,13 @@ def get_files(id, page, per_page, qparams):
         order_columm = File.size
     elif sort == "-size":
         order_columm = File.size.desc()
-    elif sort == "last_modified":
-        order_columm = File.last_modified
-    else:
-        order_columm = File.last_modified.desc()
 
-    paginated_files = files_query.order_by(order_columm).paginate(
-        page=page, per_page=per_page, error_out=False
+    paginated_files = (
+        record.active_files.filter(
+            File.name.ilike(f"%{escape_like(qparams['filter'])}%")
+        )
+        .order_by(order_columm)
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
 
     data = {
@@ -761,11 +791,11 @@ def download_files(id):
 @paginated
 @status(
     200,
-    "Return a paginated list of file revisions, sorted by revision timestamp in"
+    "Return a paginated array of file revisions, sorted by revision timestamp in"
     " descending order.",
 )
 def get_file_revisions(id, page, per_page):
-    """Get the file revisions of the record specified by the given *id*."""
+    """Get file revisions of the record specified by the given *id*."""
     record = Record.query.get_active_or_404(id)
 
     paginated_revisions = (

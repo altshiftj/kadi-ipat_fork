@@ -55,11 +55,11 @@
         </div>
       </div>
       <div v-if="exportType === 'pdf'">
-        <iframe class="w-100 vh-75 border border-muted rounded" frameborder="0" allowfullscreen :src="exportData">
+        <iframe class="w-100 vh-75 border rounded" frameborder="0" allowfullscreen :src="exportData">
         </iframe>
       </div>
       <div v-if="exportType === 'qr'">
-        <div class="border border-muted bg-light text-center">
+        <div class="border bg-light text-center">
           <img class="img-fluid" :src="exportData">
         </div>
       </div>

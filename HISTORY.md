@@ -5,11 +5,16 @@
 **Additions**
 
 * Added functionality to deselect saved searches.
+* Added a `sort` query parameter to various additional API endpoints in order
+  to sort the returned results, which is also usable via the GUI where
+  applicable.
 
 **Changes**
 
 * Made the existing workflow API endpoints internal, as they are still
   experimental.
+* Changed the default ordering of record links returned via the API to use the
+  last modification date instead of the creation date.
 
 **Fixes**
 

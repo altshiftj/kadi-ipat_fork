@@ -24,11 +24,13 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
-from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.resources.api import filter_qparam
+from kadi.lib.resources.api import sort_qparam
+from kadi.lib.resources.utils import get_order_column
 from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
@@ -67,10 +69,10 @@ from kadi.modules.groups.utils import get_user_groups as _get_user_groups
 )
 @status(
     200,
-    "Return a paginated list of users, sorted by creation date in descending order.",
+    "Return a paginated array of users, sorted by creation date in descending order.",
 )
 def get_users(page, per_page, qparams):
-    """Get all users."""
+    """Get registered users."""
     states = [UserState.ACTIVE]
 
     if qparams["inactive"]:
@@ -141,7 +143,9 @@ def get_user_by_identity(identity_type, username):
 @bp.get("/users/<int:id>/identities")
 @login_required
 @scopes_required("user.read")
-@status(200, "Return a list of identities, sorted by creation date in ascending order.")
+@status(
+    200, "Return an array of identities, sorted by creation date in ascending order."
+)
 def get_user_identities(id):
     """Get all identities of the user specified by the given *id*."""
     user = User.query.get_or_404(id)
@@ -161,7 +165,9 @@ def _get_user_resources(resource_type, user_id, page, per_page, qparams):
 
     model = get_class_by_name(const.RESOURCE_TYPES[resource_type]["model"])
     schema = get_class_by_name(const.RESOURCE_TYPES[resource_type]["schema"])
+
     filter_term = escape_like(qparams["filter"])
+    order_column = get_order_column(model, qparams["sort"])
 
     resource_creator = user
     resource_viewer = current_user
@@ -182,7 +188,7 @@ def _get_user_resources(resource_type, user_id, page, per_page, qparams):
                 model.identifier.ilike(f"%{filter_term}%"),
             ),
         )
-        .order_by(model.last_modified.desc())
+        .order_by(order_column)
         .paginate(page=page, per_page=per_page, error_out=False)
     )
 
@@ -200,11 +206,8 @@ def _get_user_resources(resource_type, user_id, page, per_page, qparams):
 @login_required
 @scopes_required("user.read", "record.read")
 @paginated
-@qparam(
-    "filter",
-    parse=normalize,
-    description="A query to filter the records by their title or identifier.",
-)
+@filter_qparam("records")
+@sort_qparam("records")
 @qparam(
     "shared",
     default=False,
@@ -212,13 +215,9 @@ def _get_user_resources(resource_type, user_id, page, per_page, qparams):
     description="Flag indicating whether records the user created should be returned or"
     " records created by the current user that were explicitly shared with the user.",
 )
-@status(
-    200,
-    "Return a list of paginated records, sorted by last modification date in descending"
-    " order.",
-)
+@status(200, "Return a paginated array of records.")
 def get_user_records(id, page, per_page, qparams):
-    """Get all created or shared records of the user specified by the given *id*.
+    """Get created or shared records of the user specified by the given *id*.
 
     Shared means that the user needs to have at least explicit read permission for a
     record.
@@ -230,11 +229,8 @@ def get_user_records(id, page, per_page, qparams):
 @login_required
 @scopes_required("user.read", "collection.read")
 @paginated
-@qparam(
-    "filter",
-    parse=normalize,
-    description="A query to filter the collections by their title or identifier.",
-)
+@filter_qparam("collections")
+@sort_qparam("collections")
 @qparam(
     "shared",
     default=False,
@@ -243,13 +239,9 @@ def get_user_records(id, page, per_page, qparams):
     " returned or collections created by the current user that were explicitly shared"
     " with the user.",
 )
-@status(
-    200,
-    "Return a list of paginated collections, sorted by last modification date in"
-    " descending order.",
-)
+@status(200, "Return a paginated array of collections.")
 def get_user_collections(id, page, per_page, qparams):
-    """Get all created or shared collections of the user specified by the given *id*.
+    """Get created or shared collections of the user specified by the given *id*.
 
     Shared means that the user needs to have at least explicit read permission for a
     collection.
@@ -261,11 +253,8 @@ def get_user_collections(id, page, per_page, qparams):
 @login_required
 @scopes_required("user.read", "template.read")
 @paginated
-@qparam(
-    "filter",
-    parse=normalize,
-    description="A query to filter the templates by their title or identifier.",
-)
+@filter_qparam("templates")
+@sort_qparam("templates")
 @qparam(
     "shared",
     default=False,
@@ -274,13 +263,9 @@ def get_user_collections(id, page, per_page, qparams):
     " or templates created by the current user that were explicitly shared with the"
     " user.",
 )
-@status(
-    200,
-    "Return a list of paginated templates, sorted by last modification date in"
-    " descending order.",
-)
+@status(200, "Return a paginated array of templates.")
 def get_user_templates(id, page, per_page, qparams):
-    """Get all created or shared templates of the user specified by the given *id*.
+    """Get created or shared templates of the user specified by the given *id*.
 
     Shared means that the user needs to have at least read permission for a template.
     """
@@ -291,11 +276,8 @@ def get_user_templates(id, page, per_page, qparams):
 @login_required
 @scopes_required("user.read", "group.read")
 @paginated
-@qparam(
-    "filter",
-    parse=normalize,
-    description="A query to filter the groups by their title or identifier.",
-)
+@filter_qparam("groups")
+@sort_qparam("groups")
 @qparam(
     "common",
     default=False,
@@ -304,13 +286,9 @@ def get_user_templates(id, page, per_page, qparams):
     " groups that the current user and the specified user have in common regarding"
     " group membership.",
 )
-@status(
-    200,
-    "Return a list of paginated groups, sorted by last modification date in descending"
-    " order.",
-)
+@status(200, "Return a paginated array of groups.")
 def get_user_groups(id, page, per_page, qparams):
-    """Get all created or common groups of the user specified by the given *id*.
+    """Get created or common groups of the user specified by the given *id*.
 
     Common means that both the current and the specified user need to be a member of a
     group.

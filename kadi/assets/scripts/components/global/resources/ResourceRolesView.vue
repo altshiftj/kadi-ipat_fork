@@ -19,7 +19,7 @@
         <div class="col-md-4">
           <p>
             <strong>{{ title }}</strong>
-            <span class="badge badge-pill badge-light text-muted border border-muted">{{ paginationProps.total }}</span>
+            <span class="badge-total">{{ paginationProps.total }}</span>
           </p>
         </div>
         <slot></slot>
@@ -48,7 +48,7 @@
           </div>
           <div class="card-footer d-flex justify-content-between align-items-center py-1">
             <strong class="text-primary">{{ kadi.utils.capitalize(props.item.role.name) }}</strong>
-            <span class="badge badge-light border border-muted font-weight-normal"
+            <span class="badge badge-light border font-weight-normal"
                   v-if="props.item.user && creator === props.item.user.id">
               {{ $t('Creator') }}
             </span>

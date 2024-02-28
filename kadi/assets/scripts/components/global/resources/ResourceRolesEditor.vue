@@ -23,7 +23,7 @@
       <template #default="props">
         <p>
           <strong>{{ title }}</strong>
-          <span class="badge badge-pill badge-light text-muted border border-muted">{{ props.total }}</span>
+          <span class="badge-total">{{ props.total }}</span>
         </p>
         <ul class="list-group">
           <li class="list-group-item py-1"

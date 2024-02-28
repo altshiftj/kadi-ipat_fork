@@ -18,7 +18,7 @@
   <template #default="props">
     <p>
       <strong>{% trans %}Registered applications{% endtrans %}</strong>
-      <span class="badge badge-pill badge-light text-muted border border-muted">{$ props.total $}</span>
+      <span class="badge-total">{$ props.total $}</span>
     </p>
     <ul class="list-group" v-if="props.total > 0">
       <li class="list-group-item py-2 bg-light">
@@ -73,7 +73,7 @@
   <template #default="props">
     <p>
       <strong>{% trans %}Authorized applications{% endtrans %}</strong>
-      <span class="badge badge-pill badge-light text-muted border border-muted">{$ props.total $}</span>
+      <span class="badge-total">{$ props.total $}</span>
     </p>
     <ul class="list-group" v-if="props.total > 0">
       <li class="list-group-item py-2 bg-light">

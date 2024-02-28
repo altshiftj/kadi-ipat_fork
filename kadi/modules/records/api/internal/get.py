@@ -67,7 +67,7 @@ def get_record_export_internal(id, export_type, qparams):
 @qparam("depth", default=1, parse=[int, lambda x: clamp(x, 1, 3)])
 @qparam("direction")
 def get_record_links_graph(id, qparams):
-    """Get all links of a record for visualizing them in a graph."""
+    """Get links of a record for visualizing them in a graph."""
     record = Record.query.get_active_or_404(id)
 
     data = _get_record_links_graph(record, qparams["depth"], qparams["direction"])

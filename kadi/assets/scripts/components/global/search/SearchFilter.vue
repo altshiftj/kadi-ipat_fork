@@ -23,7 +23,7 @@
     <div class="card-body p-3">
       <div class="mb-3" v-if="items.length > 0">
         <h5 class="d-inline">
-          <span class="filter-item badge badge-light border border-muted font-weight-normal m-1"
+          <span class="filter-item badge badge-light border font-weight-normal m-1"
                 :title="item.text"
                 v-for="item in items"
                 :key="item.id">

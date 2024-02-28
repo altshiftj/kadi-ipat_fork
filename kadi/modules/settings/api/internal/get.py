@@ -32,7 +32,7 @@ from kadi.lib.web import paginated
 @internal
 @paginated
 def get_personal_tokens(page, per_page):
-    """Get all personal tokens of the current user."""
+    """Get personal tokens of the current user."""
     paginated_tokens = current_user.personal_tokens.order_by(
         PersonalToken.created_at.desc()
     ).paginate(page=page, per_page=per_page, error_out=False)
@@ -49,7 +49,7 @@ def get_personal_tokens(page, per_page):
 @internal
 @paginated
 def get_registered_applications(page, per_page):
-    """Get all registered OAuth2 applications of the current user."""
+    """Get registered OAuth2 applications of the current user."""
     paginated_applications = current_user.oauth2_server_clients.order_by(
         OAuth2ServerClient.created_at.desc()
     ).paginate(page=page, per_page=per_page, error_out=False)
@@ -66,7 +66,7 @@ def get_registered_applications(page, per_page):
 @internal
 @paginated
 def get_authorized_applications(page, per_page):
-    """Get all authorized OAuth2 applications of the current user."""
+    """Get authorized OAuth2 applications of the current user."""
     paginated_applications = (
         current_user.oauth2_server_tokens.join(OAuth2ServerClient)
         .with_entities(

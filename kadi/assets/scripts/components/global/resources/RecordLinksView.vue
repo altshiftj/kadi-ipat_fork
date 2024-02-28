@@ -13,12 +13,30 @@
    - limitations under the License. -->
 
 <template>
-  <dynamic-pagination :endpoint="endpoint" :placeholder="placeholder" :per-page="perPage" :enable-filter="enableFilter">
+  <dynamic-pagination :endpoint="endpoint"
+                      :args="{sort}"
+                      :placeholder="placeholder"
+                      :per-page="perPage"
+                      :enable-filter="enableFilter">
     <template #default="paginationProps">
-      <p>
-        <strong>{{ title }}</strong>
-        <span class="badge badge-pill badge-light text-muted border border-muted">{{ paginationProps.total }}</span>
-      </p>
+      <div class="row align-items-center">
+        <div class="col-md-6 col-xl-8">
+          <p>
+            <strong>{{ title }}</strong>
+            <span class="badge-total">{{ paginationProps.total }}</span>
+          </p>
+        </div>
+        <div class="col-md-6 col-xl-4 mb-3 mb-md-2" v-if="paginationProps.totalUnfiltered > 1">
+          <div class="input-group input-group-sm">
+            <div class="input-group-prepend">
+              <label class="input-group-text" :for="`sort-${id}`">{{ $t('Sort by') }}</label>
+            </div>
+            <select class="custom-select" :id="`sort-${id}`" v-model="sort">
+              <option v-for="option in sortOptions" :key="option[0]" :value="option[0]">{{ option[1] }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
       <card-deck :items="paginationProps.items">
         <template #default="props">
           <div class="card-body py-2">
@@ -56,6 +74,20 @@
 
 <script>
 export default {
+  data() {
+    return {
+      id: kadi.utils.randomAlnum(),
+      sort: '-last_modified',
+      sortOptions: [
+        ['-last_modified', $t('Last modified (newest first)')],
+        ['last_modified', $t('Last modified (oldest first)')],
+        ['-created_at', $t('Created at (newest first)')],
+        ['created_at', $t('Created at (oldest first)')],
+        ['name', $t('Name (ascending)')],
+        ['-name', $t('Name (descending)')],
+      ],
+    };
+  },
   props: {
     title: String,
     endpoint: String,

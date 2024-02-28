@@ -27,18 +27,20 @@
 <hr>
 <dynamic-pagination endpoint="{{ url_for('api.get_files', id=record.id) }}"
                     placeholder="{% trans %}No files.{% endtrans %}"
-                    :args="{'sort': sortFiles}"
+                    :args="{sort: sortFiles}"
                     :enable-filter="true"
                     :per-page="5"
                     ref="filesPagination">
   <template #default="props">
-    <div class="row align-items-center mb-3">
-      <div class="col-md-7 mb-2" :class="{'mb-md-0': props.totalUnfiltered === 0}">
-        <strong>{% trans %}Files{% endtrans %}</strong>
-        <span class="badge badge-pill badge-light text-muted border border-muted">{$ props.total $}</span>
+    <div class="row align-items-center">
+      <div class="col-md-6 col-xl-8">
+        <p>
+          <strong>{% trans %}Files{% endtrans %}</strong>
+          <span class="badge-total">{$ props.total $}</span>
+        </p>
       </div>
-      <div class="col-md-5">
-        <div class="input-group input-group-sm" v-if="props.totalUnfiltered > 0">
+      <div class="col-md-6 col-xl-4 mb-3 mb-md-2" v-if="props.totalUnfiltered > 0">
+        <div class="input-group input-group-sm">
           <div class="input-group-prepend">
             <label class="input-group-text" for="sort-files">{% trans %}Sort by{% endtrans %}</label>
           </div>
@@ -54,8 +56,7 @@
           <div class="form-row align-items-center">
             <div class="col-md-9">
               <strong class="mr-2">{$ file.name $}</strong>
-              <span class="badge badge-light badge-mt-minus border border-muted font-weight-normal"
-                    :title="file.mimetype">
+              <span class="badge badge-light badge-mt-minus border font-weight-normal" :title="file.mimetype">
                 {$ kadi.utils.truncate(file.mimetype, 50) $}
               </span>
             </div>

@@ -24,6 +24,7 @@ from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import normalize
+from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.licenses.schemas import LicenseSchema
 from kadi.lib.permissions.utils import get_object_roles
@@ -90,12 +91,13 @@ def get_resource_roles():
 @qparam(
     "type",
     default=None,
+    parse=strip,
     description="A resource type to limit the tags to. One of ``record`` or"
     " ``collection``.",
 )
-@status(200, "Return a paginated list of tags, sorted by name in ascending order.")
+@status(200, "Return a paginated array of tags, sorted by name in ascending order.")
 def get_tags(page, per_page, qparams):
-    """Get all tags of resources the current user can access."""
+    """Get tags of resources the current user can access."""
     paginated_tags = _get_tags(
         filter_term=qparams["filter"], resource_type=qparams["type"]
     ).paginate(page=page, per_page=per_page, error_out=False)
@@ -116,9 +118,11 @@ def get_tags(page, per_page, qparams):
     parse=normalize,
     description="A query to filter the licenses by their title or name.",
 )
-@status(200, "Return a paginated list of licenses, sorted by name in ascending order.")
+@status(
+    200, "Return a paginated array of licenses, sorted by title in ascending order."
+)
 def get_licenses(page, per_page, qparams):
-    """Get all licenses."""
+    """Get available licenses."""
     paginated_licenses = _get_licenses(filter_term=qparams["filter"]).paginate(
         page=page, per_page=per_page, error_out=False
     )
@@ -142,11 +146,11 @@ def get_licenses(page, per_page, qparams):
 )
 @status(
     200,
-    "Return a paginated list of deleted resources, sorted by deletion date in"
+    "Return a paginated array of deleted resources, sorted by deletion date in"
     " descending order.",
 )
 def get_trash(page, per_page, qparams):
-    """Get all deleted resources the current user created.
+    """Get deleted resources the current user created.
 
     Only the ``id`` and ``identifier`` of the resources are returned. Additionally, each
     resource contains its resource type (``type``), its deletion date (``deleted_at``)

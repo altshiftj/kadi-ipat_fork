@@ -29,7 +29,7 @@
             <div class="d-flex justify-content-between">
               <strong class="font-title">{{ kadi.utils.truncate(item.title, 50) }}</strong>
               <div class="type">
-                <span class="badge badge-light border border-muted font-weight-normal ml-3">
+                <span class="badge badge-light border font-weight-normal ml-3">
                   {{ itemTypes[item.type] || item.type }}
                 </span>
               </div>

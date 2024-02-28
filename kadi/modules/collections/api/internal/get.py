@@ -56,7 +56,7 @@ def get_collection_export_internal(id, export_type, qparams):
 @internal
 @qparam("links", default="records")
 def get_collection_links_graph(id, qparams):
-    """Get all links of a collection for visualizing them in a graph."""
+    """Get links of a collection for visualizing them in a graph."""
     collection = Collection.query.get_active_or_404(id)
 
     data = _get_collection_links_graph(
