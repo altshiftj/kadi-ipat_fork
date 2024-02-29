@@ -21,6 +21,8 @@
 **Fixes**
 
 * Fixed the size of inserted text sometimes being wrong in the drawing tool.
+* Fixed an incorrect validation of visibility values when creating or updating
+  resources via the API.
 
 ## 0.46.0 (2024-02-26)
 

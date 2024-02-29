@@ -60,7 +60,7 @@ class BaseResourceSchema(KadiSchema):
 
     visibility = fields.String(
         validate=OneOf(
-            const.RESOURCE_VISIBILITY_PRIVATE, const.RESOURCE_VISIBILITY_PUBLIC
+            [const.RESOURCE_VISIBILITY_PRIVATE, const.RESOURCE_VISIBILITY_PUBLIC]
         )
     )
 
