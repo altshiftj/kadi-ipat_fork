@@ -38,11 +38,8 @@
                       <resource-visibility :visibility="resource.visibility"></resource-visibility>
                     </small>
                     <strong class="ml-2" :class="{'mr-2': resource.type}">{{ resource.title }}</strong>
-                    <span class="badge badge-primary badge-mt-minus font-weight-normal" v-if="resource.type">
-                      <!-- Check whether we are dealing with a template or a record. -->
-                      <span v-if="resource.data">{{ kadi.utils.capitalize(resource.type) }}</span>
-                      <span v-else>{{ kadi.utils.truncate(resource.type, 25) }}</span>
-                    </span>
+                    <resource-type class="badge-mt-minus" :type="resource.type" :is-template="Boolean(resource.data)">
+                    </resource-type>
                     <p>@{{ resource.identifier }}</p>
                   </div>
                   <div class="col-sm-5 d-sm-flex justify-content-end mb-2 mb-sm-0">

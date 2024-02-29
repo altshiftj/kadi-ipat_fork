@@ -61,7 +61,7 @@
               </span>
             </div>
             <div class="col-md-3 d-md-flex justify-content-end">
-              <small class="text-muted">
+              <small class="text-muted" :title="`${kadi.utils.formatNumber(file.size)} Bytes`">
                 <strong>{$ kadi.utils.filesize(file.size) $}</strong>
               </small>
             </div>

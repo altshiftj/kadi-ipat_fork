@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <span :title="title">{{ fromNow }}</span>
+  <span class="elevated" :title="title">{{ fromNow }}</span>
 </template>
 
 <script>

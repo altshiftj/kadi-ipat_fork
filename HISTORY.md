@@ -8,6 +8,8 @@
 * Added a `sort` query parameter to various additional API endpoints in order
   to sort the returned results, which is also usable via the GUI where
   applicable.
+* Added a compact list view to various resource overviews as an alternative
+  layout.
 
 **Changes**
 

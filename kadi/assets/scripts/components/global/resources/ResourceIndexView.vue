@@ -20,11 +20,10 @@
       </div>
       <div class="card-body py-3">
         <a class="text-default stretched-link" :href="props.item._links.view">
-          <span class="badge badge-primary badge-mt-plus font-weight-normal float-right ml-3" v-if="props.item.type">
-            <!-- Check whether we are dealing with a template or a record. -->
-            <span v-if="props.item.data">{{ kadi.utils.capitalize(props.item.type) }}</span>
-            <span v-else>{{ kadi.utils.truncate(props.item.type, 25) }}</span>
-          </span>
+          <resource-type class="badge-mt-plus float-right ml-3"
+                         :type="props.item.type"
+                         :is-template="Boolean(props.item.data)">
+          </resource-type>
           <img class="img-max-75 img-thumbnail float-right ml-2"
                :src="props.item._links.image"
                v-if="props.item._links.image">

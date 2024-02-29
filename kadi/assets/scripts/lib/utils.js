@@ -79,10 +79,13 @@ export default {
       index = prefixes.length - 1;
     }
 
-    const options = {maximumFractionDigits: 1};
-    const formattedSize = Number(base * numBytes / unit).toLocaleString(kadi.globals.locale, options);
-
+    const formattedSize = kadi.utils.formatNumber(base * numBytes / unit, {maximumFractionDigits: 1});
     return `${formattedSize} ${prefixes[index]}`;
+  },
+
+  /** Create a localized string based on a given number. */
+  formatNumber(number, options = {}) {
+    return Number(number).toLocaleString(kadi.globals.locale, options);
   },
 
   /** Get a nested property of an object given a string specifying the properties separated by dots. */

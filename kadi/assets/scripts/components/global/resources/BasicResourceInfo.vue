@@ -14,12 +14,11 @@
 
 <template>
   <span v-trim-ws>
-    <span class="badge badge-primary badge-mt-plus font-weight-normal float-right ml-3"
-          v-if="resource.type && showType">
-      <!-- Check whether we are dealing with a template or a record. -->
-      <span v-if="resource.data">{{ kadi.utils.capitalize(resource.type) }}</span>
-      <span v-else>{{ kadi.utils.truncate(resource.type, 25) }}</span>
-    </span>
+    <resource-type class="badge-mt-plus float-right ml-3"
+                   :type="resource.type"
+                   :is-template="Boolean(resource.data)"
+                   v-if="showType">
+    </resource-type>
     <small>
       <resource-visibility :visibility="resource.visibility"></resource-visibility>
     </small>
