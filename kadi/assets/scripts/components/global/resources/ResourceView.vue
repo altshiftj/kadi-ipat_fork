@@ -47,7 +47,7 @@
         </div>
       </div>
       <ul class="list-group" v-if="listView">
-        <li class="list-group-item py-1" v-for="item in paginationProps.items" :key="item.id">
+        <li class="list-group-item list-group-item-action py-1" v-for="item in paginationProps.items" :key="item.id">
           <a class="text-default stretched-link" :href="item._links.view">
             <div class="form-row">
               <div class="col-md-4" v-trim-ws>
