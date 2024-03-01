@@ -38,7 +38,7 @@ export default {
       excludedTypes: [],
       excludedRecords: [],
       excludedCollections: [],
-      fontFamily: 'Arial, Helvetica, sans-serif',
+      fontFamily: 'Arial, sans-serif',
       types: {
         record: 'record',
         collection: 'collection',
@@ -616,6 +616,8 @@ export default {
         .attr('class', `${this.prefixes.nodeLabel}-${this.suffix}`)
         .attr('display', this.labelsHidden ? this.displays.none : this.displays.inline);
 
+      const identifierFontSize = 16;
+
       nodeLabel
         .append('a')
         .attr('href', (d) => d.url)
@@ -623,17 +625,18 @@ export default {
         .text((d) => `@${d.identifier}`)
         .attr('dy', 38)
         .attr('font-family', this.fontFamily)
+        .attr('font-size', `${identifierFontSize}px`)
         .attr('font-weight', 'bold')
         .attr('text-anchor', 'middle')
         .on('mouseover', (e) => {
           d3.select(e.target)
             .attr('fill', this.colors.textFocus)
-            .attr('font-size', '115%');
+            .attr('font-size', `${identifierFontSize + 2}px`);
         })
         .on('mouseout', (e) => {
           d3.select(e.target)
             .attr('fill', this.colors.text)
-            .attr('font-size', '100%');
+            .attr('font-size', `${identifierFontSize}px`);
         })
         .append('title')
         .text((d) => d.identifier_full);
@@ -644,7 +647,7 @@ export default {
         .text((d) => d.type)
         .attr('dy', 50)
         .attr('font-family', this.fontFamily)
-        .attr('font-size', '70%')
+        .attr('font-size', '12px')
         .attr('text-anchor', 'middle')
         .attr('cursor', 'default')
         .append('title')
@@ -687,7 +690,7 @@ export default {
         .filter((d) => d.source._type === this.types.record)
         .attr('marker-end', `url(#${this.prefixes.arrowHead}-${this.suffix})`);
 
-      const linkNameFontSize = '85%';
+      const linkNameFontSize = 14;
 
       linksGroup
         .filter((d) => d.source._type === this.types.record)
@@ -698,17 +701,17 @@ export default {
         .attr('class', `${this.prefixes.linkLabel}-${this.suffix}`)
         .attr('display', this.labelsHidden ? this.displays.none : this.displays.hidden)
         .attr('font-family', this.fontFamily)
-        .attr('font-size', linkNameFontSize)
+        .attr('font-size', `${linkNameFontSize}px`)
         .attr('text-anchor', 'middle')
         .on('mouseover', (e) => {
           d3.select(e.target)
             .attr('fill', this.colors.textFocus)
-            .attr('font-size', '100%');
+            .attr('font-size', `${linkNameFontSize + 2}px`);
         })
         .on('mouseout', (e) => {
           d3.select(e.target)
             .attr('fill', this.colors.text)
-            .attr('font-size', linkNameFontSize);
+            .attr('font-size', `${linkNameFontSize}px`);
         })
         .append('title')
         .text((d) => d.name_full);
@@ -785,7 +788,7 @@ export default {
         .attr('y', (d, i) => ((i + 1) * radius) + (i * (radius + padding)) + padding)
         .attr('dy', 5)
         .attr('font-family', this.fontFamily)
-        .attr('font-size', '95%')
+        .attr('font-size', '15px')
         .attr('font-style', (d) => (d === null ? 'italic' : 'normal'))
         .attr('fill', (d) => this.getTypeColor(typeColors, d, true))
         .attr('cursor', 'default');

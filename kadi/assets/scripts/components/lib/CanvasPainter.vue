@@ -356,7 +356,7 @@ export default {
     },
 
     updateTextSize(calculateFontSize = true) {
-      this.ctx.font = `${this.textSize}px Arial, Helvetica, sans-serif`;
+      this.ctx.font = `${this.textSize}px Arial, sans-serif`;
 
       if (calculateFontSize) {
         const metrics = this.ctx.measureText('A');
