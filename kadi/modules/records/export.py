@@ -69,13 +69,10 @@ class RecordPDF(PDF):
         self.user = user if user is not None else current_user
 
         self.print_overview()
-        self.ln(h=15)
         self.print_extras()
-        self.ln(h=15)
         self.print_files()
 
         if self.export_filter.get("links", False) is not True:
-            self.ln(h=15)
             self.print_record_links()
 
     def _print_heading(self, text):
@@ -212,22 +209,22 @@ class RecordPDF(PDF):
 
     def print_extras(self):
         """Print the extra metadata of the record."""
-        self._print_heading(_("Extra metadata"))
-        self.ln(h=5)
-
         extras = self.record.extras
         excluded_extras = self.export_filter.get("extras")
 
         if excluded_extras:
             extras = filter_extras(extras, excluded_extras)
 
-        if extras:
-            self.set_font(size=9)
-            self.set_draw_color(r=200, g=200, b=200)
-            self._print_extras(extras)
-            self.set_draw_color(r=0, g=0, b=0)
-        else:
-            self._print_placeholder(_("No extra metadata."))
+        if not extras:
+            return
+
+        self.ln(h=15)
+        self._print_heading(_("Extra metadata"))
+        self.ln(h=5)
+        self.set_font(size=9)
+        self.set_draw_color(r=200, g=200, b=200)
+        self._print_extras(extras)
+        self.set_draw_color(r=0, g=0, b=0)
 
     def _print_extras(self, extras, depth=0):
         for index, extra in enumerate(extras):
@@ -357,6 +354,7 @@ class RecordPDF(PDF):
 
     def print_files(self):
         """Print the files of the record."""
+        self.ln(h=15)
         self._print_heading(_("Files"))
 
         if self.record.active_files.count() > 0:
@@ -401,6 +399,7 @@ class RecordPDF(PDF):
 
     def print_record_links(self):
         """Print the links of the record with other records."""
+        self.ln(h=15)
         self._print_heading(_("Record links"))
 
         direction = None

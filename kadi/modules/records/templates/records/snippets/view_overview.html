@@ -137,19 +137,12 @@
   {% endfor %}
 {% endif %}
 
-<hr>
-
 {% if record.extras %}
+  <hr>
   <extras-viewer {% if can_update_record %}
                  edit-endpoint="{{ url_for('records.edit_record', id=record.id) }}"
                  {% endif %}
                  :extras="{{ record.extras | tojson_escaped }}">
-{% endif %}
     <strong>{% trans %}Extra metadata{% endtrans %}</strong>
-{% if record.extras %}
   </extras-viewer>
-{% else %}
-  <div class="mt-2">
-    <em class="text-muted">{% trans %}No extra metadata.{% endtrans %}</em>
-  </div>
 {% endif %}

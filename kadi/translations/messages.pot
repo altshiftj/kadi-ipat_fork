@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-02-21 11:41+0100\n"
+"POT-Creation-Date: 2024-03-06 11:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1229,9 +1229,6 @@ msgid "No deleted resources."
 msgstr ""
 
 msgid "No description."
-msgstr ""
-
-msgid "No extra metadata."
 msgstr ""
 
 msgid "No files."
