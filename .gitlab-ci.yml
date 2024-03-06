@@ -1,23 +1,26 @@
-variables:
-  POSTGRES_DB: kadi
-  POSTGRES_USER: kadi
-  POSTGRES_PASSWORD: ""
-  POSTGRES_HOST_AUTH_METHOD: trust
-
 default:
   image: python:3.12-bookworm
+  tags:
+    - docker
+
+variables:
+  KADI_ENV: development
+  KADI_CONFIG_FILE: /kadi.py
+
+.python:
+  variables:
+    POSTGRES_DB: kadi
+    POSTGRES_USER: kadi
+    POSTGRES_PASSWORD: ""
+    POSTGRES_HOST_AUTH_METHOD: trust
   before_script:
-    # Use the development environment when using the Kadi CLI.
-    - export KADI_ENV=development
-    # Always set up the Kadi config file, in case it is needed.
-    - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" > /kadi.py
-    - export KADI_CONFIG_FILE=/kadi.py
-    # Retrieve the tox version to install from "pyproject.toml".
+    - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" >> ${KADI_CONFIG_FILE}
     - TOX_VERSION=$(grep -oP "tox==\K[^\"]*" pyproject.toml)
-    # If pip is available, update it and install tox.
-    - command -v pip > /dev/null && pip install -U pip && pip install tox==${TOX_VERSION}
-    # If npm is available, install all packages listed in "package.json".
-    - command -v npm > /dev/null && npm install
+    - pip install -U pip && pip install tox==${TOX_VERSION}
+
+.node:
+  before_script:
+    - npm install
 
 stages:
   - pre
@@ -26,22 +29,19 @@ stages:
 
 pre-commit:
   stage: pre
-  tags:
-    - docker
+  extends: .python
   script:
     - tox run -e pre-commit
 
 pylint:
   stage: pre
-  tags:
-    - docker
+  extends: .python
   script:
     - tox run -e pylint
 
 check-db:
   stage: pre
-  tags:
-    - docker
+  extends: .python
   services:
     - postgres:15
   script:
@@ -49,17 +49,15 @@ check-db:
 
 npm-audit:
   stage: pre
-  tags:
-    - docker
   image: node:20-bookworm
+  extends: .node
   script:
     - npm run audit
 
 test-py38:
   stage: test
-  tags:
-    - docker
   image: python:3.8-bookworm
+  extends: .python
   services:
     - postgres:15
   script:
@@ -68,9 +66,8 @@ test-py38:
 
 test-py39:
   stage: test
-  tags:
-    - docker
   image: python:3.9-bookworm
+  extends: .python
   services:
     - postgres:15
   script:
@@ -79,9 +76,8 @@ test-py39:
 
 test-py310:
   stage: test
-  tags:
-    - docker
   image: python:3.10-bookworm
+  extends: .python
   services:
     - postgres:15
   script:
@@ -90,9 +86,8 @@ test-py310:
 
 test-py311:
   stage: test
-  tags:
-    - docker
   image: python:3.11-bookworm
+  extends: .python
   services:
     - postgres:15
   script:
@@ -101,8 +96,7 @@ test-py311:
 
 test-py312:
   stage: test
-  tags:
-    - docker
+  extends: .python
   services:
     - postgres:15
   script:
@@ -111,31 +105,26 @@ test-py312:
 
 test-i18n:
   stage: test
-  tags:
-    - docker
+  extends: .python
   script:
     - tox run -e i18n
 
 test-assets:
   stage: test
-  tags:
-    - docker
   image: node:20-bookworm
+  extends: .node
   script:
     - npm run build
 
 test-docs:
   stage: test
-  tags:
-    - docker
+  extends: .python
   script:
     - tox run -e docs
 
 release-pypi:
   stage: deploy
-  tags:
-    - docker
-  script:
-    - ./bin/make_release.sh
   rules:
     - if: '$CI_PROJECT_NAMESPACE == "iam-cms" && $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/'
+  script:
+    - ./bin/make_release.sh
