@@ -54,8 +54,8 @@
                 <small>
                   <resource-visibility :visibility="item.visibility"></resource-visibility>
                 </small>
-                <strong class="wb-break-word ml-2">{{ item.title }}</strong>
-                <resource-type class="d-inline d-md-none badge-mt-plus float-right ml-3"
+                <strong class="wb-break-word ml-2 mr-3">{{ item.title }}</strong>
+                <resource-type class="d-inline d-md-none badge-mt-minus"
                                :type="item.type"
                                :is-template="Boolean(item.data)">
                 </resource-type>

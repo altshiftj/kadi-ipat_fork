@@ -14,15 +14,12 @@
 
 <template>
   <span v-trim-ws>
-    <resource-type class="badge-mt-plus float-right ml-3"
-                   :type="resource.type"
-                   :is-template="Boolean(resource.data)"
-                   v-if="showType">
-    </resource-type>
     <small>
       <resource-visibility :visibility="resource.visibility"></resource-visibility>
     </small>
-    <strong class="wb-break-word ml-2">{{ resource.title }}</strong>
+    <strong class="wb-break-word ml-2 mr-3">{{ resource.title }}</strong>
+    <resource-type class="badge-mt-minus" :type="resource.type" :is-template="Boolean(resource.data)" v-if="showType">
+    </resource-type>
     <br>
     <small>@{{ resource.identifier }}</small>
     <span v-if="showDescription">
