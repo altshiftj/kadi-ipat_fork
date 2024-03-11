@@ -28,21 +28,6 @@ from kadi.lib.web import url_for
 from tests.utils import check_view_response
 
 
-def test_edit_profile_confirm_email(client, user_session):
-    """Test the "confirm_email" action of the "settings.edit_profile" endpoint."""
-    endpoint = url_for("settings.edit_profile")
-
-    with user_session():
-        response = client.get(endpoint)
-        check_view_response(response)
-
-        response = client.post(url_for("settings.edit_profile", action="confirm_email"))
-
-        check_view_response(response, status_code=302)
-        assert response.location == endpoint
-        assert "A confirmation email has been sent." in get_flashed_messages()
-
-
 @pytest.mark.parametrize("email_required", [True, False])
 def test_edit_profile_edit(
     monkeypatch, email_required, client, dummy_user, user_session
@@ -72,6 +57,21 @@ def test_edit_profile_edit(
             assert flash_msg in get_flashed_messages()
         else:
             assert flash_msg not in get_flashed_messages()
+
+
+def test_edit_profile_confirm_email(client, user_session):
+    """Test the "confirm_email" action of the "settings.edit_profile" endpoint."""
+    endpoint = url_for("settings.edit_profile")
+
+    with user_session():
+        response = client.get(endpoint)
+        check_view_response(response)
+
+        response = client.post(url_for("settings.edit_profile", action="confirm_email"))
+
+        check_view_response(response, status_code=302)
+        assert response.location == endpoint
+        assert "A confirmation email has been sent." in get_flashed_messages()
 
 
 def test_change_password(client, dummy_user, user_session):

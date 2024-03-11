@@ -26,12 +26,15 @@
       </template>
       <template #content>
         {% trans %}
-          This view allows easier management of access permissions of records inside this collection. The selected role
-          is applied to all records listed below, which are all linked records whose permissions can be changed by the
-          current user.
+          This view allows easier management of access permissions of records within this collection. The specified
+          permissions will be applied to all records listed below, which are all linked records whose permissions can be
+          changed by the current user.
         {% endtrans %}
         <hr>
-        {% trans %}When selecting an empty role, any existing role will be removed instead.{% endtrans %}
+        {% trans %}
+          When selecting an empty role, any existing permissions of the corresponding user or group will be removed
+          instead.
+        {% endtrans %}
       </template>
     </popover-toggle>
   </roles-field>

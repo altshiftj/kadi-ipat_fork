@@ -69,6 +69,7 @@ from .models import Record
 from .models import RecordLink
 from .schemas import FileSchema
 from .schemas import RecordSchema
+from .utils import parse_import_data
 
 
 @bp.get("")
@@ -84,10 +85,11 @@ def records(qparams):
     collections = []
 
     if qparams["user"]:
-        users = User.query.filter(User.id.in_(qparams["user"]))
+        users_query = User.query.filter(User.id.in_(qparams["user"]))
+        users = [(u.id, f"@{u.identity.username}") for u in users_query]
 
     if qparams["collection"]:
-        collections = (
+        collections_query = (
             get_permitted_objects(current_user, "read", "collection")
             .filter(
                 Collection.state == CollectionState.ACTIVE,
@@ -95,15 +97,55 @@ def records(qparams):
             )
             .with_entities(Collection.id, Collection.identifier)
         )
+        collections = [(c.id, f"@{c.identifier}") for c in collections_query]
 
     return render_template(
         "records/records.html",
         title=_("Records"),
-        js_context={
-            "users": [(u.id, f"@{u.identity.username}") for u in users],
-            "collections": [(c.id, f"@{c.identifier}") for c in collections],
-        },
+        js_context={"users": users, "collections": collections},
     )
+
+
+def _get_copied_record(record_id):
+    if request.method != "GET" or record_id is None:
+        return None
+
+    record = Record.query.get_active(record_id)
+
+    if record is not None and has_permission(current_user, "read", "record", record.id):
+        return record
+
+    return None
+
+
+def _get_current_template(template_id):
+    if request.method != "GET" or template_id is None:
+        return None
+
+    template = Template.query.get_active(template_id)
+
+    if (
+        template is not None
+        and template.type in [TemplateType.RECORD, TemplateType.EXTRAS]
+        and has_permission(current_user, "read", "template", template.id)
+    ):
+        return template
+
+    return None
+
+
+def _get_linked_collection(collection_id):
+    if request.method != "GET" or collection_id is None:
+        return None
+
+    collection = Collection.query.get_active(collection_id)
+
+    if collection is not None and has_permission(
+        current_user, "link", "collection", collection.id
+    ):
+        return collection
+
+    return None
 
 
 @bp.route("/new", methods=["GET", "POST"])
@@ -114,46 +156,29 @@ def records(qparams):
 @qparam("redirect", default="files")
 def new_record(qparams):
     """Page to create a new record."""
-    copied_record = None
-    current_template = None
-    linked_collection = None
+    import_data = None
+    import_type = request.form.get("import_type")
 
-    if request.method == "GET":
-        # Copy a record's metadata.
-        if qparams["record"] is not None:
-            copied_record = Record.query.get_active(qparams["record"])
+    if import_type and "import_data" in request.files:
+        import_data = parse_import_data(request.files["import_data"], import_type)
 
-            if copied_record is not None and not has_permission(
-                current_user, "read", "record", copied_record.id
-            ):
-                copied_record = None
+        if import_data is not None:
+            flash_success(_("File imported successfully."))
+        else:
+            flash_danger(_("Error importing file."))
 
-        # Apply a "record" or "extras" template.
-        if qparams["template"] is not None:
-            current_template = Template.query.get_active(qparams["template"])
-
-            if current_template is not None and (
-                current_template.type not in [TemplateType.RECORD, TemplateType.EXTRAS]
-                or not has_permission(
-                    current_user, "read", "template", current_template.id
-                )
-            ):
-                current_template = None
-
-        # Directly link a record with a collection.
-        if qparams["collection"] is not None:
-            linked_collection = Collection.query.get_active(qparams["collection"])
-
-            if linked_collection is not None and not has_permission(
-                current_user, "link", "collection", linked_collection.id
-            ):
-                linked_collection = None
+    copied_record = _get_copied_record(qparams["record"])
+    current_template = _get_current_template(qparams["template"])
+    linked_collection = _get_linked_collection(qparams["collection"])
 
     form = NewRecordForm(
-        record=copied_record, template=current_template, collection=linked_collection
+        import_data=import_data,
+        record=copied_record,
+        template=current_template,
+        collection=linked_collection,
     )
 
-    if request.method == "POST":
+    if request.method == "POST" and import_type is None:
         if form.validate():
             record = create_record(
                 title=form.title.data,
@@ -185,20 +210,16 @@ def new_record(qparams):
 
         flash_danger(_("Error creating record."))
 
-    record_template = (
-        current_template
-        if current_template is not None
-        and current_template.type == TemplateType.RECORD
-        and copied_record is None
-        else None
-    )
+    if current_template is not None and (
+        current_template.type != TemplateType.RECORD or copied_record is not None
+    ):
+        current_template = None
 
     return render_template(
         "records/new_record.html",
         title=_("New record"),
         form=form,
-        record_template=record_template,
-        show_template_selection=copied_record is None,
+        record_template=current_template,
         redirect=qparams["redirect"],
         js_context={"title_field": form.title.to_dict()},
     )

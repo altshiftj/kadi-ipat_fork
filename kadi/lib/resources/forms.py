@@ -41,55 +41,6 @@ from kadi.modules.groups.models import Group
 from .schemas import ResourceRoleDataSchema
 
 
-class BaseResourceForm(KadiForm):
-    """Base form class for use in creating or updating different kinds of resources.
-
-    These resources may refer to instances of :class:`.Record`, :class:`.Collection`,
-    :class:`.Template` or :class:`.Group`.
-    """
-
-    title = StringField(
-        _l("Title"),
-        filters=[normalize],
-        validators=[
-            DataRequired(),
-            Length(max=const.RESOURCE_TITLE_MAX_LEN),
-        ],
-    )
-
-    description = LFTextAreaField(
-        _l("Description"),
-        filters=[empty_str, strip],
-        validators=[Length(max=const.RESOURCE_DESCRIPTION_MAX_LEN)],
-    )
-
-    @staticmethod
-    def identifier_field(**kwargs):
-        """Factory method to create a basic resource identifier field."""
-        return StringField(
-            _l("Identifier"),
-            filters=[lower, strip],
-            validators=[
-                DataRequired(),
-                Length(max=const.RESOURCE_IDENTIFIER_MAX_LEN),
-                validate_identifier,
-            ],
-            **kwargs,
-        )
-
-    @staticmethod
-    def visibility_field(**kwargs):
-        """Factory method to create a basic resource visibility field."""
-        return SelectField(
-            _l("Visibility"),
-            choices=[
-                (const.RESOURCE_VISIBILITY_PRIVATE, _l("Private")),
-                (const.RESOURCE_VISIBILITY_PUBLIC, _l("Public")),
-            ],
-            **kwargs,
-        )
-
-
 class TagsField(DynamicMultiSelectField):
     """Custom dynamic multi select field for tagging resources.
 
@@ -220,7 +171,6 @@ class RolesField(JSONField):
                             "role": role.name,
                         }
                     )
-
         else:
             for role_meta in data:
                 subject = None
@@ -249,6 +199,55 @@ class RolesField(JSONField):
                     )
 
         self.initial = initial_data
+
+
+class BaseResourceForm(KadiForm):
+    """Base form class for use in creating or updating different kinds of resources.
+
+    These resources may refer to instances of :class:`.Record`, :class:`.Collection`,
+    :class:`.Template` or :class:`.Group`.
+    """
+
+    title = StringField(
+        _l("Title"),
+        filters=[normalize],
+        validators=[
+            DataRequired(),
+            Length(max=const.RESOURCE_TITLE_MAX_LEN),
+        ],
+    )
+
+    description = LFTextAreaField(
+        _l("Description"),
+        filters=[empty_str, strip],
+        validators=[Length(max=const.RESOURCE_DESCRIPTION_MAX_LEN)],
+    )
+
+    @staticmethod
+    def identifier_field(**kwargs):
+        """Factory method to create a basic resource identifier field."""
+        return StringField(
+            _l("Identifier"),
+            filters=[lower, strip],
+            validators=[
+                DataRequired(),
+                Length(max=const.RESOURCE_IDENTIFIER_MAX_LEN),
+                validate_identifier,
+            ],
+            **kwargs,
+        )
+
+    @staticmethod
+    def visibility_field(**kwargs):
+        """Factory method to create a basic resource visibility field."""
+        return SelectField(
+            _l("Visibility"),
+            choices=[
+                (const.RESOURCE_VISIBILITY_PRIVATE, _l("Private")),
+                (const.RESOURCE_VISIBILITY_PUBLIC, _l("Public")),
+            ],
+            **kwargs,
+        )
 
 
 def check_duplicate_identifier(model, identifier, exclude=None):

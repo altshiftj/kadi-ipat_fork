@@ -23,6 +23,24 @@ from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.forms import KadiForm
 from kadi.modules.records.extras import ExtraSchema
 from kadi.modules.records.extras import ExtrasField
+from kadi.modules.records.extras import remove_extra_values
+from tests.constants import DUMMY_EXTRA_NO_VALUE
+from tests.constants import DUMMY_EXTRA_VALUE
+
+
+@pytest.mark.parametrize(
+    "data,result",
+    [
+        ([DUMMY_EXTRA_VALUE], [DUMMY_EXTRA_NO_VALUE]),
+        (
+            [{"type": "dict", "key": "test", "value": [DUMMY_EXTRA_VALUE]}],
+            [{"type": "dict", "key": "test", "value": [DUMMY_EXTRA_NO_VALUE]}],
+        ),
+    ],
+)
+def test_remove_extra_values(data, result):
+    """Test if values of extras are removed correctly."""
+    assert remove_extra_values(data) == result
 
 
 def test_extras_jsonb(dummy_record):

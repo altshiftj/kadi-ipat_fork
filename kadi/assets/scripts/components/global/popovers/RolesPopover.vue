@@ -22,8 +22,8 @@
         <strong>{{ kadi.utils.capitalize(role.name) }}</strong>
         <br>
         <div class="row" v-for="action in role.permissions" :key="action.action">
-          <div class="col-lg-4">{{ action.action }}</div>
-          <div class="col-lg-8">
+          <div class="col-3">{{ action.action }}</div>
+          <div class="col-9">
             <small>{{ action.description }}</small>
           </div>
         </div>

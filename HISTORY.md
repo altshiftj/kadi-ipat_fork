@@ -1,5 +1,12 @@
 # Release history
 
+## 0.48.0 (Unreleased)
+
+**Additions**
+
+* Added functionality to import JSON data when creating new records, record
+  templates or extras templates via the GUI.
+
 ## 0.47.0 (2024-02-29)
 
 **Additions**

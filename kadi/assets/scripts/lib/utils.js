@@ -255,19 +255,16 @@ export default {
     if (alignment === 'top') {
       element.scrollIntoView(true);
 
-      // Take the potentially fixed navigation header into account on larger screen sizes, based on the regular
-      // Bootstrap breakpoints.
-      const viewportWidth = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
-      if (viewportWidth >= 768) {
+      if (window.innerWidth >= 768) {
+        // Take the potentially fixed navigation header into account, based on the MD Bootstrap breakpoint.
         window.scrollBy(0, element.getBoundingClientRect().top - 66);
       }
     } else if (alignment === 'bottom') {
       element.scrollIntoView(false);
     } else {
       element.scrollIntoView(false);
-      const viewportHeight = Math.max(document.documentElement.clientHeight, window.innerHeight || 0);
-      const viewPortPercentage = element.getBoundingClientRect().top / viewportHeight;
-      window.scrollBy(0, (viewPortPercentage - 0.5) * viewportHeight);
+      const viewportRatio = element.getBoundingClientRect().top / window.innerHeight;
+      window.scrollBy(0, (viewportRatio - 0.5) * window.innerHeight);
     }
   },
 

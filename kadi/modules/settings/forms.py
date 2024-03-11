@@ -97,6 +97,112 @@ class OrcidField(StringField):
                 self.data = None
 
 
+class HomeLayoutField(JSONField):
+    """Custom field to process and validate preferences for the home page layout."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs["default"] = const.USER_CONFIG_HOME_LAYOUT_DEFAULT
+        super().__init__(*args, **kwargs)
+
+    def process_formdata(self, valuelist):
+        super().process_formdata(valuelist)
+
+        if valuelist:
+            try:
+                schema = _HomeLayoutSchema(many=True)
+                self.data = schema.load(self.data)
+
+            except ValidationError as e:
+                self.data = self.default
+                raise ValueError("Invalid data structure.") from e
+
+
+class ScopesField(StringField):
+    """Custom field to process and validate access token scopes."""
+
+    def process_formdata(self, valuelist):
+        super().process_formdata(valuelist)
+
+        if valuelist:
+            scopes = []
+
+            error_msg = _("One or more scopes are invalid.")
+            access_token_scopes = get_access_token_scopes()
+
+            for scope in self.data.split():
+                parts = scope.split(".", 1)
+
+                if len(parts) != 2:
+                    raise ValueError(error_msg)
+
+                object_name, action = parts
+
+                if action not in access_token_scopes.get(object_name, []):
+                    raise ValueError(error_msg)
+
+                if scope not in scopes:
+                    scopes.append(scope)
+
+            if scopes:
+                self.data = " ".join(sorted(scopes))
+            else:
+                self.data = None
+
+
+class RedirectURIsField(LFTextAreaField):
+    """Custom field to process and validate OAuth2 redirect URIs.
+
+    :param max_len: (optional) The maximum length of each invidiual URI.
+    """
+
+    def __init__(self, *args, max_len=2048, **kwargs):
+        self.max_len = max_len
+
+        kwargs["default"] = []
+        super().__init__(*args, **kwargs)
+
+    def process_formdata(self, valuelist):
+        super().process_formdata(valuelist)
+
+        if valuelist:
+            uris = []
+            error_msg = _("One or more redirect URIs are invalid.")
+
+            for uri in self.data.split("\n"):
+                uri = normalize_uri(uri.strip())
+
+                if not uri:
+                    continue
+
+                if len(uri) > self.max_len:
+                    raise ValueError(error_msg)
+
+                result = urlparse(uri)
+
+                if not result.scheme or not result.netloc:
+                    raise ValueError(error_msg)
+
+                if result.scheme != "https":
+                    netloc = result.netloc.split(":", 1)[0]
+
+                    # Allow HTTP only in combination with localhost.
+                    if netloc != "localhost" or result.scheme != "http":
+                        raise ValueError(error_msg)
+
+                if uri not in uris:
+                    uris.append(uri)
+
+            self.data = uris
+
+    def to_dict(self):
+        data = super().to_dict()
+
+        if isinstance(self.data, list):
+            data["data"] = "\n".join(self.data)
+
+        return data
+
+
 class EditProfileForm(KadiForm):
     """A form for use in editing a user's profile information.
 
@@ -148,7 +254,7 @@ class EditProfileForm(KadiForm):
     submit = SubmitField(_l("Save changes"))
 
     def __init__(self, user, *args, **kwargs):
-        data = {
+        kwargs["data"] = {
             "displayname": user.displayname,
             "email": user.identity.email,
             "show_email": not user.email_is_private,
@@ -156,7 +262,7 @@ class EditProfileForm(KadiForm):
             "about": user.about,
         }
 
-        super().__init__(*args, data=data, **kwargs)
+        super().__init__(*args, **kwargs)
 
         if not get_auth_provider(user.identity.type).allow_email_change():
             self.email.description = _(
@@ -202,26 +308,6 @@ class _HomeLayoutSchema(KadiSchema):
     explicit_permissions = fields.Boolean(required=True)
 
 
-class HomeLayoutField(JSONField):
-    """Custom field to process and validate preferences for the home page layout."""
-
-    def __init__(self, *args, **kwargs):
-        kwargs["default"] = const.USER_CONFIG_HOME_LAYOUT_DEFAULT
-        super().__init__(*args, **kwargs)
-
-    def process_formdata(self, valuelist):
-        super().process_formdata(valuelist)
-
-        if valuelist:
-            try:
-                schema = _HomeLayoutSchema(many=True)
-                self.data = schema.load(self.data)
-
-            except ValidationError as e:
-                self.data = self.default
-                raise ValueError("Invalid data structure.") from e
-
-
 class CustomizationPreferencesForm(BaseConfigForm):
     """A form for use in setting user-specific config items related to customization.
 
@@ -253,38 +339,6 @@ class CustomizationPreferencesForm(BaseConfigForm):
     def __init__(self, *args, user=None, **kwargs):
         user = user if user is not None else current_user
         super().__init__(*args, user=user, **kwargs)
-
-
-class ScopesField(StringField):
-    """Custom field to process and validate access token scopes."""
-
-    def process_formdata(self, valuelist):
-        super().process_formdata(valuelist)
-
-        if valuelist:
-            scopes = []
-
-            error_msg = _("One or more scopes are invalid.")
-            access_token_scopes = get_access_token_scopes()
-
-            for scope in self.data.split():
-                parts = scope.split(".", 1)
-
-                if len(parts) != 2:
-                    raise ValueError(error_msg)
-
-                object_name, action = parts
-
-                if action not in access_token_scopes.get(object_name, []):
-                    raise ValueError(error_msg)
-
-                if scope not in scopes:
-                    scopes.append(scope)
-
-            if scopes:
-                self.data = " ".join(sorted(scopes))
-            else:
-                self.data = None
 
 
 class NewPersonalTokenForm(KadiForm):
@@ -321,60 +375,6 @@ class NewPersonalTokenForm(KadiForm):
         self.name.data = self.scope.data = ""
         self.expires_at.data = self.expires_at.default()
         self.expires_at.raw_data = None
-
-
-class RedirectURIsField(LFTextAreaField):
-    """Custom field to process and validate OAuth2 redirect URIs.
-
-    :param max_len: (optional) The maximum length of each invidiual URI.
-    """
-
-    def __init__(self, *args, max_len=2048, **kwargs):
-        self.max_len = max_len
-
-        kwargs["default"] = []
-        super().__init__(*args, **kwargs)
-
-    def process_formdata(self, valuelist):
-        super().process_formdata(valuelist)
-
-        if valuelist:
-            uris = []
-            error_msg = _("One or more redirect URIs are invalid.")
-
-            for uri in self.data.split("\n"):
-                uri = normalize_uri(uri.strip())
-
-                if not uri:
-                    continue
-
-                if len(uri) > self.max_len:
-                    raise ValueError(error_msg)
-
-                result = urlparse(uri)
-
-                if not result.scheme or not result.netloc:
-                    raise ValueError(error_msg)
-
-                if result.scheme != "https":
-                    netloc = result.netloc.split(":", 1)[0]
-
-                    # Allow HTTP in combination with localhost as well.
-                    if netloc != "localhost" or result.scheme != "http":
-                        raise ValueError(error_msg)
-
-                if uri not in uris:
-                    uris.append(uri)
-
-            self.data = uris
-
-    def to_dict(self):
-        data = super().to_dict()
-
-        if isinstance(self.data, list):
-            data["data"] = "\n".join(self.data)
-
-        return data
 
 
 class BaseApplicationForm(KadiForm):

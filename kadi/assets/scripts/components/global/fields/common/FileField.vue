@@ -27,10 +27,10 @@
                :id="field.id"
                :name="field.name"
                :required="field.validation.required"
-               :accept="mimetypes"
+               :accept="mimetypes.join(',')"
                :disabled="disabled"
                @change="changeFile"
-               ref="files">
+               ref="input">
         <label class="custom-file-label"
                :class="{'has-error': field.errors.length > 0 || errorMessage}"
                :data-i18n="$t('Choose file')">
@@ -100,20 +100,18 @@ export default {
     clearFiles() {
       this.message = this.defaultMessage;
       this.fileSelected = false;
-      this.$refs.files.value = '';
+      this.$refs.input.value = '';
     },
     changeFile(e) {
       const file = e.target.files[0];
       this.message = file.name;
       this.fileSelected = true;
 
-      if (this.maxSize > 0) {
-        if (file.size > this.maxSize) {
-          this.errorMessage = $t('File exceeds the maximum size.');
-          this.clearFiles();
-        } else {
-          this.errorMessage = null;
-        }
+      if (file.size > this.maxSize) {
+        this.errorMessage = $t('File exceeds the maximum size.');
+        this.clearFiles();
+      } else {
+        this.errorMessage = null;
       }
     },
   },

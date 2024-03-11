@@ -20,47 +20,43 @@
 {% endblock %}
 
 {% block content %}
-  {% if show_template_selection %}
-    <div class="card bg-light mb-4" data-tour="template">
-      <div class="card-body py-2">
-        <div class="row align-items-center">
-          <div class="col-md-6 order-2 order-md-1">
-            {% if record_template is not none %}
-              {% trans %}Current record template{% endtrans %}:
-              <a href="{{ url_for('templates.view_template', id=record_template.id) }}">
-                <strong>{{ record_template.title }}</strong>
-              </a>
-            {% else %}
-              <em class="text-muted">{% trans %}No record template selected.{% endtrans %}</em>
-            {% endif %}
-          </div>
-          <div class="col-md-6 order-1 order-md-2 mb-2 mb-md-0">
-            <dynamic-selection container-classes="select2-single-sm"
-                               endpoint="{{ url_for('api.select_templates', type='record') }}"
-                               placeholder="{% trans %}Select a record template{% endtrans %}"
-                               :reset-on-select="true"
-                               @select="selectTemplate">
-            </dynamic-selection>
-          </div>
+  <div class="card bg-light mb-4" data-tour="import">
+    <div class="card-body py-2">
+      <div class="row align-items-center">
+        <div class="col-sm-6 mb-2 mb-sm-0">
+          <import-form :max-size="{{ const.IMPORT_MAX_SIZE }}">{{ render_csrf() }}</import-form>
         </div>
+        <div class="col-sm-6">
+          <dynamic-selection container-classes="select2-single-sm"
+                             endpoint="{{ url_for('api.select_templates', type='record') }}"
+                             placeholder="{% trans %}Select a record template{% endtrans %}"
+                             :reset-on-select="true"
+                             @select="selectTemplate">
+          </dynamic-selection>
+        </div>
+      </div>
 
-        {% if record_template is not none and record_template.description %}
-          <hr class="my-2">
-          <collapse-item id="template-description" class="text-default">
-            {% trans %}Toggle template description{% endtrans %}
-          </collapse-item>
-          <div id="template-description" class="mt-2">
-            <div class="card">
-              <div class="card-body">
+      {% if record_template is not none %}
+        <hr class="my-2">
+        <collapse-item id="template-description"
+                       class="text-default"
+                       :is-collapsed="{{ (not bool(record_template.description)) | tojson_escaped }}">
+          <strong>{{ record_template.title }}</strong>
+        </collapse-item>
+        <div id="template-description" class="mt-1">
+          <div class="card">
+            <div class="card-body">
+              {% if record_template.description %}
                 <markdown-renderer input="{{ record_template.description }}"></markdown-renderer>
-              </div>
+              {% else %}
+                <em class="text-muted">{% trans %}No description.{% endtrans %}</em>
+              {% endif %}
             </div>
           </div>
-        {% endif %}
-      </div>
+        </div>
+      {% endif %}
     </div>
-  {% endif %}
-
+  </div>
   <submission-form action="?redirect={{ redirect }}">
     {{ render_csrf() }}
 

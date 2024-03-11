@@ -19,6 +19,7 @@ from marshmallow import post_dump
 from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
+from kadi.modules.accounts.schemas import UserSchema
 
 from .utils import get_revision_columns
 
@@ -31,7 +32,7 @@ class RevisionSchema(KadiSchema):
 
     timestamp = fields.DateTime(dump_only=True)
 
-    user = fields.Nested("UserSchema", dump_only=True)
+    user = fields.Nested(UserSchema, dump_only=True)
 
     @post_dump
     def _post_dump(self, data, **kwargs):
@@ -62,7 +63,7 @@ class ObjectRevisionSchema(KadiSchema):
 
     # If applicable, the nested contents will be included directly in the data after
     # dumping with this schema.
-    revision = fields.Nested("RevisionSchema", dump_only=True)
+    revision = fields.Nested(RevisionSchema, dump_only=True)
 
     object_id = fields.Method("_generate_object_id")
 

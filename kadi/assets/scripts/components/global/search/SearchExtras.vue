@@ -17,19 +17,16 @@
     <div v-for="(query, index) in queries" :key="query.id">
       <div class="form-row mb-4 mb-xl-2">
         <div class="col-xl-1 mb-1 mb-xl-0 d-flex justify-content-center">
-          <popover-toggle class="w-100"
-                          toggle-class="btn btn-sm btn-block btn-light text-muted"
-                          width="400px"
-                          v-if="index === 0">
+          <popover-toggle class="w-100" toggle-class="btn btn-sm btn-block btn-light text-muted" v-if="index === 0">
             <template #toggle>
               <i class="help-icon fa-regular fa-circle-question"></i> {{ $t('Help') }}
             </template>
             <template #content>
               <!-- eslint-disable-next-line max-len -->
-              {{ $t("This menu allows searching the generic extra metadata of records, including keys, types and different kinds of values based on the selected types. Multiple such queries can be combined with an \"AND\" or an \"OR\" operation in the form of \"(Q1 AND Q2) OR (Q3 AND Q4)\".") }}
+              {{ $t('This menu allows searching the generic extra metadata of records, including keys, types and different kinds of values based on the selected types. Multiple such queries can be combined with an "AND" or an "OR" operation in the form of "(Q1 AND Q2) OR (Q3 AND Q4)".') }}
               <hr class="my-1">
               <!-- eslint-disable-next-line max-len -->
-              {{ $t("Note that keys inside of nested metadata entries are indexed in the form of \"key_1.key_2\". In case of list entries, keys are replaced by the corresponding index in the list instead, starting at 1.") }}
+              {{ $t('Note that keys inside of nested metadata entries are indexed in the form of "key_1.key_2". In case of list entries, keys are replaced by the corresponding index in the list instead, starting at 1.') }}
             </template>
           </popover-toggle>
           <select class="custom-select custom-select-sm" v-model="query.link" v-if="index > 0">

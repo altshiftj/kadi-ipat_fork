@@ -53,12 +53,11 @@ def groups(qparams):
     users = []
 
     if qparams["user"]:
-        users = User.query.filter(User.id.in_(qparams["user"]))
+        users_query = User.query.filter(User.id.in_(qparams["user"]))
+        users = [(u.id, f"@{u.identity.username}") for u in users_query]
 
     return render_template(
-        "groups/groups.html",
-        title=_("Groups"),
-        js_context={"users": [(u.id, f"@{u.identity.username}") for u in users]},
+        "groups/groups.html", title=_("Groups"), js_context={"users": users}
     )
 
 

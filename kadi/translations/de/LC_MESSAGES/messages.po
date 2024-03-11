@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-03-06 11:27+0100\n"
+"POT-Creation-Date: 2024-03-11 14:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -268,8 +268,8 @@ msgstr "Neben der Verlinkung von Collections mit Records können Collections auc
 msgid "Besides managing members directly, it is possible to automate the assignment of roles within a group by specifying rules with different conditions. Each rule is applied when a new user registers, but it can also be applied retroactively to all existing users."
 msgstr "Neben der direkten Verwaltung der Mitglieder ist es möglich, die Zuweisung von Rollen innerhalb einer Gruppe zu automatisieren, indem Regeln mit verschiedenen Bedingungen festgelegt werden. Jede Regel wird angewandt, wenn sich ein neuer Benutzer anmeldet, kann aber auch rückwirkend auf alle bestehenden Benutzer angewandt werden."
 
-msgid "Besides managing the permissions of collections themselves, it is also possible to manage the roles of users and groups of all linked records in a collection in the corresponding tab, as collection permissions are currently not inherited by linked resources. Specifically, this applies to all linked records where the current user can manage permissions. When selecting an empty role, the existing roles of all selected users and groups are removed instead."
-msgstr "Neben der Verwaltung der Zugriffsrechte von Collections selbst ist es auch möglich, die Rollen von Benutzern und Gruppen aller verlinkten Records in einer Collection in dem entsprechenden Tab zu verwalten, da die Zugriffsrechte von Collections derzeit nicht an verlinkte Ressourcen vererbt werden. Dies gilt genauer gesagt für alle verlinkten Records, bei denen der aktuelle Benutzer Zugriffsrechte verwalten kann. Wenn eine leere Rolle ausgewählt wird, werden stattdessen die bestehenden Rollen aller ausgewählten Benutzer und Gruppen entfernt."
+msgid "Besides managing the permissions of collections themselves, it is also possible to manage the roles of users and groups of all linked records in a collection in the corresponding tab, as collection permissions are currently not inherited by linked resources. Specifically, this applies to all linked records where the current user can manage permissions. When selecting an empty role, any existing permissions of the corresponding user or group will be removed instead."
+msgstr "Neben der Verwaltung der Zugriffsrechte von Collections selbst ist es ebenfalls möglich, die Rollen von Benutzern und Gruppen aller verlinkten Records in einer Collection in dem entsprechenden Tab zu verwalten, da die Zugriffsrechte von Collections derzeit nicht an verlinkte Ressourcen vererbt werden. Dies gilt genauer gesagt für alle verlinkten Records, bei denen der aktuelle Benutzer Zugriffsrechte verwalten kann. Wenn eine leere Rolle ausgewählt wird, werden stattdessen alle bestehenden Berechtigungen des entsprechenden Benutzers oder der Gruppe entfernt."
 
 msgid "Broadcast message"
 msgstr "Broadcast-Nachricht"
@@ -490,9 +490,6 @@ msgstr "Anmeldedaten"
 
 msgid "Current password"
 msgstr "Aktuelles Passwort"
-
-msgid "Current record template"
-msgstr "Aktuelles Record-Template"
 
 msgid "Current server time"
 msgstr "Aktuelle Serverzeit"
@@ -751,6 +748,9 @@ msgstr "Fehler beim Bearbeiten des Records."
 msgid "Error editing template."
 msgstr "Fehler beim Bearbeiten des Templates."
 
+msgid "Error importing file."
+msgstr "Fehler beim Importieren der Datei."
+
 msgid "Error merging users."
 msgstr "Fehler beim Zusammenführen der Benutzer."
 
@@ -810,6 +810,9 @@ msgstr "Favoriten"
 
 msgid "File deleted successfully."
 msgstr "Datei erfolgreich gelöscht."
+
+msgid "File imported successfully."
+msgstr "Datei erfolgreich importiert."
 
 msgid "File revisions"
 msgstr "Dateirevisionen"
@@ -1263,9 +1266,6 @@ msgstr "Keine Vorschau vorhanden."
 
 msgid "No record links."
 msgstr "Keine Record-Links."
-
-msgid "No record template selected."
-msgstr "Kein Record-Template ausgewählt."
 
 msgid "No records."
 msgstr "Keine Records."
@@ -1991,8 +1991,8 @@ msgstr "Dieser Tab bietet einen Überblick über die mit einem Record verknüpft
 msgid "This tab provides an overview of the resources a record is linked with, which includes other records as well as collections. Collections represent logical groupings of multiple records, while links between records can specify their relationship and also contain additional metadata. Furthermore, record links can be visualized in an interactive graph. Clicking on a record link leads to a separate view, which provides a more detailed overview of the link and the associated records."
 msgstr "Dieser Tab bietet einen Überblick über die Ressourcen, mit denen ein Record verlinkt ist, was andere Records und Collections umfasst. Collections stellen logische Gruppierungen mehrerer Records dar, während Links zwischen Records deren Beziehung angeben können und auch zusätzliche Metadaten enthalten. Außerdem können Record-Links in einem interaktiven Graphen visualisiert werden. Ein Klick auf einen Record-Link führt zu einer separaten Ansicht, die einen detaillierteren Überblick über den Link und die zugehörigen Records bietet."
 
-msgid "This view allows easier management of access permissions of records inside this collection. The selected role is applied to all records listed below, which are all linked records whose permissions can be changed by the current user."
-msgstr "Diese Ansicht ermöglicht die einfachere Verwaltung von Zugriffsrechten der Records innerhalb dieser Collection. Die ausgewählte Rolle wird auf alle unten aufgeführten Records angewendet, wobei es sich um sämtliche verlinkten Records handelt, deren Zugriffsrechte vom aktuellen Benutzer geändert werden können."
+msgid "This view allows easier management of access permissions of records within this collection. The specified permissions will be applied to all records listed below, which are all linked records whose permissions can be changed by the current user."
+msgstr "Diese Ansicht ermöglicht die einfachere Verwaltung von Zugriffsrechten der Records innerhalb dieser Collection. Die ausgewählten Berechtigungen werden auf alle unten aufgeführten Records angewendet, wobei es sich um sämtliche verlinkten Records handelt, deren Zugriffsrechte vom aktuellen Benutzer geändert werden können."
 
 msgid "This view allows the automated assignment of roles within this group using rules with different conditions. Currently, only username conditions can be specified. The selected role is applied to all users of the selected account type whose username matches the specified one. Wildcards are supported in the username by using asterisks (*), each corresponding to a sequence of zero or more arbitrary characters."
 msgstr "Diese Ansicht ermöglicht die automatische Zuweisung von Rollen innerhalb dieser Gruppe anhand von Regeln mit verschiedenen Bedingungen. Derzeit können nur Bedingungen für Benutzernamen angegeben werden. Die ausgewählte Rolle wird auf alle Benutzer des ausgewählten Kontotyps angewendet, deren Benutzername mit dem angegebenen übereinstimmt. Wildcards werden im Benutzernamen durch die Verwendung von Sternchen (*) unterstützt, die jeweils einer Folge von null oder mehr beliebigen Zeichen entsprechen."
@@ -2002,9 +2002,6 @@ msgstr "Titel"
 
 msgid "Toggle filters"
 msgstr "Filter ein-/ausblenden"
-
-msgid "Toggle template description"
-msgstr "Beschreibung des Templates ein-/ausblenden"
 
 msgid "Toggle term IRI"
 msgstr "Term-IRI ein-/ausblenden"
@@ -2127,8 +2124,8 @@ msgstr "Website-URL"
 msgid "Welcome to Kadi4Mat."
 msgstr "Willkommen bei Kadi4Mat."
 
-msgid "When selecting an empty role, any existing role will be removed instead."
-msgstr "Wenn Sie eine leere Rolle auswählen, werden stattdessen bereits existierende Rollen entfernt."
+msgid "When selecting an empty role, any existing permissions of the corresponding user or group will be removed instead."
+msgstr "Wenn eine leere Rolle ausgewählt wird, werden stattdessen alle bestehenden Berechtigungen des entsprechenden Benutzers oder der Gruppe entfernt."
 
 msgid "Workflows"
 msgstr "Workflows"

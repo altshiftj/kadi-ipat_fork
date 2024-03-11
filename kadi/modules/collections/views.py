@@ -68,13 +68,28 @@ def collections(qparams):
     users = []
 
     if qparams["user"]:
-        users = User.query.filter(User.id.in_(qparams["user"]))
+        users_query = User.query.filter(User.id.in_(qparams["user"]))
+        users = [(u.id, f"@{u.identity.username}") for u in users_query]
 
     return render_template(
         "collections/collections.html",
         title=_("Collections"),
-        js_context={"users": [(u.id, f"@{u.identity.username}") for u in users]},
+        js_context={"users": users},
     )
+
+
+def _get_copied_collection(collection_id):
+    if request.method != "GET" or collection_id is None:
+        return None
+
+    collection = Collection.query.get_active(collection_id)
+
+    if collection is not None and has_permission(
+        current_user, "read", "collection", collection.id
+    ):
+        return collection
+
+    return None
 
 
 @bp.route("/new", methods=["GET", "POST"])
@@ -82,17 +97,7 @@ def collections(qparams):
 @qparam("collection", default=None, parse=int)
 def new_collection(qparams):
     """Page to create a new collection."""
-    copied_collection = None
-
-    # Copy a collection's metadata.
-    if request.method == "GET" and qparams["collection"] is not None:
-        copied_collection = Collection.query.get_active(qparams["collection"])
-
-        if copied_collection is not None and not has_permission(
-            current_user, "read", "collection", copied_collection.id
-        ):
-            copied_collection = None
-
+    copied_collection = _get_copied_collection(qparams["collection"])
     form = NewCollectionForm(collection=copied_collection)
 
     if request.method == "POST":

@@ -15,8 +15,9 @@ import pytest
 from marshmallow import ValidationError
 
 from kadi.modules.templates.models import TemplateType
-from kadi.modules.templates.schemas import DEFAULT_RECORD_DATA
 from kadi.modules.templates.schemas import TemplateSchema
+from tests.constants import DEFAULT_RECORD_TEMPLATE_DATA
+from tests.constants import DUMMY_EXTRA_VALUE
 
 
 @pytest.mark.parametrize(
@@ -34,7 +35,7 @@ from kadi.modules.templates.schemas import TemplateSchema
                 # Use the name of the dummy license.
                 "license": "test",
                 "tags": ["test"],
-                "extras": [{"type": "str", "key": "test", "value": None}],
+                "extras": [DUMMY_EXTRA_VALUE],
                 "collections": [123],
                 "record_links": [
                     {"direction": "out", "record": 1, "name": "test", "term": None},
@@ -59,13 +60,13 @@ def test_template_schema_record_data(data, is_valid, result, dummy_license):
 
     if is_valid:
         data = schema.load({"data": data})
-        assert data["data"] == {**DEFAULT_RECORD_DATA, **result}
+        assert data["data"] == {**DEFAULT_RECORD_TEMPLATE_DATA, **result}
     else:
         with pytest.raises(ValidationError):
             schema.load({"data": data})
 
 
-@pytest.mark.parametrize("data", [[], [{"type": "str", "key": "test", "value": None}]])
+@pytest.mark.parametrize("data", [[], [DUMMY_EXTRA_VALUE]])
 def test_template_schema_extras_data(data):
     """Test if loading extras data in the "TemplateSchema" works correctly."""
     schema = TemplateSchema(only=["data"], template_type=TemplateType.EXTRAS)

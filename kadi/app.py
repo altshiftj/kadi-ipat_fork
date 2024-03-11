@@ -200,10 +200,13 @@ def _init_config(app, config):
         if isinstance(value, str):
             app.config[key] = value.format(**interpolations)
 
-    # Allow for the maximum content length to be at least the upload chunk size, maximum
-    # size for direct uploads and maximum image size plus some additional padding.
+    # Define a maximum content length based on various maximum sizes as well as some
+    # additional padding.
     max_content_length = max(
-        const.UPLOAD_CHUNK_SIZE, const.UPLOAD_CHUNKED_BOUNDARY, const.IMAGE_MAX_SIZE
+        const.UPLOAD_CHUNK_SIZE,
+        const.UPLOAD_CHUNKED_BOUNDARY,
+        const.IMAGE_MAX_SIZE,
+        const.IMPORT_MAX_SIZE,
     )
     app.config["MAX_CONTENT_LENGTH"] = max_content_length + const.ONE_MB
 

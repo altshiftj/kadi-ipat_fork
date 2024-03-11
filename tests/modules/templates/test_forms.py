@@ -15,6 +15,31 @@ from kadi.lib.resources.utils import add_link
 from kadi.modules.templates.forms import NewExtrasTemplateForm
 from kadi.modules.templates.forms import NewRecordTemplateForm
 from kadi.modules.templates.models import TemplateType
+from tests.constants import DUMMY_EXTRA_NO_VALUE
+from tests.constants import DUMMY_EXTRA_VALUE
+
+
+def test_new_record_template_form_import_data(dummy_license, dummy_user):
+    """Test if prefilling a "NewRecordTemplateForm" with import data works correctly."""
+    import_data = {
+        "identifier": "test",
+        "data": {
+            "identifier": "test2",
+            "type": "test",
+            "license": dummy_license.name,
+            "tags": ["test"],
+        },
+    }
+    form = NewRecordTemplateForm(import_data=import_data, user=dummy_user)
+
+    tag = import_data["data"]["tags"][0]
+    record_type = import_data["data"]["type"]
+
+    assert form.identifier.data == import_data["identifier"]
+    assert form.record_identifier.data == import_data["data"]["identifier"]
+    assert form.record_type.initial == (record_type, record_type)
+    assert form.record_license.initial == (dummy_license.name, dummy_license.title)
+    assert form.record_tags.initial == [(tag, tag)]
 
 
 def test_new_record_template_form_template(
@@ -67,7 +92,7 @@ def test_new_record_template_form_record(
         type="test",
         license=dummy_license.name,
         tags=["test"],
-        extras=[{"type": "str", "key": "test", "value": "test"}],
+        extras=[DUMMY_EXTRA_VALUE],
     )
 
     user = new_user()
@@ -84,7 +109,7 @@ def test_new_record_template_form_record(
     assert form.record_type.initial == (record.type, record.type)
     assert form.record_license.initial == (dummy_license.name, dummy_license.title)
     assert form.record_tags.initial == [(tag, tag)]
-    assert form.record_extras.data == [{"type": "str", "key": "test", "value": None}]
+    assert form.record_extras.data == [DUMMY_EXTRA_NO_VALUE]
     assert form.record_collections.initial == [
         (dummy_collection.id, f"@{dummy_collection.identifier}")
     ]
@@ -92,20 +117,27 @@ def test_new_record_template_form_record(
     assert form.record_roles.initial == []
 
 
+def test_new_extras_template_form_import_data(dummy_license, dummy_user):
+    """Test if prefilling a "NewExtrasTemplateForm" with import data works correctly."""
+    import_data = {"identifier": "test", "data": [DUMMY_EXTRA_VALUE]}
+    form = NewExtrasTemplateForm(import_data=import_data, user=dummy_user)
+
+    assert form.identifier.data == import_data["identifier"]
+    assert form.extras.data == import_data["data"]
+
+
 def test_new_extras_template_form_template(new_template):
     """Test if prefilling a "NewExtrasTemplateForm" with a template works correctly."""
-    template = new_template(
-        type=TemplateType.EXTRAS, data=[{"type": "str", "key": "test", "value": "test"}]
-    )
+    template = new_template(type=TemplateType.EXTRAS, data=[DUMMY_EXTRA_VALUE])
     form = NewExtrasTemplateForm(template=template)
 
     assert form.identifier.data == template.identifier
     assert form.extras.data == template.data
 
 
-def test_new_extras_template_form_record(dummy_record):
+def test_new_extras_template_form_record(new_record):
     """Test if prefilling a "NewExtrasTemplateForm" with a record works correctly."""
-    dummy_record.extras = [{"type": "str", "key": "test", "value": "test"}]
-    form = NewExtrasTemplateForm(record=dummy_record)
+    record = new_record(extras=[DUMMY_EXTRA_VALUE])
+    form = NewExtrasTemplateForm(record=record)
 
-    assert form.extras.data == [{"type": "str", "key": "test", "value": None}]
+    assert form.extras.data == [DUMMY_EXTRA_NO_VALUE]

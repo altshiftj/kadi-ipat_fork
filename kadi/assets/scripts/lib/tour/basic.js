@@ -134,9 +134,9 @@ if (kadi.globals.can_create_records) {
         content: $t('Finally, access permissions can directly be granted for the newly created record, either for individual users or groups of multiple users. The latter can be created similarly to records.'),
       },
       {
-        id: 'template',
+        id: 'import',
         attach: true,
-        content: $t('Note that it is also possible to select an existing template when creating a new record. Templates facilitate the creation of records and other resources via the web interface and can be created similarly to records.'),
+        content: $t('Note that it is also possible to import record metadata from a file or to select an existing template when creating a new record. Templates facilitate the creation of records and other resources via the web interface and can be created similarly to records.'),
       },
       {
         id: 'submit',

@@ -11,13 +11,20 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from io import BytesIO
+
+from flask import json
 from flask_login import current_user
 
+import kadi.lib.constants as const
 from kadi.lib.resources.utils import get_filtered_resources
 from kadi.lib.resources.utils import search_resources
+from kadi.modules.records.extras import remove_extra_values
+from kadi.modules.records.schemas import RecordImportSchema
 
 from .models import Template
 from .models import TemplateType
+from .schemas import TemplateImportSchema
 
 
 def search_templates(
@@ -76,3 +83,61 @@ def search_templates(
         sort=sort,
         filter_ids=template_ids,
     )
+
+
+def parse_import_data(stream, import_type, template_type):
+    """Parse imported template data of a given format.
+
+    :param stream: The import data as a readable binary stream.
+    :param import_type: The import type, currently only ``"json"``.
+    :param template_type: The expected template type corresponding to the import data.
+    :return: The imported template data as a dictionary. Note that none of the template
+        attributes are guaranteed to be present.
+    """
+    if import_type == const.IMPORT_TYPE_JSON:
+        import_data = BytesIO(stream.read(const.IMPORT_MAX_SIZE))
+
+        try:
+            import_data = json.load(import_data)
+
+            if not isinstance(import_data, dict):
+                return None
+
+            # Basic check if we are dealing with template or record data.
+            if "data" in import_data:
+                import_template_type = import_data.get("type")
+                import_data = TemplateImportSchema(
+                    template_type=import_template_type, partial=True
+                ).load(import_data)
+            else:
+                import_template_type = TemplateType.RECORD
+                import_data = RecordImportSchema(partial=True).load(import_data)
+
+                # Remove the values of extras when dealing with record data.
+                if "extras" in import_data:
+                    import_data["extras"] = remove_extra_values(import_data["extras"])
+
+                import_data = {"data": import_data}
+
+            # Allow using record data for extras templates and vice versa.
+            if (
+                template_type == TemplateType.RECORD
+                and import_template_type == TemplateType.EXTRAS
+            ):
+                import_data["data"] = {"extras": import_data.get("data", [])}
+
+            elif (
+                template_type == TemplateType.EXTRAS
+                and import_template_type == TemplateType.RECORD
+            ):
+                import_data["data"] = import_data.get("data", {}).get("extras", [])
+
+            elif template_type != import_template_type:
+                return None
+
+            return import_data
+
+        except:
+            return None
+
+    return None

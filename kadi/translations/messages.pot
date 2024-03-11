@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-03-06 11:27+0100\n"
+"POT-Creation-Date: 2024-03-11 14:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -267,7 +267,7 @@ msgstr ""
 msgid "Besides managing members directly, it is possible to automate the assignment of roles within a group by specifying rules with different conditions. Each rule is applied when a new user registers, but it can also be applied retroactively to all existing users."
 msgstr ""
 
-msgid "Besides managing the permissions of collections themselves, it is also possible to manage the roles of users and groups of all linked records in a collection in the corresponding tab, as collection permissions are currently not inherited by linked resources. Specifically, this applies to all linked records where the current user can manage permissions. When selecting an empty role, the existing roles of all selected users and groups are removed instead."
+msgid "Besides managing the permissions of collections themselves, it is also possible to manage the roles of users and groups of all linked records in a collection in the corresponding tab, as collection permissions are currently not inherited by linked resources. Specifically, this applies to all linked records where the current user can manage permissions. When selecting an empty role, any existing permissions of the corresponding user or group will be removed instead."
 msgstr ""
 
 msgid "Broadcast message"
@@ -482,9 +482,6 @@ msgid "Credentials"
 msgstr ""
 
 msgid "Current password"
-msgstr ""
-
-msgid "Current record template"
 msgstr ""
 
 msgid "Current server time"
@@ -739,6 +736,9 @@ msgstr ""
 msgid "Error editing template."
 msgstr ""
 
+msgid "Error importing file."
+msgstr ""
+
 msgid "Error merging users."
 msgstr ""
 
@@ -797,6 +797,9 @@ msgid "Favorites"
 msgstr ""
 
 msgid "File deleted successfully."
+msgstr ""
+
+msgid "File imported successfully."
 msgstr ""
 
 msgid "File revisions"
@@ -1250,9 +1253,6 @@ msgid "No preview available."
 msgstr ""
 
 msgid "No record links."
-msgstr ""
-
-msgid "No record template selected."
 msgstr ""
 
 msgid "No records."
@@ -1979,7 +1979,7 @@ msgstr ""
 msgid "This tab provides an overview of the resources a record is linked with, which includes other records as well as collections. Collections represent logical groupings of multiple records, while links between records can specify their relationship and also contain additional metadata. Furthermore, record links can be visualized in an interactive graph. Clicking on a record link leads to a separate view, which provides a more detailed overview of the link and the associated records."
 msgstr ""
 
-msgid "This view allows easier management of access permissions of records inside this collection. The selected role is applied to all records listed below, which are all linked records whose permissions can be changed by the current user."
+msgid "This view allows easier management of access permissions of records within this collection. The specified permissions will be applied to all records listed below, which are all linked records whose permissions can be changed by the current user."
 msgstr ""
 
 msgid "This view allows the automated assignment of roles within this group using rules with different conditions. Currently, only username conditions can be specified. The selected role is applied to all users of the selected account type whose username matches the specified one. Wildcards are supported in the username by using asterisks (*), each corresponding to a sequence of zero or more arbitrary characters."
@@ -1989,9 +1989,6 @@ msgid "Title"
 msgstr ""
 
 msgid "Toggle filters"
-msgstr ""
-
-msgid "Toggle template description"
 msgstr ""
 
 msgid "Toggle term IRI"
@@ -2115,7 +2112,7 @@ msgstr ""
 msgid "Welcome to Kadi4Mat."
 msgstr ""
 
-msgid "When selecting an empty role, any existing role will be removed instead."
+msgid "When selecting an empty role, any existing permissions of the corresponding user or group will be removed instead."
 msgstr ""
 
 msgid "Workflows"

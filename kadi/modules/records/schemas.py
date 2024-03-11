@@ -38,6 +38,7 @@ from kadi.lib.schemas import validate_iri
 from kadi.lib.schemas import validate_mimetype
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
+from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.records.extras import ExtraSchema
 
 from .models import File
@@ -144,6 +145,40 @@ class RecordSchema(BaseResourceSchema):
         return actions
 
 
+class RecordRevisionSchema(RecordSchema):
+    """Schema to represent record revisions.
+
+    Additionally includes the direct serialization of record links with a limited subset
+    of attributes.
+    """
+
+    links_to = fields.Nested(
+        "RecordLinkRevisionSchema",
+        only=["record_to_id", "name", "term"],
+        many=True,
+        dump_only=True,
+    )
+
+    linked_from = fields.Nested(
+        "RecordLinkRevisionSchema",
+        only=["record_from_id", "name", "term"],
+        many=True,
+        dump_only=True,
+    )
+
+
+class RecordImportSchema(RecordSchema):
+    """Schema to represent imported record data."""
+
+    @validates("id")
+    def _validate_id(self, value):
+        pass
+
+    @validates("identifier")
+    def _validate_identifier(self, value):
+        pass
+
+
 class BaseRecordLinkSchema(KadiSchema):
     """Base schema class to represent record links."""
 
@@ -179,11 +214,11 @@ class RecordLinkSchema(BaseRecordLinkSchema):
 
     last_modified = fields.DateTime(dump_only=True)
 
-    creator = fields.Nested("UserSchema", dump_only=True)
+    creator = fields.Nested(UserSchema, dump_only=True)
 
-    record_from = fields.Nested("RecordSchema", dump_only=True)
+    record_from = fields.Nested(RecordSchema, dump_only=True)
 
-    record_to = fields.Nested("RecordSchema", required=True)
+    record_to = fields.Nested(RecordSchema, required=True)
 
     _links = fields.Method("_generate_links")
 
@@ -280,28 +315,6 @@ class RecordLinkRevisionSchema(RecordLinkSchema):
     record_to_id = fields.Integer(dump_only=True)
 
 
-class RecordRevisionSchema(RecordSchema):
-    """Schema to represent record revisions.
-
-    Additionally includes the direct serialization of record links with a limited subset
-    of attributes.
-    """
-
-    links_to = fields.Nested(
-        "RecordLinkRevisionSchema",
-        only=["record_to_id", "name", "term"],
-        many=True,
-        dump_only=True,
-    )
-
-    linked_from = fields.Nested(
-        "RecordLinkRevisionSchema",
-        only=["record_from_id", "name", "term"],
-        many=True,
-        dump_only=True,
-    )
-
-
 class FileSchema(KadiSchema):
     """Schema to represent files.
 
@@ -351,7 +364,7 @@ class FileSchema(KadiSchema):
 
     last_modified = fields.DateTime(dump_only=True)
 
-    creator = fields.Nested("UserSchema", dump_only=True)
+    creator = fields.Nested(UserSchema, dump_only=True)
 
     _links = fields.Method("_generate_links")
 
@@ -435,19 +448,6 @@ class FileSchema(KadiSchema):
         return actions
 
 
-class ChunkSchema(KadiSchema):
-    """Schema to represent chunks.
-
-    See :class:`.Chunk`.
-    """
-
-    index = fields.Integer(dump_only=True)
-
-    size = fields.Integer(dump_only=True)
-
-    checksum = fields.String(dump_only=True)
-
-
 class UploadSchema(KadiSchema):
     """Schema to represent uploads.
 
@@ -497,9 +497,9 @@ class UploadSchema(KadiSchema):
 
     last_modified = fields.DateTime(dump_only=True)
 
-    creator = fields.Nested("UserSchema", dump_only=True)
+    creator = fields.Nested(UserSchema, dump_only=True)
 
-    file = fields.Nested("FileSchema", dump_only=True)
+    file = fields.Nested(FileSchema, dump_only=True)
 
     chunks = fields.Nested(
         "ChunkSchema", attribute="active_chunks", many=True, dump_only=True
@@ -564,3 +564,16 @@ class UploadSchema(KadiSchema):
             meta["chunk_size"] = const.UPLOAD_CHUNK_SIZE
 
         return meta
+
+
+class ChunkSchema(KadiSchema):
+    """Schema to represent chunks.
+
+    See :class:`.Chunk`.
+    """
+
+    index = fields.Integer(dump_only=True)
+
+    size = fields.Integer(dump_only=True)
+
+    checksum = fields.String(dump_only=True)

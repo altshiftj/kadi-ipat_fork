@@ -30,7 +30,6 @@ from kadi.lib.tags.models import Tag
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordState
 from kadi.modules.templates.models import Template
-from kadi.modules.templates.models import TemplateState
 from kadi.modules.templates.models import TemplateType
 
 from .models import Collection
@@ -75,10 +74,19 @@ class BaseCollectionForm(BaseResourceForm):
     def _check_template_permission(self, template):
         return has_permission(self.user, "read", "template", template.id)
 
+    def _prefill_tags(self, tags):
+        if tags is not None:
+            self.tags.initial = [(tag, tag) for tag in sorted(tags)]
+
     def _prefill_record_template(self, template):
+        if template is None:
+            return
+
+        if not isinstance(template, Template):
+            template = Template.query.get_active(template)
+
         if (
             template is not None
-            and template.state == TemplateState.ACTIVE
             and template.type == TemplateType.RECORD
             and self._check_template_permission(template)
         ):
@@ -87,33 +95,25 @@ class BaseCollectionForm(BaseResourceForm):
     def __init__(self, *args, collection=None, user=None, **kwargs):
         self.user = user if user is not None else current_user
 
-        data = None
-
-        # Prefill all simple fields using the "data" attribute.
+        # Prefill all simple fields directly.
         if collection is not None:
-            data = {
+            kwargs["data"] = {
                 "title": collection.title,
                 "identifier": collection.identifier,
                 "description": collection.description,
                 "visibility": collection.visibility,
             }
 
-        super().__init__(*args, data=data, **kwargs)
+        super().__init__(*args, **kwargs)
 
-        # Prefill all other fields separately, depending on whether the form was
-        # submitted or not.
+        # Prefill all other fields separately, also taking into account whether the form
+        # was submitted.
         if self.is_submitted():
-            self.tags.initial = [(tag, tag) for tag in sorted(self.tags.data)]
-
-            if self.record_template.data:
-                template = Template.query.get(self.record_template.data)
-                self._prefill_record_template(template)
+            self._prefill_tags(self.tags.data)
+            self._prefill_record_template(self.record_template.data)
 
         elif collection is not None:
-            self.tags.initial = [
-                (tag.name, tag.name) for tag in collection.tags.order_by("name")
-            ]
-
+            self._prefill_tags([tag.name for tag in collection.tags])
             self._prefill_record_template(collection.record_template)
 
 
@@ -139,16 +139,14 @@ class NewCollectionForm(BaseCollectionForm):
     submit = SubmitField(_l("Create collection"))
 
     def _prefill_records(self, records):
-        self.records.initial = [
-            (record.id, f"@{record.identifier}") for record in records
-        ]
+        self.records.initial = [(r.id, f"@{r.identifier}") for r in records]
 
     def __init__(self, *args, collection=None, user=None, **kwargs):
         user = user if user is not None else current_user
 
         super().__init__(*args, collection=collection, user=user, **kwargs)
 
-        linkable_record_ids_query = (
+        linkable_record_ids = (
             get_permitted_objects(user, "link", "record")
             .filter(Record.state == RecordState.ACTIVE)
             .with_entities(Record.id)
@@ -158,7 +156,7 @@ class NewCollectionForm(BaseCollectionForm):
             if self.records.data:
                 records = Record.query.filter(
                     db.and_(
-                        Record.id.in_(linkable_record_ids_query),
+                        Record.id.in_(linkable_record_ids),
                         Record.id.in_(self.records.data),
                     )
                 )
@@ -167,9 +165,7 @@ class NewCollectionForm(BaseCollectionForm):
             self.roles.set_initial_data(user=user)
 
         elif collection is not None:
-            records = collection.records.filter(
-                Record.id.in_(linkable_record_ids_query)
-            )
+            records = collection.records.filter(Record.id.in_(linkable_record_ids))
             self._prefill_records(records)
 
             self.roles.set_initial_data(resource=collection, user=user)

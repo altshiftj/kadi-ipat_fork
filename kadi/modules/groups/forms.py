@@ -115,11 +115,9 @@ class AddRulesForm(KadiForm):
         for provider_type, provider_config in current_app.config[
             "AUTH_PROVIDERS"
         ].items():
-            choices.append(
-                (
-                    provider_type,
-                    str(provider_config["identity_class"].Meta.identity_type["name"]),
-                )
+            identity_name = str(
+                provider_config["identity_class"].Meta.identity_type["name"]
             )
+            choices.append((provider_type, identity_name))
 
         self.identity_type.choices = choices

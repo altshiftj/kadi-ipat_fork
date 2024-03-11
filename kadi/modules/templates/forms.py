@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from copy import deepcopy
+from functools import partial
 
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
@@ -43,17 +43,19 @@ from kadi.lib.tags.models import Tag
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
 from kadi.modules.records.extras import ExtrasField
-from kadi.modules.records.extras import is_nested_type
+from kadi.modules.records.extras import remove_extra_values
 from kadi.modules.records.forms import RecordLinksField
 from kadi.modules.records.models import Record
 
 from .models import Template
-from .schemas import RecordTemplateSchema
+from .schemas import RecordTemplateDataSchema
 
 
 class BaseTemplateForm(BaseResourceForm):
     """Base form class for use in creating or updating templates.
 
+    :param import_data: (optional) A dictionary containing data imported from a file
+        used for prefilling the form.
     :param template: (optional) A template used for prefilling the form, which must be
         of the correct type corresponding to each form class.
     """
@@ -69,23 +71,29 @@ class BaseTemplateForm(BaseResourceForm):
         )
     )
 
-    def __init__(self, *args, template=None, data=None, **kwargs):
-        # Prefill all simple fields using the "data" attribute, depending on whether any
-        # existing data is passed in or not.
-        if template is not None:
-            new_data = {
-                "title": template.title,
-                "identifier": template.identifier,
-                "description": template.description,
-                "visibility": template.visibility,
+    def __init__(self, *args, import_data=None, template=None, **kwargs):
+        data = None
+        accessor = None
+
+        if import_data is not None:
+            accessor = import_data.get
+        elif template is not None:
+            accessor = partial(getattr, template)
+
+        if accessor is not None:
+            data = {
+                "title": accessor("title", ""),
+                "identifier": accessor("identifier", ""),
+                "description": accessor("description", ""),
+                "visibility": accessor("visibility", const.RESOURCE_VISIBILITY_PRIVATE),
             }
 
-            if data is not None:
-                data.update(new_data)
-            else:
-                data = new_data
+        if not kwargs.get("data"):
+            kwargs["data"] = data
+        elif data is not None:
+            kwargs["data"].update(data)
 
-        super().__init__(*args, data=data, **kwargs)
+        super().__init__(*args, **kwargs)
 
     @property
     def template_data(self):
@@ -97,25 +105,10 @@ class BaseTemplateForm(BaseResourceForm):
         return None
 
 
-def _remove_extra_values(extras):
-    new_extras = []
-
-    for extra in extras:
-        new_extra = deepcopy(extra)
-
-        if is_nested_type(extra["type"]):
-            new_extra["value"] = _remove_extra_values(extra["value"])
-        else:
-            new_extra["value"] = None
-
-        new_extras.append(new_extra)
-
-    return new_extras
-
-
 class BaseRecordTemplateForm(BaseTemplateForm):
     """Base form class for use in creating or updating record templates.
 
+    :param import_data: (optional) See :class:`BaseTemplateForm`.
     :param template: (optional) See :class:`BaseTemplateForm`.
     :param record: (optional) A record used for prefilling the template data.
     :param user: (optional) A user that will be used for checking various access
@@ -179,64 +172,86 @@ class BaseRecordTemplateForm(BaseTemplateForm):
         description=_l("Directly add user or group roles to a record."),
     )
 
+    def _prefill_record_type(self, type_data):
+        if type_data is not None:
+            self.record_type.initial = (type_data, type_data)
+
     def _prefill_record_license(self, license):
+        if license is None:
+            return
+
+        if not isinstance(license, License):
+            license = License.query.filter_by(name=license).first()
+
         if license is not None:
             self.record_license.initial = (license.name, license.title)
 
+    def _prefill_record_tags(self, tags):
+        if tags is not None:
+            self.record_tags.initial = [(tag, tag) for tag in sorted(tags)]
+
     def _prefill_record_collections(self, collections):
         self.record_collections.initial = [
-            (collection.id, f"@{collection.identifier}") for collection in collections
+            (c.id, f"@{c.identifier}") for c in collections
         ]
 
-    def __init__(self, *args, template=None, record=None, user=None, **kwargs):
+    def __init__(
+        self, *args, import_data=None, template=None, record=None, user=None, **kwargs
+    ):
         user = user if user is not None else current_user
-        data = None
 
-        # Prefill all simple fields using the "data" attribute.
-        if template is not None:
-            data = {
-                "record_title": template.data.get("title", ""),
-                "record_identifier": template.data.get("identifier", ""),
-                "record_description": template.data.get("description", ""),
-                "record_extras": template.data.get("extras", []),
-            }
+        # Prefill all simple fields directly.
+        accessor = None
+
+        if import_data is not None:
+            accessor = import_data.get("data", {}).get
+        elif template is not None:
+            accessor = template.data.get
         elif record is not None:
-            data = {
-                "record_title": record.title,
-                "record_identifier": record.identifier,
-                "record_description": record.description,
-                "record_extras": _remove_extra_values(record.extras),
+            accessor = partial(getattr, record)
+
+        if accessor is not None:
+            kwargs["data"] = {
+                "record_title": accessor("title", ""),
+                "record_identifier": accessor("identifier", ""),
+                "record_description": accessor("description", ""),
+                "record_extras": accessor("extras", []),
             }
 
-        super().__init__(*args, template=template, data=data, **kwargs)
+            # Remove the values of extras when copying record metadata.
+            if record is not None:
+                kwargs["data"]["record_extras"] = remove_extra_values(
+                    kwargs["data"]["record_extras"]
+                )
 
-        linkable_collection_ids_query = (
+        super().__init__(*args, import_data=import_data, template=template, **kwargs)
+
+        # Prefill all other fields separately, also taking into account whether the form
+        # was submitted.
+        linkable_collection_ids = (
             get_permitted_objects(user, "link", "collection")
             .filter(Collection.state == CollectionState.ACTIVE)
             .with_entities(Collection.id)
         )
 
-        # Prefill all other fields separately, depending on whether the form was
-        # submitted or not.
-        if self.is_submitted():
-            if self.record_type.data is not None:
-                self.record_type.initial = (
-                    self.record_type.data,
-                    self.record_type.data,
-                )
+        # Check for import data first, as the default form submission check only
+        # considers the current HTTP request method.
+        if import_data is not None:
+            template_data = import_data.get("data", {})
 
-            if self.record_license.data is not None:
-                license = License.query.filter_by(name=self.record_license.data).first()
-                self._prefill_record_license(license)
+            self._prefill_record_type(template_data.get("type"))
+            self._prefill_record_license(template_data.get("license"))
+            self._prefill_record_tags(template_data.get("tags"))
 
-            self.record_tags.initial = [
-                (tag, tag) for tag in sorted(self.record_tags.data)
-            ]
+        elif self.is_submitted():
+            self._prefill_record_type(self.record_type.data)
+            self._prefill_record_license(self.record_license.data)
+            self._prefill_record_tags(self.record_tags.data)
 
             if self.record_collections.data:
                 collections = Collection.query.filter(
                     db.and_(
-                        Collection.id.in_(linkable_collection_ids_query),
+                        Collection.id.in_(linkable_collection_ids),
                         Collection.id.in_(self.record_collections.data),
                     )
                 )
@@ -246,24 +261,14 @@ class BaseRecordTemplateForm(BaseTemplateForm):
             self.record_roles.set_initial_data(user=user, keep_user_roles=True)
 
         elif template is not None:
-            if template.data.get("type") is not None:
-                self.record_type.initial = (
-                    template.data["type"],
-                    template.data["type"],
-                )
-
-            if template.data.get("license") is not None:
-                license = License.query.filter_by(name=template.data["license"]).first()
-                self._prefill_record_license(license)
-
-            self.record_tags.initial = [
-                (tag, tag) for tag in sorted(template.data.get("tags", []))
-            ]
+            self._prefill_record_type(template.data.get("type"))
+            self._prefill_record_license(template.data.get("license"))
+            self._prefill_record_tags(template.data.get("tags"))
 
             if template.data.get("collections"):
                 collections = Collection.query.filter(
                     db.and_(
-                        Collection.id.in_(linkable_collection_ids_query),
+                        Collection.id.in_(linkable_collection_ids),
                         Collection.id.in_(template.data["collections"]),
                     )
                 )
@@ -277,17 +282,12 @@ class BaseRecordTemplateForm(BaseTemplateForm):
             )
 
         elif record is not None:
-            if record.type is not None:
-                self.record_type.initial = (record.type, record.type)
-
+            self._prefill_record_type(record.type)
             self._prefill_record_license(record.license)
-
-            self.record_tags.initial = [
-                (tag.name, tag.name) for tag in record.tags.order_by("name")
-            ]
+            self._prefill_record_tags([tag.name for tag in record.tags])
 
             collections = record.collections.filter(
-                Collection.id.in_(linkable_collection_ids_query)
+                Collection.id.in_(linkable_collection_ids)
             )
             self._prefill_record_collections(collections)
 
@@ -325,7 +325,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
         try:
             # Validate the collected data with the corresponding schema again to ensure
             # it is consistent.
-            data = RecordTemplateSchema().load(data)
+            data = RecordTemplateDataSchema().load(data)
         except ValidationError:
             return None
 
@@ -335,21 +335,22 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 class BaseExtrasTemplateForm(BaseTemplateForm):
     """Base form class for use in creating or updating extras templates.
 
+    :param import_data: (optional) See :class:`BaseTemplateForm`.
     :param template: (optional) See :class:`BaseTemplateForm`.
     :param record: (optional) A record used for prefilling the template data.
     """
 
     extras = ExtrasField(_l("Extra metadata"), is_template=True)
 
-    def __init__(self, *args, template=None, record=None, **kwargs):
-        data = None
-
-        if template is not None:
-            data = {"extras": template.data}
+    def __init__(self, *args, import_data=None, template=None, record=None, **kwargs):
+        if import_data is not None:
+            kwargs["data"] = {"extras": import_data.get("data", [])}
+        elif template is not None:
+            kwargs["data"] = {"extras": template.data}
         elif record is not None:
-            data = {"extras": _remove_extra_values(record.extras)}
+            kwargs["data"] = {"extras": remove_extra_values(record.extras)}
 
-        super().__init__(*args, template=template, data=data, **kwargs)
+        super().__init__(*args, import_data=import_data, template=template, **kwargs)
 
     @property
     def template_data(self):

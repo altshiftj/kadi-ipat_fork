@@ -44,7 +44,7 @@ class RoleSchema(KadiSchema):
 
     name = CustomString(required=True, filter=[lower, strip])
 
-    permissions = fields.Nested("PermissionSchema", many=True, dump_only=True)
+    permissions = fields.Nested(PermissionSchema, many=True, dump_only=True)
 
 
 class RoleRuleSchema(KadiSchema):
@@ -59,7 +59,7 @@ class RoleRuleSchema(KadiSchema):
 
     condition = fields.Raw(dump_only=True)
 
-    role = fields.Nested("RoleSchema", exclude=["permissions"], dump_only=True)
+    role = fields.Nested(RoleSchema, exclude=["permissions"], dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
 

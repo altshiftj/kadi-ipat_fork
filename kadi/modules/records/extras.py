@@ -47,8 +47,29 @@ def is_nested_type(value_type):
     return value_type in ["dict", "list"]
 
 
+def remove_extra_values(extras):
+    """Remove all values of the the given extra metadata.
+
+    :param extras: The extras for which the values are to be removed.
+    :return: A copy of the extras without values.
+    """
+    new_extras = []
+
+    for extra in extras:
+        new_extra = deepcopy(extra)
+
+        if is_nested_type(extra["type"]):
+            new_extra["value"] = remove_extra_values(extra["value"])
+        else:
+            new_extra["value"] = None
+
+        new_extras.append(new_extra)
+
+    return new_extras
+
+
 class ExtrasJSONB(db.TypeDecorator):
-    """Custom JSON type for values (potentially) containing extra record metadata.
+    """Custom JSON type for values (potentially) containing extra metadata.
 
     Converts float values to float explicitly, as larger float values might otherwise be
     interpreted as integers. This also works with dictionaries that do not contain
@@ -144,7 +165,7 @@ class _ValidationSchema(KadiSchema):
 
     options = fields.List(fields.Raw)
 
-    range = fields.Nested("_RangeSchema")
+    range = fields.Nested(_RangeSchema)
 
     def __init__(self, value_type, **kwargs):
         super().__init__(**kwargs)
@@ -153,7 +174,6 @@ class _ValidationSchema(KadiSchema):
     def _flatten_errors(self, errors):
         # Flattening the error messages makes working with them easier, as we can then
         # always expect them to be a flat list of strings for each extra.
-
         flattened_messages = []
 
         for field_name, error_data in errors.items():
@@ -243,7 +263,7 @@ class _ValidationSchema(KadiSchema):
 
 
 class ExtraSchema(KadiSchema):
-    """Schema to represent extra record metadata.
+    """Schema to represent extra metadata.
 
     Also does all necessary conversion and validation when deserializing. See also
     :attr:`.Record.extras`.
@@ -439,7 +459,7 @@ EXTRAS_FIELD_VALIDATIONS = {
 
 
 class ExtrasField(JSONField):
-    """Custom convenience field to process and validate extra record metadata.
+    """Custom convenience field to process and validate extra metadata.
 
     Uses :class:`ExtraSchema` for its validation.
 

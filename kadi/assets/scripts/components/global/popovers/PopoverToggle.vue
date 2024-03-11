@@ -40,8 +40,8 @@ export default {
       default: 'btn btn-light',
     },
     width: {
-      type: String,
-      default: '350px',
+      type: Number,
+      default: 450,
     },
     placement: {
       type: String,
@@ -67,7 +67,8 @@ export default {
       title: () => $(vm.$refs.popoverTitle).html(),
       content: () => $(vm.$refs.popoverContent).html(),
     }).on('inserted.bs.popover', function() {
-      $($(this).data('bs.popover').getTipElement()).css('width', vm.width);
+      const width = Math.min(window.innerWidth - 20, vm.width);
+      $($(this).data('bs.popover').getTipElement()).css('width', `${width}px`);
     });
   },
   beforeDestroy() {

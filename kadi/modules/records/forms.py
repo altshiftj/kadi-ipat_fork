@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from functools import partial
+
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
 from flask_login import current_user
@@ -63,124 +65,6 @@ from .models import Record
 from .models import RecordLink
 from .models import Upload
 from .schemas import RecordLinkDataSchema
-
-
-class BaseRecordForm(BaseResourceForm):
-    """Base form class for use in creating or updating records.
-
-    :param record: (optional) A record used for prefilling the form.
-    :param template: (optional) A record or extras template used for prefilling the
-        form.
-    """
-
-    identifier = BaseResourceForm.identifier_field(
-        description=_l("Unique identifier of this record.")
-    )
-
-    type = DynamicSelectField(
-        _l("Type"),
-        filters=[lower, normalize],
-        validators=[Length(max=Record.Meta.check_constraints["type"]["length"]["max"])],
-        description=_l(
-            "Optional type of this record, e.g. dataset, experimental device, etc."
-        ),
-    )
-
-    license = DynamicSelectField(
-        _l("License"),
-        description=_l(
-            "Specifying an optional license can determine the conditions for the"
-            " correct reuse of data and metadata when the record is published or simply"
-            " shared with other users. A license can also be uploaded as a file, in"
-            ' which case one of the "Other" licenses can be chosen.'
-        ),
-    )
-
-    visibility = BaseResourceForm.visibility_field(
-        description=_l(
-            "Public visibility automatically grants EVERY logged-in user read"
-            " permissions for this record."
-        )
-    )
-
-    tags = TagsField(
-        _l("Tags"),
-        max_len=Tag.Meta.check_constraints["name"]["length"]["max"],
-        description=_l("An optional list of keywords further describing the record."),
-    )
-
-    extras = ExtrasField(_l("Extra metadata"))
-
-    def _prefill_license(self, license):
-        if license is not None:
-            self.license.initial = (license.name, license.title)
-
-    def __init__(self, *args, record=None, template=None, **kwargs):
-        data = None
-
-        # Prefill all simple fields using the "data" attribute.
-        if record is not None:
-            data = {
-                "title": record.title,
-                "identifier": record.identifier,
-                "description": record.description,
-                "visibility": record.visibility,
-                "extras": record.extras,
-            }
-        elif template is not None:
-            if template.type == TemplateType.RECORD:
-                data = {
-                    "title": template.data.get("title", ""),
-                    "identifier": template.data.get("identifier", ""),
-                    "description": template.data.get("description", ""),
-                    "extras": template.data.get("extras", []),
-                }
-            elif template.type == TemplateType.EXTRAS:
-                data = {"extras": template.data}
-
-        super().__init__(*args, data=data, **kwargs)
-
-        # Prefill all other fields separately, depending on whether the form was
-        # submitted or not.
-        if self.is_submitted():
-            if self.type.data is not None:
-                self.type.initial = (self.type.data, self.type.data)
-
-            if self.license.data is not None:
-                license = License.query.filter_by(name=self.license.data).first()
-                self._prefill_license(license)
-
-            self.tags.initial = [(tag, tag) for tag in sorted(self.tags.data)]
-
-        elif record is not None:
-            if record.type is not None:
-                self.type.initial = (record.type, record.type)
-
-            self._prefill_license(record.license)
-
-            self.tags.initial = [
-                (tag.name, tag.name) for tag in record.tags.order_by("name")
-            ]
-
-        elif template is not None and template.type == TemplateType.RECORD:
-            if template.data.get("type") is not None:
-                self.type.initial = (template.data["type"], template.data["type"])
-
-            if template.data.get("license") is not None:
-                license = License.query.filter_by(name=template.data["license"]).first()
-                self._prefill_license(license)
-
-            self.tags.initial = [
-                (tag, tag) for tag in sorted(template.data.get("tags", []))
-            ]
-
-    def validate_license(self, field):
-        # pylint: disable=missing-function-docstring
-        if (
-            field.data is not None
-            and License.query.filter_by(name=field.data).first() is None
-        ):
-            raise StopValidation(_("Not a valid license."))
 
 
 class RecordLinksField(JSONField):
@@ -286,7 +170,6 @@ class RecordLinksField(JSONField):
                         "term": record_link.term,
                     }
                 )
-
         else:
             # Make sure to not rely on the data contents, as invalid (submitted) form
             # data is only discarded if the overall structure is invalid.
@@ -318,9 +201,133 @@ class RecordLinksField(JSONField):
         self.initial = initial_data
 
 
+class BaseRecordForm(BaseResourceForm):
+    """Base form class for use in creating or updating records.
+
+    :param import_data: (optional) A dictionary containing data imported from a file
+        used for prefilling the form.
+    :param record: (optional) A record used for prefilling the form.
+    :param template: (optional) A record or extras template used for prefilling the
+        form.
+    """
+
+    identifier = BaseResourceForm.identifier_field(
+        description=_l("Unique identifier of this record.")
+    )
+
+    type = DynamicSelectField(
+        _l("Type"),
+        filters=[lower, normalize],
+        validators=[Length(max=Record.Meta.check_constraints["type"]["length"]["max"])],
+        description=_l(
+            "Optional type of this record, e.g. dataset, experimental device, etc."
+        ),
+    )
+
+    license = DynamicSelectField(
+        _l("License"),
+        description=_l(
+            "Specifying an optional license can determine the conditions for the"
+            " correct reuse of data and metadata when the record is published or simply"
+            " shared with other users. A license can also be uploaded as a file, in"
+            ' which case one of the "Other" licenses can be chosen.'
+        ),
+    )
+
+    visibility = BaseResourceForm.visibility_field(
+        description=_l(
+            "Public visibility automatically grants EVERY logged-in user read"
+            " permissions for this record."
+        )
+    )
+
+    tags = TagsField(
+        _l("Tags"),
+        max_len=Tag.Meta.check_constraints["name"]["length"]["max"],
+        description=_l("An optional list of keywords further describing the record."),
+    )
+
+    extras = ExtrasField(_l("Extra metadata"))
+
+    def _prefill_type(self, type_data):
+        if type_data is not None:
+            self.type.initial = (type_data, type_data)
+
+    def _prefill_license(self, license):
+        if license is None:
+            return
+
+        if not isinstance(license, License):
+            license = License.query.filter_by(name=license).first()
+
+        if license is not None:
+            self.license.initial = (license.name, license.title)
+
+    def _prefill_tags(self, tags):
+        if tags is not None:
+            self.tags.initial = [(tag, tag) for tag in sorted(tags)]
+
+    def __init__(self, *args, import_data=None, record=None, template=None, **kwargs):
+        # Prefill all simple fields directly.
+        accessor = None
+
+        if import_data is not None:
+            accessor = import_data.get
+        elif record is not None:
+            accessor = partial(getattr, record)
+        elif template is not None:
+            if template.type == TemplateType.RECORD:
+                accessor = template.data.get
+            elif template.type == TemplateType.EXTRAS:
+                accessor = {"extras": template.data}.get
+
+        if accessor is not None:
+            kwargs["data"] = {
+                "title": accessor("title", ""),
+                "identifier": accessor("identifier", ""),
+                "description": accessor("description", ""),
+                "visibility": accessor("visibility", const.RESOURCE_VISIBILITY_PRIVATE),
+                "extras": accessor("extras", []),
+            }
+
+        super().__init__(*args, **kwargs)
+
+        # Prefill all other fields separately, also taking into account whether the form
+        # was submitted. However, check for import data first, as the default form
+        # submission check only considers the current HTTP request method.
+        if import_data is not None:
+            self._prefill_type(import_data.get("type"))
+            self._prefill_license(import_data.get("license"))
+            self._prefill_tags(import_data.get("tags"))
+
+        elif self.is_submitted():
+            self._prefill_type(self.type.data)
+            self._prefill_license(self.license.data)
+            self._prefill_tags(self.tags.data)
+
+        elif record is not None:
+            self._prefill_type(record.type)
+            self._prefill_license(record.license)
+            self._prefill_tags([tag.name for tag in record.tags])
+
+        elif template is not None and template.type == TemplateType.RECORD:
+            self._prefill_type(template.data.get("type"))
+            self._prefill_license(template.data.get("license"))
+            self._prefill_tags(template.data.get("tags"))
+
+    def validate_license(self, field):
+        # pylint: disable=missing-function-docstring
+        if (
+            field.data is not None
+            and License.query.filter_by(name=field.data).first() is None
+        ):
+            raise StopValidation(_("Not a valid license."))
+
+
 class NewRecordForm(BaseRecordForm):
     """A form for use in creating new records.
 
+    :param import_data: (optional) See :class:`BaseRecordForm`.
     :param record: (optional) See :class:`BaseRecordForm`.
     :param template: (optional) See :class:`BaseRecordForm`.
     :param collection: (optional) A collection used for prefilling the linked
@@ -351,18 +358,25 @@ class NewRecordForm(BaseRecordForm):
     submit_files = SubmitField(_l("Create record and add files"))
 
     def _prefill_collections(self, collections):
-        self.collections.initial = [
-            (collection.id, f"@{collection.identifier}") for collection in collections
-        ]
+        self.collections.initial = [(c.id, f"@{c.identifier}") for c in collections]
 
     def __init__(
-        self, *args, record=None, template=None, collection=None, user=None, **kwargs
+        self,
+        *args,
+        import_data=None,
+        record=None,
+        template=None,
+        collection=None,
+        user=None,
+        **kwargs,
     ):
         user = user if user is not None else current_user
 
-        super().__init__(*args, record=record, template=template, **kwargs)
+        super().__init__(
+            *args, import_data=import_data, record=record, template=template, **kwargs
+        )
 
-        linkable_collection_ids_query = (
+        linkable_collections_ids = (
             get_permitted_objects(user, "link", "collection")
             .filter(Collection.state == CollectionState.ACTIVE)
             .with_entities(Collection.id)
@@ -372,7 +386,7 @@ class NewRecordForm(BaseRecordForm):
             if self.collections.data:
                 collections = Collection.query.filter(
                     db.and_(
-                        Collection.id.in_(linkable_collection_ids_query),
+                        Collection.id.in_(linkable_collections_ids),
                         Collection.id.in_(self.collections.data),
                     )
                 )
@@ -380,11 +394,10 @@ class NewRecordForm(BaseRecordForm):
 
             self.record_links.set_initial_data(user=user)
             self.roles.set_initial_data(user=user)
-
         else:
             if record is not None:
                 collections = record.collections.filter(
-                    Collection.id.in_(linkable_collection_ids_query)
+                    Collection.id.in_(linkable_collections_ids)
                 )
                 self._prefill_collections(collections)
 
@@ -395,7 +408,7 @@ class NewRecordForm(BaseRecordForm):
                 if template.data.get("collections"):
                     collections = Collection.query.filter(
                         db.and_(
-                            Collection.id.in_(linkable_collection_ids_query),
+                            Collection.id.in_(linkable_collections_ids),
                             Collection.id.in_(template.data["collections"]),
                         )
                     )
@@ -487,24 +500,23 @@ class EditRecordLinkForm(KadiForm):
 
     submit = SubmitField(_l("Save changes"))
 
+    def _prefill_name(self, name):
+        if name is not None:
+            self.name.initial = (name, name)
+
     def __init__(self, record_link, *args, **kwargs):
-        data = None
-
-        # Prefill all simple fields using the "data" attribute.
+        # Prefill all simple fields directly.
         if record_link is not None:
-            data = {"term": record_link.term}
+            kwargs["data"] = {"term": record_link.term}
 
-        super().__init__(*args, data=data, **kwargs)
+        super().__init__(*args, **kwargs)
 
-        # Prefill all other fields separately, depending on whether the form was
-        # submitted or not.
+        # Prefill all other fields separately, also taking into account whether the form
+        # was submitted.
         if self.is_submitted():
-            if self.name.data is not None:
-                self.name.initial = (self.name.data, self.name.data)
-
+            self._prefill_name(self.name.data)
         elif record_link is not None:
-            if record_link.name is not None:
-                self.name.initial = (record_link.name, record_link.name)
+            self._prefill_name(record_link.name)
 
 
 class LinkCollectionsForm(KadiForm):

@@ -14,7 +14,7 @@
 
 <template>
   <span v-trim-ws>
-    <popover-toggle trigger="hover" toggle-class="" placement="top">
+    <popover-toggle toggle-class="" placement="top" trigger="hover" :width="300">
       <template #toggle>
         <a :href="user._links.view"
            :target="openInNewTab ? '_blank' : false"
@@ -25,7 +25,7 @@
         </a>
       </template>
       <template #content>
-        <span class="row">
+        <span class="row align-items-center">
           <span class="col-4" v-if="user._links.image">
             <img class="img-max-75 img-thumbnail" :src="user._links.image">
           </span>

@@ -93,7 +93,7 @@ class UserSchema(KadiSchema):
 
     state = fields.String(dump_only=True)
 
-    identity = fields.Nested("IdentitySchema", dump_only=True)
+    identity = fields.Nested(IdentitySchema, dump_only=True)
 
     is_sysadmin = fields.Bool(dump_only=True)
 

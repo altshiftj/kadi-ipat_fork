@@ -23,6 +23,7 @@ from kadi.lib.resources.schemas import check_duplicate_identifier
 from kadi.lib.schemas import CustomPluck
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
+from kadi.modules.records.schemas import RecordSchema
 
 from .models import Collection
 
@@ -127,4 +128,4 @@ class CollectionRevisionSchema(CollectionSchema):
     limited subset of attributes.
     """
 
-    record_template = fields.Nested("RecordSchema", only=["id"], dump_only=True)
+    record_template = fields.Nested(RecordSchema, only=["id"], dump_only=True)

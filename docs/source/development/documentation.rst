@@ -13,7 +13,8 @@ format. For general conventions about docstrings in Python, take a look at `PEP 
 .. code-block:: python3
 
     def foo(param_a, param_b=None):
-        """Brief description in one line.
+        """Brief description, ideally in one line, but can also consist of multiple
+        lines, if necessary.
 
         Longer description and additional information, if necessary. Here we could also
         include an example or anything else that RST allows us to do:

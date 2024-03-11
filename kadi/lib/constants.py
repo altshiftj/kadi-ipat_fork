@@ -108,7 +108,6 @@ AUTH_PROVIDER_TYPE_LOCAL = "local"
 AUTH_PROVIDER_TYPE_OIDC = "oidc"
 AUTH_PROVIDER_TYPE_SHIB = "shib"
 
-
 # All currently available built-in authentication providers and their corresponding
 # provider, identity and form classes.
 AUTH_PROVIDER_TYPES = {
@@ -156,7 +155,6 @@ EXPORT_EXCLUDE_USER_ATTRS = [
     "creator._links",
     "creator._actions",
 ]
-
 
 # All currently available export types.
 EXPORT_TYPE_JSON = "json"
@@ -209,6 +207,13 @@ IMAGE_MAX_SIZE = 10 * ONE_MB
 
 # Supported MIME types for image uploads and direct image previews.
 IMAGE_MIMETYPES = [MIMETYPE_JPEG, MIMETYPE_PNG]
+
+
+# Maximum size in bytes for file imports.
+IMPORT_MAX_SIZE = 10 * ONE_MB
+
+# All currently available import types.
+IMPORT_TYPE_JSON = "json"
 
 
 # Maximum time in seconds after which inactive files are cleaned up.
@@ -311,7 +316,6 @@ RESOURCE_TYPES = {
         "endpoint": "groups.groups",
     },
 }
-
 
 # Private visibility value for all resources.
 RESOURCE_VISIBILITY_PRIVATE = "private"

@@ -444,7 +444,6 @@ def _get_hdf_entries(h5_file, entry_count=0):
 
             new_entry, entry_count = _get_hdf_entries(value, entry_count=entry_count)
             entry["children"].append(new_entry)
-
     else:
         entry["meta"] = {}
 

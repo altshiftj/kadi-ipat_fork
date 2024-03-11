@@ -11,7 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from io import BytesIO
+
 import pytest
+from flask import get_flashed_messages
 from flask import json
 
 import kadi.lib.constants as const
@@ -32,8 +35,8 @@ def test_templates(client, user_session):
 
 
 @pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
-def test_new_template(template_type, client, user_session):
-    """Test the "templates.new_template" endpoint."""
+def test_new_template_create(template_type, client, user_session):
+    """Test the regular "templates.new_template" endpoint."""
     endpoint = url_for("templates.new_template", type=template_type)
 
     with user_session():
@@ -51,6 +54,26 @@ def test_new_template(template_type, client, user_session):
 
         check_view_response(response, status_code=302)
         assert Template.query.filter_by(identifier="test").one()
+
+
+@pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
+def test_new_template_import(template_type, client, user_session):
+    """Test the file import of the "templates.new_template" endpoint."""
+    endpoint = url_for("templates.new_template", type=template_type)
+    import_data = {"identifier": "test"}
+
+    with user_session():
+        response = client.post(
+            endpoint,
+            data={
+                "import_type": const.IMPORT_TYPE_JSON,
+                "import_data": (BytesIO(json.dumps(import_data).encode()), "file"),
+            },
+            content_type=const.MIMETYPE_FORMDATA,
+        )
+
+        check_view_response(response)
+        assert "File imported successfully." in get_flashed_messages()
 
 
 @pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])

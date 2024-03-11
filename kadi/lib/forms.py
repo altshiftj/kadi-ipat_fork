@@ -313,6 +313,13 @@ class BaseConfigForm(KadiForm):
 
     submit = SubmitField(_l("Save changes"))
 
+    def _iterate_fields(self, callback):
+        for field in self._unbound_fields:
+            field_name = field[0]
+
+            if field_name not in self._ignored_fields:
+                callback(field_name)
+
     def __init__(
         self,
         *args,
@@ -330,7 +337,7 @@ class BaseConfigForm(KadiForm):
             encrypted_fields if encrypted_fields is not None else set()
         )
 
-        data = {}
+        kwargs["data"] = {}
 
         def _prepopulate_fields(field_name):
             config_key = self._key_prefix + field_name.upper()
@@ -343,18 +350,11 @@ class BaseConfigForm(KadiForm):
                 )
 
             if config_value is not MISSING:
-                data[field_name] = config_value
+                kwargs["data"][field_name] = config_value
 
         self._iterate_fields(_prepopulate_fields)
 
-        super().__init__(*args, data=data, **kwargs)
-
-    def _iterate_fields(self, callback):
-        for field in self._unbound_fields:
-            field_name = field[0]
-
-            if field_name not in self._ignored_fields:
-                callback(field_name)
+        super().__init__(*args, **kwargs)
 
     def set_config_values(self):
         """Automatically set all config items based on the respective field data.

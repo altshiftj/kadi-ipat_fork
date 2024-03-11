@@ -11,6 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from io import BytesIO
+
 import pytest
 from flask import get_flashed_messages
 from flask import json
@@ -34,8 +36,8 @@ def test_records(client, user_session):
         check_view_response(response)
 
 
-def test_new_record(client, user_session):
-    """Test the "records.new_record" endpoint."""
+def test_new_record_create(client, user_session):
+    """Test the regular "records.new_record" endpoint."""
     endpoint = url_for("records.new_record")
 
     with user_session():
@@ -53,6 +55,25 @@ def test_new_record(client, user_session):
 
         check_view_response(response, status_code=302)
         assert Record.query.filter_by(identifier="test").one()
+
+
+def test_new_record_import(client, user_session):
+    """Test the file import of the "records.new_record" endpoint."""
+    endpoint = url_for("records.new_record")
+    import_data = {"identifier": "test"}
+
+    with user_session():
+        response = client.post(
+            endpoint,
+            data={
+                "import_type": const.IMPORT_TYPE_JSON,
+                "import_data": (BytesIO(json.dumps(import_data).encode()), "file"),
+            },
+            content_type=const.MIMETYPE_FORMDATA,
+        )
+
+        check_view_response(response)
+        assert "File imported successfully." in get_flashed_messages()
 
 
 def test_edit_record(client, dummy_record, user_session):

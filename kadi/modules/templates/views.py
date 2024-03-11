@@ -43,6 +43,7 @@ from .forms import NewExtrasTemplateForm
 from .forms import NewRecordTemplateForm
 from .models import Template
 from .schemas import TemplateSchema
+from .utils import parse_import_data
 
 
 @bp.get("")
@@ -56,13 +57,40 @@ def templates(qparams):
     users = []
 
     if qparams["user"]:
-        users = User.query.filter(User.id.in_(qparams["user"]))
+        users_query = User.query.filter(User.id.in_(qparams["user"]))
+        users = [(u.id, f"@{u.identity.username}") for u in users_query]
 
     return render_template(
-        "templates/templates.html",
-        title=_("Templates"),
-        js_context={"users": [(u.id, f"@{u.identity.username}") for u in users]},
+        "templates/templates.html", title=_("Templates"), js_context={"users": users}
     )
+
+
+def _get_copied_template(template_id, template_type):
+    if request.method != "GET" or template_id is None:
+        return None
+
+    template = Template.query.get_active(template_id)
+
+    if (
+        template is not None
+        and template.type == template_type
+        and has_permission(current_user, "read", "template", template.id)
+    ):
+        return template
+
+    return None
+
+
+def _get_copied_record(record_id):
+    if request.method != "GET" or record_id is None:
+        return None
+
+    record = Record.query.get_active(record_id)
+
+    if record is not None and has_permission(current_user, "read", "record", record.id):
+        return record
+
+    return None
 
 
 @bp.route("/new/<type>", methods=["GET", "POST"])
@@ -76,39 +104,34 @@ def new_template(type, qparams):
     if template_type not in TemplateType.__values__:
         return html_error_response(404)
 
-    copied_template = None
-    copied_record = None
+    import_data = None
+    import_type = request.form.get("import_type")
 
-    if request.method == "GET":
-        # Copy a template's metadata.
-        if qparams["template"] is not None:
-            copied_template = Template.query.get_active(qparams["template"])
+    if import_type and "import_data" in request.files:
+        import_data = parse_import_data(
+            request.files["import_data"], import_type, template_type
+        )
 
-            if copied_template is not None and (
-                copied_template.type != template_type
-                or not has_permission(
-                    current_user, "read", "template", copied_template.id
-                )
-            ):
-                copied_template = None
+        if import_data is not None:
+            flash_success(_("File imported successfully."))
+        else:
+            flash_danger(_("Error importing file."))
 
-        # Copy a record's metadata.
-        if qparams["record"] is not None:
-            copied_record = Record.query.get_active(qparams["record"])
-
-            if copied_record is not None and not has_permission(
-                current_user, "read", "record", copied_record.id
-            ):
-                copied_record = None
+    copied_template = _get_copied_template(qparams["template"], template_type)
+    copied_record = _get_copied_record(qparams["record"])
 
     if template_type == TemplateType.RECORD:
-        form = NewRecordTemplateForm(template=copied_template, record=copied_record)
+        form = NewRecordTemplateForm(
+            import_data=import_data, template=copied_template, record=copied_record
+        )
     elif template_type == TemplateType.EXTRAS:
-        form = NewExtrasTemplateForm(template=copied_template, record=copied_record)
+        form = NewExtrasTemplateForm(
+            import_data=import_data, template=copied_template, record=copied_record
+        )
     else:
         return html_error_response(404)
 
-    if request.method == "POST":
+    if request.method == "POST" and import_type is None:
         if form.validate():
             template_data = form.template_data
 

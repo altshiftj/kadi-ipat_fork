@@ -67,13 +67,11 @@ export default {
   },
   methods: {
     adjustNumCards() {
-      const viewportWidth = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
-
       // Corresponds to the MD Bootstrap breakpoint.
-      if (viewportWidth < 768) {
+      if (window.innerWidth < 768) {
         this.numCards = Math.round(this.maxCards / 3);
       // Corresponds to the XL Bootstrap breakpoint.
-      } else if (viewportWidth < 1200) {
+      } else if (window.innerWidth < 1200) {
         this.numCards = Math.round(this.maxCards / 2);
       } else {
         this.numCards = this.maxCards;

@@ -107,6 +107,25 @@ def test_record_links_field_prefill(dummy_record, dummy_user, new_record, new_us
     ]
 
 
+def test_new_record_form_import_data(dummy_license, dummy_user):
+    """Test if prefilling a "NewRecordForm" with import data works correctly."""
+    import_data = {
+        "identifier": "test",
+        "type": "test",
+        "license": dummy_license.name,
+        "tags": ["test"],
+    }
+    form = NewRecordForm(import_data=import_data, user=dummy_user)
+
+    tag = import_data["tags"][0]
+    record_type = import_data["type"]
+
+    assert form.identifier.data == import_data["identifier"]
+    assert form.type.initial == (record_type, record_type)
+    assert form.license.initial == (dummy_license.name, dummy_license.title)
+    assert form.tags.initial == [(tag, tag)]
+
+
 def test_new_record_form_record(
     dummy_collection, dummy_license, dummy_user, new_collection, new_record, new_user
 ):

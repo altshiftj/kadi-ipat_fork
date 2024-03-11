@@ -23,85 +23,92 @@ import kadi.lib.constants as const
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.licenses.schemas import LicenseSchema
 from kadi.lib.resources.schemas import BaseResourceSchema
 from kadi.lib.resources.schemas import ResourceRoleDataSchema
 from kadi.lib.resources.schemas import check_duplicate_identifier
+from kadi.lib.schemas import CustomPluck
 from kadi.lib.schemas import CustomString
+from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import validate_identifier
+from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
 from kadi.modules.records.extras import ExtraSchema
 from kadi.modules.records.models import Record
-from kadi.modules.records.schemas import RecordSchema
+from kadi.modules.records.schemas import RecordLinkDataSchema
 
 from .models import Template
 from .models import TemplateType
 
 
-# Default values of record templates.
-DEFAULT_RECORD_DATA = {
-    "title": "",
-    "identifier": "",
-    "type": None,
-    "description": "",
-    "license": None,
-    "tags": [],
-    "extras": [],
-    "collections": [],
-    "record_links": [],
-    "roles": [],
-}
-
-
-class RecordTemplateSchema(RecordSchema):
+class RecordTemplateDataSchema(KadiSchema):
     """Schema to represent the data of record templates.
 
-    See :class:`.Template`.
+    See :attr:`.Template.data`.
     """
 
     identifier = CustomString(
         allow_ws_only=True,
         filter=[lower, strip],
         validate=Length(max=const.RESOURCE_IDENTIFIER_MAX_LEN),
+        load_default="",
     )
 
     title = CustomString(
         allow_ws_only=True,
         filter=normalize,
         validate=Length(max=const.RESOURCE_TITLE_MAX_LEN),
+        load_default="",
     )
 
-    collections = fields.List(fields.Integer(validate=Range(min=1)))
+    description = CustomString(
+        allow_ws_only=True,
+        filter=strip,
+        validate=Length(max=const.RESOURCE_DESCRIPTION_MAX_LEN),
+        load_default="",
+    )
 
-    record_links = fields.Nested("RecordLinkDataSchema", many=True)
+    type = CustomString(
+        allow_none=True,
+        filter=[lower, normalize],
+        validate=Length(max=Record.Meta.check_constraints["type"]["length"]["max"]),
+        load_default=None,
+    )
+
+    license = CustomPluck(LicenseSchema, "name", allow_none=True, load_default=None)
+
+    extras = fields.Method(
+        "_serialize_extras", deserialize="_deserialize_extras", load_default=lambda: []
+    )
+
+    tags = CustomPluck(TagSchema, "name", many=True, load_default=lambda: [])
+
+    collections = fields.List(
+        fields.Integer(validate=Range(min=1)), load_default=lambda: []
+    )
+
+    record_links = fields.Nested(
+        RecordLinkDataSchema, many=True, load_default=lambda: []
+    )
 
     roles = fields.Nested(
         ResourceRoleDataSchema(
             [r for r, _ in Record.Meta.permissions["roles"]], many=True
-        )
+        ),
+        load_default=lambda: [],
     )
-
-    def __init__(self, **kwargs):
-        kwargs["is_template"] = True
-        kwargs["exclude"] = ["id", "visibility", *kwargs.pop("exclude", [])]
-
-        super().__init__(**kwargs)
-
-    @post_load
-    def _post_load(self, data, **kwargs):
-        # Fill in any missing default values of the data manually, so the resulting
-        # template data is as consistent as possible in regards to the included keys.
-        for key, value in DEFAULT_RECORD_DATA.items():
-            if key not in data:
-                data[key] = value
-
-        return data
 
     @validates("identifier")
     def _validate_identifier(self, value):
-        # Always skip the duplicate check and also skip the format validation if the
-        # identifier value is empty.
+        # Skip the format validation if the identifier value is empty.
         if value:
             validate_identifier(value)
+
+    def _serialize_extras(self, obj):
+        return obj.extras
+
+    def _deserialize_extras(self, value):
+        return ExtraSchema(is_template=True, many=True).load(value)
 
 
 class TemplateSchema(BaseResourceSchema):
@@ -133,6 +140,11 @@ class TemplateSchema(BaseResourceSchema):
         self.previous_template = previous_template
         self.template_type = template_type
 
+    @validates("id")
+    def _validate_id(self, value):
+        if Template.query.get_active(value) is None:
+            raise ValidationError("No template with this ID exists.")
+
     @validates("identifier")
     def _validate_identifier(self, value):
         check_duplicate_identifier(Template, value, exclude=self.previous_template)
@@ -145,7 +157,7 @@ class TemplateSchema(BaseResourceSchema):
         current_type = data.get("type") or self.template_type
 
         if current_type == TemplateType.RECORD:
-            schema = RecordTemplateSchema()
+            schema = RecordTemplateDataSchema()
         elif current_type == TemplateType.EXTRAS:
             schema = ExtraSchema(is_template=True, many=True)
         else:
@@ -175,3 +187,15 @@ class TemplateSchema(BaseResourceSchema):
             "add_user_role": url_for("api.add_template_user_role", id=obj.id),
             "add_group_role": url_for("api.add_template_group_role", id=obj.id),
         }
+
+
+class TemplateImportSchema(TemplateSchema):
+    """Schema to represent imported template data."""
+
+    @validates("id")
+    def _validate_id(self, value):
+        pass
+
+    @validates("identifier")
+    def _validate_identifier(self, value):
+        pass
