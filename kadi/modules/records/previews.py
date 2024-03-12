@@ -52,6 +52,12 @@ AUDIO_MIMETYPES = [
     "audio/wav",
     "audio/x-wav",
 ]
+HDF_MIMETYPES = [
+    "application/x-hdf",
+    "application/x-hdf5",
+    "application/x-matlab-data",
+    "application/matlab-mat",
+]
 IMAGE_MIMETYPES = [
     "image/bmp",
     "image/gif",
@@ -126,7 +132,7 @@ def get_builtin_preview_data(file):
         return "excel", download_url
 
     # HDF5 preview, which consists of a hierarchical list of entries and metadata.
-    if file.magic_mimetype == "application/x-hdf":
+    if file.magic_mimetype in HDF_MIMETYPES:
         hdf_data = _get_hdf_preview(file)
 
         if hdf_data is not None:
