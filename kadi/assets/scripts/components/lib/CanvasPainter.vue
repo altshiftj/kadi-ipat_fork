@@ -536,6 +536,8 @@ export default {
         toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0.25rem';
       }
 
+      this.$refs.canvasContainer.style.height = `${this.canvas.height + 2}px`;
+
       if (resetView) {
         this.resetView();
       } else {

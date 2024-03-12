@@ -41,6 +41,7 @@
 <style scoped>
 .entry:hover {
   background-color: #dee6ed;
+  border-radius: 0.25rem;
 }
 
 .size {

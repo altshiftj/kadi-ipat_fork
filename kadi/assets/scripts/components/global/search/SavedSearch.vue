@@ -51,7 +51,7 @@
               <i class="fa-solid fa-angle-left"></i>
             </button>
             <button type="button"
-                    class="btn btn-light fixed-btn"
+                    class="btn btn-primary fixed-btn"
                     :title="$t('Save')"
                     :disabled="!editSearchName"
                     @click="editSearch">
@@ -95,7 +95,7 @@
               <i class="fa-solid fa-angle-left"></i>
             </button>
             <button type="button"
-                    class="btn btn-light fixed-btn"
+                    class="btn btn-primary fixed-btn"
                     :title="$t('Save')"
                     :disabled="!newSearchName"
                     @click="saveSearch">

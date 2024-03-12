@@ -15,10 +15,10 @@
 <template>
   <div>
     <div class="row align-items-center" :class="{'mb-2': showToolbar}" v-if="!nestedType">
-      <div class="col-lg-6 mb-2 mb-lg-0">
+      <div class="col-sm-6 mb-2 mb-sm-0">
         <slot></slot>
       </div>
-      <div class="col-lg-6 d-lg-flex justify-content-end" v-if="showToolbar">
+      <div class="col-sm-6 d-sm-flex justify-content-end" v-if="showToolbar">
         <div class="btn-group btn-group-sm">
           <button type="button"
                   class="btn btn-light"
