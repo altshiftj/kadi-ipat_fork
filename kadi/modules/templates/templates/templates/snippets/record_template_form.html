@@ -49,10 +49,9 @@
               :edit-extra-keys="kadi.context.edit_extra_keys"
               :is-template="true">
 </extras-field>
-<dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
+<dynamic-select-field endpoint="{{ url_for('api.select_collections', action='link') }}"
                       placeholder="{% trans %}Search for collections{% endtrans %}"
                       :field="{{ form.record_collections }}"
-                      :request-params="{action: 'link'}"
                       :multiple="true">
 </dynamic-select-field>
 <record-links-field records-endpoint="{{ url_for('api.select_records', action='link') }}"

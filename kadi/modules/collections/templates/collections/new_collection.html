@@ -30,10 +30,9 @@
         <strong>{% trans %}Additional settings{% endtrans %}</strong>
       </div>
       <div class="card-body">
-        <dynamic-select-field endpoint="{{ url_for('api.select_records') }}"
+        <dynamic-select-field endpoint="{{ url_for('api.select_records', action='link') }}"
                               placeholder="{% trans %}Search for records{% endtrans %}"
                               :field="{{ form.records }}"
-                              :request-params="{action: 'link'}"
                               :multiple="true">
         </dynamic-select-field>
         <dynamic-select-field endpoint="{{ url_for('api.select_templates', type='record') }}"
@@ -41,9 +40,8 @@
                               :field="{{ form.record_template }}">
         </dynamic-select-field>
         <roles-field class="mb-0"
-                     users-endpoint="{{ url_for('api.select_users') }}"
+                     users-endpoint="{{ url_for('api.select_users', exclude=current_user.id) }}"
                      groups-endpoint="{{ url_for('api.select_groups') }}"
-                     :user-request-params="{exclude: {{ current_user.id }}}"
                      :field="{{ form.roles }}">
           <roles-popover :small-layout="true" :roles="{{ get_object_roles('collection') | tojson_escaped }}">
           </roles-popover>

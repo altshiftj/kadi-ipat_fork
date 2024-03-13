@@ -19,17 +19,17 @@
   <div class="row">
     <div class="col-xl-4">
       {% if can_create_records %}
-        <a class="btn btn-primary btn-block mb-4" href="{{ url_for('records.new_record') }}" data-tour="new-record">
+        <a data-tour="new-record" class="btn btn-primary btn-block mb-4" href="{{ url_for('records.new_record') }}">
           <i class="fa-solid fa-square-plus"></i> {% trans %}Create new record{% endtrans %}
         </a>
       {% endif %}
 
-      <saved-search class="mb-4"
+      <saved-search data-tour="saved-search"
+                    class="mb-4"
                     object-type="record"
                     select-endpoint="{{ url_for('api.select_saved_searches') }}"
                     create-endpoint="{{ url_for('api.new_saved_search') }}"
-                    load-base-endpoint="{{ url_for('api.get_saved_search', id=0)[:-2] }}"
-                    data-tour="saved-search">
+                    load-base-endpoint="{{ url_for('api.get_saved_search', id=0)[:-2] }}">
       </saved-search>
       <div class="mb-4">
         <collapse-item id="filter-toggle" class="btn btn-sm btn-block btn-light text-left px-4">

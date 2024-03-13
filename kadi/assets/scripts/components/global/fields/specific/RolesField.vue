@@ -45,7 +45,6 @@
                 </div>
                 <dynamic-selection container-classes="select2-single-sm"
                                    :endpoint="getSelectionEndpoint(role)"
-                                   :request-params="getRequestParams(role)"
                                    :initial-values="getInitialSubject(role)"
                                    :placeholder="getSubjectPlaceholder(role)"
                                    :key="role.subject_type"
@@ -107,14 +106,6 @@ export default {
       type: String,
       default: null,
     },
-    userRequestParams: {
-      type: Object,
-      default: () => ({}),
-    },
-    groupRequestParams: {
-      type: Object,
-      default: () => ({}),
-    },
     showEmptyRole: {
       type: Boolean,
       default: false,
@@ -149,9 +140,6 @@ export default {
     },
     getSelectionEndpoint(role) {
       return role.subject_type === 'user' ? this.usersEndpoint : this.groupsEndpoint;
-    },
-    getRequestParams(role) {
-      return role.subject_type === 'user' ? this.userRequestParams : this.groupRequestParams;
     },
     getInitialSubject(role) {
       return role.subject === null ? [] : [role.subject];

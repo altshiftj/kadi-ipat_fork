@@ -56,7 +56,8 @@
                       :multiple="true"
                       :tags="true">
 </dynamic-select-field>
-<extras-field class="mb-0"
+<extras-field data-tour="metadata-extras"
+              class="mb-0"
               template-endpoint="{{ url_for('api.select_templates', type=['record', 'extras']) }}"
               {% if has_capabilities("term_search") %}
                 terms-endpoint="{{ url_for('api.get_terms') }}"
@@ -64,6 +65,5 @@
               :field="{{ form.extras }}"
               :edit-extra-keys="kadi.context.edit_extra_keys"
               :editing-mode="{{ (current_user.get_config(const.USER_CONFIG_EXTRAS_EDITING_MODE) or None)
-                                | tojson_escaped }}"
-              data-tour="metadata-extras">
+                                | tojson_escaped }}">
 </extras-field>

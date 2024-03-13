@@ -17,7 +17,6 @@
     <template #default="props">
       <div class="input-group">
         <dynamic-selection :endpoint="endpoint"
-                           :request-params="requestParams"
                            :placeholder="placeholder"
                            :initial-values="initialValues"
                            :multiple="multiple"
@@ -52,10 +51,6 @@ export default {
     disabled: {
       type: Boolean,
       default: false,
-    },
-    requestParams: {
-      type: Object,
-      default: () => ({}),
     },
     placeholder: {
       type: String,

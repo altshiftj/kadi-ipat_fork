@@ -12,7 +12,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<div class="card bg-light mb-4" data-tour="back-to-record">
+<div data-tour="back-to-record" class="card bg-light mb-4">
   <div class="card-body py-2">
     {% if file %}
       <a href="{{ url_for('records.view_file', record_id=record.id, file_id=file.id) }}" class="mr-4">

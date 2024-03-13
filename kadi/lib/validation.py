@@ -110,10 +110,13 @@ def validate_username(value):
 
 
 def validate_iri(value):
-    """Validate an IRI according to RFC3987.
+    """Validate an IRI reference according to RFC3987.
 
-    :param value: The IRI string.
+    :param value: The IRI reference string.
     :raises KadiValidationError: If the validation fails.
     """
+
+    # IRI references are technically a bit more lax than actual (absolute) IRIs, but we
+    # mostly care about avoiding invalid characters.
     if rfc3987.match(value, rule="IRI_reference") is None:
         raise KadiValidationError(_("Not a valid IRI."))

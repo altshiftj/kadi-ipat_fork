@@ -15,10 +15,9 @@
 <submission-form>
   {{ render_csrf() }}
 
-  <roles-field users-endpoint="{{ url_for('api.select_users') }}"
-               groups-endpoint="{{ url_for('api.select_groups') }}"
-               :user-request-params="{resource_type: 'collection', resource_id: {{ collection.id }}}"
-               :group-request-params="{resource_type: 'collection', resource_id: {{ collection.id }}}"
+  <roles-field users-endpoint="{{ url_for('api.select_users', resource_type='collection', resource_id=collection.id) }}"
+               groups-endpoint="{{ url_for('api.select_groups', resource_type='collection',
+                                           resource_id=collection.id) }}"
                :field="{{ collection_form.roles }}">
   </roles-field>
   <div class="d-flex justify-content-between">

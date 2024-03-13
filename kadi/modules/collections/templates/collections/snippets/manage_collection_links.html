@@ -15,11 +15,10 @@
 <submission-form>
   {{ render_csrf() }}
 
-  <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
+  <dynamic-select-field endpoint="{{ url_for('api.select_collections', action='link', exclude=collection.id,
+                                             collection=collection.id) }}"
                         placeholder="{% trans %}Search for collections{% endtrans %}"
                         :field="{{ collections_form.collections }}"
-                        :request-params="{action: 'link', exclude: {{ collection.id }},
-                                         collection: {{ collection.id }}}"
                         :multiple="true">
   </dynamic-select-field>
   <submit-field :field="{{ collections_form.submit }}"></submit-field>

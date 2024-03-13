@@ -12,8 +12,8 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<li class="nav-item {% if request.base_url.startswith(url) %}active{% endif %}"
-    {% if tour_id %}data-tour="{{ tour_id }}"{% endif %}>
+<li {% if tour_id %}data-tour="{{ tour_id }}"{% endif %}
+    class="nav-item {% if request.base_url.startswith(url) %}active{% endif %}">
   <a class="nav-link py-2 py-md-0"
      href="{{ url }}"
      title="{% if key %}{{ '{} ({}+{})'.format(title, _('Shift'), key) }}{% else %}{{ title }}{% endif %}">

@@ -15,8 +15,7 @@
 <submission-form>
   {{ render_csrf() }}
 
-  <roles-field users-endpoint="{{ url_for('api.select_users') }}"
-               :user-request-params="{resource_type: 'group', resource_id: {{ group.id }}}"
+  <roles-field users-endpoint="{{ url_for('api.select_users', resource_type='group', resource_id=group.id) }}"
                :field="{{ members_form.roles }}">
   </roles-field>
   <div class="d-flex justify-content-between">

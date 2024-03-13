@@ -20,7 +20,7 @@
 {% endblock %}
 
 {% block content %}
-  <div class="card bg-light mb-4" data-tour="import">
+  <div data-tour="import" class="card bg-light mb-4">
     <div class="card-body py-2">
       <div class="row align-items-center">
         <div class="col-sm-6 mb-2 mb-sm-0">
@@ -61,7 +61,7 @@
     {{ render_csrf() }}
 
     <div class="card mb-4">
-      <div class="card-header py-2" data-tour="metadata">
+      <div data-tour="metadata" class="card-header py-2">
         <strong>{% trans %}Metadata{% endtrans %}</strong>
       </div>
       <div class="card-body">
@@ -69,30 +69,28 @@
       </div>
     </div>
     <div class="card mb-4">
-      <div class="card-header py-2" data-tour="settings">
+      <div data-tour="settings" class="card-header py-2">
         <strong>{% trans %}Additional settings{% endtrans %}</strong>
       </div>
       <div class="card-body">
-        <dynamic-select-field endpoint="{{ url_for('api.select_collections') }}"
+        <dynamic-select-field data-tour="settings-collections"
+                              endpoint="{{ url_for('api.select_collections', action='link') }}"
                               placeholder="{% trans %}Search for collections{% endtrans %}"
-                              data-tour="settings-collections"
                               :field="{{ form.collections }}"
-                              :request-params="{action: 'link'}"
                               :multiple="true">
         </dynamic-select-field>
-        <record-links-field records-endpoint="{{ url_for('api.select_records', action='link') }}"
+        <record-links-field data-tour="settings-records"
+                            records-endpoint="{{ url_for('api.select_records', action='link') }}"
                             names-endpoint="{{ url_for('api.select_link_names') }}"
                             {% if has_capabilities("term_search") %}
                               terms-endpoint="{{ url_for('api.get_terms') }}"
                             {% endif %}
-                            data-tour="settings-records"
                             :field="{{ form.record_links }}">
         </record-links-field>
-        <roles-field class="mb-0"
-                     users-endpoint="{{ url_for('api.select_users') }}"
+        <roles-field data-tour="settings-permissions"
+                     class="mb-0"
+                     users-endpoint="{{ url_for('api.select_users', exclude=current_user.id) }}"
                      groups-endpoint="{{ url_for('api.select_groups') }}"
-                     data-tour="settings-permissions"
-                     :user-request-params="{exclude: {{ current_user.id }}}"
                      :field="{{ form.roles }}">
           <roles-popover :small-layout="true" :roles="{{ get_object_roles('record') | tojson_escaped }}">
           </roles-popover>
@@ -101,7 +99,7 @@
     </div>
     <div class="card bg-light">
       <div class="card-body py-2">
-        <submit-field class="my-1 mr-1" data-tour="submit" :field="{{ form.submit_files }}"></submit-field>
+        <submit-field data-tour="submit" class="my-1 mr-1" :field="{{ form.submit_files }}"></submit-field>
         <submit-field class="my-1 mr-1" :field="{{ form.submit }}"></submit-field>
       </div>
     </div>

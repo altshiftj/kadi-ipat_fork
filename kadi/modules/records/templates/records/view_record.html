@@ -21,7 +21,7 @@
 
 {% block content %}
   <confirm-dialog ref="dialog"></confirm-dialog>
-  <div class="card" data-tour="record">
+  <div data-tour="record" class="card">
     <nav-tabs :tabs="['overview', 'files', 'links', 'permissions', 'revisions'
                       {% if config['EXPERIMENTAL_FEATURES'] %}, 'dashboard'{% endif %}]"
               @change-tab="changeTab"

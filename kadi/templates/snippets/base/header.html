@@ -19,7 +19,7 @@
     {% include "snippets/base/logo.html" %}
   </a>
 
-  <ul class="navbar-nav d-flex flex-wrap justify-content-center" data-tour="navbar-left">
+  <ul data-tour="navbar-left" class="navbar-nav d-flex flex-wrap justify-content-center">
     {% if user_active %}
       {% snippet "snippets/navbar_item.html",
                  tour_id="navbar-records",
@@ -40,7 +40,7 @@
     {% endif %}
   </ul>
 
-  <ul class="navbar-nav ml-md-auto" data-tour="navbar-right">
+  <ul data-tour="navbar-right" class="navbar-nav ml-md-auto">
     {% if user_active %}
       {% if any([can_create_records, can_create_collections, can_create_templates, can_create_groups]) %}
         <li class="nav-item dropdown align-self-center mr-2">

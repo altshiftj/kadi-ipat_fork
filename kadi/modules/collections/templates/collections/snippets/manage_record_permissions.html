@@ -15,9 +15,8 @@
 <submission-form>
   {{ render_csrf() }}
 
-  <roles-field users-endpoint="{{ url_for('api.select_users') }}"
+  <roles-field users-endpoint="{{ url_for('api.select_users', exclude=current_user.id) }}"
                groups-endpoint="{{ url_for('api.select_groups') }}"
-               :user-request-params="{exclude: {{ current_user.id }}}"
                :show-empty-role="true"
                :field="{{ records_form.roles }}">
     <popover-toggle toggle-class="btn btn-sm btn-light text-muted">

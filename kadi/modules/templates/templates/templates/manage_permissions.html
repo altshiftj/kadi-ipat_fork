@@ -30,10 +30,10 @@
       <submission-form>
         {{ render_csrf() }}
 
-        <roles-field users-endpoint="{{ url_for('api.select_users') }}"
-                     groups-endpoint="{{ url_for('api.select_groups') }}"
-                     :user-request-params="{resource_type: 'template', resource_id: {{ template.id }}}"
-                     :group-request-params="{resource_type: 'template', resource_id: {{ template.id }}}"
+        <roles-field users-endpoint="{{ url_for('api.select_users', resource_type='template',
+                                                resource_id=template.id) }}"
+                     groups-endpoint="{{ url_for('api.select_groups', resource_type='template',
+                                                 resource_id=template.id) }}"
                      :field="{{ form.roles }}">
         </roles-field>
         <div class="d-flex justify-content-between">
