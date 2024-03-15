@@ -106,9 +106,10 @@ S3
 ~~
 
 The ``s3`` plugin provides file storage using an S3-compatible object store such as
-`MinIO <https://min.io>`__ or `Amazon S3 <https://aws.amazon.com/s3>`__. For general
-information about using different storage providers in |kadi|, please also refer to the
-:ref:`storage configuration <installation-configuration-storage>`.
+`MinIO <https://min.io>`__ or `Amazon S3 <https://aws.amazon.com/s3>`__. The
+corresponding ``s3`` storage provider can be configured via :confval:`STORAGE_PROVIDER`.
+For general information about using different storage providers in |kadi|, please refer
+to the :ref:`storage configuration <installation-configuration-storage>`.
 
 A minimal plugin configuration may look like the following:
 
@@ -189,7 +190,7 @@ The following configuration values are supported by this plugin:
     :noindex:
 
     The expiration time in seconds to use for all generated, presigned URLs if
-    :confval:`presigned_url_expiration` is ``True``.
+    :confval:`use_presigned_urls` is ``True``.
 
     Defaults to ``60``.
 

@@ -9,10 +9,10 @@ data.
 .. confval:: STORAGE_PROVIDER
 
     This configuration value specifies the type of the storage provider used for storing
-    file data and corresponding upload data. |kadi| currently only supports the local
-    file system as a built-in storage provider, however, additional storage providers
-    may be provided via suitable plugins. Please see the sections below for all storage
-    provider-specific information.
+    file data and corresponding upload data. By default, |kadi| uses the ``local``
+    storage provider, however, additional storage providers may be supported via
+    suitable plugins. Please see the sections below for all storage provider-specific
+    information.
 
     Defaults to ``"local"``.
 
@@ -35,9 +35,10 @@ Provider configuration
 Local
 ~~~~~
 
-The ``local`` storage provider is currently the only built-in provider that |kadi|
-supports. It uses a regular file system which needs to be accessible by |kadi|, either
-directly or via a network, e.g. using NFS.
+The ``local`` storage provider uses a regular file system which needs to be locally
+accessible by |kadi|, either directly or via a network, e.g. using NFS.
+
+The following configuration values are supported by this provider:
 
 .. confval:: STORAGE_PATH
 
