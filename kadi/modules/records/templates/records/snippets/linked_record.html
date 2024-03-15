@@ -16,17 +16,19 @@
   <div class="card-body">
     <a class="text-default stretched-link" href="{{ url_for('records.view_record', id=record.id) }}" v-trim-ws>
       {% if record.type %}
-        <span class="float-right ml-4">
-          <span class="badge badge-primary font-weight-normal">{{ record.type }}</span>
+        <span class="badge badge-primary badge-mt-plus font-weight-normal float-right elevated ml-3"
+              title="{{ record.type }}">
+          {{ record.type | truncate(20) }}
         </span>
       {% endif %}
 
-      <small>
-        <resource-visibility visibility="{{ record.visibility }}"></resource-visibility>
-      </small>
-      <strong class="wb-break-word ml-2">{{ record.title }}</strong>
-      <br>
-      <small>@{{ record.identifier }}</small>
+      <div class="d-flow-root" v-trim-ws>
+        <small>
+          <resource-visibility visibility="{{ record.visibility }}"></resource-visibility>
+        </small>
+        <strong class="wb-break-all ml-2">{{ record.title }}</strong>
+      </div>
+      <small class="wb-break-all">@{{ record.identifier }}</small>
     </a>
   </div>
 </div>

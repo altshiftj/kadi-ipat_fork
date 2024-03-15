@@ -41,21 +41,26 @@
       {% endif %}
 
       {% if user.image_name %}
-        <img class="img-max-150 img-thumbnail float-md-right mb-4 mb-md-0 ml-0 ml-md-4"
-             src="{{ url_for('api.preview_user_image', id=user.id) }}">
+        <div class="float-sm-right ml-sm-3 mb-3 mb-sm-0">
+          <a href="{{ url_for('api.preview_user_image', id=user.id) }}" target="_blank" rel="noopener noreferrer">
+            <img class="img-max-115 img-thumbnail" src="{{ url_for('api.preview_user_image', id=user.id) }}">
+          </a>
+        </div>
       {% endif %}
 
-      <p>
-        <span class="h5 font-weight-bold wb-break-word">{{ user.displayname }}</span>
-      </p>
-      <p>
-        @{{ user.identity.username }}
-        <br>
-        <small class="text-muted">
-          {% trans %}Account type{% endtrans %}: {{ user.identity.Meta.identity_type["name"] }} &middot;
-          {% trans %}Persistent ID{% endtrans %}: {{ user.id }}
-        </small>
-      </p>
+      <div class="d-flow-root">
+        <p>
+          <span class="h5 font-weight-bold wb-break-all">{{ user.displayname }}</span>
+        </p>
+        <p>
+          <span class="wb-break-all">@{{ user.identity.username }}</span>
+          <br>
+          <small class="text-muted">
+            {% trans %}Account type{% endtrans %}: {{ user.identity.Meta.identity_type["name"] }} &middot;
+            {% trans %}Persistent ID{% endtrans %}: {{ user.id }}
+          </small>
+        </p>
+      </div>
       <br>
       <div class="mt-1">
         {% if user.about %}

@@ -27,20 +27,20 @@
              v-for="resource in resources"
              :key="resource.id">
           <a class="text-default" :href="resource._links.view">
-            <div class="row result">
-              <div class="col-sm-2 d-flex align-items-center mb-2 mb-sm-0" v-if="resource._links.image">
-                <img class="img-max-100 img-thumbnail" :src="resource._links.image">
-              </div>
-              <div :class="{'col-sm-10': resource._links.image, 'col-sm-12': !resource._links.image}">
+            <div class="result">
+              <img class="img-max-100 img-thumbnail float-sm-left mr-sm-3 mb-2"
+                   :src="resource._links.image"
+                   v-if="resource._links.image">
+              <div class="d-flow-root">
                 <div class="row mb-2 mb-sm-0">
                   <div class="col-sm-7" v-trim-ws>
                     <small>
                       <resource-visibility :visibility="resource.visibility"></resource-visibility>
                     </small>
-                    <strong class="ml-2" :class="{'mr-2': resource.type}">{{ resource.title }}</strong>
+                    <strong class="wb-break-all ml-2" :class="{'mr-2': resource.type}">{{ resource.title }}</strong>
                     <resource-type class="badge-mt-minus" :type="resource.type" :is-template="Boolean(resource.data)">
                     </resource-type>
-                    <p>@{{ resource.identifier }}</p>
+                    <p class="wb-break-all">@{{ resource.identifier }}</p>
                   </div>
                   <div class="col-sm-5 d-sm-flex justify-content-end mb-2 mb-sm-0">
                     <div class="text-sm-right">

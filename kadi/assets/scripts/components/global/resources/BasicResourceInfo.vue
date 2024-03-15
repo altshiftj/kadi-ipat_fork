@@ -13,35 +13,29 @@
    - limitations under the License. -->
 
 <template>
-  <span v-trim-ws>
-    <small>
-      <resource-visibility :visibility="resource.visibility"></resource-visibility>
-    </small>
-    <strong class="wb-break-word ml-2 mr-3">{{ resource.title }}</strong>
-    <resource-type class="badge-mt-minus" :type="resource.type" :is-template="Boolean(resource.data)" v-if="showType">
-    </resource-type>
-    <br>
-    <small>@{{ resource.identifier }}</small>
-    <span v-if="showDescription">
-      <br>
+  <div>
+    <div class="d-flow-root" v-trim-ws>
+      <small>
+        <resource-visibility :visibility="resource.visibility"></resource-visibility>
+      </small>
+      <strong class="wb-break-all ml-2">{{ resource.title }}</strong>
+    </div>
+    <small class="wb-break-all">@{{ resource.identifier }}</small>
+    <div v-if="showDescription">
       <small class="text-muted" v-if="resource.plain_description">
         {{ kadi.utils.truncate(resource.plain_description, 100) }}
       </small>
       <small class="text-muted" v-else>
         <em>{{ $t('No description.') }}</em>
       </small>
-    </span>
-  </span>
+    </div>
+  </div>
 </template>
 
 <script>
 export default {
   props: {
     resource: Object,
-    showType: {
-      type: Boolean,
-      default: true,
-    },
     showDescription: {
       type: Boolean,
       default: true,

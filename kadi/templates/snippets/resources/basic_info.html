@@ -12,23 +12,24 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<p v-trim-ws>
-  <resource-visibility visibility="{{ resource.visibility }}"></resource-visibility>
-  <span class="h5 font-weight-bold wb-break-word ml-2">{{ resource.title }}</span>
-</p>
-<p>
-  @{{ resource.identifier }}
-  <br>
-  <small class="text-muted">{% trans %}Persistent ID{% endtrans %}: {{ resource.id }}</small>
-</p>
-<br>
-<div class="mt-1">
-  {% if resource.description %}
-    <markdown-renderer input="{{ resource.description }}"></markdown-renderer>
-  {% else %}
-    <em class="text-muted">{% trans %}No description.{% endtrans %}</em>
-  {% endif %}
+<div class="d-flow-root mb-4">
+  <p v-trim-ws>
+    <resource-visibility visibility="{{ resource.visibility }}"></resource-visibility>
+    <span class="h5 font-weight-bold wb-break-all ml-2">{{ resource.title }}</span>
+  </p>
+  <p>
+    <span class="wb-break-all">@{{ resource.identifier }}</span>
+    <br>
+    <small class="text-muted">{% trans %}Persistent ID{% endtrans %}: {{ resource.id }}</small>
+  </p>
 </div>
+
+{% if resource.description %}
+  <markdown-renderer input="{{ resource.description }}"></markdown-renderer>
+{% else %}
+  <em class="text-muted">{% trans %}No description.{% endtrans %}</em>
+{% endif %}
+
 <hr>
 
 {% include "snippets/resources/creation_info.html" %}

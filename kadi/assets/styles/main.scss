@@ -224,6 +224,10 @@ pre {
   content: attr(data-i18n);
 }
 
+.d-flow-root {
+  display: flow-root;
+}
+
 .dropdown-item {
   @extend .dropdown-item;
   color: $primary;
@@ -390,10 +394,6 @@ pre {
   word-break: break-all;
 }
 
-.wb-break-word {
-  word-break: break-word;
-}
-
 .ws-normal {
   white-space: normal;
 }
@@ -505,8 +505,11 @@ pre {
 
 /* Classes for commonly used max sizes for images */
 
-@each $size in 75, 100, 150 {
-  .img-max-#{$size} { max-height: #{$size}px; max-width: #{$size}px; }
+@each $size in 75, 100, 115 {
+  .img-max-#{$size} {
+    max-height: #{$size}px;
+    max-width: #{$size}px;
+  }
 }
 
 /* CodeMirror */
@@ -685,7 +688,7 @@ pre {
   word-wrap: break-word;
 
   .select2-results__option--highlighted {
-    background-color: $primary;
+    background-color: $primary !important;
   }
 }
 

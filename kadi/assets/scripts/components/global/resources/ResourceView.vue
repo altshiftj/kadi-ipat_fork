@@ -49,29 +49,24 @@
       <ul class="list-group" v-if="listView">
         <li class="list-group-item list-group-item-action py-1" v-for="item in paginationProps.items" :key="item.id">
           <a class="text-default stretched-link" :href="item._links.view">
-            <div class="form-row">
-              <div class="col-md-4" v-trim-ws>
+            <div class="form-row align-items-center">
+              <div class="col-md-4 order-1" v-trim-ws>
                 <small>
                   <resource-visibility :visibility="item.visibility"></resource-visibility>
                 </small>
-                <strong class="wb-break-word ml-2 mr-3">{{ item.title }}</strong>
-                <resource-type class="d-inline d-md-none badge-mt-minus"
-                               :type="item.type"
-                               :is-template="Boolean(item.data)">
-                </resource-type>
+                <strong class="wb-break-all ml-2">{{ item.title }}</strong>
               </div>
-              <div class="col-md-3">
+              <div class="col-md-3 order-3">
                 <small>@{{ item.identifier }}</small>
               </div>
-              <div class="col-md-3">
+              <div class="col-md-3 order-3">
                 <small class="text-muted">
                   {{ $t('Last modified') }} <from-now :timestamp="item.last_modified"></from-now>
                 </small>
               </div>
-              <div class="col-md-2 d-flex justify-content-end">
+              <div class="col-md-2 d-md-flex justify-content-end order-2 order-md-4">
                 <span>
-                  <resource-type class="d-none d-md-inline" :type="item.type" :is-template="Boolean(item.data)">
-                  </resource-type>
+                  <resource-type :type="item.type" :is-template="Boolean(item.data)"></resource-type>
                 </span>
               </div>
             </div>
@@ -82,7 +77,11 @@
         <template #default="props">
           <div class="card-body py-2">
             <a class="text-default stretched-link" :href="props.item._links.view">
-              <img class="img-max-75 img-thumbnail float-right ml-2"
+              <resource-type class="float-right badge-mt-plus ml-3"
+                             :type="props.item.type"
+                             :is-template="Boolean(props.item.data)">
+              </resource-type>
+              <img class="img-max-75 img-thumbnail float-right ml-3"
                    :src="props.item._links.image"
                    v-if="props.item._links.image">
               <basic-resource-info :resource="props.item" :show-description="showDescription"></basic-resource-info>

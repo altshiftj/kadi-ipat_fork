@@ -29,17 +29,20 @@
           <div class="card-body py-2">
             <a :is="getLink(props.item) ? 'a' : 'div'" :href="getLink(props.item)" :class="getLinkClass(props.item)">
               <div v-if="props.item.user">
-                <img class="img-max-75 img-thumbnail float-right ml-2"
+                <img class="img-max-75 img-thumbnail float-right ml-3"
                      :src="props.item.user._links.image"
                      v-if="hasImage(props.item)">
-                <strong class="wb-break-word">{{ props.item.user.displayname }}</strong>
-                <br>
-                <small>@{{ props.item.user.identity.username }}</small>
+                <div class="d-flow-root">
+                  <strong class="wb-break-all" :title="props.item.user.displayname">
+                    {{ kadi.utils.truncate(props.item.user.displayname, 50) }}
+                  </strong>
+                </div>
+                <small class="wb-break-all">@{{ props.item.user.identity.username }}</small>
                 <br>
                 <small class="text-muted">{{ $t('Account type') }}: {{ props.item.user.identity.identity_name }}</small>
               </div>
               <div v-if="props.item.group">
-                <img class="img-max-75 img-thumbnail float-right ml-2"
+                <img class="img-max-75 img-thumbnail float-right ml-3"
                      :src="props.item.group._links.image"
                      v-if="hasImage(props.item)">
                 <basic-resource-info :resource="props.item.group"></basic-resource-info>

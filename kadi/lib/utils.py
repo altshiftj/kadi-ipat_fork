@@ -17,6 +17,7 @@ from collections import namedtuple
 from datetime import datetime
 from datetime import timezone
 from importlib import import_module
+from urllib.parse import urlparse
 
 from flask import current_app
 from flask import json
@@ -214,9 +215,20 @@ def is_iterable(value, include_string=False):
 def is_quoted(value):
     """Check if a string value is quoted, i.e. surrounded by double quotes.
 
+    :param value: The string value to check.
     :return: ``True`` if the value is quoted, ``False`` otherwise.
     """
     return value.startswith('"') and value.endswith('"') and len(value) >= 2
+
+
+def is_http_url(value):
+    """Check if a string represent a valid HTTP URL.
+
+    :param value: The string value to check.
+    :return: ``True`` if the value represents a HTTP URL, ``False`` otherwise.
+    """
+    uri = urlparse(value)
+    return bool(uri.netloc) and uri.scheme in {"http", "https"}
 
 
 def find_dict_in_list(dict_list, key, value):

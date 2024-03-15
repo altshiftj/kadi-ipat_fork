@@ -74,6 +74,7 @@ from kadi.lib.utils import as_list
 from kadi.lib.utils import compact_json
 from kadi.lib.utils import flatten_list
 from kadi.lib.utils import has_capabilities
+from kadi.lib.utils import is_http_url
 from kadi.lib.web import IdentifierConverter
 from kadi.lib.web import get_locale
 from kadi.lib.web import html_error_response
@@ -547,6 +548,7 @@ def _init_jinja(app):
             "has_oauth2_providers": has_oauth2_providers,
             "has_permission": has_permission,
             "hash_value": hash_value,
+            "is_http_url": is_http_url,
             "json_user": json_user,
             "static_url": static_url,
             "template_hook": template_hook,

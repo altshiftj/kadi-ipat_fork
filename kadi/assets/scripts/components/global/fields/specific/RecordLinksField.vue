@@ -36,7 +36,7 @@
                 <div class="row align-items-center">
                   <div class="col-md-4">
                     <small>
-                      <span v-if="currentRecordIdentifier">
+                      <span :title="currentRecordIdentifier" v-if="currentRecordIdentifier">
                         @{{ kadi.utils.truncate(currentRecordIdentifier, 25) }}
                       </span>
                       <em v-else>{{ $t('New record') }}</em>
@@ -51,7 +51,9 @@
                   </div>
                   <div class="col-md-4 d-md-flex justify-content-end">
                     <small>
-                      <span v-if="link.record">{{ kadi.utils.truncate(link.record[1], 25) }}</span>
+                      <span :title="link.record[1]" v-if="link.record">
+                        {{ kadi.utils.truncate(link.record[1], 25) }}
+                      </span>
                       <em v-else>{{ $t('Linked record') }}</em>
                     </small>
                   </div>

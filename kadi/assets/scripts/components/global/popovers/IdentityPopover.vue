@@ -20,19 +20,19 @@
            :target="openInNewTab ? '_blank' : false"
            :rel="openInNewTab ? 'noopener noreferrer' : false">
           <slot :user="user">
-            <strong>{{ user.displayname }}</strong>
+            <strong>{{ kadi.utils.truncate(user.displayname, 50) }}</strong>
           </slot>
         </a>
       </template>
       <template #content>
-        <span class="row align-items-center">
+        <span class="row">
           <span class="col-4" v-if="user._links.image">
             <img class="img-max-75 img-thumbnail" :src="user._links.image">
           </span>
           <span :class="{'col-8': user._links.image, 'col-12': !user._links.image}">
-            <strong>{{ user.displayname }}</strong>
+            <strong class="wb-break-all">{{ user.displayname }}</strong>
             <br>
-            <p>@{{ user.identity.username }}</p>
+            <p class="wb-break-all">@{{ user.identity.username }}</p>
             <span class="text-muted">{{ $t('Account type') }}: {{ user.identity.identity_name }}</span>
           </span>
         </span>

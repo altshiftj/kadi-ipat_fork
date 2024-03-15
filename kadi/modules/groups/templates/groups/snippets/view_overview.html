@@ -37,8 +37,11 @@
 {{ template_hook("kadi_get_resource_overview_templates", resource=group) }}
 
 {% if group.image_name %}
-  <img class="img-max-150 img-thumbnail float-md-right mb-4 mb-md-0 ml-0 ml-md-4"
-       src="{{ url_for('api.preview_group_image', id=group.id) }}">
+  <div class="float-sm-right ml-sm-3 mb-3 mb-sm-0">
+    <a href="{{ url_for('api.preview_group_image', id=group.id) }}" target="_blank" rel="noopener noreferrer">
+      <img class="img-max-115 img-thumbnail" src="{{ url_for('api.preview_group_image', id=group.id) }}">
+    </a>
+  </div>
 {% endif %}
 
 {% snippet "snippets/resources/basic_info.html", resource=group %}

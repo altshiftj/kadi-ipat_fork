@@ -15,7 +15,7 @@
 <template>
   <span class="badge badge-primary font-weight-normal elevated" v-if="type">
     <span v-if="isTemplate">{{ kadi.utils.capitalize(type) }}</span>
-    <span :title="type" v-else>{{ kadi.utils.truncate(type, 15) }}</span>
+    <span :title="type" v-else>{{ kadi.utils.truncate(type, 20) }}</span>
   </span>
 </template>
 
@@ -23,7 +23,10 @@
 export default {
   props: {
     type: String,
-    isTemplate: Boolean,
+    isTemplate: {
+      type: Boolean,
+      default: false,
+    },
   },
 };
 </script>

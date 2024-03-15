@@ -36,7 +36,6 @@
               <div class="col-lg-5 mb-2 mb-lg-0">
                 <a :href="direction === 'out' ? link.record_to._links.view : link.record_from._links.view">
                   <basic-resource-info :resource="direction === 'out' ? link.record_to : link.record_from"
-                                       :show-type="false"
                                        :show-description="false">
                   </basic-resource-info>
                 </a>

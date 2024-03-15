@@ -20,18 +20,20 @@
       </div>
       <div class="card-body py-3">
         <a class="text-default stretched-link" :href="props.item._links.view">
-          <img class="img-max-75 img-thumbnail float-right ml-2"
+          <resource-type class="float-right badge-mt-plus ml-3"
+                         :type="props.item.type"
+                         :is-template="Boolean(props.item.data)">
+          </resource-type>
+          <img class="img-max-100 img-thumbnail float-right ml-3"
                :src="props.item._links.image"
                v-if="props.item._links.image">
-          <div v-trim-ws>
+          <div class="d-flow-root" v-trim-ws>
             <small>
               <resource-visibility :visibility="props.item.visibility"></resource-visibility>
             </small>
-            <strong class="wb-break-word ml-2 mr-3">{{ props.item.title }}</strong>
-            <resource-type class="badge-mt-minus" :type="props.item.type" :is-template="Boolean(props.item.data)">
-            </resource-type>
+            <strong class="wb-break-all ml-2">{{ props.item.title }}</strong>
           </div>
-          @{{ props.item.identifier }}
+          <span class="wb-break-all">@{{ props.item.identifier }}</span>
           <div class="mt-2">
             <span class="text-muted" v-if="props.item.plain_description">
               {{ kadi.utils.truncate(props.item.plain_description, 150) }}

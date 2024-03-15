@@ -36,7 +36,7 @@
             <i class="fa-solid fa-angle-right mx-2"></i>
           </div>
         {% endfor %}
-        {{ collection.title | truncate(50) }}
+        <span title="{{ collection.title }}">{{ collection.title | truncate(50) }}</span>
       </div>
     </div>
   {% endif %}

@@ -54,10 +54,10 @@
         <template #default="props">
           <div class="card-body">
             <a class="text-default stretched-link" :href="props.item._links.view">
-              <span class="h5">
-                <strong>{$ kadi.utils.truncate(props.item.name, 100) $}</strong>
+              <span class="h5 font-weight-bold wb-break-all elevated" :title="props.item.name">
+                {$ kadi.utils.truncate(props.item.name, 100) $}
               </span>
-              <p>@{$ props.item.record_identifier $}</p>
+              <p class="wb-break-all">@{$ props.item.record_identifier $}</p>
               <div class="elevated">
                 {% trans %}Created by{% endtrans %} <identity-popover :user="props.item.creator"></identity-popover>
               </div>

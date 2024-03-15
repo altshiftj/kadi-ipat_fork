@@ -138,8 +138,10 @@
                      target="_blank"
                      rel="noopener noreferrer"
                      :href="extra.term"
-                     v-if="kadi.utils.isHttpUrl(extra.term)">
-                    <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> {{ extra.term }}
+                     v-if="kadi.utils.isHttpUrl(extra.term)"
+                     v-trim-ws>
+                    <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>
+                    <span>{{ extra.term }}</span>
                   </a>
                   <span v-else>{{ extra.term }}</span>
                 </small>

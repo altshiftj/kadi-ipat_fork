@@ -32,21 +32,19 @@
         <template #default="props">
           <div class="card-body">
             <a class="text-default stretched-link" :href="props.item._links.view">
-              <div class="row">
-                <div class="col-4" v-if="props.item._links.image">
-                  <img class="img-max-75 img-thumbnail" :src="props.item._links.image">
-                </div>
-                <div :class="{'col-8': props.item._links.image, 'col-12': !props.item._links.image}">
-                  <span class="h5">
-                    <strong>{$ kadi.utils.truncate(props.item.displayname, 25) $}</strong>
-                  </span>
-                  <br>
-                  @{$ props.item.identity.username $}
-                  <br>
-                  <small class="text-muted">
-                    {% trans %}Account type{% endtrans %}: {$ props.item.identity.identity_name $}
-                  </small>
-                </div>
+              <img class="img-max-75 img-thumbnail float-right ml-3"
+                   :src="props.item._links.image"
+                   v-if="props.item._links.image">
+              <div class="d-flow-root">
+                <span class="h5 font-weight-bold wb-break-all elevated" :title="props.item.displayname">
+                  {$ kadi.utils.truncate(props.item.displayname, 50) $}
+                </span>
+                <br>
+                <span class="wb-break-all">@{$ props.item.identity.username $}</span>
+                <br>
+                <small class="text-muted">
+                  {% trans %}Account type{% endtrans %}: {$ props.item.identity.identity_name $}
+                </small>
               </div>
             </a>
           </div>

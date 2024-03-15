@@ -19,6 +19,7 @@ from kadi.lib.utils import as_list
 from kadi.lib.utils import find_dict_in_list
 from kadi.lib.utils import flatten_list
 from kadi.lib.utils import get_class_by_name
+from kadi.lib.utils import is_http_url
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import is_quoted
 from kadi.lib.utils import named_tuple
@@ -110,6 +111,22 @@ def test_is_iterable(value, include_string, result):
 def test_is_quoted(value, result):
     """Test if quoted strings are detected correctly."""
     assert is_quoted(value) is result
+
+
+@pytest.mark.parametrize(
+    "value,result",
+    [
+        ("", False),
+        ("test", False),
+        ("http://", False),
+        ("http://test", True),
+        ("https://test", True),
+        ("https://test.test/test?test=test#test", True),
+    ],
+)
+def test_is_http_url(value, result):
+    """Test if HTTP URLs are detected correctly."""
+    assert is_http_url(value) is result
 
 
 def test_find_dict_in_list():

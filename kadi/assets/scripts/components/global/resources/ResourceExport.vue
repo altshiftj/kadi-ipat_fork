@@ -54,11 +54,11 @@
           </div>
         </div>
       </div>
-      <div v-if="exportType === 'pdf'">
+      <div v-else-if="exportType === 'pdf'">
         <iframe class="w-100 vh-75 border rounded" frameborder="0" allowfullscreen :src="exportData">
         </iframe>
       </div>
-      <div v-if="exportType === 'qr'">
+      <div v-else-if="exportType === 'qr'">
         <div class="border bg-light text-center">
           <img class="img-fluid" :src="exportData">
         </div>

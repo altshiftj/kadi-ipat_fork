@@ -13,18 +13,20 @@
  # limitations under the License. #}
 
 {% if resource.type %}
-  <span class="badge badge-primary badge-mt-plus font-weight-normal float-right ml-3">
+  <span class="badge badge-primary badge-mt-plus font-weight-normal float-right ml-3" title="{{ resource.type }}">
     {% if resource.__class__.__tablename__ == "record" %}
-      {{ resource.type | truncate(25) }}
+      {{ resource.type | truncate(20) }}
     {% else %}
       {{ resource.type | capitalize }}
     {% endif %}
   </span>
 {% endif %}
 
-<small>
-  <i class="fa-solid {% if resource.visibility == 'public' %}fa-lock-open{% else %}fa-lock{% endif %} mr-1"></i>
-</small>
-<strong>{{ resource.title }}</strong>
-<br>
-<small>@{{ resource.identifier }}</small>
+<div class="d-flow-root">
+    <small><!--
+   --><i class="fa-solid d-inline
+                {% if resource.visibility == 'public' %}fa-lock-open{% else %}fa-lock{% endif %}"></i><!--
+ --></small><!--
+ --><strong class="wb-break-all ml-2">{{ resource.title }}</strong>
+</div>
+<small class="wb-break-all">@{{ resource.identifier }}</small>

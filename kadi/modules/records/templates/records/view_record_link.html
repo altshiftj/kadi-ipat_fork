@@ -41,16 +41,20 @@
           <i class="fa-solid fa-arrow-right-long fa-xl mb-2"></i>
           <br>
           <strong>
-            <em class="wb-break-word">{{ record_link.name }}</em>
+            <em class="wb-break-all">{{ record_link.name }}</em>
           </strong>
           {% if record_link.term %}
             <br>
-            <a href="{{ record_link.term }}" target="_blank" rel="noopener noreferrer">
-              <small>
-                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>
-                <strong>{{ record_link.term }}</strong>
-              </small>
-            </a>
+            <small>
+              {% if is_http_url(record_link.term) %}
+                <a href="{{ record_link.term }}" target="_blank" rel="noopener noreferrer" v-trim-ws>
+                  <i class="fa-solid fa-arrow-up-right-from-square d-inline mr-1"></i>
+                  <span>{{ record_link.term }}</span>
+                </a>
+              {% else %}
+                {{ record_link.term }}
+              {% endif %}
+            </small>
           {% endif %}
         </div>
         <div class="col-lg-4">

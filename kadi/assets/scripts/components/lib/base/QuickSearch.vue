@@ -43,12 +43,14 @@
           <a class="dropdown-item text-default p-2" :href="item._links.view">
             <span class="badge badge-light border font-weight-normal mb-2 d-xl-none">{{ item.pretty_type }}</span>
             <div class="d-flex justify-content-between">
-              <strong class="font-title wb-break-word">{{ kadi.utils.truncate(item.title, 50) }}</strong>
+              <strong class="font-title wb-break-all elevated" :title="item.title">
+                {{ kadi.utils.truncate(item.title, 50) }}
+              </strong>
               <div class="d-none d-xl-block">
                 <span class="badge badge-light border font-weight-normal ml-3">{{ item.pretty_type }}</span>
               </div>
             </div>
-            <span class="font-identifier">@{{ item.identifier }}</span>
+            <span class="font-identifier wb-break-all">@{{ item.identifier }}</span>
             <br>
             <span class="text-muted font-timestamp">
               {{ $t('Last modified') }} <from-now :timestamp="item.last_modified"></from-now>
