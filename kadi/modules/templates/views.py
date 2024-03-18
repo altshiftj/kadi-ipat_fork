@@ -23,6 +23,7 @@ from kadi.ext.db import db
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.views import update_roles
+from kadi.lib.revisions.models import Revision
 from kadi.lib.web import flash_danger
 from kadi.lib.web import flash_success
 from kadi.lib.web import html_error_response
@@ -280,15 +281,30 @@ def manage_permissions(id):
 def view_revision(template_id, revision_id):
     """Page to view a specific revision of a template."""
     template = Template.query.get_active_or_404(template_id)
-    revision = template.revisions.filter(
+    template_revision = template.revisions.filter(
         Template.revision_class.id == revision_id
     ).first_or_404()
+
+    next_revision = (
+        template.revisions.join(Revision)
+        .filter(Revision.timestamp > template_revision.revision.timestamp)
+        .order_by(Revision.timestamp)
+        .first()
+    )
+    prev_revision = (
+        template.revisions.join(Revision)
+        .filter(Revision.timestamp < template_revision.revision.timestamp)
+        .order_by(Revision.timestamp.desc())
+        .first()
+    )
 
     return render_template(
         "templates/view_revision.html",
         title=_("Revision"),
         template=template,
-        revision=revision,
+        revision=template_revision,
+        next_revision=next_revision,
+        prev_revision=prev_revision,
     )
 
 

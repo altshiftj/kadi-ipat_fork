@@ -27,6 +27,12 @@
 {% block content %}
   {% snippet "collections/snippets/back_to_collection.html", collection=collection, tab="revisions" %}
 
+  {% snippet "snippets/resources/revision_nav.html",
+             next_revision=next_revision,
+             prev_revision=prev_revision,
+             endpoint="collections.view_revision",
+             endpoint_args={"collection_id": collection.id} %}
+
   <div class="card">
     <div class="card-body">
       <revision-item endpoint="{{ url_for('api.get_collection_revision', collection_id=collection.id,

@@ -32,6 +32,7 @@ from kadi.lib.publication import get_publication_providers
 from kadi.lib.resources.tasks import start_publish_resource_task
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import update_roles
+from kadi.lib.revisions.models import Revision
 from kadi.lib.validation import validate_uuid
 from kadi.lib.web import flash_danger
 from kadi.lib.web import flash_info
@@ -592,15 +593,31 @@ def edit_file_metadata(record_id, file_id):
 def view_record_revision(record_id, revision_id, qparams):
     """Page to view a specific revision of a record."""
     record = Record.query.get_active_or_404(record_id)
-    revision = record.revisions.filter(
+    record_revision = record.revisions.filter(
         Record.revision_class.id == revision_id
     ).first_or_404()
+
+    next_revision = (
+        record.revisions.join(Revision)
+        .filter(Revision.timestamp > record_revision.revision.timestamp)
+        .order_by(Revision.timestamp)
+        .first()
+    )
+    prev_revision = (
+        record.revisions.join(Revision)
+        .filter(Revision.timestamp < record_revision.revision.timestamp)
+        .order_by(Revision.timestamp.desc())
+        .first()
+    )
 
     return render_template(
         "records/view_revision.html",
         title=_("Revision"),
         record=record,
-        revision=revision,
+        revision=record_revision,
+        next_revision=next_revision,
+        prev_revision=prev_revision,
+        revision_endpoint="records.view_record_revision",
         js_context={"compare_latest": qparams["compare_latest"]},
     )
 
@@ -610,16 +627,32 @@ def view_record_revision(record_id, revision_id, qparams):
 def view_file_revision(record_id, revision_id):
     """Page to view a specific file revision of a record."""
     record = Record.query.get_active_or_404(record_id)
-    revision = File.revision_class.query.get_or_404(revision_id)
+    file_revision = File.revision_class.query.get_or_404(revision_id)
 
-    if record.id != revision.file.record_id:
+    if record.id != file_revision.file.record_id:
         return html_error_response(404)
+
+    next_revision = (
+        file_revision.file.revisions.join(Revision)
+        .filter(Revision.timestamp > file_revision.revision.timestamp)
+        .order_by(Revision.timestamp)
+        .first()
+    )
+    prev_revision = (
+        file_revision.file.revisions.join(Revision)
+        .filter(Revision.timestamp < file_revision.revision.timestamp)
+        .order_by(Revision.timestamp.desc())
+        .first()
+    )
 
     return render_template(
         "records/view_revision.html",
         title=_("Revision"),
         record=record,
-        revision=revision,
+        revision=file_revision,
+        next_revision=next_revision,
+        prev_revision=prev_revision,
+        revision_endpoint="records.view_file_revision",
     )
 
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-03-11 14:38+0100\n"
+"POT-Creation-Date: 2024-03-18 17:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1231,6 +1231,9 @@ msgstr "Neues Template"
 msgid "Next file"
 msgstr "Nächste Datei"
 
+msgid "Next revision"
+msgstr "Nächste Revision"
+
 msgid "No applications."
 msgstr "Keine Applikationen."
 
@@ -1439,6 +1442,9 @@ msgstr "Drücken Sie x, um abzubrechen."
 
 msgid "Previous file"
 msgstr "Vorherige Datei"
+
+msgid "Previous revision"
+msgstr "Vorherige Revision"
 
 msgid "Primary user"
 msgstr "Primärer Benutzer"

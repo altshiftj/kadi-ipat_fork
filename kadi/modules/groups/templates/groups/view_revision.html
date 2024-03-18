@@ -27,6 +27,12 @@
 {% block content %}
   {% snippet "groups/snippets/back_to_group.html", group=group, tab="revisions" %}
 
+  {% snippet "snippets/resources/revision_nav.html",
+             next_revision=next_revision,
+             prev_revision=prev_revision,
+             endpoint="groups.view_revision",
+             endpoint_args={"group_id": group.id} %}
+
   <div class="card">
     <div class="card-body">
       <revision-item endpoint="{{ url_for('api.get_group_revision', group_id=group.id, revision_id=revision.id) }}"

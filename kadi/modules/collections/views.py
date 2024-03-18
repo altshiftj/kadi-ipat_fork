@@ -29,6 +29,7 @@ from kadi.lib.publication import get_publication_providers
 from kadi.lib.resources.tasks import start_publish_resource_task
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import update_roles
+from kadi.lib.revisions.models import Revision
 from kadi.lib.web import flash_danger
 from kadi.lib.web import flash_info
 from kadi.lib.web import flash_success
@@ -350,15 +351,30 @@ def manage_permissions(id, qparams):
 def view_revision(collection_id, revision_id):
     """Page to view a specific revision of a collection."""
     collection = Collection.query.get_active_or_404(collection_id)
-    revision = collection.revisions.filter(
+    collection_revision = collection.revisions.filter(
         Collection.revision_class.id == revision_id
     ).first_or_404()
+
+    next_revision = (
+        collection.revisions.join(Revision)
+        .filter(Revision.timestamp > collection_revision.revision.timestamp)
+        .order_by(Revision.timestamp)
+        .first()
+    )
+    prev_revision = (
+        collection.revisions.join(Revision)
+        .filter(Revision.timestamp < collection_revision.revision.timestamp)
+        .order_by(Revision.timestamp.desc())
+        .first()
+    )
 
     return render_template(
         "collections/view_revision.html",
         title=_("Revision"),
         collection=collection,
-        revision=revision,
+        revision=collection_revision,
+        next_revision=next_revision,
+        prev_revision=prev_revision,
     )
 
 

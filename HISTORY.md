@@ -6,6 +6,8 @@
 
 * Added functionality to import JSON data when creating new records, record
   templates or extras templates via the GUI.
+* Added a navigation to quickly navigate to the next or previous revision of a
+  resource, where applicable.
 
 ## 0.47.0 (2024-02-29)
 

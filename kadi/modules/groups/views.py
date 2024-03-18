@@ -22,6 +22,7 @@ from kadi.lib.permissions.tasks import start_apply_role_rules_task
 from kadi.lib.permissions.utils import create_username_role_rule
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.views import update_roles
+from kadi.lib.revisions.models import Revision
 from kadi.lib.web import flash_danger
 from kadi.lib.web import flash_success
 from kadi.lib.web import qparam
@@ -197,12 +198,30 @@ def manage_members(id, qparams):
 def view_revision(group_id, revision_id):
     """Page to view a specific revision of a group."""
     group = Group.query.get_active_or_404(group_id)
-    revision = group.revisions.filter(
+    group_revision = group.revisions.filter(
         Group.revision_class.id == revision_id
     ).first_or_404()
 
+    next_revision = (
+        group.revisions.join(Revision)
+        .filter(Revision.timestamp > group_revision.revision.timestamp)
+        .order_by(Revision.timestamp)
+        .first()
+    )
+    prev_revision = (
+        group.revisions.join(Revision)
+        .filter(Revision.timestamp < group_revision.revision.timestamp)
+        .order_by(Revision.timestamp.desc())
+        .first()
+    )
+
     return render_template(
-        "groups/view_revision.html", title=_("Revision"), group=group, revision=revision
+        "groups/view_revision.html",
+        title=_("Revision"),
+        group=group,
+        revision=group_revision,
+        next_revision=next_revision,
+        prev_revision=prev_revision,
     )
 
 

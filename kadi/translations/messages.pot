@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-03-11 14:38+0100\n"
+"POT-Creation-Date: 2024-03-18 17:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1219,6 +1219,9 @@ msgstr ""
 msgid "Next file"
 msgstr ""
 
+msgid "Next revision"
+msgstr ""
+
 msgid "No applications."
 msgstr ""
 
@@ -1426,6 +1429,9 @@ msgid "Press x to cancel."
 msgstr ""
 
 msgid "Previous file"
+msgstr ""
+
+msgid "Previous revision"
 msgstr ""
 
 msgid "Primary user"

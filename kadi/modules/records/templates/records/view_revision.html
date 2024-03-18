@@ -34,6 +34,12 @@
 {% block content %}
   {% snippet "records/snippets/back_to_record.html", record=record, tab="revisions" %}
 
+  {% snippet "snippets/resources/revision_nav.html",
+             next_revision=next_revision,
+             prev_revision=prev_revision,
+             endpoint=revision_endpoint,
+             endpoint_args={"record_id": record.id} %}
+
   <div class="card">
     <div class="card-body">
       {% if revision.model_class.__tablename__ == "record" %}

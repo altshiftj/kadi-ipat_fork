@@ -27,6 +27,12 @@
 {% block content %}
   {% snippet "templates/snippets/back_to_template.html", template=template, tab="revisions" %}
 
+  {% snippet "snippets/resources/revision_nav.html",
+             next_revision=next_revision,
+             prev_revision=prev_revision,
+             endpoint="templates.view_revision",
+             endpoint_args={"template_id": template.id} %}
+
   <div class="card">
     <div class="card-body">
       <revision-item endpoint="{{ url_for('api.get_template_revision', template_id=template.id,
