@@ -21,9 +21,11 @@ from authlib.oauth2.rfc6749.grants import (
 from authlib.oauth2.rfc6749.grants import RefreshTokenGrant as _RefreshTokenGrant
 from authlib.oauth2.rfc7009 import RevocationEndpoint as _RevocationEndpoint
 from flask_login import current_user
+from sqlalchemy.orm.exc import ObjectDeletedError
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
+from kadi.lib.db import NestedTransaction
 from kadi.lib.db import update_object
 from kadi.lib.utils import utcnow
 
@@ -73,8 +75,11 @@ class AuthorizationCodeGrant(_AuthorizationCodeGrant):
 
     def delete_authorization_code(self, authorization_code):
         """Delete an existing OAuth2 authorization code."""
-        db.session.delete(authorization_code)
-        db.session.commit()
+        with NestedTransaction(exc=ObjectDeletedError) as t:
+            db.session.delete(authorization_code)
+
+        if t.success:
+            db.session.commit()
 
     def authenticate_user(self, authorization_code):
         """Authenticate a user related to an OAuth2 authorization code."""
@@ -155,8 +160,11 @@ class RevocationEndpoint(_RevocationEndpoint):
 
         # We simply delete the token here, since even if revoking it, it would be
         # deleted anyways once another token is issued.
-        db.session.delete(token)
-        db.session.commit()
+        with NestedTransaction(exc=ObjectDeletedError) as t:
+            db.session.delete(token)
+
+        if t.success:
+            db.session.commit()
 
 
 def _expiration_to_datetime(expires_at=None, expires_in=None):

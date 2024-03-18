@@ -304,6 +304,8 @@ class OAuth2ServerToken(SimpleReprMixin, AccessTokenMixin, OAuth2TokenMixin, db.
 
     __tablename__ = "oauth2_server_token"
 
+    __mapper_args__ = {"confirm_deleted_rows": False}
+
     id = db.Column(db.Integer, primary_key=True)
     """The ID of the server token, auto incremented."""
 
