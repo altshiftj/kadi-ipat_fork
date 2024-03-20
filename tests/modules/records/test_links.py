@@ -18,8 +18,9 @@ from kadi.lib.permissions.core import add_role
 from kadi.modules.records.core import update_record
 from kadi.modules.records.links import create_record_link
 from kadi.modules.records.links import create_record_links
+from kadi.modules.records.links import get_linked_record
 from kadi.modules.records.links import get_permitted_record_links
-from kadi.modules.records.links import get_record_changes
+from kadi.modules.records.links import get_record_link_changes
 from kadi.modules.records.links import get_record_links_graph
 from kadi.modules.records.links import remove_record_link
 from kadi.modules.records.links import update_record_link
@@ -138,6 +139,7 @@ def test_update_record_link(dummy_user, new_record, new_user):
     """Test if record links are updated correctly."""
     record_1 = new_record()
     record_2 = new_record()
+    record_3 = new_record()
 
     record_link = create_record_link(
         name="test", record_from=record_1, record_to=record_2, creator=dummy_user
@@ -145,9 +147,9 @@ def test_update_record_link(dummy_user, new_record, new_user):
     create_record_link(
         name="test2", record_from=record_1, record_to=record_2, creator=dummy_user
     )
-
-    prev_timestamp_1 = record_1.last_modified
-    prev_timestamp_2 = record_2.last_modified
+    create_record_link(
+        name="test2", record_from=record_1, record_to=record_3, creator=dummy_user
+    )
 
     with pytest.raises(KadiPermissionError):
         update_record_link(record_link, name="test2", user=new_user())
@@ -156,12 +158,35 @@ def test_update_record_link(dummy_user, new_record, new_user):
         update_record_link(record_link, name="test2", user=dummy_user)
         assert str(e) == "Link already exists."
 
-    # Perform an update with the same name.
-    update_record_link(record_link, name="test", user=dummy_user)
+    with pytest.raises(ValueError) as e:
+        update_record_link(
+            record_link, name="test2", record_to=record_3.id, user=dummy_user
+        )
+        assert str(e) == "Link already exists."
+
+    with pytest.raises(ValueError) as e:
+        update_record_link(record_link, record_to=record_1.id, user=dummy_user)
+        assert str(e) == "Cannot link record with itself."
+
+    assert record_1.revisions.count() == 4
+    assert record_2.revisions.count() == 3
+    assert record_3.revisions.count() == 2
+
+    # Perform an update with the same name and records.
+    prev_timestamp_1 = record_1.last_modified
+    prev_timestamp_2 = record_2.last_modified
+
+    update_record_link(
+        record_link,
+        name="test",
+        record_from=record_1.id,
+        record_to=record_2.id,
+        user=dummy_user,
+    )
 
     assert record_1.last_modified == prev_timestamp_1
     assert record_2.last_modified == prev_timestamp_2
-    assert record_1.revisions.count() == 3
+    assert record_1.revisions.count() == 4
     assert record_2.revisions.count() == 3
 
     # Perform an update with a new name.
@@ -170,8 +195,24 @@ def test_update_record_link(dummy_user, new_record, new_user):
     assert record_link.name == "test3"
     assert record_1.last_modified != prev_timestamp_1
     assert record_2.last_modified != prev_timestamp_2
-    assert record_1.revisions.count() == 4
+    assert record_1.revisions.count() == 5
     assert record_2.revisions.count() == 4
+
+    # Perform an update with a new record.
+    prev_timestamp_1 = record_1.last_modified
+    prev_timestamp_2 = record_2.last_modified
+    prev_timestamp_3 = record_3.last_modified
+
+    update_record_link(record_link, record_to=record_3.id, user=dummy_user)
+
+    assert record_link.record_from == record_1
+    assert record_link.record_to == record_3
+    assert record_1.last_modified != prev_timestamp_1
+    assert record_2.last_modified != prev_timestamp_2
+    assert record_3.last_modified != prev_timestamp_3
+    assert record_1.revisions.count() == 6
+    assert record_2.revisions.count() == 5
+    assert record_3.revisions.count() == 3
 
 
 def test_remove_record_link(dummy_user, new_record, new_user):
@@ -203,6 +244,18 @@ def test_remove_record_link(dummy_user, new_record, new_user):
     assert record_2.revisions.count() == 3
 
 
+def test_get_linked_record(dummy_record, dummy_user, new_record):
+    """Test if linked records are retrieved correctly."""
+    record = new_record()
+    record_link = create_record_link(
+        name="test", record_from=dummy_record, record_to=record, creator=dummy_user
+    )
+
+    assert not get_linked_record(record_link, new_record())
+    assert get_linked_record(record_link, record) == dummy_record
+    assert get_linked_record(record_link, dummy_record) == record
+
+
 def test_get_permitted_record_links(dummy_record, dummy_user, new_record, new_user):
     """Test if permitted record links are determined correctly."""
     user = new_user()
@@ -229,45 +282,54 @@ def test_get_permitted_record_links(dummy_record, dummy_user, new_record, new_us
     ).all()
 
 
-def test_get_record_changes(dummy_record, dummy_user, new_file, new_record):
-    """Test if changes in records after linking them are determined correctly."""
+def test_get_record_link_changes(dummy_record, dummy_user, new_file, new_record):
+    """Test if changes of linked records are determined correctly."""
     record = new_record()
     record_link = create_record_link(
         name="test", record_from=dummy_record, record_to=record, creator=dummy_user
     )
 
-    # The corresponding revisions after creating the link.
-    dummy_record_revision = dummy_record.ordered_revisions.first()
-    record_revision = record.ordered_revisions.first()
-
-    changes = get_record_changes(record_link)
-
-    assert changes == {
+    initial_changes = {
         dummy_record.id: {
-            "record": {"count": 0, "revision": dummy_record_revision},
+            "record": {"count": 0, "revision": None},
             "files": {"count": 0},
         },
         record.id: {
-            "record": {"count": 0, "revision": record_revision},
+            "record": {"count": 0, "revision": None},
             "files": {"count": 0},
         },
     }
 
+    # Initial changes.
+    changes = get_record_link_changes(record_link)
+
+    assert changes == initial_changes
+
+    # Updating a record and adding a file.
     update_record(dummy_record, identifier="test", user=dummy_user)
     new_file(record=record)
 
-    changes = get_record_changes(record_link)
+    changes = get_record_link_changes(record_link)
 
     assert changes == {
         dummy_record.id: {
-            "record": {"count": 1, "revision": dummy_record_revision},
+            "record": {
+                "count": 1,
+                "revision": dummy_record.ordered_revisions.first().parent,
+            },
             "files": {"count": 0},
         },
         record.id: {
-            "record": {"count": 0, "revision": record_revision},
+            "record": {"count": 0, "revision": None},
             "files": {"count": 1},
         },
     }
+
+    # Updating the record link.
+    update_record_link(record_link, name="test2", user=dummy_user)
+    changes = get_record_link_changes(record_link)
+
+    assert changes == initial_changes
 
 
 def test_get_record_links_graph(dummy_record, dummy_user, new_record):

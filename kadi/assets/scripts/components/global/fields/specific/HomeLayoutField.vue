@@ -140,7 +140,7 @@ export default {
 
     for (const resourceConfig of this.field.data) {
       if (!currentResourceTypes.includes(resourceConfig.resource)) {
-        // Accomodate for properties that were added later on.
+        // Accommodate for properties that were added later on.
         for (const [prop, defaultValue] of Object.entries(this.defaultResourceConfig)) {
           if (!(prop in resourceConfig)) {
             resourceConfig[prop] = defaultValue;

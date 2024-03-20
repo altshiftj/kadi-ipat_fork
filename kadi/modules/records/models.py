@@ -83,8 +83,8 @@ class Record(
             "state",
             "license[name]",
             "tags[name]",
-            "links_to[record_to_id, name, term]",
-            "linked_from[record_from_id, name, term]",
+            "links_to[id, record_to_id, name, term]",
+            "linked_from[id, record_from_id, name, term]",
         ]
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""
 

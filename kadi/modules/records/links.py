@@ -23,27 +23,12 @@ from kadi.lib.permissions.core import has_permission
 from kadi.lib.plugins.utils import signal_resource_change
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.models import Revision
-from kadi.lib.revisions.schemas import ObjectRevisionSchema
 from kadi.lib.web import url_for
 
 from .models import File
 from .models import Record
 from .models import RecordLink
 from .models import RecordState
-from .schemas import RecordRevisionSchema
-
-
-def _trigger_record_revisions(record_from, record_to, user):
-    record_from_revision_created = create_revision(record_from, user=user)
-    record_to_revision_created = create_revision(record_to, user=user)
-
-    db.session.commit()
-
-    if record_from_revision_created:
-        signal_resource_change(record_from, user=user)
-
-    if record_to_revision_created:
-        signal_resource_change(record_to, user=user)
 
 
 def _create_record_link(creator, record_from, record_to, name, term=None):
@@ -55,7 +40,9 @@ def _create_record_link(creator, record_from, record_to, name, term=None):
     if record_from == record_to:
         raise ValueError("Cannot link record with itself.")
 
-    previous_link = (
+    # Check for duplicate links. Note that this constraint is not enforced on the
+    # database level.
+    link_to_check = (
         RecordLink.query.filter_by(
             name=name, record_from_id=record_from.id, record_to_id=record_to.id
         )
@@ -63,9 +50,7 @@ def _create_record_link(creator, record_from, record_to, name, term=None):
         .first()
     )
 
-    # Disallow duplicate links. Note that this constraint is not enforced on the
-    # database level.
-    if previous_link is not None:
+    if link_to_check is not None:
         raise ValueError(_("Link already exists."))
 
     return RecordLink.create(
@@ -75,6 +60,17 @@ def _create_record_link(creator, record_from, record_to, name, term=None):
         record_to=record_to,
         term=term,
     )
+
+
+def _trigger_record_revisions(updated_records, user):
+    for record in updated_records:
+        record._revision_created = create_revision(record, user=user)
+
+    db.session.commit()
+
+    for record in updated_records:
+        if record._revision_created:
+            signal_resource_change(record, user=user)
 
 
 def create_record_link(*, name, record_from, record_to, creator=None, term=None):
@@ -96,7 +92,7 @@ def create_record_link(*, name, record_from, record_to, creator=None, term=None)
     creator = creator if creator is not None else current_user
 
     record_link = _create_record_link(creator, record_from, record_to, name, term)
-    _trigger_record_revisions(record_from, record_to, creator)
+    _trigger_record_revisions([record_from, record_to], creator)
 
     return record_link
 
@@ -111,8 +107,8 @@ def create_record_links(record, record_link_data, creator=None):
     Note that this function may issue one or more database commits.
 
     :param record: The record the new links should be linked with.
-    :param role_data: A list of dictionaries containing record link data corresponding
-        to the structure of :class:`.RecordLinkDataSchema`.
+    :param record_link_data: A list of dictionaries containing record link data
+        corresponding to the structure of :class:`.RecordLinkDataSchema`.
     :param creator: (optional) The creator of the record links. Defaults to the current
         user.
     :return: The number of record links that were created successfully.
@@ -144,14 +140,21 @@ def create_record_links(record, record_link_data, creator=None):
         except (ValueError, KadiPermissionError):
             continue
 
-    for updated_record in updated_records:
-        revision_created = create_revision(updated_record, user=creator)
-        db.session.commit()
-
-        if revision_created:
-            signal_resource_change(updated_record, user=creator)
+    _trigger_record_revisions(updated_records, creator)
 
     return num_links_created
+
+
+def _get_updated_record(record_id, user):
+    record = Record.query.get_active(record_id)
+
+    if record is None:
+        return None
+
+    if not has_permission(user, "link", "record", record.id):
+        raise KadiPermissionError("No permission to link records.")
+
+    return record
 
 
 def update_record_link(record_link, user=None, **kwargs):
@@ -175,32 +178,54 @@ def update_record_link(record_link, user=None, **kwargs):
     ) or not has_permission(user, "link", "record", record_link.record_to_id):
         raise KadiPermissionError("No permission to update record link.")
 
-    if "name" in kwargs:
-        previous_link = (
-            RecordLink.query.filter_by(
-                name=kwargs["name"],
-                record_from_id=record_link.record_from_id,
-                record_to_id=record_link.record_to_id,
-            )
-            .with_entities(RecordLink.id)
-            .first()
-        )
+    record_from = record_link.record_from
+    record_to = record_link.record_to
+    name = kwargs.get("name", record_link.name)
 
-        # Disallow duplicate links. Note that this constraint is not enforced on the
-        # database level.
-        if previous_link is not None and previous_link.id != record_link.id:
-            raise ValueError(_("Link already exists."))
+    # Keep track of which records will be modified by updating the link.
+    updated_records = {record_from, record_to}
+
+    if "record_from" in kwargs:
+        updated_record = _get_updated_record(kwargs["record_from"], user)
+
+        if updated_record is None:
+            del kwargs["record_from"]
+        else:
+            record_from = kwargs["record_from"] = updated_record
+            updated_records.add(updated_record)
+
+    if "record_to" in kwargs:
+        updated_record = _get_updated_record(kwargs["record_to"], user)
+
+        if updated_record is None:
+            del kwargs["record_to"]
+        else:
+            record_to = kwargs["record_to"] = updated_record
+            updated_records.add(updated_record)
+
+    if record_from == record_to:
+        raise ValueError("Cannot link record with itself.")
+
+    # Check for duplicate links, based on the potentially updated link. Note that this
+    # constraint is not enforced on the database level.
+    link_to_check = (
+        RecordLink.query.filter_by(
+            name=name, record_from_id=record_from.id, record_to_id=record_to.id
+        )
+        .with_entities(RecordLink.id)
+        .first()
+    )
+
+    if link_to_check is not None and link_to_check.id != record_link.id:
+        raise ValueError(_("Link already exists."))
 
     update_object(record_link, **kwargs)
 
-    record_from = record_link.record_from
-    record_to = record_link.record_to
-
     if db.session.is_modified(record_link):
-        record_from.update_timestamp()
-        record_to.update_timestamp()
+        for record in updated_records:
+            record.update_timestamp()
 
-    _trigger_record_revisions(record_from, record_to, user)
+    _trigger_record_revisions(updated_records, user)
 
 
 def remove_record_link(record_link, user=None):
@@ -229,7 +254,24 @@ def remove_record_link(record_link, user=None):
     record_from.links_to.remove(record_link)
     record_to.linked_from.remove(record_link)
 
-    _trigger_record_revisions(record_from, record_to, user)
+    _trigger_record_revisions([record_from, record_to], user)
+
+
+def get_linked_record(record_link, record):
+    """Get the record another record is linked to based on a given record link.
+
+    :record_link: The record link.
+    :record: One of the records linked via the given record link.
+    :return: A record linked to the given record via the given record link or ``None``
+        if the given record is not part of the given record link.
+    """
+    if record.id not in {record_link.record_from_id, record_link.record_to_id}:
+        return None
+
+    if record_link.record_from_id == record.id:
+        return record_link.record_to
+
+    return record_link.record_from
 
 
 def get_permitted_record_links(record_or_id, direction=None, actions=None, user=None):
@@ -285,32 +327,24 @@ def get_permitted_record_links(record_or_id, direction=None, actions=None, user=
     return RecordLink.query.filter(db.or_(*filters))
 
 
-def get_record_changes(record_link):
-    """Get all changes of linked records since the given record link was created.
+def get_record_link_changes(record_link):
+    """Get all changes of linked records since the given record link was updated.
 
-    The changes are based on the record and file revisions of the two linked records
-    that were triggered after the record link was initially created.
+    The collected changes are based on the record and file revisions of the two linked
+    records that were created since the record link was last updated.
 
     :param record_link: The record link representing the two linked records whose
         changes should be collected.
     :return: The changes of the linked records, consisting of the amount of new record
-        and file revisions for each record. For the record revisions, the revision at
-        the point of creation of the record link will also be included. The changes are
-        returned as a dictionary in the following form:
+        and file revisions for each record. For the record revisions, the revision
+        created immediately after updating the record link will also be included, if
+        there has been at least one further change since then. The changes are returned
+        as a dictionary in the following form:
 
         .. code-block:: python3
 
             {
                 <record_from_id>: {
-                    "record": {
-                        "count": 0,
-                        "revision": <revision>,
-                    },
-                    "files": {
-                        "count": 0,
-                    },
-                },
-                <record_to_id>: {
                     "record": {
                         "count": 1,
                         "revision": <revision>,
@@ -319,64 +353,51 @@ def get_record_changes(record_link):
                         "count": 2,
                     },
                 },
+                <record_to_id>: {
+                    "record": {
+                        "count": 0,
+                        "revision": None,
+                    },
+                    "files": {
+                        "count": 1,
+                    },
+                },
             }
     """
     changes = {}
 
     for record in [record_link.record_from, record_link.record_to]:
-        num_revisions = record.ordered_revisions.filter(
-            Revision.timestamp > record_link.created_at
-        ).count()
+        changes[record.id] = {}
 
-        nearest_revision = record.ordered_revisions.filter(
-            Revision.timestamp < record_link.created_at
-        ).first()
+        record_revisions_query = (
+            record.revisions.join(Revision)
+            .filter(Revision.timestamp > record_link.last_modified)
+            .order_by(Revision.timestamp)
+        )
+        # Subtract the revision that was created by the record link update.
+        num_record_revisions = record_revisions_query.count() - 1
 
-        # Due to the creation of record links also triggering new revisions, the child
-        # of the nearest revision is actually the correct one. However, as record link
-        # revisions were added later to the existing revisions, previous links might
-        # appear together with other changes in a single revision, which needs to be
-        # taken into account.
-        if nearest_revision is not None and nearest_revision.child is not None:
-            schema = ObjectRevisionSchema(RecordRevisionSchema, only=["diff"])
-            diff = schema.dump(nearest_revision.child)["diff"]
-
-            # Check if the diff only contains a single change related to creating a
-            # single record link, in which case the child revision is taken instead.
-            if len(diff) == 1:
-                link_revision_key = None
-
-                if "links_to" in diff:
-                    link_revision_key = "links_to"
-                elif "linked_from" in diff:
-                    link_revision_key = "linked_from"
-
-                if link_revision_key is not None:
-                    link_revision = diff[link_revision_key]
-
-                    if len(link_revision["new"]) - len(link_revision["prev"]) == 1:
-                        nearest_revision = nearest_revision.child
-                        # Also adjust the total number of revisions accordingly.
-                        num_revisions -= 1
-
-        changes[record.id] = {
-            "record": {
-                "count": num_revisions,
-                "revision": nearest_revision,
-            }
+        changes[record.id]["record"] = {
+            "count": num_record_revisions,
+            "revision": None,
         }
 
-        num_revisions = (
+        if num_record_revisions > 0:
+            changes[record.id]["record"]["revision"] = record_revisions_query.first()
+
+        num_file_revisions = (
             File.revision_class.query.join(File)
             .join(Revision)
-            .order_by(Revision.timestamp.desc())
             .filter(
-                File.record_id == record.id, Revision.timestamp > record_link.created_at
+                File.record_id == record.id,
+                Revision.timestamp > record_link.last_modified,
             )
             .count()
         )
 
-        changes[record.id]["files"] = {"count": num_revisions}
+        changes[record.id]["files"] = {
+            "count": num_file_revisions,
+        }
 
     return changes
 

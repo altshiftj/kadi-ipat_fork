@@ -38,35 +38,39 @@
     <div class="card-header border-bottom-0 py-1 stretched-link-container">
       <collapse-item id="revision-info-{{ record.id }}" class="text-default stretched-link" :is-collapsed="true">
         <small>
-          {% trans %}This record has changed since being linked{% endtrans %}
+          {% trans %}Changes since last update of record link{% endtrans %}
         </small>
       </collapse-item>
     </div>
     <div id="revision-info-{{ record.id }}" class="card-body py-2">
       {% if changes["record"]["count"] > 0 %}
         <div class="d-flex justify-content-between">
-          <span class="mr-3">
+          <small class="mr-3">
             {{ ngettext("%(num)d new record revision", "%(num)d new record revisions", changes["record"]["count"]) }}
-          </span>
+          </small>
           <a class="text-right"
              href="{{ url_for('records.view_record_revision', record_id=record.id,
                               revision_id=changes['record']['revision'].id, compare_latest='true') }}">
-            <strong>{% trans %}Compare changes{% endtrans %}</strong>
+            <small>
+              <strong>{% trans %}Compare changes{% endtrans %}</strong>
+            </small>
           </a>
         </div>
       {% endif %}
 
       {% if changes["files"]["count"] > 0 %}
         {% if changes["record"]["count"] > 0 %}
-          <hr class="my-1">
+          <hr class="my-2">
         {% endif %}
 
         <div class="d-flex justify-content-between">
-          <span class="mr-3">
+          <small class="mr-3">
             {{ ngettext("%(num)d new file revision", "%(num)d new file revisions", changes["files"]["count"]) }}
-          </span>
+          </small>
           <a class="text-right" href="{{ url_for('records.view_record', id=record.id, tab='revisions') }}">
-            <strong>{% trans %}View revisions{% endtrans %}</strong>
+            <small>
+              <strong>{% trans %}View revisions{% endtrans %}</strong>
+            </small>
           </a>
         </div>
       {% endif %}

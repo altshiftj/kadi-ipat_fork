@@ -30,6 +30,7 @@
     <div class="card-body">
       <submission-form>
         {{ render_csrf() }}
+
         <dynamic-select-field endpoint="{{ url_for('api.select_link_names') }}"
                               placeholder="{% trans %}Enter or search for a name{% endtrans %}"
                               :field="nameField"
@@ -58,6 +59,10 @@
             </div>
           </template>
         </text-field>
+        <dynamic-select-field endpoint="{{ url_for('api.select_records', action='link', exclude=record.id) }}"
+                              placeholder="{% trans %}Search for records{% endtrans %}"
+                              :field="{{ form.record }}">
+        </dynamic-select-field>
         <div class="d-flex justify-content-between">
           <submit-field :field="{{ form.submit }}"></submit-field>
           <button type="button" class="btn btn-danger" @click="removeLink">

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-03-18 17:01+0100\n"
+"POT-Creation-Date: 2024-03-20 16:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -289,6 +289,9 @@ msgstr "Celery-Status"
 
 msgid "Changes saved successfully."
 msgstr "Änderungen erfolgreich gespeichert."
+
+msgid "Changes since last update of record link"
+msgstr "Änderungen seit letztem Update des Record-Links"
 
 msgid "Check out the help page"
 msgstr "Besuchen Sie die Hilfeseite"
@@ -1049,8 +1052,8 @@ msgstr "Verlinkte Collections"
 msgid "Linked records"
 msgstr "Verlinkte Records"
 
-msgid "Linking resources requires link permission in both resources that should be linked together. Note that users still won't be able to view any linked resources if they have no explicit permission to do so. However, a limited subset of information about record links (the ID of the linked record and the name and term IRI of the link) will always be shown as part of the record revisions."
-msgstr "Ressourcen zu verlinken erfordert Linkrechte in beiden Ressourcen, die miteinander verlinkt werden sollen. Beachten Sie, dass Benutzer nach wie vor keine verlinkten Ressourcen einsehen können, wenn sie keine ausdrücklichen Zugriffsrechte dazu haben. Eine begrenzte Menge von Informationen über Record-Links (die ID des verlinkten Records sowie der Name und der Term-IRI des Links) wird jedoch immer als Teil der Recordrevisionen angezeigt."
+msgid "Linking resources requires link permission in both resources that should be linked together. Note that users still won't be able to view any linked resources if they have no explicit permission to do so. However, a limited subset of information about record links (the ID of the link, the linked record, the name and the term IRI of the link) will always be shown as part of the record revisions."
+msgstr "Ressourcen zu verlinken erfordert Linkrechte in beiden Ressourcen, die miteinander verlinkt werden sollen. Beachten Sie, dass Benutzer nach wie vor keine verlinkten Ressourcen einsehen können, wenn sie keine ausdrücklichen Zugriffsrechte dazu haben. Eine begrenzte Menge von Informationen über Record-Links (die ID des Links, der verlinkte Record, der Name und der Term-IRI des Links) wird jedoch immer als Teil der Recordrevisionen angezeigt."
 
 msgid "Links"
 msgstr "Links"
@@ -1965,9 +1968,6 @@ msgstr "Dieser Provider erfordert einen Dienst, der noch nicht mit Ihrem Konto v
 
 msgid "This publication provider requires a service that is not yet connected to your account."
 msgstr "Dieser Publikations-Provider benötigt einen Dienst, der noch nicht mit Ihrem Konto verbunden ist."
-
-msgid "This record has changed since being linked"
-msgstr "Dieser Record hat sich seit seiner Verlinkung geändert"
 
 #, python-format
 msgid "This record template will be applied automatically when selecting %(em_open)sDefault template%(em_close)s when linking new records to this collection via %(em_open)sLink record%(em_close)s."

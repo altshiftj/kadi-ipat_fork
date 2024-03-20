@@ -179,7 +179,6 @@ class EditCollectionForm(BaseCollectionForm):
     """A form for use in editing existing collections.
 
     :param collection: The collection to edit, used for prefilling the form.
-    :param user: (optional) See :class:`BaseCollectionForm`.
     """
 
     submit = SubmitField(_l("Save changes"))
@@ -194,13 +193,9 @@ class EditCollectionForm(BaseCollectionForm):
             or self.collection.record_template == template
         )
 
-    def __init__(self, collection, *args, user=None, **kwargs):
-        user = user if user is not None else current_user
-
+    def __init__(self, collection, *args, **kwargs):
         self.collection = collection
-        self.user = user
-
-        super().__init__(*args, collection=collection, user=user, **kwargs)
+        super().__init__(*args, collection=collection, **kwargs)
 
     def validate_identifier(self, field):
         # pylint: disable=missing-function-docstring

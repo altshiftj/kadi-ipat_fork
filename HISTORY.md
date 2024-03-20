@@ -8,6 +8,16 @@
   templates or extras templates via the GUI.
 * Added a navigation to quickly navigate to the next or previous revision of a
   resource, where applicable.
+* Added functionality to edit the linked record of existing record links via
+  the GUI and API.
+* Added the persistent IDs of record links to the record revisions.
+
+**Changes**
+
+* Changed the overview page of record links to show a summary of changes of the
+  corresponding records since the last modification date of the link instead of
+  its creation date. This is mainly to accommodate for the new functionality of
+  editing the records of record links.
 
 ## 0.47.0 (2024-02-29)
 

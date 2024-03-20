@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-03-18 17:01+0100\n"
+"POT-Creation-Date: 2024-03-20 16:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -287,6 +287,9 @@ msgid "Celery status"
 msgstr ""
 
 msgid "Changes saved successfully."
+msgstr ""
+
+msgid "Changes since last update of record link"
 msgstr ""
 
 msgid "Check out the help page"
@@ -1037,7 +1040,7 @@ msgstr ""
 msgid "Linked records"
 msgstr ""
 
-msgid "Linking resources requires link permission in both resources that should be linked together. Note that users still won't be able to view any linked resources if they have no explicit permission to do so. However, a limited subset of information about record links (the ID of the linked record and the name and term IRI of the link) will always be shown as part of the record revisions."
+msgid "Linking resources requires link permission in both resources that should be linked together. Note that users still won't be able to view any linked resources if they have no explicit permission to do so. However, a limited subset of information about record links (the ID of the link, the linked record, the name and the term IRI of the link) will always be shown as part of the record revisions."
 msgstr ""
 
 msgid "Links"
@@ -1952,9 +1955,6 @@ msgid "This provider requires a service that is not yet connected to your accoun
 msgstr ""
 
 msgid "This publication provider requires a service that is not yet connected to your account."
-msgstr ""
-
-msgid "This record has changed since being linked"
 msgstr ""
 
 #, python-format

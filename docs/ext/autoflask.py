@@ -108,39 +108,49 @@ def _get_field_attr(field, attr, default=None):
     return default
 
 
-def _get_reqschema_fields(schema):
+def _get_reqschema_fields(schema, is_partial=False):
     fields_meta = {}
 
     for name, field in schema.fields.items():
-        if not field.dump_only:
-            field_meta = {
-                "required": _get_field_attr(field, "required", False),
-                "default": _get_field_attr(field, "load_default"),
-                "many": _get_field_attr(field, "many", False),
-                "type": _get_field_attr(
-                    field,
-                    "type",
-                    SCHEMA_TYPE_MAPPING.get(field.__class__, SCHEMA_TYPE_FALLBACK),
-                ),
-            }
+        if field.dump_only:
+            continue
 
-            if schema.partial is True or (
-                isinstance(schema.partial, tuple) and name in schema.partial
-            ):
-                field_meta["required"] = False
+        field_meta = {
+            "required": _get_field_attr(field, "required", False),
+            "default": _get_field_attr(field, "load_default"),
+            "many": _get_field_attr(field, "many", False),
+            "type": _get_field_attr(
+                field,
+                "type",
+                SCHEMA_TYPE_MAPPING.get(field.__class__, SCHEMA_TYPE_FALLBACK),
+            ),
+        }
 
-            if isinstance(field, fields.Pluck):
-                field_meta["type"] = SCHEMA_TYPE_MAPPING.get(
-                    field.schema.fields[field.field_name].__class__,
-                    SCHEMA_TYPE_FALLBACK,
-                )
-            elif isinstance(field, fields.Nested):
-                # For nested types, we only care about the default value in the
-                # innermost schema.
-                field_meta["default"] = MISSING
-                field_meta["nested"] = _get_reqschema_fields(field.schema)
+        is_partial = is_partial or (
+            schema.partial is True
+            or (isinstance(schema.partial, tuple) and name in schema.partial)
+        )
 
-            fields_meta[name] = field_meta
+        if is_partial:
+            field_meta["required"] = False
+            field_meta["default"] = MISSING
+
+        if isinstance(field, fields.Pluck):
+            field_meta["type"] = SCHEMA_TYPE_MAPPING.get(
+                field.schema.fields[field.field_name].__class__,
+                SCHEMA_TYPE_FALLBACK,
+            )
+        elif isinstance(field, fields.Nested):
+            # For nested types, we only care about the default value in the innermost
+            # schema.
+            field_meta["default"] = MISSING
+            # Pass along whether the schema is loaded partially, as we can't retrieve
+            # this info from the nested schema directly.
+            field_meta["nested"] = _get_reqschema_fields(
+                field.schema, is_partial=is_partial
+            )
+
+        fields_meta[name] = field_meta
 
     sorted_fields = sorted(fields_meta.items(), key=lambda field: field[0])
     sorted_fields = sorted(

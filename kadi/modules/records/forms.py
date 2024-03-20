@@ -58,6 +58,7 @@ from kadi.modules.records.links import get_permitted_record_links
 from kadi.modules.templates.models import TemplateType
 
 from .extras import ExtrasField
+from .links import get_linked_record
 from .models import Chunk
 from .models import File
 from .models import FileState
@@ -474,7 +475,12 @@ class EditRecordLinkForm(KadiForm):
     """A form for use in editing existing record links.
 
     :param record_link: The record link to edit, used for prefilling the form.
+    :param record: The record in whose context the given record link is edited.
+    :param user: (optional) A user that will be used for checking various access
+        permissions when prefilling the form. Defaults to the current user.
     """
+
+    record = DynamicSelectField(_l("Record"), validators=[DataRequired()], coerce=int)
 
     name = DynamicSelectField(
         _l("Name"),
@@ -500,11 +506,23 @@ class EditRecordLinkForm(KadiForm):
 
     submit = SubmitField(_l("Save changes"))
 
+    def _prefill_record(self, record, user):
+        if record is None:
+            return
+
+        if not isinstance(record, Record):
+            record = Record.query.get_active(record)
+
+        if record is not None and has_permission(user, "read", "record", record.id):
+            self.record.initial = (record.id, f"@{record.identifier}")
+
     def _prefill_name(self, name):
         if name is not None:
             self.name.initial = (name, name)
 
-    def __init__(self, record_link, *args, **kwargs):
+    def __init__(self, record_link, record, *args, user=None, **kwargs):
+        user = user if user is not None else current_user
+
         # Prefill all simple fields directly.
         if record_link is not None:
             kwargs["data"] = {"term": record_link.term}
@@ -514,8 +532,13 @@ class EditRecordLinkForm(KadiForm):
         # Prefill all other fields separately, also taking into account whether the form
         # was submitted.
         if self.is_submitted():
+            self._prefill_record(self.record.data, user)
             self._prefill_name(self.name.data)
+
         elif record_link is not None:
+            linked_record = get_linked_record(record_link, record)
+
+            self._prefill_record(linked_record, user)
             self._prefill_name(record_link.name)
 
 

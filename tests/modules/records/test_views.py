@@ -209,17 +209,17 @@ def test_edit_record_link(
     direction, client, dummy_record, dummy_user, new_record, user_session
 ):
     """Test the "records.edit_record_link" endpoint."""
+    record_to = new_record()
     record_link = create_record_link(
-        name="test",
-        record_from=dummy_record,
-        record_to=new_record(),
-        creator=dummy_user,
+        name="test", record_from=dummy_record, record_to=record_to, creator=dummy_user
     )
 
     if direction == "from":
         record_id = record_link.record_from_id
+        linked_record_id = record_link.record_to_id
     else:
         record_id = record_link.record_to_id
+        linked_record_id = record_link.record_from_id
 
     endpoint = url_for(
         "records.edit_record_link", link_id=record_link.id, record_id=record_id
@@ -229,9 +229,13 @@ def test_edit_record_link(
         response = client.get(endpoint)
         check_view_response(response)
 
-        response = client.post(endpoint, data={"name": "test2"})
+        response = client.post(
+            endpoint, data={"record": linked_record_id, "name": "test2"}
+        )
 
         check_view_response(response, status_code=302)
+        assert record_link.record_from == dummy_record
+        assert record_link.record_to == record_to
         assert record_link.name == "test2"
 
 

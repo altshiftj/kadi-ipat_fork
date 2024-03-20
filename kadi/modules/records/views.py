@@ -62,7 +62,8 @@ from .forms import EditRecordLinkForm
 from .forms import LinkCollectionsForm
 from .forms import NewRecordForm
 from .links import create_record_links
-from .links import get_record_changes
+from .links import get_linked_record
+from .links import get_record_link_changes
 from .links import remove_record_link as _remove_record_link
 from .links import update_record_link
 from .models import File
@@ -391,29 +392,21 @@ def manage_links(id, qparams):
     )
 
 
-def _check_record_link_permissions(record, record_link, action):
-    if record.id not in {record_link.record_from_id, record_link.record_to_id}:
-        abort(404)
-
-    if record_link.record_from_id == record.id:
-        linked_record_id = record_link.record_to_id
-    else:
-        linked_record_id = record_link.record_from_id
-
-    if not has_permission(current_user, action, "record", linked_record_id):
-        abort(403)
-
-
 @bp.get("/<int:record_id>/links/<int:link_id>")
 @permission_required("read", "record", "record_id")
 def view_record_link(record_id, link_id):
     """Page to view a record link."""
     record = Record.query.get_active_or_404(record_id)
     record_link = RecordLink.query.get_or_404(link_id)
+    linked_record = get_linked_record(record_link, record)
 
-    _check_record_link_permissions(record, record_link, "read")
+    if linked_record is None:
+        abort(404)
 
-    record_changes = get_record_changes(record_link)
+    if not has_permission(current_user, "read", "record", linked_record.id):
+        abort(403)
+
+    record_changes = get_record_link_changes(record_link)
 
     return render_template(
         "records/view_record_link.html",
@@ -429,16 +422,28 @@ def edit_record_link(record_id, link_id):
     """Page to edit an existing record link."""
     record = Record.query.get_active_or_404(record_id)
     record_link = RecordLink.query.get_or_404(link_id)
+    linked_record = get_linked_record(record_link, record)
 
-    _check_record_link_permissions(record, record_link, "link")
+    if linked_record is None:
+        abort(404)
 
-    form = EditRecordLinkForm(record_link)
+    if not has_permission(current_user, "link", "record", linked_record.id):
+        abort(403)
+
+    form = EditRecordLinkForm(record_link, record)
 
     if request.method == "POST":
         if form.validate():
+            kwargs = {}
+
+            if record_link.record_from == record:
+                kwargs["record_to"] = form.record.data
+            else:
+                kwargs["record_from"] = form.record.data
+
             try:
                 update_record_link(
-                    record_link, name=form.name.data, term=form.term.data
+                    record_link, name=form.name.data, term=form.term.data, **kwargs
                 )
 
                 flash_success(_("Changes saved successfully."))
@@ -679,8 +684,13 @@ def remove_record_link(record_id, link_id):
     """
     record = Record.query.get_active_or_404(record_id)
     record_link = RecordLink.query.get_or_404(link_id)
+    linked_record = get_linked_record(record_link, record)
 
-    _check_record_link_permissions(record, record_link, "link")
+    if linked_record is None:
+        abort(404)
+
+    if not has_permission(current_user, "link", "record", linked_record.id):
+        abort(403)
 
     try:
         _remove_record_link(record_link)

@@ -154,14 +154,14 @@ class RecordRevisionSchema(RecordSchema):
 
     links_to = fields.Nested(
         "RecordLinkRevisionSchema",
-        only=["record_to_id", "name", "term"],
+        only=["id", "record_to_id", "name", "term"],
         many=True,
         dump_only=True,
     )
 
     linked_from = fields.Nested(
         "RecordLinkRevisionSchema",
-        only=["record_from_id", "name", "term"],
+        only=["id", "record_from_id", "name", "term"],
         many=True,
         dump_only=True,
     )
