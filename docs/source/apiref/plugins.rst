@@ -9,4 +9,3 @@ implementing any of the plugin hooks, see also how to :ref:`develop plugins
 <development-plugins>`.
 
 .. automodule:: kadi.plugins.spec
-    :members:

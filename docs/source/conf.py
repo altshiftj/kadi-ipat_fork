@@ -53,7 +53,8 @@ extensions = [
 
 # Configuration of the autodoc extension.
 autodoc_default_options = {
-    "exclude-members": "cache_ok",
+    "exclude-members": "cache_ok, query",
+    "members": True,
     "member-order": "bysource",
     "show-inheritance": True,
 }
