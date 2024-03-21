@@ -18,6 +18,8 @@
   corresponding records since the last modification date of the link instead of
   its creation date. This is mainly to accommodate for the new functionality of
   editing the records of record links.
+* Direct uploads now always have a chunk count of `1` and a chunk size equal to
+  their total size for consistency.
 
 ## 0.47.0 (2024-02-29)
 

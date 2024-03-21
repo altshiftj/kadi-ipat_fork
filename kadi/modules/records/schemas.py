@@ -558,12 +558,12 @@ class UploadSchema(KadiSchema):
         return actions
 
     def _generate_meta(self, obj):
-        meta = {}
-
         if obj.upload_type == UploadType.CHUNKED:
-            meta["chunk_size"] = const.UPLOAD_CHUNK_SIZE
+            chunk_size = const.UPLOAD_CHUNK_SIZE
+        else:
+            chunk_size = obj.size
 
-        return meta
+        return {"chunk_size": chunk_size}
 
 
 class ChunkSchema(KadiSchema):

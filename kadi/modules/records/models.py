@@ -688,7 +688,7 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     chunk_count = db.Column(db.Integer, nullable=False)
     """Number of chunks an upload is split into.
 
-    Only relevant for chunked uploads.
+    For direct uploads, the chunk count is always ``1``.
 
     Must be a value greater than or equal to ``1``.
     """
@@ -758,7 +758,10 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
         :param size: The size of the upload in bytes.
         :param description: (optional) The description of the upload.
         :param mimetype: (optional) The MIME type of the upload.
-        :param chunk_count: (optional) The chunk count of the upload.
+        :param chunk_count: (optional) The chunk count of the upload. Defaults to an
+            automatically calculated value based on
+            :const:`kadi.lib.constants.UPLOAD_CHUNK_SIZE` for chunked uploads, and to
+            ``1`` for direct uploads.
         :param storage_type: (optional) The storage provider type of the upload.
             Defaults to the ``STORAGE_PROVIDER`` specified in the application's
             configuration.
@@ -778,7 +781,12 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
                 upload_type = UploadType.DIRECT
 
         if chunk_count is None:
-            chunk_count = math.ceil(size / const.UPLOAD_CHUNK_SIZE) if size > 0 else 1
+            if upload_type == UploadType.CHUNKED:
+                chunk_count = (
+                    math.ceil(size / const.UPLOAD_CHUNK_SIZE) if size > 0 else 1
+                )
+            else:
+                chunk_count = 1
 
         upload = cls(
             record=record,
