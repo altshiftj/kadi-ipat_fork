@@ -92,7 +92,7 @@ module.exports = {
         test: /KaTeX_.*\.(ttf|woff2?)$/,
         type: 'asset/resource',
         generator: {
-          filename: 'fonts/[name]-v0.16.9[ext]',
+          filename: 'fonts/[name]-v0.16.10[ext]',
         },
       },
     ],
