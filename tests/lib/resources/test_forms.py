@@ -49,33 +49,42 @@ def test_tags_field(data, is_valid, result, error):
 
 
 @pytest.mark.parametrize(
-    "data,is_valid,result",
+    "data,allow_none,is_valid,result",
     [
-        (None, True, []),
-        ({"test": "[]"}, True, []),
-        ({"test": '[{"foo": "bar"}]'}, False, []),
+        (None, False, True, []),
+        ({"test": "[]"}, False, True, []),
+        ({"test": '[{"foo": "bar"}]'}, False, False, []),
         (
             {"test": '[{"subject_type": "user", "subject_id": 1, "role": "role"}]'},
+            False,
             True,
             [{"subject_type": "user", "subject_id": 1, "role": "role"}],
         ),
         (
             {"test": '[{"subject_type": "user", "subject_id": 1, "role": null}]'},
             True,
+            True,
             [{"subject_type": "user", "subject_id": 1, "role": None}],
         ),
         (
+            {"test": '[{"subject_type": "user", "subject_id": 1, "role": null}]'},
+            False,
+            False,
+            [],
+        ),
+        (
             {"test": '[{"subject_type": "user", "subject_id": 1, "role": "test"}]'},
+            False,
             False,
             [],
         ),
     ],
 )
-def test_roles_field_submit(data, is_valid, result):
+def test_roles_field_submit(data, allow_none, is_valid, result):
     """Test if submitting the custom "RolesField" works correctly."""
 
     class _TestForm(KadiForm):
-        test = RolesField("Test", roles=[("role", "Title")])
+        test = RolesField("Test", roles=[("role", "Title")], allow_none=allow_none)
 
     form = _TestForm(formdata=MultiDict(data))
 

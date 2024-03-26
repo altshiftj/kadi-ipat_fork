@@ -90,16 +90,17 @@ class RolesField(JSONField):
 
     Uses :class:`.ResourceRoleDataSchema` for its validation.
 
-    :param roles: A list of roles, each item consisting of another list containing the
-        actual role value and title to be displayed, similar to the choices in select
-        fields.
+    :param roles: A list of roles, each item consisting of a tuple containing the actual
+        role value and title to be displayed, similar to the choices in select fields.
+    :param allow_none: (optional) Whether to allow ``None`` as a valid role value.
     """
 
-    def __init__(self, *args, roles, **kwargs):
+    def __init__(self, *args, roles, allow_none=False, **kwargs):
         kwargs["default"] = []
         super().__init__(*args, **kwargs)
 
         self.roles = roles
+        self.allow_none = allow_none
         self.initial = []
 
     def _value(self):
@@ -111,7 +112,9 @@ class RolesField(JSONField):
         if valuelist:
             try:
                 roles = [r for r, _ in self.roles]
-                schema = ResourceRoleDataSchema(roles, many=True)
+                schema = ResourceRoleDataSchema(
+                    roles, allow_none=self.allow_none, many=True
+                )
                 self.data = schema.load(self.data)
 
             except ValidationError as e:
@@ -122,6 +125,8 @@ class RolesField(JSONField):
         data = super().to_dict()
 
         data["roles"] = [(val, str(title)) for val, title in self.roles]
+        data["allow_none"] = self.allow_none
+
         return data
 
     def set_initial_data(

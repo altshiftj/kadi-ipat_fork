@@ -239,6 +239,7 @@ class UpdateRecordsRolesForm(KadiForm):
     roles = RolesField(
         _l("New permissions"),
         roles=[(r, r.capitalize()) for r, _ in Record.Meta.permissions["roles"]],
+        allow_none=True,
     )
 
     submit = SubmitField(_l("Apply permissions"))

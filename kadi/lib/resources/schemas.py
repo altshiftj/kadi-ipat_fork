@@ -202,6 +202,7 @@ class ResourceRoleDataSchema(KadiSchema):
     within templates.
 
     :param roles: A list of valid role values.
+    :param allow_none: (optional) Whether to allow ``None`` as a valid role value.
     """
 
     subject_type = fields.String(required=True, validate=OneOf(["user", "group"]))
@@ -212,16 +213,20 @@ class ResourceRoleDataSchema(KadiSchema):
 
     @validates("role")
     def _validate_role(self, value):
-        # Always accept None values.
         if value is None:
+            if not self.allow_none:
+                raise ValidationError("Field may not be null.")
+
             return
 
         if value not in self.roles:
             raise ValidationError(f"Must be one of: {', '.join(self.roles)}.")
 
-    def __init__(self, roles, **kwargs):
+    def __init__(self, roles, allow_none=False, **kwargs):
         super().__init__(**kwargs)
+
         self.roles = set(roles)
+        self.allow_none = allow_none
 
 
 def check_duplicate_identifier(model, identifier, exclude=None):

@@ -24,14 +24,14 @@
         <div class="card bg-light">
           <div class="card-body">
             <div class="form-check"
-                 v-for="export_type in [['json', 'JSON'], ['rdf', 'RDF (Turtle)'], ['pdf', 'PDF']]"
-                 :key="export_type[0]">
+                 v-for="exportMeta in [['json', 'JSON'], ['rdf', 'RDF (Turtle)'], ['pdf', 'PDF']]"
+                 :key="exportMeta[0]">
               <input type="checkbox"
                      class="form-check-input"
-                     :id="`export-type-${export_type[0]}-${suffix}`"
-                     v-model="filter.crateExportData[export_type[0]]">
-              <label class="form-check-label" :for="`export-type-${export_type[0]}-${suffix}`">
-                {{ export_type[1] }}
+                     :id="`export-type-${exportMeta[0]}-${suffix}`"
+                     v-model="filter.crateExportData[exportMeta[0]]">
+              <label class="form-check-label" :for="`export-type-${exportMeta[0]}-${suffix}`">
+                {{ exportMeta[1] }}
               </label>
             </div>
           </div>

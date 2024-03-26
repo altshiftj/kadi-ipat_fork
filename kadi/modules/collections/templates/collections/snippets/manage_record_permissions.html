@@ -17,7 +17,6 @@
 
   <roles-field users-endpoint="{{ url_for('api.select_users', exclude=current_user.id) }}"
                groups-endpoint="{{ url_for('api.select_groups') }}"
-               :show-empty-role="true"
                :field="{{ records_form.roles }}">
     <popover-toggle toggle-class="btn btn-sm btn-light text-muted">
       <template #toggle>

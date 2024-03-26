@@ -32,8 +32,8 @@
                   <span class="input-group-text">{{ $t('Type') }}</span>
                 </div>
                 <select class="custom-select" v-model="role.subject_type" @change="role.subject = null">
-                  <option v-for="subjectType in subjectTypes" :key="subjectType[0]" :value="subjectType[0]">
-                    {{ subjectType[1] }}
+                  <option v-for="subjectMeta in subjectTypes" :key="subjectMeta[0]" :value="subjectMeta[0]">
+                    {{ subjectMeta[1] }}
                   </option>
                 </select>
               </div>
@@ -59,9 +59,9 @@
                   <span class="input-group-text">{{ $t('Role') }}</span>
                 </div>
                 <select class="custom-select" v-model="role.role">
-                  <option value="" v-if="showEmptyRole"></option>
-                  <option v-for="role_name in field.roles" :key="role_name[0]" :value="role_name[0]">
-                    {{ role_name[1] }}
+                  <option value="" v-if="field.allow_none"></option>
+                  <option v-for="roleMeta in field.roles" :key="roleMeta[0]" :value="roleMeta[0]">
+                    {{ roleMeta[1] }}
                   </option>
                 </select>
               </div>
@@ -105,10 +105,6 @@ export default {
     groupsEndpoint: {
       type: String,
       default: null,
-    },
-    showEmptyRole: {
-      type: Boolean,
-      default: false,
     },
   },
   computed: {
