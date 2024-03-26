@@ -11,6 +11,8 @@
 * Added functionality to edit the linked record of existing record links via
   the GUI and API.
 * Added the persistent IDs of record links to the record revisions.
+* Added an IRI validation for string values within the generic record metadata,
+  which is also taken into account when exporting a record as RDF.
 
 **Changes**
 

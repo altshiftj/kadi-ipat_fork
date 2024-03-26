@@ -539,11 +539,8 @@ class RecordRDFGraph(RDFGraph):
 
             # None values are currently ignored.
             elif extra["value"] is not None:
-                # By default, we use the type mapping of RDFLib.
-                datatype = None
-
-                if extra["type"] == "date":
-                    datatype = XSD.dateTime
+                # Aside from dates, we use the default type mapping of RDFLib.
+                datatype = XSD.dateTime if extra["type"] == "date" else None
 
                 # Numeric values use a blank node to also include their unit, if
                 # applicable.
@@ -562,7 +559,10 @@ class RecordRDFGraph(RDFGraph):
                     if extra["unit"] is not None:
                         self.add((extra_value, SDO.unitText, Literal(extra["unit"])))
                 else:
-                    extra_value = Literal(extra["value"], datatype=datatype)
+                    if extra.get("validation", {}).get("iri", False):
+                        extra_value = URIRef(extra["value"])
+                    else:
+                        extra_value = Literal(extra["value"], datatype=datatype)
 
                 if list_collection is None:
                     self.add((extras_node, extra_ref, extra_value))

@@ -146,7 +146,7 @@ def test_extras_jsonb(dummy_record):
             None,
             False,
         ),
-        # Dict value with nested string.
+        # Dict value with a nested string.
         (
             {
                 "type": "dict",
@@ -156,7 +156,7 @@ def test_extras_jsonb(dummy_record):
             None,
             False,
         ),
-        # List value with nested string.
+        # List value with a nested string.
         (
             {
                 "type": "list",
@@ -234,6 +234,75 @@ def test_extras_jsonb(dummy_record):
             None,
             True,
         ),
+        # IRI validation that can be omitted.
+        (
+            {
+                "type": "str",
+                "key": "test",
+                "value": None,
+                "validation": {"iri": False},
+            },
+            {"type": "str", "key": "test", "value": None},
+            False,
+        ),
+        # IRI validation.
+        (
+            {
+                "type": "str",
+                "key": "test",
+                "value": "test",
+                "validation": {"iri": True},
+            },
+            None,
+            False,
+        ),
+        # Range validation that can be omitted.
+        (
+            {
+                "type": "int",
+                "key": "test",
+                "value": None,
+                "validation": {"range": {"max": None}},
+            },
+            {"type": "int", "key": "test", "value": None, "unit": None},
+            False,
+        ),
+        # Range validation without a value and without a max range.
+        (
+            {"type": "int", "key": "test", "validation": {"range": {"min": 1}}},
+            {
+                "type": "int",
+                "key": "test",
+                "value": None,
+                "unit": None,
+                "validation": {"range": {"min": 1, "max": None}},
+            },
+            False,
+        ),
+        # Range validation with a min int value.
+        (
+            {
+                "type": "int",
+                "key": "test",
+                "value": 1,
+                "unit": None,
+                "validation": {"range": {"min": 1, "max": None}},
+            },
+            None,
+            False,
+        ),
+        # Range validation with a min and max (as int) float value.
+        (
+            {
+                "type": "float",
+                "key": "test",
+                "value": 2.0,
+                "unit": None,
+                "validation": {"required": True, "range": {"min": 1.0, "max": 3}},
+            },
+            None,
+            False,
+        ),
         # Options validation that can be omitted.
         (
             {
@@ -291,49 +360,13 @@ def test_extras_jsonb(dummy_record):
             None,
             False,
         ),
-        # Range validation that can be omitted.
+        # Combination of iri and options validation.
         (
             {
-                "type": "int",
+                "type": "str",
                 "key": "test",
-                "value": None,
-                "validation": {"range": {"max": None}},
-            },
-            {"type": "int", "key": "test", "value": None, "unit": None},
-            False,
-        ),
-        # Range validation without a value and without a max range.
-        (
-            {"type": "int", "key": "test", "validation": {"range": {"min": 1}}},
-            {
-                "type": "int",
-                "key": "test",
-                "value": None,
-                "unit": None,
-                "validation": {"range": {"min": 1, "max": None}},
-            },
-            False,
-        ),
-        # Range validation with a min int value.
-        (
-            {
-                "type": "int",
-                "key": "test",
-                "value": 1,
-                "unit": None,
-                "validation": {"range": {"min": 1, "max": None}},
-            },
-            None,
-            False,
-        ),
-        # Range validation with a min and max (as int) float value.
-        (
-            {
-                "type": "float",
-                "key": "test",
-                "value": 2.0,
-                "unit": None,
-                "validation": {"required": True, "range": {"min": 1.0, "max": 3}},
+                "value": "test",
+                "validation": {"iri": True, "options": ["test"]},
             },
             None,
             False,
@@ -438,24 +471,24 @@ def test_extra_schema_success(data, extra, is_template):
         {"type": "str", "key": "test", "validation": None},
         # Validation for a nested type.
         {"type": "dict", "key": "test", "validation": {"required": True}},
-        # Required validation with missing value.
+        # Required validation with a missing value.
         {"type": "str", "key": "test", "validation": {"required": True}},
-        # Required validation with missing value in a nested context.
+        # Required validation with a missing value in a nested context.
         {
             "type": "dict",
             "key": "test",
             "value": [{"type": "str", "key": "test", "validation": {"required": True}}],
         },
-        # Options validation with invalid options.
-        {"type": "str", "key": "test", "validation": {"options": [None]}},
-        # Options validation for a bool type.
-        {"type": "bool", "key": "test", "validation": {"options": [True]}},
-        # Options validation with an invalid value.
+        # IRI validation with an invalid type.
+        {"type": "int", "key": "test", "value": "test", "validation": {"iri": True}},
+        # IRI validation with an invalid value.
+        {"type": "str", "key": "test", "value": "<", "validation": {"iri": True}},
+        # Range validation with an invalid type.
         {
             "type": "str",
             "key": "test",
             "value": "test",
-            "validation": {"options": ["test2"]},
+            "validation": {"range": {"min": 0}},
         },
         # Range validation with an invalid range.
         {
@@ -484,6 +517,19 @@ def test_extra_schema_success(data, extra, is_template):
         },
         # Range validation with a min value larger than the max one.
         {"type": "int", "key": "test", "validation": {"range": {"min": 2, "max": 1}}},
+        # Options validation with an invalid type.
+        {"type": "bool", "key": "test", "validation": {"options": [True]}},
+        # Options validation with invalid options.
+        {"type": "str", "key": "test", "validation": {"options": [1]}},
+        # Options validation with invalid options.
+        {"type": "str", "key": "test", "validation": {"iri": True, "options": ["<"]}},
+        # Options validation with an invalid value.
+        {
+            "type": "str",
+            "key": "test",
+            "value": "test",
+            "validation": {"options": ["test2"]},
+        },
     ],
 )
 def test_extra_schema_error(data):

@@ -127,6 +127,15 @@ def _extras_to_json_schema(extras):
                     type_list = extras_schema[extra_key]["type"]
                     extras_schema[extra_key]["type"] = type_list[0]
 
+                if "range" in extra["validation"]:
+                    value_range = extra["validation"]["range"]
+
+                    if value_range["min"] is not None:
+                        extras_schema[extra_key]["minimum"] = value_range["min"]
+
+                    if value_range["max"] is not None:
+                        extras_schema[extra_key]["maximum"] = value_range["max"]
+
                 if "options" in extra["validation"]:
                     # Make sure we work on a copy of the options list.
                     options = list(extra["validation"]["options"])
@@ -137,15 +146,6 @@ def _extras_to_json_schema(extras):
                         options.append(None)
 
                     extras_schema[extra_key]["enum"] = options
-
-                if "range" in extra["validation"]:
-                    value_range = extra["validation"]["range"]
-
-                    if value_range["min"] is not None:
-                        extras_schema[extra_key]["minimum"] = value_range["min"]
-
-                    if value_range["max"] is not None:
-                        extras_schema[extra_key]["maximum"] = value_range["max"]
 
     return extras_schema
 

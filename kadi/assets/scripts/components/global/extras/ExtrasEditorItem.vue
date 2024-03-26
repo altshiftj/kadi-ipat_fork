@@ -391,15 +391,24 @@ export default {
       return `value-input-${this.extra.id}`;
     },
     valueTooltip() {
+      const validation = this.extra.validation.value;
+
+      if (!validation) {
+        return '';
+      }
+
+      if (validation.iri) {
+        return $t('Must be a valid IRI.');
+      }
+
       if (this.hasRange) {
         const ranges = [];
-        const range = this.extra.validation.value.range;
 
-        if (range.min !== null) {
-          ranges.push(`\u2265 ${kadi.utils.toExponentional(range.min)}`);
+        if (validation.range.min !== null) {
+          ranges.push(`\u2265 ${kadi.utils.toExponentional(validation.range.min)}`);
         }
-        if (range.max !== null) {
-          ranges.push(`\u2264 ${kadi.utils.toExponentional(range.max)}`);
+        if (validation.range.max !== null) {
+          ranges.push(`\u2264 ${kadi.utils.toExponentional(validation.range.max)}`);
         }
 
         return ranges.join(', ');
@@ -435,13 +444,13 @@ export default {
       const validation = this.extra.validation.value;
       return validation && validation.required;
     },
-    hasOptions() {
-      const validation = this.extra.validation.value;
-      return validation && validation.options && validation.options.length > 0;
-    },
     hasRange() {
       const validation = this.extra.validation.value;
       return validation && validation.range && (validation.range.min !== null || validation.range.max !== null);
+    },
+    hasOptions() {
+      const validation = this.extra.validation.value;
+      return validation && validation.options && validation.options.length > 0;
     },
     hasTemplateSelection() {
       return this.templateEndpoint && this.isNestedType;

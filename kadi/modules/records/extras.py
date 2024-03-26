@@ -30,12 +30,14 @@ from kadi.ext.db import db
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.conversion import strip
+from kadi.lib.exceptions import KadiValidationError
 from kadi.lib.format import pretty_type_name
 from kadi.lib.forms import JSONField
 from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
-from kadi.lib.schemas import validate_iri
+from kadi.lib.schemas import validate_iri as validate_iri_schema
 from kadi.lib.utils import is_special_float
+from kadi.lib.validation import validate_iri
 
 
 def is_nested_type(value_type):
@@ -138,15 +140,18 @@ def _validate_extra_value(value, value_type):
     elif type_name == value_type:
         return value
 
-    raise ValueError(_("Not a valid %(type)s.", type=pretty_type_name(value_type)))
+    raise KadiValidationError(
+        _("Not a valid %(type)s.", type=pretty_type_name(value_type))
+    )
 
 
 # Titles for all validation schema fields, translated in case the schema is used in the
 # context of the corresponding form field.
 VALIDATION_SCHEMA_FIELD_NAMES = {
     "required": _l("Required"),
-    "options": _l("Options"),
     "range": _l("Range"),
+    "options": _l("Options"),
+    "iri": "IRI",
 }
 
 
@@ -163,9 +168,11 @@ class _ValidationSchema(KadiSchema):
 
     required = fields.Boolean()
 
+    range = fields.Nested(_RangeSchema)
+
     options = fields.List(fields.Raw)
 
-    range = fields.Nested(_RangeSchema)
+    iri = fields.Boolean()
 
     def __init__(self, value_type, **kwargs):
         super().__init__(**kwargs)
@@ -177,9 +184,7 @@ class _ValidationSchema(KadiSchema):
         flattened_messages = []
 
         for field_name, error_data in errors.items():
-            field_name = VALIDATION_SCHEMA_FIELD_NAMES.get(
-                field_name, field_name.capitalize()
-            )
+            field_name = VALIDATION_SCHEMA_FIELD_NAMES.get(field_name, field_name)
 
             if isinstance(error_data, dict):
                 for messages in error_data.values():
@@ -206,9 +211,6 @@ class _ValidationSchema(KadiSchema):
         if "required" in data and data["required"] is False:
             del data["required"]
 
-        if "options" in data and not data["options"]:
-            del data["options"]
-
         if (
             "range" in data
             and data["range"].get("min") is None
@@ -216,27 +218,16 @@ class _ValidationSchema(KadiSchema):
         ):
             del data["range"]
 
+        if "options" in data and not data["options"]:
+            del data["options"]
+
+        if "iri" in data and data["iri"] is False:
+            del data["iri"]
+
         return data
 
     @validates_schema(skip_on_field_errors=False)
     def _validates_schema(self, data, **kwargs):
-        if "options" in data:
-            self._check_type_compatibility("options", ["str", "int", "float"])
-
-            options = []
-
-            for option in data["options"]:
-                try:
-                    _option = _validate_extra_value(option, self.value_type)
-
-                    if _option not in options:
-                        options.append(_option)
-
-                except ValueError as e:
-                    raise ValidationError(str(e)) from e
-
-            data["options"] = options
-
         if "range" in data:
             self._check_type_compatibility("range", ["int", "float"])
 
@@ -246,8 +237,8 @@ class _ValidationSchema(KadiSchema):
                         data["range"][key] = _validate_extra_value(
                             value, self.value_type
                         )
-                    except ValueError as e:
-                        raise ValidationError(str(e)) from e
+                    except KadiValidationError as e:
+                        raise ValidationError(str(e), "range") from e
 
             min_value = data["range"]["min"]
             max_value = data["range"]["max"]
@@ -260,6 +251,29 @@ class _ValidationSchema(KadiSchema):
                 raise ValidationError(
                     _("Minimum value cannot be greater than maximum value."), "range"
                 )
+
+        if "options" in data:
+            self._check_type_compatibility("options", ["str", "int", "float"])
+
+            options = []
+
+            for option in data["options"]:
+                try:
+                    _option = _validate_extra_value(option, self.value_type)
+
+                    if data.get("iri", False):
+                        validate_iri(_option)
+
+                    if _option not in options:
+                        options.append(_option)
+
+                except KadiValidationError as e:
+                    raise ValidationError(str(e), "options") from e
+
+            data["options"] = options
+
+        if "iri" in data:
+            self._check_type_compatibility("iri", ["str"])
 
 
 class ExtraSchema(KadiSchema):
@@ -282,7 +296,7 @@ class ExtraSchema(KadiSchema):
 
     description = CustomString(filter=strip)
 
-    term = CustomString(filter=strip, validate=validate_iri)
+    term = CustomString(filter=strip, validate=validate_iri_schema)
 
     validation = fields.Dict()
 
@@ -316,20 +330,7 @@ class ExtraSchema(KadiSchema):
         if validation.get("required", False) and not self.is_template and value is None:
             add_validation_error(_("Value is required."))
 
-        # Handle the "options" validation for values that are not "None".
-        if (
-            "options" in validation
-            and value is not None
-            and value not in validation["options"]
-        ):
-            add_validation_error(
-                _(
-                    "Must be one of: %(options)s.",
-                    options=", ".join(str(v) for v in validation["options"]),
-                ),
-            )
-
-        # Handle the "range" validation for values that are not "None".
+        # Handle the "range" validation.
         if "range" in validation and value is not None:
             min_value = validation["range"]["min"]
 
@@ -344,6 +345,26 @@ class ExtraSchema(KadiSchema):
                 add_validation_error(
                     _("Must be equal to or smaller than %(max)s.", max=max_value),
                 )
+
+        # Handle the "options" validation.
+        if (
+            "options" in validation
+            and value is not None
+            and value not in validation["options"]
+        ):
+            add_validation_error(
+                _(
+                    "Must be one of: %(options)s.",
+                    options=", ".join(str(v) for v in validation["options"]),
+                ),
+            )
+
+        # Handle the "iri" validation.
+        if validation.get("iri", False) and value is not None:
+            try:
+                validate_iri(value)
+            except KadiValidationError as e:
+                add_validation_error(str(e))
 
     @post_load
     def _post_load(self, data, **kwargs):
@@ -414,7 +435,7 @@ class ExtraSchema(KadiSchema):
                             extra["value"] = _validate_extra_value(
                                 extra["value"], value_type
                             )
-                        except ValueError as e:
+                        except KadiValidationError as e:
                             add_validation_error("value", str(e))
 
                     if "validation" in extra:

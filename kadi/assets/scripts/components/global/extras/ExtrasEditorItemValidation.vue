@@ -23,6 +23,31 @@
           <input type="checkbox" class="align-middle" v-model="required">
         </div>
       </div>
+      <div class="form-row align-items-center my-2" v-if="isNumericType">
+        <div class="col-md-2 text-muted">
+          <small>{{ $t('Range') }}</small>
+        </div>
+        <div class="col-md-10">
+          <div class="d-flex justify-content-between">
+            <div class="input-group input-group-sm mr-1">
+              <div class="input-group-prepend">
+                <span class="input-group-text">&ge;</span>
+              </div>
+              <input class="form-control"
+                     :value="kadi.utils.toExponentional(range.min)"
+                     @change="changeRange('min', $event.target.value)">
+            </div>
+            <div class="input-group input-group-sm ml-1">
+              <div class="input-group-prepend">
+                <span class="input-group-text">&le;</span>
+              </div>
+              <input class="form-control"
+                     :value="kadi.utils.toExponentional(range.max)"
+                     @change="changeRange('max', $event.target.value)">
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="form-row align-items-center my-2" v-if="['str', 'int', 'float'].includes(type)">
         <div class="col-md-2 text-muted">
           <small>{{ $t('Options') }}</small>
@@ -57,31 +82,16 @@
               </div>
             </div>
           </vue-draggable>
+          <small class="form-text text-muted">{{ $t('Possible values of this metadatum.') }}</small>
         </div>
       </div>
-      <div class="form-row align-items-center my-2" v-if="isNumericType">
+      <div class="form-row align-items-center my-2" v-if="type === 'str'">
         <div class="col-md-2 text-muted">
-          <small>{{ $t('Range') }}</small>
+          <small>IRI</small>
         </div>
         <div class="col-md-10">
-          <div class="d-flex justify-content-between">
-            <div class="input-group input-group-sm mr-1">
-              <div class="input-group-prepend">
-                <span class="input-group-text">&ge;</span>
-              </div>
-              <input class="form-control"
-                     :value="kadi.utils.toExponentional(range.min)"
-                     @change="changeRange('min', $event.target.value)">
-            </div>
-            <div class="input-group input-group-sm ml-1">
-              <div class="input-group-prepend">
-                <span class="input-group-text">&le;</span>
-              </div>
-              <input class="form-control"
-                     :value="kadi.utils.toExponentional(range.max)"
-                     @change="changeRange('max', $event.target.value)">
-            </div>
-          </div>
+          <input type="checkbox" class="align-middle" v-model="iri">
+          <small class="form-text text-muted">{{ $t('Whether the value of this metadatum represents an IRI.') }}</small>
         </div>
       </div>
     </div>
@@ -99,11 +109,12 @@ export default {
     return {
       initialized: false,
       required: false,
-      options: [],
+      iri: false,
       range: {
         min: null,
         max: null,
       },
+      options: [],
     };
   },
   props: {
@@ -133,6 +144,9 @@ export default {
     required() {
       this.updateValidation();
     },
+    iri() {
+      this.updateValidation();
+    },
   },
   methods: {
     updateValidation() {
@@ -149,6 +163,10 @@ export default {
         required: this.required,
       };
 
+      if (this.isNumericType) {
+        validation.range = {min: this.range.min, max: this.range.max};
+      }
+
       if (['str', 'int', 'float'].includes(this.type)) {
         validation.options = [];
 
@@ -159,11 +177,23 @@ export default {
         }
       }
 
-      if (this.isNumericType) {
-        validation.range = {min: this.range.min, max: this.range.max};
+      if (this.type === 'str') {
+        validation.iri = this.iri;
       }
 
       this.$emit('validate', validation);
+    },
+    changeRange(prop, value, updateValidation = true) {
+      const prevValue = this.range[prop];
+      // See comment in 'changeOption'.
+      this.range[prop] = value;
+
+      const newValue = this.convertValue(value);
+      this.range[prop] = newValue;
+
+      if (updateValidation && prevValue !== newValue) {
+        this.updateValidation();
+      }
     },
     getOptionValue(option) {
       if (this.isNumericType) {
@@ -208,18 +238,6 @@ export default {
         this.updateValidation();
       }
     },
-    changeRange(prop, value, updateValidation = true) {
-      const prevValue = this.range[prop];
-      // See comment in 'changeOption'.
-      this.range[prop] = value;
-
-      const newValue = this.convertValue(value);
-      this.range[prop] = newValue;
-
-      if (updateValidation && prevValue !== newValue) {
-        this.updateValidation();
-      }
-    },
     endDrag(e) {
       if (e.oldIndex !== e.newIndex) {
         this.updateValidation();
@@ -233,6 +251,15 @@ export default {
     // functionality.
     if (this.initialValidation) {
       this.required = this.initialValidation.required || false;
+      this.iri = this.initialValidation.iri || false;
+
+      const range = this.initialValidation.range;
+
+      if (range) {
+        for (const prop of ['min', 'max']) {
+          this.range[prop] = range[prop];
+        }
+      }
 
       const options = this.initialValidation.options;
 
@@ -241,14 +268,6 @@ export default {
 
         for (const option of this.initialValidation.options) {
           this.addOption(option);
-        }
-      }
-
-      const range = this.initialValidation.range;
-
-      if (range) {
-        for (const prop of ['min', 'max']) {
-          this.range[prop] = range[prop];
         }
       }
     }

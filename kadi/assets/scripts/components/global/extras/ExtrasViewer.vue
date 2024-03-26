@@ -75,8 +75,17 @@
                 <em>null</em>
               </span>
               <span v-else>
-                <span v-if="extra.type !== 'date'">{{ getExtraValue(extra) }}</span>
-                <local-timestamp :timestamp="extra.value" v-else></local-timestamp>
+                <local-timestamp :timestamp="extra.value" v-if="extra.type === 'date'"></local-timestamp>
+                <a class="text-primary"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   :href="extra.value"
+                   v-else-if="extra.validation && extra.validation.iri && kadi.utils.isHttpUrl(extra.value)"
+                   v-trim-ws>
+                  <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>
+                  <span>{{ extra.value }}</span>
+                </a>
+                <span v-else>{{ getExtraValue(extra) }}</span>
               </span>
               <span class="text-muted">{{ extra.unit }}</span>
             </div>
@@ -200,8 +209,9 @@ export default {
       hideNullValues_: this.hideNullValues,
       validationKeys: {
         required: $t('Required'),
-        options: $t('Options'),
         range: $t('Range'),
+        options: $t('Options'),
+        iri: 'IRI',
       },
     };
   },
@@ -287,8 +297,21 @@ export default {
       return extra.value;
     },
     getValidationValue(extra, key, value) {
-      if (key === 'required') {
+      if (['required', 'iri'].includes(key)) {
         return $t('Yes');
+      }
+
+      if (key === 'range') {
+        const ranges = [];
+
+        if (value.min !== null) {
+          ranges.push(`\u2265 ${kadi.utils.toExponentional(value.min)}`);
+        }
+        if (value.max !== null) {
+          ranges.push(`\u2264 ${kadi.utils.toExponentional(value.max)}`);
+        }
+
+        return ranges.join(', ');
       }
 
       if (key === 'options') {
@@ -303,19 +326,6 @@ export default {
         }
 
         return options.join(', ');
-      }
-
-      if (key === 'range') {
-        const ranges = [];
-
-        if (value.min !== null) {
-          ranges.push(`\u2265 ${kadi.utils.toExponentional(value.min)}`);
-        }
-        if (value.max !== null) {
-          ranges.push(`\u2264 ${kadi.utils.toExponentional(value.max)}`);
-        }
-
-        return ranges.join(', ');
       }
 
       return value;
