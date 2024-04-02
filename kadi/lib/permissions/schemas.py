@@ -19,22 +19,6 @@ from kadi.lib.schemas import CustomString
 from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
 
-from .utils import get_action_description
-
-
-class PermissionSchema(KadiSchema):
-    """Schema to represent permissions.
-
-    See :class:`.Permission`.
-    """
-
-    action = fields.String(dump_only=True)
-
-    description = fields.Method("_generate_description")
-
-    def _generate_description(self, obj):
-        return get_action_description(obj.action, obj.object)
-
 
 class RoleSchema(KadiSchema):
     """Schema to represent roles.
@@ -43,8 +27,6 @@ class RoleSchema(KadiSchema):
     """
 
     name = CustomString(required=True, filter=[lower, strip])
-
-    permissions = fields.Nested(PermissionSchema, many=True, dump_only=True)
 
 
 class RoleRuleSchema(KadiSchema):
@@ -59,7 +41,7 @@ class RoleRuleSchema(KadiSchema):
 
     condition = fields.Raw(dump_only=True)
 
-    role = fields.Nested(RoleSchema, exclude=["permissions"], dump_only=True)
+    role = fields.Nested(RoleSchema, dump_only=True)
 
     created_at = fields.DateTime(dump_only=True)
 

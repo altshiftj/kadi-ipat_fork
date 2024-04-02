@@ -13,7 +13,6 @@
 # limitations under the License.
 import os
 from contextlib import contextmanager
-from contextlib import redirect_stderr
 from functools import partial
 
 import pytest
@@ -27,7 +26,8 @@ import kadi.lib.constants as const
 from kadi.app import create_app
 from kadi.ext.db import db as database
 from kadi.ext.elasticsearch import Elasticsearch
-from kadi.lib.permissions.utils import initialize_system_role
+from kadi.lib.permissions.utils import initialize_system_roles
+from kadi.lib.utils import suppress_stderr
 from kadi.lib.web import url_for
 
 
@@ -184,13 +184,10 @@ def _db(_app):
     migrations_path = _app.config["MIGRATIONS_PATH"]
 
     with _app.app_context():
-        with open(os.devnull, mode="w") as f:
-            with redirect_stderr(f):
-                upgrade(directory=migrations_path, revision="head")
+        with suppress_stderr():
+            upgrade(directory=migrations_path, revision="head")
 
-        for role_name in const.SYSTEM_ROLES:
-            initialize_system_role(role_name)
-
+        initialize_system_roles()
         database.session.commit()
 
     yield database
@@ -199,9 +196,8 @@ def _db(_app):
         # Close the session explicitly, otherwise the database can hang.
         database.session.close()
 
-        with open(os.devnull, mode="w") as f:
-            with redirect_stderr(f):
-                downgrade(directory=migrations_path, revision="base")
+        with suppress_stderr():
+            downgrade(directory=migrations_path, revision="base")
 
 
 @pytest.fixture(autouse=True)

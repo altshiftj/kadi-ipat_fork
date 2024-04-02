@@ -81,7 +81,7 @@ class AddMembersForm(KadiForm):
 
     roles = RolesField(
         _l("New members"),
-        roles=[(r, r.capitalize()) for r, _ in Group.Meta.permissions["roles"]],
+        roles=[(r, r.capitalize()) for r in Group.Meta.permissions["roles"]],
     )
 
     submit = SubmitField(_l("Add members"))
@@ -92,7 +92,7 @@ class AddRulesForm(KadiForm):
 
     role = SelectField(
         _l("Role"),
-        choices=[(r, r.capitalize()) for r, _ in Group.Meta.permissions["roles"]],
+        choices=[(r, r.capitalize()) for r in Group.Meta.permissions["roles"]],
     )
 
     identity_type = SelectField(_l("Account type"), choices=[])

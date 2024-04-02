@@ -89,30 +89,25 @@ class Record(
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""
 
         permissions = {
-            "actions": [
-                ("read", _l("View this record and its files.")),
-                ("link", _l("Manage links of this record with other resources.")),
-                ("update", _l("Edit this record and its files.")),
-                ("permissions", _l("Manage permissions of this record.")),
-                ("delete", _l("Delete this record.")),
-            ],
-            "roles": [
-                ("member", ["read"]),
-                ("collaborator", ["read", "link"]),
-                ("editor", ["read", "link", "update"]),
-                ("admin", ["read", "link", "update", "permissions", "delete"]),
-            ],
-            "global_actions": [
-                ("create", "Create records."),
-                ("read", "View any record and its files."),
-                ("link", "Manage links of any record with other resources."),
-                ("update", "Edit any record and its files."),
-                ("permissions", "Manage permissions of any record."),
-                ("delete", "Delete any record."),
-            ],
-            "default_permissions": {"read": {"visibility": RecordVisibility.PUBLIC}},
+            "actions": {
+                "create": "Create new records.",
+                "read": _l("View this record and its files."),
+                "link": _l("Manage links of this record with other resources."),
+                "update": _l("Edit this record and its files."),
+                "permissions": _l("Manage permissions of this record."),
+                "delete": _l("Delete this record."),
+            },
+            "roles": {
+                "member": ["read"],
+                "collaborator": ["read", "link"],
+                "editor": ["read", "link", "update"],
+                "admin": ["read", "link", "update", "permissions", "delete"],
+            },
+            "default_permissions": {
+                "read": {"visibility": RecordVisibility.PUBLIC},
+            },
         }
-        """Possible permissions and roles for records.
+        """Available actions, roles and default permissions for records.
 
         See :mod:`kadi.lib.permissions`.
         """

@@ -89,7 +89,7 @@ class BaseResourceRoleSchema(KadiSchema):
         be used when generating corresponding actions.
     """
 
-    role = fields.Nested("RoleSchema", exclude=["permissions"], required=True)
+    role = fields.Nested("RoleSchema", required=True)
 
     _actions = fields.Method("_generate_actions")
 

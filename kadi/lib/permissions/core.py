@@ -15,6 +15,7 @@ from flask import current_app
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.cache import memoize_request
 from kadi.lib.db import BaseTimestampMixin
@@ -25,46 +26,40 @@ from kadi.lib.utils import rgetattr
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
 
-from .models import Permission
 from .models import Role
 from .models import RoleRule
 from .models import RoleRuleType
 
 
-def _get_permissions(subject, action, object_name, check_groups=True):
+def _get_base_roles_query(subject, check_groups):
     from kadi.modules.groups.utils import get_user_groups
 
-    group_permissions_query = None
+    group_roles_query = None
 
     if isinstance(subject, User) and check_groups:
         group_ids_query = get_user_groups(subject).with_entities(Group.id)
-
-        # Role permissions of the user's groups.
-        group_permissions_query = (
-            Permission.query.join(Permission.roles)
-            .join(Role.groups)
-            .filter(
-                Permission.action == action,
-                Permission.object == object_name,
-                Group.id.in_(group_ids_query),
-            )
+        group_roles_query = Role.query.join(Role.groups).filter(
+            Group.id.in_(group_ids_query)
         )
 
-    # Role permissions of the subject.
-    permissions_query = (
-        Permission.query.join(Permission.roles)
-        .join(Role.users if isinstance(subject, User) else Role.groups)
-        .filter(
-            Permission.action == action,
-            Permission.object == object_name,
-            subject.__class__.id == subject.id,
-        )
-    )
+    roles_query = subject.roles
 
-    if group_permissions_query:
-        permissions_query = permissions_query.union(group_permissions_query)
+    if group_roles_query:
+        roles_query = roles_query.union(group_roles_query)
 
-    return permissions_query
+    return roles_query
+
+
+def _get_valid_system_roles(action, object_name):
+    valid_system_roles = []
+
+    for system_role_name, system_role_meta in const.SYSTEM_ROLES.items():
+        actions = system_role_meta.get(object_name, [])
+
+        if action in actions:
+            valid_system_roles.append(system_role_name)
+
+    return valid_system_roles
 
 
 @memoize_request
@@ -73,7 +68,7 @@ def has_permission(
 ):
     """Check if a user or group has permission to perform a specific action.
 
-    Checks all permissions grouped by the roles of the given subject.
+    Checks all permissions corresponding to the roles of the given subject.
 
     :param subject: The :class:`.User` or :class:`.Group`.
     :param action: The action to check for.
@@ -91,12 +86,17 @@ def has_permission(
     if model is None:
         return False
 
-    permissions_query = _get_permissions(
-        subject, action, object_name, check_groups=check_groups
+    base_roles_query = _get_base_roles_query(subject, check_groups)
+
+    # Check the system roles.
+    valid_system_roles = _get_valid_system_roles(action, object_name)
+    system_roles_query = base_roles_query.filter(
+        Role.name.in_(valid_system_roles),
+        Role.object.is_(None),
+        Role.object_id.is_(None),
     )
 
-    # Check for any global action.
-    if permissions_query.filter(Permission.object_id.is_(None)).first() is not None:
+    if system_roles_query.with_entities(Role.id).first() is not None:
         return True
 
     if object_id is None:
@@ -107,21 +107,30 @@ def has_permission(
     if object_instance is None:
         return False
 
-    # Check the default permissions.
+    permissions_meta = rgetattr(model, "Meta.permissions", {})
+
+    # Check the default permissions, if applicable.
     if check_defaults:
-        default_permissions = rgetattr(object_instance, "Meta.permissions", {}).get(
-            "default_permissions", {}
-        )
+        default_permissions = permissions_meta.get("default_permissions", {})
 
-        if action in default_permissions:
-            for attr, val in default_permissions[action].items():
-                if getattr(object_instance, attr, None) == val:
-                    return True
+        for attr, val in default_permissions.get(action, {}).items():
+            if getattr(object_instance, attr, None) == val:
+                return True
 
-    # Finally, check the regular permissions.
-    return (
-        permissions_query.filter(Permission.object_id == object_id).first() is not None
+    # Finally, check the regular roles.
+    valid_roles = []
+
+    for role_name, actions in permissions_meta.get("roles", {}).items():
+        if action in actions:
+            valid_roles.append(role_name)
+
+    regular_roles_query = base_roles_query.filter(
+        Role.name.in_(valid_roles),
+        Role.object == object_name,
+        Role.object_id == object_id,
     )
+
+    return regular_roles_query.with_entities(Role.id).first() is not None
 
 
 def get_permitted_objects(
@@ -129,7 +138,7 @@ def get_permitted_objects(
 ):
     """Get all objects a user or group has a specific permission for.
 
-    Checks all permissions grouped by the roles of the given subject.
+    Checks all permissions corresponding to the roles of the given subject.
 
     :param subject: The :class:`.User` or :class:`.Group`.
     :param action: The action to check for.
@@ -146,33 +155,45 @@ def get_permitted_objects(
     if model is None:
         return None
 
-    permissions_query = _get_permissions(
-        subject, action, object_name, check_groups=check_groups
+    base_roles_query = _get_base_roles_query(subject, check_groups)
+
+    # Check the system roles.
+    valid_system_roles = _get_valid_system_roles(action, object_name)
+    system_roles_query = base_roles_query.filter(
+        Role.name.in_(valid_system_roles),
+        Role.object.is_(None),
+        Role.object_id.is_(None),
     )
 
-    # Check for any global action.
-    if permissions_query.filter(Permission.object_id.is_(None)).first() is not None:
+    if system_roles_query.with_entities(Role.id).first() is not None:
         return model.query
 
+    permissions_meta = rgetattr(model, "Meta.permissions", {})
+
     # Get all objects for the regular permissions.
+    valid_roles = []
+
+    for role_name, actions in permissions_meta.get("roles", {}).items():
+        if action in actions:
+            valid_roles.append(role_name)
+
+    regular_roles_query = base_roles_query.filter(
+        Role.name.in_(valid_roles), Role.object == object_name
+    )
     objects_query = model.query.filter(
-        model.id.in_(permissions_query.with_entities(Permission.object_id))
+        model.id.in_(regular_roles_query.with_entities(Role.object_id))
     )
 
-    # Get all objects for the default permissions.
+    # Include all objects for the default permissions, if applicable.
     if check_defaults:
-        default_permissions = rgetattr(model, "Meta.permissions", {}).get(
-            "default_permissions", {}
-        )
+        default_permissions = permissions_meta.get("default_permissions", {})
+        filters = []
 
-        if action in default_permissions:
-            filters = []
+        for attr, val in default_permissions.get(action, {}).items():
+            filters.append(getattr(model, attr, None) == val)
 
-            for attr, val in default_permissions[action].items():
-                filters.append(getattr(model, attr, None) == val)
-
-            if filters:
-                return objects_query.union(model.query.filter(db.or_(*filters)))
+        if filters:
+            return objects_query.union(model.query.filter(db.or_(*filters)))
 
     return objects_query
 
@@ -310,74 +331,6 @@ def set_system_role(user, system_role):
         user.roles.append(new_role)
 
     return t.success
-
-
-def setup_permissions(object_name, object_id):
-    """Setup the default permissions of an object.
-
-    The default actions and roles have to be specified in a ``Meta.permissions``
-    attribute in each model.
-
-    **Example:**
-
-    .. code-block:: python3
-
-        class Foo:
-            class Meta:
-                permissions = {
-                    "actions": [
-                        ("read", "Read this object."),
-                        ("update", "Edit this object."),
-                    ],
-                    "roles": [("admin", ["read", "update"])],
-                }
-
-    :param object_name: The type of object the permissions refer to.
-    :param object_id: The ID of the object.
-    :raises ValueError: If no object with the given arguments exists.
-    """
-    model = get_class_by_tablename(object_name)
-
-    if model is None:
-        raise ValueError(f"Object type '{object_name}' does not exist.")
-
-    object_instance = model.query.get(object_id)
-
-    if object_instance is None:
-        raise ValueError(f"Object '{object_name}' with ID {object_id} does not exist.")
-
-    permissions = {}
-
-    for action, _ in model.Meta.permissions["actions"]:
-        permission = Permission.create(
-            action=action, object=object_name, object_id=object_id
-        )
-        permissions[action] = permission
-
-    for name, actions in model.Meta.permissions["roles"]:
-        role = Role.create(name=name, object=object_name, object_id=object_id)
-
-        for action in actions:
-            role.permissions.append(permissions[action])
-
-
-def delete_permissions(object_name, object_id):
-    """Delete all permissions of an object.
-
-    :param object_name: The type of object the permissions refer to.
-    :param object_id: The ID of the object.
-    """
-    roles = Role.query.filter(Role.object == object_name, Role.object_id == object_id)
-
-    for role in roles:
-        db.session.delete(role)
-
-    permissions = Permission.query.filter(
-        Permission.object == object_name, Permission.object_id == object_id
-    )
-
-    for permission in permissions:
-        db.session.delete(permission)
 
 
 def create_role_rule(

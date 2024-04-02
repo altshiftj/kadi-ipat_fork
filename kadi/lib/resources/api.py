@@ -348,9 +348,9 @@ def get_resource_group_roles(resource, page=1, per_page=10, filter_term="", user
     """Get the paginated group roles of a resource.
 
     This includes the special case of the given user not having read access to a group
-    (any more) but wanting to change/remove permissions of the group, if the permissions
-    of the user allow them to. Since such groups should still be listed, they are
-    included using a limited subset of group attributes.
+    (any more) but wanting to update permissions of the group, if the permissions of the
+    user allow them to. Since such groups should still be listed, they are included
+    using a limited subset of group attributes.
 
     :param resource: The resource to get the group roles of. An instance of
         :class:`.Record`, :class:`.Collection` or :class:`.Template`.

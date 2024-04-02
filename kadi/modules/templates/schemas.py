@@ -92,9 +92,7 @@ class RecordTemplateDataSchema(KadiSchema):
     )
 
     roles = fields.Nested(
-        ResourceRoleDataSchema(
-            [r for r, _ in Record.Meta.permissions["roles"]], many=True
-        ),
+        ResourceRoleDataSchema(list(Record.Meta.permissions["roles"]), many=True),
         load_default=lambda: [],
     )
 

@@ -83,7 +83,6 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
             "oauth2_server_clients",
             "oauth2_server_tokens",
             "oauth2_server_auth_codes",
-            "permissions",
             "roles",
         ]
         """See :class:`.BaseTimestampMixin`."""
@@ -257,13 +256,6 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
         lazy="dynamic",
         back_populates="user",
         cascade="all, delete-orphan",
-    )
-
-    permissions = db.relationship(
-        "Permission",
-        secondary="user_permission",
-        lazy="dynamic",
-        back_populates="users",
     )
 
     roles = db.relationship(
@@ -704,15 +696,4 @@ db.Table(
     "user_role",
     db.Column("user_id", db.Integer, db.ForeignKey("user.id"), primary_key=True),
     db.Column("role_id", db.Integer, db.ForeignKey("role.id"), primary_key=True),
-)
-
-
-# Auxiliary table for fine-grained user permissions. Currently still unused, as user
-# permissions are managed in bulk via roles.
-db.Table(
-    "user_permission",
-    db.Column("user_id", db.Integer, db.ForeignKey("user.id"), primary_key=True),
-    db.Column(
-        "permission_id", db.Integer, db.ForeignKey("permission.id"), primary_key=True
-    ),
 )

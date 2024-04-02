@@ -217,11 +217,7 @@ def _get_user_resources(resource_type, user_id, page, per_page, qparams):
 )
 @status(200, "Return a paginated array of records.")
 def get_user_records(id, page, per_page, qparams):
-    """Get created or shared records of the user specified by the given *id*.
-
-    Shared means that the user needs to have at least explicit read permission for a
-    record.
-    """
+    """Get created or shared records of the user specified by the given *id*."""
     return _get_user_resources("record", id, page, per_page, qparams)
 
 
@@ -241,11 +237,7 @@ def get_user_records(id, page, per_page, qparams):
 )
 @status(200, "Return a paginated array of collections.")
 def get_user_collections(id, page, per_page, qparams):
-    """Get created or shared collections of the user specified by the given *id*.
-
-    Shared means that the user needs to have at least explicit read permission for a
-    collection.
-    """
+    """Get created or shared collections of the user specified by the given *id*."""
     return _get_user_resources("collection", id, page, per_page, qparams)
 
 
@@ -265,10 +257,7 @@ def get_user_collections(id, page, per_page, qparams):
 )
 @status(200, "Return a paginated array of templates.")
 def get_user_templates(id, page, per_page, qparams):
-    """Get created or shared templates of the user specified by the given *id*.
-
-    Shared means that the user needs to have at least read permission for a template.
-    """
+    """Get created or shared templates of the user specified by the given *id*."""
     return _get_user_resources("template", id, page, per_page, qparams)
 
 
@@ -288,11 +277,7 @@ def get_user_templates(id, page, per_page, qparams):
 )
 @status(200, "Return a paginated array of groups.")
 def get_user_groups(id, page, per_page, qparams):
-    """Get created or common groups of the user specified by the given *id*.
-
-    Common means that both the current and the specified user need to be a member of a
-    group.
-    """
+    """Get created or common groups of the user specified by the given *id*."""
     user = User.query.get_or_404(id)
 
     if user.is_merged:

@@ -18,6 +18,8 @@ from flask import json
 
 from kadi.lib.plugins.core import run_hook
 
+from .models import License
+
 
 def get_builtin_licenses():
     """Get all built-in licenses.
@@ -32,6 +34,26 @@ def get_builtin_licenses():
         os.path.join(resources_path, "opendefinition.json"), encoding="utf-8"
     ) as f:
         return json.loads(f.read())
+
+
+def initialize_builtin_licenses():
+    """Initialize all built-in licenses.
+
+    Will create database objects of the licenses returned by
+    :func:`get_builtin_licenses`.
+
+    :return: ``True`` if at least one license was created, ``False`` otherwise.
+    """
+    license_created = False
+
+    for name, license_meta in get_builtin_licenses().items():
+        if License.query.filter_by(name=name).first() is None:
+            License.create(
+                name=name, title=license_meta["title"], url=license_meta["url"]
+            )
+            license_created = True
+
+    return license_created
 
 
 def get_plugin_licenses():

@@ -350,7 +350,7 @@ class NewRecordForm(BaseRecordForm):
 
     roles = RolesField(
         _l("Permissions"),
-        roles=[(r, r.capitalize()) for r, _ in Record.Meta.permissions["roles"]],
+        roles=[(r, r.capitalize()) for r in Record.Meta.permissions["roles"]],
         description=_l("Directly add user or group roles to this record."),
     )
 
@@ -557,7 +557,7 @@ class AddRolesForm(KadiForm):
 
     roles = RolesField(
         _l("New permissions"),
-        roles=[(r, r.capitalize()) for r, _ in Record.Meta.permissions["roles"]],
+        roles=[(r, r.capitalize()) for r in Record.Meta.permissions["roles"]],
     )
 
     submit = SubmitField(_l("Add permissions"))

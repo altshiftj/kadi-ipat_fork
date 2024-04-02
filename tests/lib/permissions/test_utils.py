@@ -11,17 +11,19 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import pytest
+
 import kadi.lib.constants as const
 from kadi.lib.permissions.core import add_role
-from kadi.lib.permissions.models import Permission
 from kadi.lib.permissions.models import Role
 from kadi.lib.permissions.models import RoleRule
 from kadi.lib.permissions.models import RoleRuleType
 from kadi.lib.permissions.utils import create_username_role_rule
+from kadi.lib.permissions.utils import delete_roles
 from kadi.lib.permissions.utils import get_group_roles
 from kadi.lib.permissions.utils import get_role_rules
 from kadi.lib.permissions.utils import get_user_roles
-from kadi.lib.permissions.utils import initialize_system_role
+from kadi.lib.permissions.utils import initialize_system_roles
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
@@ -49,22 +51,29 @@ def test_permission_required(client, dummy_record, new_user, user_session):
         check_view_response(response, status_code=404)
 
 
-def test_initialize_system_role(new_user):
-    """Test if system roles are initialized correctly."""
-    for role_name in const.SYSTEM_ROLES:
-        # The system roles should already be initialized via the database fixtures.
-        assert not initialize_system_role(role_name)
+@pytest.mark.parametrize(
+    "resource_fixture",
+    ["dummy_record", "dummy_collection", "dummy_group", "dummy_template"],
+)
+def test_initialize_roles(resource_fixture, get_fixture):
+    """Test if the roles of created resources are initialized correctly."""
+    resource = get_fixture(resource_fixture)
 
-    for name, permissions in const.SYSTEM_ROLES.items():
-        role = Role.query.filter_by(name=name, object=None, object_id=None).one()
+    model = resource.__class__
+    object_name = model.__tablename__
 
-        for object_name, actions in permissions.items():
-            for action in actions:
-                permission = Permission.query.filter_by(
-                    action=action, object=object_name, object_id=None
-                ).one()
+    for role_name in model.Meta.permissions["roles"]:
+        assert Role.query.filter_by(
+            name=role_name, object=object_name, object_id=resource.id
+        ).one()
 
-                assert permission in role.permissions
+
+def test_delete_roles(db, dummy_record):
+    """Test if roles are deleted correctly."""
+    delete_roles("record", dummy_record.id)
+    db.session.commit()
+
+    assert not Role.query.filter_by(object="record", object_id=dummy_record.id).all()
 
 
 def test_get_user_roles(dummy_record, dummy_user):
@@ -98,6 +107,16 @@ def test_get_group_roles(dummy_group, dummy_record):
 
     assert group_role[0] == dummy_group
     assert group_role[1].object_id == dummy_record.id
+
+
+def test_initialize_system_roles(new_user):
+    """Test if system roles are initialized correctly."""
+
+    # The system roles should already be initialized via the database fixtures.
+    for role_name in const.SYSTEM_ROLES:
+        assert Role.query.filter_by(name=role_name, object=None, object_id=None).one()
+
+    assert not initialize_system_roles()
 
 
 def test_create_username_role_rule(db, dummy_record):

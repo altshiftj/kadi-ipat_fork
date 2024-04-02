@@ -50,34 +50,30 @@ class Group(
         search_mapping = "kadi.modules.groups.mappings.GroupMapping"
         """See :class:`.SearchableMixin`."""
 
-        timestamp_exclude = ["permissions", "roles"]
+        timestamp_exclude = ["roles"]
         """See :class:`.BaseTimestampMixin`."""
 
         revision = ["identifier", "title", "description", "visibility", "state"]
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""
 
         permissions = {
-            "actions": [
-                ("read", _l("View this group.")),
-                ("update", _l("Edit this group.")),
-                ("members", _l("Manage members of this group.")),
-                ("delete", _l("Delete this group.")),
-            ],
-            "roles": [
-                ("member", ["read"]),
-                ("editor", ["read", "update"]),
-                ("admin", ["read", "update", "members", "delete"]),
-            ],
-            "global_actions": [
-                ("create", "Create groups."),
-                ("read", "View any group."),
-                ("update", "Edit any group."),
-                ("members", "Manage members of any group."),
-                ("delete", "Delete any group."),
-            ],
-            "default_permissions": {"read": {"visibility": GroupVisibility.PUBLIC}},
+            "actions": {
+                "create": "Create new groups.",
+                "read": _l("View this group."),
+                "update": _l("Edit this group."),
+                "members": _l("Manage members of this group."),
+                "delete": _l("Delete this group."),
+            },
+            "roles": {
+                "member": ["read"],
+                "editor": ["read", "update"],
+                "admin": ["read", "update", "members", "delete"],
+            },
+            "default_permissions": {
+                "read": {"visibility": GroupVisibility.PUBLIC},
+            },
         }
-        """Possible permissions and roles for groups.
+        """Available actions, roles and default permissions for groups.
 
         See :mod:`kadi.lib.permissions`.
         """
@@ -143,13 +139,6 @@ class Group(
 
     creator = db.relationship("User", back_populates="groups")
 
-    permissions = db.relationship(
-        "Permission",
-        secondary="group_permission",
-        lazy="dynamic",
-        back_populates="groups",
-    )
-
     roles = db.relationship(
         "Role", secondary="group_role", lazy="dynamic", back_populates="groups"
     )
@@ -196,15 +185,4 @@ db.Table(
     "group_role",
     db.Column("group_id", db.Integer, db.ForeignKey("group.id"), primary_key=True),
     db.Column("role_id", db.Integer, db.ForeignKey("role.id"), primary_key=True),
-)
-
-
-# Auxiliary table for fine-grained group permissions. Currently still unused, as group
-# permissions are managed in bulk via roles.
-db.Table(
-    "group_permission",
-    db.Column("group_id", db.Integer, db.ForeignKey("group.id"), primary_key=True),
-    db.Column(
-        "permission_id", db.Integer, db.ForeignKey("permission.id"), primary_key=True
-    ),
 )

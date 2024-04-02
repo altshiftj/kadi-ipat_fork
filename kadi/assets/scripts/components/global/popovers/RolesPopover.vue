@@ -21,10 +21,10 @@
       <div v-for="(role, index) in roles" :key="role.name">
         <strong>{{ kadi.utils.capitalize(role.name) }}</strong>
         <br>
-        <div class="row" v-for="action in role.permissions" :key="action.action">
-          <div class="col-3">{{ action.action }}</div>
+        <div class="row" v-for="permission in role.permissions" :key="permission.action">
+          <div class="col-3">{{ permission.action }}</div>
           <div class="col-9">
-            <small>{{ action.description }}</small>
+            <small>{{ permission.description }}</small>
           </div>
         </div>
         <hr v-if="index < roles.length - 1">

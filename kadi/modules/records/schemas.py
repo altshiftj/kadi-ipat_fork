@@ -230,7 +230,7 @@ class RecordLinkSchema(BaseRecordLinkSchema):
         self.current_record = current_record
         self.linkable_record_ids = None
 
-        # Retrieve the link permissions of the current user in order to conditionally
+        # Retrieve the linkable records of the current user in order to conditionally
         # include the internal edit links.
         if (
             self._internal

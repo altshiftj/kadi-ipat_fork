@@ -19,7 +19,6 @@ from flask import current_app
 from flask_migrate import downgrade as downgrade_db
 from flask_migrate import upgrade as upgrade_db
 
-import kadi.lib.constants as const
 from kadi.cli.main import kadi
 from kadi.cli.utils import check_env
 from kadi.cli.utils import echo
@@ -31,7 +30,8 @@ from kadi.lib.db import update_object
 from kadi.lib.licenses.models import License
 from kadi.lib.licenses.utils import get_builtin_licenses
 from kadi.lib.licenses.utils import get_plugin_licenses
-from kadi.lib.permissions.utils import initialize_system_role
+from kadi.lib.licenses.utils import initialize_builtin_licenses
+from kadi.lib.permissions.utils import initialize_system_roles
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
 from kadi.modules.collections.models import CollectionVisibility
@@ -50,21 +50,11 @@ def db():
 
 
 def _initialize_db():
-    for role_name in const.SYSTEM_ROLES:
-        role = initialize_system_role(role_name)
+    if initialize_system_roles():
+        echo("Initialized system roles.")
 
-        if role is not None:
-            echo(f"Initialized system role '{role_name}'.")
-
-    if License.query.count() == 0:
-        licenses = get_builtin_licenses()
-
-        for name, license_meta in licenses.items():
-            License.create(
-                name=name, title=license_meta["title"], url=license_meta["url"]
-            )
-
-        echo("Initialized licenses.")
+    if initialize_builtin_licenses():
+        echo("Initialized built-in licenses.")
 
 
 @db.command()

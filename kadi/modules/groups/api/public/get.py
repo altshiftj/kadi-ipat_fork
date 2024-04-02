@@ -72,8 +72,8 @@ from kadi.modules.groups.utils import search_groups
     "member_only",
     default=False,
     parse=parse_boolean_string,
-    description="Flag indicating whether only groups with membership should be included"
-    " permissions should be included, independent of their visibility.",
+    description="Flag indicating whether only groups with membership should be"
+    " included, independent of their visibility.",
 )
 @qparam(
     "user",
@@ -281,8 +281,7 @@ def _get_group_resources(resource_type, group_id, page, per_page, qparams):
 def get_group_records(id, page, per_page, qparams):
     """Get records shared with the group with the given *id*.
 
-    Shared means that the group needs to have at least explicit read permission for a
-    record.
+    Shared means that the group needs to have explicit read permission for a record.
     """
     return _get_group_resources("record", id, page, per_page, qparams)
 
@@ -297,8 +296,7 @@ def get_group_records(id, page, per_page, qparams):
 def get_group_collections(id, page, per_page, qparams):
     """Get collections shared with the group with the given *id*.
 
-    Shared means that the group needs to have at least explicit read permission for a
-    collection.
+    Shared means that the group needs to have explicit read permission for a collection.
     """
     return _get_group_resources("collection", id, page, per_page, qparams)
 
@@ -313,6 +311,6 @@ def get_group_collections(id, page, per_page, qparams):
 def get_group_templates(id, page, per_page, qparams):
     """Get templates shared with the group with the given *id*.
 
-    Shared means that the group needs to have at least read permission for a template.
+    Shared means that the group needs to have explicit read permission for a template.
     """
     return _get_group_resources("template", id, page, per_page, qparams)

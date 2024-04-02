@@ -76,28 +76,25 @@ def get_api_version():
 def get_access_token_scopes():
     """Get all available access token scopes.
 
-    The available scopes are combined from all resource permissions (specifically, all
-    regular and global actions) and some additional scopes as defined in
-    :const:`kadi.lib.constants.ACCESS_TOKEN_SCOPES`.
+    The available scopes are combined from all resource actions and all additional
+    scopes defined in :const:`kadi.lib.constants.ACCESS_TOKEN_SCOPES`.
 
-    :return: A dictionary mapping a scope's object to a list of respective actions.
+    :return: A dictionary mapping a scope's object to a list of corresponding scopes.
     """
     scopes = deepcopy(const.ACCESS_TOKEN_SCOPES)
 
-    for object_name in db.metadata.tables:
-        model = get_class_by_tablename(object_name)
-        permissions = rgetattr(model, "Meta.permissions")
+    for tablename in db.metadata.tables:
+        model = get_class_by_tablename(tablename)
+        permissions_meta = rgetattr(model, "Meta.permissions")
 
-        if permissions is not None:
+        if permissions_meta is not None:
             actions = []
 
-            for action, _ in permissions.get("global_actions", []) + permissions.get(
-                "actions", []
-            ):
+            for action in permissions_meta.get("actions", {}):
                 if action not in actions:
                     actions.append(action)
 
-            scopes[object_name] = actions
+            scopes[tablename] = actions
 
     return dict(sorted(scopes.items()))
 

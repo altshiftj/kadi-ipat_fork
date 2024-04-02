@@ -195,7 +195,7 @@ def select_mimetypes(qparams):
     """Search MIME types of record files in dynamic selections.
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the MIME
-    types of records the current user has read permission for are returned.
+    types of files the current user has read permission for are returned.
     """
     paginated_files = (
         get_permitted_objects(current_user, "read", "record")
@@ -288,7 +288,7 @@ def select_link_names(qparams):
     """Search the names of record links in dynamic selections.
 
     Similar to :func:`kadi.lib.resources.api.get_selected_resources`. Only the links of
-    records the current user has read permission for are considered.
+    records the current user has read permission for are returned.
     """
     record_ids_query = (
         get_permitted_objects(current_user, "read", "record")

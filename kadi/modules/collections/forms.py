@@ -132,7 +132,7 @@ class NewCollectionForm(BaseCollectionForm):
 
     roles = RolesField(
         _l("Permissions"),
-        roles=[(r, r.capitalize()) for r, _ in Collection.Meta.permissions["roles"]],
+        roles=[(r, r.capitalize()) for r in Collection.Meta.permissions["roles"]],
         description=_l("Directly add user or group roles to this collection."),
     )
 
@@ -227,7 +227,7 @@ class AddCollectionRolesForm(KadiForm):
 
     roles = RolesField(
         _l("New permissions"),
-        roles=[(r, r.capitalize()) for r, _ in Collection.Meta.permissions["roles"]],
+        roles=[(r, r.capitalize()) for r in Collection.Meta.permissions["roles"]],
     )
 
     submit = SubmitField(_l("Add permissions"))
@@ -238,7 +238,7 @@ class UpdateRecordsRolesForm(KadiForm):
 
     roles = RolesField(
         _l("New permissions"),
-        roles=[(r, r.capitalize()) for r, _ in Record.Meta.permissions["roles"]],
+        roles=[(r, r.capitalize()) for r in Record.Meta.permissions["roles"]],
         allow_none=True,
     )
 

@@ -76,8 +76,8 @@ def purge_user(user):
 def merge_users(primary_user, secondary_user):
     """Merge two users together.
 
-    This will migrate the ownership of all identities, resources and permissions from
-    the secondary user to the primary user. The primary user will then be able to log in
+    This will migrate the ownership of all identities, resources and roles from the
+    secondary user to the primary user. The primary user will then be able to log in
     using both identities.
 
     :param primary_user: The primary user to merge the secondary user into.
@@ -90,19 +90,11 @@ def merge_users(primary_user, secondary_user):
         Role.object.is_(None), Role.object_id.is_(None)
     ).first()
 
-    # Migrate all permissions (even though these are currently still unused).
-    for permission in secondary_user.permissions:
-        if permission not in primary_user.permissions:
-            primary_user.permissions.append(permission)
-
-    secondary_user.permissions = []
-
-    # Migrate all roles. In case both users have different roles for the same resource,
-    # the primary user could now have multiple of such roles. Since roles are simply
-    # groupings of permissions and only the permissions themselves are checked, this
-    # does not really matter and would be resolved once a role is changed again. A
-    # special case is the creator's role, which cannot be changed, so we handle this
-    # case separately.
+    # Migrate all roles. Note that in case both users have different roles for the same
+    # resource, the primary user will end up with multiple roles. However, this does not
+    # really matter for permission handling and would resolve itself once a role is
+    # changed again. A special case is the creator's role, which cannot be changed, so
+    # we handle this case separately.
     for role in secondary_user.roles:
         if role.object is not None:
             model = get_class_by_tablename(role.object)
@@ -174,7 +166,6 @@ def merge_users(primary_user, secondary_user):
     # Migrate all remaining many-relationships.
     for relationship in inspect(User).relationships.keys():
         if is_many_relationship(User, relationship) and relationship not in [
-            "permissions",
             "roles",
             "favorites",
             "config_items",

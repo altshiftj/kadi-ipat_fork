@@ -63,27 +63,23 @@ class Template(
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""
 
         permissions = {
-            "actions": [
-                ("read", _l("View this template.")),
-                ("update", _l("Edit this template.")),
-                ("permissions", _l("Manage permissions of this template.")),
-                ("delete", _l("Delete this template.")),
-            ],
-            "roles": [
-                ("member", ["read"]),
-                ("editor", ["read", "update"]),
-                ("admin", ["read", "update", "permissions", "delete"]),
-            ],
-            "global_actions": [
-                ("create", "Create templates."),
-                ("read", "View any template."),
-                ("update", "Edit any template."),
-                ("permissions", "Manage permissions of any template."),
-                ("delete", "Delete any template."),
-            ],
-            "default_permissions": {"read": {"visibility": TemplateVisibility.PUBLIC}},
+            "actions": {
+                "create": "Create new templates.",
+                "read": _l("View this template."),
+                "update": _l("Edit this template."),
+                "permissions": _l("Manage permissions of this template."),
+                "delete": _l("Delete this template."),
+            },
+            "roles": {
+                "member": ["read"],
+                "editor": ["read", "update"],
+                "admin": ["read", "update", "permissions", "delete"],
+            },
+            "default_permissions": {
+                "read": {"visibility": TemplateVisibility.PUBLIC},
+            },
         }
-        """Possible permissions and roles for templates.
+        """Available actions, roles and default permissions for templates.
 
         See :mod:`kadi.lib.permissions`.
         """

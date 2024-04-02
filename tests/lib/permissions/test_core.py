@@ -17,13 +17,11 @@ import kadi.lib.constants as const
 from kadi.lib.permissions.core import add_role
 from kadi.lib.permissions.core import apply_role_rule
 from kadi.lib.permissions.core import create_role_rule
-from kadi.lib.permissions.core import delete_permissions
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.core import remove_role
 from kadi.lib.permissions.core import remove_role_rule
 from kadi.lib.permissions.core import set_system_role
-from kadi.lib.permissions.models import Permission
 from kadi.lib.permissions.models import Role
 from kadi.lib.permissions.models import RoleRule
 from kadi.lib.permissions.models import RoleRuleType
@@ -235,41 +233,6 @@ def test_set_system_role(dummy_user):
 
     assert set_system_role(dummy_user, "admin")
     assert role_query.one().name == "admin"
-
-
-@pytest.mark.parametrize(
-    "resource_fixture",
-    ["dummy_record", "dummy_collection", "dummy_group", "dummy_template"],
-)
-def test_setup_permissions(resource_fixture, get_fixture, dummy_user):
-    """Test if the default permissions of created resources are set up correctly."""
-    resource = get_fixture(resource_fixture)
-
-    model = resource.__class__
-    object_name = model.__tablename__
-
-    for name, actions in model.Meta.permissions["roles"]:
-        role = Role.query.filter_by(
-            name=name, object=object_name, object_id=resource.id
-        ).one()
-
-        for action in actions:
-            permission = Permission.query.filter_by(
-                action=action, object=object_name, object_id=resource.id
-            ).one()
-
-            assert permission in role.permissions
-
-
-def test_delete_permissions(db, dummy_record):
-    """Test if deleting permissions works correctly."""
-    delete_permissions("record", dummy_record.id)
-    db.session.commit()
-
-    assert not Permission.query.filter_by(
-        object="record", object_id=dummy_record.id
-    ).all()
-    assert not Role.query.filter_by(object="record", object_id=dummy_record.id).all()
 
 
 def test_create_role_rule(db, dummy_record):

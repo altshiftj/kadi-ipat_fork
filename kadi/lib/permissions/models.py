@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import validates
 
 from kadi.ext.db import db
 from kadi.lib.db import SimpleTimestampMixin
@@ -23,92 +22,16 @@ from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum
 
 
-class Permission(SimpleReprMixin, db.Model):
-    """Model representing fine-grained permissions.
-
-    Each permission is associated with a specific type of object, a related action and
-    optionally an ID referring to a specific object instance.
-    """
-
-    class Meta:
-        """Container to store meta class attributes."""
-
-        representation = ["id", "action", "object", "object_id"]
-        """See :class:`.SimpleReprMixin`."""
-
-    __tablename__ = "permission"
-
-    __table_args__ = (
-        unique_constraint(__tablename__, "action", "object", "object_id"),
-    )
-
-    id = db.Column(db.Integer, primary_key=True)
-    """The ID of the permission, auto incremented."""
-
-    action = db.Column(db.Text, nullable=False)
-    """The action the permission refers to with respect to its object type."""
-
-    object = db.Column(db.Text, nullable=False)
-    """The type of object the permission refers to.
-
-    Currently always refers to a specific model, in which case the object type is equal
-    to that model's table name.
-    """
-
-    object_id = db.Column(db.Integer, nullable=True)
-    """The ID of an object the permission refers to.
-
-    If not set, the permission counts for all object instances of its type.
-    """
-
-    roles = db.relationship(
-        "Role",
-        secondary="role_permission",
-        lazy="dynamic",
-        back_populates="permissions",
-    )
-
-    users = db.relationship(
-        "User",
-        secondary="user_permission",
-        lazy="dynamic",
-        back_populates="permissions",
-    )
-
-    groups = db.relationship(
-        "Group",
-        secondary="group_permission",
-        lazy="dynamic",
-        back_populates="permissions",
-    )
-
-    @classmethod
-    def create(cls, *, action, object, object_id=None):
-        """Create a new permission and add it to the database session.
-
-        :param action: The action the permission refers to.
-        :param object: The object the permission refers to.
-        :param object_id: (optional) The ID of an object.
-        :return: The new :class:`Permission` object.
-        """
-        permission = cls(action=action, object=object, object_id=object_id)
-        db.session.add(permission)
-
-        return permission
-
-
 class Role(SimpleReprMixin, db.Model):
     """Model representing roles.
 
-    A role is a grouping of multiple permissions. There are two kinds of roles specified
-    through this model:
+    A role can be used to determine permissions of a user or group. There are two kinds
+    of roles specified by this model:
 
-    * Roles belonging to a specific object instance. Both its :attr:`object` and
-      :attr:`object_id` are set in this case and all permissions that belong to this
-      role have to refer to the same object instance.
-    * Global system roles. Both the :attr:`object` and :attr:`object_id` are not set in
-      this case and the permissions that belong to this role can refer to multiple
-      object types and instances (usually to all instances of a specific object type).
+    * Roles belonging to a specific object instance, in which case the :attr:`object`
+      and :attr:`object_id` are set.
+    * System roles, possibly belonging to multiple object types and instances, in which
+      case the :attr:`object` and :attr:`object_id` are not set.
     """
 
     class Meta:
@@ -137,9 +60,8 @@ class Role(SimpleReprMixin, db.Model):
     object = db.Column(db.Text, nullable=True)
     """The type of object the role refers to.
 
-    Currently always refers to a specific model, in which case the object type is equal
-    to that model's table name. If not set, :attr:`object_id` has to be ``None`` as
-    well.
+    If set, always refers to a specific model via its table name. If not set, the
+    :attr:`object_id` has to be ``None`` as well.
     """
 
     object_id = db.Column(db.Integer, nullable=True)
@@ -147,13 +69,6 @@ class Role(SimpleReprMixin, db.Model):
 
     If not set, the :attr:`object` has to be ``None`` as well.
     """
-
-    permissions = db.relationship(
-        "Permission",
-        secondary="role_permission",
-        lazy="dynamic",
-        back_populates="roles",
-    )
 
     users = db.relationship(
         "User", secondary="user_role", lazy="dynamic", back_populates="roles"
@@ -167,23 +82,13 @@ class Role(SimpleReprMixin, db.Model):
         "RoleRule", back_populates="role", cascade="all, delete-orphan"
     )
 
-    @validates("permissions")
-    def _validate_permission(self, key, permission):
-        if self.object and self.object_id:
-            assert (
-                permission.object == self.object
-                and permission.object_id == self.object_id
-            )
-
-        return permission
-
     @classmethod
     def create(cls, *, name, object=None, object_id=None):
         """Create a new role and add it to the database session.
 
         :param name: The name of the role.
-        :param object: (optional) The object the role refers to.
-        :param object_id: (optional) The ID of an object.
+        :param object: (optional) The type of object the role refers to.
+        :param object_id: (optional) The ID of the object.
         :return: The new :class:`Role` object.
         """
         role = cls(name=name, object=object, object_id=object_id)
@@ -251,13 +156,3 @@ class RoleRule(SimpleReprMixin, SimpleTimestampMixin, db.Model):
         db.session.add(role_rule)
 
         return role_rule
-
-
-# Auxiliary table to group permissions into roles.
-db.Table(
-    "role_permission",
-    db.Column("role_id", db.Integer, db.ForeignKey("role.id"), primary_key=True),
-    db.Column(
-        "permission_id", db.Integer, db.ForeignKey("permission.id"), primary_key=True
-    ),
-)

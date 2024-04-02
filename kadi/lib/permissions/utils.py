@@ -29,7 +29,6 @@ from kadi.modules.groups.models import GroupState
 
 from .core import create_role_rule
 from .core import has_permission
-from .models import Permission
 from .models import Role
 from .models import RoleRule
 from .models import RoleRuleType
@@ -83,13 +82,11 @@ def permission_required(action, object_name, object_id_identifier, status_code=4
     return decorator
 
 
-def initialize_system_role(role_name):
-    """Initialize a system role with corresponding global permissions.
+def initialize_roles(object_name, object_id):
+    """Initialize all roles of a specific object.
 
-    Will create the given system role as defined in
-    :const:`kadi.lib.constants.SYSTEM_ROLES` as well as all permissions for the global
-    actions of the corresponding resources, which have to be specified in the
-    ``Meta.permissions`` attribute in each corresponding model.
+    Will create database objects of the roles specified in the ``Meta.permissions``
+    attribute in the model corresponding to the given object type.
 
     **Example:**
 
@@ -98,57 +95,45 @@ def initialize_system_role(role_name):
         class Foo:
             class Meta:
                 permissions = {
-                    "global_actions": [
-                        ("create", "Create objects."),
-                        ("read", "Read all objects."),
-                    ],
+                    "roles": {
+                        "admin": ["read", "update"],
+                    },
                 }
 
-    :param role_name: The name of the system role to initialize.
-    :return: The created role object or ``None`` if the role already exists.
-    :raises ValueError: If the given role is not a valid system role or if any of the
-        specified global actions is invalid.
+    :param object_name: The type of object the roles refer to.
+    :param object_id: The ID of the object.
+    :raises ValueError: If no object with the given arguments exists.
     """
-    if role_name not in const.SYSTEM_ROLES:
-        raise ValueError(f"Role '{role_name}' is not a valid system role.")
+    model = get_class_by_tablename(object_name)
 
-    if (
-        Role.query.filter_by(name=role_name, object=None, object_id=None).first()
-        is not None
-    ):
-        return None
+    if model is None:
+        raise ValueError(f"Object type '{object_name}' does not exist.")
 
-    role = Role.create(name=role_name)
+    object_instance = model.query.get(object_id)
 
-    for object_name, global_actions in const.SYSTEM_ROLES[role_name].items():
-        model = get_class_by_tablename(object_name)
+    if object_instance is None:
+        raise ValueError(f"Object '{object_name}' with ID {object_id} does not exist.")
 
-        model_actions = rgetattr(model, "Meta.permissions", {}).get(
-            "global_actions", []
-        )
-        model_actions = [action_description[0] for action_description in model_actions]
+    for role_name in model.Meta.permissions["roles"]:
+        Role.create(name=role_name, object=object_name, object_id=object_id)
 
-        for action in global_actions:
-            if action not in model_actions:
-                raise ValueError(
-                    f"Action '{action}' is not valid for model '{object_name}'."
-                )
 
-            permission = Permission.query.filter_by(
-                action=action, object=object_name, object_id=None
-            ).first()
+def delete_roles(object_name, object_id):
+    """Delete the roles of a specific object.
 
-            if permission is None:
-                permission = Permission.create(action=action, object=object_name)
+    :param object_name: The type of object the roles refer to.
+    :param object_id: The ID of the object.
+    """
+    roles_query = Role.query.filter(
+        Role.object == object_name, Role.object_id == object_id
+    )
 
-            if permission not in role.permissions:
-                role.permissions.append(permission)
-
-    return role
+    for role in roles_query:
+        db.session.delete(role)
 
 
 def get_user_roles(object_name, object_id=None):
-    """Get all users and roles for a specific object or object type.
+    """Get all users and roles of a specific object or object type.
 
     Note that inactive users will be filtered out.
 
@@ -169,7 +154,7 @@ def get_user_roles(object_name, object_id=None):
 
 
 def get_group_roles(object_name, object_id=None):
-    """Get all groups and roles for a specific object or object type.
+    """Get all groups and roles of a specific object or object type.
 
     Note that inactive groups will be filtered out.
 
@@ -190,7 +175,7 @@ def get_group_roles(object_name, object_id=None):
 
 
 def get_object_roles(object_name):
-    """Get all possible roles and corresponding permissions of an object type.
+    """Get all available roles and corresponding permissions of an object type.
 
     :param object_name: The type of the object.
     :return: A list of dictionaries in the following form:
@@ -210,39 +195,49 @@ def get_object_roles(object_name):
             ]
     """
     model = get_class_by_tablename(object_name)
-    roles = [
-        {
-            "name": role,
-            "permissions": [
+    permissions_meta = rgetattr(model, "Meta.permissions", {})
+
+    object_roles = []
+
+    for role_name, actions in permissions_meta.get("roles", {}).items():
+        role_permissions = []
+        object_roles.append(
+            {
+                "name": role_name,
+                "permissions": role_permissions,
+            }
+        )
+
+        for action in actions:
+            role_permissions.append(
                 {
                     "action": action,
-                    "description": get_action_description(action, object_name),
+                    "description": permissions_meta["actions"][action],
                 }
-                for action in actions
-            ],
-        }
-        for role, actions in rgetattr(model, "Meta.permissions", {}).get("roles", [])
-    ]
+            )
 
-    return roles
+    return object_roles
 
 
-def get_action_description(action, object_name):
-    """Get the description of an action corresponding to a specific permission.
+def initialize_system_roles():
+    """Initialize all system roles.
 
-    :param action: The name of the action.
-    :param object_name: The type of the object the action belongs to.
-    :return: The description or ``None`` if no suitable action or no model corresponding
-        to the object type could be found.
+    Will create database objects of the system roles defined in
+    :const:`kadi.lib.constants.SYSTEM_ROLES` that do not exist yet.
+
+    :return: ``True`` if at least one system role was created, ``False`` otherwise.
     """
-    model = get_class_by_tablename(object_name)
-    actions = rgetattr(model, "Meta.permissions", {}).get("actions", [])
+    role_created = False
 
-    for object_action, description in actions:
-        if object_action == action:
-            return description
+    for role_name in const.SYSTEM_ROLES:
+        if (
+            Role.query.filter_by(name=role_name, object=None, object_id=None).first()
+            is None
+        ):
+            Role.create(name=role_name)
+            role_created = True
 
-    return None
+    return role_created
 
 
 def create_username_role_rule(

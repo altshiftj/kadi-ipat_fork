@@ -19,8 +19,8 @@ from kadi.ext.db import db
 from kadi.lib.db import update_object
 from kadi.lib.favorites.core import delete_favorites
 from kadi.lib.permissions.core import add_role
-from kadi.lib.permissions.core import delete_permissions
-from kadi.lib.permissions.core import setup_permissions
+from kadi.lib.permissions.utils import delete_roles
+from kadi.lib.permissions.utils import initialize_roles
 from kadi.lib.plugins.utils import signal_resource_change
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
@@ -29,8 +29,6 @@ from kadi.lib.tags.core import TaggingMixin
 
 def create_resource(model, tags=None, creator=None, **kwargs):
     r"""Convenience function to create a new resource.
-
-    This will also create all default permissions of the resource.
 
     Note that this function issues a database commit or rollback.
 
@@ -62,7 +60,7 @@ def create_resource(model, tags=None, creator=None, **kwargs):
         db.session.rollback()
         return None
 
-    setup_permissions(model.__tablename__, resource.id)
+    initialize_roles(model.__tablename__, resource.id)
     add_role(creator, model.__tablename__, resource.id, "admin")
 
     create_revision(resource, user=creator)
@@ -179,7 +177,7 @@ def purge_resource(resource):
         :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     """
     delete_revisions(resource)
-    delete_permissions(resource.__class__.__tablename__, resource.id)
+    delete_roles(resource.__class__.__tablename__, resource.id)
     delete_favorites(resource.__class__.__tablename__, resource.id)
 
     db.session.delete(resource)

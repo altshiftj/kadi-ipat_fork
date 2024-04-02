@@ -11,8 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import os
-from contextlib import redirect_stderr
 from datetime import timezone
 
 import alembic
@@ -29,6 +27,7 @@ import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.exceptions import KadiDecryptionKeyError
 from kadi.lib.utils import rgetattr
+from kadi.lib.utils import suppress_stderr
 from kadi.lib.utils import utcnow
 
 
@@ -555,13 +554,11 @@ def has_pending_revisions():
     script_dir = alembic.script.ScriptDirectory.from_config(migration_config)
     latest_revision = script_dir.get_current_head()
 
-    # pylint: disable=unspecified-encoding
-    with open(os.devnull, mode="w") as f:
-        with redirect_stderr(f):
-            with db.engine.connect() as connection:
-                migration_context = (
-                    alembic.runtime.migration.MigrationContext.configure(connection)
-                )
-                current_revision = migration_context.get_current_revision()
+    with suppress_stderr():
+        with db.engine.connect() as connection:
+            migration_context = alembic.runtime.migration.MigrationContext.configure(
+                connection
+            )
+            current_revision = migration_context.get_current_revision()
 
     return current_revision != latest_revision

@@ -13,7 +13,10 @@
 # limitations under the License.
 import math
 import operator
+import os
 from collections import namedtuple
+from contextlib import contextmanager
+from contextlib import redirect_stderr
 from datetime import datetime
 from datetime import timezone
 from importlib import import_module
@@ -77,6 +80,16 @@ class StringEnum(metaclass=_StringEnumMeta):
         class Foo:
             __values__ = ["bar"]
     """
+
+
+@contextmanager
+def suppress_stderr():
+    """Context manager to suppress output written to stderr."""
+
+    # pylint: disable=unspecified-encoding
+    with open(os.devnull, mode="w") as f:
+        with redirect_stderr(f):
+            yield
 
 
 def named_tuple(tuple_name, **kwargs):

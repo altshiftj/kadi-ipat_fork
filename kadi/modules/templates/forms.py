@@ -168,7 +168,7 @@ class BaseRecordTemplateForm(BaseTemplateForm):
 
     record_roles = RolesField(
         _l("Permissions"),
-        roles=[(r, r.capitalize()) for r, _ in Record.Meta.permissions["roles"]],
+        roles=[(r, r.capitalize()) for r in Record.Meta.permissions["roles"]],
         description=_l("Directly add user or group roles to a record."),
     )
 
@@ -367,7 +367,7 @@ class NewTemplateFormMixin:
 
     roles = RolesField(
         _l("Permissions"),
-        roles=[(r, r.capitalize()) for r, _ in Template.Meta.permissions["roles"]],
+        roles=[(r, r.capitalize()) for r in Template.Meta.permissions["roles"]],
         description=_l("Directly add user or group roles to this template."),
     )
 
@@ -428,7 +428,7 @@ class AddRolesForm(KadiForm):
 
     roles = RolesField(
         _l("New permissions"),
-        roles=[(r, r.capitalize()) for r, _ in Template.Meta.permissions["roles"]],
+        roles=[(r, r.capitalize()) for r in Template.Meta.permissions["roles"]],
     )
 
     submit = SubmitField(_l("Add permissions"))

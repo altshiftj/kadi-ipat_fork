@@ -74,32 +74,25 @@ class Collection(
         """See :func:`kadi.lib.revisions.core.setup_revisions`."""
 
         permissions = {
-            "actions": [
-                ("read", _l("View this collection.")),
-                ("link", _l("Manage links of this collection with other resources.")),
-                ("update", _l("Edit this collection.")),
-                ("permissions", _l("Manage permissions of this collection.")),
-                ("delete", _l("Delete this collection.")),
-            ],
-            "roles": [
-                ("member", ["read"]),
-                ("collaborator", ["read", "link"]),
-                ("editor", ["read", "link", "update"]),
-                ("admin", ["read", "link", "update", "permissions", "delete"]),
-            ],
-            "global_actions": [
-                ("create", "Create collections."),
-                ("read", "View any collection."),
-                ("link", "Manage links of any collection with other resources."),
-                ("update", "Edit any collection."),
-                ("permissions", "Manage permissions of any collection."),
-                ("delete", "Delete any collection."),
-            ],
+            "actions": {
+                "create": "Create new collections.",
+                "read": _l("View this collection."),
+                "link": _l("Manage links of this collection with other resources."),
+                "update": _l("Edit this collection."),
+                "permissions": _l("Manage permissions of this collection."),
+                "delete": _l("Delete this collection."),
+            },
+            "roles": {
+                "member": ["read"],
+                "collaborator": ["read", "link"],
+                "editor": ["read", "link", "update"],
+                "admin": ["read", "link", "update", "permissions", "delete"],
+            },
             "default_permissions": {
-                "read": {"visibility": CollectionVisibility.PUBLIC}
+                "read": {"visibility": CollectionVisibility.PUBLIC},
             },
         }
-        """Possible permissions and roles for collections.
+        """Available actions, roles and default permissions for collections.
 
         See :mod:`kadi.lib.permissions`.
         """
