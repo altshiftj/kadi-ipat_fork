@@ -5,10 +5,10 @@ default:
 
 variables:
   KADI_ENV: development
-  KADI_CONFIG_FILE: /kadi.py
 
 .python:
   variables:
+    KADI_CONFIG_FILE: /kadi.py
     POSTGRES_DB: kadi
     POSTGRES_USER: kadi
     POSTGRES_PASSWORD: ""
@@ -125,6 +125,7 @@ test-docs:
 release-pypi:
   stage: deploy
   rules:
-    - if: '$CI_PROJECT_NAMESPACE == "iam-cms" && $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/'
+    - if: $CI_PROJECT_NAMESPACE == "iam-cms"
+      when: manual
   script:
     - ./bin/make_release.sh
