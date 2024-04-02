@@ -145,8 +145,9 @@ def create_record_links(record, record_link_data, creator=None):
     return num_links_created
 
 
-def _get_updated_record(record_id, user):
-    record = Record.query.get_active(record_id)
+def _get_updated_record(record, user):
+    if not isinstance(record, Record):
+        record = Record.query.get_active(record)
 
     if record is None:
         return None

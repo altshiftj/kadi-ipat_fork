@@ -55,6 +55,7 @@ AUDIO_MIMETYPES = [
 HDF_MIMETYPES = [
     "application/x-hdf",
     "application/x-hdf5",
+    # Matlab application data may be based on HDF5.
     "application/x-matlab-data",
     "application/matlab-mat",
 ]

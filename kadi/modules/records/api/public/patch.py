@@ -78,8 +78,8 @@ def edit_record_link(record_id, link_id, schema):
     data = schema.load_or_400()
 
     if "record_to" in data:
-        if record_id := data.get("record_to", "id"):
-            data["record_to"] = record_id
+        if record_to_id := data["record_to"].get("id"):
+            data["record_to"] = record_to_id
         else:
             del data["record_to"]
 
