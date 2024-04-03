@@ -12,11 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import {sockets, BuiltinComponent} from 'core';
-import CheckboxControl from 'scripts/lib/workflows/controls/checkbox-control';
-import FloatControl from 'scripts/lib/workflows/controls/float-control';
-import IntControl from 'scripts/lib/workflows/controls/int-control';
-import TextControl from 'scripts/lib/workflows/controls/text-control';
+import {sockets, BuiltinComponent} from 'core.js';
+import CheckboxControl from 'scripts/lib/workflows/controls/checkbox-control.js';
+import FloatControl from 'scripts/lib/workflows/controls/float-control.js';
+import IntControl from 'scripts/lib/workflows/controls/int-control.js';
+import TextControl from 'scripts/lib/workflows/controls/text-control.js';
 
 /** Class for all source components, which contain different controls and widgets for their input. */
 class SourceComponent extends BuiltinComponent {

@@ -1,8 +1,9 @@
 {
   "name": "kadi",
+  "description": "Karlsruhe Data Infrastructure for Materials Science",
   "author": "Karlsruhe Institute of Technology",
-  "description": "Kadi4Mat, the Karlsruhe Data Infrastructure for Materials Science.",
   "private": true,
+  "type": "module",
   "scripts": {
     "audit": "audit-ci --config audit-ci.json",
     "build": "webpack build --mode production",

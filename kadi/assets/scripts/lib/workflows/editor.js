@@ -14,7 +14,7 @@
 
 import Rete from 'rete';
 
-import {ToolComponent} from 'components/core';
+import {ToolComponent} from 'components/core.js';
 
 /** Custom node editor class representing the workflow editor. */
 export default class WorkflowEditor extends Rete.NodeEditor {

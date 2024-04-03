@@ -14,8 +14,8 @@
 
 import Rete from 'rete';
 
-import {sockets, commonInputs, commonOutputs, BuiltinComponent} from 'core';
-import PortControl from 'scripts/lib/workflows/controls/port-control';
+import {sockets, commonInputs, commonOutputs, BuiltinComponent} from 'core.js';
+import PortControl from 'scripts/lib/workflows/controls/port-control.js';
 
 const type = 'control';
 const menu = 'Control';

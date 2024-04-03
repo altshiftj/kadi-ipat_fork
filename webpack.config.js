@@ -12,13 +12,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-const glob = require('glob');
-const path = require('path');
+import glob from 'glob';
+import path from 'path';
+import url from 'url';
 
-const {CleanWebpackPlugin} = require('clean-webpack-plugin');
-const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const VueLoaderPlugin = require('vue-loader/lib/plugin');
+import {CleanWebpackPlugin} from 'clean-webpack-plugin';
+import MiniCssExtractPlugin from 'mini-css-extract-plugin';
+import VueLoaderPlugin from 'vue-loader/lib/plugin.js';
 
+const dirname = path.dirname(url.fileURLToPath(import.meta.url));
 const scriptsDir = 'kadi/assets/scripts/';
 const entryPoints = {main: `${scriptsDir}main.js`};
 
@@ -30,14 +32,14 @@ function sourceMapFilename(info, fallback = false) {
   let absPath = info.absoluteResourcePath;
   // Manually try to bend some incorrect paths into shape.
   absPath = absPath.replace('ignored|', '').replace('|.', '');
-  return `webpack:///${path.relative(__dirname, absPath)}${fallback ? info.hash : ''}`;
+  return `webpack:///${path.relative(dirname, absPath)}${fallback ? info.hash : ''}`;
 }
 
-module.exports = {
+export default {
   devtool: 'source-map',
   entry: entryPoints,
   output: {
-    path: path.join(__dirname, 'kadi/static/dist'),
+    path: path.join(dirname, 'kadi/static/dist'),
     devtoolModuleFilenameTemplate: (info) => sourceMapFilename(info),
     devtoolFallbackModuleFilenameTemplate: (info) => sourceMapFilename(info, true),
   },

@@ -12,8 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import {sockets, commonInputs, commonOutputs, BuiltinComponent} from 'core';
-import CheckboxControl from 'scripts/lib/workflows/controls/checkbox-control';
+import {sockets, commonInputs, commonOutputs, BuiltinComponent} from 'core.js';
+import CheckboxControl from 'scripts/lib/workflows/controls/checkbox-control.js';
 
 const type = 'io';
 const menu = 'File I/O';

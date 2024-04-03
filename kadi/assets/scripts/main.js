@@ -21,12 +21,12 @@ import 'bootstrap';
 import 'select2/dist/js/select2.full.js';
 
 // Additional imports for Day.js
-import LocalizedFormat from 'dayjs/plugin/localizedFormat';
-import RelativeTime from 'dayjs/plugin/relativeTime';
-import 'dayjs/locale/de';
+import LocalizedFormat from 'dayjs/plugin/localizedFormat.js';
+import RelativeTime from 'dayjs/plugin/relativeTime.js';
+import 'dayjs/locale/de.js';
 
-import translations from 'translations/translations';
-import utils from 'scripts/lib/utils';
+import translations from 'translations/translations.js';
+import utils from 'scripts/lib/utils.js';
 import 'styles/main.scss';
 
 // Namespace for globally accessible objects.
@@ -92,11 +92,11 @@ Vue.directive('trim-ws', {
 });
 
 // Global Vue components. All components inside 'components/global' are registered.
-const requireComponent = require.context('./components/global', true, /\.vue$/);
+const componentsContext = import.meta.webpackContext('./components/global', {recursive: true, regExp: /\.vue$/});
 
-requireComponent.keys().forEach((fileName) => {
-  const componentConfig = requireComponent(fileName);
+componentsContext.keys().forEach((fileName) => {
   const componentName = fileName.split('/').pop().replace(/\.\w+$/, '');
+  const componentConfig = componentsContext(fileName);
   Vue.component(componentName, componentConfig.default);
 });
 
