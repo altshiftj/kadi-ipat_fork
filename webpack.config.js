@@ -12,11 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import glob from 'glob';
 import path from 'path';
 import url from 'url';
 
 import {CleanWebpackPlugin} from 'clean-webpack-plugin';
+import {globSync} from 'glob';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import VueLoaderPlugin from 'vue-loader/lib/plugin.js';
 
@@ -24,7 +24,7 @@ const dirname = path.dirname(url.fileURLToPath(import.meta.url));
 const scriptsDir = 'kadi/assets/scripts/';
 const entryPoints = {main: `${scriptsDir}main.js`};
 
-glob.sync(`${scriptsDir}app/**/*.js`).forEach((fileName) => {
+globSync(`${scriptsDir}app/**/*.js`).forEach((fileName) => {
   entryPoints[fileName.substring(scriptsDir.length, fileName.length - 3)] = fileName;
 });
 
