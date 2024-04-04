@@ -9,7 +9,7 @@
     "build": "webpack build --mode production",
     "dev": "webpack build --mode development",
     "eslint": "eslint --ext .js,.vue,.html --fix",
-    "i18n": "i18next-scanner",
+    "i18n": "i18next-scanner --config i18next-scanner.cjs",
     "watch": "webpack watch --mode development"
   },
   "postcss": {
