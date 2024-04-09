@@ -80,7 +80,7 @@
     "vuedraggable": "^2.24.3",
     "webpack": "^5.91.0",
     "webpack-cli": "^5.1.4",
-    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.1/xlsx-0.20.1.tgz",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz",
     "zxcvbn": "^4.4.2"
   },
   "eslintConfig": {
