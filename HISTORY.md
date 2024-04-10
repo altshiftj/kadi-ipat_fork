@@ -1,5 +1,13 @@
 # Release history
 
+## 0.49.0 (Unreleased)
+
+**Additions**
+
+* Added a first version of SHACL export for templates, which can also be
+  used via the API.
+
+
 ## 0.48.0 (2024-04-02)
 
 **Additions**

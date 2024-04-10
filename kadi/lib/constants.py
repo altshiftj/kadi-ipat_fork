@@ -163,6 +163,7 @@ EXPORT_TYPE_PDF = "pdf"
 EXPORT_TYPE_QR = "qr"
 EXPORT_TYPE_RO_CRATE = "ro-crate"
 EXPORT_TYPE_JSON_SCHEMA = "json-schema"
+EXPORT_TYPE_SHACL = "shacl"
 
 # Mapping of different resource types to their supported export types and corresponding
 # metadata.
@@ -186,6 +187,7 @@ EXPORT_TYPES = {
     "template": {
         EXPORT_TYPE_JSON: {"title": "JSON", "ext": "json"},
         EXPORT_TYPE_JSON_SCHEMA: {"title": "JSON Schema", "ext": "json"},
+        EXPORT_TYPE_SHACL: {"title": "SHACL (Turtle)", "ext": "ttl"},
     },
 }
 
@@ -386,6 +388,9 @@ UPLOAD_CHUNKED_BOUNDARY = 50 * ONE_MB
 URL_ELN_SPEC = (
     "https://github.com/TheELNConsortium/TheELNFileFormat/blob/master/SPECIFICATION.md"
 )
+
+# URL of the AIMS Project.
+URL_AIMS = "https://www.aims-projekt.de/"
 
 # URL of the Kadi landing/index page.
 URL_INDEX = "https://kadi.iam.kit.edu"

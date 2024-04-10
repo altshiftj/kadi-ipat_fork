@@ -11,12 +11,25 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from urllib.parse import quote
+
 import pytest
 from flask import json
 from jsonschema import Draft202012Validator
 from jsonschema import FormatChecker
+from rdflib import DCTERMS
+from rdflib import OWL
+from rdflib import RDF
+from rdflib import RDFS
+from rdflib import SH
+from rdflib import BNode
+from rdflib import Literal
+from rdflib import Namespace
+from rdflib import URIRef
 
 import kadi.lib.constants as const
+from kadi.lib.export import RDFGraph
+from kadi.lib.web import url_for
 from kadi.modules.templates.export import get_export_data
 from kadi.modules.templates.models import TemplateType
 
@@ -159,3 +172,113 @@ def test_get_export_data_json_schema(
 
     validator = Draft202012Validator(schema=json_schema, format_checker=FormatChecker())
     assert validator.is_valid(instance=data)
+
+
+@pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
+@pytest.mark.parametrize(
+    "extra",
+    [
+        # String value with options.
+        {
+            "key": "test",
+            "type": "str",
+            "value": "test",
+            "validation": {"options": ["test1", "test2"]},
+        },
+        ## String value with IRI validation.
+        {
+            "key": "test",
+            "type": "str",
+            "value": "https://example.com/string",
+            "validation": {"iri": True},
+        },
+        # Integer value with a range validation.
+        {
+            "key": "test",
+            "type": "int",
+            "value": 1,
+            "unit": None,
+            "validation": {"range": {"min": 1, "max": 2}},
+        },
+        # Float value with a required validation.
+        {
+            "key": "test",
+            "type": "float",
+            "value": 1.23,
+            "unit": "test",
+            "validation": {"required": True},
+        },
+        # Nested dictionary value.
+        {
+            "key": "test",
+            "type": "dict",
+            "value": [
+                {"key": "test1", "type": "str", "value": None},
+                {"key": "test2", "type": "bool", "value": None},
+            ],
+        },
+        # Nested list value.
+        {
+            "key": "test",
+            "type": "list",
+            "value": [
+                {"type": "str", "value": None},
+                {"type": "bool", "value": None},
+            ],
+        },
+    ],
+)
+def test_get_export_data_shacl(template_type, extra, dummy_user, new_template):
+    """Test if the template SHACL exports works correctly."""
+    template = new_template(type=template_type)
+
+    if template_type == TemplateType.RECORD:
+        template.data["extras"] = [extra]
+    else:
+        template.data = [extra]
+
+    shacl_shapes = get_export_data(template, const.EXPORT_TYPE_SHACL, user=dummy_user)
+
+    assert shacl_shapes is not None
+
+    graph = RDFGraph()
+    graph.parse(shacl_shapes, format="turtle")
+
+    template_ref = URIRef(url_for("templates.view_template", id=template.id))
+    template_ns = Namespace(
+        url_for("templates.view_template", id=template.id, _anchor="")
+    )
+
+    author_ref = URIRef(url_for("accounts.view_user", id=dummy_user.id))
+
+    assert graph.value(template_ref, RDF.type) in [RDFS.Class, SH.NodeShape]
+    assert graph.value(template_ref, DCTERMS.creator) == author_ref
+
+    extras_node = graph.value(template_ref, SH.property)
+    assert isinstance(extras_node, BNode)
+
+    assert graph.value(extras_node, SH.name) == Literal(extra["key"], lang="en")
+    assert graph.value(extras_node, SH.maxCount) == Literal(1)
+
+    if "validation" in extra:
+        validation = extra.get("validation")
+
+        if "options" in validation:
+
+            options_shape = graph.value(extras_node, SH["in"])
+            assert isinstance(options_shape, BNode)
+
+        if "required" in validation:
+            assert graph.value(extras_node, SH.minCount) == Literal(1)
+
+    if extra["type"] in ["dict", "list"]:
+        extra_key = quote(extra["key"], safe="")
+
+        assert graph.value(template_ref, OWL.imports) == template_ns[extra_key]
+        assert (
+            graph.value(extras_node, SH.qualifiedValueShape) == template_ns[extra_key]
+        )
+
+        nested_shape_ref = template_ns[extra_key]
+        assert graph.value(nested_shape_ref, RDF.type) == SH.NodeShape
+        assert len(list(graph.triples((nested_shape_ref, SH.property, None)))) == 2

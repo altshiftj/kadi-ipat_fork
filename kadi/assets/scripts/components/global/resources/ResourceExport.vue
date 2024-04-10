@@ -93,13 +93,13 @@ export default {
       return `${this.endpoint}?download=true&filter=${JSON.stringify(this.filter)}`;
     },
     isCustomizable() {
-      return ['json', 'pdf', 'rdf', 'ro-crate'].includes(this.exportType);
+      return ['json', 'pdf', 'rdf', 'ro-crate', 'shacl'].includes(this.exportType);
     },
     allowsExtrasPropagation() {
       return ['json', 'ro-crate'].includes(this.exportType);
     },
     hasTextPreview() {
-      return ['json', 'json-schema', 'rdf', 'ro-crate'].includes(this.exportType);
+      return ['json', 'json-schema', 'rdf', 'ro-crate', 'shacl'].includes(this.exportType);
     },
   },
   methods: {

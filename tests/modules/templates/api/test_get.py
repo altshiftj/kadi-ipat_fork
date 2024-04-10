@@ -18,6 +18,13 @@ from kadi.lib.web import url_for
 from tests.utils import check_api_response
 
 
+def _get_export_mimetype(export_type):
+    if export_type == const.EXPORT_TYPE_SHACL:
+        return f"{const.MIMETYPE_TTL}; charset=utf-8"
+
+    return const.MIMETYPE_JSON
+
+
 def test_select_templates(client, user_session):
     """Test the internal "api.select_templates" endpoint."""
     with user_session():
@@ -60,7 +67,10 @@ def test_get_template_export(export_type, client, dummy_template, user_session):
                 "api.get_template_export", id=dummy_template.id, export_type=export_type
             )
         )
-        check_api_response(response)
+
+        content_type = _get_export_mimetype(export_type)
+
+        check_api_response(response, content_type=content_type)
         response.close()
 
 
