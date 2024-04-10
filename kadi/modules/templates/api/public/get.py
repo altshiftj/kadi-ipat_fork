@@ -292,7 +292,7 @@ def get_template_revision(template_id, revision_id, qparams):
 def get_template_export(id, export_type, qparams):
     """Export the template specified by the given *id*.
 
-    Currently, ``json`` and ``json-schema`` are supported as export types.
+    Currently, ``json``, ``json-schema`` and ``shacl`` are supported as export types.
     """
     template = Template.query.get_active_or_404(id)
     export_types = const.EXPORT_TYPES["template"]

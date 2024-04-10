@@ -13,12 +13,26 @@
 # limitations under the License.
 from copy import deepcopy
 from io import BytesIO
+from urllib.parse import quote
 
 from flask_login import current_user
+from rdflib import DCTERMS
+from rdflib import OWL
+from rdflib import RDF
+from rdflib import RDFS
+from rdflib import SH
+from rdflib import XSD
+from rdflib import BNode
+from rdflib import Literal
+from rdflib import Namespace
+from rdflib import URIRef
+from rdflib.collection import Collection as RDFCollection
 
 import kadi.lib.constants as const
+from kadi.lib.export import RDFGraph
 from kadi.lib.tags.models import Tag
 from kadi.lib.utils import formatted_json
+from kadi.lib.web import url_for
 from kadi.modules.records.export import filter_extras
 from kadi.modules.records.extras import is_nested_type
 from kadi.modules.records.models import Record
@@ -229,11 +243,205 @@ def get_json_schema_data(template, user):
     return BytesIO(json_data.encode())
 
 
+class ShaclGraph(RDFGraph):
+    """Template SHACL Shapes graph export class."""
+
+    def __init__(self, template, export_filter=None, user=None):
+        super().__init__()
+
+        self.export_filter = export_filter if export_filter is not None else {}
+        self.user = user if user is not None else current_user
+
+        self.add_template_metadata(template)
+
+    def _extras_to_shacl(self, extras, template_ns, template_ref):
+        XSD_TYPE_MAPPING = {
+            "str": XSD.string,
+            "int": XSD.integer,
+            "float": XSD.float,
+            "bool": XSD.boolean,
+            "date": XSD.dateTime,
+        }
+
+        for index, extra in enumerate(extras):
+            extras_node = BNode()
+
+            extra_key = quote(extra.get("key", str(index)), safe="")
+            extra_ref = template_ns[extra_key]
+
+            if "term" in extra:
+                extra_ref = URIRef(extra["term"])
+
+            self.add((extras_node, SH.path, extra_ref))
+
+            if "description" in extra:
+                self.add(
+                    (
+                        extras_node,
+                        SH.description,
+                        Literal(extra.get("description"), lang="en"),
+                    )
+                )
+
+            self.add((template_ref, SH.property, extras_node))
+            self.add(
+                (extras_node, SH.name, Literal(extra.get("key", str(index)), lang="en"))
+            )
+            self.add((extras_node, SH.order, Literal(index)))
+
+            self.add((extras_node, SH.maxCount, Literal(1)))
+
+            if is_nested_type(extra["type"]):
+
+                self.add((template_ref, OWL.imports, extra_ref))
+
+                self.add((extras_node, SH.qualifiedValueShape, extra_ref))
+
+                nested_shape = self._extras_to_shacl(
+                    extra["value"],
+                    template_ns,
+                    template_ref=extra_ref,
+                )
+
+                self.add((extra_ref, RDF.type, SH.NodeShape))
+                self.add((extra_ref, SH.property, nested_shape))
+                self.add(
+                    (
+                        extra_ref,
+                        DCTERMS.title,
+                        Literal(extra.get("key"), lang="en"),
+                    )
+                )
+
+            else:
+                datatype = XSD_TYPE_MAPPING[extra["type"]]
+
+                if extra.get("validation", {}).get("iri", False):
+                    datatype = XSD.anyURI
+
+                self.add((extras_node, SH.datatype, datatype))
+
+                if extra["value"] is not None:
+                    if extra["type"] == "date":
+                        extra["value"] = extra["value"][:-6]
+                    self.add(
+                        (
+                            extras_node,
+                            SH.defaultValue,
+                            Literal(extra["value"], datatype=datatype),
+                        )
+                    )
+
+                if "validation" in extra:
+                    required = extra["validation"].get("required", False)
+
+                    if required:
+                        self.add((extras_node, SH.minCount, Literal(1)))
+
+                    if "options" in extra["validation"]:
+                        options = list(extra["validation"]["options"])
+
+                        options_node = BNode()
+                        option_list = [
+                            Literal(option, datatype=datatype) for option in options
+                        ]
+                        RDFCollection(self, options_node, option_list)
+                        self.add((extras_node, SH["in"], options_node))
+
+                    if "range" in extra["validation"]:
+                        value_range = extra["validation"]["range"]
+
+                        if value_range["min"] is not None:
+                            self.add(
+                                (
+                                    extras_node,
+                                    SH.minInclusive,
+                                    Literal(value_range["min"]),
+                                )
+                            )
+                        if value_range["max"] is not None:
+                            self.add(
+                                (
+                                    extras_node,
+                                    SH.maxInclusive,
+                                    Literal(value_range["max"]),
+                                )
+                            )
+
+        return extras_node
+
+    def add_template_metadata(self, template):
+        """Add the metadata"""
+        template_data = get_dict_data(template, self.export_filter, self.user)
+
+        # Base URL of metadata profile
+        template_ref = URIRef(url_for("templates.view_template", id=template.id))
+
+        template_ns = Namespace(
+            url_for("templates.view_template", id=template.id, _anchor="")
+        )
+        self.bind(f"k4m{template.id}", template_ns)
+
+        self.add((template_ref, RDF.type, SH.NodeShape))
+        self.add((template_ref, RDF.type, RDFS.Class))
+        self.add((template_ref, SH.targetNode, URIRef(template_ref)))
+        self.add(
+            (template_ref, DCTERMS.title, Literal(template_data["title"], lang="en"))
+        )
+
+        self.add(
+            (
+                template_ref,
+                DCTERMS.created,
+                Literal(template_data["created_at"], datatype=XSD.date),
+            )
+        )
+
+        if template_data["description"]:
+            self.add(
+                (
+                    template_ref,
+                    DCTERMS.description,
+                    Literal(template_data["description"]),
+                )
+            )
+
+        if "creator" in template_data:
+            user_data = template_data["creator"]
+            if user_data["orcid"]:
+                author_ref = URIRef(f"{const.URL_ORCID}/{user_data['orcid']}")
+            else:
+                author_ref = URIRef(url_for("accounts.view_user", id=user_data["id"]))
+
+            self.add((template_ref, DCTERMS.creator, author_ref))
+
+        if template.type == TemplateType.RECORD:
+            extra_metadata = template_data["data"].get("extras", [])
+
+        elif template.type == TemplateType.EXTRAS:
+            extra_metadata = template_data["data"]
+
+        # Add the extra metadata to the SHACL shapes.
+        if extra_metadata:
+            self._extras_to_shacl(extra_metadata, template_ns, template_ref)
+
+
+def get_shacl_data(template, export_filter, user):
+    """Export a template as a SHACL shapes graph."""
+
+    graph = ShaclGraph(template, export_filter=export_filter, user=user)
+
+    shacl_graph = graph.serialize(format="turtle")
+
+    return BytesIO(shacl_graph.encode())
+
+
 def get_export_data(template, export_type, export_filter=None, user=None):
     """Export a template in a given format.
 
     :param template: The template to export.
-    :param export_type: The export type, one of ``"json"`` or ``"json-schema"``.
+    :param export_type: The export type, one of ``"json"``, ``"json-schema"`` or
+        ``"shacl"``.
     :param export_filter: (optional) A dictionary specifying various filters to adjust
         the returned export data, depending on the export and template type. Only usable
         in combination with the ``"json"`` export type. Note that the values in the
@@ -270,5 +478,8 @@ def get_export_data(template, export_type, export_filter=None, user=None):
 
     if export_type == const.EXPORT_TYPE_JSON_SCHEMA:
         return get_json_schema_data(template, user)
+
+    if export_type == const.EXPORT_TYPE_SHACL:
+        return get_shacl_data(template, export_filter, user)
 
     return None

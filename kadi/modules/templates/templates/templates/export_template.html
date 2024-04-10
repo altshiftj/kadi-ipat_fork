@@ -39,6 +39,17 @@
           {% endtrans %}
         </small>
         <hr class="mt-1">
+      {% elif export_type == const.EXPORT_TYPE_SHACL %}
+        <small>
+          <i class="fa-solid fa-circle-info"></i>
+            {% trans a_open='<a href="{}" target="_blank" rel="noopener noreferrer"><strong>'
+                            .format(const.URL_AIMS) | safe,
+                    a_close="</strong></a>" | safe %}
+              Note that only the extra metadata in the template data is exported into SHACL shapes. The exported format is compatible with the SHACL structure supported by
+              {{ a_open }}AIMS{{ a_close }} application profile editor.
+            {% endtrans %}
+        </small>
+        <hr class="mt-1">
       {% endif %}
 
       <resource-export resource-type="template"
