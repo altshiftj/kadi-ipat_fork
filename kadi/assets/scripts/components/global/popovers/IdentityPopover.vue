@@ -30,9 +30,9 @@
             <img class="img-max-75 img-thumbnail" :src="user._links.image">
           </span>
           <span :class="{'col-8': user._links.image, 'col-12': !user._links.image}">
-            <strong class="wb-break-all">{{ user.displayname }}</strong>
+            <strong class="text-break">{{ user.displayname }}</strong>
             <br>
-            <p class="wb-break-all">@{{ user.identity.username }}</p>
+            <p class="text-break">@{{ user.identity.username }}</p>
             <span class="text-muted">{{ $t('Account type') }}: {{ user.identity.identity_name }}</span>
           </span>
         </span>

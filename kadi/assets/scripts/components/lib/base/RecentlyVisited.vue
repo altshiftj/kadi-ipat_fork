@@ -25,22 +25,17 @@
     <div class="card-body items" :id="id">
       <div class="list-group list-group-flush">
         <div class="list-group-item list-group-item-action" v-for="item in items" :key="item.id">
-          <a class="text-default stretched-link wb-break-all" :href="item.endpoint">
-            <div class="d-flex justify-content-between">
-              <strong class="font-title wb-break-all elevated" :title="item.title">
-                {{ kadi.utils.truncate(item.title, 50) }}
-              </strong>
-              <div class="type">
-                <span class="badge badge-light border font-weight-normal ml-3">
-                  {{ itemTypes[item.type] || item.type }}
-                </span>
-              </div>
-            </div>
-            <span class="font-identifier wb-break-all">@{{ item.identifier }}</span>
-            <br>
-            <span class="text-muted font-timestamp">
-              {{ $t('Last visited') }} <from-now :timestamp="item.timestamp"></from-now>
+          <a class="text-default stretched-link" :href="item.endpoint">
+            <span class="badge badge-light border font-weight-normal float-right ml-3">
+              {{ itemTypes[item.type] || item.type }}
             </span>
+            <div class="d-flow-root">
+              <strong class="font-title elevated" :title="item.title">{{ kadi.utils.truncate(item.title, 50) }}</strong>
+            </div>
+            <div class="font-identifier">@{{ item.identifier }}</div>
+            <div class="text-muted font-timestamp mt-1">
+              {{ $t('Last visited') }} <from-now :timestamp="item.timestamp"></from-now>
+            </div>
           </a>
         </div>
       </div>

@@ -50,10 +50,10 @@
 
       <div class="d-flow-root">
         <p>
-          <span class="h5 font-weight-bold wb-break-all">{{ user.displayname }}</span>
+          <span class="h5 font-weight-bold">{{ user.displayname }}</span>
         </p>
         <p>
-          <span class="wb-break-all">@{{ user.identity.username }}</span>
+          <span>@{{ user.identity.username }}</span>
           <br>
           <small class="text-muted">
             {% trans %}Account type{% endtrans %}: {{ user.identity.Meta.identity_type["name"] }} &middot;

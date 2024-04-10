@@ -41,20 +41,14 @@
         </div>
         <div v-for="(item, index) in items" :key="item._links.view" v-else>
           <a class="dropdown-item text-default p-2" :href="item._links.view">
-            <span class="badge badge-light border font-weight-normal mb-2 d-xl-none">{{ item.pretty_type }}</span>
-            <div class="d-flex justify-content-between">
-              <strong class="font-title wb-break-all elevated" :title="item.title">
-                {{ kadi.utils.truncate(item.title, 50) }}
-              </strong>
-              <div class="d-none d-xl-block">
-                <span class="badge badge-light border font-weight-normal ml-3">{{ item.pretty_type }}</span>
-              </div>
+            <span class="badge badge-light border font-weight-normal float-right ml-3">{{ item.pretty_type }}</span>
+            <div class="d-flow-root">
+              <strong class="font-title elevated" :title="item.title">{{ kadi.utils.truncate(item.title, 50) }}</strong>
             </div>
-            <span class="font-identifier wb-break-all">@{{ item.identifier }}</span>
-            <br>
-            <span class="text-muted font-timestamp">
+            <div class="font-identifier">@{{ item.identifier }}</div>
+            <div class="text-muted font-timestamp mt-1">
               {{ $t('Last modified') }} <from-now :timestamp="item.last_modified"></from-now>
-            </span>
+            </div>
           </a>
           <div class="dropdown-divider m-0" v-if="index < items.length - 1"></div>
         </div>

@@ -41,9 +41,7 @@
         <template #default="props">
           <div class="card-body py-2">
             <a class="text-default stretched-link" :href="props.item._links.view">
-              <strong>
-                <em class="wb-break-all">{{ props.item.name }}</em>
-              </strong>
+              <strong class="font-italic">{{ props.item.name }}</strong>
               <hr class="mt-1 mb-2">
               <resource-type class="float-right badge-mt-plus ml-3" :type="getLinkedRecord(props.item).type">
               </resource-type>

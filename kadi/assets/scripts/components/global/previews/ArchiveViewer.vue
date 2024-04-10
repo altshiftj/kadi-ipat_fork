@@ -18,7 +18,7 @@
       <ul :style="listWidth">
         <li v-for="entry in entries_" :key="entry.id">
           <div class="entry d-flex justify-content-between px-1" v-if="!entry.is_dir">
-            <div class="wb-break-all">
+            <div class="text-break">
               <i class="fa-solid fa-file"></i> {{ entry.name }}
             </div>
             <small class="size text-right">{{ kadi.utils.filesize(entry.size) }}</small>

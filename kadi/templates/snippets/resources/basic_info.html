@@ -15,10 +15,10 @@
 <div class="d-flow-root mb-4">
   <p v-trim-ws>
     <resource-visibility visibility="{{ resource.visibility }}"></resource-visibility>
-    <span class="h5 font-weight-bold wb-break-all ml-2">{{ resource.title }}</span>
+    <span class="h5 font-weight-bold text-break ml-2">{{ resource.title }}</span>
   </p>
   <p>
-    <span class="wb-break-all">@{{ resource.identifier }}</span>
+    <span class="text-break">@{{ resource.identifier }}</span>
     <br>
     <small class="text-muted">{% trans %}Persistent ID{% endtrans %}: {{ resource.id }}</small>
   </p>

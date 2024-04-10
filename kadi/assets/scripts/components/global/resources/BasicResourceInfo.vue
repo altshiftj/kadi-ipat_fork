@@ -18,9 +18,9 @@
       <small>
         <resource-visibility :visibility="resource.visibility"></resource-visibility>
       </small>
-      <strong class="wb-break-all ml-2">{{ resource.title }}</strong>
+      <strong class="text-break ml-2">{{ resource.title }}</strong>
     </div>
-    <small class="wb-break-all">@{{ resource.identifier }}</small>
+    <small class="text-break">@{{ resource.identifier }}</small>
     <div v-if="showDescription">
       <small class="text-muted" v-if="resource.plain_description">
         {{ kadi.utils.truncate(resource.plain_description, 100) }}

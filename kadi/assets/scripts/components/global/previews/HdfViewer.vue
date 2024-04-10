@@ -19,20 +19,17 @@
         <li v-for="entry in entries_" :key="entry.id">
           <div class="entry d-flex justify-content-between px-1">
             <div>
-              <div class="wb-break-all" v-if="!entry.is_group">
+              <div class="text-break" v-if="!entry.is_group">
                 <i class="fa-solid fa-file"></i> {{ entry.name }}
               </div>
               <collapse-item show-icon-class="fa-solid fa-folder"
                              hide-icon-class="fa-solid fa-folder-open"
                              :id="entry.id"
                              v-else>
-                <strong class="wb-break-all">{{ entry.name }}</strong>
+                <strong class="text-break">{{ entry.name }}</strong>
               </collapse-item>
             </div>
-            <collapse-item class="details text-right"
-                           :id="`${entry.id}-details`"
-                           :is-collapsed="true"
-                           v-if="hasDetails(entry)">
+            <collapse-item :id="`${entry.id}-details`" :is-collapsed="true" v-if="hasDetails(entry)">
               {{ $t('Details') }}
             </collapse-item>
           </div>
@@ -64,10 +61,6 @@
 </template>
 
 <style scoped>
-.details {
-  min-width: 100px;
-}
-
 .entry:hover {
   background-color: #dee6ed;
   border-radius: 0.25rem;
@@ -98,7 +91,7 @@ export default {
   },
   computed: {
     listWidth() {
-      return `min-width: ${Math.max(600 - (50 * this.depth), 300)}px`;
+      return `min-width: ${Math.max(500 - (50 * this.depth), 300)}px`;
     },
   },
   methods: {

@@ -36,12 +36,11 @@
                    :src="props.item._links.image"
                    v-if="props.item._links.image">
               <div class="d-flow-root">
-                <span class="h5 font-weight-bold wb-break-all elevated" :title="props.item.displayname">
+                <span class="h5 font-weight-bold elevated" :title="props.item.displayname">
                   {$ kadi.utils.truncate(props.item.displayname, 50) $}
                 </span>
                 <br>
-                <span class="wb-break-all">@{$ props.item.identity.username $}</span>
-                <br>
+                <div>@{$ props.item.identity.username $}</div>
                 <small class="text-muted">
                   {% trans %}Account type{% endtrans %}: {$ props.item.identity.identity_name $}
                 </small>

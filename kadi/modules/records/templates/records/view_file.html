@@ -39,21 +39,23 @@
         <div class="row">
           <div class="col-6">
             {% if prev_file %}
-              <a class="wb-break-all"
+              <a class="text-break"
                  href="{{ url_for('records.view_file', record_id=record.id, file_id=prev_file.id) }}"
                  title="{{ prev_file.name }}">
                 <i class="fa-solid fa-angle-left mr-2"></i>
-                <strong>{% trans %}Previous file{% endtrans %}</strong> ({{ prev_file.name | truncate(50) }})
+                <strong>{% trans %}Previous file{% endtrans %}</strong>
+                <span>({{ prev_file.name | truncate(50) }})</span>
               </a>
             {% endif %}
           </div>
           <div class="col-6 d-flex justify-content-end">
             {% if next_file %}
-              <a class="wb-break-all"
+              <a class="text-break"
                  href="{{ url_for('records.view_file', record_id=record.id, file_id=next_file.id) }}"
                  title="{{ next_file.name }}">
-                <strong>{% trans %}Next file{% endtrans %}</strong> ({{ next_file.name | truncate(50) }})
-                <i class="fa-solid fa-angle-right ml-2"></i>
+                <strong>{% trans %}Next file{% endtrans %}</strong>
+                <span class="mr-2">({{ next_file.name | truncate(50) }})</span>
+                <i class="fa-solid fa-angle-right"></i>
               </a>
             {% endif %}
           </div>
@@ -90,7 +92,7 @@
       <div class="row">
         <div class="col-lg-7 mb-2 mb-lg-0">
           <h5>
-            <strong class="wb-break-all mr-2">{{ file.name }}</strong>
+            <strong class="mr-2">{{ file.name }}</strong>
             <a href="{{ url_for('records.records', mimetype=file.mimetype ) }}"
                class="badge badge-light badge-mt-minus border font-weight-normal"
                title="{{ file.mimetype }}">

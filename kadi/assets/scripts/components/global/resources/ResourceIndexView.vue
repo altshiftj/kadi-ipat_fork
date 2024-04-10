@@ -31,9 +31,9 @@
             <small>
               <resource-visibility :visibility="props.item.visibility"></resource-visibility>
             </small>
-            <strong class="wb-break-all ml-2">{{ props.item.title }}</strong>
+            <strong class="ml-2">{{ props.item.title }}</strong>
           </div>
-          <span class="wb-break-all">@{{ props.item.identifier }}</span>
+          <span>@{{ props.item.identifier }}</span>
           <div class="mt-2">
             <span class="text-muted" v-if="props.item.plain_description">
               {{ kadi.utils.truncate(props.item.plain_description, 150) }}

@@ -54,7 +54,7 @@
                 <small>
                   <resource-visibility :visibility="item.visibility"></resource-visibility>
                 </small>
-                <strong class="wb-break-all ml-2">{{ item.title }}</strong>
+                <strong class="ml-2">{{ item.title }}</strong>
               </div>
               <div class="col-md-3 order-3">
                 <small>@{{ item.identifier }}</small>

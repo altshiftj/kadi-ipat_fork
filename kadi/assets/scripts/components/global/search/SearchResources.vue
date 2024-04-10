@@ -37,10 +37,10 @@
                     <small>
                       <resource-visibility :visibility="resource.visibility"></resource-visibility>
                     </small>
-                    <strong class="wb-break-all ml-2" :class="{'mr-2': resource.type}">{{ resource.title }}</strong>
+                    <strong class="ml-2" :class="{'mr-2': resource.type}">{{ resource.title }}</strong>
                     <resource-type class="badge-mt-minus" :type="resource.type" :is-template="Boolean(resource.data)">
                     </resource-type>
-                    <p class="wb-break-all">@{{ resource.identifier }}</p>
+                    <p>@{{ resource.identifier }}</p>
                   </div>
                   <div class="col-sm-5 d-sm-flex justify-content-end mb-2 mb-sm-0">
                     <div class="text-sm-right">

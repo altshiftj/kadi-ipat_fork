@@ -33,11 +33,11 @@
                      :src="props.item.user._links.image"
                      v-if="hasImage(props.item)">
                 <div class="d-flow-root">
-                  <strong class="wb-break-all" :title="props.item.user.displayname">
+                  <strong :title="props.item.user.displayname">
                     {{ kadi.utils.truncate(props.item.user.displayname, 50) }}
                   </strong>
                 </div>
-                <small class="wb-break-all">@{{ props.item.user.identity.username }}</small>
+                <small>@{{ props.item.user.identity.username }}</small>
                 <br>
                 <small class="text-muted">{{ $t('Account type') }}: {{ props.item.user.identity.identity_name }}</small>
               </div>
