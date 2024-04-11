@@ -30,6 +30,7 @@ export default {
       manyBodyStrength: -2_000,
       linkStrength: 0.25,
       forceDisabled: false,
+      legendHidden: false,
       labelsHidden: false,
       initialized: false,
       loading: true,
@@ -209,6 +210,11 @@ export default {
 
       this.zoom.translateTo(this.svg, x, y, [this.width * 0.5, this.height * 0.5]);
       this.zoom.scaleTo(this.svg, 1);
+    },
+
+    toggleLegend() {
+      this.legendHidden = !this.legendHidden;
+      this.legendContainer.attr('display', this.legendHidden ? this.displays.none : this.displays.inline);
     },
 
     toggleLabels() {

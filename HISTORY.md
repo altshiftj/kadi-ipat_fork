@@ -4,9 +4,10 @@
 
 **Additions**
 
-* Added a first version of SHACL export for templates, which can also be
-  used via the API.
-
+* Added a first version of a SHACL export for templates, which can also be used
+  via the API.
+* Added functionality to toggle the legend in the interactive resource link
+  visualizations.
 
 ## 0.48.0 (2024-04-02)
 

@@ -24,7 +24,14 @@
           <i class="fa-solid fa-thumbtack"></i>
         </button>
         <button type="button"
-                :title="$t('Hide labels')"
+                :title="$t('Toggle legend')"
+                :class="toolbarBtnClasses + (legendHidden ? ' border-active' : '')"
+                :disabled="!initialized"
+                @click="toggleLegend">
+          <i class="fa-solid fa-tags"></i>
+        </button>
+        <button type="button"
+                :title="$t('Toggle labels')"
                 :class="toolbarBtnClasses + (labelsHidden ? ' border-active' : '')"
                 :disabled="!initialized"
                 @click="toggleLabels">
