@@ -30,12 +30,10 @@ from rdflib.collection import Collection as RDFCollection
 
 import kadi.lib.constants as const
 from kadi.lib.export import RDFGraph
-from kadi.lib.tags.models import Tag
 from kadi.lib.utils import formatted_json
 from kadi.lib.web import url_for
 from kadi.modules.records.export import filter_extras
 from kadi.modules.records.extras import is_nested_type
-from kadi.modules.records.models import Record
 
 from .models import TemplateType
 from .schemas import TemplateSchema
@@ -173,71 +171,17 @@ def get_json_schema_data(template, user):
     json_schema = {"$schema": "https://json-schema.org/draft/2020-12/schema"}
 
     if template.type == TemplateType.RECORD:
-        # Add the fixed record metadata to the record properties.
-        record_properties = {
-            "identifier": {
-                "type": "string",
-                "pattern": "^[a-z0-9-_]+$",
-                "maxLength": const.RESOURCE_IDENTIFIER_MAX_LEN,
-            },
-            "title": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": const.RESOURCE_TITLE_MAX_LEN,
-            },
-            "type": {
-                "type": ["string", "null"],
-                "minLength": 1,
-                "maxLength": Record.Meta.check_constraints["type"]["length"]["max"],
-            },
-            "description": {
-                "type": "string",
-                "maxLength": const.RESOURCE_DESCRIPTION_MAX_LEN,
-            },
-            "license": {
-                "type": ["string", "null"],
-                "minLength": 1,
-            },
-            "tags": {
-                "type": "array",
-                "items": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": Tag.Meta.check_constraints["name"]["length"]["max"],
-                },
-            },
-        }
-
-        for key, value in record_properties.items():
-            # Skip all falsy default values.
-            if template_data["data"].get(key):
-                value["default"] = template_data["data"][key]
-
-        # Add the extra metadata to the record properties.
-        record_properties["extras"] = {
-            "type": "object",
-            "properties": _extras_to_json_schema(
-                template_data["data"].get("extras", [])
-            ),
-        }
-
-        # Add the record properties to the schema, along with all additional validation.
-        json_schema.update(
-            {
-                "type": "object",
-                "properties": record_properties,
-                "required": ["identifier", "title"],
-                "additionalProperties": False,
-            }
-        )
+        extra_metadata = template_data["data"].get("extras", [])
 
     elif template.type == TemplateType.EXTRAS:
-        json_schema.update(
-            {
-                "type": "object",
-                "properties": _extras_to_json_schema(template_data["data"]),
-            }
-        )
+        extra_metadata = template_data["data"]
+
+    json_schema.update(
+        {
+            "type": "object",
+            "properties": _extras_to_json_schema(extra_metadata),
+        }
+    )
 
     json_data = formatted_json(json_schema)
     return BytesIO(json_data.encode())
