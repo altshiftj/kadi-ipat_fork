@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import {v4 as uuidv4} from 'uuid';
 import Rete from 'rete';
 
 import VueNode from 'scripts/components/lib/workflows/view/Node.vue';
@@ -93,7 +92,7 @@ class BaseComponent extends Rete.Component {
 
     // Check whether the node already has a UUID from loading it via a Flow file.
     if (typeof (node.id) === 'number') {
-      node.id = `{${uuidv4()}}`;
+      node.id = `{${window.crypto.randomUUID()}}`;
     }
 
     // Retrieve any additional properties from Flow nodes and delete them from the data property afterwards.
