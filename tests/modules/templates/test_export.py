@@ -211,6 +211,7 @@ def test_get_export_data_json_schema(
         # Nested dictionary value.
         {
             "key": "test",
+            "term": "https://example.com/test",
             "type": "dict",
             "value": [
                 {"key": "test1", "type": "str", "value": None},
