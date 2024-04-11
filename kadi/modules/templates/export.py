@@ -292,6 +292,7 @@ class ShaclGraph(RDFGraph):
             self.add((extras_node, SH.maxCount, Literal(1)))
 
             if is_nested_type(extra["type"]):
+                extra_ref = template_ns[extra_key]
 
                 self.add((template_ref, OWL.imports, extra_ref))
 
