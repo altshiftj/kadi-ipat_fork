@@ -9,6 +9,10 @@
 * Added functionality to toggle the legend in the interactive resource link
   visualizations.
 
+**Changes**
+
+* The JSON-Schema export contains only the extra-metadata of the template.
+
 ## 0.48.0 (2024-04-02)
 
 **Additions**

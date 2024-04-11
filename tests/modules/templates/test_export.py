@@ -167,9 +167,6 @@ def test_get_export_data_json_schema(
 
     assert "$schema" in json_schema
 
-    if template_type == TemplateType.RECORD:
-        data = {"identifier": "test", "title": "test", "extras": data}
-
     validator = Draft202012Validator(schema=json_schema, format_checker=FormatChecker())
     assert validator.is_valid(instance=data)
 
