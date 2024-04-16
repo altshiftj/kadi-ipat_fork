@@ -101,12 +101,8 @@
       "Vue": "readonly"
     },
     "ignorePatterns": [
-      ".eslintrc.js",
-      "i18next-scanner.config.js",
-      "kadi/assets/scripts/main.js",
       "kadi/static",
-      "kadi/templates/base.html",
-      "webpack.config.js"
+      "kadi/templates/base.html"
     ],
     "parserOptions": {
       "ecmaVersion": 2021,

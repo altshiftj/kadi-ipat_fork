@@ -199,7 +199,7 @@ export default {
     },
     activeDashboard: {
       handler() {
-        this.unsavedChanges_ = true && this.inEditMode;
+        this.unsavedChanges_ = this.inEditMode;
       },
       deep: true,
     },

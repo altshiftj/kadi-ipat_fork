@@ -95,7 +95,7 @@ export default {
           // If no notifications were retrieved, stop polling for the time being.
           this.disablePolling();
         }
-      } catch (error) {
+      } catch {
         this.disablePolling();
       }
     },

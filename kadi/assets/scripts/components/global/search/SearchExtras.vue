@@ -292,7 +292,7 @@ export default {
       } else {
         this.addQuery();
       }
-    } catch (e) {
+    } catch {
       this.addQuery();
     }
   },

@@ -78,8 +78,8 @@ Vue.prototype.$t = i18next.t;
 Vue.prototype.$ = Vue.prototype.jQuery = jQuery;
 
 // Global Vue directives.
-function trimEmptyTextNodes (el) {
-  for (let node of el.childNodes) {
+function trimEmptyTextNodes(el) {
+  for (const node of el.childNodes) {
     if (node.nodeType === window.Node.TEXT_NODE && node.data.trim() === '') {
       node.remove();
     }
