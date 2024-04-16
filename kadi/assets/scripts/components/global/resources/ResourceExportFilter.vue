@@ -15,11 +15,11 @@
 <template>
   <div class="card">
     <div class="card-body filter-container">
-      <div class="form-check my-2" v-if="resourceType === 'collection'">
+      <div class="form-check my-2" v-if="showRecordsFilter">
         <input type="checkbox" class="form-check-input" :id="`records-${suffix}`" v-model="filter.records">
         <label class="form-check-label" :for="`records-${suffix}`">{{ $t('Exclude records') }}</label>
       </div>
-      <div class="my-2" v-if="exportType === 'ro-crate' && !filter.records">
+      <div class="my-2" v-if="showExportFilter">
         <div class="mb-2">{{ $t('Include export data') }}</div>
         <div class="card bg-light">
           <div class="card-body">
@@ -37,11 +37,11 @@
           </div>
         </div>
       </div>
-      <div class="form-check my-2" v-if="['record', 'collection', 'template'].includes(resourceType)">
+      <div class="form-check my-2" v-if="showUserFilter">
         <input type="checkbox" class="form-check-input" :id="`user-${suffix}`" v-model="filter.user">
         <label class="form-check-label" :for="`user-${suffix}`">{{ $t('Exclude user information') }}</label>
       </div>
-      <div class="my-2" v-if="['record', 'collection'].includes(resourceType) && !filter.records">
+      <div class="my-2" v-if="showLinksFilter">
         <label class="form-control-label" :for="`links-${suffix}`">{{ $t('Exclude record links') }}</label>
         <select class="custom-select custom-select-sm" :id="`links-${suffix}`" v-model="filter.links">
           <option value=""></option>
@@ -50,18 +50,17 @@
           <option value="both">{{ $t('Both') }}</option>
         </select>
       </div>
-      <div class="my-2" v-if="resourceType === 'extras' && exportType === 'json'">
+      <div class="my-2" v-if="showExtrasFormatFilter">
         <label class="form-control-label" :for="`format-${suffix}`">{{ $t('Extra metadata format') }}</label>
         <select class="custom-select custom-select-sm" :id="`format-${suffix}`" v-model="filter.extrasFormat">
           <option value="standard">{{ $t('Standard') }}</option>
           <option value="plain">{{ $t('Plain') }}</option>
         </select>
       </div>
-      <div class="my-2" v-if="['record', 'extras', 'template'].includes(resourceType) && extras.length > 0">
+      <div class="my-2" v-if="showExtrasFilter">
         <div class="row mb-2">
           <div class="col-md-6 mb-2 mb-md-0">{{ $t('Exclude extra metadata') }}</div>
-          <div class="col-md-6 d-md-flex justify-content-end"
-               v-if="resourceType === 'record' && allowExtrasPropagation && filter.links !== 'both'">
+          <div class="col-md-6 d-md-flex justify-content-end" v-if="showExtrasPropagationFilter">
             <div class="form-check">
               <input type="checkbox" class="form-check-input" :id="`propagate-${suffix}`" v-model="filter.propagate">
               <label class="form-check-label" :for="`propagate-${suffix}`">{{ $t('Apply to linked records') }}</label>
@@ -122,6 +121,29 @@ export default {
     defaultUserFilter: {
       type: Boolean,
       default: false,
+    },
+  },
+  computed: {
+    showRecordsFilter() {
+      return this.resourceType === 'collection';
+    },
+    showExportFilter() {
+      return this.exportType === 'ro-crate' && !this.filter.records;
+    },
+    showUserFilter() {
+      return ['record', 'collection', 'template'].includes(this.resourceType) && this.exportType !== 'json-schema';
+    },
+    showLinksFilter() {
+      return ['record', 'collection'].includes(this.resourceType) && !this.filter.records;
+    },
+    showExtrasFormatFilter() {
+      return this.resourceType === 'extras' && this.exportType === 'json';
+    },
+    showExtrasFilter() {
+      return ['record', 'extras', 'template'].includes(this.resourceType) && this.extras.length > 0;
+    },
+    showExtrasPropagationFilter() {
+      return this.resourceType === 'record' && this.allowExtrasPropagation && this.filter.links !== 'both';
     },
   },
   watch: {

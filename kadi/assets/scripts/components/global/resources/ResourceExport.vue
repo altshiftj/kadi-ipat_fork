@@ -50,7 +50,7 @@
       <div v-if="hasTextPreview">
         <div class="card bg-light">
           <div class="mt-3 ml-3">
-            <pre class="max-vh-75">{{ exportData }}</pre>
+            <pre class="max-vh-75 mb-0 pb-3">{{ exportData }}</pre>
           </div>
         </div>
       </div>
@@ -93,7 +93,7 @@ export default {
       return `${this.endpoint}?download=true&filter=${JSON.stringify(this.filter)}`;
     },
     isCustomizable() {
-      return ['json', 'pdf', 'rdf', 'ro-crate', 'shacl'].includes(this.exportType);
+      return this.exportType !== 'qr';
     },
     allowsExtrasPropagation() {
       return ['json', 'ro-crate'].includes(this.exportType);

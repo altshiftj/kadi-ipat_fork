@@ -55,10 +55,7 @@ from .schemas import RecordSchema
 class RecordPDF(PDF):
     """Record PDF export class.
 
-    :param record: The record to generate the PDF from.
-    :param export_filter: (optional) See :func:`get_record_export_data`.
-    :param user: (optional) The user to check for various access permissions when
-        generating the PDF. Defaults to the current user.
+    See :func:`get_record_export_data` for an explanation of the parameters.
     """
 
     def __init__(self, record, export_filter=None, user=None):
@@ -483,102 +480,26 @@ class RecordPDF(PDF):
 
 
 class RecordRDFGraph(RDFGraph):
-    """Record RDF graph export class."""
+    """Record RDF graph export class.
 
-    def __init__(self, record_or_records, export_filter=None, user=None):
+    See :func:`get_record_export_data` for an explanation of the parameters.
+    """
+
+    def __init__(self, record, export_filter=None, user=None):
         super().__init__()
 
-        self.export_filter = export_filter if export_filter is not None else {}
-        self.user = user if user is not None else current_user
+        export_filter = export_filter if export_filter is not None else {}
+        user = user if user is not None else current_user
 
-        if not is_iterable(record_or_records):
-            record_or_records = [record_or_records]
+        self.record_ns = Namespace(
+            url_for("records.view_record", id=record.id, _anchor="")
+        )
+        self.bind(f"k4m{record.id}", self.record_ns)
 
-        for record in record_or_records:
-            self.add_record_metadata(record)
+        self._add_metadata(record, export_filter, user)
 
-    def _extras_node(self, extras, record_ns, nested_type=None):
-        extras_node = BNode()
-
-        # This collection is only defined and used when we are within a (nested) list.
-        list_collection = None
-
-        if nested_type == "list":
-            list_collection = RDFCollection(self, extras_node)
-
-        for index, extra in enumerate(extras):
-            extra_ref = None
-            list_value_node = None
-
-            if list_collection is None:
-                extra_key = quote(extra.get("key", str(index)), safe="")
-                extra_ref = record_ns[extra_key]
-
-                if "term" in extra:
-                    extra_ref = URIRef(extra["term"])
-            else:
-                # In order to include the potential terms of list values, we use a blank
-                # node with rdf:predicate and rdf:object for term and value (depending
-                # on the type), respectively.
-                list_value_node = BNode()
-
-                if "term" in extra:
-                    self.add((list_value_node, RDF.predicate, URIRef(extra["term"])))
-
-                list_collection.append(list_value_node)
-
-            if is_nested_type(extra["type"]):
-                nested_node = self._extras_node(
-                    extra["value"], record_ns, nested_type=extra["type"]
-                )
-
-                if list_collection is None:
-                    self.add((extras_node, extra_ref, nested_node))
-                else:
-                    self.add((list_value_node, RDF.object, nested_node))
-
-            # None values are currently ignored.
-            elif extra["value"] is not None:
-                # Aside from dates, we use the default type mapping of RDFLib.
-                datatype = XSD.dateTime if extra["type"] == "date" else None
-
-                # Numeric values use a blank node to also include their unit, if
-                # applicable.
-                if extra["type"] in {"int", "float"}:
-                    extra_value = BNode()
-
-                    self.add((extra_value, RDF.type, SDO.QuantitativeValue))
-                    self.add(
-                        (
-                            extra_value,
-                            SDO.value,
-                            Literal(extra["value"], datatype=datatype),
-                        )
-                    )
-
-                    if extra["unit"] is not None:
-                        self.add((extra_value, SDO.unitText, Literal(extra["unit"])))
-                else:
-                    if extra.get("validation", {}).get("iri", False):
-                        extra_value = URIRef(extra["value"])
-                    else:
-                        extra_value = Literal(extra["value"], datatype=datatype)
-
-                if list_collection is None:
-                    self.add((extras_node, extra_ref, extra_value))
-                else:
-                    self.add((list_value_node, RDF.object, extra_value))
-
-        return extras_node
-
-    def add_record_metadata(self, record):
-        """Add the metadata of a record to the RDF graph."""
-        record_data = get_record_dict_data(record, self.export_filter, self.user)
-
-        record_ns = Namespace(url_for("records.view_record", id=record.id, _anchor=""))
-        self.bind(f"k4m{record.id}", record_ns)
-
-        # Add the basic metadata of the record to the graph.
+    def _add_metadata(self, record, export_filter, user):
+        record_data = get_record_dict_data(record, export_filter, user)
         record_ref = URIRef(url_for("records.view_record", id=record.id))
 
         self.add((record_ref, RDF.type, SDO.Dataset))
@@ -625,7 +546,7 @@ class RecordRDFGraph(RDFGraph):
             self.add((record_ref, SDO.license, URIRef(license_id)))
 
         # Add the extra metadata of the record to the graph.
-        extras_node = self._extras_node(record_data["extras"], record_ns)
+        extras_node = self._get_extras_node(record_data["extras"])
         self.add((record_ref, RDFS.isDefinedBy, extras_node))
 
         # Add the metadata of the record's files to the graph.
@@ -719,6 +640,80 @@ class RecordRDFGraph(RDFGraph):
                 author_ref = self.author_ref(link_data["creator"])
                 self.add((record_link_ref, SDO.author, author_ref))
 
+    def _get_extras_node(self, extras, nested_type=None):
+        extras_node = BNode()
+
+        # This collection is only defined and used when we are within a (nested) list.
+        list_collection = None
+
+        if nested_type == "list":
+            list_collection = RDFCollection(self, extras_node)
+
+        for index, extra in enumerate(extras):
+            extra_ref = None
+            list_value_node = None
+
+            if list_collection is None:
+                extra_key = quote(extra.get("key", str(index)), safe="")
+                extra_ref = self.record_ns[extra_key]
+
+                if "term" in extra:
+                    extra_ref = URIRef(extra["term"])
+            else:
+                # In order to include the potential terms of list values, we use a blank
+                # node with rdf:predicate and rdf:object for term and value (depending
+                # on the type), respectively.
+                list_value_node = BNode()
+
+                if "term" in extra:
+                    self.add((list_value_node, RDF.predicate, URIRef(extra["term"])))
+
+                list_collection.append(list_value_node)
+
+            if is_nested_type(extra["type"]):
+                nested_node = self._get_extras_node(
+                    extra["value"], nested_type=extra["type"]
+                )
+
+                if list_collection is None:
+                    self.add((extras_node, extra_ref, nested_node))
+                else:
+                    self.add((list_value_node, RDF.object, nested_node))
+
+            # None values are currently ignored.
+            elif extra["value"] is not None:
+                # Aside from dates, we use the default type mapping of RDFLib.
+                datatype = XSD.dateTime if extra["type"] == "date" else None
+
+                # Numeric values use a blank node to also include their unit, if
+                # applicable.
+                if extra["type"] in {"int", "float"}:
+                    extra_value = BNode()
+
+                    self.add((extra_value, RDF.type, SDO.QuantitativeValue))
+                    self.add(
+                        (
+                            extra_value,
+                            SDO.value,
+                            Literal(extra["value"], datatype=datatype),
+                        )
+                    )
+
+                    if extra["unit"] is not None:
+                        self.add((extra_value, SDO.unitText, Literal(extra["unit"])))
+                else:
+                    if extra.get("validation", {}).get("iri", False):
+                        extra_value = URIRef(extra["value"])
+                    else:
+                        extra_value = Literal(extra["value"], datatype=datatype)
+
+                if list_collection is None:
+                    self.add((extras_node, extra_ref, extra_value))
+                else:
+                    self.add((list_value_node, RDF.object, extra_value))
+
+        return extras_node
+
 
 class RecordROCrate(ROCrate):
     """Record RO-Crate export class.
@@ -727,8 +722,7 @@ class RecordROCrate(ROCrate):
         RO-Crate.
     :param root_dir: The name of the root directory of the RO-Crate.
     :param export_filter: (optional) See :func:`get_record_export_data`.
-    :param user: (optional) The user to check for various access permissions when
-        generating the RO-Crate. Defaults to the current user.
+    :param user: (optional) See :func:`get_record_export_data`.
     """
 
     def __init__(self, record_or_records, root_dir, export_filter=None, user=None):
@@ -1116,7 +1110,6 @@ def get_record_rdf_data(record, export_filter, user):
     try:
         rdf_data = rdf_graph.serialize(format="turtle")
     except:
-        # Just in case, even if all IRIs should be valid.
         rdf_data = ""
 
     return BytesIO(rdf_data.encode())

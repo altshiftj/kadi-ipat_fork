@@ -8,10 +8,12 @@
   via the API.
 * Added functionality to toggle the legend in the interactive resource link
   visualizations.
+* Added basic customization options to the JSON Schema export of templates.
 
 **Changes**
 
-* The JSON-Schema export contains only the extra-metadata of the template.
+* The JSON Schema export of record templates now only contains the template's
+  extra metadata.
 
 ## 0.48.0 (2024-04-02)
 

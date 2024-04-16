@@ -34,18 +34,13 @@ from .models import RoleRuleType
 def _get_base_roles_query(subject, check_groups):
     from kadi.modules.groups.utils import get_user_groups
 
-    group_roles_query = None
+    roles_query = subject.roles
 
     if isinstance(subject, User) and check_groups:
         group_ids_query = get_user_groups(subject).with_entities(Group.id)
-        group_roles_query = Role.query.join(Role.groups).filter(
-            Group.id.in_(group_ids_query)
+        roles_query = roles_query.union(
+            Role.query.join(Role.groups).filter(Group.id.in_(group_ids_query))
         )
-
-    roles_query = subject.roles
-
-    if group_roles_query:
-        roles_query = roles_query.union(group_roles_query)
 
     return roles_query
 
@@ -114,7 +109,7 @@ def has_permission(
         default_permissions = permissions_meta.get("default_permissions", {})
 
         for attr, val in default_permissions.get(action, {}).items():
-            if getattr(object_instance, attr, None) == val:
+            if getattr(object_instance, attr) == val:
                 return True
 
     # Finally, check the regular roles.
@@ -190,7 +185,7 @@ def get_permitted_objects(
         filters = []
 
         for attr, val in default_permissions.get(action, {}).items():
-            filters.append(getattr(model, attr, None) == val)
+            filters.append(getattr(model, attr) == val)
 
         if filters:
             return objects_query.union(model.query.filter(db.or_(*filters)))

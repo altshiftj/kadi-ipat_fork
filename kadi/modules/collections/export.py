@@ -33,6 +33,75 @@ from kadi.modules.records.models import Record
 from .schemas import CollectionSchema
 
 
+class CollectionRDFGraph(RDFGraph):
+    """Collection RDF graph export class.
+
+    See :func:`get_export_data` for an explanation of the parameters.
+    """
+
+    def __init__(self, collection, export_filter=None, user=None):
+        super().__init__()
+
+        export_filter = export_filter if export_filter is not None else {}
+        user = user if user is not None else current_user
+
+        self._add_metadata(collection, export_filter, user)
+
+    def _add_metadata(self, collection, export_filter, user):
+        collection_data = get_dict_data(collection, export_filter, user)
+        collection_ref = URIRef(
+            url_for("collections.view_collection", id=collection.id)
+        )
+
+        self.add((collection_ref, RDF.type, SDO.Collection))
+        self.add(
+            (collection_ref, SDO.identifier, Literal(collection_data["identifier"]))
+        )
+        self.add((collection_ref, SDO.name, Literal(collection_data["title"])))
+        self.add((collection_ref, SDO.text, Literal(collection_data["description"])))
+        self.add(
+            (collection_ref, SDO.dateCreated, Literal(collection_data["created_at"]))
+        )
+        self.add(
+            (
+                collection_ref,
+                SDO.dateModified,
+                Literal(collection_data["last_modified"]),
+            )
+        )
+
+        for tag in collection_data["tags"]:
+            self.add((collection_ref, SDO.keywords, Literal(tag)))
+
+        if "creator" in collection_data:
+            author_ref = self.author_ref(collection_data["creator"])
+            self.add((collection_ref, SDO.author, author_ref))
+
+        if export_filter.get("records", False):
+            records = []
+        else:
+            records = get_linked_resources(Record, collection.records, user=user)
+
+        for record in records:
+            self.add(
+                (
+                    collection_ref,
+                    SDO.hasPart,
+                    URIRef(url_for("records.view_record", id=record.id)),
+                )
+            )
+
+            record_graph = RecordRDFGraph(
+                record, export_filter=export_filter, user=user
+            )
+
+            for prefix, uri in record_graph.namespaces():
+                self.bind(prefix, uri)
+
+            for entity in record_graph:
+                self.add(entity)
+
+
 def get_dict_data(collection, export_filter, user):
     """Export a collection as a dictionary.
 
@@ -124,41 +193,11 @@ def get_rdf_data(collection, export_filter, user):
 
     See :func:`get_export_data` for an explanation of the parameters and return value.
     """
-    collection_data = get_dict_data(collection, export_filter=export_filter, user=user)
-
-    c_graph = RDFGraph()
-    c_ref = URIRef(url_for("collections.view_collection", id=collection.id))
-
-    c_graph.add((c_ref, RDF.type, SDO.Collection))
-    c_graph.add((c_ref, SDO.identifier, Literal(collection_data["identifier"])))
-    c_graph.add((c_ref, SDO.name, Literal(collection_data["title"])))
-    c_graph.add((c_ref, SDO.text, Literal(collection_data["description"])))
-    c_graph.add((c_ref, SDO.dateCreated, Literal(collection_data["created_at"])))
-    c_graph.add((c_ref, SDO.dateModified, Literal(collection_data["last_modified"])))
-
-    for tag in collection_data["tags"]:
-        c_graph.add((c_ref, SDO.keywords, Literal(tag)))
-
-    if "creator" in collection_data:
-        author_ref = c_graph.author_ref(collection_data["creator"])
-        c_graph.add((c_ref, SDO.author, author_ref))
-
-    if export_filter.get("records", False):
-        records = []
-    else:
-        records = get_linked_resources(Record, collection.records, user=user)
-
-    for record in records:
-        c_graph.add(
-            (c_ref, SDO.hasPart, URIRef(url_for("records.view_record", id=record.id)))
-        )
-
-    r_graph = RecordRDFGraph(records, export_filter=export_filter, user=user)
+    rdf_graph = CollectionRDFGraph(collection, export_filter=export_filter, user=user)
 
     try:
-        rdf_data = (c_graph + r_graph).serialize(format="turtle")
+        rdf_data = rdf_graph.serialize(format="turtle")
     except:
-        # Just in case, even if all IRIs should be valid.
         rdf_data = ""
 
     return BytesIO(rdf_data.encode())

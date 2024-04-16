@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-03-20 16:04+0100\n"
+"POT-Creation-Date: 2024-04-15 16:29+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1332,8 +1332,8 @@ msgstr "Beachten Sie, dass es ein wenig dauern kann, bis ein Benutzer vollständ
 msgid "Note that keys in the generic extra metadata of records will be URL-encoded in order to produce valid references when not using term IRIs."
 msgstr "Beachten Sie, dass die Schlüssel in den generischen Extra-Metadaten von Records URL-kodiert werden, um gültige Referenzen zu erzeugen, wenn keine Term-IRIs verwendet werden."
 
-msgid "Note that only the actual content of the template (i.e. the template data) is exported and that the presence and order of properties in the generic extra metadata are not enforced. Furthermore, units for numeric values are added as an additional keyword to each property."
-msgstr "Beachten Sie, dass nur der eigentliche Inhalt des Templates (d.h. die Template-Daten) exportiert wird und dass das Vorhandensein und die Reihenfolge der Properties in den generischen Extra-Metadaten nicht erzwungen werden. Außerdem werden die Einheiten für numerische Werte als zusätzliches Schlüsselwort zu jeder Property hinzugefügt."
+msgid "Note that only the extra metadata of the template data is exported and that the presence and order of properties are not enforced. Furthermore, units for numeric values are added as an additional keyword to each property."
+msgstr "Beachten Sie, dass nur die Extra-Metadaten der Template-Daten exportiert werden und dass das Vorhandensein und die Reihenfolge der Properties nicht erzwungen werden. Außerdem werden die Einheiten für numerische Werte als zusätzliches Schlüsselwort zu jeder Property hinzugefügt."
 
 msgid "Note that preview data may be truncated."
 msgstr "Beachten Sie, dass Vorschaudaten möglicherweise gekürzt sind."
@@ -1871,6 +1871,10 @@ msgstr "Das standardmäßige Ablaufdatum beträgt %(num)d Wochen."
 
 msgid "The display name may be changed later on."
 msgstr "Der Anzeigename kann zu einem späteren Zeitpunkt geändert werden."
+
+#, python-format
+msgid "The exported SHACL aims to be compatible with the structure supported by the %(a_open)sAIMS%(a_close)s application profile editor. Note that only the extra metadata of the template data is exported and that list values are handled using their indices as identifiers."
+msgstr "Das exportierte SHACL strebt Kombatibilität mit der vom %(a_open)sAIMS%(a_close)s-Anwendungsprofil-Editor unterstützten Struktur an. Beachten Sie, dass nur die Extra-Metadaten der Template-Daten exportiert werden und dass für Listenwerte deren Indizes als Bezeichner verwendet werden."
 
 #, python-format
 msgid "The first two items at the top right of the navigation bar right also provide quick access to create new resources and search for existing ones. The two dropdown menus on the far right can be used to quickly navigate to various informational pages and to access the current user's profile page, including their created and deleted resources (see also %(users_a_open)sUsers%(a_close)s). Furthermore, the latter makes it possible to access the %(settings_a_open)sSettings%(a_close)s and to log out."

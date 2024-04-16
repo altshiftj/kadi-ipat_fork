@@ -17,10 +17,8 @@ import pytest
 from flask import json
 from jsonschema import Draft202012Validator
 from jsonschema import FormatChecker
-from rdflib import DCTERMS
 from rdflib import OWL
 from rdflib import RDF
-from rdflib import RDFS
 from rdflib import SH
 from rdflib import BNode
 from rdflib import Literal
@@ -30,6 +28,7 @@ from rdflib import URIRef
 import kadi.lib.constants as const
 from kadi.lib.export import RDFGraph
 from kadi.lib.web import url_for
+from kadi.modules.records.extras import is_nested_type
 from kadi.modules.templates.export import get_export_data
 from kadi.modules.templates.models import TemplateType
 
@@ -182,7 +181,7 @@ def test_get_export_data_json_schema(
             "value": "test",
             "validation": {"options": ["test1", "test2"]},
         },
-        ## String value with IRI validation.
+        # String value with IRI validation.
         {
             "key": "test",
             "type": "str",
@@ -228,55 +227,47 @@ def test_get_export_data_json_schema(
 )
 def test_get_export_data_shacl(template_type, extra, dummy_user, new_template):
     """Test if the template SHACL exports works correctly."""
-    template = new_template(type=template_type)
+    template_data = None
 
     if template_type == TemplateType.RECORD:
-        template.data["extras"] = [extra]
+        template_data = {"extras": [extra]}
     else:
-        template.data = [extra]
+        template_data = [extra]
 
-    shacl_shapes = get_export_data(template, const.EXPORT_TYPE_SHACL, user=dummy_user)
+    template = new_template(type=template_type, data=template_data)
+    shacl_data = get_export_data(template, const.EXPORT_TYPE_SHACL, user=dummy_user)
 
-    assert shacl_shapes is not None
+    assert shacl_data is not None
 
     graph = RDFGraph()
-    graph.parse(shacl_shapes, format="turtle")
+    graph.parse(shacl_data, format="turtle")
 
     template_ref = URIRef(url_for("templates.view_template", id=template.id))
     template_ns = Namespace(
         url_for("templates.view_template", id=template.id, _anchor="")
     )
 
-    author_ref = URIRef(url_for("accounts.view_user", id=dummy_user.id))
-
-    assert graph.value(template_ref, RDF.type) in [RDFS.Class, SH.NodeShape]
-    assert graph.value(template_ref, DCTERMS.creator) == author_ref
+    assert graph.value(template_ref, RDF.type) == SH.NodeShape
 
     extras_node = graph.value(template_ref, SH.property)
-    assert isinstance(extras_node, BNode)
 
+    assert isinstance(extras_node, BNode)
     assert graph.value(extras_node, SH.name) == Literal(extra["key"], lang="en")
     assert graph.value(extras_node, SH.maxCount) == Literal(1)
 
     if "validation" in extra:
-        validation = extra.get("validation")
-
-        if "options" in validation:
-
-            options_shape = graph.value(extras_node, SH["in"])
-            assert isinstance(options_shape, BNode)
+        validation = extra["validation"]
 
         if "required" in validation:
             assert graph.value(extras_node, SH.minCount) == Literal(1)
 
-    if extra["type"] in ["dict", "list"]:
-        extra_key = quote(extra["key"], safe="")
+        if "options" in validation:
+            assert isinstance(graph.value(extras_node, SH["in"]), BNode)
 
-        assert graph.value(template_ref, OWL.imports) == template_ns[extra_key]
-        assert (
-            graph.value(extras_node, SH.qualifiedValueShape) == template_ns[extra_key]
-        )
+    if is_nested_type(extra["type"]):
+        key = quote(extra["key"], safe="")
+        nested_extra_ref = template_ns[key]
 
-        nested_shape_ref = template_ns[extra_key]
-        assert graph.value(nested_shape_ref, RDF.type) == SH.NodeShape
-        assert len(list(graph.triples((nested_shape_ref, SH.property, None)))) == 2
+        assert graph.value(template_ref, OWL.imports) == nested_extra_ref
+        assert graph.value(extras_node, SH.qualifiedValueShape) == nested_extra_ref
+        assert graph.value(nested_extra_ref, RDF.type) == SH.NodeShape

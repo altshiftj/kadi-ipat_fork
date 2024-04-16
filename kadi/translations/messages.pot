@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-03-20 16:04+0100\n"
+"POT-Creation-Date: 2024-04-15 16:29+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1320,7 +1320,7 @@ msgstr ""
 msgid "Note that keys in the generic extra metadata of records will be URL-encoded in order to produce valid references when not using term IRIs."
 msgstr ""
 
-msgid "Note that only the actual content of the template (i.e. the template data) is exported and that the presence and order of properties in the generic extra metadata are not enforced. Furthermore, units for numeric values are added as an additional keyword to each property."
+msgid "Note that only the extra metadata of the template data is exported and that the presence and order of properties are not enforced. Furthermore, units for numeric values are added as an additional keyword to each property."
 msgstr ""
 
 msgid "Note that preview data may be truncated."
@@ -1858,6 +1858,10 @@ msgid "The default expiration date is %(num)d weeks."
 msgstr ""
 
 msgid "The display name may be changed later on."
+msgstr ""
+
+#, python-format
+msgid "The exported SHACL aims to be compatible with the structure supported by the %(a_open)sAIMS%(a_close)s application profile editor. Note that only the extra metadata of the template data is exported and that list values are handled using their indices as identifiers."
 msgstr ""
 
 #, python-format
