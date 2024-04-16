@@ -182,8 +182,8 @@ dependencies <development-general-frontend-dependencies>`.
 
     npm run eslint kadi
 
-The configuration of ESlint can be found inside ``.eslintrc.js``. Besides running ESlint
-on the command line, there are also various `integrations
+The configuration of ESlint can be found inside ``package.json`` as well. Besides
+running ESlint on the command line, there are also various `integrations
 <https://eslint.org/docs/user-guide/integrations>`__ available for different text
 editors and IDEs. Some files also contain code that should never be checked for certain
 things. Using specific comments again, one can instruct ESLint to skip such code, e.g.
