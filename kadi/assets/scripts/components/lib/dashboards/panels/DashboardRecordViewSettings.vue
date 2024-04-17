@@ -26,7 +26,7 @@
 
       <div class="card bg-light mt-2 mb-3">
         <div class="card-body py-2">
-          {{ $t('Default record template') }}:
+          {{ $t('Template') }}:
           <a v-if="settings_.template"
              :href="settings_.template.viewEndpoint"
              target="_blank"

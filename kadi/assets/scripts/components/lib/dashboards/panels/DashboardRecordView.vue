@@ -20,13 +20,13 @@
          class="btn btn-sm btn-primary"
          :class="{disabled: !template}"
          :href="newRecordEndpoint">
-        {{ $t('Create new Record') }}
+        {{ $t('New record') }}
       </a>
     </div>
 
     <div class="w-100">
       <resource-view :title="$t('Records')"
-                     :placeholder="$t('No records')"
+                     :placeholder="$t('No records.')"
                      :endpoint="recordsEndpoint"
                      :show-description="false"
                      :enable-filter="false">
