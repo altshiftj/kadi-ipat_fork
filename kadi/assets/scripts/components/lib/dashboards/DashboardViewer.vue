@@ -75,13 +75,6 @@
         </div>
       </div>
 
-      <div class="col-md-2 d-md-flex justify-content-end">
-        <div class="dropdown">
-          <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">
-            {{ $t('Add panel') }}
-          </button>
-        </div>
-      </div>
     </div>
 
     <hr>
