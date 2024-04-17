@@ -35,10 +35,11 @@
               </div>
             </form>
 
-            <div v-if="panel_.settingsComponent">
+            <div v-if="component">
               <hr>
-              <component :is="panel_.settingsComponent"
-                         :id="panel_.i"
+              <component :is="component"
+                         :key="panel_.id"
+                         :id="panel_.id"
                          :settings="panel_.settings"
                          :endpoints="endpoints"
                          @settings-updated="onSettingsUpdated">
@@ -57,11 +58,13 @@
 </template>
 
 <script>
-import DashboardMarkdownSettings from 'DashboardMarkdownSettings.vue';
+import DashboardMarkdownSettings from 'panels/DashboardMarkdownSettings.vue';
+import DashboardRecordViewSettings from 'panels/DashboardRecordViewSettings.vue';
 
 export default {
   components: {
     DashboardMarkdownSettings,
+    DashboardRecordViewSettings,
   },
   data() {
     return {
@@ -71,6 +74,7 @@ export default {
   props: {
     panel: Object,
     endpoints: Object,
+    component: String,
   },
   watch: {
     panel() {

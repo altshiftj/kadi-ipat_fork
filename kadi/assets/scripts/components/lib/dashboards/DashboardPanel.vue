@@ -14,107 +14,104 @@
 
 <template>
   <div>
-    <confirm-dialog ref="dialog"></confirm-dialog>
-    <grid-item class="d-flex flex-column"
-               :key="panel.i"
-               :x="panel.x"
-               :y="panel.y"
-               :w="panel.w"
-               :h="panel.h"
-               :i="panel.i"
-               :is-draggable="editable"
-               :is-resizable="editable"
-               @resize="() => isResizing = true"
-               @resized="() => isResizing = false">
+    <div class="d-flex justify-content-between">
 
-      <div class="d-flex justify-content-between">
-        <div class="flex-grow-1">
+      <div class="flex-grow-1">
+        <div v-if="panel">
           <div class="h5 mb-0 font-weight-bold">
             {{ panel.title }}
           </div>
-          <div class="text-muted" v-if="panel.subtitle">
+          <div class="text-muted mb-1" v-if="panel.subtitle">
             {{ panel.subtitle }}
           </div>
         </div>
-        <div v-if="editable" class="flex-shrink-0">
-          <span class="dashboard-panel-action"
-                @click="$emit('show-panel-settings', panel)">
+      </div>
+
+      <div v-if="editMode" class="d-flex align-items-start ml-4">
+        <div class="btn-group btn-group-sm">
+          <button type="button"
+                  class="btn btn-light btn-sm"
+                  :disabled="row.countPlaceholders() === 0"
+                  @click="row.growColumn(column)">
+            <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+          </button>
+
+          <button type="button"
+                  class="btn btn-light btn-sm"
+                  :disabled="column.size <= row.minColumnSize"
+                  @click="row.shrinkColumn(column)">
+            <i class="fa-solid fa-down-left-and-up-right-to-center"></i>
+          </button>
+
+          <button v-if="panel"
+                  type="button"
+                  class="btn btn-light btn-sm"
+                  @click="$emit('open-settings', panel)">
             <i class="fa-solid fa-gear"></i>
-          </span>
-          <span class="dashboard-panel-action ml-2" @click="removePanel">
-            <i class="fa-solid fa-xmark"></i>
-          </span>
+          </button>
+
+          <select v-if="!panel" v-model="selectedType" class="btn btn-light" @change="selectPanel">
+            <option v-for="(value, key) in availablePanels" :key="key" :value="key">
+              {{ value.title }}
+            </option>
+          </select>
+
+          <button type="button"
+                  class="btn btn-light btn-sm"
+                  @click="removeColumn">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+
+          <button type="button" class="sort-handle btn btn-small btn-light">
+            <i class="fa-solid fa-bars"></i>
+          </button>
         </div>
-      </div>
 
-      <div v-if="panel.viewComponent" class="w-100 h-100 overflow-hidden">
-        <component :is="panel.viewComponent" :settings="panel.settings"></component>
       </div>
+    </div>
 
-      <div class="info user-select-none" v-if="isResizing">
-        {{ panel.w }}x{{ panel.h }}
-      </div>
-    </grid-item>
+    <div v-if="panel" class="w-100 h-100 overflow-hidden">
+      <component :is="availablePanels[panel.type].component"
+                 :key="panel.id"
+                 :endpoints="endpoints"
+                 :settings="panel.settings">
+      </component>
+    </div>
+
   </div>
 </template>
 
 <style lang="scss" scoped>
-.dashboard-panel-action {
-  color: #95a5a6;
-
-  &:hover {
-    color: black;
-    cursor: pointer;
-  }
-}
-
-.info {
-  bottom: 0;
-  position: absolute;
-  right: -3em;
-}
-
-.vue-grid-item {
-  touch-action: none;
-
-  &:not(.vue-grid-placeholder) {
-    background-color: white;
-    border: 1px solid #ced4da;
-    border-radius: 0.5rem;
-    padding: 0.5rem;
-  }
-
-  &.vue-draggable-dragging {
-    opacity: 0.5;
-  }
-}
 </style>
 
 <script>
-import VueGridLayout from 'vue-grid-layout';
-import DashboardMarkdownPanel from 'DashboardMarkdownPanel.vue';
+import DashboardMarkdown from 'scripts/components/lib/dashboards/panels/DashboardMarkdown.vue';
+import DashboardRecordView from 'scripts/components/lib/dashboards/panels/DashboardRecordView.vue';
 
 export default {
   components: {
-    GridItem: VueGridLayout.GridItem,
-    DashboardMarkdownPanel,
+    DashboardMarkdown,
+    DashboardRecordView,
   },
   data() {
     return {
-      isResizing: false,
+      selectedType: null,
     };
   },
   props: {
-    editable: Boolean,
+    endpoints: Object,
+    editMode: Boolean,
+    column: Object,
+    row: Object,
     panel: Object,
+    availablePanels: Object,
   },
   methods: {
-    async removePanel() {
-      const input = await this.$refs.dialog.open($t('Are you sure you want to remove this panel?'));
-
-      if (input.status) {
-        this.$emit('remove-panel', this.panel);
-      }
+    selectPanel() {
+      this.$emit('assign-panel', this.selectedType, this.column);
+    },
+    removeColumn() {
+      this.$emit('remove-panel', this.panel, this.row, this.column);
     },
   },
 };

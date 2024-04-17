@@ -35,9 +35,12 @@ def get_custom_mimetype(file, base_mimetype):
 
         if (
             isinstance(data, dict)
-            and len(data) <= 2
+            and len(data) <= 4
             and isinstance(data.get("name"), str)
-            and isinstance(data.get("panels"), list)
+            and all(
+                isinstance(data.get(name), dict)
+                for name in ["layout", "layoutAssignments", "panels"]
+            )
         ):
             return const.MIMETYPE_DASHBOARD
 

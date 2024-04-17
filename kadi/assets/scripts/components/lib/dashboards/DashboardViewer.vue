@@ -17,6 +17,7 @@
     <confirm-dialog ref="dialog"></confirm-dialog>
 
     <dashboard-panel-settings ref="panelSettings"
+                              :component="settingsComponent"
                               :panel="editedPanel"
                               :endpoints="endpoints"
                               @panel-updated="onPanelUpdated">
@@ -30,14 +31,14 @@
         <button type="button"
                 class="btn btn-sm btn-light"
                 :disabled="!isEditable"
-                v-if="selectedDashboardFile"
+                v-if="dashboard"
                 @click="enterEditMode">
           <i class="fa-solid fa-pencil"></i> {{ $t('Edit') }}
         </button>
         <button type="button"
                 class="btn btn-sm btn-danger"
                 :disabled="!isEditable"
-                v-if="selectedDashboardFile"
+                v-if="dashboard"
                 @click="deleteDashboard">
           <i class="fa-solid fa-trash"></i> {{ $t('Delete') }}
         </button>
@@ -47,16 +48,21 @@
         <dynamic-selection container-classes="select2-single-sm"
                            :placeholder="$t('Select a dashboard')"
                            :endpoint="selectEndpoint"
-                           :reset-on-select="true"
-                           @select="selectDashboard">
+                           :reset-on-select="false"
+                           @select="selectDashboard"
+                           @unselect="resetDashboard">
         </dynamic-selection>
       </div>
     </div>
 
-    <div class="row" v-if="inEditMode">
+
+    <div class="row" v-if="inEditMode && dashboard">
       <div class="col-md-10 mb-2 mb-md-0">
         <button type="button" class="btn btn-sm btn-primary" @click="saveDashboard" :disabled="!unsavedChanges_">
           <i class="fa-solid fa-floppy-disk"></i> {{ $t('Save') }}
+        </button>
+        <button type="button" class="btn btn-sm btn-primary" @click="dashboard.layout.addRow()">
+          <i class="fa-solid fa-plus"></i> {{ $t('Add Row') }}
         </button>
         <button type="button" class="btn btn-sm btn-light" @click="cancelEditMode">
           <i class="fa-solid fa-ban"></i> {{ $t('Cancel') }}
@@ -65,7 +71,7 @@
           <div class="input-group-prepend">
             <span class="input-group-text">{{ $t('Name') }}</span>
           </div>
-          <input class="form-control" v-model="activeDashboard.name">
+          <input class="form-control" v-model="dashboard.name">
         </div>
       </div>
 
@@ -74,107 +80,127 @@
           <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">
             {{ $t('Add panel') }}
           </button>
-          <div class="dropdown-menu">
-            <a v-for="(availablePanel, i) in availablePanels"
-               :key="i"
-               class="dropdown-item"
-               href="#"
-               @click="addPanel(availablePanel)">
-              {{ availablePanel.name }}
-            </a>
-          </div>
         </div>
       </div>
     </div>
 
     <hr>
 
-    <em v-if="state === 'empty'" class="text-muted">{{ $t('No dashboard selected.') }}</em>
-    <i v-else-if="state === 'loading'" class="fa-solid fa-circle-notch fa-spin"></i>
-    <div v-else-if="state === 'loaded'">
-      <grid-layout class="dashboard-content"
-                   :class="{'grid-lines': inEditMode}"
-                   :layout.sync="activeDashboard.panels"
-                   :col-num="12"
-                   :row-height="50"
-                   :is-draggable="true"
-                   :is-resizable="true"
-                   :is-mirrored="false"
-                   :vertical-compact="false"
-                   :prevent-collision="true"
-                   :margin="[0, 0]"
-                   :use-css-transforms="true">
-        <dashboard-panel v-for="panel in activeDashboard.panels"
-                         :key="panel.i"
-                         :panel="panel"
-                         :editable="inEditMode"
-                         @show-panel-settings="showPanelSettings"
-                         @remove-panel="removePanel">
-        </dashboard-panel>
-      </grid-layout>
-    </div>
+    <grid v-if="dashboard"
+          :id="dashboard.layout.id"
+          :rows="dashboard.layout.rows"
+          :disabled="!inEditMode">
+
+      <grid-row v-for="row in dashboard.layout.rows"
+                :key="row.id"
+                :id="row.id"
+                :disabled="!inEditMode"
+                :columns="row.columns"
+                @remove-row="removeRow(row)">
+
+        <grid-column v-for="(column, columnIndex) in row.columns"
+                     :key="column.id"
+                     :id="column.id"
+                     :size="column.size"
+                     :same-height="false">
+
+          <dashboard-panel v-if="!column.isPlaceholder"
+                           class="column column-panel h-100"
+                           :endpoints="endpoints"
+                           :edit-mode="inEditMode"
+                           :row="row"
+                           :column="column"
+                           :available-panels="availablePanels"
+                           :panel="dashboard.getPanelByColumnId(column.id)"
+                           @assign-panel="assignPanel"
+                           @remove-panel="removePanel"
+                           @open-settings="openSettings" />
+
+          <div v-else
+               class="column h-100 d-flex justify-content-center align-items-center"
+               :class="{'column-placeholder': inEditMode}">
+            <div v-if="inEditMode && row.canInsertColumn()">
+              <button type="button"
+                      class="btn btn-light btn-sm"
+                      @click="row.insertColumnAt(columnIndex)">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </div>
+          </div>
+        </grid-column>
+      </grid-row>
+
+    </grid>
+
   </div>
 </template>
 
 <style lang="scss" scoped>
-$col-num: 12;
-$row-height: 50px;
 
-.dashboard-content {
-  min-height: $row-height * 4;
+.column {
+  min-height: 10em;
+  padding: 0.75em;
 }
 
-.grid-lines {
-  background-image:
-    repeating-linear-gradient(#ccc 0 1px, transparent 1px 100%),
-    repeating-linear-gradient(90deg, #ccc 0 1px, transparent 1px 100%);
-  background-size: calc(100% / $col-num) $row-height;
-  border-bottom: 1px solid #ccc;
-  border-right: 1px solid #ccc;
+.column-panel {
+  border-radius: 0.5em;
+  border: 1px solid lightgray;
 }
 
-::v-deep .vue-grid-item.vue-grid-placeholder {
-  background: green !important;
-  border-radius: 0.5rem;
+.column-placeholder {
+  border-radius: 0.5em;
+  border: 1px dashed lightgray;
+  max-height: 10em;
 }
 </style>
 
 <script>
-import VueGridLayout from 'vue-grid-layout';
-
 import {Upload, UploadProvider} from 'scripts/lib/uploads.js';
-import DashboardPanel from 'scripts/components/lib/dashboards/DashboardPanel.vue';
+import Dashboard from 'scripts/lib/dashboard.js';
+
 import DashboardPanelSettings from 'scripts/components/lib/dashboards/DashboardPanelSettings.vue';
+import DashboardPanel from 'scripts/components/lib/dashboards/DashboardPanel.vue';
+
+import Grid from 'scripts/components/lib/grid/Grid.vue';
+import GridRow from 'scripts/components/lib/grid/GridRow.vue';
+import GridColumn from 'scripts/components/lib/grid/GridColumn.vue';
 
 export default {
   components: {
-    GridLayout: VueGridLayout.GridLayout,
     DashboardPanel,
     DashboardPanelSettings,
+    Grid,
+    GridColumn,
+    GridRow,
   },
   data() {
     return {
-      activeDashboard: {
-        name: 'dashboard',
-        panels: [],
-      },
-      editModeDashboard: {
-        name: 'dashboard',
-        panels: [],
-      },
+      dashboard: null,
+      editableDashboard: null,
       editedPanel: null,
-      state: 'empty',
       inEditMode: false,
       uploadProvider: null,
-      selectedDashboardFile: null,
-      availablePanels: [
-        {
-          'name': 'Markdown',
-          'viewComponent': 'DashboardMarkdownPanel',
-          'settingsComponent': 'DashboardMarkdownSettings',
-        },
-      ],
+      dashboardFile: null,
       unsavedChanges_: false,
+      availablePanels: {
+        markdown: {
+          title: 'Markdown',
+          settings: {
+            text: '',
+          },
+          component: 'DashboardMarkdown',
+          settingsComponent: 'DashboardMarkdownSettings',
+        },
+        recordView: {
+          title: 'Record View',
+          settings: {
+            template: null,
+            queryString: '',
+          },
+          component: 'DashboardRecordView',
+          settingsComponent: 'DashboardRecordViewSettings',
+        },
+      },
     };
   },
   props: {
@@ -182,6 +208,11 @@ export default {
     uploadEndpoint: String,
     linkEndpoint: String,
     imageEndpoint: String,
+    selectRecordTemplateEndpoint: String,
+    newRecordEndpoint: String,
+    recordsEndpoint: String,
+    selectSavedSearchEndpoint: String,
+    loadSavedSearchEndpoint: String,
     unsavedChanges: {
       type: Boolean,
       default: false,
@@ -197,7 +228,7 @@ export default {
     unsavedChanges_() {
       this.$emit('unsaved-changes', this.unsavedChanges_);
     },
-    activeDashboard: {
+    dashboard: {
       handler() {
         this.unsavedChanges_ = this.inEditMode;
       },
@@ -212,7 +243,15 @@ export default {
       return {
         image: this.imageEndpoint,
         link: this.linkEndpoint,
+        selectRecordTemplate: this.selectRecordTemplateEndpoint,
+        newRecord: this.newRecordEndpoint,
+        records: this.recordsEndpoint,
+        selectSavedSearch: this.selectSavedSearchEndpoint,
+        loadSavedSearch: this.loadSavedSearchEndpoint,
       };
+    },
+    settingsComponent() {
+      return this.editedPanel ? this.availablePanels[this.editedPanel.type].settingsComponent : null;
     },
   },
   methods: {
@@ -223,41 +262,13 @@ export default {
 
       this.uploadProvider = new UploadProvider(this.uploadEndpoint, this.onUploadReplace, this.onUploadSuccess);
     },
-    addPanel(selectedPanel) {
-      // Always add panel manually at the end. The lib would place it at the first free spot which could destroy the
-      // existing layout.
-      const maxY = Math.max(0, ...this.activeDashboard.panels.map((panel) => panel.y + panel.h));
-      const item = {
-        x: 0,
-        y: maxY,
-        w: 4,
-        h: 4,
-        i: kadi.utils.randomAlnum(),
-        title: $t('Title'),
-        subtitle: $t('Subtitle'),
-        settings: {},
-        viewComponent: selectedPanel.viewComponent,
-        settingsComponent: selectedPanel.settingsComponent,
-      };
-
-      this.activeDashboard.panels.push(item);
-    },
-    removePanel(selectedPanel) {
-      const index = this.activeDashboard.panels.indexOf(selectedPanel);
-
-      if (index > -1) {
-        this.activeDashboard.panels.splice(index, 1);
-      }
-    },
-    findPanel(i) {
-      return this.activeDashboard.panels.find((item) => item.i === i);
-    },
     async enterEditMode() {
       this.inEditMode = true;
-      this.editModeDashboard = kadi.utils.deepClone(this.activeDashboard);
+
+      this.editableDashboard = Dashboard.from(this.dashboard);
 
       // Switch references so that we see the copy of the original dashboard.
-      [this.activeDashboard, this.editModeDashboard] = [this.editModeDashboard, this.activeDashboard];
+      [this.dashboard, this.editableDashboard] = [this.editableDashboard, this.dashboard];
 
       await this.$nextTick();
 
@@ -265,71 +276,55 @@ export default {
     },
     cancelEditMode() {
       // Switch back to the original (unchanged) dashboard.
-      [this.activeDashboard, this.editModeDashboard] = [this.editModeDashboard, this.activeDashboard];
-      this.editModeDashboard.panels = [];
+      [this.dashboard, this.editableDashboard] = [this.editableDashboard, this.dashboard];
 
       this.leaveEditMode();
-
-      // New dashboard is not saved and canceled.
-      if (!this.selectedDashboardFile) {
-        this.state = 'empty';
-      }
     },
     leaveEditMode() {
       this.inEditMode = false;
       this.editedPanel = null;
     },
     newDashboard() {
-      this.selectedDashboardFile = null;
-
-      this.initDashboard({
-        name: `dashboard_${kadi.utils.randomAlnum(10)}`,
-        panels: [],
-      });
+      this.dashboardFile = null;
+      this.dashboard = new Dashboard(`dashboard_${kadi.utils.randomAlnum(10)}`);
       this.enterEditMode();
-    },
-    initDashboard(dashboard) {
-      this.resetDashboard();
-
-      this.activeDashboard = dashboard;
-      this.state = 'loaded';
     },
     resetDashboard() {
       this.leaveEditMode();
 
-      this.activeDashboard = {
-        name: 'dashboard',
-        panels: [],
-      };
-      this.editModeDashboard = {
-        name: 'dashboard',
-        panels: [],
-      };
-      this.state = 'empty';
+      this.dashboard = null;
+      this.editableDashboard = null;
+      this.dashboardFile = null;
     },
     saveDashboard() {
-      if (!this.isEditable || !this.activeDashboard.name) {
+      if (!this.isEditable || !this.dashboard.name) {
         kadi.base.flashDanger($t('Error saving dashboard.'));
         return;
       }
 
-      const file = new File([JSON.stringify(this.activeDashboard, null, 2)], `${this.activeDashboard.name}.json`);
+      const file = new File([JSON.stringify(this.dashboard.toJSON())], `${this.dashboard.name}.json`);
       const upload = new Upload(file.name, file.size, file);
 
       this.uploadProvider.upload(upload);
     },
     async loadDashboard(endpoint) {
-      this.state = 'loading';
-
       try {
         const response = await axios.get(endpoint);
-        this.initDashboard(response.data);
+
+        this.editableDashboard = null;
+        this.dashboard = Dashboard.from(response.data);
+
+        if (this.dashboard) {
+          this.dashboard.layout.restore();
+        } else {
+          kadi.base.flashDanger($t('Error loading dashboard.'));
+        }
       } catch (error) {
         kadi.base.flashDanger($t('Error loading dashboard.'), {request: error.request});
       }
     },
     async deleteDashboard() {
-      if (!this.selectedDashboardFile) {
+      if (!this.dashboardFile) {
         return;
       }
 
@@ -340,7 +335,7 @@ export default {
       }
 
       try {
-        await axios.delete(this.selectedDashboardFile.deleteEndpoint);
+        await axios.delete(this.dashboardFile.deleteEndpoint);
 
         kadi.base.flashSuccess($t('Dashboard deleted successfully.'), {scrollTo: false});
 
@@ -352,25 +347,48 @@ export default {
     },
     selectDashboard(file) {
       if (file) {
-        this.selectedDashboardFile = {
+        this.dashboardFile = {
           downloadEndpoint: file.download_endpoint,
           deleteEndpoint: file.delete_endpoint,
         };
-        this.loadDashboard(this.selectedDashboardFile.downloadEndpoint);
+        this.loadDashboard(this.dashboardFile.downloadEndpoint);
       } else {
-        this.selectedDashboardFile = null;
+        this.dashboardFile = null;
       }
     },
-    showPanelSettings(panel) {
+    async removeRow(row) {
+      const input = await this.$refs.dialog.open(`${$t('Delete')}?`);
+
+      if (input.status) {
+        this.dashboard.layout.removeRow(row);
+      }
+    },
+    assignPanel(panelType, column) {
+      const panelTemplate = this.availablePanels[panelType];
+
+      const panel = this.dashboard.createPanel(panelType);
+      panel.settings = panelTemplate.settings;
+
+      this.$set(this.dashboard.panels, panel.id, panel);
+      this.$set(this.dashboard.layoutAssignments, column.id, panel.id);
+    },
+    async removePanel(panel, row, column) {
+      const input = await this.$refs.dialog.open(`${$t('Delete')}?`);
+
+      if (input.status) {
+        if (panel) {
+          this.dashboard.removePanel(panel, column.id);
+        }
+
+        row.removeColumn(column);
+      }
+    },
+    openSettings(panel) {
       this.editedPanel = panel;
       this.$refs.panelSettings.show();
     },
     onPanelUpdated(editedPanel) {
-      const panel = this.findPanel(editedPanel.i);
-
-      panel.title = editedPanel.title;
-      panel.subtitle = editedPanel.subtitle;
-      panel.settings = editedPanel.settings;
+      this.dashboard.panels[editedPanel.id] = kadi.utils.deepClone(editedPanel);
     },
     async onUploadReplace(upload) {
       const msg = $t(
@@ -382,7 +400,7 @@ export default {
       return input.status;
     },
     onUploadSuccess(upload, file) {
-      this.selectedDashboardFile = {
+      this.dashboardFile = {
         downloadEndpoint: file._links.download,
         deleteEndpoint: file._actions.delete,
       };
@@ -401,20 +419,7 @@ export default {
     },
   },
   mounted() {
-    const sortByName = (a, b) => (a.name.toLowerCase() > b.name.toLowerCase() ? 1 : -1);
-
-    if (kadi.globals.environment === 'development') {
-      this.availablePanels.push({
-        'name': 'Empty Panel',
-        'viewComponent': null,
-        'settingsComponent': null,
-      });
-    }
-
-    // Sort the list of available panels in ascending order for better UX.
-    this.availablePanels.sort(sortByName);
     this.initUploadProvider();
-
     window.addEventListener('beforeunload', this.beforeUnload);
   },
   beforeDestroy() {

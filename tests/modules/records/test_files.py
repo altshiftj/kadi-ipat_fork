@@ -112,7 +112,9 @@ def test_stream_files(dummy_file, dummy_record):
             b"""
             {
                 "name": "dashboard",
-                "panels": []
+                "layout": {},
+                "panels": {},
+                "layoutAssignments": {}
             }
             """,
             const.MIMETYPE_DASHBOARD,

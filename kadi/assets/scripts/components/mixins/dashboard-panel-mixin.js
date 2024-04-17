@@ -15,6 +15,7 @@
 /** Mixin to add common functionality to dashboard panel Vue components. */
 export default {
   props: {
+    endpoints: Object,
     settings: Object,
   },
 };

@@ -35,4 +35,7 @@ export default {
       deep: true,
     },
   },
+  mounted() {
+    this.settings_ = kadi.utils.deepClone(this.settings);
+  },
 };
