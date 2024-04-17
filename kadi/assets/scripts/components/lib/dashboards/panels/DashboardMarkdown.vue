@@ -23,7 +23,7 @@ export default {
   mixins: [dashboardPanelMixin],
   computed: {
     input() {
-      return this.settings.input ? this.settings.input : '';
+      return this.settings.text ? this.settings.text : '';
     },
   },
 };

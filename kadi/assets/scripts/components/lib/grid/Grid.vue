@@ -1,4 +1,4 @@
-<!-- Copyright 2022 Karlsruhe Institute of Technology
+<!-- Copyright 2024 Karlsruhe Institute of Technology
    -
    - Licensed under the Apache License, Version 2.0 (the "License");
    - you may not use this file except in compliance with the License.
@@ -13,25 +13,35 @@
    - limitations under the License. -->
 
 <template>
-  <markdown-editor :id="id"
-                   :name="id"
-                   :rows="16"
-                   :initial-value="settings.input"
-                   :link-endpoint="endpoints.link"
-                   :image-endpoint="endpoints.image"
-                   @input="onInput">
-  </markdown-editor>
+  <vue-draggable :list="rows"
+                 :group="id"
+                 :disabled="disabled"
+                 handle=".sort-handle">
+    <slot></slot>
+  </vue-draggable>
 </template>
 
 <script>
-import dashboardSettingsMixin from 'scripts/components/mixins/dashboard-settings-mixin';
+
+import VueDraggable from 'vuedraggable';
 
 export default {
-  mixins: [dashboardSettingsMixin],
-  methods: {
-    onInput(input) {
-      this.settings_ = {input};
+  components: {
+    VueDraggable,
+  },
+  data() {
+    return {
+    };
+  },
+  props: {
+    id: String,
+    rows: Array,
+    disabled: {
+      type: Boolean,
+      default: false,
     },
+  },
+  methods: {
   },
 };
 </script>
