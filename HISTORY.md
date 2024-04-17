@@ -9,6 +9,7 @@
 * Added functionality to toggle the legend in the interactive resource link
   visualizations.
 * Added basic customization options to the JSON Schema export of templates.
+* Added functionality to paste images into the drawing tool.
 
 **Changes**
 

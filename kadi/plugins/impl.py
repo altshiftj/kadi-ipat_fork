@@ -68,7 +68,7 @@ def kadi_get_content_security_policies():
         "base-uri": "'none'",
         "frame-ancestors": "'self'",
         "frame-src": "'self'",
-        "img-src": ["'self'", "data:"],
+        "img-src": ["'self'", "blob:", "data:"],
         "object-src": "'none'",
         "script-src": ["'self'", "'unsafe-eval'"],
         "style-src": ["'self'", "'unsafe-inline'", "data:"],

@@ -212,7 +212,7 @@ def get_direct_upload_type(file):
     """
     if file.size <= 10 * const.ONE_MB:
         if file.magic_mimetype in const.IMAGE_MIMETYPES:
-            return "drawing"
+            return "image"
 
         if file.magic_mimetype.startswith("text/") or file.magic_mimetype in [
             const.MIMETYPE_JSON,

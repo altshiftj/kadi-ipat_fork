@@ -116,6 +116,11 @@
         <line stroke="black" stroke-width="3px" x1="0" :y1="fontSize" x2="6" :y2="fontSize"></line>
       </svg>
     </div>
+    <div class="card bg-light footer">
+      <small class="text-muted">
+        {{ $t('Note that existing images can also be pasted into this editor using Ctrl+V.') }}
+      </small>
+    </div>
     <slot :canvas="memCanvas"></slot>
   </div>
 </template>
@@ -145,6 +150,14 @@
   width: 25px;
 }
 
+.footer {
+  border-color: #ced4da;
+  border-top-left-radius: 0px;
+  border-top-right-radius: 0px;
+  margin-top: -1px;
+  padding: 2px 10px 2px 10px;
+}
+
 .range-input {
   vertical-align: middle;
   width: 150px;
@@ -165,7 +178,7 @@
   display: inline;
   margin-left: 5px;
   margin-right: 5px;
-  width: 50px;
+  width: 55px;
 }
 
 .stroke-width-display {
@@ -199,7 +212,7 @@ export default {
       originY: 0, // Current Y coordinate of the origin of the visible canvas in relation to the actual canvas.
       width: 0, // Current width of the actual canvas.
       height: 0, // Current height of the actual canvas.
-      maxSize: 5_000,
+      maxSize: 10_000,
       tool: 'pen',
       color: '#000000',
       strokeWidth: 3,
@@ -275,7 +288,7 @@ export default {
       return this.tool === tool ? ' border-active' : '';
     },
 
-    loadImage(url) {
+    loadImage(url, callback = null) {
       const image = new Image();
 
       image.onload = () => {
@@ -297,10 +310,41 @@ export default {
         this.memCtx.drawImage(image, 0, 0);
 
         this.resetView();
+
+        if (callback) {
+          callback();
+        }
       };
       image.onerror = () => kadi.base.flashDanger($t('Error loading image.'));
 
       image.src = url;
+    },
+
+    async pasteImage(event) {
+      if (!this.isRendered) {
+        return;
+      }
+
+      for (const item of event.clipboardData.items) {
+        const file = item.getAsFile();
+
+        if (file && file.type === 'image/png') {
+          const url = URL.createObjectURL(file);
+
+          if (this.unsavedChanges_) {
+            const msg = $t('Are you sure you want to overwrite the content of the canvas?');
+            // eslint-disable-next-line no-await-in-loop
+            const input = await this.$refs.confirmDialog.open(msg);
+
+            if (!input.status) {
+              return;
+            }
+          }
+
+          this.loadImage(url, () => this.unsavedChanges_ = true);
+          break;
+        }
+      }
     },
 
     resetView() {
@@ -638,10 +682,12 @@ export default {
     }
 
     window.addEventListener('resize', this.resizeVisibleCanvas);
+    window.addEventListener('paste', this.pasteImage);
     window.addEventListener('beforeunload', this.beforeUnload);
   },
   beforeDestroy() {
     window.removeEventListener('resize', this.resizeVisibleCanvas);
+    window.removeEventListener('paste', this.pasteImage);
     window.removeEventListener('beforeunload', this.beforeUnload);
   },
 };

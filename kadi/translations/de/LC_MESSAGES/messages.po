@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-04-15 16:29+0200\n"
+"POT-Creation-Date: 2024-04-17 16:58+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -411,11 +411,11 @@ msgstr "Test-E-Mail konnte nicht gesendet werden."
 msgid "Create collection"
 msgstr "Collection erstellen"
 
-msgid "Create drawing"
-msgstr "Zeichnung erstellen"
-
 msgid "Create group"
 msgstr "Gruppe erstellen"
+
+msgid "Create image"
+msgstr "Bild erstellen"
 
 msgid "Create new collection"
 msgstr "Neue Collection erstellen"

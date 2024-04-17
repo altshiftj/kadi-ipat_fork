@@ -28,7 +28,7 @@
   {% snippet "records/snippets/back_to_record.html", record=record, file=current_file, tab="files" %}
 
   <div data-tour="add-files" class="card">
-    <nav-tabs :tabs="['files', 'drawing', 'text'{% if config['WORKFLOW_FEATURES'] %}, 'workflow'{% endif %}]"
+    <nav-tabs :tabs="['files', 'image', 'text'{% if config['WORKFLOW_FEATURES'] %}, 'workflow'{% endif %}]"
               @change-tab="changeTab"
               ref="navTabs">
       <template #files-head>
@@ -37,11 +37,11 @@
       <template #files-body>
         {% include "records/snippets/upload_files.html" %}
       </template>
-      <template #drawing-head>
-        {% trans %}Create drawing{% endtrans %}
+      <template #image-head>
+        {% trans %}Create image{% endtrans %}
       </template>
-      <template #drawing-body>
-        {% include "records/snippets/upload_drawing.html" %}
+      <template #image-body>
+        {% include "records/snippets/upload_image.html" %}
       </template>
       <template #text-head>
         {% trans %}Create text{% endtrans %}

@@ -30,7 +30,7 @@ kadi.base.newVue({
       uploadProvider: null,
       currentTab: null,
       fileTypes: {
-        drawing: {
+        image: {
           filename: '',
           currentFile: null,
           fileUrl: null,
@@ -107,8 +107,8 @@ kadi.base.newVue({
       const upload = new Upload(file.name, file.size, file, replaceFile, fileType);
       this.uploadProvider.upload(upload);
     },
-    saveDrawing(canvas) {
-      let filename = this.fileTypes.drawing.filename;
+    saveImage(canvas) {
+      let filename = this.fileTypes.image.filename;
       if (!filename.endsWith('.png')) {
         filename += '.png';
       }
@@ -123,7 +123,7 @@ kadi.base.newVue({
       }
 
       const file = new File([u8arr], filename);
-      this.uploadFile(file, 'drawing');
+      this.uploadFile(file, 'image');
     },
     saveText(document, newline) {
       let filename = this.fileTypes.text.filename;
