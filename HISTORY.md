@@ -10,6 +10,8 @@
   visualizations.
 * Added basic customization options to the JSON Schema export of templates.
 * Added functionality to paste images into the drawing tool.
+* Added a new grid layout and additional panels to the experimental dashboard
+  feature.
 
 **Changes**
 
