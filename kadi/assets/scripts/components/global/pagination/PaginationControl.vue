@@ -104,6 +104,7 @@ export default {
   methods: {
     updatePage(page, forceUpdate = false) {
       this.page = page;
+
       if (this.page !== this.prevPage || forceUpdate) {
         this.prevPage = this.page;
         this.$emit('update-page', this.page);

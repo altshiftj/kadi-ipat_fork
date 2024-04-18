@@ -15,7 +15,6 @@
 <template>
   <div>
     <div class="d-flex justify-content-between">
-
       <div class="flex-grow-1">
         <div v-if="panel">
           <div class="h5 mb-0 font-weight-bold">
@@ -62,11 +61,10 @@
             <i class="fa-solid fa-trash"></i>
           </button>
 
-          <button type="button" class="sort-handle btn btn-small btn-light">
+          <span class="sort-handle btn btn-small btn-light disabled">
             <i class="fa-solid fa-bars"></i>
-          </button>
+          </span>
         </div>
-
       </div>
     </div>
 
@@ -77,12 +75,8 @@
                  :settings="panel.settings">
       </component>
     </div>
-
   </div>
 </template>
-
-<style lang="scss" scoped>
-</style>
 
 <script>
 import DashboardMarkdown from 'scripts/components/lib/dashboards/panels/DashboardMarkdown.vue';

@@ -20,7 +20,7 @@
     <div class="row" :class="{'mt-4': total > perPage || enableFilter}" v-show="initialized && totalUnfiltered > 0">
       <div :class="{'col-md-6 col-xl-8 mb-2 mb-md-0': enableFilter, 'col-md-12': !enableFilter}"
            v-show="total > perPage">
-        <pagination-control :total="total" :per-page="perPage" @update-page="updatePage" ref="pagination">
+        <pagination-control :total="total" :per-page="perPage" @update-page="onUpdatePage" ref="pagination">
           <i class="fa-solid fa-circle-notch fa-spin ml-4 align-self-center" v-if="loading"></i>
         </pagination-control>
       </div>
@@ -74,19 +74,25 @@ export default {
   },
   watch: {
     endpoint() {
-      this.$refs.pagination.updatePage(1, true);
+      this.resetPage();
     },
     args() {
-      this.$refs.pagination.updatePage(1, true);
+      this.resetPage();
+    },
+    perPage() {
+      this.resetPage();
     },
     filter() {
-      this.$refs.pagination.updatePage(1, true);
+      this.resetPage();
     },
   },
   methods: {
-    updatePage(page) {
+    onUpdatePage(page) {
       this.page = page;
       this.updateData();
+    },
+    resetPage() {
+      this.$refs.pagination.updatePage(1, true);
     },
     updateData(forceUpdate = false) {
       this.loading = true;

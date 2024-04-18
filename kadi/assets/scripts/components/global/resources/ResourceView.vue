@@ -120,8 +120,8 @@ export default {
   },
   props: {
     title: String,
-    endpoint: String,
     placeholder: String,
+    endpoint: String,
     perPage: {
       type: Number,
       default: 6,

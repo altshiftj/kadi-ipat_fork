@@ -20,13 +20,13 @@
           <i class="fa-solid fa-trash"></i>
         </button>
 
-        <button type="button" class="sort-handle btn btn-small btn-light">
+        <span class="sort-handle btn btn-small btn-light disabled">
           <i class="fa-solid fa-bars"></i>
-        </button>
+        </span>
       </div>
     </div>
 
-    <vue-draggable class="row mb-4"
+    <vue-draggable class="row"
                    handle=".sort-handle"
                    :list="columns"
                    :group="id"
@@ -37,7 +37,6 @@
 </template>
 
 <script>
-
 import VueDraggable from 'vuedraggable';
 
 export default {

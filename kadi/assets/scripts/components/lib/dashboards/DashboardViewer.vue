@@ -55,7 +55,6 @@
       </div>
     </div>
 
-
     <div class="row" v-if="inEditMode && dashboard">
       <div class="col-md-10 mb-2 mb-md-0">
         <button type="button" class="btn btn-sm btn-primary" @click="saveDashboard" :disabled="!unsavedChanges_">
@@ -74,21 +73,21 @@
           <input class="form-control" v-model="dashboard.name">
         </div>
       </div>
-
     </div>
 
-    <hr>
+    <hr v-if="dashboard && dashboard.layout.rows.length > 0">
 
     <grid v-if="dashboard"
           :id="dashboard.layout.id"
           :rows="dashboard.layout.rows"
           :disabled="!inEditMode">
 
-      <grid-row v-for="row in dashboard.layout.rows"
+      <grid-row v-for="(row, index) in dashboard.layout.rows"
                 :key="row.id"
                 :id="row.id"
                 :disabled="!inEditMode"
                 :columns="row.columns"
+                :class="{'mb-4': index < dashboard.layout.rows.length - 1}"
                 @remove-row="removeRow(row)">
 
         <grid-column v-for="(column, columnIndex) in row.columns"
@@ -122,14 +121,11 @@
           </div>
         </grid-column>
       </grid-row>
-
     </grid>
-
   </div>
 </template>
 
 <style lang="scss" scoped>
-
 .column {
   min-height: 10em;
   padding: 0.75em;
@@ -301,6 +297,8 @@ export default {
       this.uploadProvider.upload(upload);
     },
     async loadDashboard(endpoint) {
+      const errorMsg = $t('Error loading dashboard.');
+
       try {
         const response = await axios.get(endpoint);
 
@@ -310,10 +308,10 @@ export default {
         if (this.dashboard) {
           this.dashboard.layout.restore();
         } else {
-          kadi.base.flashDanger($t('Error loading dashboard.'));
+          kadi.base.flashDanger(errorMsg);
         }
       } catch (error) {
-        kadi.base.flashDanger($t('Error loading dashboard.'), {request: error.request});
+        kadi.base.flashDanger(errorMsg, {request: error.request});
       }
     },
     async deleteDashboard() {
@@ -416,7 +414,6 @@ export default {
     window.addEventListener('beforeunload', this.beforeUnload);
   },
   beforeDestroy() {
-    this.editor.destroy();
     window.removeEventListener('beforeunload', this.beforeUnload);
   },
 };

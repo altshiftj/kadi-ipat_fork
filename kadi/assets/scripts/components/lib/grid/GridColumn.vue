@@ -21,12 +21,7 @@
 </template>
 
 <script>
-
 export default {
-  data() {
-    return {
-    };
-  },
   props: {
     id: String,
     size: {
@@ -42,8 +37,6 @@ export default {
     columnClass() {
       return `col-lg-${this.size}`;
     },
-  },
-  methods: {
   },
 };
 </script>

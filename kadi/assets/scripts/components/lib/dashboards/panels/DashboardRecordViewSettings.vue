@@ -35,7 +35,6 @@
           </a>
         </div>
       </div>
-
     </div>
 
     <div id="select-saved-search" class="form-group">
@@ -48,7 +47,6 @@
                          :reset-on-select="true"
                          @select="loadSearch($event.id)">
       </dynamic-selection>
-
     </div>
 
     <div class="form-group">

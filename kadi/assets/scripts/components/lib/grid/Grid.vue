@@ -22,16 +22,11 @@
 </template>
 
 <script>
-
 import VueDraggable from 'vuedraggable';
 
 export default {
   components: {
     VueDraggable,
-  },
-  data() {
-    return {
-    };
   },
   props: {
     id: String,
@@ -40,8 +35,6 @@ export default {
       type: Boolean,
       default: false,
     },
-  },
-  methods: {
   },
 };
 </script>

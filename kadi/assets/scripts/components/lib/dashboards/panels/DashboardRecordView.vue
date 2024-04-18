@@ -28,6 +28,7 @@
       <resource-view :title="$t('Records')"
                      :placeholder="$t('No records.')"
                      :endpoint="recordsEndpoint"
+                     :per-page="perPage"
                      :show-description="false"
                      :enable-filter="false">
       </resource-view>
@@ -40,6 +41,17 @@ import dashboardPanelMixin from 'scripts/components/mixins/dashboard-panel-mixin
 
 export default {
   mixins: [dashboardPanelMixin],
+  data() {
+    return {
+      perPageParam: 'per_page',
+      perPage: 6,
+    };
+  },
+  watch: {
+    queryString() {
+      this.updatePerPage();
+    },
+  },
   computed: {
     template() {
       return this.settings.template;
@@ -60,11 +72,28 @@ export default {
       const params = new URLSearchParams(this.queryString);
 
       for (const [key, value] of params) {
+        if ([this.perPageParam, 'page'].includes(key)) {
+          continue;
+        }
+
         url = kadi.utils.setSearchParam(key, value, false, url);
       }
 
       return url.toString();
     },
+  },
+  methods: {
+    updatePerPage() {
+      const params = new URLSearchParams(this.queryString);
+      const perPage = Number.parseInt(params.get(this.perPageParam), 10);
+
+      if (perPage) {
+        this.perPage = Math.max(1, perPage);
+      }
+    },
+  },
+  created() {
+    this.updatePerPage();
   },
 };
 </script>

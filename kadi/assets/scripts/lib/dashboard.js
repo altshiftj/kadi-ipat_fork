@@ -28,7 +28,7 @@ export default class Dashboard {
     }
 
     return new Dashboard(
-      kadi.utils.deepClone(other.name),
+      other.name,
       GridLayout.from(other.layout),
       kadi.utils.deepClone(other.panels),
       kadi.utils.deepClone(other.layoutAssignments),
