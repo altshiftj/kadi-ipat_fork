@@ -52,26 +52,17 @@ export default {
         return null;
       }
 
-      const url = new URL(this.endpoints.newRecord);
-
-      const params = new URLSearchParams(url.search);
-      params.append('template', this.template.id);
-
-      url.search = params;
+      const url = kadi.utils.setSearchParam('template', this.template.id, true, this.endpoints.newRecord);
       return url.toString();
     },
     recordsEndpoint() {
-      const url = new URL(this.endpoints.records);
+      let url = this.endpoints.records;
+      const params = new URLSearchParams(this.queryString);
 
-      const params = new URLSearchParams(url.search);
-
-      const searchParams = new URLSearchParams(this.queryString);
-
-      for (const param of searchParams) {
-        params.append(param[0], param[1]);
+      for (const [key, value] of params) {
+        url = kadi.utils.setSearchParam(key, value, false, url);
       }
 
-      url.search = params;
       return url.toString();
     },
   },

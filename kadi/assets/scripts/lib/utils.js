@@ -100,8 +100,9 @@ export default {
   },
 
   /** Get one or multiple values of a search parameter of the current URL. */
-  getSearchParam(param, getAll = false) {
-    const searchParams = new URLSearchParams(window.location.search);
+  getSearchParam(param, getAll = false, url = window.location) {
+    const wrappedUrl = new URL(url);
+    const searchParams = new URLSearchParams(wrappedUrl.search);
 
     if (getAll) {
       return searchParams.getAll(param);
@@ -110,8 +111,10 @@ export default {
   },
 
   /** Check if the current URL contains a certain search parameter. */
-  hasSearchParam(param) {
-    const searchParams = new URLSearchParams(window.location.search);
+  hasSearchParam(param, url = window.location) {
+    const wrappedUrl = new URL(url);
+    const searchParams = new URLSearchParams(wrappedUrl.search);
+
     return searchParams.has(param);
   },
 
@@ -215,29 +218,18 @@ export default {
   },
 
   /** Remove a single or all search parameter values of the current URL and return the new URL. */
-  removeSearchParam(param, value = null) {
-    const url = new URL(window.location);
-    const searchParams = new URLSearchParams(url.search);
+  removeSearchParam(param, value = null, url = window.location) {
+    const wrappedUrl = new URL(url);
+    const searchParams = new URLSearchParams(wrappedUrl.search);
 
     if (value === null) {
       searchParams.delete(param);
     } else {
-      const values = searchParams.getAll(param);
-
-      kadi.utils.removeFromArray(values, String(value));
-      searchParams.delete(param);
-
-      for (const value of values) {
-        if (!searchParams.has(param)) {
-          searchParams.set(param, value);
-        } else {
-          searchParams.append(param, value);
-        }
-      }
+      searchParams.delete(param, value);
     }
 
-    url.search = searchParams;
-    return url;
+    wrappedUrl.search = searchParams;
+    return wrappedUrl;
   },
 
   /**
@@ -269,18 +261,18 @@ export default {
   },
 
   /** Replace or append values to a search parameter of the current URL and return the new URL. */
-  setSearchParam(param, value, replace = true) {
-    const url = new URL(window.location);
-    const searchParams = new URLSearchParams(url.search);
+  setSearchParam(param, value, replace = true, url = window.location) {
+    const wrappedUrl = new URL(url);
+    const searchParams = new URLSearchParams(wrappedUrl.search);
 
-    if (replace || !searchParams.has(param)) {
+    if (replace) {
       searchParams.set(param, value);
     } else {
       searchParams.append(param, value);
     }
 
-    url.search = searchParams;
-    return url;
+    wrappedUrl.search = searchParams;
+    return wrappedUrl;
   },
 
   /** Sleep for the given amount of milliseconds. */
@@ -297,12 +289,12 @@ export default {
     return value;
   },
 
-  /** Toggle a full screen view of the current page for the given container. */
-  toggleFullscreen(container) {
+  /** Toggle a full screen view of the current page for the given element. */
+  toggleFullscreen(element) {
     if (kadi.utils.isFullscreen()) {
       document.exitFullscreen();
     } else {
-      container.requestFullscreen();
+      element.requestFullscreen();
     }
   },
 

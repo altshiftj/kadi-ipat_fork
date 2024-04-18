@@ -331,15 +331,12 @@ export default {
       return value;
     },
     getEditLink(extra, index) {
-      const url = new URL(this.editEndpoint);
-      const searchParams = new URLSearchParams(url.search);
+      let url = this.editEndpoint;
 
-      for (const key of this.nestedKeys) {
-        searchParams.append(this.editQueryParam, key);
+      for (const key of [...this.nestedKeys, extra.key || index]) {
+        url = kadi.utils.setSearchParam(this.editQueryParam, key, false, url);
       }
-      searchParams.append(this.editQueryParam, extra.key || index);
 
-      url.search = searchParams;
       return url.toString();
     },
     isNull(extra) {
