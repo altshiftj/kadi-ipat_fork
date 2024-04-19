@@ -107,6 +107,7 @@ export default {
       }
 
       token.attrSet('style', 'max-width: 33%');
+      token.attrSet('loading', 'lazy');
 
       const result = imageRenderer(tokens, idx, options, env, self);
       return `<a href="${src}" target="_blank" rel="noopener noreferrer">${result}</a>`;

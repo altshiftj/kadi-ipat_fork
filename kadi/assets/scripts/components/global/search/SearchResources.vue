@@ -29,6 +29,7 @@
           <a class="text-default" :href="resource._links.view">
             <div class="result">
               <img class="img-max-100 img-thumbnail float-sm-left mr-sm-3 mb-2"
+                   loading="lazy"
                    :src="resource._links.image"
                    v-if="resource._links.image">
               <div class="d-flow-root">

@@ -25,6 +25,7 @@
                          :is-template="Boolean(props.item.data)">
           </resource-type>
           <img class="img-max-100 img-thumbnail float-right ml-3"
+               loading="lazy"
                :src="props.item._links.image"
                v-if="props.item._links.image">
           <div class="d-flow-root" v-trim-ws>

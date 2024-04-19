@@ -30,6 +30,7 @@
             <a :is="getLink(props.item) ? 'a' : 'div'" :href="getLink(props.item)" :class="getLinkClass(props.item)">
               <div v-if="props.item.user">
                 <img class="img-max-75 img-thumbnail float-right ml-3"
+                     loading="lazy"
                      :src="props.item.user._links.image"
                      v-if="hasImage(props.item)">
                 <div class="d-flow-root">
@@ -43,6 +44,7 @@
               </div>
               <div v-if="props.item.group">
                 <img class="img-max-75 img-thumbnail float-right ml-3"
+                     loading="lazy"
                      :src="props.item.group._links.image"
                      v-if="hasImage(props.item)">
                 <basic-resource-info :resource="props.item.group"></basic-resource-info>
