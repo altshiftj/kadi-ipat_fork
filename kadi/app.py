@@ -220,7 +220,7 @@ def _init_config(app, config):
             app.config["MANIFEST_MAPPING"] = json.load(f)
 
     # Specify the amount of "X-Forwarded-*" header values to trust.
-    if app.config["PROXY_FIX_ENABLE"]:
+    if app.config["PROXY_FIX_HEADERS"]:
         app.wsgi_app = ProxyFix(app.wsgi_app, **app.config["PROXY_FIX_HEADERS"])
 
     # Automatically enable all workflow features when experimental features are enabled.

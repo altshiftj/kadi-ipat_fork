@@ -69,24 +69,25 @@ System
         new path. Please also refer back to the :ref:`manual installation
         <installation-production-manual-apache>` instructions.
 
-.. confval:: PROXY_FIX_ENABLE
-
-    This flag needs to be enabled if |kadi| runs behind one or more proxy servers to
-    ensure that e.g. IP addresses reported to the application cannot be spoofed by users
-    via HTTP headers. When enabling this flag, :confval:`PROXY_FIX_HEADERS` may need to
-    be adjusted accordingly as well.
-
-    Note that when following along with the installation instructions in this
-    documentation, this value must **not** be enabled, i.e. everything can be left as is
-    in this regard.
-
-    Defaults to ``False``.
-
 .. confval:: PROXY_FIX_HEADERS
 
-    These values specify which HTTP headers are set by how many proxy servers if
-    :confval:`PROXY_FIX_ENABLE` is ``True``. The headers that are taken into account
-    are:
+    This configuration option needs to be used if |kadi| runs behind one or more proxy
+    servers in order to ensure that e.g. IP addresses reported to the application cannot
+    be easily spoofed by users via HTTP headers. This is done by specifying a dictionary
+    in the following form:
+
+    .. code-block:: python3
+
+        {
+            "x_for": 1,
+            "x_proto": 1,
+            "x_host": 0,
+            "x_port": 0,
+            "x_prefix": 0,
+        }
+
+    These values specify which HTTP headers are set by how many proxy servers. The
+    headers that are taken into account are:
 
     * ``X-Forwarded-For``, as specified via ``"x_for"``
     * ``X-Forwarded-Proto``, as specified via ``"x_proto"``
@@ -94,20 +95,10 @@ System
     * ``X-Forwarded-Port``, as specified via ``"x_port"``
     * ``X-Forwarded-Prefix``, as specified via ``"x_prefix"``
 
-    The number after each entry, as seen in the example below, specify how many values
-    to trust for each header, i.e. the corresponding number of proxies.
+    Note that when following along with the installation instructions in this
+    documentation, the default value should **not** be changed.
 
-    Defaults to:
-
-    .. code-block:: python3
-
-        {
-            "x_for": 1,
-            "x_proto": 1,
-            "x_host": 1,
-            "x_port": 0,
-            "x_prefix": 0,
-        }
+    Defaults to ``None``.
 
 .. confval:: EXPERIMENTAL_FEATURES
 
@@ -234,17 +225,17 @@ Rate limiting
 
 .. confval:: RATELIMIT_ANONYMOUS_USER
 
-    The global rate limit for anonymous users. Must be a limit string according to the
-    specification of the `Flask-Limiter <https://flask-limiter.readthedocs.io>`__
+    The global default rate limit for anonymous users. Must be a limit string according
+    to the specification of the `Flask-Limiter <https://flask-limiter.readthedocs.io>`__
     library.
 
     Defaults to ``"100/minute;5/second"``.
 
 .. confval:: RATELIMIT_AUTHENTICATED_USER
 
-    The global rate limit for authenticated users. Must be a limit string according to
-    the specification of the `Flask-Limiter <https://flask-limiter.readthedocs.io>`__
-    library.
+    The global default rate limit for authenticated users. Must be a limit string
+    according to the specification of the `Flask-Limiter
+    <https://flask-limiter.readthedocs.io>`__ library.
 
     Defaults to ``"500/minute;25/second"``.
 

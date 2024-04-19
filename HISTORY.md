@@ -17,6 +17,9 @@
 
 * The JSON Schema export of record templates now only contains the template's
   extra metadata.
+* Removed the `PROXY_FIX_ENABLE` configuration option. The corresponding flag
+  is now enabled automatically if any value is specified for the
+  `PROXY_FIX_HEADERS` configuration option.
 
 ## 0.48.0 (2024-04-02)
 
