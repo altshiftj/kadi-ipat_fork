@@ -16,6 +16,7 @@ from flask_login import current_user
 from flask_login import login_required
 
 import kadi.lib.constants as const
+from kadi.ext.limiter import limiter
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
@@ -96,6 +97,7 @@ def get_file_preview(record_id, file_id):
 
 
 @bp.get("/records/<int:record_id>/files/<uuid:file_id>/preview/file", v=None)
+@limiter.limit("50/second")
 @permission_required("read", "record", "record_id")
 @internal
 def preview_file(record_id, file_id):

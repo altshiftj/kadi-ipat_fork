@@ -18,14 +18,14 @@ from flask_limiter.util import get_remote_address
 from flask_login import current_user
 
 
-def _application_limits():
+def _get_default_limits():
     if current_user.is_authenticated:
         return current_app.config["RATELIMIT_AUTHENTICATED_USER"]
 
     return current_app.config["RATELIMIT_ANONYMOUS_USER"]
 
 
-limiter = Limiter(get_remote_address, application_limits=[_application_limits])
+limiter = Limiter(get_remote_address, default_limits=[_get_default_limits])
 
 
 @limiter.request_filter
