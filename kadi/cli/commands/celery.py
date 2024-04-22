@@ -36,10 +36,10 @@ def celery(ctx):
     args = []
 
     if len(ctx.args) > 0 and ctx.args[0] == "worker":
-        # Temporary workaround to hopefully deal with Celery workers sometimes not
-        # consuming tasks anymore after reconnecting with Redis
-        # (https://github.com/celery/celery/discussions/7276).
-        args += ["--without-heartbeat", "--without-gossip", "--without-mingle"]
+        # Temporary workaround to deal with Celery workers sometimes not consuming tasks
+        # anymore after reconnecting with Redis
+        # (https://github.com/celery/celery/issues/8030).
+        args += ["--without-gossip", "--without-mingle"]
 
     # pylint: disable=no-value-for-parameter
     celery_cmd(["--app", "kadi.ext.celery:celery", *ctx.args, *args])
