@@ -31,7 +31,7 @@ module.exports = {
     trans: {
       acorn: {
         ecmaVersion: 2021,
-      }
-    }
+      },
+    },
   },
 };

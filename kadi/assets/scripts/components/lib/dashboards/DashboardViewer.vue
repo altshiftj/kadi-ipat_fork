@@ -106,7 +106,7 @@
                            :panel="dashboard.getPanelByColumnId(column.id)"
                            @assign-panel="assignPanel"
                            @remove-panel="removePanel"
-                           @open-settings="openSettings" />
+                           @open-settings="openSettings"/>
 
           <div v-else
                class="column h-100 d-flex justify-content-center align-items-center"
